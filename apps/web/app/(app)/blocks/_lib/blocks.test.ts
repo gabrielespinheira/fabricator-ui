@@ -7,6 +7,7 @@ import {
   getBlockFilters,
   getBlockNeighbours,
   getBlockSummary,
+  getCliCommand,
   getComponentLinks,
   getHashHref,
   isBlockFilter,
@@ -178,6 +179,17 @@ describe("getAddCommand", () => {
     )
     expect(getAddCommand("yarn", "sign-in-01")).toBe(
       "yarn dlx fabricator-ui@latest add sign-in-01"
+    )
+  })
+})
+
+describe("getCliCommand", () => {
+  it("runs any CLI command with the reader's package manager", () => {
+    expect(getCliCommand("npm", "create my-app")).toBe(
+      "npx fabricator-ui@latest create my-app"
+    )
+    expect(getCliCommand("bun", "create my-app")).toBe(
+      "bunx --bun fabricator-ui@latest create my-app"
     )
   })
 })

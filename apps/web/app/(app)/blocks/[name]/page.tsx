@@ -125,7 +125,7 @@ export default async function BlockPage({ params }: Props) {
               {block.description}
             </p>
           </div>
-          <CopyCommand name={name} />
+          <CopyCommand args={`add ${name}`} />
         </div>
       </header>
       <BlockViewer

@@ -91,6 +91,31 @@ const FIT: CanvasFitOptions = {
 
 const OPENING_FIT = { ...FIT, nodeIds: OPENING_STEPS }
 
+// A phone can't show the opening steps at a readable size, so it opens on
+// the trigger at full size with the next step peeking in at the end edge.
+const NARROW_FIT: CanvasFitOptions = {
+  padding: { top: "72px", right: "128px", bottom: "112px", left: "16px" },
+  nodeIds: ["new-ticket"],
+}
+
+const NARROW_CANVAS = 640
+
+/** The canvas is narrower than the opening steps need, read before paint. */
+function useIsNarrow(ref: React.RefObject<HTMLElement | null>) {
+  const [isNarrow, setNarrow] = React.useState(false)
+  React.useLayoutEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const observer = new ResizeObserver(([entry]) =>
+      setNarrow(entry.contentRect.width < NARROW_CANVAS)
+    )
+    observer.observe(element)
+    setNarrow(element.clientWidth < NARROW_CANVAS)
+    return () => observer.disconnect()
+  }, [ref])
+  return isNarrow
+}
+
 // The step a dropped connection or an edge's + adds, to be set up.
 const FALLBACK_TEMPLATE = AUTOMATION_TEMPLATES.find(({ id }) => id === "http")
 const TOOL_TEMPLATE = AUTOMATION_TEMPLATES.find(({ id }) => id === "tool")
@@ -130,6 +155,8 @@ function Automation() {
   const [workflowId, setWorkflowId] = React.useState("support-triage")
   const [isLibraryOpen, setLibraryOpen] = React.useState(false)
   const canvas = React.useRef<CanvasApi | null>(null)
+  const frameRef = React.useRef<HTMLDivElement>(null)
+  const isNarrow = useIsNarrow(frameRef)
   const panel = useShellPanel(PANEL)
   const { run, isRunning, start, stop } = useAutomationRun({
     setNodes,
@@ -236,7 +263,7 @@ function Automation() {
             ],
           ]}
         />
-        <div className="relative min-h-0 flex-1">
+        <div ref={frameRef} className="relative min-h-0 flex-1">
           <Canvas
             nodes={nodes}
             edges={edges}
@@ -248,7 +275,7 @@ function Automation() {
             layout={layoutRight}
             allowCycles={false}
             guides
-            fitView={OPENING_FIT}
+            fitView={isNarrow ? NARROW_FIT : OPENING_FIT}
             mode={isRunning ? "view" : "edit"}
             label={`${AUTOMATION_NAME} workflow`}
             onNodeOpen={() => panel.setOpen(true)}

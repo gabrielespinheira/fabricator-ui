@@ -67,7 +67,7 @@ function BoardView({
   getPerson: (record: OnboardingRecord) => OnboardingPerson | undefined
 }) {
   return (
-    <div className="grid flex-1 grid-cols-3 gap-(--density-16)">
+    <div className="grid flex-1 grid-cols-[repeat(3,minmax(13rem,1fr))] gap-(--density-16)">
       {columns.map((column, index) => {
         const own = records.filter((record) => record.column === index)
         return (
@@ -143,7 +143,7 @@ function ListView({
 function ChartsView({ records }: { records: OnboardingRecord[] }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-(--density-16)">
-      <div className="grid grid-cols-3 gap-(--density-16) xl:grid-cols-4">
+      <div className="grid grid-cols-[repeat(3,minmax(9rem,1fr))] gap-(--density-16) xl:grid-cols-4">
         {records.slice(0, 8).map((record) => (
           <Card key={record.id} size="sm" className={ARRIVES}>
             <CardContent className="flex flex-col gap-(--density-4)">

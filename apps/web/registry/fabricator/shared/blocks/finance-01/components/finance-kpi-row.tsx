@@ -33,8 +33,10 @@ export function FinanceKpiRow({
     >
       {metrics.map((metric) => (
         <Card key={metric.id} className="last:col-span-2 @lg:last:col-span-1">
-          <CardHeader>
-            <CardTitle>{metric.label}</CardTitle>
+          {/* Two to a row on a phone: the change wraps under the label
+              rather than breaking it. */}
+          <CardHeader className="flex flex-wrap items-center justify-between">
+            <CardTitle className="whitespace-nowrap">{metric.label}</CardTitle>
             {isComparing && (
               <CardAction>
                 <FinanceDelta

@@ -142,6 +142,10 @@ const RUNNERS: Record<PackageManager, string> = {
   bun: "bunx --bun",
 }
 
+export function getCliCommand(packageManager: PackageManager, args: string) {
+  return `${RUNNERS[packageManager]} fabricator-ui@latest ${args}`
+}
+
 export function getAddCommand(packageManager: PackageManager, name: string) {
-  return `${RUNNERS[packageManager]} fabricator-ui@latest add ${name}`
+  return getCliCommand(packageManager, `add ${name}`)
 }

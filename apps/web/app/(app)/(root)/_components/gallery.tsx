@@ -328,7 +328,7 @@ export function Gallery() {
   )
 }
 
-function GalleryCard({ item }: { item: GalleryItem }) {
+export function GalleryCard({ item }: { item: GalleryItem }) {
   const href = `/docs/components/base/${item.slug}`
 
   return (

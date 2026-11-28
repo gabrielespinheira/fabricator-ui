@@ -110,10 +110,12 @@ export function BlockViewer({
           <ViewportPicker value={viewport} onValueChange={setViewport} />
         )}
       </div>
+      {/* On a phone the frame fits the screen, so a block's bottom bar and
+          floating action show without scrolling the page. */}
       <TabsContent
         value="preview"
         keepMounted
-        className="flex h-[44rem] flex-none justify-center data-hidden:hidden md:h-[50rem]"
+        className="flex h-[clamp(32rem,calc(100svh-2rem),44rem)] flex-none justify-center data-hidden:hidden md:h-[50rem]"
       >
         <BrowserWindow
           path={route}
@@ -137,7 +139,7 @@ export function BlockViewer({
       </TabsContent>
       <TabsContent
         value="code"
-        className="grid h-[44rem] flex-none grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-xl bg-surface-2 shadow-surface-2 md:h-[50rem] md:grid-cols-[15rem_minmax(0,1fr)] md:grid-rows-1"
+        className="grid h-[clamp(32rem,calc(100svh-2rem),44rem)] flex-none grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-xl bg-surface-2 shadow-surface-2 md:h-[50rem] md:grid-cols-[15rem_minmax(0,1fr)] md:grid-rows-1"
       >
         <nav
           aria-label={`${title} files`}
