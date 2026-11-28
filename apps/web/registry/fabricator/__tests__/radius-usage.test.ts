@@ -23,8 +23,15 @@ const ROLE =
 // illustration scale with their box; Markdown's inline code and task boxes
 // scale with the text; the one-line Chat Input is a capsule around round
 // buttons in every shape; the page revealed behind the phone sidebar takes
-// a phone screen's corner.
+// a phone screen's corner. Device's windows, tabs and favicons picture the
+// operating system's, so they keep its corners, scaled with the window.
 const ALLOWED = new Set([
+  "cn-device-body data-[variant=safari]:rounded-[calc(10*var(--device-px))]",
+  "cn-device-body data-[variant=chrome]:rounded-[calc(10*var(--device-px))]",
+  "cn-device-body data-[variant=windows]:rounded-[calc(8*var(--device-px))]",
+  "cn-device-tab data-[variant=chrome]:rounded-t-[calc(8*var(--device-px))]",
+  "cn-device-tab data-[variant=safari]:rounded-[calc(6*var(--device-px))]",
+  "cn-device-tab-icon [&_img]:rounded-[calc(3*var(--device-px))]",
   "cn-chat-input data-[layout=default]:rounded-[calc(var(--density-36)/2+var(--density-8))]",
   "cn-sidebar-inset group-data-[reveal=open]/sidebar-wrapper:rounded-[48px]",
   "cn-candlestick-chart-legend-key rounded-[2px]",

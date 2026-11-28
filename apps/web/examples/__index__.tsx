@@ -1181,6 +1181,34 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "delta-demo",
       filePath: "examples/base/delta-demo.tsx",
     },
+    "device-browsers": {
+      name: "device-browsers",
+      filePath: "examples/base/device-browsers.tsx",
+    },
+    "device-demo": {
+      name: "device-demo",
+      filePath: "examples/base/device-demo.tsx",
+    },
+    "device-phones": {
+      name: "device-phones",
+      filePath: "examples/base/device-phones.tsx",
+    },
+    "device-status-bar": {
+      name: "device-status-bar",
+      filePath: "examples/base/device-status-bar.tsx",
+    },
+    "device-tablet": {
+      name: "device-tablet",
+      filePath: "examples/base/device-tablet.tsx",
+    },
+    "device-tabs": {
+      name: "device-tabs",
+      filePath: "examples/base/device-tabs.tsx",
+    },
+    "device-video": {
+      name: "device-video",
+      filePath: "examples/base/device-video.tsx",
+    },
     "dialog-close-button": {
       name: "dialog-close-button",
       filePath: "examples/base/dialog-close-button.tsx",
@@ -4238,6 +4266,34 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "delta-demo": {
       name: "delta-demo",
       filePath: "examples/aria/delta-demo.tsx",
+    },
+    "device-browsers": {
+      name: "device-browsers",
+      filePath: "examples/aria/device-browsers.tsx",
+    },
+    "device-demo": {
+      name: "device-demo",
+      filePath: "examples/aria/device-demo.tsx",
+    },
+    "device-phones": {
+      name: "device-phones",
+      filePath: "examples/aria/device-phones.tsx",
+    },
+    "device-status-bar": {
+      name: "device-status-bar",
+      filePath: "examples/aria/device-status-bar.tsx",
+    },
+    "device-tablet": {
+      name: "device-tablet",
+      filePath: "examples/aria/device-tablet.tsx",
+    },
+    "device-tabs": {
+      name: "device-tabs",
+      filePath: "examples/aria/device-tabs.tsx",
+    },
+    "device-video": {
+      name: "device-video",
+      filePath: "examples/aria/device-video.tsx",
     },
     "dialog-close-button": {
       name: "dialog-close-button",
@@ -7300,6 +7356,34 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "delta-demo": {
       name: "delta-demo",
       filePath: "examples/radix/delta-demo.tsx",
+    },
+    "device-browsers": {
+      name: "device-browsers",
+      filePath: "examples/radix/device-browsers.tsx",
+    },
+    "device-demo": {
+      name: "device-demo",
+      filePath: "examples/radix/device-demo.tsx",
+    },
+    "device-phones": {
+      name: "device-phones",
+      filePath: "examples/radix/device-phones.tsx",
+    },
+    "device-status-bar": {
+      name: "device-status-bar",
+      filePath: "examples/radix/device-status-bar.tsx",
+    },
+    "device-tablet": {
+      name: "device-tablet",
+      filePath: "examples/radix/device-tablet.tsx",
+    },
+    "device-tabs": {
+      name: "device-tabs",
+      filePath: "examples/radix/device-tabs.tsx",
+    },
+    "device-video": {
+      name: "device-video",
+      filePath: "examples/radix/device-video.tsx",
     },
     "dialog-close-button": {
       name: "dialog-close-button",
@@ -10365,6 +10449,34 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "delta-demo",
       filePath: "examples/__styles__/base-fabricator/delta-demo.tsx",
     },
+    "device-browsers": {
+      name: "device-browsers",
+      filePath: "examples/__styles__/base-fabricator/device-browsers.tsx",
+    },
+    "device-demo": {
+      name: "device-demo",
+      filePath: "examples/__styles__/base-fabricator/device-demo.tsx",
+    },
+    "device-phones": {
+      name: "device-phones",
+      filePath: "examples/__styles__/base-fabricator/device-phones.tsx",
+    },
+    "device-status-bar": {
+      name: "device-status-bar",
+      filePath: "examples/__styles__/base-fabricator/device-status-bar.tsx",
+    },
+    "device-tablet": {
+      name: "device-tablet",
+      filePath: "examples/__styles__/base-fabricator/device-tablet.tsx",
+    },
+    "device-tabs": {
+      name: "device-tabs",
+      filePath: "examples/__styles__/base-fabricator/device-tabs.tsx",
+    },
+    "device-video": {
+      name: "device-video",
+      filePath: "examples/__styles__/base-fabricator/device-video.tsx",
+    },
     "dialog-close-button": {
       name: "dialog-close-button",
       filePath: "examples/__styles__/base-fabricator/dialog-close-button.tsx",
@@ -13238,6 +13350,34 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "delta-demo": {
       name: "delta-demo",
       filePath: "examples/__styles__/aria-fabricator/delta-demo.tsx",
+    },
+    "device-browsers": {
+      name: "device-browsers",
+      filePath: "examples/__styles__/aria-fabricator/device-browsers.tsx",
+    },
+    "device-demo": {
+      name: "device-demo",
+      filePath: "examples/__styles__/aria-fabricator/device-demo.tsx",
+    },
+    "device-phones": {
+      name: "device-phones",
+      filePath: "examples/__styles__/aria-fabricator/device-phones.tsx",
+    },
+    "device-status-bar": {
+      name: "device-status-bar",
+      filePath: "examples/__styles__/aria-fabricator/device-status-bar.tsx",
+    },
+    "device-tablet": {
+      name: "device-tablet",
+      filePath: "examples/__styles__/aria-fabricator/device-tablet.tsx",
+    },
+    "device-tabs": {
+      name: "device-tabs",
+      filePath: "examples/__styles__/aria-fabricator/device-tabs.tsx",
+    },
+    "device-video": {
+      name: "device-video",
+      filePath: "examples/__styles__/aria-fabricator/device-video.tsx",
     },
     "dialog-close-button": {
       name: "dialog-close-button",
@@ -16131,6 +16271,34 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "delta-demo": {
       name: "delta-demo",
       filePath: "examples/__styles__/radix-fabricator/delta-demo.tsx",
+    },
+    "device-browsers": {
+      name: "device-browsers",
+      filePath: "examples/__styles__/radix-fabricator/device-browsers.tsx",
+    },
+    "device-demo": {
+      name: "device-demo",
+      filePath: "examples/__styles__/radix-fabricator/device-demo.tsx",
+    },
+    "device-phones": {
+      name: "device-phones",
+      filePath: "examples/__styles__/radix-fabricator/device-phones.tsx",
+    },
+    "device-status-bar": {
+      name: "device-status-bar",
+      filePath: "examples/__styles__/radix-fabricator/device-status-bar.tsx",
+    },
+    "device-tablet": {
+      name: "device-tablet",
+      filePath: "examples/__styles__/radix-fabricator/device-tablet.tsx",
+    },
+    "device-tabs": {
+      name: "device-tabs",
+      filePath: "examples/__styles__/radix-fabricator/device-tabs.tsx",
+    },
+    "device-video": {
+      name: "device-video",
+      filePath: "examples/__styles__/radix-fabricator/device-video.tsx",
     },
     "dialog-close-button": {
       name: "dialog-close-button",

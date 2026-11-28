@@ -2418,6 +2418,76 @@ export const Components: Record<string, any> = {
       ) || "delta-demo"
     return { default: mod.default || mod[exportName] }
   }),
+  "device-browsers": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/device-browsers"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "device-browsers"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "device-demo": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/device-demo"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "device-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "device-phones": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/device-phones"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "device-phones"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "device-status-bar": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/device-status-bar"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "device-status-bar"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "device-tablet": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/device-tablet"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "device-tablet"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "device-tabs": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/device-tabs"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "device-tabs"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "device-video": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/device-video"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "device-video"
+    return { default: mod.default || mod[exportName] }
+  }),
   "dialog-close-button": React.lazy(async () => {
     const mod = await import(
       "@/examples/__styles__/aria-fabricator/dialog-close-button"

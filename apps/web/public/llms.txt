@@ -177,6 +177,7 @@ Fabricator Icons is Fabricator UI's independently maintained icon catalog. UI ic
 - [Segmented Meter](https://fabricator.sharphaw.com/docs/components/base/segmented-meter.md): Parts of one total in a single bar, with a legend.
 - [Delta](https://fabricator.sharphaw.com/docs/components/base/delta.md): A change against the previous period, as a status badge.
 - [Folder](https://fabricator.sharphaw.com/docs/components/base/folder.md): A folder as a tile, the way a drive shows one, with its first files peeking out. Hover lifts them out and tips the front open.
+- [Device](https://fabricator.sharphaw.com/docs/components/base/device.md): A device around anything you want to show. Safari, Chrome and Windows windows, and an iPhone, iPad and Android phone drawn in their real proportions.
 - [Markdown](https://fabricator.sharphaw.com/docs/components/base/markdown.md): Markdown drawn with the document typography the Editor uses.
 
 ### Charts

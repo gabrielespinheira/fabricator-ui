@@ -42,6 +42,10 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "engine",
     note: "Drawn by its own engine instead of React Flow: one finger pans, two pinch, a node drags on touch and its edges follow, a long press opens the menu a right click does, and Connect to… and Find a node open in sheets. Library items are added with a press rather than dragged. A dragged node snaps to its neighbours and the grid when it lands, without live guide lines, and a running edge keeps its dashes still. VoiceOver and TalkBack reach open, the menu, connect, delete and a nudge each way as actions. `reactFlow` and `edgeTypes` are web only.",
   },
+  device: {
+    tier: "touch",
+    note: "The device measures its width and sizes its hardware and chrome from the same model as the website, so the proportions match. `useDeviceInsets()` gives the status bar and home indicator insets in points, where the website has `--device-inset-top` and `--device-inset-bottom`. The status bar follows the app's theme: React Native can't scope `dark` to one view. Tabs open with a press and play the tabs' note; there are no arrow keys. Chrome's tabs have no concave feet, cameras have no glint, and phone content sizes from the width you measure, as there are no `cqw` units.",
+  },
   "image-compare": {
     tier: "touch",
     note: 'A horizontal drag moves the line and a vertical one scrolls the page; a tap glides it there and a flick sends it to the edge, with a notch every step. One SVG draws both pictures with the same cover crop and clips the "before" one along the curve. Screen readers adjust it by `step` with swipes up and down. There\'s no hover or keyboard, and the labels have no backdrop blur.',

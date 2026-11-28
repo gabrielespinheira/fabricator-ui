@@ -20,6 +20,7 @@ new:
   - segmented-meter
   - bottom-nav
   - delta
+  - device
 updated:
   - button
   - badge
@@ -174,6 +175,8 @@ The [Icons gallery](/icons) opens on All, where one search covers every icon set
 
 **Delta.** A change against the previous period as a status badge: a sign, one decimal and an arrow, green when the number moved the way it should, in percent or points; no change is an outline and a missing comparison says "No data". [Delta](/docs/components/base/delta).
 
+**Device.** A new wrapper that shows anything on a device: a screenshot, a video, an iframe or live components in Safari, Chrome, a Windows 11 window, an iPhone, an iPad or an Android phone. The windows draw their toolbars in your surfaces and scale with the window like a picture, so a screenshot shrunk into a column keeps its toolbar in proportion. Safari and Chrome take tabs, each opening its own `DevicePanel`, with the keyboard of a real tab list. The phones and the tablet keep the real devices' proportions at any width, with the Dynamic Island, punch-hole camera, side buttons, a status bar with its clock and a home indicator; insets keep live content clear of them. On web and React Native. [Device](/docs/components/base/device).
+
 **Minimal charts.** Line, area, bar and composition charts take `minimal` for small cards: no axes or gridlines, the plot edge to edge, and only the first and last labels under it. Tooltips, keyboard inspection and the screen-reader table stay. On web and React Native.
 
 **Search is an input again.** `InputSearch`, new in Input Group, is a search field framed like every other input: the search icon at the start and a clear button once there is text. The button and Escape clear the text and keep the focus in the field; Escape on an empty field reaches the dialog around it. It works controlled or uncontrolled and takes more addons, such as a keycap. The Data Table, Kanban, Mail, Members and Messenger toolbars use it; where the Kanban toolbar has no room, a search button opens the field. The Search component, a round button that sprang open into a pill, is removed: replace `<Search collapsible={false} label="…" />` with `<InputSearch aria-label="…" />`. On web and React Native. [Search](/docs/components/base/input#search).
@@ -297,6 +300,8 @@ All seven are on the web for every base; their React Native ports follow.
 **Project board.** Add `board-01` for a ticket board that fills the page: projects and saved views in the sidebar, filters, people and rows over tinted columns, a new ticket form on `C`, and each ticket beside the board with its properties, sub-tasks, comments and history.
 
 **Blocks inside your own shell.** `finance-01` exports `FinanceOverview` and `settings-01` exports `SettingsGeneral`: each page's content without its App Shell, so you can place it in your app's `AppShellContent`. The block pages render them as before.
+
+**Blocks on phones.** Chat Input and Command's search use 16px text below `md`, as Input does, so iOS Safari no longer zooms the page when you type in Assistant or Messenger. Onboarding's workspace preview lays out at the width it has, so its empty state shows on phones and tablets and the board runs off the edge instead of past the screen. Automation opens a narrow canvas on the trigger at full size with the next step in view, instead of the whole start at half size. Finance's stat cards wrap the change under the label instead of breaking it, and the block pages fit the preview to a phone's screen.
 
 **Assistant upgrades.** If you previously installed `assistant-01`, its old `assistant-tool-call.tsx` can be removed after updating. The revised transcript uses grouped work steps.
 

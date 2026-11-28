@@ -109,6 +109,7 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "segmented-meter": "Content",
   delta: "Content",
   folder: "Content",
+  device: "Content",
   markdown: "Content",
   sounds: "Content",
   // Charts

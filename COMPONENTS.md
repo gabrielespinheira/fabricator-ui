@@ -417,9 +417,10 @@ Places where the code breaks a rule above. Fix the code, then delete the line; a
 - `AppShellPageTitle` is a fixed `text-2xl` (24px), outside the density scale. Pick one page-title size and give it a token.
 - Navigation menu triggers keep the source's fixed `h-9`, so they ignore density, and the Radix navigation menu override doesn't read `useDensity()`.
 - Fixed sizes the density test misses: the Empty description (`text-[13px]/relaxed`), and svg `size-3` in badge, kbd and avatar. Extend `density-usage.test.ts` to catch them.
+- Device sizes its window chrome in `--device-px` (real size at 1280px wide, scaled with the window below it) and its hardware in shares of its width, not by density: both are a picture of a device, which shrinks as a whole.
 - `native-select.css` and `chart.css` style excluded items. Delete them, or note why they stay until Chart returns.
 - `bg-tint`, `bg-tint-hover` and `bg-selected` are defined but used by no style map.
-- Raw colours, kept because the control sits on arbitrary content no token stays legible on: the Video Player's chrome (white on black scrims), Image Compare's line, knob and labels (white), the Color Picker's thumb edges and hue track. Rating's default stars are `amber-400` because a score reads as yellow whatever the palette; a `--rating` token would let a project retune it.
+- Raw colours, kept because the control sits on arbitrary content no token stays legible on: the Video Player's chrome (white on black scrims), Image Compare's line, knob and labels (white), the Color Picker's thumb edges and hue track. Rating's default stars are `amber-400` because a score reads as yellow whatever the palette; a `--rating` token would let a project retune it. Device pictures real hardware: the phones' metal bands, bezels, buttons and cameras, macOS's traffic lights and the shadows under the hardware keep the devices' own colours in both themes.
 
 ## Done when
 

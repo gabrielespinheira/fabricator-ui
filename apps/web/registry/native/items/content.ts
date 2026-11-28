@@ -282,6 +282,28 @@ export const contentItems: Registry["items"] = [
     meta: docs("folder"),
   },
   {
+    name: "device",
+    type: "registry:ui",
+    title: "Device",
+    description:
+      "A device around anything you want to show: a screenshot, a video or live components. Safari, Chrome and Windows 11 windows, and an iPhone, iPad and Android phone drawn in their real proportions, with status bars, cameras and buttons.",
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "@rn-primitives/hooks",
+      "class-variance-authority",
+      "cn",
+      "react-native-svg",
+      "uniwind@1.14.0",
+    ],
+    registryDependencies: ["@fabricator/feedback", "@fabricator/text"],
+    files: [
+      { path: "ui/device.tsx", type: "registry:ui" },
+      { path: "lib/device-model.ts", type: "registry:lib" },
+      { path: "lib/sound-recipes.ts", type: "registry:lib" },
+    ],
+    meta: docs("device"),
+  },
+  {
     name: "item",
     type: "registry:ui",
     title: "Item",

@@ -240,6 +240,12 @@ const SOURCES: CatalogSource[] = [
       import("@/examples/__styles__/base-fabricator/multi-select-demo"),
   },
   {
+    slug: "device",
+    title: "Device",
+    height: "lg",
+    load: () => import("@/examples/__styles__/base-fabricator/device-demo"),
+  },
+  {
     slug: "dialog",
     title: "Dialog",
     height: "sm",

@@ -39,6 +39,7 @@ export const NATIVE_EXAMPLES: Record<string, () => React.ComponentType> = {
   "date-picker": () => require("@/examples/native/date-picker-example").DatePickerExample,
   "delta": () => require("@/examples/native/delta-example").DeltaExample,
   "density": () => require("@/examples/native/density-example").DensityExample,
+  "device": () => require("@/examples/native/device-example").DeviceExample,
   "dialog": () => require("@/examples/native/dialog-example").DialogExample,
   "direction": () => require("@/examples/native/direction-example").DirectionExample,
   "donut-chart": () => require("@/examples/native/donut-chart-example").DonutChartExample,

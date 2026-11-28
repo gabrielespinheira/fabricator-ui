@@ -100,6 +100,7 @@ import {
   DotIcon as FabricatorDotIcon,
   DownloadIcon as FabricatorDownloadIcon,
   EllipsisIcon as FabricatorEllipsisIcon,
+  EllipsisVerticalIcon as FabricatorEllipsisVerticalIcon,
   ExternalLinkIcon as FabricatorExternalLinkIcon,
   EyeIcon as FabricatorEyeIcon,
   EyeOffIcon as FabricatorEyeOffIcon,
@@ -993,6 +994,16 @@ export const EllipsisIcon = createSiteIcon(FabricatorEllipsisIcon, {
   phosphor: "DotsThreeIcon",
   remixicon: "RiMoreLine",
 })
+export const EllipsisVerticalIcon = createSiteIcon(
+  FabricatorEllipsisVerticalIcon,
+  {
+    lucide: "EllipsisVerticalIcon",
+    tabler: "IconDotsVertical",
+    hugeicons: "MoreVerticalCircle01Icon",
+    phosphor: "DotsThreeVerticalIcon",
+    remixicon: "RiMore2Line",
+  }
+)
 export const ExternalLinkIcon = createSiteIcon(FabricatorExternalLinkIcon, {
   lucide: "ExternalLinkIcon",
   tabler: "IconExternalLink",

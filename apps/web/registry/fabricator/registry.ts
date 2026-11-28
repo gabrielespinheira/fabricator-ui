@@ -313,6 +313,26 @@ export const fabricatorItems = [
     },
   },
   {
+    name: "device",
+    type: "registry:ui",
+    title: "Device",
+    description:
+      "A device around anything you want to show: a screenshot, a video, an iframe or live components. Safari, Chrome and Windows 11 windows, and an iPhone, iPad and Android phone drawn in their real proportions, with status bars, cameras and buttons.",
+    files: [
+      { path: "ui/device.tsx", type: "registry:ui" },
+      { path: "lib/device-model.ts", type: "registry:lib" },
+    ],
+    categories: ["content"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/device",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/device#examples",
+      },
+    },
+  },
+  {
     name: "hold-button",
     type: "registry:ui",
     title: "Hold Button",
