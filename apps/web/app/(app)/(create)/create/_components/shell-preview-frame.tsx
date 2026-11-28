@@ -121,6 +121,7 @@ export function ShellPreviewFrame({
   size = "browser",
   desktop = null,
   hasNativeTabBar = false,
+  isPanelOpen = false,
   windowTitle,
   className,
 }: {
@@ -130,13 +131,20 @@ export function ShellPreviewFrame({
   desktop?: "electron" | "tauri" | null
   /** Its tab bar stands for a React Native app's, in the style chosen for it. */
   hasNativeTabBar?: boolean
+  /** The panel starts open; on /create the page is the point, so it starts closed. */
+  isPanelOpen?: boolean
   /** What a native title bar shows: the project's name. */
   windowTitle?: string
   className?: string
 }) {
   const stage = React.useRef<HTMLDivElement>(null)
   const frame = React.useRef<HTMLIFrameElement>(null)
-  const query = getShellPreviewQuery(options, desktop, hasNativeTabBar)
+  const query = getShellPreviewQuery(
+    options,
+    desktop,
+    hasNativeTabBar,
+    isPanelOpen
+  )
   const [src] = React.useState(`${SHELL_PREVIEW_PATH}${query}`)
   const [isReady, setIsReady] = React.useState(false)
   const [hasTimedOut, setHasTimedOut] = React.useState(false)

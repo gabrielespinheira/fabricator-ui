@@ -3,6 +3,7 @@ import Link from "next/link"
 
 import { Button } from "@/styles/base-fabricator/ui/button"
 
+import { AppShellPreview } from "./_components/app-shell-preview"
 import { BlueprintPreview } from "./_components/blueprint-preview"
 import { BrandingPreview } from "./_components/branding-preview"
 import { FeatureSection } from "./_components/feature-section"
@@ -13,17 +14,20 @@ import { SoundsPreview } from "./_components/sounds-preview"
 import { SquirclePreview } from "./_components/squircle-preview"
 import { SubmenuAimPreview } from "./_components/submenu-aim-preview"
 import { SurfacesPreview } from "./_components/surfaces-preview"
+import { TextMotionPreview } from "./_components/text-motion-preview"
 import { FEATURES, type FeatureId } from "./_lib/features"
 
 const title = "Features"
 const headline = "The details are built in"
 const description =
-  "Branding, fluid hover, squircle corners, safe submenus, surfaces, sounds, scroll fades, Blueprint and Fabricator Icons: the details Fabricator UI components ship with, and why they're there."
+  "Branding, App Shell, fluid hover, squircle corners, safe submenus, surfaces, sounds, scroll fades, Blueprint, Text Motion and Fabricator Icons: the details Fabricator UI components ship with, and why they're there."
 
 const ogImage = `/og?title=${encodeURIComponent(headline)}&description=${encodeURIComponent(description)}`
 
 const PREVIEWS: Record<FeatureId, React.ReactNode> = {
   branding: <BrandingPreview />,
+  "app-shell": <AppShellPreview />,
+  "text-motion": <TextMotionPreview />,
   "fluid-hover": <FluidHoverPreview />,
   squircle: <SquirclePreview />,
   "safe-submenus": <SubmenuAimPreview />,

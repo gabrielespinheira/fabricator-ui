@@ -20,13 +20,15 @@ import {
 export const SHELL_PREVIEW_PATH = "/create/preview"
 
 /**
- * The options, the runtime the preview draws a window for, and whether its tab
- * bar stands for a React Native app's, which has styles the web's doesn't.
+ * The options, the runtime the preview draws a window for, whether its tab bar
+ * stands for a React Native app's, which has styles the web's doesn't, and
+ * whether the panel starts open (closed on /create, where the page is the point).
  */
 export const shellPreviewParsers = {
   ...playgroundParsers,
   desktop: parseAsStringLiteral(["electron", "tauri"] as const),
   nativeTabBar: parseAsBoolean.withDefault(false),
+  panelOpen: parseAsBoolean.withDefault(false),
 }
 
 const serializeOptions = createSerializer(shellPreviewParsers)
@@ -36,9 +38,10 @@ const loadOptions = createLoader(shellPreviewParsers)
 export function getShellPreviewQuery(
   options: PlaygroundOptions,
   desktop: "electron" | "tauri" | null = null,
-  nativeTabBar = false
+  nativeTabBar = false,
+  panelOpen = false
 ) {
-  return serializeOptions({ ...options, desktop, nativeTabBar })
+  return serializeOptions({ ...options, desktop, nativeTabBar, panelOpen })
 }
 
 /** Reads a query; anything unknown keeps its default. */

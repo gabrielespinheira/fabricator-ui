@@ -37,7 +37,7 @@ const NATIVE_TAB_BAR_CLASSES = {
  * and follows the options the page sends, so a change never reloads it.
  */
 export function ShellPreviewApp() {
-  const [{ desktop, nativeTabBar, ...options }, setOptions] =
+  const [{ desktop, nativeTabBar, panelOpen, ...options }, setOptions] =
     useQueryStates(shellPreviewParsers)
   const groups = React.useMemo(
     () => getPreviewNavGroups({ reorderable: options.reorder }),
@@ -74,8 +74,9 @@ export function ShellPreviewApp() {
       groups={groups}
       documents={PREVIEW_DOCUMENTS}
       initialTabs={PREVIEW_TABS}
-      // The page is what this preview shows; the panel opens on demand.
-      isPanelOpenByDefault={false}
+      // On /create the page is what this preview shows, so the panel opens on
+      // demand; a page about the panel asks for it open.
+      isPanelOpenByDefault={panelOpen}
       renderPage={({ pathname, title }) => (
         <PreviewPage pathname={pathname} title={title} />
       )}

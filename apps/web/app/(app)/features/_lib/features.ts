@@ -10,6 +10,8 @@ export type Feature = {
   code: string
   language: "tsx" | "bash" | "css"
   docs: { href: string; label: string }
+  /** The preview takes the page's full width, under the words. */
+  isWide?: boolean
 }
 
 export const FEATURES = [
@@ -31,6 +33,27 @@ export const FEATURES = [
 }`,
     language: "css",
     docs: { href: "/docs/foundations/colors", label: "Colors" },
+  },
+  {
+    id: "app-shell",
+    name: "App Shell",
+    title: "A frame for the whole app",
+    lead: "App Shell puts an app's frame together: a sidebar, a main column with its header, breadcrumb and status bar, and a right panel beside the page. It adapts to the room it has, so the same shell works in a browser, on a phone and inside an Electron or Tauri window.",
+    reasons: [
+      "The sidebar sits inset, flush or floating, and collapses to icons, hides, or stays open, with its state remembered between visits.",
+      "The right panel resizes from its edge and holds tabbed views; on a phone it becomes a drawer or swaps in over the page.",
+      "The layout follows the shell's own width, not the window's, and F6 moves focus between the sidebar, the page and the panel.",
+    ],
+    code: `<AppShell storageKey="acme">
+  <Sidebar variant="inset" collapsible="icon">…</Sidebar>
+  <AppShellMain>…</AppShellMain>
+  <AppShellPanel id="inspector" label="Inspector">
+    …
+  </AppShellPanel>
+</AppShell>`,
+    language: "tsx",
+    docs: { href: "/docs/components/base/app-shell", label: "App Shell" },
+    isWide: true,
   },
   {
     id: "fluid-hover",
@@ -133,6 +156,24 @@ export const FEATURES = [
 </Blueprint>`,
     language: "tsx",
     docs: { href: "/docs/components/base/blueprint", label: "Blueprint" },
+  },
+  {
+    id: "text-motion",
+    name: "Text motion",
+    title: "Headlines that play in",
+    lead: "Text Motion splits a string into characters, words or lines and plays each piece in after the last. Effects are layers, so fade, blur, rise and the rest combine in any set.",
+    reasons: [
+      "A group plays a heading and its paragraph as one gesture, and Rotate cycles a word in place without moving the sentence.",
+      "Every time comes from the reveal motion role, so the project's speed retimes it, and Reduce Motion keeps only the fades.",
+      "Screen readers get the whole text at once, and without JavaScript it simply shows.",
+    ],
+    code: `<h1>
+  <TextMotion effect={["fade", "blur", "rise"]}>
+    Make the first line land
+  </TextMotion>
+</h1>`,
+    language: "tsx",
+    docs: { href: "/docs/components/base/text-motion", label: "Text Motion" },
   },
   {
     id: "icons",

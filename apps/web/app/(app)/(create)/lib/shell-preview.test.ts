@@ -17,6 +17,7 @@ function loadShellPreviewOptions(query: string) {
   const {
     desktop: _desktop,
     nativeTabBar: _nativeTabBar,
+    panelOpen: _panelOpen,
     ...options
   } = loadWithRuntime(query)
   return options
@@ -34,6 +35,18 @@ describe("the preview's address", () => {
     expect(query).toBe("?nativeTabBar=true")
     expect(loadWithRuntime(query).nativeTabBar).toBe(true)
     expect(loadWithRuntime("").nativeTabBar).toBe(false)
+  })
+
+  it("says when the panel starts open, closed unless asked", () => {
+    const query = getShellPreviewQuery(
+      DEFAULT_PLAYGROUND_OPTIONS,
+      null,
+      false,
+      true
+    )
+    expect(query).toBe("?panelOpen=true")
+    expect(loadWithRuntime(query).panelOpen).toBe(true)
+    expect(loadWithRuntime("").panelOpen).toBe(false)
   })
 
   it("is empty for the default options", () => {
