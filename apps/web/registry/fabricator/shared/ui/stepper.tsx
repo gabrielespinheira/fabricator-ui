@@ -4,6 +4,8 @@
 // person is in it. Finished steps draw a check, the current one pops up in
 // the primary fill, and the line between steps fills as each is finished.
 // The steps are a list; the current one is marked aria-current="step".
+// The stepper is a container, so a narrow one (a phone, a card) can keep
+// only the current step's words.
 import * as React from "react"
 import { cn } from "cn"
 
@@ -29,7 +31,10 @@ function Stepper({ value, className, ...props }: StepperProps) {
     <StepperContext.Provider value={context}>
       <ol
         data-slot="stepper"
-        className={cn("cn-stepper group/stepper flex", className)}
+        className={cn(
+          "cn-stepper group/stepper @container/stepper flex",
+          className
+        )}
         {...props}
       />
     </StepperContext.Provider>

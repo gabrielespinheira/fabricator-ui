@@ -98,7 +98,7 @@ Stepper                  data-slot="stepper" (ol)
     └── StepperSeparator data-slot="stepper-separator"
 ```
 
-`value` is the current step, counting from 1; set it past the last step to finish them all. Each item's `data-state` is `complete`, `current` or `upcoming`. Leave out the last item's separator. On a phone, hide `StepperContent` and keep the indicators.
+`value` is the current step, counting from 1; set it past the last step to finish them all. Each item's `data-state` is `complete`, `current` or `upcoming`. Leave out the last item's separator. Under 36rem wide, as on a phone or in a card, only the current step shows its `StepperContent`; the others keep their indicators.
 
 ## Motion
 

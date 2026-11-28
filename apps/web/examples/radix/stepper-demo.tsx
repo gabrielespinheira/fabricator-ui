@@ -28,7 +28,7 @@ export function StepperDemo() {
         {STEPS.map((item, index) => (
           <StepperItem key={item.title} step={index + 1}>
             <StepperIndicator />
-            <StepperContent className="max-sm:hidden">
+            <StepperContent>
               <StepperTitle>{item.title}</StepperTitle>
               <StepperDescription>{item.description}</StepperDescription>
             </StepperContent>
