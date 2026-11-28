@@ -4,7 +4,7 @@
   "description": "Fabricator Icons as SVG files, a sprite, JSON data and SVG strings, plus a PNG exporter for desktop apps.",
   "license": "MIT",
   "type": "module",
-  "homepage": "https://fabricator-ui.vercel.app/icons",
+  "homepage": "https://fabricator.sharphaw.com/icons",
   "repository": {
     "type": "git",
     "url": "https://github.com/gabrielespinheira/fabricator-ui",

@@ -50,7 +50,7 @@ export function getComponentSections(components: ExplorerComponent[]) {
   })
 }
 
-const SITE_URL = "https://fabricator-ui.vercel.app"
+const SITE_URL = "https://fabricator.sharphaw.com"
 
 /** What adds a component to a React Native project. */
 export function getComponentInstallCommand(slug: string) {

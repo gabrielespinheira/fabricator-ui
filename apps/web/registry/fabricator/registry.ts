@@ -59,7 +59,7 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/bot-face",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/bot-face",
       },
     },
   },
@@ -89,7 +89,7 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/foundations/density",
+        docs: "https://fabricator.sharphaw.com/docs/foundations/density",
       },
     },
   },
@@ -161,9 +161,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/file-tree",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/file-tree",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/file-tree#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/file-tree#examples",
       },
     },
   },
@@ -182,9 +182,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/file-upload",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/file-upload",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/file-upload#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/file-upload#examples",
       },
     },
   },
@@ -205,9 +205,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/chat-input",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/chat-input",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/chat-input#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/chat-input#examples",
       },
     },
   },
@@ -225,9 +225,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/video-player",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/video-player",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/video-player#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/video-player#examples",
       },
     },
   },
@@ -246,9 +246,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/audio-player",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/audio-player",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/audio-player#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/audio-player#examples",
       },
     },
   },
@@ -265,9 +265,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/image-compare",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/image-compare",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/image-compare#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/image-compare#examples",
       },
     },
   },
@@ -285,9 +285,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/rating",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/rating",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/rating#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/rating#examples",
       },
     },
   },
@@ -306,9 +306,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/folder",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/folder",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/folder#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/folder#examples",
       },
     },
   },
@@ -327,9 +327,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/hold-button",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/hold-button",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/hold-button#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/hold-button#examples",
       },
     },
   },
@@ -347,9 +347,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/slide-to-confirm",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/slide-to-confirm",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/slide-to-confirm#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/slide-to-confirm#examples",
       },
     },
   },
@@ -367,9 +367,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/stepper",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/stepper",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/stepper#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/stepper#examples",
       },
     },
   },
@@ -388,9 +388,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/morph-island",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/morph-island",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/morph-island#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/morph-island#examples",
       },
     },
   },
@@ -408,9 +408,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/password-strength",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/password-strength",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/password-strength#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/password-strength#examples",
       },
     },
   },
@@ -428,9 +428,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/segmented-meter",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/segmented-meter",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/segmented-meter#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/segmented-meter#examples",
       },
     },
   },
@@ -449,9 +449,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/delta",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/delta",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/delta#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/delta#examples",
       },
     },
   },
@@ -467,9 +467,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/bottom-nav",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/bottom-nav",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/bottom-nav#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/bottom-nav#examples",
       },
     },
   },
@@ -487,9 +487,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/text-motion",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/text-motion",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/text-motion#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/text-motion#examples",
       },
     },
   },
@@ -507,9 +507,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/blueprint",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/blueprint",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/blueprint#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/blueprint#examples",
       },
     },
   },
@@ -527,9 +527,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/preview-rail",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/preview-rail",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/preview-rail#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/preview-rail#examples",
       },
     },
   },
@@ -546,9 +546,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/model-picker",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/model-picker",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/model-picker#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/model-picker#examples",
       },
     },
   },
@@ -567,9 +567,9 @@ export const fabricatorItems = [
       // implementation, and the build adds Base UI's packages to it.
       implementation: { radix: "base" },
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/number-field",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/number-field",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/number-field#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/number-field#examples",
       },
     },
   },
@@ -598,9 +598,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/date-picker",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/date-picker",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/date-picker#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/date-picker#examples",
       },
     },
   },
@@ -620,9 +620,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/multi-select",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/multi-select",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/multi-select#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/multi-select#examples",
       },
     },
   },
@@ -669,9 +669,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/data-table",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/data-table",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/data-table#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/data-table#examples",
       },
     },
   },
@@ -849,9 +849,9 @@ export const fabricatorItems = [
         aria: ["sonner"],
       },
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/event-calendar",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/event-calendar",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/event-calendar#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/event-calendar#examples",
       },
     },
   },
@@ -904,9 +904,9 @@ export const fabricatorItems = [
         aria: ["sonner"],
       },
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/canvas",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/canvas",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/canvas#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/canvas#examples",
       },
     },
   },
@@ -959,9 +959,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/area-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/area-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/area-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/area-chart#examples",
       },
     },
   },
@@ -983,9 +983,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/line-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/line-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/line-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/line-chart#examples",
       },
     },
   },
@@ -1005,9 +1005,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/bar-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/bar-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/bar-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/bar-chart#examples",
       },
     },
   },
@@ -1030,9 +1030,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/pie-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/pie-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/pie-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/pie-chart#examples",
       },
     },
   },
@@ -1054,9 +1054,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/donut-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/donut-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/donut-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/donut-chart#examples",
       },
     },
   },
@@ -1077,9 +1077,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/composition-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/composition-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/composition-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/composition-chart#examples",
       },
     },
   },
@@ -1098,9 +1098,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/candlestick-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/candlestick-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/candlestick-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/candlestick-chart#examples",
       },
     },
   },
@@ -1122,9 +1122,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/bump-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/bump-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/bump-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/bump-chart#examples",
       },
     },
   },
@@ -1146,9 +1146,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/treemap",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/treemap",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/treemap#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/treemap#examples",
       },
     },
   },
@@ -1167,9 +1167,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/funnel-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/funnel-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/funnel-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/funnel-chart#examples",
       },
     },
   },
@@ -1188,9 +1188,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/sankey-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/sankey-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/sankey-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/sankey-chart#examples",
       },
     },
   },
@@ -1212,9 +1212,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/heat-calendar",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/heat-calendar",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/heat-calendar#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/heat-calendar#examples",
       },
     },
   },
@@ -1235,9 +1235,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/status-bar",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/status-bar",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/status-bar#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/status-bar#examples",
       },
     },
   },
@@ -1259,9 +1259,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/radial-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/radial-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/radial-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/radial-chart#examples",
       },
     },
   },
@@ -1280,9 +1280,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/radar-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/radar-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/radar-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/radar-chart#examples",
       },
     },
   },
@@ -1304,9 +1304,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/time-input",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/time-input",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/time-input#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/time-input#examples",
       },
     },
   },
@@ -1329,9 +1329,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/syntax-highlight",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/syntax-highlight",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/syntax-highlight#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/syntax-highlight#examples",
       },
     },
   },
@@ -1351,9 +1351,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/markdown",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/markdown",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/markdown#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/markdown#examples",
       },
     },
   },
@@ -1381,9 +1381,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/editor",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/editor",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/editor#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/editor#examples",
       },
     },
   },
@@ -1411,9 +1411,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/color-picker",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/color-picker",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/color-picker#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/color-picker#examples",
       },
     },
   },
@@ -1562,9 +1562,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/app-shell",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/app-shell",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/app-shell#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/app-shell#examples",
       },
     },
   },
@@ -1590,9 +1590,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/tab-strip",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/tab-strip",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/tab-strip#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/tab-strip#examples",
       },
     },
   },
@@ -1618,9 +1618,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/app-nav",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/app-nav",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/app-nav#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/app-nav#examples",
       },
     },
   },
@@ -1644,9 +1644,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/workspace-switcher",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/workspace-switcher",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/workspace-switcher#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/workspace-switcher#examples",
       },
     },
   },
@@ -1667,9 +1667,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/user-menu",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/user-menu",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/user-menu#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/user-menu#examples",
       },
     },
   },

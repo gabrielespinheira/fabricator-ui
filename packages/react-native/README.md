@@ -6,4 +6,4 @@ In an Expo SDK 58 app, use `fabricator-ui init --distribution package` to instal
 import { Button } from "@fabricator-ui/react-native/button"
 ```
 
-The preview includes Badge, Button, Card, Checkbox, Dialog, Dropdown Menu, Input, Label, Select, Switch, Tabs and Textarea. Package components are generated from the same React Native registry that serves copy-in installs. Update the package in your Expo app workspace. Use [copy-in](https://fabricator-ui.vercel.app/docs/installation/install-methods) to edit component source or use the broader native catalog.
+The preview includes Badge, Button, Card, Checkbox, Dialog, Dropdown Menu, Input, Label, Select, Switch, Tabs and Textarea. Package components are generated from the same React Native registry that serves copy-in installs. Update the package in your Expo app workspace. Use [copy-in](https://fabricator.sharphaw.com/docs/installation/install-methods) to edit component source or use the broader native catalog.

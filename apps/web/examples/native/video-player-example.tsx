@@ -4,7 +4,7 @@ import { Example, ExampleWrapper } from "@/examples/native/example"
 import { Text } from "@/registry/native/ui/text"
 import { VideoPlayer } from "@/registry/native/ui/video-player"
 
-const MEDIA = "https://fabricator-ui.vercel.app/media"
+const MEDIA = "https://fabricator.sharphaw.com/media"
 
 const TRACKS = [
   {
@@ -25,8 +25,8 @@ function VideoPlayerExample() {
     <ExampleWrapper fit>
       <Example title="Default, with chapters and captions">
         <VideoPlayer
-          src="https://fabricator-ui.vercel.app/media/sintel-trailer.mp4"
-          poster="https://fabricator-ui.vercel.app/media/sintel-trailer.jpg"
+          src="https://fabricator.sharphaw.com/media/sintel-trailer.mp4"
+          poster="https://fabricator.sharphaw.com/media/sintel-trailer.jpg"
           title="Sintel, trailer"
           chapters={[
             { start: 0, title: "The mountains" },
@@ -37,12 +37,12 @@ function VideoPlayerExample() {
           ]}
           tracks={[
             {
-              src: "https://fabricator-ui.vercel.app/media/sintel-trailer.en.vtt",
+              src: "https://fabricator.sharphaw.com/media/sintel-trailer.en.vtt",
               srcLang: "en",
               label: "English",
             },
             {
-              src: "https://fabricator-ui.vercel.app/media/sintel-trailer.pt.vtt",
+              src: "https://fabricator.sharphaw.com/media/sintel-trailer.pt.vtt",
               srcLang: "pt-BR",
               label: "Português",
             },

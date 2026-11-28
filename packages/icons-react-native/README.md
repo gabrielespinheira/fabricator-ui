@@ -1,6 +1,6 @@
 # @fabricator-ui/icons-react-native
 
-The [Fabricator UI](https://fabricator-ui.vercel.app) icon library for React Native and Expo, with rounded Outline, Fill and Duotone icons, brand marks and file icons drawn with `react-native-svg`. Browse the [Fabricator catalog](https://fabricator-ui.vercel.app/icons).
+The [Fabricator UI](https://fabricator.sharphaw.com) icon library for React Native and Expo, with rounded Outline, Fill and Duotone icons, brand marks and file icons drawn with `react-native-svg`. Browse the [Fabricator catalog](https://fabricator.sharphaw.com/icons).
 
 ```sh
 npx expo install @fabricator-ui/icons-react-native react-native-svg

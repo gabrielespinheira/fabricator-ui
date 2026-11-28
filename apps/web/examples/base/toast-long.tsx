@@ -37,7 +37,7 @@ export function ToastLong() {
           toast.add({
             title: "Link copied",
             description:
-              "https://fabricator-ui.vercel.app/docs/components/base/toast#truncation?ref=onboarding-email-november",
+              "https://fabricator.sharphaw.com/docs/components/base/toast#truncation?ref=onboarding-email-november",
           })
         }
       >

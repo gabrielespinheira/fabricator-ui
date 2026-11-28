@@ -1,6 +1,6 @@
 # @fabricator-ui/icons
 
-The [Fabricator UI](https://fabricator-ui.vercel.app) icon library for React, with rounded Outline, Fill, Duotone and Animated icons, plus brand marks and file icons. Browse the [Fabricator catalog](https://fabricator-ui.vercel.app/icons).
+The [Fabricator UI](https://fabricator.sharphaw.com) icon library for React, with rounded Outline, Fill, Duotone and Animated icons, plus brand marks and file icons. Browse the [Fabricator catalog](https://fabricator.sharphaw.com/icons).
 
 ```sh
 npm install @fabricator-ui/icons

@@ -7,7 +7,7 @@ const LLMS = fs.readFileSync(
   path.join(process.cwd(), "public/llms.txt"),
   "utf8"
 )
-const DOCS_LINK = /https:\/\/fabricator-ui\.vercel\.app\/docs(\/[^)\s]*)?\.md/g
+const DOCS_LINK = /https:\/\/fabricator\.sharphaw\.com\/docs(\/[^)\s]*)?\.md/g
 
 const linked = new Set(
   [...LLMS.matchAll(DOCS_LINK)].map(([, page]) => page?.slice(1) ?? "")

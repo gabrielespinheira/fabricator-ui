@@ -62,7 +62,7 @@ describe("getWorkspaceChecks", () => {
 })
 
 describe("adaptItemForProject", () => {
-  const shell = "https://fabricator-ui.vercel.app/init/app-shell?variant=inset"
+  const shell = "https://fabricator.sharphaw.com/init/app-shell?variant=inset"
 
   it("asks for the native file in a React Native project", () => {
     expect(adaptItemForProject(shell, true)).toBe(`${shell}&platform=native`)
@@ -104,7 +104,7 @@ describe("upgrade", () => {
 })
 
 const INIT_URL =
-  "https://fabricator-ui.vercel.app/init?base=base&preset=fabricator&template=next"
+  "https://fabricator.sharphaw.com/init?base=base&preset=fabricator&template=next"
 
 describe("buildInitArgs", () => {
   it("puts the init URL first, rewrites components and forwards flags", () => {
@@ -357,7 +357,7 @@ describe("docs helpers", () => {
 })
 
 describe("doctor", () => {
-  const baseUrl = "https://fabricator-ui.vercel.app"
+  const baseUrl = "https://fabricator.sharphaw.com"
   const healthy = {
     style: "base-nova",
     tailwind: { config: "", css: "app/globals.css" },

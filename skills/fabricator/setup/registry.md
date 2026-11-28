@@ -33,22 +33,22 @@ project's `style` field.
 ## The `@fabricator` Registry
 
 Fabricator UI is served as the `@fabricator` registry from
-`https://fabricator-ui.vercel.app/r`. `npx fabricator-ui@latest init` writes it to
+`https://fabricator.sharphaw.com/r`. `npx fabricator-ui@latest init` writes it to
 `components.json`; `add`, `apply`, and `mcp init` add it if it is missing.
 
 ```json
 {
-  "$schema": "https://fabricator-ui.vercel.app/schema.json",
+  "$schema": "https://fabricator.sharphaw.com/schema.json",
   "style": "base-nova",
   "registries": {
-    "@fabricator": "https://fabricator-ui.vercel.app/r/fabricator/{style}/{name}.json"
+    "@fabricator": "https://fabricator.sharphaw.com/r/fabricator/{style}/{name}.json"
   }
 }
 ```
 
 With this config, `npx fabricator-ui@latest add button` installs
 `@fabricator/button` from
-`https://fabricator-ui.vercel.app/r/fabricator/base-nova/button.json`.
+`https://fabricator.sharphaw.com/r/fabricator/base-nova/button.json`.
 
 Rules:
 
@@ -65,12 +65,12 @@ Rules:
 ## The Registry URL
 
 `components.json` points `@fabricator` at one URL template:
-`https://fabricator-ui.vercel.app/r/fabricator/{style}/{name}.json`. Components
+`https://fabricator.sharphaw.com/r/fabricator/{style}/{name}.json`. Components
 are compiled in the Fabricator design for the base in `style` (`base`, `radix`
 or `aria`); colours, radius and fonts come from the project's theme.
 
 Projects set up with the retired blend-mode URL
-(`https://fabricator-ui.vercel.app/r/{style}/{name}.json`) are redirected to the
+(`https://fabricator.sharphaw.com/r/{style}/{name}.json`) are redirected to the
 same items. `npx fabricator-ui@latest doctor` flags it; replace it with the URL
 above.
 
@@ -82,7 +82,7 @@ ones with auth headers:
 ```json
 {
   "registries": {
-    "@fabricator": "https://fabricator-ui.vercel.app/r/fabricator/{style}/{name}.json",
+    "@fabricator": "https://fabricator.sharphaw.com/r/fabricator/{style}/{name}.json",
     "@acme": "https://registry.acme.com/{name}.json",
     "@internal": {
       "url": "https://internal.company.com/{name}.json",
@@ -112,17 +112,17 @@ in [the merge workflow](./cli.md#updating-components)).
 When reasoning about an item string passed to `add`, `view`, or `docs`,
 classify it first.
 
-| Address                             | Scheme    | Meaning                                                           |
-| ----------------------------------- | --------- | ----------------------------------------------------------------- |
-| `button`                            | bare      | `@fabricator/button` (the Fabricator CLI rewrites bare names).    |
-| `button` with `--upstream`          | upstream  | The upstream registry item named `button`.                        |
-| `@fabricator/button`                | namespace | Item `button` from `@fabricator`.                                 |
-| `@acme/button`                      | namespace | Item `button` from configured registry `@acme`.                   |
-| `@acme/ui/button`                   | namespace | Item `ui/button` from configured registry `@acme`.                |
-| `https://example.com/r/button.json` | url       | Built registry item JSON at that URL.                             |
-| `./button.json`                     | file      | Built registry item JSON on disk.                                 |
-| `acme/ui/button`                    | github    | Item `button` from the public GitHub repo `acme/ui`.              |
-| `acme/ui/forms/login#main`          | github    | Item `forms/login` from GitHub repo `acme/ui` at ref `main`.      |
+| Address                             | Scheme    | Meaning                                                        |
+| ----------------------------------- | --------- | -------------------------------------------------------------- |
+| `button`                            | bare      | `@fabricator/button` (the Fabricator CLI rewrites bare names). |
+| `button` with `--upstream`          | upstream  | The upstream registry item named `button`.                     |
+| `@fabricator/button`                | namespace | Item `button` from `@fabricator`.                              |
+| `@acme/button`                      | namespace | Item `button` from configured registry `@acme`.                |
+| `@acme/ui/button`                   | namespace | Item `ui/button` from configured registry `@acme`.             |
+| `https://example.com/r/button.json` | url       | Built registry item JSON at that URL.                          |
+| `./button.json`                     | file      | Built registry item JSON on disk.                              |
+| `acme/ui/button`                    | github    | Item `button` from the public GitHub repo `acme/ui`.           |
+| `acme/ui/forms/login#main`          | github    | Item `forms/login` from GitHub repo `acme/ui` at ref `main`.   |
 
 For namespace and GitHub addresses, slashful item names are allowed and are
 item names, not file paths. Addresses ending in `.json` keep file-address

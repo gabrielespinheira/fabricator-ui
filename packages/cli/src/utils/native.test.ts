@@ -117,7 +117,7 @@ describe("buildMetroConfig", () => {
 describe("buildNativeComponentsJson", () => {
   const config = buildNativeComponentsJson(
     "src/global.css",
-    "https://fabricator-ui.vercel.app"
+    "https://fabricator.sharphaw.com"
   )
 
   it("keeps a valid upstream style id that leaves asChild alone", () => {

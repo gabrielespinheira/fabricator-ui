@@ -4,7 +4,7 @@
   "description": "Fabricator UI's rounded icon library for React, with Outline, Fill, Duotone and Animated icons, brand marks and file icons.",
   "license": "MIT",
   "type": "module",
-  "homepage": "https://fabricator-ui.vercel.app/icons",
+  "homepage": "https://fabricator.sharphaw.com/icons",
   "repository": {
     "type": "git",
     "url": "https://github.com/gabrielespinheira/fabricator-ui",

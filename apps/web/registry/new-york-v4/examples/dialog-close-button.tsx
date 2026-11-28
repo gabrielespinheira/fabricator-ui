@@ -32,7 +32,7 @@ export default function DialogCloseButton() {
             </Label>
             <Input
               id="link"
-              defaultValue="https://fabricator-ui.vercel.app/docs/installation"
+              defaultValue="https://fabricator.sharphaw.com/docs/installation"
               readOnly
             />
           </div>

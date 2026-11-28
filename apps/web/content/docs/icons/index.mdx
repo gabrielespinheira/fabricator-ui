@@ -22,7 +22,7 @@ Set the gallery preview to 14, 16, 18, 20, 24, 32 or 48 px. The stroke slider pr
 A new project uses Fabricator Icons: `init` and the [Get started](/create) page install this package, and every component you add imports from it. To keep Lucide or use another pack, pick it in the Icons setting on Get started, which adds it to the command:
 
 ```bash
-npx fabricator-ui@latest init -p "https://fabricator-ui.vercel.app/init?iconLibrary=lucide"
+npx fabricator-ui@latest init -p "https://fabricator.sharphaw.com/init?iconLibrary=lucide"
 ```
 
 An existing project keeps the icons it has. To move one over, set its registry entry in `components.json`, then add its components again with `--overwrite`:
@@ -31,7 +31,7 @@ An existing project keeps the icons it has. To move one over, set its registry e
 {
   "registries": {
     "@fabricator": {
-      "url": "https://fabricator-ui.vercel.app/r/fabricator/{style}/{name}.json",
+      "url": "https://fabricator.sharphaw.com/r/fabricator/{style}/{name}.json",
       "params": { "icons": "fabricator" }
     }
   }

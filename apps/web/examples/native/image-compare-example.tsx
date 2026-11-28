@@ -6,7 +6,7 @@ import { Button } from "@/registry/native/ui/button"
 import { ImageCompare } from "@/registry/native/ui/image-compare"
 import { Text } from "@/registry/native/ui/text"
 
-const MEDIA = "https://fabricator-ui.vercel.app/media"
+const MEDIA = "https://fabricator.sharphaw.com/media"
 const BEFORE = `${MEDIA}/image-compare-before.webp`
 const AFTER = `${MEDIA}/image-compare-after.webp`
 const BEFORE_ALT =
@@ -25,8 +25,8 @@ function ImageCompareExample() {
     <ExampleWrapper fit>
       <Example title="Default">
         <ImageCompare
-          beforeSrc="https://fabricator-ui.vercel.app/media/image-compare-before.webp"
-          afterSrc="https://fabricator-ui.vercel.app/media/image-compare-after.webp"
+          beforeSrc="https://fabricator.sharphaw.com/media/image-compare-before.webp"
+          afterSrc="https://fabricator.sharphaw.com/media/image-compare-after.webp"
           beforeAlt="A fishing village on a rocky coast at sunset, straight from the camera"
           afterAlt="The same village after a warm colour grade"
           className="w-full"

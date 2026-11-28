@@ -137,7 +137,7 @@ const VOICE_PEAKS = [
   0.61, 0.19, 0.04, 0,
 ]
 
-const VOICE_SRC = "https://fabricator-ui.vercel.app/media/sintel-trailer.m4a"
+const VOICE_SRC = "https://fabricator.sharphaw.com/media/sintel-trailer.m4a"
 
 type Extra = Omit<Partial<ChatMessage>, "id" | "senderId" | "sentAt" | "body">
 

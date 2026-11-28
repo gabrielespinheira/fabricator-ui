@@ -50,7 +50,7 @@ describe("the React Native example's details panel", () => {
 
   it("links to the component's React Native docs", () => {
     expect(getComponentDocsUrl("dropdown-menu")).toBe(
-      "https://fabricator-ui.vercel.app/docs/components/native/dropdown-menu"
+      "https://fabricator.sharphaw.com/docs/components/native/dropdown-menu"
     )
   })
 })

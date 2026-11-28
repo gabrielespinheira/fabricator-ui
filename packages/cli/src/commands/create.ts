@@ -37,7 +37,7 @@ async function create(name: string | undefined, options: CreateOptions) {
   if (canAsk) {
     intro("Fabricator UI")
     log.info(
-      "Prefer to see it first? https://fabricator-ui.vercel.app/create writes this command for you."
+      "Prefer to see it first? https://fabricator.sharphaw.com/create writes this command for you."
     )
   }
   const setup = canAsk

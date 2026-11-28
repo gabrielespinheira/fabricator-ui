@@ -4,7 +4,7 @@ import { Example, ExampleWrapper } from "@/examples/native/example"
 import { AudioPlayer } from "@/registry/native/ui/audio-player"
 import { Text } from "@/registry/native/ui/text"
 
-const MEDIA = "https://fabricator-ui.vercel.app/media"
+const MEDIA = "https://fabricator.sharphaw.com/media"
 
 // The trailer's loudness, worked out once from the file with getAudioPeaks.
 const PEAKS = [

@@ -33,7 +33,7 @@ export function SonnerLong() {
         onClick={() =>
           toast("Link copied", {
             description:
-              "https://fabricator-ui.vercel.app/docs/components/radix/sonner#truncation?ref=onboarding-email-november",
+              "https://fabricator.sharphaw.com/docs/components/radix/sonner#truncation?ref=onboarding-email-november",
           })
         }
       >

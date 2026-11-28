@@ -31,7 +31,7 @@ Write here. Select text to **format** it, or type Markdown: \`# \` for a heading
 
 ## Inline formatting
 
-Text can be **bold**, *italic*, ***both***, ~~struck through~~ or \`inline code\`, and links go to the [changelog](https://fabricator-ui.vercel.app/docs/changelog).
+Text can be **bold**, *italic*, ***both***, ~~struck through~~ or \`inline code\`, and links go to the [changelog](https://fabricator.sharphaw.com/docs/changelog).
 
 ## Lists
 

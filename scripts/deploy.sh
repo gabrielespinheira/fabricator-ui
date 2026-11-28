@@ -48,7 +48,7 @@ fi
 
 # Inlined into pages and metadata at build time. The only Vercel variable is
 # NEXT_PUBLIC_POSTHOG_KEY, which `vercel pull` below brings into the build.
-export NEXT_PUBLIC_APP_URL="${NEXT_PUBLIC_APP_URL:-https://fabricator-ui.vercel.app}"
+export NEXT_PUBLIC_APP_URL="${NEXT_PUBLIC_APP_URL:-https://fabricator.sharphaw.com}"
 export NEXT_PUBLIC_V0_URL="${NEXT_PUBLIC_V0_URL:-https://v0.dev}"
 
 [ -f .vercel/project.json ] || vercel link --yes --project fabricator-ui --scope sharphaw

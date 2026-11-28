@@ -37,7 +37,7 @@ export function getNativeHiddenOptions({
     : NATIVE_HIDDEN_OPTIONS
 }
 
-const SITE_URL = "https://fabricator-ui.vercel.app"
+const SITE_URL = "https://fabricator.sharphaw.com"
 
 const WEBSITE_DEFAULTS: ShellOptions = {
   variant: "inset",

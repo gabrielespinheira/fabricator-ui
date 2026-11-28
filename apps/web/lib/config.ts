@@ -1,7 +1,7 @@
 import cliPackage from "../../../packages/cli/package.json"
 
 const siteUrl = (
-  process.env.NEXT_PUBLIC_APP_URL || "https://fabricator-ui.vercel.app"
+  process.env.NEXT_PUBLIC_APP_URL || "https://fabricator.sharphaw.com"
 ).replace(/\/$/, "")
 
 export const siteConfig = {

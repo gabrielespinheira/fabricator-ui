@@ -414,7 +414,7 @@ function assertIconPack(appDir: string, pack: "fabricator" | "lucide") {
 function assertInitSchema(appDir: string) {
   const config = readJson(path.join(appDir, "components.json"))
   assert(
-    config.$schema === "https://fabricator-ui.vercel.app/schema.json",
+    config.$schema === "https://fabricator.sharphaw.com/schema.json",
     `components.json $schema is ${config.$schema}`
   )
 }

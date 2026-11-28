@@ -26,7 +26,7 @@ import {
   type ProjectSetup,
 } from "./setup"
 
-const SITE_URL = "https://fabricator-ui.vercel.app"
+const SITE_URL = "https://fabricator.sharphaw.com"
 
 function prerequisitesStep(setup: ProjectSetup) {
   const needed = getPrerequisites(setup).map(

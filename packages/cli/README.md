@@ -1,6 +1,6 @@
 # fabricator-ui
 
-The command-line tool for [Fabricator UI](https://fabricator-ui.vercel.app), an open-source React component library. Components are copied into your project as source code, so you own them.
+The command-line tool for [Fabricator UI](https://fabricator.sharphaw.com), an open-source React component library. Components are copied into your project as source code, so you own them.
 
 ## Usage
 
@@ -44,7 +44,7 @@ npx fabricator-ui@latest create my-app -t expo --yes
 npx fabricator-ui@latest create my-app --mobile --dry-run
 ```
 
-The setup page at https://fabricator-ui.vercel.app/create writes this command for you. If a step fails, run the same command again to pick up where it stopped.
+The setup page at https://fabricator.sharphaw.com/create writes this command for you. If a step fails, run the same command again to pick up where it stopped.
 
 ### `apps add`, `agents add`, `upgrade`
 
@@ -130,14 +130,14 @@ Prints information about your project.
 
 ## Options
 
-| Option / variable         | Description                                                                                              |
-| ------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `--verbose`               | Print the underlying commands as they run                                                                |
-| `FABRICATOR_REGISTRY_URL` | Registry host to use instead of `https://fabricator-ui.vercel.app` (for example `http://localhost:4000`) |
+| Option / variable         | Description                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `--verbose`               | Print the underlying commands as they run                                                               |
+| `FABRICATOR_REGISTRY_URL` | Registry host to use instead of `https://fabricator.sharphaw.com` (for example `http://localhost:4000`) |
 
 ## How it works
 
-The CLI is built on the official shadcn CLI, pinned to a tested version. It builds the Fabricator init URL and registry addresses, and delegates resolution and installation. Your `components.json` stays compatible with the shadcn toolchain; see [Registry](https://fabricator-ui.vercel.app/docs/registry) for using it directly.
+The CLI is built on the official shadcn CLI, pinned to a tested version. It builds the Fabricator init URL and registry addresses, and delegates resolution and installation. Your `components.json` stays compatible with the shadcn toolchain; see [Registry](https://fabricator.sharphaw.com/docs/registry) for using it directly.
 
 ## Acknowledgements
 

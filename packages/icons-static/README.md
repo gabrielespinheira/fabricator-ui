@@ -1,6 +1,6 @@
 # @fabricator-ui/icons-static
 
-The [Fabricator UI](https://fabricator-ui.vercel.app) icon library as standalone SVGs, sprites, JSON data and SVG strings, with a PNG exporter for desktop trays and menus. Browse the [Fabricator catalog](https://fabricator-ui.vercel.app/icons).
+The [Fabricator UI](https://fabricator.sharphaw.com) icon library as standalone SVGs, sprites, JSON data and SVG strings, with a PNG exporter for desktop trays and menus. Browse the [Fabricator catalog](https://fabricator.sharphaw.com/icons).
 
 ```sh
 npm install @fabricator-ui/icons-static

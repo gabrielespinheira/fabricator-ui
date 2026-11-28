@@ -116,7 +116,7 @@ describe("getAgentPrompt", () => {
 
   it("adds a theme toggle from the framework's guide, as markdown", () => {
     expect(prompt()).toContain(
-      "https://fabricator-ui.vercel.app/docs/dark-mode/next.md"
+      "https://fabricator.sharphaw.com/docs/dark-mode/next.md"
     )
     expect(prompt({ framework: "vite" })).toContain("/docs/dark-mode/vite.md")
     expect(prompt({ project: "existing" })).toContain("/docs/dark-mode.md")
@@ -164,7 +164,7 @@ describe("getAgentPrompt", () => {
   })
 
   it("points at the docs for agents", () => {
-    expect(prompt()).toContain("https://fabricator-ui.vercel.app/llms.txt")
+    expect(prompt()).toContain("https://fabricator.sharphaw.com/llms.txt")
   })
 
   it("numbers its steps in order, whichever ones apply", () => {

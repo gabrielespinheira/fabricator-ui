@@ -82,7 +82,7 @@ function UserMenuExample() {
             <UserMenu
               user={{
                 ...USER,
-                avatarUrl: "https://fabricator-ui.vercel.app/avatars/01.png",
+                avatarUrl: "https://fabricator.sharphaw.com/avatars/01.png",
               }}
             />
           </View>

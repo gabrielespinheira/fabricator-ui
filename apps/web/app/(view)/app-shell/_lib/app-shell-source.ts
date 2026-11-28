@@ -820,7 +820,7 @@ export function buildAppShellItem(
   const source = buildAppShellSource(options, target)
   const root = target.framework && buildAppShellRoot(target.framework)
   return {
-    $schema: "https://fabricator-ui.vercel.app/schema/registry-item.json",
+    $schema: "https://fabricator.sharphaw.com/schema/registry-item.json",
     name: "app-shell-layout",
     type: "registry:block" as const,
     title: "App Shell layout",

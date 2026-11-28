@@ -17,7 +17,7 @@ export function TextMotionScramble() {
         </p>
         <p className="text-sm text-muted-foreground">
           <TextMotion effect={["fade", "scramble"]} by="word">
-            Live on fabricator-ui.vercel.app
+            Live on fabricator.sharphaw.com
           </TextMotion>
         </p>
       </div>

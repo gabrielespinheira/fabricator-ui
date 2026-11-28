@@ -90,7 +90,7 @@ export function buildNativeComponentsJson(
   baseUrl: string
 ): ComponentsJson {
   return {
-    $schema: "https://fabricator-ui.vercel.app/schema.json",
+    $schema: "https://fabricator.sharphaw.com/schema.json",
     // A valid upstream style id: the React Native source comes from the
     // registry URL, never from this field. Not base-*: for those, shadcn rewrites
     // `asChild` to Base UI's `render` at install, and the native primitives only

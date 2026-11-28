@@ -2,7 +2,7 @@ import { Markdown } from "@/styles/base-fabricator/ui/markdown"
 
 const notes = `## Release notes
 
-Fabricator **0.6** brings a *Markdown* preview and an editor that writes it back. Read the [changelog](https://fabricator-ui.vercel.app/docs/changelog) for the rest.
+Fabricator **0.6** brings a *Markdown* preview and an editor that writes it back. Read the [changelog](https://fabricator.sharphaw.com/docs/changelog) for the rest.
 
 - Headings, lists and \`inline code\`
 - Tables and task lists

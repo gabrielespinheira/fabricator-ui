@@ -31,7 +31,7 @@ const SAMPLE: SpikeBlock[] = [
       { start: 38, end: 44, italic: true },
       { start: 46, end: 52, strike: true },
       { start: 54, end: 58, code: true },
-      { start: 65, end: 69, link: "https://fabricator-ui.vercel.app" },
+      { start: 65, end: 69, link: "https://fabricator.sharphaw.com" },
     ],
   },
   { kind: "heading", level: 2, text: "What changed" },

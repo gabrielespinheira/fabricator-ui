@@ -25,7 +25,7 @@ import {
 } from "./ui-icons"
 import { OUTLINE_ROOT_ATTRIBUTES } from "./validate"
 
-const SITE = "https://fabricator-ui.vercel.app/icons"
+const SITE = "https://fabricator.sharphaw.com/icons"
 
 const PREVIEW_STYLE = "background-color: #fff; border-radius: 2px"
 

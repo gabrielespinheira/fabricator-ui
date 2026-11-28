@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Fabricator UI is an open-source component library for React web, React Native and desktop. People install copy-in source through the CLI; React items stay fully compatible with shadcn/ui. This repo holds the registry, the `fabricator-ui` CLI, Fabricator Icons and the website (fabricator-ui.vercel.app) that documents and serves the registry. These rules bind every agent and contributor. `CLAUDE.md` imports this file. When a convention changes, update the doc that owns it in the same change.
+Fabricator UI is an open-source component library for React web, React Native and desktop. People install copy-in source through the CLI; React items stay fully compatible with shadcn/ui. This repo holds the registry, the `fabricator-ui` CLI, Fabricator Icons and the website (fabricator.sharphaw.com) that documents and serves the registry. These rules bind every agent and contributor. `CLAUDE.md` imports this file. When a convention changes, update the doc that owns it in the same change.
 
 ## Read before you work
 
