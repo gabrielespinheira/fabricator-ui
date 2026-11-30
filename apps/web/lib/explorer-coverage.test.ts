@@ -82,7 +82,7 @@ describe("cross-platform explorer coverage", () => {
     }
   )
   it.each(["base", "radix", "aria", "native"])(
-    "keeps the %s component taxonomy and gives App Shell its own docs group",
+    "uses the same %s component groups in the docs and the demos",
     (base) => {
       const names = readdirSync(
         new URL(`../content/docs/components/${base}/`, import.meta.url)
@@ -119,25 +119,19 @@ describe("cross-platform explorer coverage", () => {
           "user-menu",
         ].map((name) => `/docs/components/${base}/${name}`)
       )
-      const shellPages = new Set([
-        appShell?.href,
-        ...(appShell?.children?.map((item) => item.href) ?? []),
-      ])
       const standardGroups = groups?.filter((item) => item !== appShell)
       expect(standardGroups?.map((item) => item.label)).toEqual(
         COMPONENT_GROUPS
       )
       expect(
-        standardGroups?.map((group) => ({
+        groups?.map((group) => ({
           id: group.id,
-          pages: group.children?.map((item) => item.href),
+          pages: group.children?.map((item) => item.id),
         }))
       ).toEqual(
         exampleGroups[1]?.items.map((item) => ({
           id: item.id,
-          pages: item.children
-            ?.map((child) => `/docs/components/${base}/${child.id}`)
-            .filter((url) => !shellPages.has(url)),
+          pages: item.children?.map((child) => child.id),
         }))
       )
       for (const name of names)

@@ -2,6 +2,7 @@
 // (lib/component-explorer), with the library's icons. The app adds what only it
 // has: its native Icons screen.
 import {
+  AppWindowIcon,
   BoxesIcon,
   BoxIcon,
   ChartColumnIcon,
@@ -15,7 +16,6 @@ import {
 } from "@fabricator-ui/icons-react-native"
 
 import { getExplorerNavGroups } from "@/lib/component-explorer"
-import type { ComponentGroup } from "@/lib/component-groups"
 import type { AppNavGroup, AppNavIcon } from "@/registry/native/ui/app-nav"
 
 import {
@@ -34,13 +34,11 @@ export const USER = { name: "Gabs Fabricator", email: "gabs@fabricator.dev" }
 
 export const EXPLORER_COMPONENTS = getExplorerComponents(getExplorerDemoNames())
 
-const EXPLORER_ICONS: {
-  overview: AppNavIcon
-  groups: Partial<Record<ComponentGroup, AppNavIcon>>
-} = {
+const EXPLORER_ICONS = {
   overview: HomeIcon,
   groups: {
     Basics: BoxIcon,
+    "App Shell": AppWindowIcon,
     Forms: TextCursorInputIcon,
     Overlays: LayersIcon,
     Structure: PanelLeftIcon,
@@ -60,14 +58,12 @@ export function getNavGroups({
   reorderable,
 }: {
   reorderable: boolean
-}): AppNavGroup[] {
-  return getExplorerNavGroups(EXPLORER_COMPONENTS, EXPLORER_ICONS, {
+}): [AppNavGroup, AppNavGroup] {
+  return getExplorerNavGroups<AppNavIcon>(EXPLORER_COMPONENTS, EXPLORER_ICONS, {
     reorderable,
     pages: APP_PAGES,
   })
 }
 
 /** The component groups' rows, each holding its components. */
-export const GROUP_ROWS = getNavGroups({ reorderable: false }).flatMap(
-  (group) => group.items.filter((item) => item.children)
-)
+export const GROUP_ROWS = getNavGroups({ reorderable: false })[1].items

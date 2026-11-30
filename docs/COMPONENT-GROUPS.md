@@ -2,7 +2,7 @@
 
 Every component belongs to exactly one of eight groups. The groups order the desktop explorer, React Native demo, and most entries in the docs sidebar. The source of truth is `apps/web/lib/component-groups.ts`; the decision behind them is in [`plans/component-groups.md`](plans/component-groups.md), and Charts in [`plans/charts.md`](plans/charts.md).
 
-The docs sidebar lists collapsible category rows under Components. App Shell follows Basics. Its row links to the wrapper's overview and expands to show Sidebar, App Nav, Tab Strip, Workspace Switcher, User Menu, and the shared references for the wrapper's exports. `apps/web/lib/docs-explorer.ts` sets the sidebar and pagination order.
+The docs and demo sidebars use the same section order from `apps/web/lib/component-explorer.ts`. App Shell follows Basics. The row opens the wrapper's overview and expands to show Sidebar, App Nav, Tab Strip, Workspace Switcher and User Menu. The demos' group lists follow the same order. The docs also include the wrapper's export references and use the sidebar order for pagination.
 
 Each Advanced component row also links to its overview and expands to show its references. The Advanced badge counts the components available on the selected base or platform. References live under `/docs/advanced/<component>/<topic>` and use the Base UI navigation.
 

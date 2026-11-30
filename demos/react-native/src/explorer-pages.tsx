@@ -31,7 +31,8 @@ function GroupGrid({
   return (
     <View className="flex-row flex-wrap gap-3">
       {GROUP_ROWS.map((group) => {
-        const first = group.children?.[0]
+        const href = group.href ?? group.children?.[0]?.href
+        const count = (group.children?.length ?? 0) + (group.href ? 1 : 0)
         const Icon = group.icon
         return (
           <Item
@@ -39,10 +40,7 @@ function GroupGrid({
             variant="muted"
             className={isPhone ? "w-full" : "min-w-56 flex-1"}
             render={
-              <Pressable
-                role="link"
-                onPress={() => first?.href && onOpen(first.href)}
-              />
+              <Pressable role="link" onPress={() => href && onOpen(href)} />
             }
           >
             {Icon ? (
@@ -53,7 +51,7 @@ function GroupGrid({
             <ItemContent>
               <ItemTitle>{group.label}</ItemTitle>
               <ItemDescription>
-                {group.children?.length} components
+                {count} {count === 1 ? "component" : "components"}
               </ItemDescription>
             </ItemContent>
           </Item>
@@ -69,14 +67,24 @@ export function OverviewPage({
   isPhone,
   setup,
   onOpen,
+  scrollY,
+  onScrollY,
 }: {
   contentSize: ShellOptions["contentSize"]
   isPhone: boolean
   setup: React.ReactNode
   onOpen: (href: string) => void
+  /** Where it was scrolled to: a shell option can remount it mid-page. */
+  scrollY: number
+  onScrollY: (y: number) => void
 }) {
   return (
-    <AppShellContent size={contentSize} contentContainerClassName="gap-6">
+    <AppShellContent
+      size={contentSize}
+      contentContainerClassName="gap-6"
+      contentOffset={{ x: 0, y: scrollY }}
+      onScroll={(event) => onScrollY(event.nativeEvent.contentOffset.y)}
+    >
       <View className="gap-2">
         <AppShellPageTitle>Fabricator UI</AppShellPageTitle>
         <Text className="text-base text-muted-foreground">

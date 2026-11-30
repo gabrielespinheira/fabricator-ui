@@ -5,10 +5,11 @@ import {
 } from "@/examples/native/__index__"
 
 import {
+  getExplorerComponentSections,
   getExplorerInstallNames,
   type ExplorerComponent,
 } from "@/lib/component-explorer"
-import { COMPONENT_GROUPS, getComponentGroup } from "@/lib/component-groups"
+import { getComponentGroup } from "@/lib/component-groups"
 
 export const COMPONENTS_HREF = "/components"
 
@@ -55,12 +56,12 @@ export function getExplorerComponents(names: string[]): ExplorerComponent[] {
 }
 
 export function getComponentSections(components: ExplorerComponent[]) {
-  return COMPONENT_GROUPS.flatMap((title) => {
-    const data = components
-      .filter((component) => component.group === title)
-      .sort((first, second) => first.title.localeCompare(second.title))
-    return data.length > 0 ? [{ title, data }] : []
-  })
+  return getExplorerComponentSections(components).map(
+    ({ label, overview, entries }) => ({
+      title: label,
+      data: overview ? [overview, ...entries] : entries,
+    })
+  )
 }
 
 const SITE_URL = "https://fabricator.sharphaw.com"

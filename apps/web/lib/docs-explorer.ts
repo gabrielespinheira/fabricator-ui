@@ -4,7 +4,7 @@ import type {
 } from "@/registry/fabricator/shared/lib/app-shell-model"
 
 import { formatChangelogDate, sortNewestFirst } from "./changelog-order"
-import { getExplorerNavGroups, getGroupNavId } from "./component-explorer"
+import { getExplorerNavGroups } from "./component-explorer"
 import { getComponentGroup } from "./component-groups"
 import { getCurrentBase } from "./page-tree"
 import { RELEASE_BADGE_LABELS, type ReleaseBadge } from "./release-badges"
@@ -21,16 +21,8 @@ export type ExplorerPage = {
 }
 
 const CHANGELOG_URL = "/docs/changelog"
-export const APP_SHELL_NAV_ID = "group-app-shell"
 const APP_SHELL_REFERENCE_PATH = "/docs/app-shell/"
 export const ADVANCED_REFERENCE_PATH = "/docs/advanced/"
-const APP_SHELL_COMPANIONS = [
-  "sidebar",
-  "app-nav",
-  "tab-strip",
-  "workspace-switcher",
-  "user-menu",
-]
 const APP_SHELL_REFERENCES = [
   "main",
   "header",
@@ -93,26 +85,8 @@ export function getDocsExplorerGroups(
   base: string
 ): NavGroup<undefined>[] {
   const componentPath = `/docs/components/${base}/`
-  const appShellHref = `${componentPath}app-shell`
   const byUrl = new Map(pages.map((page) => [page.url, page]))
-  const shellSubpages = new Set([
-    ...APP_SHELL_COMPANIONS.map((slug) => componentPath + slug),
-    ...APP_SHELL_REFERENCES.map((slug) => APP_SHELL_REFERENCE_PATH + slug),
-  ])
-  const components = pages.filter(
-    (page) =>
-      page.url.startsWith(componentPath) &&
-      page.url !== appShellHref &&
-      !shellSubpages.has(page.url)
-  )
-  const [overview, componentSection] = getExplorerNavGroups(
-    components.map((page) => {
-      const slug = page.url.slice(componentPath.length)
-      return { slug, title: page.title, group: getComponentGroup(slug) }
-    }),
-    { overview: undefined, groups: {} },
-    { overviewHref: "/docs", componentPath }
-  )
+  const components = pages.filter((page) => page.url.startsWith(componentPath))
   const referencesByComponent = new Map<string, NavItem<undefined>[]>()
   for (const page of pages) {
     if (!page.url.startsWith(ADVANCED_REFERENCE_PATH)) continue
@@ -121,37 +95,24 @@ export function getDocsExplorerGroups(
     references.push(getPageItem(page))
     referencesByComponent.set(slug, references)
   }
-  const advanced = componentSection.items.find(
-    (item) => item.id === getGroupNavId("Advanced")
-  )
-  if (advanced) {
-    advanced.children = advanced.children?.map((item) => {
-      const references = referencesByComponent.get(item.id)
-      return references
-        ? {
-            ...item,
-            children: references.sort((a, b) => a.label.localeCompare(b.label)),
-          }
-        : item
-    })
+  for (const references of referencesByComponent.values()) {
+    references.sort((a, b) => a.label.localeCompare(b.label))
   }
-  const appShell = byUrl.get(appShellHref)
-  if (appShell) {
-    const children = [...shellSubpages].flatMap((url) => {
-      const page = byUrl.get(url)
+  referencesByComponent.set(
+    "app-shell",
+    APP_SHELL_REFERENCES.flatMap((slug) => {
+      const page = byUrl.get(APP_SHELL_REFERENCE_PATH + slug)
       return page ? [getPageItem(page)] : []
     })
-    const basicsIndex = componentSection.items.findIndex(
-      (item) => item.id === getGroupNavId("Basics")
-    )
-    componentSection.items.splice(basicsIndex + 1, 0, {
-      id: APP_SHELL_NAV_ID,
-      label: appShell.title,
-      href: appShell.url,
-      badge: children.length,
-      children,
-    })
-  }
+  )
+  const [overview, componentSection] = getExplorerNavGroups(
+    components.map((page) => {
+      const slug = page.url.slice(componentPath.length)
+      return { slug, title: page.title, group: getComponentGroup(slug) }
+    }),
+    { overview: undefined, groups: {} },
+    { overviewHref: "/docs", componentPath, referencesByComponent }
+  )
   const guidePages = pages.filter(
     (page) =>
       page.url !== "/docs" &&

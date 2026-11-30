@@ -3,6 +3,7 @@
 import { ExternalLinkIcon } from "@fabricator-ui/icons-react-native"
 import { Linking, View } from "react-native"
 
+import { getExplorerSectionLabel } from "@/lib/component-explorer"
 import { getComponentGroup } from "@/lib/component-groups"
 import {
   AppShellPanelClose,
@@ -36,7 +37,7 @@ export function DetailsPanel({ slug }: { slug: string | null }) {
                 {getComponentTitle(slug)}
               </Text>
               <Text className="text-muted-foreground">
-                {getComponentGroup(slug)}
+                {getExplorerSectionLabel(slug, getComponentGroup(slug))}
               </Text>
             </View>
             {getDeferral(slug) ? (

@@ -1,7 +1,4 @@
-// The component explorer's navigation and tabs, shared by the desktop example
-// (/desktop) and the React Native example (demos/react-native): an overview, then a
-// row per component group holding its components. Pure, so React Native can
-// import it.
+// The component navigation and tabs shared by the docs and the demo apps.
 
 import type {
   NavGroup,
@@ -27,15 +24,62 @@ export type ExplorerComponent = {
   group: ComponentGroup
 }
 
+const APP_SHELL = "App Shell"
+const APP_SHELL_COMPANIONS = [
+  "sidebar",
+  "app-nav",
+  "tab-strip",
+  "workspace-switcher",
+  "user-menu",
+]
+const EXPLORER_SECTIONS = [
+  "Basics",
+  APP_SHELL,
+  ...COMPONENT_GROUPS.slice(1),
+] as const
+type ExplorerSection = (typeof EXPLORER_SECTIONS)[number]
+
+export function getExplorerSectionLabel<TGroup extends string>(
+  slug: string,
+  group: TGroup
+) {
+  return slug === "app-shell" || APP_SHELL_COMPANIONS.includes(slug)
+    ? APP_SHELL
+    : group
+}
+
+export function getExplorerComponentSections(components: ExplorerComponent[]) {
+  const bySlug = new Map(
+    components.map((component) => [component.slug, component])
+  )
+  return EXPLORER_SECTIONS.flatMap((label) => {
+    const overview = label === APP_SHELL ? bySlug.get("app-shell") : undefined
+    const entries =
+      label === APP_SHELL
+        ? APP_SHELL_COMPANIONS.flatMap((slug) => {
+            const component = bySlug.get(slug)
+            return component ? [component] : []
+          })
+        : components
+            .filter(
+              ({ slug, group }) =>
+                getExplorerSectionLabel(slug, group) === label
+            )
+            .sort((a, b) => a.title.localeCompare(b.title))
+    return overview || entries.length ? [{ label, overview, entries }] : []
+  })
+}
+
 export function filterExplorerComponents(
   components: ExplorerComponent[],
   query: string
 ) {
   const term = query.trim().toLowerCase()
   return components
-    .filter(
-      (item) =>
-        item.slug.includes(term) || item.title.toLowerCase().includes(term)
+    .filter(({ slug, title, group }) =>
+      [slug, title, getExplorerSectionLabel(slug, group)].some((value) =>
+        value.toLowerCase().includes(term)
+      )
     )
     .sort((a, b) => a.title.localeCompare(b.title))
 }
@@ -78,12 +122,14 @@ export function isNewTab(id: string | null) {
 
 type ExplorerIcons<TIcon> = {
   overview: TIcon
-  groups: Partial<Record<ComponentGroup, TIcon>>
+  groups: Partial<Record<ExplorerSection, TIcon>>
 }
 
 // Preserve saved navigation preferences when the visible group labels change.
-const GROUP_NAV_IDS: Record<ComponentGroup, string> = {
+export const APP_SHELL_NAV_ID = "group-app-shell"
+const GROUP_NAV_IDS: Record<ExplorerSection, string> = {
   Basics: "group-basics",
+  [APP_SHELL]: APP_SHELL_NAV_ID,
   Forms: "group-forms",
   Overlays: "group-overlays-menus",
   Structure: "group-navigation-layout",
@@ -93,14 +139,14 @@ const GROUP_NAV_IDS: Record<ComponentGroup, string> = {
   Advanced: "group-advanced",
 }
 
-export function getGroupNavId(group: ComponentGroup) {
+export function getGroupNavId(group: ExplorerSection) {
   return GROUP_NAV_IDS[group]
 }
 
 /**
  * An overview row (a phone's first tab) and the app's own pages, then one row
- * per component group (in the docs' order, with its count) holding its
- * components, titles A to Z. Empty groups are left out.
+ * per component section in docs order. The App Shell overview links to its
+ * demo or docs page, with its companion components underneath.
  */
 export function getExplorerNavGroups<TIcon>(
   components: ExplorerComponent[],
@@ -110,33 +156,37 @@ export function getExplorerNavGroups<TIcon>(
     pages = [],
     overviewHref = "/",
     componentPath = COMPONENT_PATH,
+    referencesByComponent,
   }: {
     reorderable?: boolean
     pages?: NavItem<TIcon>[]
     overviewHref?: string
     componentPath?: string
+    referencesByComponent?: ReadonlyMap<string, NavItem<TIcon>[]>
   } = {}
-): NavGroup<TIcon>[] {
-  const groupRows = COMPONENT_GROUPS.flatMap((group) => {
-    const children = components
-      .filter((component) => component.group === group)
-      .sort((a, b) => a.title.localeCompare(b.title))
-      .map((component) => ({
-        id: component.slug,
-        label: component.title,
-        href: `${componentPath}${component.slug}`,
-      }))
-    if (children.length === 0) return []
-    return [
-      {
-        id: getGroupNavId(group),
-        label: group,
-        icon: icons.groups[group],
-        badge: children.length,
-        children,
-      },
-    ]
-  })
+): [NavGroup<TIcon>, NavGroup<TIcon>] {
+  const groupRows = getExplorerComponentSections(components).map(
+    ({ label, overview, entries }) => {
+      const children = entries.map(({ slug, title }): NavItem<TIcon> => {
+        const references = referencesByComponent?.get(slug)
+        return {
+          id: slug,
+          label: title,
+          href: `${componentPath}${slug}`,
+          ...(references?.length && { children: references }),
+        }
+      })
+      if (overview)
+        children.push(...(referencesByComponent?.get(overview.slug) ?? []))
+      return {
+        id: getGroupNavId(label),
+        label: overview?.title ?? label,
+        icon: icons.groups[label],
+        ...(overview && { href: `${componentPath}${overview.slug}` }),
+        ...(children.length && { badge: children.length, children }),
+      }
+    }
+  )
   return [
     {
       id: "explorer",

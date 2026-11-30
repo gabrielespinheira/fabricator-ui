@@ -1,3 +1,5 @@
+import { getExplorerSectionLabel } from "../../../apps/web/lib/component-explorer"
+
 export type CatalogItem = {
   name: string
   title: string
@@ -85,9 +87,11 @@ export function filterCatalog<TItem extends CatalogItem>(
   const term = query.trim().toLowerCase()
   return items
     .filter((item) =>
-      [item.name, item.title, item.group].some((value) =>
-        value.toLowerCase().includes(term)
-      )
+      [
+        item.name,
+        item.title,
+        getExplorerSectionLabel(item.name, item.group),
+      ].some((value) => value.toLowerCase().includes(term))
     )
     .toSorted((first, second) => first.title.localeCompare(second.title))
 }

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react"
 import {
+  AppWindowIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
   BoxIcon,
@@ -15,10 +16,13 @@ import { useTheme } from "next-themes"
 import { blocks, catalog, demos } from "virtual:fabricator-explorer"
 
 import {
+  filterExplorerComponents,
+  getExplorerComponentSections,
   getExplorerInstallNames,
   getExplorerNavGroups,
+  getExplorerSectionLabel,
 } from "@/lib/component-explorer"
-import { COMPONENT_GROUPS } from "@/lib/component-groups"
+import { getComponentGroup } from "@/lib/component-groups"
 import { SoundEffects } from "@/styles/base-fabricator/components/sound-effects"
 import { AppNav, AppNavBottomBar } from "@/styles/base-fabricator/ui/app-nav"
 import {
@@ -76,12 +80,15 @@ import { SettingsPage } from "./settings-page"
 import { surfaceDemos } from "./surface-demos"
 import { useExplorerRoute, useMobileViewport } from "./use-explorer"
 
-const components = catalog.filter((item) => item.type !== "registry:block")
+const components = catalog
+  .filter((item) => item.type !== "registry:block")
+  .map((item) => ({ ...item, group: getComponentGroup(item.name) }))
 const blockItems = catalog.filter((item) => item.type === "registry:block")
-const explorerComponents = components.flatMap((item) => {
-  const group = COMPONENT_GROUPS.find((value) => value === item.group)
-  return group ? [{ slug: item.name, title: item.title, group }] : []
-})
+const explorerComponents = components.map(({ name, title, group }) => ({
+  slug: name,
+  title,
+  group,
+}))
 const storage = createLocalStorage()
 
 function CatalogGrid({
@@ -109,7 +116,9 @@ function CatalogGrid({
         <Card key={item.name} size="sm">
           <CardHeader>
             <CardTitle>{item.title}</CardTitle>
-            <CardDescription>{item.group}</CardDescription>
+            <CardDescription>
+              {getExplorerSectionLabel(item.name, item.group)}
+            </CardDescription>
           </CardHeader>
           <CardFooter>
             <Button
@@ -198,7 +207,9 @@ function Overview({
           <h2 className="text-xl font-semibold tracking-tight">
             Component library
           </h2>
-          <Badge variant="outline">8 groups</Badge>
+          <Badge variant="outline">
+            {getExplorerComponentSections(explorerComponents).length} groups
+          </Badge>
         </div>
         <Input
           type="search"
@@ -244,7 +255,9 @@ function ComponentPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col items-start gap-3">
-        <Badge variant="secondary">{item.group}</Badge>
+        <Badge variant="secondary">
+          {getExplorerSectionLabel(item.name, item.group)}
+        </Badge>
         <h1 className="text-3xl font-semibold tracking-tight">{item.title}</h1>
         <p className="text-muted-foreground">
           The web component, compiled from the registry.
@@ -337,15 +350,12 @@ function App({ host }: { host: ExplorerHost }) {
   const groups = useMemo(
     () =>
       getExplorerNavGroups(
-        explorerComponents.filter((item) =>
-          `${item.title} ${item.group}`
-            .toLowerCase()
-            .includes(query.toLowerCase())
-        ),
+        filterExplorerComponents(explorerComponents, query),
         {
           overview: HomeIcon,
           groups: {
             Basics: BoxIcon,
+            "App Shell": AppWindowIcon,
             Forms: CheckIcon,
             Overlays: LayersIcon,
             Structure: Grid2X2Icon,

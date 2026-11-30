@@ -10,12 +10,12 @@ import {
   COMPONENT_PATH,
   getExplorerInstallNames,
   getExplorerNavGroups,
+  getExplorerSectionLabel,
   getExplorerTabId,
   getNewTabId,
   isNewTab,
   type ExplorerComponent,
 } from "@/lib/component-explorer"
-import { getComponentGroup } from "@/lib/component-groups"
 import { EXPLORER_ICONS } from "@/lib/explorer-icons"
 import {
   ExternalLinkIcon,
@@ -98,25 +98,24 @@ function GroupGrid({
   onOpen: (slug: string) => void
   components: ExplorerComponent[]
 }) {
-  const groupRows = getExplorerNavGroups(components, EXPLORER_ICONS).flatMap(
-    (group) => group.items.filter((item) => item.children)
-  )
+  const [, componentSection] = getExplorerNavGroups(components, EXPLORER_ICONS)
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {groupRows.map((group) => {
-        const first = group.children?.[0]
+      {componentSection.items.map((group) => {
+        const tabId = getExplorerTabId(group.href ?? group.children?.[0]?.href)
+        const count = (group.children?.length ?? 0) + (group.href ? 1 : 0)
         return (
           <Item
             key={group.id}
             variant="muted"
             render={
-              <button type="button" onClick={() => first && onOpen(first.id)} />
+              <button type="button" onClick={() => tabId && onOpen(tabId)} />
             }
           >
             <ItemContent>
               <ItemTitle>{group.label}</ItemTitle>
               <ItemDescription>
-                {group.children?.length} components
+                {count} {count === 1 ? "component" : "components"}
               </ItemDescription>
             </ItemContent>
           </Item>
@@ -351,7 +350,7 @@ export function DesktopExplorer({
                 <div className="flex flex-col gap-1">
                   <p className="font-medium">{activeItem.title}</p>
                   <p className="text-muted-foreground">
-                    {getComponentGroup(activeItem.slug)}
+                    {getExplorerSectionLabel(activeItem.slug, activeItem.group)}
                   </p>
                 </div>
                 <div className="flex flex-col gap-2">

@@ -19,17 +19,26 @@ describe("the Components directory", () => {
       "switch",
       "button",
       "editor",
+      "app-nav",
+      "app-shell",
+      "sidebar",
     ])
     const sections = getComponentSections(components)
 
     expect(sections.map((section) => section.title)).toEqual([
       "Basics",
+      "App Shell",
       "Forms",
       "Structure",
       "Advanced",
     ])
     expect(sections[0]?.data.map((component) => component.slug)).toEqual([
       "button",
+    ])
+    expect(sections[1]?.data.map((component) => component.slug)).toEqual([
+      "app-shell",
+      "sidebar",
+      "app-nav",
     ])
     expect(sections.flatMap((section) => section.data)).toHaveLength(
       components.length

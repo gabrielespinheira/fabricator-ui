@@ -6,6 +6,7 @@ import { ExternalLinkIcon, GlobeIcon } from "@fabricator-ui/icons-react-native"
 import { Linking, View } from "react-native"
 import Animated from "react-native-reanimated"
 
+import { getExplorerSectionLabel } from "@/lib/component-explorer"
 import { getComponentGroup } from "@/lib/component-groups"
 import { useSurfaceAnimation } from "@/registry/native/lib/motion"
 import {
@@ -53,7 +54,7 @@ function ComponentDemo({ name }: { name: string }) {
     <View className="gap-1">
       <AppShellPageTitle>{getComponentTitle(name)}</AppShellPageTitle>
       <Text className="text-sm text-muted-foreground">
-        {getComponentGroup(name)}
+        {getExplorerSectionLabel(name, getComponentGroup(name))}
       </Text>
     </View>
   )

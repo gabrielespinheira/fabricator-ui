@@ -1,9 +1,9 @@
 import type { NavItem } from "@/registry/fabricator/shared/lib/app-shell-model"
 
 import { sortNewestFirst } from "./changelog-order"
-import { getGroupNavId } from "./component-explorer"
+import { APP_SHELL_NAV_ID, getGroupNavId } from "./component-explorer"
 import { COMPONENT_GROUPS, type ComponentGroup } from "./component-groups"
-import { APP_SHELL_NAV_ID, type ExplorerPage } from "./docs-explorer"
+import type { ExplorerPage } from "./docs-explorer"
 
 const CHANGELOG_PREFIX = "/docs/changelog/"
 

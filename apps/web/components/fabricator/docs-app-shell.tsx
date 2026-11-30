@@ -5,12 +5,11 @@ import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import { useQueryStates } from "nuqs"
 
-import { getGroupNavId } from "@/lib/component-explorer"
+import { APP_SHELL_NAV_ID, getGroupNavId } from "@/lib/component-explorer"
 import { COMPONENT_GROUPS } from "@/lib/component-groups"
 import { siteConfig } from "@/lib/config"
 import {
   ADVANCED_REFERENCE_PATH,
-  APP_SHELL_NAV_ID,
   getDocsExplorerGroups,
   type ExplorerPage,
 } from "@/lib/docs-explorer"
@@ -19,7 +18,7 @@ import { isWideDocsPage } from "@/lib/docs-wide-pages"
 import { EXPLORER_ICONS } from "@/lib/explorer-icons"
 import { getCurrentBase } from "@/lib/page-tree"
 import { getReleaseBadgeFromLabel } from "@/lib/release-badges"
-import { AppWindowIcon, HomeIcon } from "@/lib/site-icons"
+import { HomeIcon } from "@/lib/site-icons"
 import type { source } from "@/lib/source"
 import { CommandMenu } from "@/components/command-menu"
 import { DocsOverview } from "@/components/fabricator/docs-overview"
@@ -35,7 +34,7 @@ const COMPONENT_GROUP_ICONS = new Map([
   ...COMPONENT_GROUPS.map(
     (group) => [getGroupNavId(group), EXPLORER_ICONS.groups[group]] as const
   ),
-  [APP_SHELL_NAV_ID, AppWindowIcon],
+  [APP_SHELL_NAV_ID, EXPLORER_ICONS.groups["App Shell"]],
 ])
 
 export function DocsAppShell({
