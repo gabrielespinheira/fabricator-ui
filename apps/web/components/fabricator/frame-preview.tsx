@@ -2,7 +2,11 @@
 
 import * as React from "react"
 
-import { getFrameScale, isFrameReadyMessage } from "@/lib/frame-preview-model"
+import {
+  getFrameLoadState,
+  getFrameScale,
+  isFrameReadyMessage,
+} from "@/lib/frame-preview-model"
 
 /** Sent by a demo in a fitted frame (FrameHeight) with its height. */
 export const FRAME_HEIGHT_MESSAGE = "fabricator-frame-height"
@@ -60,25 +64,38 @@ export function FramePreview({
   const hasPlaceholder = placeholder != null
 
   React.useEffect(() => {
-    if (!hasPlaceholder) return
-    const handleMessage = (message: MessageEvent) => {
-      if (message.origin !== window.location.origin) return
-      if (message.source !== frameRef.current?.contentWindow) return
-      if (isFrameReadyMessage(message.data)) setReady(true)
-    }
-    window.addEventListener("message", handleMessage)
-    return () => window.removeEventListener("message", handleMessage)
-  }, [hasPlaceholder])
-
-  React.useEffect(() => {
     const frame = frameRef.current
     if (!hasPlaceholder || !frame) return
     let timer: number | undefined
+    const handleMessage = (message: MessageEvent) => {
+      if (message.origin !== window.location.origin) return
+      if (message.source !== frame.contentWindow) return
+      if (isFrameReadyMessage(message.data)) setReady(true)
+    }
     const handleLoad = () => {
+      window.clearTimeout(timer)
       timer = window.setTimeout(() => setReady(true), READY_FALLBACK_MS)
     }
+    window.addEventListener("message", handleMessage)
     frame.addEventListener("load", handleLoad)
+
+    // A server-rendered frame may have loaded, and said it's ready, before
+    // these listeners existed (FrameReady also marks its root for this).
+    const page = frame.contentDocument
+    if (page) {
+      const state = getFrameLoadState({
+        href: page.location.href,
+        readyState: page.readyState,
+        // A document still being replaced has no root element yet.
+        isPreviewReady:
+          page.querySelector(":root[data-preview-ready]") !== null,
+      })
+      if (state === "ready") setReady(true)
+      if (state === "loaded") handleLoad()
+    }
+
     return () => {
+      window.removeEventListener("message", handleMessage)
       frame.removeEventListener("load", handleLoad)
       window.clearTimeout(timer)
     }
