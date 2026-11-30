@@ -176,6 +176,13 @@ function RecordView({
   )
 }
 
+// A phone's header buttons take the full touch size, as a sheet's do; a
+// tablet's panel keeps the website's small ones.
+function useHeaderIconSize() {
+  const { width } = useWindowDimensions()
+  return width >= 768 ? "icon-sm" : "icon"
+}
+
 function RecordViewHeader({
   mode = "side",
   context,
@@ -198,6 +205,7 @@ function RecordViewHeader({
 >) {
   const [isModeOpen, setIsModeOpen] = React.useState(false)
   const ModeIcon = modeIcons[mode]
+  const iconSize = useHeaderIconSize()
   return (
     <View
       data-slot="record-view-header"
@@ -223,12 +231,14 @@ function RecordViewHeader({
         data-slot="record-view-actions"
         className="cn-record-view-actions flex-row items-center"
       >
-        {onCopyLink && <RecordViewCopyLink onCopyLink={onCopyLink} />}
+        {onCopyLink && (
+          <RecordViewCopyLink onCopyLink={onCopyLink} size={iconSize} />
+        )}
         {onModeChange && (
           <>
             <Button
               variant="ghost"
-              size="icon-sm"
+              size={iconSize}
               accessibilityLabel="Open record in"
               onPress={() => setIsModeOpen(true)}
             >
@@ -260,7 +270,7 @@ function RecordViewHeader({
         {actions}
         <Button
           variant="ghost"
-          size="icon-sm"
+          size={iconSize}
           accessibilityLabel="Close record"
           onPress={() => onOpenChange(false)}
         >
@@ -271,7 +281,13 @@ function RecordViewHeader({
   )
 }
 
-function RecordViewCopyLink({ onCopyLink }: { onCopyLink: () => void }) {
+function RecordViewCopyLink({
+  onCopyLink,
+  size,
+}: {
+  onCopyLink: () => void
+  size: "icon" | "icon-sm"
+}) {
   const [isCopied, setIsCopied] = React.useState(false)
   React.useEffect(() => {
     if (!isCopied) return
@@ -281,7 +297,7 @@ function RecordViewCopyLink({ onCopyLink }: { onCopyLink: () => void }) {
   return (
     <Button
       variant="ghost"
-      size="icon-sm"
+      size={size}
       accessibilityLabel={isCopied ? "Link copied" : "Copy link"}
       onPress={() => {
         onCopyLink()

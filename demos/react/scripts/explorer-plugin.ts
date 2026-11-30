@@ -4,6 +4,7 @@ import ts from "typescript"
 import { transformWithEsbuild, type Plugin } from "vite"
 import { z } from "zod"
 
+import { startRegistryWatch } from "../../scripts/registry-watch-client.cjs"
 import { isFullPageSource } from "../src/explorer-model.ts"
 
 const itemSchema = z.object({
@@ -81,8 +82,18 @@ function readExplorerCatalog(catalogPath: string) {
   }
 }
 
-/** Uses the built registry payloads unchanged; installation remains the CLI's job. */
-export function createExplorerPlugin(webDirectory: string): Plugin {
+type ExplorerEntry = {
+  id: string
+  item: string
+  title: string
+  path: string
+  componentExport: string
+  isFullPage: boolean
+}
+
+// The registry's builds keep these up to date; the explorer reads them when it
+// first needs them and again after a rebuild changes them.
+function readExplorerData(webDirectory: string) {
   const catalogPath = path.join(webDirectory, "generated/explorer/catalog.json")
   const { items } = readExplorerCatalog(catalogPath)
   const families = items
@@ -95,7 +106,7 @@ export function createExplorerPlugin(webDirectory: string): Plugin {
   const examples = readdirSync(exampleDirectory).filter(
     (filename) => filename.endsWith(".tsx") && !filename.includes("-rtl")
   )
-  const demoSources = examples.flatMap((filename) => {
+  const demoSources: ExplorerEntry[] = examples.flatMap((filename) => {
     const id = filename.slice(0, -4)
     const item = families.find(
       (family) => id === family.name || id.startsWith(`${family.name}-`)
@@ -117,12 +128,12 @@ export function createExplorerPlugin(webDirectory: string): Plugin {
     ]
   })
   const registrySources = new Map<string, string>()
-  const blockSources = items
+  const blockSources: ExplorerEntry[] = items
     .filter((item) => item.type === "registry:block")
     .map((item) => {
       const registryPath = path.join(
         webDirectory,
-        `public/r/styles/icons-fabricator/base/${item.name}.json`
+        `${BLOCKS_DIRECTORY}/${item.name}.json`
       )
       const { files } = registrySchema.parse(
         JSON.parse(readFileSync(registryPath, "utf8"))
@@ -149,20 +160,43 @@ export function createExplorerPlugin(webDirectory: string): Plugin {
         isFullPage: true,
       }
     })
-  const writeLoader = (entry: {
-    id: string
-    item: string
-    title: string
-    path: string
-    componentExport: string
-    isFullPage: boolean
-  }) =>
+  return { items, demoSources, blockSources, registrySources }
+}
+
+// What the explorer renders, built by the registry: what the watcher started
+// below keeps current.
+const STYLE = "base-fabricator"
+const BLOCKS_DIRECTORY = "public/r/styles/icons-fabricator/base"
+const GENERATED = [
+  "generated/explorer/catalog.json",
+  `examples/__styles__/${STYLE}`,
+  BLOCKS_DIRECTORY,
+]
+
+/** Uses the built registry payloads unchanged; installation remains the CLI's job. */
+export function createExplorerPlugin(webDirectory: string): Plugin {
+  let data: ReturnType<typeof readExplorerData> | null = null
+  const getData = () => {
+    data ??= readExplorerData(webDirectory)
+    return data
+  }
+  const writeLoader = (entry: ExplorerEntry) =>
     `{id:${JSON.stringify(entry.id)},item:${JSON.stringify(entry.item)},title:${JSON.stringify(entry.title)},isFullPage:${entry.isFullPage},load:()=>import(${JSON.stringify(entry.path)}).then(module=>({default:module[${JSON.stringify(entry.componentExport)}]}))}`
 
   return {
     name: "fabricator-portable-explorer",
     enforce: "pre",
+    config(_, { command, isPreview }) {
+      // A preview serves what `vite build` made; nothing to rebuild.
+      if (isPreview) return
+      startRegistryWatch(
+        webDirectory,
+        ["--style", STYLE, "--registry", STYLE],
+        { watch: command === "serve" }
+      )
+    },
     resolveId(id) {
+      const { registrySources } = getData()
       if (id === "virtual:fabricator-explorer") return `\0${id}`
       const registryId = id.startsWith(`${webDirectory}/registry/`)
         ? `@/${path.relative(webDirectory, id)}`
@@ -177,6 +211,7 @@ export function createExplorerPlugin(webDirectory: string): Plugin {
       return null
     },
     async load(id) {
+      const { items, demoSources, blockSources, registrySources } = getData()
       if (id === "\0virtual:fabricator-explorer") {
         return `export const catalog=${JSON.stringify(items)};export const demos=[${demoSources.map(writeLoader).join(",")}];export const blocks=[${blockSources.map(writeLoader).join(",")}];`
       }
@@ -191,6 +226,24 @@ export function createExplorerPlugin(webDirectory: string): Plugin {
       return result.code
     },
     configureServer(server) {
+      // A rebuild that adds, drops or changes a demo or a block reloads the
+      // list; an edit inside one is Vite's own hot update.
+      const generated = GENERATED.map((entry) => path.join(webDirectory, entry))
+      server.watcher.add(generated)
+      const refresh = (file: string) => {
+        if (!generated.some((entry) => file.startsWith(entry))) return
+        data = null
+        const module = server.moduleGraph.getModuleById(
+          "\0virtual:fabricator-explorer"
+        )
+        if (module) server.moduleGraph.invalidateModule(module)
+        server.ws.send({ type: "full-reload" })
+      }
+      server.watcher.on("add", refresh)
+      server.watcher.on("unlink", refresh)
+      server.watcher.on("change", (file) => {
+        if (file.endsWith(".json")) refresh(file)
+      })
       server.middlewares.use((request, response, next) => {
         const pathname = new URL(request.url ?? "/", "http://localhost")
           .pathname
@@ -231,6 +284,7 @@ export function createExplorerPlugin(webDirectory: string): Plugin {
       })
     },
     generateBundle() {
+      const { items, demoSources, blockSources } = getData()
       const publicDirectory = path.join(webDirectory, "public")
       const copyAssets = (directory: string) => {
         for (const entry of readdirSync(

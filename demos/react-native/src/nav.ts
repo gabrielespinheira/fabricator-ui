@@ -1,7 +1,6 @@
 // The example's navigation: the desktop example's component explorer
 // (lib/component-explorer), with the library's icons. The app adds what only it
 // has: its native Icons screen.
-import { NATIVE_EXAMPLES } from "@/examples/native/__index__"
 import {
   BoxesIcon,
   BoxIcon,
@@ -19,7 +18,10 @@ import { getExplorerNavGroups } from "@/lib/component-explorer"
 import type { ComponentGroup } from "@/lib/component-groups"
 import type { AppNavGroup, AppNavIcon } from "@/registry/native/ui/app-nav"
 
-import { getExplorerComponents } from "./components/component-model"
+import {
+  getExplorerComponents,
+  getExplorerDemoNames,
+} from "./components/component-model"
 import { getMobilePages } from "./nav-model"
 
 export const WORKSPACES = [
@@ -30,9 +32,7 @@ export const WORKSPACES = [
 
 export const USER = { name: "Gabs Fabricator", email: "gabs@fabricator.dev" }
 
-export const EXPLORER_COMPONENTS = getExplorerComponents(
-  Object.keys(NATIVE_EXAMPLES)
-)
+export const EXPLORER_COMPONENTS = getExplorerComponents(getExplorerDemoNames())
 
 const EXPLORER_ICONS: {
   overview: AppNavIcon

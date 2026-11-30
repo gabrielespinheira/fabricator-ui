@@ -276,6 +276,81 @@ export const formItems: Registry["items"] = [
     meta: docs("slider"),
   },
   {
+    name: "hold-button",
+    type: "registry:ui",
+    title: "Hold Button",
+    description:
+      "A button that confirms only when held for its whole duration: it fills as you hold, springs back and shakes if you let go early, and shows a check when done.",
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "class-variance-authority",
+      "cn",
+      "react-native-reanimated",
+    ],
+    registryDependencies: [
+      "@fabricator/density",
+      "@fabricator/feedback",
+      "@fabricator/motion",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/hold-button.tsx", type: "registry:ui" },
+      { path: "lib/hold-button-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("hold-button"),
+  },
+  {
+    name: "slide-to-confirm",
+    type: "registry:ui",
+    title: "Slide to Confirm",
+    description:
+      "A track whose thumb you slide to the end to commit. It follows the finger, gives like rubber past the ends, springs back short of the end, and confirms from a screen reader's activate.",
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "class-variance-authority",
+      "cn",
+      "react-native-gesture-handler",
+      "react-native-reanimated",
+      "react-native-svg",
+      "uniwind@1.14.0",
+    ],
+    registryDependencies: [
+      "@fabricator/feedback",
+      "@fabricator/motion",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/slide-to-confirm.tsx", type: "registry:ui" },
+      { path: "lib/slide-to-confirm-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("slide-to-confirm"),
+  },
+  {
+    name: "password-strength",
+    type: "registry:ui",
+    title: "Password Strength",
+    description:
+      "Four bars under a password field that fill one after another as the password gets stronger, from the destructive role to success, with a word for how strong it is.",
+    dependencies: [
+      "class-variance-authority",
+      "cn",
+      "react-native-reanimated",
+      "react-native-svg",
+      "uniwind@1.14.0",
+    ],
+    registryDependencies: [
+      "@fabricator/density",
+      "@fabricator/feedback",
+      "@fabricator/motion",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/password-strength.tsx", type: "registry:ui" },
+      { path: "lib/password-strength-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("password-strength"),
+  },
+  {
     name: "rating",
     type: "registry:ui",
     title: "Rating",

@@ -49,7 +49,8 @@ The native tree (`apps/web/registry/native/`) holds the React Native version of 
 
 - **Platform parity (contract 9):** same exports, `variant` and `size` values, declared props, `data-slot`s and placeholder names as web. Base UI's API is the one to match. Native may add, never rename. `bun run native:parity` (in `apps/web`) compares them; CI runs it `--strict`.
 - **Sizes:** phones use the spacious scale (44pt controls); tablets use 40pt controls with phone text. `FabricatorRoot` picks them from the window width; Split View under 768pt counts as a phone.
-- `demos/react-native` is a private demo with its own install (React Native pins its own React). It runs every demo from the compiled registry through `metro.config.js`, and its shell is the library's `AppShell`. Nothing in the library imports it.
+- `demos/react-native` is a private demo with its own install (React Native pins its own React). It runs every demo from the compiled registry (`apps/web/styles/native`, gitignored) through `metro.config.js`, and its shell is the library's `AppShell`. Nothing in the library imports it.
+- The compiled registry follows its sources on its own: `metro.config.js` starts `apps/web/scripts/watch-registry.mts --native`, which builds before the first bundle and rebuilds when the native tree, its style maps, the shared models and tokens, the examples or the component docs change ([REGISTRY.md](REGISTRY.md#build)). Every launch command, a bare `expo start` and the screen check get it. A Metro started with `CI=1` doesn't reload, so restart it.
 
 ### Theme
 

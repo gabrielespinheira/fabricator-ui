@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun ./scripts/check-dev-port.mts 4000 && bun run icons:build && bun run icons:packages && next dev --turbopack --port 4000",
+    "dev": "bun ./scripts/check-dev-port.mts 4000 && bun run icons:build && bun run icons:packages && bun ./scripts/watch-registry.mts --style base-fabricator,radix-fabricator,aria-fabricator -- next dev --turbopack --port 4000",
     "build": "bun run icons:packages && bun run registry:build && next build",
     "start": "next start --port 4000",
     "preview": "bun run registry:build && next build && next start --port 4000",

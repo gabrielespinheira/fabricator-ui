@@ -14,16 +14,16 @@ bun run dev              # website + registry on http://localhost:4000
 
 ## Common tasks
 
-| Task                                                           | Command                                                                                                        |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Full registry build (run before committing registry changes)   | `bun run registry:build`                                                                                       |
-| Fast targeted builds while iterating                           | `cd apps/web && bun run registry:build --style base-fabricator` (also `--registry`, `--examples`, `--indexes`) |
-| Lint, types, format                                            | `bun run check`                                                                                                |
-| Unit tests                                                     | `bun run test`                                                                                                 |
-| Compare registry output with upstream                          | `bun run test:parity` (`--styles all` for every combination)                                                   |
-| CLI end-to-end tests (dev server running, `bun run cli:build`) | `bun run test:e2e`                                                                                             |
-| Run the local CLI against a project                            | `FABRICATOR_REGISTRY_URL=http://localhost:4000 bun run cli add button -c ~/my-app`                             |
-| Run a demo                                                     | `bun run demo <command>`, such as `react`, `electron` or `react-native:ios`                                    |
+| Task                                                           | Command                                                                                                                                                     |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Full registry build (run before committing registry changes)   | `bun run registry:build`                                                                                                                                    |
+| Fast targeted builds while iterating                           | `cd apps/web && bun run registry:build --style base-fabricator` (also `--registry`, `--examples`, `--indexes`); `bun run dev` and the demos rebuild on save |
+| Lint, types, format                                            | `bun run check`                                                                                                                                             |
+| Unit tests                                                     | `bun run test`                                                                                                                                              |
+| Compare registry output with upstream                          | `bun run test:parity` (`--styles all` for every combination)                                                                                                |
+| CLI end-to-end tests (dev server running, `bun run cli:build`) | `bun run test:e2e`                                                                                                                                          |
+| Run the local CLI against a project                            | `FABRICATOR_REGISTRY_URL=http://localhost:4000 bun run cli add button -c ~/my-app`                                                                          |
+| Run a demo                                                     | `bun run demo <command>`, such as `react`, `electron` or `react-native:ios`                                                                                 |
 
 The demos and their commands are in [`demos/`](demos/README.md). CI and the root
 scripts skip them; check one you changed with `bun run demo check`.

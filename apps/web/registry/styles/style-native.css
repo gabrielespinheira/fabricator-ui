@@ -4752,6 +4752,94 @@
     @apply text-muted-foreground text-(length:--density-text-12);
   }
 
+/* MARK: Hold Button */
+
+  /* A button: its density, radius and type. Pressing gives to the press
+     scale (usePressScale in source). */
+  .cn-hold-button {
+    @apply h-(--density-36) gap-(--density-6) rounded-(--radius-control) px-(--density-16) corner-curve;
+  }
+
+  /* At rest the secondary fill; holding pours the primary fill over it. */
+  .cn-hold-button-variant-default {
+    @apply bg-secondary;
+  }
+
+  /* For destroying something: the soft destructive wash, filling solid. */
+  .cn-hold-button-variant-destructive {
+    @apply bg-destructive/12;
+  }
+
+  /* Sizes pin a density in source, as the button's do; the default follows
+     the region. */
+  .cn-hold-button-size-sm {
+    @apply shrink-0;
+  }
+
+  .cn-hold-button-size-default {
+    @apply shrink-0;
+  }
+
+  .cn-hold-button-size-lg {
+    @apply shrink-0;
+  }
+
+  .cn-hold-button-text {
+    @apply text-(length:--density-text-13) font-medium;
+  }
+
+  .cn-hold-button-text-variant-default {
+    @apply text-secondary-foreground;
+  }
+
+  .cn-hold-button-text-variant-destructive {
+    @apply text-destructive-text;
+  }
+
+  .cn-hold-button-label {
+    @apply gap-(--density-6);
+  }
+
+  /* The fill: the same label in the turned-over colours, cut away from the
+     end edge. Held, it uncovers from the start edge in a straight line over
+     the hold, so it reads as progress, under Reduce Motion too. Let go early,
+     it springs back on the settle spring. Complete, it stays full under the
+     check. The width is a Reanimated value in source; the button's own
+     corners clip it, so its leading edge stays straight. */
+  .cn-hold-button-fill {
+    @apply h-full;
+  }
+
+  .cn-hold-button-fill-variant-default {
+    @apply bg-primary;
+  }
+
+  .cn-hold-button-fill-variant-destructive {
+    @apply bg-destructive;
+  }
+
+  .cn-hold-button-fill-text {
+    @apply text-(length:--density-text-13) font-medium;
+  }
+
+  .cn-hold-button-fill-text-variant-default {
+    @apply text-primary-foreground;
+  }
+
+  .cn-hold-button-fill-text-variant-destructive {
+    @apply text-destructive-foreground;
+  }
+
+  .cn-hold-button-fill-label {
+    @apply gap-(--density-6);
+  }
+
+  /* Complete, a check pops in on the pop spring where the label was, in the
+     fill's text colour. */
+  .cn-hold-button-check {
+    @apply gap-0;
+  }
+
 /* MARK: Hover Card */
 
   /* Popup recipe: surface 3 with its shadow ring (no border), the surface corner, p-3,
@@ -6269,6 +6357,68 @@
     @apply text-(length:--density-text-13);
   }
 
+/* MARK: Password Strength */
+
+  .cn-password-strength {
+    @apply gap-(--density-6);
+  }
+
+  .cn-password-strength-bars {
+    @apply gap-1;
+  }
+
+  /* Four thin tracks of the faint foreground. */
+  .cn-password-strength-bar {
+    @apply h-1 rounded-full bg-foreground/10;
+  }
+
+  /* A bar fills from its start on the soft spring, each one --motion-stagger
+     after the bar before it as the score rises; emptying runs at once (the
+     scale is a Reanimated spring in source). The colour walks destructive,
+     warning, success as the score grows. */
+  .cn-password-strength-bar-fill {
+    @apply rounded-full data-[score=1]:bg-destructive data-[score=2]:bg-warning data-[score=3]:bg-success/70 data-[score=4]:bg-success;
+  }
+
+  /* The word's line keeps its height while empty so the form doesn't jump. */
+  .cn-password-strength-label {
+    @apply min-h-[calc(var(--density-text-12)*1.5)];
+  }
+
+  /* The word under the bars, in the bars' role as text. */
+  .cn-password-strength-label-text {
+    @apply text-(length:--density-text-12) text-muted-foreground data-[score=1]:text-destructive-text data-[score=2]:text-warning-text data-[score=3]:text-success-text data-[score=4]:text-success-text;
+  }
+
+  /* A new word rises in on the fade spring (a Reanimated spring in source). */
+  .cn-password-strength-word {
+    @apply font-normal;
+  }
+
+  /* The show and hide button in the field's end addon: a small ghost icon
+     button, muted until pressed. */
+  .cn-password-toggle {
+    @apply size-(--density-24) rounded-(--radius-inner) corner-curve;
+  }
+
+  /* The eye's strokes take their colour from these: an SVG part takes no
+     class. Pressing turns them foreground in source. */
+  .cn-password-toggle-eye {
+    @apply text-muted-foreground;
+  }
+
+  /* Hidden, the pupil shrinks to half on the pop spring; shown, it opens
+     back with a small bounce. */
+  .cn-password-toggle-pupil {
+    @apply text-muted-foreground;
+  }
+
+  /* Drawn while the password is hidden, it retracts from its end as the text
+     shows, on the move timing. */
+  .cn-password-toggle-slash {
+    @apply text-muted-foreground;
+  }
+
 /* MARK: Pie Chart */
 
   /* The chart fills its container's width, its pie centred above the
@@ -7044,9 +7194,11 @@
   }
 
   /* One quiet bar: where the record lives at the start, the ways out of it at
-     the end. */
+     the end. On a phone it clears the sheet's 38pt corner: a 12pt drop from
+     the top edge and the end, so the close button sits inside the curve. A
+     tablet's side panel has square corners and keeps the website's bar. */
   .cn-record-view-header {
-    @apply gap-(--density-8) ps-(--density-16) pe-(--density-8) pb-(--density-4);
+    @apply min-h-(--density-48) gap-(--density-8) ps-(--density-16) pe-(--density-12) pt-(--density-12) pb-(--density-4) md:pt-0 md:pb-0 md:pe-(--density-8);
   }
 
   .cn-record-view-context {
@@ -7061,8 +7213,9 @@
     @apply rounded-(--radius-inner) bg-hover px-(--density-6) text-(length:--density-text-12) text-muted-foreground corner-curve;
   }
 
+  /* Full-size icon buttons on a phone, a hair apart. */
   .cn-record-view-actions {
-    @apply gap-px;
+    @apply gap-(--density-4) md:gap-px;
   }
 
   .cn-record-view-body {
@@ -7723,6 +7876,96 @@
   /* The hover fill, so it reads on any surface in both themes. */
   .cn-skeleton {
     @apply bg-hover rounded-(--radius-inner) corner-curve;
+  }
+
+/* MARK: Slide to Confirm */
+
+  /* A pill track the height of a large control: the muted wash, a 4pt inset
+     around the thumb so their curves stay concentric. The thumb is the
+     track's height less the inset, and travels the width less the thumb
+     (both measured in source). */
+  .cn-slide-to-confirm {
+    @apply h-(--density-48) w-full max-w-sm rounded-full bg-muted p-1 data-[disabled=true]:opacity-50;
+  }
+
+  /* The website's inset hairline, under the ink. */
+  .cn-slide-to-confirm-ring {
+    @apply rounded-full border border-border;
+  }
+
+  /* The label on the bare track, centred in the room beside the thumb. It
+     fades as the thumb passes over it. */
+  .cn-slide-to-confirm-label {
+    @apply px-(--density-8);
+  }
+
+  /* The foreground at 75%: muted text doesn't hold 4.5:1 on the muted wash. */
+  .cn-slide-to-confirm-label-text {
+    @apply text-(length:--density-text-13) font-medium text-foreground/75;
+  }
+
+  /* The ink the thumb leaves: the inverted fill reaching past the thumb by the
+     track's inset, so its rounded end wraps the thumb concentrically. It
+     follows the thumb at once while dragged and springs with it on the settle
+     spring otherwise. Confirming and done it fills the track; done, it turns
+     the success colour. */
+  .cn-slide-to-confirm-ink {
+    @apply rounded-full bg-foreground;
+  }
+
+  .cn-slide-to-confirm-ink-success {
+    @apply rounded-full bg-success;
+  }
+
+  /* While idle or dragged the ink's label lines up with the track's; once
+     confirming it centres in the room beside the thumb at the end. A new
+     label rises in on the move timing. */
+  .cn-slide-to-confirm-ink-label {
+    @apply px-(--density-8);
+  }
+
+  .cn-slide-to-confirm-ink-label-text {
+    @apply text-(length:--density-text-13) font-medium text-background data-[state=confirmed]:text-success-foreground;
+  }
+
+  /* The thumb: a raised round knob, concentric with the track. It follows the
+     finger with no transition and springs back, or on to the end, on the
+     settle spring. */
+  .cn-slide-to-confirm-thumb {
+    @apply rounded-full bg-surface-4 shadow-surface-4;
+  }
+
+  .cn-slide-to-confirm-thumb-text {
+    @apply text-foreground;
+  }
+
+  /* The arrow nudges forward once letting go would confirm, and slips away
+     when the thumb starts working. */
+  .cn-slide-to-confirm-arrow {
+    @apply overflow-visible;
+  }
+
+  /* A ring that spins while onConfirm's promise runs: a faint track and a
+     short arc in the foreground. */
+  .cn-slide-to-confirm-spinner {
+    @apply overflow-visible;
+  }
+
+  .cn-slide-to-confirm-spinner-track {
+    @apply text-foreground/15;
+  }
+
+  .cn-slide-to-confirm-spinner-arc {
+    @apply text-foreground;
+  }
+
+  /* Done, a check in the success colour pops in on the pop spring. */
+  .cn-slide-to-confirm-check {
+    @apply overflow-visible;
+  }
+
+  .cn-slide-to-confirm-check-text {
+    @apply text-success-text;
   }
 
 /* MARK: Slider */

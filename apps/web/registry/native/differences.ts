@@ -163,6 +163,18 @@ export const NATIVE_DIFFERENCES: Record<
     note: "`onChangeText` is the usual way to read a value, as with any `TextInput`.",
   },
   "input-group": SAME,
+  "hold-button": {
+    tier: "touch",
+    note: "A press and hold fills it, with a haptic at the start, a success haptic at the end and a refusal one when let go early. There is no keyboard hold: a screen reader's long press action confirms at once, and the hint says to press and hold.",
+  },
+  "password-strength": {
+    tier: "same",
+    note: "`PasswordToggle` takes `onVisibleChange` from a press; pair it with the field's `secureTextEntry`.",
+  },
+  "slide-to-confirm": {
+    tier: "touch",
+    note: "The thumb follows a horizontal pan on the UI thread, so a vertical drag stays the page's scroll. There is no Enter or Space: a screen reader's activate confirms. Crossing the confirm point plays a notch haptic.",
+  },
   "input-otp": {
     tier: "engine",
     note: "`input-otp` is DOM-only. A hidden `TextInput` takes the code, with one-time-code autofill.",

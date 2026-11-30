@@ -14,6 +14,14 @@ const compiled = path.join(web, "styles/native")
 const examples = path.join(web, "examples/native")
 const icons = path.join(repo, "packages/icons-react-native")
 
+// The compiled registry above follows its sources: built before the first
+// bundle, rebuilt on a change (apps/web/scripts/watch-registry.mts).
+require("../scripts/registry-watch-client.cjs").startRegistryWatch(
+  web,
+  ["--native"],
+  { watch: true }
+)
+
 const registryAlias = "@/registry/fabricator/"
 const nativeAlias = "@/registry/native/"
 const examplesAlias = "@/examples/native/"

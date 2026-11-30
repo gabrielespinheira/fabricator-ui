@@ -10,9 +10,11 @@
   }
 
   /* One quiet bar: where the record lives at the start, the ways out of it at
-     the end. */
+     the end. On a phone it clears the sheet's 38pt corner: a 12pt drop from
+     the top edge and the end, so the close button sits inside the curve. A
+     tablet's side panel has square corners and keeps the website's bar. */
   .cn-record-view-header {
-    @apply gap-(--density-8) ps-(--density-16) pe-(--density-8) pb-(--density-4);
+    @apply min-h-(--density-48) gap-(--density-8) ps-(--density-16) pe-(--density-12) pt-(--density-12) pb-(--density-4) md:pt-0 md:pb-0 md:pe-(--density-8);
   }
 
   .cn-record-view-context {
@@ -27,8 +29,9 @@
     @apply rounded-(--radius-inner) bg-hover px-(--density-6) text-(length:--density-text-12) text-muted-foreground corner-curve;
   }
 
+  /* Full-size icon buttons on a phone, a hair apart. */
   .cn-record-view-actions {
-    @apply gap-px;
+    @apply gap-(--density-4) md:gap-px;
   }
 
   .cn-record-view-body {

@@ -17,6 +17,7 @@ import {
   getComponentDocsUrl,
   getComponentInstallCommand,
   getComponentTitle,
+  getDeferral,
 } from "./components/component-model"
 import { CommandBox } from "./shell/command-box"
 
@@ -38,10 +39,16 @@ export function DetailsPanel({ slug }: { slug: string | null }) {
                 {getComponentGroup(slug)}
               </Text>
             </View>
-            <View className="gap-2">
-              <Text className="text-muted-foreground">Install</Text>
-              <CommandBox command={getComponentInstallCommand(slug)} />
-            </View>
+            {getDeferral(slug) ? (
+              <Text className="text-muted-foreground">
+                Not on React Native yet, so there is nothing to install.
+              </Text>
+            ) : (
+              <View className="gap-2">
+                <Text className="text-muted-foreground">Install</Text>
+                <CommandBox command={getComponentInstallCommand(slug)} />
+              </View>
+            )}
             <Button
               variant="link"
               className="self-start px-0"

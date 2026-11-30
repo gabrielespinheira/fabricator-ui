@@ -2,10 +2,10 @@
 // `fabricator-ui://screen-check` link opens every component demo in turn and
 // posts what each one logged to the runner (scripts/check-screens.mjs).
 import * as React from "react"
-import { NATIVE_EXAMPLES } from "@/examples/native/__index__"
 import { requireOptionalNativeModule } from "expo"
 import { Linking, LogBox } from "react-native"
 
+import { getExplorerDemoNames } from "../components/component-model"
 import {
   appendLogLine,
   formatLogArgs,
@@ -104,7 +104,7 @@ async function runScreenCheck(
   request: ScreenCheckRequest,
   open: (path: string) => void
 ) {
-  const paths = getScreenCheckPaths(Object.keys(NATIVE_EXAMPLES))
+  const paths = getScreenCheckPaths(getExplorerDemoNames())
   let logs: ScreenLog[] = []
   const restore = captureLogs((log) => logs.push(log))
   await post(request, "start", { total: paths.length })

@@ -2,7 +2,8 @@
 import * as React from "react"
 import { NATIVE_EXAMPLES } from "@/examples/native/__index__"
 import { ExampleScreenContext } from "@/examples/native/example"
-import { View } from "react-native"
+import { ExternalLinkIcon, GlobeIcon } from "@fabricator-ui/icons-react-native"
+import { Linking, View } from "react-native"
 import Animated from "react-native-reanimated"
 
 import { getComponentGroup } from "@/lib/component-groups"
@@ -11,9 +12,22 @@ import {
   AppShellContent,
   AppShellPageTitle,
 } from "@/registry/native/ui/app-shell"
+import { Button } from "@/registry/native/ui/button"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/registry/native/ui/empty"
 import { Text } from "@/registry/native/ui/text"
 
-import { getComponentTitle } from "./component-model"
+import {
+  getComponentDocsUrl,
+  getComponentTitle,
+  getDeferral,
+} from "./component-model"
 
 function PageTransition({
   pageKey,
@@ -43,6 +57,34 @@ function ComponentDemo({ name }: { name: string }) {
       </Text>
     </View>
   )
+  const deferral = getDeferral(name)
+  if (deferral) {
+    // Listed from parity-exceptions.json until its port lands, so the explorer
+    // shows every component the website has.
+    return (
+      <AppShellContent size="md" contentContainerClassName="gap-6">
+        {heading}
+        <Empty className="rounded-(--radius-surface) bg-card">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <GlobeIcon />
+            </EmptyMedia>
+            <EmptyTitle>Not on React Native yet</EmptyTitle>
+            <EmptyDescription>{deferral.reason}</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button
+              variant="outline"
+              onPress={() => void Linking.openURL(getComponentDocsUrl(name))}
+            >
+              See it on the web
+              <ExternalLinkIcon />
+            </Button>
+          </EmptyContent>
+        </Empty>
+      </AppShellContent>
+    )
+  }
   if (!Example) {
     return (
       <AppShellContent size="md" contentContainerClassName="gap-6">

@@ -78,6 +78,8 @@ Add it to `items/content.ts`, `overlays.ts` or `navigation.ts`, with every packa
 
 `examples/native/<name>-example.tsx` exports `function <Name>Example` and uses `Example` and `ExampleWrapper` from `@/examples/native/example`. It shows every `variant` and `size` value and every state: disabled, invalid, controlled, open from state. Demo content uses the Fabricator identity (`gabs@fabricator.dev`, `Acme Inc`).
 
+The demo app lists what `examples/native/__index__.ts` holds, and `registry:native` writes that catalog: one entry per example, each web component deferred with `kind: "component"` in `parity-exceptions.json` (shown as "Not on React Native yet" with its reason, so never write a placeholder example), and every title from its docs page's frontmatter. Groups come from `lib/component-groups.ts`. Tests fail when the committed catalog is stale, when a documented web component has neither an example nor a deferral, and when a deferral outlives its port. Porting a component is: the item, its example, and deleting its deferral.
+
 ## Blocks
 
 A block is one file, `blocks/<name>.tsx`, exporting `function <PascalName>` (`Login01`). It's a screen composed from the library's components, with no router: it takes callbacks for navigation. Read the web block in `registry/bases/base/blocks/<name>/` or `registry/fabricator/shared/blocks/<name>/`. Declare it in `items/blocks.ts` with type `registry:block` and its file type `registry:component`, and list every item it uses in `registryDependencies`. It keeps the web block's content and layout where a phone allows it. `bun run native:parity` lists blocks still missing.
@@ -91,4 +93,4 @@ Run from `apps/web`:
 - `bunx tsc --noEmit -p ../../demos/react-native`: types, with React Native's.
 - `bunx --bun vitest run registry/native`: pure logic.
 
-The full `bun run registry:native` rewrites `styles/native`; don't run it while others are working.
+The full `bun run registry:native` rewrites `styles/native`, waiting for any other registry build first. Metro's watcher runs it on every save while the demo app is open.

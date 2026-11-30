@@ -1,9 +1,11 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { NATIVE_DEFERRED } from "@/examples/native/__index__"
 import ts from "typescript"
 import { describe, expect, it } from "vitest"
 import { z } from "zod"
 
 import { nativeItems } from "@/registry/native/_registry"
+import parityExceptions from "@/registry/native/parity-exceptions.json"
 
 import { getExplorerNavGroups } from "./component-explorer"
 import { COMPONENT_GROUPS, getComponentGroup } from "./component-groups"
@@ -139,18 +141,37 @@ describe("cross-platform explorer coverage", () => {
         }))
       )
       for (const name of names)
-        expect(existsSync(new URL(`${name}-example.tsx`, examples))).toBe(true)
+        expect(
+          name in NATIVE_DEFERRED ||
+            existsSync(new URL(`${name}-example.tsx`, examples)),
+          name
+        ).toBe(true)
     }
   )
-  it("has a native example for every documented web component", () => {
+  it("has a native example or a recorded deferral for every documented web component", () => {
     const pages = readdirSync(
       new URL("../content/docs/components/base/", import.meta.url)
-    ).filter((name) => name.endsWith(".mdx"))
+    )
+      .filter((name) => name.endsWith(".mdx"))
+      .map((name) => name.replace(/\.mdx$/, ""))
+    const deferred = new Set(Object.keys(NATIVE_DEFERRED))
     expect(
       pages.filter(
         (page) =>
-          !existsSync(new URL(page.replace(".mdx", "-example.tsx"), examples))
+          !deferred.has(page) &&
+          !existsSync(new URL(`${page}-example.tsx`, examples))
       )
+    ).toEqual([])
+  })
+  it("drops a component's deferral once its native port lands", () => {
+    const ported = new Set(nativeItems.map((item) => item.name))
+    expect(
+      parityExceptions
+        .filter(
+          (exception) =>
+            exception.kind === "component" && ported.has(exception.item)
+        )
+        .map((exception) => exception.item)
     ).toEqual([])
   })
   it("makes every published native component browsable in a known group", () => {

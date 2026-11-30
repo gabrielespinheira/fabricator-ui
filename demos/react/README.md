@@ -21,12 +21,9 @@ bun run registry:build
 bun run demo react
 ```
 
-It serves `http://localhost:4100`. After a change to registry source, rebuild what
-the demo reads:
-
-```sh
-cd apps/web && bun run registry:build --style base-fabricator
-```
+It serves `http://localhost:4100`. The dev server builds what the demo reads before
+it serves, then rebuilds on every change to registry source and reloads
+(`apps/web/scripts/watch-registry.mts`); there is no build to run by hand.
 
 To check every page in the production build:
 

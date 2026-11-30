@@ -1,4 +1,10 @@
 import {
+  NATIVE_DEFERRED,
+  NATIVE_EXAMPLES,
+  NATIVE_TITLES,
+} from "@/examples/native/__index__"
+
+import {
   getExplorerInstallNames,
   type ExplorerComponent,
 } from "@/lib/component-explorer"
@@ -13,16 +19,13 @@ export function getDemoName(pathname: string) {
     : null
 }
 
-// Components whose title says more than their name, as their registry
-// items and the website's docs call them.
-const TITLES: Readonly<Record<string, string>> = {
-  "bot-face": "BotFace",
-  editor: "Rich Text Editor",
-}
-
-/** `dropdown-menu` → `Dropdown Menu`; `editor` → `Rich Text Editor`. */
+/**
+ * The title its docs page writes (`slide-to-confirm` → `Slide to Confirm`),
+ * from the generated catalog. A name outside it, from a stray link, is spelled
+ * out from its words.
+ */
 export function getComponentTitle(name: string) {
-  const title = TITLES[name]
+  const title = NATIVE_TITLES[name]
   if (title) return title
   return name
     .split("-")
@@ -30,6 +33,16 @@ export function getComponentTitle(name: string) {
       word === "otp" ? "OTP" : word.charAt(0).toUpperCase() + word.slice(1)
     )
     .join(" ")
+}
+
+/** Every demo the catalog lists: the examples, then what isn't ported yet. */
+export function getExplorerDemoNames() {
+  return [...Object.keys(NATIVE_EXAMPLES), ...Object.keys(NATIVE_DEFERRED)]
+}
+
+/** Why a web component isn't on React Native yet, or null once it is. */
+export function getDeferral(name: string) {
+  return NATIVE_DEFERRED[name] ?? null
 }
 
 /** The demos as the explorer lists them: titled, in the website's groups. */
@@ -58,6 +71,7 @@ export function getComponentInstallCommand(slug: string) {
 }
 
 export function getComponentDocsUrl(slug: string) {
+  if (getDeferral(slug)) return `${SITE_URL}/docs/components/base/${slug}`
   const component =
     slug === "data-table" ? "table" : slug === "typography" ? "text" : slug
   return `${SITE_URL}/docs/components/native/${component}`

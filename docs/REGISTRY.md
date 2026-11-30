@@ -51,12 +51,13 @@ Items are objects in each folder's `_registry.ts`, typed `Registry["items"]` fro
 
 - **Pipeline:** placeholders + style map → `createStyleMap` / `transformStyle` from `shadcn/utils` → `shadcn build` (`apps/web/scripts/build-registry.mts`). The build also rewrites bare `registryDependencies` to `@fabricator/<name>` and points `meta.links` at this site.
 - **Full build** (canonical, formatted; before committing): `bun run registry:build`. It includes React Native and the React and Tauri explorer catalog.
-- **Targeted** (fast, unformatted, iteration only; in `apps/web`): `bun run registry:build --examples | --indexes | --style <id|all> | --registry <id|all>`.
+- **Targeted** (fast, iteration only; in `apps/web`): `bun run registry:build --examples | --indexes | --style <id|all> | --registry <id|all>`. Gitignored output is left unformatted; committed output is formatted as the full build does, so a targeted build leaves no diff of its own.
+- **Watched:** `bun ./scripts/watch-registry.mts` (in `apps/web`) builds what it's given (`--style <id>`, `--registry <id>`, `--native`), then rebuilds what each saved source needs (`scripts/registry-watch-model.ts`). The website's `bun run dev`, the React and Tauri demos' Vite plugin and the React Native demo's Metro config run it, so nothing they show is older than its source. Every build, watched or by hand, takes `node_modules/.cache/registry-build.lock` and waits for the one running, since they share the temporary `registry/<style>` trees.
 - **React package** runs `bun run react:build` to refresh the Base UI payloads and emit the package to `packages/react/dist`. CI uses `bun run --cwd apps/web react:build` with its existing registry output. Both commands build `@fabricator-ui/icons` before compiling the React package, which imports its declarations. The builder walks the Fabricator Icons registry closure for the supported exports, compiles package-prefixed styles, and emits ESM and TypeScript declarations. The registry and package share authored component source.
 - **React Native package** runs `bun run react-native:build` from the root, or `bun run --cwd apps/web react-native:build` after a fresh registry build. It follows the supported exports through `public/r/native`, resolves package-relative imports and emits typed modules and Uniwind CSS into the gitignored `packages/react-native/dist`. Copy-in and package installs share the native compiler and authored source.
-- Editing an existing example needs no rebuild; adding, removing or renaming one needs `--examples`.
-- The full `registry:native` rewrites `styles/native`; avoid it while others work in the tree (`--check` writes nothing).
-- The full build writes `generated/explorer/catalog.json` from the registry declarations. The React demo and the Tauri mobile bundle use it to find component examples and blocks.
+- Editing an existing example needs no rebuild; adding, removing or renaming one needs `--examples` (the watcher runs it).
+- `registry:native --check` compiles without writing; the full `registry:native` waits on the build lock like any other build.
+- `--indexes` and the full build write `generated/explorer/catalog.json` from the registry declarations. The React demo and the Tauri mobile bundle use it to find component examples and blocks.
 
 ## Output
 

@@ -1,21 +1,49 @@
+import * as React from "react"
 import { Example, ExampleWrapper } from "@/examples/native/example"
-import { View } from "react-native"
 
-import { Text } from "@/registry/native/ui/text"
+import { Field, FieldLabel } from "@/registry/native/ui/field"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/registry/native/ui/input-group"
+import {
+  PasswordStrength,
+  PasswordToggle,
+} from "@/registry/native/ui/password-strength"
 
-// Password Strength is web-only for now (see parity-exceptions.json): the native
-// explorer names it and says where it runs.
+function PasswordField({ defaultValue = "" }: { defaultValue?: string }) {
+  const [password, setPassword] = React.useState(defaultValue)
+  const [isVisible, setIsVisible] = React.useState(false)
+  return (
+    <Field orientation="vertical">
+      <FieldLabel>New password</FieldLabel>
+      <InputGroup>
+        <InputGroupInput
+          secureTextEntry={!isVisible}
+          autoCapitalize="none"
+          autoComplete="new-password"
+          textContentType="newPassword"
+          value={password}
+          onChangeText={setPassword}
+        />
+        <InputGroupAddon align="inline-end">
+          <PasswordToggle visible={isVisible} onVisibleChange={setIsVisible} />
+        </InputGroupAddon>
+      </InputGroup>
+      <PasswordStrength value={password} />
+    </Field>
+  )
+}
+
 function PasswordStrengthExample() {
   return (
-    <ExampleWrapper>
-      <Example title="On the web">
-        <View className="gap-2">
-          <Text className="text-base font-medium">Strong</Text>
-          <Text className="text-muted-foreground">
-            Password Strength runs on the web, from the same model the native
-            port will use.
-          </Text>
-        </View>
+    <ExampleWrapper fit>
+      <Example title="New password">
+        <PasswordField />
+      </Example>
+      <Example title="Filled in">
+        <PasswordField defaultValue="Fabricator-2026!" />
       </Example>
     </ExampleWrapper>
   )

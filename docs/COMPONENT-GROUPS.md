@@ -47,7 +47,8 @@ component groups.
 2. Add its homepage card to `app/(app)/(root)/_components/catalog.tsx` with a card height, unless it is one of the kinds the homepage leaves out ([WEBSITE.md](WEBSITE.md#homepage)).
 3. Add the docs slug to `content/docs/components/<base>/meta.json` for every web base. The command menu reads this page tree; a page can render at its URL and in the grouped sidebar while remaining absent from ⌘K. `native:docs` generates the native metadata.
 4. Add it to the agent skill's catalogue, `skills/fabricator/components.md`, under the need it answers: when to reach for it and what is worth knowing.
-5. Run `bun run test`. `lib/skill-catalog.test.ts` fails for a documented component the skill doesn't name. `getComponentGroup` throws `UngroupedComponentError` for a page without a group, and `lib/explorer-coverage.test.ts` fails while a published native component isn't browsable in a known group.
+5. Give it a React Native demo, `examples/native/<slug>-example.tsx`, or a dated `kind: "component"` deferral in `registry/native/parity-exceptions.json`, and regenerate the demo app's catalog: the demo's Metro does it on save, or run `bun run registry:native` in `apps/web`. The app lists it in its group under its docs title either way.
+6. Run `bun run test`. `lib/skill-catalog.test.ts` fails for a documented component the skill doesn't name. `getComponentGroup` throws `UngroupedComponentError` for a page without a group, `lib/explorer-coverage.test.ts` fails while a published native component isn't browsable in a known group or a web component has neither a native demo nor a deferral, and `scripts/native-explorer-index.test.ts` fails while the demo app's catalog is stale.
 
 ## Changing the groups
 

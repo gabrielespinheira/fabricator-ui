@@ -5,8 +5,10 @@ import {
   getComponentDocsUrl,
   getComponentInstallCommand,
   getComponentTitle,
+  getDeferral,
   getDemoName,
   getExplorerComponents,
+  getExplorerDemoNames,
 } from "./component-model"
 
 describe("the React Native example's component paths", () => {
@@ -27,12 +29,26 @@ describe("the React Native example's component titles", () => {
     expect(getComponentTitle("input-otp")).toBe("Input OTP")
   })
 
-  it("uses the registry's title where it says more", () => {
+  it("takes the title its docs page writes", () => {
     expect(getComponentTitle("editor")).toBe("Rich Text Editor")
+    expect(getComponentTitle("slide-to-confirm")).toBe("Slide to Confirm")
+    expect(getComponentTitle("bot-face")).toBe("BotFace")
   })
 })
 
 describe("the React Native example's explorer", () => {
+  it("lists every example and every component not on React Native yet", () => {
+    const names = getExplorerDemoNames()
+    expect(names).toContain("button")
+    expect(names).toContain("stepper")
+    expect(new Set(names).size).toBe(names.length)
+  })
+
+  it("says why a component isn't on React Native yet", () => {
+    expect(getDeferral("stepper")?.reason).toMatch(/native port/i)
+    expect(getDeferral("button")).toBeNull()
+  })
+
   it("lists each demo under its title and the website's group", () => {
     expect(getExplorerComponents(["editor", "text"])).toEqual([
       { slug: "editor", title: "Rich Text Editor", group: "Advanced" },
@@ -51,6 +67,12 @@ describe("the React Native example's details panel", () => {
   it("links to the component's React Native docs", () => {
     expect(getComponentDocsUrl("dropdown-menu")).toBe(
       "https://fabricator.sharphaw.com/docs/components/native/dropdown-menu"
+    )
+  })
+
+  it("links a component not on React Native yet to its web docs", () => {
+    expect(getComponentDocsUrl("stepper")).toBe(
+      "https://fabricator.sharphaw.com/docs/components/base/stepper"
     )
   })
 })
