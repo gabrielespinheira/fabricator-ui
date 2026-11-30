@@ -46,11 +46,7 @@ export default function FinanceDashboardPage() {
           <AppShellBreadcrumb
             items={[{ label: "Acme Inc", href: "/" }, { label: "Overview" }]}
           />
-          <Button
-            size="sm"
-            onClick={noop}
-            className="ms-auto shrink-0 @max-[48rem]/app-shell:min-h-11"
-          >
+          <Button size="sm" onClick={noop} className="ms-auto shrink-0">
             {sendIcon}
             Send money
           </Button>
