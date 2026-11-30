@@ -21,7 +21,12 @@ import {
 import { useControllableState } from "@rn-primitives/hooks"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import { Pressable, View, type LayoutChangeEvent } from "react-native"
+import {
+  Pressable,
+  ScrollView,
+  View,
+  type LayoutChangeEvent,
+} from "react-native"
 import Svg, { Path, Rect } from "react-native-svg"
 import { useResolveClassNames } from "uniwind"
 
@@ -546,6 +551,8 @@ function BatteryGlyph({
 // below it (getWindowScale), as the website's --device-px.
 type WindowScale = (pixels: number) => number
 
+const WINDOW_TAB_MIN_SIZE = 24
+
 function DeviceWindow({
   variant,
   width,
@@ -596,7 +603,7 @@ function DeviceWindow({
           data-slot="device-tab-bar"
           className="cn-device-tab-bar flex-row items-center"
           style={{
-            height: px(32),
+            height: Math.max(px(26), WINDOW_TAB_MIN_SIZE) + px(6),
             paddingHorizontal: px(8),
             paddingBottom: px(6),
           }}
@@ -645,16 +652,21 @@ function DeviceTabList({
   const isChrome = variant === "chrome"
   const fontSize = px(12)
   return (
-    <View
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
       role="tablist"
       aria-label="Open tabs"
       data-slot="device-tabs"
       data-variant={variant}
-      className="cn-device-tabs min-w-0 flex-row"
+      className="cn-device-tabs min-w-0"
       style={
         isChrome
-          ? { alignSelf: "stretch", alignItems: "flex-end" }
-          : { flex: 1, gap: px(6) }
+          ? { flexGrow: 0, flexShrink: 1, alignSelf: "stretch" }
+          : { flex: 1 }
+      }
+      contentContainerStyle={
+        isChrome ? { alignItems: "flex-end" } : { flexGrow: 1, gap: px(6) }
       }
     >
       {tabs.map((tab, index) => {
@@ -672,7 +684,8 @@ function DeviceTabList({
             style={
               isChrome
                 ? {
-                    height: px(34),
+                    height: Math.max(px(34), WINDOW_TAB_MIN_SIZE),
+                    minWidth: Math.max(px(40), WINDOW_TAB_MIN_SIZE),
                     width: px(240),
                     flexShrink: 1,
                     paddingHorizontal: px(12),
@@ -682,7 +695,8 @@ function DeviceTabList({
                   }
                 : {
                     flex: 1,
-                    height: px(26),
+                    height: Math.max(px(26), WINDOW_TAB_MIN_SIZE),
+                    minWidth: Math.max(px(36), WINDOW_TAB_MIN_SIZE),
                     justifyContent: "center",
                     paddingHorizontal: px(10),
                     gap: px(8),
@@ -711,13 +725,12 @@ function DeviceTabList({
           </Pressable>
         )
       })}
-    </View>
+    </ScrollView>
   )
 }
 
-// Three 12px lights 8px apart. Both sides of Safari's toolbar keep at least
-// this much, so the lights never run under the address and it stays centred.
-const TRAFFIC_LIGHTS_WIDTH = 12 * 3 + 8 * 2
+// Lights, the gap after them, and three action icons with two gaps.
+const SAFARI_ACTIONS_WIDTH = 12 * 3 + 8 * 2 + 24 + 16 * 3 + 20 * 2
 
 // macOS's close, minimise and zoom.
 function TrafficLights({ px }: { px: WindowScale }) {
@@ -847,8 +860,12 @@ function SafariToolbar({
       <TextStyle className="cn-device-toolbar-text">
         <View
           data-slot="device-toolbar-start"
-          className="cn-device-toolbar-start flex-1 flex-row items-center"
-          style={{ gap: px(24), minWidth: px(TRAFFIC_LIGHTS_WIDTH) }}
+          className="cn-device-toolbar-start flex-row items-center"
+          style={
+            hasActions
+              ? { flex: 1, gap: px(24), minWidth: px(SAFARI_ACTIONS_WIDTH) }
+              : undefined
+          }
         >
           <TrafficLights px={px} />
           {hasActions && (
@@ -860,8 +877,12 @@ function SafariToolbar({
           )}
         </View>
         <View
-          className="flex-shrink"
-          style={{ flexBasis: px(480), maxWidth: px(480) }}
+          className="min-w-0"
+          style={
+            hasActions
+              ? { flexShrink: 1, flexBasis: px(480), maxWidth: px(480) }
+              : { flex: 1 }
+          }
         >
           <DeviceAddress
             variant="safari"
@@ -872,18 +893,18 @@ function SafariToolbar({
             trailing={<RotateCwIcon data-slot="device-address-icon" />}
           />
         </View>
-        <View
-          className="flex-1 flex-row justify-end"
-          style={{ minWidth: px(TRAFFIC_LIGHTS_WIDTH) }}
-        >
-          {hasActions && (
+        {hasActions && (
+          <View
+            className="flex-1 flex-row justify-end"
+            style={{ minWidth: px(SAFARI_ACTIONS_WIDTH) }}
+          >
             <ToolbarIcons size={px(16)} style={{ gap: px(20) }}>
               <ShareIcon />
               <PlusIcon />
               <CopyIcon />
             </ToolbarIcons>
-          )}
-        </View>
+          </View>
+        )}
       </TextStyle>
     </View>
   )
@@ -912,7 +933,13 @@ function ChromeToolbar({
         <View
           data-slot="device-tab-strip"
           className="cn-device-tab-strip flex-row items-end"
-          style={{ height: px(40), gap: px(18), paddingLeft: px(16) }}
+          style={{
+            height:
+              (tabList ? Math.max(px(34), WINDOW_TAB_MIN_SIZE) : px(34)) +
+              px(6),
+            gap: px(18),
+            paddingLeft: px(16),
+          }}
         >
           <View aria-hidden className="self-center">
             <TrafficLights px={px} />
@@ -947,21 +974,25 @@ function ChromeToolbar({
               >
                 {tabTitle}
               </Text>
-              <IconProvider size={px(14)}>
-                <XIcon />
+              {hasActions && (
+                <IconProvider size={px(14)}>
+                  <XIcon />
+                </IconProvider>
+              )}
+            </View>
+          )}
+          {hasActions && (
+            <View
+              data-slot="device-tab-new"
+              aria-hidden
+              className="cn-device-tab-new items-center justify-center self-center"
+              style={{ width: px(28), height: px(28) }}
+            >
+              <IconProvider size={px(16)}>
+                <PlusIcon />
               </IconProvider>
             </View>
           )}
-          <View
-            data-slot="device-tab-new"
-            aria-hidden
-            className="cn-device-tab-new items-center justify-center self-center"
-            style={{ width: px(28), height: px(28) }}
-          >
-            <IconProvider size={px(16)}>
-              <PlusIcon />
-            </IconProvider>
-          </View>
         </View>
         <View
           data-slot="device-toolbar"

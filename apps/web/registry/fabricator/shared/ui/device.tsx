@@ -698,7 +698,7 @@ function ChromeToolbar({
         <span
           data-slot="device-tab-new"
           aria-hidden
-          className="cn-device-tab-new flex items-center"
+          className="cn-device-tab-new items-center"
         >
           <IconPlaceholder
             lucide="PlusIcon"

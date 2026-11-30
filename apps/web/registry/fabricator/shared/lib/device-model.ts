@@ -132,21 +132,27 @@ function getHandheldSpec(variant: HandheldVariant) {
 }
 
 // The windows' chrome is real size from this width, the width most
-// screenshots are taken at, and scales down with the window below it, to a
-// floor where its text stays legible beside live content.
+// screenshots are taken at. Half-size chrome suits compact frames, and
+// below 96px it scales further so the controls still fit.
 const WINDOW_REFERENCE_WIDTH = 1280
-const WINDOW_MIN_SCALE = 0.75
+const WINDOW_MIN_SCALE = 0.5
+const WINDOW_COMPACT_REFERENCE_WIDTH = 192
 // Narrower than a tablet (the web's `@md` container query, 28rem), a
 // window drops its history, sharing and tab buttons and keeps the address.
 const WINDOW_ACTIONS_MIN_WIDTH = 448
 
 /**
  * How large a window's chrome draws for a window `width` wide: 1 at the
- * reference width and up, in step with it below, never under the floor.
- * The website writes the same clamp in CSS (`--device-px`).
+ * reference width and up, in step with it below. The compact reference
+ * caps the scale in very narrow frames. The website uses the same
+ * calculation in CSS (`--device-px`).
  */
 function getWindowScale(width: number) {
-  return Math.min(1, Math.max(WINDOW_MIN_SCALE, width / WINDOW_REFERENCE_WIDTH))
+  return Math.min(
+    1,
+    Math.max(WINDOW_MIN_SCALE, width / WINDOW_REFERENCE_WIDTH),
+    width / WINDOW_COMPACT_REFERENCE_WIDTH
+  )
 }
 
 // Shares to a length: points on React Native, container units on the web.
