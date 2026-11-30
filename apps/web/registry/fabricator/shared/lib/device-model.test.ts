@@ -10,7 +10,6 @@ import {
   getTabTargetIndex,
   getWindowScale,
   isHandheldVariant,
-  WINDOW_MIN_SCALE,
   WINDOW_REFERENCE_WIDTH,
   type HandheldVariant,
 } from "./device-model"
@@ -168,9 +167,15 @@ describe("getWindowScale", () => {
     expect(getWindowScale(WINDOW_REFERENCE_WIDTH * 0.9)).toBeCloseTo(0.9)
   })
 
-  it("stops at the floor, where the chrome's text stays legible", () => {
-    expect(getWindowScale(320)).toBe(WINDOW_MIN_SCALE)
-    expect(getWindowScale(0)).toBe(WINDOW_MIN_SCALE)
+  it("keeps window chrome compact at gallery and phone widths", () => {
+    expect(getWindowScale(768)).toBeCloseTo(0.6)
+    expect(getWindowScale(320)).toBe(0.5)
+    expect(getWindowScale(96)).toBe(0.5)
+  })
+
+  it("scales again when the frame is too narrow for the smallest toolbar", () => {
+    expect(getWindowScale(48)).toBe(0.25)
+    expect(getWindowScale(0)).toBe(0)
   })
 })
 
