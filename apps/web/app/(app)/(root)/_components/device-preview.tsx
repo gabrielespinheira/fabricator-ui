@@ -10,15 +10,11 @@ import { Device } from "@/styles/base-fabricator/ui/device"
 
 import { type PreviewDevice } from "../_lib/look"
 
-// How wide each frame is drawn: desktop windows as wide as the page allows
-// (1:1 at 1280), the iPad and phones by height so they fit the hero.
+// How wide each frame is drawn: the desktop window as wide as the page
+// allows (1:1 at 1280), the phone by height so it fits the hero.
 const FRAME_WIDTH: Record<PreviewDevice["variant"], string> = {
   safari: "w-full max-w-[80rem]",
-  chrome: "w-full max-w-[80rem]",
-  windows: "w-full max-w-[80rem]",
-  ipad: "w-full max-w-[64rem]",
   iphone: "w-[min(100%,22rem)] max-w-none",
-  android: "w-[min(100%,22rem)] max-w-none",
 }
 
 function getDeclaration(name: string) {
@@ -30,34 +26,41 @@ function getDeclaration(name: string) {
 // A real block in a real frame: the page renders at the device's own width
 // in an iframe, so the App Shell takes that device's layout (a sidebar on a
 // desktop, a phone header and sheets on a phone), then scales into the frame.
-// The iframe follows the site settings, so the Look panel restyles it live.
+// The iframe follows the site settings, so the look bar restyles it live.
+//
+// Until `isScreenLoaded`, the frame holds the block's skeleton, so a frame
+// that isn't shown yet keeps its size without loading the page.
 export function DevicePreview({
   device,
   blockName,
   blockLabel,
+  isScreenLoaded = true,
+  className,
 }: {
   device: PreviewDevice
   blockName: string
   blockLabel: string
+  isScreenLoaded?: boolean
+  className?: string
 }) {
   const declaration = getDeclaration(blockName)
   const src = `/view/${SITE_BLOCK_STYLE}/${blockName}`
-  const isHandheld =
-    device.variant === "ipad" ||
-    device.variant === "iphone" ||
-    device.variant === "android"
+  const isHandheld = device.variant === "iphone"
+  const skeleton = (
+    <BlockSkeleton layout={getBlockLayout(declaration.categories ?? [])} />
+  )
 
-  const frame = (
+  const frame = isScreenLoaded ? (
     <FramePreview
       key={`${src}-${device.id}`}
       src={src}
       title={`${blockLabel} on ${device.label}`}
       minWidth={device.viewport}
       scaleFrom={0}
-      placeholder={
-        <BlockSkeleton layout={getBlockLayout(declaration.categories ?? [])} />
-      }
+      placeholder={skeleton}
     />
+  ) : (
+    skeleton
   )
 
   return (
@@ -65,7 +68,7 @@ export function DevicePreview({
       variant={device.variant}
       url={`acme.com${getBlockPageRoute(declaration.files ?? [])}`}
       title="Acme"
-      className={cn("mx-auto", FRAME_WIDTH[device.variant])}
+      className={cn("mx-auto", FRAME_WIDTH[device.variant], className)}
     >
       {isHandheld ? (
         // The status bar and home indicator sit over the screen: the page
