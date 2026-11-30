@@ -602,49 +602,54 @@ function AppShell({
   return (
     <AppShellContext value={contextValue}>
       <AppShellScrollProvider>
-        <SidebarFrameContext value={frameVariables}>
-          <View
-            data-slot="app-shell"
-            data-size={size}
-            data-titlebar={titlebar ? "true" : undefined}
-            className={cn(
-              "cn-app-shell relative flex-1 flex-col overflow-hidden",
-              className
-            )}
-            onLayout={(event) => {
-              setMeasuredWidth(event.nativeEvent.layout.width)
-              onLayout?.(event)
-            }}
-            {...props}
-          >
-            <AppShellSkipLink />
-            {titlebar}
-            <SafeAreaInsetsContext value={belowTitlebar}>
-              <SidebarProvider
-                defaultOpen={defaultOpen}
-                open={open}
-                onOpenChange={onOpenChange}
-                persist={persist}
-                shortcut={shortcut}
-                peek={peek}
-                width={layout.sidebarWidth ?? sidebarWidthProp}
-                widthMobile={widthMobile}
-                mobileSidebar={mobileSidebar}
-                isMobile={size === "phone"}
-                onGapWidthChange={setSidebarGap}
-                className="cn-app-shell-body min-h-0 flex-1"
-              >
-                {children}
-                <View
-                  pointerEvents="box-none"
-                  className="absolute inset-0 z-30"
+        {/* A shell is its own scene host: one nested in another app's native
+            tab, as in a demo, lays its page out under its own header. Only its
+            own bottom nav's native tabs make its pages scenes. */}
+        <NativeTabsSceneContext value={false}>
+          <SidebarFrameContext value={frameVariables}>
+            <View
+              data-slot="app-shell"
+              data-size={size}
+              data-titlebar={titlebar ? "true" : undefined}
+              className={cn(
+                "cn-app-shell relative flex-1 flex-col overflow-hidden",
+                className
+              )}
+              onLayout={(event) => {
+                setMeasuredWidth(event.nativeEvent.layout.width)
+                onLayout?.(event)
+              }}
+              {...props}
+            >
+              <AppShellSkipLink />
+              {titlebar}
+              <SafeAreaInsetsContext value={belowTitlebar}>
+                <SidebarProvider
+                  defaultOpen={defaultOpen}
+                  open={open}
+                  onOpenChange={onOpenChange}
+                  persist={persist}
+                  shortcut={shortcut}
+                  peek={peek}
+                  width={layout.sidebarWidth ?? sidebarWidthProp}
+                  widthMobile={widthMobile}
+                  mobileSidebar={mobileSidebar}
+                  isMobile={size === "phone"}
+                  onGapWidthChange={setSidebarGap}
+                  className="cn-app-shell-body min-h-0 flex-1"
                 >
-                  <PortalHost name={`${contentId}:pinned`} />
-                </View>
-              </SidebarProvider>
-            </SafeAreaInsetsContext>
-          </View>
-        </SidebarFrameContext>
+                  {children}
+                  <View
+                    pointerEvents="box-none"
+                    className="absolute inset-0 z-30"
+                  >
+                    <PortalHost name={`${contentId}:pinned`} />
+                  </View>
+                </SidebarProvider>
+              </SafeAreaInsetsContext>
+            </View>
+          </SidebarFrameContext>
+        </NativeTabsSceneContext>
       </AppShellScrollProvider>
     </AppShellContext>
   )

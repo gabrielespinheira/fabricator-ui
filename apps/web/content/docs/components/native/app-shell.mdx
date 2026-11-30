@@ -220,7 +220,8 @@ const VIEWS = [
 function Frame({ children }: { children: React.ReactNode }) {
   return (
     <SafeAreaInsetsContext value={NO_INSETS}>
-      <View className="h-[640px] w-full overflow-hidden rounded-xl">
+      {/* A hairline, so the app inside reads as its own window on the page. */}
+      <View className="h-[640px] w-full overflow-hidden rounded-xl border border-border">
         {children}
       </View>
     </SafeAreaInsetsContext>
@@ -433,8 +434,6 @@ export { AppShellExample }
 ```
 
 ## API reference
-
-
 
 Props it adds to what it wraps: `actions`, `capsule`, `defaultOpen`, `defaultView`, `defaultWidth`, `icon`, `id`, `isActive`, `items`, `label`, `maxItems`, `maxWidth`, `menu`, `menuLabel`, `minWidth`, `mobile`, `nativeTabs`, `onPress`, `panel`, `primaryAction`, `renderLink`, `shortcut`, `side`, `size`, `trigger`, `variant`, `view`, `views`.
 

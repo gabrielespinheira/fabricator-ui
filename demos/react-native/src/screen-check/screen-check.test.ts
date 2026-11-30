@@ -275,7 +275,7 @@ describe("judgeScreenCheck", () => {
     ])
   })
 
-  it("leaves out what a demo shows on purpose", () => {
+  it("fails on a warning a demo logs, under --strict", () => {
     const result = judgeScreenCheck({
       devices: [
         device({
@@ -291,7 +291,7 @@ describe("judgeScreenCheck", () => {
       ],
       strict: true,
     })
-    expect(result.failures).toEqual([])
+    expect(result.failures).toHaveLength(1)
     expect(result.warnings).toEqual([])
   })
 

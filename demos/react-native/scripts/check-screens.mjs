@@ -17,11 +17,7 @@ import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 
 import { pickIpad, pickIphone } from "./pick-simulator.mjs"
-import {
-  EXPECTED_LOGS,
-  judgeScreenCheck,
-  parseNativeLog,
-} from "./screen-check-report.mjs"
+import { judgeScreenCheck, parseNativeLog } from "./screen-check-report.mjs"
 
 const BUNDLE_ID = "app.fabricator-ui.mobile"
 const METRO_URL = "http://localhost:8081/status"
@@ -249,8 +245,7 @@ async function main() {
   const screens = results.reduce((sum, run) => sum + run.screens.length, 0)
   console.log(
     `\n${screens} screens on ${results.map((run) => run.name).join(", ")}: ` +
-      `${failures.length} failures, ${warnings.length} warnings` +
-      ` (${EXPECTED_LOGS.length} expected log patterns left out)`
+      `${failures.length} failures, ${warnings.length} warnings`
   )
   process.exit(failures.length > 0 ? 1 : 0)
 }

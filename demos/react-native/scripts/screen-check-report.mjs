@@ -4,15 +4,6 @@
 
 const REACT_NATIVE_LOG = "com.facebook.react.log"
 
-/** What a demo shows on purpose, so the check leaves it out. */
-export const EXPECTED_LOGS = [
-  {
-    path: "/components/video-player",
-    pattern: /missing-video\.mp4/,
-    reason: "The demo shows how the player looks when a video fails to load.",
-  },
-]
-
 const LEVELS = { Error: "error", Fault: "fault" }
 
 /** One entry of `log stream --style ndjson`, or null for anything else. */
@@ -51,11 +42,6 @@ function isNativeProblem(entry) {
   )
 }
 
-const isExpected = (path, message) =>
-  EXPECTED_LOGS.some(
-    (expected) => expected.path === path && expected.pattern.test(message)
-  )
-
 // Expo's native logger marks each line with its level.
 const LEVEL_MARKER = /^(?:🟡|🔴|🟢|🔵|⚪️|⚪) ?/gmu
 const ADDRESS = /0x[0-9a-f]{6,}/gi
@@ -91,7 +77,6 @@ export function judgeScreenCheck({ devices, strict = false }) {
   for (const device of devices) {
     for (const screen of device.screens) {
       for (const log of screen.logs) {
-        if (isExpected(screen.path, log.message)) continue
         const issue = {
           device: device.name,
           path: screen.path,
@@ -105,7 +90,6 @@ export function judgeScreenCheck({ devices, strict = false }) {
       device.screens,
       device.native.filter(isNativeProblem)
     )) {
-      if (isExpected(path, entry.message)) continue
       errors.push({ device: device.name, path, message: entry.message })
     }
     if (device.stopped) {

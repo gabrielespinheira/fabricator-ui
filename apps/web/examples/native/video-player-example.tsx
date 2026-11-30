@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Example, ExampleWrapper } from "@/examples/native/example"
 
+import { Button } from "@/registry/native/ui/button"
 import { Text } from "@/registry/native/ui/text"
 import { VideoPlayer } from "@/registry/native/ui/video-player"
 
@@ -18,6 +19,26 @@ const TRACKS = [
     label: "Português",
   },
 ]
+
+// The player's error state, on request: a source that can't load makes the
+// system player log its own warning, so the screen doesn't load it unasked.
+function MissingVideo() {
+  const [isShown, setIsShown] = React.useState(false)
+  if (!isShown) {
+    return (
+      <Button variant="outline" onPress={() => setIsShown(true)}>
+        Load a missing video
+      </Button>
+    )
+  }
+  return (
+    <VideoPlayer
+      src={`${MEDIA}/missing-video.mp4`}
+      title="A video that can't load"
+      className="w-full"
+    />
+  )
+}
 
 function VideoPlayerExample() {
   const [isPlaying, setIsPlaying] = React.useState(false)
@@ -86,11 +107,7 @@ function VideoPlayerExample() {
         />
       </Example>
       <Example title="A video that can't load">
-        <VideoPlayer
-          src={`${MEDIA}/missing-video.mp4`}
-          title="A video that can't load"
-          className="w-full"
-        />
+        <MissingVideo />
       </Example>
     </ExampleWrapper>
   )

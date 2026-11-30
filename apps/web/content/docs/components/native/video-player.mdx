@@ -14,6 +14,7 @@ npx fabricator-ui@latest add video-player
 ## Usage
 
 ```tsx
+import { Button } from "@/components/ui/button"
 import { Text } from "@/components/ui/text"
 import { VideoPlayer } from "@/components/ui/video-player"
 ```
@@ -64,6 +65,7 @@ import { VideoPlayer } from "@/components/ui/video-player"
 ```tsx showLineNumbers title="video-player-example.tsx"
 import * as React from "react"
 
+import { Button } from "@/components/ui/button"
 import { Text } from "@/components/ui/text"
 import { VideoPlayer } from "@/components/ui/video-player"
 
@@ -81,6 +83,26 @@ const TRACKS = [
     label: "Português",
   },
 ]
+
+// The player's error state, on request: a source that can't load makes the
+// system player log its own warning, so the screen doesn't load it unasked.
+function MissingVideo() {
+  const [isShown, setIsShown] = React.useState(false)
+  if (!isShown) {
+    return (
+      <Button variant="outline" onPress={() => setIsShown(true)}>
+        Load a missing video
+      </Button>
+    )
+  }
+  return (
+    <VideoPlayer
+      src={`${MEDIA}/missing-video.mp4`}
+      title="A video that can't load"
+      className="w-full"
+    />
+  )
+}
 
 function VideoPlayerExample() {
   const [isPlaying, setIsPlaying] = React.useState(false)
@@ -149,11 +171,7 @@ function VideoPlayerExample() {
         />
       </Example>
       <Example title="A video that can't load">
-        <VideoPlayer
-          src={`${MEDIA}/missing-video.mp4`}
-          title="A video that can't load"
-          className="w-full"
-        />
+        <MissingVideo />
       </Example>
     </ExampleWrapper>
   )

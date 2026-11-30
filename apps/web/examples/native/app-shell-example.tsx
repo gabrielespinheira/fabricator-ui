@@ -121,7 +121,8 @@ const VIEWS = [
 function Frame({ children }: { children: React.ReactNode }) {
   return (
     <SafeAreaInsetsContext value={NO_INSETS}>
-      <View className="h-[640px] w-full overflow-hidden rounded-xl">
+      {/* A hairline, so the app inside reads as its own window on the page. */}
+      <View className="h-[640px] w-full overflow-hidden rounded-xl border border-border">
         {children}
       </View>
     </SafeAreaInsetsContext>
