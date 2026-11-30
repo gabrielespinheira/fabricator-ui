@@ -208,12 +208,14 @@ function Page({
   options,
   onOptionsChange,
   onOpen,
+  overviewScroll,
 }: {
   pathname: string
   isPhone: boolean
   options: ShellOptions
   onOptionsChange: (options: ShellOptions) => void
   onOpen: (href: string) => void
+  overviewScroll: React.RefObject<number>
 }) {
   if (pathname === COMPONENTS_HREF) {
     return <ComponentsPage contentSize={options.contentSize} onOpen={onOpen} />
@@ -248,6 +250,12 @@ function Page({
       contentSize={options.contentSize}
       isPhone={isPhone}
       onOpen={onOpen}
+      // Switching between the glass tab bar and a drawn one moves the page to
+      // another parent, which remounts it: it comes back where it was.
+      scrollY={overviewScroll.current}
+      onScrollY={(y) => {
+        overviewScroll.current = y
+      }}
       setup={
         <SetupCards
           options={options}
@@ -292,6 +300,7 @@ function Shell() {
   )
   const [workspaceId, setWorkspaceId] = React.useState("acme")
   const [options, setOptions] = React.useState(DEFAULT_SHELL_OPTIONS)
+  const overviewScroll = React.useRef(0)
   const groups = React.useMemo(
     () => getNavGroups({ reorderable: options.reorder }),
     [options.reorder]
@@ -347,6 +356,7 @@ function Shell() {
         options={options}
         onOptionsChange={setOptions}
         onOpen={open}
+        overviewScroll={overviewScroll}
       />
     </ScreenBoundary>
   )

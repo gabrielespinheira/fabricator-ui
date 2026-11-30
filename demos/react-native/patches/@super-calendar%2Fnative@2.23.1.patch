@@ -1,0 +1,274 @@
+diff --git a/src/components/DefaultEvent.tsx b/src/components/DefaultEvent.tsx
+index cb10e0cd4fc8db1d45e83a0212ad6557630ce8c9..78168c6753327b49dd39cf504ae7a2393e4c7a02 100644
+--- a/src/components/DefaultEvent.tsx
++++ b/src/components/DefaultEvent.tsx
+@@ -114,7 +114,6 @@ export function DefaultEvent<T>({
+         timeLineHeightPx: TIME_LINE_HEIGHT,
+         paddingYPx: BOX_PADDING_V,
+       }),
+-    [boxHeight, mode, gridTimeLabel, titleLineHeight],
+   );
+ 
+   // Clip the wrapped title to a whole number of lines (overflow hidden on the
+@@ -122,11 +121,11 @@ export function DefaultEvent<T>({
+   const titleClipStyle = useAnimatedStyle(() => {
+     const lines = layout.value.titleMaxLines;
+     return { maxHeight: lines > 0 ? lines * titleLineHeight : undefined };
+-  }, [layout, titleLineHeight]);
++  });
+ 
+   const timeStyle = useAnimatedStyle(() => {
+     return { display: layout.value.showTime ? "flex" : "none" };
+-  }, [layout]);
++  });
+ 
+   // A chip reduced to a single title line (no time) centers it vertically, so a
+   // very short event reads balanced instead of hugging the top edge. Layout is
+@@ -134,7 +133,7 @@ export function DefaultEvent<T>({
+   const contentStyle = useAnimatedStyle(() => {
+     const { titleMaxLines, showTime } = layout.value;
+     return { justifyContent: titleMaxLines === 1 && !showTime ? "center" : "flex-start" };
+-  }, [layout]);
++  });
+ 
+   return (
+     <TouchableOpacity
+diff --git a/src/components/MultiDayMovePreview.tsx b/src/components/MultiDayMovePreview.tsx
+index 9e6f334ebb095347f2b092cb34c40df54d8c4c19..66af80587890902c80187c7fe51c2b9086321b87 100644
+--- a/src/components/MultiDayMovePreview.tsx
++++ b/src/components/MultiDayMovePreview.tsx
+@@ -142,13 +142,12 @@ function PreviewDay<T>({
+       continuesBefore: start < dayStart,
+       continuesAfter: end > dayEnd,
+     };
+-  }, [dayWidth, dayIndex, dayOffsets, startTimestamp, duration, dayStart, dayEnd]);
++  });
+   const boxHeight = useDerivedValue(
+     () =>
+       segment.value.hours > 0
+         ? Math.max(segment.value.hours * cellHeight.value, minEventHeight)
+         : 0,
+-    [minEventHeight],
+   );
+   const style = useAnimatedStyle(
+     () => ({
+@@ -156,7 +155,6 @@ function PreviewDay<T>({
+       height: boxHeight.value,
+       opacity: boxHeight.value > 0 ? 1 : 0,
+     }),
+-    [minHour],
+   );
+   const [continuation, setContinuation] = useState(() => ({
+     continuesBefore: segment.value.continuesBefore,
+diff --git a/src/components/ResourceTimeline.tsx b/src/components/ResourceTimeline.tsx
+index dff68e4cb0bebfe20d4019c602572468e10a9b6f..08bd14b962bb492de774c9220f1d91499d377a35 100644
+--- a/src/components/ResourceTimeline.tsx
++++ b/src/components/ResourceTimeline.tsx
+@@ -433,7 +433,7 @@ function ResourceBar<T>({
+       top: moved.startHours - minutes / MINUTES_PER_HOUR,
+       hours: moved.hours - barHours,
+     };
+-  }, [clipped, hourSize, eventStartMs, eventEndMs, barHours]);
++  });
+ 
+   const barStyle = useAnimatedStyle(() => {
+     const shift = moveX.value + moveExtra.value.top * hourSize;
+@@ -447,7 +447,7 @@ function ResourceBar<T>({
+           transform: [{ translateX: shift }, { translateY: moveCross.value }],
+           width: Math.max((width as number) + grow, 2),
+         };
+-  }, [vertical, width, height, hourSize]);
++  });
+ 
+   const laneId = resources[laneIndex]?.id ?? "";
+   const moveGesture = useMemo(
+@@ -809,7 +809,7 @@ function LaneInteractionLayer({
+     return vertical
+       ? { opacity: ghostVisible.value, top: from, height: size }
+       : { opacity: ghostVisible.value, left: from, width: size };
+-  }, [vertical, hourSize, snapMinutes]);
++  });
+ 
+   const pxOf = (e: GestureResponderEvent) =>
+     vertical ? e.nativeEvent.locationY : e.nativeEvent.locationX;
+diff --git a/src/components/TimeGrid.tsx b/src/components/TimeGrid.tsx
+index 3ab04e8d1cd813bb983388a0981caf943338360f..3be85999b719125d0b13250fd523b2831dcb85d0 100644
+--- a/src/components/TimeGrid.tsx
++++ b/src/components/TimeGrid.tsx
+@@ -359,7 +359,6 @@ function MoveSpillPreview<T>({
+         },
+       ],
+     }),
+-    [before, dayWidth, nextDayDirection, minHour],
+   );
+   return (
+     <Animated.View
+@@ -653,11 +652,10 @@ function AnimatedEventBoxBody<T>({
+       durationMinutes: eventMinutes,
+       ownsStart,
+     }),
+-    [startHours, eventMinutes, ownsStart],
+   );
+   // How far into its day column the box sits, mirrored the same way: an overlap
+   // group reflows when the consumer updates `events` mid-drag.
+-  const columnInsetSV = useDerivedValue(() => left - dayLeftPx, [left, dayLeftPx]);
++  const columnInsetSV = useDerivedValue(() => left - dayLeftPx);
+ 
+   // Where a move in progress lands beyond its plain row offset, in hours: a start
+   // in the hour a spring-forward change skips moves on past it (`top`), and the
+@@ -682,16 +680,7 @@ function AnimatedEventBoxBody<T>({
+       top: moved.startHours - minutes / MINUTES_PER_HOUR,
+       hours: moved.hours - durationHours,
+     };
+-  }, [
+-    multiDay,
+-    dayWidth,
+-    dayIndex,
+-    dayCount,
+-    dayOrdinals,
+-    eventStartMs,
+-    eventEndMs,
+-    durationHours,
+-  ]);
++  });
+ 
+   // Live pixel height of the box, driven on the UI thread by the shared
+   // cellHeight (plus any in-progress resize). Handed to renderEvent so custom
+@@ -705,7 +694,6 @@ function AnimatedEventBoxBody<T>({
+           resizeStartDelta.value,
+         minEventHeight,
+       ),
+-    [durationHours, minEventHeight],
+   );
+ 
+   // The source segment may stop at either midnight while the full event continues
+@@ -723,7 +711,7 @@ function AnimatedEventBoxBody<T>({
+       Math.min(top + boxHeight.value, dayEnd) - Math.max(top, dayStart),
+       minEventHeight,
+     );
+-  }, [startHours, minHour, minEventHeight]);
++  });
+ 
+   const boxStyle = useAnimatedStyle(() => {
+     // A top-edge resize pushes the box down and shortens it (start moves later).
+@@ -753,7 +741,7 @@ function AnimatedEventBoxBody<T>({
+       zIndex: dragZ.value,
+       opacity: hiddenForMove || lifted.value ? 0 : 1,
+     };
+-  }, [startHours, minHour, hiddenForMove, left, width, dayLeftPx, dayWidth]);
++  });
+ 
+   // Pixel height of the part of a move that runs past midnight, or 0 when nothing
+   // spills. Measured against the end of the day, not `maxHour`: a narrowed window
+@@ -773,18 +761,7 @@ function AnimatedEventBoxBody<T>({
+     // break the run), since the tail would otherwise land off-view.
+     if (next < 0 || next >= dayCount || dayOrdinals[next] - dayOrdinals[target] !== 1) return 0;
+     return Math.min(overflowHours, maxHour - minHour) * cellHeight.value;
+-  }, [
+-    startHours,
+-    durationHours,
+-    minHour,
+-    maxHour,
+-    dayWidth,
+-    dayIndex,
+-    dayCount,
+-    dayOrdinals,
+-    nextDayDirection,
+-    multiDay,
+-  ]);
++  });
+ 
+   // The same for the part of a move that runs before midnight, previewed at the
+   // bottom of the previous day's column. A single-day box can't spill both ways
+@@ -802,17 +779,7 @@ function AnimatedEventBoxBody<T>({
+       return 0;
+     }
+     return Math.min(-liveStartHours, maxHour - minHour) * cellHeight.value;
+-  }, [
+-    startHours,
+-    minHour,
+-    maxHour,
+-    dayWidth,
+-    dayIndex,
+-    dayCount,
+-    dayOrdinals,
+-    nextDayDirection,
+-    multiDay,
+-  ]);
++  });
+ 
+   // Mount the spill preview only while a drag is actually spilling, off the UI
+   // thread. It's one extra view plus the consumer's event renderer, so mounting it
+@@ -1765,7 +1732,6 @@ const HourGutterInner = ({
+       top: headerHeight + laneHeight.value + HOUR_LABEL_TOP_INSET,
+       height: (maxHour - minHour) * cellHeight.value,
+     }),
+-    [minHour, maxHour, headerHeight],
+   );
+   return (
+     <View
+@@ -1872,7 +1838,6 @@ const NowIndicator = ({ cellHeight, nowHours, minHour, left, width, color }: Now
+   const slot = useSlots<TimeGridSlot>();
+   const animatedStyle = useAnimatedStyle(
+     () => ({ top: (nowHours - minHour) * cellHeight.value }),
+-    [nowHours, minHour],
+   );
+ 
+   const lineSlot = slot("nowIndicator", {
+@@ -1920,7 +1885,6 @@ const ShadeBand = ({
+       top: (startHour - minHour) * cellHeight.value,
+       height: (endHour - startHour) * cellHeight.value,
+     }),
+-    [startHour, endHour, minHour],
+   );
+   const bandSlot = slot(slotName, {
+     base: [
+@@ -1983,7 +1947,6 @@ function BackgroundEventBand<T>({
+ }: BackgroundEventBandProps<T>) {
+   const boxHeight = useDerivedValue(
+     () => (endHour - startHour) * cellHeight.value,
+-    [startHour, endHour, cellHeight],
+   );
+   const handlePress = useCallback(() => onPress(event), [onPress, event]);
+   const handleLongPress = useCallback(() => onLongPress?.(event), [onLongPress, event]);
+@@ -2239,7 +2202,6 @@ function TimetablePageInner<T>({
+ 
+   const fullHeightStyle = useAnimatedStyle(
+     () => ({ height: (maxHour - minHour) * heightSource.value }),
+-    [minHour, maxHour, heightSource],
+   );
+   // The page stacks its all-day band, the label inset, then the hours. The band
+   // rides the scroll offset so it holds still at the top of the viewport while
+@@ -2250,7 +2212,6 @@ function TimetablePageInner<T>({
+       top: headerOffset + laneHeight.value + HOUR_LABEL_TOP_INSET,
+       height: (maxHour - minHour) * heightSource.value,
+     }),
+-    [minHour, maxHour, heightSource, headerOffset],
+   );
+   // Split like the hour column's cell: the offset style only runs on a scroll,
+   // the height style only when the band resizes. Both the header and the band
+@@ -3345,7 +3306,6 @@ function TimeGridInner<T>(
+         }
+       },
+     },
+-    [onVerticalScroll],
+   );
+   // The scroll view's `contentOffset` holds the mount offset; a later
+   // `scrollOffsetMinutes` is scrolled to by the effect further down.
+@@ -3468,7 +3428,7 @@ function TimeGridInner<T>(
+     const start = heights[from] ?? 0;
+     const end = heights[from + 1] ?? start;
+     return start + (end - start) * fraction;
+-  }, [showAllDayEventCell, columnsWidth]);
++  });
+   const reportLaneHeight = useCallback(
+     (index: number, height: number) => {
+       setTallestLane((tallest) => (height > tallest ? height : tallest));
+@@ -3785,7 +3745,6 @@ function TimeGridInner<T>(
+         HOUR_LABEL_TOP_INSET +
+         (clampedMaxHour - clampedMinHour) * cellHeight.value,
+     }),
+-    [clampedMinHour, clampedMaxHour, headerOffset],
+   );
+ 
+   // Web stand-in for pinch: Ctrl/Cmd + scroll zooms the grid via the same shared
