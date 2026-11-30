@@ -307,6 +307,15 @@ describe("setup params", () => {
     expect(parseSetupParams(setupToParams(written))).toEqual(written)
   })
 
+  it("writes sounds off as the sound param links have always used", () => {
+    expect(setupToParams(setup({ sound: false })).toString()).toBe(
+      "sound=false"
+    )
+    expect(parseSetupParams(new URLSearchParams("sound=false")).sound).toBe(
+      false
+    )
+  })
+
   it("ignores values it doesn't know", () => {
     expect(
       parseSetupParams(new URLSearchParams("framework=rails&shape=square"))

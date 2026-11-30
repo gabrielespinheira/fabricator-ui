@@ -148,20 +148,6 @@ export function ExtrasControls({
               </RadioGroup>
             </StepSection>
           ) : null}
-
-          <StepSection title="Sound">
-            <SwitchRow
-              id="sound"
-              title="Interface sounds"
-              description={
-                isNativeOnly
-                  ? "Soft clicks and ticks on buttons, switches and menus, each with a light tap on a real device."
-                  : `Soft clicks and ticks on buttons, switches and menus, like the ones on this site. Synthesised in the browser, no audio files.${hasMobile ? " The mobile app plays them too, with a light tap for each." : ""}`
-              }
-              checked={choices.sound}
-              onCheckedChange={(sound) => onChange({ sound })}
-            />
-          </StepSection>
         </>
       )}
       <StepSection

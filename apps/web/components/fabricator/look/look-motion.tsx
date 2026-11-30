@@ -56,10 +56,10 @@ const SOUND_CHOICES = [
 
 /** Motion speed, spinner, loader and sound. */
 export function LookMotionFields({
-  isSpinnerHidden = false,
+  isSourceOnlyHidden = false,
 }: {
-  /** Leaves out the spinner, which a package install doesn't set. */
-  isSpinnerHidden?: boolean
+  /** Leaves out the spinner and sound, which a package install doesn't set. */
+  isSourceOnlyHidden?: boolean
 }) {
   const [motion, setMotion] = useSiteSetting("motion")
   const [spinner, setSpinner] = useSiteSetting("spinner")
@@ -78,7 +78,7 @@ export function LookMotionFields({
           options={MOTION_SPEEDS}
         />
       </LookField>
-      {isSpinnerHidden ? null : (
+      {isSourceOnlyHidden ? null : (
         <LookField
           label="Spinner"
           value={SPINNERS.find(({ value }) => value === spinner)?.label}
@@ -105,16 +105,18 @@ export function LookMotionFields({
           options={LOADER_CHOICES}
         />
       </LookField>
-      <LookField label="Sound">
-        <LookChoices
-          label="Sound"
-          layout="inline"
-          className="grid-cols-2"
-          value={sound ? "on" : "off"}
-          onValueChange={(next) => setSound(next === "on")}
-          options={SOUND_CHOICES}
-        />
-      </LookField>
+      {isSourceOnlyHidden ? null : (
+        <LookField label="Sound">
+          <LookChoices
+            label="Sound"
+            layout="inline"
+            className="grid-cols-2"
+            value={sound ? "on" : "off"}
+            onValueChange={(next) => setSound(next === "on")}
+            options={SOUND_CHOICES}
+          />
+        </LookField>
+      )}
     </>
   )
 }

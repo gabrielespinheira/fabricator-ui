@@ -87,8 +87,8 @@ export function isIconLibraryName(value: unknown): value is IconLibraryName {
 export const CLI = "npx fabricator-ui@latest"
 
 /**
- * The page's choices as URL state (nuqs). The look and the icon library live
- * in the site settings instead, so the whole site previews them; the share
+ * The page's choices as URL state (nuqs). The look, sound and icon library
+ * live in the site settings instead, so the whole site previews them; the share
  * link adds them (setupToParams).
  */
 export const setupParsers = {
@@ -112,8 +112,6 @@ export const setupParsers = {
   base: parseAsStringLiteral(BASE_VALUES).withDefault("base"),
   /** Install the App Shell with the options in `shell`. */
   appShell: parseAsBoolean.withDefault(true),
-  /** Install the interface sounds. */
-  sound: parseAsBoolean.withDefault(true),
   /** "all" adds every component; "starter" keeps what the setup installs. */
   components: parseAsStringLiteral(["starter", "all"] as const).withDefault(
     "starter"
@@ -131,6 +129,8 @@ export type Setup = SetupChoices & {
   iconLibrary: IconLibraryName
   spinner: SpinnerVariant
   look: FabricatorLook
+  /** Install the interface sounds. */
+  sound: boolean
   /** The App Shell's options, URL state of their own. */
   shell: PlaygroundOptions
 }
@@ -140,12 +140,17 @@ export const DEFAULT_SETUP: Setup = {
   iconLibrary: "fabricator",
   spinner: "orbit",
   look: DEFAULT_LOOK,
+  sound: true,
   shell: createLoader(playgroundParsers)(new URLSearchParams()),
 }
 
 const serializeChoices = createSerializer(setupParsers)
 const loadChoices = createLoader(setupParsers)
 const serializeShell = createSerializer(playgroundParsers)
+/** Share links have always carried the sound as `sound`. */
+const loadSound = createLoader({
+  sound: parseAsBoolean.withDefault(DEFAULT_SETUP.sound),
+})
 const loadShell = createLoader(playgroundParsers)
 
 /** Web only: React Native projects have one source, with no base. */
@@ -242,6 +247,9 @@ export function setupToParams(setup: Setup) {
   }
   if (setup.spinner !== DEFAULT_SETUP.spinner)
     params.set("spinner", setup.spinner)
+  if (setup.sound !== DEFAULT_SETUP.sound) {
+    params.set("sound", String(setup.sound))
+  }
   for (const [key, value] of lookToSearchParams(setup.look)) {
     params.set(key, value)
   }
@@ -275,5 +283,6 @@ export function parseSetupParams(rawParams: URLSearchParams): Setup {
       ? iconLibrary
       : DEFAULT_SETUP.iconLibrary,
     look: look.success ? look.look : DEFAULT_SETUP.look,
+    sound: loadSound(params).sound,
   }
 }

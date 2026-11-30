@@ -59,7 +59,7 @@ export function LookControls({
       <p className="text-[13px] leading-relaxed text-muted-foreground">
         {isPackage
           ? "Your colours, surface, radius, density, motion and loader become CSS variable overrides in your app."
-          : "Change anything and the app beside it follows. Your colours, surface, radius, density, motion, loader, icons and spinner go into the install command."}
+          : "Change anything and the app beside it follows. Your colours, surface, radius, density, motion, loader, icons, spinner and sound go into the install command."}
       </p>
       <LookSection title="Colour">
         {isHydrated ? <LookColourFields /> : <LookColourPlaceholder />}
@@ -68,7 +68,7 @@ export function LookControls({
         <LookShapeFields isIconsHidden={isPackage} />
       </LookSection>
       <LookSection title="Motion">
-        <LookMotionFields isSpinnerHidden={isPackage} />
+        <LookMotionFields isSourceOnlyHidden={isPackage} />
       </LookSection>
       <p className="text-[13px] leading-relaxed text-muted-foreground">
         Want more control? Set every colour role and the surface tint on{" "}

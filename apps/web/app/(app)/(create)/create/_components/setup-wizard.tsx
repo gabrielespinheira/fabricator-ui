@@ -62,21 +62,24 @@ export type StepName = (typeof STEPS)[number]["value"]
 const STEP_NAMES = STEPS.map(({ value }) => value)
 
 /** The params a share link carries that live in the site settings. */
-const SETTINGS_PARAMS = [...LOOK_PARAM_NAMES, "iconLibrary", "spinner"]
+const SETTINGS_PARAMS = [...LOOK_PARAM_NAMES, "iconLibrary", "spinner", "sound"]
 
 /**
- * Opening a share link applies its look and icons to the site settings, so
- * the whole site previews them, then drops them from the address.
+ * Opening a share link applies its look, sound and icons to the site
+ * settings, so the whole site previews them, then drops them from the address.
  */
 function useSettingsFromShareLink() {
   React.useEffect(() => {
     const url = new URL(window.location.href)
     if (!SETTINGS_PARAMS.some((name) => url.searchParams.has(name))) return
 
-    const { look, iconLibrary, spinner } = parseSetupParams(url.searchParams)
+    const { look, iconLibrary, spinner, sound } = parseSetupParams(
+      url.searchParams
+    )
     setSiteSettings({
       iconLibrary,
       spinner,
+      sound,
       surface: look.surface,
       colors: look.colors,
       radius: look.radius,
@@ -153,6 +156,7 @@ export function SetupWizard({
     shell,
     iconLibrary: settings.iconLibrary,
     spinner: settings.spinner,
+    sound: settings.sound,
     look: {
       surface: settings.surface,
       colors: settings.colors,

@@ -411,7 +411,6 @@ export function SetupSummary({
   ).map(({ label }) => label)
   const extras = [
     !isPackage && setup.components === "all" ? "Every component" : null,
-    !isPackage && setup.sound ? "Sounds" : null,
     ...assistants,
   ].filter(Boolean)
   const appNames = getProjectApps(setup)
@@ -489,6 +488,9 @@ export function SetupSummary({
               )?.label
             }
           </SummaryRow>
+          {isPackage ? null : (
+            <SummaryRow label="Sound">{setup.sound ? "On" : "Off"}</SummaryRow>
+          )}
         </SummaryCard>
         {!isPackage ? (
           <SummaryCard title="App Shell" onEdit={() => onEdit("shell")}>
