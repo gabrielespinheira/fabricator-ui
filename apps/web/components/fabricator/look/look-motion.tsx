@@ -54,6 +54,83 @@ const SOUND_CHOICES = [
   { value: "on", label: "On", preview: <Volume2Icon /> },
 ] as const
 
+/** How fast everything moves, or not at all. */
+export function SpeedField() {
+  const [motion, setMotion] = useSiteSetting("motion")
+
+  return (
+    <LookField label="Speed">
+      <LookChoices
+        label="Motion speed"
+        layout="inline"
+        className="grid-cols-5"
+        value={motion}
+        onValueChange={setMotion}
+        options={MOTION_SPEEDS}
+      />
+    </LookField>
+  )
+}
+
+/** The spinner every loading state draws. */
+export function SpinnerField() {
+  const [spinner, setSpinner] = useSiteSetting("spinner")
+
+  return (
+    <LookField
+      label="Spinner"
+      value={SPINNERS.find(({ value }) => value === spinner)?.label}
+    >
+      <LookChoices
+        label="Spinner"
+        layout="icon"
+        // As many 30px columns as fit: 8 in the panel, 11 on a page.
+        className="grid-cols-[repeat(auto-fill,minmax(1.875rem,1fr))]"
+        // Faint dots vanish in grey: draw every spinner in the text colour.
+        itemClassName="text-foreground/80"
+        value={spinner}
+        onValueChange={setSpinner}
+        options={SPINNER_CHOICES}
+      />
+    </LookField>
+  )
+}
+
+/** How content draws while it loads. */
+export function LoaderField() {
+  const [loader, setLoader] = useSiteSetting("loader")
+
+  return (
+    <LookField label="Loader">
+      <LookChoices
+        label="Loader"
+        className="grid-cols-2"
+        value={loader}
+        onValueChange={setLoader}
+        options={LOADER_CHOICES}
+      />
+    </LookField>
+  )
+}
+
+/** The interface's sounds, on or off. */
+export function SoundField() {
+  const [sound, setSound] = useSiteSetting("sound")
+
+  return (
+    <LookField label="Sound">
+      <LookChoices
+        label="Sound"
+        layout="inline"
+        className="grid-cols-2"
+        value={sound ? "on" : "off"}
+        onValueChange={(next) => setSound(next === "on")}
+        options={SOUND_CHOICES}
+      />
+    </LookField>
+  )
+}
+
 /** Motion speed, spinner, loader and sound. */
 export function LookMotionFields({
   isSourceOnlyHidden = false,
@@ -61,62 +138,12 @@ export function LookMotionFields({
   /** Leaves out the spinner and sound, which a package install doesn't set. */
   isSourceOnlyHidden?: boolean
 }) {
-  const [motion, setMotion] = useSiteSetting("motion")
-  const [spinner, setSpinner] = useSiteSetting("spinner")
-  const [loader, setLoader] = useSiteSetting("loader")
-  const [sound, setSound] = useSiteSetting("sound")
-
   return (
     <>
-      <LookField label="Speed">
-        <LookChoices
-          label="Motion speed"
-          layout="inline"
-          className="grid-cols-5"
-          value={motion}
-          onValueChange={setMotion}
-          options={MOTION_SPEEDS}
-        />
-      </LookField>
-      {isSourceOnlyHidden ? null : (
-        <LookField
-          label="Spinner"
-          value={SPINNERS.find(({ value }) => value === spinner)?.label}
-        >
-          <LookChoices
-            label="Spinner"
-            layout="icon"
-            // As many 30px columns as fit: 8 in the panel, 11 on a page.
-            className="grid-cols-[repeat(auto-fill,minmax(1.875rem,1fr))]"
-            // Faint dots vanish in grey: draw every spinner in the text colour.
-            itemClassName="text-foreground/80"
-            value={spinner}
-            onValueChange={setSpinner}
-            options={SPINNER_CHOICES}
-          />
-        </LookField>
-      )}
-      <LookField label="Loader">
-        <LookChoices
-          label="Loader"
-          className="grid-cols-2"
-          value={loader}
-          onValueChange={setLoader}
-          options={LOADER_CHOICES}
-        />
-      </LookField>
-      {isSourceOnlyHidden ? null : (
-        <LookField label="Sound">
-          <LookChoices
-            label="Sound"
-            layout="inline"
-            className="grid-cols-2"
-            value={sound ? "on" : "off"}
-            onValueChange={(next) => setSound(next === "on")}
-            options={SOUND_CHOICES}
-          />
-        </LookField>
-      )}
+      <SpeedField />
+      {isSourceOnlyHidden ? null : <SpinnerField />}
+      <LoaderField />
+      {isSourceOnlyHidden ? null : <SoundField />}
     </>
   )
 }

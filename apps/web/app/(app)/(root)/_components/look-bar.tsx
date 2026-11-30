@@ -2,142 +2,284 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowRightIcon, MoonIcon, SunIcon } from "@fabricator-ui/icons"
+import {
+  ArrowRightIcon,
+  GaugeIcon,
+  MoonIcon,
+  Rows3Icon,
+  ShapesIcon,
+  SquareRoundCornerIcon,
+  SunIcon,
+  SunMoonIcon,
+  Volume2Icon,
+  VolumeXIcon,
+} from "@fabricator-ui/icons"
+import { cn } from "cn"
 import { useTheme } from "next-themes"
 
+import { useSiteSetting } from "@/lib/site-settings"
 import {
-  RADIUS_OPTIONS,
-  useSiteSetting,
-  type SiteRadius,
-} from "@/lib/site-settings"
-import { LookChoices } from "@/components/fabricator/look/look-choices"
-import { PrimarySwatches } from "@/components/fabricator/look/look-colour"
+  PrimaryField,
+  SurfaceField,
+  ThemeField,
+} from "@/components/fabricator/look/look-colour"
+import {
+  LoaderField,
+  SoundField,
+  SpeedField,
+  SpinnerField,
+} from "@/components/fabricator/look/look-motion"
+import {
+  DensityField,
+  IconsField,
+  RadiusField,
+} from "@/components/fabricator/look/look-shape"
 import { useHydrated } from "@/components/fabricator/site-settings"
-import {
-  getRoleRadius,
-  SQUIRCLE_CORNER_SCALE,
-  SQUIRCLE_CORNER_SHAPE,
-} from "@/registry/fabricator/radius"
+import { roleToHex } from "@/registry/fabricator/color-roles"
+import { tintToHex } from "@/registry/fabricator/surface-tint"
 import { Button } from "@/styles/base-fabricator/ui/button"
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@/styles/base-fabricator/ui/toggle-group"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/styles/base-fabricator/ui/tooltip"
 
-// A few hues around the wheel; the rainbow after them picks any other.
-const PRIMARY_PRESETS = [
-  "neutral",
-  "blue",
-  "violet",
-  "pink",
-  "orange",
-  "green",
-] as const
-
-const CORNER_HEIGHT = 14
-
-// A small control drawn at the shape's own corner: the page's radius
-// variables follow the current shape, not this one.
-function CornerPreview({ shape }: { shape: SiteRadius }) {
-  const radius = getRoleRadius(shape, "control", CORNER_HEIGHT)
-  const isSquircle = shape === "squircle"
-
+// The colour and surface buttons show the current choice.
+function PrimaryIcon() {
+  const [colors] = useSiteSetting("colors")
   return (
     <span
-      className="block h-3.5 w-5 border-[1.5px] border-current bg-current/10"
-      style={{
-        borderRadius: isSquircle ? radius * SQUIRCLE_CORNER_SCALE : radius,
-        cornerShape: isSquircle ? SQUIRCLE_CORNER_SHAPE : undefined,
-      }}
+      className="size-4 rounded-full ring-1 ring-foreground/30 ring-inset"
+      style={{ backgroundColor: roleToHex(colors.primary) }}
     />
   )
 }
 
-const CORNER_CHOICES = RADIUS_OPTIONS.map(({ value, label }) => ({
-  value,
-  label: `${label} corners`,
-  preview: <CornerPreview shape={value} />,
-}))
+function SurfaceIcon() {
+  const [surface] = useSiteSetting("surface")
+  return (
+    <span
+      className="size-4 rounded-[5px] ring-1 ring-foreground/25 ring-inset"
+      style={{ backgroundColor: tintToHex(surface) }}
+    />
+  )
+}
 
-const THEME_CHOICES = [
-  { value: "light", label: "Light", preview: <SunIcon /> },
-  { value: "dark", label: "Dark", preview: <MoonIcon /> },
+function ThemeIcon() {
+  const { resolvedTheme } = useTheme()
+  return resolvedTheme === "light" ? <SunIcon /> : <MoonIcon />
+}
+
+function SoundIcon() {
+  const [sound] = useSiteSetting("sound")
+  return sound ? <Volume2Icon /> : <VolumeXIcon />
+}
+
+function MotionFields() {
+  return (
+    <>
+      <SpeedField />
+      <SpinnerField />
+      <LoaderField />
+    </>
+  )
+}
+
+// Each button opens its setting under the row. `Icon` draws the current
+// value where it has one, so it reads only after hydration; `Placeholder`
+// stands in until then.
+const SETTINGS = [
+  {
+    value: "colour",
+    label: "Colour",
+    Icon: PrimaryIcon,
+    Placeholder: () => <span className="size-4 rounded-full bg-active" />,
+    Fields: PrimaryField,
+  },
+  {
+    value: "surface",
+    label: "Surface",
+    Icon: SurfaceIcon,
+    Placeholder: () => <span className="size-4 rounded-[5px] bg-active" />,
+    Fields: SurfaceField,
+  },
+  {
+    value: "theme",
+    label: "Theme",
+    Icon: ThemeIcon,
+    Placeholder: SunMoonIcon,
+    Fields: ThemeField,
+  },
+  {
+    value: "radius",
+    label: "Radius",
+    Icon: SquareRoundCornerIcon,
+    Placeholder: SquareRoundCornerIcon,
+    Fields: RadiusField,
+  },
+  {
+    value: "density",
+    label: "Density",
+    Icon: Rows3Icon,
+    Placeholder: Rows3Icon,
+    Fields: DensityField,
+  },
+  {
+    value: "icons",
+    label: "Icons",
+    Icon: ShapesIcon,
+    Placeholder: ShapesIcon,
+    Fields: IconsField,
+  },
+  {
+    value: "motion",
+    label: "Motion",
+    Icon: GaugeIcon,
+    Placeholder: GaugeIcon,
+    Fields: MotionFields,
+  },
+  {
+    value: "sound",
+    label: "Sound",
+    Icon: SoundIcon,
+    Placeholder: Volume2Icon,
+    Fields: SoundField,
+  },
 ] as const
 
-function CornerChoices() {
-  const [radius, setRadius] = useSiteSetting("radius")
+type Setting = (typeof SETTINGS)[number]
 
-  return (
-    <LookChoices
-      label="Corners"
-      layout="icon"
-      className="grid-cols-[repeat(3,var(--density-32))]"
-      value={radius}
-      onValueChange={setRadius}
-      options={CORNER_CHOICES}
-    />
-  )
+// Pointers inside a popup the panel opened (the colour picker) stay inside.
+const POPUP = '[data-slot="popover-content"]'
+
+/**
+ * Closes the panel on Escape or a pointer outside the bar, and gives focus
+ * back to the open setting's button after Escape.
+ */
+function useDismiss(
+  barRef: React.RefObject<HTMLDivElement | null>,
+  isOpen: boolean,
+  close: (shouldFocus: boolean) => void
+) {
+  React.useEffect(() => {
+    const bar = barRef.current
+    if (!isOpen || !bar) return
+
+    function handlePointerDown(event: PointerEvent) {
+      if (!(event.target instanceof Element)) return
+      if (bar?.contains(event.target) || event.target.closest(POPUP)) return
+      close(false)
+    }
+    // On the bar itself, so an Escape that closes the colour picker (in a
+    // portal) doesn't close the panel too.
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return
+      event.preventDefault()
+      close(true)
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown)
+    bar.addEventListener("keydown", handleKeyDown)
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown)
+      bar.removeEventListener("keydown", handleKeyDown)
+    }
+  }, [barRef, isOpen, close])
 }
 
-function ThemeChoices() {
-  const { resolvedTheme, setTheme } = useTheme()
-
-  return (
-    <LookChoices
-      label="Theme"
-      layout="icon"
-      className="grid-cols-[repeat(2,var(--density-32))]"
-      itemClassName="[&_svg]:size-4"
-      value={resolvedTheme === "light" ? "light" : "dark"}
-      onValueChange={setTheme}
-      options={THEME_CHOICES}
-    />
-  )
-}
-
-function Placeholder({ count }: { count: number }) {
-  return (
-    <span aria-hidden="true" className="flex gap-0.5">
-      {Array.from({ length: count }, (_, index) => (
-        <span key={index} className="size-(--density-32) p-(--density-4)">
-          <span className="block size-full rounded-(--radius-inner) bg-active" />
-        </span>
-      ))}
-    </span>
-  )
-}
-
-// The few settings that change the look most, in one bar over the preview:
-// the primary colour, the corners and the theme. They are the site's, so the
-// whole page and the preview follow; the rest are in the theme builder.
+// The look in one bar over the preview: a button per setting, and the
+// chosen setting's options opening under the row, over the preview. Every
+// setting is the site's, so the page and the preview follow.
 export function LookBar() {
   // The settings live in localStorage: draw placeholders until hydrated.
   const isHydrated = useHydrated()
+  const [openValue, setOpenValue] = React.useState<Setting["value"]>()
+  // The last setting shown stays drawn while the panel closes.
+  const [shownValue, setShownValue] = React.useState<Setting["value"]>()
+  const barRef = React.useRef<HTMLDivElement>(null)
+  const panelId = React.useId()
+  const isOpen = openValue !== undefined
+  const shown = SETTINGS.find(({ value }) => value === shownValue)
+
+  const close = React.useCallback(
+    (shouldFocus: boolean) => {
+      if (shouldFocus) {
+        barRef.current
+          ?.querySelector<HTMLElement>(`[data-setting="${openValue}"]`)
+          ?.focus()
+      }
+      setOpenValue(undefined)
+    },
+    [openValue]
+  )
+  useDismiss(barRef, isOpen, close)
 
   return (
-    <div
-      role="group"
-      aria-label="Your look"
-      className="flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-(--radius-wrap) bg-surface-3 p-(--density-4) shadow-surface-3"
-    >
-      {isHydrated ? (
-        <>
-          <PrimarySwatches presets={PRIMARY_PRESETS} className="flex-nowrap" />
-          <CornerChoices />
-          <ThemeChoices />
-        </>
-      ) : (
-        <>
-          <Placeholder count={PRIMARY_PRESETS.length + 1} />
-          <Placeholder count={RADIUS_OPTIONS.length} />
-          <Placeholder count={THEME_CHOICES.length} />
-        </>
-      )}
-      <Button
-        variant="ghost"
-        size="sm"
-        nativeButton={false}
-        render={<Link href="/create" />}
+    // Holds the row's height; the bar grows over the preview when it opens.
+    <div className="relative z-20 h-11 w-full max-w-[29rem]">
+      <div
+        ref={barRef}
+        className="absolute inset-x-0 top-0 grid grid-cols-[1fr_auto] rounded-[calc(var(--radius-control)+var(--density-4))] bg-surface-3 p-1 shadow-surface-3"
       >
-        All settings
-        <ArrowRightIcon aria-hidden="true" />
-      </Button>
+        <ToggleGroup
+          aria-label="Your look"
+          spacing={0.5}
+          value={openValue ? [openValue] : []}
+          onValueChange={(next) => {
+            const chosen = SETTINGS.find(({ value }) => value === next[0])
+            setOpenValue(chosen?.value)
+            if (chosen) setShownValue(chosen.value)
+          }}
+        >
+          {SETTINGS.map(({ value, label, Icon, Placeholder }) => (
+            <Tooltip key={value}>
+              {/* The item renders the trigger, so its data-slot stays the
+                  group's and the selection finds the pressed item. */}
+              <ToggleGroupItem
+                value={value}
+                aria-label={label}
+                aria-controls={panelId}
+                data-setting={value}
+                className="px-0"
+                render={<TooltipTrigger />}
+              >
+                {isHydrated ? <Icon /> : <Placeholder />}
+              </ToggleGroupItem>
+              <TooltipContent>{label}</TooltipContent>
+            </Tooltip>
+          ))}
+        </ToggleGroup>
+        <div
+          id={panelId}
+          role="region"
+          aria-label={shown?.label}
+          inert={!isOpen}
+          className={cn(
+            "col-span-2 row-start-2 grid transition-[grid-template-rows,opacity] duration-move ease-move",
+            isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0"
+          )}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className="flex flex-col gap-4 px-2 pt-3 pb-2">
+              {shown ? <shown.Fields /> : null}
+            </div>
+          </div>
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          nativeButton={false}
+          render={<Link href="/create" />}
+          className="col-start-2 row-start-1 hidden self-center sm:inline-flex"
+        >
+          Use this look
+          <ArrowRightIcon aria-hidden="true" />
+        </Button>
+      </div>
     </div>
   )
 }

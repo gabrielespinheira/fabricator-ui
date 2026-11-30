@@ -108,22 +108,11 @@ const SURFACE_OPTIONS = SURFACE_PRESETS.map(({ value, label, tint }) => ({
 
 // The presets, then a rainbow that opens the colour picker for any hue. A
 // picked colour sets the primary role's hue and strength; the role keeps its
-// lightness, so every fill and state stays readable in both themes. A colour
-// outside `presets` shows on the rainbow, as a picked one does.
-export function PrimarySwatches({
-  presets,
-  className,
-}: {
-  /** The presets to offer, in order; every one when left out. */
-  presets?: readonly string[]
-  className?: string
-}) {
+// lightness, so every fill and state stays readable in both themes.
+function PrimarySwatches({ className }: { className?: string }) {
   const [colors, setColors] = useSiteSetting("colors")
   const [isPickerOpen, setIsPickerOpen] = React.useState(false)
-  const options = presets
-    ? PRIMARY_OPTIONS.filter(({ value }) => presets.includes(value))
-    : PRIMARY_OPTIONS
-  const preset = options.find(({ color }) =>
+  const preset = PRIMARY_OPTIONS.find(({ color }) =>
     sameRoleColor(color, colors.primary)
   )
   const primaryHex = roleToHex(colors.primary)
@@ -133,10 +122,10 @@ export function PrimarySwatches({
     <SwatchGroup
       label="Primary colour"
       value={preset?.value}
-      options={options}
+      options={PRIMARY_OPTIONS}
       className={className}
       onValueChange={(next) => {
-        const chosen = options.find(({ value }) => value === next)
+        const chosen = PRIMARY_OPTIONS.find(({ value }) => value === next)
         if (chosen) setColors({ ...colors, primary: chosen.color })
       }}
     >
@@ -188,7 +177,8 @@ export function PrimarySwatches({
   )
 }
 
-function PrimaryField() {
+/** The primary colour: the presets and any colour. */
+export function PrimaryField() {
   const [colors] = useSiteSetting("colors")
   const preset = ROLE_PRESETS.primary.find(({ color }) =>
     sameRoleColor(color, colors.primary)
@@ -201,7 +191,8 @@ function PrimaryField() {
   )
 }
 
-function SurfaceField() {
+/** The tint of every surface. */
+export function SurfaceField() {
   const [surface, setSurface] = useSiteSetting("surface")
   const preset = SURFACE_PRESETS.find(({ tint }) => sameTint(tint, surface))
 
@@ -229,7 +220,8 @@ const THEMES = [
 
 type ThemeSetting = (typeof THEMES)[number]["value"]
 
-function ThemeField() {
+/** Light, dark or the system's. */
+export function ThemeField() {
   const { theme, setTheme } = useTheme()
   const value: ThemeSetting =
     THEMES.find((option) => option.value === theme)?.value ?? "system"

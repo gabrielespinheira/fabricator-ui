@@ -77,6 +77,68 @@ const DENSITY_CHOICES = DENSITY_OPTIONS.map(({ value, label }) => ({
   preview: <DensityPreview density={value} />,
 }))
 
+/** The corner shape of every control and surface. */
+export function RadiusField() {
+  const [radius, setRadius] = useSiteSetting("radius")
+
+  return (
+    <LookField label="Radius">
+      <LookChoices
+        label="Radius"
+        className="grid-cols-3"
+        value={radius}
+        onValueChange={setRadius}
+        options={RADIUS_CHOICES}
+      />
+    </LookField>
+  )
+}
+
+/** How much room controls, rows and gaps take. */
+export function DensityField() {
+  const [density, setDensity] = useSiteSetting("density")
+
+  return (
+    <LookField label="Density">
+      <LookChoices
+        label="Density"
+        className="grid-cols-3"
+        value={density}
+        onValueChange={setDensity}
+        options={DENSITY_CHOICES}
+      />
+    </LookField>
+  )
+}
+
+/** The icon library, with a few of the site's icons drawn from it. */
+export function IconsField() {
+  const [iconLibrary, setIconLibrary] = useSiteSetting("iconLibrary")
+
+  return (
+    <LookField label="Icons">
+      <span
+        aria-hidden="true"
+        className="flex h-11 items-center justify-around rounded-[calc(var(--radius-control)-2px)] bg-foreground/[0.05] px-3 [&_svg]:size-[18px]"
+      >
+        <HouseIcon />
+        <SearchIcon />
+        <BellIcon />
+        <CalendarIcon />
+        <StarIcon />
+      </span>
+      <LookChoices
+        label="Icons"
+        layout="inline"
+        className="grid-cols-3"
+        value={iconLibrary}
+        onValueChange={setIconLibrary}
+        options={ICON_LIBRARIES}
+      />
+    </LookField>
+  )
+}
+
 /** Radius, density and the icon library. */
 export function LookShapeFields({
   isIconsHidden = false,
@@ -84,53 +146,11 @@ export function LookShapeFields({
   /** Leaves out the icon library, which a package install doesn't set. */
   isIconsHidden?: boolean
 }) {
-  const [radius, setRadius] = useSiteSetting("radius")
-  const [density, setDensity] = useSiteSetting("density")
-  const [iconLibrary, setIconLibrary] = useSiteSetting("iconLibrary")
-
   return (
     <>
-      <LookField label="Radius">
-        <LookChoices
-          label="Radius"
-          className="grid-cols-3"
-          value={radius}
-          onValueChange={setRadius}
-          options={RADIUS_CHOICES}
-        />
-      </LookField>
-      <LookField label="Density">
-        <LookChoices
-          label="Density"
-          className="grid-cols-3"
-          value={density}
-          onValueChange={setDensity}
-          options={DENSITY_CHOICES}
-        />
-      </LookField>
-      {isIconsHidden ? null : (
-        <LookField label="Icons">
-          {/* A few of the site's icons, drawn from the chosen library. */}
-          <span
-            aria-hidden="true"
-            className="flex h-11 items-center justify-around rounded-[calc(var(--radius-control)-2px)] bg-foreground/[0.05] px-3 [&_svg]:size-[18px]"
-          >
-            <HouseIcon />
-            <SearchIcon />
-            <BellIcon />
-            <CalendarIcon />
-            <StarIcon />
-          </span>
-          <LookChoices
-            label="Icons"
-            layout="inline"
-            className="grid-cols-3"
-            value={iconLibrary}
-            onValueChange={setIconLibrary}
-            options={ICON_LIBRARIES}
-          />
-        </LookField>
-      )}
+      <RadiusField />
+      <DensityField />
+      {isIconsHidden ? null : <IconsField />}
     </>
   )
 }
