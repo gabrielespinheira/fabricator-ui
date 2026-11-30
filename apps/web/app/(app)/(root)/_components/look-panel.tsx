@@ -4,6 +4,12 @@ import * as React from "react"
 import Link from "next/link"
 import { ArrowRightIcon, XIcon } from "@fabricator-ui/icons"
 
+import {
+  LookColourFields,
+  LookColourPlaceholder,
+} from "@/components/fabricator/look/look-colour"
+import { LookMotionFields } from "@/components/fabricator/look/look-motion"
+import { LookShapeFields } from "@/components/fabricator/look/look-shape"
 import { useHydrated } from "@/components/fabricator/site-settings"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
@@ -17,10 +23,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/styles/base-fabricator/ui/tooltip"
-
-import { LookColourFields, LookColourPlaceholder } from "./look-colour"
-import { LookMotionFields } from "./look-motion"
-import { LookShapeFields } from "./look-shape"
 
 const TAB_PANEL = "flex flex-col gap-4 px-1 pt-3 pb-1 outline-none"
 
