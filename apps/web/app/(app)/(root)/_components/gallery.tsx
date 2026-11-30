@@ -3,28 +3,13 @@
 import * as React from "react"
 import Link from "next/link"
 
-import { COMPONENT_GROUPS, getComponentGroup } from "@/lib/component-groups"
 import { ArrowUpRightIcon } from "@/lib/site-icons"
 import { useSiteSettings } from "@/lib/site-settings"
 import { cn } from "@/lib/utils"
 import { Badge } from "@/styles/base-fabricator/ui/badge"
 import { Blueprint } from "@/styles/base-fabricator/ui/blueprint"
 import { Button } from "@/styles/base-fabricator/ui/button"
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/styles/base-fabricator/ui/select"
 import { Skeleton } from "@/styles/base-fabricator/ui/skeleton"
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/styles/base-fabricator/ui/tabs"
 
 import { CATALOG, type CatalogEntry } from "./catalog"
 import {
@@ -53,14 +38,6 @@ import {
   ToggleGroupDemo,
   TooltipDemo,
 } from "./demos-other"
-
-const CATEGORIES = ["All", ...COMPONENT_GROUPS] as const
-
-function isCategoryFilter(
-  value: unknown
-): value is (typeof CATEGORIES)[number] {
-  return CATEGORIES.some((name) => name === value)
-}
 
 export type GalleryItem = {
   /** Component docs slug. */
@@ -219,11 +196,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   })),
 ]
 
-const SORTS = [
-  { value: "featured", label: "Featured" },
-  { value: "name", label: "A–Z" },
-]
-
 const HEIGHTS = {
   sm: "md:h-[300px]",
   md: "md:h-[360px]",
@@ -231,102 +203,6 @@ const HEIGHTS = {
 }
 
 const HEIGHT_PX = { sm: 300, md: 360, lg: 420 }
-
-// Each card goes to the shortest column, so the columns end level.
-function balance(items: GalleryItem[], count: number) {
-  const columns: GalleryItem[][] = Array.from({ length: count }, () => [])
-  const heights = new Array<number>(count).fill(0)
-  for (const item of items) {
-    const shortest = heights.indexOf(Math.min(...heights))
-    columns[shortest].push(item)
-    heights[shortest] += HEIGHT_PX[item.height]
-  }
-  return columns
-}
-
-export function Gallery() {
-  const [category, setCategory] =
-    React.useState<(typeof CATEGORIES)[number]>("All")
-  const [sort, setSort] = React.useState("featured")
-
-  const items = React.useMemo(() => {
-    const filtered = GALLERY_ITEMS.filter(
-      (item) => category === "All" || getComponentGroup(item.slug) === category
-    )
-    return sort === "name"
-      ? [...filtered].sort((a, b) => a.title.localeCompare(b.title))
-      : filtered
-  }, [category, sort])
-
-  const columns = React.useMemo(() => balance(items, 3), [items])
-
-  return (
-    <Tabs
-      render={<section aria-label="Components" />}
-      value={category}
-      onValueChange={(value) => {
-        if (isCategoryFilter(value)) setCategory(value)
-      }}
-      className="flex flex-col gap-5 px-4 pb-4 sm:px-5"
-    >
-      <div className="flex items-center gap-3">
-        <div className="-mx-4 scrollbar-hide flex min-w-0 flex-1 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-          <TabsList aria-label="Filter by category">
-            {CATEGORIES.map((name) => (
-              <TabsTrigger key={name} value={name}>
-                {name}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-        <Select
-          items={SORTS}
-          value={sort}
-          onValueChange={(value) => value && setSort(value as string)}
-        >
-          <SelectTrigger
-            aria-label="Sort components"
-            className="hidden h-9! shrink-0 px-4 text-[15px] sm:flex"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent align="end">
-            <SelectGroup>
-              {SORTS.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-      </div>
-      {/* Three balanced flex columns on wide screens. Below xl the columns
-          dissolve (display: contents) and CSS columns lay the cards out. */}
-      {/* The panel keeps the page's text size: demos inherit it, as in the docs. */}
-      <TabsContent
-        value={category}
-        className="columns-1 gap-3 text-base md:columns-2 xl:flex xl:items-stretch xl:gap-3"
-      >
-        {columns.map((column, index) => (
-          <div
-            key={index}
-            className="contents xl:flex xl:min-w-0 xl:flex-1 xl:flex-col xl:gap-3"
-          >
-            {column.map((item) => (
-              <GalleryCard key={item.slug} item={item} />
-            ))}
-          </div>
-        ))}
-      </TabsContent>
-      {items.length === 0 && (
-        <p className="py-16 text-center text-sm text-muted-foreground">
-          Nothing in this category yet.
-        </p>
-      )}
-    </Tabs>
-  )
-}
 
 export function GalleryCard({ item }: { item: GalleryItem }) {
   const href = `/docs/components/base/${item.slug}`
@@ -368,13 +244,7 @@ export function GalleryCard({ item }: { item: GalleryItem }) {
         <ArrowUpRightIcon />
       </Button>
       <div className="flex w-full max-w-full min-w-0 items-center justify-center">
-        {item.Demo ? (
-          <SketchIn slug={item.slug}>
-            <item.Demo />
-          </SketchIn>
-        ) : (
-          <LazyDemo slug={item.slug} entry={item.entry} />
-        )}
+        <GalleryDemo item={item} />
       </div>
       {/* Tall demos start at the top and fade out at the bottom edge. */}
       <div
@@ -383,6 +253,18 @@ export function GalleryCard({ item }: { item: GalleryItem }) {
       />
     </article>
   )
+}
+
+/** A card's demo: a hand-built one at once, a catalog one as it nears the view. */
+export function GalleryDemo({ item }: { item: GalleryItem }) {
+  if (item.Demo) {
+    return (
+      <SketchIn slug={item.slug}>
+        <item.Demo />
+      </SketchIn>
+    )
+  }
+  return <LazyDemo slug={item.slug} entry={item.entry} />
 }
 
 /**

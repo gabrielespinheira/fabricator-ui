@@ -29,7 +29,7 @@ export const siteConfig = {
       label: "Docs",
     },
     {
-      href: "/docs",
+      href: "/components",
       label: "Components",
     },
     {

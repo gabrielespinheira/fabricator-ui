@@ -3279,19 +3279,17 @@
     @apply w-full;
   }
 
-  /* The windows take the width they are given and their content's height.
-     Below these widths the window controls and the address no longer fit
-     side by side. */
+  /* Windows fit their container and take their content's height. */
   .cn-device-variant-safari {
-    @apply min-w-[16rem];
+    @apply min-w-0;
   }
 
   .cn-device-variant-chrome {
-    @apply min-w-[16rem];
+    @apply min-w-0;
   }
 
   .cn-device-variant-windows {
-    @apply min-w-[12rem];
+    @apply min-w-0;
   }
 
   /* Handhelds keep the real device's shape, and a width that reads as the
@@ -3321,12 +3319,12 @@
      window like the hardware does: real size from 1280px wide, the width
      most screenshots are taken at, and down in step below it, so a
      screenshot shrunk into a column keeps a toolbar in proportion. It
-     stops at three quarters, where its text would stop being legible
-     beside live content at full size. --device-px is one of those pixels;
+     uses half-size chrome in compact frames and scales further below
+     96px so the controls still fit. --device-px is one of those pixels;
      every size below is a count of them, measured from macOS 15 and
      Windows 11. */
   .cn-device-body {
-    @apply text-foreground [--device-px:clamp(0.75px,calc(100cqw/1280),1px)] data-[variant=safari]:rounded-[calc(10*var(--device-px))] data-[variant=safari]:bg-surface-3 data-[variant=safari]:shadow-surface-5 data-[variant=chrome]:rounded-[calc(10*var(--device-px))] data-[variant=chrome]:bg-surface-3 data-[variant=chrome]:shadow-surface-5 data-[variant=windows]:rounded-[calc(8*var(--device-px))] data-[variant=windows]:bg-surface-3 data-[variant=windows]:shadow-surface-5 data-[variant=iphone]:rounded-(--device-radius) data-[variant=iphone]:bg-black data-[variant=iphone]:p-(--device-bezel) data-[variant=iphone]:shadow-[inset_0_0_0_calc(var(--device-bezel)*0.22)_#5b5b60,inset_0_0_0_calc(var(--device-bezel)*0.34)_#1c1c1e,0_calc(var(--device-bezel)*1.5)_calc(var(--device-bezel)*5)_calc(var(--device-bezel)*-1.5)_rgb(0_0_0/0.35)] data-[variant=android]:rounded-(--device-radius) data-[variant=android]:bg-black data-[variant=android]:p-(--device-bezel) data-[variant=android]:shadow-[inset_0_0_0_calc(var(--device-bezel)*0.26)_#4b4d51,inset_0_0_0_calc(var(--device-bezel)*0.38)_#18191b,0_calc(var(--device-bezel)*1.5)_calc(var(--device-bezel)*5)_calc(var(--device-bezel)*-1.5)_rgb(0_0_0/0.35)] data-[variant=ipad]:rounded-(--device-radius) data-[variant=ipad]:bg-black data-[variant=ipad]:p-(--device-bezel) data-[variant=ipad]:shadow-[inset_0_0_0_calc(var(--device-bezel)*0.1)_#55565a,inset_0_0_0_calc(var(--device-bezel)*0.16)_#1c1c1e,0_calc(var(--device-bezel)*0.6)_calc(var(--device-bezel)*2)_calc(var(--device-bezel)*-0.6)_rgb(0_0_0/0.35)];
+    @apply [--device-tab-target:24px] text-foreground [--device-px:min(clamp(0.5px,calc(100cqw/1280),1px),calc(100cqw/192))] data-[variant=safari]:rounded-[calc(10*var(--device-px))] data-[variant=safari]:bg-surface-3 data-[variant=safari]:shadow-surface-5 data-[variant=chrome]:rounded-[calc(10*var(--device-px))] data-[variant=chrome]:bg-surface-3 data-[variant=chrome]:shadow-surface-5 data-[variant=windows]:rounded-[calc(8*var(--device-px))] data-[variant=windows]:bg-surface-3 data-[variant=windows]:shadow-surface-5 data-[variant=iphone]:rounded-(--device-radius) data-[variant=iphone]:bg-black data-[variant=iphone]:p-(--device-bezel) data-[variant=iphone]:shadow-[inset_0_0_0_calc(var(--device-bezel)*0.22)_#5b5b60,inset_0_0_0_calc(var(--device-bezel)*0.34)_#1c1c1e,0_calc(var(--device-bezel)*1.5)_calc(var(--device-bezel)*5)_calc(var(--device-bezel)*-1.5)_rgb(0_0_0/0.35)] data-[variant=android]:rounded-(--device-radius) data-[variant=android]:bg-black data-[variant=android]:p-(--device-bezel) data-[variant=android]:shadow-[inset_0_0_0_calc(var(--device-bezel)*0.26)_#4b4d51,inset_0_0_0_calc(var(--device-bezel)*0.38)_#18191b,0_calc(var(--device-bezel)*1.5)_calc(var(--device-bezel)*5)_calc(var(--device-bezel)*-1.5)_rgb(0_0_0/0.35)] data-[variant=ipad]:rounded-(--device-radius) data-[variant=ipad]:bg-black data-[variant=ipad]:p-(--device-bezel) data-[variant=ipad]:shadow-[inset_0_0_0_calc(var(--device-bezel)*0.1)_#55565a,inset_0_0_0_calc(var(--device-bezel)*0.16)_#1c1c1e,0_calc(var(--device-bezel)*0.6)_calc(var(--device-bezel)*2)_calc(var(--device-bezel)*-0.6)_rgb(0_0_0/0.35)];
   }
 
   /* What's shown sits on the page's colour. On a handheld the screen's
@@ -3389,11 +3387,12 @@
 
   /* Safari's single 52px row: a faint wash sets it off the page as a step,
      not a line. The address sits in the middle column, centred on the
-     window; the side columns share what's left. Chrome's second row, under
+     window when the side actions fit. In compact windows it sits next to
+     the traffic lights and uses the remaining width. Chrome's second row, under
      its tab strip, is the window's surface with a hairline under it, as
      Chrome draws it. Icons rest muted. */
   .cn-device-toolbar {
-    @apply text-muted-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[calc(16*var(--device-px))] [&_svg]:[stroke-width:var(--density-icon-stroke-16)] data-[variant=safari]:h-[calc(52*var(--device-px))] data-[variant=safari]:grid-cols-[1fr_minmax(0,calc(480*var(--device-px)))_1fr] data-[variant=safari]:gap-[calc(12*var(--device-px))] data-[variant=safari]:bg-hover data-[variant=safari]:px-[calc(20*var(--device-px))] data-[variant=chrome]:h-[calc(44*var(--device-px))] data-[variant=chrome]:gap-[calc(10*var(--device-px))] data-[variant=chrome]:border-b data-[variant=chrome]:border-border/60 data-[variant=chrome]:px-[calc(12*var(--device-px))];
+    @apply text-muted-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[calc(16*var(--device-px))] [&_svg]:[stroke-width:var(--density-icon-stroke-16)] data-[variant=safari]:h-[calc(52*var(--device-px))] data-[variant=safari]:grid-cols-[auto_minmax(0,1fr)] @md/device:data-[variant=safari]:grid-cols-[minmax(calc(164*var(--device-px)),1fr)_minmax(0,calc(480*var(--device-px)))_minmax(calc(164*var(--device-px)),1fr)] data-[variant=safari]:gap-[calc(12*var(--device-px))] data-[variant=safari]:bg-hover data-[variant=safari]:px-[calc(20*var(--device-px))] data-[variant=chrome]:h-[calc(44*var(--device-px))] data-[variant=chrome]:gap-[calc(10*var(--device-px))] data-[variant=chrome]:border-b data-[variant=chrome]:border-border/60 data-[variant=chrome]:px-[calc(12*var(--device-px))];
   }
 
   .cn-device-toolbar-start {
@@ -3414,7 +3413,7 @@
   }
 
   .cn-device-address-text {
-    @apply in-data-[variant=safari]:text-center;
+    @apply in-data-[variant=safari]:text-center in-data-[variant=chrome]:text-foreground/80;
   }
 
   .cn-device-address-host {
@@ -3427,19 +3426,19 @@
      themes: a pressed wash in light, the page's level under the window's
      surface in dark, where the wash would lighten it. */
   .cn-device-tab-strip {
-    @apply h-[calc(40*var(--device-px))] gap-[calc(18*var(--device-px))] bg-active ps-[calc(16*var(--device-px))] dark:bg-background;
+    @apply h-[calc(40*var(--device-px))] has-data-[slot=device-tabs]:min-h-[calc(var(--device-tab-target)+6*var(--device-px))] gap-[calc(18*var(--device-px))] bg-active ps-[calc(16*var(--device-px))] dark:bg-background;
   }
 
   /* Safari's tab bar under its toolbar, on the same wash: tabs share its
      width equally. */
   .cn-device-tab-bar {
-    @apply h-[calc(32*var(--device-px))] bg-hover px-[calc(8*var(--device-px))] pb-[calc(6*var(--device-px))];
+    @apply h-[calc(32*var(--device-px))] min-h-[calc(var(--device-tab-target)+6*var(--device-px))] bg-hover px-[calc(8*var(--device-px))] pb-[calc(6*var(--device-px))];
   }
 
-  /* Chrome's tabs sit on the strip's floor and shrink together when there
-     are many; Safari's fill the tab bar. */
+  /* Chrome's tabs sit on the strip's floor and Safari's fill the tab bar.
+     Interactive tabs keep a 24px target and scroll when they run out of room. */
   .cn-device-tabs {
-    @apply data-[variant=chrome]:items-end data-[variant=chrome]:self-stretch data-[variant=safari]:h-full data-[variant=safari]:flex-1 data-[variant=safari]:items-center data-[variant=safari]:gap-[calc(6*var(--device-px))];
+    @apply overflow-x-auto [scrollbar-width:none] data-[variant=chrome]:items-end data-[variant=chrome]:self-stretch data-[variant=safari]:h-full data-[variant=safari]:flex-1 data-[variant=safari]:items-center data-[variant=safari]:gap-[calc(6*var(--device-px))];
   }
 
   /* A tab: favicon and title in 12px text, muted until it's open. Pressing
@@ -3452,7 +3451,7 @@
      Safari's open tab is a lifted card on the page's colour, the others
      clear, all centred on their share of the bar. */
   .cn-device-tab {
-    @apply gap-[calc(8*var(--device-px))] text-[length:calc(12*var(--device-px))] text-muted-foreground outline-none transition-colors duration-feedback ease-feedback focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset data-active:text-foreground not-data-active:cursor-pointer [&>svg]:size-[calc(14*var(--device-px))] [&>svg]:shrink-0 [&>svg]:[stroke-width:var(--density-icon-stroke-14)] data-[variant=chrome]:h-[calc(34*var(--device-px))] data-[variant=chrome]:w-[calc(240*var(--device-px))] data-[variant=chrome]:max-w-[45%] data-[variant=chrome]:min-w-[calc(56*var(--device-px))] data-[variant=chrome]:shrink data-[variant=chrome]:[&>svg:last-child]:ms-auto data-[variant=chrome]:rounded-t-[calc(8*var(--device-px))] data-[variant=chrome]:px-[calc(12*var(--device-px))] data-[variant=chrome]:[--device-tab-fill:transparent] data-[variant=chrome]:data-active:[--device-tab-fill:var(--surface-3)] data-[variant=chrome]:bg-(--device-tab-fill) data-[variant=chrome]:before:absolute data-[variant=chrome]:before:right-full data-[variant=chrome]:before:bottom-0 data-[variant=chrome]:before:size-[calc(8*var(--device-px))] data-[variant=chrome]:before:bg-[radial-gradient(circle_at_0_0,transparent_calc(8*var(--device-px)-0.5px),var(--device-tab-fill)_calc(8*var(--device-px)))] data-[variant=chrome]:after:absolute data-[variant=chrome]:after:bottom-0 data-[variant=chrome]:after:left-full data-[variant=chrome]:after:size-[calc(8*var(--device-px))] data-[variant=chrome]:after:bg-[radial-gradient(circle_at_100%_0,transparent_calc(8*var(--device-px)-0.5px),var(--device-tab-fill)_calc(8*var(--device-px)))] data-[variant=chrome]:not-data-active:hover:bg-hover in-data-[slot=device-tabs]:max-w-none data-[variant=safari]:h-[calc(26*var(--device-px))] data-[variant=safari]:flex-1 data-[variant=safari]:basis-0 data-[variant=safari]:justify-center data-[variant=safari]:rounded-[calc(6*var(--device-px))] data-[variant=safari]:px-[calc(10*var(--device-px))] data-[variant=safari]:not-data-active:hover:bg-hover data-[variant=safari]:data-active:bg-background data-[variant=safari]:data-active:shadow-surface-2;
+    @apply gap-[calc(8*var(--device-px))] text-[length:calc(12*var(--device-px))] text-foreground/80 outline-none transition-colors duration-feedback ease-feedback focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset data-active:text-foreground not-data-active:cursor-pointer [&>svg]:size-[calc(14*var(--device-px))] [&>svg]:shrink-0 [&>svg]:[stroke-width:var(--density-icon-stroke-14)] data-[variant=chrome]:h-[calc(34*var(--device-px))] data-[variant=chrome]:w-[calc(240*var(--device-px))] data-[variant=chrome]:max-w-[45%] data-[variant=chrome]:min-w-[calc(40*var(--device-px))] data-[variant=chrome]:shrink data-[variant=chrome]:[&>svg:last-child]:ms-auto data-[variant=chrome]:[&>svg:last-child]:hidden @md/device:data-[variant=chrome]:[&>svg:last-child]:block @md/device:data-[variant=chrome]:min-w-[calc(70*var(--device-px))] data-[variant=chrome]:rounded-t-[calc(8*var(--device-px))] data-[variant=chrome]:px-[calc(12*var(--device-px))] data-[variant=chrome]:[--device-tab-fill:transparent] data-[variant=chrome]:data-active:[--device-tab-fill:var(--surface-3)] data-[variant=chrome]:bg-(--device-tab-fill) data-[variant=chrome]:before:absolute data-[variant=chrome]:before:right-full data-[variant=chrome]:before:bottom-0 data-[variant=chrome]:before:size-[calc(8*var(--device-px))] data-[variant=chrome]:before:bg-[radial-gradient(circle_at_0_0,transparent_calc(8*var(--device-px)-0.5px),var(--device-tab-fill)_calc(8*var(--device-px)))] data-[variant=chrome]:after:absolute data-[variant=chrome]:after:bottom-0 data-[variant=chrome]:after:left-full data-[variant=chrome]:after:size-[calc(8*var(--device-px))] data-[variant=chrome]:after:bg-[radial-gradient(circle_at_100%_0,transparent_calc(8*var(--device-px)-0.5px),var(--device-tab-fill)_calc(8*var(--device-px)))] data-[variant=chrome]:not-data-active:hover:bg-hover in-data-[slot=device-tabs]:min-h-(--device-tab-target) in-data-[slot=device-tabs]:max-w-none in-data-[slot=device-tabs]:min-w-[max(var(--device-tab-target),calc(40*var(--device-px)))] @md/device:in-data-[slot=device-tabs]:data-[variant=chrome]:min-w-[calc(70*var(--device-px))] data-[variant=safari]:h-[calc(26*var(--device-px))] data-[variant=safari]:flex-1 data-[variant=safari]:basis-0 data-[variant=safari]:justify-center data-[variant=safari]:rounded-[calc(6*var(--device-px))] data-[variant=safari]:px-[calc(10*var(--device-px))] data-[variant=safari]:not-data-active:hover:bg-hover data-[variant=safari]:data-active:bg-background data-[variant=safari]:data-active:shadow-surface-2;
   }
 
   /* The favicon's square: 16px, an icon drawn muted, a picture filling it. */
@@ -3467,7 +3466,7 @@
   }
 
   .cn-device-tab-new {
-    @apply size-[calc(28*var(--device-px))] shrink-0 justify-center self-center text-muted-foreground [&_svg]:size-[calc(16*var(--device-px))] [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+    @apply hidden @md/device:flex size-[calc(28*var(--device-px))] shrink-0 justify-center self-center text-muted-foreground [&_svg]:size-[calc(16*var(--device-px))] [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
   }
 
   /* The profile picture's place: a circle tinted with the primary colour. */

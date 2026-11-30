@@ -91,6 +91,8 @@ Fabricator Icons is Fabricator UI's independently maintained icon catalog. UI ic
 
 ## Components
 
+Browse every component as a live demo at https://fabricator.sharphaw.com/components. Opening one shows its preview and code, lets you change its main props, and links to its docs page; `?component=<name>` opens it directly.
+
 ### Basics
 
 - [Theme Toggle](https://fabricator.sharphaw.com/docs/components/base/theme-toggle.md): A theme button with a morphing sun and moon, eight page reveals that start at the pressed button.

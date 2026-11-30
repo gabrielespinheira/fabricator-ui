@@ -322,11 +322,6 @@ const nextConfig = {
       },
       // Other redirects.
       {
-        source: "/components",
-        destination: "/docs",
-        permanent: true,
-      },
-      {
         source: "/docs/primitives/:path*",
         destination: "/docs/components/:path*",
         permanent: true,

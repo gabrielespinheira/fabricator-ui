@@ -3285,15 +3285,15 @@
 
   /* The windows take the width they are given and their content's height. */
   .cn-device-variant-safari {
-    @apply min-w-64;
+    @apply min-w-0;
   }
 
   .cn-device-variant-chrome {
-    @apply min-w-64;
+    @apply min-w-0;
   }
 
   .cn-device-variant-windows {
-    @apply min-w-48;
+    @apply min-w-0;
   }
 
   /* Phones 20rem wide at most, the tablet 44rem; set a width or max-width
@@ -3414,7 +3414,7 @@
 
   /* The host in the text colour, the rest of the address muted. */
   .cn-device-address-text {
-    @apply text-muted-foreground data-[variant=safari]:text-center;
+    @apply text-muted-foreground data-[variant=safari]:text-center data-[variant=chrome]:text-foreground/80;
   }
 
   .cn-device-address-host {
@@ -3438,7 +3438,7 @@
   }
 
   .cn-device-tab-text {
-    @apply text-muted-foreground data-[state=active]:text-foreground;
+    @apply text-foreground/80 data-[state=active]:text-foreground;
   }
 
   /* Safari's tab bar, on the toolbar's wash. */
