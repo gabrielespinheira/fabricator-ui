@@ -413,9 +413,12 @@ function isThemeSetting(value: unknown): value is ThemeSetting {
 export function SiteSettingsFields({
   className,
   hideIconAndSpinner = false,
+  hideColors = false,
 }: {
   className?: string
   hideIconAndSpinner?: boolean
+  /** Leaves out Surface and Primary, for a page that draws its own swatches. */
+  hideColors?: boolean
 }) {
   const hydrated = useHydrated()
   const { theme, setTheme } = useTheme()
@@ -523,12 +526,16 @@ export function SiteSettingsFields({
           }))}
         />
       </SettingRow>
-      <SettingRow label="Surface">
-        <SurfaceSelect />
-      </SettingRow>
-      <SettingRow label="Primary">
-        <PrimarySelect />
-      </SettingRow>
+      {hideColors ? null : (
+        <>
+          <SettingRow label="Surface">
+            <SurfaceSelect />
+          </SettingRow>
+          <SettingRow label="Primary">
+            <PrimarySelect />
+          </SettingRow>
+        </>
+      )}
     </div>
   )
 }
