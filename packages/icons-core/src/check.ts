@@ -46,7 +46,8 @@ export function checkOriginals(directory = OUTLINE_SOURCES) {
 
   for (const file of fs
     .readdirSync(directory)
-    .filter((entry) => entry.endsWith(".svg"))) {
+    .filter((entry) => entry.endsWith(".svg"))
+    .sort()) {
     const name = file.slice(0, -4)
     const report = (message: string) =>
       errors.push(`outline/${name}: ${message}`)
