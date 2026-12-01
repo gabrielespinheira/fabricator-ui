@@ -50,13 +50,11 @@ export function CardTable() {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <Table>
+        <Table aria-label="Top customers">
           <TableHeader>
-            <TableRow>
-              <TableHead>Customer</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-end">MRR</TableHead>
-            </TableRow>
+            <TableHead isRowHeader>Customer</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead className="text-end">MRR</TableHead>
           </TableHeader>
           <TableBody>
             {customers.map((customer) => (
