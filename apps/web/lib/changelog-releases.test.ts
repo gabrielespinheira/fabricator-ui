@@ -25,7 +25,10 @@ describe("changelog releases", () => {
   const releases = getChangelogReleases()
 
   it("reads unreleased changes and dated releases", () => {
-    expect(releases.filter((release) => !release.date)).toHaveLength(1)
+    // unreleased.mdx exists only while changes wait for the next release.
+    expect(
+      releases.filter((release) => !release.date).length
+    ).toBeLessThanOrEqual(1)
     expect(
       releases.find((release) => release.title === "Version 0.8.0")
     ).toMatchObject({
