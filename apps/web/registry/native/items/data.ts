@@ -255,6 +255,20 @@ export const dataItems: Registry["items"] = [
     meta: docs("image-compare"),
   },
   {
+    name: "morph-island",
+    type: "registry:ui",
+    title: "Morph Island",
+    description:
+      "One pill that morphs between live activities, such as a timer, an upload or a call. It takes each state's size on springs, landing sideways first and keeping its volume, while the states cross-fade.",
+    dependencies: ["cn", "react-native-reanimated", "uniwind@1.14.0"],
+    registryDependencies: ["@fabricator/motion", "@fabricator/text"],
+    files: [
+      { path: "ui/morph-island.tsx", type: "registry:ui" },
+      { path: "lib/morph-island-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("morph-island"),
+  },
+  {
     name: "table",
     type: "registry:ui",
     title: "Table",

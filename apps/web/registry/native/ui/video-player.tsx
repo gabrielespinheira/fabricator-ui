@@ -244,6 +244,18 @@ function VideoPlayer({
   )
   const [canPictureInPicture] = React.useState(isPictureInPictureSupported)
   const [isPictureInPicture, setIsPictureInPicture] = React.useState(false)
+  // Full screen is the system player's, and our controls stay behind on the
+  // page, so the system's own controls turn on for it: without them iOS shows
+  // a bare picture with no way to pause or leave.
+  const [isFullscreen, setIsFullscreen] = React.useState(false)
+  React.useEffect(() => {
+    if (!isFullscreen) return
+    // Waits a frame so the controls prop reaches the view before it presents.
+    const frame = requestAnimationFrame(() => {
+      void viewRef.current?.enterFullscreen()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [isFullscreen])
 
   const latest = React.useRef({ onPlayingChange, onEnded })
   React.useEffect(() => {
@@ -467,7 +479,13 @@ function VideoPlayer({
             <VideoView
               ref={viewRef}
               player={player}
-              nativeControls={false}
+              nativeControls={isFullscreen}
+              // iOS's Live Text button would sit under the full screen control.
+              allowsVideoFrameAnalysis={false}
+              onFullscreenExit={() => {
+                setIsFullscreen(false)
+                wake()
+              }}
               contentFit="contain"
               allowsPictureInPicture={canPictureInPicture}
               onPictureInPictureStart={() => setIsPictureInPicture(true)}
@@ -789,7 +807,7 @@ function VideoPlayer({
                   height={control.height}
                   onPress={() => {
                     feedback("tap")
-                    void viewRef.current?.enterFullscreen()
+                    setIsFullscreen(true)
                   }}
                 >
                   <MaximizeIcon />

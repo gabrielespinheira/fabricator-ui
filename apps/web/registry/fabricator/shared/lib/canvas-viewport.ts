@@ -92,6 +92,35 @@ function zoomAt(
   }
 }
 
+/**
+ * One step of a two-finger pinch: the canvas follows the fingers' centre from
+ * `previousFocal` to `focal` and zooms by `scaleChange` about it. Each step
+ * starts from where the last left the canvas, so a one-finger pan can take
+ * over, or a finger lift and land again, without a jump.
+ */
+function pinchViewport(
+  viewport: CanvasViewport,
+  {
+    focal,
+    previousFocal,
+    scaleChange,
+  }: {
+    focal: CanvasPosition
+    previousFocal: CanvasPosition
+    scaleChange: number
+  },
+  minZoom = DEFAULT_MIN_ZOOM,
+  maxZoom = DEFAULT_MAX_ZOOM
+): CanvasViewport {
+  "worklet"
+  const moved = {
+    x: viewport.x + focal.x - previousFocal.x,
+    y: viewport.y + focal.y - previousFocal.y,
+    zoom: viewport.zoom,
+  }
+  return zoomAt(moved, viewport.zoom * scaleChange, focal, minZoom, maxZoom)
+}
+
 function resolvePaddingValue(
   value: CanvasPaddingValue | undefined,
   length: number
@@ -304,6 +333,7 @@ export {
   OUTLINE_ZOOM,
   screenToCanvas,
   ZOOM_STOPS,
+  pinchViewport,
   zoomAt,
   type CanvasFitOptions,
   type CanvasLevelOfDetail,

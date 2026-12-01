@@ -1,0 +1,41 @@
+/* MARK: Bottom Nav */
+
+  /* A floating bar of tabs: surface 3 with its shadow, a full pill around a
+     6pt inset, the tabs 4pt apart. */
+  .cn-bottom-nav {
+    @apply gap-1 rounded-full bg-surface-3 p-1.5 shadow-surface-3;
+  }
+
+  /* The current tab's pill: one bg-active pill that slides between tabs on
+     the selection springs and stretches as it goes. */
+  .cn-bottom-nav-selection {
+    @apply rounded-full bg-active;
+  }
+
+  /* A tab: a pill the height of a large control, at least as wide as it is
+     tall so an icon alone sits in a circle. Its icon is muted at rest and
+     foreground when current, drawn heavier (in source, easing on the
+     feedback timing). */
+  .cn-bottom-nav-item {
+    @apply h-(--density-40) min-w-(--density-40) rounded-full px-(--density-12);
+  }
+
+  /* A 20pt icon (the 16pt step and 4pt, in source). Pressing squashes it to
+     85% on the feedback timing; letting go pops it back on the pop spring,
+     so picking a tab lands with a bounce. */
+  .cn-bottom-nav-icon {
+    @apply bg-transparent;
+  }
+
+  /* The name opens to its width on the soft spring as the tab becomes
+     current, with the 8pt gap before it, and closes as another does, so the
+     tabs trade room (Reanimated in source). Screen readers read the tab's
+     name from the tab itself. */
+  .cn-bottom-nav-label-frame {
+    @apply bg-transparent;
+  }
+
+  /* 14pt medium in the foreground: only the current tab shows it. */
+  .cn-bottom-nav-label {
+    @apply text-(length:--density-text-14) font-medium text-foreground;
+  }

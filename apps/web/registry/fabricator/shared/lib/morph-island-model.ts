@@ -3,7 +3,8 @@
 // into place; while the height moves fast the width gives a little back, so
 // the island keeps its volume like something soft. A change, or a press,
 // kicks a small squash on a third spring. The numbers are the Motion
-// Studies' Morph Island (designbookmark.com/motion).
+// Studies' Morph Island (designbookmark.com/motion). Native steps the springs
+// on the UI thread, so the steps are worklets.
 
 import type { SpringConfig } from "./spring-model"
 
@@ -36,10 +37,12 @@ export const PRESS_KICK = { grow: -1.6, shrink: -1, same: -2 } as const
 export type IslandSize = { width: number; height: number }
 
 export function isIslandGrowing(from: IslandSize, to: IslandSize) {
+  "worklet"
   return to.width * to.height > from.width * from.height
 }
 
 export function getIslandHeightSpring(isGrowing: boolean): SpringConfig {
+  "worklet"
   const { stiffness, damping } = MORPH_ISLAND_SPRINGS.height
   return {
     stiffness: isGrowing ? stiffness : stiffness * SHRINK_HEIGHT_STIFFNESS,
@@ -56,6 +59,7 @@ export function getIslandFrame(
   }: { width: number; height: number; heightVelocity: number },
   maxRadius: number
 ) {
+  "worklet"
   const give = Math.max(
     -VOLUME_LIMIT,
     Math.min(VOLUME_LIMIT, -heightVelocity * VOLUME_RATE)

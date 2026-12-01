@@ -482,6 +482,40 @@ export const contentItems: Registry["items"] = [
     meta: docs("progress"),
   },
   {
+    name: "stepper",
+    type: "registry:ui",
+    title: "Stepper",
+    description:
+      "The steps of a flow and where the person is in it: finished steps draw a check, the current one pops up and the line between them fills. A narrow stepper keeps only the current step's words.",
+    dependencies: [
+      "class-variance-authority",
+      "cn",
+      "react-native-reanimated",
+      "react-native-svg",
+      "uniwind@1.14.0",
+    ],
+    registryDependencies: ["@fabricator/motion", "@fabricator/text"],
+    files: [
+      { path: "ui/stepper.tsx", type: "registry:ui" },
+      { path: "lib/stepper-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("stepper"),
+  },
+  {
+    name: "segmented-meter",
+    type: "registry:ui",
+    title: "Segmented Meter",
+    description:
+      "Parts of one total in a single bar, each in a chart series colour, with a legend. A changed part springs to its new size and the parts after it slide over.",
+    dependencies: ["cn", "react-native-reanimated", "uniwind@1.14.0"],
+    registryDependencies: ["@fabricator/motion", "@fabricator/text"],
+    files: [
+      { path: "ui/segmented-meter.tsx", type: "registry:ui" },
+      { path: "lib/segmented-meter-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("segmented-meter"),
+  },
+  {
     name: "separator",
     type: "registry:ui",
     title: "Separator",
@@ -527,5 +561,47 @@ export const contentItems: Registry["items"] = [
     ],
     files: [{ path: "ui/spinner.tsx", type: "registry:ui" }],
     meta: docs("spinner"),
+  },
+  {
+    name: "text-motion",
+    type: "registry:ui",
+    title: "Text Motion",
+    description:
+      "Text that plays in by character, word or line. Effects are layers that combine (fade, blur, rise, mask, flip, scramble, typing), with shimmer and wave loops, a group that plays lines in sequence and a rotating word. Timed by the motion roles.",
+    dependencies: [
+      "@rn-primitives/hooks",
+      "cn",
+      "react-native-reanimated",
+      "uniwind@1.14.0",
+    ],
+    registryDependencies: ["@fabricator/motion", "@fabricator/text"],
+    files: [
+      { path: "ui/text-motion.tsx", type: "registry:ui" },
+      { path: "lib/text-motion-model.ts", type: "registry:lib" },
+      { path: "lib/text-motion-native-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("text-motion"),
+  },
+  {
+    name: "blueprint",
+    type: "registry:ui",
+    title: "Blueprint",
+    description:
+      "Sketches a component into place. A dot field, guides and a dotted outline draw it, each part is traced, then the real content fades in over the drawing. With loading, the sketch holds and scans until the content is ready.",
+    dependencies: [
+      "@rn-primitives/hooks",
+      "class-variance-authority",
+      "cn",
+      "react-native-reanimated",
+      "react-native-svg",
+      "uniwind@1.14.0",
+    ],
+    registryDependencies: ["@fabricator/motion", "@fabricator/text"],
+    files: [
+      { path: "ui/blueprint.tsx", type: "registry:ui" },
+      { path: "lib/blueprint-model.ts", type: "registry:lib" },
+      { path: "lib/blueprint-native-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("blueprint"),
   },
 ]

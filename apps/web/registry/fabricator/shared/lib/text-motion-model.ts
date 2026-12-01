@@ -85,9 +85,43 @@ const TYPE_STAGGER: Record<TextMotionBy, number> = {
 // before it are still landing, so a sequence reads as one gesture.
 const GROUP_OVERLAP = 0.4
 
-const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" })
+const graphemes =
+  typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null
+
+// What joins the code point before it: combining marks and variation
+// selectors, the joiner, skin tones, tag characters, and the character after
+// a joiner.
+const EXTENDS = /^[\p{M}\u200d\u{1F3FB}-\u{1F3FF}\u{E0020}-\u{E007F}]$/u
+const REGIONAL = /^\p{RI}$/u
+
+/**
+ * React Native's Hermes has no Intl.Segmenter: code points, joined where a
+ * person sees one character (accents, emoji sequences, flags).
+ */
+function toCodePointGraphemes(text: string) {
+  const parts: string[] = []
+  let joinsNext = false
+  for (const point of text) {
+    const last = parts.length - 1
+    const isPair =
+      REGIONAL.test(point) &&
+      last >= 0 &&
+      Array.from(parts[last]).length === 1 &&
+      REGIONAL.test(parts[last])
+    if (last >= 0 && (joinsNext || EXTENDS.test(point) || isPair)) {
+      parts[last] += point
+    } else {
+      parts.push(point)
+    }
+    joinsNext = point === "\u200d"
+  }
+  return parts
+}
 
 function toCharacters(text: string) {
+  if (!graphemes) return toCodePointGraphemes(text)
   return Array.from(graphemes.segment(text), (part) => part.segment)
 }
 

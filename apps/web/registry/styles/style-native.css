@@ -1101,6 +1101,56 @@
     @apply h-72 w-full gap-(--density-12);
   }
 
+/* MARK: Blueprint */
+
+  /* The drawing reaches past the element (the field and the guides, 44pt
+     each side), so the root never clips it. */
+  .cn-blueprint {
+    @apply overflow-visible;
+  }
+
+  /* The drawing is one faint ink, a third of the muted foreground, so it
+     reads as pencil under the content rather than as content, on any surface
+     in both themes; the pen and lit dots are a third of the foreground, the
+     brightest marks on the sheet but still well below the text. React Native
+     has no CSS variables to set from a class, so the website's
+     --blueprint-ink and --blueprint-pen are each a placeholder here, resolved
+     to a colour for react-native-svg. Strokes are round-capped dots, so the
+     stroke width is the dot size; the field is a few paths in the same two
+     colours, one per shade. */
+  .cn-blueprint-ink {
+    @apply text-muted-foreground/38;
+  }
+
+  .cn-blueprint-pen {
+    @apply text-foreground/34;
+  }
+
+  /* The corner handles are hollow: the page's background inside the pen. */
+  .cn-blueprint-handle {
+    @apply text-background;
+  }
+
+  /* Hidden until it plays and while the sketch takes over its opacity, so it
+     never flashes. The sketch sets the opacity from the drawing's timeline;
+     once done, it fades to full on the reveal timing, which is all Reduce
+     Motion and a speed of off see. React Native has no per-view blur, so the
+     website's 3px blur on the way in is left out: the fade carries it. */
+  .cn-blueprint-content {
+    @apply data-[state=idle]:opacity-0 data-[state=playing]:opacity-0;
+  }
+
+  .cn-blueprint-overlay {
+    @apply overflow-visible;
+  }
+
+  /* Labels are mono, smaller than any text (dimensions on a plan, not
+     copy): 0.85 of the 11pt step, and the small ones 0.85 of that, scaled in
+     source since React Native has no calc(). */
+  .cn-blueprint-label-text {
+    @apply font-mono text-(length:--density-text-11) text-muted-foreground/38;
+  }
+
 /* MARK: BotFace */
 
   /* Named hues use the Fabricator primary presets at their light/dark fill,
@@ -1175,6 +1225,48 @@
 
   .cn-bot-face-color-teal {
     @apply text-[oklch(0.48_0.0825_190)] dark:text-[oklch(0.74_0.0825_190)];
+  }
+
+/* MARK: Bottom Nav */
+
+  /* A floating bar of tabs: surface 3 with its shadow, a full pill around a
+     6pt inset, the tabs 4pt apart. */
+  .cn-bottom-nav {
+    @apply gap-1 rounded-full bg-surface-3 p-1.5 shadow-surface-3;
+  }
+
+  /* The current tab's pill: one bg-active pill that slides between tabs on
+     the selection springs and stretches as it goes. */
+  .cn-bottom-nav-selection {
+    @apply rounded-full bg-active;
+  }
+
+  /* A tab: a pill the height of a large control, at least as wide as it is
+     tall so an icon alone sits in a circle. Its icon is muted at rest and
+     foreground when current, drawn heavier (in source, easing on the
+     feedback timing). */
+  .cn-bottom-nav-item {
+    @apply h-(--density-40) min-w-(--density-40) rounded-full px-(--density-12);
+  }
+
+  /* A 20pt icon (the 16pt step and 4pt, in source). Pressing squashes it to
+     85% on the feedback timing; letting go pops it back on the pop spring,
+     so picking a tab lands with a bounce. */
+  .cn-bottom-nav-icon {
+    @apply bg-transparent;
+  }
+
+  /* The name opens to its width on the soft spring as the tab becomes
+     current, with the 8pt gap before it, and closes as another does, so the
+     tabs trade room (Reanimated in source). Screen readers read the tab's
+     name from the tab itself. */
+  .cn-bottom-nav-label-frame {
+    @apply bg-transparent;
+  }
+
+  /* 14pt medium in the foreground: only the current tab shows it. */
+  .cn-bottom-nav-label {
+    @apply text-(length:--density-text-14) font-medium text-foreground;
   }
 
 /* MARK: Breadcrumb */
@@ -6095,6 +6187,36 @@
     @apply text-muted-foreground text-(length:--density-text-12);
   }
 
+/* MARK: Morph Island */
+
+  /* A grey object, not a surface: the foreground mixed a tenth into the card
+     colour, so it is dark grey in dark and pale grey in light and its content
+     follows the theme. React Native has no color-mix(), so the card colour
+     sits under a tint of the foreground at a tenth. It takes its size,
+     corners and squash from morph-island-model in source (the corners stop
+     at 3.2 times --radius when tall). */
+  .cn-morph-island {
+    @apply bg-card;
+  }
+
+  .cn-morph-island-tint {
+    @apply bg-foreground/10;
+  }
+
+  /* A state, centred in the island at its own size; the idle state is a
+     short pill even when empty. Leaving, it fades and shrinks to 90% on the
+     popup's exit timing. Arriving, a beat later, it fades in on the toast's
+     entrance time and grows back on the reveal timing with the entrance
+     curve, so it settles while the island lands (Reanimated in source).
+     Reduce Motion keeps the fades only. */
+  .cn-morph-island-content {
+    @apply min-h-(--density-36) min-w-[calc(var(--density-36)*3.5)] gap-(--density-12) px-(--density-16) py-(--density-8);
+  }
+
+  .cn-morph-island-content-text {
+    @apply text-(length:--density-text-13) text-foreground;
+  }
+
 /* MARK: Multi Select */
 
   /* Field: the input recipe, a hairline frame that lifts to the card surface
@@ -7381,6 +7503,57 @@
     @apply text-background;
   }
 
+/* MARK: Segmented Meter */
+
+  .cn-segmented-meter {
+    @apply gap-(--density-8);
+  }
+
+  .cn-segmented-meter-header {
+    @apply gap-(--density-8);
+  }
+
+  .cn-segmented-meter-label {
+    @apply text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  .cn-segmented-meter-total {
+    @apply text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  /* A rounded track of the faint foreground; parts sit end to end with a
+     hairline cut between them. */
+  .cn-segmented-meter-bar {
+    @apply h-2 gap-0.5 rounded-full bg-foreground/8;
+  }
+
+  /* A part is its share of the bar in its series colour, set in source from
+     --chart-series-N. A new size springs on the soft spring (Reanimated in
+     source) and the parts after it slide over. */
+  .cn-segmented-meter-segment {
+    @apply h-full;
+  }
+
+  .cn-segmented-meter-legend {
+    @apply gap-x-(--density-16) gap-y-(--density-4);
+  }
+
+  .cn-segmented-meter-legend-item {
+    @apply gap-(--density-6);
+  }
+
+  .cn-segmented-meter-dot {
+    @apply size-2 rounded-full;
+  }
+
+  .cn-segmented-meter-legend-label {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-segmented-meter-legend-value {
+    @apply text-(length:--density-text-12) font-medium text-foreground;
+  }
+
 /* MARK: Select */
 
   /* Trigger: the input recipe. A hairline frame, a light fill when pressed, 36pt
@@ -8084,6 +8257,80 @@
     @apply text-muted-foreground text-(length:--density-text-12);
   }
 
+/* MARK: Stepper */
+
+  /* Steps share the row; each takes the room up to the next, where its line
+     runs. The last one takes only its own width.
+     Under 36rem (576pt, nearly every phone) four labelled steps would each
+     truncate to a letter, so only the current step keeps its words, and it
+     takes two parts of the row to the others' one. The stepper measures
+     itself in source and sets each step's data-layout: last, current or
+     fill. Yoga sizes an auto-width step from its grown line, so the website's
+     flex-auto would overflow here, and flex-none (flex: 0) draws the last
+     step at no width. */
+  .cn-stepper {
+    @apply gap-(--density-8);
+  }
+
+  .cn-stepper-item {
+    @apply gap-(--density-8) data-[layout=fill]:flex-1 data-[layout=current]:flex-2 data-[layout=last]:shrink-0;
+  }
+
+  /* A round mark the height of a small control. Upcoming: a hairline ring
+     and the muted step number, a little smaller. Current: the primary ring
+     around the number, popping up to size on the pop spring. Complete: the
+     primary fill, the number giving way to a check that draws itself just
+     after the fill lands. The scale, the fill and the number's fade run on
+     Reanimated in source; the ring snaps. */
+  .cn-stepper-indicator {
+    @apply size-(--density-28) rounded-full border border-border data-[state=current]:border-2 data-[state=current]:border-primary data-[state=complete]:border-0;
+  }
+
+  /* The complete step's fill, eased in on the feedback timing. */
+  .cn-stepper-indicator-fill {
+    @apply rounded-full bg-primary;
+  }
+
+  .cn-stepper-number {
+    @apply text-(length:--density-text-12) font-medium text-muted-foreground;
+  }
+
+  .cn-stepper-number-text {
+    @apply data-[state=current]:text-foreground data-[state=complete]:text-primary-foreground;
+  }
+
+  /* The check's stroke takes its colour from here: an SVG part takes no
+     class. It draws along its length on the move timing, after the fill. */
+  .cn-stepper-check {
+    @apply text-primary-foreground;
+  }
+
+  .cn-stepper-check-frame {
+    @apply bg-transparent;
+  }
+
+  .cn-stepper-content {
+    @apply gap-0.5;
+  }
+
+  .cn-stepper-title {
+    @apply text-(length:--density-text-13) font-medium text-muted-foreground data-[state=current]:text-foreground data-[state=complete]:text-foreground;
+  }
+
+  .cn-stepper-description {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* The line to the next step: a hairline track that fills with the primary
+     colour from its start on the soft spring once the step is complete. */
+  .cn-stepper-separator {
+    @apply h-0.5 min-w-(--density-16) flex-1 rounded-full bg-border;
+  }
+
+  .cn-stepper-separator-fill {
+    @apply rounded-full bg-primary;
+  }
+
 /* MARK: Switch */
 
   /* Track 34x20 at the default density (size sm pins it to compact: 28x16), 2pt
@@ -8562,6 +8809,41 @@
 
   .cn-tabs-content-text {
     @apply text-(length:--density-text-13);
+  }
+
+/* MARK: TextMotion */
+
+  /* Text Motion takes the type around it: a TextStyle, or its textClassName,
+     since React Native has no inheritance. Its distances are in em on the
+     website, so a headline travels further than a caption; React Native has
+     no em, so text-motion-native-model keeps the same proportions times the
+     font size. Pieces travel 0.35em: about the popup's few pixels of travel at
+     body size, enough to read as arriving. Scale starts at 0.8, lower than a
+     surface's 0.95, since a letter is small enough that 0.95 would not show.
+     Flip turns pieces over a drum 10em away, a gentle perspective. There is no
+     per-view blur, so blur starts a piece faint instead. The root is a column
+     of wrapping rows of pieces and keeps within its parent, so lines wrap. */
+  .cn-text-motion {
+    @apply max-w-full;
+  }
+
+  /* The shimmer's light is the foreground, so it reads on muted text in both
+     themes: a copy of the piece in it fades up and back over the piece. */
+  .cn-text-motion-highlight-text {
+    @apply text-foreground;
+  }
+
+  /* The typing caret is the foreground too, as thin as a text field's
+     (0.06em, at least a point, set in source). */
+  .cn-text-motion-caret {
+    @apply bg-foreground;
+  }
+
+  /* The rotating text holds the widest text's width, so the sentence never
+     jumps as the words change, and keeps a text of a few words on one line,
+     so the box never grows a second line mid-turn. */
+  .cn-text-motion-rotate {
+    @apply flex-row flex-nowrap self-start;
   }
 
 /* MARK: Text */

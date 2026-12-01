@@ -9,7 +9,8 @@
 // and `--motion-scale` retime it. While the content is still loading, the
 // timeline waits at BLUEPRINT_HOLD: the drawing stays up, a probe keeps
 // sweeping and the reticle hops between parts until it may reveal. Pure: no
-// DOM, so a native port shares it.
+// DOM, so a native port shares it; what it draws each frame is marked
+// "worklet" so React Native runs it on the UI thread (a no-op on the web).
 
 export type BlueprintRect = {
   x: number
@@ -67,19 +68,23 @@ const HANDLE_STARTS = [0.17, 0.17, 0.37, 0.37] as const
 const FLYER_COUNT = 44
 
 export function clamp(value: number) {
+  "worklet"
   return Math.max(0, Math.min(1, value))
 }
 
 export function mix(from: number, to: number, amount: number) {
+  "worklet"
   return from + (to - from) * amount
 }
 
 export function smoothstep(start: number, end: number, value: number) {
+  "worklet"
   const amount = clamp((value - start) / (end - start))
   return amount * amount * (3 - 2 * amount)
 }
 
 export function getPhaseProgress(window: PhaseWindow, e: number) {
+  "worklet"
   return clamp((e - window[0]) / (window[1] - window[0]))
 }
 
@@ -90,9 +95,14 @@ export function createCubicBezier(
   x2: number,
   y2: number
 ) {
-  const curve = (a: number, b: number, t: number) =>
-    3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3
+  const curve = (a: number, b: number, t: number) => {
+    "worklet"
+    return (
+      3 * a * t * Math.pow(1 - t, 2) + 3 * b * t * t * (1 - t) + Math.pow(t, 3)
+    )
+  }
   return (time: number) => {
+    "worklet"
     if (time <= 0) return 0
     if (time >= 1) return 1
     let low = 0
@@ -143,7 +153,10 @@ export function getNoise(seed: number) {
   return value - Math.floor(value)
 }
 
-const formatNumber = (value: number) => value.toFixed(2)
+const formatNumber = (value: number) => {
+  "worklet"
+  return value.toFixed(2)
+}
 
 export function getRoundedRectPath(rect: BlueprintRect, radius: number) {
   const { x, y, width, height } = rect
@@ -212,6 +225,7 @@ export function getCorners(rect: BlueprintRect) {
 
 /** Corner brackets around a rect: the reticle that hops between parts. */
 export function getBracketPath(rect: BlueprintRect) {
+  "worklet"
   const { x, y, width, height } = rect
   const arm = Math.min(7, width / 3, height / 3)
   const n = formatNumber
@@ -240,6 +254,7 @@ export function getDottedDashArray(
 
 /** How far along the path the pen is: on the last dot drawn. */
 export function getPenDistance(length: number, gap: number, progress: number) {
+  "worklet"
   return Math.floor((length * clamp(progress)) / gap) * gap
 }
 
@@ -370,6 +385,7 @@ export function getBlueprintFrame(
   elapsed: number,
   duration: number
 ) {
+  "worklet"
   const probe = getPhaseProgress(BLUEPRINT_PHASES.probe, e)
   const outline = easeDraw(getPhaseProgress(BLUEPRINT_PHASES.outline, e))
   const content = easeReveal(getPhaseProgress(BLUEPRINT_PHASES.content, e))
@@ -420,6 +436,21 @@ export function getBlueprintFrame(
   }
 }
 
+// Defined before what calls it: React Native's worklets capture the functions
+// they call where they are defined, so a later one would arrive undefined.
+function getReticleGlow(dot: { x: number; y: number }, rect: BlueprintRect) {
+  "worklet"
+  const outside = Math.max(
+    rect.x - dot.x,
+    dot.x - rect.x - rect.width,
+    rect.y - dot.y,
+    dot.y - rect.y - rect.height,
+    0
+  )
+  const isWithin = outside === 0
+  return Math.max(0, 1 - outside / 16) * (isWithin ? 1 : 0.6)
+}
+
 /** A dot's light at this moment: the ripple, the drifting rain, the probe and the reticle. */
 export function getFieldDotIntensity(
   dot: FieldDot,
@@ -434,21 +465,24 @@ export function getFieldDotIntensity(
     reticleOpacity?: number
   }
 ) {
+  "worklet"
   const front = frame.wave * (context.maxDistance + 60) - dot.distance
   const passed = clamp(front / 50)
   const ring =
-    frame.isWaving && frame.wave > 0 ? Math.exp(-(((front - 6) / 14) ** 2)) : 0
+    frame.isWaving && frame.wave > 0
+      ? Math.exp(-Math.pow((front - 6) / 14, 2))
+      : 0
   const drop =
     ((context.elapsed * dot.speed + dot.phase) % (context.span + dot.trail)) -
     context.margin -
     dot.y
   const rain =
     drop >= 0 && drop < dot.trail
-      ? (1 - drop / dot.trail) ** 1.6 * frame.rain * passed * dot.edge
+      ? Math.pow(1 - drop / dot.trail, 1.6) * frame.rain * passed * dot.edge
       : 0
   const probe =
     frame.probeOpacity > 0 && context.probeX !== undefined
-      ? Math.exp(-(((dot.x - context.probeX) / 9) ** 2)) *
+      ? Math.exp(-Math.pow((dot.x - context.probeX) / 9, 2)) *
         frame.probeOpacity *
         passed
       : 0
@@ -464,18 +498,6 @@ export function getFieldDotIntensity(
     radius: 1.05 + light * 0.85,
     isLit: light > 0.35,
   }
-}
-
-function getReticleGlow(dot: { x: number; y: number }, rect: BlueprintRect) {
-  const outside = Math.max(
-    rect.x - dot.x,
-    dot.x - rect.x - rect.width,
-    rect.y - dot.y,
-    dot.y - rect.y - rect.height,
-    0
-  )
-  const isWithin = outside === 0
-  return Math.max(0, 1 - outside / 16) * (isWithin ? 1 : 0.6)
 }
 
 export type BlueprintPartKind = "box" | "text" | "icon"
@@ -557,12 +579,14 @@ export function getStrokeProgress(
   index: number,
   count: number
 ) {
+  "worklet"
   const local = clamp((e - window.start) / (window.end - window.start))
   return easeDraw(clamp(local * count - index * 0.75))
 }
 
 /** A key part's guides, handles and size label at this moment. */
 export function getKeyState(window: { start: number; end: number }, e: number) {
+  "worklet"
   const guideStart = window.start - 0.03
   return {
     guides: [0, 1, 2, 3].map((index) =>
@@ -585,6 +609,7 @@ export function getReticle(
   frameRect: BlueprintRect,
   e: number
 ) {
+  "worklet"
   const current = windows.reduce(
     (found, window, index) => (e >= window.start ? index : found),
     -1
@@ -611,6 +636,7 @@ export function getReticle(
 
 /** The probe while the timeline waits: it sweeps across, again and again. */
 export function getHoldScan(holdElapsed: number, duration: number) {
+  "worklet"
   const sweep = (holdElapsed / (duration * HOLD_SWEEP)) % 1
   return {
     probe: easeDraw(sweep),
@@ -625,6 +651,7 @@ export function getHoldReticle(
   holdElapsed: number,
   duration: number
 ) {
+  "worklet"
   if (!parts.length) return null
   const hops = holdElapsed / (duration * HOLD_HOP)
   const index = Math.floor(hops) % parts.length
@@ -697,6 +724,7 @@ export function getFlyers(seed: number): BlueprintFlyer[] {
 
 /** A flyer's travel (0 at its start, 1 landed) and opacity at this moment. */
 export function getFlyerState(flyer: BlueprintFlyer, e: number) {
+  "worklet"
   const travel = clamp((e - flyer.start) / (flyer.arrive - flyer.start))
   const isFlying = e >= flyer.start && e < flyer.arrive + 0.01
   return {
@@ -706,15 +734,18 @@ export function getFlyerState(flyer: BlueprintFlyer, e: number) {
 }
 
 export function formatBlueprintSize(width: number, height: number) {
+  "worklet"
   return `${Math.round(width)} × ${Math.round(height)}`
 }
 
 /** The clock beside the size: time since the sketch began, waiting included. */
 export function formatBlueprintClock(elapsed: number) {
+  "worklet"
   return `t+${(elapsed / 1000).toFixed(2)}s`
 }
 
 export function formatBlueprintPoint(x: number, y: number) {
+  "worklet"
   const pad = (value: number) =>
     String(Math.max(0, Math.round(value))).padStart(3, "0")
   return `${pad(x)}·${pad(y)}`

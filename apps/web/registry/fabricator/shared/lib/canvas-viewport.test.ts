@@ -10,6 +10,7 @@ import {
   getViewportForBounds,
   getViewportToReveal,
   getVisibleNodeIds,
+  pinchViewport,
   screenToCanvas,
   zoomAt,
 } from "./canvas-viewport"
@@ -160,5 +161,68 @@ describe("getMotionDuration", () => {
     expect(getMotionDuration(".25s", "2")).toBe(500)
     expect(getMotionDuration("", "1")).toBe(0)
     expect(getMotionDuration("200ms", "0")).toBe(0)
+  })
+})
+
+describe("pinchViewport", () => {
+  const start = { x: 40, y: 20, zoom: 0.5 }
+
+  it("keeps the canvas point under the fingers still while it zooms", () => {
+    const focal = { x: 200, y: 150 }
+    const before = screenToCanvas(focal, start)
+    const next = pinchViewport(start, {
+      focal,
+      previousFocal: focal,
+      scaleChange: 2,
+    })
+    expect(next.zoom).toBe(1)
+    expect(screenToCanvas(focal, next)).toEqual(before)
+  })
+
+  it("follows the fingers when they move together", () => {
+    const next = pinchViewport(start, {
+      focal: { x: 210, y: 145 },
+      previousFocal: { x: 200, y: 150 },
+      scaleChange: 1,
+    })
+    expect(next).toEqual({ x: 50, y: 15, zoom: 0.5 })
+  })
+
+  it("keeps the point under the fingers at the zoom limit", () => {
+    const atMax = { x: 40, y: 20, zoom: 2 }
+    const focal = { x: 200, y: 150 }
+    const next = pinchViewport(atMax, {
+      focal,
+      previousFocal: focal,
+      scaleChange: 1.5,
+    })
+    expect(next).toEqual(atMax)
+  })
+
+  it("adds up its steps to the same place as one step", () => {
+    const focal = { x: 120, y: 90 }
+    const moved = { x: 160, y: 70 }
+    const once = pinchViewport(start, {
+      focal: moved,
+      previousFocal: focal,
+      scaleChange: 1.5,
+    })
+    const halfway = pinchViewport(start, {
+      focal: { x: 140, y: 80 },
+      previousFocal: focal,
+      scaleChange: Math.sqrt(1.5),
+    })
+    const twice = pinchViewport(halfway, {
+      focal: moved,
+      previousFocal: { x: 140, y: 80 },
+      scaleChange: Math.sqrt(1.5),
+    })
+    expect(twice.zoom).toBeCloseTo(once.zoom)
+    expect(screenToCanvas(moved, twice).x).toBeCloseTo(
+      screenToCanvas(moved, once).x
+    )
+    expect(screenToCanvas(moved, twice).y).toBeCloseTo(
+      screenToCanvas(moved, once).y
+    )
   })
 })

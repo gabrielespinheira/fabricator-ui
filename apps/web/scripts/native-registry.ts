@@ -109,6 +109,11 @@ const SHARED_LIB_FILES = [
   "hold-button-model",
   "slide-to-confirm-model",
   "password-strength-model",
+  "stepper-model",
+  "segmented-meter-model",
+  "morph-island-model",
+  "text-motion-model",
+  "blueprint-model",
 ] as const
 
 // React-only hooks the website and native share, from shared/hooks.

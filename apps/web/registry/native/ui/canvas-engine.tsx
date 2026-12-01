@@ -47,6 +47,7 @@ import {
   getViewportForBounds,
   getViewportToReveal,
   getVisibleNodeIds,
+  pinchViewport,
   type CanvasFitOptions,
   type CanvasLevelOfDetail,
 } from "@/registry/fabricator/shared/lib/canvas-viewport"
@@ -705,24 +706,25 @@ function CanvasEngine({
 
   // Pane: one finger pans, two pinch about their centre, a tap clears the
   // selection, a double tap zooms in, a long press opens the canvas menu.
-  const start = useSharedValue({ x: 0, y: 0, zoom: 1, focalX: 0, focalY: 0 })
+  // Pan and pinch run together and both move the canvas by the step since
+  // their last event, never from where they started: a pan that woke on the
+  // first finger, a pinch that loses a finger, and a pan that carries on
+  // after it, each pick up where the other left the canvas.
+  const pinchState = useSharedValue({
+    isPinching: false,
+    focalX: 0,
+    focalY: 0,
+    scale: 1,
+    pointers: 0,
+  })
   const isInteractive = mode !== "static" && !isDisabled
   const pan = Gesture.Pan()
     .enabled(isInteractive)
     .maxPointers(1)
-    .onStart(() => {
-      start.set({
-        x: x.get(),
-        y: y.get(),
-        zoom: zoom.get(),
-        focalX: 0,
-        focalY: 0,
-      })
-    })
-    .onUpdate((event) => {
-      const origin = start.get()
-      x.set(origin.x + event.translationX)
-      y.set(origin.y + event.translationY)
+    .onChange((event) => {
+      if (pinchState.get().isPinching) return
+      x.set(x.get() + event.changeX)
+      y.set(y.get() + event.changeY)
     })
     .onEnd(() => {
       runOnJS(commitViewport)()
@@ -730,27 +732,63 @@ function CanvasEngine({
   const pinch = Gesture.Pinch()
     .enabled(isInteractive)
     .onStart((event) => {
-      start.set({
-        x: x.get(),
-        y: y.get(),
-        zoom: zoom.get(),
+      pinchState.set({
+        isPinching: true,
         focalX: event.focalX,
         focalY: event.focalY,
+        scale: event.scale,
+        pointers: event.numberOfPointers,
       })
     })
     .onUpdate((event) => {
-      const origin = start.get()
-      const next = Math.min(
-        maxZoom,
-        Math.max(minZoom, origin.zoom * event.scale)
+      const last = pinchState.get()
+      // iOS moves the centre onto the finger that stays when one lifts, and
+      // back when it lands: wait for two fingers and start the step there.
+      if (
+        event.numberOfPointers < 2 ||
+        event.numberOfPointers !== last.pointers
+      ) {
+        pinchState.set({
+          isPinching: true,
+          focalX: event.focalX,
+          focalY: event.focalY,
+          scale: event.scale,
+          pointers: event.numberOfPointers,
+        })
+        return
+      }
+      const next = pinchViewport(
+        { x: x.get(), y: y.get(), zoom: zoom.get() },
+        {
+          focal: { x: event.focalX, y: event.focalY },
+          previousFocal: { x: last.focalX, y: last.focalY },
+          scaleChange: last.scale === 0 ? 1 : event.scale / last.scale,
+        },
+        minZoom,
+        maxZoom
       )
-      const k = next / origin.zoom
-      x.set(event.focalX - (origin.focalX - origin.x) * k)
-      y.set(event.focalY - (origin.focalY - origin.y) * k)
-      zoom.set(next)
+      x.set(next.x)
+      y.set(next.y)
+      zoom.set(next.zoom)
+      pinchState.set({
+        isPinching: true,
+        focalX: event.focalX,
+        focalY: event.focalY,
+        scale: event.scale,
+        pointers: event.numberOfPointers,
+      })
     })
     .onEnd(() => {
       runOnJS(commitViewport)()
+    })
+    .onFinalize(() => {
+      pinchState.set({
+        isPinching: false,
+        focalX: 0,
+        focalY: 0,
+        scale: 1,
+        pointers: 0,
+      })
     })
   const clearSelection = () => api.clearSelection()
   const zoomInAt = (pointX: number, pointY: number) => {

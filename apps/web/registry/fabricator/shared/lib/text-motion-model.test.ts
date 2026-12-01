@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import {
   getTextMotionDuration,
@@ -35,6 +35,32 @@ describe("splitTextMotion", () => {
     ])
     expect(characters.map((character) => character.index)).toEqual([0, 1, 2, 3])
     expect(split.count).toBe(4)
+  })
+
+  it("keeps graphemes whole without Intl.Segmenter, as on Hermes", async () => {
+    // React Native's Hermes has no Intl.Segmenter: the rest of Intl stays.
+    vi.stubGlobal(
+      "Intl",
+      Object.create(Intl, { Segmenter: { value: undefined } })
+    )
+    try {
+      vi.resetModules()
+      const model = await import("./text-motion-model")
+      const split = model.splitTextMotion("He\u0301 👩🏽‍💻 🇫🇷✌️!", "character")
+      const characters = split.lines[0].words.flatMap((word) => word.characters)
+      expect(characters.map((character) => character.text)).toEqual([
+        "H",
+        "e\u0301",
+        "👩🏽‍💻",
+        "🇫🇷",
+        "✌️",
+        "!",
+      ])
+      expect(model.getTextMotionScramble("Ab👩🏽‍💻", 1, 0)).toBe("Ab👩🏽‍💻")
+    } finally {
+      vi.unstubAllGlobals()
+      vi.resetModules()
+    }
   })
 
   it("splits lines at line breaks and numbers each level across lines", () => {

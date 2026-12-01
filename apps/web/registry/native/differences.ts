@@ -171,6 +171,30 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "same",
     note: "`PasswordToggle` takes `onVisibleChange` from a press; pair it with the field's `secureTextEntry`.",
   },
+  stepper: {
+    tier: "same",
+    note: "It measures its own width where the website asks its container: under 576pt the current step keeps its words and takes two parts of the row to the others' one, where the website gives it its own width. The ring snaps between states; the fill, the pop and the check's draw are animated.",
+  },
+  "segmented-meter": {
+    tier: "same",
+    note: "Each part's colour is the resolved `--chart-series-N`, set on the view. A screen reader hears the bar as a progress bar with the total, and each legend row as one item.",
+  },
+  "morph-island": {
+    tier: "same",
+    note: "The springs step on the UI thread from the same model, and a touch anywhere on the island gives the squash the website's pointer press does. The states cross-fade without the website's blur. Screen readers reach only the state that shows; Android announces changes as a polite live region, iOS doesn't announce them.",
+  },
+  "bottom-nav": {
+    tier: "touch",
+    note: "A bar for a screen that draws its own; inside an App Shell use its bottom bar. Dragging across the bar moves a highlight and letting go picks the tab under the finger. `BottomNavLink` takes `onPress` and leaves navigation to the app's router; there is no `href`.",
+  },
+  "text-motion": {
+    tier: "engine",
+    note: "Each piece is its own animated view in a wrapping row, since nested text can't move piece by piece. `blur` starts a piece faint instead of blurred, `mask` slides each piece inside its own clip, and `shimmer` fades a foreground copy over the text. `trigger=\"view\"` checks the position on screen every 200ms. `textClassName` sets the pieces' type, as there is no text inheritance.",
+  },
+  blueprint: {
+    tier: "engine",
+    note: "It walks React Native's view tree in place of the DOM, with the same rules for controls, text and icons, and draws one SVG on the UI thread. Line counts come from the line height and the last line's length is estimated, so text lines are rougher than on the website. The content fades in without the website's blur. The drawing is cut at the screen's sides.",
+  },
   "slide-to-confirm": {
     tier: "touch",
     note: "The thumb follows a horizontal pan on the UI thread, so a vertical drag stays the page's scroll. There is no Enter or Space: a screen reader's activate confirms. Crossing the confirm point plays a notch haptic.",

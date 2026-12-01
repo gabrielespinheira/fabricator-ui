@@ -14,7 +14,9 @@ export const NATIVE_EXAMPLES: Record<string, () => React.ComponentType> = {
   "avatar": () => require("@/examples/native/avatar-example").AvatarExample,
   "badge": () => require("@/examples/native/badge-example").BadgeExample,
   "bar-chart": () => require("@/examples/native/bar-chart-example").BarChartExample,
+  "blueprint": () => require("@/examples/native/blueprint-example").BlueprintExample,
   "bot-face": () => require("@/examples/native/bot-face-example").BotFaceExample,
+  "bottom-nav": () => require("@/examples/native/bottom-nav-example").BottomNavExample,
   "breadcrumb": () => require("@/examples/native/breadcrumb-example").BreadcrumbExample,
   "bubble": () => require("@/examples/native/bubble-example").BubbleExample,
   "bump-chart": () => require("@/examples/native/bump-chart-example").BumpChartExample,
@@ -69,6 +71,7 @@ export const NATIVE_EXAMPLES: Record<string, () => React.ComponentType> = {
   "message": () => require("@/examples/native/message-example").MessageExample,
   "message-scroller": () => require("@/examples/native/message-scroller-example").MessageScrollerExample,
   "model-picker": () => require("@/examples/native/model-picker-example").ModelPickerExample,
+  "morph-island": () => require("@/examples/native/morph-island-example").MorphIslandExample,
   "multi-select": () => require("@/examples/native/multi-select-example").MultiSelectExample,
   "navigation-menu": () => require("@/examples/native/navigation-menu-example").NavigationMenuExample,
   "number-field": () => require("@/examples/native/number-field-example").NumberFieldExample,
@@ -88,6 +91,7 @@ export const NATIVE_EXAMPLES: Record<string, () => React.ComponentType> = {
   "resizable": () => require("@/examples/native/resizable-example").ResizableExample,
   "sankey-chart": () => require("@/examples/native/sankey-chart-example").SankeyChartExample,
   "scroll-area": () => require("@/examples/native/scroll-area-example").ScrollAreaExample,
+  "segmented-meter": () => require("@/examples/native/segmented-meter-example").SegmentedMeterExample,
   "select": () => require("@/examples/native/select-example").SelectExample,
   "separator": () => require("@/examples/native/separator-example").SeparatorExample,
   "sheet": () => require("@/examples/native/sheet-example").SheetExample,
@@ -98,12 +102,14 @@ export const NATIVE_EXAMPLES: Record<string, () => React.ComponentType> = {
   "sonner": () => require("@/examples/native/sonner-example").SonnerExample,
   "spinner": () => require("@/examples/native/spinner-example").SpinnerExample,
   "status-bar": () => require("@/examples/native/status-bar-example").StatusBarExample,
+  "stepper": () => require("@/examples/native/stepper-example").StepperExample,
   "switch": () => require("@/examples/native/switch-example").SwitchExample,
   "syntax-highlight": () => require("@/examples/native/syntax-highlight-example").SyntaxHighlightExample,
   "tab-strip": () => require("@/examples/native/tab-strip-example").TabStripExample,
   "table": () => require("@/examples/native/table-example").TableExample,
   "tabs": () => require("@/examples/native/tabs-example").TabsExample,
   "text": () => require("@/examples/native/text-example").TextExample,
+  "text-motion": () => require("@/examples/native/text-motion-example").TextMotionExample,
   "textarea": () => require("@/examples/native/textarea-example").TextareaExample,
   "theme-toggle": () => require("@/examples/native/theme-toggle-example").ThemeToggleExample,
   "time-input": () => require("@/examples/native/time-input-example").TimeInputExample,
@@ -121,12 +127,6 @@ export const NATIVE_EXAMPLES: Record<string, () => React.ComponentType> = {
 
 /** Web components not on React Native yet, from parity-exceptions.json. */
 export const NATIVE_DEFERRED: Record<string, { date: string; reason: string }> = {
-  "blueprint": { date: "2026-11-27", reason: "New web component that measures the DOM and draws on SVG and a canvas. The native port measures parts with onLayout and draws the same blueprint-model timeline with react-native-svg; it follows in its own change." },
-  "bottom-nav": { date: "2026-11-26", reason: "A phone web app's tab bar. React Native apps already get theirs from the App Shell's bottom bar (lib/bottom-bar), so there is no separate native item." },
-  "morph-island": { date: "2026-11-26", reason: "New web component. The native port measures each state with onLayout and drives width, height and the squash with withSpring on the same morph-island-model; it follows in its own change." },
-  "segmented-meter": { date: "2026-11-26", reason: "New web component. The native port draws the parts as flex views with animated widths on the same segmented-meter-model; it follows in its own change." },
-  "stepper": { date: "2026-11-26", reason: "New web component. The native port draws the same parts as views with the check path in react-native-svg; it follows in its own change." },
-  "text-motion": { date: "2026-11-26", reason: "New web component on CSS keyframes. Nested Text on React Native cannot be moved, scaled or blurred piece by piece, so the port draws each piece as its own Reanimated view in a wrapping row, on the same text-motion-model; it follows in its own change." },
 }
 
 /** Every demo's title, as its docs page writes it. */

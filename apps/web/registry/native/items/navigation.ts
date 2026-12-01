@@ -5,6 +5,29 @@ import { docs } from "./shared"
 // Navigation, layout and the shell.
 export const navigationItems: Registry["items"] = [
   {
+    name: "bottom-nav",
+    type: "registry:ui",
+    title: "Bottom Nav",
+    description:
+      "A phone app's tab bar for a screen that draws its own: the current tab opens to show its name on a pill that slides between tabs, and its icon pops as it is picked.",
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "cn",
+      "react-native-gesture-handler",
+      "react-native-reanimated",
+      "uniwind@1.14.0",
+    ],
+    registryDependencies: [
+      "@fabricator/density",
+      "@fabricator/feedback",
+      "@fabricator/fluid-hover",
+      "@fabricator/motion",
+      "@fabricator/text",
+    ],
+    files: [{ path: "ui/bottom-nav.tsx", type: "registry:ui" }],
+    meta: docs("bottom-nav"),
+  },
+  {
     name: "file-tree",
     type: "registry:ui",
     title: "File Tree",
