@@ -27,7 +27,9 @@ afterEach(() => {
 })
 
 describe("checkSources", () => {
-  it("passes for the committed sources", () => {
+  // Reads the whole catalog: about 3s alone, past 30s on a CI runner while turbo
+  // runs every package's tests in parallel.
+  it("passes for the committed sources", { timeout: 120_000 }, () => {
     expect(checkSources()).toEqual([])
   })
 })
