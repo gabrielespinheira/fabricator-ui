@@ -1,5 +1,46 @@
 # Changelog
 
+## [0.10.0](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.9.0...fabricator-ui@0.10.0) (2026-12-01)
+
+### Highlights
+
+Build node editors with Canvas and boards with Kanban, Properties and Record View, and show any screen inside a Device frame. Lists and controls now move on springs, corners come in Rounded, Squircle and Pill, and Fabricator Icons gains Fill, Duotone and Animated variants with strokes that follow the icon's size. The site, docs and registry move to fabricator.sharphaw.com.
+
+### Breaking changes
+
+- Search is removed. Replace `<Search collapsible={false} label="…" />` with `<InputSearch aria-label="…" />` from Input Group.
+- Menubar is removed from every base and from React Native. Projects that installed it keep their copy; pages use a Dropdown Menu.
+- SwiftUI and Kotlin Compose previews are retired. The CLI and registry no longer install or update them; their source stays in the `fabricator-ui@0.9.0` release.
+
+### Upgrade notes
+
+- Sonner shows its close button by default. Pass `closeButton={false}` to hide it.
+- A project on Pill runs `npx fabricator-ui@latest add radius-pill` again to get the new role-based corners.
+- If you added App Nav or App Shell after November 18, update `app-nav` to get its icons back on Base UI.
+
+### Features
+
+- Add Canvas, an infinite surface of nodes and typed connections for workflow editors and diagrams, on React Flow for the web and Reanimated on React Native, with the `automation-01` block.
+- Add Kanban, Properties and Record View over your own records, with the `board-01` project board block.
+- Add Device, Text Motion, Blueprint, Folder, Delta, Hold Button, Slide to Confirm, Stepper, Morph Island, Password Strength, Segmented Meter and Bottom Nav, on web and React Native except where noted in the docs.
+- Add `settings-01`, `members-01`, `billing-01` and `onboarding-01` blocks, redesign the application screens and give every block a shareable page with live previews.
+- Move highlights, switches, checkboxes, sliders, menus and time wheels on named springs, with `--motion-spring-*` tokens and CSS utilities.
+- Add Rounded, Squircle and Pill shapes with corners derived from each component's role and height, and a Loader foundation that switches placeholders between Skeleton and Blueprint.
+- Expand Card with media, value, link and `muted` and `tray` variants; add `InputSearch`, minimal charts, Data Table column reordering, theme tabs in the User Menu and eased scroll fades for sticky content.
+- Redraw Fabricator Icons with rounded Outline, Fill, Duotone and Animated variants, an optical sizing standard and strokes that follow the icon's size.
+- Move the site, docs and default registry host to fabricator.sharphaw.com; existing `fabricator-ui.vercel.app` URLs keep working.
+- Add Tauri mobile setup and package installation for web, mobile and desktop to the CLI, and rewrite the agent skill around product design, screen review and the App Shell.
+- Redesign the homepage with an interactive theme studio, add a features page and a components gallery, and badge new and updated pages in the docs sidebar.
+
+### Bug Fixes
+
+- Keep Dropdown and Context Menu submenus open while the pointer moves diagonally toward them, the same on every base.
+- Restore App Nav icons on Base UI, fix App Shell panel resizing, window dragging, resize lines beside cards and layout inside native tabs.
+- Stop pinned Data Table columns from showing content through their edge, and stabilize Kanban loading and scrolling.
+- Constrain top and bottom drawers and sheets on desktop, fit block previews and inputs on phones, and stop iOS Safari zooming into chat inputs.
+- Smooth chart hover, fades and morphs, rest the Pie Chart as one disc and lay out overlapping Event Calendar events side by side.
+- Give React Native full-screen video its controls, keep the overview scroll when switching tab bars and include missing native registry dependencies.
+
 ## [0.9.0](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.8.0...fabricator-ui@0.9.0) (2026-11-17)
 
 ### Highlights

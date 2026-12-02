@@ -17,7 +17,7 @@
     },
     "apps/web": {
       "name": "web",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "dependencies": {
         "@ai-sdk/anthropic": "4.0.107",
         "@ai-sdk/openai": "4.0.125",
@@ -147,14 +147,14 @@
     },
     "demos/electron": {
       "name": "@fabricator-ui/demo-electron",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "devDependencies": {
         "electron": "45.5.0",
       },
     },
     "demos/react": {
       "name": "@fabricator-ui/demo-react",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "dependencies": {
         "@fabricator-ui/icons": "workspace:*",
         "next-themes": "0.4.6",
@@ -177,7 +177,7 @@
     },
     "demos/tauri": {
       "name": "@fabricator-ui/demo-tauri",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "dependencies": {
         "@fabricator-ui/icons": "workspace:*",
         "react": "19.3.1",
@@ -197,7 +197,7 @@
     },
     "packages/cli": {
       "name": "fabricator-ui",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "bin": {
         "fabricator-ui": "./dist/index.js",
       },
@@ -217,7 +217,7 @@
     },
     "packages/editor-native": {
       "name": "@fabricator-ui/editor-native",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "peerDependencies": {
         "expo": "*",
         "react": "*",
@@ -231,7 +231,7 @@
     },
     "packages/icons": {
       "name": "@fabricator-ui/icons",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "devDependencies": {
         "@fabricator-ui/icons-core": "workspace:*",
         "@lucide/icons": "1.73.0",
@@ -257,7 +257,7 @@
     },
     "packages/icons-core": {
       "name": "@fabricator-ui/icons-core",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "dependencies": {
         "svgpath": "2.6.0",
         "svgson": "5.3.1",
@@ -274,7 +274,7 @@
     },
     "packages/icons-react-native": {
       "name": "@fabricator-ui/icons-react-native",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "devDependencies": {
         "@fabricator-ui/icons-core": "workspace:*",
         "@types/node": "^20.19.0",
@@ -300,7 +300,7 @@
     },
     "packages/icons-static": {
       "name": "@fabricator-ui/icons-static",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "bin": {
         "fabricator-icons": "./dist/esm/cli.js",
       },
@@ -320,7 +320,7 @@
     },
     "packages/react": {
       "name": "@fabricator-ui/react",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "dependencies": {
         "@base-ui/react": "1.9.0",
         "@fabricator-ui/icons": "workspace:*",
@@ -335,7 +335,7 @@
     },
     "packages/react-native": {
       "name": "@fabricator-ui/react-native",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "dependencies": {
         "@fabricator-ui/icons-react-native": "workspace:*",
         "@rn-primitives/collapsible": "1.5.2",
@@ -363,7 +363,7 @@
     },
     "packages/setup": {
       "name": "@fabricator-ui/setup",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "dependencies": {
         "zod": "4.6.7",
       },
@@ -374,7 +374,7 @@
     },
     "packages/tests": {
       "name": "@fabricator-ui/tests",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "devDependencies": {
         "@types/node": "^22.20.7",
       },

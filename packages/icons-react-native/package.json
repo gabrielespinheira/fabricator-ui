@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/icons-react-native",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Fabricator UI's rounded Outline, Fill and Duotone icons, brand marks and file icons for React Native and Expo.",
   "license": "MIT",
   "type": "module",
