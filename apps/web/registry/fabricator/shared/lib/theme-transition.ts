@@ -179,7 +179,7 @@ export function runThemeTransition({
   const cleanup = () => {
     if (isCleaned) return
     isCleaned = true
-    animations.forEach((animation) => animation.cancel())
+    for (const animation of animations) animation.cancel()
     stylesheet.remove()
     stopForwarding?.()
     if (icon) icon.style.viewTransitionName = previousName

@@ -127,7 +127,8 @@ type LinkProps = { children?: React.ReactNode }
 /** The link without its own children, so a row's icon and label go in it. */
 function emptyLink(link: React.ReactElement) {
   if (!React.isValidElement<LinkProps>(link)) return link
-  const { children: _children, ...props } = link.props
+  const props = { ...link.props }
+  delete props.children
   return React.createElement(link.type, props)
 }
 
