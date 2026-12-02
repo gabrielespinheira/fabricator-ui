@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   FRAME_READY_MESSAGE,
+  getFrameLoadState,
   getFrameScale,
   isFrameReadyMessage,
 } from "./frame-preview-model"
@@ -29,5 +30,46 @@ describe("isFrameReadyMessage", () => {
     expect(isFrameReadyMessage({ type: "fabricator-frame-height" })).toBe(false)
     expect(isFrameReadyMessage("ready")).toBe(false)
     expect(isFrameReadyMessage(null)).toBe(false)
+  })
+})
+
+describe("getFrameLoadState", () => {
+  const page = "http://localhost:4000/view/base-fabricator/finance-01"
+
+  it("is ready once the page has marked itself ready", () => {
+    expect(
+      getFrameLoadState({
+        href: page,
+        readyState: "complete",
+        isPreviewReady: true,
+      })
+    ).toBe("ready")
+  })
+
+  it("is loaded when the page finished loading before anyone listened", () => {
+    expect(
+      getFrameLoadState({
+        href: page,
+        readyState: "complete",
+        isPreviewReady: false,
+      })
+    ).toBe("loaded")
+  })
+
+  it("is loading while the page is still on its way", () => {
+    expect(
+      getFrameLoadState({
+        href: page,
+        readyState: "interactive",
+        isPreviewReady: false,
+      })
+    ).toBe("loading")
+    expect(
+      getFrameLoadState({
+        href: "about:blank",
+        readyState: "complete",
+        isPreviewReady: false,
+      })
+    ).toBe("loading")
   })
 })

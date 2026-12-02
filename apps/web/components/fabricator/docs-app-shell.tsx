@@ -5,35 +5,37 @@ import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import { useQueryStates } from "nuqs"
 
-import { getGroupNavId } from "@/lib/component-explorer"
+import { APP_SHELL_NAV_ID, getGroupNavId } from "@/lib/component-explorer"
 import { COMPONENT_GROUPS } from "@/lib/component-groups"
 import { siteConfig } from "@/lib/config"
-import { getDocsExplorerGroups, type ExplorerPage } from "@/lib/docs-explorer"
+import {
+  ADVANCED_REFERENCE_PATH,
+  getDocsExplorerGroups,
+  type ExplorerPage,
+} from "@/lib/docs-explorer"
+import { getDocsOverviewGroups, getLatestRelease } from "@/lib/docs-overview"
 import { isWideDocsPage } from "@/lib/docs-wide-pages"
 import { EXPLORER_ICONS } from "@/lib/explorer-icons"
 import { getCurrentBase } from "@/lib/page-tree"
+import { getReleaseBadgeFromLabel } from "@/lib/release-badges"
 import { HomeIcon } from "@/lib/site-icons"
 import type { source } from "@/lib/source"
 import { CommandMenu } from "@/components/command-menu"
+import { DocsOverview } from "@/components/fabricator/docs-overview"
 import { SiteSettingsMenu } from "@/components/fabricator/site-settings"
-import {
-  AppShellContent,
-  AppShellPageTitle,
-} from "@/styles/base-fabricator/ui/app-shell"
-import {
-  Item,
-  ItemContent,
-  ItemDescription,
-  ItemTitle,
-} from "@/styles/base-fabricator/ui/item"
+import { AppShellContent } from "@/styles/base-fabricator/ui/app-shell"
 import { OptionShell } from "@/app/(view)/app-shell/_components/option-shell"
-import { SetupCards } from "@/app/(view)/app-shell/_components/options-card"
 import {
-  DEFAULT_DOCS_EXPLORER_OPTIONS,
   explorerParsers,
   getDocsExplorerOptions,
-  getHiddenDocsExplorerOptions,
 } from "@/app/(view)/desktop/_lib/explorer-options"
+
+const COMPONENT_GROUP_ICONS = new Map([
+  ...COMPONENT_GROUPS.map(
+    (group) => [getGroupNavId(group), EXPLORER_ICONS.groups[group]] as const
+  ),
+  [APP_SHELL_NAV_ID, EXPLORER_ICONS.groups["App Shell"]],
+])
 
 export function DocsAppShell({
   pages,
@@ -45,37 +47,40 @@ export function DocsAppShell({
   children: React.ReactNode
 }) {
   const pathname = usePathname()
+  const currentBase = getCurrentBase(pathname)
+  const isAppShellOverview =
+    pathname === `/docs/components/${currentBase}/app-shell`
   const searchParams = useSearchParams()
   const getHref = (href: string) =>
     searchParams.size ? `${href}?${searchParams}` : href
-  const [urlOptions, setOptions] = useQueryStates(explorerParsers)
+  const [urlOptions] = useQueryStates(explorerParsers)
   const options = getDocsExplorerOptions(urlOptions)
   const groups = React.useMemo(
     () =>
-      getDocsExplorerGroups(pages, getCurrentBase(pathname)).map((group) => ({
+      getDocsExplorerGroups(pages, currentBase).map((group) => ({
         ...group,
-        items: group.items.map((item) => {
-          const componentGroup = COMPONENT_GROUPS.find(
-            (name) => getGroupNavId(name) === item.id
-          )
-          return {
-            ...item,
-            icon:
-              item.id === "overview"
-                ? HomeIcon
-                : componentGroup
-                  ? EXPLORER_ICONS.groups[componentGroup]
-                  : undefined,
-          }
-        }),
+        items: group.items.map((item) => ({
+          ...item,
+          icon:
+            item.id === "overview"
+              ? HomeIcon
+              : COMPONENT_GROUP_ICONS.get(item.id),
+          defaultOpen: item.id === APP_SHELL_NAV_ID && isAppShellOverview,
+        })),
       })),
-    [pages, pathname]
+    [pages, currentBase, isAppShellOverview]
+  )
+  const componentGroups =
+    groups.find((group) => group.id === "components")?.items ?? []
+  const componentPageCount = componentGroups.reduce(
+    (count, group) =>
+      count + (group.href ? 1 : 0) + (group.children?.length ?? 0),
+    0
   )
   const title =
     pathname === "/docs"
       ? "Overview"
       : (pages.find((page) => page.url === pathname)?.title ?? "Documentation")
-  const hidden = React.useMemo(() => getHiddenDocsExplorerOptions(), [])
   return (
     <div data-slot="docs-shell" className="w-full">
       <OptionShell
@@ -91,7 +96,22 @@ export function DocsAppShell({
           />
         }
         pathname={pathname}
-        renderLink={(item) => <Link href={getHref(item.href ?? "/docs")} />}
+        renderLink={(item) => {
+          const href = item.href ?? "/docs"
+          const isAdvancedReference = href.startsWith(ADVANCED_REFERENCE_PATH)
+          return (
+            <Link
+              href={getHref(href)}
+              data-release={getReleaseBadgeFromLabel(item.badge)}
+              prefetch={isAdvancedReference ? false : null}
+              className={
+                isAdvancedReference
+                  ? "data-[sidebar=menu-sub-button]:ps-[calc(var(--density-20)+(var(--density-icon-16)+var(--density-8))*var(--sidebar-menu-depth,1))]"
+                  : undefined
+              }
+            />
+          )
+        }}
         brand={
           <Link
             href="/"
@@ -110,13 +130,7 @@ export function DocsAppShell({
         status={
           <>
             <span>Website · Documentation</span>
-            <span>
-              {groups[1]?.items.reduce(
-                (count, group) => count + (group.children?.length ?? 0),
-                0
-              )}{" "}
-              components
-            </span>
+            <span>{componentPageCount} component pages</span>
             <div className="ms-auto">
               <SiteSettingsMenu size="icon-sm" />
             </div>
@@ -127,42 +141,12 @@ export function DocsAppShell({
           size={isWideDocsPage(pathname) ? "lg" : options.contentSize}
         >
           {pathname === "/docs" && (
-            <div className="flex flex-col gap-6 pb-10">
-              <div className="flex flex-col gap-2">
-                <AppShellPageTitle>Fabricator UI</AppShellPageTitle>
-                <p className="text-muted-foreground">
-                  Explore the components, their variants and properties. Adjust
-                  the settings to try the same design across web, desktop and
-                  mobile.
-                </p>
-              </div>
-              <SetupCards
-                options={options}
-                setOptions={setOptions}
-                defaults={DEFAULT_DOCS_EXPLORER_OPTIONS}
-                hidden={hidden}
-              />
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {groups[1]?.items.map((group) => (
-                  <Item
-                    key={group.id}
-                    variant="muted"
-                    render={
-                      <Link
-                        href={getHref(group.children?.[0]?.href ?? "/docs")}
-                      />
-                    }
-                  >
-                    <ItemContent>
-                      <ItemTitle>{group.label}</ItemTitle>
-                      <ItemDescription>
-                        {group.children?.length} components
-                      </ItemDescription>
-                    </ItemContent>
-                  </Item>
-                ))}
-              </div>
-            </div>
+            <DocsOverview
+              groups={getDocsOverviewGroups(componentGroups)}
+              pageCount={componentPageCount}
+              latestRelease={getLatestRelease(pages)}
+              getHref={getHref}
+            />
           )}
           {children}
         </AppShellContent>

@@ -17,11 +17,86 @@ const ids = (changes: Partial<ProjectSetup> = {}): StepId[] =>
   planSetup(setup(changes)).map((step) => step.id)
 
 describe("planSetup", () => {
+  it("adds a Vite renderer and the Tauri mobile host without Expo steps", () => {
+    const mobile = {
+      framework: "vite",
+      web: false,
+      mobile: true,
+      mobileRuntime: "tauri",
+    } as const
+    for (const distribution of ["source", "package"] as const) {
+      const steps = ids({ ...mobile, distribution, desktop: "tauri" })
+      expect(steps).toContain(
+        distribution === "package" ? "scaffold-package-web" : "scaffold-web"
+      )
+      expect(steps).toContain("scaffold-tauri-mobile")
+      expect(steps).toContain("scaffold-desktop")
+      expect(steps).not.toContain("scaffold-mobile")
+      expect(steps).not.toContain("configure-package-mobile")
+      expect(steps).not.toContain("setup-mobile")
+    }
+    expect(
+      getNextSteps(setup(mobile), "bun").map(({ code }) => code)
+    ).toContain("bun dev:mobile:ipad")
+  })
+  it("installs a package without scheduling registry or App Shell steps", () => {
+    expect(ids({ project: "existing", distribution: "package" })).toEqual([
+      "setup-package",
+    ])
+    expect(ids({ distribution: "package" })).toEqual([
+      "scaffold-package-web",
+      "configure-workspace",
+      "install",
+      "write-project-docs",
+      "first-commit",
+    ])
+  })
   it("scaffolds a web project and everything in one run", () => {
     expect(ids({ project: "new" })).toEqual([
       "scaffold-web",
       "mount",
+      "write-project-docs",
       "first-commit",
+    ])
+  })
+
+  it("uses one package renderer for Electron and Tauri", () => {
+    for (const desktop of ["electron", "tauri"] as const) {
+      expect(ids({ distribution: "package", desktop, web: false })).toEqual([
+        "scaffold-package-web",
+        "scaffold-desktop",
+        "configure-workspace",
+        "install",
+        "write-project-docs",
+        "first-commit",
+      ])
+    }
+  })
+
+  it("configures the Expo package before installing a mobile-only or mixed workspace", () => {
+    expect(
+      ids({ distribution: "package", web: false, mobile: true }).slice(0, 6)
+    ).toEqual([
+      "scaffold-monorepo",
+      "scaffold-mobile",
+      "configure-workspace",
+      "configure-package-mobile",
+      "configure-tooling",
+      "install",
+    ])
+    expect(
+      ids({ distribution: "package", mobile: true, desktop: "electron" }).slice(
+        0,
+        7
+      )
+    ).toEqual([
+      "scaffold-package-web",
+      "scaffold-mobile",
+      "scaffold-desktop",
+      "configure-workspace",
+      "configure-package-mobile",
+      "configure-tooling",
+      "install",
     ])
   })
 
@@ -32,6 +107,7 @@ describe("planSetup", () => {
   it("has nothing to mount without the shell and sounds", () => {
     expect(ids({ project: "new", appShell: false, sound: false })).toEqual([
       "scaffold-web",
+      "write-project-docs",
       "first-commit",
     ])
   })
@@ -57,6 +133,7 @@ describe("planSetup", () => {
       "install",
       "setup-mobile",
       "mount",
+      "write-project-docs",
       "first-commit",
     ])
   })
@@ -69,6 +146,7 @@ describe("planSetup", () => {
       "configure-workspace",
       "install",
       "mount",
+      "write-project-docs",
       "first-commit",
     ])
   })
@@ -83,6 +161,7 @@ describe("planSetup", () => {
       "configure-tooling",
       "install",
       "mount",
+      "write-project-docs",
       "format-code",
       "first-commit",
     ])
@@ -122,6 +201,7 @@ describe("planSetup", () => {
       "install",
       "setup-mobile",
       "mount",
+      "write-project-docs",
       "first-commit",
     ])
   })
@@ -131,6 +211,7 @@ describe("planSetup", () => {
       "scaffold-mobile",
       "setup-mobile",
       "mount",
+      "write-project-docs",
       "first-commit",
     ])
   })
@@ -148,21 +229,35 @@ describe("planSetup", () => {
     )
   })
 
-  it("mentions the design guide only when it writes one", () => {
+  it("plans root docs for new projects independently of assistant setup", () => {
     const detail = (changes: Partial<ProjectSetup>) =>
-      planSetup(setup(changes)).find((item) => item.id === "agents")?.detail
-    expect(detail({ assistants: ["claude"] })).toContain("DESIGN.md")
-    expect(detail({ assistants: ["claude"] })).toContain("AGENTS.md")
-    expect(detail({ assistants: ["claude"], skill: false })).not.toContain(
-      "DESIGN.md"
-    )
+      planSetup(setup(changes)).find((item) => item.id === "write-project-docs")
+        ?.detail
+    for (const document of ["README.md", "DESIGN.md", "AGENTS.md"]) {
+      expect(detail({ assistants: [] })).toContain(document)
+      expect(detail({ assistants: ["claude"], skill: false })).toContain(
+        document
+      )
+    }
     expect(
       detail({ project: "existing", assistants: ["claude"] })
-    ).not.toContain("DESIGN.md")
-    expect(
-      detail({ project: "existing", assistants: ["claude"] })
-    ).not.toContain("AGENTS.md")
+    ).toBeUndefined()
   })
+
+  it.each<Partial<ProjectSetup>>([
+    { project: "monorepo", tooling: "vite-plus" },
+    { project: "monorepo", web: false, mobile: true, tooling: "biome" },
+    { project: "monorepo", distribution: "package", tooling: "vite-plus" },
+  ])(
+    "formats generated docs before committing the scaffold (%j)",
+    (changes) => {
+      expect(ids(changes).slice(-3)).toEqual([
+        "write-project-docs",
+        "format-code",
+        "first-commit",
+      ])
+    }
+  )
 
   it("names every assistant it sets up", () => {
     const step = planSetup(setup({ assistants: ["claude", "codex"] })).find(

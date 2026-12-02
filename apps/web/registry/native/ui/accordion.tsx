@@ -25,6 +25,10 @@ import {
   useFluidHover,
   useFluidRow,
 } from "@/registry/native/lib/fluid-hover"
+import {
+  useChevronIcon,
+  useIconStroke,
+} from "@/registry/native/lib/icon-stroke"
 import { useMotion } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { DisclosurePanel } from "@/registry/native/ui/collapsible"
@@ -215,6 +219,7 @@ function AccordionTrigger({
 }: Omit<AccordionPrimitive.TriggerProps, "children"> & {
   children?: React.ReactNode
 }) {
+  const chevron = useChevronIcon()
   const { isExpanded, disabled: isItemDisabled } =
     AccordionPrimitive.useItemContext()
   const { disabled: isRootDisabled } = AccordionPrimitive.useRootContext()
@@ -272,13 +277,13 @@ function AccordionTrigger({
         {...props}
       >
         <View className="flex-1 shrink">{renderTextChildren(children)}</View>
-        <IconProvider strokeWidth={isExpanded || isLit ? 2 : 1.5}>
+        <IconProvider strokeWidth={useIconStroke(isExpanded || isLit)}>
           <Animated.View
             data-slot="accordion-trigger-icon"
             className="cn-accordion-trigger-icon shrink-0 items-center justify-center"
             style={iconStyle}
           >
-            <ChevronDownIcon />
+            <ChevronDownIcon {...chevron} />
           </Animated.View>
         </IconProvider>
       </AccordionPrimitive.Trigger>

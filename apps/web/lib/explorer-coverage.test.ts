@@ -1,16 +1,67 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { NATIVE_DEFERRED } from "@/examples/native/__index__"
+import ts from "typescript"
 import { describe, expect, it } from "vitest"
 import { z } from "zod"
 
 import { nativeItems } from "@/registry/native/_registry"
+import parityExceptions from "@/registry/native/parity-exceptions.json"
 
-import { getExplorerComponents } from "../../mobile/src/components/component-model"
 import { getExplorerNavGroups } from "./component-explorer"
 import { COMPONENT_GROUPS, getComponentGroup } from "./component-groups"
 import { getDocsExplorerGroups } from "./docs-explorer"
 
 const examples = new URL("../examples/native/", import.meta.url)
+const appShellDocs = new URL("../content/docs/app-shell/", import.meta.url)
+
 describe("cross-platform explorer coverage", () => {
+  it("lists a reference for every App Shell component export", () => {
+    const source = readFileSync(
+      new URL("../registry/fabricator/base/ui/app-shell.tsx", import.meta.url),
+      "utf8"
+    )
+    const shell = ts.createSourceFile(
+      "app-shell.tsx",
+      source,
+      ts.ScriptTarget.Latest
+    )
+    const exports = shell.statements
+      .filter(ts.isExportDeclaration)
+      .flatMap(({ exportClause }) =>
+        exportClause && ts.isNamedExports(exportClause)
+          ? exportClause.elements
+          : []
+      )
+      .filter(({ isTypeOnly, name }) => !isTypeOnly && /^[A-Z]/.test(name.text))
+      .map(({ name }) => name.text)
+      .filter((name) => name !== "AppShell")
+
+    const pages = readdirSync(appShellDocs)
+      .filter((file) => file.endsWith(".mdx"))
+      .map((file) => ({
+        url: `/docs/app-shell/${file.slice(0, -4)}`,
+        title:
+          /^title: (.+)$/m.exec(
+            readFileSync(new URL(file, appShellDocs), "utf8")
+          )?.[1] ?? "",
+      }))
+    const appShell = getDocsExplorerGroups(
+      [
+        { url: "/docs/components/base/app-shell", title: "App Shell" },
+        ...pages,
+      ],
+      "base"
+    )
+      .find((group) => group.id === "components")
+      ?.items.find((item) => item.id === "group-app-shell")
+    expect(appShell?.children?.map((item) => item.label).sort()).toEqual(
+      exports.sort()
+    )
+    expect(appShell?.children?.map((item) => item.href).sort()).toEqual(
+      pages.map((page) => page.url).sort()
+    )
+  })
+
   it.each(["base", "radix", "aria", "native"])(
     "lists every %s component in the page tree used by the command menu",
     (base) => {
@@ -31,14 +82,18 @@ describe("cross-platform explorer coverage", () => {
     }
   )
   it.each(["base", "radix", "aria", "native"])(
-    "keeps %s docs and the native examples in the same groups",
+    "uses the same %s component groups in the docs and the demos",
     (base) => {
       const names = readdirSync(
         new URL(`../content/docs/components/${base}/`, import.meta.url)
       )
         .filter((name) => name.endsWith(".mdx"))
         .map((name) => name.replace(".mdx", ""))
-      const components = getExplorerComponents(names)
+      const components = names.map((slug) => ({
+        slug,
+        title: slug,
+        group: getComponentGroup(slug),
+      }))
       const docsGroups = getDocsExplorerGroups(
         components.map((component) => ({
           url: `/docs/components/${base}/${component.slug}`,
@@ -50,36 +105,67 @@ describe("cross-platform explorer coverage", () => {
         overview: undefined,
         groups: {},
       })
-      expect(docsGroups[1]?.items.map((item) => item.label)).toEqual(
+      const groups = docsGroups.find(
+        (group) => group.id === "components"
+      )?.items
+      const appShell = groups?.find((item) => item.id === "group-app-shell")
+      expect(appShell?.href).toBe(`/docs/components/${base}/app-shell`)
+      expect(appShell?.children?.map((item) => item.href)).toEqual(
+        [
+          "sidebar",
+          "app-nav",
+          "tab-strip",
+          "workspace-switcher",
+          "user-menu",
+        ].map((name) => `/docs/components/${base}/${name}`)
+      )
+      const standardGroups = groups?.filter((item) => item !== appShell)
+      expect(standardGroups?.map((item) => item.label)).toEqual(
         COMPONENT_GROUPS
       )
-      expect(docsGroups[0]?.items.map((item) => item.id)).toEqual(["overview"])
       expect(
-        docsGroups[1]?.items.map((item) => ({
-          id: item.id,
-          count: item.badge,
-          components: item.children?.map((child) => child.id),
+        groups?.map((group) => ({
+          id: group.id,
+          pages: group.children?.map((item) => item.id),
         }))
       ).toEqual(
         exampleGroups[1]?.items.map((item) => ({
           id: item.id,
-          count: item.badge,
-          components: item.children?.map((child) => child.id),
+          pages: item.children?.map((child) => child.id),
         }))
       )
       for (const name of names)
-        expect(existsSync(new URL(`${name}-example.tsx`, examples))).toBe(true)
+        expect(
+          name in NATIVE_DEFERRED ||
+            existsSync(new URL(`${name}-example.tsx`, examples)),
+          name
+        ).toBe(true)
     }
   )
-  it("has a native example for every documented web component", () => {
+  it("has a native example or a recorded deferral for every documented web component", () => {
     const pages = readdirSync(
       new URL("../content/docs/components/base/", import.meta.url)
-    ).filter((name) => name.endsWith(".mdx"))
+    )
+      .filter((name) => name.endsWith(".mdx"))
+      .map((name) => name.replace(/\.mdx$/, ""))
+    const deferred = new Set(Object.keys(NATIVE_DEFERRED))
     expect(
       pages.filter(
         (page) =>
-          !existsSync(new URL(page.replace(".mdx", "-example.tsx"), examples))
+          !deferred.has(page) &&
+          !existsSync(new URL(`${page}-example.tsx`, examples))
       )
+    ).toEqual([])
+  })
+  it("drops a component's deferral once its native port lands", () => {
+    const ported = new Set(nativeItems.map((item) => item.name))
+    expect(
+      parityExceptions
+        .filter(
+          (exception) =>
+            exception.kind === "component" && ported.has(exception.item)
+        )
+        .map((exception) => exception.item)
     ).toEqual([])
   })
   it("makes every published native component browsable in a known group", () => {

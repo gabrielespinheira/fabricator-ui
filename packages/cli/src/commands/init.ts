@@ -1,5 +1,7 @@
 import { existsSync, readdirSync, statSync } from "node:fs"
+import { devNull } from "node:os"
 import path from "node:path"
+import { DEFAULT_PROJECT_SETUP } from "@fabricator-ui/setup"
 import { Command } from "commander"
 
 import {
@@ -8,12 +10,15 @@ import {
   setupFromInitFlags,
   type SetupFlags,
 } from "../setup/flags"
+import { findPackageTarget } from "../setup/package-install"
+import { writeProjectDocs } from "../setup/project-docs"
 import { runSetup } from "../setup/run-setup"
 import {
   ensureRegistry,
   getBaseFromStyle,
   readComponentsJson,
 } from "../utils/config"
+import { detectFramework } from "../utils/frameworks"
 import { highlight, logger } from "../utils/logger"
 import { rewriteNames } from "../utils/names"
 import {
@@ -22,10 +27,11 @@ import {
   type ProjectPackageJson,
 } from "../utils/native"
 import {
-  isNativeLanguageRenderer,
-  readNativeLanguageConfig,
-} from "../utils/native-files"
-import { detectPackageManager } from "../utils/package-manager"
+  buildInstallArgs,
+  detectPackageManager,
+} from "../utils/package-manager"
+import { runLogged } from "../utils/process"
+import { assertSupportedRenderer } from "../utils/retired-renderers"
 import { exitLike, formatShadcnCommand, runShadcn } from "../utils/shadcn"
 import {
   buildInitUrl,
@@ -37,10 +43,10 @@ import {
 } from "../utils/urls"
 import {
   alignWorkspaceAliases,
+  removeUnusedScaffoldLucide,
   syncWorkspaceAfterAdd,
 } from "../utils/workspace"
 import { initNative } from "./init-native"
-import { initNativeLanguage } from "./native-language"
 import { fail, promptSelect, resolveCwd } from "./shared"
 
 export interface InitOptions extends SetupFlags {
@@ -126,13 +132,13 @@ function listDirectories(dir: string): Set<string> {
  *   the template's default name (`<template>-app`).
  * Monorepo templates keep the app in `apps/web`.
  */
-export function findProjectDir(input: {
+export function findScaffoldedProject(input: {
   cwd: string
   hadPackageJson: boolean
   before: Set<string>
   name?: string
   template?: string
-}): string | undefined {
+}) {
   let root: string | undefined
   if (input.hadPackageJson) {
     root = input.cwd
@@ -153,7 +159,9 @@ export function findProjectDir(input: {
   }
   if (!root) return undefined
   for (const candidate of [root, path.join(root, "apps", "web")]) {
-    if (existsSync(path.join(candidate, "components.json"))) return candidate
+    if (existsSync(path.join(candidate, "components.json"))) {
+      return { root, appDir: candidate }
+    }
   }
   return undefined
 }
@@ -265,13 +273,34 @@ export async function init(
 ): Promise<void> {
   const cwd = resolveCwd(rawOptions.cwd)
   const baseUrl = getBaseUrl()
-  const languageConfig = await readNativeLanguageConfig(cwd)
-  const languageRenderer = rawOptions.platform ?? languageConfig?.renderer
-  if (isNativeLanguageRenderer(languageRenderer)) {
-    return initNativeLanguage(components, languageRenderer, {
-      ...rawOptions,
-      cwd,
-    })
+  await assertSupportedRenderer(cwd, rawOptions.platform)
+  if (rawOptions.distribution !== undefined) setupFromInitFlags(rawOptions)
+  if (rawOptions.distribution === "package") {
+    if (rawOptions.template)
+      throw new Error("Use create --distribution package to create a project.")
+    if (rawOptions.platform) {
+      const platform = findPackageTarget(cwd) === "expo" ? "native" : "web"
+      if (rawOptions.platform !== platform)
+        throw new Error(
+          `This is a ${platform === "native" ? "React Native" : "React web"} project. Use --platform ${platform}, or leave it out.`
+        )
+    }
+    if (components.length)
+      throw new Error(
+        "Package setup installs the preview catalog. Import components by name after setup."
+      )
+    if (
+      (rawOptions.preset && rawOptions.preset !== "fabricator") ||
+      rawOptions.rtl ||
+      rawOptions.pointer ||
+      rawOptions.cssVariables === false ||
+      rawOptions.reinstall ||
+      rawOptions.monorepo
+    ) {
+      throw new Error(
+        "These init options require --distribution source. Use --look to customize the package theme."
+      )
+    }
   }
   if (hasSetupFlags(rawOptions) && !rawOptions.template) {
     return runSetup(setupFromInitFlags(rawOptions), {
@@ -317,6 +346,7 @@ export async function init(
     {
       base,
       preset: options.preset,
+      iconLibrary: options.icons,
       rtl: options.rtl,
       pointer: options.pointer,
       template: options.template,
@@ -343,19 +373,22 @@ export async function init(
   }
 
   const hadPackageJson = existsSync(path.join(cwd, "package.json"))
+  const hadNamedDestination = Boolean(
+    options.name && existsSync(path.resolve(cwd, options.name))
+  )
   const before = listDirectories(cwd)
   const result = await runShadcn(args)
   if (result.code !== 0 || result.signal || !options.template)
     return exitLike(result)
 
-  const projectDir = findProjectDir({
+  const project = findScaffoldedProject({
     cwd,
     hadPackageJson,
     before,
     name: options.name,
     template: options.template,
   })
-  if (!projectDir) {
+  if (!project) {
     logger.break()
     logger.warn(
       "Could not find the new project's components.json to install the Fabricator button."
@@ -365,6 +398,8 @@ export async function init(
     )
     return
   }
+
+  const { root, appDir: projectDir } = project
 
   ensureRegistry(projectDir, fabricatorRegistryTemplate(baseUrl))
   alignWorkspaceAliases(projectDir)
@@ -386,6 +421,35 @@ export async function init(
     )
   }
   syncWorkspaceAfterAdd(projectDir)
+  if (
+    followUp.code === 0 &&
+    !followUp.signal &&
+    !hadPackageJson &&
+    !hadNamedDestination
+  ) {
+    if (root !== projectDir && removeUnusedScaffoldLucide(projectDir)) {
+      const packageManager = detectPackageManager(root)
+      await runLogged(packageManager, buildInstallArgs(packageManager), {
+        cwd: root,
+        logFile: devNull,
+        stream: !options.silent,
+      })
+    }
+    const framework = detectFramework(projectDir)
+    if (framework) {
+      writeProjectDocs(
+        root,
+        {
+          ...DEFAULT_PROJECT_SETUP,
+          name: path.basename(root),
+          project: root === projectDir ? "new" : "monorepo",
+          framework,
+          base,
+        },
+        detectPackageManager(root)
+      )
+    }
+  }
   return exitLike(followUp)
 }
 
@@ -411,7 +475,7 @@ export function createInitCommand(): Command {
     )
     .option(
       "--platform <platform>",
-      "web, native (React Native), swiftui or compose (auto-detected from project config)"
+      "web or native (React Native), auto-detected from project config"
     )
     .option("--monorepo", "scaffold a monorepo project")
     .option("--no-monorepo", "skip the monorepo prompt")

@@ -22,3 +22,24 @@ export function getFrameScale(
   if (width < scaleFrom || width >= minWidth) return 1
   return width / minWidth
 }
+
+export type FrameLoadState = "loading" | "loaded" | "ready"
+
+/**
+ * Where a frame's page already is when the parent starts listening. A frame
+ * rendered on the server starts loading before the parent hydrates, so its
+ * load event and ready message can both come and go unheard.
+ */
+export function getFrameLoadState({
+  href,
+  readyState,
+  isPreviewReady,
+}: {
+  href: string
+  readyState: DocumentReadyState
+  isPreviewReady: boolean
+}): FrameLoadState {
+  if (isPreviewReady) return "ready"
+  if (href === "about:blank" || readyState !== "complete") return "loading"
+  return "loaded"
+}

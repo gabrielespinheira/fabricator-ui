@@ -18,6 +18,7 @@
 //
 // Motion is CSS on the motion tokens, so --motion-scale reaches all of it.
 import * as React from "react"
+import { SidebarToggleIcon as AnimatedSidebarToggleIcon } from "@fabricator-ui/icons/animated/sidebar-toggle"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import {
@@ -37,7 +38,6 @@ import {
 import {
   getRevealDragProgress,
   shouldRevealStayOpen,
-  TOGGLE_GLYPH,
 } from "@/registry/bases/aria/lib/sidebar-model"
 import { Button } from "@/registry/bases/aria/ui/button"
 import { Input } from "@/registry/bases/aria/ui/input"
@@ -68,6 +68,9 @@ const SIDEBAR_COLLAPSE_SLOP = 56
 /** Hover-peek intent and leave delays (ms). */
 const SIDEBAR_PEEK_DELAY = 150
 const SIDEBAR_PEEK_DISMISS_DELAY = 250
+/** The pointer crosses the rail on its way to the page, so its tooltip waits
+ * longer than a button's before it opens (ms). */
+const SIDEBAR_RAIL_TOOLTIP_DELAY = 900
 
 // Fabricator: rows take a ref (App Nav's drag handle).
 type SidebarButtonProps =
@@ -889,9 +892,6 @@ function SidebarDesktop({
   )
 }
 
-// The panel glyph (lib/sidebar-model). The path morphs on the move timing where
-// CSS `d` transitions are supported, and swaps elsewhere.
-
 function SidebarToggleIcon({
   open,
   side,
@@ -901,35 +901,15 @@ function SidebarToggleIcon({
   side: SidebarSide
   className?: string
 }) {
-  const panel = open ? TOGGLE_GLYPH.panelOpen : TOGGLE_GLYPH.panelClosed
-
   return (
-    <svg
+    <AnimatedSidebarToggleIcon
       data-slot="sidebar-toggle-icon"
       data-state={open ? "open" : "closed"}
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      className={cn(
-        "cn-sidebar-toggle-icon",
-        side === "right" && "-scale-x-100",
-        className
-      )}
-    >
-      <path
-        d={TOGGLE_GLYPH.frame}
-        fill="currentColor"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d={panel}
-        className="cn-sidebar-toggle-icon-panel"
-        style={{ d: `path("${panel}")` } as React.CSSProperties}
-      />
-    </svg>
+      open={open}
+      side={side}
+      variant="fill"
+      className={cn("cn-sidebar-toggle-icon", className)}
+    />
   )
 }
 
@@ -1107,7 +1087,7 @@ function SidebarRail({
 
   return (
     <TooltipTrigger
-      delay={600}
+      delay={SIDEBAR_RAIL_TOOLTIP_DELAY}
       isOpen={!dragging && tooltipOpen}
       onOpenChange={setTooltipOpen}
     >
@@ -1123,7 +1103,7 @@ function SidebarRail({
         onPointerCancel={handlePointerCancel}
         className={cn(
           // touch-none: a touch drag would otherwise scroll and cancel.
-          "cn-sidebar-rail absolute inset-y-0 z-20 hidden w-4 touch-none group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-px sm:flex ltr:-translate-x-1/2",
+          "cn-sidebar-rail absolute inset-y-0 z-20 hidden w-4 touch-none group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-px sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
           "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full",
           "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2",
           "[[data-side=right][data-collapsible=offcanvas]_&]:-left-2",
@@ -1677,7 +1657,7 @@ function SidebarMenuItem({
 }
 
 const sidebarMenuButtonVariants = cva(
-  "cn-sidebar-menu-button cn-sidebar-menu-button-aria peer/menu-button group/menu-button flex w-full items-center overflow-hidden outline-hidden disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate",
+  "cn-sidebar-menu-button cn-sidebar-menu-button-aria peer/menu-button group/menu-button flex w-full items-center overflow-hidden outline-hidden disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:shrink-0 [&>span:last-child]:truncate",
   {
     variants: {
       variant: {
@@ -1703,7 +1683,7 @@ function SidebarMenuDot({ dot }: { dot: "filled" | "ring" }) {
   return (
     <span
       data-slot="sidebar-menu-dot"
-      className="flex size-4 shrink-0 items-center justify-center"
+      className="flex size-(--density-icon-18) shrink-0 items-center justify-center"
     >
       <span data-dot={dot} className="cn-sidebar-menu-dot rounded-full" />
     </span>

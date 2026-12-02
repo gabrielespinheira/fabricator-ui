@@ -9,9 +9,11 @@ import {
   CLI_PACKAGE,
   DEFAULT_PROJECT_SETUP,
   DESKTOP_RUNTIME_VALUES,
+  DISTRIBUTIONS,
   formatCommand,
   FRAMEWORK_VALUES,
   ICON_LIBRARY_VALUES,
+  MOBILE_RUNTIME_VALUES,
   planSetup,
   resolveApps,
   RUNNER_VALUES,
@@ -85,19 +87,23 @@ export function isIconLibraryName(value: unknown): value is IconLibraryName {
 export const CLI = "npx fabricator-ui@latest"
 
 /**
- * The page's choices as URL state (nuqs). The look and the icon library live
- * in the site settings instead, so the whole site previews them; the share
+ * The page's choices as URL state (nuqs). The look, sound and icon library
+ * live in the site settings instead, so the whole site previews them; the share
  * link adds them (setupToParams).
  */
 export const setupParsers = {
   /** Old links' `new`, a single project, falls back to a new monorepo. */
   project: parseAsStringLiteral(STARTING_POINTS).withDefault("monorepo"),
+  distribution: parseAsStringLiteral(DISTRIBUTIONS).withDefault("source"),
   framework: parseAsStringLiteral(FRAMEWORK_VALUES).withDefault("next"),
   /** The new project's folder; blank means the default. */
   name: parseAsString.withDefault(""),
   /** The apps to make. */
   web: parseAsBoolean.withDefault(true),
   mobile: parseAsBoolean.withDefault(false),
+  mobileRuntime: parseAsStringLiteral(MOBILE_RUNTIME_VALUES).withDefault(
+    "expo"
+  ),
   desktop: parseAsStringLiteral(DESKTOP_RUNTIME_VALUES).withDefault("none"),
   /** What lints and formats a new monorepo. */
   tooling: parseAsStringLiteral(TOOLING_VALUES).withDefault("eslint-prettier"),
@@ -106,8 +112,6 @@ export const setupParsers = {
   base: parseAsStringLiteral(BASE_VALUES).withDefault("base"),
   /** Install the App Shell with the options in `shell`. */
   appShell: parseAsBoolean.withDefault(true),
-  /** Install the interface sounds. */
-  sound: parseAsBoolean.withDefault(true),
   /** "all" adds every component; "starter" keeps what the setup installs. */
   components: parseAsStringLiteral(["starter", "all"] as const).withDefault(
     "starter"
@@ -125,6 +129,8 @@ export type Setup = SetupChoices & {
   iconLibrary: IconLibraryName
   spinner: SpinnerVariant
   look: FabricatorLook
+  /** Install the interface sounds. */
+  sound: boolean
   /** The App Shell's options, URL state of their own. */
   shell: PlaygroundOptions
 }
@@ -134,12 +140,17 @@ export const DEFAULT_SETUP: Setup = {
   iconLibrary: "fabricator",
   spinner: "orbit",
   look: DEFAULT_LOOK,
+  sound: true,
   shell: createLoader(playgroundParsers)(new URLSearchParams()),
 }
 
 const serializeChoices = createSerializer(setupParsers)
 const loadChoices = createLoader(setupParsers)
 const serializeShell = createSerializer(playgroundParsers)
+/** Share links have always carried the sound as `sound`. */
+const loadSound = createLoader({
+  sound: parseAsBoolean.withDefault(DEFAULT_SETUP.sound),
+})
 const loadShell = createLoader(playgroundParsers)
 
 /** Web only: React Native projects have one source, with no base. */
@@ -163,6 +174,7 @@ function paramsToRecord(params: URLSearchParams) {
 
 /** The setup the command and the plan are written from. */
 export function toProjectSetup(setup: Setup): ProjectSetup {
+  const isPackage = setup.distribution === "package"
   const target =
     setup.project === "monorepo" && setup.desktop !== "none"
       ? { desktop: setup.desktop }
@@ -170,28 +182,34 @@ export function toProjectSetup(setup: Setup): ProjectSetup {
   return {
     ...DEFAULT_PROJECT_SETUP,
     project: setup.project,
+    distribution: setup.distribution,
     name: setup.name,
     framework: setup.framework,
-    base: setup.base,
+    base: isPackage ? DEFAULT_PROJECT_SETUP.base : setup.base,
     web: setup.web,
     mobile: setup.mobile,
+    mobileRuntime: setup.mobileRuntime,
     desktop: setup.desktop,
     tooling: setup.tooling,
     runner: setup.runner,
-    appShell: setup.appShell,
-    sound: setup.sound,
-    components: setup.components,
+    appShell: !isPackage && setup.appShell,
+    sound: !isPackage && setup.sound,
+    components: isPackage ? DEFAULT_PROJECT_SETUP.components : setup.components,
     assistants: setup.assistants,
     skill: setup.skill,
     mcp: setup.mcp,
-    iconLibrary: setup.iconLibrary,
-    spinner: setup.spinner,
+    iconLibrary: isPackage
+      ? DEFAULT_PROJECT_SETUP.iconLibrary
+      : setup.iconLibrary,
+    spinner: isPackage ? DEFAULT_PROJECT_SETUP.spinner : setup.spinner,
     look: paramsToRecord(lookToSearchParams(setup.look)),
-    shell: paramsToRecord(
-      new URLSearchParams(
-        serializeShell(normalizeInstallOptions(setup.shell, target))
-      )
-    ),
+    shell: isPackage
+      ? {}
+      : paramsToRecord(
+          new URLSearchParams(
+            serializeShell(normalizeInstallOptions(setup.shell, target))
+          )
+        ),
   }
 }
 
@@ -229,6 +247,9 @@ export function setupToParams(setup: Setup) {
   }
   if (setup.spinner !== DEFAULT_SETUP.spinner)
     params.set("spinner", setup.spinner)
+  if (setup.sound !== DEFAULT_SETUP.sound) {
+    params.set("sound", String(setup.sound))
+  }
   for (const [key, value] of lookToSearchParams(setup.look)) {
     params.set(key, value)
   }
@@ -262,5 +283,6 @@ export function parseSetupParams(rawParams: URLSearchParams): Setup {
       ? iconLibrary
       : DEFAULT_SETUP.iconLibrary,
     look: look.success ? look.look : DEFAULT_SETUP.look,
+    sound: loadSound(params).sound,
   }
 }

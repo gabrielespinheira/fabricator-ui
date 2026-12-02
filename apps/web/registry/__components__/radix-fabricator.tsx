@@ -230,14 +230,6 @@ export const Components: Record<string, any> = {
       ) || "label"
     return { default: mod.default || mod[exportName] }
   }),
-  menubar: React.lazy(async () => {
-    const mod = await import("@/styles/radix-fabricator/ui/menubar")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "menubar"
-    return { default: mod.default || mod[exportName] }
-  }),
   "navigation-menu": React.lazy(async () => {
     const mod = await import("@/styles/radix-fabricator/ui/navigation-menu")
     const exportName =
@@ -590,6 +582,24 @@ export const Components: Record<string, any> = {
       ) || "mail-01"
     return { default: mod.default || mod[exportName] }
   }),
+  "board-01": React.lazy(async () => {
+    const mod = await import("@/styles/radix-fabricator/blocks/board-01/page")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "board-01"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "automation-01": React.lazy(async () => {
+    const mod = await import(
+      "@/styles/radix-fabricator/blocks/automation-01/page"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "automation-01"
+    return { default: mod.default || mod[exportName] }
+  }),
   "calendar-app-01": React.lazy(async () => {
     const mod = await import(
       "@/styles/radix-fabricator/blocks/calendar-app-01/page"
@@ -598,6 +608,42 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "calendar-app-01"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "settings-01": React.lazy(async () => {
+    const mod = await import(
+      "@/styles/radix-fabricator/blocks/settings-01/page"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "settings-01"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "members-01": React.lazy(async () => {
+    const mod = await import("@/styles/radix-fabricator/blocks/members-01/page")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "members-01"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "billing-01": React.lazy(async () => {
+    const mod = await import("@/styles/radix-fabricator/blocks/billing-01/page")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "billing-01"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "onboarding-01": React.lazy(async () => {
+    const mod = await import(
+      "@/styles/radix-fabricator/blocks/onboarding-01/page"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "onboarding-01"
     return { default: mod.default || mod[exportName] }
   }),
 }

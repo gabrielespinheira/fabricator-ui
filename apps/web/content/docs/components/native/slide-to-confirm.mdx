@@ -1,0 +1,104 @@
+---
+title: Slide to Confirm
+description: A track whose thumb you slide to the end to commit an action.
+base: native
+component: true
+---
+
+## Installation
+
+```bash
+npx fabricator-ui@latest add slide-to-confirm
+```
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { SlideToConfirm } from "@/components/ui/slide-to-confirm"
+```
+
+```tsx
+<View className="w-full gap-3">
+  <SlideToConfirm
+    key={round}
+    confirmingLabel="Paying"
+    confirmedLabel="Paid"
+    onConfirm={() =>
+      new Promise((resolve) => setTimeout(resolve, 1200))
+    }
+  >
+    Slide to pay $240.00
+  </SlideToConfirm>
+  <Button
+    variant="link"
+    className="self-center"
+    onPress={() => setRound((value) => value + 1)}
+  >
+    Reset
+  </Button>
+</View>
+```
+
+## Examples
+
+```tsx showLineNumbers title="slide-to-confirm-example.tsx"
+import * as React from "react"
+import { View } from "react-native"
+
+import { Button } from "@/components/ui/button"
+import { SlideToConfirm } from "@/components/ui/slide-to-confirm"
+
+function SlideToConfirmExample() {
+  const [round, setRound] = React.useState(0)
+  return (
+    <ExampleWrapper fit>
+      <Example title="Slide to pay">
+        <View className="w-full gap-3">
+          <SlideToConfirm
+            key={round}
+            confirmingLabel="Paying"
+            confirmedLabel="Paid"
+            onConfirm={() =>
+              new Promise((resolve) => setTimeout(resolve, 1200))
+            }
+          >
+            Slide to pay $240.00
+          </SlideToConfirm>
+          <Button
+            variant="link"
+            className="self-center"
+            onPress={() => setRound((value) => value + 1)}
+          >
+            Reset
+          </Button>
+        </View>
+      </Example>
+      <Example title="Without a promise">
+        <SlideToConfirm confirmedLabel="Call ended">
+          Slide to end the call
+        </SlideToConfirm>
+      </Example>
+      <Example title="Disabled">
+        <SlideToConfirm disabled>Slide to end the call</SlideToConfirm>
+      </Example>
+    </ExampleWrapper>
+  )
+}
+
+export { SlideToConfirmExample }
+```
+
+## API reference
+
+
+
+Props it adds to what it wraps: `confirmedLabel`, `confirmingLabel`, `disabled`, `onConfirm`.
+
+## Differences from web
+
+**Touch input.** The thumb follows a horizontal pan on the UI thread, so a vertical drag stays the page's scroll. There is no Enter or Space: a screen reader's activate confirms. Crossing the confirm point plays a notch haptic.
+
+## Accessibility
+
+Parts set `role="button"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

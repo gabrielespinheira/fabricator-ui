@@ -48,7 +48,7 @@ fi
 
 # Inlined into pages and metadata at build time. The only Vercel variable is
 # NEXT_PUBLIC_POSTHOG_KEY, which `vercel pull` below brings into the build.
-export NEXT_PUBLIC_APP_URL="${NEXT_PUBLIC_APP_URL:-https://fabricator-ui.vercel.app}"
+export NEXT_PUBLIC_APP_URL="${NEXT_PUBLIC_APP_URL:-https://fabricator.sharphaw.com}"
 export NEXT_PUBLIC_V0_URL="${NEXT_PUBLIC_V0_URL:-https://v0.dev}"
 
 [ -f .vercel/project.json ] || vercel link --yes --project fabricator-ui --scope sharphaw
@@ -66,7 +66,7 @@ elif ! npm view @fabricator-ui/icons version > /dev/null 2>&1; then
 fi
 
 vercel pull --yes --environment="$mode"
-# apps/mobile's typecheck links its node_modules into the native source folders
+# demos/react-native's typecheck links its node_modules into the native source folders
 # (scripts/link-native-types.mjs). The site's `./registry/**/*` trace include
 # follows the link, which puts React Native in every function and an absolute
 # symlink Vercel rejects at deploy. `outputFileTracingExcludes` doesn't reach

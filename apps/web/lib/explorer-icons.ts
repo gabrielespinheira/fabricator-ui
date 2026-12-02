@@ -1,4 +1,5 @@
 import {
+  AppWindowIcon,
   BoxIcon,
   ChartColumnIcon,
   HomeIcon,
@@ -14,6 +15,7 @@ export const EXPLORER_ICONS = {
   overview: HomeIcon,
   groups: {
     Basics: BoxIcon,
+    "App Shell": AppWindowIcon,
     Forms: TextCursorInputIcon,
     Overlays: LayersIcon,
     Structure: PanelLeftIcon,

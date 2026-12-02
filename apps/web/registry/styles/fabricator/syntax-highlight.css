@@ -1,11 +1,11 @@
 /* MARK: Syntax Highlight */
 
   /* A raised panel one step up the ladder (surface 2, like the docs' code
-     blocks) with a hairline ring, rounded-xl like Card. The colours come
+     blocks) with a hairline ring, the surface corner like Card. The colours come
      from the foundations' --syntax-* tokens (syntax-colors.ts), which follow
      the colour roles and the surface tint. */
   .cn-syntax-highlight {
-    @apply bg-surface-2 text-foreground ring-border/60 rounded-xl ring-1;
+    @apply bg-surface-2 text-foreground ring-border/60 rounded-(--radius-surface) ring-1;
   }
 
   /* The title bar: the file's icon and name, then its language and Copy at
@@ -15,7 +15,7 @@
   }
 
   .cn-syntax-highlight-icon {
-    @apply [&_svg]:stroke-[1.75] [&_svg:not([class*='size-'])]:size-(--density-icon-14);
+    @apply [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg:not([class*='size-'])]:size-(--density-icon-14);
   }
 
   .cn-syntax-highlight-title {
@@ -32,8 +32,10 @@
     @apply text-muted-foreground hover:text-foreground data-copied:text-success-text;
   }
 
+  /* Each icon turns in from a quarter turn back and pops to size on the pop
+     spring, so the check lands with a bounce. Reduced motion only fades. */
   .cn-syntax-highlight-copy-icon {
-    @apply animate-in fade-in-0 zoom-in-75 duration-feedback ease-enter motion-reduce:zoom-in-100;
+    @apply animate-in fade-in-0 zoom-in-75 -spin-in-30 duration-pop-spring ease-pop-spring motion-reduce:zoom-in-100 motion-reduce:spin-in-0;
   }
 
   /* The code scrolls both ways inside the panel and fades at the top and

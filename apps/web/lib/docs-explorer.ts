@@ -7,22 +7,61 @@ import { formatChangelogDate, sortNewestFirst } from "./changelog-order"
 import { getExplorerNavGroups } from "./component-explorer"
 import { getComponentGroup } from "./component-groups"
 import { getCurrentBase } from "./page-tree"
+import { RELEASE_BADGE_LABELS, type ReleaseBadge } from "./release-badges"
 
-/** `date` is a changelog entry's day, `yyyy-MM-dd`. */
-export type ExplorerPage = { url: string; title: string; date?: string }
+/**
+ * `date` is a changelog entry's day, `yyyy-MM-dd`. `release` marks a page new
+ * or updated in a recent release (lib/release-badges.ts).
+ */
+export type ExplorerPage = {
+  url: string
+  title: string
+  date?: string
+  release?: ReleaseBadge
+}
 
 const CHANGELOG_URL = "/docs/changelog"
+const APP_SHELL_REFERENCE_PATH = "/docs/app-shell/"
+export const ADVANCED_REFERENCE_PATH = "/docs/advanced/"
+const APP_SHELL_REFERENCES = [
+  "main",
+  "header",
+  "breadcrumb",
+  "header-actions",
+  "content",
+  "page-title",
+  "panel",
+  "panel-trigger",
+  "panel-header",
+  "panel-title",
+  "panel-tabs",
+  "panel-close",
+  "panel-content",
+  "panel-view",
+  "bottom-nav",
+  "bottom-nav-item",
+  "status-bar",
+  "titlebar",
+  "icon-slot",
+]
 
-const GUIDE_SECTIONS = [
+// A section lists its pages in prefix order. A page under one of its
+// `parents` (a framework guide) nests under that page.
+const GUIDE_SECTIONS: {
+  label: string
+  prefixes: string[]
+  parents?: string[]
+}[] = [
   {
     label: "Get started",
     prefixes: [
       "/docs/installation",
       "/docs/dark-mode",
-      "/docs/monorepo",
       "/docs/components-json",
       "/docs/package-imports",
+      "/docs/monorepo",
     ],
+    parents: ["/docs/installation", "/docs/dark-mode"],
   },
   { label: "Foundations", prefixes: ["/docs/foundations/"] },
   { label: "Icons", prefixes: ["/docs/icons"] },
@@ -40,23 +79,39 @@ const GUIDE_SECTIONS = [
   { label: "Changelog", prefixes: [CHANGELOG_URL] },
 ]
 
-/** Docs keep their URLs and guides; component navigation is the app explorer's. */
+/** The docs sidebar and pagination share the same section and page order. */
 export function getDocsExplorerGroups(
   pages: ExplorerPage[],
   base: string
 ): NavGroup<undefined>[] {
   const componentPath = `/docs/components/${base}/`
+  const byUrl = new Map(pages.map((page) => [page.url, page]))
   const components = pages.filter((page) => page.url.startsWith(componentPath))
-  const groups = getExplorerNavGroups(
+  const referencesByComponent = new Map<string, NavItem<undefined>[]>()
+  for (const page of pages) {
+    if (!page.url.startsWith(ADVANCED_REFERENCE_PATH)) continue
+    const slug = page.url.slice(ADVANCED_REFERENCE_PATH.length).split("/")[0]
+    const references = referencesByComponent.get(slug) ?? []
+    references.push(getPageItem(page))
+    referencesByComponent.set(slug, references)
+  }
+  for (const references of referencesByComponent.values()) {
+    references.sort((a, b) => a.label.localeCompare(b.label))
+  }
+  referencesByComponent.set(
+    "app-shell",
+    APP_SHELL_REFERENCES.flatMap((slug) => {
+      const page = byUrl.get(APP_SHELL_REFERENCE_PATH + slug)
+      return page ? [getPageItem(page)] : []
+    })
+  )
+  const [overview, componentSection] = getExplorerNavGroups(
     components.map((page) => {
       const slug = page.url.slice(componentPath.length)
       return { slug, title: page.title, group: getComponentGroup(slug) }
     }),
     { overview: undefined, groups: {} },
-    {
-      overviewHref: "/docs",
-      componentPath,
-    }
+    { overviewHref: "/docs", componentPath, referencesByComponent }
   )
   const guidePages = pages.filter(
     (page) =>
@@ -64,6 +119,8 @@ export function getDocsExplorerGroups(
       page.url !== "/docs/components" &&
       page.url !== "/docs/new" &&
       page.url !== "/docs/rtl" &&
+      !page.url.startsWith(APP_SHELL_REFERENCE_PATH) &&
+      !page.url.startsWith(ADVANCED_REFERENCE_PATH) &&
       !page.url.startsWith("/docs/components/")
   )
   const otherPages = guidePages.filter(
@@ -72,23 +129,22 @@ export function getDocsExplorerGroups(
         section.prefixes.some((prefix) => page.url.startsWith(prefix))
       )
   )
-  return [
-    ...groups,
+  const groups: NavGroup<undefined>[] = [
+    overview,
+    componentSection,
     {
       id: "guides",
       label: "Documentation",
       items: GUIDE_SECTIONS.flatMap((section) => {
-        const sectionPages = guidePages.filter((page) =>
-          section.prefixes.some((prefix) => page.url.startsWith(prefix))
-        )
+        const getPrefixIndex = (page: ExplorerPage) =>
+          section.prefixes.findIndex((prefix) => page.url.startsWith(prefix))
+        const sectionPages = guidePages
+          .filter((page) => getPrefixIndex(page) !== -1)
+          .sort((a, b) => getPrefixIndex(a) - getPrefixIndex(b))
         const children =
           section.label === "Changelog"
             ? getChangelogItems(sectionPages)
-            : sectionPages.map((page) => ({
-                id: page.url,
-                label: page.title,
-                href: page.url,
-              }))
+            : getNestedPageItems(sectionPages, section.parents ?? [])
         return children.length
           ? [{ id: section.label, label: section.label, children }]
           : []
@@ -98,17 +154,63 @@ export function getDocsExplorerGroups(
               {
                 id: "more-guides",
                 label: "More guides",
-                children: otherPages.map((page) => ({
-                  id: page.url,
-                  label: page.title,
-                  href: page.url,
-                })),
+                children: otherPages.map(getPageItem),
               },
             ]
           : []
       ),
     },
   ]
+  return groups.map((group) => ({
+    ...group,
+    items: addReleaseBadges(group.items, byUrl),
+  }))
+}
+
+// A page new or updated in a recent release says so, unless its row already
+// counts its children.
+function addReleaseBadges(
+  items: NavItem<undefined>[],
+  byUrl: Map<string, ExplorerPage>
+): NavItem<undefined>[] {
+  return items.map((item) => {
+    const release = item.href ? byUrl.get(item.href)?.release : undefined
+    return {
+      ...item,
+      ...(item.children && {
+        children: addReleaseBadges(item.children, byUrl),
+      }),
+      ...(release &&
+        item.badge === undefined && { badge: RELEASE_BADGE_LABELS[release] }),
+    }
+  })
+}
+
+function getPageItem(page: ExplorerPage): NavItem<undefined> {
+  return { id: page.url, label: page.title, href: page.url }
+}
+
+// Subpages follow their parent page, sorted by title like Advanced references.
+function getNestedPageItems(
+  pages: ExplorerPage[],
+  parents: string[]
+): NavItem<undefined>[] {
+  const presentParents = parents.filter((url) =>
+    pages.some((page) => page.url === url)
+  )
+  const getParent = (page: ExplorerPage) =>
+    presentParents.find((url) => page.url.startsWith(`${url}/`))
+  return pages
+    .filter((page) => !getParent(page))
+    .map((page) => {
+      const children = pages
+        .filter((child) => getParent(child) === page.url)
+        .map(getPageItem)
+        .sort((a, b) => a.label.localeCompare(b.label))
+      return children.length
+        ? { ...getPageItem(page), children }
+        : getPageItem(page)
+    })
 }
 
 // The overview, unreleased changes, then releases newest first with their

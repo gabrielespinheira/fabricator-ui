@@ -11,6 +11,9 @@ How the Fabricator foundations are made: the token modules, the colour, motion a
 | Colour roles                             | `registry/fabricator/color-roles.ts`                                                           |
 | Motion                                   | `registry/fabricator/motion.ts`                                                                |
 | Density                                  | `registry/fabricator/density.ts`                                                               |
+| Radius and shapes                        | `registry/fabricator/radius.ts`                                                                |
+| Loader                                   | `registry/fabricator/loader.ts`                                                                |
+| Scroll fades                             | `registry/fabricator/scroll-fade.ts`                                                           |
 | Code colours                             | `registry/fabricator/syntax-colors.ts`                                                         |
 | Overrides (behaviour)                    | `registry/fabricator/<base>/ui/<component>.tsx`, shared files in `registry/fabricator/shared/` |
 | Extra items, overrides' deps, exclusions | `registry/fabricator/registry.ts`                                                              |
@@ -35,7 +38,8 @@ Paths are under `apps/web/`. `style-fabricator.css` and `app/fabricator.css` are
 By role, never milliseconds; the roles and how a component uses them are in [COMPONENTS.md](../COMPONENTS.md#motion).
 
 - Two springs, CSS `linear()` curves sampled from `getSpringSamples` per speed, which native interpolates too. `ease-bounce` overshoots: layout that should feel physical (accordion items). `ease-settle` springs without a visible overshoot (damping ratio 0.84): layout that follows the pointer and mustn't wobble (an avatar group parting). Everything else keeps its curve.
-- Charts draw in once on the `reveal` role (700ms at the default speed, none at `instant`) and morph on `move`. Their JavaScript tween reads `--motion-reveal`, `--motion-move`, the curves and `--motion-scale` from the element, so a scoped speed retimes them (`shared/ui/chart-kit.tsx`).
+- Springs for what follows the pointer or can be interrupted: `motion.ts` names seven (`follow`, `settle`, `soft`, `lead`, `trail`, `pop`, `fade`) as stiffness and damping, the default values from the Motion Studies at designbookmark.com/motion, and writes them as `--motion-spring-<name>: <stiffness> <damping>` plus `--motion-stagger`. Speeds retime them with the same damping ratio (`retimeSpring`); `instant` damps them critically. `shared/lib/spring-model.ts` steps them (semi-implicit Euler, substeps, velocity kept on retarget); Fluid Hover's overlays move each edge on `lead` or `trail`. Each spring also has a CSS form, `--motion-spring-<name>-duration` and `--motion-ease-<name>-spring` (`sampleSpring`: settle within 0.5 %, 40 samples), behind the `duration-<name>-spring` and `ease-<name>-spring` utilities; `motion-stagger` staggers rows by `sibling-index()`. The names put `spring` last because `ease-spring` is a retired alias the motion usage test rejects. React Native reads the same values from `motion.ts` by `--motion-speed` (`useMotionSprings`) and hands them to `withSpring`.
+- Charts draw in once on the `reveal` role (700ms at the default speed, none at `instant`) and morph on `move`. Text Motion plays each piece on `reveal` and staggers by a share of it, so a speed retimes the whole sequence (`shared/ui/text-motion.tsx`). Their JavaScript tween reads `--motion-reveal`, `--motion-move`, the curves and `--motion-scale` from the element, so a scoped speed retimes them (`shared/ui/chart-kit.tsx`).
 - Full-page theme changes use `--motion-theme` (700ms by default) with `--motion-ease-theme` (the reference Material curve, `cubic-bezier(0.4, 0, 0.2, 1)`); icon swaps keep the move timing. `circle-blur` blurs the incoming page from 8px to zero across the full reveal; polygon masks feather the edge while keeping content sharp.
 - Speeds `smooth` (about 1.5× default, expo-out entrances, popups slide through a 2px blur), `default`, `snappy` (about ¾) and `instant` (fades only) each set every token; `look.ts` writes the chosen one into `:root`.
 - `__tests__/motion-usage.test.ts` fails on fixed durations, literal curves, fixed zooms and retired tier names (`duration-fast`, `ease-spring`), which survive only as consumer aliases.
@@ -47,6 +51,39 @@ Sizes come from the density, never fixed pixels; the token table and how a compo
 - `density.ts` defines the three scales, each token named after its default value. They are CSS variables rather than theme keys because class merging only knows arbitrary values.
 - React Native resolves its own rungs per device (`registry/native/lib/density-scale.ts`): a phone's default is the spacious scale, a tablet's 40pt controls with phone text.
 - `__tests__/density-usage.test.ts` fails on fixed control heights, text sizes and icon sizes.
+- A component's own icons (in buttons, menus, selects, inputs, chips, close buttons) are never under 16px (`DENSITY_ICON_MIN`): `--density-icon-16` and `-18` are floored there at every density, and `density.test.ts` holds it. Icons that only mark something (breadcrumb separators, small chevrons, badges, metadata, a Kbd keycap, an indicator's check) may use `--density-icon-14` or a smaller fixed size.
+- Icon strokes follow the icon's size. `density.ts` writes `--density-icon-stroke-<step>` (the stroke Fabricator Icons picks for that step's size, `getIconStroke`; `density.test.ts` holds them equal), and the style maps set `[stroke-width:var(--density-icon-stroke-<step>)]` on the icons they size, plus `0.25` for hover, lit and selected states. Media and artwork icons (players, Empty, File Upload) keep 1.75. React Native leaves the stroke to the icon and adds the quarter unit with `useIconStroke` (`lib/icon-stroke.ts`).
+- Disclosure chevrons (Select, Combobox, Multi-select and Native Select triggers, submenu arrows, Accordion, Navigation Menu, a sidebar row's trailing chevron) are marks: `--density-icon-14` at `--density-icon-stroke-14`, steady while their row is hovered or lit. On React Native, `useChevronIcon` gives the same size and stroke.
+- Sidebar rows draw their leading icon at `--density-icon-18`, with the same stroke resting, hovered and selected. Density sets the icon slot, and the icon package scales the artwork inside it.
+
+## Loader
+
+How placeholders look while content loads: `skeleton` (default) or `blueprint`. Plan: [`plans/blueprint-loader.md`](plans/blueprint-loader.md).
+
+- `loader.ts` defines both as the same set of `--loader-*` tokens, the `data-loader` switches, `loader-<name>` utilities, the pen's `@property` angles and the trace's keyframes. A token can't hold the trace's mask: `var()` in a custom property resolves where it is defined, so the conic mask lives in the style maps, on the element the angles animate. Skeleton reads them on two layers: it is a size container named `loader`, and its `::before` (the block) and `::after` (the pen) query its height, so a placeholder up to 3.5rem (a control) takes the `--loader-control-*` tokens and a taller one (layout) the plain ones. The blueprint is for base components; layout stays the skeleton's block, and so does a chart's loading plot. A placeholder never asks which loader is on; code that must know reads `--loader`.
+- The look writes the blueprint tokens into `:root` (`loader=blueprint`); the site sets `data-loader` on `<html>` from its settings.
+- React Native skips the tokens (`native-css-variables.test.ts`) and keeps the skeleton; see `parity-exceptions.json`.
+
+## Scroll fades
+
+How content leaves view: it dissolves at a scroller's edge, and past a sticky part, never at a line.
+
+- `scroll-fade.ts` redefines shadcn/tailwind.css's `scroll-fade*` utilities with the same names and variables. Tailwind emits a redefined utility after the upstream one, so the foundations win; `scroll-fade-none` keeps winning because it sorts last. Each edge is one mask layer (layers intersect), drawn on `getFadeRamp`'s smoothstep at full depth and scaled by a registered `--scroll-fade-{t,b,s,e}-strength` (0 to 1) that a scroll timeline animates: ease-out on start edges, ease-in on end edges, so both track how much content is past them. An inactive timeline (nothing overflows) leaves the strength at 0.
+- `scroll-fade-inset-{t,b,s,e}-*` keeps an edge solid over a sticky part before its ramp starts. `sticky-fade-{t,b,s,e}` paints the element's own background colour (`background-color: inherit`) in its `::after`, masked on the same curve and shown by `scroll(nearest)`, for scrollers a mask can't reach. `surface-fade-{t,b,s,e}` paints `--surface-fade-color` as the element's background on the same curve, over its last `--surface-fade-size`, with `--surface-fade-wash` on top.
+- A painted fade takes the surface under it, never a fixed colour: `sticky-fade` inherits its element's background. An earlier draft redefined `bg-card` and friends to publish a `--current-surface`; that made `@apply bg-background` compile without a theme colour and hid broken installs (`fabricator-init-css.test.ts`), so redefine no core utility. The Data Table's pinned edge cells paint a 48px `surface-fade` on a `::before` beside them, in the table's surface with the row's wash (`--data-table-row-wash`, a colour; the row tint is that colour as an image), shown while rows overflow under them, so a lit row stays lit and no line or shadow is drawn. It stops above the hairline so the rows' lines run on, and body cells clip with `overflow-clip` plus a 48px `overflow-clip-margin` (the ellipsis stays inside; where the margin isn't supported the fade is clipped). An earlier version faded the cell's own padding: too narrow to see, and its translucent hairline doubled the row's line underneath. `surface-fade`'s RTL rule is an ancestor selector (`:where([dir=rtl]) &`) because `&:where()` lands after `::before`; its heads and footer cells add `sticky-fade-b`/`-t`. Painted, not masked: a masked `::before` on every pinned cell doubled the empty frames in the Data Table's fling check. React Native's Card provides its colour through `SurfaceColorProvider` (`registry/native/lib/surface-color.tsx`) and ScrollArea's fade reads it (`pickFadeColor`).
+- React Native samples the same curve in `registry/native/lib/scroll-fade-model.ts` (`getEdgeFade`, `getHeaderFade`, `getBottomNavFade`) and paints it over the content.
+- `__tests__/scroll-fade.test.ts` compiles the utilities against shadcn/tailwind.css to prove the override and the class order.
+
+## Radius
+
+How components use the roles is in [COMPONENTS.md](../COMPONENTS.md#shape).
+
+- `radius.ts` gives each shape a ratio and a base per role (control, surface, panel, mark, card): a corner is `--density-36 × ratio + base`. Rounded: 8px controls, 12px surfaces, 16px panels, 4px marks, half the control height minus 2px for cards (12 / 16 / 20px). Squircle: a quarter of the control height, 14px, 20px, 5px, half plus 2px for cards. Pill: half the control height (a capsule), half plus 4px for surfaces (so a `p-1` popup's capsule rows are concentric), half plus 8px for panels and cards, 6px marks. A card equals the panel at the default density.
+- `--radius-card-sm` (a `size="sm"` card: the card corner minus `--density-4`, never below a surface) and `--radius-card-inner` (a tray card's panel: minus its `--density-4` shell) are layered roles like `--radius-nested`.
+- The roles (`--radius-control`, `--radius-nested`, `--radius-inner`, `--radius-wrap`, …) are formulas declared on `:root` and again in every density switch and `density-*` utility, because a variable resolves where it is declared; a scope's corners follow its control height.
+- Squircle sets `--corner-shape` to a superellipse, which a base-layer rule hands to every element except `rounded-full` ones. Where `corner-shape` is supported (Chromium 139+, Electron) an `@supports` rule draws `superellipse(1.5)` and scales the roles by `SQUIRCLE_CORNER_SCALE` (1.35), because a superellipse reads tighter than a circle of the same radius; elsewhere the base radii draw round, a slightly softer Rounded. Insets are never scaled.
+- shadcn's `--radius` and its `--radius-sm` … `--radius-4xl` keep their names and meaning (contract 4) for a project's own classes: 0.5rem, 0.625rem and 0.75rem per shape.
+- `__tests__/radius.test.ts` pins the values and the concentric rows; `__tests__/radius-usage.test.ts` fails on Tailwind's rungs and literal radii in the style maps.
 
 ## The look
 
@@ -56,7 +93,7 @@ A project installs with a look (`look.ts`): the settings on `/create`, carried i
 | ------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
 | `surface`                 | `<hue>_<chroma>` (chroma 0–0.04)             | `--surface-hue`, `--surface-chroma`, and links the palette to the surfaces   |
 | `primary` … `destructive` | `<hue>_<chroma>`, statuses clamped to family | `--<role>-hue`, `--<role>-chroma`; links changed shadcn tokens to the recipe |
-| `shape`                   | `pill`                                       | `--radius: 1.25rem`                                                          |
+| `shape`                   | `squircle`, `pill`                           | That shape's radius ratios and bases, `--corner-shape`, shadcn's `--radius`  |
 | `motion`                  | `smooth`, `snappy`, `instant`, `off`         | That speed's tokens in `:root` (`off`: `--motion-scale: 0`)                  |
 | `density`                 | `compact`, `spacious`                        | That density's tokens in `:root`                                             |
 
@@ -70,8 +107,8 @@ The preview loops (live CSS, compiled styles, native) are in [COMPONENTS.md](../
 
 ## Done when
 
-- [ ] The coverage lint, contrast check and the motion and density usage tests pass.
-- [ ] The change was seen in the site in light and dark, at each density and motion speed it affects.
+- [ ] The coverage lint, contrast check and the motion, density and radius usage tests pass.
+- [ ] The change was seen in the site in light and dark, at each density, motion speed and shape it affects.
 - [ ] `native-theme.ts` follows a token or radius change ([PLATFORMS.md](PLATFORMS.md#theme)).
 - [ ] Visible changes are recaptured: `bun run registry:capture --force && bun run pages:capture` in `apps/web`, dev server running.
 - [ ] `bun run test:parity` passes when an upstream style map changed.

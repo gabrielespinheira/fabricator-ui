@@ -97,6 +97,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "app-nav-demo",
       filePath: "examples/base/app-nav-demo.tsx",
     },
+    "app-shell-bottom-nav-example": {
+      name: "app-shell-bottom-nav-example",
+      filePath: "examples/base/app-shell-bottom-nav-example.tsx",
+    },
+    "app-shell-bottom-nav-item-example": {
+      name: "app-shell-bottom-nav-item-example",
+      filePath: "examples/base/app-shell-bottom-nav-item-example.tsx",
+    },
+    "app-shell-breadcrumb-example": {
+      name: "app-shell-breadcrumb-example",
+      filePath: "examples/base/app-shell-breadcrumb-example.tsx",
+    },
+    "app-shell-content-example": {
+      name: "app-shell-content-example",
+      filePath: "examples/base/app-shell-content-example.tsx",
+    },
     "app-shell-demo": {
       name: "app-shell-demo",
       filePath: "examples/base/app-shell-demo.tsx",
@@ -105,9 +121,65 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "app-shell-desktop",
       filePath: "examples/base/app-shell-desktop.tsx",
     },
+    "app-shell-header-actions-example": {
+      name: "app-shell-header-actions-example",
+      filePath: "examples/base/app-shell-header-actions-example.tsx",
+    },
+    "app-shell-header-example": {
+      name: "app-shell-header-example",
+      filePath: "examples/base/app-shell-header-example.tsx",
+    },
+    "app-shell-main-example": {
+      name: "app-shell-main-example",
+      filePath: "examples/base/app-shell-main-example.tsx",
+    },
     "app-shell-page-menu": {
       name: "app-shell-page-menu",
       filePath: "examples/base/app-shell-page-menu.tsx",
+    },
+    "app-shell-page-title-example": {
+      name: "app-shell-page-title-example",
+      filePath: "examples/base/app-shell-page-title-example.tsx",
+    },
+    "app-shell-panel-close-example": {
+      name: "app-shell-panel-close-example",
+      filePath: "examples/base/app-shell-panel-close-example.tsx",
+    },
+    "app-shell-panel-content-example": {
+      name: "app-shell-panel-content-example",
+      filePath: "examples/base/app-shell-panel-content-example.tsx",
+    },
+    "app-shell-panel-example": {
+      name: "app-shell-panel-example",
+      filePath: "examples/base/app-shell-panel-example.tsx",
+    },
+    "app-shell-panel-header-example": {
+      name: "app-shell-panel-header-example",
+      filePath: "examples/base/app-shell-panel-header-example.tsx",
+    },
+    "app-shell-panel-tabs-example": {
+      name: "app-shell-panel-tabs-example",
+      filePath: "examples/base/app-shell-panel-tabs-example.tsx",
+    },
+    "app-shell-panel-title-example": {
+      name: "app-shell-panel-title-example",
+      filePath: "examples/base/app-shell-panel-title-example.tsx",
+    },
+    "app-shell-panel-trigger-example": {
+      name: "app-shell-panel-trigger-example",
+      filePath: "examples/base/app-shell-panel-trigger-example.tsx",
+    },
+    "app-shell-panel-view-example": {
+      name: "app-shell-panel-view-example",
+      filePath: "examples/base/app-shell-panel-view-example.tsx",
+    },
+    "app-shell-status-bar-example": {
+      name: "app-shell-status-bar-example",
+      filePath: "examples/base/app-shell-status-bar-example.tsx",
+    },
+    "app-shell-titlebar-example": {
+      name: "app-shell-titlebar-example",
+      filePath: "examples/base/app-shell-titlebar-example.tsx",
     },
     "app-shell-workbench": {
       name: "app-shell-workbench",
@@ -289,6 +361,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bar-chart-stacked",
       filePath: "examples/base/bar-chart-stacked.tsx",
     },
+    "blueprint-demo": {
+      name: "blueprint-demo",
+      filePath: "examples/base/blueprint-demo.tsx",
+    },
+    "blueprint-group": {
+      name: "blueprint-group",
+      filePath: "examples/base/blueprint-group.tsx",
+    },
+    "blueprint-loading": {
+      name: "blueprint-loading",
+      filePath: "examples/base/blueprint-loading.tsx",
+    },
     "bot-face-demo": {
       name: "bot-face-demo",
       filePath: "examples/base/bot-face-demo.tsx",
@@ -304,6 +388,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "bot-face-states": {
       name: "bot-face-states",
       filePath: "examples/base/bot-face-states.tsx",
+    },
+    "bottom-nav-demo": {
+      name: "bottom-nav-demo",
+      filePath: "examples/base/bottom-nav-demo.tsx",
     },
     "breadcrumb-basic": {
       name: "breadcrumb-basic",
@@ -545,6 +633,54 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "candlestick-chart-plain",
       filePath: "examples/base/candlestick-chart-plain.tsx",
     },
+    "canvas-controlled": {
+      name: "canvas-controlled",
+      filePath: "examples/base/canvas-controlled.tsx",
+    },
+    "canvas-demo": {
+      name: "canvas-demo",
+      filePath: "examples/base/canvas-demo.tsx",
+    },
+    "canvas-flowchart": {
+      name: "canvas-flowchart",
+      filePath: "examples/base/canvas-flowchart.tsx",
+    },
+    "canvas-large": {
+      name: "canvas-large",
+      filePath: "examples/base/canvas-large.tsx",
+    },
+    "canvas-pipeline-status": {
+      name: "canvas-pipeline-status",
+      filePath: "examples/base/canvas-pipeline-status.tsx",
+    },
+    "canvas-readonly": {
+      name: "canvas-readonly",
+      filePath: "examples/base/canvas-readonly.tsx",
+    },
+    "canvas-schema": {
+      name: "canvas-schema",
+      filePath: "examples/base/canvas-schema.tsx",
+    },
+    "canvas-states": {
+      name: "canvas-states",
+      filePath: "examples/base/canvas-states.tsx",
+    },
+    "canvas-static": {
+      name: "canvas-static",
+      filePath: "examples/base/canvas-static.tsx",
+    },
+    "canvas-subflows": {
+      name: "canvas-subflows",
+      filePath: "examples/base/canvas-subflows.tsx",
+    },
+    "canvas-validation": {
+      name: "canvas-validation",
+      filePath: "examples/base/canvas-validation.tsx",
+    },
+    "card-connection": {
+      name: "card-connection",
+      filePath: "examples/base/card-connection.tsx",
+    },
     "card-demo": {
       name: "card-demo",
       filePath: "examples/base/card-demo.tsx",
@@ -557,9 +693,33 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "card-image",
       filePath: "examples/base/card-image.tsx",
     },
+    "card-link": {
+      name: "card-link",
+      filePath: "examples/base/card-link.tsx",
+    },
+    "card-list": {
+      name: "card-list",
+      filePath: "examples/base/card-list.tsx",
+    },
+    "card-media": {
+      name: "card-media",
+      filePath: "examples/base/card-media.tsx",
+    },
+    "card-overview": {
+      name: "card-overview",
+      filePath: "examples/base/card-overview.tsx",
+    },
+    "card-plan": {
+      name: "card-plan",
+      filePath: "examples/base/card-plan.tsx",
+    },
     "card-rtl": {
       name: "card-rtl",
       filePath: "examples/base/card-rtl.tsx",
+    },
+    "card-scroll": {
+      name: "card-scroll",
+      filePath: "examples/base/card-scroll.tsx",
     },
     "card-small": {
       name: "card-small",
@@ -568,6 +728,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "card-spacing": {
       name: "card-spacing",
       filePath: "examples/base/card-spacing.tsx",
+    },
+    "card-stat": {
+      name: "card-stat",
+      filePath: "examples/base/card-stat.tsx",
+    },
+    "card-states": {
+      name: "card-states",
+      filePath: "examples/base/card-states.tsx",
+    },
+    "card-table": {
+      name: "card-table",
+      filePath: "examples/base/card-table.tsx",
+    },
+    "card-variants": {
+      name: "card-variants",
+      filePath: "examples/base/card-variants.tsx",
     },
     "carousel-api": {
       name: "carousel-api",
@@ -885,6 +1061,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "context-menu-submenu",
       filePath: "examples/base/context-menu-submenu.tsx",
     },
+    "context-menu-submenus": {
+      name: "context-menu-submenus",
+      filePath: "examples/base/context-menu-submenus.tsx",
+    },
     "data-picker-with-dropdowns": {
       name: "data-picker-with-dropdowns",
       filePath: "examples/base/data-picker-with-dropdowns.tsx",
@@ -996,6 +1176,38 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "date-picker-year": {
       name: "date-picker-year",
       filePath: "examples/base/date-picker-year.tsx",
+    },
+    "delta-demo": {
+      name: "delta-demo",
+      filePath: "examples/base/delta-demo.tsx",
+    },
+    "device-browsers": {
+      name: "device-browsers",
+      filePath: "examples/base/device-browsers.tsx",
+    },
+    "device-demo": {
+      name: "device-demo",
+      filePath: "examples/base/device-demo.tsx",
+    },
+    "device-phones": {
+      name: "device-phones",
+      filePath: "examples/base/device-phones.tsx",
+    },
+    "device-status-bar": {
+      name: "device-status-bar",
+      filePath: "examples/base/device-status-bar.tsx",
+    },
+    "device-tablet": {
+      name: "device-tablet",
+      filePath: "examples/base/device-tablet.tsx",
+    },
+    "device-tabs": {
+      name: "device-tabs",
+      filePath: "examples/base/device-tabs.tsx",
+    },
+    "device-video": {
+      name: "device-video",
+      filePath: "examples/base/device-video.tsx",
     },
     "dialog-close-button": {
       name: "dialog-close-button",
@@ -1273,6 +1485,38 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "file-upload-validation",
       filePath: "examples/base/file-upload-validation.tsx",
     },
+    "folder-colors": {
+      name: "folder-colors",
+      filePath: "examples/base/folder-colors.tsx",
+    },
+    "folder-demo": {
+      name: "folder-demo",
+      filePath: "examples/base/folder-demo.tsx",
+    },
+    "folder-drop-target": {
+      name: "folder-drop-target",
+      filePath: "examples/base/folder-drop-target.tsx",
+    },
+    "folder-empty": {
+      name: "folder-empty",
+      filePath: "examples/base/folder-empty.tsx",
+    },
+    "folder-glass": {
+      name: "folder-glass",
+      filePath: "examples/base/folder-glass.tsx",
+    },
+    "folder-grid": {
+      name: "folder-grid",
+      filePath: "examples/base/folder-grid.tsx",
+    },
+    "folder-previews": {
+      name: "folder-previews",
+      filePath: "examples/base/folder-previews.tsx",
+    },
+    "folder-sizes": {
+      name: "folder-sizes",
+      filePath: "examples/base/folder-sizes.tsx",
+    },
     "funnel-chart-demo": {
       name: "funnel-chart-demo",
       filePath: "examples/base/funnel-chart-demo.tsx",
@@ -1293,6 +1537,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "heat-calendar-weeks",
       filePath: "examples/base/heat-calendar-weeks.tsx",
     },
+    "hold-button-demo": {
+      name: "hold-button-demo",
+      filePath: "examples/base/hold-button-demo.tsx",
+    },
+    "hold-button-variants": {
+      name: "hold-button-variants",
+      filePath: "examples/base/hold-button-variants.tsx",
+    },
     "hover-card-demo": {
       name: "hover-card-demo",
       filePath: "examples/base/hover-card-demo.tsx",
@@ -1304,6 +1556,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "hover-card-sides": {
       name: "hover-card-sides",
       filePath: "examples/base/hover-card-sides.tsx",
+    },
+    "icon-slot-example": {
+      name: "icon-slot-example",
+      filePath: "examples/base/icon-slot-example.tsx",
     },
     "image-compare-controlled": {
       name: "image-compare-controlled",
@@ -1585,6 +1841,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "item-variant",
       filePath: "examples/base/item-variant.tsx",
     },
+    "kanban-demo": {
+      name: "kanban-demo",
+      filePath: "examples/base/kanban-demo.tsx",
+    },
+    "kanban-loader": {
+      name: "kanban-loader",
+      filePath: "examples/base/kanban-loader.tsx",
+    },
     "kbd-button": {
       name: "kbd-button",
       filePath: "examples/base/kbd-button.tsx",
@@ -1681,30 +1945,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "marker-variants",
       filePath: "examples/base/marker-variants.tsx",
     },
-    "menubar-checkbox": {
-      name: "menubar-checkbox",
-      filePath: "examples/base/menubar-checkbox.tsx",
-    },
-    "menubar-demo": {
-      name: "menubar-demo",
-      filePath: "examples/base/menubar-demo.tsx",
-    },
-    "menubar-icons": {
-      name: "menubar-icons",
-      filePath: "examples/base/menubar-icons.tsx",
-    },
-    "menubar-radio": {
-      name: "menubar-radio",
-      filePath: "examples/base/menubar-radio.tsx",
-    },
-    "menubar-rtl": {
-      name: "menubar-rtl",
-      filePath: "examples/base/menubar-rtl.tsx",
-    },
-    "menubar-submenu": {
-      name: "menubar-submenu",
-      filePath: "examples/base/menubar-submenu.tsx",
-    },
     "message-actions": {
       name: "message-actions",
       filePath: "examples/base/message-actions.tsx",
@@ -1788,6 +2028,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "model-picker-effort": {
       name: "model-picker-effort",
       filePath: "examples/base/model-picker-effort.tsx",
+    },
+    "morph-island-demo": {
+      name: "morph-island-demo",
+      filePath: "examples/base/morph-island-demo.tsx",
     },
     "multi-select-controlled": {
       name: "multi-select-controlled",
@@ -1901,6 +2145,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "pagination-simple",
       filePath: "examples/base/pagination-simple.tsx",
     },
+    "password-strength-demo": {
+      name: "password-strength-demo",
+      filePath: "examples/base/password-strength-demo.tsx",
+    },
     "pie-chart-demo": {
       name: "pie-chart-demo",
       filePath: "examples/base/pie-chart-demo.tsx",
@@ -1964,6 +2212,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "progress-rtl": {
       name: "progress-rtl",
       filePath: "examples/base/progress-rtl.tsx",
+    },
+    "properties-example": {
+      name: "properties-example",
+      filePath: "examples/base/properties-example.tsx",
+    },
+    "properties-manager": {
+      name: "properties-manager",
+      filePath: "examples/base/properties-manager.tsx",
+    },
+    "properties-types": {
+      name: "properties-types",
+      filePath: "examples/base/properties-types.tsx",
     },
     "questionnaire-animated": {
       name: "questionnaire-animated",
@@ -2105,6 +2365,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "rating-variants",
       filePath: "examples/base/rating-variants.tsx",
     },
+    "record-view-example": {
+      name: "record-view-example",
+      filePath: "examples/base/record-view-example.tsx",
+    },
     "resizable-demo": {
       name: "resizable-demo",
       filePath: "examples/base/resizable-demo.tsx",
@@ -2169,25 +2433,13 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "scroll-fade-size",
       filePath: "examples/base/scroll-fade-size.tsx",
     },
-    "search-always-open": {
-      name: "search-always-open",
-      filePath: "examples/base/search-always-open.tsx",
+    "scroll-fade-sticky": {
+      name: "scroll-fade-sticky",
+      filePath: "examples/base/scroll-fade-sticky.tsx",
     },
-    "search-controlled": {
-      name: "search-controlled",
-      filePath: "examples/base/search-controlled.tsx",
-    },
-    "search-demo": {
-      name: "search-demo",
-      filePath: "examples/base/search-demo.tsx",
-    },
-    "search-outline": {
-      name: "search-outline",
-      filePath: "examples/base/search-outline.tsx",
-    },
-    "search-sizes": {
-      name: "search-sizes",
-      filePath: "examples/base/search-sizes.tsx",
+    "segmented-meter-demo": {
+      name: "segmented-meter-demo",
+      filePath: "examples/base/segmented-meter-demo.tsx",
     },
     "select-align-item": {
       name: "select-align-item",
@@ -2393,6 +2645,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "skeleton-form",
       filePath: "examples/base/skeleton-form.tsx",
     },
+    "skeleton-loader": {
+      name: "skeleton-loader",
+      filePath: "examples/base/skeleton-loader.tsx",
+    },
     "skeleton-rtl": {
       name: "skeleton-rtl",
       filePath: "examples/base/skeleton-rtl.tsx",
@@ -2404,6 +2660,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "skeleton-text": {
       name: "skeleton-text",
       filePath: "examples/base/skeleton-text.tsx",
+    },
+    "slide-to-confirm-demo": {
+      name: "slide-to-confirm-demo",
+      filePath: "examples/base/slide-to-confirm-demo.tsx",
+    },
+    "slide-to-confirm-disabled": {
+      name: "slide-to-confirm-disabled",
+      filePath: "examples/base/slide-to-confirm-disabled.tsx",
     },
     "slider-controlled": {
       name: "slider-controlled",
@@ -2484,6 +2748,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "status-bar-maintenance": {
       name: "status-bar-maintenance",
       filePath: "examples/base/status-bar-maintenance.tsx",
+    },
+    "stepper-demo": {
+      name: "stepper-demo",
+      filePath: "examples/base/stepper-demo.tsx",
     },
     "switch-choice-card": {
       name: "switch-choice-card",
@@ -2597,6 +2865,46 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "tanstack-ai-helper-demo",
       filePath: "examples/base/tanstack-ai-helper-demo.tsx",
     },
+    "text-motion-combine": {
+      name: "text-motion-combine",
+      filePath: "examples/base/text-motion-combine.tsx",
+    },
+    "text-motion-demo": {
+      name: "text-motion-demo",
+      filePath: "examples/base/text-motion-demo.tsx",
+    },
+    "text-motion-effects": {
+      name: "text-motion-effects",
+      filePath: "examples/base/text-motion-effects.tsx",
+    },
+    "text-motion-loops": {
+      name: "text-motion-loops",
+      filePath: "examples/base/text-motion-loops.tsx",
+    },
+    "text-motion-order": {
+      name: "text-motion-order",
+      filePath: "examples/base/text-motion-order.tsx",
+    },
+    "text-motion-rotate": {
+      name: "text-motion-rotate",
+      filePath: "examples/base/text-motion-rotate.tsx",
+    },
+    "text-motion-scramble": {
+      name: "text-motion-scramble",
+      filePath: "examples/base/text-motion-scramble.tsx",
+    },
+    "text-motion-sequence": {
+      name: "text-motion-sequence",
+      filePath: "examples/base/text-motion-sequence.tsx",
+    },
+    "text-motion-type": {
+      name: "text-motion-type",
+      filePath: "examples/base/text-motion-type.tsx",
+    },
+    "text-motion-units": {
+      name: "text-motion-units",
+      filePath: "examples/base/text-motion-units.tsx",
+    },
     "textarea-button": {
       name: "textarea-button",
       filePath: "examples/base/textarea-button.tsx",
@@ -2669,9 +2977,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "time-input-seconds",
       filePath: "examples/base/time-input-seconds.tsx",
     },
+    "toast-action": {
+      name: "toast-action",
+      filePath: "examples/base/toast-action.tsx",
+    },
     "toast-demo": {
       name: "toast-demo",
       filePath: "examples/base/toast-demo.tsx",
+    },
+    "toast-icon": {
+      name: "toast-icon",
+      filePath: "examples/base/toast-icon.tsx",
+    },
+    "toast-long": {
+      name: "toast-long",
+      filePath: "examples/base/toast-long.tsx",
     },
     "toast-promise": {
       name: "toast-promise",
@@ -3139,6 +3459,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bar-chart-stacked",
       filePath: "examples/aria/bar-chart-stacked.tsx",
     },
+    "blueprint-demo": {
+      name: "blueprint-demo",
+      filePath: "examples/aria/blueprint-demo.tsx",
+    },
+    "blueprint-group": {
+      name: "blueprint-group",
+      filePath: "examples/aria/blueprint-group.tsx",
+    },
+    "blueprint-loading": {
+      name: "blueprint-loading",
+      filePath: "examples/aria/blueprint-loading.tsx",
+    },
     "bot-face-demo": {
       name: "bot-face-demo",
       filePath: "examples/aria/bot-face-demo.tsx",
@@ -3154,6 +3486,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "bot-face-states": {
       name: "bot-face-states",
       filePath: "examples/aria/bot-face-states.tsx",
+    },
+    "bottom-nav-demo": {
+      name: "bottom-nav-demo",
+      filePath: "examples/aria/bottom-nav-demo.tsx",
     },
     "breadcrumb-basic": {
       name: "breadcrumb-basic",
@@ -3391,6 +3727,54 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "candlestick-chart-plain",
       filePath: "examples/aria/candlestick-chart-plain.tsx",
     },
+    "canvas-controlled": {
+      name: "canvas-controlled",
+      filePath: "examples/aria/canvas-controlled.tsx",
+    },
+    "canvas-demo": {
+      name: "canvas-demo",
+      filePath: "examples/aria/canvas-demo.tsx",
+    },
+    "canvas-flowchart": {
+      name: "canvas-flowchart",
+      filePath: "examples/aria/canvas-flowchart.tsx",
+    },
+    "canvas-large": {
+      name: "canvas-large",
+      filePath: "examples/aria/canvas-large.tsx",
+    },
+    "canvas-pipeline-status": {
+      name: "canvas-pipeline-status",
+      filePath: "examples/aria/canvas-pipeline-status.tsx",
+    },
+    "canvas-readonly": {
+      name: "canvas-readonly",
+      filePath: "examples/aria/canvas-readonly.tsx",
+    },
+    "canvas-schema": {
+      name: "canvas-schema",
+      filePath: "examples/aria/canvas-schema.tsx",
+    },
+    "canvas-states": {
+      name: "canvas-states",
+      filePath: "examples/aria/canvas-states.tsx",
+    },
+    "canvas-static": {
+      name: "canvas-static",
+      filePath: "examples/aria/canvas-static.tsx",
+    },
+    "canvas-subflows": {
+      name: "canvas-subflows",
+      filePath: "examples/aria/canvas-subflows.tsx",
+    },
+    "canvas-validation": {
+      name: "canvas-validation",
+      filePath: "examples/aria/canvas-validation.tsx",
+    },
+    "card-connection": {
+      name: "card-connection",
+      filePath: "examples/aria/card-connection.tsx",
+    },
     "card-demo": {
       name: "card-demo",
       filePath: "examples/aria/card-demo.tsx",
@@ -3403,9 +3787,33 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "card-image",
       filePath: "examples/aria/card-image.tsx",
     },
+    "card-link": {
+      name: "card-link",
+      filePath: "examples/aria/card-link.tsx",
+    },
+    "card-list": {
+      name: "card-list",
+      filePath: "examples/aria/card-list.tsx",
+    },
+    "card-media": {
+      name: "card-media",
+      filePath: "examples/aria/card-media.tsx",
+    },
+    "card-overview": {
+      name: "card-overview",
+      filePath: "examples/aria/card-overview.tsx",
+    },
+    "card-plan": {
+      name: "card-plan",
+      filePath: "examples/aria/card-plan.tsx",
+    },
     "card-rtl": {
       name: "card-rtl",
       filePath: "examples/aria/card-rtl.tsx",
+    },
+    "card-scroll": {
+      name: "card-scroll",
+      filePath: "examples/aria/card-scroll.tsx",
     },
     "card-small": {
       name: "card-small",
@@ -3414,6 +3822,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "card-spacing": {
       name: "card-spacing",
       filePath: "examples/aria/card-spacing.tsx",
+    },
+    "card-stat": {
+      name: "card-stat",
+      filePath: "examples/aria/card-stat.tsx",
+    },
+    "card-states": {
+      name: "card-states",
+      filePath: "examples/aria/card-states.tsx",
+    },
+    "card-table": {
+      name: "card-table",
+      filePath: "examples/aria/card-table.tsx",
+    },
+    "card-variants": {
+      name: "card-variants",
+      filePath: "examples/aria/card-variants.tsx",
     },
     "carousel-api": {
       name: "carousel-api",
@@ -3723,6 +4147,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "context-menu-submenu",
       filePath: "examples/aria/context-menu-submenu.tsx",
     },
+    "context-menu-submenus": {
+      name: "context-menu-submenus",
+      filePath: "examples/aria/context-menu-submenus.tsx",
+    },
     "data-picker-with-dropdowns": {
       name: "data-picker-with-dropdowns",
       filePath: "examples/aria/data-picker-with-dropdowns.tsx",
@@ -3834,6 +4262,38 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "date-picker-year": {
       name: "date-picker-year",
       filePath: "examples/aria/date-picker-year.tsx",
+    },
+    "delta-demo": {
+      name: "delta-demo",
+      filePath: "examples/aria/delta-demo.tsx",
+    },
+    "device-browsers": {
+      name: "device-browsers",
+      filePath: "examples/aria/device-browsers.tsx",
+    },
+    "device-demo": {
+      name: "device-demo",
+      filePath: "examples/aria/device-demo.tsx",
+    },
+    "device-phones": {
+      name: "device-phones",
+      filePath: "examples/aria/device-phones.tsx",
+    },
+    "device-status-bar": {
+      name: "device-status-bar",
+      filePath: "examples/aria/device-status-bar.tsx",
+    },
+    "device-tablet": {
+      name: "device-tablet",
+      filePath: "examples/aria/device-tablet.tsx",
+    },
+    "device-tabs": {
+      name: "device-tabs",
+      filePath: "examples/aria/device-tabs.tsx",
+    },
+    "device-video": {
+      name: "device-video",
+      filePath: "examples/aria/device-video.tsx",
     },
     "dialog-close-button": {
       name: "dialog-close-button",
@@ -4111,6 +4571,38 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "file-upload-validation",
       filePath: "examples/aria/file-upload-validation.tsx",
     },
+    "folder-colors": {
+      name: "folder-colors",
+      filePath: "examples/aria/folder-colors.tsx",
+    },
+    "folder-demo": {
+      name: "folder-demo",
+      filePath: "examples/aria/folder-demo.tsx",
+    },
+    "folder-drop-target": {
+      name: "folder-drop-target",
+      filePath: "examples/aria/folder-drop-target.tsx",
+    },
+    "folder-empty": {
+      name: "folder-empty",
+      filePath: "examples/aria/folder-empty.tsx",
+    },
+    "folder-glass": {
+      name: "folder-glass",
+      filePath: "examples/aria/folder-glass.tsx",
+    },
+    "folder-grid": {
+      name: "folder-grid",
+      filePath: "examples/aria/folder-grid.tsx",
+    },
+    "folder-previews": {
+      name: "folder-previews",
+      filePath: "examples/aria/folder-previews.tsx",
+    },
+    "folder-sizes": {
+      name: "folder-sizes",
+      filePath: "examples/aria/folder-sizes.tsx",
+    },
     "funnel-chart-demo": {
       name: "funnel-chart-demo",
       filePath: "examples/aria/funnel-chart-demo.tsx",
@@ -4130,6 +4622,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "heat-calendar-weeks": {
       name: "heat-calendar-weeks",
       filePath: "examples/aria/heat-calendar-weeks.tsx",
+    },
+    "hold-button-demo": {
+      name: "hold-button-demo",
+      filePath: "examples/aria/hold-button-demo.tsx",
+    },
+    "hold-button-variants": {
+      name: "hold-button-variants",
+      filePath: "examples/aria/hold-button-variants.tsx",
     },
     "hover-card-demo": {
       name: "hover-card-demo",
@@ -4423,6 +4923,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "item-variant",
       filePath: "examples/aria/item-variant.tsx",
     },
+    "kanban-demo": {
+      name: "kanban-demo",
+      filePath: "examples/aria/kanban-demo.tsx",
+    },
+    "kanban-loader": {
+      name: "kanban-loader",
+      filePath: "examples/aria/kanban-loader.tsx",
+    },
     "kbd-button": {
       name: "kbd-button",
       filePath: "examples/aria/kbd-button.tsx",
@@ -4603,6 +5111,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "model-picker-effort",
       filePath: "examples/aria/model-picker-effort.tsx",
     },
+    "morph-island-demo": {
+      name: "morph-island-demo",
+      filePath: "examples/aria/morph-island-demo.tsx",
+    },
     "multi-select-controlled": {
       name: "multi-select-controlled",
       filePath: "examples/aria/multi-select-controlled.tsx",
@@ -4707,6 +5219,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "pagination-simple",
       filePath: "examples/aria/pagination-simple.tsx",
     },
+    "password-strength-demo": {
+      name: "password-strength-demo",
+      filePath: "examples/aria/password-strength-demo.tsx",
+    },
     "pie-chart-demo": {
       name: "pie-chart-demo",
       filePath: "examples/aria/pie-chart-demo.tsx",
@@ -4770,6 +5286,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "progress-rtl": {
       name: "progress-rtl",
       filePath: "examples/aria/progress-rtl.tsx",
+    },
+    "properties-example": {
+      name: "properties-example",
+      filePath: "examples/aria/properties-example.tsx",
+    },
+    "properties-manager": {
+      name: "properties-manager",
+      filePath: "examples/aria/properties-manager.tsx",
+    },
+    "properties-types": {
+      name: "properties-types",
+      filePath: "examples/aria/properties-types.tsx",
     },
     "questionnaire-animated": {
       name: "questionnaire-animated",
@@ -4911,6 +5439,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "rating-variants",
       filePath: "examples/aria/rating-variants.tsx",
     },
+    "record-view-example": {
+      name: "record-view-example",
+      filePath: "examples/aria/record-view-example.tsx",
+    },
     "resizable-demo": {
       name: "resizable-demo",
       filePath: "examples/aria/resizable-demo.tsx",
@@ -4975,25 +5507,13 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "scroll-fade-size",
       filePath: "examples/aria/scroll-fade-size.tsx",
     },
-    "search-always-open": {
-      name: "search-always-open",
-      filePath: "examples/aria/search-always-open.tsx",
+    "scroll-fade-sticky": {
+      name: "scroll-fade-sticky",
+      filePath: "examples/aria/scroll-fade-sticky.tsx",
     },
-    "search-controlled": {
-      name: "search-controlled",
-      filePath: "examples/aria/search-controlled.tsx",
-    },
-    "search-demo": {
-      name: "search-demo",
-      filePath: "examples/aria/search-demo.tsx",
-    },
-    "search-outline": {
-      name: "search-outline",
-      filePath: "examples/aria/search-outline.tsx",
-    },
-    "search-sizes": {
-      name: "search-sizes",
-      filePath: "examples/aria/search-sizes.tsx",
+    "segmented-meter-demo": {
+      name: "segmented-meter-demo",
+      filePath: "examples/aria/segmented-meter-demo.tsx",
     },
     "select-autocomplete": {
       name: "select-autocomplete",
@@ -5199,6 +5719,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "skeleton-form",
       filePath: "examples/aria/skeleton-form.tsx",
     },
+    "skeleton-loader": {
+      name: "skeleton-loader",
+      filePath: "examples/aria/skeleton-loader.tsx",
+    },
     "skeleton-rtl": {
       name: "skeleton-rtl",
       filePath: "examples/aria/skeleton-rtl.tsx",
@@ -5210,6 +5734,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "skeleton-text": {
       name: "skeleton-text",
       filePath: "examples/aria/skeleton-text.tsx",
+    },
+    "slide-to-confirm-demo": {
+      name: "slide-to-confirm-demo",
+      filePath: "examples/aria/slide-to-confirm-demo.tsx",
+    },
+    "slide-to-confirm-disabled": {
+      name: "slide-to-confirm-disabled",
+      filePath: "examples/aria/slide-to-confirm-disabled.tsx",
     },
     "slider-controlled": {
       name: "slider-controlled",
@@ -5247,6 +5779,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "slider-vertical",
       filePath: "examples/aria/slider-vertical.tsx",
     },
+    "sonner-action": {
+      name: "sonner-action",
+      filePath: "examples/aria/sonner-action.tsx",
+    },
     "sonner-demo": {
       name: "sonner-demo",
       filePath: "examples/aria/sonner-demo.tsx",
@@ -5255,9 +5791,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "sonner-description",
       filePath: "examples/aria/sonner-description.tsx",
     },
+    "sonner-icon": {
+      name: "sonner-icon",
+      filePath: "examples/aria/sonner-icon.tsx",
+    },
+    "sonner-long": {
+      name: "sonner-long",
+      filePath: "examples/aria/sonner-long.tsx",
+    },
     "sonner-position": {
       name: "sonner-position",
       filePath: "examples/aria/sonner-position.tsx",
+    },
+    "sonner-promise": {
+      name: "sonner-promise",
+      filePath: "examples/aria/sonner-promise.tsx",
     },
     "sonner-types": {
       name: "sonner-types",
@@ -5306,6 +5854,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "status-bar-maintenance": {
       name: "status-bar-maintenance",
       filePath: "examples/aria/status-bar-maintenance.tsx",
+    },
+    "stepper-demo": {
+      name: "stepper-demo",
+      filePath: "examples/aria/stepper-demo.tsx",
     },
     "switch-choice-card": {
       name: "switch-choice-card",
@@ -5414,6 +5966,46 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "tabs-vertical": {
       name: "tabs-vertical",
       filePath: "examples/aria/tabs-vertical.tsx",
+    },
+    "text-motion-combine": {
+      name: "text-motion-combine",
+      filePath: "examples/aria/text-motion-combine.tsx",
+    },
+    "text-motion-demo": {
+      name: "text-motion-demo",
+      filePath: "examples/aria/text-motion-demo.tsx",
+    },
+    "text-motion-effects": {
+      name: "text-motion-effects",
+      filePath: "examples/aria/text-motion-effects.tsx",
+    },
+    "text-motion-loops": {
+      name: "text-motion-loops",
+      filePath: "examples/aria/text-motion-loops.tsx",
+    },
+    "text-motion-order": {
+      name: "text-motion-order",
+      filePath: "examples/aria/text-motion-order.tsx",
+    },
+    "text-motion-rotate": {
+      name: "text-motion-rotate",
+      filePath: "examples/aria/text-motion-rotate.tsx",
+    },
+    "text-motion-scramble": {
+      name: "text-motion-scramble",
+      filePath: "examples/aria/text-motion-scramble.tsx",
+    },
+    "text-motion-sequence": {
+      name: "text-motion-sequence",
+      filePath: "examples/aria/text-motion-sequence.tsx",
+    },
+    "text-motion-type": {
+      name: "text-motion-type",
+      filePath: "examples/aria/text-motion-type.tsx",
+    },
+    "text-motion-units": {
+      name: "text-motion-units",
+      filePath: "examples/aria/text-motion-units.tsx",
     },
     "textarea-button": {
       name: "textarea-button",
@@ -5945,6 +6537,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bar-chart-stacked",
       filePath: "examples/radix/bar-chart-stacked.tsx",
     },
+    "blueprint-demo": {
+      name: "blueprint-demo",
+      filePath: "examples/radix/blueprint-demo.tsx",
+    },
+    "blueprint-group": {
+      name: "blueprint-group",
+      filePath: "examples/radix/blueprint-group.tsx",
+    },
+    "blueprint-loading": {
+      name: "blueprint-loading",
+      filePath: "examples/radix/blueprint-loading.tsx",
+    },
     "bot-face-demo": {
       name: "bot-face-demo",
       filePath: "examples/radix/bot-face-demo.tsx",
@@ -5960,6 +6564,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "bot-face-states": {
       name: "bot-face-states",
       filePath: "examples/radix/bot-face-states.tsx",
+    },
+    "bottom-nav-demo": {
+      name: "bottom-nav-demo",
+      filePath: "examples/radix/bottom-nav-demo.tsx",
     },
     "breadcrumb-basic": {
       name: "breadcrumb-basic",
@@ -6201,6 +6809,54 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "candlestick-chart-plain",
       filePath: "examples/radix/candlestick-chart-plain.tsx",
     },
+    "canvas-controlled": {
+      name: "canvas-controlled",
+      filePath: "examples/radix/canvas-controlled.tsx",
+    },
+    "canvas-demo": {
+      name: "canvas-demo",
+      filePath: "examples/radix/canvas-demo.tsx",
+    },
+    "canvas-flowchart": {
+      name: "canvas-flowchart",
+      filePath: "examples/radix/canvas-flowchart.tsx",
+    },
+    "canvas-large": {
+      name: "canvas-large",
+      filePath: "examples/radix/canvas-large.tsx",
+    },
+    "canvas-pipeline-status": {
+      name: "canvas-pipeline-status",
+      filePath: "examples/radix/canvas-pipeline-status.tsx",
+    },
+    "canvas-readonly": {
+      name: "canvas-readonly",
+      filePath: "examples/radix/canvas-readonly.tsx",
+    },
+    "canvas-schema": {
+      name: "canvas-schema",
+      filePath: "examples/radix/canvas-schema.tsx",
+    },
+    "canvas-states": {
+      name: "canvas-states",
+      filePath: "examples/radix/canvas-states.tsx",
+    },
+    "canvas-static": {
+      name: "canvas-static",
+      filePath: "examples/radix/canvas-static.tsx",
+    },
+    "canvas-subflows": {
+      name: "canvas-subflows",
+      filePath: "examples/radix/canvas-subflows.tsx",
+    },
+    "canvas-validation": {
+      name: "canvas-validation",
+      filePath: "examples/radix/canvas-validation.tsx",
+    },
+    "card-connection": {
+      name: "card-connection",
+      filePath: "examples/radix/card-connection.tsx",
+    },
     "card-demo": {
       name: "card-demo",
       filePath: "examples/radix/card-demo.tsx",
@@ -6213,9 +6869,33 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "card-image",
       filePath: "examples/radix/card-image.tsx",
     },
+    "card-link": {
+      name: "card-link",
+      filePath: "examples/radix/card-link.tsx",
+    },
+    "card-list": {
+      name: "card-list",
+      filePath: "examples/radix/card-list.tsx",
+    },
+    "card-media": {
+      name: "card-media",
+      filePath: "examples/radix/card-media.tsx",
+    },
+    "card-overview": {
+      name: "card-overview",
+      filePath: "examples/radix/card-overview.tsx",
+    },
+    "card-plan": {
+      name: "card-plan",
+      filePath: "examples/radix/card-plan.tsx",
+    },
     "card-rtl": {
       name: "card-rtl",
       filePath: "examples/radix/card-rtl.tsx",
+    },
+    "card-scroll": {
+      name: "card-scroll",
+      filePath: "examples/radix/card-scroll.tsx",
     },
     "card-small": {
       name: "card-small",
@@ -6224,6 +6904,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "card-spacing": {
       name: "card-spacing",
       filePath: "examples/radix/card-spacing.tsx",
+    },
+    "card-stat": {
+      name: "card-stat",
+      filePath: "examples/radix/card-stat.tsx",
+    },
+    "card-states": {
+      name: "card-states",
+      filePath: "examples/radix/card-states.tsx",
+    },
+    "card-table": {
+      name: "card-table",
+      filePath: "examples/radix/card-table.tsx",
+    },
+    "card-variants": {
+      name: "card-variants",
+      filePath: "examples/radix/card-variants.tsx",
     },
     "carousel-api": {
       name: "carousel-api",
@@ -6541,6 +7237,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "context-menu-submenu",
       filePath: "examples/radix/context-menu-submenu.tsx",
     },
+    "context-menu-submenus": {
+      name: "context-menu-submenus",
+      filePath: "examples/radix/context-menu-submenus.tsx",
+    },
     "data-picker-with-dropdowns": {
       name: "data-picker-with-dropdowns",
       filePath: "examples/radix/data-picker-with-dropdowns.tsx",
@@ -6652,6 +7352,38 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "date-picker-year": {
       name: "date-picker-year",
       filePath: "examples/radix/date-picker-year.tsx",
+    },
+    "delta-demo": {
+      name: "delta-demo",
+      filePath: "examples/radix/delta-demo.tsx",
+    },
+    "device-browsers": {
+      name: "device-browsers",
+      filePath: "examples/radix/device-browsers.tsx",
+    },
+    "device-demo": {
+      name: "device-demo",
+      filePath: "examples/radix/device-demo.tsx",
+    },
+    "device-phones": {
+      name: "device-phones",
+      filePath: "examples/radix/device-phones.tsx",
+    },
+    "device-status-bar": {
+      name: "device-status-bar",
+      filePath: "examples/radix/device-status-bar.tsx",
+    },
+    "device-tablet": {
+      name: "device-tablet",
+      filePath: "examples/radix/device-tablet.tsx",
+    },
+    "device-tabs": {
+      name: "device-tabs",
+      filePath: "examples/radix/device-tabs.tsx",
+    },
+    "device-video": {
+      name: "device-video",
+      filePath: "examples/radix/device-video.tsx",
     },
     "dialog-close-button": {
       name: "dialog-close-button",
@@ -6917,6 +7649,38 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "file-upload-validation",
       filePath: "examples/radix/file-upload-validation.tsx",
     },
+    "folder-colors": {
+      name: "folder-colors",
+      filePath: "examples/radix/folder-colors.tsx",
+    },
+    "folder-demo": {
+      name: "folder-demo",
+      filePath: "examples/radix/folder-demo.tsx",
+    },
+    "folder-drop-target": {
+      name: "folder-drop-target",
+      filePath: "examples/radix/folder-drop-target.tsx",
+    },
+    "folder-empty": {
+      name: "folder-empty",
+      filePath: "examples/radix/folder-empty.tsx",
+    },
+    "folder-glass": {
+      name: "folder-glass",
+      filePath: "examples/radix/folder-glass.tsx",
+    },
+    "folder-grid": {
+      name: "folder-grid",
+      filePath: "examples/radix/folder-grid.tsx",
+    },
+    "folder-previews": {
+      name: "folder-previews",
+      filePath: "examples/radix/folder-previews.tsx",
+    },
+    "folder-sizes": {
+      name: "folder-sizes",
+      filePath: "examples/radix/folder-sizes.tsx",
+    },
     "funnel-chart-demo": {
       name: "funnel-chart-demo",
       filePath: "examples/radix/funnel-chart-demo.tsx",
@@ -6936,6 +7700,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "heat-calendar-weeks": {
       name: "heat-calendar-weeks",
       filePath: "examples/radix/heat-calendar-weeks.tsx",
+    },
+    "hold-button-demo": {
+      name: "hold-button-demo",
+      filePath: "examples/radix/hold-button-demo.tsx",
+    },
+    "hold-button-variants": {
+      name: "hold-button-variants",
+      filePath: "examples/radix/hold-button-variants.tsx",
     },
     "hover-card-demo": {
       name: "hover-card-demo",
@@ -7229,6 +8001,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "item-variant",
       filePath: "examples/radix/item-variant.tsx",
     },
+    "kanban-demo": {
+      name: "kanban-demo",
+      filePath: "examples/radix/kanban-demo.tsx",
+    },
+    "kanban-loader": {
+      name: "kanban-loader",
+      filePath: "examples/radix/kanban-loader.tsx",
+    },
     "kbd-button": {
       name: "kbd-button",
       filePath: "examples/radix/kbd-button.tsx",
@@ -7325,30 +8105,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "marker-variants",
       filePath: "examples/radix/marker-variants.tsx",
     },
-    "menubar-checkbox": {
-      name: "menubar-checkbox",
-      filePath: "examples/radix/menubar-checkbox.tsx",
-    },
-    "menubar-demo": {
-      name: "menubar-demo",
-      filePath: "examples/radix/menubar-demo.tsx",
-    },
-    "menubar-icons": {
-      name: "menubar-icons",
-      filePath: "examples/radix/menubar-icons.tsx",
-    },
-    "menubar-radio": {
-      name: "menubar-radio",
-      filePath: "examples/radix/menubar-radio.tsx",
-    },
-    "menubar-rtl": {
-      name: "menubar-rtl",
-      filePath: "examples/radix/menubar-rtl.tsx",
-    },
-    "menubar-submenu": {
-      name: "menubar-submenu",
-      filePath: "examples/radix/menubar-submenu.tsx",
-    },
     "message-actions": {
       name: "message-actions",
       filePath: "examples/radix/message-actions.tsx",
@@ -7428,6 +8184,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "model-picker-effort": {
       name: "model-picker-effort",
       filePath: "examples/radix/model-picker-effort.tsx",
+    },
+    "morph-island-demo": {
+      name: "morph-island-demo",
+      filePath: "examples/radix/morph-island-demo.tsx",
     },
     "multi-select-controlled": {
       name: "multi-select-controlled",
@@ -7541,6 +8301,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "pagination-simple",
       filePath: "examples/radix/pagination-simple.tsx",
     },
+    "password-strength-demo": {
+      name: "password-strength-demo",
+      filePath: "examples/radix/password-strength-demo.tsx",
+    },
     "pie-chart-demo": {
       name: "pie-chart-demo",
       filePath: "examples/radix/pie-chart-demo.tsx",
@@ -7604,6 +8368,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "progress-rtl": {
       name: "progress-rtl",
       filePath: "examples/radix/progress-rtl.tsx",
+    },
+    "properties-example": {
+      name: "properties-example",
+      filePath: "examples/radix/properties-example.tsx",
+    },
+    "properties-manager": {
+      name: "properties-manager",
+      filePath: "examples/radix/properties-manager.tsx",
+    },
+    "properties-types": {
+      name: "properties-types",
+      filePath: "examples/radix/properties-types.tsx",
     },
     "questionnaire-animated": {
       name: "questionnaire-animated",
@@ -7745,6 +8521,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "rating-variants",
       filePath: "examples/radix/rating-variants.tsx",
     },
+    "record-view-example": {
+      name: "record-view-example",
+      filePath: "examples/radix/record-view-example.tsx",
+    },
     "resizable-demo": {
       name: "resizable-demo",
       filePath: "examples/radix/resizable-demo.tsx",
@@ -7809,25 +8589,13 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "scroll-fade-size",
       filePath: "examples/radix/scroll-fade-size.tsx",
     },
-    "search-always-open": {
-      name: "search-always-open",
-      filePath: "examples/radix/search-always-open.tsx",
+    "scroll-fade-sticky": {
+      name: "scroll-fade-sticky",
+      filePath: "examples/radix/scroll-fade-sticky.tsx",
     },
-    "search-controlled": {
-      name: "search-controlled",
-      filePath: "examples/radix/search-controlled.tsx",
-    },
-    "search-demo": {
-      name: "search-demo",
-      filePath: "examples/radix/search-demo.tsx",
-    },
-    "search-outline": {
-      name: "search-outline",
-      filePath: "examples/radix/search-outline.tsx",
-    },
-    "search-sizes": {
-      name: "search-sizes",
-      filePath: "examples/radix/search-sizes.tsx",
+    "segmented-meter-demo": {
+      name: "segmented-meter-demo",
+      filePath: "examples/radix/segmented-meter-demo.tsx",
     },
     "select-align-item": {
       name: "select-align-item",
@@ -8033,6 +8801,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "skeleton-form",
       filePath: "examples/radix/skeleton-form.tsx",
     },
+    "skeleton-loader": {
+      name: "skeleton-loader",
+      filePath: "examples/radix/skeleton-loader.tsx",
+    },
     "skeleton-rtl": {
       name: "skeleton-rtl",
       filePath: "examples/radix/skeleton-rtl.tsx",
@@ -8044,6 +8816,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "skeleton-text": {
       name: "skeleton-text",
       filePath: "examples/radix/skeleton-text.tsx",
+    },
+    "slide-to-confirm-demo": {
+      name: "slide-to-confirm-demo",
+      filePath: "examples/radix/slide-to-confirm-demo.tsx",
+    },
+    "slide-to-confirm-disabled": {
+      name: "slide-to-confirm-disabled",
+      filePath: "examples/radix/slide-to-confirm-disabled.tsx",
     },
     "slider-controlled": {
       name: "slider-controlled",
@@ -8081,6 +8861,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "slider-vertical",
       filePath: "examples/radix/slider-vertical.tsx",
     },
+    "sonner-action": {
+      name: "sonner-action",
+      filePath: "examples/radix/sonner-action.tsx",
+    },
     "sonner-demo": {
       name: "sonner-demo",
       filePath: "examples/radix/sonner-demo.tsx",
@@ -8089,9 +8873,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "sonner-description",
       filePath: "examples/radix/sonner-description.tsx",
     },
+    "sonner-icon": {
+      name: "sonner-icon",
+      filePath: "examples/radix/sonner-icon.tsx",
+    },
+    "sonner-long": {
+      name: "sonner-long",
+      filePath: "examples/radix/sonner-long.tsx",
+    },
     "sonner-position": {
       name: "sonner-position",
       filePath: "examples/radix/sonner-position.tsx",
+    },
+    "sonner-promise": {
+      name: "sonner-promise",
+      filePath: "examples/radix/sonner-promise.tsx",
     },
     "sonner-types": {
       name: "sonner-types",
@@ -8140,6 +8936,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "status-bar-maintenance": {
       name: "status-bar-maintenance",
       filePath: "examples/radix/status-bar-maintenance.tsx",
+    },
+    "stepper-demo": {
+      name: "stepper-demo",
+      filePath: "examples/radix/stepper-demo.tsx",
     },
     "switch-choice-card": {
       name: "switch-choice-card",
@@ -8248,6 +9048,46 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "tabs-vertical": {
       name: "tabs-vertical",
       filePath: "examples/radix/tabs-vertical.tsx",
+    },
+    "text-motion-combine": {
+      name: "text-motion-combine",
+      filePath: "examples/radix/text-motion-combine.tsx",
+    },
+    "text-motion-demo": {
+      name: "text-motion-demo",
+      filePath: "examples/radix/text-motion-demo.tsx",
+    },
+    "text-motion-effects": {
+      name: "text-motion-effects",
+      filePath: "examples/radix/text-motion-effects.tsx",
+    },
+    "text-motion-loops": {
+      name: "text-motion-loops",
+      filePath: "examples/radix/text-motion-loops.tsx",
+    },
+    "text-motion-order": {
+      name: "text-motion-order",
+      filePath: "examples/radix/text-motion-order.tsx",
+    },
+    "text-motion-rotate": {
+      name: "text-motion-rotate",
+      filePath: "examples/radix/text-motion-rotate.tsx",
+    },
+    "text-motion-scramble": {
+      name: "text-motion-scramble",
+      filePath: "examples/radix/text-motion-scramble.tsx",
+    },
+    "text-motion-sequence": {
+      name: "text-motion-sequence",
+      filePath: "examples/radix/text-motion-sequence.tsx",
+    },
+    "text-motion-type": {
+      name: "text-motion-type",
+      filePath: "examples/radix/text-motion-type.tsx",
+    },
+    "text-motion-units": {
+      name: "text-motion-units",
+      filePath: "examples/radix/text-motion-units.tsx",
     },
     "textarea-button": {
       name: "textarea-button",
@@ -8581,6 +9421,26 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "app-nav-demo",
       filePath: "examples/__styles__/base-fabricator/app-nav-demo.tsx",
     },
+    "app-shell-bottom-nav-example": {
+      name: "app-shell-bottom-nav-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-bottom-nav-example.tsx",
+    },
+    "app-shell-bottom-nav-item-example": {
+      name: "app-shell-bottom-nav-item-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-bottom-nav-item-example.tsx",
+    },
+    "app-shell-breadcrumb-example": {
+      name: "app-shell-breadcrumb-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-breadcrumb-example.tsx",
+    },
+    "app-shell-content-example": {
+      name: "app-shell-content-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-content-example.tsx",
+    },
     "app-shell-demo": {
       name: "app-shell-demo",
       filePath: "examples/__styles__/base-fabricator/app-shell-demo.tsx",
@@ -8589,9 +9449,79 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "app-shell-desktop",
       filePath: "examples/__styles__/base-fabricator/app-shell-desktop.tsx",
     },
+    "app-shell-header-actions-example": {
+      name: "app-shell-header-actions-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-header-actions-example.tsx",
+    },
+    "app-shell-header-example": {
+      name: "app-shell-header-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-header-example.tsx",
+    },
+    "app-shell-main-example": {
+      name: "app-shell-main-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-main-example.tsx",
+    },
     "app-shell-page-menu": {
       name: "app-shell-page-menu",
       filePath: "examples/__styles__/base-fabricator/app-shell-page-menu.tsx",
+    },
+    "app-shell-page-title-example": {
+      name: "app-shell-page-title-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-page-title-example.tsx",
+    },
+    "app-shell-panel-close-example": {
+      name: "app-shell-panel-close-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-panel-close-example.tsx",
+    },
+    "app-shell-panel-content-example": {
+      name: "app-shell-panel-content-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-panel-content-example.tsx",
+    },
+    "app-shell-panel-example": {
+      name: "app-shell-panel-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-panel-example.tsx",
+    },
+    "app-shell-panel-header-example": {
+      name: "app-shell-panel-header-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-panel-header-example.tsx",
+    },
+    "app-shell-panel-tabs-example": {
+      name: "app-shell-panel-tabs-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-panel-tabs-example.tsx",
+    },
+    "app-shell-panel-title-example": {
+      name: "app-shell-panel-title-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-panel-title-example.tsx",
+    },
+    "app-shell-panel-trigger-example": {
+      name: "app-shell-panel-trigger-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-panel-trigger-example.tsx",
+    },
+    "app-shell-panel-view-example": {
+      name: "app-shell-panel-view-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-panel-view-example.tsx",
+    },
+    "app-shell-status-bar-example": {
+      name: "app-shell-status-bar-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-status-bar-example.tsx",
+    },
+    "app-shell-titlebar-example": {
+      name: "app-shell-titlebar-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-titlebar-example.tsx",
     },
     "app-shell-workbench": {
       name: "app-shell-workbench",
@@ -8764,6 +9694,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bar-chart-stacked",
       filePath: "examples/__styles__/base-fabricator/bar-chart-stacked.tsx",
     },
+    "blueprint-demo": {
+      name: "blueprint-demo",
+      filePath: "examples/__styles__/base-fabricator/blueprint-demo.tsx",
+    },
+    "blueprint-group": {
+      name: "blueprint-group",
+      filePath: "examples/__styles__/base-fabricator/blueprint-group.tsx",
+    },
+    "blueprint-loading": {
+      name: "blueprint-loading",
+      filePath: "examples/__styles__/base-fabricator/blueprint-loading.tsx",
+    },
     "bot-face-demo": {
       name: "bot-face-demo",
       filePath: "examples/__styles__/base-fabricator/bot-face-demo.tsx",
@@ -8779,6 +9721,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "bot-face-states": {
       name: "bot-face-states",
       filePath: "examples/__styles__/base-fabricator/bot-face-states.tsx",
+    },
+    "bottom-nav-demo": {
+      name: "bottom-nav-demo",
+      filePath: "examples/__styles__/base-fabricator/bottom-nav-demo.tsx",
     },
     "breadcrumb-basic": {
       name: "breadcrumb-basic",
@@ -9006,6 +9952,55 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/base-fabricator/candlestick-chart-plain.tsx",
     },
+    "canvas-controlled": {
+      name: "canvas-controlled",
+      filePath: "examples/__styles__/base-fabricator/canvas-controlled.tsx",
+    },
+    "canvas-demo": {
+      name: "canvas-demo",
+      filePath: "examples/__styles__/base-fabricator/canvas-demo.tsx",
+    },
+    "canvas-flowchart": {
+      name: "canvas-flowchart",
+      filePath: "examples/__styles__/base-fabricator/canvas-flowchart.tsx",
+    },
+    "canvas-large": {
+      name: "canvas-large",
+      filePath: "examples/__styles__/base-fabricator/canvas-large.tsx",
+    },
+    "canvas-pipeline-status": {
+      name: "canvas-pipeline-status",
+      filePath:
+        "examples/__styles__/base-fabricator/canvas-pipeline-status.tsx",
+    },
+    "canvas-readonly": {
+      name: "canvas-readonly",
+      filePath: "examples/__styles__/base-fabricator/canvas-readonly.tsx",
+    },
+    "canvas-schema": {
+      name: "canvas-schema",
+      filePath: "examples/__styles__/base-fabricator/canvas-schema.tsx",
+    },
+    "canvas-states": {
+      name: "canvas-states",
+      filePath: "examples/__styles__/base-fabricator/canvas-states.tsx",
+    },
+    "canvas-static": {
+      name: "canvas-static",
+      filePath: "examples/__styles__/base-fabricator/canvas-static.tsx",
+    },
+    "canvas-subflows": {
+      name: "canvas-subflows",
+      filePath: "examples/__styles__/base-fabricator/canvas-subflows.tsx",
+    },
+    "canvas-validation": {
+      name: "canvas-validation",
+      filePath: "examples/__styles__/base-fabricator/canvas-validation.tsx",
+    },
+    "card-connection": {
+      name: "card-connection",
+      filePath: "examples/__styles__/base-fabricator/card-connection.tsx",
+    },
     "card-demo": {
       name: "card-demo",
       filePath: "examples/__styles__/base-fabricator/card-demo.tsx",
@@ -9018,6 +10013,30 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "card-image",
       filePath: "examples/__styles__/base-fabricator/card-image.tsx",
     },
+    "card-link": {
+      name: "card-link",
+      filePath: "examples/__styles__/base-fabricator/card-link.tsx",
+    },
+    "card-list": {
+      name: "card-list",
+      filePath: "examples/__styles__/base-fabricator/card-list.tsx",
+    },
+    "card-media": {
+      name: "card-media",
+      filePath: "examples/__styles__/base-fabricator/card-media.tsx",
+    },
+    "card-overview": {
+      name: "card-overview",
+      filePath: "examples/__styles__/base-fabricator/card-overview.tsx",
+    },
+    "card-plan": {
+      name: "card-plan",
+      filePath: "examples/__styles__/base-fabricator/card-plan.tsx",
+    },
+    "card-scroll": {
+      name: "card-scroll",
+      filePath: "examples/__styles__/base-fabricator/card-scroll.tsx",
+    },
     "card-small": {
       name: "card-small",
       filePath: "examples/__styles__/base-fabricator/card-small.tsx",
@@ -9025,6 +10044,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "card-spacing": {
       name: "card-spacing",
       filePath: "examples/__styles__/base-fabricator/card-spacing.tsx",
+    },
+    "card-stat": {
+      name: "card-stat",
+      filePath: "examples/__styles__/base-fabricator/card-stat.tsx",
+    },
+    "card-states": {
+      name: "card-states",
+      filePath: "examples/__styles__/base-fabricator/card-states.tsx",
+    },
+    "card-table": {
+      name: "card-table",
+      filePath: "examples/__styles__/base-fabricator/card-table.tsx",
+    },
+    "card-variants": {
+      name: "card-variants",
+      filePath: "examples/__styles__/base-fabricator/card-variants.tsx",
     },
     "carousel-api": {
       name: "carousel-api",
@@ -9298,6 +10333,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "context-menu-submenu",
       filePath: "examples/__styles__/base-fabricator/context-menu-submenu.tsx",
     },
+    "context-menu-submenus": {
+      name: "context-menu-submenus",
+      filePath: "examples/__styles__/base-fabricator/context-menu-submenus.tsx",
+    },
     "data-picker-with-dropdowns": {
       name: "data-picker-with-dropdowns",
       filePath:
@@ -9405,6 +10444,38 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "date-picker-year": {
       name: "date-picker-year",
       filePath: "examples/__styles__/base-fabricator/date-picker-year.tsx",
+    },
+    "delta-demo": {
+      name: "delta-demo",
+      filePath: "examples/__styles__/base-fabricator/delta-demo.tsx",
+    },
+    "device-browsers": {
+      name: "device-browsers",
+      filePath: "examples/__styles__/base-fabricator/device-browsers.tsx",
+    },
+    "device-demo": {
+      name: "device-demo",
+      filePath: "examples/__styles__/base-fabricator/device-demo.tsx",
+    },
+    "device-phones": {
+      name: "device-phones",
+      filePath: "examples/__styles__/base-fabricator/device-phones.tsx",
+    },
+    "device-status-bar": {
+      name: "device-status-bar",
+      filePath: "examples/__styles__/base-fabricator/device-status-bar.tsx",
+    },
+    "device-tablet": {
+      name: "device-tablet",
+      filePath: "examples/__styles__/base-fabricator/device-tablet.tsx",
+    },
+    "device-tabs": {
+      name: "device-tabs",
+      filePath: "examples/__styles__/base-fabricator/device-tabs.tsx",
+    },
+    "device-video": {
+      name: "device-video",
+      filePath: "examples/__styles__/base-fabricator/device-video.tsx",
     },
     "dialog-close-button": {
       name: "dialog-close-button",
@@ -9671,6 +10742,38 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/base-fabricator/file-upload-validation.tsx",
     },
+    "folder-colors": {
+      name: "folder-colors",
+      filePath: "examples/__styles__/base-fabricator/folder-colors.tsx",
+    },
+    "folder-demo": {
+      name: "folder-demo",
+      filePath: "examples/__styles__/base-fabricator/folder-demo.tsx",
+    },
+    "folder-drop-target": {
+      name: "folder-drop-target",
+      filePath: "examples/__styles__/base-fabricator/folder-drop-target.tsx",
+    },
+    "folder-empty": {
+      name: "folder-empty",
+      filePath: "examples/__styles__/base-fabricator/folder-empty.tsx",
+    },
+    "folder-glass": {
+      name: "folder-glass",
+      filePath: "examples/__styles__/base-fabricator/folder-glass.tsx",
+    },
+    "folder-grid": {
+      name: "folder-grid",
+      filePath: "examples/__styles__/base-fabricator/folder-grid.tsx",
+    },
+    "folder-previews": {
+      name: "folder-previews",
+      filePath: "examples/__styles__/base-fabricator/folder-previews.tsx",
+    },
+    "folder-sizes": {
+      name: "folder-sizes",
+      filePath: "examples/__styles__/base-fabricator/folder-sizes.tsx",
+    },
     "funnel-chart-demo": {
       name: "funnel-chart-demo",
       filePath: "examples/__styles__/base-fabricator/funnel-chart-demo.tsx",
@@ -9693,6 +10796,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "heat-calendar-weeks",
       filePath: "examples/__styles__/base-fabricator/heat-calendar-weeks.tsx",
     },
+    "hold-button-demo": {
+      name: "hold-button-demo",
+      filePath: "examples/__styles__/base-fabricator/hold-button-demo.tsx",
+    },
+    "hold-button-variants": {
+      name: "hold-button-variants",
+      filePath: "examples/__styles__/base-fabricator/hold-button-variants.tsx",
+    },
     "hover-card-demo": {
       name: "hover-card-demo",
       filePath: "examples/__styles__/base-fabricator/hover-card-demo.tsx",
@@ -9700,6 +10811,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "hover-card-sides": {
       name: "hover-card-sides",
       filePath: "examples/__styles__/base-fabricator/hover-card-sides.tsx",
+    },
+    "icon-slot-example": {
+      name: "icon-slot-example",
+      filePath: "examples/__styles__/base-fabricator/icon-slot-example.tsx",
     },
     "image-compare-controlled": {
       name: "image-compare-controlled",
@@ -9976,6 +11091,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "item-variant",
       filePath: "examples/__styles__/base-fabricator/item-variant.tsx",
     },
+    "kanban-demo": {
+      name: "kanban-demo",
+      filePath: "examples/__styles__/base-fabricator/kanban-demo.tsx",
+    },
+    "kanban-loader": {
+      name: "kanban-loader",
+      filePath: "examples/__styles__/base-fabricator/kanban-loader.tsx",
+    },
     "kbd-button": {
       name: "kbd-button",
       filePath: "examples/__styles__/base-fabricator/kbd-button.tsx",
@@ -10063,26 +11186,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "marker-variants": {
       name: "marker-variants",
       filePath: "examples/__styles__/base-fabricator/marker-variants.tsx",
-    },
-    "menubar-checkbox": {
-      name: "menubar-checkbox",
-      filePath: "examples/__styles__/base-fabricator/menubar-checkbox.tsx",
-    },
-    "menubar-demo": {
-      name: "menubar-demo",
-      filePath: "examples/__styles__/base-fabricator/menubar-demo.tsx",
-    },
-    "menubar-icons": {
-      name: "menubar-icons",
-      filePath: "examples/__styles__/base-fabricator/menubar-icons.tsx",
-    },
-    "menubar-radio": {
-      name: "menubar-radio",
-      filePath: "examples/__styles__/base-fabricator/menubar-radio.tsx",
-    },
-    "menubar-submenu": {
-      name: "menubar-submenu",
-      filePath: "examples/__styles__/base-fabricator/menubar-submenu.tsx",
     },
     "message-actions": {
       name: "message-actions",
@@ -10179,6 +11282,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "model-picker-effort",
       filePath: "examples/__styles__/base-fabricator/model-picker-effort.tsx",
     },
+    "morph-island-demo": {
+      name: "morph-island-demo",
+      filePath: "examples/__styles__/base-fabricator/morph-island-demo.tsx",
+    },
     "multi-select-controlled": {
       name: "multi-select-controlled",
       filePath:
@@ -10266,6 +11373,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "pagination-simple",
       filePath: "examples/__styles__/base-fabricator/pagination-simple.tsx",
     },
+    "password-strength-demo": {
+      name: "password-strength-demo",
+      filePath:
+        "examples/__styles__/base-fabricator/password-strength-demo.tsx",
+    },
     "pie-chart-demo": {
       name: "pie-chart-demo",
       filePath: "examples/__styles__/base-fabricator/pie-chart-demo.tsx",
@@ -10323,6 +11435,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "progress-label": {
       name: "progress-label",
       filePath: "examples/__styles__/base-fabricator/progress-label.tsx",
+    },
+    "properties-example": {
+      name: "properties-example",
+      filePath: "examples/__styles__/base-fabricator/properties-example.tsx",
+    },
+    "properties-manager": {
+      name: "properties-manager",
+      filePath: "examples/__styles__/base-fabricator/properties-manager.tsx",
+    },
+    "properties-types": {
+      name: "properties-types",
+      filePath: "examples/__styles__/base-fabricator/properties-types.tsx",
     },
     "questionnaire-animated": {
       name: "questionnaire-animated",
@@ -10471,6 +11595,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "rating-variants",
       filePath: "examples/__styles__/base-fabricator/rating-variants.tsx",
     },
+    "record-view-example": {
+      name: "record-view-example",
+      filePath: "examples/__styles__/base-fabricator/record-view-example.tsx",
+    },
     "resizable-demo": {
       name: "resizable-demo",
       filePath: "examples/__styles__/base-fabricator/resizable-demo.tsx",
@@ -10525,25 +11653,13 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "scroll-fade-size",
       filePath: "examples/__styles__/base-fabricator/scroll-fade-size.tsx",
     },
-    "search-always-open": {
-      name: "search-always-open",
-      filePath: "examples/__styles__/base-fabricator/search-always-open.tsx",
+    "scroll-fade-sticky": {
+      name: "scroll-fade-sticky",
+      filePath: "examples/__styles__/base-fabricator/scroll-fade-sticky.tsx",
     },
-    "search-controlled": {
-      name: "search-controlled",
-      filePath: "examples/__styles__/base-fabricator/search-controlled.tsx",
-    },
-    "search-demo": {
-      name: "search-demo",
-      filePath: "examples/__styles__/base-fabricator/search-demo.tsx",
-    },
-    "search-outline": {
-      name: "search-outline",
-      filePath: "examples/__styles__/base-fabricator/search-outline.tsx",
-    },
-    "search-sizes": {
-      name: "search-sizes",
-      filePath: "examples/__styles__/base-fabricator/search-sizes.tsx",
+    "segmented-meter-demo": {
+      name: "segmented-meter-demo",
+      filePath: "examples/__styles__/base-fabricator/segmented-meter-demo.tsx",
     },
     "select-align-item": {
       name: "select-align-item",
@@ -10731,6 +11847,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "skeleton-form",
       filePath: "examples/__styles__/base-fabricator/skeleton-form.tsx",
     },
+    "skeleton-loader": {
+      name: "skeleton-loader",
+      filePath: "examples/__styles__/base-fabricator/skeleton-loader.tsx",
+    },
     "skeleton-table": {
       name: "skeleton-table",
       filePath: "examples/__styles__/base-fabricator/skeleton-table.tsx",
@@ -10738,6 +11858,15 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "skeleton-text": {
       name: "skeleton-text",
       filePath: "examples/__styles__/base-fabricator/skeleton-text.tsx",
+    },
+    "slide-to-confirm-demo": {
+      name: "slide-to-confirm-demo",
+      filePath: "examples/__styles__/base-fabricator/slide-to-confirm-demo.tsx",
+    },
+    "slide-to-confirm-disabled": {
+      name: "slide-to-confirm-disabled",
+      filePath:
+        "examples/__styles__/base-fabricator/slide-to-confirm-disabled.tsx",
     },
     "slider-controlled": {
       name: "slider-controlled",
@@ -10811,6 +11940,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "status-bar-maintenance",
       filePath:
         "examples/__styles__/base-fabricator/status-bar-maintenance.tsx",
+    },
+    "stepper-demo": {
+      name: "stepper-demo",
+      filePath: "examples/__styles__/base-fabricator/stepper-demo.tsx",
     },
     "switch-choice-card": {
       name: "switch-choice-card",
@@ -10918,6 +12051,46 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/base-fabricator/tanstack-ai-helper-demo.tsx",
     },
+    "text-motion-combine": {
+      name: "text-motion-combine",
+      filePath: "examples/__styles__/base-fabricator/text-motion-combine.tsx",
+    },
+    "text-motion-demo": {
+      name: "text-motion-demo",
+      filePath: "examples/__styles__/base-fabricator/text-motion-demo.tsx",
+    },
+    "text-motion-effects": {
+      name: "text-motion-effects",
+      filePath: "examples/__styles__/base-fabricator/text-motion-effects.tsx",
+    },
+    "text-motion-loops": {
+      name: "text-motion-loops",
+      filePath: "examples/__styles__/base-fabricator/text-motion-loops.tsx",
+    },
+    "text-motion-order": {
+      name: "text-motion-order",
+      filePath: "examples/__styles__/base-fabricator/text-motion-order.tsx",
+    },
+    "text-motion-rotate": {
+      name: "text-motion-rotate",
+      filePath: "examples/__styles__/base-fabricator/text-motion-rotate.tsx",
+    },
+    "text-motion-scramble": {
+      name: "text-motion-scramble",
+      filePath: "examples/__styles__/base-fabricator/text-motion-scramble.tsx",
+    },
+    "text-motion-sequence": {
+      name: "text-motion-sequence",
+      filePath: "examples/__styles__/base-fabricator/text-motion-sequence.tsx",
+    },
+    "text-motion-type": {
+      name: "text-motion-type",
+      filePath: "examples/__styles__/base-fabricator/text-motion-type.tsx",
+    },
+    "text-motion-units": {
+      name: "text-motion-units",
+      filePath: "examples/__styles__/base-fabricator/text-motion-units.tsx",
+    },
     "textarea-button": {
       name: "textarea-button",
       filePath: "examples/__styles__/base-fabricator/textarea-button.tsx",
@@ -10986,9 +12159,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "time-input-seconds",
       filePath: "examples/__styles__/base-fabricator/time-input-seconds.tsx",
     },
+    "toast-action": {
+      name: "toast-action",
+      filePath: "examples/__styles__/base-fabricator/toast-action.tsx",
+    },
     "toast-demo": {
       name: "toast-demo",
       filePath: "examples/__styles__/base-fabricator/toast-demo.tsx",
+    },
+    "toast-icon": {
+      name: "toast-icon",
+      filePath: "examples/__styles__/base-fabricator/toast-icon.tsx",
+    },
+    "toast-long": {
+      name: "toast-long",
+      filePath: "examples/__styles__/base-fabricator/toast-long.tsx",
     },
     "toast-promise": {
       name: "toast-promise",
@@ -11424,6 +12609,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bar-chart-stacked",
       filePath: "examples/__styles__/aria-fabricator/bar-chart-stacked.tsx",
     },
+    "blueprint-demo": {
+      name: "blueprint-demo",
+      filePath: "examples/__styles__/aria-fabricator/blueprint-demo.tsx",
+    },
+    "blueprint-group": {
+      name: "blueprint-group",
+      filePath: "examples/__styles__/aria-fabricator/blueprint-group.tsx",
+    },
+    "blueprint-loading": {
+      name: "blueprint-loading",
+      filePath: "examples/__styles__/aria-fabricator/blueprint-loading.tsx",
+    },
     "bot-face-demo": {
       name: "bot-face-demo",
       filePath: "examples/__styles__/aria-fabricator/bot-face-demo.tsx",
@@ -11439,6 +12636,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "bot-face-states": {
       name: "bot-face-states",
       filePath: "examples/__styles__/aria-fabricator/bot-face-states.tsx",
+    },
+    "bottom-nav-demo": {
+      name: "bottom-nav-demo",
+      filePath: "examples/__styles__/aria-fabricator/bottom-nav-demo.tsx",
     },
     "breadcrumb-basic": {
       name: "breadcrumb-basic",
@@ -11662,6 +12863,55 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/aria-fabricator/candlestick-chart-plain.tsx",
     },
+    "canvas-controlled": {
+      name: "canvas-controlled",
+      filePath: "examples/__styles__/aria-fabricator/canvas-controlled.tsx",
+    },
+    "canvas-demo": {
+      name: "canvas-demo",
+      filePath: "examples/__styles__/aria-fabricator/canvas-demo.tsx",
+    },
+    "canvas-flowchart": {
+      name: "canvas-flowchart",
+      filePath: "examples/__styles__/aria-fabricator/canvas-flowchart.tsx",
+    },
+    "canvas-large": {
+      name: "canvas-large",
+      filePath: "examples/__styles__/aria-fabricator/canvas-large.tsx",
+    },
+    "canvas-pipeline-status": {
+      name: "canvas-pipeline-status",
+      filePath:
+        "examples/__styles__/aria-fabricator/canvas-pipeline-status.tsx",
+    },
+    "canvas-readonly": {
+      name: "canvas-readonly",
+      filePath: "examples/__styles__/aria-fabricator/canvas-readonly.tsx",
+    },
+    "canvas-schema": {
+      name: "canvas-schema",
+      filePath: "examples/__styles__/aria-fabricator/canvas-schema.tsx",
+    },
+    "canvas-states": {
+      name: "canvas-states",
+      filePath: "examples/__styles__/aria-fabricator/canvas-states.tsx",
+    },
+    "canvas-static": {
+      name: "canvas-static",
+      filePath: "examples/__styles__/aria-fabricator/canvas-static.tsx",
+    },
+    "canvas-subflows": {
+      name: "canvas-subflows",
+      filePath: "examples/__styles__/aria-fabricator/canvas-subflows.tsx",
+    },
+    "canvas-validation": {
+      name: "canvas-validation",
+      filePath: "examples/__styles__/aria-fabricator/canvas-validation.tsx",
+    },
+    "card-connection": {
+      name: "card-connection",
+      filePath: "examples/__styles__/aria-fabricator/card-connection.tsx",
+    },
     "card-demo": {
       name: "card-demo",
       filePath: "examples/__styles__/aria-fabricator/card-demo.tsx",
@@ -11674,6 +12924,30 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "card-image",
       filePath: "examples/__styles__/aria-fabricator/card-image.tsx",
     },
+    "card-link": {
+      name: "card-link",
+      filePath: "examples/__styles__/aria-fabricator/card-link.tsx",
+    },
+    "card-list": {
+      name: "card-list",
+      filePath: "examples/__styles__/aria-fabricator/card-list.tsx",
+    },
+    "card-media": {
+      name: "card-media",
+      filePath: "examples/__styles__/aria-fabricator/card-media.tsx",
+    },
+    "card-overview": {
+      name: "card-overview",
+      filePath: "examples/__styles__/aria-fabricator/card-overview.tsx",
+    },
+    "card-plan": {
+      name: "card-plan",
+      filePath: "examples/__styles__/aria-fabricator/card-plan.tsx",
+    },
+    "card-scroll": {
+      name: "card-scroll",
+      filePath: "examples/__styles__/aria-fabricator/card-scroll.tsx",
+    },
     "card-small": {
       name: "card-small",
       filePath: "examples/__styles__/aria-fabricator/card-small.tsx",
@@ -11681,6 +12955,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "card-spacing": {
       name: "card-spacing",
       filePath: "examples/__styles__/aria-fabricator/card-spacing.tsx",
+    },
+    "card-stat": {
+      name: "card-stat",
+      filePath: "examples/__styles__/aria-fabricator/card-stat.tsx",
+    },
+    "card-states": {
+      name: "card-states",
+      filePath: "examples/__styles__/aria-fabricator/card-states.tsx",
+    },
+    "card-table": {
+      name: "card-table",
+      filePath: "examples/__styles__/aria-fabricator/card-table.tsx",
+    },
+    "card-variants": {
+      name: "card-variants",
+      filePath: "examples/__styles__/aria-fabricator/card-variants.tsx",
     },
     "carousel-api": {
       name: "carousel-api",
@@ -11945,6 +13235,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "context-menu-submenu",
       filePath: "examples/__styles__/aria-fabricator/context-menu-submenu.tsx",
     },
+    "context-menu-submenus": {
+      name: "context-menu-submenus",
+      filePath: "examples/__styles__/aria-fabricator/context-menu-submenus.tsx",
+    },
     "data-picker-with-dropdowns": {
       name: "data-picker-with-dropdowns",
       filePath:
@@ -12052,6 +13346,38 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "date-picker-year": {
       name: "date-picker-year",
       filePath: "examples/__styles__/aria-fabricator/date-picker-year.tsx",
+    },
+    "delta-demo": {
+      name: "delta-demo",
+      filePath: "examples/__styles__/aria-fabricator/delta-demo.tsx",
+    },
+    "device-browsers": {
+      name: "device-browsers",
+      filePath: "examples/__styles__/aria-fabricator/device-browsers.tsx",
+    },
+    "device-demo": {
+      name: "device-demo",
+      filePath: "examples/__styles__/aria-fabricator/device-demo.tsx",
+    },
+    "device-phones": {
+      name: "device-phones",
+      filePath: "examples/__styles__/aria-fabricator/device-phones.tsx",
+    },
+    "device-status-bar": {
+      name: "device-status-bar",
+      filePath: "examples/__styles__/aria-fabricator/device-status-bar.tsx",
+    },
+    "device-tablet": {
+      name: "device-tablet",
+      filePath: "examples/__styles__/aria-fabricator/device-tablet.tsx",
+    },
+    "device-tabs": {
+      name: "device-tabs",
+      filePath: "examples/__styles__/aria-fabricator/device-tabs.tsx",
+    },
+    "device-video": {
+      name: "device-video",
+      filePath: "examples/__styles__/aria-fabricator/device-video.tsx",
     },
     "dialog-close-button": {
       name: "dialog-close-button",
@@ -12318,6 +13644,38 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/aria-fabricator/file-upload-validation.tsx",
     },
+    "folder-colors": {
+      name: "folder-colors",
+      filePath: "examples/__styles__/aria-fabricator/folder-colors.tsx",
+    },
+    "folder-demo": {
+      name: "folder-demo",
+      filePath: "examples/__styles__/aria-fabricator/folder-demo.tsx",
+    },
+    "folder-drop-target": {
+      name: "folder-drop-target",
+      filePath: "examples/__styles__/aria-fabricator/folder-drop-target.tsx",
+    },
+    "folder-empty": {
+      name: "folder-empty",
+      filePath: "examples/__styles__/aria-fabricator/folder-empty.tsx",
+    },
+    "folder-glass": {
+      name: "folder-glass",
+      filePath: "examples/__styles__/aria-fabricator/folder-glass.tsx",
+    },
+    "folder-grid": {
+      name: "folder-grid",
+      filePath: "examples/__styles__/aria-fabricator/folder-grid.tsx",
+    },
+    "folder-previews": {
+      name: "folder-previews",
+      filePath: "examples/__styles__/aria-fabricator/folder-previews.tsx",
+    },
+    "folder-sizes": {
+      name: "folder-sizes",
+      filePath: "examples/__styles__/aria-fabricator/folder-sizes.tsx",
+    },
     "funnel-chart-demo": {
       name: "funnel-chart-demo",
       filePath: "examples/__styles__/aria-fabricator/funnel-chart-demo.tsx",
@@ -12339,6 +13697,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "heat-calendar-weeks": {
       name: "heat-calendar-weeks",
       filePath: "examples/__styles__/aria-fabricator/heat-calendar-weeks.tsx",
+    },
+    "hold-button-demo": {
+      name: "hold-button-demo",
+      filePath: "examples/__styles__/aria-fabricator/hold-button-demo.tsx",
+    },
+    "hold-button-variants": {
+      name: "hold-button-variants",
+      filePath: "examples/__styles__/aria-fabricator/hold-button-variants.tsx",
     },
     "hover-card-demo": {
       name: "hover-card-demo",
@@ -12623,6 +13989,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "item-variant",
       filePath: "examples/__styles__/aria-fabricator/item-variant.tsx",
     },
+    "kanban-demo": {
+      name: "kanban-demo",
+      filePath: "examples/__styles__/aria-fabricator/kanban-demo.tsx",
+    },
+    "kanban-loader": {
+      name: "kanban-loader",
+      filePath: "examples/__styles__/aria-fabricator/kanban-loader.tsx",
+    },
     "kbd-button": {
       name: "kbd-button",
       filePath: "examples/__styles__/aria-fabricator/kbd-button.tsx",
@@ -12806,6 +14180,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "model-picker-effort",
       filePath: "examples/__styles__/aria-fabricator/model-picker-effort.tsx",
     },
+    "morph-island-demo": {
+      name: "morph-island-demo",
+      filePath: "examples/__styles__/aria-fabricator/morph-island-demo.tsx",
+    },
     "multi-select-controlled": {
       name: "multi-select-controlled",
       filePath:
@@ -12889,6 +14267,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "pagination-simple",
       filePath: "examples/__styles__/aria-fabricator/pagination-simple.tsx",
     },
+    "password-strength-demo": {
+      name: "password-strength-demo",
+      filePath:
+        "examples/__styles__/aria-fabricator/password-strength-demo.tsx",
+    },
     "pie-chart-demo": {
       name: "pie-chart-demo",
       filePath: "examples/__styles__/aria-fabricator/pie-chart-demo.tsx",
@@ -12946,6 +14329,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "progress-label": {
       name: "progress-label",
       filePath: "examples/__styles__/aria-fabricator/progress-label.tsx",
+    },
+    "properties-example": {
+      name: "properties-example",
+      filePath: "examples/__styles__/aria-fabricator/properties-example.tsx",
+    },
+    "properties-manager": {
+      name: "properties-manager",
+      filePath: "examples/__styles__/aria-fabricator/properties-manager.tsx",
+    },
+    "properties-types": {
+      name: "properties-types",
+      filePath: "examples/__styles__/aria-fabricator/properties-types.tsx",
     },
     "questionnaire-animated": {
       name: "questionnaire-animated",
@@ -13094,6 +14489,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "rating-variants",
       filePath: "examples/__styles__/aria-fabricator/rating-variants.tsx",
     },
+    "record-view-example": {
+      name: "record-view-example",
+      filePath: "examples/__styles__/aria-fabricator/record-view-example.tsx",
+    },
     "resizable-demo": {
       name: "resizable-demo",
       filePath: "examples/__styles__/aria-fabricator/resizable-demo.tsx",
@@ -13148,25 +14547,13 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "scroll-fade-size",
       filePath: "examples/__styles__/aria-fabricator/scroll-fade-size.tsx",
     },
-    "search-always-open": {
-      name: "search-always-open",
-      filePath: "examples/__styles__/aria-fabricator/search-always-open.tsx",
+    "scroll-fade-sticky": {
+      name: "scroll-fade-sticky",
+      filePath: "examples/__styles__/aria-fabricator/scroll-fade-sticky.tsx",
     },
-    "search-controlled": {
-      name: "search-controlled",
-      filePath: "examples/__styles__/aria-fabricator/search-controlled.tsx",
-    },
-    "search-demo": {
-      name: "search-demo",
-      filePath: "examples/__styles__/aria-fabricator/search-demo.tsx",
-    },
-    "search-outline": {
-      name: "search-outline",
-      filePath: "examples/__styles__/aria-fabricator/search-outline.tsx",
-    },
-    "search-sizes": {
-      name: "search-sizes",
-      filePath: "examples/__styles__/aria-fabricator/search-sizes.tsx",
+    "segmented-meter-demo": {
+      name: "segmented-meter-demo",
+      filePath: "examples/__styles__/aria-fabricator/segmented-meter-demo.tsx",
     },
     "select-autocomplete": {
       name: "select-autocomplete",
@@ -13354,6 +14741,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "skeleton-form",
       filePath: "examples/__styles__/aria-fabricator/skeleton-form.tsx",
     },
+    "skeleton-loader": {
+      name: "skeleton-loader",
+      filePath: "examples/__styles__/aria-fabricator/skeleton-loader.tsx",
+    },
     "skeleton-table": {
       name: "skeleton-table",
       filePath: "examples/__styles__/aria-fabricator/skeleton-table.tsx",
@@ -13361,6 +14752,15 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "skeleton-text": {
       name: "skeleton-text",
       filePath: "examples/__styles__/aria-fabricator/skeleton-text.tsx",
+    },
+    "slide-to-confirm-demo": {
+      name: "slide-to-confirm-demo",
+      filePath: "examples/__styles__/aria-fabricator/slide-to-confirm-demo.tsx",
+    },
+    "slide-to-confirm-disabled": {
+      name: "slide-to-confirm-disabled",
+      filePath:
+        "examples/__styles__/aria-fabricator/slide-to-confirm-disabled.tsx",
     },
     "slider-controlled": {
       name: "slider-controlled",
@@ -13394,6 +14794,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "slider-vertical",
       filePath: "examples/__styles__/aria-fabricator/slider-vertical.tsx",
     },
+    "sonner-action": {
+      name: "sonner-action",
+      filePath: "examples/__styles__/aria-fabricator/sonner-action.tsx",
+    },
     "sonner-demo": {
       name: "sonner-demo",
       filePath: "examples/__styles__/aria-fabricator/sonner-demo.tsx",
@@ -13402,9 +14806,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "sonner-description",
       filePath: "examples/__styles__/aria-fabricator/sonner-description.tsx",
     },
+    "sonner-icon": {
+      name: "sonner-icon",
+      filePath: "examples/__styles__/aria-fabricator/sonner-icon.tsx",
+    },
+    "sonner-long": {
+      name: "sonner-long",
+      filePath: "examples/__styles__/aria-fabricator/sonner-long.tsx",
+    },
     "sonner-position": {
       name: "sonner-position",
       filePath: "examples/__styles__/aria-fabricator/sonner-position.tsx",
+    },
+    "sonner-promise": {
+      name: "sonner-promise",
+      filePath: "examples/__styles__/aria-fabricator/sonner-promise.tsx",
     },
     "sonner-types": {
       name: "sonner-types",
@@ -13450,6 +14866,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "status-bar-maintenance",
       filePath:
         "examples/__styles__/aria-fabricator/status-bar-maintenance.tsx",
+    },
+    "stepper-demo": {
+      name: "stepper-demo",
+      filePath: "examples/__styles__/aria-fabricator/stepper-demo.tsx",
     },
     "switch-choice-card": {
       name: "switch-choice-card",
@@ -13551,6 +14971,46 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "tabs-vertical": {
       name: "tabs-vertical",
       filePath: "examples/__styles__/aria-fabricator/tabs-vertical.tsx",
+    },
+    "text-motion-combine": {
+      name: "text-motion-combine",
+      filePath: "examples/__styles__/aria-fabricator/text-motion-combine.tsx",
+    },
+    "text-motion-demo": {
+      name: "text-motion-demo",
+      filePath: "examples/__styles__/aria-fabricator/text-motion-demo.tsx",
+    },
+    "text-motion-effects": {
+      name: "text-motion-effects",
+      filePath: "examples/__styles__/aria-fabricator/text-motion-effects.tsx",
+    },
+    "text-motion-loops": {
+      name: "text-motion-loops",
+      filePath: "examples/__styles__/aria-fabricator/text-motion-loops.tsx",
+    },
+    "text-motion-order": {
+      name: "text-motion-order",
+      filePath: "examples/__styles__/aria-fabricator/text-motion-order.tsx",
+    },
+    "text-motion-rotate": {
+      name: "text-motion-rotate",
+      filePath: "examples/__styles__/aria-fabricator/text-motion-rotate.tsx",
+    },
+    "text-motion-scramble": {
+      name: "text-motion-scramble",
+      filePath: "examples/__styles__/aria-fabricator/text-motion-scramble.tsx",
+    },
+    "text-motion-sequence": {
+      name: "text-motion-sequence",
+      filePath: "examples/__styles__/aria-fabricator/text-motion-sequence.tsx",
+    },
+    "text-motion-type": {
+      name: "text-motion-type",
+      filePath: "examples/__styles__/aria-fabricator/text-motion-type.tsx",
+    },
+    "text-motion-units": {
+      name: "text-motion-units",
+      filePath: "examples/__styles__/aria-fabricator/text-motion-units.tsx",
     },
     "textarea-button": {
       name: "textarea-button",
@@ -14049,6 +15509,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bar-chart-stacked",
       filePath: "examples/__styles__/radix-fabricator/bar-chart-stacked.tsx",
     },
+    "blueprint-demo": {
+      name: "blueprint-demo",
+      filePath: "examples/__styles__/radix-fabricator/blueprint-demo.tsx",
+    },
+    "blueprint-group": {
+      name: "blueprint-group",
+      filePath: "examples/__styles__/radix-fabricator/blueprint-group.tsx",
+    },
+    "blueprint-loading": {
+      name: "blueprint-loading",
+      filePath: "examples/__styles__/radix-fabricator/blueprint-loading.tsx",
+    },
     "bot-face-demo": {
       name: "bot-face-demo",
       filePath: "examples/__styles__/radix-fabricator/bot-face-demo.tsx",
@@ -14064,6 +15536,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "bot-face-states": {
       name: "bot-face-states",
       filePath: "examples/__styles__/radix-fabricator/bot-face-states.tsx",
+    },
+    "bottom-nav-demo": {
+      name: "bottom-nav-demo",
+      filePath: "examples/__styles__/radix-fabricator/bottom-nav-demo.tsx",
     },
     "breadcrumb-basic": {
       name: "breadcrumb-basic",
@@ -14294,6 +15770,55 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/radix-fabricator/candlestick-chart-plain.tsx",
     },
+    "canvas-controlled": {
+      name: "canvas-controlled",
+      filePath: "examples/__styles__/radix-fabricator/canvas-controlled.tsx",
+    },
+    "canvas-demo": {
+      name: "canvas-demo",
+      filePath: "examples/__styles__/radix-fabricator/canvas-demo.tsx",
+    },
+    "canvas-flowchart": {
+      name: "canvas-flowchart",
+      filePath: "examples/__styles__/radix-fabricator/canvas-flowchart.tsx",
+    },
+    "canvas-large": {
+      name: "canvas-large",
+      filePath: "examples/__styles__/radix-fabricator/canvas-large.tsx",
+    },
+    "canvas-pipeline-status": {
+      name: "canvas-pipeline-status",
+      filePath:
+        "examples/__styles__/radix-fabricator/canvas-pipeline-status.tsx",
+    },
+    "canvas-readonly": {
+      name: "canvas-readonly",
+      filePath: "examples/__styles__/radix-fabricator/canvas-readonly.tsx",
+    },
+    "canvas-schema": {
+      name: "canvas-schema",
+      filePath: "examples/__styles__/radix-fabricator/canvas-schema.tsx",
+    },
+    "canvas-states": {
+      name: "canvas-states",
+      filePath: "examples/__styles__/radix-fabricator/canvas-states.tsx",
+    },
+    "canvas-static": {
+      name: "canvas-static",
+      filePath: "examples/__styles__/radix-fabricator/canvas-static.tsx",
+    },
+    "canvas-subflows": {
+      name: "canvas-subflows",
+      filePath: "examples/__styles__/radix-fabricator/canvas-subflows.tsx",
+    },
+    "canvas-validation": {
+      name: "canvas-validation",
+      filePath: "examples/__styles__/radix-fabricator/canvas-validation.tsx",
+    },
+    "card-connection": {
+      name: "card-connection",
+      filePath: "examples/__styles__/radix-fabricator/card-connection.tsx",
+    },
     "card-demo": {
       name: "card-demo",
       filePath: "examples/__styles__/radix-fabricator/card-demo.tsx",
@@ -14306,6 +15831,30 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "card-image",
       filePath: "examples/__styles__/radix-fabricator/card-image.tsx",
     },
+    "card-link": {
+      name: "card-link",
+      filePath: "examples/__styles__/radix-fabricator/card-link.tsx",
+    },
+    "card-list": {
+      name: "card-list",
+      filePath: "examples/__styles__/radix-fabricator/card-list.tsx",
+    },
+    "card-media": {
+      name: "card-media",
+      filePath: "examples/__styles__/radix-fabricator/card-media.tsx",
+    },
+    "card-overview": {
+      name: "card-overview",
+      filePath: "examples/__styles__/radix-fabricator/card-overview.tsx",
+    },
+    "card-plan": {
+      name: "card-plan",
+      filePath: "examples/__styles__/radix-fabricator/card-plan.tsx",
+    },
+    "card-scroll": {
+      name: "card-scroll",
+      filePath: "examples/__styles__/radix-fabricator/card-scroll.tsx",
+    },
     "card-small": {
       name: "card-small",
       filePath: "examples/__styles__/radix-fabricator/card-small.tsx",
@@ -14313,6 +15862,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "card-spacing": {
       name: "card-spacing",
       filePath: "examples/__styles__/radix-fabricator/card-spacing.tsx",
+    },
+    "card-stat": {
+      name: "card-stat",
+      filePath: "examples/__styles__/radix-fabricator/card-stat.tsx",
+    },
+    "card-states": {
+      name: "card-states",
+      filePath: "examples/__styles__/radix-fabricator/card-states.tsx",
+    },
+    "card-table": {
+      name: "card-table",
+      filePath: "examples/__styles__/radix-fabricator/card-table.tsx",
+    },
+    "card-variants": {
+      name: "card-variants",
+      filePath: "examples/__styles__/radix-fabricator/card-variants.tsx",
     },
     "carousel-api": {
       name: "carousel-api",
@@ -14588,6 +16153,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "context-menu-submenu",
       filePath: "examples/__styles__/radix-fabricator/context-menu-submenu.tsx",
     },
+    "context-menu-submenus": {
+      name: "context-menu-submenus",
+      filePath:
+        "examples/__styles__/radix-fabricator/context-menu-submenus.tsx",
+    },
     "data-picker-with-dropdowns": {
       name: "data-picker-with-dropdowns",
       filePath:
@@ -14697,6 +16267,38 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "date-picker-year": {
       name: "date-picker-year",
       filePath: "examples/__styles__/radix-fabricator/date-picker-year.tsx",
+    },
+    "delta-demo": {
+      name: "delta-demo",
+      filePath: "examples/__styles__/radix-fabricator/delta-demo.tsx",
+    },
+    "device-browsers": {
+      name: "device-browsers",
+      filePath: "examples/__styles__/radix-fabricator/device-browsers.tsx",
+    },
+    "device-demo": {
+      name: "device-demo",
+      filePath: "examples/__styles__/radix-fabricator/device-demo.tsx",
+    },
+    "device-phones": {
+      name: "device-phones",
+      filePath: "examples/__styles__/radix-fabricator/device-phones.tsx",
+    },
+    "device-status-bar": {
+      name: "device-status-bar",
+      filePath: "examples/__styles__/radix-fabricator/device-status-bar.tsx",
+    },
+    "device-tablet": {
+      name: "device-tablet",
+      filePath: "examples/__styles__/radix-fabricator/device-tablet.tsx",
+    },
+    "device-tabs": {
+      name: "device-tabs",
+      filePath: "examples/__styles__/radix-fabricator/device-tabs.tsx",
+    },
+    "device-video": {
+      name: "device-video",
+      filePath: "examples/__styles__/radix-fabricator/device-video.tsx",
     },
     "dialog-close-button": {
       name: "dialog-close-button",
@@ -14955,6 +16557,38 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/radix-fabricator/file-upload-validation.tsx",
     },
+    "folder-colors": {
+      name: "folder-colors",
+      filePath: "examples/__styles__/radix-fabricator/folder-colors.tsx",
+    },
+    "folder-demo": {
+      name: "folder-demo",
+      filePath: "examples/__styles__/radix-fabricator/folder-demo.tsx",
+    },
+    "folder-drop-target": {
+      name: "folder-drop-target",
+      filePath: "examples/__styles__/radix-fabricator/folder-drop-target.tsx",
+    },
+    "folder-empty": {
+      name: "folder-empty",
+      filePath: "examples/__styles__/radix-fabricator/folder-empty.tsx",
+    },
+    "folder-glass": {
+      name: "folder-glass",
+      filePath: "examples/__styles__/radix-fabricator/folder-glass.tsx",
+    },
+    "folder-grid": {
+      name: "folder-grid",
+      filePath: "examples/__styles__/radix-fabricator/folder-grid.tsx",
+    },
+    "folder-previews": {
+      name: "folder-previews",
+      filePath: "examples/__styles__/radix-fabricator/folder-previews.tsx",
+    },
+    "folder-sizes": {
+      name: "folder-sizes",
+      filePath: "examples/__styles__/radix-fabricator/folder-sizes.tsx",
+    },
     "funnel-chart-demo": {
       name: "funnel-chart-demo",
       filePath: "examples/__styles__/radix-fabricator/funnel-chart-demo.tsx",
@@ -14976,6 +16610,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "heat-calendar-weeks": {
       name: "heat-calendar-weeks",
       filePath: "examples/__styles__/radix-fabricator/heat-calendar-weeks.tsx",
+    },
+    "hold-button-demo": {
+      name: "hold-button-demo",
+      filePath: "examples/__styles__/radix-fabricator/hold-button-demo.tsx",
+    },
+    "hold-button-variants": {
+      name: "hold-button-variants",
+      filePath: "examples/__styles__/radix-fabricator/hold-button-variants.tsx",
     },
     "hover-card-demo": {
       name: "hover-card-demo",
@@ -15263,6 +16905,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "item-variant",
       filePath: "examples/__styles__/radix-fabricator/item-variant.tsx",
     },
+    "kanban-demo": {
+      name: "kanban-demo",
+      filePath: "examples/__styles__/radix-fabricator/kanban-demo.tsx",
+    },
+    "kanban-loader": {
+      name: "kanban-loader",
+      filePath: "examples/__styles__/radix-fabricator/kanban-loader.tsx",
+    },
     "kbd-button": {
       name: "kbd-button",
       filePath: "examples/__styles__/radix-fabricator/kbd-button.tsx",
@@ -15350,26 +17000,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "marker-variants": {
       name: "marker-variants",
       filePath: "examples/__styles__/radix-fabricator/marker-variants.tsx",
-    },
-    "menubar-checkbox": {
-      name: "menubar-checkbox",
-      filePath: "examples/__styles__/radix-fabricator/menubar-checkbox.tsx",
-    },
-    "menubar-demo": {
-      name: "menubar-demo",
-      filePath: "examples/__styles__/radix-fabricator/menubar-demo.tsx",
-    },
-    "menubar-icons": {
-      name: "menubar-icons",
-      filePath: "examples/__styles__/radix-fabricator/menubar-icons.tsx",
-    },
-    "menubar-radio": {
-      name: "menubar-radio",
-      filePath: "examples/__styles__/radix-fabricator/menubar-radio.tsx",
-    },
-    "menubar-submenu": {
-      name: "menubar-submenu",
-      filePath: "examples/__styles__/radix-fabricator/menubar-submenu.tsx",
     },
     "message-actions": {
       name: "message-actions",
@@ -15463,6 +17093,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "model-picker-effort",
       filePath: "examples/__styles__/radix-fabricator/model-picker-effort.tsx",
     },
+    "morph-island-demo": {
+      name: "morph-island-demo",
+      filePath: "examples/__styles__/radix-fabricator/morph-island-demo.tsx",
+    },
     "multi-select-controlled": {
       name: "multi-select-controlled",
       filePath:
@@ -15553,6 +17187,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "pagination-simple",
       filePath: "examples/__styles__/radix-fabricator/pagination-simple.tsx",
     },
+    "password-strength-demo": {
+      name: "password-strength-demo",
+      filePath:
+        "examples/__styles__/radix-fabricator/password-strength-demo.tsx",
+    },
     "pie-chart-demo": {
       name: "pie-chart-demo",
       filePath: "examples/__styles__/radix-fabricator/pie-chart-demo.tsx",
@@ -15611,6 +17250,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "progress-label": {
       name: "progress-label",
       filePath: "examples/__styles__/radix-fabricator/progress-label.tsx",
+    },
+    "properties-example": {
+      name: "properties-example",
+      filePath: "examples/__styles__/radix-fabricator/properties-example.tsx",
+    },
+    "properties-manager": {
+      name: "properties-manager",
+      filePath: "examples/__styles__/radix-fabricator/properties-manager.tsx",
+    },
+    "properties-types": {
+      name: "properties-types",
+      filePath: "examples/__styles__/radix-fabricator/properties-types.tsx",
     },
     "questionnaire-animated": {
       name: "questionnaire-animated",
@@ -15759,6 +17410,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "rating-variants",
       filePath: "examples/__styles__/radix-fabricator/rating-variants.tsx",
     },
+    "record-view-example": {
+      name: "record-view-example",
+      filePath: "examples/__styles__/radix-fabricator/record-view-example.tsx",
+    },
     "resizable-demo": {
       name: "resizable-demo",
       filePath: "examples/__styles__/radix-fabricator/resizable-demo.tsx",
@@ -15813,25 +17468,13 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "scroll-fade-size",
       filePath: "examples/__styles__/radix-fabricator/scroll-fade-size.tsx",
     },
-    "search-always-open": {
-      name: "search-always-open",
-      filePath: "examples/__styles__/radix-fabricator/search-always-open.tsx",
+    "scroll-fade-sticky": {
+      name: "scroll-fade-sticky",
+      filePath: "examples/__styles__/radix-fabricator/scroll-fade-sticky.tsx",
     },
-    "search-controlled": {
-      name: "search-controlled",
-      filePath: "examples/__styles__/radix-fabricator/search-controlled.tsx",
-    },
-    "search-demo": {
-      name: "search-demo",
-      filePath: "examples/__styles__/radix-fabricator/search-demo.tsx",
-    },
-    "search-outline": {
-      name: "search-outline",
-      filePath: "examples/__styles__/radix-fabricator/search-outline.tsx",
-    },
-    "search-sizes": {
-      name: "search-sizes",
-      filePath: "examples/__styles__/radix-fabricator/search-sizes.tsx",
+    "segmented-meter-demo": {
+      name: "segmented-meter-demo",
+      filePath: "examples/__styles__/radix-fabricator/segmented-meter-demo.tsx",
     },
     "select-align-item": {
       name: "select-align-item",
@@ -16020,6 +17663,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "skeleton-form",
       filePath: "examples/__styles__/radix-fabricator/skeleton-form.tsx",
     },
+    "skeleton-loader": {
+      name: "skeleton-loader",
+      filePath: "examples/__styles__/radix-fabricator/skeleton-loader.tsx",
+    },
     "skeleton-table": {
       name: "skeleton-table",
       filePath: "examples/__styles__/radix-fabricator/skeleton-table.tsx",
@@ -16027,6 +17674,16 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "skeleton-text": {
       name: "skeleton-text",
       filePath: "examples/__styles__/radix-fabricator/skeleton-text.tsx",
+    },
+    "slide-to-confirm-demo": {
+      name: "slide-to-confirm-demo",
+      filePath:
+        "examples/__styles__/radix-fabricator/slide-to-confirm-demo.tsx",
+    },
+    "slide-to-confirm-disabled": {
+      name: "slide-to-confirm-disabled",
+      filePath:
+        "examples/__styles__/radix-fabricator/slide-to-confirm-disabled.tsx",
     },
     "slider-controlled": {
       name: "slider-controlled",
@@ -16060,6 +17717,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "slider-vertical",
       filePath: "examples/__styles__/radix-fabricator/slider-vertical.tsx",
     },
+    "sonner-action": {
+      name: "sonner-action",
+      filePath: "examples/__styles__/radix-fabricator/sonner-action.tsx",
+    },
     "sonner-demo": {
       name: "sonner-demo",
       filePath: "examples/__styles__/radix-fabricator/sonner-demo.tsx",
@@ -16068,9 +17729,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "sonner-description",
       filePath: "examples/__styles__/radix-fabricator/sonner-description.tsx",
     },
+    "sonner-icon": {
+      name: "sonner-icon",
+      filePath: "examples/__styles__/radix-fabricator/sonner-icon.tsx",
+    },
+    "sonner-long": {
+      name: "sonner-long",
+      filePath: "examples/__styles__/radix-fabricator/sonner-long.tsx",
+    },
     "sonner-position": {
       name: "sonner-position",
       filePath: "examples/__styles__/radix-fabricator/sonner-position.tsx",
+    },
+    "sonner-promise": {
+      name: "sonner-promise",
+      filePath: "examples/__styles__/radix-fabricator/sonner-promise.tsx",
     },
     "sonner-types": {
       name: "sonner-types",
@@ -16116,6 +17789,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "status-bar-maintenance",
       filePath:
         "examples/__styles__/radix-fabricator/status-bar-maintenance.tsx",
+    },
+    "stepper-demo": {
+      name: "stepper-demo",
+      filePath: "examples/__styles__/radix-fabricator/stepper-demo.tsx",
     },
     "switch-choice-card": {
       name: "switch-choice-card",
@@ -16220,6 +17897,46 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "tabs-vertical": {
       name: "tabs-vertical",
       filePath: "examples/__styles__/radix-fabricator/tabs-vertical.tsx",
+    },
+    "text-motion-combine": {
+      name: "text-motion-combine",
+      filePath: "examples/__styles__/radix-fabricator/text-motion-combine.tsx",
+    },
+    "text-motion-demo": {
+      name: "text-motion-demo",
+      filePath: "examples/__styles__/radix-fabricator/text-motion-demo.tsx",
+    },
+    "text-motion-effects": {
+      name: "text-motion-effects",
+      filePath: "examples/__styles__/radix-fabricator/text-motion-effects.tsx",
+    },
+    "text-motion-loops": {
+      name: "text-motion-loops",
+      filePath: "examples/__styles__/radix-fabricator/text-motion-loops.tsx",
+    },
+    "text-motion-order": {
+      name: "text-motion-order",
+      filePath: "examples/__styles__/radix-fabricator/text-motion-order.tsx",
+    },
+    "text-motion-rotate": {
+      name: "text-motion-rotate",
+      filePath: "examples/__styles__/radix-fabricator/text-motion-rotate.tsx",
+    },
+    "text-motion-scramble": {
+      name: "text-motion-scramble",
+      filePath: "examples/__styles__/radix-fabricator/text-motion-scramble.tsx",
+    },
+    "text-motion-sequence": {
+      name: "text-motion-sequence",
+      filePath: "examples/__styles__/radix-fabricator/text-motion-sequence.tsx",
+    },
+    "text-motion-type": {
+      name: "text-motion-type",
+      filePath: "examples/__styles__/radix-fabricator/text-motion-type.tsx",
+    },
+    "text-motion-units": {
+      name: "text-motion-units",
+      filePath: "examples/__styles__/radix-fabricator/text-motion-units.tsx",
     },
     "textarea-button": {
       name: "textarea-button",

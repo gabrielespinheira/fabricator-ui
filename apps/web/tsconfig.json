@@ -40,6 +40,9 @@
       "@/registry/bases/*/lib/theme-transition": [
         "./registry/fabricator/shared/lib/theme-transition"
       ],
+      "@/registry/bases/*/hooks/use-theme-preference": [
+        "./registry/fabricator/shared/hooks/use-theme-preference"
+      ],
       "@/registry/bases/*/ui/spinner": [
         "./registry/fabricator/shared/ui/spinner"
       ],
@@ -91,6 +94,32 @@
       "@/registry/bases/*/hooks/use-radio-glide": [
         "./registry/fabricator/shared/hooks/use-radio-glide"
       ],
+      "@/registry/bases/*/lib/number-roll-model": [
+        "./registry/fabricator/shared/lib/number-roll-model"
+      ],
+      "@/registry/bases/*/hooks/use-number-roll": [
+        "./registry/fabricator/shared/hooks/use-number-roll"
+      ],
+      "@/registry/bases/*/lib/tooltip-travel-model": [
+        "./registry/fabricator/shared/lib/tooltip-travel-model"
+      ],
+      "@/registry/bases/*/hooks/use-tooltip-travel": [
+        "./registry/fabricator/shared/hooks/use-tooltip-travel"
+      ],
+      "@/registry/bases/*/lib/submenu-aim-model": [
+        "./registry/fabricator/shared/lib/submenu-aim-model"
+      ],
+      "@/registry/bases/*/hooks/use-submenu-aim": [
+        "./registry/fabricator/shared/hooks/use-submenu-aim"
+      ],
+      "@/registry/bases/*/lib/input-search-model": [
+        "./registry/fabricator/shared/lib/input-search-model"
+      ],
+      // Every base overrides Input Group; blocks and the Data Table use its
+      // InputSearch addition.
+      "@/registry/bases/*/ui/input-group": [
+        "./registry/fabricator/*/ui/input-group"
+      ],
       "@/registry/bases/*/lib/accordion-model": [
         "./registry/fabricator/shared/lib/accordion-model"
       ],
@@ -109,6 +138,15 @@
       "@/registry/bases/*/ui/multi-select": [
         "./registry/fabricator/*/ui/multi-select"
       ],
+      "@/registry/bases/*/lib/kanban-model": [
+        "./registry/fabricator/shared/lib/kanban-model"
+      ],
+      "@/registry/bases/*/lib/property-model": [
+        "./registry/fabricator/shared/lib/property-model"
+      ],
+      "@/registry/bases/*/hooks/use-kanban-pages": [
+        "./registry/fabricator/shared/hooks/use-kanban-pages"
+      ],
       "@/registry/bases/*/lib/data-table-model": [
         "./registry/fabricator/shared/lib/data-table-model"
       ],
@@ -117,9 +155,6 @@
       ],
       "@/registry/bases/*/ui/data-table-cells": [
         "./registry/fabricator/shared/ui/data-table-cells"
-      ],
-      "@/registry/bases/*/ui/search": [
-        "./registry/fabricator/shared/ui/search"
       ],
       "@/registry/bases/*/ui/data-table": [
         "./registry/fabricator/*/ui/data-table"
@@ -145,11 +180,82 @@
       "@/registry/bases/*/ui/event-calendar-agenda": [
         "./registry/fabricator/shared/ui/event-calendar-agenda"
       ],
+      "@/registry/bases/*/lib/palette-model": [
+        "./registry/fabricator/shared/lib/palette-model"
+      ],
+      "@/registry/bases/*/lib/record-view-model": [
+        "./registry/fabricator/shared/lib/record-view-model"
+      ],
+      "@/registry/bases/*/hooks/use-kanban": [
+        "./registry/fabricator/shared/hooks/use-kanban"
+      ],
+      "@/registry/bases/*/hooks/use-kanban-keys": [
+        "./registry/fabricator/shared/hooks/use-kanban-keys"
+      ],
+      "@/registry/bases/*/ui/kanban-actions": [
+        "./registry/fabricator/shared/ui/kanban-actions"
+      ],
+      "@/registry/bases/*/ui/kanban-card": [
+        "./registry/fabricator/shared/ui/kanban-card"
+      ],
+      "@/registry/bases/*/ui/kanban-column": [
+        "./registry/fabricator/shared/ui/kanban-column"
+      ],
+      "@/registry/bases/*/ui/kanban-composer": [
+        "./registry/fabricator/shared/ui/kanban-composer"
+      ],
+      "@/registry/bases/*/ui/kanban-drag": [
+        "./registry/fabricator/shared/ui/kanban-drag"
+      ],
+      "@/registry/bases/*/ui/kanban-toolbar": [
+        "./registry/fabricator/shared/ui/kanban-toolbar"
+      ],
+      "@/registry/bases/*/ui/property-editor": [
+        "./registry/fabricator/shared/ui/property-editor"
+      ],
+      "@/registry/bases/*/ui/property-icons": [
+        "./registry/fabricator/shared/ui/property-icons"
+      ],
+      "@/registry/bases/*/ui/property-manager": [
+        "./registry/fabricator/shared/ui/property-manager"
+      ],
+      "@/registry/bases/*/ui/property-value": [
+        "./registry/fabricator/shared/ui/property-value"
+      ],
+      "@/registry/bases/*/ui/property-controls": [
+        "./registry/fabricator/*/ui/property-controls"
+      ],
+      "@/registry/bases/*/ui/folder": [
+        "./registry/fabricator/shared/ui/folder"
+      ],
+      "@/registry/bases/*/ui/rating": [
+        "./registry/fabricator/shared/ui/rating"
+      ],
+      "@/registry/bases/*/ui/kanban": [
+        "./registry/fabricator/shared/ui/kanban"
+      ],
+      "@/registry/bases/*/ui/properties": [
+        "./registry/fabricator/shared/ui/properties"
+      ],
+      "@/registry/bases/*/ui/record-view": [
+        "./registry/fabricator/*/ui/record-view"
+      ],
+      "@/registry/bases/*/ui/record-view-parts": [
+        "./registry/fabricator/shared/ui/record-view-parts"
+      ],
       "@/registry/bases/*/ui/event-calendar": [
         "./registry/fabricator/*/ui/event-calendar"
       ],
       // The Data Table's shared cells draw status tones with the Badge
       // override's status variants.
+      "@/registry/bases/__base__/ui/property-controls": [
+        "./registry/fabricator/base/ui/property-controls"
+      ],
+      // The Canvas's command dialogs and toasts differ by base; shared code
+      // typechecks against Base UI's.
+      "@/registry/bases/__base__/ui/canvas-commands": [
+        "./registry/fabricator/base/ui/canvas-commands"
+      ],
       "@/registry/bases/__base__/ui/badge": [
         "./registry/fabricator/base/ui/badge"
       ],

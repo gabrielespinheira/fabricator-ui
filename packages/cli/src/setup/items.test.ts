@@ -9,7 +9,7 @@ import {
   getWebItems,
 } from "./items"
 
-const SITE = "https://fabricator-ui.vercel.app"
+const SITE = "https://fabricator.sharphaw.com"
 const setup = (changes: Partial<ProjectSetup> = {}): ProjectSetup => ({
   ...DEFAULT_PROJECT_SETUP,
   ...changes,

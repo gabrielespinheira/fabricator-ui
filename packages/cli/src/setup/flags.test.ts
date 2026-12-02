@@ -40,6 +40,7 @@ function parse(command: Command, args: string[]) {
 
 const CREATE_SETUPS: Partial<ProjectSetup>[] = [
   {},
+  { distribution: "package", appShell: false, sound: false },
   { name: "acme" },
   { framework: "vite" },
   { framework: "expo" },
@@ -48,6 +49,16 @@ const CREATE_SETUPS: Partial<ProjectSetup>[] = [
   { project: "new", framework: "laravel" },
   { base: "radix" },
   { mobile: true },
+  { framework: "vite", web: false, mobile: true, mobileRuntime: "tauri" },
+  {
+    framework: "vite",
+    mobile: true,
+    mobileRuntime: "tauri",
+    desktop: "tauri",
+    distribution: "package",
+    appShell: false,
+    sound: false,
+  },
   { desktop: "tauri" },
   { framework: "astro", mobile: true, desktop: "electron" },
   { web: false, mobile: true },
@@ -82,6 +93,7 @@ describe("the command the site writes", () => {
 
   const INIT_SETUPS: Partial<ProjectSetup>[] = [
     {},
+    { distribution: "package", appShell: false, sound: false },
     { appShell: false },
     { sound: false },
     { appShell: false, sound: false, look: { shape: "pill" } },
@@ -104,6 +116,31 @@ describe("the command the site writes", () => {
 })
 
 describe("setupFromCreateFlags", () => {
+  it("defaults Tauri mobile to Vite and rejects incompatible options", () => {
+    expect(
+      setupFromCreateFlags("acme", { mobileRuntime: "tauri" })
+    ).toMatchObject({
+      project: "monorepo",
+      framework: "vite",
+      mobile: true,
+      mobileRuntime: "tauri",
+    })
+    for (const flags of [
+      { template: "next" },
+      { template: "expo" },
+      { monorepo: false },
+    ]) {
+      expect(() =>
+        setupFromCreateFlags("acme", { ...flags, mobileRuntime: "tauri" })
+      ).toThrow("Tauri mobile")
+    }
+    const { name, flags } = parse(createCreateCommand(), ["--mobile", "acme"])
+    expect(setupFromCreateFlags(name, flags)).toMatchObject({
+      name: "acme",
+      mobile: true,
+      mobileRuntime: "expo",
+    })
+  })
   it("has everything on by default", () => {
     expect(setupFromCreateFlags("acme", {})).toEqual(setup({ name: "acme" }))
   })
@@ -115,6 +152,24 @@ describe("setupFromCreateFlags", () => {
     expect(() => setupFromCreateFlags(undefined, { desktop: "qt" })).toThrow()
     expect(() => setupFromCreateFlags(undefined, { agents: "emacs" })).toThrow()
     expect(() => setupFromCreateFlags(undefined, { look: "shape" })).toThrow()
+  })
+
+  it("applies package defaults and rejects explicit source-only flags", () => {
+    expect(
+      setupFromCreateFlags("acme", { distribution: "package" })
+    ).toMatchObject({
+      distribution: "package",
+      appShell: false,
+      sound: false,
+    })
+    expect(() =>
+      setupFromCreateFlags("acme", { distribution: "package", all: true })
+    ).toThrow("--all")
+    expect(() =>
+      setupFromInitFlags({ distribution: "package", shell: true })
+    ).toThrow("--shell")
+    expect(hasSetupFlags({ distribution: "package" })).toBe(true)
+    expect(hasSetupFlags({ distribution: "source" })).toBe(false)
   })
 })
 

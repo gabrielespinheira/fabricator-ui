@@ -22,6 +22,59 @@ export type CatalogEntry = Omit<CatalogSource, "load"> & {
 
 const SOURCES: CatalogSource[] = [
   {
+    slug: "bottom-nav",
+    title: "Bottom Nav",
+    height: "sm",
+    load: () => import("@/examples/__styles__/base-fabricator/bottom-nav-demo"),
+  },
+  {
+    slug: "hold-button",
+    title: "Hold Button",
+    height: "sm",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/hold-button-demo"),
+  },
+  {
+    slug: "morph-island",
+    title: "Morph Island",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/morph-island-demo"),
+  },
+  {
+    slug: "password-strength",
+    title: "Password Strength",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/password-strength-demo"),
+  },
+  {
+    slug: "delta",
+    title: "Delta",
+    height: "sm",
+    load: () => import("@/examples/__styles__/base-fabricator/delta-demo"),
+  },
+  {
+    slug: "segmented-meter",
+    title: "Segmented Meter",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/segmented-meter-demo"),
+  },
+  {
+    slug: "slide-to-confirm",
+    title: "Slide to Confirm",
+    height: "sm",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/slide-to-confirm-demo"),
+  },
+  {
+    slug: "stepper",
+    title: "Stepper",
+    height: "sm",
+    load: () => import("@/examples/__styles__/base-fabricator/stepper-demo"),
+  },
+  {
     slug: "theme-toggle",
     title: "Theme Toggle",
     height: "md",
@@ -113,10 +166,17 @@ const SOURCES: CatalogSource[] = [
       import("@/examples/__styles__/base-fabricator/candlestick-chart-demo"),
   },
   {
+    slug: "canvas",
+    title: "Canvas",
+    height: "md",
+    // The docs demo is a full editor; the card shows a diagram at rest.
+    load: () => import("@/examples/__styles__/base-fabricator/canvas-static"),
+  },
+  {
     slug: "card",
     title: "Card",
     height: "lg",
-    load: () => import("@/examples/__styles__/base-fabricator/card-demo"),
+    load: () => import("@/examples/__styles__/base-fabricator/card-stat"),
   },
   {
     slug: "carousel",
@@ -180,6 +240,12 @@ const SOURCES: CatalogSource[] = [
       import("@/examples/__styles__/base-fabricator/multi-select-demo"),
   },
   {
+    slug: "device",
+    title: "Device",
+    height: "lg",
+    load: () => import("@/examples/__styles__/base-fabricator/device-demo"),
+  },
+  {
     slug: "dialog",
     title: "Dialog",
     height: "sm",
@@ -222,6 +288,12 @@ const SOURCES: CatalogSource[] = [
     height: "md",
     load: () =>
       import("@/examples/__styles__/base-fabricator/file-upload-demo"),
+  },
+  {
+    slug: "folder",
+    title: "Folder",
+    height: "md",
+    load: () => import("@/examples/__styles__/base-fabricator/folder-demo"),
   },
   {
     slug: "funnel-chart",
@@ -294,12 +366,6 @@ const SOURCES: CatalogSource[] = [
     title: "Marker",
     height: "sm",
     load: () => import("@/examples/__styles__/base-fabricator/marker-demo"),
-  },
-  {
-    slug: "menubar",
-    title: "Menubar",
-    height: "sm",
-    load: () => import("@/examples/__styles__/base-fabricator/menubar-demo"),
   },
   {
     slug: "message",
@@ -446,6 +512,19 @@ const SOURCES: CatalogSource[] = [
       import(
         "@/examples/__styles__/base-fabricator/syntax-highlight-line-numbers"
       ),
+  },
+  {
+    slug: "blueprint",
+    title: "Blueprint",
+    height: "lg",
+    load: () => import("@/examples/__styles__/base-fabricator/blueprint-demo"),
+  },
+  {
+    slug: "text-motion",
+    title: "Text Motion",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/text-motion-demo"),
   },
   {
     slug: "textarea",

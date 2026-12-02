@@ -29,6 +29,10 @@ import {
   useFluidRemeasure,
   useFluidRow,
 } from "@/registry/native/lib/fluid-hover"
+import {
+  useChevronIcon,
+  useIconStroke,
+} from "@/registry/native/lib/icon-stroke"
 import { useMotion, useSurfaceAnimation } from "@/registry/native/lib/motion"
 import {
   COLLISION_INSETS,
@@ -71,6 +75,7 @@ const contextMenuItemTextVariants = cva("cn-context-menu-item-text", {
 
 /** Turns toward the rows it opens, on the disclosure timing. */
 function SubmenuChevron({ isOpen }: { isOpen: boolean }) {
+  const chevron = useChevronIcon()
   const motion = useMotion("disclosure")
   const turn = useSharedValue(isOpen ? 1 : 0)
   React.useEffect(() => {
@@ -84,7 +89,7 @@ function SubmenuChevron({ isOpen }: { isOpen: boolean }) {
   }))
   return (
     <Animated.View style={style}>
-      <ChevronRightIcon />
+      <ChevronRightIcon {...chevron} />
     </Animated.View>
   )
 }
@@ -292,7 +297,7 @@ function ContextMenuItem({
           : contextMenuItemTextVariants({ variant })
       }
     >
-      <IconProvider strokeWidth={isLit ? 2 : 1.5}>
+      <IconProvider strokeWidth={useIconStroke(isLit)}>
         <ContextMenuPrimitive.Item
           data-slot="context-menu-item"
           data-inset={inset}
@@ -352,7 +357,7 @@ function ContextMenuSubTrigger({
           : contextMenuItemTextVariants()
       }
     >
-      <IconProvider strokeWidth={isLit ? 2 : 1.5}>
+      <IconProvider strokeWidth={useIconStroke(isLit)}>
         <ContextMenuPrimitive.SubTrigger
           data-slot="context-menu-sub-trigger"
           data-inset={inset}
@@ -430,7 +435,7 @@ function ContextMenuChoiceText({
             : cn("cn-context-menu-choice-text")
       }
     >
-      <IconProvider strokeWidth={isLit ? 2 : 1.5}>{children}</IconProvider>
+      <IconProvider strokeWidth={useIconStroke(isLit)}>{children}</IconProvider>
     </TextStyle>
   )
 }

@@ -23,6 +23,7 @@ import {
   formatShortcut,
   getDefaultPanelShortcut,
   getHeaderMenu,
+  getInlinePanelMaxWidth,
   getKeyedBreadcrumbs,
   getPanelPlacement,
   getPanelTriggerAnchor,
@@ -355,6 +356,9 @@ type AppShellContextValue = {
   floatingOpen: Record<string, boolean>
   floating: Record<string, boolean>
   setFloating: (id: string, isFloating: boolean) => void
+  /** A phone's `swap` panel is the screen, over the main column. */
+  isMainCovered: boolean
+  setCovering: (id: string, isCovering: boolean) => void
   configs: Record<string, PanelConfig>
   registerPanel: (id: string, config: PanelConfig) => () => void
   updatePanel: (id: string, update: (panel: PanelState) => PanelState) => void
@@ -594,6 +598,17 @@ function AppShell({
       current[id] === isFloating ? current : { ...current, [id]: isFloating }
     )
   }, [])
+  const [covering, setCoveringState] = React.useState<Record<string, boolean>>(
+    {}
+  )
+  const setCovering = React.useCallback((id: string, isCovering: boolean) => {
+    setCoveringState((current) =>
+      (current[id] ?? false) === isCovering
+        ? current
+        : { ...current, [id]: isCovering }
+    )
+  }, [])
+  const isMainCovered = Object.values(covering).some(Boolean)
   const [configs, setConfigs] = React.useState<Record<string, PanelConfig>>({})
 
   // Without a server-read layout, adopt the stored one after mounting.
@@ -695,6 +710,8 @@ function AppShell({
       floatingOpen,
       floating,
       setFloating,
+      isMainCovered,
+      setCovering,
       configs,
       registerPanel,
       updatePanel,
@@ -714,6 +731,8 @@ function AppShell({
       floatingOpen,
       floating,
       setFloating,
+      isMainCovered,
+      setCovering,
       configs,
       registerPanel,
       updatePanel,
@@ -808,6 +827,9 @@ function AppShell({
             style={getRailStyle(windowProp, Boolean(shellTitlebar))}
             className="cn-app-shell-body min-h-0 flex-1"
           >
+            {windowProp?.controls === "macos" &&
+              !windowProp.isFullscreen &&
+              !shellTitlebar && <AppShellFrameDragRegion />}
             {children}
             {windowProp && windowProp.controls !== "none" && (
               <AppShellWindowToggle />
@@ -1000,6 +1022,19 @@ function ShortcutKbd({
 
 // MARK: Titlebar
 
+/** The inset card's top margin is outside the header's drag region. */
+function AppShellFrameDragRegion() {
+  const dragRegion = useDragRegionProps()
+  return (
+    <div
+      aria-hidden="true"
+      data-slot="app-shell-frame-drag-region"
+      {...dragRegion}
+      className="cn-app-shell-frame-drag-region absolute inset-x-0 top-0 hidden"
+    />
+  )
+}
+
 /** A full-width row above everything: pass it as AppShell's `titlebar`. */
 function AppShellTitlebar({
   className,
@@ -1043,9 +1078,11 @@ function AppShellMain({
   className,
   ...props
 }: React.ComponentProps<typeof SidebarInset>) {
+  const { isMainCovered } = useAppShell()
   return (
     <SidebarInset
       data-app-shell-main=""
+      inert={isMainCovered}
       className={cn(
         "cn-app-shell-main min-h-0 min-w-0 overflow-hidden",
         className
@@ -1822,11 +1859,16 @@ function AppShellPanel({
           breakpoints: shell.breakpoints,
         })
 
-  const { setFloating } = shell
+  const { setFloating, setCovering } = shell
   const isFloating = placement !== "inline"
   React.useLayoutEffect(() => {
     setFloating(id, isFloating)
   }, [setFloating, id, isFloating])
+  const isCovering = placement === "swap" && panel.open
+  React.useLayoutEffect(() => {
+    setCovering(id, isCovering)
+    return () => setCovering(id, false)
+  }, [setCovering, id, isCovering])
 
   const contextValue: PanelContextValue = {
     id,
@@ -1837,7 +1879,18 @@ function AppShellPanel({
     placement: placement ?? "drawer",
     panel,
     minWidth,
-    maxWidth,
+    // The handle stops where the panel would stop fitting inline, so a drag
+    // never floats it.
+    maxWidth:
+      shell.size === null
+        ? maxWidth
+        : getInlinePanelMaxWidth({
+            shellWidth: shell.width,
+            occupiedWidth: shell.sidebarWidth + otherPanels,
+            minWidth,
+            maxWidth,
+            minMainWidth: shell.minMainWidth,
+          }),
     defaultWidth,
     setOpen: control.setOpen,
     setWidth: (width) =>
@@ -2023,7 +2076,9 @@ function AppShellPanelResizeHandle() {
       data-slot="app-shell-panel-resize-handle"
       data-side={side}
       data-dragging={isDragging ? "" : undefined}
-      className="cn-app-shell-panel-resize-handle absolute inset-y-0 z-10 touch-none border-0 outline-none"
+      // h-auto: preflight gives an hr height 0, which would win over inset-y-0
+      // and leave nothing to grab.
+      className="cn-app-shell-panel-resize-handle absolute inset-y-0 z-10 h-auto touch-none border-0 outline-none"
       onPointerDown={(event) => {
         if (event.button !== 0) return
         event.currentTarget.setPointerCapture(event.pointerId)
@@ -2133,7 +2188,7 @@ function AppShellPanelTitle({
   )
 }
 
-/** The panel's views as tabs. Below 360px they show icons only. */
+/** The panel's views as tabs. Below 360px those with an icon show it alone. */
 function AppShellPanelTabs({
   className,
   ...props
@@ -2152,6 +2207,7 @@ function AppShellPanelTabs({
           key={view.value}
           id={view.value}
           aria-label={view.label}
+          data-icon={view.icon ? "" : undefined}
           className="cn-app-shell-panel-tab"
         >
           <IconSlot icon={view.icon} />
@@ -2167,7 +2223,7 @@ function AppShellPanelClose({
   children,
   ...props
 }: React.ComponentProps<typeof Button>) {
-  const { label, placement, side, setOpen } = usePanel()
+  const { label, panel, side, setOpen } = usePanel()
   return (
     <Button
       variant="ghost"
@@ -2178,18 +2234,7 @@ function AppShellPanelClose({
       className={cn("cn-app-shell-panel-close", className)}
       {...props}
     >
-      {children ??
-        (placement === "drawer" ? (
-          <IconPlaceholder
-            lucide="XIcon"
-            tabler="IconX"
-            hugeicons="Cancel01Icon"
-            phosphor="XIcon"
-            remixicon="RiCloseLine"
-          />
-        ) : (
-          <SidebarToggleIcon open side={side} />
-        ))}
+      {children ?? <SidebarToggleIcon open={panel.open} side={side} />}
     </Button>
   )
 }

@@ -1,0 +1,29 @@
+/* MARK: Morph Island */
+
+  /* A grey object, not a surface: the foreground mixed a tenth into the card
+     colour, so it is dark grey in dark and pale grey in light and its content
+     follows the theme. React Native has no color-mix(), so the card colour
+     sits under a tint of the foreground at a tenth. It takes its size,
+     corners and squash from morph-island-model in source (the corners stop
+     at 3.2 times --radius when tall). */
+  .cn-morph-island {
+    @apply bg-card;
+  }
+
+  .cn-morph-island-tint {
+    @apply bg-foreground/10;
+  }
+
+  /* A state, centred in the island at its own size; the idle state is a
+     short pill even when empty. Leaving, it fades and shrinks to 90% on the
+     popup's exit timing. Arriving, a beat later, it fades in on the toast's
+     entrance time and grows back on the reveal timing with the entrance
+     curve, so it settles while the island lands (Reanimated in source).
+     Reduce Motion keeps the fades only. */
+  .cn-morph-island-content {
+    @apply min-h-(--density-36) min-w-[calc(var(--density-36)*3.5)] gap-(--density-12) px-(--density-16) py-(--density-8);
+  }
+
+  .cn-morph-island-content-text {
+    @apply text-(length:--density-text-13) text-foreground;
+  }

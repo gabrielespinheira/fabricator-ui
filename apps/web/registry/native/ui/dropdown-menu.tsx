@@ -30,6 +30,10 @@ import {
   useFluidRemeasure,
   useFluidRow,
 } from "@/registry/native/lib/fluid-hover"
+import {
+  useChevronIcon,
+  useIconStroke,
+} from "@/registry/native/lib/icon-stroke"
 import { useMotion, useSurfaceAnimation } from "@/registry/native/lib/motion"
 import {
   COLLISION_INSETS,
@@ -76,6 +80,7 @@ const dropdownMenuItemTextVariants = cva("cn-dropdown-menu-item-text", {
 
 /** Turns toward the rows it opens, on the disclosure timing. */
 function SubmenuChevron({ isOpen }: { isOpen: boolean }) {
+  const chevron = useChevronIcon()
   const motion = useMotion("disclosure")
   const turn = useSharedValue(isOpen ? 1 : 0)
   React.useEffect(() => {
@@ -89,7 +94,7 @@ function SubmenuChevron({ isOpen }: { isOpen: boolean }) {
   }))
   return (
     <Animated.View style={style}>
-      <ChevronRightIcon />
+      <ChevronRightIcon {...chevron} />
     </Animated.View>
   )
 }
@@ -325,7 +330,7 @@ function DropdownMenuItem({
           : dropdownMenuItemTextVariants({ variant })
       }
     >
-      <IconProvider strokeWidth={isLit ? 2 : 1.5}>
+      <IconProvider strokeWidth={useIconStroke(isLit)}>
         <DropdownMenuPrimitive.Item
           data-slot="dropdown-menu-item"
           data-inset={inset}
@@ -385,7 +390,7 @@ function DropdownMenuSubTrigger({
           : dropdownMenuItemTextVariants()
       }
     >
-      <IconProvider strokeWidth={isLit ? 2 : 1.5}>
+      <IconProvider strokeWidth={useIconStroke(isLit)}>
         <DropdownMenuPrimitive.SubTrigger
           data-slot="dropdown-menu-sub-trigger"
           data-inset={inset}
@@ -465,7 +470,7 @@ function DropdownMenuChoiceText({
             : cn("cn-dropdown-menu-choice-text")
       }
     >
-      <IconProvider strokeWidth={isLit ? 2 : 1.5}>{children}</IconProvider>
+      <IconProvider strokeWidth={useIconStroke(isLit)}>{children}</IconProvider>
     </TextStyle>
   )
 }

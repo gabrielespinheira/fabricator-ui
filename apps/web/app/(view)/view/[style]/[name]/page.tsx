@@ -30,6 +30,8 @@ const FRAME_EXAMPLE_PREFIXES = [
   "workspace-switcher-",
   "user-menu-",
   "event-calendar-",
+  "kanban-",
+  "canvas-",
 ]
 export const dynamicParams = false
 

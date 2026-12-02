@@ -121,6 +121,20 @@
   {
     "item": "app-shell",
     "kind": "slot",
+    "name": "app-shell-frame-drag-region",
+    "reason": "The inset frame strip is a native window drag surface for Electron and Tauri desktop. React Native has no window dragging from this strip.",
+    "date": "2026-11-23"
+  },
+  {
+    "item": "app-shell",
+    "kind": "placeholder",
+    "name": "cn-app-shell-frame-drag-region",
+    "reason": "Positions the desktop window drag surface in the inset frame gutter.",
+    "date": "2026-11-23"
+  },
+  {
+    "item": "app-shell",
+    "kind": "slot",
     "name": "app-shell-panel-trigger-guard",
     "reason": "Gives a pinned toggle's spot back from a desktop window's drag region. Windows don't drag from their content here.",
     "date": "2026-11-04"
@@ -560,6 +574,55 @@
     "date": "2026-11-09"
   },
   {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-toolbar-list",
+    "reason": "The website's toolbar keeps to one row and moves the commands without room to a More menu, for people with a mouse who can't scroll a strip sideways. On phones and tablets the toolbar scrolls under a finger and the keyboard bar carries the same commands.",
+    "date": "2026-11-24"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-toolbar-more",
+    "reason": "The website's toolbar keeps to one row and moves the commands without room to a More menu, for people with a mouse who can't scroll a strip sideways. On phones and tablets the toolbar scrolls under a finger and the keyboard bar carries the same commands.",
+    "date": "2026-11-24"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-menu-separator",
+    "reason": "The website's toolbar keeps to one row and moves the commands without room to a More menu, for people with a mouse who can't scroll a strip sideways. On phones and tablets the toolbar scrolls under a finger and the keyboard bar carries the same commands.",
+    "date": "2026-11-24"
+  },
+  {
+    "item": "editor",
+    "kind": "placeholder",
+    "name": "cn-editor-toolbar-list",
+    "reason": "The website's toolbar keeps to one row and moves the commands without room to a More menu, for people with a mouse who can't scroll a strip sideways. On phones and tablets the toolbar scrolls under a finger and the keyboard bar carries the same commands.",
+    "date": "2026-11-24"
+  },
+  {
+    "item": "editor",
+    "kind": "placeholder",
+    "name": "cn-editor-toolbar-more",
+    "reason": "The website's toolbar keeps to one row and moves the commands without room to a More menu, for people with a mouse who can't scroll a strip sideways. On phones and tablets the toolbar scrolls under a finger and the keyboard bar carries the same commands.",
+    "date": "2026-11-24"
+  },
+  {
+    "item": "editor",
+    "kind": "placeholder",
+    "name": "cn-editor-toolbar-more-trigger",
+    "reason": "The website's toolbar keeps to one row and moves the commands without room to a More menu, for people with a mouse who can't scroll a strip sideways. On phones and tablets the toolbar scrolls under a finger and the keyboard bar carries the same commands.",
+    "date": "2026-11-24"
+  },
+  {
+    "item": "editor",
+    "kind": "placeholder",
+    "name": "cn-editor-menu-separator",
+    "reason": "The website's toolbar keeps to one row and moves the commands without room to a More menu, for people with a mouse who can't scroll a strip sideways. On phones and tablets the toolbar scrolls under a finger and the keyboard bar carries the same commands.",
+    "date": "2026-11-24"
+  },
+  {
     "item": "workspace-switcher",
     "kind": "slot",
     "name": "workspace-switcher-hints",
@@ -768,6 +831,13 @@
     "name": "event-calendar-event-menu",
     "reason": "On a touch screen a long press picks an editable event up to move it (the engine's gesture), so its menu's actions live in the details sheet and in VoiceOver's actions on the event.",
     "date": "2026-11-14"
+  },
+  {
+    "item": "event-calendar",
+    "kind": "prop",
+    "name": "renderDraftNotice",
+    "reason": "React web supports custom feedback in the quick-create form. React Native uses its own event editor sheet.",
+    "date": "2026-11-25"
   },
   {
     "item": "event-calendar",
@@ -1188,5 +1258,271 @@
     "name": "mail-01",
     "reason": "New web email block on App Shell. Its React Native port waits for a phone composition of the thread list, the thread sheet and the compose form; the folder, filter and selection rules are pure modules it can reuse.",
     "date": "2026-11-17"
+  },
+  {
+    "item": "board-01",
+    "kind": "component",
+    "name": "board-01",
+    "reason": "New web project block on App Shell. Kanban, Properties and Record View have native versions it can compose; its React Native port waits for a phone composition of the project list, the saved views and the ticket form. Its rules are pure modules it can reuse.",
+    "date": "2026-11-25"
+  },
+  {
+    "item": "automation-01",
+    "kind": "component",
+    "name": "automation-01",
+    "reason": "New web automation block on App Shell and Canvas. Canvas and Canvas Layout have native versions it can compose; its React Native port waits for a phone composition of the step panel and the step library as sheets. Its run path and edits are pure modules it can reuse.",
+    "date": "2026-11-27"
+  },
+  {
+    "item": "settings-01",
+    "kind": "component",
+    "name": "settings-01",
+    "reason": "Web settings block. A React Native port needs phone navigation for sections and a native image picker for the workspace mark.",
+    "date": "2026-11-25"
+  },
+  {
+    "item": "members-01",
+    "kind": "component",
+    "name": "members-01",
+    "reason": "Web members block. A React Native port needs the team list, role controls and invitation flow composed for touch.",
+    "date": "2026-11-25"
+  },
+  {
+    "item": "billing-01",
+    "kind": "component",
+    "name": "billing-01",
+    "reason": "Web billing block. A React Native port needs a phone layout for plan comparisons and native invoice downloads.",
+    "date": "2026-11-25"
+  },
+  {
+    "item": "onboarding-01",
+    "kind": "component",
+    "name": "onboarding-01",
+    "reason": "Web onboarding block. A React Native port needs native navigation and storage to resume a draft.",
+    "date": "2026-11-25"
+  },
+  {
+    "item": "status-bar",
+    "kind": "placeholder",
+    "name": "cn-status-bar-lift-mark",
+    "reason": "The website's lift fades its SVG mark in separately from the group that glides; native's lift is one Animated.View that fades itself.",
+    "date": "2026-11-22"
+  },
+  {
+    "item": "chart-kit",
+    "kind": "export",
+    "name": "useChartPresence",
+    "reason": "The website holds the last inspected mark so its readout can fade out with CSS. Native overlays fade out on unmount through Reanimated's exiting animation (useFadeOut), so they need no held state.",
+    "date": "2026-11-22"
+  },
+  {
+    "item": "chart-kit",
+    "kind": "prop",
+    "name": "leaving",
+    "reason": "The website marks a held readout data-leaving so CSS fades it out. Native overlays unmount when the finger lifts and fade out through Reanimated's exiting animation instead.",
+    "date": "2026-11-22"
+  },
+  {
+    "item": "chart-pie-plot",
+    "kind": "placeholder",
+    "name": "cn-chart-slice-mark",
+    "reason": "Only fades the 0.5px outline that closes a pie's seams when its slice dims. Native draws no outline on a dimmed slice, so there is nothing to style.",
+    "date": "2026-11-23"
+  },
+  {
+    "item": "sonner",
+    "kind": "placeholder",
+    "name": "cn-sonner",
+    "reason": "Restyles the sonner package's own element, which needs a DOM. The native Sonner renders Toast's parts, so it takes their placeholders.",
+    "date": "2026-11-24"
+  },
+  {
+    "item": "sonner",
+    "kind": "placeholder",
+    "name": "cn-sonner-toast",
+    "reason": "Restyles the sonner package's own element, which needs a DOM. The native Sonner renders Toast's parts, so it takes their placeholders.",
+    "date": "2026-11-24"
+  },
+  {
+    "item": "sonner",
+    "kind": "placeholder",
+    "name": "cn-sonner-icon",
+    "reason": "Restyles the sonner package's own element, which needs a DOM. The native Sonner renders Toast's parts, so it takes their placeholders.",
+    "date": "2026-11-24"
+  },
+  {
+    "item": "sonner",
+    "kind": "placeholder",
+    "name": "cn-sonner-content",
+    "reason": "Restyles the sonner package's own element, which needs a DOM. The native Sonner renders Toast's parts, so it takes their placeholders.",
+    "date": "2026-11-24"
+  },
+  {
+    "item": "sonner",
+    "kind": "placeholder",
+    "name": "cn-sonner-title",
+    "reason": "Restyles the sonner package's own element, which needs a DOM. The native Sonner renders Toast's parts, so it takes their placeholders.",
+    "date": "2026-11-24"
+  },
+  {
+    "item": "sonner",
+    "kind": "placeholder",
+    "name": "cn-sonner-description",
+    "reason": "Restyles the sonner package's own element, which needs a DOM. The native Sonner renders Toast's parts, so it takes their placeholders.",
+    "date": "2026-11-24"
+  },
+  {
+    "item": "sonner",
+    "kind": "placeholder",
+    "name": "cn-sonner-action",
+    "reason": "Restyles the sonner package's own element, which needs a DOM. The native Sonner renders Toast's parts, so it takes their placeholders.",
+    "date": "2026-11-24"
+  },
+  {
+    "item": "sonner",
+    "kind": "placeholder",
+    "name": "cn-sonner-close",
+    "reason": "Restyles the sonner package's own element, which needs a DOM. The native Sonner renders Toast's parts, so it takes their placeholders.",
+    "date": "2026-11-24"
+  },
+  {
+    "item": "kanban",
+    "kind": "slot",
+    "name": "kanban-announcer",
+    "reason": "Moves are announced through AccessibilityInfo, which needs no live region in the tree.",
+    "date": "2026-11-25"
+  },
+  {
+    "item": "record-view",
+    "kind": "placeholder",
+    "name": "cn-record-view-menu",
+    "reason": "The mode menu is a sheet, which takes the screen's width.",
+    "date": "2026-11-25"
+  },
+  {
+    "item": "canvas-engine",
+    "kind": "slot",
+    "name": "canvas-guide",
+    "reason": "Native snaps a dropped node to its neighbours and the grid at the drop rather than drawing live guide lines while it moves, so there's no guide element.",
+    "date": "2026-11-27"
+  },
+  {
+    "item": "canvas-engine",
+    "kind": "placeholder",
+    "name": "cn-canvas-guide",
+    "reason": "The style of the live guide lines native doesn't draw; see the canvas-guide slot.",
+    "date": "2026-11-27"
+  },
+  {
+    "item": "skeleton",
+    "kind": "look",
+    "name": "loader",
+    "reason": "The blueprint loader (dotted outline, dot field and a sweeping probe from the loader tokens) is web only. Native Skeleton and chart loading keep the skeleton look until the native port draws the field with react-native-svg on the same tokens.",
+    "date": "2026-11-27"
+  },
+  {
+    "item": "kanban-actions",
+    "kind": "component",
+    "name": "kanban-actions",
+    "reason": "A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "kanban-card",
+    "kind": "component",
+    "name": "kanban-card",
+    "reason": "A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "kanban-column",
+    "kind": "component",
+    "name": "kanban-column",
+    "reason": "A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "kanban-composer",
+    "kind": "component",
+    "name": "kanban-composer",
+    "reason": "A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "kanban-drag",
+    "kind": "component",
+    "name": "kanban-drag",
+    "reason": "A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "kanban-toolbar",
+    "kind": "component",
+    "name": "kanban-toolbar",
+    "reason": "A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "property-controls",
+    "kind": "component",
+    "name": "property-controls",
+    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "property-editor",
+    "kind": "component",
+    "name": "property-editor",
+    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "property-files",
+    "kind": "component",
+    "name": "property-files",
+    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "property-icons",
+    "kind": "component",
+    "name": "property-icons",
+    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "property-manager",
+    "kind": "component",
+    "name": "property-manager",
+    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "property-settings",
+    "kind": "component",
+    "name": "property-settings",
+    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "property-value",
+    "kind": "component",
+    "name": "property-value",
+    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "record-view-parts",
+    "kind": "component",
+    "name": "record-view-parts",
+    "reason": "A part of the web Record View, installed with it beside its other UI files. React Native ships Record View with its own parts, checked as record-view.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "canvas-commands",
+    "kind": "component",
+    "name": "canvas-commands",
+    "reason": "A part of the web Canvas, installed with it beside its other UI files. React Native ships Canvas with its own parts, checked as canvas.",
+    "date": "2026-12-02"
   }
 ]

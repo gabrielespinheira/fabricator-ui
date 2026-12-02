@@ -17,6 +17,7 @@ function loadShellPreviewOptions(query: string) {
   const {
     desktop: _desktop,
     nativeTabBar: _nativeTabBar,
+    panelOpen: _panelOpen,
     ...options
   } = loadWithRuntime(query)
   return options
@@ -34,6 +35,18 @@ describe("the preview's address", () => {
     expect(query).toBe("?nativeTabBar=true")
     expect(loadWithRuntime(query).nativeTabBar).toBe(true)
     expect(loadWithRuntime("").nativeTabBar).toBe(false)
+  })
+
+  it("says when the panel starts open, closed unless asked", () => {
+    const query = getShellPreviewQuery(
+      DEFAULT_PLAYGROUND_OPTIONS,
+      null,
+      false,
+      true
+    )
+    expect(query).toBe("?panelOpen=true")
+    expect(loadWithRuntime(query).panelOpen).toBe(true)
+    expect(loadWithRuntime("").panelOpen).toBe(false)
   })
 
   it("is empty for the default options", () => {
@@ -96,9 +109,22 @@ describe("the messages between the page and the preview", () => {
 describe("getPreviewLayout", () => {
   const stage = { width: 825, height: 625 }
 
-  it("fills the stage in a browser, at full size", () => {
-    expect(getPreviewLayout("browser", stage)).toEqual({
-      frame: stage,
+  it("draws a browser at a desktop's width, scaled to fill the stage", () => {
+    const { frame, scale } = getPreviewLayout("browser", stage)
+    expect(frame.width).toBe(1280)
+    expect(frame.width * scale).toBeCloseTo(stage.width)
+    expect(frame.height * scale).toBeCloseTo(stage.height)
+  })
+
+  it("fills a wide stage with a browser at full size", () => {
+    const wide = { width: 1500, height: 900 }
+    expect(getPreviewLayout("browser", wide)).toEqual({ frame: wide, scale: 1 })
+  })
+
+  it("keeps a phone-wide stage's own width, so a browser shows the phone layout", () => {
+    const narrow = { width: 390, height: 700 }
+    expect(getPreviewLayout("browser", narrow)).toEqual({
+      frame: narrow,
       scale: 1,
     })
   })

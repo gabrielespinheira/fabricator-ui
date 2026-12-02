@@ -83,7 +83,7 @@ const groups: AppNavGroup[] = [
 
 const PAGES: Record<string, { title: string; icon: typeof GlobeIcon }> = {
   docs: { title: "Docs", icon: FileTextIcon },
-  site: { title: "fabricator-ui.vercel.app", icon: GlobeIcon },
+  site: { title: "fabricator.sharphaw.com", icon: GlobeIcon },
 }
 
 // A browser preview has no native window, so the demo draws what the shell

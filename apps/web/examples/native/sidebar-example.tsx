@@ -212,7 +212,8 @@ function Frame({
 }: React.ComponentProps<typeof SidebarProvider>) {
   return (
     <SafeAreaInsetsContext value={NO_INSETS}>
-      <View className="h-[520px] w-full overflow-hidden rounded-xl">
+      {/* A hairline, so the app inside reads as its own window on the page. */}
+      <View className="h-[520px] w-full overflow-hidden rounded-xl border border-border">
         <SidebarProvider {...props}>{children}</SidebarProvider>
       </View>
     </SafeAreaInsetsContext>
@@ -225,6 +226,12 @@ function Page() {
       <View className="flex-row items-center gap-2 p-2">
         <SidebarTrigger />
         <PageState />
+      </View>
+      <View className="gap-3 px-4 pt-2">
+        <Text className="text-xl font-semibold">Q4 launch</Text>
+        {[0, 1, 2].map((row) => (
+          <View key={row} className="h-20 rounded-xl bg-muted/50" />
+        ))}
       </View>
     </SidebarInset>
   )

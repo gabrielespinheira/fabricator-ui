@@ -2,6 +2,11 @@ import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import {
+  getArtworkViewBox,
+  getBrandArtworkViewBox,
+} from "./generated/runtime/attributes"
+
 const scheme = vi.hoisted((): { current: "light" | "dark" } => ({
   current: "light",
 }))
@@ -28,6 +33,9 @@ const { HouseIcon, House, IconProvider, Icon, VaultIcon } = await import(
   "./index"
 )
 const { GithubIcon, GoogleIcon, PinterestIcon } = await import("./brands")
+const { ArrowRightIcon: FilledArrowRightIcon } = await import("./fill")
+const { iconData: houseData } = await import("./generated/icons/house")
+const { brandData: googleData } = await import("./generated/brands/google")
 
 const render = renderToStaticMarkup
 
@@ -36,10 +44,12 @@ beforeEach(() => {
 })
 
 describe("outline icons", () => {
-  it("draw with Lucide's attributes in the scheme's foreground", () => {
-    expect(render(createElement(HouseIcon))).toMatch(
-      /^<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=/
+  it("draws on the Fabricator grid in the scheme's foreground", () => {
+    const markup = render(createElement(HouseIcon))
+    expect(markup).toContain(
+      `width="24" height="24" viewBox="${getArtworkViewBox(24, 24, houseData.opticalScale)}" fill="none" stroke="#171717" stroke-width="1.75"`
     )
+    expect(markup).toContain('aria-hidden="true"><path ')
   })
 
   it("follow dark mode with no provider", () => {
@@ -57,6 +67,18 @@ describe("outline icons", () => {
     )
     expect(markup).toContain('width="16" height="16"')
     expect(markup).toContain('stroke="#2563eb" stroke-width="1.5"')
+  })
+
+  it("pick the stroke from the size when none is given", () => {
+    expect(render(createElement(HouseIcon, { size: 16 }))).toContain(
+      'stroke-width="2.125"'
+    )
+    expect(
+      render(
+        createElement(IconProvider, { size: 12 }, createElement(HouseIcon))
+      )
+    ).toContain('stroke-width="2.5"')
+    expect(render(createElement(HouseIcon))).toContain('stroke-width="1.75"')
   })
 
   it("colour Lucide's filled dots like the stroke", () => {
@@ -80,9 +102,26 @@ describe("outline icons", () => {
         secondaryColor: "#2563eb",
       })
     )
-    expect(markup).toContain(
-      '<rect stroke="none" fill="#2563eb" fill-opacity="0.2" x="5"'
-    )
+    expect(markup).toContain('stroke="none" fill="#2563eb" fill-opacity="0.2"')
+  })
+})
+
+describe("Fill icons", () => {
+  it("inherits the provider stroke width and allows a prop override", () => {
+    const renderFill = (strokeWidth?: number) =>
+      render(
+        createElement(
+          IconProvider,
+          { strokeWidth: 1.25 },
+          createElement(FilledArrowRightIcon, { strokeWidth })
+        )
+      )
+    expect(renderFill().match(/stroke-width="[^"]+"/g)).toEqual([
+      'stroke-width="1.25"',
+    ])
+    expect(renderFill(2.5).match(/stroke-width="[^"]+"/g)).toEqual([
+      'stroke-width="2.5"',
+    ])
   })
 })
 
@@ -104,7 +143,9 @@ describe("brand icons", () => {
 
   it("draw multi-colour art in its own box", () => {
     const markup = render(createElement(GoogleIcon, { color: "brand" }))
-    expect(markup).toContain('viewBox="0 0 256 262"')
+    expect(markup).toContain(
+      `viewBox="${getBrandArtworkViewBox(googleData, googleData.art)}"`
+    )
     expect(markup.match(/<path fill="#/g)?.length).toBeGreaterThan(1)
   })
 

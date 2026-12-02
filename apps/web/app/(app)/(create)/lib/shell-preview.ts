@@ -10,6 +10,7 @@ import {
 } from "nuqs/server"
 import { z } from "zod"
 
+import { getFrameScale } from "@/lib/frame-preview-model"
 import {
   playgroundParsers,
   type PlaygroundOptions,
@@ -19,13 +20,15 @@ import {
 export const SHELL_PREVIEW_PATH = "/create/preview"
 
 /**
- * The options, the runtime the preview draws a window for, and whether its tab
- * bar stands for a React Native app's, which has styles the web's doesn't.
+ * The options, the runtime the preview draws a window for, whether its tab bar
+ * stands for a React Native app's, which has styles the web's doesn't, and
+ * whether the panel starts open (closed on /create, where the page is the point).
  */
 export const shellPreviewParsers = {
   ...playgroundParsers,
   desktop: parseAsStringLiteral(["electron", "tauri"] as const),
   nativeTabBar: parseAsBoolean.withDefault(false),
+  panelOpen: parseAsBoolean.withDefault(false),
 }
 
 const serializeOptions = createSerializer(shellPreviewParsers)
@@ -35,9 +38,10 @@ const loadOptions = createLoader(shellPreviewParsers)
 export function getShellPreviewQuery(
   options: PlaygroundOptions,
   desktop: "electron" | "tauri" | null = null,
-  nativeTabBar = false
+  nativeTabBar = false,
+  panelOpen = false
 ) {
-  return serializeOptions({ ...options, desktop, nativeTabBar })
+  return serializeOptions({ ...options, desktop, nativeTabBar, panelOpen })
 }
 
 /** Reads a query; anything unknown keeps its default. */
@@ -52,6 +56,10 @@ const WINDOW_MARGIN = 12
 // Narrower than this, a desktop app's window draws as it never does in practice.
 const WINDOW_MIN_WIDTH = 1100
 
+// A browser draws the shell at a desktop's width, as the block previews do,
+// unless the stage itself is phone-wide.
+const BROWSER_SCALE = { minWidth: 1280, scaleFrom: 640 }
+
 // A 390 by 844 phone, with its bezel.
 const PHONE_FRAME = { width: 410, height: 864 }
 
@@ -63,7 +71,13 @@ export function getPreviewLayout(
   size: PreviewSize,
   stage: Size
 ): { frame: Size; scale: number } {
-  if (size === "browser") return { frame: stage, scale: 1 }
+  if (size === "browser") {
+    const scale = getFrameScale(stage.width, BROWSER_SCALE)
+    return {
+      frame: { width: stage.width / scale, height: stage.height / scale },
+      scale,
+    }
+  }
   if (size === "phone") {
     const frame = PHONE_FRAME
     if (stage.width === 0) return { frame, scale: 1 }

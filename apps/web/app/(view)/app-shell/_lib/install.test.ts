@@ -23,7 +23,7 @@ import {
 } from "./install"
 import { DEFAULT_PLAYGROUND_OPTIONS, type PlaygroundOptions } from "./options"
 
-const SITE = "https://fabricator-ui.vercel.app"
+const SITE = "https://fabricator.sharphaw.com"
 const pick = (changes: Partial<PlaygroundOptions>): PlaygroundOptions => ({
   ...DEFAULT_PLAYGROUND_OPTIONS,
   ...changes,

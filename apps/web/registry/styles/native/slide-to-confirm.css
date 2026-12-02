@@ -1,0 +1,89 @@
+/* MARK: Slide to Confirm */
+
+  /* A pill track the height of a large control: the muted wash, a 4pt inset
+     around the thumb so their curves stay concentric. The thumb is the
+     track's height less the inset, and travels the width less the thumb
+     (both measured in source). */
+  .cn-slide-to-confirm {
+    @apply h-(--density-48) w-full max-w-sm rounded-full bg-muted p-1 data-[disabled=true]:opacity-50;
+  }
+
+  /* The website's inset hairline, under the ink. */
+  .cn-slide-to-confirm-ring {
+    @apply rounded-full border border-border;
+  }
+
+  /* The label on the bare track, centred in the room beside the thumb. It
+     fades as the thumb passes over it. */
+  .cn-slide-to-confirm-label {
+    @apply px-(--density-8);
+  }
+
+  /* The foreground at 75%: muted text doesn't hold 4.5:1 on the muted wash. */
+  .cn-slide-to-confirm-label-text {
+    @apply text-(length:--density-text-13) font-medium text-foreground/75;
+  }
+
+  /* The ink the thumb leaves: the inverted fill reaching past the thumb by the
+     track's inset, so its rounded end wraps the thumb concentrically. It
+     follows the thumb at once while dragged and springs with it on the settle
+     spring otherwise. Confirming and done it fills the track; done, it turns
+     the success colour. */
+  .cn-slide-to-confirm-ink {
+    @apply rounded-full bg-foreground;
+  }
+
+  .cn-slide-to-confirm-ink-success {
+    @apply rounded-full bg-success;
+  }
+
+  /* While idle or dragged the ink's label lines up with the track's; once
+     confirming it centres in the room beside the thumb at the end. A new
+     label rises in on the move timing. */
+  .cn-slide-to-confirm-ink-label {
+    @apply px-(--density-8);
+  }
+
+  .cn-slide-to-confirm-ink-label-text {
+    @apply text-(length:--density-text-13) font-medium text-background data-[state=confirmed]:text-success-foreground;
+  }
+
+  /* The thumb: a raised round knob, concentric with the track. It follows the
+     finger with no transition and springs back, or on to the end, on the
+     settle spring. */
+  .cn-slide-to-confirm-thumb {
+    @apply rounded-full bg-surface-4 shadow-surface-4;
+  }
+
+  .cn-slide-to-confirm-thumb-text {
+    @apply text-foreground;
+  }
+
+  /* The arrow nudges forward once letting go would confirm, and slips away
+     when the thumb starts working. */
+  .cn-slide-to-confirm-arrow {
+    @apply overflow-visible;
+  }
+
+  /* A ring that spins while onConfirm's promise runs: a faint track and a
+     short arc in the foreground. */
+  .cn-slide-to-confirm-spinner {
+    @apply overflow-visible;
+  }
+
+  .cn-slide-to-confirm-spinner-track {
+    @apply text-foreground/15;
+  }
+
+  .cn-slide-to-confirm-spinner-arc {
+    @apply text-foreground;
+  }
+
+  /* Done, a check in the success colour pops in on the pop spring. */
+  .cn-slide-to-confirm-check {
+    @apply overflow-visible;
+  }
+
+  .cn-slide-to-confirm-check-text {
+    @apply text-success-text;
+  }

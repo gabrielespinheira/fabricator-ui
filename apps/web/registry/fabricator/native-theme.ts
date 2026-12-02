@@ -15,7 +15,6 @@ import {
 import {
   DEFAULT_LOOK,
   parseLook,
-  PILL_RADIUS,
   type FabricatorLook,
 } from "@/registry/fabricator/look"
 import {
@@ -24,6 +23,7 @@ import {
   MOTION_SPEED_NAMES,
   MOTION_SPEEDS,
 } from "@/registry/fabricator/motion"
+import { getNativeRadii, SHAPE_ROOT_RADIUS } from "@/registry/fabricator/radius"
 import {
   MUTED_FOREGROUND_STEP,
   oklchToHex,
@@ -44,6 +44,16 @@ export const APP_SHELL_FRAME_BLACK = { light: 0.04, dark: 0.22 }
 export const APP_SHELL_FRAME_MUTED_BLACK = { light: 0.1, dark: 0 }
 export const APP_SHELL_CARD_SHADOW_DARK =
   "inset 0 0 0 1px var(--dm-ring-high),0 1px 2px oklch(0 0 0/0.24)"
+
+// getNativeRadii's camelCase keys as the web's variable names.
+const RADIUS_VAR_NAMES: Record<string, string> = {
+  cardSmall: "card-sm",
+  cardInner: "card-inner",
+}
+
+function toRadiusVarName(role: string) {
+  return RADIUS_VAR_NAMES[role] ?? role
+}
 
 /** Multiples of --radius, as in app/globals.css. */
 export const RADIUS_SCALE = { sm: 0.6, md: 0.8, lg: 1, xl: 1.4, "2xl": 1.8 }
@@ -138,9 +148,7 @@ function getBezier(easing: string) {
 }
 
 function getRadiusScale(look: FabricatorLook) {
-  const radius =
-    look.radius === "pill" ? PILL_RADIUS : FABRICATOR_PALETTE.light.radius
-  const base = Number.parseFloat(radius) * REM
+  const base = Number.parseFloat(SHAPE_ROOT_RADIUS[look.radius]) * REM
   return {
     sm: base * RADIUS_SCALE.sm,
     md: base * RADIUS_SCALE.md,
@@ -228,7 +236,12 @@ export function getNativeTheme(mode: NativeMode, look: FabricatorLook) {
     isDark: mode === "dark",
     colors: getColors(mode, look),
     shadows: getShadows(mode),
-    radius: getRadiusScale(look),
+    // shadcn's scale for a project's own classes, and the corner roles the
+    // components use (radius.ts).
+    radius: {
+      ...getRadiusScale(look),
+      ...getNativeRadii(look.radius, density),
+    },
     space: density.space,
     text: density.text,
     icon: density.icon,
@@ -268,7 +281,8 @@ function getMotionVariables(motion: FabricatorLook["motion"]): NativeVariables {
     ),
     "--motion-scale": isOff ? 0 : 1,
     // Uniwind's compiler can't hold a cubic-bezier() in a variable, so the
-    // theme names the speed and lib/motion reads its curves from motion.ts.
+    // theme names the speed and lib/motion reads its curves and springs from
+    // motion.ts.
     "--motion-speed": MOTION_SPEED_NAMES.indexOf(
       isOff ? DEFAULT_MOTION_SPEED : motion
     ),
@@ -278,6 +292,7 @@ function getMotionVariables(motion: FabricatorLook["motion"]): NativeVariables {
     "--motion-dialog-scale": speed.scales.dialog,
     "--motion-tooltip-travel": speed.travel.tooltip,
     "--motion-popup-travel": speed.travel.popup,
+    "--motion-stagger": isOff ? 0 : speed.stagger,
   }
 }
 
@@ -404,13 +419,21 @@ export function getNativeCssVariables(
     "--radius-lg": radius.lg,
     "--radius-xl": radius.xl,
     "--radius-2xl": radius["2xl"],
+    ...Object.fromEntries(
+      Object.entries(getNativeRadii(look.radius, DENSITIES[look.density])).map(
+        ([role, value]) => [`--radius-${toRadiusVarName(role)}`, value]
+      )
+    ),
+    // iOS draws continuous (squircle) corners; Android ignores it.
+    "--corner-curve": look.radius === "squircle" ? "continuous" : "circular",
     ...getDensityVariables(DENSITIES[look.density]),
     ...getMotionVariables(look.motion),
   }
 }
 
 // Written with a unit in the stylesheet; Uniwind reads a bare number as one.
-const PIXEL_TOKEN = /^--(radius|density-|motion-.*-travel)/
+// Icon strokes are grid units, so they stay bare.
+const PIXEL_TOKEN = /^--(radius|density-(?!icon-stroke-)|motion-.*-travel)/
 
 function toCssBlock(variables: NativeVariables, indent: string): string {
   return Object.entries(variables)
@@ -481,6 +504,9 @@ export function toNativeStylesheet(
     "/* Fabricator UI's tokens for React Native. Generated; change the look with `fabricator-ui init` or at runtime with applyLook. */",
     `@layer theme {\n  :root {\n${mode("light")}\n${mode("dark")}\n  }\n}`,
     `@theme inline {\n${toCssBlock(getThemeMapping(), "  ")}\n}`,
+    // Corners take the look's curve: continuous (squircle) on iOS for
+    // Squircle, circular otherwise; Android draws circular (radius.ts).
+    "@utility corner-curve {\n  border-curve: var(--corner-curve);\n}",
     "",
   ].join("\n\n")
 }

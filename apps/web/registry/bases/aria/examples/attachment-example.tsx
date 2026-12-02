@@ -320,7 +320,7 @@ function AttachmentContentOnly() {
               render={(props) => (
                 <a
                   {...props}
-                  href="https://fabricator-ui.vercel.app"
+                  href="https://fabricator.sharphaw.com"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Open Fabricator UI"
@@ -375,14 +375,14 @@ function AttachmentContentOnly() {
             <AttachmentContent>
               <AttachmentTitle>Compound components in React</AttachmentTitle>
               <AttachmentDescription>
-                fabricator-ui.vercel.app/docs
+                fabricator.sharphaw.com/docs
               </AttachmentDescription>
             </AttachmentContent>
             <AttachmentTrigger
               render={(props) => (
                 <a
                   {...props}
-                  href="https://fabricator-ui.vercel.app/docs"
+                  href="https://fabricator.sharphaw.com/docs"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Open Compound components in React"

@@ -34,6 +34,28 @@ describe("the defaults", () => {
 })
 
 describe("buildSetupCommand", () => {
+  it("shares package mode and omits settings that require copied source", () => {
+    const selected = setup({
+      distribution: "package",
+      project: "existing",
+      components: "all",
+      base: "radix",
+      iconLibrary: "lucide",
+      spinner: "ripple",
+    })
+    expect(parseSetupParams(setupToParams(selected)).distribution).toBe(
+      "package"
+    )
+    expect(buildSetupCommand(selected, "npm")).toBe(
+      "npx fabricator-ui@latest init --distribution package --yes"
+    )
+    expect(toProjectSetup(selected)).toMatchObject({
+      base: "base",
+      appShell: false,
+      sound: false,
+      components: "starter",
+    })
+  })
   it("is one command for the default project", () => {
     expect(buildSetupCommand(DEFAULT_SETUP, "npm")).toBe(
       "npx fabricator-ui@latest create fabricator-ui --yes"
@@ -121,6 +143,27 @@ describe("the apps in the command", () => {
     )
   })
 
+  it("round-trips a standalone Tauri host without an Expo flag or website", () => {
+    const mobile = setup({
+      framework: "vite",
+      web: false,
+      mobile: true,
+      mobileRuntime: "tauri",
+    })
+    expect(parseSetupParams(setupToParams(mobile))).toMatchObject({
+      framework: "vite",
+      web: false,
+      mobile: true,
+      mobileRuntime: "tauri",
+    })
+    expect(buildSetupCommand(mobile, "npm")).toBe(
+      "npx fabricator-ui@latest create fabricator-ui -t vite --no-web --mobile-runtime tauri --yes"
+    )
+    expect(
+      parseSetupParams(new URLSearchParams("mobile=true")).mobileRuntime
+    ).toBe("expo")
+  })
+
   it("writes a lone desktop app without a website", () => {
     expect(
       buildSetupCommand(setup({ web: false, desktop: "tauri" }), "npm")
@@ -165,6 +208,7 @@ describe("getSetupPlan", () => {
       "configure-workspace",
       "install",
       "mount",
+      "write-project-docs",
       "first-commit",
     ])
   })
@@ -235,10 +279,12 @@ describe("setup params", () => {
   it("reads back what it writes", () => {
     const written: Setup = {
       project: "monorepo",
+      distribution: "source",
       framework: "astro",
       name: "studio-site",
       web: false,
       mobile: true,
+      mobileRuntime: "expo",
       desktop: "tauri",
       tooling: "biome",
       runner: "vite-plus",
@@ -259,6 +305,15 @@ describe("setup params", () => {
       },
     }
     expect(parseSetupParams(setupToParams(written))).toEqual(written)
+  })
+
+  it("writes sounds off as the sound param links have always used", () => {
+    expect(setupToParams(setup({ sound: false })).toString()).toBe(
+      "sound=false"
+    )
+    expect(parseSetupParams(new URLSearchParams("sound=false")).sound).toBe(
+      false
+    )
   })
 
   it("ignores values it doesn't know", () => {

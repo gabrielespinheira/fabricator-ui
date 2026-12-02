@@ -26,9 +26,15 @@ type Rule = [RegExp, string]
 
 // Sample identity used in demos. Safe in any file, including docs.
 export const DEMO_RULES: Rule[] = [
-  [/https:\/\/github\.com\/shadcn\.png/g, "https://github.com/gabrielespinheira.png"],
+  [
+    /https:\/\/github\.com\/shadcn\.png/g,
+    "https://github.com/gabrielespinheira.png",
+  ],
   [/\/avatars\/shadcn\.jpg/g, "https://github.com/gabrielespinheira.png"],
-  [/https:\/\/avatar\.vercel\.sh\/shadcn/g, "https://avatar.vercel.sh/fabricator"],
+  [
+    /https:\/\/avatar\.vercel\.sh\/shadcn/g,
+    "https://avatar.vercel.sh/fabricator",
+  ],
   [/shadcn@(?:vercel|example)\.com/g, "gabriel@example.com"],
   [/https:\/\/x\.com\/shadcn\b/g, "https://github.com/gabrielespinheira"],
   [/@shadcn(?![\w/-])/g, "@gabrielespinheira"],
@@ -45,12 +51,24 @@ export const DEMO_RULES: Rule[] = [
 // Links and product names in demo code. Not applied to docs content, which
 // links to upstream docs on purpose (e.g. the @shadcn/react package docs).
 export const CODE_RULES: Rule[] = [
-  [/git@github\.com:shadcn-ui\/ui\.git/g, "git@github.com:gabrielespinheira/fabricator-ui.git"],
-  [/https:\/\/github\.com\/shadcn-ui\/ui\.git/g, "https://github.com/gabrielespinheira/fabricator-ui.git"],
-  [/gh repo clone shadcn-ui\/ui\b/g, "gh repo clone gabrielespinheira/fabricator-ui"],
-  [/https:\/\/ui\.shadcn\.com\/code\/apps\/v4\//g, "https://fabricator-ui.vercel.app/code/apps/web/"],
-  [/https:\/\/ui\.shadcn\.com(?!\/schema)/g, "https://fabricator-ui.vercel.app"],
-  [/\bui\.shadcn\.com\/docs\b/g, "fabricator-ui.vercel.app/docs"],
+  [
+    /git@github\.com:shadcn-ui\/ui\.git/g,
+    "git@github.com:gabrielespinheira/fabricator-ui.git",
+  ],
+  [
+    /https:\/\/github\.com\/shadcn-ui\/ui\.git/g,
+    "https://github.com/gabrielespinheira/fabricator-ui.git",
+  ],
+  [
+    /gh repo clone shadcn-ui\/ui\b/g,
+    "gh repo clone gabrielespinheira/fabricator-ui",
+  ],
+  [
+    /https:\/\/ui\.shadcn\.com\/code\/apps\/v4\//g,
+    "https://fabricator.sharphaw.com/code/apps/web/",
+  ],
+  [/https:\/\/ui\.shadcn\.com(?!\/schema)/g, "https://fabricator.sharphaw.com"],
+  [/\bui\.shadcn\.com\/docs\b/g, "fabricator.sharphaw.com/docs"],
   [/(title|name): "shadcn\/ui"/g, '$1: "Fabricator UI"'],
   [/>shadcn\/ui</g, ">Fabricator UI<"],
   [/^(\s*)shadcn\/ui$/gm, "$1Fabricator UI"],
@@ -61,13 +79,20 @@ export const CODE_RULES: Rule[] = [
 const AVATAR_PART_CLASS_NAME =
   /<(Avatar|AvatarImage|AvatarGroup)\b([^>]*?)(\s+)className="([^"]*)"/g
 const AVATAR_CHILD_GRAYSCALE = / \*:data-\[slot=avatar\]:grayscale\b/g
-const AVATAR_WRAPPER_GRAYSCALE = /(<div className="[^"]*?) grayscale(">\s*<Avatar\b)/g
+const AVATAR_WRAPPER_GRAYSCALE =
+  /(<div className="[^"]*?) grayscale(">\s*<Avatar\b)/g
 
 function removeAvatarGrayscale(source: string) {
   return source
     .replace(
       AVATAR_PART_CLASS_NAME,
-      (match, tag: string, attributes: string, space: string, classes: string) => {
+      (
+        match,
+        tag: string,
+        attributes: string,
+        space: string,
+        classes: string
+      ) => {
         const tokens = classes.split(/\s+/)
         const kept = tokens.filter((token) => token !== "grayscale")
         if (kept.length === tokens.length) return match

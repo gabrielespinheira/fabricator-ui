@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/icons-core",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -10,7 +10,7 @@
   },
   "scripts": {
     "lint": "bun ./scripts/check.ts",
-    "sync": "bun ./scripts/sync-lucide.ts",
+    "compare": "bun ./scripts/compare-lucide.ts",
     "brands": "bun ./scripts/import-brands.ts",
     "check:icons": "bun ./scripts/check.ts",
     "sheet": "bun ./scripts/sheet.ts",
@@ -26,11 +26,11 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@iconify-json/logos": "1.2.20",
+    "@iconify-json/logos": "1.2.21",
     "@resvg/resvg-js": "2.6.2",
     "@types/node": "^20.19.0",
-    "simple-icons": "16.38.0",
+    "simple-icons": "16.38.1",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.0"
+    "vitest": "5.1.2"
   }
 }

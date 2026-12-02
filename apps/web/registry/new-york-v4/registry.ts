@@ -43,7 +43,7 @@ const NEW_YORK_V4_STYLE = {
 
 export const registry = {
   name: "Fabricator UI",
-  homepage: "https://fabricator-ui.vercel.app",
+  homepage: "https://fabricator.sharphaw.com",
   items: z.array(registryItemSchema).parse(
     [
       {

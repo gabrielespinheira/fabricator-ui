@@ -22,11 +22,11 @@ See the <Link href="/docs/cli">CLI section</Link> for more information.
 
 ## $schema
 
-The JSON Schema for `components.json` is hosted at [https://fabricator-ui.vercel.app/schema.json](https://fabricator-ui.vercel.app/schema.json).
+The JSON Schema for `components.json` is hosted at [https://fabricator.sharphaw.com/schema.json](https://fabricator.sharphaw.com/schema.json).
 
 ```json title="components.json"
 {
-  "$schema": "https://fabricator-ui.vercel.app/schema.json"
+  "$schema": "https://fabricator.sharphaw.com/schema.json"
 }
 ```
 
@@ -298,7 +298,7 @@ Configure the registries the CLI can install from. Each key is a namespace, and 
 ```json title="components.json"
 {
   "registries": {
-    "@fabricator": "https://fabricator-ui.vercel.app/r/fabricator/{style}/{name}.json"
+    "@fabricator": "https://fabricator.sharphaw.com/r/fabricator/{style}/{name}.json"
   }
 }
 ```
@@ -318,7 +318,7 @@ You can configure any number of registries next to `@fabricator`:
 ```json title="components.json"
 {
   "registries": {
-    "@fabricator": "https://fabricator-ui.vercel.app/r/fabricator/{style}/{name}.json",
+    "@fabricator": "https://fabricator.sharphaw.com/r/fabricator/{style}/{name}.json",
     "@acme": "https://registry.acme.com/{name}.json",
     "@internal": "https://internal.company.com/{name}.json"
   }

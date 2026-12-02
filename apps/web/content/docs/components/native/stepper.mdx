@@ -1,0 +1,160 @@
+---
+title: Stepper
+description: The steps of a flow and where the person is in it.
+base: native
+component: true
+---
+
+## Installation
+
+```bash
+npx fabricator-ui@latest add stepper
+```
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  Stepper,
+  StepperContent,
+  StepperDescription,
+  StepperIndicator,
+  StepperItem,
+  StepperSeparator,
+  StepperTitle,
+} from "@/components/ui/stepper"
+```
+
+```tsx
+<View className="gap-6 self-stretch">
+  <CheckoutStepper value={step} />
+  <View className="flex-row justify-end gap-2">
+    <Button
+      variant="outline"
+      disabled={step === 1}
+      onPress={() => setStep((value) => value - 1)}
+    >
+      Back
+    </Button>
+    <Button
+      disabled={step > STEPS.length}
+      onPress={() => setStep((value) => value + 1)}
+    >
+      {step === STEPS.length ? "Place order" : "Next"}
+    </Button>
+  </View>
+</View>
+```
+
+## Composition
+
+- `Stepper`
+- `StepperContent`
+- `StepperDescription`
+- `StepperIndicator`
+- `StepperItem`
+- `StepperSeparator`
+- `StepperTitle`
+
+## Examples
+
+```tsx showLineNumbers title="stepper-example.tsx"
+import * as React from "react"
+import { View } from "react-native"
+
+import { Button } from "@/components/ui/button"
+import {
+  Stepper,
+  StepperContent,
+  StepperDescription,
+  StepperIndicator,
+  StepperItem,
+  StepperSeparator,
+  StepperTitle,
+} from "@/components/ui/stepper"
+
+const STEPS = [
+  { title: "Cart", description: "3 items" },
+  { title: "Shipping", description: "Address and speed" },
+  { title: "Payment", description: "Card or invoice" },
+  { title: "Review", description: "Place the order" },
+]
+
+function CheckoutStepper({ value }: { value: number }) {
+  return (
+    <Stepper value={value}>
+      {STEPS.map((item, index) => (
+        <StepperItem key={item.title} step={index + 1}>
+          <StepperIndicator />
+          <StepperContent>
+            <StepperTitle>{item.title}</StepperTitle>
+            <StepperDescription>{item.description}</StepperDescription>
+          </StepperContent>
+          {index < STEPS.length - 1 ? <StepperSeparator /> : null}
+        </StepperItem>
+      ))}
+    </Stepper>
+  )
+}
+
+function StepperExample() {
+  const [step, setStep] = React.useState(2)
+  return (
+    <ExampleWrapper>
+      <Example title="Checkout">
+        <View className="gap-6 self-stretch">
+          <CheckoutStepper value={step} />
+          <View className="flex-row justify-end gap-2">
+            <Button
+              variant="outline"
+              disabled={step === 1}
+              onPress={() => setStep((value) => value - 1)}
+            >
+              Back
+            </Button>
+            <Button
+              disabled={step > STEPS.length}
+              onPress={() => setStep((value) => value + 1)}
+            >
+              {step === STEPS.length ? "Place order" : "Next"}
+            </Button>
+          </View>
+        </View>
+      </Example>
+      <Example title="Starting out">
+        <CheckoutStepper value={1} />
+      </Example>
+      <Example title="Every step done">
+        <CheckoutStepper value={STEPS.length + 1} />
+      </Example>
+      <Example title="Numbers only">
+        <Stepper value={3}>
+          {[1, 2, 3, 4, 5].map((step) => (
+            <StepperItem key={step} step={step}>
+              <StepperIndicator />
+              {step < 5 ? <StepperSeparator /> : null}
+            </StepperItem>
+          ))}
+        </Stepper>
+      </Example>
+    </ExampleWrapper>
+  )
+}
+
+export { StepperExample }
+```
+
+## API reference
+
+
+
+Props it adds to what it wraps: `step`.
+
+## Differences from web
+
+**Same.** It measures its own width where the website asks its container: under 576pt the current step keeps its words and takes two parts of the row to the others' one, where the website gives it its own width. The ring snaps between states; the fill, the pop and the check's draw are animated.
+
+## Accessibility
+
+Parts set `role="list"`, `role="listitem"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

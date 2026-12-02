@@ -9,6 +9,11 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import * as Clipboard from "expo-clipboard"
 import { AccessibilityInfo, Platform, ScrollView, View } from "react-native"
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated"
 
 import {
   getCodeLanguage,
@@ -21,6 +26,7 @@ import {
   type SyntaxToken,
   type SyntaxTokenKind,
 } from "@/registry/fabricator/shared/lib/syntax-highlight-model"
+import { useMotion, useMotionSprings } from "@/registry/native/lib/motion"
 import { Button } from "@/registry/native/ui/button"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
@@ -198,6 +204,28 @@ type SyntaxHighlightCopyProps = Omit<
   onCopied?: (value: string) => void
 }
 
+// The icon turns in from a quarter turn back and pops to size on the pop
+// spring, as on the website; its parent keys it, so each swap plays again.
+// Reduce Motion and motion off show it at once.
+function CopyIconSwap({ children }: { children: React.ReactNode }) {
+  const motion = useMotion("feedback")
+  const { springs } = useMotionSprings()
+  const shouldAnimate = !motion.isReduced && springs !== null
+  const progress = useSharedValue(shouldAnimate ? 0 : 1)
+  React.useEffect(() => {
+    if (!shouldAnimate || !springs) return
+    progress.value = withSpring(1, { ...springs.pop, mass: 1 })
+  }, [progress, shouldAnimate, springs])
+  const style = useAnimatedStyle(() => ({
+    opacity: Math.min(progress.value, 1),
+    transform: [
+      { scale: 0.75 + 0.25 * progress.value },
+      { rotate: `${(progress.value - 1) * 30}deg` },
+    ],
+  }))
+  return <Animated.View style={style}>{children}</Animated.View>
+}
+
 function SyntaxHighlightCopy({
   value,
   onCopied,
@@ -240,7 +268,9 @@ function SyntaxHighlightCopy({
         className={isCopied ? copiedIconClassName() : copyIconClassName()}
         eases
       >
-        {isCopied ? <CheckIcon /> : <CopyIcon />}
+        <CopyIconSwap key={isCopied ? "copied" : "copy"}>
+          {isCopied ? <CheckIcon /> : <CopyIcon />}
+        </CopyIconSwap>
       </TextStyle>
     </Button>
   )
@@ -322,67 +352,77 @@ function SyntaxHighlightContent({
   ...props
 }: SyntaxHighlightContentProps) {
   const { lines } = useSyntaxHighlight()
-  const highlighted = getLineNumbers(highlightLines)
-  const inserted = getLineNumbers(insertedLines)
-  const deleted = getLineNumbers(deletedLines)
-  const digits = String(startLine + lines.length - 1).length
+  const rows = React.useMemo(() => {
+    const highlighted = getLineNumbers(highlightLines)
+    const inserted = getLineNumbers(insertedLines)
+    const deleted = getLineNumbers(deletedLines)
+    const digits = String(startLine + lines.length - 1).length
 
-  const rows = (
-    <View
-      data-slot="syntax-highlight-code"
-      className="cn-syntax-highlight-code grow"
-    >
-      {lines.map((line, index) => {
-        const number = startLine + index
-        const isHighlighted = highlighted.has(number)
-        const diff =
-          line.diff ??
-          (inserted.has(number)
-            ? "inserted"
-            : deleted.has(number)
-              ? "deleted"
-              : undefined)
-        return (
-          <View
-            key={index}
-            data-slot="syntax-highlight-line"
-            data-highlighted={isHighlighted}
-            data-diff={diff}
-            className="cn-syntax-highlight-line flex-row"
-          >
-            {showLineNumbers ? (
-              <Text
-                data-slot="syntax-highlight-line-number"
-                data-highlighted={isHighlighted}
-                data-diff={diff}
-                aria-hidden
-                importantForAccessibility="no"
-                selectable={false}
-                style={ANDROID_MONO}
-                className="cn-syntax-highlight-line-number shrink-0"
-              >
-                {/* Padded to the last number's width: every digit and space
-                    is as wide as the next in a mono font. */}
-                {String(number).padStart(digits, " ")}
-              </Text>
-            ) : null}
-            <Text
-              data-slot="syntax-highlight-line-content"
-              selectable
-              numberOfLines={wrap ? undefined : 1}
-              style={ANDROID_MONO}
-              className={cn(
-                "cn-syntax-highlight-line-content",
-                wrap ? "min-w-0 flex-1" : "shrink-0"
-              )}
+    return (
+      <View
+        data-slot="syntax-highlight-code"
+        className="cn-syntax-highlight-code grow"
+      >
+        {lines.map((line, index) => {
+          const number = startLine + index
+          const isHighlighted = highlighted.has(number)
+          const diff =
+            line.diff ??
+            (inserted.has(number)
+              ? "inserted"
+              : deleted.has(number)
+                ? "deleted"
+                : undefined)
+          return (
+            <View
+              key={index}
+              data-slot="syntax-highlight-line"
+              data-highlighted={isHighlighted}
+              data-diff={diff}
+              className="cn-syntax-highlight-line flex-row"
             >
-              {line.tokens.length > 0 ? line.tokens.map(renderToken) : " "}
-            </Text>
-          </View>
-        )
-      })}
-    </View>
-  )
+              {showLineNumbers ? (
+                <Text
+                  data-slot="syntax-highlight-line-number"
+                  data-highlighted={isHighlighted}
+                  data-diff={diff}
+                  aria-hidden
+                  importantForAccessibility="no"
+                  selectable={false}
+                  style={ANDROID_MONO}
+                  className="cn-syntax-highlight-line-number shrink-0"
+                >
+                  {/* Padded to the last number's width: every digit and space
+                    is as wide as the next in a mono font. */}
+                  {String(number).padStart(digits, " ")}
+                </Text>
+              ) : null}
+              <Text
+                data-slot="syntax-highlight-line-content"
+                selectable
+                numberOfLines={wrap ? undefined : 1}
+                style={ANDROID_MONO}
+                className={cn(
+                  "cn-syntax-highlight-line-content",
+                  wrap ? "min-w-0 flex-1" : "shrink-0"
+                )}
+              >
+                {line.tokens.length > 0 ? line.tokens.map(renderToken) : " "}
+              </Text>
+            </View>
+          )
+        })}
+      </View>
+    )
+  }, [
+    lines,
+    showLineNumbers,
+    startLine,
+    highlightLines,
+    insertedLines,
+    deletedLines,
+    wrap,
+  ])
 
   return (
     <TextStyle className="cn-syntax-highlight-content-text">

@@ -3,8 +3,8 @@
 // The setup page (/create) writes them into the init URL, and /init turns
 // them into the payload's cssVars. Values are `<hue>_<chroma>` for colours
 // (no characters that need encoding, so the URL in a command stays readable),
-// `shape=pill`, `motion=<speed>` and `density=<compact|spacious>`. Only values
-// that differ from the defaults are written.
+// `shape=squircle|pill`, `motion=<speed>`, `density=<compact|spacious>` and
+// `loader=blueprint`. Only values that differ from the defaults are written.
 
 import {
   COLOR_ROLES,
@@ -24,11 +24,24 @@ import {
 } from "@/registry/fabricator/density"
 import { SURFACE_PALETTE_LINKS } from "@/registry/fabricator/foundation-tokens"
 import {
+  DEFAULT_LOADER,
+  LOADER_NAMES,
+  LOADERS,
+  type LoaderName,
+} from "@/registry/fabricator/loader"
+import {
   DEFAULT_MOTION_SPEED,
   MOTION_SPEED_NAMES,
   MOTION_SPEEDS,
   toMotionVars,
 } from "@/registry/fabricator/motion"
+import {
+  DEFAULT_RADIUS_SHAPE,
+  RADIUS_SHAPES,
+  SHAPE_ROOT_RADIUS,
+  toChangedShapeVars,
+  type RadiusShape,
+} from "@/registry/fabricator/radius"
 import {
   isNeutralTint,
   NEUTRAL_TINT,
@@ -37,8 +50,8 @@ import {
   type SurfaceTint,
 } from "@/registry/fabricator/surface-tint"
 
-export const LOOK_SHAPES = ["rounded", "pill"] as const
-export type LookShape = (typeof LOOK_SHAPES)[number]
+export const LOOK_SHAPES = RADIUS_SHAPES
+export type LookShape = RadiusShape
 
 export const LOOK_MOTIONS = [...MOTION_SPEED_NAMES, "off"] as const
 export type LookMotion = (typeof LOOK_MOTIONS)[number]
@@ -49,14 +62,16 @@ export type FabricatorLook = {
   radius: LookShape
   motion: LookMotion
   density: DensityName
+  loader: LoaderName
 }
 
 export const DEFAULT_LOOK: FabricatorLook = {
   surface: NEUTRAL_TINT,
   colors: ROLE_DEFAULTS,
-  radius: "rounded",
+  radius: DEFAULT_RADIUS_SHAPE,
   motion: DEFAULT_MOTION_SPEED,
   density: DEFAULT_DENSITY,
+  loader: DEFAULT_LOADER,
 }
 
 /** Every param the look reads and writes. */
@@ -66,10 +81,8 @@ export const LOOK_PARAM_NAMES = [
   "shape",
   "motion",
   "density",
+  "loader",
 ] as const
-
-/** The radius Pill sets (the website's Pill setting uses the same value). */
-export const PILL_RADIUS = "1.25rem"
 
 // The roles whose shadcn tokens (primary, secondary, destructive) the
 // Fabricator palette writes as literals; changing one relinks them.
@@ -109,6 +122,7 @@ export function lookToSearchParams(look: FabricatorLook) {
   if (look.density !== DEFAULT_LOOK.density) {
     params.set("density", look.density)
   }
+  if (look.loader !== DEFAULT_LOOK.loader) params.set("loader", look.loader)
   return params
 }
 
@@ -170,9 +184,17 @@ export function parseLook(searchParams: URLSearchParams): ParseResult {
     }
   }
 
+  const loader = searchParams.get("loader") ?? DEFAULT_LOOK.loader
+  if (!isOneOf(LOADER_NAMES, loader)) {
+    return {
+      success: false,
+      error: `Invalid "loader": ${loader}. Use one of: ${LOADER_NAMES.join(", ")}.`,
+    }
+  }
+
   return {
     success: true,
-    look: { surface, colors, radius: shape, motion, density },
+    look: { surface, colors, radius: shape, motion, density, loader },
   }
 }
 
@@ -207,7 +229,11 @@ export function lookCssVars(look: FabricatorLook) {
     Object.assign(dark, ROLE_PALETTE_LINKS.dark)
   }
 
-  if (look.radius === "pill") light.radius = PILL_RADIUS
+  if (look.radius !== DEFAULT_RADIUS_SHAPE) {
+    Object.assign(light, toChangedShapeVars(look.radius), {
+      radius: SHAPE_ROOT_RADIUS[look.radius],
+    })
+  }
 
   if (look.motion === "off") {
     light["motion-scale"] = "0"
@@ -220,6 +246,9 @@ export function lookCssVars(look: FabricatorLook) {
   if (look.density !== DEFAULT_DENSITY) {
     Object.assign(light, toDensityVars(DENSITIES[look.density]))
   }
+
+  // Likewise the loader: data-loader still switches any part of the page.
+  if (look.loader !== DEFAULT_LOADER) Object.assign(light, LOADERS[look.loader])
 
   return { light, dark }
 }

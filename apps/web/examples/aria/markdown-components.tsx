@@ -1,6 +1,6 @@
 import { Markdown } from "@/styles/aria-fabricator/ui/markdown"
 
-const text = `Links can go through your router: open [Settings](/settings) or the [docs](https://fabricator-ui.vercel.app).`
+const text = `Links can go through your router: open [Settings](/settings) or the [docs](https://fabricator.sharphaw.com).`
 
 function AppLink({ href = "", ...props }: React.ComponentProps<"a">) {
   const isExternal = href.startsWith("http")

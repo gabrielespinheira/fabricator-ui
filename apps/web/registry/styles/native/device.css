@@ -1,0 +1,213 @@
+/* MARK: Device */
+
+  /* As on the website: the device takes its width and, for a handheld, the
+     real device's shape. React Native has no container units, so the
+     device measures its width and sizes its parts from device-model. */
+  .cn-device {
+    @apply w-full;
+  }
+
+  /* The windows take the width they are given and their content's height. */
+  .cn-device-variant-safari {
+    @apply min-w-0;
+  }
+
+  .cn-device-variant-chrome {
+    @apply min-w-0;
+  }
+
+  .cn-device-variant-windows {
+    @apply min-w-0;
+  }
+
+  /* Phones 20rem wide at most, the tablet 44rem; set a width or max-width
+     to resize one. */
+  .cn-device-variant-iphone {
+    @apply max-w-80;
+  }
+
+  .cn-device-variant-ipad {
+    @apply max-w-176;
+  }
+
+  .cn-device-variant-android {
+    @apply max-w-80;
+  }
+
+  /* The frame. Windows are a raised surface with the system's own corner,
+     set in source from the chrome's scale (macOS 10px, Windows 11 8px). A handheld's
+     body is its metal band, a lighter edge so a dark phone still reads on a
+     dark screen, with the black bezel inside it (cn-device-bezel). The
+     finishes picture the real devices, so they keep their own colours in
+     both themes. */
+  .cn-device-body {
+    @apply data-[variant=safari]:bg-surface-3 data-[variant=safari]:shadow-surface-5 data-[variant=chrome]:bg-surface-3 data-[variant=chrome]:shadow-surface-5 data-[variant=windows]:bg-surface-3 data-[variant=windows]:shadow-surface-5 data-[variant=iphone]:bg-[#5b5b60] data-[variant=iphone]:shadow-surface-4 data-[variant=ipad]:bg-[#55565a] data-[variant=ipad]:shadow-surface-4 data-[variant=android]:bg-[#4b4d51] data-[variant=android]:shadow-surface-4;
+  }
+
+  .cn-device-bezel {
+    @apply bg-black;
+  }
+
+  /* What's shown sits on the page's colour. */
+  .cn-device-screen {
+    @apply bg-background;
+  }
+
+  /* MARK: Device hardware */
+
+  /* Buttons stand out from the body's edge by their depth and tuck under it,
+     a metal a step lighter than the band. */
+  .cn-device-button {
+    @apply rounded-full bg-[#6b6b70];
+  }
+
+  /* Centred across the top: iPhone's Dynamic Island and the iPad's lens in
+     the bezel, black glass. Android's punch hole sits on the status bar's
+     middle line, a black ring around a dark blue lens with a hairline of
+     light around the cut. */
+  .cn-device-camera {
+    @apply bg-black data-[shape=dot]:bg-[#0b0c10] data-[shape=hole]:border data-[shape=hole]:border-white/10;
+  }
+
+  .cn-device-camera-lens {
+    @apply bg-[#1a2232];
+  }
+
+  /* The clock in the text colour, semibold on Apple's devices and medium on
+     Android's, with figures that don't shift. */
+  .cn-device-status-bar {
+    @apply bg-transparent;
+  }
+
+  .cn-device-status-time {
+    @apply font-semibold text-foreground tabular-nums data-[variant=android]:font-medium;
+  }
+
+  .cn-device-status-icons {
+    @apply bg-transparent;
+  }
+
+  /* The signal, Wi-Fi and battery glyphs, and Windows' caption glyphs, in
+     the text colour. */
+  .cn-device-status-glyph {
+    @apply text-foreground;
+  }
+
+  /* The home indicator: a capsule at the foot of the screen in the text
+     colour, as iOS and Android's gesture bar draw it. */
+  .cn-device-home-indicator {
+    @apply bg-foreground/85;
+  }
+
+  /* MARK: Device toolbars */
+
+  .cn-device-traffic-lights {
+    @apply bg-transparent;
+  }
+
+  /* macOS's close, minimise and zoom, in their own red, yellow and green in
+     both themes, as they picture the system's controls. */
+  .cn-device-traffic-light {
+    @apply border-[0.5px] border-black/10 data-[light=close]:bg-[#ff5f57] data-[light=minimize]:bg-[#febc2e] data-[light=zoom]:bg-[#28c840];
+  }
+
+  /* Safari's row is set off the page by a faint wash; Chrome's second row
+     is the window's surface with a hairline under it. */
+  .cn-device-toolbar {
+    @apply data-[variant=safari]:bg-hover data-[variant=chrome]:border-b data-[variant=chrome]:border-border/60;
+  }
+
+  /* Icons rest muted. */
+  .cn-device-toolbar-text {
+    @apply text-muted-foreground;
+  }
+
+  .cn-device-toolbar-start {
+    @apply bg-transparent;
+  }
+
+  .cn-device-toolbar-actions {
+    @apply bg-transparent;
+  }
+
+  /* Safari's address field sits back on the page's colour with the address
+     centred; Chrome's omnibox is a capsule on a wash with it at the start. */
+  .cn-device-address {
+    @apply data-[variant=safari]:rounded-(--radius-control) data-[variant=safari]:bg-background data-[variant=safari]:corner-curve data-[variant=chrome]:rounded-full data-[variant=chrome]:bg-active;
+  }
+
+  /* The host in the text colour, the rest of the address muted. */
+  .cn-device-address-text {
+    @apply text-muted-foreground data-[variant=safari]:text-center data-[variant=chrome]:text-foreground/80;
+  }
+
+  .cn-device-address-host {
+    @apply text-foreground;
+  }
+
+  /* MARK: Device tabs */
+
+  /* Chrome's tab strip is a step darker than the toolbar in both themes;
+     the open tab is the toolbar's colour. React Native draws no concave
+     feet beside it. */
+  .cn-device-tab-strip {
+    @apply bg-active dark:bg-background;
+  }
+
+  /* Chrome's open tab is the toolbar's colour; Safari's a lifted card on the
+     page's colour. The others are clear and light up while pressed. Titles
+     are muted until their tab is open. */
+  .cn-device-tab {
+    @apply bg-transparent active:bg-hover data-[variant=chrome]:data-[state=active]:bg-surface-3 data-[variant=safari]:data-[state=active]:bg-background data-[variant=safari]:data-[state=active]:shadow-surface-2;
+  }
+
+  .cn-device-tab-text {
+    @apply text-foreground/80 data-[state=active]:text-foreground;
+  }
+
+  /* Safari's tab bar, on the toolbar's wash. */
+  .cn-device-tab-bar {
+    @apply bg-hover;
+  }
+
+  .cn-device-tabs {
+    @apply bg-transparent;
+  }
+
+  .cn-device-tab-icon {
+    @apply bg-transparent;
+  }
+
+  /* An open tab's page fills the screen. */
+  .cn-device-panel {
+    @apply w-full;
+  }
+
+  .cn-device-tab-new {
+    @apply bg-transparent;
+  }
+
+  /* The profile picture's place: a circle tinted with the primary colour. */
+  .cn-device-profile {
+    @apply border border-primary/30 bg-primary/20;
+  }
+
+  /* MARK: Device title bar */
+
+  /* Windows 11's title bar: the app's icon in the primary colour and its
+     title in the text colour. */
+  .cn-device-title-bar {
+    @apply bg-transparent;
+  }
+
+  .cn-device-title-bar-icon {
+    @apply text-primary;
+  }
+
+  .cn-device-title-bar-text {
+    @apply text-foreground;
+  }
+
+  .cn-device-window-controls {
+    @apply bg-transparent;
+  }

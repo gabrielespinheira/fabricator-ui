@@ -5,7 +5,7 @@ base: base
 component: true
 ---
 
-import { IconInfoCircle } from "@tabler/icons-react"
+import { InfoIcon } from "@fabricator-ui/icons"
 
 <ComponentPreview
   styleName="base-nova"
@@ -202,6 +202,12 @@ a `density-compact` / `density-spacious` class on the group or any parent.
   previewClassName="h-96"
 />
 
+## Search
+
+`InputSearch` is a ready search field built from these parts: the search icon,
+a clear button once there is text, and Escape to clear. See
+[Search](/docs/components/base/input#search) on the Input page.
+
 ## Custom Input
 
 Add the `data-slot="input-group-control"` attribute to your custom input for automatic focus state handling.
@@ -235,7 +241,7 @@ The main component that wraps inputs and addons.
 
 Displays icons, text, buttons, or other content alongside inputs.
 
-<Callout icon={<IconInfoCircle />} title="Focus Navigation">
+<Callout icon={<InfoIcon />} title="Focus Navigation">
   For proper focus navigation, the `InputGroupAddon` component should be placed
   after the input. Set the `align` prop to position the addon.
 </Callout>

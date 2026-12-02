@@ -34,6 +34,18 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "touch",
     note: "Files are URI assets with name, type and size. The host supplies onPick or FileUploadPickerProvider; validation, rejection reasons, controlled values, chips, previews and removal share the web rules. Browser drag/drop, hidden inputs and HTML forms have no native equivalent. The component does not send files to a server.",
   },
+  folder: {
+    tier: "touch",
+    note: "A press, or an iPad pointer resting on it, lifts the files out and tips the front open; `open` holds it, as hover and focus do on the website. `onPress` makes the tile a button. `color` takes a palette name, a role, hex, rgb(), hsl() or oklch(); the website also reads named CSS colours. Glass has no blur behind it, so its front is denser to frost the files. Text on the cover is the text colour rather than the folder colour's text token, and badges on it keep their own look instead of turning frosted pills. `size` sets the tile's width; its text follows the device's density.",
+  },
+  canvas: {
+    tier: "engine",
+    note: "Drawn by its own engine instead of React Flow: one finger pans, two pinch, a node drags on touch and its edges follow, a long press opens the menu a right click does, and Connect to… and Find a node open in sheets. Library items are added with a press rather than dragged. A dragged node snaps to its neighbours and the grid when it lands, without live guide lines, and a running edge keeps its dashes still. VoiceOver and TalkBack reach open, the menu, connect, delete and a nudge each way as actions. `reactFlow` and `edgeTypes` are web only.",
+  },
+  device: {
+    tier: "touch",
+    note: "The device measures its width and sizes its hardware and chrome from the same model as the website, so the proportions match. `useDeviceInsets()` gives the status bar and home indicator insets in points, where the website has `--device-inset-top` and `--device-inset-bottom`. The status bar follows the app's theme: React Native can't scope `dark` to one view. Tabs open with a press and play the tabs' note; there are no arrow keys. Chrome's tabs have no concave feet, cameras have no glint, and phone content sizes from the width you measure, as there are no `cqw` units.",
+  },
   "image-compare": {
     tier: "touch",
     note: 'A horizontal drag moves the line and a vertical one scrolls the page; a tap glides it there and a flick sends it to the edge, with a notch every step. One SVG draws both pictures with the same cover crop and clips the "before" one along the curve. Screen readers adjust it by `step` with swipes up and down. There\'s no hover or keyboard, and the labels have no backdrop blur.',
@@ -48,7 +60,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "number-field": {
     tier: "touch",
-    note: "A decimal keyboard and touch steppers use the same clamping, locale parsing, formatting, fractional steps and bounds. Browser keyboard shortcuts and pointer scrubbing have no native equivalent.",
+    note: "A decimal keyboard and touch steppers use the same clamping, locale parsing, formatting, fractional steps and bounds. Browser keyboard shortcuts and pointer scrubbing have no native equivalent. A stepped value changes in place: the website rolls its input's text, and a native text input can't move inside its frame.",
   },
   "time-input": {
     tier: "touch",
@@ -56,7 +68,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "time-wheel": {
     tier: "touch",
-    note: "Native scroll views snap each column to its rows; accessibility adjustment actions step it. Values and bounds use the same shared time model. DOM keyboard shortcuts and hover effects have no native equivalent.",
+    note: "Native scroll views snap each column to its rows, and the rows are moved onto the same drum as the website's from the scroll position. Looping columns repeat their rows and jump back to the middle turn when they come to rest. A row turns the foreground colour once it settles on the band, not as it crosses the band's edge. Accessibility adjustment actions step it. Values and bounds use the same shared time model. DOM keyboard shortcuts have no native equivalent.",
   },
 
   accordion: SAME,
@@ -117,7 +129,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "context-menu": {
     tier: "touch",
-    note: "A long press opens it, in place of a right click. Shortcuts show from the `sm` breakpoint, since a phone has no keyboard.",
+    note: "A long press opens it, in place of a right click. Shortcuts show from the `sm` breakpoint, since a phone has no keyboard. Rows appear together; on the website they fall in one after another. A tap opens a submenu, so there is no pointer to aim at it; on the website the submenu stays open while the pointer crosses other rows on its way there.",
   },
   dialog: SAME,
   direction: {
@@ -134,11 +146,11 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "dropdown-menu": {
     tier: "same",
-    note: "`side` takes `top` and `bottom`; `left` and `right` fall back to `bottom`. Shortcuts show from the `sm` breakpoint, since a phone has no keyboard.",
+    note: "`side` takes `top` and `bottom`; `left` and `right` fall back to `bottom`. Shortcuts show from the `sm` breakpoint, since a phone has no keyboard. Rows appear together; on the website they fall in one after another. A tap opens a submenu, so there is no pointer to aim at it; on the website the submenu stays open while the pointer crosses other rows on its way there.",
   },
   editor: {
     tier: "engine",
-    note: "The surface is our own native text view (`@fabricator-ui/editor-native`, one `UITextView` holding the whole document), driven by the same store and rules as the website. iOS only for now: on Android the content shows the document read-only until the Android view lands, and the app needs a development build, not Expo Go. There's no selection bar on touch, so `EditorBubbleMenu` renders nothing and the keyboard bar carries the marks. There is no slash menu: formatting comes from the toolbar, the keyboard bar, Markdown shortcuts and a hardware keyboard's shortcuts. The link editor is a dialog. Tables draw as the Markdown preview's grid in the text view and edit in a sheet on phones and tablets (a tap on the table opens it): a grid of cell fields, rows and columns added and removed at the focused cell, the focused column's alignment, Cancel and Done, where the website edits them in place. Code blocks wrap their lines instead of scrolling sideways (one text view can't scroll a paragraph on its own); their language and Copy are drawn in the block's strip, and a tap on the language opens a sheet to pick another. While the editor has focus, `EditorKeyboardBar` takes the bottom of the screen from the App Shell's bottom nav (through the `bottom-bar` slot): a floating capsule in the bottom nav's place, docked full width on top of the on-screen keyboard while that's up, with Done giving the bottom nav back. It needs `KeyboardProvider` from `react-native-keyboard-controller` at the app's root.",
+    note: "The surface is our own native text view (`@fabricator-ui/editor-native`, one `UITextView` holding the whole document), driven by the same store and rules as the website. iOS only for now: on Android the content shows the document read-only until the Android view lands, and the app needs a development build, not Expo Go. There's no selection bar on touch, so `EditorBubbleMenu` renders nothing and the keyboard bar carries the marks. The toolbar scrolls sideways where the website folds the commands without room into a More menu. There is no slash menu: formatting comes from the toolbar, the keyboard bar, Markdown shortcuts and a hardware keyboard's shortcuts. The link editor is a dialog. Tables draw as the Markdown preview's grid in the text view and edit in a sheet on phones and tablets (a tap on the table opens it): a grid of cell fields, rows and columns added and removed at the focused cell, the focused column's alignment, Cancel and Done, where the website edits them in place. Code blocks wrap their lines instead of scrolling sideways (one text view can't scroll a paragraph on its own); their language and Copy are drawn in the block's strip, and a tap on the language opens a sheet to pick another. While the editor has focus, `EditorKeyboardBar` takes the bottom of the screen from the App Shell's bottom nav (through the `bottom-bar` slot): a floating capsule in the bottom nav's place, docked full width on top of the on-screen keyboard while that's up, with Done giving the bottom nav back. It needs `KeyboardProvider` from `react-native-keyboard-controller` at the app's root.",
   },
   empty: SAME,
   field: SAME,
@@ -151,6 +163,42 @@ export const NATIVE_DIFFERENCES: Record<
     note: "`onChangeText` is the usual way to read a value, as with any `TextInput`.",
   },
   "input-group": SAME,
+  "hold-button": {
+    tier: "touch",
+    note: "A press and hold fills it, with a haptic at the start, a success haptic at the end and a refusal one when let go early. There is no keyboard hold: a screen reader's long press action confirms at once, and the hint says to press and hold.",
+  },
+  "password-strength": {
+    tier: "same",
+    note: "`PasswordToggle` takes `onVisibleChange` from a press; pair it with the field's `secureTextEntry`.",
+  },
+  stepper: {
+    tier: "same",
+    note: "It measures its own width where the website asks its container: under 576pt the current step keeps its words and takes two parts of the row to the others' one, where the website gives it its own width. The ring snaps between states; the fill, the pop and the check's draw are animated.",
+  },
+  "segmented-meter": {
+    tier: "same",
+    note: "Each part's colour is the resolved `--chart-series-N`, set on the view. A screen reader hears the bar as a progress bar with the total, and each legend row as one item.",
+  },
+  "morph-island": {
+    tier: "same",
+    note: "The springs step on the UI thread from the same model, and a touch anywhere on the island gives the squash the website's pointer press does. The states cross-fade without the website's blur. Screen readers reach only the state that shows; Android announces changes as a polite live region, iOS doesn't announce them.",
+  },
+  "bottom-nav": {
+    tier: "touch",
+    note: "A bar for a screen that draws its own; inside an App Shell use its bottom bar. Dragging across the bar moves a highlight and letting go picks the tab under the finger. `BottomNavLink` takes `onPress` and leaves navigation to the app's router; there is no `href`.",
+  },
+  "text-motion": {
+    tier: "engine",
+    note: "Each piece is its own animated view in a wrapping row, since nested text can't move piece by piece. `blur` starts a piece faint instead of blurred, `mask` slides each piece inside its own clip, and `shimmer` fades a foreground copy over the text. `trigger=\"view\"` checks the position on screen every 200ms. `textClassName` sets the pieces' type, as there is no text inheritance.",
+  },
+  blueprint: {
+    tier: "engine",
+    note: "It walks React Native's view tree in place of the DOM, with the same rules for controls, text and icons, and draws one SVG on the UI thread. Line counts come from the line height and the last line's length is estimated, so text lines are rougher than on the website. The content fades in without the website's blur. The drawing is cut at the screen's sides.",
+  },
+  "slide-to-confirm": {
+    tier: "touch",
+    note: "The thumb follows a horizontal pan on the UI thread, so a vertical drag stays the page's scroll. There is no Enter or Space: a screen reader's activate confirms. Crossing the confirm point plays a notch haptic.",
+  },
   "input-otp": {
     tier: "engine",
     note: "`input-otp` is DOM-only. A hidden `TextInput` takes the code, with one-time-code autofill.",
@@ -166,10 +214,6 @@ export const NATIVE_DIFFERENCES: Record<
     note: "`components.a` receives `href`, `title` and `children` and renders inside a Text; the default opens the link with `Linking`. `components.img` receives `src`, `alt` and `title`; the default is React Native's `Image`. Tables scroll sideways with each cell on one line. Inline code takes the hover fill without the website's rounded, padded chip: React Native can't pad a run of text inside a paragraph.",
   },
   marker: SAME,
-  menubar: {
-    tier: "touch",
-    note: "A desktop pattern: triggers in a row that scrolls, each opening its menu. A press lights a trigger; a drag scrolls the row. Shortcuts show from the `sm` breakpoint, since a phone has no keyboard.",
-  },
   message: SAME,
   "message-scroller": {
     tier: "engine",
@@ -202,10 +246,9 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "same",
     note: "Touch keeps native scrolling, so `ScrollBar` renders nothing, as it does on touch devices on the web.",
   },
-  search: SAME,
   select: {
     tier: "touch",
-    note: "Opens as a sheet on phones and a popover on tablets.",
+    note: "Opens as a sheet on phones and a popover on tablets. Rows appear together; on the website they fall in one after another.",
   },
   separator: SAME,
   sheet: {
@@ -255,11 +298,11 @@ export const NATIVE_DIFFERENCES: Record<
   "toggle-group": SAME,
   tooltip: {
     tier: "touch",
-    note: "A long press shows it, and screen readers read it as the trigger's hint.",
+    note: "A long press shows it, and screen readers read it as the trigger's hint. One shows at a time, so it never travels from one trigger to the next as the website's does.",
   },
   "user-menu": {
     tier: "same",
-    note: "Opens as a sheet on phones.",
+    note: "Opens as a sheet on phones. UserMenuTheme's tabs are the native Tabs, and the app's theme changes at once: variant and start are accepted without a page reveal.",
   },
   "audio-player": {
     tier: "engine",

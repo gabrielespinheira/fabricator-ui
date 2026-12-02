@@ -1,0 +1,219 @@
+/* MARK: Device */
+
+  /* A container the parts size against: handhelds measure everything in
+     shares of the device's width (cqw, from device-model.ts), so a phone
+     drawn at 240px and one at 400px are the same phone. It is isolated so
+     the side buttons can tuck behind the body without dropping behind the
+     page. */
+  .cn-device {
+    @apply w-full;
+  }
+
+  /* Windows fit their container and take their content's height. */
+  .cn-device-variant-safari {
+    @apply min-w-0;
+  }
+
+  .cn-device-variant-chrome {
+    @apply min-w-0;
+  }
+
+  .cn-device-variant-windows {
+    @apply min-w-0;
+  }
+
+  /* Handhelds keep the real device's shape, and a width that reads as the
+     device beside other content: a phone about as wide as a phone held at
+     arm's length on a laptop, the tablet a little under half a page. Set a
+     width or max-width to resize one. */
+  .cn-device-variant-iphone {
+    @apply aspect-(--device-aspect) max-w-[20rem];
+  }
+
+  .cn-device-variant-ipad {
+    @apply aspect-(--device-aspect) max-w-[44rem];
+  }
+
+  .cn-device-variant-android {
+    @apply aspect-(--device-aspect) max-w-[20rem];
+  }
+
+  /* The frame. Windows are a raised surface with the system's own corner,
+     scaled with the chrome: macOS draws 10px, Windows 11 8px. They picture
+     the system's windows, so they keep those corners in every shape.
+     Handhelds draw their hardware: a black bezel inside a thin metal band,
+     the band a lighter edge so a dark phone still reads on a dark page, and
+     a soft drop below. The finishes picture the real devices (titanium,
+     aluminium), so they keep their own colours in both themes.
+     The windows' chrome is part of the picture, so it scales with the
+     window like the hardware does: real size from 1280px wide, the width
+     most screenshots are taken at, and down in step below it, so a
+     screenshot shrunk into a column keeps a toolbar in proportion. It
+     uses half-size chrome in compact frames and scales further below
+     96px so the controls still fit. --device-px is one of those pixels;
+     every size below is a count of them, measured from macOS 15 and
+     Windows 11. */
+  .cn-device-body {
+    @apply [--device-tab-target:24px] text-foreground [--device-px:min(clamp(0.5px,calc(100cqw/1280),1px),calc(100cqw/192))] data-[variant=safari]:rounded-[calc(10*var(--device-px))] data-[variant=safari]:bg-surface-3 data-[variant=safari]:shadow-surface-5 data-[variant=chrome]:rounded-[calc(10*var(--device-px))] data-[variant=chrome]:bg-surface-3 data-[variant=chrome]:shadow-surface-5 data-[variant=windows]:rounded-[calc(8*var(--device-px))] data-[variant=windows]:bg-surface-3 data-[variant=windows]:shadow-surface-5 data-[variant=iphone]:rounded-(--device-radius) data-[variant=iphone]:bg-black data-[variant=iphone]:p-(--device-bezel) data-[variant=iphone]:shadow-[inset_0_0_0_calc(var(--device-bezel)*0.22)_#5b5b60,inset_0_0_0_calc(var(--device-bezel)*0.34)_#1c1c1e,0_calc(var(--device-bezel)*1.5)_calc(var(--device-bezel)*5)_calc(var(--device-bezel)*-1.5)_rgb(0_0_0/0.35)] data-[variant=android]:rounded-(--device-radius) data-[variant=android]:bg-black data-[variant=android]:p-(--device-bezel) data-[variant=android]:shadow-[inset_0_0_0_calc(var(--device-bezel)*0.26)_#4b4d51,inset_0_0_0_calc(var(--device-bezel)*0.38)_#18191b,0_calc(var(--device-bezel)*1.5)_calc(var(--device-bezel)*5)_calc(var(--device-bezel)*-1.5)_rgb(0_0_0/0.35)] data-[variant=ipad]:rounded-(--device-radius) data-[variant=ipad]:bg-black data-[variant=ipad]:p-(--device-bezel) data-[variant=ipad]:shadow-[inset_0_0_0_calc(var(--device-bezel)*0.1)_#55565a,inset_0_0_0_calc(var(--device-bezel)*0.16)_#1c1c1e,0_calc(var(--device-bezel)*0.6)_calc(var(--device-bezel)*2)_calc(var(--device-bezel)*-0.6)_rgb(0_0_0/0.35)];
+  }
+
+  /* What's shown sits on the page's colour. On a handheld the screen's
+     corner is the body's minus the bezel, so the two stay concentric. */
+  .cn-device-screen {
+    @apply bg-background text-foreground data-[variant=iphone]:rounded-(--device-screen-radius) data-[variant=ipad]:rounded-(--device-screen-radius) data-[variant=android]:rounded-(--device-screen-radius);
+  }
+
+  /* MARK: Device hardware */
+
+  /* Buttons stand out from the body's edge by their depth and tuck under it
+     a little, a metal a step lighter than the band. */
+  .cn-device-button {
+    @apply -z-10 rounded-full bg-[linear-gradient(to_right,#2c2c2e,#6b6b70_45%,#3a3a3c)] data-[side=start]:top-(--device-button-offset) data-[side=start]:left-[calc(var(--device-button-depth)*-1)] data-[side=start]:h-(--device-button-length) data-[side=start]:w-[calc(var(--device-button-depth)*2)] data-[side=end]:top-(--device-button-offset) data-[side=end]:right-[calc(var(--device-button-depth)*-1)] data-[side=end]:h-(--device-button-length) data-[side=end]:w-[calc(var(--device-button-depth)*2)] data-[side=top]:top-[calc(var(--device-button-depth)*-1)] data-[side=top]:left-(--device-button-offset) data-[side=top]:h-[calc(var(--device-button-depth)*2)] data-[side=top]:w-(--device-button-length) data-[side=top]:bg-[linear-gradient(to_bottom,#2c2c2e,#6b6b70_45%,#3a3a3c)];
+  }
+
+  /* Centred across the top. iPhone's Dynamic Island is a black capsule over
+     the screen; the iPad's a lens in the bezel. Android's punch hole sits on
+     the status bar's middle line, level with the clock: a black ring around
+     a dark blue lens with a small highlight up and to the left, and a
+     hairline of light around the cut so it reads as glass in the screen,
+     not a dot drawn on it. */
+  .cn-device-camera {
+    @apply inset-x-0 top-(--device-camera-top) mx-auto h-(--device-camera-height) w-(--device-camera-width) rounded-full bg-black data-[shape=dot]:bg-[radial-gradient(circle_at_35%_35%,#2f3a4f,#0b0c10_65%)] data-[shape=hole]:bg-[radial-gradient(circle_at_36%_32%,rgb(170_195_255/0.55)_0,transparent_14%),radial-gradient(circle,#1e2638_0,#111723_30%,#05070b_48%,#000_62%)] data-[shape=hole]:shadow-[0_0_0_calc(var(--device-camera-width)*0.06)_rgb(255_255_255/0.08)];
+  }
+
+  /* The clock and the signal, Wi-Fi and battery glyphs, over the content
+     and in its text colour, sized and spaced from the device's width like
+     the rest of the hardware. iPhone centres each in an ear either side of
+     the island; Android and the iPad push them to the screen's edges. */
+  .cn-device-status-bar {
+    @apply h-(--device-status-height) text-(length:--device-status-text) leading-none font-semibold text-foreground tabular-nums gap-(--device-status-gap) px-(--device-status-inset) data-[variant=ipad]:justify-between data-[variant=android]:justify-between data-[variant=android]:font-medium;
+  }
+
+  .cn-device-status-time {
+    @apply in-data-[variant=iphone]:flex-1 in-data-[variant=iphone]:text-center;
+  }
+
+  /* Apple's glyphs are a little shorter than the clock's capitals and the
+     battery as tall as them; Android's sit larger beside its lighter
+     clock, as a Pixel draws them. */
+  .cn-device-status-icons {
+    @apply gap-[0.3em] in-data-[variant=iphone]:flex-1 in-data-[variant=iphone]:justify-center [&_svg]:h-[0.66em] [&_svg]:w-auto [&_svg]:shrink-0 [&_svg[data-glyph=battery]]:h-[0.8em] in-data-[variant=android]:gap-[0.4em] in-data-[variant=android]:[&_svg]:h-[0.86em] in-data-[variant=android]:[&_svg[data-glyph=battery]]:h-[0.9em];
+  }
+
+  /* The home indicator: a capsule at the foot of the screen in the text
+     colour, as iOS and Android's gesture bar draw it. */
+  .cn-device-home-indicator {
+    @apply inset-x-0 bottom-(--device-indicator-bottom) mx-auto h-(--device-indicator-height) w-(--device-indicator-width) rounded-full bg-foreground/85;
+  }
+
+  /* MARK: Device toolbars */
+
+  /* macOS's close, minimise and zoom: 12px, 8px apart, in their own red,
+     yellow and green in both themes, as they picture the system's
+     controls. */
+  .cn-device-traffic-lights {
+    @apply gap-[calc(8*var(--device-px))] *:size-[calc(12*var(--device-px))] *:rounded-full *:ring-1 *:ring-black/10 *:ring-inset [&>span:nth-child(1)]:bg-[#ff5f57] [&>span:nth-child(2)]:bg-[#febc2e] [&>span:nth-child(3)]:bg-[#28c840];
+  }
+
+  /* Safari's single 52px row: a faint wash sets it off the page as a step,
+     not a line. The address sits in the middle column, centred on the
+     window when the side actions fit. In compact windows it sits next to
+     the traffic lights and uses the remaining width. Chrome's second row, under
+     its tab strip, is the window's surface with a hairline under it, as
+     Chrome draws it. Icons rest muted. */
+  .cn-device-toolbar {
+    @apply text-muted-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[calc(16*var(--device-px))] [&_svg]:[stroke-width:var(--density-icon-stroke-16)] data-[variant=safari]:h-[calc(52*var(--device-px))] data-[variant=safari]:grid-cols-[auto_minmax(0,1fr)] @md/device:data-[variant=safari]:grid-cols-[minmax(calc(164*var(--device-px)),1fr)_minmax(0,calc(480*var(--device-px)))_minmax(calc(164*var(--device-px)),1fr)] data-[variant=safari]:gap-[calc(12*var(--device-px))] data-[variant=safari]:bg-hover data-[variant=safari]:px-[calc(20*var(--device-px))] data-[variant=chrome]:h-[calc(44*var(--device-px))] data-[variant=chrome]:gap-[calc(10*var(--device-px))] data-[variant=chrome]:border-b data-[variant=chrome]:border-border/60 data-[variant=chrome]:px-[calc(12*var(--device-px))];
+  }
+
+  .cn-device-toolbar-start {
+    @apply gap-[calc(24*var(--device-px))];
+  }
+
+  /* History, sharing and tabs are there to make it read as the browser; a
+     window narrower than a tablet drops them and keeps the address. */
+  .cn-device-toolbar-actions {
+    @apply hidden gap-[calc(20*var(--device-px))] @md/device:flex;
+  }
+
+  /* Safari's address field sits back on the page's colour with the address
+     centred; Chrome's omnibox is a capsule on a wash with it at the start.
+     The host is in the text colour, the rest of the address muted. */
+  .cn-device-address {
+    @apply gap-[calc(6*var(--device-px))] text-[length:calc(13*var(--device-px))] text-muted-foreground [&_[data-slot=device-address-icon]]:size-[calc(13*var(--device-px))] data-[variant=safari]:h-[calc(30*var(--device-px))] data-[variant=safari]:rounded-(--radius-control) data-[variant=safari]:bg-background data-[variant=safari]:px-[calc(10*var(--device-px))] data-[variant=chrome]:h-[calc(32*var(--device-px))] data-[variant=chrome]:flex-1 data-[variant=chrome]:rounded-full data-[variant=chrome]:bg-active data-[variant=chrome]:px-[calc(14*var(--device-px))] data-[variant=chrome]:text-[length:calc(14*var(--device-px))] data-[variant=chrome]:[&_[data-slot=device-address-icon]]:size-[calc(15*var(--device-px))];
+  }
+
+  .cn-device-address-text {
+    @apply in-data-[variant=safari]:text-center in-data-[variant=chrome]:text-foreground/80;
+  }
+
+  .cn-device-address-host {
+    @apply text-foreground;
+  }
+
+  /* MARK: Device tabs */
+
+  /* Chrome's 40px tab strip is a step darker than the toolbar in both
+     themes: a pressed wash in light, the page's level under the window's
+     surface in dark, where the wash would lighten it. */
+  .cn-device-tab-strip {
+    @apply h-[calc(40*var(--device-px))] has-data-[slot=device-tabs]:min-h-[calc(var(--device-tab-target)+6*var(--device-px))] gap-[calc(18*var(--device-px))] bg-active ps-[calc(16*var(--device-px))] dark:bg-background;
+  }
+
+  /* Safari's tab bar under its toolbar, on the same wash: tabs share its
+     width equally. */
+  .cn-device-tab-bar {
+    @apply h-[calc(32*var(--device-px))] min-h-[calc(var(--device-tab-target)+6*var(--device-px))] bg-hover px-[calc(8*var(--device-px))] pb-[calc(6*var(--device-px))];
+  }
+
+  /* Chrome's tabs sit on the strip's floor and Safari's fill the tab bar.
+     Interactive tabs keep a 24px target and scroll when they run out of room. */
+  .cn-device-tabs {
+    @apply overflow-x-auto [scrollbar-width:none] data-[variant=chrome]:items-end data-[variant=chrome]:self-stretch data-[variant=safari]:h-full data-[variant=safari]:flex-1 data-[variant=safari]:items-center data-[variant=safari]:gap-[calc(6*var(--device-px))];
+  }
+
+  /* A tab: favicon and title in 12px text, muted until it's open. Pressing
+     one opens it; it takes the hand cursor, the hover wash and the focus
+     ring inside its edge.
+     Chrome's open tab is the toolbar's colour and flows into it through
+     concave feet either side, Chrome's shape, its title beside the favicon
+     and the close mark at its end; the
+     others are clear on the strip, 240px wide until they have to shrink.
+     Safari's open tab is a lifted card on the page's colour, the others
+     clear, all centred on their share of the bar. */
+  .cn-device-tab {
+    @apply gap-[calc(8*var(--device-px))] text-[length:calc(12*var(--device-px))] text-foreground/80 outline-none transition-colors duration-feedback ease-feedback focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset data-active:text-foreground not-data-active:cursor-pointer [&>svg]:size-[calc(14*var(--device-px))] [&>svg]:shrink-0 [&>svg]:[stroke-width:var(--density-icon-stroke-14)] data-[variant=chrome]:h-[calc(34*var(--device-px))] data-[variant=chrome]:w-[calc(240*var(--device-px))] data-[variant=chrome]:max-w-[45%] data-[variant=chrome]:min-w-[calc(40*var(--device-px))] data-[variant=chrome]:shrink data-[variant=chrome]:[&>svg:last-child]:ms-auto data-[variant=chrome]:[&>svg:last-child]:hidden @md/device:data-[variant=chrome]:[&>svg:last-child]:block @md/device:data-[variant=chrome]:min-w-[calc(70*var(--device-px))] data-[variant=chrome]:rounded-t-[calc(8*var(--device-px))] data-[variant=chrome]:px-[calc(12*var(--device-px))] data-[variant=chrome]:[--device-tab-fill:transparent] data-[variant=chrome]:data-active:[--device-tab-fill:var(--surface-3)] data-[variant=chrome]:bg-(--device-tab-fill) data-[variant=chrome]:before:absolute data-[variant=chrome]:before:right-full data-[variant=chrome]:before:bottom-0 data-[variant=chrome]:before:size-[calc(8*var(--device-px))] data-[variant=chrome]:before:bg-[radial-gradient(circle_at_0_0,transparent_calc(8*var(--device-px)-0.5px),var(--device-tab-fill)_calc(8*var(--device-px)))] data-[variant=chrome]:after:absolute data-[variant=chrome]:after:bottom-0 data-[variant=chrome]:after:left-full data-[variant=chrome]:after:size-[calc(8*var(--device-px))] data-[variant=chrome]:after:bg-[radial-gradient(circle_at_100%_0,transparent_calc(8*var(--device-px)-0.5px),var(--device-tab-fill)_calc(8*var(--device-px)))] data-[variant=chrome]:not-data-active:hover:bg-hover in-data-[slot=device-tabs]:min-h-(--device-tab-target) in-data-[slot=device-tabs]:max-w-none in-data-[slot=device-tabs]:min-w-[max(var(--device-tab-target),calc(40*var(--device-px)))] @md/device:in-data-[slot=device-tabs]:data-[variant=chrome]:min-w-[calc(70*var(--device-px))] data-[variant=safari]:h-[calc(26*var(--device-px))] data-[variant=safari]:flex-1 data-[variant=safari]:basis-0 data-[variant=safari]:justify-center data-[variant=safari]:rounded-[calc(6*var(--device-px))] data-[variant=safari]:px-[calc(10*var(--device-px))] data-[variant=safari]:not-data-active:hover:bg-hover data-[variant=safari]:data-active:bg-background data-[variant=safari]:data-active:shadow-surface-2;
+  }
+
+  /* The favicon's square: 16px, an icon drawn muted, a picture filling it. */
+  .cn-device-tab-icon {
+    @apply size-[calc(16*var(--device-px))] text-muted-foreground [&_img]:size-full [&_img]:rounded-[calc(3*var(--device-px))] [&_svg]:size-full [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+  }
+
+  /* An open tab's page fills the screen. The focus ring is an outline,
+     which draws over a picture that fills the panel. */
+  .cn-device-panel {
+    @apply size-full outline-none focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring;
+  }
+
+  .cn-device-tab-new {
+    @apply hidden @md/device:flex size-[calc(28*var(--device-px))] shrink-0 justify-center self-center text-muted-foreground [&_svg]:size-[calc(16*var(--device-px))] [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+  }
+
+  /* The profile picture's place: a circle tinted with the primary colour. */
+  .cn-device-profile {
+    @apply size-[calc(22*var(--device-px))] shrink-0 rounded-full bg-primary/20 ring-1 ring-primary/30 ring-inset;
+  }
+
+  /* MARK: Device title bar */
+
+  /* Windows 11's 32px title bar: the app's icon in the primary colour, its
+     title in 12px text, and the caption buttons at the full height of the
+     bar, each 46px wide. Their glyphs are 10px hairlines that stay one
+     pixel at any size. */
+  .cn-device-title-bar {
+    @apply h-[calc(32*var(--device-px))] gap-[calc(10*var(--device-px))] ps-[calc(12*var(--device-px))] text-[length:calc(12*var(--device-px))] text-foreground [&>svg]:size-[calc(16*var(--device-px))] [&>svg]:shrink-0 [&>svg]:text-primary [&>svg]:[stroke-width:var(--density-icon-stroke-16)];
+  }
+
+  .cn-device-window-controls {
+    @apply *:w-[calc(46*var(--device-px))] [&_svg]:size-[calc(10*var(--device-px))] [&_path]:[vector-effect:non-scaling-stroke];
+  }

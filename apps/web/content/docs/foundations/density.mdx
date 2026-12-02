@@ -22,12 +22,12 @@ Fabricator UI builds dashboards and websites from the same components, and those
 | For                            | Dashboards, toolbars, dense tables | Apps     | Websites and landing pages |
 | Controls and menu rows         | 28px                               | 36px     | 44px                       |
 | Body text                      | 12px                               | 13px     | 15px                       |
-| Icons                          | 14px                               | 16px     | 18px                       |
+| Icons                          | 16px                               | 16px     | 18px                       |
 | Padding: controls / rows       | 10 / 6px                           | 12 / 8px | 14 / 10px                  |
 | Segmented item / track padding | 24 / 2px                           | 28 / 4px | 36 / 4px                   |
 | Card spacing                   | 12px                               | 16px     | 20px                       |
 
-Spacious controls are 44px, the touch target size WCAG 2.5.5 asks for; compact stays above the 24px minimum. Tracks keep their items concentric at every density: a 28px tab in a 36px list with 4px of padding becomes a 24px tab in a 28px list with 2px.
+A component's own icons are never under 16px, so compact keeps them at 16px. `--density-icon-14` is the small step for icons that only mark something, such as separators, small chevrons and metadata. Spacious controls are 44px, the touch target size WCAG 2.5.5 asks for; compact stays above the 24px minimum. Tracks keep their items concentric at every density: a 28px tab in a 36px list with 4px of padding becomes a 24px tab in a 28px list with 2px.
 
 ## Set it on a container
 
@@ -121,10 +121,13 @@ Components size themselves with CSS variables, never fixed pixels, and your own 
 | `--density-16`              | 12px    | 16px    | 20px     | Button padding, card spacing  |
 | `--density-12`              | 10px    | 12px    | 14px     | Control padding               |
 | `--density-8`               | 6px     | 8px     | 10px     | Row padding, gaps             |
+| `--density-text-32` / `-24` | 28 / 20 | 32 / 24 | 36 / 28  | Card values                   |
 | `--density-text-13`         | 12px    | 13px    | 15px     | Body and control text         |
 | `--density-text-12`         | 12px    | 12px    | 13px     | Captions, labels, errors      |
 | `--density-text-14` / `-16` | 13 / 15 | 14 / 16 | 16 / 18  | Card and dialog titles        |
-| `--density-icon-16` / `-14` | 14 / 12 | 16 / 14 | 18 / 16  | Icons                         |
+| `--density-icon-18`         | 16px    | 18px    | 20px     | Icons in a card's list        |
+| `--density-icon-16` / `-14` | 16 / 12 | 16 / 14 | 18 / 16  | Icons / small marks           |
+| `--density-icon-stroke-16`  | 2.125   | 2.125   | 2        | That icon size's stroke       |
 
 The full set runs from `--density-4` to `--density-48`. Use them with Tailwind's variable syntax:
 
@@ -139,25 +142,4 @@ They are variables rather than theme keys like `h-control` so that class merging
 
 ## Shape
 
-Items, buttons, inputs and highlights are `rounded-lg` (8px). Containers such as popups, cards, dialogs and tab tracks are `rounded-xl` (12px). A container holds its items with 4px of padding (`p-1`), so the inner and outer corners are concentric.
-
-<ShapeDemo />
-
-Checkboxes use `rounded-[6px]`. Switches, badge dots and avatars are fully round.
-
-## Rounded or pill
-
-Every corner comes from the `--radius` token: items and controls use `rounded-lg` (`--radius`) and containers `rounded-xl` (`--radius` × 1.4). Two values are supported:
-
-| Radius  | `--radius`         | Controls (36px)   | Containers |
-| ------- | ------------------ | ----------------- | ---------- |
-| Rounded | `0.5rem` (default) | 8px               | 12px       |
-| Pill    | `1.25rem`          | 20px, a full pill | 28px       |
-
-Pill keeps containers concentric with their items, so menus, selects and tab tracks round out along with their rows. To switch a project to pill, add the radius item:
-
-```bash
-npx fabricator-ui@latest add radius-pill
-```
-
-It sets `--radius: 1.25rem` in your stylesheet. To go back, set `--radius` to `0.5rem`. Try both from the settings menu in the header of this site.
+Corners follow the density too: a control's corner is a share of its height, so it stays in proportion at every density and size. The look's shape (Rounded, Squircle or Pill) and the concentric rules for layered components are on [Radius](/docs/foundations/radius).

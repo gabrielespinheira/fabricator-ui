@@ -1,6 +1,6 @@
 # fabricator-ui
 
-The command-line tool for [Fabricator UI](https://fabricator-ui.vercel.app), an open-source React component library. Components are copied into your project as source code, so you own them.
+The command-line tool for [Fabricator UI](https://fabricator.sharphaw.com), an open-source React component library. Components are copied into your project as source code, so you own them.
 
 ## Usage
 
@@ -44,7 +44,7 @@ npx fabricator-ui@latest create my-app -t expo --yes
 npx fabricator-ui@latest create my-app --mobile --dry-run
 ```
 
-The setup page at https://fabricator-ui.vercel.app/create writes this command for you. If a step fails, run the same command again to pick up where it stopped.
+The setup page at https://fabricator.sharphaw.com/create writes this command for you. If a step fails, run the same command again to pick up where it stopped.
 
 ### `apps add`, `agents add`, `upgrade`
 
@@ -85,20 +85,6 @@ If the directory already has a `components.json`, you are asked whether to:
 | `--dry-run`                                                   | Print the underlying commands instead of running them                             |
 
 In an Expo or React Native project, `init` sets up the React Native components instead: Uniwind, the theme and a `@fabricator` registry for native. `--platform web|native` overrides the detection.
-
-SwiftUI and Kotlin Compose adapters are unreleased previews in this checkout.
-Run the development site, then use the local CLI:
-
-```bash
-FABRICATOR_REGISTRY_URL=http://localhost:4000 bun run cli init button field --platform swiftui -c /path/to/swift-package
-FABRICATOR_REGISTRY_URL=http://localhost:4000 bun run cli init --all --platform compose -c /path/to/gradle-module
-```
-
-Native projects use `fabricator.json` and copy Swift/Kotlin source, licensed fonts
-and resources without creating a React project. `add`, `view`, `diff`, `info` and
-`doctor` use that configuration automatically. Changed consumer files require
-explicit `--overwrite`. See [native platform verification](../../docs/PLATFORMS.md#swiftui-kotlin-compose-and-tauri-mobile)
-for toolchains and incomplete parity checks.
 
 ### `add`
 
@@ -144,14 +130,14 @@ Prints information about your project.
 
 ## Options
 
-| Option / variable         | Description                                                                                              |
-| ------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `--verbose`               | Print the underlying commands as they run                                                                |
-| `FABRICATOR_REGISTRY_URL` | Registry host to use instead of `https://fabricator-ui.vercel.app` (for example `http://localhost:4000`) |
+| Option / variable         | Description                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `--verbose`               | Print the underlying commands as they run                                                               |
+| `FABRICATOR_REGISTRY_URL` | Registry host to use instead of `https://fabricator.sharphaw.com` (for example `http://localhost:4000`) |
 
 ## How it works
 
-The CLI is built on the official shadcn CLI, pinned to a tested version. It builds the Fabricator init URL and registry addresses, and delegates resolution and installation. Your `components.json` stays compatible with the shadcn toolchain; see [Registry](https://fabricator-ui.vercel.app/docs/registry) for using it directly.
+The CLI is built on the official shadcn CLI, pinned to a tested version. It builds the Fabricator init URL and registry addresses, and delegates resolution and installation. Your `components.json` stays compatible with the shadcn toolchain; see [Registry](https://fabricator.sharphaw.com/docs/registry) for using it directly.
 
 ## Acknowledgements
 

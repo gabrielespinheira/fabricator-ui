@@ -1,15 +1,58 @@
 import {
   existsSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
-  writeFileSync,
 } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
-import { writeAgentInstructions, writeDesignGuide, writeSkill } from "./skill"
+import { writeDesignGuide, writeSkill } from "./skill"
+
+const FENCED_CODE = /```[\s\S]*?```/g
+const LINK_TARGET = /\]\(([^)\s]+)\)/g
+
+function getAnchors(markdown: string) {
+  return new Set(
+    [...markdown.replace(FENCED_CODE, "").matchAll(/^#+ (.+)$/gm)].map(
+      ([, heading = ""]) =>
+        heading
+          .replace(/[`*]/g, "")
+          .toLowerCase()
+          .replace(/[^\w\- ]/g, "")
+          .replaceAll(" ", "-")
+    )
+  )
+}
+
+/** The relative links of a skill's Markdown files that lead nowhere. */
+function getBrokenLinks(root: string) {
+  const files = readdirSync(root, { recursive: true, encoding: "utf8" }).filter(
+    (file) => file.endsWith(".md")
+  )
+  return files.flatMap((file) => {
+    const markdown = readFileSync(path.join(root, file), "utf8")
+    const targets = [
+      ...markdown.replace(FENCED_CODE, "").matchAll(LINK_TARGET),
+    ].flatMap(([, target]) => target ?? [])
+    return targets
+      .filter((target) => !/^[a-z]+:/.test(target))
+      .filter((target) => {
+        const [linkedFile, anchor] = target.split("#")
+        const linked = linkedFile
+          ? path.join(root, path.dirname(file), linkedFile)
+          : path.join(root, file)
+        if (!existsSync(linked)) return true
+        return (
+          anchor !== undefined &&
+          !getAnchors(readFileSync(linked, "utf8")).has(anchor)
+        )
+      })
+      .map((target) => `${file}: ${target}`)
+  })
+}
 
 describe("the agent skill", () => {
   let dir: string
@@ -34,30 +77,17 @@ describe("the agent skill", () => {
     }
   })
 
+  it("links only to files and headings it installs", () => {
+    writeSkill(dir, ["claude"])
+    expect(getBrokenLinks(path.join(dir, ".claude/skills/fabricator"))).toEqual(
+      []
+    )
+  })
+
   it("copies the library's design guide to the project's root", () => {
     writeDesignGuide(dir)
     expect(readFileSync(path.join(dir, "DESIGN.md"), "utf8")).toContain(
       "name: Fabricator UI"
     )
-  })
-
-  it("points AGENTS.md at the design guide, beside what is already there", () => {
-    writeFileSync(path.join(dir, "AGENTS.md"), "# AGENTS.md\n\nShip small.\n")
-    writeAgentInstructions(dir, ["codex"], "pnpm")
-    const agents = readFileSync(path.join(dir, "AGENTS.md"), "utf8")
-    expect(agents).toContain("Ship small.")
-    expect(agents).toContain("`DESIGN.md`")
-    expect(agents).toContain("pnpm dlx fabricator-ui@latest add <name>")
-    expect(existsSync(path.join(dir, "CLAUDE.md"))).toBe(false)
-  })
-
-  it("makes CLAUDE.md import AGENTS.md for Claude Code", () => {
-    writeAgentInstructions(dir, ["claude"], "bun")
-    writeAgentInstructions(dir, ["claude"], "bun")
-    expect(readFileSync(path.join(dir, "CLAUDE.md"), "utf8")).toBe(
-      "@AGENTS.md\n"
-    )
-    const agents = readFileSync(path.join(dir, "AGENTS.md"), "utf8")
-    expect(agents.match(/BEGIN:fabricator-ui/g)).toHaveLength(1)
   })
 })

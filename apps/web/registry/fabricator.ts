@@ -28,7 +28,7 @@ export const FABRICATOR_ICONS_PARAMS = { icons: FABRICATOR_ICON_LIBRARY }
 
 export const FABRICATOR_REGISTRY = {
   name: "fabricator",
-  homepage: "https://fabricator-ui.vercel.app",
+  homepage: "https://fabricator.sharphaw.com",
 } as const
 
 export function getFabricatorSiteUrl() {

@@ -1,32 +1,75 @@
+"use client"
+
+import * as React from "react"
 import Link from "next/link"
 
-import { SiteSettingsFields } from "@/components/fabricator/site-settings"
+import {
+  LookColourFields,
+  LookColourPlaceholder,
+} from "@/components/fabricator/look/look-colour"
+import { LookMotionFields } from "@/components/fabricator/look/look-motion"
+import { LookShapeFields } from "@/components/fabricator/look/look-shape"
+import { useHydrated } from "@/components/fabricator/site-settings"
 
 import { StepFooter } from "./step-parts"
 
 const LINK_CLASS =
   "rounded-sm text-foreground underline underline-offset-4 outline-none hover:text-foreground/80 focus-visible:ring-1 focus-visible:ring-focus-ring"
 
+/** A titled card of look fields. */
+function LookSection({
+  title,
+  children,
+}: {
+  title: string
+  children: React.ReactNode
+}) {
+  const id = React.useId()
+  return (
+    <section
+      aria-labelledby={id}
+      className="flex flex-col gap-4 rounded-2xl bg-surface-3 p-4 shadow-surface-1 dark:bg-surface-2 dark:shadow-surface-2"
+    >
+      <h2 id={id} className="text-[14px] font-medium">
+        {title}
+      </h2>
+      {children}
+    </section>
+  )
+}
+
 /**
  * The Make it yours settings. They are the site's own, so the whole site,
  * the App Shell preview included, follows them.
  */
 export function LookControls({
+  isPackage,
   onBack,
   onNext,
 }: {
+  isPackage: boolean
   onBack: () => void
   onNext: () => void
 }) {
+  // The settings live in localStorage: draw placeholders until hydrated.
+  const isHydrated = useHydrated()
+
   return (
     <div className="flex flex-col gap-4">
       <p className="text-[13px] leading-relaxed text-muted-foreground">
-        Change anything and the app beside it follows. Your colours, surface,
-        radius, density, motion, icons and spinner go into the install command.
+        {isPackage
+          ? "Your colours, surface, radius, density, motion and loader become CSS variable overrides in your app."
+          : "Change anything and the app beside it follows. Your colours, surface, radius, density, motion, loader, icons, spinner and sound go into the install command."}
       </p>
-      <div className="rounded-2xl bg-surface-3 px-3 py-1 shadow-surface-1 dark:bg-surface-2 dark:shadow-surface-2">
-        <SiteSettingsFields />
-      </div>
+      <LookSection title="Colour">
+        {isHydrated ? <LookColourFields /> : <LookColourPlaceholder />}
+      </LookSection>
+      <LookSection title="Shape">
+        <LookShapeFields isIconsHidden={isPackage} />
+      </LookSection>
+      <LookSection title="Motion">
+        <LookMotionFields isSourceOnlyHidden={isPackage} />
+      </LookSection>
       <p className="text-[13px] leading-relaxed text-muted-foreground">
         Want more control? Set every colour role and the surface tint on{" "}
         <Link href="/docs/foundations/colors" className={LINK_CLASS}>

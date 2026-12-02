@@ -1,10 +1,11 @@
 import * as React from "react"
 import { Example, ExampleWrapper } from "@/examples/native/example"
 
+import { Button } from "@/registry/native/ui/button"
 import { Text } from "@/registry/native/ui/text"
 import { VideoPlayer } from "@/registry/native/ui/video-player"
 
-const MEDIA = "https://fabricator-ui.vercel.app/media"
+const MEDIA = "https://fabricator.sharphaw.com/media"
 
 const TRACKS = [
   {
@@ -19,14 +20,34 @@ const TRACKS = [
   },
 ]
 
+// The player's error state, on request: a source that can't load makes the
+// system player log its own warning, so the screen doesn't load it unasked.
+function MissingVideo() {
+  const [isShown, setIsShown] = React.useState(false)
+  if (!isShown) {
+    return (
+      <Button variant="outline" onPress={() => setIsShown(true)}>
+        Load a missing video
+      </Button>
+    )
+  }
+  return (
+    <VideoPlayer
+      src={`${MEDIA}/missing-video.mp4`}
+      title="A video that can't load"
+      className="w-full"
+    />
+  )
+}
+
 function VideoPlayerExample() {
   const [isPlaying, setIsPlaying] = React.useState(false)
   return (
     <ExampleWrapper fit>
       <Example title="Default, with chapters and captions">
         <VideoPlayer
-          src="https://fabricator-ui.vercel.app/media/sintel-trailer.mp4"
-          poster="https://fabricator-ui.vercel.app/media/sintel-trailer.jpg"
+          src="https://fabricator.sharphaw.com/media/sintel-trailer.mp4"
+          poster="https://fabricator.sharphaw.com/media/sintel-trailer.jpg"
           title="Sintel, trailer"
           chapters={[
             { start: 0, title: "The mountains" },
@@ -37,12 +58,12 @@ function VideoPlayerExample() {
           ]}
           tracks={[
             {
-              src: "https://fabricator-ui.vercel.app/media/sintel-trailer.en.vtt",
+              src: "https://fabricator.sharphaw.com/media/sintel-trailer.en.vtt",
               srcLang: "en",
               label: "English",
             },
             {
-              src: "https://fabricator-ui.vercel.app/media/sintel-trailer.pt.vtt",
+              src: "https://fabricator.sharphaw.com/media/sintel-trailer.pt.vtt",
               srcLang: "pt-BR",
               label: "Português",
             },
@@ -86,11 +107,7 @@ function VideoPlayerExample() {
         />
       </Example>
       <Example title="A video that can't load">
-        <VideoPlayer
-          src={`${MEDIA}/missing-video.mp4`}
-          title="A video that can't load"
-          className="w-full"
-        />
+        <MissingVideo />
       </Example>
     </ExampleWrapper>
   )

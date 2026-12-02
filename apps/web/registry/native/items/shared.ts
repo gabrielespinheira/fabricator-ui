@@ -1,6 +1,6 @@
 export const docs = (name: string) => ({
   links: {
-    docs: `https://fabricator-ui.vercel.app/docs/components/native/${name}`,
+    docs: `https://fabricator.sharphaw.com/docs/components/native/${name}`,
   },
 })
 

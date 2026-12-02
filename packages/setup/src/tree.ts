@@ -1,11 +1,12 @@
 // The folders and key files a setup creates, for the page's preview.
 
 import { getSkillDirectories, MCP_CONFIG_PATHS } from "./agent-files"
+import { REACT_NATIVE_PACKAGE, REACT_PACKAGE } from "./react-package"
 import {
   EXPO_SDK,
   getBaseLabel,
   getFrameworkLabel,
-  hasDesignGuide,
+  hasTauriMobile,
   hasWebApp,
   isWebFramework,
   normalizeProjectSetup,
@@ -93,10 +94,16 @@ function withIds(draft: Draft, parentId?: string): ProjectTreeNode {
   }
 }
 
-/**
- * The skill, the design guide with the AGENTS.md block that points at it (and
- * CLAUDE.md importing that for Claude Code), and each assistant's MCP config.
- */
+function projectDocs(setup: ProjectSetup): Draft[] {
+  return [
+    file("README.md"),
+    file("DESIGN.md"),
+    file("AGENTS.md"),
+    ...(setup.assistants.includes("claude") ? [file("CLAUDE.md")] : []),
+  ]
+}
+
+/** The optional skill and each assistant's MCP config. */
 function agentFiles(setup: ProjectSetup): Draft[] {
   if (setup.assistants.length === 0) return []
   return [
@@ -104,13 +111,6 @@ function agentFiles(setup: ProjectSetup): Draft[] {
       ? getSkillDirectories(setup.assistants).flatMap((directory) =>
           folderPath(directory, [file("SKILL.md")])
         )
-      : []),
-    ...(hasDesignGuide(setup)
-      ? [
-          file("DESIGN.md"),
-          file("AGENTS.md"),
-          ...(setup.assistants.includes("claude") ? [file("CLAUDE.md")] : []),
-        ]
       : []),
     ...(setup.mcp
       ? setup.assistants.map((assistant) =>
@@ -201,30 +201,71 @@ function toolingFiles(setup: ProjectSetup) {
 }
 
 function webApp(setup: ProjectSetup, note: string): Draft {
+  const isPackage = setup.distribution === "package"
   return {
     name: "web",
-    note: setup.web ? note : `${note}, the window's UI`,
+    note: setup.web
+      ? note
+      : `${note}, ${hasTauriMobile(setup) ? "shared app renderer" : "the window's UI"}`,
     mark: setup.framework,
     children: [
-      file("components.json"),
+      ...(isPackage
+        ? folderPath(setup.framework === "next" ? "app" : "src", [
+            file(setup.framework === "next" ? "globals.css" : "index.css"),
+            ...(Object.keys(setup.look).length
+              ? [file("fabricator-theme.css")]
+              : []),
+          ])
+        : [file("components.json")]),
       ...eslintFiles(setup),
-      file("package.json"),
+      { name: "package.json", ...(isPackage && { note: REACT_PACKAGE }) },
       ...webAppComponents(setup),
     ],
   }
 }
 
 function mobileApp(setup: ProjectSetup): Draft {
+  if (hasTauriMobile(setup)) {
+    return {
+      name: "mobile",
+      note: "Tauri host for apps/web",
+      mark: "tauri",
+      children: [
+        file("package.json"),
+        {
+          name: "src-tauri",
+          children: [file("tauri.conf.json"), file("Cargo.toml")],
+        },
+      ],
+    }
+  }
   return {
     name: "mobile",
     note: `Expo SDK ${EXPO_SDK}, React Native`,
     mark: "expo",
     children: [
       file("app.json"),
-      file("components.json"),
       ...eslintFiles(setup),
-      file("package.json"),
-      ...nativeFiles(setup),
+      ...(setup.distribution === "package"
+        ? [
+            { name: "package.json", note: REACT_NATIVE_PACKAGE },
+            file("metro.config.js"),
+            {
+              name: "src",
+              children: [
+                file("global.css"),
+                {
+                  name: "app",
+                  children: [file("_layout.tsx"), file("index.tsx")],
+                },
+              ],
+            },
+          ]
+        : [
+            file("components.json"),
+            file("package.json"),
+            ...nativeFiles(setup),
+          ]),
     ],
   }
 }
@@ -282,9 +323,12 @@ function monorepoTree(setup: ProjectSetup, note: string): Draft {
         ],
       },
       // A mobile app keeps its React Native components in apps/mobile.
-      ...(hasWeb ? [webPackages(setup)] : []),
+      ...(hasWeb && setup.distribution === "source"
+        ? [webPackages(setup)]
+        : []),
       ...(hasWeb && setup.runner === "turborepo" ? [file("turbo.json")] : []),
       ...toolingFiles(setup),
+      ...projectDocs(setup),
       ...agentFiles(setup),
       file("package.json"),
     ],
@@ -302,7 +346,12 @@ export function getProjectTree(rawSetup: ProjectSetup): ProjectTreeNode {
     return withIds({
       name: "your project",
       note: "Detected by the CLI",
-      children: agentFiles(setup),
+      children: [
+        ...(setup.distribution === "package"
+          ? [{ name: "package.json", note: REACT_PACKAGE }]
+          : []),
+        ...agentFiles(setup),
+      ],
     })
   }
   if (setup.project === "new") {
@@ -320,6 +369,7 @@ export function getProjectTree(rawSetup: ProjectSetup): ProjectTreeNode {
               ...nativeFiles(setup),
             ]
           : []),
+        ...projectDocs(setup),
         ...agentFiles(setup),
       ],
     })

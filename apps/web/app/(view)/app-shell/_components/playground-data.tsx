@@ -158,7 +158,7 @@ export const DOCUMENTS: Record<
 > = {
   plan: { title: "app-shell.md", icon: FileTextIcon },
   shell: { title: "app-shell.tsx", icon: CodeIcon },
-  site: { title: "fabricator-ui.vercel.app", icon: GlobeIcon },
+  site: { title: "fabricator.sharphaw.com", icon: GlobeIcon },
 }
 
 export const INITIAL_TABS = {

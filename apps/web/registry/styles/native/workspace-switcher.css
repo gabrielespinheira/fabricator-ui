@@ -2,12 +2,12 @@
 
   /* The mark (data-workspace-switcher="mark") is the logo alone as a 36pt button. */
   .cn-workspace-switcher-trigger {
-    @apply data-[state=open]:bg-hover data-[workspace-switcher=mark]:size-(--density-36) data-[workspace-switcher=mark]:rounded-lg data-[workspace-switcher=mark]:active:bg-hover;
+    @apply data-[state=open]:bg-hover data-[workspace-switcher=mark]:size-(--density-36) data-[workspace-switcher=mark]:rounded-(--radius-control) data-[workspace-switcher=mark]:active:bg-hover corner-curve;
   }
 
   /* The logo: a 32pt rounded square in the primary colour, or the image. */
   .cn-workspace-switcher-logo {
-    @apply bg-primary size-(--density-32) rounded-lg;
+    @apply bg-primary size-(--density-32) rounded-(--radius-control) corner-curve;
   }
 
   .cn-workspace-switcher-logo-text {
@@ -15,7 +15,7 @@
   }
 
   .cn-workspace-switcher-logo-sm {
-    @apply size-(--density-24) rounded-md;
+    @apply size-(--density-24) rounded-(--radius-inner) corner-curve;
   }
 
   .cn-workspace-switcher-logo-sm-text {
@@ -36,7 +36,7 @@
 
   /* On the axis of the rows' actions and badges. */
   .cn-workspace-switcher-chevron {
-    @apply mr-[calc((var(--density-20)-var(--density-icon-16))/2)] size-(--density-icon-16);
+    @apply mr-[calc((var(--density-20)-var(--density-icon-14))/2)] size-(--density-icon-14);
   }
 
   .cn-workspace-switcher-chevron-text {
@@ -66,7 +66,7 @@
   }
 
   .cn-workspace-switcher-overlay-logo {
-    @apply size-(--density-48) rounded-xl;
+    @apply size-(--density-48) rounded-(--radius-surface) corner-curve;
   }
 
   .cn-workspace-switcher-overlay-logo-text {

@@ -33,7 +33,7 @@ export const contentItems: Registry["items"] = [
       "class-variance-authority",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.13.1",
+      "uniwind@1.14.0",
     ],
     registryDependencies: ["@fabricator/motion"],
     files: [
@@ -51,11 +51,29 @@ export const contentItems: Registry["items"] = [
     name: "card",
     type: "registry:ui",
     title: "Card",
-    description: "Displays a card with header, content, and footer.",
-    dependencies: ["cn"],
-    registryDependencies: ["@fabricator/text"],
-    files: [{ path: "ui/card.tsx", type: "registry:ui" }],
+    description:
+      "One discrete thing on a surface, such as a metric, a chart, a record or a plan, with a header, its value and a footer.",
+    dependencies: ["class-variance-authority", "cn"],
+    registryDependencies: ["@fabricator/text", "@fabricator/feedback"],
+    files: [
+      { path: "ui/card.tsx", type: "registry:ui" },
+      { path: "lib/surface-color.tsx", type: "registry:lib" },
+    ],
     meta: docs("card"),
+  },
+  {
+    name: "delta",
+    type: "registry:ui",
+    title: "Delta",
+    description:
+      "A change against the previous period as a status badge: a sign, one decimal and an arrow, green when it moved the way it should.",
+    dependencies: ["@fabricator-ui/icons-react-native", "cn"],
+    registryDependencies: ["@fabricator/badge", "@fabricator/text"],
+    files: [
+      { path: "ui/delta.tsx", type: "registry:ui" },
+      { path: "lib/delta-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("delta"),
   },
   {
     name: "input",
@@ -67,7 +85,7 @@ export const contentItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-reanimated",
-      "uniwind@1.13.1",
+      "uniwind@1.14.0",
     ],
     registryDependencies: ["@fabricator/field-model", "@fabricator/motion"],
     files: [
@@ -87,7 +105,7 @@ export const contentItems: Registry["items"] = [
       "cn",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.13.1",
+      "uniwind@1.14.0",
     ],
     registryDependencies: [
       "@fabricator/feedback",
@@ -132,7 +150,7 @@ export const contentItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-reanimated",
-      "uniwind@1.13.1",
+      "uniwind@1.14.0",
     ],
     registryDependencies: [
       "@fabricator/button",
@@ -155,7 +173,7 @@ export const contentItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-reanimated",
-      "uniwind@1.13.1",
+      "uniwind@1.14.0",
     ],
     registryDependencies: [
       "@fabricator/motion",
@@ -177,7 +195,7 @@ export const contentItems: Registry["items"] = [
       "@fabricator-ui/icons-react-native",
       "class-variance-authority",
       "cn",
-      "uniwind@1.13.1",
+      "uniwind@1.14.0",
     ],
     registryDependencies: ["@fabricator/render", "@fabricator/text"],
     files: [{ path: "ui/badge.tsx", type: "registry:ui" }],
@@ -230,11 +248,60 @@ export const contentItems: Registry["items"] = [
       "@fabricator-ui/icons-react-native",
       "class-variance-authority",
       "cn",
-      "uniwind@1.13.1",
+      "uniwind@1.14.0",
     ],
     registryDependencies: ["@fabricator/text"],
     files: [{ path: "ui/empty.tsx", type: "registry:ui" }],
     meta: docs("empty"),
+  },
+  {
+    name: "folder",
+    type: "registry:ui",
+    title: "Folder",
+    description:
+      "A folder as a tile, the way a drive shows one: its first files or thumbnails peeking out, a cover for badges and avatars, its name and details. A press lifts the files out and tips the front open. Any palette colour, solid or glass.",
+    dependencies: [
+      "class-variance-authority",
+      "cn",
+      "react-native-reanimated",
+      "react-native-svg",
+      "uniwind@1.14.0",
+    ],
+    registryDependencies: [
+      "@fabricator/feedback",
+      "@fabricator/motion",
+      "@fabricator/palette-model",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/folder.tsx", type: "registry:ui" },
+      { path: "lib/folder-model.ts", type: "registry:lib" },
+      { path: "lib/folder-colors.ts", type: "registry:lib" },
+      { path: "lib/color-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("folder"),
+  },
+  {
+    name: "device",
+    type: "registry:ui",
+    title: "Device",
+    description:
+      "A device around anything you want to show: a screenshot, a video or live components. Safari, Chrome and Windows 11 windows, and an iPhone, iPad and Android phone drawn in their real proportions, with status bars, cameras and buttons.",
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "@rn-primitives/hooks",
+      "class-variance-authority",
+      "cn",
+      "react-native-svg",
+      "uniwind@1.14.0",
+    ],
+    registryDependencies: ["@fabricator/feedback", "@fabricator/text"],
+    files: [
+      { path: "ui/device.tsx", type: "registry:ui" },
+      { path: "lib/device-model.ts", type: "registry:lib" },
+      { path: "lib/sound-recipes.ts", type: "registry:lib" },
+    ],
+    meta: docs("device"),
   },
   {
     name: "item",
@@ -358,7 +425,7 @@ export const contentItems: Registry["items"] = [
       "react-native-keyboard-controller",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.13.1",
+      "uniwind@1.14.0",
     ],
     registryDependencies: [
       "@fabricator/button",
@@ -388,7 +455,7 @@ export const contentItems: Registry["items"] = [
       "cn",
       "react-native-gesture-handler",
       "react-native-reanimated",
-      "uniwind@1.13.1",
+      "uniwind@1.14.0",
     ],
     registryDependencies: [
       "@fabricator/feedback",
@@ -413,6 +480,40 @@ export const contentItems: Registry["items"] = [
     registryDependencies: ["@fabricator/motion", "@fabricator/text"],
     files: [{ path: "ui/progress.tsx", type: "registry:ui" }],
     meta: docs("progress"),
+  },
+  {
+    name: "stepper",
+    type: "registry:ui",
+    title: "Stepper",
+    description:
+      "The steps of a flow and where the person is in it: finished steps draw a check, the current one pops up and the line between them fills. A narrow stepper keeps only the current step's words.",
+    dependencies: [
+      "class-variance-authority",
+      "cn",
+      "react-native-reanimated",
+      "react-native-svg",
+      "uniwind@1.14.0",
+    ],
+    registryDependencies: ["@fabricator/motion", "@fabricator/text"],
+    files: [
+      { path: "ui/stepper.tsx", type: "registry:ui" },
+      { path: "lib/stepper-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("stepper"),
+  },
+  {
+    name: "segmented-meter",
+    type: "registry:ui",
+    title: "Segmented Meter",
+    description:
+      "Parts of one total in a single bar, each in a chart series colour, with a legend. A changed part springs to its new size and the parts after it slide over.",
+    dependencies: ["cn", "react-native-reanimated", "uniwind@1.14.0"],
+    registryDependencies: ["@fabricator/motion", "@fabricator/text"],
+    files: [
+      { path: "ui/segmented-meter.tsx", type: "registry:ui" },
+      { path: "lib/segmented-meter-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("segmented-meter"),
   },
   {
     name: "separator",
@@ -451,7 +552,7 @@ export const contentItems: Registry["items"] = [
       "cn",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.13.1",
+      "uniwind@1.14.0",
     ],
     registryDependencies: [
       "@fabricator/motion",
@@ -460,5 +561,47 @@ export const contentItems: Registry["items"] = [
     ],
     files: [{ path: "ui/spinner.tsx", type: "registry:ui" }],
     meta: docs("spinner"),
+  },
+  {
+    name: "text-motion",
+    type: "registry:ui",
+    title: "Text Motion",
+    description:
+      "Text that plays in by character, word or line. Effects are layers that combine (fade, blur, rise, mask, flip, scramble, typing), with shimmer and wave loops, a group that plays lines in sequence and a rotating word. Timed by the motion roles.",
+    dependencies: [
+      "@rn-primitives/hooks",
+      "cn",
+      "react-native-reanimated",
+      "uniwind@1.14.0",
+    ],
+    registryDependencies: ["@fabricator/motion", "@fabricator/text"],
+    files: [
+      { path: "ui/text-motion.tsx", type: "registry:ui" },
+      { path: "lib/text-motion-model.ts", type: "registry:lib" },
+      { path: "lib/text-motion-native-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("text-motion"),
+  },
+  {
+    name: "blueprint",
+    type: "registry:ui",
+    title: "Blueprint",
+    description:
+      "Sketches a component into place. A dot field, guides and a dotted outline draw it, each part is traced, then the real content fades in over the drawing. With loading, the sketch holds and scans until the content is ready.",
+    dependencies: [
+      "@rn-primitives/hooks",
+      "class-variance-authority",
+      "cn",
+      "react-native-reanimated",
+      "react-native-svg",
+      "uniwind@1.14.0",
+    ],
+    registryDependencies: ["@fabricator/motion", "@fabricator/text"],
+    files: [
+      { path: "ui/blueprint.tsx", type: "registry:ui" },
+      { path: "lib/blueprint-model.ts", type: "registry:lib" },
+      { path: "lib/blueprint-native-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("blueprint"),
   },
 ]

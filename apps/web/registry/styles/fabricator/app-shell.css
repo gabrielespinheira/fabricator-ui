@@ -60,14 +60,20 @@
   }
 
   .cn-app-shell-skip-link {
-    @apply rounded-lg bg-surface-3 px-(--density-12) py-(--density-8) text-(length:--density-text-13) shadow-surface-3 ring-1 ring-ring focus-visible:start-(--density-8) focus-visible:top-(--density-8);
+    @apply rounded-(--radius-control) bg-surface-3 px-(--density-12) py-(--density-8) text-(length:--density-text-13) shadow-surface-3 ring-1 ring-ring focus-visible:start-(--density-8) focus-visible:top-(--density-8);
   }
 
   /* The frame shows through the sidebar wrapper. --app-shell-sidebar-gap
      is the room the desktop sidebar takes beside the main column (its gap's
-     width in each state), for the status bar to start after it. */
+     width in each state), for the status bar to start after it. The inset
+     sidebar's rail line spans the main card, which keeps the shell's margins. */
   .cn-app-shell-body {
-    @apply relative has-data-[variant=inset]:bg-transparent data-reveal:bg-transparent [--app-shell-sidebar-gap:0px] md:has-[>[data-slot=sidebar]:not([data-collapsible=offcanvas],[data-collapsible=icon],[data-peeking])]:[--app-shell-sidebar-gap:var(--sidebar-width)] md:has-[>[data-slot=sidebar][data-collapsible=icon]:not([data-variant=floating])]:[--app-shell-sidebar-gap:var(--sidebar-width-icon)] md:has-[>[data-slot=sidebar][data-collapsible=icon][data-variant=floating]]:[--app-shell-sidebar-gap:calc(var(--sidebar-width-icon)+var(--spacing)*4)];
+    @apply relative [&_[data-variant=inset]_[data-slot=sidebar-rail]]:after:top-(--density-8) [&_[data-variant=inset]_[data-slot=sidebar-rail]]:after:bottom-[max(var(--density-8),var(--app-shell-status-bar-height))] has-data-[variant=inset]:bg-transparent data-reveal:bg-transparent [--app-shell-sidebar-gap:0px] md:has-[>[data-slot=sidebar]:not([data-collapsible=offcanvas],[data-collapsible=icon],[data-peeking])]:[--app-shell-sidebar-gap:var(--sidebar-width)] md:has-[>[data-slot=sidebar][data-collapsible=icon]:not([data-variant=floating])]:[--app-shell-sidebar-gap:var(--sidebar-width-icon)] md:has-[>[data-slot=sidebar][data-collapsible=icon][data-variant=floating]]:[--app-shell-sidebar-gap:calc(var(--sidebar-width-icon)+var(--spacing)*4)];
+  }
+
+  /* Match the inset main column's top margin at desktop widths. */
+  .cn-app-shell-frame-drag-region {
+    @apply h-(--density-8) md:group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:block;
   }
 
   /* The full-width row above everything. It clears the native controls at
@@ -78,23 +84,27 @@
 
   /* The desktop sidebar toggle: in the window's top band, after the
      traffic lights on macOS and centred on them (in the titlebar row when
-     there is one). */
+     there is one). The glyph is a little larger alongside native controls. */
   .cn-app-shell-window-toggle {
-    @apply start-[max(var(--density-16),var(--app-shell-window-inset-start))] h-(--app-shell-titlebar-height) in-data-titlebar:-translate-y-full;
+    @apply start-[max(var(--density-16),var(--app-shell-window-inset-start))] h-(--app-shell-titlebar-height) in-data-titlebar:-translate-y-full [&_[data-slot=sidebar-toggle-icon]]:size-[calc(var(--density-icon-16)*1.125)];
   }
 
   /* The main column: the page's surface everywhere, phones included; with
      the inset sidebar, a card 6px from the window's edges. Inside it
      --background is that surface, so anything painting bg-background
-     matches the plane it sits on. */
+     matches the plane it sits on. The pinned panel toggle crosses the card
+     edge. Keep both axes visible there because WebKit clips the toggle when
+     only the horizontal axis is visible. The content owns vertical scrolling. */
   .cn-app-shell-main {
-    @apply isolate has-[[data-slot=app-shell-panel-trigger-anchor][data-pinned]]:z-1 has-[[data-slot=app-shell-panel-trigger-anchor][data-pinned]]:overflow-x-visible has-[[data-slot=app-shell-panel-trigger-anchor][data-pinned]]:overflow-y-clip mb-(--app-shell-status-bar-height) bg-(--app-shell-main) [--background:var(--app-shell-main)] md:peer-data-[variant=inset]:mt-(--density-8) md:peer-data-[variant=inset]:me-(--density-8) md:peer-data-[variant=inset]:peer-data-[state=collapsed]:peer-not-data-[collapsible=icon]:ms-(--density-8) md:peer-data-[variant=inset]:mb-[max(var(--density-8),var(--app-shell-status-bar-height))] md:peer-data-[variant=inset]:bg-(--app-shell-main) md:peer-data-[variant=inset]:shadow-(--app-shell-card-shadow)!;
+    @apply isolate has-[[data-slot=app-shell-panel-trigger-anchor][data-pinned]]:z-1 has-[[data-slot=app-shell-panel-trigger-anchor][data-pinned]]:overflow-visible mb-(--app-shell-status-bar-height) bg-(--app-shell-main) [--background:var(--app-shell-main)] md:peer-data-[variant=inset]:mt-(--density-8) md:peer-data-[variant=inset]:me-(--density-8) md:peer-data-[variant=inset]:peer-data-[state=collapsed]:peer-not-data-[collapsible=icon]:ms-(--density-8) md:peer-data-[variant=inset]:mb-[max(var(--density-8),var(--app-shell-status-bar-height))] md:peer-data-[variant=inset]:bg-(--app-shell-main) md:peer-data-[variant=inset]:shadow-(--app-shell-card-shadow)!;
   }
 
   /* The header: 48px, a hairline once the content scrolls. A tab strip starting
      it runs the full width, on its own inset. */
+  /* Its buttons draw their icons at stroke 2: at the small buttons' 16px,
+     1.75 thins to about a pixel. */
   .cn-app-shell-header {
-    @apply h-(--density-48) gap-(--density-8) border-b border-transparent pt-px ps-(--density-12) pe-(--app-shell-control-inset) has-[>[data-slot=sidebar-trigger]:first-child]:ps-(--app-shell-control-inset) has-[>[data-slot=tab-strip]:first-child]:ps-0 transition-[border-color] duration-feedback ease-feedback data-scrolled:border-border;
+    @apply [&_button_svg]:[stroke-width:var(--density-icon-stroke-16)] h-(--density-48) gap-(--density-8) border-b border-transparent pt-px ps-(--density-12) pe-(--app-shell-control-inset) has-[>[data-slot=sidebar-trigger]:first-child]:ps-(--app-shell-control-inset) has-[>[data-slot=tab-strip]:first-child]:ps-0 transition-[border-color] duration-feedback ease-feedback data-scrolled:border-border;
   }
 
   .cn-app-shell-header-trigger {
@@ -112,8 +122,9 @@
     @apply transition-[opacity,translate] duration-move ease-move in-data-title:pointer-events-none in-data-title:-translate-y-1 in-data-title:opacity-0 motion-reduce:translate-y-0;
   }
 
+  /* The page you're on reads a weight above its muted ancestors. */
   .cn-app-shell-breadcrumb-list {
-    @apply gap-(--density-6) text-(length:--density-text-13) leading-(--density-20);
+    @apply gap-(--density-6) text-(length:--density-text-13) leading-(--density-20) [&_[data-slot=breadcrumb-page]]:weight-medium;
   }
 
   .cn-app-shell-breadcrumb-text {
@@ -121,11 +132,11 @@
   }
 
   .cn-app-shell-breadcrumb-fold {
-    @apply flex cursor-pointer items-center rounded-md text-muted-foreground ring-ring transition-colors duration-feedback hover:text-foreground focus-visible:ring-1;
+    @apply flex cursor-pointer items-center rounded-(--radius-inner) text-muted-foreground ring-ring transition-colors duration-feedback hover:text-foreground focus-visible:ring-1;
   }
 
   .cn-app-shell-breadcrumb-current {
-    @apply flex min-w-0 cursor-pointer items-center gap-(--density-4) rounded-md ring-ring focus-visible:ring-1 [&_svg]:size-(--density-icon-14) [&_svg]:shrink-0 [&_svg]:text-muted-foreground;
+    @apply weight-medium flex min-h-(--density-24) min-w-0 cursor-pointer items-center gap-(--density-4) rounded-(--radius-inner) ring-ring focus-visible:ring-1 pointer-coarse:min-h-(--density-48) [&_svg]:size-(--density-icon-14) [&_svg]:shrink-0 [&_svg]:text-muted-foreground;
   }
 
   .cn-app-shell-breadcrumb-title {
@@ -181,7 +192,7 @@
      (shadow-surface-3); otherwise a hairline parts them. On phones, `swap`
      makes the panel the screen. */
   .cn-app-shell-panel {
-    @apply mb-(--app-shell-status-bar-height) border-border bg-(--app-shell-panel) [--background:var(--app-shell-panel)] transition-[width,margin,border-width,box-shadow] duration-move ease-move data-closed:duration-move-exit data-closed:ease-exit data-[placement=inline]:data-open:data-[side=left]:border-e data-[placement=inline]:data-open:data-[side=right]:border-s data-[placement=swap]:border-0 data-[placement=swap]:bg-(--app-shell-frame) data-[placement=swap]:[--background:var(--app-shell-frame)] motion-reduce:transition-none group-has-data-[variant=inset]/sidebar-wrapper:my-(--density-8) group-has-data-[variant=inset]/sidebar-wrapper:mb-[max(var(--density-8),var(--app-shell-status-bar-height))] group-has-data-[variant=inset]/sidebar-wrapper:rounded-xl group-has-data-[variant=inset]/sidebar-wrapper:border-0 group-has-data-[variant=inset]/sidebar-wrapper:data-[placement=inline]:data-open:data-[side=left]:border-e-0 group-has-data-[variant=inset]/sidebar-wrapper:data-[placement=inline]:data-open:data-[side=right]:border-s-0 group-has-data-[variant=inset]/sidebar-wrapper:shadow-(--app-shell-card-shadow) group-has-data-[variant=inset]/sidebar-wrapper:data-open:me-(--density-8) group-has-data-[variant=inset]/sidebar-wrapper:data-closed:shadow-none;
+    @apply mb-(--app-shell-status-bar-height) border-border bg-(--app-shell-panel) [--background:var(--app-shell-panel)] transition-[width,margin,border-width,box-shadow] duration-move ease-move data-closed:duration-move-exit data-closed:ease-exit data-[placement=inline]:data-open:data-[side=left]:border-e data-[placement=inline]:data-open:data-[side=right]:border-s data-[placement=swap]:border-0 motion-reduce:transition-none group-has-data-[variant=inset]/sidebar-wrapper:my-(--density-8) group-has-data-[variant=inset]/sidebar-wrapper:mb-[max(var(--density-8),var(--app-shell-status-bar-height))] group-has-data-[variant=inset]/sidebar-wrapper:rounded-(--radius-panel) group-has-data-[variant=inset]/sidebar-wrapper:border-0 group-has-data-[variant=inset]/sidebar-wrapper:data-[placement=inline]:data-open:data-[side=left]:border-e-0 group-has-data-[variant=inset]/sidebar-wrapper:data-[placement=inline]:data-open:data-[side=right]:border-s-0 group-has-data-[variant=inset]/sidebar-wrapper:shadow-(--app-shell-card-shadow) group-has-data-[variant=inset]/sidebar-wrapper:data-open:me-(--density-8) group-has-data-[variant=inset]/sidebar-wrapper:data-closed:shadow-none;
   }
 
   .cn-app-shell-panel-inner {
@@ -197,9 +208,12 @@
   }
 
   /* The panel's edge: a hairline that brightens on hover, while dragging
-     and with focus. */
+     and with focus. Beside the inset sidebar the panel is a card, so the line
+     traces its inner side, rounded corners included, as the sidebar's rail
+     traces the main card, in a strip as wide as the panel's radius. The line
+     takes no pointer, so that strip never widens the handle into the card. */
   .cn-app-shell-panel-resize-handle {
-    @apply w-2 cursor-col-resize after:absolute after:inset-y-0 after:w-px after:bg-transparent after:transition-colors after:duration-feedback hover:after:bg-foreground/25 focus-visible:after:bg-ring data-dragging:after:bg-foreground/25 data-[side=left]:end-0 data-[side=left]:after:end-0 data-[side=right]:start-0 data-[side=right]:after:start-0;
+    @apply w-2 cursor-col-resize [--app-shell-panel-handle-color:transparent] hover:[--app-shell-panel-handle-color:color-mix(in_oklab,var(--foreground)_25%,transparent)] data-dragging:[--app-shell-panel-handle-color:color-mix(in_oklab,var(--foreground)_25%,transparent)] focus-visible:[--app-shell-panel-handle-color:var(--ring)] after:absolute after:inset-y-0 after:w-px after:pointer-events-none after:bg-(--app-shell-panel-handle-color) after:border-(--app-shell-panel-handle-color) after:transition-colors after:duration-feedback data-[side=left]:end-0 data-[side=left]:after:end-0 data-[side=right]:start-0 data-[side=right]:after:start-0 group-has-data-[variant=inset]/sidebar-wrapper:after:w-(--radius-panel) group-has-data-[variant=inset]/sidebar-wrapper:after:bg-transparent group-has-data-[variant=inset]/sidebar-wrapper:data-[side=right]:after:rounded-s-(--radius-panel) group-has-data-[variant=inset]/sidebar-wrapper:data-[side=right]:after:border-s group-has-data-[variant=inset]/sidebar-wrapper:data-[side=left]:after:rounded-e-(--radius-panel) group-has-data-[variant=inset]/sidebar-wrapper:data-[side=left]:after:border-e;
   }
 
   /* A docked panel's header leaves room for the toggle pinned over its end.
@@ -222,13 +236,13 @@
     @apply justify-start;
   }
 
-  /* Below a 360px panel the view tabs show their icons only. */
+  /* Below a 360px panel the view tabs with an icon show it alone. */
   .cn-app-shell-panel-tab {
-    @apply @max-[22.5rem]/app-shell-panel:px-(--density-8);
+    @apply @max-[22.5rem]/app-shell-panel:data-icon:px-(--density-8);
   }
 
   .cn-app-shell-panel-tab-label {
-    @apply @max-[22.5rem]/app-shell-panel:sr-only;
+    @apply @max-[22.5rem]/app-shell-panel:in-data-icon:sr-only;
   }
 
   .cn-app-shell-panel-view {
@@ -272,7 +286,7 @@
   }
 
   .cn-app-shell-bottom-nav-item {
-    @apply min-h-(--density-48) cursor-pointer gap-(--density-4) text-(length:--density-text-11) text-muted-foreground transition-colors duration-feedback ease-feedback outline-none hover:text-foreground focus-visible:text-foreground aria-[current=page]:text-foreground aria-[current=page]:weight-semibold [&_svg]:size-(--density-icon-16) [&_svg]:stroke-[1.5] aria-[current=page]:[&_svg]:stroke-2;
+    @apply min-h-(--density-48) cursor-pointer gap-(--density-4) text-(length:--density-text-11) text-muted-foreground transition-colors duration-feedback ease-feedback outline-none hover:text-foreground focus-visible:text-foreground aria-[current=page]:text-foreground aria-[current=page]:weight-semibold [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)] aria-[current=page]:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
   }
 
   .cn-app-shell-bottom-nav-label {

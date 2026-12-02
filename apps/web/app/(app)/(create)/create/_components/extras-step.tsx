@@ -1,6 +1,7 @@
 "use client"
 
 import { ModelContextProtocolIcon } from "@fabricator-ui/icons/brands"
+import { hasExpoApp, hasWebApp } from "@fabricator-ui/setup"
 
 import { BookOpenIcon, BoxIcon, SparklesIcon } from "@/lib/site-icons"
 import {
@@ -13,7 +14,7 @@ import { RadioGroup } from "@/styles/base-fabricator/ui/radio-group"
 import { Switch } from "@/styles/base-fabricator/ui/switch"
 import {
   ASSISTANTS,
-  getShellProject,
+  resolveApps,
   SETUP_BASES,
   type SetupChoices,
 } from "@/app/(app)/(create)/lib/setup"
@@ -75,77 +76,80 @@ export function ExtrasControls({
   onBack,
   onNext,
 }: StepProps) {
-  const { hasWeb, hasMobile, hasDesktop } = getShellProject(choices)
-  const isNativeOnly = hasMobile && !hasWeb && !hasDesktop
-  const hasWebApp = hasWeb || hasDesktop
+  const apps = resolveApps(choices)
+  const hasRenderer = hasWebApp(apps)
+  const hasMobile = hasExpoApp(apps)
+  const isNativeOnly = hasMobile && !hasRenderer
   const hasAssistants = choices.assistants.length > 0
+  const isPackage = choices.distribution === "package"
 
   return (
     <FieldGroup className="gap-8">
-      <StepSection title="Components">
-        <RadioGroup
-          value={choices.components}
-          onValueChange={(value) => {
-            if (value === "starter" || value === "all") {
-              onChange({ components: value })
-            }
-          }}
-          className="grid gap-3"
-        >
-          <ChoiceCard
-            value="starter"
-            title="Start small"
-            description="Add components as you need them, one command each."
-            icon={<BoxIcon />}
-          />
-          <ChoiceCard
-            value="all"
-            title="Everything"
-            description="Copy every component in now, ready to use."
-            icon={<SparklesIcon />}
-          />
-        </RadioGroup>
-      </StepSection>
-
-      {hasWebApp ? (
-        <StepSection
-          title="Component primitives"
-          description="The library that handles keyboard, focus and screen readers under each web component. Every one looks the same."
-        >
-          <RadioGroup
-            value={choices.base}
-            onValueChange={(value) => {
-              const base = BASE_VALUES.find((candidate) => candidate === value)
-              if (base) onChange({ base })
-            }}
-            className="grid gap-3"
-          >
-            {SETUP_BASES.map((base) => (
-              <ChoiceCard
-                key={base.value}
-                value={base.value}
-                title={base.label}
-                description={base.description}
-              />
-            ))}
-          </RadioGroup>
+      {isPackage ? (
+        <StepSection title="Components">
+          <p className="text-[13px] text-muted-foreground">
+            {isNativeOnly
+              ? "Components come from the React Native package."
+              : hasMobile
+                ? "Web and desktop use Base UI. Expo uses the React Native package."
+                : "Base UI is included in the package."}
+          </p>
         </StepSection>
-      ) : null}
+      ) : (
+        <>
+          <StepSection title="Components">
+            <RadioGroup
+              value={choices.components}
+              onValueChange={(value) => {
+                if (value === "starter" || value === "all") {
+                  onChange({ components: value })
+                }
+              }}
+              className="grid gap-3"
+            >
+              <ChoiceCard
+                value="starter"
+                title="Start small"
+                description="Add components as you need them, one command each."
+                icon={<BoxIcon />}
+              />
+              <ChoiceCard
+                value="all"
+                title="Everything"
+                description="Copy every component in now, ready to use."
+                icon={<SparklesIcon />}
+              />
+            </RadioGroup>
+          </StepSection>
 
-      <StepSection title="Sound">
-        <SwitchRow
-          id="sound"
-          title="Interface sounds"
-          description={
-            isNativeOnly
-              ? "Soft clicks and ticks on buttons, switches and menus, each with a light tap on a real device."
-              : `Soft clicks and ticks on buttons, switches and menus, like the ones on this site. Synthesised in the browser, no audio files.${hasMobile ? " The mobile app plays them too, with a light tap for each." : ""}`
-          }
-          checked={choices.sound}
-          onCheckedChange={(sound) => onChange({ sound })}
-        />
-      </StepSection>
-
+          {hasRenderer ? (
+            <StepSection
+              title="Component primitives"
+              description="The library that handles keyboard, focus and screen readers under each web component. Every one looks the same."
+            >
+              <RadioGroup
+                value={choices.base}
+                onValueChange={(value) => {
+                  const base = BASE_VALUES.find(
+                    (candidate) => candidate === value
+                  )
+                  if (base) onChange({ base })
+                }}
+                className="grid gap-3"
+              >
+                {SETUP_BASES.map((base) => (
+                  <ChoiceCard
+                    key={base.value}
+                    value={base.value}
+                    title={base.label}
+                    description={base.description}
+                  />
+                ))}
+              </RadioGroup>
+            </StepSection>
+          ) : null}
+        </>
+      )}
       <StepSection
         title="AI assistants"
         description="Pick every assistant you use. Each learns Fabricator UI and can install components for you."
@@ -180,7 +184,7 @@ export function ExtrasControls({
               description={
                 choices.project === "existing"
                   ? "Teaches them the components, their composition rules and the CLI."
-                  : "Teaches them the components, their composition rules and the CLI, with the design guide in DESIGN.md."
+                  : "Teaches them how to choose, compose and install Fabricator UI components."
               }
               icon={<BookOpenIcon />}
               checked={choices.skill}

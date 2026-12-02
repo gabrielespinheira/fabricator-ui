@@ -5,6 +5,29 @@ import { docs } from "./shared"
 // Navigation, layout and the shell.
 export const navigationItems: Registry["items"] = [
   {
+    name: "bottom-nav",
+    type: "registry:ui",
+    title: "Bottom Nav",
+    description:
+      "A phone app's tab bar for a screen that draws its own: the current tab opens to show its name on a pill that slides between tabs, and its icon pops as it is picked.",
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "cn",
+      "react-native-gesture-handler",
+      "react-native-reanimated",
+      "uniwind@1.14.0",
+    ],
+    registryDependencies: [
+      "@fabricator/density",
+      "@fabricator/feedback",
+      "@fabricator/fluid-hover",
+      "@fabricator/motion",
+      "@fabricator/text",
+    ],
+    files: [{ path: "ui/bottom-nav.tsx", type: "registry:ui" }],
+    meta: docs("bottom-nav"),
+  },
+  {
     name: "file-tree",
     type: "registry:ui",
     title: "File Tree",
@@ -73,7 +96,7 @@ export const navigationItems: Registry["items"] = [
       "react-native-safe-area-context",
       "react-native-svg",
       "react-native-worklets",
-      "uniwind@1.13.1",
+      "uniwind@1.14.0",
     ],
     registryDependencies: [
       "@fabricator/scroll-area",
@@ -115,7 +138,7 @@ export const navigationItems: Registry["items"] = [
       "expo-linear-gradient",
       "react-native-reanimated",
       "react-native-safe-area-context",
-      "uniwind@1.13.1",
+      "uniwind@1.14.0",
     ],
     registryDependencies: [
       "@fabricator/app-shell-model",
@@ -158,7 +181,7 @@ export const navigationItems: Registry["items"] = [
       "cn",
       "react-native-gesture-handler",
       "react-native-reanimated",
-      "uniwind@1.13.1",
+      "uniwind@1.14.0",
     ],
     registryDependencies: [
       "@fabricator/app-shell",
@@ -212,16 +235,20 @@ export const navigationItems: Registry["items"] = [
     type: "registry:ui",
     title: "User Menu",
     description:
-      "The signed-in person's menu, as a sidebar row or an avatar alone.",
+      "The signed-in person's menu, as a sidebar row or an avatar alone, with tabs for the theme.",
     dependencies: ["@fabricator-ui/icons-react-native", "cn"],
     registryDependencies: [
       "@fabricator/avatar",
       "@fabricator/dropdown-menu",
       "@fabricator/menu-sheet",
       "@fabricator/sidebar",
+      "@fabricator/tabs",
       "@fabricator/text",
     ],
-    files: [{ path: "ui/user-menu.tsx", type: "registry:ui" }],
+    files: [
+      { path: "ui/user-menu.tsx", type: "registry:ui" },
+      { path: "lib/theme-toggle-model.ts", type: "registry:lib" },
+    ],
     meta: docs("user-menu"),
   },
   {
@@ -251,29 +278,5 @@ export const navigationItems: Registry["items"] = [
     ],
     files: [{ path: "ui/navigation-menu.tsx", type: "registry:ui" }],
     meta: docs("navigation-menu"),
-  },
-  {
-    name: "menubar",
-    type: "registry:ui",
-    title: "Menubar",
-    description:
-      "A row of menu triggers that scrolls, each opening its menu in a popover or a sheet.",
-    dependencies: [
-      "@fabricator-ui/icons-react-native",
-      "@rn-primitives/dropdown-menu",
-      "@rn-primitives/hooks",
-      "class-variance-authority",
-      "cn",
-    ],
-    registryDependencies: [
-      "@fabricator/dropdown-menu",
-      "@fabricator/feedback",
-      "@fabricator/fluid-hover",
-      "@fabricator/menu-sheet",
-      "@fabricator/text",
-      "@fabricator/use-mobile",
-    ],
-    files: [{ path: "ui/menubar.tsx", type: "registry:ui" }],
-    meta: docs("menubar"),
   },
 ]

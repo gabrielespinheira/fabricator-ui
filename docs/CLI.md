@@ -5,50 +5,32 @@ The `fabricator-ui` CLI (`packages/cli`), the shared setup model (`packages/setu
 ## The CLI
 
 - It wraps `shadcn`: resolves the pinned package, runs it as a child with `process.execPath`, forwards arguments, stdio and exit codes, and adds Fabricator defaults (init URL, `@fabricator` resolution, `doctor`).
-- **React registry logic stays in shadcn.** Resolution, file writing and transforms for web and React Native stay there. Native Swift/Kotlin files use the scoped adapter below, for the gap recorded in [`plans/native-platforms.md`](plans/native-platforms.md).
+- **React registry logic stays in shadcn.** Resolution, file writing and transforms for web and React Native stay there.
 - **`create` and `init`'s setup flags run a plan.** `planSetup` in `packages/setup` lists the steps and `src/setup/steps.ts` does them. Each step checks whether its work is already there, so rerunning a failed command resumes it. Child output goes to a log file; `--verbose` streams it. A new choice goes in `packages/setup` first.
 - **Root-file edits** (`src/mount/`) know one exact shape each and return `null` for anything else, so the CLI prints the snippet instead of guessing at someone's code.
 - **Monorepos** follow `src/setup/workspace-config.ts` and `src/utils/workspace.ts`; `add` keeps an existing monorepo in step.
 - **Bundle:** `dependencies` stay external; `@fabricator-ui/setup` is bundled. `scripts/build.ts` copies `templates/`, `skills/fabricator` and the root `DESIGN.md` into `dist/`.
-- **Agent skill:** `skills/fabricator/SKILL.md` starts from local project context and routes screen design to bundled `design.md`, API rules to `rules/`, and optional setup to the CLI/MCP references. Keep it portable: no load-time commands or tool permission grants. CLI commands and reference examples always request `fabricator-ui@latest` through the project's package runner. Update `evals/evals.json` when changing behavior. A new project created with an assistant and the skill (`hasDesignGuide` in `packages/setup`) also gets the root `DESIGN.md` at its root, a `<!-- BEGIN:fabricator-ui -->` block in `AGENTS.md` that sends agents to it and to the skill (merged beside what is there, such as Next.js's block, and refreshed in place), and, with Claude Code, a `CLAUDE.md` that imports `AGENTS.md`; `init` on an existing project and `agents add` never write them. The block is loaded into every session, so it stays a few lines; design rules belong in `DESIGN.md`, which must stay within one agent read (about 25,000 tokens).
+- **Project docs.** New scaffolds get a root `README.md` with the project name, run commands and component setup, plus `DESIGN.md` and a concise Fabricator section in `AGENTS.md`. The CLI merges that section beside template guidance, such as Next.js's block. Selecting Claude Code adds a `CLAUDE.md` import. The skill and MCP server remain optional. `init` on an existing project and `agents add` preserve its root docs.
+- **Scaffold formatting.** Biome and Vite+ format the generated project after its docs are written and before the first commit.
+- **Agent skill.** `skills/fabricator/SKILL.md` holds the design process, the house rules and the routing. Design references sit beside it (`patterns.md`, `asking.md`, `components.md`, `states.md`, `app-shell.md`, `platforms.md`, `foundations.md`, `design-md.md`), the visual loop in `refine.md` (its judge reads `judge.md`, its page probe is `probe.js`), verified layout code in `recipes/`, API rules in `rules/`, and the CLI, MCP, registry and theming references in `setup/`. Keep it portable, with local files as the entry point, and its tables unpadded: it is read by the token. CLI examples request `fabricator-ui@latest` through the project's package runner. Render a recipe at 390 and 1440px in both themes before changing it. A new component gets a line in `components.md` (`apps/web/lib/skill-catalog.test.ts`), links are checked by `skill.test.ts`, and behaviour changes update `evals/evals.json`. The skill and `DESIGN.md` state the same rules; change both together. Keep `AGENTS.md` concise and `DESIGN.md` within one agent read (about 25,000 tokens).
 - **Runtime:** Node ≥ 20.18.1, ESM, Node APIs only, so it runs the same under `npx`, `pnpm dlx`, `yarn dlx` and `bunx`.
 - Bumping the pinned `shadcn` is its own change, verified by the e2e matrix.
 
-## Native language projects
+## Tauri mobile
 
-`fabricator-ui init --platform swiftui` and `--platform compose` create a
-schema-versioned `fabricator.json` and install the renderer's foundations.
-Pass component names after `init`, use `init --all`, or use `add <names>` /
-`add --all` afterward. `--shell` and `--sounds` add their native modules.
-These projects need neither `components.json` nor a JavaScript runtime in the
-application. The default module is `FabricatorUI` or `dev.fabricator.ui`.
+`create --mobile-runtime tauri` creates a Vite monorepo with the renderer in `apps/web` and a Tauri host in `apps/mobile`. It defaults to Vite, accepts `--no-web` and can run alongside either desktop host. It works with both source and package installs. `--mobile` keeps its Expo behavior.
 
-`src/utils/native-files.ts` validates native payloads and dependency graphs,
-preserves opaque Swift/Kotlin bytes and binary font assets, checks target paths,
-and plans conflicts before any writes. `--dry-run`, `--view`, `--diff`, `view`,
-`diff`, `info` and toolchain-specific `doctor` work from `fabricator.json`.
-Source updates require `--overwrite` when an existing file differs. `apply`
-refreshes the Fabricator foundations with the same conflict checks; runtime
-theme and density choices belong to the renderer's theme API.
-The native module's `sourceRoot` controls its destination. Per-item `--path`
-overrides and React setup flags such as `--look`, `--spinner`, custom presets,
-templates and assistant setup fail explicitly rather than being ignored.
+`apps add mobile tauri` adds the host to an existing Fabricator React + Vite monorepo. It adds a Vite profile on port 1422 and builds into `apps/mobile/dist`. Run `init:mobile:ios` or `init:mobile:android` from the root after setting up the platform toolchain. Then run `dev:mobile:ios`, `dev:mobile:ipad` or `dev:mobile:android`. See [platforms](PLATFORMS.md#tauri-mobile) and the [implementation plan](plans/tauri-mobile.md).
 
-These adapters are unreleased. In this checkout, run `bun run dev` and use
-`FABRICATOR_REGISTRY_URL=http://localhost:4000 bun run cli init --platform swiftui`
-(or `compose`) with `--cwd` pointing to the consumer package.
+The Get started selector is available in development. Set `FABRICATOR_TAURI_MOBILE_SETUP=1` for production after the matching CLI is published and its fresh-install checks pass.
 
-Why this adapter exists: the pinned shadcn 4.22.1 installs opaque `registry:file`
-Swift source in a project without React, but its universal-item shortcut excludes
-`--dry-run`, `--diff` and `--view`. Those paths enter JavaScript project setup.
-Its text payload also has no binary-font encoding contract. The native adapter
-handles those native-only operations; React projects keep the existing installer.
+## React package setup
 
-Native payloads carry `schemaVersion`, `renderer`, `name`, namespaced
-`registryDependencies`, and files with exact `target`, `content` and `encoding`.
-They are generated by `registry:platforms`, separately from the shadcn schema.
-Native manifests own source files under `registry/{swiftui,compose}`; generated
-payloads cannot import from repository example apps.
+`init --distribution package` installs `@fabricator-ui/react` into a Next.js App Router or Vite React app and wires its compiled CSS when the entry is recognizable. In an existing monorepo, pick a web workspace with `--cwd`. `create <name> --distribution package` scaffolds a Next.js or Vite renderer for web and desktop, an Expo app, or both. Electron and Tauri share `@fabricator-ui/react` from `apps/web`. Expo gets `@fabricator-ui/react-native`, a Uniwind stylesheet and the packaged `FabricatorRoot` in `apps/mobile`. Existing supported Expo apps can also opt in with `init --distribution package`. `--look` writes app-owned CSS variables. Package setup uses Base UI and Fabricator Icons.
+
+Use component subpaths such as `@fabricator-ui/react/button` and load `@fabricator-ui/react/styles.css` once. The package manager owns upgrades. Copy-in remains the default, including App Shell, blocks and the wider registry catalog. A package-only project can set up copy-in explicitly with `init --distribution source`; an existing `components.json` continues to route `add`, `apply` and `upgrade` to the registry.
+
+Get started exposes package setup in development. Enable it for a production build with `FABRICATOR_PACKAGE_SETUP=1` after the matching npm package and CLI pass their fresh-install checks. See the [distribution plan](plans/react-package-distribution.md) for the release checks.
 
 ## `/init`
 
@@ -56,7 +38,7 @@ payloads cannot import from repository example apps.
 
 - `config.registries` writes `@fabricator` into the project's `components.json`; `config.style` is always a valid upstream id (contract 2).
 - Defaults to Fabricator Icons. `iconLibrary=<name>` or a shadcn preset code opts out (`usesFabricatorIcons`); `config.iconLibrary` stays a real shadcn library either way.
-- Takes a look (`registry/fabricator/look.ts`): `surface`, the six colour roles as `<hue>_<chroma>`, `shape=pill`, `motion=<speed>`, `density=<compact|spacious>`, layered on the Fabricator palette.
+- Takes a look (`registry/fabricator/look.ts`): `surface`, the six colour roles as `<hue>_<chroma>`, `shape=<squircle|pill>` (`registry/fabricator/radius.ts`), `motion=<speed>`, `density=<compact|spacious>`, `loader=blueprint` (`registry/fabricator/loader.ts`), layered on the Fabricator palette.
 
 ## `/init/app-shell`
 
@@ -66,7 +48,7 @@ payloads cannot import from repository example apps.
 - `framework=<name>` adds `app-shell-root.tsx`, the router adapter (`app-shell-root-source.ts`), and picks the storage. `desktop=<electron|tauri>` uses the `desktop-window` item. `platform=native` serves the React Native version.
 - A card inside a running shell passes `platform` and shows only what that shell can preview; `/create` passes none.
 - The cards' command names `app-shell` as well as the URL, because `add` ensures the `@fabricator` registry only when a Fabricator name is present.
-- `apps/mobile/src/shell-options-model.ts` uses the same option names, and a test reads its command back through the endpoint's parsers.
+- `demos/react-native/src/shell-options-model.ts` uses the same option names, and a test reads its command back through the endpoint's parsers.
 
 ## `/create`
 
@@ -74,7 +56,8 @@ The Get started page (`app/(app)/(create)/create/`): project, look, App Shell an
 
 - Choices are URL state (`setupParsers` in `(create)/lib/setup.ts`, `playgroundParsers` for the shell); the look lives in the site settings.
 - `toProjectSetup` turns them into a `@fabricator-ui/setup` setup: `toCliArgs` writes the command, `planSetup` the steps, `getAgentPrompt` the prompt for an AI agent to finish setup. A new manual step after the command goes in the prompt too.
-- The shell preview is an iframe (`/create/preview`, `(create)/lib/shell-preview.ts`) drawn at the size the project leads with (`getPreviewSize`) and scaled into the column (`getPreviewLayout`).
+- The Look step previews real blocks (`create/_components/look-preview.tsx`) through `BlockBrowser` at `/view/<base>-fabricator/<block>` for the project's base. The open block is URL state (`block`). The blocks follow the site settings the step changes.
+- The shell preview is an iframe (`/create/preview`, `(create)/lib/shell-preview.ts`) drawn at the size the project leads with (`getPreviewSize`) and scaled into the column (`getPreviewLayout`); a browser draws at 1280px unless the column is phone-wide. Its Overview and Settings pages are `FinanceOverview` and `SettingsGeneral` from the compiled blocks (`create/preview/_components/preview-pages.tsx`); the other pages are placeholders.
 - What the Shell step offers follows the project: `getHiddenShellOptions`, `getShellOptionNotes`.
 - `packages/cli/src/setup/flags.test.ts` parses every written command with the real program, so the site and the flags can't drift.
 

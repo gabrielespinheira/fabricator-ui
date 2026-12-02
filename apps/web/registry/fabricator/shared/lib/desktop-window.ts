@@ -27,6 +27,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null
 }
 
+function isTauriMobile(bridge: unknown) {
+  if (!isRecord(bridge) || !isRecord(bridge.metadata)) return false
+  const window = bridge.metadata.currentWindow
+  return isRecord(window) && window.label === "mobile"
+}
+
 export function getPlatform(userAgent: string): DesktopPlatform {
   if (userAgent.includes("Mac")) return "mac"
   if (userAgent.includes("Windows")) return "windows"
@@ -52,24 +58,42 @@ export function readDesktopRuntime(
       platform: ELECTRON_PLATFORMS[bridge.platform] ?? getPlatform(userAgent),
     }
   }
-  if ("__TAURI_INTERNALS__" in host) {
+  if (
+    "__TAURI_INTERNALS__" in host &&
+    !isTauriMobile(Reflect.get(host, "__TAURI_INTERNALS__"))
+  ) {
     return { runtime: "tauri", platform: getPlatform(userAgent) }
   }
   return { runtime: "browser", platform: getPlatform(userAgent) }
 }
 
-/** The Electron bridge's appearance setter, so the native glass follows the page's theme. */
+/** Updates the native material to match the page's theme. */
 export function getAppearanceSetter(
   host: object
-): ((appearance: "light" | "dark") => void) | null {
+): ((appearance: "light" | "dark") => void | Promise<unknown>) | null {
   const bridge = Reflect.get(host, "fabricatorDesktop")
-  if (!isRecord(bridge) || typeof bridge.setAppearance !== "function") {
-    return null
+  if (isRecord(bridge) && typeof bridge.setAppearance === "function") {
+    const { setAppearance } = bridge
+    return (appearance) => {
+      Reflect.apply(setAppearance, bridge, [appearance])
+    }
   }
-  const { setAppearance } = bridge
-  return (appearance) => {
-    Reflect.apply(setAppearance, bridge, [appearance])
+  const tauri = Reflect.get(host, "__TAURI_INTERNALS__")
+  if (
+    isRecord(tauri) &&
+    !isTauriMobile(tauri) &&
+    typeof tauri.invoke === "function"
+  ) {
+    const { invoke } = tauri
+    return (appearance) =>
+      Promise.resolve(
+        Reflect.apply(invoke, tauri, [
+          "plugin:window|set_theme",
+          { value: appearance },
+        ])
+      )
   }
+  return null
 }
 
 /** The Electron bridge's traffic lights setter, for a layout that moves them. */

@@ -121,6 +121,46 @@ describe("getExplorerNavGroups", () => {
     ])
   })
 
+  it("puts App Shell after Basics and nests its companions in docs order", () => {
+    const groups = getExplorerNavGroups(
+      [
+        { slug: "app-nav", title: "App Nav", group: "Structure" },
+        { slug: "button", title: "Button", group: "Basics" },
+        { slug: "sidebar", title: "Sidebar", group: "Structure" },
+        { slug: "app-shell", title: "App Shell", group: "Structure" },
+        { slug: "card", title: "Card", group: "Structure" },
+      ],
+      icons
+    )
+
+    expect(groups[1]?.items).toMatchObject([
+      { label: "Basics", badge: 1 },
+      {
+        id: "group-app-shell",
+        label: "App Shell",
+        href: "/components/app-shell",
+        badge: 2,
+        children: [
+          { id: "sidebar", href: "/components/sidebar" },
+          { id: "app-nav", href: "/components/app-nav" },
+        ],
+      },
+      { label: "Structure", badge: 1, children: [{ id: "card" }] },
+    ])
+  })
+
+  it("keeps the App Shell section when only a companion matches a filter", () => {
+    const groups = getExplorerNavGroups(
+      [{ slug: "sidebar", title: "Sidebar", group: "Structure" }],
+      icons
+    )
+
+    expect(groups[1]?.items).toMatchObject([
+      { label: "App Shell", children: [{ id: "sidebar" }] },
+    ])
+    expect(groups[1]?.items[0]?.href).toBeUndefined()
+  })
+
   it("keeps docs routes while using the same groups and ordering", () => {
     const groups = getExplorerNavGroups(
       [{ slug: "button", title: "Button", group: "Basics" }],

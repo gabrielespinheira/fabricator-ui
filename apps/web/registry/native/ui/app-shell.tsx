@@ -15,9 +15,7 @@ import {
   ChevronRightIcon,
   EllipsisIcon,
   IconProvider,
-  PanelBottomIcon,
   PlusIcon,
-  XIcon,
   type IconProps,
 } from "@fabricator-ui/icons-react-native"
 import {
@@ -75,7 +73,6 @@ import {
   type ShortcutEvent,
   type ShortcutPlatform,
 } from "@/registry/fabricator/shared/lib/app-shell-model"
-import { TOGGLE_GLYPH_SCALE } from "@/registry/fabricator/shared/lib/sidebar-model"
 import { noteStep } from "@/registry/fabricator/shared/lib/sound-recipes"
 import {
   applyPanelUpdate,
@@ -114,6 +111,7 @@ import {
   useFluidHover,
   useFluidRow,
 } from "@/registry/native/lib/fluid-hover"
+import { useIconStroke } from "@/registry/native/lib/icon-stroke"
 import { useMotion, useSurfaceAnimation } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
@@ -604,49 +602,54 @@ function AppShell({
   return (
     <AppShellContext value={contextValue}>
       <AppShellScrollProvider>
-        <SidebarFrameContext value={frameVariables}>
-          <View
-            data-slot="app-shell"
-            data-size={size}
-            data-titlebar={titlebar ? "true" : undefined}
-            className={cn(
-              "cn-app-shell relative flex-1 flex-col overflow-hidden",
-              className
-            )}
-            onLayout={(event) => {
-              setMeasuredWidth(event.nativeEvent.layout.width)
-              onLayout?.(event)
-            }}
-            {...props}
-          >
-            <AppShellSkipLink />
-            {titlebar}
-            <SafeAreaInsetsContext value={belowTitlebar}>
-              <SidebarProvider
-                defaultOpen={defaultOpen}
-                open={open}
-                onOpenChange={onOpenChange}
-                persist={persist}
-                shortcut={shortcut}
-                peek={peek}
-                width={layout.sidebarWidth ?? sidebarWidthProp}
-                widthMobile={widthMobile}
-                mobileSidebar={mobileSidebar}
-                isMobile={size === "phone"}
-                onGapWidthChange={setSidebarGap}
-                className="cn-app-shell-body min-h-0 flex-1"
-              >
-                {children}
-                <View
-                  pointerEvents="box-none"
-                  className="absolute inset-0 z-30"
+        {/* A shell is its own scene host: one nested in another app's native
+            tab, as in a demo, lays its page out under its own header. Only its
+            own bottom nav's native tabs make its pages scenes. */}
+        <NativeTabsSceneContext value={false}>
+          <SidebarFrameContext value={frameVariables}>
+            <View
+              data-slot="app-shell"
+              data-size={size}
+              data-titlebar={titlebar ? "true" : undefined}
+              className={cn(
+                "cn-app-shell relative flex-1 flex-col overflow-hidden",
+                className
+              )}
+              onLayout={(event) => {
+                setMeasuredWidth(event.nativeEvent.layout.width)
+                onLayout?.(event)
+              }}
+              {...props}
+            >
+              <AppShellSkipLink />
+              {titlebar}
+              <SafeAreaInsetsContext value={belowTitlebar}>
+                <SidebarProvider
+                  defaultOpen={defaultOpen}
+                  open={open}
+                  onOpenChange={onOpenChange}
+                  persist={persist}
+                  shortcut={shortcut}
+                  peek={peek}
+                  width={layout.sidebarWidth ?? sidebarWidthProp}
+                  widthMobile={widthMobile}
+                  mobileSidebar={mobileSidebar}
+                  isMobile={size === "phone"}
+                  onGapWidthChange={setSidebarGap}
+                  className="cn-app-shell-body min-h-0 flex-1"
                 >
-                  <PortalHost name={`${contentId}:pinned`} />
-                </View>
-              </SidebarProvider>
-            </SafeAreaInsetsContext>
-          </View>
-        </SidebarFrameContext>
+                  {children}
+                  <View
+                    pointerEvents="box-none"
+                    className="absolute inset-0 z-30"
+                  >
+                    <PortalHost name={`${contentId}:pinned`} />
+                  </View>
+                </SidebarProvider>
+              </SafeAreaInsetsContext>
+            </View>
+          </SidebarFrameContext>
+        </NativeTabsSceneContext>
       </AppShellScrollProvider>
     </AppShellContext>
   )
@@ -1045,7 +1048,7 @@ function PhoneBreadcrumb({
   const hasWayUp = parent !== null
   const separator = (
     <BreadcrumbSeparator>
-      <ChevronRightIcon size={separatorSize} strokeWidth={1.5} />
+      <ChevronRightIcon size={separatorSize} />
     </BreadcrumbSeparator>
   )
   return (
@@ -1227,7 +1230,10 @@ function TrailBreadcrumb({
             ))}
             {current && (
               <BreadcrumbItem className="min-w-0">
-                <BreadcrumbPage numberOfLines={1}>
+                <BreadcrumbPage
+                  numberOfLines={1}
+                  className="cn-app-shell-breadcrumb-page"
+                >
                   {current.label}
                 </BreadcrumbPage>
               </BreadcrumbItem>
@@ -1908,7 +1914,10 @@ function AppShellBottomNavItem({
         className="items-center justify-center"
         style={{ width: iconSize, height: iconSize }}
       >
-        <IconProvider size={iconSize} strokeWidth={isActive || isLit ? 2 : 1.5}>
+        <IconProvider
+          size={iconSize}
+          strokeWidth={useIconStroke(isActive || isLit)}
+        >
           <IconSlot icon={icon} />
         </IconProvider>
       </View>
@@ -2421,7 +2430,7 @@ function AppShellPanelTabs({
   const { views, panel, placement } = usePanel()
   const isFloating = placement !== "inline"
   const isCompact = !isFloating && panel.width < PANEL_TABS_LABEL_WIDTH
-  // Beside a close button they take the row; a drawer has none, and centres them.
+  // Drawer tabs keep their natural width.
   const isStretched = isFloating && placement !== "drawer"
   return (
     <TabsList
@@ -2459,7 +2468,7 @@ function AppShellPanelClose({
   children,
   ...props
 }: React.ComponentProps<typeof Button>) {
-  const { label, placement, side, setOpen } = usePanel()
+  const { label, panel, placement, side, setOpen } = usePanel()
   const { pinnedTriggers } = useAppShell()
   if (!hasPanelClose({ placement, pinnedTriggers })) return null
   const isFloating = placement !== "inline"
@@ -2474,8 +2483,7 @@ function AppShellPanelClose({
       className={cn("cn-app-shell-panel-close", className)}
       {...props}
     >
-      {children ??
-        (isFloating ? <XIcon /> : <SidebarToggleIcon open side={side} />)}
+      {children ?? <SidebarToggleIcon open={panel.open} side={side} />}
     </Button>
   )
 }
@@ -2541,9 +2549,6 @@ function AppShellPanelTrigger({
     "--density-24",
   ])
   const rowOffset = useShellRowOffset()
-  // The same size as the sidebar's toggle across the header from it.
-  const glyphSize =
-    parseNumber(useCSSVariable("--density-icon-16"), 16) * TOGGLE_GLYPH_SCALE
   const { height: smallButton } = useControlSize("sm")
   const isPhone = shell.size === "phone"
   const isPressed = view ? panel.open && panel.view === view : panel.open
@@ -2590,14 +2595,9 @@ function AppShellPanelTrigger({
       {...props}
     />
   )
-  // A phone's panel comes up from the bottom, so its toggle says that.
-  const glyph =
-    children ??
-    (isPhone ? (
-      <PanelBottomIcon size={glyphSize} />
-    ) : (
-      <SidebarToggleIcon open={isPressed} side={panel.side ?? "right"} />
-    ))
+  const glyph = children ?? (
+    <SidebarToggleIcon open={isPressed} side={panel.side ?? "right"} />
+  )
   // No tooltip: nothing hovers on a touch screen, and a long press taking over a
   // slow tap would leave the panel as it was.
   const button = React.cloneElement(panelButton, undefined, glyph)

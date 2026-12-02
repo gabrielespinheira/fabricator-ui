@@ -3,6 +3,7 @@
 import * as React from "react"
 import {
   ChevronDownIcon,
+  getAutoStrokeWidth,
   IconProvider,
 } from "@fabricator-ui/icons-react-native"
 import { useComposedRefs, useControllableState } from "@rn-primitives/hooks"
@@ -31,6 +32,7 @@ import {
   useFluidHover,
   useFluidRow,
 } from "@/registry/native/lib/fluid-hover"
+import { useIconStroke } from "@/registry/native/lib/icon-stroke"
 import { useMotion, useSurfaceAnimation } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import {
@@ -181,6 +183,7 @@ function NavigationMenuTrigger({
   const composedRef = useComposedRefs(triggerRef, ref)
   const { isLit, rowProps } = useFluidRow(props)
   const chevronSize = parseNumber(useCSSVariable("--density-icon-14"), 14)
+  const chevronStroke = getAutoStrokeWidth(1.75, chevronSize)
 
   // Opened from state, no press has measured it, and a popover needs its anchor.
   React.useEffect(() => {
@@ -225,7 +228,7 @@ function NavigationMenuTrigger({
           className="cn-navigation-menu-trigger-icon items-center justify-center"
           style={iconStyle}
         >
-          <ChevronDownIcon size={chevronSize} />
+          <ChevronDownIcon size={chevronSize} strokeWidth={chevronStroke} />
         </Animated.View>
       </NavigationMenuPrimitive.Trigger>
     </TextStyle>
@@ -395,7 +398,7 @@ function NavigationMenuLink({
           : cn("cn-navigation-menu-link-text")
       }
     >
-      <IconProvider strokeWidth={isLit ? 2 : 1.5}>
+      <IconProvider strokeWidth={useIconStroke(isLit)}>
         <NavigationMenuPrimitive.Link
           data-slot="navigation-menu-link"
           data-active={active}

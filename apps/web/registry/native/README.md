@@ -2,7 +2,7 @@
 
 React Native versions of every published Fabricator item, under the same names. `@fabricator/button` installs this tree's `ui/button.tsx` when a project's registry URL is `/r/fabricator/native/{name}.json`. It is not a base: bases are DOM primitive libraries. The plan is `docs/plans/react-native.md`.
 
-`apps/mobile` is a private example of this library. Nothing here imports from it.
+`demos/react-native` is a private example of this library. Nothing here imports from it.
 
 ## Porting a component
 
@@ -22,7 +22,7 @@ Read, in order: `registry/fabricator/base/ui/<name>.tsx` (or `registry/fabricato
   - A part whose text colour follows its state adds `eases`: `<TextStyle eases className={…}>`. The colour then moves on the feedback timing, as the website's `transition-colors` does. Leave it off text that never changes: each eased `Text` is an animated view.
 - **Parent state:** `group-*`, `has-*`, `in-data-*` and `peer-*` don't exist. Pass state through React context (see `CardContext`) and set a `data-*` prop on each part.
 - **Composition:** `render` and `asChild` both work: `renderSlot` for a plain part (see `Button`), `resolveRender` for a primitive with `asChild` (see `DialogTrigger`).
-- **Primitives:** `@rn-primitives/*` for overlays and anything with real behaviour (dialog, alert-dialog, dropdown-menu, context-menu, popover, hover-card, tooltip, select, menubar, navigation-menu, accordion, collapsible, tabs). Plain views for the rest. Hold state with `useControllableState` from `@rn-primitives/hooks`.
+- **Primitives:** `@rn-primitives/*` for overlays and anything with real behaviour (dialog, alert-dialog, dropdown-menu, context-menu, popover, hover-card, tooltip, select, navigation-menu, accordion, collapsible, tabs). Plain views for the rest. Hold state with `useControllableState` from `@rn-primitives/hooks`.
 - **Pure logic** (filtering, positions, date grids) goes in `lib/*.ts` with no React Native imports and a colocated `*.test.ts`, written first. `apps/web`'s Vitest runs them.
 
 ## Placeholders and style maps
@@ -78,6 +78,8 @@ Add it to `items/content.ts`, `overlays.ts` or `navigation.ts`, with every packa
 
 `examples/native/<name>-example.tsx` exports `function <Name>Example` and uses `Example` and `ExampleWrapper` from `@/examples/native/example`. It shows every `variant` and `size` value and every state: disabled, invalid, controlled, open from state. Demo content uses the Fabricator identity (`gabs@fabricator.dev`, `Acme Inc`).
 
+The demo app lists what `examples/native/__index__.ts` holds, and `registry:native` writes that catalog: one entry per example, each web component deferred with `kind: "component"` in `parity-exceptions.json` (shown as "Not on React Native yet" with its reason, so never write a placeholder example), and every title from its docs page's frontmatter. Groups come from `lib/component-groups.ts`. Tests fail when the committed catalog is stale, when a documented web component has neither an example nor a deferral, and when a deferral outlives its port. Porting a component is: the item, its example, and deleting its deferral.
+
 ## Blocks
 
 A block is one file, `blocks/<name>.tsx`, exporting `function <PascalName>` (`Login01`). It's a screen composed from the library's components, with no router: it takes callbacks for navigation. Read the web block in `registry/bases/base/blocks/<name>/` or `registry/fabricator/shared/blocks/<name>/`. Declare it in `items/blocks.ts` with type `registry:block` and its file type `registry:component`, and list every item it uses in `registryDependencies`. It keeps the web block's content and layout where a phone allows it. `bun run native:parity` lists blocks still missing.
@@ -88,7 +90,7 @@ Run from `apps/web`:
 
 - `bun run registry:native --check <name>,<name>`: compiles the items, and fails on a placeholder with no rule. Writes nothing, so it's safe alongside other work.
 - `bun run native:parity`: the item should not appear as a gap.
-- `bunx tsc --noEmit -p ../mobile`: types, with React Native's.
+- `bunx tsc --noEmit -p ../../demos/react-native`: types, with React Native's.
 - `bunx --bun vitest run registry/native`: pure logic.
 
-The full `bun run registry:native` rewrites `styles/native`; don't run it while others are working.
+The full `bun run registry:native` rewrites `styles/native`, waiting for any other registry build first. Metro's watcher runs it on every save while the demo app is open.

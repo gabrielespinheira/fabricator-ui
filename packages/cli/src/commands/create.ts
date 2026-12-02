@@ -28,6 +28,7 @@ async function create(name: string | undefined, options: CreateOptions) {
   const projectName = name ?? options.name
   const initial = setupFromCreateFlags(projectName, options)
   const canAsk =
+    initial.distribution === "source" &&
     process.stdin.isTTY &&
     !process.env.CI &&
     !options.yes &&
@@ -36,7 +37,7 @@ async function create(name: string | undefined, options: CreateOptions) {
   if (canAsk) {
     intro("Fabricator UI")
     log.info(
-      "Prefer to see it first? https://fabricator-ui.vercel.app/create writes this command for you."
+      "Prefer to see it first? https://fabricator.sharphaw.com/create writes this command for you."
     )
   }
   const setup = canAsk
@@ -68,6 +69,10 @@ export function createCreateCommand(): Command {
     .option("--no-monorepo", "a single project: one app in one folder")
     .option("--no-web", "no website: a mobile app alone stays in apps/mobile")
     .option("--mobile", "add apps/mobile: React Native with Expo")
+    .option(
+      "--mobile-runtime <runtime>",
+      "add apps/mobile: expo or tauri (Vite monorepos)"
+    )
     .option("--desktop <runtime>", "add apps/desktop: electron or tauri")
     .option(
       "--tooling <toolchain>",

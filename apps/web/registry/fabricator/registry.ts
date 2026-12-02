@@ -16,6 +16,10 @@ import { type Registry } from "shadcn/schema"
 
 import { fabricatorBlocks } from "@/registry/fabricator/blocks"
 import { FABRICATOR_FOUNDATIONS } from "@/registry/fabricator/foundations"
+import {
+  SHAPE_ROOT_RADIUS,
+  toChangedShapeVars,
+} from "@/registry/fabricator/radius"
 
 export const fabricatorItems = [
   {
@@ -30,6 +34,7 @@ export const fabricatorItems = [
       { path: "ui/theme-toggle.tsx", type: "registry:ui" },
       { path: "lib/theme-toggle-model.ts", type: "registry:lib" },
       { path: "lib/theme-transition.ts", type: "registry:lib" },
+      { path: "hooks/use-theme-preference.ts", type: "registry:hook" },
     ],
     categories: ["basics"],
     meta: { fabricator: true },
@@ -54,7 +59,7 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/bot-face",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/bot-face",
       },
     },
   },
@@ -84,17 +89,27 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/foundations/density",
+        docs: "https://fabricator.sharphaw.com/docs/foundations/density",
       },
     },
+  },
+  {
+    name: "spring-model",
+    type: "registry:lib",
+    title: "Spring Model",
+    description:
+      "Springs that keep their velocity when the target changes, and a highlight whose leading edge is stiff and trailing edge soft, read from the motion spring tokens.",
+    files: [{ path: "lib/spring-model.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
   },
   {
     name: "fluid-hover",
     type: "registry:lib",
     title: "Fluid Hover",
     description:
-      "One highlight that glides to the item nearest the pointer, and a selection background that slides between selected items.",
+      "One highlight that glides to the item nearest the pointer, and a selection background that slides between selected items. Both stretch toward their target on springs.",
     dependencies: ["@radix-ui/react-compose-refs@1.1.5"],
+    registryDependencies: ["spring-model"],
     files: [{ path: "lib/fluid-hover.tsx", type: "registry:lib" }],
   },
   {
@@ -131,23 +146,6 @@ export const fabricatorItems = [
     meta: { fabricator: true },
   },
   {
-    name: "search",
-    type: "registry:ui",
-    title: "Search",
-    description:
-      "A search button that springs open into a search field as one object. Escape clears, then closes.",
-    files: [{ path: "ui/search.tsx", type: "registry:ui" }],
-    categories: ["forms"],
-    meta: {
-      fabricator: true,
-      links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/search",
-        examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/search#examples",
-      },
-    },
-  },
-  {
     name: "file-tree",
     type: "registry:ui",
     title: "File Tree",
@@ -163,9 +161,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/file-tree",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/file-tree",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/file-tree#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/file-tree#examples",
       },
     },
   },
@@ -184,9 +182,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/file-upload",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/file-upload",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/file-upload#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/file-upload#examples",
       },
     },
   },
@@ -198,7 +196,7 @@ export const fabricatorItems = [
       "The message box of a chat: a pill that stacks once the draft wraps, or a large card, attachments with drop and paste, voice chat with a glow and a level-following mic, a context meter, and one send slot that starts voice, sends, queues and stops.",
     // voice-glow (MIT, no runtime dependencies, React 18+) draws the voice
     // chat glow; pinned like Relay, which uses the same version.
-    dependencies: ["voice-glow@0.3.0"],
+    dependencies: ["voice-glow@0.5.0"],
     registryDependencies: ["button", "spinner", "density"],
     files: [
       { path: "ui/chat-input.tsx", type: "registry:ui" },
@@ -207,9 +205,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/chat-input",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/chat-input",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/chat-input#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/chat-input#examples",
       },
     },
   },
@@ -227,9 +225,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/video-player",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/video-player",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/video-player#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/video-player#examples",
       },
     },
   },
@@ -248,9 +246,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/audio-player",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/audio-player",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/audio-player#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/audio-player#examples",
       },
     },
   },
@@ -267,9 +265,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/image-compare",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/image-compare",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/image-compare#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/image-compare#examples",
       },
     },
   },
@@ -287,9 +285,251 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/rating",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/rating",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/rating#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/rating#examples",
+      },
+    },
+  },
+  {
+    name: "folder",
+    type: "registry:ui",
+    title: "Folder",
+    description:
+      "A folder as a tile, the way a drive shows one: its first files or thumbnails peeking out, a cover for badges and avatars, its name and details. Hover lifts the files out and tips the front open. Any palette colour, solid or glass.",
+    files: [
+      { path: "ui/folder.tsx", type: "registry:ui" },
+      { path: "lib/folder-model.ts", type: "registry:lib" },
+    ],
+    registryDependencies: ["palette-model"],
+    categories: ["content"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/folder",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/folder#examples",
+      },
+    },
+  },
+  {
+    name: "device",
+    type: "registry:ui",
+    title: "Device",
+    description:
+      "A device around anything you want to show: a screenshot, a video, an iframe or live components. Safari, Chrome and Windows 11 windows, and an iPhone, iPad and Android phone drawn in their real proportions, with status bars, cameras and buttons.",
+    files: [
+      { path: "ui/device.tsx", type: "registry:ui" },
+      { path: "lib/device-model.ts", type: "registry:lib" },
+    ],
+    categories: ["content"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/device",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/device#examples",
+      },
+    },
+  },
+  {
+    name: "hold-button",
+    type: "registry:ui",
+    title: "Hold Button",
+    description:
+      "A button that confirms only when held for its whole duration: it fills as you hold, springs back and shakes if you let go early, and shows a check when done. For actions worth a second thought, without a dialog.",
+    files: [
+      { path: "ui/hold-button.tsx", type: "registry:ui" },
+      { path: "lib/hold-button-model.ts", type: "registry:lib" },
+    ],
+    registryDependencies: ["fluid-hover", "spring-model"],
+    categories: ["forms"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/hold-button",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/hold-button#examples",
+      },
+    },
+  },
+  {
+    name: "slide-to-confirm",
+    type: "registry:ui",
+    title: "Slide to Confirm",
+    description:
+      "A track whose thumb you slide to the end to commit. It follows the finger, gives like rubber past the ends, springs back short of the end, and confirms from the keyboard with Enter.",
+    files: [
+      { path: "ui/slide-to-confirm.tsx", type: "registry:ui" },
+      { path: "lib/slide-to-confirm-model.ts", type: "registry:lib" },
+    ],
+    categories: ["forms"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/slide-to-confirm",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/slide-to-confirm#examples",
+      },
+    },
+  },
+  {
+    name: "stepper",
+    type: "registry:ui",
+    title: "Stepper",
+    description:
+      "The steps of a flow and where the person is in it. Finished steps draw a check, the current one pops up, and the line to the next step fills as each is done.",
+    files: [
+      { path: "ui/stepper.tsx", type: "registry:ui" },
+      { path: "lib/stepper-model.ts", type: "registry:lib" },
+    ],
+    categories: ["navigation"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/stepper",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/stepper#examples",
+      },
+    },
+  },
+  {
+    name: "morph-island",
+    type: "registry:ui",
+    title: "Morph Island",
+    description:
+      "One pill that morphs between live activities: a timer, an upload, a call. Width springs before height, so a change lands sideways and then drops, the island keeps its volume and gives a small squash, and the states cross-fade through a blur.",
+    files: [
+      { path: "ui/morph-island.tsx", type: "registry:ui" },
+      { path: "lib/morph-island-model.ts", type: "registry:lib" },
+    ],
+    registryDependencies: ["spring-model"],
+    categories: ["basics"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/morph-island",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/morph-island#examples",
+      },
+    },
+  },
+  {
+    name: "password-strength",
+    type: "registry:ui",
+    title: "Password Strength",
+    description:
+      "Four bars under a password field that fill one after another as the password gets stronger, from the destructive role to success, with a word for how strong it is.",
+    files: [
+      { path: "ui/password-strength.tsx", type: "registry:ui" },
+      { path: "lib/password-strength-model.ts", type: "registry:lib" },
+    ],
+    categories: ["forms"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/password-strength",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/password-strength#examples",
+      },
+    },
+  },
+  {
+    name: "segmented-meter",
+    type: "registry:ui",
+    title: "Segmented Meter",
+    description:
+      "Parts of one total in a single bar with a legend, such as storage by kind. Each part takes a chart series colour and springs to a new size while the rest slide over.",
+    files: [
+      { path: "ui/segmented-meter.tsx", type: "registry:ui" },
+      { path: "lib/segmented-meter-model.ts", type: "registry:lib" },
+    ],
+    categories: ["content"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/segmented-meter",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/segmented-meter#examples",
+      },
+    },
+  },
+  {
+    name: "delta",
+    type: "registry:ui",
+    title: "Delta",
+    description:
+      "A change against the previous period as a status badge: a sign, one decimal and an arrow, green when it moved the way it should and red when it didn't, in percent or points. No change is an outline; a missing comparison says No data.",
+    files: [
+      { path: "ui/delta.tsx", type: "registry:ui" },
+      { path: "lib/delta-model.ts", type: "registry:lib" },
+    ],
+    registryDependencies: ["badge"],
+    categories: ["content"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/delta",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/delta#examples",
+      },
+    },
+  },
+  {
+    name: "bottom-nav",
+    type: "registry:ui",
+    title: "Bottom Nav",
+    description:
+      "A phone app's tab bar: the current tab opens to show its name on a pill that slides between tabs, the others close to their icons, and the icon pops as it is picked.",
+    files: [{ path: "ui/bottom-nav.tsx", type: "registry:ui" }],
+    registryDependencies: ["fluid-hover"],
+    categories: ["navigation"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/bottom-nav",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/bottom-nav#examples",
+      },
+    },
+  },
+  {
+    name: "text-motion",
+    type: "registry:ui",
+    title: "Text Motion",
+    description:
+      "Text that plays in by character, word or line. Effects are layers that combine (fade, blur, rise, mask, flip, scramble, typing), with shimmer and wave loops, a group that plays lines in sequence and a rotating word. Timed by the motion roles.",
+    files: [
+      { path: "ui/text-motion.tsx", type: "registry:ui" },
+      { path: "lib/text-motion-model.ts", type: "registry:lib" },
+    ],
+    categories: ["typography"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/text-motion",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/text-motion#examples",
+      },
+    },
+  },
+  {
+    name: "blueprint",
+    type: "registry:ui",
+    title: "Blueprint",
+    description:
+      "Sketches a component into place: a dot field ripples out, guides and a dotted outline draw the frame with its size and a clock, each box, line of text and icon is traced under a reticle, then the content fades in as the drawing clears. Timed by the reveal motion role.",
+    files: [
+      { path: "ui/blueprint.tsx", type: "registry:ui" },
+      { path: "lib/blueprint-model.ts", type: "registry:lib" },
+    ],
+    categories: ["basics"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/blueprint",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/blueprint#examples",
       },
     },
   },
@@ -307,9 +547,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/preview-rail",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/preview-rail",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/preview-rail#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/preview-rail#examples",
       },
     },
   },
@@ -326,9 +566,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/model-picker",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/model-picker",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/model-picker#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/model-picker#examples",
       },
     },
   },
@@ -337,8 +577,8 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Number Field",
     description:
-      "A number input with decrement and increment steppers, min, max and step, keyboard stepping, and locale formatting for currency, percent and units.",
-    registryDependencies: ["input-group"],
+      "A number input with decrement and increment steppers, min, max and step, keyboard stepping, and locale formatting for currency, percent and units. A stepped value rolls into place.",
+    registryDependencies: ["input-group", "number-roll"],
     files: [{ path: "ui/number-field.tsx", type: "registry:ui" }],
     categories: ["forms"],
     meta: {
@@ -347,9 +587,9 @@ export const fabricatorItems = [
       // implementation, and the build adds Base UI's packages to it.
       implementation: { radix: "base" },
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/number-field",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/number-field",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/number-field#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/number-field#examples",
       },
     },
   },
@@ -378,9 +618,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/date-picker",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/date-picker",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/date-picker#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/date-picker#examples",
       },
     },
   },
@@ -400,9 +640,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/multi-select",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/multi-select",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/multi-select#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/multi-select#examples",
       },
     },
   },
@@ -416,7 +656,7 @@ export const fabricatorItems = [
     // RangeCalendar, as with Date Picker.
     dependencies: [
       "@tanstack/react-table@9.3.1",
-      "@tanstack/react-virtual@3.14.26",
+      "@tanstack/react-virtual@3.14.28",
       "@internationalized/date",
     ],
     registryDependencies: [
@@ -429,12 +669,13 @@ export const fabricatorItems = [
       "dropdown-menu",
       "empty",
       "input",
+      "input-group",
       "popover",
       "progress",
-      "search",
       "select",
       "separator",
       "skeleton",
+      "sortable",
       "switch",
       "toggle-group",
     ],
@@ -448,11 +689,128 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/data-table",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/data-table",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/data-table#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/data-table#examples",
       },
     },
+  },
+  {
+    name: "palette-model",
+    type: "registry:lib",
+    title: "Palette Model",
+    description:
+      "The colours a person gives an option, a column or an event, per theme.",
+    files: [{ path: "lib/palette-model.ts", type: "registry:lib" }],
+  },
+  {
+    name: "record-properties-model",
+    type: "registry:lib",
+    title: "Record Properties Model",
+    description: "Shared field formatting, filtering and comparison.",
+    files: [
+      { path: "lib/data-table-model.ts", type: "registry:lib" },
+      { path: "lib/property-model.ts", type: "registry:lib" },
+      { path: "lib/property-types.ts", type: "registry:lib" },
+      { path: "hooks/use-property-types.ts", type: "registry:hook" },
+    ],
+  },
+  {
+    name: "properties",
+    type: "registry:ui",
+    title: "Properties",
+    description:
+      "Typed fields read and edited as rows: a picker per type, files and pictures, settings behind each label, validation, and your own types beside the built-in ones.",
+    // @internationalized/date is for React Aria's calendar in the date picker.
+    dependencies: ["@internationalized/date"],
+    registryDependencies: [
+      "palette-model",
+      "record-properties-model",
+      "sortable",
+      "button",
+      "calendar",
+      "checkbox",
+      "color-picker",
+      "command",
+      "dropdown-menu",
+      "input",
+      "input-group",
+      "number-field",
+      "popover",
+      "rating",
+      "spinner",
+      "switch",
+      "textarea",
+      "time-input",
+      "tooltip",
+    ],
+    files: [
+      { path: "ui/properties.tsx", type: "registry:ui" },
+      { path: "ui/property-controls.tsx", type: "registry:ui" },
+      { path: "ui/property-editor.tsx", type: "registry:ui" },
+      { path: "ui/property-files.tsx", type: "registry:ui" },
+      { path: "ui/property-icons.tsx", type: "registry:ui" },
+      { path: "ui/property-manager.tsx", type: "registry:ui" },
+      { path: "ui/property-settings.tsx", type: "registry:ui" },
+      { path: "ui/property-value.tsx", type: "registry:ui" },
+      { path: "hooks/use-delayed-save.ts", type: "registry:hook" },
+      { path: "lib/file-upload-model.ts", type: "registry:lib" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
+    name: "record-view",
+    type: "registry:ui",
+    title: "Record View",
+    description:
+      "One record in a side panel over a live screen, a center dialog or a full page.",
+    registryDependencies: [
+      "button",
+      "density",
+      "dialog",
+      "dropdown-menu",
+      "skeleton",
+    ],
+    files: [
+      { path: "ui/record-view.tsx", type: "registry:ui" },
+      { path: "ui/record-view-parts.tsx", type: "registry:ui" },
+      { path: "lib/record-view-model.ts", type: "registry:lib" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
+    name: "kanban",
+    type: "registry:ui",
+    title: "Kanban",
+    description:
+      "A board of columns and cards: drag and drop, keyboard moves, swimlanes, typed properties, filters, grouping, selection, quick create, limits and cursor pagination.",
+    dependencies: ["@tanstack/react-virtual@3.14.28"],
+    registryDependencies: [
+      "palette-model",
+      "record-properties-model",
+      "properties",
+      "sortable",
+      "button",
+      "drawer",
+      "input",
+      "input-group",
+      "skeleton",
+      "textarea",
+    ],
+    files: [
+      { path: "ui/kanban.tsx", type: "registry:ui" },
+      { path: "ui/kanban-actions.tsx", type: "registry:ui" },
+      { path: "ui/kanban-card.tsx", type: "registry:ui" },
+      { path: "ui/kanban-column.tsx", type: "registry:ui" },
+      { path: "ui/kanban-composer.tsx", type: "registry:ui" },
+      { path: "ui/kanban-drag.tsx", type: "registry:ui" },
+      { path: "ui/kanban-toolbar.tsx", type: "registry:ui" },
+      { path: "hooks/use-kanban.ts", type: "registry:hook" },
+      { path: "hooks/use-kanban-keys.ts", type: "registry:hook" },
+      { path: "hooks/use-kanban-pages.ts", type: "registry:hook" },
+      { path: "lib/kanban-model.ts", type: "registry:lib" },
+    ],
+    meta: { fabricator: true },
   },
   {
     name: "event-calendar",
@@ -469,9 +827,10 @@ export const fabricatorItems = [
       "@date-fns/tz@1.5.0",
       "date-fns",
       "@internationalized/date",
-      "@tanstack/react-virtual@3.14.26",
+      "@tanstack/react-virtual@3.14.28",
     ],
     registryDependencies: [
+      "palette-model",
       "button",
       "calendar",
       "checkbox",
@@ -510,11 +869,78 @@ export const fabricatorItems = [
         aria: ["sonner"],
       },
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/event-calendar",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/event-calendar",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/event-calendar#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/event-calendar#examples",
       },
     },
+  },
+  {
+    name: "canvas",
+    type: "registry:ui",
+    title: "Canvas",
+    description:
+      "An infinite, zoomable surface of nodes and connections for workflow editors, diagrams and node-based tools, on React Flow: typed handles with connection rules, undo, copy and paste, alignment guides, groups, run status, a node library, search, keyboard navigation and connect, and every state from empty to failed.",
+    // React Flow 13 draws the web canvas. Its structural stylesheet goes in
+    // Tailwind's base layer, under the utilities, so the style map's classes
+    // and the --xy-* variables it sets win without a layer order to set up.
+    dependencies: ["@xyflow/react@13.0.3"],
+    registryDependencies: [
+      "palette-model",
+      "properties",
+      "alert",
+      "button",
+      "command",
+      "empty",
+      "kbd",
+      "skeleton",
+      "spinner",
+    ],
+    css: { '@import "@xyflow/react/dist/base.css" layer(base)': {} },
+    files: [
+      { path: "ui/canvas.tsx", type: "registry:ui" },
+      { path: "ui/canvas-context.tsx", type: "registry:ui" },
+      { path: "ui/canvas-engine.tsx", type: "registry:ui" },
+      { path: "ui/canvas-node.tsx", type: "registry:ui" },
+      { path: "ui/canvas-edge.tsx", type: "registry:ui" },
+      { path: "ui/canvas-commands.tsx", type: "registry:ui" },
+      { path: "hooks/use-canvas.ts", type: "registry:hook" },
+      { path: "lib/canvas-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-geometry.ts", type: "registry:lib" },
+      { path: "lib/canvas-validation.ts", type: "registry:lib" },
+      { path: "lib/canvas-history.ts", type: "registry:lib" },
+      { path: "lib/canvas-viewport.ts", type: "registry:lib" },
+      { path: "lib/canvas-guides.ts", type: "registry:lib" },
+      { path: "lib/canvas-keyboard.ts", type: "registry:lib" },
+      { path: "lib/canvas-clipboard.ts", type: "registry:lib" },
+      { path: "lib/canvas-layout.ts", type: "registry:lib" },
+    ],
+    categories: ["data", "diagram"],
+    meta: {
+      fabricator: true,
+      baseRegistryDependencies: {
+        base: ["toast"],
+        radix: ["sonner"],
+        aria: ["sonner"],
+      },
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/canvas",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/canvas#examples",
+      },
+    },
+  },
+  {
+    name: "canvas-layout",
+    type: "registry:lib",
+    title: "Canvas Layout",
+    description:
+      "Automatic layered layout for the Canvas on dagre: flows, trees and org charts arranged down or across, through the Canvas's layout port.",
+    dependencies: ["@dagrejs/dagre@3.1.4"],
+    registryDependencies: ["canvas"],
+    files: [{ path: "lib/canvas-layout-dagre.ts", type: "registry:lib" }],
+    categories: ["diagram"],
+    meta: { fabricator: true },
   },
   {
     name: "chart-kit",
@@ -553,9 +979,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/area-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/area-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/area-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/area-chart#examples",
       },
     },
   },
@@ -577,9 +1003,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/line-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/line-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/line-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/line-chart#examples",
       },
     },
   },
@@ -599,9 +1025,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/bar-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/bar-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/bar-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/bar-chart#examples",
       },
     },
   },
@@ -610,7 +1036,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Pie Chart",
     description:
-      "Parts of one whole: slices clockwise from 12 o'clock with a 2px gap, the smallest past seven folded into Other, shares printed inside on request, a slice that lifts under the pointer with a tooltip, a legend, a sweep-in and slices that turn with the data.",
+      "Parts of one whole: slices clockwise from 12 o'clock as one unbroken disc, the smallest past seven folded into Other, shares printed inside on request, a slice that lifts under the pointer with a tooltip, a legend, a sweep-in and slices that turn with the data.",
     // d3-shape (ISC, no DOM) lays out the pie and draws its arcs.
     dependencies: ["d3-shape@3.2.1"],
     devDependencies: ["@types/d3-shape@3.2.0"],
@@ -624,9 +1050,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/pie-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/pie-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/pie-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/pie-chart#examples",
       },
     },
   },
@@ -648,9 +1074,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/donut-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/donut-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/donut-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/donut-chart#examples",
       },
     },
   },
@@ -671,9 +1097,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/composition-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/composition-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/composition-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/composition-chart#examples",
       },
     },
   },
@@ -692,9 +1118,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/candlestick-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/candlestick-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/candlestick-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/candlestick-chart#examples",
       },
     },
   },
@@ -716,9 +1142,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/bump-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/bump-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/bump-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/bump-chart#examples",
       },
     },
   },
@@ -740,9 +1166,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/treemap",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/treemap",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/treemap#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/treemap#examples",
       },
     },
   },
@@ -761,9 +1187,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/funnel-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/funnel-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/funnel-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/funnel-chart#examples",
       },
     },
   },
@@ -782,9 +1208,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/sankey-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/sankey-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/sankey-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/sankey-chart#examples",
       },
     },
   },
@@ -806,9 +1232,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/heat-calendar",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/heat-calendar",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/heat-calendar#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/heat-calendar#examples",
       },
     },
   },
@@ -829,9 +1255,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/status-bar",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/status-bar",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/status-bar#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/status-bar#examples",
       },
     },
   },
@@ -853,9 +1279,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/radial-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/radial-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/radial-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/radial-chart#examples",
       },
     },
   },
@@ -874,9 +1300,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/radar-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/radar-chart",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/radar-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/radar-chart#examples",
       },
     },
   },
@@ -886,20 +1312,21 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Time Input",
     description:
-      "A text field that takes a typed time or one picked on a scroll wheel of hours, minutes and seconds, in 12- or 24-hour form, with a range and a form value.",
-    registryDependencies: ["input-group", "popover"],
+      "A text field that takes a typed time or one picked on a looping 3D wheel of hours, minutes and seconds, in 12- or 24-hour form, with a range and a form value.",
+    registryDependencies: ["input-group", "popover", "spring-model"],
     files: [
       { path: "ui/time-input.tsx", type: "registry:ui" },
       { path: "ui/time-wheel.tsx", type: "registry:ui" },
       { path: "lib/time-input-model.ts", type: "registry:lib" },
+      { path: "lib/time-wheel-model.ts", type: "registry:lib" },
     ],
     categories: ["forms"],
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/time-input",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/time-input",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/time-input#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/time-input#examples",
       },
     },
   },
@@ -922,9 +1349,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/syntax-highlight",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/syntax-highlight",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/syntax-highlight#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/syntax-highlight#examples",
       },
     },
   },
@@ -944,9 +1371,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/markdown",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/markdown",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/markdown#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/markdown#examples",
       },
     },
   },
@@ -959,6 +1386,8 @@ export const fabricatorItems = [
     registryDependencies: ["markdown", "syntax-highlight", "toggle"],
     files: [
       { path: "ui/editor.tsx", type: "registry:ui" },
+      { path: "hooks/use-editor-floating.ts", type: "registry:hook" },
+      { path: "hooks/use-editor-toolbar.ts", type: "registry:hook" },
       { path: "lib/editor-commands.ts", type: "registry:lib" },
       { path: "lib/editor-dom.ts", type: "registry:lib" },
       { path: "lib/editor-input.ts", type: "registry:lib" },
@@ -972,9 +1401,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/editor",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/editor",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/editor#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/editor#examples",
       },
     },
   },
@@ -1002,9 +1431,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/color-picker",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/color-picker",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/color-picker#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/color-picker#examples",
       },
     },
   },
@@ -1036,6 +1465,14 @@ export const fabricatorItems = [
     ],
   },
   {
+    name: "input-search-model",
+    type: "registry:lib",
+    title: "Input search model",
+    description:
+      "When a search field offers its clear button and what Escape does: clears the text, or reaches the dialog around an empty field.",
+    files: [{ path: "lib/input-search-model.ts", type: "registry:lib" }],
+  },
+  {
     name: "accordion-shape",
     type: "registry:lib",
     title: "Accordion shape",
@@ -1045,6 +1482,55 @@ export const fabricatorItems = [
       { path: "lib/accordion-model.ts", type: "registry:lib" },
       { path: "hooks/use-accordion-shape.ts", type: "registry:hook" },
     ],
+  },
+  {
+    name: "toast-stack",
+    type: "registry:lib",
+    title: "Toast Stack",
+    description:
+      "Sizes toasts to their text and stacks them, for Toast and Sonner.",
+    files: [
+      { path: "lib/toast-stack-model.ts", type: "registry:lib" },
+      { path: "hooks/use-toast-stack.ts", type: "registry:hook" },
+    ],
+  },
+  {
+    name: "tooltip-travel",
+    type: "registry:lib",
+    title: "Tooltip travel",
+    description:
+      "Moving between triggers, a tooltip opens at the last one's place and size and springs to its own, so one tooltip seems to travel along a toolbar.",
+    registryDependencies: ["fluid-hover", "spring-model"],
+    files: [
+      { path: "lib/tooltip-travel-model.ts", type: "registry:lib" },
+      { path: "hooks/use-tooltip-travel.ts", type: "registry:hook" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
+    name: "submenu-aim",
+    type: "registry:lib",
+    title: "Submenu aim",
+    description:
+      "Keeps a submenu open while the pointer heads for it, across the rows on the way, and hands the rows back when the pointer rests or turns away.",
+    files: [
+      { path: "lib/submenu-aim-model.ts", type: "registry:lib" },
+      { path: "hooks/use-submenu-aim.ts", type: "registry:hook" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
+    name: "number-roll",
+    type: "registry:lib",
+    title: "Number roll",
+    description:
+      "Rolls a number field's value into place when it steps: up when it grows, down when it shrinks, on the soft spring.",
+    registryDependencies: ["fluid-hover", "spring-model"],
+    files: [
+      { path: "lib/number-roll-model.ts", type: "registry:lib" },
+      { path: "hooks/use-number-roll.ts", type: "registry:hook" },
+    ],
+    meta: { fabricator: true },
   },
   {
     name: "radio-glide",
@@ -1063,7 +1549,7 @@ export const fabricatorItems = [
     type: "registry:lib",
     title: "Sortable",
     description:
-      "The one drag-and-drop adapter: pointer sorting in lists and between groups, used by Tab Strip and App Nav.",
+      "The one drag-and-drop adapter: pointer sorting in lists and between groups, used by Tab Strip, App Nav, Kanban and the Data Table.",
     // Pinned exactly: @dnd-kit/react is pre-1.0 and changes its API between
     // minors. This file is the only one that imports it.
     dependencies: [
@@ -1096,9 +1582,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/app-shell",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/app-shell",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/app-shell#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/app-shell#examples",
       },
     },
   },
@@ -1124,9 +1610,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/tab-strip",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/tab-strip",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/tab-strip#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/tab-strip#examples",
       },
     },
   },
@@ -1152,9 +1638,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/app-nav",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/app-nav",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/app-nav#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/app-nav#examples",
       },
     },
   },
@@ -1178,9 +1664,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/workspace-switcher",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/workspace-switcher",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/workspace-switcher#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/workspace-switcher#examples",
       },
     },
   },
@@ -1189,16 +1675,21 @@ export const fabricatorItems = [
     type: "registry:component",
     title: "User Menu",
     description:
-      "The signed-in person's menu, as a sidebar row or an avatar mark.",
-    registryDependencies: ["sidebar", "avatar", "dropdown-menu"],
+      "The signed-in person's menu, as a sidebar row or an avatar mark, with tabs for the theme.",
+    registryDependencies: [
+      "sidebar",
+      "avatar",
+      "dropdown-menu",
+      "theme-toggle",
+    ],
     files: [{ path: "ui/user-menu.tsx", type: "registry:ui" }],
     categories: ["navigation"],
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator-ui.vercel.app/docs/components/base/user-menu",
+        docs: "https://fabricator.sharphaw.com/docs/components/base/user-menu",
         examples:
-          "https://fabricator-ui.vercel.app/docs/components/base/user-menu#examples",
+          "https://fabricator.sharphaw.com/docs/components/base/user-menu#examples",
       },
     },
   },
@@ -1267,9 +1758,25 @@ export const fabricatorItems = [
     type: "registry:theme",
     title: "Pill radius",
     description:
-      "Sets --radius to 1.25rem: controls become full pills and containers stay concentric. The default is 0.5rem.",
+      "The Pill shape: capsule controls and menu rows, with containers that stay moderate and concentric.",
     cssVars: {
-      light: { radius: "1.25rem" },
+      light: {
+        ...toChangedShapeVars("pill"),
+        radius: SHAPE_ROOT_RADIUS.pill,
+      },
+    },
+  },
+  {
+    name: "radius-squircle",
+    type: "registry:theme",
+    title: "Squircle radius",
+    description:
+      "The Squircle shape: Apple-style continuous corners where the browser draws CSS corner-shape, softer round corners elsewhere.",
+    cssVars: {
+      light: {
+        ...toChangedShapeVars("squircle"),
+        radius: SHAPE_ROOT_RADIUS.squircle,
+      },
     },
   },
 ] satisfies Registry["items"]
@@ -1291,22 +1798,32 @@ export const fabricatorOverrides: Record<
   drawer: { registryDependencies: ["density"] },
   popover: { registryDependencies: ["density"] },
   "hover-card": { registryDependencies: ["density"] },
-  tooltip: { registryDependencies: ["density"] },
-  "dropdown-menu": { registryDependencies: ["fluid-hover", "density"] },
-  "context-menu": { registryDependencies: ["fluid-hover", "density"] },
-  menubar: { registryDependencies: ["fluid-hover", "density"] },
+  tooltip: { registryDependencies: ["density", "tooltip-travel"] },
+  "dropdown-menu": {
+    registryDependencies: ["fluid-hover", "density", "submenu-aim"],
+  },
+  "context-menu": {
+    registryDependencies: ["fluid-hover", "density", "submenu-aim"],
+  },
   select: { registryDependencies: ["fluid-hover", "density"] },
   combobox: { registryDependencies: ["fluid-hover", "density"] },
   command: { registryDependencies: ["fluid-hover"] },
   "navigation-menu": { registryDependencies: ["fluid-hover", "density"] },
   tabs: { registryDependencies: ["fluid-hover"] },
   "toggle-group": { registryDependencies: ["fluid-hover"] },
-  sidebar: { registryDependencies: ["fluid-hover", "kbd", "sidebar-model"] },
+  sidebar: {
+    dependencies: ["@fabricator-ui/icons"],
+    registryDependencies: ["fluid-hover", "kbd", "sidebar-model"],
+  },
   accordion: { registryDependencies: ["fluid-hover", "accordion-shape"] },
   table: { registryDependencies: ["fluid-hover"] },
   questionnaire: { registryDependencies: ["fluid-hover"] },
+  // InputSearch: the clear button and Escape.
+  "input-group": { registryDependencies: ["input-search-model"] },
   slider: { registryDependencies: ["slider-model"] },
   "radio-group": { registryDependencies: ["radio-glide"] },
+  toast: { registryDependencies: ["toast-stack", "fluid-hover"] },
+  sonner: { dependencies: ["cn"], registryDependencies: ["toast-stack"] },
   // The month and year dropdowns are the library's Select.
   calendar: { registryDependencies: ["select"] },
 }
@@ -1315,7 +1832,9 @@ export const fabricatorOverrides: Record<
  * Upstream items the Fabricator library leaves out of its registry, mapped
  * to the item that replaces them in other items' dependencies (null drops the
  * dependency). The library doesn't ship controls that only restyle a raw
- * native element: Native Select is replaced by Select everywhere. Chart is
+ * native element: Native Select is replaced by Select everywhere. Menubar is
+ * left out: desktop apps take their menus from the window, and pages use a
+ * Dropdown Menu. Chart is
  * left out for now, together with the blocks built on it (dashboard-01 and
  * the preview / preview-02 showcase blocks). The upstream styles, compiled
  * only for the parity check, keep every upstream item. Items that used an
@@ -1325,6 +1844,8 @@ export const fabricatorOverrides: Record<
 export const FABRICATOR_EXCLUDED_ITEMS: Record<string, string | null> = {
   "native-select": "select",
   "native-select-example": null,
+  menubar: null,
+  "menubar-example": null,
   chart: null,
   "chart-example": null,
   "dashboard-01": null,

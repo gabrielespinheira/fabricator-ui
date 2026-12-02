@@ -4,6 +4,7 @@
  */
 import { spawn, spawnSync } from "node:child_process"
 import fs from "node:fs"
+import { createRequire } from "node:module"
 import os from "node:os"
 import path from "node:path"
 
@@ -22,14 +23,16 @@ const COMPONENTS = [
   "calendar",
   "dropdown-menu",
   "tabs",
-  // Fabricator-only items: sounds (lib + component) and the pill radius theme.
+  // Input Group carries InputSearch, which replaced the Search component.
+  "input-group",
+  // Fabricator-only items: sounds (lib + component) and the shape themes.
   "sounds",
   "radius-pill",
+  "radius-squircle",
 ]
 
 // Fabricator-only components (no upstream item of the same name).
 const FABRICATOR_ONLY_COMPONENTS = [
-  "search",
   "app-shell",
   "app-nav",
   "tab-strip",
@@ -168,6 +171,12 @@ function monorepoScenario(
       const web = path.join(root, "apps/web")
       const mobile = path.join(root, "apps/mobile")
       const desktopDir = path.join(root, "apps/desktop")
+      const readme = assertScaffoldDocs(root)
+      assert(readme.includes("--cwd apps/web"), "Missing web component command")
+      assert(
+        readme.includes("--cwd apps/mobile"),
+        "Missing native component command"
+      )
 
       // Libs live beside the components that import them.
       assert(
@@ -230,16 +239,6 @@ function monorepoScenario(
       assert(
         fs.existsSync(path.join(root, ".agents/skills/fabricator/SKILL.md")),
         "Codex has no skill"
-      )
-      assert(
-        fs.existsSync(path.join(root, "DESIGN.md")),
-        "The skill came without the design guide"
-      )
-      assert(
-        fs
-          .readFileSync(path.join(root, "AGENTS.md"), "utf8")
-          .includes("<!-- BEGIN:fabricator-ui -->"),
-        "AGENTS.md doesn't point agents at the design guide"
       )
       assert(
         fs
@@ -318,8 +317,42 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message)
 }
 
+function assertScaffoldDocs(root: string) {
+  const readme = fs.readFileSync(path.join(root, "README.md"), "utf8")
+  assert(
+    readme.startsWith(`# ${path.basename(root)}\n`),
+    "README has the wrong title"
+  )
+  assert(
+    readme.includes("[DESIGN.md](DESIGN.md)"),
+    "README has no design guide link"
+  )
+  assert(fs.existsSync(path.join(root, "DESIGN.md")), "Design guide is missing")
+  const agents = fs.readFileSync(path.join(root, "AGENTS.md"), "utf8")
+  assert(
+    agents.includes("[DESIGN.md](DESIGN.md)"),
+    "AGENTS.md has no design guide link"
+  )
+  return readme
+}
+
 const FABRICATOR_ICONS = "@fabricator-ui/icons"
 const LUCIDE = "lucide-react"
+
+function assertMonorepoIcons(root: string) {
+  for (const workspace of ["apps/web", "packages/ui"]) {
+    const { dependencies } = readJson(
+      path.join(root, workspace, "package.json")
+    )
+    assert(!dependencies[LUCIDE], `${workspace}/package.json has ${LUCIDE}`)
+  }
+  assert(
+    readJson(path.join(root, "packages/ui/package.json")).dependencies[
+      FABRICATOR_ICONS
+    ],
+    `packages/ui/package.json lacks ${FABRICATOR_ICONS}`
+  )
+}
 
 function assertRegistry(appDir: string) {
   const config = readJson(path.join(appDir, "components.json"))
@@ -357,7 +390,12 @@ function assertIconPack(appDir: string, pack: "fabricator" | "lucide") {
     ? [FABRICATOR_ICONS, LUCIDE]
     : [LUCIDE, FABRICATOR_ICONS]
   assert(dependencies[wanted], `package.json lacks ${wanted}`)
-  assert(!dependencies[unwanted], `package.json has ${unwanted}`)
+  // A Lucide project can still need the package itself: the sidebar's animated
+  // toggle and File Tree's file icons import it in either pack. The pack is
+  // which module components' icons come from, checked below.
+  if (isFabricator) {
+    assert(!dependencies[unwanted], `package.json has ${unwanted}`)
+  }
 
   const uiDir = path.join(appDir, "src/components/ui")
   const sources = fs
@@ -382,7 +420,7 @@ function assertIconPack(appDir: string, pack: "fabricator" | "lucide") {
 function assertInitSchema(appDir: string) {
   const config = readJson(path.join(appDir, "components.json"))
   assert(
-    config.$schema === "https://fabricator-ui.vercel.app/schema.json",
+    config.$schema === "https://fabricator.sharphaw.com/schema.json",
     `components.json $schema is ${config.$schema}`
   )
 }
@@ -572,6 +610,198 @@ function assertInstalledTypes(appDir: string) {
 type Scenario = { name: string; run: (dir: string) => void }
 
 const scenarios: Scenario[] = [
+  ...(["mobile", "mixed"] as const).map((target) => ({
+    name: `package-${target}`,
+    run(dir: string) {
+      cli(
+        [
+          "create",
+          "package-app",
+          "--mobile",
+          "--distribution",
+          "package",
+          ...(target === "mobile" ? ["--no-web"] : ["--desktop", "electron"]),
+          "--yes",
+        ],
+        dir
+      )
+      const root = path.join(dir, "package-app")
+      const mobile = path.join(root, "apps/mobile")
+      const manifest = path.join(mobile, "package.json")
+      assert(
+        readJson(manifest).dependencies["@fabricator-ui/react-native"],
+        "missing native package"
+      )
+      for (const filename of [
+        "components.json",
+        "src/components/ui",
+        "src/lib/utils.ts",
+      ]) {
+        assert(
+          !fs.existsSync(path.join(mobile, filename)),
+          `copied registry file ${filename}`
+        )
+      }
+      assert(
+        fs
+          .readFileSync(path.join(mobile, "src/app/_layout.tsx"), "utf8")
+          .includes("@fabricator-ui/react-native/fabricator-root"),
+        "missing packaged root"
+      )
+      assert(
+        fs
+          .readFileSync(path.join(mobile, "src/app/index.tsx"), "utf8")
+          .includes("@fabricator-ui/react-native/button"),
+        "missing package import"
+      )
+      const stylesheet = createRequire(manifest).resolve(
+        "@fabricator-ui/react-native/styles.css"
+      )
+      assert(
+        fs.readFileSync(stylesheet, "utf8").includes('@source "./"'),
+        "missing package style discovery"
+      )
+      run("bun", ["run", "tsc", "--noEmit"], mobile)
+      for (const platform of ["ios", "android"]) {
+        run(
+          "bun",
+          [
+            "run",
+            "expo",
+            "export",
+            "--platform",
+            platform,
+            "--output-dir",
+            `dist-${platform}`,
+          ],
+          mobile
+        )
+      }
+      assert(
+        cli(["add", "button", "--cwd", mobile], root).includes(
+          "@fabricator-ui/react-native/button"
+        ),
+        "incorrect mobile import hint"
+      )
+      if (target === "mixed") {
+        const web = path.join(root, "apps/web")
+        assert(
+          readJson(path.join(web, "package.json")).dependencies[
+            "@fabricator-ui/react"
+          ],
+          "missing web package"
+        )
+        run("bun", ["run", "build:static"], web)
+        assert(
+          fs.existsSync(path.join(web, "out/index.html")),
+          "desktop renderer did not export"
+        )
+      }
+    },
+  })),
+  ...(["next", "vite"] as const).map((framework) => ({
+    name: `package-${framework}`,
+    run(dir: string) {
+      cli(
+        [
+          "create",
+          "package-app",
+          "--distribution",
+          "package",
+          "-t",
+          framework,
+          "--yes",
+        ],
+        dir
+      )
+      const root = path.join(dir, "package-app")
+      const web = path.join(root, "apps/web")
+      const manifest = path.join(web, "package.json")
+      const pkg = readJson(manifest)
+      const packageCss = createRequire(manifest).resolve(
+        "@fabricator-ui/react/styles.css"
+      )
+      assert(
+        fs
+          .readFileSync(packageCss, "utf8")
+          .startsWith("@layer theme, base, components, utilities;"),
+        "package CSS lost its layer order"
+      )
+      assert(
+        Object.keys(pkg.dependencies)
+          .filter((name) => name.startsWith("@fabricator-ui/"))
+          .join() === "@fabricator-ui/react",
+        "expected one Fabricator dependency"
+      )
+      assert(
+        !fs.existsSync(path.join(web, "components.json")),
+        "copied source setup into a package app"
+      )
+      assert(
+        !fs.existsSync(path.join(root, "packages/ui")),
+        "copied registry components into a package app"
+      )
+      const stylesheet = path.join(
+        web,
+        framework === "next" ? "app/globals.css" : "src/index.css"
+      )
+      const starter = path.join(
+        web,
+        framework === "next" ? "app/page.tsx" : "src/app.tsx"
+      )
+      fs.writeFileSync(
+        starter,
+        `import { Button } from "@fabricator-ui/react/button"\nimport { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@fabricator-ui/react/dialog"\nimport { Input } from "@fabricator-ui/react/input"\nexport default function Page() { return <Dialog><DialogTrigger render={<Button />}>Edit</DialogTrigger><DialogContent><DialogTitle>Edit profile</DialogTitle><Input aria-label="Name" /></DialogContent></Dialog> }\n`
+      )
+      fs.writeFileSync(stylesheet, "body { color: inherit; }\n")
+      delete pkg.dependencies["@fabricator-ui/react"]
+      fs.writeFileSync(manifest, `${JSON.stringify(pkg, null, 2)}\n`)
+      cli(
+        [
+          "init",
+          "--distribution",
+          "package",
+          "--look",
+          "shape=pill",
+          "--yes",
+          "--cwd",
+          web,
+        ],
+        root
+      )
+      const before = fs.readFileSync(stylesheet, "utf8")
+      assert(
+        before.includes('@import "@fabricator-ui/react/styles.css";') &&
+          before.includes("body { color: inherit; }"),
+        "stylesheet entry was not preserved"
+      )
+      cli(
+        [
+          "init",
+          "--distribution",
+          "package",
+          "--look",
+          "shape=pill",
+          "--yes",
+          "--cwd",
+          web,
+        ],
+        root
+      )
+      assert(
+        before === fs.readFileSync(stylesheet, "utf8"),
+        "rerun changed the stylesheet"
+      )
+      cli(["doctor", "--cwd", web], root)
+      assert(
+        cli(["add", "button", "--cwd", web], root).includes(
+          "@fabricator-ui/react/button"
+        ),
+        "add did not report the package import"
+      )
+      run("bun", ["run", "build"], web)
+    },
+  })),
   ...(["next", "vite", "start", "react-router", "astro"] as const).map(
     (framework) => ({
       name: `create-${framework}`,
@@ -590,6 +820,7 @@ const scenarios: Scenario[] = [
           dir
         )
         const appDir = path.join(dir, "app")
+        assertScaffoldDocs(appDir)
         assertRegistry(appDir)
         assertMounted(appDir, framework)
         run("bun", ["run", "build"], appDir)
@@ -603,6 +834,7 @@ const scenarios: Scenario[] = [
     run(dir: string) {
       cli(["create", "app", "-t", "expo", "--yes", "-c", dir], dir)
       const appDir = path.join(dir, "app")
+      assertScaffoldDocs(appDir)
       assert(
         fs
           .readFileSync(path.join(appDir, "src/app/_layout.tsx"), "utf8")
@@ -654,6 +886,8 @@ const scenarios: Scenario[] = [
       // A monorepo is what `create` makes when nothing says otherwise.
       cli(["create", "app", "--yes", "-c", dir], dir)
       const root = path.join(dir, "app")
+      assertMonorepoIcons(root)
+      assertScaffoldDocs(root)
       const web = path.join(root, "apps/web")
       // From the root, the one app is found.
       cli(["add", "dropdown-menu", "tabs", "-y", "-o"], root)
@@ -762,6 +996,7 @@ const scenarios: Scenario[] = [
     run(dir: string) {
       cli(["create", "app", "--mobile", "--no-web", "--yes", "-c", dir], dir)
       const root = path.join(dir, "app")
+      assertScaffoldDocs(root)
       const mobile = path.join(root, "apps/mobile")
       assert(
         fs
@@ -1073,6 +1308,7 @@ const scenarios: Scenario[] = [
         dir
       )
       const appDir = path.join(dir, "app")
+      assertScaffoldDocs(appDir)
       assertRegistry(appDir)
       cli(["add", "dialog", "select", "-y", "-o", "-c", appDir], appDir)
       assertIconPack(appDir, "lucide")
@@ -1091,6 +1327,18 @@ const scenarios: Scenario[] = [
       assertInitSchema(appDir)
       cli(["add", "dialog", "field", "-y", "-o", "-c", appDir], appDir)
       run("bun", ["run", "build"], appDir)
+    },
+  },
+  {
+    name: "next-monorepo-init",
+    run(dir: string) {
+      cli(
+        ["init", "-t", "next", "--monorepo", "-n", "app", "-y", "-c", dir],
+        dir
+      )
+      const root = path.join(dir, "app")
+      assertMonorepoIcons(root)
+      run("bun", ["run", "build"], path.join(root, "apps/web"))
     },
   },
   {
@@ -1144,10 +1392,21 @@ const scenarios: Scenario[] = [
 
 // Packs the workspace packages registry items install and serves them, in its
 // own process: every step below blocks this one with spawnSync.
+const selected = scenarios.filter(
+  (scenario) => !only || only.includes(scenario.name)
+)
 const packedPackages = [
   "packages/icons",
   "packages/icons-react-native",
   "packages/editor-native",
+  ...(selected.some(({ name }) => name.startsWith("package-"))
+    ? ["packages/react"]
+    : []),
+  ...(selected.some(
+    ({ name }) => name === "package-mobile" || name === "package-mixed"
+  )
+    ? ["packages/react-native"]
+    : []),
 ].flatMap((packagePath) => {
   const packDir = fs.mkdtempSync(path.join(os.tmpdir(), "fabricator-e2e-npm-"))
   const packageDir = path.join(ROOT, packagePath)
@@ -1157,7 +1416,7 @@ const packedPackages = [
   })
   const [tarball] = fs.readdirSync(packDir)
   assert(tarball, `Packing ${packagePath} failed: run \`bun run build\` first`)
-  return [path.join(packDir, tarball), path.join(packageDir, "package.json")]
+  return [path.join(packDir, tarball)]
 })
 const localNpm = spawn(
   "bun",
@@ -1196,9 +1455,6 @@ if (!fs.existsSync(CLI)) {
   process.exit(1)
 }
 
-const selected = scenarios.filter(
-  (scenario) => !only || only.includes(scenario.name)
-)
 const failures: string[] = []
 
 for (const scenario of selected) {

@@ -3,6 +3,8 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { Button } from "@/styles/base-fabricator/ui/button"
+import { Spinner } from "@/styles/base-fabricator/ui/spinner"
 import {
   createShellOptionsMessage,
   getPreviewLayout,
@@ -119,6 +121,7 @@ export function ShellPreviewFrame({
   size = "browser",
   desktop = null,
   hasNativeTabBar = false,
+  isPanelOpen = false,
   windowTitle,
   className,
 }: {
@@ -128,15 +131,24 @@ export function ShellPreviewFrame({
   desktop?: "electron" | "tauri" | null
   /** Its tab bar stands for a React Native app's, in the style chosen for it. */
   hasNativeTabBar?: boolean
+  /** The panel starts open; on /create the page is the point, so it starts closed. */
+  isPanelOpen?: boolean
   /** What a native title bar shows: the project's name. */
   windowTitle?: string
   className?: string
 }) {
   const stage = React.useRef<HTMLDivElement>(null)
   const frame = React.useRef<HTMLIFrameElement>(null)
-  const query = getShellPreviewQuery(options, desktop, hasNativeTabBar)
+  const query = getShellPreviewQuery(
+    options,
+    desktop,
+    hasNativeTabBar,
+    isPanelOpen
+  )
   const [src] = React.useState(`${SHELL_PREVIEW_PATH}${query}`)
   const [isReady, setIsReady] = React.useState(false)
+  const [hasTimedOut, setHasTimedOut] = React.useState(false)
+  const [attempt, setAttempt] = React.useState(0)
   const stageSize = useElementSize(stage)
   const layout = getPreviewLayout(size, stageSize)
   const isPhone = size === "phone"
@@ -153,6 +165,12 @@ export function ShellPreviewFrame({
     window.addEventListener("message", onMessage)
     return () => window.removeEventListener("message", onMessage)
   }, [])
+
+  React.useEffect(() => {
+    if (isReady) return
+    const timeout = window.setTimeout(() => setHasTimedOut(true), 15_000)
+    return () => window.clearTimeout(timeout)
+  }, [attempt, isReady])
 
   React.useEffect(() => {
     if (!isReady) return
@@ -172,12 +190,41 @@ export function ShellPreviewFrame({
     >
       {/* Takes the scaled size in the layout; a transform doesn't. */}
       <div
-        className={cn("shrink-0", stageSize.width === 0 && "invisible")}
+        className={cn(
+          "relative shrink-0",
+          stageSize.width === 0 && "invisible"
+        )}
         style={{
           width: layout.frame.width * layout.scale,
           height: layout.frame.height * layout.scale,
         }}
       >
+        {/* Outside the scaled frame, so it reads at the page's size. */}
+        {!isReady ? (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 text-[13px]">
+            <p role="status" className="flex items-center gap-2">
+              {hasTimedOut ? (
+                "Preview did not load."
+              ) : (
+                <>
+                  <Spinner /> Loading preview
+                </>
+              )}
+            </p>
+            {hasTimedOut ? (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setHasTimedOut(false)
+                  setAttempt((current) => current + 1)
+                }}
+              >
+                Retry preview
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
         <div
           className={cn(
             "relative flex origin-top-left flex-col",
@@ -210,9 +257,12 @@ export function ShellPreviewFrame({
               </div>
             ) : null}
             <iframe
+              key={attempt}
               ref={frame}
               src={src}
               title="App Shell preview"
+              tabIndex={isReady ? undefined : -1}
+              aria-hidden={!isReady}
               className={cn(
                 "min-h-0 w-full flex-1 border-0 opacity-0 transition-opacity duration-feedback",
                 isReady && "opacity-100"

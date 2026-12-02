@@ -70,7 +70,7 @@ npx fabricator-ui@latest add app-shell
 To start from a shell with your options already set, pick them on [the App Shell page](/app-shell) and copy its command. It installs the parts and writes `components/app-shell-layout.tsx`, which is yours to edit:
 
 ```bash
-npx fabricator-ui@latest add app-shell "https://fabricator-ui.vercel.app/init/app-shell?variant=floating&tabs=main"
+npx fabricator-ui@latest add app-shell "https://fabricator.sharphaw.com/init/app-shell?variant=floating&tabs=main"
 ```
 
 ## Usage
@@ -143,6 +143,65 @@ AppShell                      SidebarProvider + the shell: layout, panels, short
 ```
 
 `AppShell` takes the Sidebar's provider props (`defaultOpen`, `open`, `onOpenChange`, `persist`, `shortcut`, `peek`, `widthMobile`, `mobileSidebar`) and passes them on. The Sidebar keeps its own API and still works without a shell.
+
+## Customize the shell
+
+Install `app-shell` for the wrapper and its frame parts. Sidebar is included. Install [App Nav](/docs/components/radix/app-nav), [Tab Strip](/docs/components/radix/tab-strip), [Workspace Switcher](/docs/components/radix/workspace-switcher), and [User Menu](/docs/components/radix/user-menu) by name wherever your app needs them.
+
+| To change                               | Use                                                                                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Sidebar groups and rows                 | [App Nav](/docs/components/radix/app-nav#the-model) for data-driven groups, or [Sidebar](/docs/components/radix/sidebar) for custom markup |
+| Page rows and tab placement             | [AppShellMain](/docs/app-shell/main), [AppShellHeader](/docs/app-shell/header), and [AppShellTitlebar](/docs/app-shell/titlebar)           |
+| Page width and scroll behavior          | [AppShellContent](/docs/app-shell/content) and [AppShellPageTitle](/docs/app-shell/page-title)                                             |
+| Header navigation and actions           | [AppShellBreadcrumb](/docs/app-shell/breadcrumb) and [AppShellHeaderActions](/docs/app-shell/header-actions)                               |
+| Inspectors and details                  | [AppShellPanel](/docs/app-shell/panel) and [AppShellPanelTrigger](/docs/app-shell/panel-trigger)                                           |
+| Phone destinations and workspace status | [AppShellBottomNav](/docs/app-shell/bottom-nav) and [AppShellStatusBar](/docs/app-shell/status-bar)                                        |
+
+### Group sidebar items by app data
+
+Pass each collection as a group. Use `collapsible` to turn a group label into a toggle, and keep group and item IDs stable as the data changes. For a custom row, compose `SidebarGroup`, `SidebarGroupLabel`, and the menu parts directly.
+
+```tsx
+import { AppNav, type AppNavGroup } from "@/components/ui/app-nav"
+import { Sidebar, SidebarContent } from "@/components/ui/sidebar"
+
+type Project = { id: string; name: string; isArchived: boolean }
+
+export function ProjectSidebar({
+  projects,
+  pathname,
+}: {
+  projects: Project[]
+  pathname: string
+}) {
+  const groups: AppNavGroup[] = [
+    { id: "active", label: "Active projects", isArchived: false },
+    { id: "archived", label: "Archived projects", isArchived: true },
+  ].map(({ id, label, isArchived }) => ({
+    id,
+    label,
+    collapsible: true,
+    defaultOpen: !isArchived,
+    items: projects
+      .filter((project) => project.isArchived === isArchived)
+      .map((project) => ({
+        id: project.id,
+        label: project.name,
+        href: `/projects/${project.id}`,
+      })),
+  }))
+
+  return (
+    <Sidebar>
+      <SidebarContent>
+        <AppNav groups={groups} pathname={pathname} />
+      </SidebarContent>
+    </Sidebar>
+  )
+}
+```
+
+Mount this sidebar inside `AppShell` or wrap it in `SidebarProvider` for standalone use. App Nav, Workspace Switcher, and User Menu use that sidebar context. Tab Strip can render on its own and gets shell-level shortcuts when mounted inside `AppShell`.
 
 ## Examples
 
@@ -227,7 +286,7 @@ For another width, set `--app-shell-content-width` on it along with a `size`. On
 `AppShellPanel` is a side column with its own state. Give it an `id`, a `label` and, optionally, `views`.
 
 - **Placement.** It docks beside the main column while there is room, and floats as a sheet when there isn't. On phones, `mobile` picks a bottom `drawer` (the default), `swap` (the panel becomes the screen, for list and detail layouts) or `none`.
-- **Views.** `AppShellPanelTabs` renders the `views` as tabs; each `AppShellPanelView` shows one. Below a 360px panel the tabs show their icons only.
+- **Views.** `AppShellPanelTabs` renders the `views` as tabs; each `AppShellPanelView` shows one. Below a 360px panel a tab with an icon shows its icon only.
 - **Triggers.** `AppShellPanelTrigger panel="inspector"` toggles it. Put it last in the main column's top row, the header or a tab row above it, so it lines up with the panel's header: it stays in the same spot on screen to open and close a docked right panel, sitting over the end of the panel's header while it's open, and `AppShellPanelClose` steps aside in its favour. Sheets and the whole-screen panel keep their close button, in that same spot. With `view`, the trigger shows that view, and pressing it again while that view shows closes the panel, as an editor's activity bar does.
 - **Resize.** Drag the panel's inner edge, or focus it and use the arrow keys (<Kbd>Shift</Kbd> for bigger steps), <Kbd>Home</Kbd> and <Kbd>End</Kbd>. Double-click resets the width. Dragging well past the minimum closes the panel.
 - **Shortcuts.** A right panel toggles with <Kbd>⌘\\</Kbd> (<Kbd>Ctrl+\\</Kbd> outside Apple platforms), also while typing in a field. `shortcut` changes it, and `shortcut={null}` turns it off; give each panel its own if two sit on the right. Each view's `shortcut` shows it.
@@ -419,7 +478,7 @@ new BrowserWindow({
 
 The material follows the system's appearance; set `nativeTheme.themeSource` to your app's theme so a dark app gets the dark material.
 
-**Tauri.** Use the `Overlay` title bar style on macOS (`trafficLightPosition` needs it), and allow dragging in your capabilities with `core:window:allow-start-dragging`. For the glass, set `"transparent": true` and `"windowEffects": { "effects": ["sidebar"] }` (`["mica"]` on Windows) in the window config. Drag regions carry `data-tauri-drag-region`. Tauri applies it to the element itself and not to its children, so only the empty parts of a bar move the window.
+**Tauri.** On macOS, set `titleBarStyle` to `Overlay` and `hiddenTitle` to `true` to put the native traffic lights over the App Shell. Allow dragging with `core:window:allow-start-dragging`. Allow `core:window:allow-set-theme` so `useDesktopWindow` can match the native window material to the page theme. For the glass, set `"transparent": true` and `"windowEffects": { "effects": ["sidebar"] }` (`["mica"]` on Windows) in the window config. Drag regions carry `data-tauri-drag-region`. Tauri applies it to the element itself and not to its children, so only the empty parts of a bar move the window.
 
 ## React Native
 
@@ -433,7 +492,7 @@ Native apps share the model, not the components. `lib/app-shell-model.ts` instal
 
 Use the same navigation config on web and native, so routes, icons and active-page matching are defined once. `NavItem` takes the icon type as a parameter, so native items carry `@fabricator-ui/icons-react-native` icons where the web's carry `@fabricator-ui/icons`.
 
-The repository's [`apps/mobile`](https://github.com/gabrielespinheira/fabricator-ui/tree/main/apps/mobile) is an Expo example built this way. On a phone it has a header, bottom tabs, the sidebar behind the page and the panel as a native sheet. On an iPad it docks the sidebar and the panel beside the page as cards on the frame, with a status bar. It draws the website's theme from the same sources (surfaces, colour roles, density, radius, motion), resolved for React Native by `getNativeTheme(mode, look)` in `registry/fabricator/native-theme.ts`. That file stays in the repository and isn't a registry item. Its Home and Settings pages offer the website's look settings and the App Shell options native views can honour, and a link such as `fabricator-ui://look?surface=220_0.035&shape=pill` applies a look, with the same params as the [setup page](/create).
+The repository's [`demos/react-native`](https://github.com/gabrielespinheira/fabricator-ui/tree/main/demos/react-native) is an Expo demo built this way. On a phone it has a header, bottom tabs, the sidebar behind the page and the panel as a native sheet. On an iPad it docks the sidebar and the panel beside the page as cards on the frame, with a status bar. It draws the website's theme from the same sources (surfaces, colour roles, density, radius, motion), resolved for React Native by `getNativeTheme(mode, look)` in `registry/fabricator/native-theme.ts`. That file stays in the repository and isn't a registry item. Its Home and Settings pages offer the website's look settings and the App Shell options native views can honour, and a link such as `fabricator-ui://look?surface=220_0.035&shape=pill` applies a look, with the same params as the [setup page](/create).
 
 ## API Reference
 
