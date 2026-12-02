@@ -28,12 +28,13 @@ export function getRatingValueAtPoint(
 ) {
   const first = stars[0]
   if (!first || point < first.start) return 0
-  const index = stars.findIndex((star) => point < star.end)
-  if (index === -1) return stars.length
-  const star = stars[index]
-  if (point < star.start) return index
-  const isLeftHalf = point - star.start <= (star.end - star.start) / 2
-  return step === 0.5 && isLeftHalf ? index + 0.5 : index + 1
+  for (const [index, star] of stars.entries()) {
+    if (point >= star.end) continue
+    if (point < star.start) return index
+    const isLeftHalf = point - star.start <= (star.end - star.start) / 2
+    return step === 0.5 && isLeftHalf ? index + 0.5 : index + 1
+  }
+  return stars.length
 }
 
 /** How much of the star at `index` the value fills, from 0 to 1. */

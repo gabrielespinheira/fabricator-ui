@@ -6,16 +6,6 @@
 // is configured like a built-in one.
 import * as React from "react"
 
-import {
-  ControlMenu,
-  ControlSwitch,
-  type ControlMenuGroup,
-} from "@/registry/bases/__base__/components/property-controls"
-import {
-  PropertyIcon,
-  PropertyMark,
-  usePropertyIconNames,
-} from "@/registry/bases/__base__/components/property-icons"
 import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
 import { PALETTE_COLORS } from "@/registry/bases/__base__/lib/palette-model"
 import {
@@ -46,6 +36,16 @@ import {
 } from "@/registry/bases/__base__/lib/sortable"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { Input } from "@/registry/bases/__base__/ui/input"
+import {
+  ControlMenu,
+  ControlSwitch,
+  type ControlMenuGroup,
+} from "@/registry/bases/__base__/ui/property-controls"
+import {
+  PropertyIcon,
+  PropertyMark,
+  usePropertyIconNames,
+} from "@/registry/bases/__base__/ui/property-icons"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 const paletteNames = Object.keys(PALETTE_COLORS)

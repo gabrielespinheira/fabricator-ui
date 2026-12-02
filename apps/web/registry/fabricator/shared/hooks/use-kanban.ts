@@ -470,11 +470,14 @@ function useKanban<Item>(options: KanbanOptions<Item>) {
     const next = apply(records)
     if (
       !incoming.length &&
-      next.every(
-        (item, index) =>
-          getId(item) === getId(records[index]) &&
-          readLaneId(item) === readLaneId(records[index])
-      )
+      next.every((item, index) => {
+        const before = records[index]
+        return (
+          before !== undefined &&
+          getId(item) === getId(before) &&
+          readLaneId(item) === readLaneId(before)
+        )
+      })
     )
       return false
     const undoMoves = moving.map((item) => {
@@ -507,8 +510,9 @@ function useKanban<Item>(options: KanbanOptions<Item>) {
           readLaneId(item) === laneId
       )
       .findIndex((item) => getId(item) === ids[0])
+    const [only, ...others] = moving
     const moved =
-      moving.length === 1 ? getTitle(moving[0]) : `${moving.length} cards`
+      only && others.length === 0 ? getTitle(only) : `${moving.length} cards`
     setAnnouncement(
       `Moved ${moved} to ${column.name}, position ${position + 1}.`
     )
@@ -603,9 +607,10 @@ function useKanban<Item>(options: KanbanOptions<Item>) {
     })
     if (!removed.length) return
     const gone = new Set(ids)
+    const [only, ...others] = removed
     const name =
-      removed.length === 1
-        ? getTitle(removed[0].item)
+      only && others.length === 0
+        ? getTitle(only.item)
         : `${removed.length} cards`
     setSelectedIds(
       (current) => new Set([...current].filter((id) => !gone.has(id)))

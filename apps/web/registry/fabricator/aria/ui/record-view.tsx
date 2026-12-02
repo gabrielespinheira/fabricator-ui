@@ -12,11 +12,6 @@ import {
 } from "react-aria-components"
 import { createPortal } from "react-dom"
 
-import {
-  RecordViewFrame,
-  RecordViewModeIcon,
-  type RecordViewProps,
-} from "@/registry/bases/aria/components/record-view-parts"
 import { recordViewModes } from "@/registry/bases/aria/lib/record-view-model"
 import { Button } from "@/registry/bases/aria/ui/button"
 import { useDensity } from "@/registry/bases/aria/ui/density"
@@ -27,6 +22,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/registry/bases/aria/ui/dropdown-menu"
+import {
+  RecordViewFrame,
+  RecordViewModeIcon,
+  type RecordViewProps,
+} from "@/registry/bases/aria/ui/record-view-parts"
 
 function RecordViewModeMenu({
   mode = "side",
@@ -196,4 +196,4 @@ export {
   RecordViewTitle,
   type RecordViewMode,
   type RecordViewProps,
-} from "@/registry/bases/aria/components/record-view-parts"
+} from "@/registry/bases/aria/ui/record-view-parts"

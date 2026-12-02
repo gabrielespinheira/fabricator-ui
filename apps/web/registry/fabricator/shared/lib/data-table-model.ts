@@ -112,7 +112,10 @@ export const DATA_TABLE_LOCALE = "en-US"
 
 type Option<T> = { value: T; label: string }
 
-const OPERATORS: Record<DataTableFilterKind, Option<DataTableOperator>[]> = {
+const OPERATORS: Record<
+  DataTableFilterKind,
+  [Option<DataTableOperator>, ...Option<DataTableOperator>[]]
+> = {
   text: [
     { value: "contains", label: "Contains" },
     { value: "notContains", label: "Does not contain" },
@@ -799,9 +802,10 @@ function getNumericAggregate(
     case "median": {
       const sorted = [...numbers].sort((a, b) => a - b)
       const middle = Math.floor(sorted.length / 2)
-      return sorted.length % 2 === 0
-        ? (sorted[middle - 1] + sorted[middle]) / 2
-        : sorted[middle]
+      const upper = sorted[middle]
+      const lower = sorted.length % 2 === 0 ? sorted[middle - 1] : upper
+      if (upper === undefined || lower === undefined) return null
+      return (lower + upper) / 2
     }
     case "min":
       return Math.min(...numbers)
@@ -1000,14 +1004,18 @@ export function getColumnDropSlot({
   // Gap g opens before column g; the last gap after the last column.
   const gaps = [...boxes.map((box) => box.start), last.end]
   let gap = 0
-  for (let index = 1; index < gaps.length; index++) {
-    if (Math.abs(gaps[index] - position) < Math.abs(gaps[gap] - position)) {
-      gap = index
-    }
+  let edge = last.end
+  let distance = Infinity
+  for (const [index, at] of gaps.entries()) {
+    if (Math.abs(at - position) >= distance) continue
+    gap = index
+    edge = at
+    distance = Math.abs(at - position)
   }
   if (gap === source || gap === source + 1) return null
-  const target = gap > source ? boxes[gap - 1] : boxes[gap]
-  return { targetId: target.id, edge: gaps[gap] }
+  const target = boxes[gap > source ? gap - 1 : gap]
+  if (!target) return null
+  return { targetId: target.id, edge }
 }
 
 /** How close to an edge, in pixels, a drag starts scrolling. */
@@ -1190,14 +1198,17 @@ export function queryRows<TRow>(
       matchesSearch(getSearchText(read(row, id), column.options), search)
     )
   })
-  const sorts = sorting.filter((sort) => columns[sort.id])
+  const sorts = sorting.flatMap((sort) => {
+    const column = columns[sort.id]
+    return column ? [{ ...sort, column }] : []
+  })
   if (sorts.length === 0) return result
   return result.sort((a, b) => {
     for (const sort of sorts) {
       const order = compareCellValues(
         read(a, sort.id),
         read(b, sort.id),
-        columns[sort.id]
+        sort.column
       )
       if (order !== 0) return sort.desc ? -order : order
     }
@@ -1247,9 +1258,9 @@ export function indexWindows<T>(
   const starts = new Map<number, { start: number; length: number }>()
   for (const [window, items] of [...windows].sort(([a], [b]) => a - b)) {
     starts.set(window, { start: rows.length, length: items.length })
-    for (let index = 0; index < items.length; index++) {
+    for (const [index, item] of items.entries()) {
       positions.push(window * size + index)
-      rows.push(items[index])
+      rows.push(item)
     }
   }
   return {

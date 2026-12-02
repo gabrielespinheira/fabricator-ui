@@ -1419,5 +1419,110 @@
     "name": "loader",
     "reason": "The blueprint loader (dotted outline, dot field and a sweeping probe from the loader tokens) is web only. Native Skeleton and chart loading keep the skeleton look until the native port draws the field with react-native-svg on the same tokens.",
     "date": "2026-11-27"
+  },
+  {
+    "item": "kanban-actions",
+    "kind": "component",
+    "name": "kanban-actions",
+    "reason": "A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "kanban-card",
+    "kind": "component",
+    "name": "kanban-card",
+    "reason": "A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "kanban-column",
+    "kind": "component",
+    "name": "kanban-column",
+    "reason": "A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "kanban-composer",
+    "kind": "component",
+    "name": "kanban-composer",
+    "reason": "A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "kanban-drag",
+    "kind": "component",
+    "name": "kanban-drag",
+    "reason": "A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "kanban-toolbar",
+    "kind": "component",
+    "name": "kanban-toolbar",
+    "reason": "A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "property-controls",
+    "kind": "component",
+    "name": "property-controls",
+    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "property-editor",
+    "kind": "component",
+    "name": "property-editor",
+    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "property-files",
+    "kind": "component",
+    "name": "property-files",
+    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "property-icons",
+    "kind": "component",
+    "name": "property-icons",
+    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "property-manager",
+    "kind": "component",
+    "name": "property-manager",
+    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "property-settings",
+    "kind": "component",
+    "name": "property-settings",
+    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "property-value",
+    "kind": "component",
+    "name": "property-value",
+    "reason": "A part of the web Properties, installed with it beside its other UI files. React Native ships Properties with its own parts, checked as properties.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "record-view-parts",
+    "kind": "component",
+    "name": "record-view-parts",
+    "reason": "A part of the web Record View, installed with it beside its other UI files. React Native ships Record View with its own parts, checked as record-view.",
+    "date": "2026-12-02"
+  },
+  {
+    "item": "canvas-commands",
+    "kind": "component",
+    "name": "canvas-commands",
+    "reason": "A part of the web Canvas, installed with it beside its other UI files. React Native ships Canvas with its own parts, checked as canvas.",
+    "date": "2026-12-02"
   }
 ]

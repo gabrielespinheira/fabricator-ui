@@ -6,7 +6,6 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import { PropertyValue } from "@/registry/bases/__base__/components/property-value"
 import type { KanbanController } from "@/registry/bases/__base__/hooks/use-kanban"
 import {
   getPropertyCover,
@@ -18,6 +17,7 @@ import {
   type PropertyDefinition,
 } from "@/registry/bases/__base__/lib/property-types"
 import { useBoardDragItem } from "@/registry/bases/__base__/lib/sortable"
+import { PropertyValue } from "@/registry/bases/__base__/ui/property-value"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 type KanbanCardRenderers<Item> = {

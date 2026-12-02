@@ -192,38 +192,38 @@
       "@/registry/bases/*/hooks/use-kanban-keys": [
         "./registry/fabricator/shared/hooks/use-kanban-keys"
       ],
-      "@/registry/bases/*/components/kanban-actions": [
-        "./registry/fabricator/shared/components/kanban-actions"
+      "@/registry/bases/*/ui/kanban-actions": [
+        "./registry/fabricator/shared/ui/kanban-actions"
       ],
-      "@/registry/bases/*/components/kanban-card": [
-        "./registry/fabricator/shared/components/kanban-card"
+      "@/registry/bases/*/ui/kanban-card": [
+        "./registry/fabricator/shared/ui/kanban-card"
       ],
-      "@/registry/bases/*/components/kanban-column": [
-        "./registry/fabricator/shared/components/kanban-column"
+      "@/registry/bases/*/ui/kanban-column": [
+        "./registry/fabricator/shared/ui/kanban-column"
       ],
-      "@/registry/bases/*/components/kanban-composer": [
-        "./registry/fabricator/shared/components/kanban-composer"
+      "@/registry/bases/*/ui/kanban-composer": [
+        "./registry/fabricator/shared/ui/kanban-composer"
       ],
-      "@/registry/bases/*/components/kanban-drag": [
-        "./registry/fabricator/shared/components/kanban-drag"
+      "@/registry/bases/*/ui/kanban-drag": [
+        "./registry/fabricator/shared/ui/kanban-drag"
       ],
-      "@/registry/bases/*/components/kanban-toolbar": [
-        "./registry/fabricator/shared/components/kanban-toolbar"
+      "@/registry/bases/*/ui/kanban-toolbar": [
+        "./registry/fabricator/shared/ui/kanban-toolbar"
       ],
-      "@/registry/bases/*/components/property-editor": [
-        "./registry/fabricator/shared/components/property-editor"
+      "@/registry/bases/*/ui/property-editor": [
+        "./registry/fabricator/shared/ui/property-editor"
       ],
-      "@/registry/bases/*/components/property-icons": [
-        "./registry/fabricator/shared/components/property-icons"
+      "@/registry/bases/*/ui/property-icons": [
+        "./registry/fabricator/shared/ui/property-icons"
       ],
-      "@/registry/bases/*/components/property-manager": [
-        "./registry/fabricator/shared/components/property-manager"
+      "@/registry/bases/*/ui/property-manager": [
+        "./registry/fabricator/shared/ui/property-manager"
       ],
-      "@/registry/bases/*/components/property-value": [
-        "./registry/fabricator/shared/components/property-value"
+      "@/registry/bases/*/ui/property-value": [
+        "./registry/fabricator/shared/ui/property-value"
       ],
-      "@/registry/bases/*/components/property-controls": [
-        "./registry/fabricator/*/components/property-controls"
+      "@/registry/bases/*/ui/property-controls": [
+        "./registry/fabricator/*/ui/property-controls"
       ],
       "@/registry/bases/*/ui/folder": [
         "./registry/fabricator/shared/ui/folder"
@@ -240,21 +240,21 @@
       "@/registry/bases/*/ui/record-view": [
         "./registry/fabricator/*/ui/record-view"
       ],
-      "@/registry/bases/*/components/record-view-parts": [
-        "./registry/fabricator/shared/components/record-view-parts"
+      "@/registry/bases/*/ui/record-view-parts": [
+        "./registry/fabricator/shared/ui/record-view-parts"
       ],
       "@/registry/bases/*/ui/event-calendar": [
         "./registry/fabricator/*/ui/event-calendar"
       ],
       // The Data Table's shared cells draw status tones with the Badge
       // override's status variants.
-      "@/registry/bases/__base__/components/property-controls": [
-        "./registry/fabricator/base/components/property-controls"
+      "@/registry/bases/__base__/ui/property-controls": [
+        "./registry/fabricator/base/ui/property-controls"
       ],
       // The Canvas's command dialogs and toasts differ by base; shared code
       // typechecks against Base UI's.
-      "@/registry/bases/__base__/components/canvas-commands": [
-        "./registry/fabricator/base/components/canvas-commands"
+      "@/registry/bases/__base__/ui/canvas-commands": [
+        "./registry/fabricator/base/ui/canvas-commands"
       ],
       "@/registry/bases/__base__/ui/badge": [
         "./registry/fabricator/base/ui/badge"

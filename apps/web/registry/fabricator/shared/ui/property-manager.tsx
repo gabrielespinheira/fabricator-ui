@@ -5,15 +5,6 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import {
-  ControlPopover,
-  ControlTooltip,
-} from "@/registry/bases/__base__/components/property-controls"
-import { PropertyIcon } from "@/registry/bases/__base__/components/property-icons"
-import {
-  moveEntry,
-  PropertySettings,
-} from "@/registry/bases/__base__/components/property-settings"
 import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
 import {
   suggestPropertyType,
@@ -33,6 +24,15 @@ import {
 } from "@/registry/bases/__base__/lib/sortable"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { Input } from "@/registry/bases/__base__/ui/input"
+import {
+  ControlPopover,
+  ControlTooltip,
+} from "@/registry/bases/__base__/ui/property-controls"
+import { PropertyIcon } from "@/registry/bases/__base__/ui/property-icons"
+import {
+  moveEntry,
+  PropertySettings,
+} from "@/registry/bases/__base__/ui/property-settings"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 type PropertyManagerProps = {

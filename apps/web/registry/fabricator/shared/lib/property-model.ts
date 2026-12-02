@@ -363,7 +363,7 @@ type PropertyFile = {
 }
 
 function getFileName(address: string) {
-  const path = address.split(/[?#]/)[0]
+  const path = address.replace(/[?#][\s\S]*/, "")
   const name = path.slice(path.lastIndexOf("/") + 1)
   return decodeURIComponent(name) || address
 }
@@ -402,7 +402,7 @@ function isImageFile(file: PropertyFile) {
   return (
     file.url.startsWith("data:image/") ||
     imageName.test(file.name) ||
-    imageName.test(file.url.split(/[?#]/)[0])
+    imageName.test(file.url.replace(/[?#][\s\S]*/, ""))
   )
 }
 
@@ -660,7 +660,8 @@ function getPropertyGlyph({
   group?: PropertyOptionGroup
 }): PropertyGlyph | null {
   const name = icon ?? (group ? groupGlyphs[group] : undefined)
-  return name && Object.hasOwn(glyphs, name) ? glyphs[name] : null
+  if (!name || !Object.hasOwn(glyphs, name)) return null
+  return glyphs[name] ?? null
 }
 
 function getPropertyLink(type: string, value: unknown) {
@@ -690,9 +691,9 @@ function formatPropertyLink(property: PropertyDefinition, value: string) {
 const typedNumber = /^[-+]?[^\d.\-+\sa-z]?\s*(\d[\d,]*(?:\.\d+)?|\.\d+)\s*%?$/i
 
 function parseNumber(text: string) {
-  const match = typedNumber.exec(text)
-  if (!match) return undefined
-  const number = Number(match[1].replaceAll(",", ""))
+  const digits = typedNumber.exec(text)?.[1]
+  if (!digits) return undefined
+  const number = Number(digits.replaceAll(",", ""))
   if (!Number.isFinite(number)) return undefined
   return text.startsWith("-") ? -number : number
 }

@@ -7,26 +7,6 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import { getKanbanCardGroups } from "@/registry/bases/__base__/components/kanban-actions"
-import {
-  KanbanCardOverlay,
-  type KanbanCardRenderers,
-} from "@/registry/bases/__base__/components/kanban-card"
-import {
-  KanbanColumn,
-  type KanbanColumnProps,
-} from "@/registry/bases/__base__/components/kanban-column"
-import { KanbanDrag } from "@/registry/bases/__base__/components/kanban-drag"
-import {
-  KanbanNotices,
-  KanbanSelectionBar,
-  KanbanToolbar,
-} from "@/registry/bases/__base__/components/kanban-toolbar"
-import {
-  ControlMenu,
-  type ControlMenuItem,
-} from "@/registry/bases/__base__/components/property-controls"
-import { PropertyMark } from "@/registry/bases/__base__/components/property-icons"
 import {
   useKanban,
   type KanbanController,
@@ -36,6 +16,26 @@ import { useKanbanKeys } from "@/registry/bases/__base__/hooks/use-kanban-keys"
 import type { KanbanLane } from "@/registry/bases/__base__/lib/kanban-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { Input } from "@/registry/bases/__base__/ui/input"
+import { getKanbanCardGroups } from "@/registry/bases/__base__/ui/kanban-actions"
+import {
+  KanbanCardOverlay,
+  type KanbanCardRenderers,
+} from "@/registry/bases/__base__/ui/kanban-card"
+import {
+  KanbanColumn,
+  type KanbanColumnProps,
+} from "@/registry/bases/__base__/ui/kanban-column"
+import { KanbanDrag } from "@/registry/bases/__base__/ui/kanban-drag"
+import {
+  KanbanNotices,
+  KanbanSelectionBar,
+  KanbanToolbar,
+} from "@/registry/bases/__base__/ui/kanban-toolbar"
+import {
+  ControlMenu,
+  type ControlMenuItem,
+} from "@/registry/bases/__base__/ui/property-controls"
+import { PropertyMark } from "@/registry/bases/__base__/ui/property-icons"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 type KanbanBoardProps<Item> = React.ComponentProps<"div"> &
@@ -519,11 +519,11 @@ export {
   KanbanCard,
   type KanbanCardProps,
   type KanbanCardRenderers,
-} from "@/registry/bases/__base__/components/kanban-card"
+} from "@/registry/bases/__base__/ui/kanban-card"
 export {
   KanbanColumn,
   type KanbanColumnProps,
-} from "@/registry/bases/__base__/components/kanban-column"
+} from "@/registry/bases/__base__/ui/kanban-column"
 export {
   KanbanFilter,
   KanbanGroup,
@@ -533,7 +533,7 @@ export {
   KanbanSort,
   KanbanToolbar,
   KanbanViewOptions,
-} from "@/registry/bases/__base__/components/kanban-toolbar"
+} from "@/registry/bases/__base__/ui/kanban-toolbar"
 export type { KanbanBoardProps, KanbanController, KanbanOptions, KanbanProps }
 export type {
   KanbanDraft,
@@ -550,4 +550,4 @@ export type { KanbanColumn as KanbanColumnDefinition } from "@/registry/bases/__
 export type {
   ControlMenuGroup as KanbanMenuGroup,
   ControlMenuItem as KanbanMenuItem,
-} from "@/registry/bases/__base__/components/property-controls"
+} from "@/registry/bases/__base__/ui/property-controls"

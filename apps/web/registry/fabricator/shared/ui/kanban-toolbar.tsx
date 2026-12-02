@@ -5,22 +5,6 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import {
-  getKanbanChoiceItems,
-  getKanbanMoveItems,
-} from "@/registry/bases/__base__/components/kanban-actions"
-import {
-  ControlMenu,
-  ControlOptions,
-  ControlPopover,
-  ControlSwitch,
-  type ControlMenuGroup,
-} from "@/registry/bases/__base__/components/property-controls"
-import { getChoices } from "@/registry/bases/__base__/components/property-editor"
-import {
-  PropertyIcon,
-  PropertyMark,
-} from "@/registry/bases/__base__/components/property-icons"
 import type { KanbanController } from "@/registry/bases/__base__/hooks/use-kanban"
 import {
   getOptionFilter,
@@ -37,6 +21,22 @@ import {
   DrawerTitle,
 } from "@/registry/bases/__base__/ui/drawer"
 import { InputSearch } from "@/registry/bases/__base__/ui/input-group"
+import {
+  getKanbanChoiceItems,
+  getKanbanMoveItems,
+} from "@/registry/bases/__base__/ui/kanban-actions"
+import {
+  ControlMenu,
+  ControlOptions,
+  ControlPopover,
+  ControlSwitch,
+  type ControlMenuGroup,
+} from "@/registry/bases/__base__/ui/property-controls"
+import { getChoices } from "@/registry/bases/__base__/ui/property-editor"
+import {
+  PropertyIcon,
+  PropertyMark,
+} from "@/registry/bases/__base__/ui/property-icons"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 type KanbanPartProps<Item> = { board: KanbanController<Item> }

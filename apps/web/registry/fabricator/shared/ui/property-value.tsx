@@ -5,11 +5,6 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import {
-  PropertyAvatar,
-  PropertyIcon,
-  PropertyMark,
-} from "@/registry/bases/__base__/components/property-icons"
 import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
 import {
   formatPropertyDateValue,
@@ -34,6 +29,11 @@ import {
   type PropertyOption,
   type PropertyTypeMap,
 } from "@/registry/bases/__base__/lib/property-types"
+import {
+  PropertyAvatar,
+  PropertyIcon,
+  PropertyMark,
+} from "@/registry/bases/__base__/ui/property-icons"
 import { Rating } from "@/registry/bases/__base__/ui/rating"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
@@ -352,11 +352,12 @@ function PropertyPeople({
   people: readonly PropertyOption[]
   variant: "row" | "card"
 }) {
-  if (variant === "row" && people.length === 1)
+  const [only, ...others] = people
+  if (variant === "row" && only && others.length === 0)
     return (
       <>
-        <PropertyAvatar person={people[0]} />
-        <span className="truncate">{people[0].label}</span>
+        <PropertyAvatar person={only} />
+        <span className="truncate">{only.label}</span>
       </>
     )
   const shown = people.slice(0, 3)

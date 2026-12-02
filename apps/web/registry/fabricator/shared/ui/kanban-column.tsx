@@ -11,13 +11,6 @@ import {
 } from "@tanstack/react-virtual"
 import { cn } from "cn"
 
-import { KanbanComposer } from "@/registry/bases/__base__/components/kanban-composer"
-import type { KanbanDragState } from "@/registry/bases/__base__/components/kanban-drag"
-import {
-  ControlMenu,
-  type ControlMenuItem,
-} from "@/registry/bases/__base__/components/property-controls"
-import { PropertyMark } from "@/registry/bases/__base__/components/property-icons"
 import type { KanbanController } from "@/registry/bases/__base__/hooks/use-kanban"
 import {
   createKanbanSizes,
@@ -32,6 +25,13 @@ import {
 } from "@/registry/bases/__base__/lib/palette-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { Input } from "@/registry/bases/__base__/ui/input"
+import { KanbanComposer } from "@/registry/bases/__base__/ui/kanban-composer"
+import type { KanbanDragState } from "@/registry/bases/__base__/ui/kanban-drag"
+import {
+  ControlMenu,
+  type ControlMenuItem,
+} from "@/registry/bases/__base__/ui/property-controls"
+import { PropertyMark } from "@/registry/bases/__base__/ui/property-icons"
 import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 

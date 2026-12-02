@@ -10,18 +10,6 @@ import * as React from "react"
 import { cn } from "cn"
 import { flushSync } from "react-dom"
 
-import { ControlPopover } from "@/registry/bases/__base__/components/property-controls"
-import {
-  PropertyEditor,
-  type PropertyEditorProps,
-} from "@/registry/bases/__base__/components/property-editor"
-import { PropertyIcon } from "@/registry/bases/__base__/components/property-icons"
-import { duplicateProperty } from "@/registry/bases/__base__/components/property-manager"
-import {
-  moveEntry,
-  PropertySettings,
-} from "@/registry/bases/__base__/components/property-settings"
-import { PropertyValue } from "@/registry/bases/__base__/components/property-value"
 import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
 import {
   isPropertyShown,
@@ -33,6 +21,18 @@ import {
   useSortableItem,
 } from "@/registry/bases/__base__/lib/sortable"
 import { Button } from "@/registry/bases/__base__/ui/button"
+import { ControlPopover } from "@/registry/bases/__base__/ui/property-controls"
+import {
+  PropertyEditor,
+  type PropertyEditorProps,
+} from "@/registry/bases/__base__/ui/property-editor"
+import { PropertyIcon } from "@/registry/bases/__base__/ui/property-icons"
+import { duplicateProperty } from "@/registry/bases/__base__/ui/property-manager"
+import {
+  moveEntry,
+  PropertySettings,
+} from "@/registry/bases/__base__/ui/property-settings"
+import { PropertyValue } from "@/registry/bases/__base__/ui/property-value"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 type PropertyListProps = React.ComponentProps<"dl"> & {
@@ -366,28 +366,28 @@ export { PropertyList, PropertyRow, type PropertyListProps }
 export {
   PropertyEditor,
   type PropertyEditorProps,
-} from "@/registry/bases/__base__/components/property-editor"
-export type { PropertyFilesAdd } from "@/registry/bases/__base__/components/property-files"
+} from "@/registry/bases/__base__/ui/property-editor"
+export type { PropertyFilesAdd } from "@/registry/bases/__base__/ui/property-files"
 export {
   PropertyAvatar,
   PropertyIcon,
   PropertyIconProvider,
   PropertyMark,
   type PropertyIconMap,
-} from "@/registry/bases/__base__/components/property-icons"
+} from "@/registry/bases/__base__/ui/property-icons"
 export {
   PropertyAdd,
   PropertyManager,
   type PropertyManagerProps,
-} from "@/registry/bases/__base__/components/property-manager"
+} from "@/registry/bases/__base__/ui/property-manager"
 export {
   PropertySettings,
   type PropertySettingsProps,
-} from "@/registry/bases/__base__/components/property-settings"
+} from "@/registry/bases/__base__/ui/property-settings"
 export {
   PropertyValue,
   type PropertyValueProps,
-} from "@/registry/bases/__base__/components/property-value"
+} from "@/registry/bases/__base__/ui/property-value"
 export {
   PropertyTypesProvider,
   usePropertyTypes,

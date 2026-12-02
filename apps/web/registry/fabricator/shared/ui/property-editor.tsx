@@ -6,27 +6,6 @@
 // fails says so under the row.
 import * as React from "react"
 
-import {
-  ControlCalendar,
-  ControlCheckbox,
-  ControlNumber,
-  ControlOptions,
-  ControlPopover,
-  ControlRangeCalendar,
-  ControlSwitch,
-} from "@/registry/bases/__base__/components/property-controls"
-import {
-  PropertyFilesEditor,
-  type PropertyFilesAdd,
-} from "@/registry/bases/__base__/components/property-files"
-import {
-  PropertyAvatar,
-  PropertyMark,
-} from "@/registry/bases/__base__/components/property-icons"
-import {
-  PropertyMeter,
-  PropertyValue,
-} from "@/registry/bases/__base__/components/property-value"
 import { useDelayedSave } from "@/registry/bases/__base__/hooks/use-delayed-save"
 import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
 import {
@@ -57,6 +36,27 @@ import {
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { ColorPicker } from "@/registry/bases/__base__/ui/color-picker"
 import { Input } from "@/registry/bases/__base__/ui/input"
+import {
+  ControlCalendar,
+  ControlCheckbox,
+  ControlNumber,
+  ControlOptions,
+  ControlPopover,
+  ControlRangeCalendar,
+  ControlSwitch,
+} from "@/registry/bases/__base__/ui/property-controls"
+import {
+  PropertyFilesEditor,
+  type PropertyFilesAdd,
+} from "@/registry/bases/__base__/ui/property-files"
+import {
+  PropertyAvatar,
+  PropertyMark,
+} from "@/registry/bases/__base__/ui/property-icons"
+import {
+  PropertyMeter,
+  PropertyValue,
+} from "@/registry/bases/__base__/ui/property-value"
 import { Rating } from "@/registry/bases/__base__/ui/rating"
 import { Textarea } from "@/registry/bases/__base__/ui/textarea"
 import { TimeInput } from "@/registry/bases/__base__/ui/time-input"

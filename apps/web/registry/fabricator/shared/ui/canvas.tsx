@@ -14,17 +14,6 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  CanvasCommandDialog,
-  useCanvasToast,
-  type CanvasCommandGroup,
-  type CanvasNoticeMessage,
-} from "@/registry/bases/__base__/components/canvas-commands"
-import {
-  ControlMenu,
-  ControlTooltip,
-  type ControlMenuGroup,
-} from "@/registry/bases/__base__/components/property-controls"
-import {
   createCanvasClipboardPort,
   useCanvasController,
   type CanvasAnnouncement,
@@ -69,6 +58,12 @@ import {
   AlertTitle,
 } from "@/registry/bases/__base__/ui/alert"
 import { Button } from "@/registry/bases/__base__/ui/button"
+import {
+  CanvasCommandDialog,
+  useCanvasToast,
+  type CanvasCommandGroup,
+  type CanvasNoticeMessage,
+} from "@/registry/bases/__base__/ui/canvas-commands"
 import {
   CANVAS_LABELS,
   CanvasContext,
@@ -125,6 +120,11 @@ import {
   EmptyTitle,
 } from "@/registry/bases/__base__/ui/empty"
 import { Kbd } from "@/registry/bases/__base__/ui/kbd"
+import {
+  ControlMenu,
+  ControlTooltip,
+  type ControlMenuGroup,
+} from "@/registry/bases/__base__/ui/property-controls"
 import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 

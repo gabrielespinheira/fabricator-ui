@@ -4,15 +4,6 @@
 // context menu and the selection bar all offer the same thing.
 import * as React from "react"
 
-import type {
-  ControlMenuGroup,
-  ControlMenuItem,
-} from "@/registry/bases/__base__/components/property-controls"
-import {
-  PropertyAvatar,
-  PropertyIcon,
-  PropertyMark,
-} from "@/registry/bases/__base__/components/property-icons"
 import type { KanbanController } from "@/registry/bases/__base__/hooks/use-kanban"
 import {
   isChoiceProperty,
@@ -21,6 +12,15 @@ import {
   togglePropertyOption,
   type PropertyDefinition,
 } from "@/registry/bases/__base__/lib/property-model"
+import type {
+  ControlMenuGroup,
+  ControlMenuItem,
+} from "@/registry/bases/__base__/ui/property-controls"
+import {
+  PropertyAvatar,
+  PropertyIcon,
+  PropertyMark,
+} from "@/registry/bases/__base__/ui/property-icons"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 /** Every column and lane a card can go to, as checks with its own place marked. */

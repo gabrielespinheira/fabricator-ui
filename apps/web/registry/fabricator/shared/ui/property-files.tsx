@@ -6,7 +6,6 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import { ControlPopover } from "@/registry/bases/__base__/components/property-controls"
 import {
   checkFiles,
   formatFileSize,
@@ -24,6 +23,7 @@ import {
 } from "@/registry/bases/__base__/lib/property-types"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { Input } from "@/registry/bases/__base__/ui/input"
+import { ControlPopover } from "@/registry/bases/__base__/ui/property-controls"
 import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
@@ -224,10 +224,9 @@ function usePropertyUploads({
       ...getFileLimits(property),
       existingCount: readPropertyFiles(latest.current).length + waiting,
     })
+    const [first] = refused
     setRejected(
-      refused.length
-        ? `${refused[0].file.name} ${rejectionReasons[refused[0].reason]}.`
-        : null
+      first ? `${first.file.name} ${rejectionReasons[first.reason]}.` : null
     )
     for (const file of accepted)
       void send({

@@ -451,13 +451,13 @@ function getAvatarColor(name: string) {
   let hash = 0
   for (const letter of name)
     hash = (hash * 31 + (letter.codePointAt(0) ?? 0)) | 0
-  return avatarColors[Math.abs(hash) % avatarColors.length]
+  return avatarColors[Math.abs(hash) % avatarColors.length] ?? avatarColors[0]
 }
 
 function getInitials(name: string) {
   const words = name.trim().split(/\s+/)
-  const letters = words.length > 1 ? [words[0], words[words.length - 1]] : words
-  return letters.map((word) => word.charAt(0).toUpperCase()).join("")
+  const ends = words.length > 1 ? [words[0], words.at(-1)] : words
+  return ends.map((word) => word?.charAt(0).toUpperCase() ?? "").join("")
 }
 
 // Plain markup: a board draws hundreds, and each Avatar is a primitive with

@@ -8,11 +8,6 @@ import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 
-import {
-  RecordViewFrame,
-  RecordViewModeIcon,
-  type RecordViewProps,
-} from "@/registry/bases/base/components/record-view-parts"
 import { recordViewModes } from "@/registry/bases/base/lib/record-view-model"
 import { Button } from "@/registry/bases/base/ui/button"
 import { useDensity } from "@/registry/bases/base/ui/density"
@@ -29,6 +24,11 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/registry/bases/base/ui/dropdown-menu"
+import {
+  RecordViewFrame,
+  RecordViewModeIcon,
+  type RecordViewProps,
+} from "@/registry/bases/base/ui/record-view-parts"
 
 function RecordViewModeMenu({
   mode = "side",
@@ -130,4 +130,4 @@ export {
   RecordViewTitle,
   type RecordViewMode,
   type RecordViewProps,
-} from "@/registry/bases/base/components/record-view-parts"
+} from "@/registry/bases/base/ui/record-view-parts"

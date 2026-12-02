@@ -7,11 +7,6 @@ import * as React from "react"
 import { cn } from "cn"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
-import {
-  RecordViewFrame,
-  RecordViewModeIcon,
-  type RecordViewProps,
-} from "@/registry/bases/radix/components/record-view-parts"
 import { recordViewModes } from "@/registry/bases/radix/lib/record-view-model"
 import { Button } from "@/registry/bases/radix/ui/button"
 import { useDensity } from "@/registry/bases/radix/ui/density"
@@ -28,6 +23,11 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/registry/bases/radix/ui/dropdown-menu"
+import {
+  RecordViewFrame,
+  RecordViewModeIcon,
+  type RecordViewProps,
+} from "@/registry/bases/radix/ui/record-view-parts"
 
 function RecordViewModeMenu({
   mode = "side",
@@ -134,4 +134,4 @@ export {
   RecordViewTitle,
   type RecordViewMode,
   type RecordViewProps,
-} from "@/registry/bases/radix/components/record-view-parts"
+} from "@/registry/bases/radix/ui/record-view-parts"
