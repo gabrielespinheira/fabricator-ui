@@ -23,6 +23,8 @@ const COMPONENTS = [
   "calendar",
   "dropdown-menu",
   "tabs",
+  // Input Group carries InputSearch, which replaced the Search component.
+  "input-group",
   // Fabricator-only items: sounds (lib + component) and the shape themes.
   "sounds",
   "radius-pill",
@@ -31,7 +33,6 @@ const COMPONENTS = [
 
 // Fabricator-only components (no upstream item of the same name).
 const FABRICATOR_ONLY_COMPONENTS = [
-  "search",
   "app-shell",
   "app-nav",
   "tab-strip",
@@ -389,7 +390,12 @@ function assertIconPack(appDir: string, pack: "fabricator" | "lucide") {
     ? [FABRICATOR_ICONS, LUCIDE]
     : [LUCIDE, FABRICATOR_ICONS]
   assert(dependencies[wanted], `package.json lacks ${wanted}`)
-  assert(!dependencies[unwanted], `package.json has ${unwanted}`)
+  // A Lucide project can still need the package itself: the sidebar's animated
+  // toggle and File Tree's file icons import it in either pack. The pack is
+  // which module components' icons come from, checked below.
+  if (isFabricator) {
+    assert(!dependencies[unwanted], `package.json has ${unwanted}`)
+  }
 
   const uiDir = path.join(appDir, "src/components/ui")
   const sources = fs
