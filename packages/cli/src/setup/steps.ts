@@ -61,6 +61,7 @@ import {
   STATIC_BUILD_FILES,
 } from "./desktop"
 import { nameExpoApp } from "./expo-config"
+import { removeExpoDemo } from "./expo-demo"
 import {
   buildNativeSetupInitUrl,
   buildSetupInitUrl,
@@ -255,34 +256,6 @@ const addWebItems: Step = async (context) => {
   ])
   syncWorkspaceAfterAdd(context.webDir)
   removeUnusedScaffoldLucide(context.webDir)
-}
-
-/** The Expo template's demo. `ui/collapsible` also sits where ours installs. */
-const EXPO_DEMO_FILES = [
-  "app/explore.tsx",
-  "components/animated-icon.module.css",
-  "components/animated-icon.tsx",
-  "components/animated-icon.web.tsx",
-  "components/app-tabs.tsx",
-  "components/app-tabs.web.tsx",
-  "components/external-link.tsx",
-  "components/hint-row.tsx",
-  "components/themed-text.tsx",
-  "components/themed-view.tsx",
-  "components/ui/collapsible.tsx",
-  "components/web-badge.tsx",
-  "constants/theme.ts",
-  "hooks/use-color-scheme.ts",
-  "hooks/use-color-scheme.web.ts",
-  "hooks/use-theme.ts",
-]
-
-function removeExpoDemo(mobileDir: string) {
-  const src = path.join(mobileDir, "src")
-  for (const file of EXPO_DEMO_FILES) {
-    rmSync(path.join(src, file), { force: true })
-  }
-  writeFileSync(path.join(src, "css.d.ts"), 'declare module "*.css"\n')
 }
 
 const scaffoldMobile: Step = async (context) => {
