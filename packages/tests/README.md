@@ -1,6 +1,6 @@
 # @fabricator-ui/tests
 
-End-to-end install tests. Each scenario scaffolds a real app with the `fabricator-ui` CLI, installs components from a running registry, then type-checks and builds the app.
+End-to-end install tests. Each scenario scaffolds a real app with the `fabricator-ui` CLI, installs components from a running registry, then type-checks and builds the app. CI doesn't run them: run every scenario locally before a release ([`docs/MAINTAINING.md`](../../docs/MAINTAINING.md#releases)), and the scenarios a change touches before its pull request.
 
 ```bash
 bun run dev                 # terminal 1: serves the registry on http://localhost:4000
