@@ -22,3 +22,8 @@ it("links to /create once, from Get started, not again in the nav", () => {
   expect(html.match(/href="\/create"/g)).toHaveLength(1)
   expect(html).toContain("Get started")
 })
+
+it("links Docs to the docs overview, not a section inside it", () => {
+  const html = renderToStaticMarkup(<SiteHeader />)
+  expect(html).toMatch(/href="\/docs"[^>]*>Docs</)
+})

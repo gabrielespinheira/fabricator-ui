@@ -5,23 +5,20 @@ import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import { useQueryStates } from "nuqs"
 
-import { APP_SHELL_NAV_ID, getGroupNavId } from "@/lib/component-explorer"
-import { COMPONENT_GROUPS } from "@/lib/component-groups"
+import { APP_SHELL_NAV_ID } from "@/lib/component-explorer"
 import { siteConfig } from "@/lib/config"
 import {
   ADVANCED_REFERENCE_PATH,
   getDocsExplorerGroups,
   type ExplorerPage,
 } from "@/lib/docs-explorer"
-import { getDocsOverviewGroups, getLatestRelease } from "@/lib/docs-overview"
+import { countComponentPages } from "@/lib/docs-overview"
 import { isWideDocsPage } from "@/lib/docs-wide-pages"
-import { EXPLORER_ICONS } from "@/lib/explorer-icons"
+import { getDocsNavIcon } from "@/lib/explorer-icons"
 import { getCurrentBase } from "@/lib/page-tree"
 import { getReleaseBadgeFromLabel } from "@/lib/release-badges"
-import { HomeIcon } from "@/lib/site-icons"
 import type { source } from "@/lib/source"
 import { CommandMenu } from "@/components/command-menu"
-import { DocsOverview } from "@/components/fabricator/docs-overview"
 import { SiteSettingsMenu } from "@/components/fabricator/site-settings"
 import { AppShellContent } from "@/styles/base-fabricator/ui/app-shell"
 import { OptionShell } from "@/app/(view)/app-shell/_components/option-shell"
@@ -29,13 +26,6 @@ import {
   explorerParsers,
   getDocsExplorerOptions,
 } from "@/app/(view)/desktop/_lib/explorer-options"
-
-const COMPONENT_GROUP_ICONS = new Map([
-  ...COMPONENT_GROUPS.map(
-    (group) => [getGroupNavId(group), EXPLORER_ICONS.groups[group]] as const
-  ),
-  [APP_SHELL_NAV_ID, EXPLORER_ICONS.groups["App Shell"]],
-])
 
 export function DocsAppShell({
   pages,
@@ -61,21 +51,14 @@ export function DocsAppShell({
         ...group,
         items: group.items.map((item) => ({
           ...item,
-          icon:
-            item.id === "overview"
-              ? HomeIcon
-              : COMPONENT_GROUP_ICONS.get(item.id),
+          icon: getDocsNavIcon(item.id),
           defaultOpen: item.id === APP_SHELL_NAV_ID && isAppShellOverview,
         })),
       })),
     [pages, currentBase, isAppShellOverview]
   )
-  const componentGroups =
+  const componentPageCount = countComponentPages(
     groups.find((group) => group.id === "components")?.items ?? []
-  const componentPageCount = componentGroups.reduce(
-    (count, group) =>
-      count + (group.href ? 1 : 0) + (group.children?.length ?? 0),
-    0
   )
   const title =
     pathname === "/docs"
@@ -140,14 +123,6 @@ export function DocsAppShell({
         <AppShellContent
           size={isWideDocsPage(pathname) ? "lg" : options.contentSize}
         >
-          {pathname === "/docs" && (
-            <DocsOverview
-              groups={getDocsOverviewGroups(componentGroups)}
-              pageCount={componentPageCount}
-              latestRelease={getLatestRelease(pages)}
-              getHref={getHref}
-            />
-          )}
           {children}
         </AppShellContent>
       </OptionShell>

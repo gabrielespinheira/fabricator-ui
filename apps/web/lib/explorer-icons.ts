@@ -1,3 +1,5 @@
+import { APP_SHELL_NAV_ID, getGroupNavId } from "./component-explorer"
+import { COMPONENT_GROUPS } from "./component-groups"
 import {
   AppWindowIcon,
   BoxIcon,
@@ -24,4 +26,17 @@ export const EXPLORER_ICONS = {
     Chat: SparklesIcon,
     Advanced: ZapIcon,
   },
+}
+
+const DOCS_NAV_ICONS = new Map([
+  ["overview", EXPLORER_ICONS.overview],
+  ...COMPONENT_GROUPS.map(
+    (group) => [getGroupNavId(group), EXPLORER_ICONS.groups[group]] as const
+  ),
+  [APP_SHELL_NAV_ID, EXPLORER_ICONS.groups["App Shell"]],
+])
+
+/** The icon of a docs sidebar item, by its nav id. */
+export function getDocsNavIcon(id: string) {
+  return DOCS_NAV_ICONS.get(id)
 }

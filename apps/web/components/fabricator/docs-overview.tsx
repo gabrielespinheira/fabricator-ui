@@ -2,9 +2,11 @@
 
 import type * as React from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 
 import { siteConfig } from "@/lib/config"
 import type { DocsOverviewGroup } from "@/lib/docs-overview"
+import { getDocsNavIcon } from "@/lib/explorer-icons"
 import { ArrowRightIcon } from "@/lib/site-icons"
 import { Icons } from "@/components/icons"
 import { AppShellPageTitle } from "@/styles/base-fabricator/ui/app-shell"
@@ -19,21 +21,29 @@ import {
 } from "@/styles/base-fabricator/ui/item"
 import { SettingsCard } from "@/app/(view)/app-shell/_components/options-card"
 
-type Icon = React.ComponentType<{ className?: string }>
+type DocsOverviewProps = {
+  groups: DocsOverviewGroup[]
+  pageCount: number
+  latestRelease?: { url: string; title: string }
+}
+
+/** The overview with links that keep the shell's layout choices in the URL. */
+export function DocsOverviewWithSearch(props: DocsOverviewProps) {
+  const searchParams = useSearchParams()
+  return <DocsOverview {...props} search={searchParams.toString()} />
+}
 
 /** The top of /docs: what the library is, where its parts live, its look. */
 export function DocsOverview({
   groups,
   pageCount,
   latestRelease,
-  getHref,
-}: {
-  groups: DocsOverviewGroup<Icon | undefined>[]
-  pageCount: number
-  latestRelease?: { url: string; title: string }
-  /** Keeps the shell's layout choices in the URL while browsing. */
-  getHref: (href: string) => string
+  search,
+}: DocsOverviewProps & {
+  /** The current query string, kept on every link while browsing. */
+  search: string
 }) {
+  const getHref = (href: string) => (search ? `${href}?${search}` : href)
   return (
     <div className="flex flex-col gap-10 pb-10">
       <header className="flex flex-col items-start gap-6">
@@ -90,30 +100,33 @@ export function DocsOverview({
         </SectionHeading>
         <div className="@container">
           <div className="grid gap-4 @lg:grid-cols-2 @3xl:grid-cols-3">
-            {groups.map((group) => (
-              <Item
-                key={group.id}
-                className="items-start rounded-xl bg-card shadow-surface-2"
-                render={<Link href={getHref(group.href)} />}
-              >
-                {group.icon && (
-                  <ItemMedia variant="icon">
-                    <group.icon />
-                  </ItemMedia>
-                )}
-                <ItemContent>
-                  <ItemTitle>
-                    {group.label}
-                    <span className="font-normal text-muted-foreground tabular-nums">
-                      {group.count}
-                    </span>
-                  </ItemTitle>
-                  <ItemDescription className="line-clamp-none">
-                    {group.description}
-                  </ItemDescription>
-                </ItemContent>
-              </Item>
-            ))}
+            {groups.map((group) => {
+              const GroupIcon = getDocsNavIcon(group.id)
+              return (
+                <Item
+                  key={group.id}
+                  className="items-start rounded-xl bg-card shadow-surface-2"
+                  render={<Link href={getHref(group.href)} />}
+                >
+                  {GroupIcon && (
+                    <ItemMedia variant="icon">
+                      <GroupIcon />
+                    </ItemMedia>
+                  )}
+                  <ItemContent>
+                    <ItemTitle>
+                      {group.label}
+                      <span className="font-normal text-muted-foreground tabular-nums">
+                        {group.count}
+                      </span>
+                    </ItemTitle>
+                    <ItemDescription className="line-clamp-none">
+                      {group.description}
+                    </ItemDescription>
+                  </ItemContent>
+                </Item>
+              )
+            })}
           </div>
         </div>
       </section>

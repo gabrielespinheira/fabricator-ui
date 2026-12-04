@@ -1,8 +1,6 @@
 import { Suspense } from "react"
 
-import { getChangelogDay, isChangelogEntry } from "@/lib/changelog"
-import { getChangelogReleases } from "@/lib/changelog-releases"
-import { getPageReleaseBadge, getReleaseBadges } from "@/lib/release-badges"
+import { getDocsExplorerPages } from "@/lib/docs-explorer-pages"
 import { source } from "@/lib/source"
 import { DocsAppShell } from "@/components/fabricator/docs-app-shell"
 import {
@@ -16,7 +14,6 @@ export default function DocsLayout({
 }: {
   children: React.ReactNode
 }) {
-  const releaseBadges = getReleaseBadges(getChangelogReleases())
   return (
     <Suspense
       fallback={
@@ -29,17 +26,7 @@ export default function DocsLayout({
         </div>
       }
     >
-      <DocsAppShell
-        tree={source.pageTree}
-        pages={source.getPages().map((page) => ({
-          url: page.url,
-          title: page.data.title,
-          date: isChangelogEntry(page.slugs)
-            ? getChangelogDay(page.slugs)
-            : undefined,
-          release: getPageReleaseBadge(releaseBadges, page.url),
-        }))}
-      >
+      <DocsAppShell tree={source.pageTree} pages={getDocsExplorerPages()}>
         {children}
       </DocsAppShell>
     </Suspense>
