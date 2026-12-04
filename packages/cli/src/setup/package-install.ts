@@ -12,7 +12,6 @@ import {
   REACT_NATIVE_PACKAGE_STYLES,
   REACT_PACKAGE,
   REACT_PACKAGE_STYLES,
-  type PackageManager,
 } from "@fabricator-ui/setup"
 import { z } from "zod"
 
@@ -26,6 +25,7 @@ import {
   readPackageJson,
 } from "../utils/native"
 import {
+  buildAddArgs,
   buildInstallArgs,
   detectPackageManager,
 } from "../utils/package-manager"
@@ -221,7 +221,7 @@ export function wirePackageStyles(
   return notes
 }
 
-function resolveVersion(directory: string, name: string) {
+export function resolveVersion(directory: string, name: string) {
   const require = createRequire(path.join(directory, "package.json"))
   let manifest: string
   try {
@@ -321,14 +321,6 @@ export async function fetchPackageLook({ setup, baseUrl }: SetupContext) {
     .join("\n")
 }
 
-function addPackageArgs(packageManager: PackageManager) {
-  const command =
-    packageManager === "npm"
-      ? ["install", "--save-exact", "--no-audit", "--no-fund"]
-      : ["add", "--exact"]
-  return [...command, `${REACT_PACKAGE}@${REACT_PACKAGE_VERSION}`]
-}
-
 export async function setUpReactPackage(context: SetupContext) {
   const { cwd, logFile, stream } = context
   const framework = findPackageTarget(cwd)
@@ -350,7 +342,11 @@ export async function setUpReactPackage(context: SetupContext) {
       packageManager,
       isDeclared
         ? buildInstallArgs(packageManager)
-        : addPackageArgs(packageManager),
+        : buildAddArgs(
+            packageManager,
+            [`${REACT_PACKAGE}@${REACT_PACKAGE_VERSION}`],
+            { isExact: true }
+          ),
       {
         cwd: isDeclared ? root : cwd,
         logFile,

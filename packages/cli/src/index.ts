@@ -14,7 +14,7 @@ import { createInfoCommand } from "./commands/info"
 import { createInitCommand } from "./commands/init"
 import { createMcpCommand } from "./commands/mcp"
 import { createSearchCommand } from "./commands/search"
-import { createUpgradeCommand } from "./commands/upgrade"
+import { createUpdateCommand } from "./commands/update"
 import { createViewCommand } from "./commands/view"
 import { highlight } from "./utils/logger"
 
@@ -45,7 +45,7 @@ export function createProgram(): Command {
     .addCommand(createAddCommand())
     .addCommand(createAppsCommand())
     .addCommand(createAgentsCommand())
-    .addCommand(createUpgradeCommand())
+    .addCommand(createUpdateCommand())
     .addCommand(createApplyCommand())
     .addCommand(createSearchCommand())
     .addCommand(createViewCommand())

@@ -8,7 +8,7 @@ Configuration is read from `components.json`.
 
 ## Contents
 
-- Commands: create, init, apply, add (dry-run, smart merge), apps, agents, upgrade, search, view, docs, diff, info, doctor, mcp
+- Commands: create, init, apply, add (dry-run, smart merge), apps, agents, update, search, view, docs, diff, info, doctor, mcp
 - Global options and environment
 - Templates: next, vite, start, react-router, astro, laravel
 - Presets: named, code, URL
@@ -61,13 +61,13 @@ npx fabricator-ui@latest agents add claude codex
 
 Writes the skill and the MCP server for each. `--no-skill` and `--no-mcp` narrow it.
 
-### `upgrade`: Reinstall components at their latest versions
+### `update`: Update packages, icons and components to their latest versions
 
 ```bash
-npx fabricator-ui@latest upgrade [items...] [--dry-run] [--yes] [--force]
+npx fabricator-ui@latest update [items...] [--dry-run] [--yes] [--force]
 ```
 
-Overwrites component files, so it stops on uncommitted work unless `--force` is passed.
+Lists every `@fabricator-ui/*` package in the project or monorepo with its installed and latest npm version, bumps the outdated ones with the project's package manager (keeping exact pins exact and `^`/`~` ranges as ranges), then reinstalls the copy-in components. `workspace:`, `catalog:` and `file:` versions are left to where they're defined. Naming items updates only those components. Overwrites component files, so it stops on uncommitted work unless `--force` is passed. `upgrade` is an alias.
 
 ### `init`: Initialize or create a project
 

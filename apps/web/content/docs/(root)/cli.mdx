@@ -141,14 +141,17 @@ npx fabricator-ui@latest agents add claude codex
 
 ---
 
-## upgrade
+## update
 
-Use the `upgrade` command to reinstall your Fabricator components at their latest versions. Your edits show up as a git diff, so it stops on uncommitted work unless you pass `--force`.
+Use the `update` command to bring Fabricator UI up to date. It checks each Fabricator UI package in your project, including Fabricator Icons, against its latest version, updates the outdated ones with your package manager, then reinstalls your components. In a monorepo, run it from the root to update every app at once.
 
 ```bash
-npx fabricator-ui@latest upgrade
-npx fabricator-ui@latest upgrade button dialog --dry-run
+npx fabricator-ui@latest update
+npx fabricator-ui@latest update --dry-run
+npx fabricator-ui@latest update button dialog
 ```
+
+`--dry-run` lists each package's installed and latest version and what would change in your components, without touching anything. Naming components updates only those. Your edits show up as a git diff, so it stops on uncommitted work unless you pass `--force`. `upgrade` still works as an alias.
 
 ---
 

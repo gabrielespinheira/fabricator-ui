@@ -36,7 +36,7 @@ describe.skipIf(!existsSync(bin))("built CLI (node dist/index.js)", () => {
       "add",
       "apps",
       "agents",
-      "upgrade",
+      "update",
       "apply",
       "search",
       "view",

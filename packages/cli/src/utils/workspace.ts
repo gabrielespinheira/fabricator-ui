@@ -95,6 +95,23 @@ export function listWorkspaceApps(
     }))
 }
 
+/**
+ * Every folder with a package.json that a run at `dir` owns: a workspace root
+ * with its `apps/*` and `packages/*`, or just `dir`.
+ */
+export function listPackageFolders(dir: string): string[] {
+  if (!isWorkspaceRoot(dir)) return [dir]
+  const children = ["apps", "packages"].flatMap((group) => {
+    const groupDir = path.join(dir, group)
+    if (!existsSync(groupDir)) return []
+    return readdirSync(groupDir)
+      .sort()
+      .map((name) => path.join(groupDir, name))
+      .filter((child) => existsSync(path.join(child, "package.json")))
+  })
+  return [dir, ...children]
+}
+
 /** `@workspace/ui` from `@workspace/ui/components`; nothing for a local alias. */
 function getSharedAlias(config: ComponentsJson) {
   const { ui } = readAliases(config)

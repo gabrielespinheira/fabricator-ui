@@ -172,7 +172,7 @@ function renderComponentDocs(
             `\`\`\`tsx\nimport { Button } from "${REACT_NATIVE_PACKAGE}/button"\n\`\`\``,
           ]
         : []),
-      `Update each component dependency from its app workspace with ${packageManager}.`,
+      `Update Fabricator UI packages with \`${formatCommand(["update"], packageManager)}\`.`,
       `[Compare install methods](${DOCS_URL}/installation/install-methods).`,
     ]
   }

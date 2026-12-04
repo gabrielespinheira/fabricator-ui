@@ -15,7 +15,7 @@ import {
 } from "./init"
 import { getNativeNextSteps } from "./init-native"
 import { buildSearchArgs } from "./search"
-import { buildUpgradeArgs, parseInstalledItems } from "./upgrade"
+import { buildComponentUpdateArgs, parseInstalledItems } from "./update"
 
 describe("getWorkspaceChecks", () => {
   const input = {
@@ -79,7 +79,7 @@ describe("adaptItemForProject", () => {
   })
 })
 
-describe("upgrade", () => {
+describe("update", () => {
   it("reads what's installed", () => {
     expect(parseInstalledItems('{"components":["button","card",1]}')).toEqual([
       "button",
@@ -89,7 +89,7 @@ describe("upgrade", () => {
   })
 
   it("overwrites, or only looks", () => {
-    expect(buildUpgradeArgs(["button"], { cwd: "/w" })).toEqual([
+    expect(buildComponentUpdateArgs(["button"], { cwd: "/w" })).toEqual([
       "add",
       "@fabricator/button",
       "--overwrite",
@@ -97,9 +97,9 @@ describe("upgrade", () => {
       "--cwd",
       "/w",
     ])
-    expect(buildUpgradeArgs(["button"], { cwd: "/w", dryRun: true })).toContain(
-      "--dry-run"
-    )
+    expect(
+      buildComponentUpdateArgs(["button"], { cwd: "/w", dryRun: true })
+    ).toContain("--dry-run")
   })
 })
 

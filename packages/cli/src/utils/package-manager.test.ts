@@ -4,6 +4,7 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 
 import {
+  buildAddArgs,
   buildDlxCommand,
   buildInstallArgs,
   detectPackageManager,
@@ -30,6 +31,23 @@ describe("package managers", () => {
   it("never installs with a frozen lockfile", () => {
     expect(buildInstallArgs("pnpm")).toContain("--no-frozen-lockfile")
     expect(buildInstallArgs("yarn")).toContain("--no-immutable")
+  })
+
+  it("adds packages with flags every manager accepts", () => {
+    expect(buildAddArgs("pnpm", ["a@1.0.0"], { isExact: true })).toEqual([
+      "add",
+      "-E",
+      "a@1.0.0",
+    ])
+    expect(
+      buildAddArgs("npm", ["a@^1.0.0"], { isDev: true, isExact: false })
+    ).toEqual(["install", "--no-audit", "--no-fund", "-D", "a@^1.0.0"])
+    expect(
+      buildAddArgs("bun", ["a@1.0.0", "b@1.0.0"], {
+        isDev: true,
+        isExact: true,
+      })
+    ).toEqual(["add", "-D", "-E", "a@1.0.0", "b@1.0.0"])
   })
 
   it("runs packages through each one's runner", () => {

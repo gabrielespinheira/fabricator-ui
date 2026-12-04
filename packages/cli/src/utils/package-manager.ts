@@ -43,6 +43,22 @@ export function buildInstallArgs(packageManager: PackageManager) {
   }
 }
 
+/** `-D` and `-E` are the only spellings npm, pnpm, yarn and bun all accept. */
+export function buildAddArgs(
+  packageManager: PackageManager,
+  specs: string[],
+  { isDev = false, isExact }: { isDev?: boolean; isExact: boolean }
+) {
+  return [
+    ...(packageManager === "npm"
+      ? ["install", "--no-audit", "--no-fund"]
+      : ["add"]),
+    ...(isDev ? ["-D"] : []),
+    ...(isExact ? ["-E"] : []),
+    ...specs,
+  ]
+}
+
 /** Runs a package from the registry with the project's package manager. */
 export function buildDlxCommand(
   packageManager: PackageManager,

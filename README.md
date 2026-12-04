@@ -82,7 +82,7 @@ Works the same with `pnpm dlx`, `yarn dlx` and `bunx --bun`. Guides per framewor
 | `create [name]`      | Create a project or a monorepo with web, mobile and desktop apps, in one command |
 | `init`               | Set up an existing project: web or React Native                                  |
 | `add <items…>`       | Add components, blocks or hooks (`--all` for every component)                    |
-| `upgrade [items…]`   | Reinstall your Fabricator components at their latest versions                    |
+| `update [items…]`    | Update Fabricator UI packages, icons and components to their latest versions     |
 | `apply [preset]`     | Apply a Fabricator look to an existing project (`--only theme,font`)             |
 | `apps add`           | Add a mobile app, or a desktop app with Electron or Tauri                        |
 | `agents add`         | Set up AI assistants in the project                                              |

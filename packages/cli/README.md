@@ -46,13 +46,13 @@ npx fabricator-ui@latest create my-app --mobile --dry-run
 
 The setup page at https://fabricator.sharphaw.com/create writes this command for you. If a step fails, run the same command again to pick up where it stopped.
 
-### `apps add`, `agents add`, `upgrade`
+### `apps add`, `agents add`, `update`
 
 ```bash
 npx fabricator-ui@latest apps add mobile          # add an app to a monorepo
 npx fabricator-ui@latest apps add desktop tauri
 npx fabricator-ui@latest agents add claude codex  # the skill and MCP server
-npx fabricator-ui@latest upgrade                  # reinstall your components
+npx fabricator-ui@latest update                   # packages, icons and components to latest
 ```
 
 ### `init`

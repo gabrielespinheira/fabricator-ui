@@ -1083,7 +1083,8 @@ const scenarios: Scenario[] = [
         cli(["doctor", "-c", root], root).includes("mobile"),
         "`doctor` didn't look at the apps"
       )
-      cli(["upgrade", "--dry-run", "-c", web], root)
+      cli(["update", "--dry-run", "-c", web], root)
+      cli(["update", "--dry-run"], root)
 
       run("bun", ["run", "build"], web)
       run("bun", ["run", "build:static"], web)
