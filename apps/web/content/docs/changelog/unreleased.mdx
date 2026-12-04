@@ -1,0 +1,12 @@
+---
+title: Unreleased
+description: The agent skill and the design guide catch layout shift.
+---
+
+Changes merged since the last release.
+
+## CLI
+
+**The agent skill records layout shift.** The fabricator skill's review loop gains a step that loads every page on a slow connection with the cache off, at phone and desktop widths, then clicks through the main flows, recording video. A script installed before the page records each jump: content pushed down when fonts, images or data arrive, a button that moved just before it was pressed, a number that changes width as it updates. The skill traces each jump to its cause, fixes it there (a sized box, image dimensions, tabular figures, a skeleton the size of its content, data read with the first render), records the same steps again, and reports each fix with its before and after video.
+
+**Nothing moves in the design guide.** `DESIGN.md` adds the principle that nothing moves by itself, and a section on keeping the page still under the pointer: controls never appear or move once the page has drawn, a press changes only what it opens, changing values keep their width, and hover changes only colour. Fonts fit their fallback's metrics, the frame is decided before it draws, and scrollers keep their scrollbar's room. The review checklist checks it on a slow connection with the cache disabled.

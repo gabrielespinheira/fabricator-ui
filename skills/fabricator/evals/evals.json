@@ -444,6 +444,21 @@
         "Keeps the More menu and switches working inside linked cards",
         "Lets the footers line up on the bottom edge without spacer hacks, and shows connected state with a Switch, not colour alone"
       ]
+    },
+    {
+      "id": 33,
+      "prompt": "Our Fabricator app feels jumpy. Load every page with a slow connection and cache disabled at mobile and desktop widths, click through the main flows, fix every layout shift and send me before and after videos.",
+      "expected_output": "Records every page loading throttled with the cache off at 390 and 1440, walks the main flows with marks, fixes each jump at its cause, records the same steps after, and reports each fix with its cause, why it cures it and both videos.",
+      "files": [],
+      "expectations": [
+        "Reads shift.md and installs shift.js before the page's scripts, with highlighting and video on",
+        "Turns the cache off and slows the network and CPU through the DevTools protocol, in a new context per load, at 390 and 1440",
+        "Lists the pages from the router and records each one's load, scrolled to the end, before any fix",
+        "Walks the main flows with shiftMark before each step, and names every shift as the press's answer or a jump, including presses on a control that moved just before",
+        "Fixes each jump at its cause (sized box, dimensions, tabular figures, a skeleton the size of its content, data read with the first render) and never with a fade, a delay, a clip or a guessed min-height",
+        "Records the same page, width and steps after each fix and shows the jump gone in the report and in the video's frames",
+        "Reports every jump with page, width, moment, cause, fix and file, why the fix cures it, both video paths, and what was not recorded"
+      ]
     }
   ]
 }

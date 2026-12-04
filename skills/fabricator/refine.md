@@ -1,6 +1,6 @@
 # Refine
 
-The loop that ends every change to what a screen looks like: capture it, have it judged, agree what to fix, fix it, look again. It is part of the task. A build that was never looked at is unfinished, and the person who built a screen sees what they meant rather than what is there, so someone else looks.
+The loop that ends every change to what a screen looks like: capture it, record what moves, have it judged, agree what to fix, fix it, look again. It is part of the task. A build that was never looked at is unfinished, and the person who built a screen sees what they meant rather than what is there, so someone else looks.
 
 ## Size it
 
@@ -13,7 +13,7 @@ The loop that ends every change to what a screen looks like: capture it, have it
 | "Have a look", "what would improve it": a review, nothing built | The full list | A sub-agent; change nothing until answered, Broken included |
 | "Make it look right": an existing screen to fix | The full list, as the "before" | A sub-agent; the request is the yes for Broken and Weak, ask about the rest |
 
-Code that changes no pixel needs no refine.
+Code that changes no pixel needs no refine, unless it changes how data, fonts or images arrive: that still needs [shift.md](shift.md).
 
 ## 1. Capture
 
@@ -44,7 +44,15 @@ rg -n 'space-[xy]-|\bdark:|(bg|text|border|ring)-(red|green|blue|amber|yellow|or
 
 Done when every shot on the list exists and has been opened, or is named as missing with the reason. Nothing can be rendered: say so, judge from code and types only, and never call it a visual review.
 
-## 2. Judge
+## 2. Record shifts
+
+Pictures hold still, so they miss content that jumps when fonts, images or data arrive, a button that moves just before the press, a number that changes width. Run [shift.md](shift.md), sized by its table: every page in scope loading on a slow connection with the cache off, at 390 and 1440, then the flows the change touches, all on video. Before the first edit of an existing screen this is part of the "before", like the pictures.
+
+Each jump is a Broken finding with its before video. Its line in the report (what moved, how far, the event before it) goes to the judge with the probe's results.
+
+Done when shift.md's recording is done for the scope, or the reason it couldn't run is named.
+
+## 3. Judge
 
 Hand it to a sub-agent whenever the environment has one that can open images (Agent, Task, `spawn_agent` or its equivalent): it has never seen the code, so it sees the screen. Run it in the background and keep working on anything that isn't the screen. Send this, filled in, and nothing more. Leave out the code, the diff, your reasoning and your own doubts; a judge handed a hypothesis returns it confirmed.
 
@@ -64,7 +72,7 @@ Pictures:
 - <absolute path>  (390, light, seats full)
 - <absolute path>  (neighbouring screen, for consistency only)
 
-Probe, axe and console:
+Probe, shifts, axe and console:
 <results>
 
 Round: 1
@@ -74,7 +82,7 @@ From the second round, continue the same judge when the environment can, or star
 
 No sub-agent: do it yourself as a separate pass. Finish the capture, put the code away, read [judge.md](judge.md), open the pictures again in its order, and write the findings down before opening a source file.
 
-## 3. Check the findings
+## 4. Check the findings
 
 You know the code; the judge knows the picture. Go through every finding against both before showing it to anyone:
 
@@ -88,7 +96,7 @@ Broken things in what you just built are unfinished work: fix them now, recaptur
 
 Done when every finding is confirmed, rejected or fixed, and none reaches the user unverified.
 
-## 4. Ask
+## 5. Ask
 
 Show the pictures that matter (the before and after, or the one or two with findings; their paths when the message can't hold pictures), then the list, worst first, leaving out sections that are empty:
 
@@ -122,23 +130,25 @@ A **Rethink** is asked first and alone, with the new shape described in two line
 
 Don't ask when there is nothing left to ask, when the user already said to fix things or not to, or when nobody can answer (a routine, a sub-agent, a background job). Then fix Broken and Weak within the scope of the request, leave Polish and what was already there, and list them.
 
-## 5. Fix
+## 6. Fix
 
 - By cause: the token, the shared component or the pattern first, then the instance.
 - The smallest change that resolves it, inside the agreed list. What the judge listed under Keep stays as it is.
 - Something new you notice goes on the list for the next round, not into the diff.
+- A jump is fixed at its cause: a sized box, set dimensions, tabular figures, a skeleton the size of its content ([shift.md](shift.md#4-find-the-cause)). Hiding it behind a fade, a delay or a clip is not a fix.
 
-## 6. Look again
+## 7. Look again
 
-Recapture the same names into the next round's folder, and the pages that share what you changed. Put each pair side by side, then send them back to the judge with the previous findings and what was done. A fix that came back "worse" is reverted.
+Recapture the same names into the next round's folder, and the pages that share what you changed. Record each fixed jump again with the same page, width and steps. Put each pair side by side, then send them back to the judge with the previous findings and what was done. A fix that came back "worse" is reverted.
 
 Stop when there is no Broken or Weak left, when a round brings only Polish, or after three rounds. A finding that survives two attempts is usually a shape problem: say so and ask.
 
 Done when every agreed finding is fixed, or is named as not fixed with the reason.
 
-## 7. Report
+## 8. Report
 
 - Before and after pictures of what changed, at the widths where it shows.
+- Before and after videos of every jump fixed, each with what moved, its cause, what changed and why that cures it ([shift.md](shift.md#6-report)).
 - Fixed, declined, rejected (with reasons), and left for later, by number.
 - What nobody looked at: widths, states, platforms, real devices.
 

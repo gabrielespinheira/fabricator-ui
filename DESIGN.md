@@ -55,7 +55,8 @@ Pick the mode for the product, then for each region that differs (a marketing pa
 5. **One grid, one edge.** Every region, card and row starts on a shared edge, and every gap is a step of the spacing scale. Alignment is most of what makes a screen look expensive.
 6. **The region decides the size.** Density is set on a region and everything inside follows it.
 7. **Every view has all its states.** Loading, empty, error, partial and disabled are designed with the happy path.
-8. **The keyboard is a first-class pointer.** Every action is reachable from it, focus is always visible, and frequent actions have shortcuts the interface shows.
+8. **Nothing moves by itself.** The layout is settled before fonts, images and data arrive, and holds still under the pointer. What moves is what the person just pressed open.
+9. **The keyboard is a first-class pointer.** Every action is reachable from it, focus is always visible, and frequent actions have shortcuts the interface shows.
 
 ### Designing a screen
 
@@ -69,7 +70,7 @@ Work through these in order. Each step is done when its last sentence is true.
 6. **Choose the components** from [Wrappers by scenario](#wrappers-by-scenario), [Choosing a control](#choosing-a-control) and [Choosing a component](#choosing-a-component). Done when nothing is hand-built that a component covers, and no text field asks for something a control could offer.
 7. **Design every state** in the same pass (see [States](#states)). Done when each region answers loading, empty, error, partial, disabled and long or missing values.
 8. **Write the words** (see [Content](#content)) with real data: real names, real magnitudes, a negative change, an empty list. Done when every button is a verb and every error says how to fix it.
-9. **Review** the running screen against [the checklist](#review-checklist): light and dark, phone and wide desktop, keyboard only.
+9. **Review** the running screen against [the checklist](#review-checklist): light and dark, phone and wide desktop, keyboard only, and loading on a slow connection (see [Check it](#check-it)).
 
 ### Hierarchy
 
@@ -787,15 +788,25 @@ A skeleton fills a box whose size is settled before the data arrives (a card, a 
 
 - **Media:** every image, map and embed sits in an `AspectRatio` or declares its size. An `Avatar` shows its initials at once and swaps to the photo in the same circle.
 - **Charts and tables** have a set height, so their first draw fills a box that is already there. A chart given `loading` keeps its place and never flashes "No data".
-- **Numbers** use tabular figures, so a value that ticks or refreshes keeps its width.
-- **Pending buttons** keep their width: the spinner takes the icon's place, and the button is sized for its longer label.
-- **Fonts** load through the framework's font loader, so text doesn't reflow when the typeface arrives.
+- **Fonts** load through the framework's font loader, which fits the fallback face to the font's metrics, so text doesn't reflow when the typeface arrives.
+- **The frame is decided before it draws.** Theme, sidebar state, the signed-in person, their permissions and plan come with the first render (a cookie, the page's first data, CSS media and container queries), never from an effect after it.
+- **The scrollbar keeps its room:** what scrolls sets `scrollbar-gutter: stable`, so a page growing past one screen or a dialog opening never slides it sideways.
+
+### Nothing moves under the pointer
+
+- **Controls stay where they were aimed.** No button appears, disappears or moves once the page has drawn; one that may become usable waits disabled in its place.
+- **A press changes what it opens.** What it opens or adds grows below or beside it at once. Data it fetches fills a box already there, with the previous result dimmed until then.
+- **Values keep their width.** Numbers, counters, timers and relative times use tabular figures, and a value that gains digits ends its line. A button whose label changes ("Save" → "Saving…", "Copy" → "Copied") is sized for the longer one, and its spinner takes the icon's place.
+- **Hover changes colour,** never weight, border width or padding.
+- **Panels of different heights** (tabs, segments) sit in a region with a set height, or end the page.
 
 ### With the framework
 
 **Use the framework's tools:** route-level loading states and streaming boundaries per region, transitions that keep the current view while the next prepares, optimistic results for quick actions, the previous data kept while refetching, and sized images and fonts. The fabricator skill's `rules/loading.md` maps them for Next.js, React and React Native.
 
-A page loaded on a slow connection moves nothing after its first paint except placeholders filling in; its layout-shift score stays under 0.1.
+### Check it
+
+Load every page on a slow connection with the cache disabled, at phone and desktop widths, then click through its main flows. Nothing moves after the first paint except placeholders filling in, nothing moves under the pointer, and the layout-shift score stays under 0.1. Fix each jump at its cause (reserve the space, set dimensions, use tabular figures, keep the skeleton the size of its content), never by hiding it behind a fade, a delay or a clip. The fabricator skill's `shift.md` records it on video, before and after each fix.
 
 ## Accessibility
 
@@ -834,7 +845,7 @@ A page loaded on a slow connection moves nothing after its first paint except pl
 - Do compare periods with a dashed grey line; don't use two axes or coloured comparison areas.
 - Do align text to the start in apps; don't centre lists, forms, stats or body text.
 - Do use what is built in (motion, fluid hover, density, focus, the App Shell); don't hand-code transitions, hover colours or a sidebar.
-- Do settle the layout before the data arrives; don't let content, alerts or images push the page as they load, or send a refreshing page back to skeletons.
+- Do settle the layout before the data arrives and keep it still under the pointer; don't let content, alerts, fonts or images push the page as they load, move a control just before it is pressed, or send a refreshing page back to skeletons.
 - Do confirm only what can't be undone; offer Undo for the rest.
 
 ### Review checklist
@@ -856,6 +867,6 @@ A screen is done when every line holds. Check it in the running app, never from 
 - [ ] Every cursor says what a press does: a pointer only on what acts, grab on what drags, the arrow elsewhere.
 - [ ] It works on a phone and a wide desktop, with no label cut off at phone width.
 - [ ] Loading, empty, error and disabled states exist and use their components.
-- [ ] Nothing moves when data arrives, on a slow connection or a fast one: skeletons fill cards and rows sized before the data, and refreshes keep the content on screen.
+- [ ] Nothing moves by itself, on a slow connection with the cache disabled, at phone and desktop widths: not when fonts, images or data arrive, not after a press, and no control just before it is pressed. Skeletons fill cards and rows sized before the data, and refreshes keep the content on screen.
 - [ ] It holds with the longest name, the largest number and no data at all.
 - [ ] Copy is in sentence case, buttons are verbs, errors say how to fix.
