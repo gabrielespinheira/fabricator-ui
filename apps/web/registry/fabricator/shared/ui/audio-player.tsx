@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
 import {
   AUDIO_PLAYER_RATES,
   formatAudioRate,
@@ -162,6 +163,7 @@ function AudioPlayer({
   onKeyDown,
   ...props
 }: AudioPlayerProps) {
+  usePointerFocus()
   const audioRef = React.useRef<HTMLAudioElement>(null)
   const seekRef = React.useRef<HTMLDivElement>(null)
   const volumeReadoutTimer =

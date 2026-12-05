@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
 import {
   clampVideoTime,
   formatVideoRate,
@@ -161,6 +162,7 @@ function VideoPlayer({
   onFocus,
   ...props
 }: VideoPlayerProps) {
+  usePointerFocus()
   const rootRef = React.useRef<HTMLDivElement>(null)
   const videoRef = React.useRef<HTMLVideoElement>(null)
   const seekRef = React.useRef<HTMLDivElement>(null)

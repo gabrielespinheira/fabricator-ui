@@ -3,7 +3,13 @@ title: Unreleased
 description: The agent skill and the design guide catch layout shift.
 updated:
   - app-shell
+  - kanban
   - sidebar
+  - audio-player
+  - device
+  - file-tree
+  - syntax-highlight
+  - video-player
 ---
 
 Changes merged since the last release.
@@ -12,7 +18,11 @@ Changes merged since the last release.
 
 **App Shell cards follow the window's corner.** In a macOS window, the main card and the side panels of the inset layout now take their corners from the window's: its radius minus the 8px gap, so they sit concentric with it. With the Squircle shape the cards used to be rounder than the window around them. A fullscreen window, and a shell without the `window` prop, keeps the shape's panel corner.
 
+**Kanban columns line up with their cards.** A column's status mark and its options button now sit on the cards' edges, so the button's hover no longer reaches past them. An empty column shows its New card row where the first card would go, always visible, in place of "No cards yet". A column you can't add to, or one emptied by a search or filter, keeps its message.
+
 **Sidebar actions draw a smaller icon.** The icon in a row action (`SidebarMenuAction`) and a group header action (`SidebarGroupAction`) drops from 16px to the 14px step, the size of a trailing chevron, so a plus or a menu button reads as secondary to the row's 18px leading icon. App Nav's actions follow. On React Native too.
+
+**Focus rings on regions wait for the keyboard.** Clicking into a focusable region, then pressing any key, used to draw a blue ring round the whole region: App Shell content, a Syntax Highlight scroll area, an Audio or Video Player, a File Tree and a Device panel. Browsers count that key press as keyboard use. These regions now ring only when Tab or F6 brings focus to them, so pointer use, arrow-key scrolling, shortcuts and Escape leave no ring. The new `pointer-focus` item marks focus that arrived without Tab or F6, and installs with each of them. Buttons, fields and other controls keep the browser's focus ring.
 
 ## CLI
 

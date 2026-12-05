@@ -4,6 +4,7 @@ import * as React from "react"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 
+import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
 import {
   getCodeLanguage,
   getLanguageLabel,
@@ -338,6 +339,7 @@ function SyntaxHighlightContent({
   style,
   ...props
 }: SyntaxHighlightContentProps) {
+  usePointerFocus()
   const { lines } = useSyntaxHighlight()
   const lastLine = startLine + lines.length - 1
   const rows = React.useMemo(() => {

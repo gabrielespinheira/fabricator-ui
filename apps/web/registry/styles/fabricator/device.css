@@ -192,7 +192,7 @@
   /* An open tab's page fills the screen. The focus ring is an outline,
      which draws over a picture that fills the panel. */
   .cn-device-panel {
-    @apply size-full outline-none focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring;
+    @apply size-full outline-none focus-visible:not-data-pointer-focus:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring;
   }
 
   .cn-device-tab-new {

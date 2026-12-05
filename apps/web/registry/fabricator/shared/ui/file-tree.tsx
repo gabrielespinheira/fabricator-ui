@@ -4,6 +4,7 @@ import * as React from "react"
 import { FileTypeIcon } from "@fabricator-ui/icons/files"
 import { cn } from "cn"
 
+import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
 import {
   getFileTreeDeleteNodes,
   getFileTreeIconKind,
@@ -125,6 +126,7 @@ function FileTree({
   onPointerLeave,
   ...props
 }: FileTreeProps) {
+  usePointerFocus()
   const [localSelectedIds, setLocalSelectedIds] =
     React.useState(defaultSelectedIds)
   const [localExpandedIds, setLocalExpandedIds] =

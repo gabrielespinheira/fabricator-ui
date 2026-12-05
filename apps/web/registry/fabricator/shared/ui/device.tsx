@@ -4,6 +4,7 @@ import * as React from "react"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 
+import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
 import {
   DEVICE_GLYPHS,
   getButtonStyle,
@@ -193,6 +194,7 @@ function DevicePanel({
   /** The value of the tab that shows it. */
   value: string
 }) {
+  usePointerFocus()
   const state = React.use(DeviceTabsContext)
   if (!state) throw new DevicePanelOutsideTabsError()
   if (state.value !== value) return null

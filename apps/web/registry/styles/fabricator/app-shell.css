@@ -181,7 +181,7 @@
      size, the page sits in a centred column of --app-shell-content-width: padding
      rather than a wrapper, so the scrollbar stays at the column's edge. */
   .cn-app-shell-content {
-    @apply rounded-b-[inherit] overscroll-contain focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset [--app-shell-content-gutter:var(--density-24)] in-data-[size=phone]:[--app-shell-content-gutter:var(--density-16)] data-[content-size=sm]:[--app-shell-content-width:42rem] data-[content-size=md]:[--app-shell-content-width:56rem] data-[content-size=lg]:[--app-shell-content-width:72rem] data-content-size:py-(--app-shell-content-gutter) data-content-size:px-[max(var(--app-shell-content-gutter),calc((100%-var(--app-shell-content-width))/2))];
+    @apply rounded-b-[inherit] overscroll-contain focus-visible:not-data-pointer-focus:ring-1 focus-visible:ring-ring focus-visible:ring-inset [--app-shell-content-gutter:var(--density-24)] in-data-[size=phone]:[--app-shell-content-gutter:var(--density-16)] data-[content-size=sm]:[--app-shell-content-width:42rem] data-[content-size=md]:[--app-shell-content-width:56rem] data-[content-size=lg]:[--app-shell-content-width:72rem] data-content-size:py-(--app-shell-content-gutter) data-content-size:px-[max(var(--app-shell-content-gutter),calc((100%-var(--app-shell-content-width))/2))];
   }
 
   /* The status bar sits on the frame under the main column and the

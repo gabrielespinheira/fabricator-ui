@@ -152,7 +152,7 @@ export const fabricatorItems = [
     description:
       "A desktop file explorer with folder guides, file-type icons, keyboard navigation, single and range selection, and open and delete callbacks.",
     dependencies: ["@fabricator-ui/icons"],
-    registryDependencies: ["fluid-hover"],
+    registryDependencies: ["fluid-hover", "pointer-focus"],
     files: [
       { path: "ui/file-tree.tsx", type: "registry:ui" },
       { path: "lib/file-tree-model.ts", type: "registry:lib" },
@@ -217,7 +217,7 @@ export const fabricatorItems = [
     title: "Video Player",
     description:
       "A video with its own controls over the picture: a seek bar with chapters and a time preview, skip, volume, captions, speed, picture in picture, full screen and the common keyboard shortcuts. A compact variant keeps play, the seek bar, the time, mute and full screen.",
-    registryDependencies: ["spinner"],
+    registryDependencies: ["spinner", "pointer-focus"],
     files: [
       { path: "ui/video-player.tsx", type: "registry:ui" },
       { path: "lib/video-player-model.ts", type: "registry:lib" },
@@ -237,7 +237,7 @@ export const fabricatorItems = [
     title: "Audio Player",
     description:
       "An audio file on a card: the artwork, title and artist, a seek bar drawn as the file's waveform, the time played and left, skip back and forward, speed and volume. A cover variant shows a large artwork that breathes with the music, and a compact variant fits play, the waveform, the time and the speed on one row.",
-    registryDependencies: ["spinner"],
+    registryDependencies: ["spinner", "pointer-focus"],
     files: [
       { path: "ui/audio-player.tsx", type: "registry:ui" },
       { path: "lib/audio-player-model.ts", type: "registry:lib" },
@@ -318,6 +318,7 @@ export const fabricatorItems = [
     title: "Device",
     description:
       "A device around anything you want to show: a screenshot, a video, an iframe or live components. Safari, Chrome and Windows 11 windows, and an iPhone, iPad and Android phone drawn in their real proportions, with status bars, cameras and buttons.",
+    registryDependencies: ["pointer-focus"],
     files: [
       { path: "ui/device.tsx", type: "registry:ui" },
       { path: "lib/device-model.ts", type: "registry:lib" },
@@ -1341,7 +1342,7 @@ export const fabricatorItems = [
     // Native alike. Core plus the bundled languages is ~37 kB gzipped.
     // Pinned: the model maps its token names.
     dependencies: ["refractor@5.0.0"],
-    registryDependencies: ["button"],
+    registryDependencies: ["button", "pointer-focus"],
     files: [
       { path: "ui/syntax-highlight.tsx", type: "registry:ui" },
       { path: "lib/syntax-highlight-model.ts", type: "registry:lib" },
@@ -1508,6 +1509,18 @@ export const fabricatorItems = [
     meta: { fabricator: true },
   },
   {
+    name: "pointer-focus",
+    type: "registry:lib",
+    title: "Pointer focus",
+    description:
+      "Marks focus that arrives without Tab or F6, so a focusable region draws its focus ring for keyboard navigation and stays clean under a pointer.",
+    files: [
+      { path: "lib/pointer-focus-model.ts", type: "registry:lib" },
+      { path: "hooks/use-pointer-focus.ts", type: "registry:hook" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
     name: "submenu-aim",
     type: "registry:lib",
     title: "Submenu aim",
@@ -1576,6 +1589,7 @@ export const fabricatorItems = [
       "sheet",
       "tabs",
       "tooltip",
+      "pointer-focus",
     ],
     files: [{ path: "ui/app-shell.tsx", type: "registry:ui" }],
     categories: ["layout"],

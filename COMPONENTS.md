@@ -205,6 +205,8 @@ Six roles, each one hue and chroma (`--<role>-hue`, `--<role>-chroma`) turned in
 
 **Focus** is one 1px blue ring with no offset: `focus-visible:ring-1 focus-visible:ring-ring`, the same blue in both themes and every palette. The exceptions, each for a reason: checkbox, radio and switch add `ring-offset-2 ring-offset-background` to clear the filled control; text fields focus with a neutral `ring-foreground/25` because the caret already marks focus; the slider draws a ring 4px outside its thumb.
 
+A focusable region (App Shell content, a code block's scroll area, a player, a file tree, a device panel) rings only for Tab and F6 navigation: `focus-visible:not-data-pointer-focus:ring-1`, and the component calls `usePointerFocus()` (item `pointer-focus`). Browsers turn on `:focus-visible` for a clicked element at the next key press, which would draw a ring round the whole region under a pointer. Controls keep plain `focus-visible:`.
+
 **Invalid:** `aria-invalid:ring-1 aria-invalid:ring-destructive/50`; fields add a `bg-destructive/5` hover wash; messages and invalid labels are `text-destructive-text`. **Disabled:** `opacity-50 pointer-events-none`; a button that stays focusable (`aria-disabled`) keeps pointer events and shows `cursor-not-allowed`.
 
 - `border` is 12% of the foreground; dividers inside menus and tables are `border/60`. Lines exist only where a component must be read (a field's frame, a table's row rules, menu group separators).

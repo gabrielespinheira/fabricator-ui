@@ -5435,9 +5435,9 @@
     @apply text-(length:--density-text-13) text-muted-foreground data-[limit=at]:text-foreground data-[limit=over]:text-warning-text;
   }
 
-  /* Pulls out by the air around its last icon. */
+  /* Its box ends on the cards' edge, like the mark's starts on the other. */
   .cn-kanban-column-actions {
-    @apply -me-1.5 gap-px;
+    @apply gap-px;
   }
 
   .cn-kanban-column-body {

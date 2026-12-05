@@ -106,6 +106,12 @@
       "@/registry/bases/*/hooks/use-tooltip-travel": [
         "./registry/fabricator/shared/hooks/use-tooltip-travel"
       ],
+      "@/registry/bases/*/lib/pointer-focus-model": [
+        "./registry/fabricator/shared/lib/pointer-focus-model"
+      ],
+      "@/registry/bases/*/hooks/use-pointer-focus": [
+        "./registry/fabricator/shared/hooks/use-pointer-focus"
+      ],
       "@/registry/bases/*/lib/submenu-aim-model": [
         "./registry/fabricator/shared/lib/submenu-aim-model"
       ],

@@ -18,6 +18,7 @@ import * as React from "react"
 import { cn } from "cn"
 import { Button as ButtonPrimitive } from "react-aria-components"
 
+import { usePointerFocus } from "@/registry/bases/aria/hooks/use-pointer-focus"
 import {
   foldBreadcrumbs,
   formatShortcut,
@@ -1550,6 +1551,7 @@ function AppShellContent({
   const { contentId } = useAppShell()
   const { isScrolled, setIsScrolled, setScrollRoot, setContentTarget } =
     useAppShellScroll()
+  usePointerFocus()
   const targetId = id ?? contentId
   React.useLayoutEffect(() => {
     setContentTarget(targetId)
