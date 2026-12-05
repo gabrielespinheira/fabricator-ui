@@ -1,0 +1,17 @@
+{
+  "title": "TanStack",
+  "group": "Product & dev",
+  "tags": [
+    "typescript",
+    "ui",
+    "query",
+    "router"
+  ],
+  "aliases": [],
+  "hex": "#ECE8D1",
+  "scale": 0.88,
+  "source": "Simple Icons 16.38.1 (https://tanstack.com/images/brand/tanstack-emblem-cream.svg)",
+  "license": "CC0-1.0",
+  "guidelines": "https://tanstack.com/brand-guide",
+  "artSource": "https://tanstack.com/favicon-light.svg (The brand's terms)"
+}

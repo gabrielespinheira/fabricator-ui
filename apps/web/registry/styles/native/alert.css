@@ -10,9 +10,8 @@
     @apply text-foreground text-(length:--density-text-13);
   }
 
-  /* The website's `*:[svg]:translate-y-0.5`, lining the icon up with the title. */
   .cn-alert-media {
-    @apply mt-0.5;
+    @apply self-start;
   }
 
   .cn-alert-body {
@@ -103,11 +102,11 @@
   }
 
   .cn-alert-title {
-    @apply text-foreground text-(length:--density-text-14) leading-5 font-medium;
+    @apply text-foreground text-(length:--density-text-14) leading-(--density-20) font-medium;
   }
 
   .cn-alert-description {
-    @apply text-foreground/70 text-(length:--density-text-13);
+    @apply text-foreground/70 text-(length:--density-text-13) leading-(--density-20);
   }
 
   .cn-alert-action {

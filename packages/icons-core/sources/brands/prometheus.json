@@ -1,0 +1,14 @@
+{
+  "title": "Prometheus",
+  "group": "Product & dev",
+  "tags": [
+    "monitoring",
+    "metrics",
+    "alerts"
+  ],
+  "aliases": [],
+  "hex": "#E6522C",
+  "source": "Simple Icons 16.38.1 (https://prometheus.io)",
+  "license": "CC0-1.0",
+  "guidelines": "https://github.com/cncf/artwork"
+}

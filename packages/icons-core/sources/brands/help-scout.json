@@ -1,0 +1,16 @@
+{
+  "title": "Help Scout",
+  "group": "Product & dev",
+  "tags": [
+    "integration",
+    "customer-support",
+    "business-operations"
+  ],
+  "aliases": [
+    "helpscout"
+  ],
+  "hex": "#1292EE",
+  "source": "Simple Icons 16.38.1 (https://www.helpscout.com)",
+  "license": "CC0-1.0",
+  "guidelines": "https://www.helpscout.com/brand/"
+}

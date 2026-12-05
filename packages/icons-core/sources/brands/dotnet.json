@@ -1,0 +1,17 @@
+{
+  "title": ".NET",
+  "group": "Product & dev",
+  "tags": [
+    "dotnet",
+    "runtime",
+    "csharp",
+    "microsoft"
+  ],
+  "aliases": [],
+  "hex": "#512BD4",
+  "scale": 0.84,
+  "source": "Simple Icons 16.38.1 (https://github.com/dotnet/brand/blob/c7d0f51b8ec59531332d05fb27a5b758a7a3d689/logo/dotnet-logo.svg)",
+  "license": "CC0-1.0",
+  "guidelines": "https://github.com/dotnet/brand/blob/c7d0f51b8ec59531332d05fb27a5b758a7a3d689/dotnet-styleGuide-2024.pdf",
+  "artSource": "gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0)"
+}

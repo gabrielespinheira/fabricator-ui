@@ -1,0 +1,14 @@
+{
+  "title": "Zed",
+  "group": "Product & dev",
+  "tags": [
+    "development",
+    "developer-tools",
+    "tooling"
+  ],
+  "aliases": [],
+  "hex": "#084CCF",
+  "scale": 0.84,
+  "source": "Simple Icons 16.38.1 (https://github.com/zed-industries/zed/blob/ccc939124fa2f366b3029926447fd0a0c46a85c7/assets/icons/logo_96.svg)",
+  "license": "CC0-1.0"
+}

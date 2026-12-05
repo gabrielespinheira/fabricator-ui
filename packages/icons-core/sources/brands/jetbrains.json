@@ -1,0 +1,15 @@
+{
+  "title": "JetBrains",
+  "group": "Product & dev",
+  "tags": [
+    "development",
+    "developer-tools",
+    "tooling"
+  ],
+  "aliases": [],
+  "hex": "#000000",
+  "scale": 0.85,
+  "source": "Simple Icons 16.38.1 (https://www.jetbrains.com/company/brand/logos/)",
+  "license": "CC0-1.0",
+  "guidelines": "https://www.jetbrains.com/company/brand/"
+}

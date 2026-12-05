@@ -1,0 +1,15 @@
+{
+  "title": "Git",
+  "group": "Product & dev",
+  "tags": [
+    "source-control",
+    "version-control",
+    "vcs"
+  ],
+  "aliases": [],
+  "hex": "#F03C2E",
+  "source": "Simple Icons 16.38.1 (https://git-scm.com/community/logos)",
+  "license": "CC-BY-3.0",
+  "guidelines": "https://git-scm.com/about/#logo",
+  "credit": "Git logo by Jason Long, CC BY 3.0 Unported (https://creativecommons.org/licenses/by/3.0/)."
+}
