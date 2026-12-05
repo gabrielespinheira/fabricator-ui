@@ -270,7 +270,8 @@ describe("Fabricator UI drawings", () => {
   it("keeps generated state modifiers aligned with the shared base frame", () => {
     const named = new Map(icons.map((icon) => [icon.name, icon]))
     for (const names of [
-      ["folder", "folder-plus", "folder-search"],
+      ["folder", "folder-dot", "folder-plus", "folder-search"],
+      ["folder-open", "folder-open-dot"],
       ["file", "file-plus", "file-search"],
       ["bookmark", "bookmark-check", "bookmark-x"],
       ["message-circle", "message-circle-plus", "message-circle-more"],
@@ -285,6 +286,59 @@ describe("Fabricator UI drawings", () => {
       expect(new Set(scales).size, names.join(", ")).toBe(1)
     }
   })
+
+  it.each(["monitor-dot", "bell-dot"])(
+    "keeps the %s status badge separate in the top-right corner",
+    (name) => {
+      const icon = icons.find((candidate) => candidate.name === name)
+      if (!icon) throw new Error(`Missing ${name}`)
+
+      for (const weight of weights) {
+        const data = getUiIconData(icon, weight)
+        const badge = data.node.slice(-1)
+        const { minX, maxX, maxY, minY } = getBounds(badge)
+        expect(badge[0]?.[0], weight).toBe("circle")
+        expect((minX + maxX) / 2, weight).toBeGreaterThan(16)
+        expect((minY + maxY) / 2, weight).toBeLessThan(8)
+        expect(maxX - minX, weight).toBeGreaterThan(5)
+        const render = (node: typeof data.node) =>
+          new Resvg(
+            renderUiSvg({ ...data, node }, { size: 96, strokeWidth: 3 }),
+            {
+              font: { loadSystemFonts: false },
+            }
+          ).render().pixels
+        const frame = render(data.node.slice(0, -1))
+        expect(
+          render(badge).some(
+            (alpha, index) =>
+              index % 4 === 3 && alpha > 64 && (frame[index] ?? 0) > 64
+          ),
+          weight
+        ).toBe(false)
+      }
+    }
+  )
+
+  it.each(["folder", "folder-open"])(
+    "uses a solid, readable dot and a round Fill cutout on the %s face",
+    (name) => {
+      const base = icons.find((icon) => icon.name === name)
+      const icon = icons.find((icon) => icon.name === `${name}-dot`)
+      if (!base || !icon) throw new Error(`Missing ${name} family`)
+
+      const dot = icon.node.at(-1)
+      expect(dot).toMatchObject([
+        "circle",
+        { fill: "currentColor", stroke: "none" },
+      ])
+      expect(Number(dot?.[1].r)).toBeGreaterThanOrEqual(2)
+      expect(icon.node.slice(0, -1)).toEqual(base.node)
+      expect(icon.duotone.secondary).toEqual(base.duotone.secondary)
+      expect(icon.fill.node).toEqual(base.fill.node)
+      expect(icon.fill.cutout).toEqual([dot])
+    }
+  )
 
   it("uses closed shapes for solid artwork and line work for open glyphs", () => {
     const square = icons.find(({ name }) => name === "square")
@@ -325,4 +379,44 @@ describe("Fabricator UI drawings", () => {
     if (!icon) throw new Error("Missing circle-question-mark")
     expect(icon.fill.cutout.length).toBeGreaterThan(0)
   })
+
+  it.each([
+    ["ellipsis", 3, 1],
+    ["ellipsis-vertical", 1, 3],
+    ["grip", 3, 3],
+    ["grip-vertical", 2, 3],
+    ["grip-horizontal", 3, 2],
+  ])(
+    "keeps the %s dots round, centered and stroke-responsive",
+    (name, columns, rows) => {
+      const icon = icons.find((candidate) => candidate.name === name)
+      if (!icon) throw new Error(`Missing ${name}`)
+
+      expect(icon.node).toHaveLength(columns * rows)
+      expect(new Set(icon.node.map(([, { cx }]) => cx)).size).toBe(columns)
+      expect(new Set(icon.node.map(([, { cy }]) => cy)).size).toBe(rows)
+      expect(new Set(icon.node.map(([, { r }]) => r)).size).toBe(1)
+      const { minX, minY, maxX, maxY } = getBounds(icon.node)
+      expect((minX + maxX) / 2).toBeCloseTo(12)
+      expect((minY + maxY) / 2).toBeCloseTo(12)
+      expect(icon.duotone.secondary).toEqual(icon.node)
+
+      for (const weight of weights) {
+        const data = getUiIconData(icon, weight)
+        expect(data.opticalScale).toBe(icon.opticalScales.outline)
+        expect(data.node).toHaveLength(columns * rows)
+        for (const dot of data.node) {
+          expect(dot).toMatchObject(["circle", { fill: "currentColor" }])
+        }
+        const ink = (strokeWidth: number) =>
+          measureIconFootprint(renderUiSvg(data, { strokeWidth })).area
+        const thickInk = ink(3)
+        const paintedRadius =
+          (Number(data.node[0]?.[1].r) + 1.5) * (data.opticalScale ?? 1)
+        const solidArea = columns * rows * Math.PI * paintedRadius ** 2
+        expect(thickInk).toBeGreaterThan(ink(1))
+        expect(thickInk).toBeGreaterThan(solidArea * 0.95)
+      }
+    }
+  )
 })

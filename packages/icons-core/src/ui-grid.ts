@@ -21,6 +21,23 @@ export function drawPaths(paths: readonly string[]): IconElement[] {
   return paths.map((d) => ["path", { d }])
 }
 
+export function drawSolidDot(
+  x: number,
+  y: number,
+  radius: number
+): IconElement {
+  return [
+    "circle",
+    {
+      cx: gridNumber(x),
+      cy: gridNumber(y),
+      r: gridNumber(radius),
+      fill: "currentColor",
+      stroke: "none",
+    },
+  ]
+}
+
 /** Short, tangent Béziers give wide and square faces the same shoulders. */
 export function drawRoundedBox(
   [left, top, right, bottom]: UiBox,

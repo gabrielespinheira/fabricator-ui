@@ -1,7 +1,7 @@
 import type { IconElement } from "./types"
 import { drawInSlot } from "./ui-families"
 import { drawUiGlyph, drawUiMark } from "./ui-glyphs"
-import { drawPaths, drawRoundedBox } from "./ui-grid"
+import { drawPaths, drawRoundedBox, drawSolidDot } from "./ui-grid"
 
 const marks: Readonly<Record<string, string>> = {
   code: "m8.75 8.25-3.75 3.75 3.75 3.75m6.5-7.5 3.75 3.75-3.75 3.75",
@@ -30,6 +30,10 @@ const messageStates = [
   "stop",
   "text",
 ]
+const folderDotPositions = new Map([
+  ["folder", { x: 12, y: 15.6 }],
+  ["folder-open", { x: 13.65, y: 15.5 }],
+])
 
 type StateFamily = {
   name: string
@@ -49,7 +53,6 @@ const families: readonly StateFamily[] = [
     suffixes: [
       ...commonStates,
       "code",
-      "dot",
       "down",
       "heart",
       "key",
@@ -100,7 +103,6 @@ const families: readonly StateFamily[] = [
     suffixes: [
       "activity",
       "check",
-      "dot",
       "down",
       "key",
       "lock",
@@ -114,7 +116,7 @@ const families: readonly StateFamily[] = [
   },
   {
     name: "bell",
-    suffixes: ["check", "dot", "minus", "plus"],
+    suffixes: ["check", "minus", "plus"],
     mark: { x: 12, y: 11.6, span: 5.5 },
   },
   {
@@ -175,7 +177,10 @@ const families: readonly StateFamily[] = [
 ]
 
 export function hasStateFrame(name: string) {
-  return families.some((family) => family.name === name && !family.body)
+  return (
+    folderDotPositions.has(name) ||
+    families.some((family) => family.name === name && !family.body)
+  )
 }
 
 export function drawStateMark(suffix: string) {
@@ -187,10 +192,27 @@ export function drawStateMark(suffix: string) {
   return drawUiMark(name) ?? drawUiGlyph(name)
 }
 
+type StateDrawing = {
+  node: IconElement[]
+  frame: string
+  base?: string
+  cutout?: IconElement[]
+}
+
 export function drawStateGlyph(
   name: string,
   getBase: (name: string) => IconElement[] | undefined
-) {
+): StateDrawing | undefined {
+  if (name.endsWith("-dot")) {
+    const base = name.slice(0, -4)
+    const position = folderDotPositions.get(base)
+    if (!position) return
+    const frame = getBase(base)
+    if (!frame) return
+    const dot = drawSolidDot(position.x, position.y, 2.15)
+    return { node: [...frame, dot], frame: base, base, cutout: [dot] }
+  }
+
   for (const { name: base, suffixes, mark, body } of families) {
     if (!name.startsWith(`${base}-`)) continue
     const suffix = name.slice(base.length + 1)
@@ -198,9 +220,8 @@ export function drawStateGlyph(
     const state = drawStateMark(suffix)
     const frame = body ? drawPaths(body) : getBase(base)
     if (!state || !frame) return
-    const slot = suffix === "dot" ? { ...mark, span: 0.65 } : mark
     return {
-      node: [...frame, ...drawInSlot(state, slot)],
+      node: [...frame, ...drawInSlot(state, mark)],
       frame: body ? `${base}-state` : base,
       ...(body === undefined && { base }),
     }

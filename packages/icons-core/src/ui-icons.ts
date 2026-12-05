@@ -269,6 +269,15 @@ function buildPaint(node: IconElement[], hasSharedFrame: boolean) {
     }
   }
 
+  const fill = { node: node.map(toStrokedShape), cutout: [] }
+  // Repeated solid dots carry the same tone so the pattern stays balanced.
+  if (
+    node.length > 1 &&
+    node.every(([tag, { fill }]) => tag === "circle" && fill === "currentColor")
+  ) {
+    return { fill, secondary: node }
+  }
+
   const width = (shape: IconElement) => {
     const bounds = getBounds([shape])
     return Math.hypot(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY)
@@ -279,7 +288,7 @@ function buildPaint(node: IconElement[], hasSharedFrame: boolean) {
     details[0]
   )
   return {
-    fill: { node: node.map(toStrokedShape), cutout: [] },
+    fill,
     secondary: largest ? [toStrokedShape(largest)] : [],
   }
 }
@@ -378,10 +387,12 @@ export function loadUiIcons(icons = loadOutlineIcons()): UiIcon[] {
       frame !== undefined
     )
     if (hasFramedLetter) fill.cutout = node.slice(1).map(toStrokedShape)
+    const baseDrawing = family?.base ? authored.get(family.base) : undefined
+    const authoredFill = drawing?.fill ?? (family?.cutout && baseDrawing?.fill)
     const legacySecondary = duotoneSources.get(icon.name)?.secondary
     const tonalFace =
       drawing?.secondary ??
-      (family?.base ? authored.get(family.base)?.secondary : undefined) ??
+      baseDrawing?.secondary ??
       (legacySecondary
         ? fitUiGrid(icon, icon.node)(legacySecondary)
         : secondary)
@@ -391,7 +402,9 @@ export function loadUiIcons(icons = loadOutlineIcons()): UiIcon[] {
       icon: {
         ...icon,
         node,
-        fill: drawing?.fill ? { node: drawing.fill, cutout: [] } : fill,
+        fill: authoredFill
+          ? { node: authoredFill, cutout: family?.cutout ?? [] }
+          : fill,
         duotone: { name: icon.name, node, secondary: tonalFace },
         motion: getIconMotion(icon.name, icon.categories),
         opticalScales: {},

@@ -3,7 +3,7 @@ import svgpath from "svgpath"
 import type { IconElement } from "./types"
 import { drawCommonGlyph } from "./ui-common-glyphs"
 import { drawFamilyGlyph } from "./ui-families"
-import { drawPaths, drawRoundedBox } from "./ui-grid"
+import { drawPaths, drawRoundedBox, drawSolidDot } from "./ui-grid"
 
 const arrow = [
   "M3.25 12h17",
@@ -32,24 +32,8 @@ const controls: Readonly<Record<string, readonly string[]>> = {
   slash: ["m5 19 14-14"],
   divide: ["M4.75 12h14.5", "M11.7 5.5h.6", "M11.7 18.5h.6"],
   asterisk: ["M12 4.5v15M5.5 8.25l13 7.5m0-7.5-13 7.5"],
+  // Frames and message bubbles fit this stroke mark into their own slots.
   ellipsis: ["M4.5 12h.5", "M11.75 12h.5", "M19 12h.5"],
-  "ellipsis-vertical": ["M12 4.5v.5", "M12 11.75v.5", "M12 19v.5"],
-  "grip-horizontal": [
-    "M5.75 8.25h.5",
-    "M11.75 8.25h.5",
-    "M17.75 8.25h.5",
-    "M5.75 15.75h.5",
-    "M11.75 15.75h.5",
-    "M17.75 15.75h.5",
-  ],
-  "grip-vertical": [
-    "M8.25 5.75v.5",
-    "M8.25 11.75v.5",
-    "M8.25 17.75v.5",
-    "M15.75 5.75v.5",
-    "M15.75 11.75v.5",
-    "M15.75 17.75v.5",
-  ],
   dot: ["M11.75 12h.5"],
   "exclamation-point": ["M12 4.5v9.25", "M11.75 18.25h.5"],
   info: ["M12 10.25v9", "M11.75 5.5h.5"],
@@ -68,6 +52,39 @@ const controls: Readonly<Record<string, readonly string[]>> = {
     "M12 20.25c-.65 0-1.17-.35-2.07-1.08C5.85 15.83 2.5 13.33 2.5 8.95c0-3.09 2.18-5.2 5.05-5.2 1.86 0 3.4.87 4.45 2.2 1.05-1.33 2.59-2.2 4.45-2.2 2.87 0 5.05 2.11 5.05 5.2 0 4.38-3.35 6.88-7.43 10.22-.9.73-1.42 1.08-2.07 1.08Z",
   ],
 }
+
+function drawDotGrid(
+  columns: readonly number[],
+  rows: readonly number[],
+  radius: number
+): IconElement[] {
+  // Keep the core large enough to cover the inner stroke in raster exports.
+  return rows.flatMap((y) =>
+    columns.map(
+      (x): IconElement => [
+        "circle",
+        {
+          cx: String(x),
+          cy: String(y),
+          r: String(radius),
+          fill: "currentColor",
+        },
+      ]
+    )
+  )
+}
+
+const dotCenter = [12]
+const ellipsisCenters = [6.25, 12, 17.75]
+const gripCenters = [6.5, 12, 17.5]
+const gripPair = [9.25, 14.75]
+const dottedGlyphs = new Map([
+  ["ellipsis", drawDotGrid(ellipsisCenters, dotCenter, 0.95)],
+  ["ellipsis-vertical", drawDotGrid(dotCenter, ellipsisCenters, 0.95)],
+  ["grip", drawDotGrid(gripCenters, gripCenters, 0.85)],
+  ["grip-horizontal", drawDotGrid(gripCenters, gripPair, 0.85)],
+  ["grip-vertical", drawDotGrid(gripPair, gripCenters, 0.85)],
+])
 
 const heading = "M3.5 5.25v13.5m8.5-13.5v13.5M3.5 12H12"
 const headingNumbers = [
@@ -140,9 +157,14 @@ export function drawUiMark(name: string): IconElement[] | undefined {
 }
 
 export function drawUiGlyph(name: string): IconElement[] | undefined {
+  if (name === "dot") return [drawSolidDot(12, 12, 2.25)]
   if (name === "info") return drawFamilyGlyph("circle-info", drawUiMark)
   const headingMatch = /^heading-([1-6])$/.exec(name)
   const number = headingNumbers[Number(headingMatch?.[1]) - 1]
   if (number) return drawPaths([heading, number])
-  return drawUiMark(name) ?? drawFamilyGlyph(name, drawUiMark)
+  return (
+    dottedGlyphs.get(name) ??
+    drawUiMark(name) ??
+    drawFamilyGlyph(name, drawUiMark)
+  )
 }

@@ -44,14 +44,18 @@ describe("UI optical proportions", () => {
     ).toBeCloseTo(14 / 8)
   })
 
-  it("keeps a small status dot centered and subordinate to the text", () => {
+  it("draws a compact, round dot centred on both axes", () => {
     const node = redrawUiOutline({
       name: "dot",
       categories: ["shapes"],
       node: [["circle", { cx: "12", cy: "12", r: "1" }]],
     })
     const bounds = getBounds(node)
+    const width = bounds.maxX - bounds.minX
     expect((bounds.minX + bounds.maxX) / 2).toBe(12)
-    expect(bounds.maxX - bounds.minX).toBeLessThanOrEqual(3)
+    expect((bounds.minY + bounds.maxY) / 2).toBe(12)
+    expect(width).toBeCloseTo(bounds.maxY - bounds.minY)
+    expect(width).toBeGreaterThanOrEqual(4)
+    expect(width).toBeLessThanOrEqual(5)
   })
 })

@@ -442,7 +442,7 @@ function getSpecialParts(
       return getCheckParts(data)
     case "open":
       if (/^folder-open(-dot)?$/.test(name))
-        return moveParts(gestures.open, second, undefined, all)
+        return moveParts(gestures.open, afterFirst, all, all)
   }
 }
 
