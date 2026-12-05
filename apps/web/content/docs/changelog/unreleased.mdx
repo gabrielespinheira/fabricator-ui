@@ -24,6 +24,10 @@ Changes merged since the last release.
 
 **Focus rings on regions wait for the keyboard.** Clicking into a focusable region, then pressing any key, used to draw a blue ring round the whole region: App Shell content, a Syntax Highlight scroll area, an Audio or Video Player, a File Tree and a Device panel. Browsers count that key press as keyboard use. These regions now ring only when Tab or F6 brings focus to them, so pointer use, arrow-key scrolling, shortcuts and Escape leave no ring. The new `pointer-focus` item marks focus that arrived without Tab or F6, and installs with each of them. Buttons, fields and other controls keep the browser's focus ring.
 
+## Fabricator Icons
+
+**Rounder ellipses and grips.** The two ellipsis icons use solid, evenly spaced dots. All three grips share a compact grid with smaller dots, so drag handles stay distinct from overflow menus at small sizes.
+
 ## CLI
 
 **`update` brings everything to the latest version.** The new `update` command checks each Fabricator UI package in a project against npm, including Fabricator Icons, and shows the installed and latest version side by side. It updates the outdated ones with the project's package manager, keeping exact pins exact and ranges as ranges, then reinstalls the copy-in components and the agent skill. Run from a monorepo's root, it covers every app and shared package at once. `--dry-run` only reports, and naming components updates just those. Package installs, which `upgrade` used to skip, now update too. `upgrade` keeps working as an alias.
