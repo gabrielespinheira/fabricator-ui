@@ -118,8 +118,8 @@ ${brands
 
 ## Held
 
-These marks are not included, because their owners' terms don't allow
-redistributing them in a library like this one.
+These marks are held pending permission, suitable official artwork for both
+colour modes, or a confirmed source. The reason is listed for each mark.
 
 | Brand | Why |
 | --- | --- |

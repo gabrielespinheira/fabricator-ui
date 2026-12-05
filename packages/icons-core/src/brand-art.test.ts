@@ -68,6 +68,28 @@ describe("toMonoPath", () => {
       )
     ).toThrow()
   })
+
+  it("combines solid shapes when the mark has a one-colour silhouette", () => {
+    expect(
+      toMonoPath(
+        [
+          ["path", { d: "M0 0h4v4H0z", fill: "#f00" }],
+          ["ellipse", { cx: "16", cy: "12", rx: "3", ry: "2", fill: "#0f0" }],
+        ],
+        24,
+        24,
+        { mergeShapes: true }
+      )
+    ).toBe("M0 0H4V4H0ZM13 12A3 2 0 1 1 19 12 3 2 0 1 1 13 12Z")
+  })
+
+  it("refuses shapes whose appearance depends on opacity or fill rules", () => {
+    expect(() =>
+      toMonoPath([["path", { d: "M0 0h4v4H0z", opacity: ".5" }]], 24, 24, {
+        mergeShapes: true,
+      })
+    ).toThrow(/solid/)
+  })
 })
 
 describe("parseBrandArt options", () => {

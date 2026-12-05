@@ -235,14 +235,43 @@ export function buildUnderlayArt(
   return { width: 24, height: 24, node: [underlay, ["path", { d, fill: hex }]] }
 }
 
-/** Rescales single-path art onto the 24 × 24 box of a one-colour mark. */
-export function toMonoPath(node: IconElement[], width: number, height: number) {
+function solidShapePath([tag, attributes]: IconElement) {
+  const { d, fill, cx, cy, r, rx, ry, ...rest } = attributes
+  if (Object.keys(rest).length || fill === "none" || fill?.startsWith("url("))
+    throw new BrandArtError("only solid shapes can merge into one colour")
+  if (tag === "path" && d) return svgpath(d).abs().toString()
+  if (tag === "circle" || tag === "ellipse") {
+    const x = Number(cx ?? 0)
+    const y = Number(cy ?? 0)
+    const radiusX = Number(r ?? rx)
+    const radiusY = Number(r ?? ry)
+    if (
+      [x, y, radiusX, radiusY].every(Number.isFinite) &&
+      radiusX > 0 &&
+      radiusY > 0
+    ) {
+      return `M${x - radiusX} ${y}A${radiusX} ${radiusY} 0 1 1 ${x + radiusX} ${y}A${radiusX} ${radiusY} 0 1 1 ${x - radiusX} ${y}Z`
+    }
+  }
+  throw new BrandArtError(`can't merge a <${tag}> into a one-colour path`)
+}
+
+/** Rescales art onto the 24 × 24 box of a one-colour mark. */
+export function toMonoPath(
+  node: IconElement[],
+  width: number,
+  height: number,
+  { mergeShapes = false } = {}
+) {
   const [first, ...others] = node
-  if (!first || others.length > 0 || first[0] !== "path" || !first[1].d) {
+  const path = mergeShapes
+    ? node.map(solidShapePath).join("")
+    : others.length === 0 && first?.[0] === "path" && first[1].d
+  if (!path) {
     throw new BrandArtError("only single-path art can become a one-colour mark")
   }
   const scale = 24 / Math.max(width, height)
-  return svgpath(first[1].d)
+  return svgpath(path)
     .translate(
       (Math.max(width, height) - width) / 2,
       (Math.max(width, height) - height) / 2
