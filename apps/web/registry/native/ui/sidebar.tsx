@@ -1656,10 +1656,14 @@ function SidebarGroupAction({
   const group = React.use(SidebarGroupContext)
   const collapse = useSidebarCollapse()
   const feedback = useFeedback()
+  // The small icon step, secondary to the rows' 18pt leading icons.
+  const iconSize = parseNumber(useCSSVariable("--density-icon-14"), 14)
   if (collapse === "icon" || group?.open === false) return null
   const content = (
     <TextStyle className="cn-sidebar-group-action-text">
-      {renderTextChildren(children)}
+      <IconProvider size={iconSize}>
+        {renderTextChildren(children)}
+      </IconProvider>
     </TextStyle>
   )
   const shared = {
@@ -2332,19 +2336,22 @@ function SidebarMenuAction({
   }, [inCluster, setActions])
 
   const isLit = row?.isLit ?? false
-  const iconStroke = useIconStroke(isLit)
+  // The small icon step, secondary to the row's 18pt leading icon.
+  const iconSize = parseNumber(useCSSVariable("--density-icon-14"), 14)
+  const iconStroke = useIconStroke(isLit, "--density-icon-14")
 
   if (collapse === "icon") return null
+  const icon = (
+    <IconProvider size={iconSize} strokeWidth={iconStroke}>
+      {renderTextChildren(children)}
+    </IconProvider>
+  )
   const content = isLit ? (
     <TextStyle className="cn-sidebar-menu-action-text cn-sidebar-menu-action-text-lit">
-      <IconProvider strokeWidth={iconStroke}>
-        {renderTextChildren(children)}
-      </IconProvider>
+      {icon}
     </TextStyle>
   ) : (
-    <TextStyle className="cn-sidebar-menu-action-text">
-      {renderTextChildren(children)}
-    </TextStyle>
+    <TextStyle className="cn-sidebar-menu-action-text">{icon}</TextStyle>
   )
   const shared = {
     "data-slot": "sidebar-menu-action",
