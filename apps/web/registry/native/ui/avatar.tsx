@@ -245,7 +245,7 @@ function AvatarBadge({
   const { size } = React.use(AvatarContext)
   return (
     <TextStyle className="cn-avatar-badge-text">
-      <IconProvider size={8}>
+      <IconProvider size={size === "lg" ? 10 : 8}>
         <View
           data-slot="avatar-badge"
           data-size={size}

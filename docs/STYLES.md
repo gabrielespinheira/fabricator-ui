@@ -55,6 +55,7 @@ Sizes come from the density, never fixed pixels; the token table and how a compo
 - Icon strokes follow the icon's size. `density.ts` writes `--density-icon-stroke-<step>` (the stroke Fabricator Icons picks for that step's size, `getIconStroke`; `density.test.ts` holds them equal), and the style maps set `[stroke-width:var(--density-icon-stroke-<step>)]` on the icons they size, plus `0.25` for hover, lit and selected states. Media and artwork icons (players, Empty, File Upload) keep 1.75. React Native leaves the stroke to the icon and adds the quarter unit with `useIconStroke` (`lib/icon-stroke.ts`).
 - Disclosure chevrons (Select, Combobox, Multi-select and Native Select triggers, submenu arrows, Accordion, Navigation Menu, a sidebar row's trailing chevron) are marks: `--density-icon-14` at `--density-icon-stroke-14`, steady while their row is hovered or lit. On React Native, `useChevronIcon` gives the same size and stroke.
 - Sidebar rows draw their leading icon at `--density-icon-18`, with the same stroke resting, hovered and selected. Density sets the icon slot, and the icon package scales the artwork inside it.
+- Input-group actions and tab close buttons use the action step and keep a 24px minimum target on web. A menu's trailing check uses the steady mark step, centered in the reserved action-width column. Alert status icons center on the first line at each density. Badge icons follow the mark step and leave explicitly sized artwork alone.
 
 ## Loader
 

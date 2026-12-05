@@ -18,6 +18,7 @@ import {
   ChevronDownIcon,
   CircleAlertIcon,
   FileIcon,
+  getAutoStrokeWidth,
   IconProvider,
   PinIcon,
   PlusIcon,
@@ -633,11 +634,13 @@ function TabStripTab({
       onLayout?.(event)
     },
   })
-  const [iconToken, padToken] = useCSSVariable([
+  const [iconToken, actionIconToken, padToken] = useCSSVariable([
     "--density-icon-14",
+    "--density-icon-16",
     "--density-4",
   ])
-  const iconSize = parseNumber(iconToken, 14)
+  const actionIconSize = parseNumber(actionIconToken, 16)
+  const iconSize = pinned ? actionIconSize : parseNumber(iconToken, 14)
   // A press takes the strip's whole height. The list scrolls, so it clips any
   // reach past its own edges.
   const tabSlop = parseNumber(padToken, 4)
@@ -747,7 +750,12 @@ function TabStripTab({
             }}
           >
             {/* The dot takes the icon's place; the slot still closes. */}
-            {status === "dirty" ? null : <XIcon />}
+            {status === "dirty" ? null : (
+              <XIcon
+                size={actionIconSize}
+                strokeWidth={getAutoStrokeWidth(1.75, actionIconSize)}
+              />
+            )}
           </Pressable>
         </View>
       )}
@@ -1024,12 +1032,7 @@ function TabCard({
   onPick: () => void
 }) {
   const feedback = useFeedback()
-  const [iconToken, closeToken] = useCSSVariable([
-    "--density-icon-16",
-    "--density-icon-14",
-  ])
-  const iconSize = parseNumber(iconToken, 16)
-  const closeSize = parseNumber(closeToken, 14)
+  const iconSize = parseNumber(useCSSVariable("--density-icon-16"), 16)
   const isActive = strip.value === tab.value
   const { title, pinned, preview, closable, actions } = tab.info
   const Trigger =
@@ -1104,7 +1107,7 @@ function TabCard({
           }}
         >
           <TextStyle className="cn-tab-strip-card-text">
-            <IconProvider size={closeSize}>
+            <IconProvider size={iconSize}>
               <XIcon />
             </IconProvider>
           </TextStyle>

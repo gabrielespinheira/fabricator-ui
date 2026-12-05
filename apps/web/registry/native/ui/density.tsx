@@ -61,11 +61,18 @@ function useDensity() {
  * if any, and the height of a control there. Call it outside the control's own scope.
  */
 function useControlSize(size?: string | null) {
-  const around = getDensityName(parseNumber(useCSSVariable("--density-36"), 36))
+  const [controlHeight, iconSize] = useCSSVariable([
+    "--density-36",
+    "--density-icon-16",
+  ])
+  const around = getDensityName(parseNumber(controlHeight, 36))
   const density = getSizeDensity(size, around)
   return {
     density,
     height: getDensityTokens(density ?? around).space[36],
+    icon: density
+      ? getDensityTokens(density).icon[16]
+      : parseNumber(iconSize, 16),
     xs: getXsSize(around),
   }
 }

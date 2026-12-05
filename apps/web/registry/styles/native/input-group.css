@@ -12,8 +12,8 @@
     @apply h-auto gap-(--density-8) py-(--density-6);
   }
 
-  /* Addons: muted 13pt text and icons at stroke 1.5; they wake to foreground
-     (stroke 2) while the group has focus. */
+  /* Addons take their size from the density. They wake to foreground
+     and gain a quarter unit of stroke while the group has focus. */
   .cn-input-group-addon-text {
     @apply text-muted-foreground text-(length:--density-text-13) font-normal;
   }
@@ -23,11 +23,11 @@
   }
 
   .cn-input-group-addon-align-inline-start {
-    @apply pl-(--density-10);
+    @apply ps-(--density-10);
   }
 
   .cn-input-group-addon-align-inline-end {
-    @apply pr-(--density-10);
+    @apply pe-(--density-10);
   }
 
   .cn-input-group-addon-align-block-start {

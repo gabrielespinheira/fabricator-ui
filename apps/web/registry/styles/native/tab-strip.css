@@ -59,11 +59,11 @@
      screen has no hover to hide the button behind, so it always shows, except that
      a dirty tab shows its dot there instead. */
   .cn-tab-strip-close-slot {
-    @apply me-(--density-4) size-(--density-20);
+    @apply me-(--density-4) size-(--density-24);
   }
 
   .cn-tab-strip-close {
-    @apply active:bg-hover size-(--density-20) rounded-(--radius-inner) corner-curve;
+    @apply active:bg-hover size-(--density-24) rounded-(--radius-inner) corner-curve;
   }
 
   .cn-tab-strip-dirty {

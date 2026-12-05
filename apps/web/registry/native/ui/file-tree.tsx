@@ -14,6 +14,7 @@ import {
   type FileTreeSelectionMode,
 } from "@/registry/fabricator/shared/lib/file-tree-model"
 import { FluidHoverList, useFluidRow } from "@/registry/native/lib/fluid-hover"
+import { useChevronIcon } from "@/registry/native/lib/icon-stroke"
 import { Text } from "@/registry/native/ui/text"
 
 const highlightVariants = cva("cn-file-tree-highlight")
@@ -71,6 +72,7 @@ function FileTree({
   className,
   ...props
 }: FileTreeProps) {
+  const chevron = useChevronIcon()
   const [localSelection, setLocalSelection] = React.useState(defaultSelectedIds)
   const [localExpanded, setLocalExpanded] = React.useState(defaultExpandedIds)
   const selected = selectedIds ?? localSelection
@@ -181,7 +183,7 @@ function FileTree({
                     }}
                   >
                     <ChevronRightIcon
-                      size={16}
+                      {...chevron}
                       style={{
                         transform: [{ rotate: isExpanded ? "90deg" : "0deg" }],
                       }}

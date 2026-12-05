@@ -93,7 +93,7 @@
      traffic lights on macOS and centred on them (in the titlebar row when
      there is one). The glyph is a little larger alongside native controls. */
   .cn-app-shell-window-toggle {
-    @apply start-[max(var(--density-16),var(--app-shell-window-inset-start))] h-(--app-shell-titlebar-height) in-data-titlebar:-translate-y-full [&_[data-slot=sidebar-toggle-icon]]:size-[calc(var(--density-icon-16)*1.125)];
+    @apply start-[max(var(--density-16),var(--app-shell-window-inset-start))] h-(--app-shell-titlebar-height) in-data-titlebar:-translate-y-full [&_[data-slot=sidebar-toggle-icon]]:size-(--density-icon-18)! [&_[data-slot=sidebar-toggle-icon]]:[stroke-width:var(--density-icon-stroke-18)]!;
   }
 
   /* The main column: the page's surface everywhere, phones included; with
@@ -108,10 +108,8 @@
 
   /* The header: 48px, a hairline once the content scrolls. A tab strip starting
      it runs the full width, on its own inset. */
-  /* Its buttons draw their icons at stroke 2: at the small buttons' 16px,
-     1.75 thins to about a pixel. */
   .cn-app-shell-header {
-    @apply [&_button_svg]:[stroke-width:var(--density-icon-stroke-16)] h-(--density-48) gap-(--density-8) border-b border-transparent pt-px ps-(--density-12) pe-(--app-shell-control-inset) has-[>[data-slot=sidebar-trigger]:first-child]:ps-(--app-shell-control-inset) has-[>[data-slot=tab-strip]:first-child]:ps-0 transition-[border-color] duration-feedback ease-feedback data-scrolled:border-border;
+    @apply h-(--density-48) gap-(--density-8) border-b border-transparent pt-px ps-(--density-12) pe-(--app-shell-control-inset) has-[>[data-slot=sidebar-trigger]:first-child]:ps-(--app-shell-control-inset) has-[>[data-slot=tab-strip]:first-child]:ps-0 transition-[border-color] duration-feedback ease-feedback data-scrolled:border-border;
   }
 
   .cn-app-shell-header-trigger {

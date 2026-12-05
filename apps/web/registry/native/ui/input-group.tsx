@@ -10,6 +10,7 @@ import { cn } from "cn"
 import { Pressable, TextInput, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
+import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import { useFieldControl } from "@/registry/native/lib/field-model"
 import { useIconStroke } from "@/registry/native/lib/icon-stroke"
 import {
@@ -242,26 +243,6 @@ const inputGroupButtonVariants = cva(
 
 const inputGroupButtonWashVariants = cva("cn-input-group-button-wash")
 
-// Buttons in a group have 14pt icons and 12pt labels, except the plain icon-sm.
-function InputGroupButtonContent({
-  size,
-  children,
-}: {
-  size: "xs" | "sm" | "icon-xs" | "icon-sm"
-  children?: React.ReactNode
-}) {
-  const icon = useCSSVariable(
-    size === "icon-sm" ? "--density-icon-16" : "--density-icon-14"
-  )
-  return (
-    <TextStyle className="cn-input-group-button-text">
-      <IconProvider size={parseNumber(icon, 14)}>
-        {renderTextChildren(children)}
-      </IconProvider>
-    </TextStyle>
-  )
-}
-
 function InputGroupButton({
   className,
   type: _type = "button",
@@ -275,18 +256,24 @@ function InputGroupButton({
     type?: "button" | "submit" | "reset"
   }) {
   const resolvedSize = size ?? "xs"
+  const isSmall = resolvedSize === "sm" || resolvedSize === "icon-sm"
+  const height = parseNumber(
+    useCSSVariable(isSmall ? "--density-28" : "--density-24"),
+    isSmall ? 28 : 24
+  )
+  const slop = getTouchSlop(height)
   return (
     <Button
       data-size={resolvedSize}
       variant={variant}
-      hitSlop={10}
+      hitSlop={slop}
       washClassName={inputGroupButtonWashVariants()}
       className={cn(inputGroupButtonVariants({ size }), className)}
       {...props}
     >
-      <InputGroupButtonContent size={resolvedSize}>
-        {children}
-      </InputGroupButtonContent>
+      <TextStyle className="cn-input-group-button-text">
+        {renderTextChildren(children)}
+      </TextStyle>
     </Button>
   )
 }

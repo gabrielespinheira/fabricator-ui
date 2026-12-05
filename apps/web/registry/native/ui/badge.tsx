@@ -3,8 +3,9 @@ import { IconProvider } from "@fabricator-ui/icons-react-native"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { View } from "react-native"
-import { useResolveClassNames } from "uniwind"
+import { useCSSVariable, useResolveClassNames } from "uniwind"
 
+import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
 import { renderTextChildren, TextStyle } from "@/registry/native/ui/text"
 
@@ -81,6 +82,7 @@ function Badge({
   VariantProps<typeof badgeVariants> &
   RenderProps & { "aria-invalid"?: boolean }) {
   const { color } = useResolveClassNames(badgeIconVariants({ variant }))
+  const iconSize = parseNumber(useCSSVariable("--density-icon-14"), 14)
   const shared = {
     "data-slot": "badge",
     "data-variant": variant,
@@ -98,7 +100,10 @@ function Badge({
   )
   return (
     <TextStyle className={badgeTextVariants({ variant })}>
-      <IconProvider size={12} {...(typeof color === "string" ? { color } : {})}>
+      <IconProvider
+        size={iconSize}
+        {...(typeof color === "string" ? { color } : {})}
+      >
         {slotted ?? <View {...shared}>{renderTextChildren(children)}</View>}
       </IconProvider>
     </TextStyle>

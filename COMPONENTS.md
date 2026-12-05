@@ -338,7 +338,7 @@ The cursor says what a press will do, set in the style map: `pointer` on anythin
 
 ### Icons, scrollbars, rendering, sounds
 
-- **Icons:** registry source uses `<IconPlaceholder lucide="…" tabler="…" hugeicons="…" phosphor="…" remixicon="…" />` with all five filled; the CLI swaps in the project's library. Components size their icons (`[&_svg:not([class*='size-'])]:size-(--density-icon-16)`), rest them at `stroke-[1.5]` and colour them with their label. Icon slots take `data-icon="inline-start" | "inline-end"`; icon props take components (`icon={CheckIcon}`).
+- **Icons:** registry source uses `<IconPlaceholder lucide="…" tabler="…" hugeicons="…" phosphor="…" remixicon="…" />` with all five filled; the CLI swaps in the project's library. Pair `--density-icon-16` with `--density-icon-stroke-16` for actions and `--density-icon-14` with its corresponding stroke for marks. A component owns its icon slot, and a nested control owns its own. Preserve caller sizing and stroke utilities. Use `data-icon="inline-start" | "inline-end"` with logical padding. Icon props take components (`icon={CheckIcon}`).
 - **Scrollbars:** a region that scrolls uses `ScrollArea` or `scroll-fade` / `scroll-fade-x` on its edges; `no-scrollbar` hides a strip's bar. Touch keeps native scrolling.
 - **Rendering:** no half-pixel transforms at rest (centre dialogs with `inset-0 m-auto h-fit`, not `translate(-50%)`); measure positions in whole pixels (`offsetTop`).
 - **Sounds and haptics:** `<SoundEffects />` picks a sound from `data-slot`, the ARIA role or `data-sound`, so a component that uses standard slots and roles needs nothing. A new family adds a synthesis recipe to `sound-recipes.ts`, with its haptic in `sounds-model.ts`; never an audio file.

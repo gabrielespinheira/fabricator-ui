@@ -1,0 +1,14 @@
+{
+  "title": "Hetzner",
+  "group": "Product & dev",
+  "tags": [
+    "hosting",
+    "cloud",
+    "deployment"
+  ],
+  "aliases": [],
+  "hex": "#D50C2D",
+  "scale": 0.84,
+  "source": "Simple Icons 16.38.1 (https://www.hetzner.com)",
+  "license": "CC0-1.0"
+}

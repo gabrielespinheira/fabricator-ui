@@ -7,7 +7,7 @@ import Animated, { useAnimatedStyle } from "react-native-reanimated"
 
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import { useFeedback, type FeedbackName } from "@/registry/native/lib/feedback"
-import { useIconStroke } from "@/registry/native/lib/icon-stroke"
+import { getEmphasisStroke } from "@/registry/native/lib/icon-stroke"
 import { usePressScale } from "@/registry/native/lib/motion"
 import { PressWash } from "@/registry/native/lib/press-wash"
 import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
@@ -203,6 +203,7 @@ function Button({
   const groupItem = props["data-group-item"]
   const control = useControlSize(SIZE_STEP[resolvedSize])
   const isXs = resolvedSize === "xs" || resolvedSize === "icon-xs"
+  const iconSize = isXs ? control.xs.icon : control.icon
   const shared = {
     "data-slot": "button",
     role: "button" as const,
@@ -247,8 +248,8 @@ function Button({
         )}
       >
         <IconProvider
-          strokeWidth={useIconStroke(isLifted)}
-          {...(isXs ? { size: control.xs.icon } : {})}
+          strokeWidth={isLifted ? getEmphasisStroke(iconSize) : undefined}
+          {...(isXs || control.density ? { size: iconSize } : {})}
         >
           {slotted ?? (
             <AnimatedPressable

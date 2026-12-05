@@ -37,6 +37,7 @@ import {
 import {
   useChevronIcon,
   useIconStroke,
+  useMarkIcon,
 } from "@/registry/native/lib/icon-stroke"
 import { useMotion } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
@@ -515,6 +516,7 @@ function MultiSelectList({
 
 /** The check scales in from 0.9 on the move timing and out on its exit. */
 function ItemIndicator({ isSelected }: { isSelected: boolean }) {
+  const markIcon = useMarkIcon()
   const motion = useMotion("move")
   const progress = useSharedValue(isSelected ? 1 : 0)
   React.useEffect(() => {
@@ -537,7 +539,7 @@ function ItemIndicator({ isSelected }: { isSelected: boolean }) {
         style={style}
         className="cn-multi-select-item-indicator absolute items-center justify-center"
       >
-        <CheckIcon aria-hidden />
+        <CheckIcon {...markIcon} aria-hidden />
       </Animated.View>
     </TextStyle>
   )

@@ -1,11 +1,21 @@
 import { CircleFadingArrowUpIcon } from "lucide-react"
 
 import { Button } from "@/styles/base-nova/ui/button"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/styles/base-nova/ui/tooltip"
 
 export default function ButtonIcon() {
   return (
-    <Button variant="outline" size="icon">
-      <CircleFadingArrowUpIcon />
-    </Button>
+    <Tooltip>
+      <TooltipTrigger
+        render={<Button variant="outline" size="icon" aria-label="Upload" />}
+      >
+        <CircleFadingArrowUpIcon />
+      </TooltipTrigger>
+      <TooltipContent>Upload</TooltipContent>
+    </Tooltip>
   )
 }

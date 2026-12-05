@@ -6,15 +6,15 @@
      hover. Inset, so the group is exactly its height and joins a button group
      on one hairline. */
   .cn-input-group {
-    @apply ring-border hover:not-focus-within:bg-muted/50 focus-within:bg-card focus-within:ring-foreground/25 has-[[data-slot][aria-invalid=true]]:ring-destructive/50 has-[[data-slot][aria-invalid=true]]:hover:not-focus-within:bg-destructive/5 has-disabled:bg-transparent h-(--density-36) rounded-(--radius-control) border-0 bg-transparent ring-1 ring-inset transition-[color,background-color,box-shadow] duration-feedback ease-feedback in-data-[slot=combobox-content]:focus-within:ring-border has-disabled:opacity-50 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-(--density-12) has-[>[data-align=block-start]]:[&>input]:pb-(--density-12) has-[>[data-align=inline-end]]:[&>input]:pr-(--density-6) has-[>[data-align=inline-start]]:[&>input]:pl-(--density-6);
+    @apply ring-border hover:not-focus-within:bg-muted/50 focus-within:bg-card focus-within:ring-foreground/25 has-[[data-slot][aria-invalid=true]]:ring-destructive/50 has-[[data-slot][aria-invalid=true]]:hover:not-focus-within:bg-destructive/5 has-disabled:bg-transparent h-(--density-36) rounded-(--radius-control) border-0 bg-transparent ring-1 ring-inset transition-[color,background-color,box-shadow] duration-feedback ease-feedback in-data-[slot=combobox-content]:focus-within:ring-border has-disabled:opacity-50 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-(--density-12) has-[>[data-align=block-start]]:[&>input]:pb-(--density-12) has-[>[data-align=inline-end]]:[&>input]:pe-(--density-6) has-[>[data-align=inline-start]]:[&>input]:ps-(--density-6);
   }
 
-  /* Addons: muted 13px text and 16px icons at stroke 1.5; they wake to
-     foreground (stroke 2) while the group has focus. The text takes the
+  /* Addons follow the action icon's density step. They wake to foreground
+     and gain a quarter unit of stroke while the group has focus. The text takes the
      input's line height (1.5), so a prefix such as https:// and the value
      share one baseline instead of rounding a pixel apart. */
   .cn-input-group-addon {
-    @apply text-muted-foreground group-focus-within/input-group:text-foreground h-auto gap-(--density-8) py-(--density-6) text-(length:--density-text-13) leading-normal font-normal transition-colors duration-feedback group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-(--radius-mark) [&>svg]:[stroke-width:var(--density-icon-stroke-16)] [&>svg]:transition-[stroke-width] group-focus-within/input-group:[&>svg]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] [&>svg:not([class*='size-'])]:size-(--density-icon-16);
+    @apply text-muted-foreground group-focus-within/input-group:text-foreground h-auto gap-(--density-8) py-(--density-6) text-(length:--density-text-13) leading-normal font-normal transition-colors duration-feedback group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-(--radius-mark) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] [&>svg]:transition-[stroke-width] group-focus-within/input-group:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16);
   }
 
   /* Inline addons sit as far from the side as their content sits from the
@@ -22,11 +22,11 @@
      20px keycap 8px. Each inset is (group height - content height) / 2, so it
      holds at every density. */
   .cn-input-group-addon-align-inline-start {
-    @apply pl-(--density-10) has-[>[data-slot=kbd],>[data-slot=kbd-group]]:pl-[calc((var(--density-36)-var(--density-20))/2)] has-[>button]:pl-[calc((var(--density-36)-var(--density-24))/2)] has-[>[data-size=sm],>[data-size=icon-sm]]:pl-[calc((var(--density-36)-var(--density-28))/2)];
+    @apply ps-(--density-10) has-[>[data-slot=kbd],>[data-slot=kbd-group]]:ps-[calc((var(--density-36)-var(--density-20))/2)] has-[>button]:ps-[calc((var(--density-36)-max(1.5rem,var(--density-24)))/2)] has-[>[data-size=sm],>[data-size=icon-sm]]:ps-[calc((var(--density-36)-var(--density-28))/2)];
   }
 
   .cn-input-group-addon-align-inline-end {
-    @apply pr-(--density-10) has-[>[data-slot=kbd],>[data-slot=kbd-group]]:pr-[calc((var(--density-36)-var(--density-20))/2)] has-[>button]:pr-[calc((var(--density-36)-var(--density-24))/2)] has-[>[data-size=sm],>[data-size=icon-sm]]:pr-[calc((var(--density-36)-var(--density-28))/2)];
+    @apply pe-(--density-10) has-[>[data-slot=kbd],>[data-slot=kbd-group]]:pe-[calc((var(--density-36)-var(--density-20))/2)] has-[>button]:pe-[calc((var(--density-36)-max(1.5rem,var(--density-24)))/2)] has-[>[data-size=sm],>[data-size=icon-sm]]:pe-[calc((var(--density-36)-var(--density-28))/2)];
   }
 
   .cn-input-group-addon-align-block-start {
@@ -42,15 +42,15 @@
   }
 
   .cn-input-group-button-size-xs {
-    @apply h-(--density-24) gap-1 rounded-[max(var(--radius-mark),calc(var(--radius-control)-var(--density-6)))] px-(--density-8) text-(length:--density-text-12) [&>svg:not([class*='size-'])]:size-(--density-icon-14);
+    @apply h-[max(1.5rem,var(--density-24))] gap-1 rounded-[max(var(--radius-mark),calc(var(--radius-control)-var(--density-6)))] px-(--density-8) text-(length:--density-text-12);
   }
 
   .cn-input-group-button-size-sm {
-    @apply h-(--density-28) gap-1 rounded-(--radius-inner) px-(--density-10) text-(length:--density-text-12) [&>svg:not([class*='size-'])]:size-(--density-icon-14);
+    @apply h-(--density-28) gap-1 rounded-(--radius-inner) px-(--density-10) text-(length:--density-text-12);
   }
 
   .cn-input-group-button-size-icon-xs {
-    @apply size-(--density-24) rounded-[max(var(--radius-mark),calc(var(--radius-control)-var(--density-6)))] p-0 has-[>svg]:p-0 [&>svg:not([class*='size-'])]:size-(--density-icon-14);
+    @apply size-[max(1.5rem,var(--density-24))] rounded-[max(var(--radius-mark),calc(var(--radius-control)-var(--density-6)))] p-0 has-[>svg]:p-0;
   }
 
   .cn-input-group-button-size-icon-sm {
@@ -58,7 +58,7 @@
   }
 
   .cn-input-group-text {
-    @apply text-muted-foreground gap-(--density-8) text-(length:--density-text-13) [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+    @apply text-muted-foreground gap-(--density-8) text-(length:--density-text-13) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
   }
 
   /* The control drops its own frame and fills; the group draws both. */

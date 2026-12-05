@@ -1,0 +1,17 @@
+{
+  "title": "ClickHouse",
+  "group": "Product & dev",
+  "tags": [
+    "database",
+    "data",
+    "integration"
+  ],
+  "aliases": [],
+  "hex": "#FFCC01",
+  "scale": 0.871,
+  "source": "Simple Icons 16.38.1 (https://github.com/ClickHouse/ClickHouse/blob/12bd453a43819176d25ecf247033f6cb1af54beb/website/images/logo-clickhouse.svg)",
+  "license": "CC0-1.0",
+  "guidelines": "https://clickhouse.com/legal/trademark-policy",
+  "artSource": "https://github.com/ClickHouse/ClickHouse/blob/12bd453a43819176d25ecf247033f6cb1af54beb/website/images/logo-clickhouse.svg (The brand's terms)",
+  "credit": "ClickHouse is a registered trademark of ClickHouse, Inc. (https://clickhouse.com/)."
+}

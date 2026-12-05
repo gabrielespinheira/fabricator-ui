@@ -36,7 +36,11 @@ export const navigationItems: Registry["items"] = [
       "cn",
       "class-variance-authority",
     ],
-    registryDependencies: ["@fabricator/text", "@fabricator/fluid-hover"],
+    registryDependencies: [
+      "@fabricator/text",
+      "@fabricator/fluid-hover",
+      "@fabricator/motion",
+    ],
     files: [
       { path: "ui/file-tree.tsx", type: "registry:ui" },
       { path: "lib/file-tree-model.ts", type: "registry:lib" },

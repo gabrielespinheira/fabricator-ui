@@ -10,11 +10,32 @@ updated:
   - file-tree
   - syntax-highlight
   - video-player
+  - accordion
+  - alert
+  - avatar
+  - badge
+  - breadcrumb
+  - button
+  - combobox
+  - command
+  - context-menu
+  - dropdown-menu
+  - input-group
+  - multi-select
+  - pagination
+  - select
+  - sonner
+  - tab-strip
+  - tabs
+  - toast
+  - toggle
 ---
 
 Changes merged since the last release.
 
 ## Components
+
+**Component icons follow their slots.** Input-group actions keep a full-size glyph at compact density. Badges and selection marks use the smaller step with its own stroke. Tab close icons keep the same weight inside and outside the shell, and alert icons line up with the first line. Button, toggle and field insets follow the direction of the text.
 
 **App Shell cards follow the window's corner.** In a macOS window, the main card and the side panels of the inset layout now take their corners from the window's: its radius minus the 8px gap, so they sit concentric with it. With the Squircle shape the cards used to be rounder than the window around them. A fullscreen window, and a shell without the `window` prop, keeps the shape's panel corner.
 
@@ -25,6 +46,8 @@ Changes merged since the last release.
 **Focus rings on regions wait for the keyboard.** Clicking into a focusable region, then pressing any key, used to draw a blue ring round the whole region: App Shell content, a Syntax Highlight scroll area, an Audio or Video Player, a File Tree and a Device panel. Browsers count that key press as keyboard use. These regions now ring only when Tab or F6 brings focus to them, so pointer use, arrow-key scrolling, shortcuts and Escape leave no ring. The new `pointer-focus` item marks focus that arrived without Tab or F6, and installs with each of them. Buttons, fields and other controls keep the browser's focus ring.
 
 ## Fabricator Icons
+
+**83 new brand marks.** The Brands set adds monday.com, n8n, Make, Clerk, Neon, Kubernetes, Hugging Face, Angular and more. Each has a one-colour and a brand-colour mode in the icon browser and the web, native and static packages.
 
 **Rounder ellipses and grips.** The two ellipsis icons use solid, evenly spaced dots. All three grips share a compact grid with smaller dots, so drag handles stay distinct from overflow menus at small sizes.
 

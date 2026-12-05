@@ -1,0 +1,22 @@
+{
+  "title": "OpenTelemetry",
+  "group": "Product & dev",
+  "tags": [
+    "traces",
+    "logs",
+    "metrics",
+    "observability",
+    "otel"
+  ],
+  "aliases": [
+    "opentelemetry",
+    "otel"
+  ],
+  "hex": "#000000",
+  "scale": 0.91,
+  "source": "Simple Icons 16.38.1 (https://cncf-branding.netlify.app/projects/opentelemetry/)",
+  "license": "CC-BY-4.0",
+  "guidelines": "https://cncf-branding.netlify.app/projects/opentelemetry/",
+  "artSource": "gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0)",
+  "credit": "OpenTelemetry artwork by the OpenTelemetry project and CNCF, CC BY 4.0."
+}

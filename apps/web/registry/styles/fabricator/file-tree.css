@@ -29,7 +29,7 @@
 }
 
 .cn-file-tree-chevron {
-  @apply h-full w-(--density-16) text-muted-foreground [&_svg]:size-(--density-icon-14) [&_svg]:transition-transform [&_svg]:duration-move [&_svg]:ease-move motion-reduce:[&_svg]:transition-none data-expanded:[&_svg]:rotate-90;
+  @apply h-full w-(--density-16) text-muted-foreground [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg]:transition-transform [&_svg]:duration-move [&_svg]:ease-move motion-reduce:[&_svg]:transition-none data-expanded:[&_svg]:rotate-90;
 }
 
 /* The file pack owns its palette; the tree controls only size and spacing. */

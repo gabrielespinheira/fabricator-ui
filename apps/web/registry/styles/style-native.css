@@ -128,9 +128,8 @@
     @apply text-foreground text-(length:--density-text-13);
   }
 
-  /* The website's `*:[svg]:translate-y-0.5`, lining the icon up with the title. */
   .cn-alert-media {
-    @apply mt-0.5;
+    @apply self-start;
   }
 
   .cn-alert-body {
@@ -221,11 +220,11 @@
   }
 
   .cn-alert-title {
-    @apply text-foreground text-(length:--density-text-14) leading-5 font-medium;
+    @apply text-foreground text-(length:--density-text-14) leading-(--density-20) font-medium;
   }
 
   .cn-alert-description {
-    @apply text-foreground/70 text-(length:--density-text-13);
+    @apply text-foreground/70 text-(length:--density-text-13) leading-(--density-20);
   }
 
   .cn-alert-action {
@@ -3008,7 +3007,7 @@
   }
 
   .cn-combobox-item-indicator {
-    @apply right-(--density-8) size-(--density-icon-16);
+    @apply end-(--density-8) size-(--density-icon-16);
   }
 
   .cn-combobox-item-indicator-icon {
@@ -3169,12 +3168,12 @@
   }
 
   .cn-command-item-indicator {
-    @apply opacity-0 data-[checked=true]:opacity-100;
+    @apply ms-auto opacity-0 data-[checked=true]:opacity-100;
   }
 
   /* Keyboard shortcuts wait for a tablet: a phone has no keyboard to press them on. */
   .cn-command-shortcut {
-    @apply hidden sm:flex text-muted-foreground ml-auto text-(length:--density-text-11) tracking-normal;
+    @apply hidden sm:flex text-muted-foreground ms-auto text-(length:--density-text-11) tracking-normal;
   }
 
 /* MARK: Composition Chart */
@@ -3262,7 +3261,7 @@
   }
 
   .cn-context-menu-item-indicator {
-    @apply right-(--density-8);
+    @apply end-(--density-8) w-(--density-icon-16);
   }
 
   .cn-context-menu-item-indicator-text {
@@ -3806,7 +3805,7 @@
   }
 
   .cn-dropdown-menu-item-indicator {
-    @apply right-(--density-8);
+    @apply end-(--density-8) w-(--density-icon-16);
   }
 
   .cn-dropdown-menu-item-indicator-text {
@@ -5000,8 +4999,8 @@
     @apply h-auto gap-(--density-8) py-(--density-6);
   }
 
-  /* Addons: muted 13pt text and icons at stroke 1.5; they wake to foreground
-     (stroke 2) while the group has focus. */
+  /* Addons take their size from the density. They wake to foreground
+     and gain a quarter unit of stroke while the group has focus. */
   .cn-input-group-addon-text {
     @apply text-muted-foreground text-(length:--density-text-13) font-normal;
   }
@@ -5011,11 +5010,11 @@
   }
 
   .cn-input-group-addon-align-inline-start {
-    @apply pl-(--density-10);
+    @apply ps-(--density-10);
   }
 
   .cn-input-group-addon-align-inline-end {
-    @apply pr-(--density-10);
+    @apply pe-(--density-10);
   }
 
   .cn-input-group-addon-align-block-start {
@@ -6462,11 +6461,11 @@
   }
 
   .cn-pagination-previous {
-    @apply pl-(--density-10);
+    @apply ps-(--density-10);
   }
 
   .cn-pagination-next {
-    @apply pr-(--density-10);
+    @apply pe-(--density-10);
   }
 
   /* The labels fold away on phones: the chevrons and their labels for a screen
@@ -7631,7 +7630,7 @@
   }
 
   .cn-select-item-indicator {
-    @apply right-(--density-8);
+    @apply end-(--density-8);
   }
 
   .cn-select-item-indicator-text {
@@ -8568,11 +8567,11 @@
      screen has no hover to hide the button behind, so it always shows, except that
      a dirty tab shows its dot there instead. */
   .cn-tab-strip-close-slot {
-    @apply me-(--density-4) size-(--density-20);
+    @apply me-(--density-4) size-(--density-24);
   }
 
   .cn-tab-strip-close {
-    @apply active:bg-hover size-(--density-20) rounded-(--radius-inner) corner-curve;
+    @apply active:bg-hover size-(--density-24) rounded-(--radius-inner) corner-curve;
   }
 
   .cn-tab-strip-dirty {

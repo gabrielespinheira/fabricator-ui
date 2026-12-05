@@ -1,8 +1,5 @@
 import * as React from "react"
-import {
-  ChevronDownIcon,
-  IconProvider,
-} from "@fabricator-ui/icons-react-native"
+import { ChevronDownIcon } from "@fabricator-ui/icons-react-native"
 import * as AccordionPrimitive from "@rn-primitives/accordion"
 import { useControllableState } from "@rn-primitives/hooks"
 import { cn } from "cn"
@@ -25,10 +22,7 @@ import {
   useFluidHover,
   useFluidRow,
 } from "@/registry/native/lib/fluid-hover"
-import {
-  useChevronIcon,
-  useIconStroke,
-} from "@/registry/native/lib/icon-stroke"
+import { useChevronIcon } from "@/registry/native/lib/icon-stroke"
 import { useMotion } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { DisclosurePanel } from "@/registry/native/ui/collapsible"
@@ -277,15 +271,13 @@ function AccordionTrigger({
         {...props}
       >
         <View className="flex-1 shrink">{renderTextChildren(children)}</View>
-        <IconProvider strokeWidth={useIconStroke(isExpanded || isLit)}>
-          <Animated.View
-            data-slot="accordion-trigger-icon"
-            className="cn-accordion-trigger-icon shrink-0 items-center justify-center"
-            style={iconStyle}
-          >
-            <ChevronDownIcon {...chevron} />
-          </Animated.View>
-        </IconProvider>
+        <Animated.View
+          data-slot="accordion-trigger-icon"
+          className="cn-accordion-trigger-icon shrink-0 items-center justify-center"
+          style={iconStyle}
+        >
+          <ChevronDownIcon {...chevron} />
+        </Animated.View>
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   )

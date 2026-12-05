@@ -1,0 +1,17 @@
+{
+  "title": "Fly.io",
+  "group": "Product & dev",
+  "tags": [
+    "hosting",
+    "cloud",
+    "deployment"
+  ],
+  "aliases": [
+    "flydotio"
+  ],
+  "hex": "#24175B",
+  "source": "Simple Icons 16.38.1 (https://fly.io/docs/about/brand)",
+  "license": "CC0-1.0",
+  "guidelines": "https://fly.io/docs/about/brand",
+  "artSource": "gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0)"
+}

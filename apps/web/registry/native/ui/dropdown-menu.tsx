@@ -33,6 +33,7 @@ import {
 import {
   useChevronIcon,
   useIconStroke,
+  useMarkIcon,
 } from "@/registry/native/lib/icon-stroke"
 import { useMotion, useSurfaceAnimation } from "@/registry/native/lib/motion"
 import {
@@ -497,6 +498,7 @@ function DropdownMenuCheckboxItem({
   onPress?: DropdownMenuRowPress
   children?: React.ReactNode
 }) {
+  const indicatorIcon = useMarkIcon()
   const [isChecked = false, setIsChecked] = useControllableState({
     prop: checked,
     defaultProp: defaultChecked,
@@ -540,7 +542,7 @@ function DropdownMenuCheckboxItem({
         >
           <TextStyle className="cn-dropdown-menu-item-indicator-text">
             <DropdownMenuPrimitive.ItemIndicator>
-              <CheckIcon />
+              <CheckIcon {...indicatorIcon} />
             </DropdownMenuPrimitive.ItemIndicator>
           </TextStyle>
         </View>
@@ -593,6 +595,7 @@ function DropdownMenuRadioItem({
   onPress?: DropdownMenuRowPress
   children?: React.ReactNode
 }) {
+  const indicatorIcon = useMarkIcon()
   const radio = React.use(DropdownMenuRadioContext)
   const isChecked = radio?.value === value
   const feedback = useFeedback()
@@ -632,7 +635,7 @@ function DropdownMenuRadioItem({
         >
           <TextStyle className="cn-dropdown-menu-item-indicator-text">
             <DropdownMenuPrimitive.ItemIndicator>
-              <CheckIcon />
+              <CheckIcon {...indicatorIcon} />
             </DropdownMenuPrimitive.ItemIndicator>
           </TextStyle>
         </View>

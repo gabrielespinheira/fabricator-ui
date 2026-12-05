@@ -1,0 +1,16 @@
+{
+  "title": "New Relic",
+  "group": "Product & dev",
+  "tags": [
+    "monitoring",
+    "analytics",
+    "observability"
+  ],
+  "aliases": [
+    "newrelic"
+  ],
+  "hex": "#1CE783",
+  "source": "Simple Icons 16.38.1 (https://newrelic.com/about/media-assets)",
+  "license": "CC0-1.0",
+  "guidelines": "https://newrelic.com/about/media-assets#guidelines"
+}
