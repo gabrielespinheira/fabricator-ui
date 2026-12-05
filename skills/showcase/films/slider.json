@@ -1,0 +1,84 @@
+{
+  "url": "http://localhost:4000/examples/base-fabricator/slider-range?stage=17rem",
+  "name": "slider",
+  "size": {
+    "width": 360,
+    "height": 360
+  },
+  "scale": 3,
+  "steps": [
+    {
+      "do": "hover",
+      "target": {
+        "selector": "[data-slot=slider-thumb]",
+        "nth": 0
+      },
+      "seconds": 0.3
+    },
+    {
+      "do": "drag",
+      "target": {
+        "selector": "[data-slot=slider-thumb]",
+        "nth": 0
+      },
+      "to": {
+        "selector": "[data-slot=slider-track]",
+        "anchor": {
+          "x": 0.08,
+          "y": 0.5
+        }
+      },
+      "seconds": 0.5
+    },
+    {
+      "do": "drag",
+      "target": {
+        "selector": "[data-slot=slider-thumb]",
+        "nth": 1
+      },
+      "to": {
+        "selector": "[data-slot=slider-track]",
+        "anchor": {
+          "x": 0.92,
+          "y": 0.5
+        }
+      },
+      "seconds": 0.7
+    },
+    {
+      "do": "theme",
+      "to": "dark",
+      "seconds": 0.4
+    },
+    {
+      "do": "drag",
+      "target": {
+        "selector": "[data-slot=slider-thumb]",
+        "nth": 0
+      },
+      "to": {
+        "selector": "[data-slot=slider-track]",
+        "anchor": {
+          "x": 0.45,
+          "y": 0.5
+        }
+      },
+      "seconds": 0.5
+    },
+    {
+      "do": "drag",
+      "target": {
+        "selector": "[data-slot=slider-thumb]",
+        "nth": 1
+      },
+      "to": {
+        "selector": "[data-slot=slider-track]",
+        "anchor": {
+          "x": 0.6,
+          "y": 0.5
+        }
+      },
+      "seconds": 1
+    }
+  ]
+}

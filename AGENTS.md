@@ -38,6 +38,7 @@ Scripts live in the root `package.json`; the demos' live in `demos/package.json`
 | `packages/editor-native` | The Expo module the native `editor` draws with                                        |
 | `packages/tests`         | CLI end-to-end tests against real templates                                           |
 | `skills/fabricator`      | Agent skill for projects that use the library                                         |
+| `skills/showcase`        | Internal agent skill: motion films of components, recorded in headless Chrome         |
 | `tmp/`                   | Personal experiments, gitignored, outside the product                                 |
 
 ## Vocabulary

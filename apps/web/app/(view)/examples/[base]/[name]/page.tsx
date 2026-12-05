@@ -6,6 +6,9 @@ import { ExamplesIndex } from "@/examples/__index__"
 import { siteConfig } from "@/lib/config"
 import { absoluteUrl } from "@/lib/utils"
 
+import { InvalidStageWidthError, parseStage } from "./stage"
+import { StageThemeKey } from "./stage-theme-key"
+
 export const dynamicParams = true
 export const revalidate = 3600
 
@@ -55,10 +58,21 @@ export async function generateMetadata({
   }
 }
 
+function readStage(value: string | string[] | undefined) {
+  try {
+    return parseStage(value)
+  } catch (error) {
+    if (error instanceof InvalidStageWidthError) return notFound()
+    throw error
+  }
+}
+
 export default async function ExamplePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ base: string; name: string }>
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
   const { base, name } = await params
   const example = getExample(base, name)
@@ -68,6 +82,18 @@ export default async function ExamplePage({
   }
 
   const { Component } = example
+  const stage = readStage((await searchParams).stage)
 
-  return <Component />
+  if (!stage) {
+    return <Component />
+  }
+
+  return (
+    <main className="flex min-h-svh items-center justify-center p-8">
+      <StageThemeKey />
+      <div className="max-w-full" style={{ width: stage.width }}>
+        <Component />
+      </div>
+    </main>
+  )
 }
