@@ -1,9 +1,18 @@
 ---
 title: Unreleased
 description: The agent skill and the design guide catch layout shift.
+updated:
+  - app-shell
+  - sidebar
 ---
 
 Changes merged since the last release.
+
+## Components
+
+**App Shell cards follow the window's corner.** In a macOS window, the main card and the side panels of the inset layout now take their corners from the window's: its radius minus the 8px gap, so they sit concentric with it. With the Squircle shape the cards used to be rounder than the window around them. A fullscreen window, and a shell without the `window` prop, keeps the shape's panel corner.
+
+**Sidebar actions draw a smaller icon.** The icon in a row action (`SidebarMenuAction`) and a group header action (`SidebarGroupAction`) drops from 16px to the 14px step, the size of a trailing chevron, so a plus or a menu button reads as secondary to the row's 18px leading icon. App Nav's actions follow. On React Native too.
 
 ## CLI
 
