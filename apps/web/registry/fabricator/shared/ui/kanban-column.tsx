@@ -775,6 +775,16 @@ function KanbanColumnBody<Item>({
   // Cards slide only while one is held. On a drop the list already has the
   // card in place, so the slide ends in the same frame, with nothing to play.
   const isSliding = isDragging || drag?.phase === "cancelling"
+  const isFiltered = !!(board.view.search || board.view.filters)
+  const canAdd = !!onAdd && !hasMore
+  // An empty column offers the add row in place of a message, where the first
+  // card would sit.
+  const isAddFirst =
+    items.length === 0 &&
+    !isLoading &&
+    page?.error === undefined &&
+    !isFiltered &&
+    !target
 
   function renderItem(item: Item, index: number, position?: number) {
     const id = getId(item)
@@ -868,8 +878,10 @@ function KanbanColumnBody<Item>({
             column={column}
             isEmpty={items.length === 0}
             isLoading={isLoading}
+            isFiltered={isFiltered}
             error={page?.error}
             hasRoom={!!target}
+            isAddShown={isAdding === "end" || canAdd}
           />
           {hasMore && paging === "scroll" && (
             <KanbanMoreSentinel
@@ -893,10 +905,10 @@ function KanbanColumnBody<Item>({
               onClose={onComposingClose}
             />
           ) : (
-            onAdd &&
-            !hasMore && (
+            canAdd && (
               <Button
                 variant="ghost"
+                data-first={isAddFirst || undefined}
                 className="cn-kanban-add cn-kanban-add-card w-full"
                 onClick={onAdd}
               >
@@ -975,15 +987,19 @@ function KanbanColumnState<Item>({
   column,
   isEmpty,
   isLoading,
+  isFiltered,
   error,
   hasRoom,
+  isAddShown,
 }: {
   board: KanbanController<Item>
   column: KanbanColumnDefinition
   isEmpty: boolean
   isLoading: boolean
+  isFiltered: boolean
   error: unknown
   hasRoom: boolean
+  isAddShown: boolean
 }) {
   if (isLoading)
     return (
@@ -1027,11 +1043,10 @@ function KanbanColumnState<Item>({
       </div>
     )
   if (!isEmpty || hasRoom) return null
+  if (!isFiltered && isAddShown) return null
   return (
     <p data-slot="kanban-column-empty" className="cn-kanban-column-message">
-      {board.view.search || board.view.filters
-        ? "No matching cards"
-        : "No cards yet"}
+      {isFiltered ? "No matching cards" : "No cards yet"}
     </p>
   )
 }
