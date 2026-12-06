@@ -35,10 +35,13 @@ const folderDotPositions = new Map([
   ["folder-open", { x: 13.65, y: 15.5 }],
 ])
 
+type StateSlot = { x: number; y: number; span: number }
+
 type StateFamily = {
   name: string
   suffixes: readonly string[]
-  mark: { x: number; y: number; span: number }
+  mark: StateSlot
+  markOverrides?: Readonly<Record<string, StateSlot & { path?: string }>>
   body?: readonly string[]
 }
 
@@ -113,6 +116,15 @@ const families: readonly StateFamily[] = [
       "x",
     ],
     mark: { x: 12, y: 10.7, span: 7.25 },
+    markOverrides: {
+      key: {
+        x: 12.1,
+        y: 9.65,
+        span: 11.7,
+        path: "M10.5 11.6a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0Zm0 0h9.8v2.55m-3.85-2.55v2.25",
+      },
+      play: { x: 12.25, y: 9.65, span: 6.75 },
+    },
   },
   {
     name: "bell",
@@ -213,15 +225,18 @@ export function drawStateGlyph(
     return { node: [...frame, dot], frame: base, base, cutout: [dot] }
   }
 
-  for (const { name: base, suffixes, mark, body } of families) {
+  for (const { name: base, suffixes, mark, markOverrides, body } of families) {
     if (!name.startsWith(`${base}-`)) continue
     const suffix = name.slice(base.length + 1)
     if (!suffixes.includes(suffix)) continue
-    const state = drawStateMark(suffix)
+    const override = markOverrides?.[suffix]
+    const state = override?.path
+      ? drawPaths([override.path])
+      : drawStateMark(suffix)
     const frame = body ? drawPaths(body) : getBase(base)
     if (!state || !frame) return
     return {
-      node: [...frame, ...drawInSlot(state, mark)],
+      node: [...frame, ...drawInSlot(state, override ?? mark)],
       frame: body ? `${base}-state` : base,
       ...(body === undefined && { base }),
     }

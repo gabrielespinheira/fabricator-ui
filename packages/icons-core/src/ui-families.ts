@@ -200,6 +200,20 @@ const sharedFrames = new Map(
 )
 sharedFrames.set(panelFrame, "panel")
 
+export const authoredIconFrames = new Map([
+  ["bot-shield", "bot-user"],
+  ["bot-user", "bot-user"],
+  ["bot-wrench", "bot-user"],
+  ["cpu-play", "cpu-play"],
+  ["cpu-repeat", "cpu-play"],
+  ["reasoning-effort", "reasoning-effort"],
+  ["reasoning-effort-high", "reasoning-effort"],
+  ["reasoning-effort-low", "reasoning-effort"],
+  ["reasoning-effort-medium", "reasoning-effort"],
+  ["tool-call", "tool-call"],
+  ["tool-result", "tool-call"],
+])
+
 export function getSharedFrame(node: IconElement[]) {
   const frame = node[0]
   return frame?.[0] === "path" ? sharedFrames.get(frame[1].d ?? "") : undefined
@@ -211,6 +225,23 @@ const panelDividers = {
   top: "M2.25 9h19.5",
   bottom: "M2.25 15h19.5",
 }
+const panelPattern = /^panel-(left|right|top|bottom)(?:-(open|close|dashed))?$/
+
+export function drawPanelDuotone(name: string) {
+  const side = panelPattern.exec(name)?.[1]
+  if (!side) return
+  const vertical =
+    "M8.75 3.75H6.5C3.78 3.75 2.25 5.28 2.25 8V16C2.25 18.72 3.78 20.25 6.5 20.25H8.75Z"
+  const horizontal =
+    "M2.25 9V8C2.25 5.28 3.78 3.75 6.5 3.75H17.5C20.22 3.75 21.75 5.28 21.75 8V9Z"
+  const face = side === "left" || side === "right" ? vertical : horizontal
+  return drawPaths([
+    side === "right" || side === "bottom"
+      ? svgpath(face).rotate(180, 12, 12).round(3).toString()
+      : face,
+  ])
+}
+
 const panelCenters = {
   left: { x: 15.25, y: 12 },
   right: { x: 8.75, y: 12 },
@@ -231,9 +262,7 @@ const opposite = {
 } as const
 
 function drawPanelGlyph(name: string, drawMark: DrawMark) {
-  const match = /^panel-(left|right|top|bottom)(?:-(open|close|dashed))?$/.exec(
-    name
-  )
+  const match = panelPattern.exec(name)
   const side = match?.[1]
   if (
     side !== "left" &&

@@ -53,6 +53,10 @@ function surfaces(paths: string[]): IconElement[] {
   ])
 }
 
+function drawDateArea(edge: string) {
+  return drawPaths([`M21 10.25${edge}H6.5C4.25 21.5 3 20.25 3 18V10.25Z`])
+}
+
 function drawDisabledCalendar(): CalendarDrawing {
   const top = "M7.9 4.75H17.5C19.75 4.75 21 6 21 8.25V18"
   const bottom = "M3 6.7V18C3 20.25 4.25 21.5 6.5 21.5H17.7"
@@ -64,7 +68,10 @@ function drawDisabledCalendar(): CalendarDrawing {
       node: [...surfaces(faces), ...strokes(marks)],
       cutout: strokes(drawPaths(["M1.5 10.25h5.55m6 0h9.45"])),
     },
-    secondary: drawPaths(faces),
+    secondary: drawPaths([
+      "M13.45 10.25H21V18Z",
+      "M3 10.25H6.62L17.7 21.5H6.5C4.25 21.5 3 20.25 3 18Z",
+    ]),
   }
 }
 
@@ -78,7 +85,9 @@ function drawStackedCalendars(): CalendarDrawing {
       node: [...surfaces([front]), ...strokes(drawPaths([back, pins]))],
       cutout: strokes(drawPaths(["M6 8.75H22.25"])),
     },
-    secondary: drawPaths([front]),
+    secondary: drawPaths([
+      "M7.25 8.75H21V14.6C21 16.3 20.05 17.25 18.35 17.25H9.9C8.2 17.25 7.25 16.3 7.25 14.6Z",
+    ]),
   }
 }
 
@@ -128,7 +137,7 @@ export function drawCalendarGlyph(
         node: [...surfaces([face]), ...strokes([pins])],
         cutout: strokes(drawPaths(["M1.5 10.25H22.5", fold])),
       },
-      secondary: drawPaths([face]),
+      secondary: drawDateArea("v5.5l-5.75 5.75"),
     }
   }
 
@@ -144,7 +153,7 @@ export function drawCalendarGlyph(
         node: [...surfaces([face]), ...strokes([pins, ...mark])],
         cutout: strokes(drawPaths(["M1.5 10.25H22.5"])),
       },
-      secondary: drawPaths([face]),
+      secondary: drawDateArea("v2H15.75c-3.15 0-4.75 1.8-4.75 4.9v4.35"),
     }
   }
 

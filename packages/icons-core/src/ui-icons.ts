@@ -16,7 +16,11 @@ import { renderUiSvg } from "./runtime/ui-svg"
 import { parseSvg } from "./svg"
 import type { IconElement, OutlineIcon } from "./types"
 import { drawCalendarGlyph, type CalendarFrame } from "./ui-calendar-glyphs"
-import { getSharedFrame } from "./ui-families"
+import {
+  authoredIconFrames,
+  drawPanelDuotone,
+  getSharedFrame,
+} from "./ui-families"
 import {
   getContour,
   isInContour,
@@ -299,16 +303,16 @@ type AuthoredDrawing = {
   secondary?: IconElement[]
 }
 
-function readAuthoredDrawing(icon: OutlineIcon): AuthoredDrawing | undefined {
+function readAuthoredDrawing(
+  icon: OutlineIcon,
+  secondary: IconElement[] | undefined
+): AuthoredDrawing | undefined {
   const outline =
     readDrawing(icon.name, "outline")?.node ??
     (icon.strokeWidth === UI_STROKE_WIDTH ? icon.node : undefined)
   if (!outline) return
 
   const fill = readDrawing(icon.name, "fill")?.node
-  const secondary = readDrawing(icon.name, "duotone")?.groups.find(
-    ({ attributes }) => attributes.id === "secondary"
-  )?.node
   const fit = fitUiGrid(icon, [
     ...outline,
     ...(fill ?? []),
@@ -325,9 +329,21 @@ function readAuthoredDrawing(icon: OutlineIcon): AuthoredDrawing | undefined {
 export function loadUiIcons(icons = loadOutlineIcons()): UiIcon[] {
   const calendarFrame = readCalendarFrame()
   const authored = new Map<string, AuthoredDrawing>()
+  const secondaryOverrides = new Map<string, IconElement[]>()
   for (const icon of icons) {
     if (icon.name === "calendar") continue
-    const drawing = readAuthoredDrawing(icon)
+    const duotone = readDrawing(icon.name, "duotone")
+    const secondary = duotone?.groups.find(
+      ({ attributes }) => attributes.id === "secondary"
+    )?.node
+    // A paint-only source already uses the resolved Outline's grid.
+    if (duotone?.node.length === 0 && secondary) {
+      secondaryOverrides.set(icon.name, secondary)
+    }
+    const drawing = readAuthoredDrawing(
+      icon,
+      duotone?.node.length ? secondary : undefined
+    )
     if (drawing) authored.set(icon.name, drawing)
   }
   const duotoneSources = new Map(
@@ -391,14 +407,16 @@ export function loadUiIcons(icons = loadOutlineIcons()): UiIcon[] {
     const authoredFill = drawing?.fill ?? (family?.cutout && baseDrawing?.fill)
     const legacySecondary = duotoneSources.get(icon.name)?.secondary
     const tonalFace =
+      secondaryOverrides.get(icon.name) ??
       drawing?.secondary ??
       baseDrawing?.secondary ??
+      drawPanelDuotone(icon.name) ??
       (legacySecondary
         ? fitUiGrid(icon, icon.node)(legacySecondary)
         : secondary)
 
     return {
-      frame,
+      frame: frame ?? authoredIconFrames.get(icon.name),
       icon: {
         ...icon,
         node,

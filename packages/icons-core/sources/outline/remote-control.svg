@@ -1,0 +1,18 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M9.8 2.75H14.2C16.472 2.75 17.75 4.028 17.75 6.3V17.7C17.75 19.972 16.472 21.25 14.2 21.25H9.8C7.528 21.25 6.25 19.972 6.25 17.7V6.3C6.25 4.028 7.528 2.75 9.8 2.75Z" />
+  <path d="M9.1 8.25h5.8" />
+  <circle cx="9.5" cy="12.4" r="0.26" fill="currentColor" />
+  <circle cx="14.5" cy="12.4" r="0.26" fill="currentColor" />
+  <circle cx="9.5" cy="16.1" r="0.26" fill="currentColor" />
+  <circle cx="14.5" cy="16.1" r="0.26" fill="currentColor" />
+</svg>

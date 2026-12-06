@@ -7,7 +7,7 @@
 | Path                            | What                                                              | Edited by                   |
 | ------------------------------- | ----------------------------------------------------------------- | --------------------------- |
 | `sources/lucide/`               | Frozen import of drawings, metadata and notices                   | Read-only reference         |
-| `sources/categories.json`       | Catalog category names and labels                                 | you                         |
+| `sources/categories.json`       | Category labels and added memberships for frozen imports          | you                         |
 | `sources/outline/`              | Custom icons, Fabricator's own: `<name>.svg` + `<name>.json`      | you                         |
 | `sources/brands/allowlist.json` | Which brand marks ship, where each comes from, held marks and why | you                         |
 | `sources/brands/*.svg, *.json`  | Imported marks                                                    | `bun run icons:brands` only |
@@ -33,6 +33,8 @@ Fabricator's own icons form the Custom category. Every icon in `sources/outline/
 3. Add `sources/outline/<name>.svg` and `<name>.json` with `tags`, `categories` and any aliases. Use category names from `sources/categories.json`. The generator adds Custom and derives Fill, Duotone and Animated from the new entry.
 4. Run `bun run icons:check` and `bun run icons:sheet <name>`. Review the drawing at 14, 16 and 18 px in both themes and attach the sheet to the PR.
 
+For a frozen import, add its canonical name to the category's `importedIcons` list in `sources/categories.json`. Its source metadata and previous categories are preserved.
+
 ## Adding a brand mark
 
 1. Add an entry to `sources/brands/allowlist.json`: `name` (kebab-case), `title`, `group`, `tags`, `aliases`, and `mono` (and `art` for multi-colour marks) pointing at Simple Icons, Iconify's `logos` set, or official brand assets.
@@ -51,6 +53,8 @@ Marks are never redrawn: the only change allowed is the uniform scale.
 Use the shared shapes in `src/ui-glyphs.ts`, `src/ui-common-glyphs.ts`, `src/ui-families.ts`, and `src/ui-state-glyphs.ts` when a drawing belongs to a family. Keep its frame and place the state mark in the space reserved for it. Calendar state drawings use `src/ui-calendar-glyphs.ts` and the body, corner, divider and pins from `sources/rounded/calendar-outline.svg`. In `src/ui-grid.ts`, most illustrations fit a 20.5-unit silhouette, panels use 20 units, and compact controls and punctuation reserve more breathing room. The fitting step preserves the aspect ratio and applies one mapping to the authored Outline, Fill, and Duotone.
 
 Use `sources/rounded/<name>-outline.svg`, `<name>-fill.svg`, and `<name>-duotone.svg` for individual drawings. Fill uses enclosed faces and transparent cutouts, or heavier strokes for open glyphs. Duotone uses the Outline drawing and a group named `secondary` with 20% weight. Review the artwork in light and dark at 14, 16 and 18 px, then check the curves and cutouts at 24 and 48 px. The 3-unit preview stroke must fit the canvas.
+
+A Duotone source can contain just the `secondary` group when the resolved Outline already has the right stroke geometry. Draw these closed faces on the resolved Outline's 24 × 24 grid. Trace the visible surface, including faces made from separate strokes, and preserve openings with a compound path or separate faces.
 
 Circle and square letters generally align by the centre of the painted stroke, with small shifts that preserve space inside the frame. C aligns by its outer bounds to keep its horizontal extents symmetric. Fill cuts the same lettering out of the solid frame.
 

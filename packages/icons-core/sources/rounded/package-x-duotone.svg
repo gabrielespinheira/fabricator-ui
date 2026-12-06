@@ -1,0 +1,15 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g id="secondary" fill="currentColor" fill-opacity="0.2" stroke="none">
+    <path d="M20.672 6.873l-4.318 2.479-9.223-5.277 3.588-2.05c0.634-0.366 1.416-0.366 2.05 0l7.176 4.1c0.312 0.18 0.566 0.436 0.742 0.736z" />
+  </g>
+</svg>

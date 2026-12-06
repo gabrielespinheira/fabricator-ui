@@ -39,6 +39,29 @@ describe("Fabricator UI drawings", () => {
     }
   })
 
+  it.each(weights)(
+    "keeps effort levels distinct and aligned in %s",
+    (weight) => {
+      const levels = [
+        "reasoning-effort",
+        "reasoning-effort-low",
+        "reasoning-effort-medium",
+        "reasoning-effort-high",
+      ]
+      const data = levels.map((level) => {
+        const icon = icons.find(({ name }) => name === level)
+        if (!icon) throw new Error(`Missing ${level}`)
+        return getUiIconData(icon, weight)
+      })
+      expect(new Set(data.map(({ opticalScale }) => opticalScale)).size).toBe(1)
+      const areas = data.map(
+        (drawing) => measureIconFootprint(renderUiSvg(drawing)).area
+      )
+      expect(areas).toEqual([...areas].sort((a, b) => a - b))
+      expect(new Set(areas).size).toBe(levels.length)
+    }
+  )
+
   it("inherits the SVG stroke width for every drawing and cutout", () => {
     const overrides = icons.flatMap((icon) =>
       weights
@@ -56,6 +79,39 @@ describe("Fabricator UI drawings", () => {
     )
     expect(overrides.slice(0, 5)).toEqual([])
   })
+
+  it("keeps the head and viewport aligned across badged bots", () => {
+    const bots = ["bot-wrench", "bot-user", "bot-shield"].map((name) => {
+      const bot = icons.find((icon) => icon.name === name)
+      if (!bot) throw new Error(`Missing ${name}`)
+      return bot
+    })
+    const heads = bots.map(({ node }) => node[0])
+    expect(heads.every((head) => head?.[0] === "rect")).toBe(true)
+    expect(new Set(heads.map((head) => JSON.stringify(head))).size).toBe(1)
+    for (const bot of bots) {
+      expect(bot.duotone.secondary).toEqual(bot.node.slice(0, 1))
+      expect(bot.fill.cutout).toHaveLength(2)
+    }
+    const scales = bots.flatMap((bot) =>
+      weights.map((weight) => getUiIconData(bot, weight).opticalScale)
+    )
+    expect(new Set(scales).size).toBe(1)
+  })
+
+  it.each([
+    ["cpu-play", 2, 12, 12],
+    ["message-square-wrench", 1, 12, 10.465],
+  ] as const)(
+    "centres the mark within the %s panel",
+    (name, markIndex, centerX, centerY) => {
+      const icon = icons.find((drawing) => drawing.name === name)
+      if (!icon) throw new Error(`Missing ${name}`)
+      const { minX, minY, maxX, maxY } = getBounds(icon.node.slice(markIndex))
+      expect((minX + maxX) / 2).toBeCloseTo(centerX, 2)
+      expect((minY + maxY) / 2).toBeCloseTo(centerY, 2)
+    }
+  )
 
   it.each([UI_STROKE_WIDTH, 1, 3])(
     "renders open Fill artwork with the Outline stroke at width %s",
@@ -218,6 +274,38 @@ describe("Fabricator UI drawings", () => {
       )
     }
   })
+
+  it.each([
+    ["door-closed", [12, 12], [3, 12]],
+    ["door-closed-locked", [10, 9], [18, 14.8]],
+    ["door-open", [15, 13], [7, 13]],
+    ["headphones", [4.5, 17.5], [12, 15]],
+    ["bed-single", [12, 14], [12, 20.5]],
+    ["mail-check", [6, 15], [19, 16]],
+    ["mail-search", [7, 14], [17.25, 15.9]],
+    ["castle", [7, 16], [12, 18.5]],
+    ["airplay", [12, 8], [12, 18.5]],
+    ["calendar-x-2", [7, 15.5], [12, 7.25]],
+    ["calendar-clock", [7, 15.5], [17.25, 16]],
+    ["panel-left", [5.5, 12], [15, 12]],
+    ["lock", [12, 16], [12, 7.5]],
+  ] as const)(
+    "tints the %s surface and leaves its opening clear",
+    (name, surface, opening) => {
+      const icon = icons.find((candidate) => candidate.name === name)
+      if (!icon) throw new Error(`Missing ${name}`)
+      const size = 96
+      const data = getUiIconData(icon, "duotone")
+      const { pixels } = new Resvg(
+        renderUiSvg({ ...data, opticalScale: 1, node: [] }, { size }),
+        { font: { loadSystemFonts: false } }
+      ).render()
+      const alphaAt = ([x, y]: readonly [number, number]) =>
+        pixels[(Math.floor(y * 4) * size + Math.floor(x * 4)) * 4 + 3]
+      expect(alphaAt(surface)).toBe(51)
+      expect(alphaAt(opening)).toBe(0)
+    }
+  )
 
   it("keeps Fill linework and cutouts at the Outline scale", () => {
     for (const icon of icons) {
