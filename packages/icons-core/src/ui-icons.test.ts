@@ -232,6 +232,45 @@ describe("Fabricator UI drawings", () => {
     }
   })
 
+  it.each(["circle", "square"])(
+    "connects both bowls of the %s B to its stem",
+    (frame) => {
+      const name = `${frame}-letter-b`
+      const icon = icons.find((icon) => icon.name === name)
+      if (!icon) throw new Error(`Missing ${name}`)
+      const node = icon.node.slice(1)
+      const { minX, minY, maxY } = getBounds(node)
+      const { pixels, width } = new Resvg(
+        renderUiSvg({ name, node }, { size: 96 }),
+        {
+          font: { loadSystemFonts: false },
+        }
+      ).render()
+
+      const pixelsPerUnit = width / 24
+      const column = Math.floor(((minX + 12) / 2) * pixelsPerUnit)
+      for (const y of [minY, maxY]) {
+        const row = Math.floor(y * pixelsPerUnit)
+        expect(
+          pixels.readUInt8((row * width + column) * 4 + 3)
+        ).toBeGreaterThan(128)
+      }
+    }
+  )
+
+  it.each(["circle", "square"])(
+    "centres the C's bounds in its %s frame",
+    (frame) => {
+      const name = `${frame}-letter-c`
+      const icon = icons.find((icon) => icon.name === name)
+      if (!icon) throw new Error(`Missing ${name}`)
+      const { minX, minY, maxX, maxY } = getBounds(icon.node.slice(1))
+
+      expect((minX + maxX) / 2).toBeCloseTo(12, 2)
+      expect((minY + maxY) / 2).toBeCloseTo(12, 2)
+    }
+  )
+
   it("optically centres the circle and square letters and uses the same glyph in Fill", () => {
     const letters = icons.filter(({ name }) =>
       /^(circle|square)-letter-[a-z]$/.test(name)
@@ -286,6 +325,56 @@ describe("Fabricator UI drawings", () => {
       expect(new Set(scales).size, names.join(", ")).toBe(1)
     }
   })
+
+  it.each([
+    "forward-10-seconds",
+    "replay-10-seconds",
+    "layers-bring-forward",
+    "layers-send-backward",
+    "mail-cog",
+    "mail-lock",
+    "mail-star",
+    "rotation-lock",
+  ])("keeps the %s modifier clear at the heaviest stroke", (name) => {
+    const icon = icons.find((drawing) => drawing.name === name)
+    if (!icon) throw new Error(`Missing ${name}`)
+
+    const data = getUiIconData(icon)
+    const paint = (node: typeof data.node) =>
+      new Resvg(renderUiSvg({ ...data, node }, { size: 96, strokeWidth: 3 }), {
+        font: { loadSystemFonts: false },
+      }).render().pixels
+    const frame = paint(data.node.slice(0, 2))
+    const modifier = paint(data.node.slice(2))
+    expect(
+      modifier.some(
+        (alpha, index) =>
+          index % 4 === 3 && alpha > 64 && (frame[index] ?? 0) > 64
+      )
+    ).toBe(false)
+  })
+
+  it.each(["monitor-key", "monitor-play"])(
+    "centres the %s modifier inside the shared monitor screen",
+    (name) => {
+      const monitor = icons.find((icon) => icon.name === "monitor")
+      const variant = icons.find((icon) => icon.name === name)
+      if (!monitor || !variant) throw new Error(`Missing monitor or ${name}`)
+
+      expect(variant.node.slice(0, monitor.node.length)).toEqual(monitor.node)
+      const screen = getBounds(monitor.node.slice(0, 1))
+      const mark = getBounds(variant.node.slice(monitor.node.length))
+      const top = mark.minY - screen.minY
+      const bottom = screen.maxY - mark.maxY
+      expect(Math.abs(top - bottom)).toBeLessThan(0.15)
+      expect(Math.min(top, bottom)).toBeGreaterThan(3.4)
+      if (name === "monitor-key") {
+        expect(mark.maxX - mark.minX).toBeGreaterThan(
+          (mark.maxY - mark.minY) * 1.8
+        )
+      }
+    }
+  )
 
   it.each(["monitor-dot", "bell-dot"])(
     "keeps the %s status badge separate in the top-right corner",
