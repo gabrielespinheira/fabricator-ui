@@ -26,16 +26,19 @@ next patch release.
 | Anthropic | `anthropic` | Simple Icons 16.36.0 (https://www.anthropic.com) | CC0-1.0 |  |
 | Apple | `apple` | Simple Icons 16.36.0 (https://www.apple.com) | CC0-1.0 |  |
 | Asana | `asana` | Simple Icons 16.36.0 (https://asana.com/brand) | CC0-1.0 | [guidelines](https://asana.com/brand) |
+| AssemblyAI | `assemblyai` | https://www.assemblyai.com/_aai/images/logos/assemblyai-logo-full-secondary.svg; art: https://www.assemblyai.com/_aai/images/logos/assemblyai-logo-full-secondary.svg (The brand's terms) | The brand's terms | [guidelines](https://www.assemblyai.com/legal/terms-of-service) |
 | Astro | `astro` | Simple Icons 16.36.0 (https://astro.build/press); art: gilbarbara/logos via @iconify-json/logos 1.2.18 (CC0-1.0) | CC0-1.0 |  |
 | Auth0 | `auth0` | Simple Icons 16.38.1 (https://auth0.com) | CC0-1.0 |  |
 | Base UI | `base-ui` | Simple Icons 16.36.0 (https://base-ui.com) | CC0-1.0 |  |
 | Basecamp | `basecamp` | Simple Icons 16.38.1 (https://basecamp.com/about/press) | CC0-1.0 |  |
+| Baseten | `baseten` | gilbarbara/logos via @iconify-json/logos 1.2.21; art: gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0) | CC0-1.0 | [guidelines](https://www.baseten.co/brand/) |
 | Behance | `behance` | Simple Icons 16.36.0 (https://www.behance.net) | CC0-1.0 |  |
 | Better Auth | `better-auth` | Simple Icons 16.36.0 (https://github.com/better-auth/better-auth/blob/fd62eba1d0ec71b3abb17ece92a4aae0c3c85270/docs/public/branding/better-auth-logo-light.svg) | CC0-1.0 |  |
 | Better Stack | `better-stack` | Simple Icons 16.38.1 (https://betterstack.com) | CC0-1.0 |  |
 | Biome | `biome` | Simple Icons 16.36.0 (https://github.com/biomejs/resources/blob/551f36498dfe34b24bc7755fcdd0fa501b757cf4/svg/icon-light-mono.svg) | CC0-1.0 |  |
 | Bitbucket | `bitbucket` | Simple Icons 16.36.0 (https://atlassian.design/resources/logo-library) | CC0-1.0 | [guidelines](https://atlassian.design/foundations/logos) |
 | Bitwarden | `bitwarden` | Simple Icons 16.38.1 (https://bitwarden.com/brand) | CC0-1.0 | [guidelines](https://bitwarden.com/brand) |
+| Black Forest Labs | `black-forest-labs` | https://bfl.ai/brand/symbol-black.svg | The brand's terms | [guidelines](https://bfl.ai/brand) |
 | Bluesky | `bluesky` | Simple Icons 16.36.0 (https://bsky.social/about/blog/press-faq) | CC0-1.0 | [guidelines](https://bsky.social/about/blog/press-faq) |
 | Booking.com | `booking-com` | Simple Icons 16.36.0 (https://www.bookingholdings.com/media-room); art: Simple Icons 16.36.0 (https://www.bookingholdings.com/media-room), over a white square (CC0-1.0) | CC0-1.0 | [guidelines](https://www.bookingholdings.com/media-room) |
 | Brevo | `brevo` | Simple Icons 16.38.1 (https://www.brevo.com) | CC0-1.0 |  |
@@ -127,6 +130,7 @@ next patch release.
 | LinkedIn | `linkedin` | gilbarbara/logos via @iconify-json/logos 1.2.18; art: gilbarbara/logos via @iconify-json/logos 1.2.18 (CC0-1.0) | CC0-1.0 |  |
 | Linktree | `linktree` | Simple Icons 16.36.0 (https://linktr.ee) | CC0-1.0 |  |
 | Linux | `linux` | Simple Icons 16.36.0 (https://www.linuxfoundation.org/the-linux-mark/) | CC0-1.0 |  |
+| Liquid AI | `liquid-ai` | https://www.liquid.ai/logos/liquid-ai-black.svg | The brand's terms | [guidelines](https://www.liquid.ai/terms-conditions) |
 | Loom | `loom` | Simple Icons 16.36.0 (https://www.loom.com/press) | CC0-1.0 |  |
 | MailChimp | `mailchimp` | Simple Icons 16.36.0 (https://mailchimp.com/about/brand-assets) | CC0-1.0 | [guidelines](https://mailchimp.com/about/brand-assets) |
 | Mailgun | `mailgun` | Simple Icons 16.38.1 (https://mailgun.com) | CC0-1.0 |  |
@@ -139,9 +143,11 @@ next patch release.
 | Miro | `miro` | Simple Icons 16.36.0 (https://miro.com); art: gilbarbara/logos via @iconify-json/logos 1.2.18 (CC0-1.0) | CC0-1.0 |  |
 | Mistral AI | `mistral-ai` | Simple Icons 16.38.1 (https://chat.mistral.ai); art: gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0) | CC0-1.0 |  |
 | Mixpanel | `mixpanel` | Simple Icons 16.36.0 (https://mixpanel.com) | CC0-1.0 | [guidelines](https://brand.mixpanel.com) |
+| Modal | `modal-labs` | https://modal-cdn.com/brand/modal-brand-kit.zip; art: https://modal-cdn.com/brand/modal-brand-kit.zip (The brand's terms) | The brand's terms | [guidelines](https://modal.com/brand) |
 | Model Context Protocol | `model-context-protocol` | Simple Icons 16.36.0 (https://github.com/modelcontextprotocol/docs/blob/573dc60c2e7aab2605b29d0bf27194aa7b02e4fb/logo/light.svg) | CC0-1.0 |  |
 | monday.com | `monday-com` | gilbarbara/logos via @iconify-json/logos 1.2.21; art: gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0) | CC0-1.0 | [guidelines](https://monday.com/newsroom/press-kit/logos) |
 | MongoDB | `mongodb` | Simple Icons 16.36.0 (https://www.mongodb.com/pressroom) | CC0-1.0 |  |
+| Moonshot AI | `moonshot-ai` | Simple Icons 16.38.1 (https://www.moonshot.cn) | CC0-1.0 |  |
 | Motion | `motion` | https://motion.dev/; art: https://motion.dev/ (The brand's terms) | The brand's terms | [guidelines](https://github.com/motiondivision/motion) |
 | n8n | `n8n` | Simple Icons 16.38.1 (https://guidelines.n8n.design/logo) | CC0-1.0 | [guidelines](https://guidelines.n8n.design/logo) |
 | Neon | `neon` | Simple Icons 16.38.1 (https://neon.com/brand); art: gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0) | CC0-1.0 | [guidelines](https://neon.com/brand) |
@@ -220,6 +226,7 @@ next patch release.
 | Three.js | `three-js` | Simple Icons 16.36.0 (https://github.com/mrdoob/three.js/blob/a567b810cfcb7f6a03e4faea99f03c53081da477/files/icon.svg) | CC0-1.0 |  |
 | TikTok | `tiktok` | Simple Icons 16.36.0 (https://tiktok.com); art: gilbarbara/logos via @iconify-json/logos 1.2.18 (CC0-1.0) | CC0-1.0 |  |
 | Todoist | `todoist` | Simple Icons 16.38.1 (https://doist.com/press); art: gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0) | CC0-1.0 |  |
+| Together AI | `together-ai` | https://cdn.prod.website-files.com/69654e88dce9154b5f1206dd/69a6dad66e8b98c718262888_together-ai-logo-suite.zip; art: https://cdn.prod.website-files.com/69654e88dce9154b5f1206dd/69a6dad66e8b98c718262888_together-ai-logo-suite.zip (The brand's terms) | The brand's terms | [guidelines](https://www.together.ai/brand) |
 | Trello | `trello` | Simple Icons 16.36.0 (https://atlassian.design/resources/logo-library) | CC0-1.0 | [guidelines](https://atlassian.design/foundations/logos) |
 | Turborepo | `turborepo` | Simple Icons 16.36.0 (https://vercel.com/geist/brands) | CC0-1.0 | [guidelines](https://vercel.com/geist/brands) |
 | Twitch | `twitch` | Simple Icons 16.36.0 (https://brand.twitch.tv) | CC0-1.0 | [guidelines](https://brand.twitch.tv) |
@@ -287,10 +294,18 @@ colour modes, or a confirmed source. The reason is listed for each mark.
 | BigCommerce | BigCommerce requires consent to alter its logo, including colour, beyond the licensed partner variants (https://partners.bigcommerce.com/English/bc_trademark_usage.aspx). |
 | Box | Box's third-party guidelines require a licence for logo use (https://www.box.com/legal/trademark). |
 | Canva | A current, reusable pair of Canva marks in both colour modes needs confirmation (https://www.canva.com/newsroom/news/). |
+| Cartesia | Cartesia's terms require written permission to reproduce logos displayed through its services (https://www.cartesia.ai/legal/terms). |
+| Cerebras | Cerebras requires express written permission to distribute or reproduce site content, including its logos (https://www.cerebras.ai/terms-of-service). |
 | ClickUp | ClickUp prohibits copying or using its logo without prior written permission and bars modifications (https://clickup.com/brand/trademark-guidelines). |
+| Cohere | Cohere requires express written consent for use of the logos appearing in its products (https://cohere.com/terms-of-use). |
 | Confluence | Atlassian requires official unmodified logos and approval for uses outside those in its policy (https://www.atlassian.com/legal/trademark). |
+| Deepgram | Deepgram's terms forbid copying or distributing its intellectual property outside expressly permitted uses (https://deepgram.com/terms). |
+| DeepInfra | DeepInfra requires express written authorization for its logos and restricts redistribution of its assets (https://deepinfra.com/terms). |
 | DigitalOcean | DigitalOcean requires permission for logo use beyond its guidelines and limits colour variants to its supplied files (https://www.digitalocean.com/legal/trademark-usage-guidelines). |
 | Docusign | Docusign directs third-party logo use through its brand asset terms and licensing process (https://www.docusign.com/ip). |
+| fal | fal requires prior written permission to copy or use its logos (https://fal.ai/legal/terms-of-service). |
+| Fireworks AI | Fireworks AI's terms prohibit copying or distributing its logos outside the uses expressly permitted (https://fireworks.ai/terms-of-service). |
+| Fish Audio | Fish Audio requires written permission to redistribute website content, including its brand assets (https://fish.audio/terms/). |
 | Flutter | Google's Flutter mark licence is non-transferable and subject to the supplied variants (https://docs.flutter.dev/tos). |
 | Freshdesk | Freshworks limits logo use to its stated permissions; verify permission and an official monochrome product asset (https://developers.freshworks.com/terms-of-use/). |
 | Google Chat | Google requires approval for product icon use outside its stated exceptions (https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/). |
@@ -304,11 +319,14 @@ colour modes, or a confirmed source. The reason is listed for each mark.
 | Grafana | Grafana Labs requires permission for logo use beyond its trademark policy and prohibits changing logo colours (https://grafana.com/trademark-policy/). |
 | Groq | Groq requires a licence to use its logos in UI (https://groq.com/trademark-policy). |
 | GSAP | GSAP is a Webflow trademark, and Webflow's policy allows text references only and forbids changing its logos' colour (https://webflow.com/legal/trademark-usage-policy). |
+| Inception | Inception requires prior written permission to redistribute its site content (https://www.inceptionlabs.ai/docs/terms-of-use). |
 | Intercom | Intercom confines third-party logo use to its stated permitted uses or a written agreement (https://www.intercom.com/legal/trademark-usage). |
 | Java | Oracle restricts use of the Java coffee-cup logo to licensed or authorized uses (https://www.oracle.com/a/ocom/docs/java-licensing-logo-guidelines-1908204.pdf). |
 | Jira | Atlassian requires official unmodified logos and approval for uses outside those in its policy (https://www.atlassian.com/legal/trademark). |
+| Kimi | Moonshot AI licenses Kimi’s brand assets for editorial, media and non-commercial promotion and prohibits recolouring or altering the logo (https://www.kimi.ai/policies/logo-usage-terms). |
 | Klaviyo | The available newsroom artwork does not provide a verified standalone vector mark for both modes (https://www.klaviyo.com/newsroom). |
 | Lovable | Lovable's supplied partner assets carry a non-sublicensable licence; the available full-colour logo also requires SVG features the importer cannot preserve (https://lovable.dev/solution-partner-program-terms). |
+| Luma AI | Luma’s API terms restrict use of its marks to specified attribution or written consent (https://lumalabs.ai/legal/api-terms-of-use). |
 | Mastercard | Mastercard defines specific checkout and acceptance artwork and colour rules; confirm library redistribution before including both modes (https://www.mastercard.com/brandcenter/us/en/brand-requirements/mastercard.html). |
 | Microsoft | Microsoft licenses its logos to third parties only by formal agreement (https://learn.microsoft.com/en-us/windows/apps/publish/partner-center/trademark-and-copyright-protection). |
 | Microsoft 365 | Microsoft requires a licence for its product logos and app icons (https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks). |
@@ -323,8 +341,12 @@ colour modes, or a confirmed source. The reason is listed for each mark.
 | Microsoft SQL Server | Microsoft requires a licence for its product logos and app icons (https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks). |
 | Microsoft Teams | Microsoft requires a licence for its product logos and app icons (https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks). |
 | Microsoft Word | Microsoft requires a licence for its product logos and app icons (https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks). |
+| Midjourney | Midjourney’s trademark policy places specific limits on the logo's use, including use in searchable fields without written consent (https://docs.midjourney.com/hc/en-us/articles/32084281102349-Midjourney-Trademark-Policy). |
+| MiniMax | MiniMax requires written approval for use of its trademarks and logos (https://design.minimax.io/protocol/terms-of-service). |
 | Mux | Mux limits use of its trademarks to expressly permitted uses (https://www.mux.com/terms). |
 | MySQL | Oracle limits the MySQL logo to MySQL representatives and companies with a written agreement (https://www.mysql.com/about/legal/logos.html). |
+| Nebius | Nebius limits use of its assets to specified contexts and prohibits altering the supplied colour or artwork (https://nebius.com/brand-assets/trademark-usage-guidelines). |
+| Novita AI | Novita AI requires prior written permission to distribute or license its marks for commercial use (https://novita.ai/legal/terms-of-service). |
 | NVIDIA | NVIDIA requires express written authorization for its logo assets (https://www.nvidia.com/en-us/about-nvidia/legal-info/logo-brand-usage/). |
 | Okta | Okta limits reuse of supplied brand content to its press and brand asset terms (https://www.okta.com/legal/terms-of-use-for-okta-content/). |
 | Oracle | Oracle requires authorization to use its logos (https://www.oracle.com/legal/logos/). |
@@ -336,14 +358,18 @@ colour modes, or a confirmed source. The reason is listed for each mark.
 | Postmark | The official full-colour stamp is available, but a verified one-colour version is still needed (https://postmarkapp.com/terms-of-service). |
 | Python | The PSF requires permission for logos in other colours and publishes no one-colour logo (https://www.python.org/psf/trademarks/). Its policy says such requests are likely to be approved. |
 | QuickBooks | Intuit requires a written licence for use of its marks outside the stated exceptions (https://www.intuit.com/legal/trademark/). |
+| Recraft | Recraft requires prior written consent to use the logos displayed on its website (https://www.recraft.ai/legal/terms). |
 | Redis | Redis's trademark policy limits use to specified contexts; the old stack artwork also differs from the current logomark (https://redis.io/legal/trademark-policy/). |
+| Runway | Runway supplies logo artwork for API attribution and restricts redistribution outside the uses in its terms (https://runway.com/terms-of-use). |
 | Salesforce | Salesforce restricts logo use to its published exceptions or a separate licence (https://www.salesforce.com/company/legal/intellectual-property/). |
+| SambaNova | SambaNova specifically requires written permission to reproduce or distribute its logos (https://sambanova.ai/terms-and-conditions). |
 | SAP | SAP requires specific written permission for use of its logos (https://www.sap.com/about/legal/trademark.html). |
 | Segment | Twilio limits logo use to its stated exceptions and otherwise requires written permission (https://www.twilio.com/en-us/legal/trademark). |
 | SendGrid | Twilio limits logo use to its stated exceptions and otherwise requires written permission (https://www.twilio.com/en-us/legal/trademark). |
 | ServiceNow | ServiceNow requires permission to reproduce its brand features (https://www.servicenow.com/logousage.html). |
 | Slack | Slack's brand terms forbid distributing its logo files (https://slack.com/terms-of-service/slack-brand). |
 | Smartsheet | Smartsheet requires prior written consent to use its trade names and marks outside permitted uses (https://www.smartsheet.com/legal/site-terms). |
+| Stability AI | Stability AI requires prior written permission for use of its logos (https://stability.ai/terms-of-service). |
 | Terraform | HashiCorp doesn't license its product logos to the public; apart from linking to the project from your own website, every use needs its written approval (https://www.hashicorp.com/en/trademark-policy). |
 | Twilio | Twilio limits logo use to its stated exceptions and otherwise requires written permission (https://www.twilio.com/en-us/legal/trademark). |
 | Visa | Visa restricts its brand assets to approved partners, clients, and merchants (https://corporate.visa.com/en/about-visa/brand.html). |
@@ -352,4 +378,5 @@ colour modes, or a confirmed source. The reason is listed for each mark.
 | Workday | Workday requires prior express written permission for use of its logos (https://www.workday.com/en-us/legal/workday-trademark-usage-guidelines.html). |
 | WorkOS | WorkOS's website terms restrict display of its logo without consent (https://workos.com/legal/terms). |
 | Xero | Xero's developer terms require written agreement for use of its brand materials and supply specific logo assets for integrations (https://developer.xero.com/xero-developer-platform-terms-conditions). |
+| Z.ai | Z.ai requires prior written consent to publish, copy or display its logos (https://chat.z.ai/legal-agreement/terms-of-service). |
 | Zendesk | Zendesk requires a licence or written permission for third-party logo use (https://www.zendesk.com/company/brand-guidelines/). |

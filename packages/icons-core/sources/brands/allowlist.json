@@ -255,6 +255,32 @@
       }
     },
     {
+      "name": "assemblyai",
+      "title": "AssemblyAI",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "speech-to-text",
+        "transcription",
+        "audio"
+      ],
+      "aliases": [],
+      "hex": "#C7C3B2",
+      "mono": {
+        "from": "kit",
+        "file": "assemblyai.svg",
+        "url": "https://www.assemblyai.com/_aai/images/logos/assemblyai-logo-full-secondary.svg",
+        "terms": "https://www.assemblyai.com/legal/terms-of-service"
+      },
+      "art": {
+        "from": "kit",
+        "file": "assemblyai.art.svg",
+        "url": "https://www.assemblyai.com/_aai/images/logos/assemblyai-logo-full-secondary.svg",
+        "terms": "https://www.assemblyai.com/legal/terms-of-service"
+      }
+    },
+    {
       "name": "astro",
       "title": "Astro",
       "group": "Product & dev",
@@ -348,6 +374,27 @@
         "from": "simple-icons",
         "slug": "basecamp"
       }
+    },
+    {
+      "name": "baseten",
+      "title": "Baseten",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "model-hosting"
+      ],
+      "aliases": [],
+      "hex": "#000000",
+      "mono": {
+        "from": "art"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "baseten-icon"
+      },
+      "guidelines": "https://www.baseten.co/brand/"
     },
     {
       "name": "behance",
@@ -467,6 +514,27 @@
       },
       "guidelines": "https://bitwarden.com/brand",
       "scale": 0.914
+    },
+    {
+      "name": "black-forest-labs",
+      "title": "Black Forest Labs",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "flux",
+        "image-generation"
+      ],
+      "aliases": [
+        "blackforestlabs"
+      ],
+      "hex": "#000000",
+      "mono": {
+        "from": "kit",
+        "file": "black-forest-labs.svg",
+        "url": "https://bfl.ai/brand/symbol-black.svg",
+        "terms": "https://bfl.ai/brand"
+      }
     },
     {
       "name": "bluesky",
@@ -627,6 +695,34 @@
       "held": "A current, reusable pair of Canva marks in both colour modes needs confirmation (https://www.canva.com/newsroom/news/)."
     },
     {
+      "name": "cartesia",
+      "title": "Cartesia",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "audio",
+        "text-to-speech"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.cartesia.ai/legal/terms",
+      "held": "Cartesia's terms require written permission to reproduce logos displayed through its services (https://www.cartesia.ai/legal/terms)."
+    },
+    {
+      "name": "cerebras",
+      "title": "Cerebras",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "hardware"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.cerebras.ai/terms-of-service",
+      "held": "Cerebras requires express written permission to distribute or reproduce site content, including its logos (https://www.cerebras.ai/terms-of-service)."
+    },
+    {
       "name": "claude",
       "title": "Claude",
       "group": "Product & dev",
@@ -738,6 +834,21 @@
         "from": "simple-icons",
         "slug": "cloudinary"
       }
+    },
+    {
+      "name": "cohere",
+      "title": "Cohere",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "llm",
+        "embeddings",
+        "rerank"
+      ],
+      "aliases": [],
+      "guidelines": "https://cohere.com/terms-of-use",
+      "held": "Cohere requires express written consent for use of the logos appearing in its products (https://cohere.com/terms-of-use)."
     },
     {
       "name": "confluence",
@@ -918,6 +1029,36 @@
         "from": "simple-icons",
         "slug": "datadog"
       }
+    },
+    {
+      "name": "deepgram",
+      "title": "Deepgram",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "audio",
+        "speech-to-text"
+      ],
+      "aliases": [],
+      "guidelines": "https://deepgram.com/terms",
+      "held": "Deepgram's terms forbid copying or distributing its intellectual property outside expressly permitted uses (https://deepgram.com/terms)."
+    },
+    {
+      "name": "deepinfra",
+      "title": "DeepInfra",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "llm"
+      ],
+      "aliases": [
+        "deep-infra"
+      ],
+      "guidelines": "https://deepinfra.com/terms",
+      "held": "DeepInfra requires express written authorization for its logos and restricts redistribution of its assets (https://deepinfra.com/terms)."
     },
     {
       "name": "deepseek",
@@ -1284,6 +1425,23 @@
       }
     },
     {
+      "name": "fal",
+      "title": "fal",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "generative-media",
+        "inference",
+        "image-generation"
+      ],
+      "aliases": [
+        "fal-ai"
+      ],
+      "guidelines": "https://fal.ai/legal/terms-of-service",
+      "held": "fal requires prior written permission to copy or use its logos (https://fal.ai/legal/terms-of-service)."
+    },
+    {
       "name": "fastapi",
       "title": "FastAPI",
       "group": "Product & dev",
@@ -1354,6 +1512,36 @@
         "from": "logos",
         "icon": "firefox"
       }
+    },
+    {
+      "name": "fireworks-ai",
+      "title": "Fireworks AI",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "llm"
+      ],
+      "aliases": [
+        "fireworksai"
+      ],
+      "guidelines": "https://fireworks.ai/terms-of-service",
+      "held": "Fireworks AI's terms prohibit copying or distributing its logos outside the uses expressly permitted (https://fireworks.ai/terms-of-service)."
+    },
+    {
+      "name": "fish-audio",
+      "title": "Fish Audio",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "audio",
+        "text-to-speech"
+      ],
+      "aliases": [],
+      "guidelines": "https://fish.audio/terms/",
+      "held": "Fish Audio requires written permission to redistribute website content, including its brand assets (https://fish.audio/terms/)."
     },
     {
       "name": "flutter",
@@ -2167,6 +2355,20 @@
       "guidelines": "https://huggingface.co/brand"
     },
     {
+      "name": "inception",
+      "title": "Inception",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "llm",
+        "mercury"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.inceptionlabs.ai/docs/terms-of-use",
+      "held": "Inception requires prior written permission to redistribute its site content (https://www.inceptionlabs.ai/docs/terms-of-use)."
+    },
+    {
       "name": "instagram",
       "title": "Instagram",
       "group": "Social",
@@ -2327,6 +2529,21 @@
       },
       "guidelines": "https://www.linuxfoundation.org/legal/trademark-usage",
       "credit": "Keycloak project artwork. Use is subject to the CNCF and Linux Foundation trademark guidelines (https://www.linuxfoundation.org/legal/trademark-usage)."
+    },
+    {
+      "name": "kimi",
+      "title": "Kimi",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "moonshot",
+        "llm",
+        "assistant"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.kimi.ai/policies/logo-usage-terms",
+      "held": "Moonshot AI licenses Kimi’s brand assets for editorial, media and non-commercial promotion and prohibits recolouring or altering the logo (https://www.kimi.ai/policies/logo-usage-terms)."
     },
     {
       "name": "klarna",
@@ -2536,6 +2753,28 @@
       "credit": "Tux by Larry Ewing (lewing@isc.tamu.edu) and The GIMP. Linux® is the registered trademark of Linus Torvalds."
     },
     {
+      "name": "liquid-ai",
+      "title": "Liquid AI",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "llm",
+        "lfm",
+        "edge-inference"
+      ],
+      "aliases": [
+        "liquidai"
+      ],
+      "hex": "#000000",
+      "mono": {
+        "from": "kit",
+        "file": "liquid-ai.svg",
+        "url": "https://www.liquid.ai/logos/liquid-ai-black.svg",
+        "terms": "https://www.liquid.ai/terms-conditions"
+      }
+    },
+    {
       "name": "loom",
       "title": "Loom",
       "group": "Product & dev",
@@ -2563,6 +2802,20 @@
       "aliases": [],
       "guidelines": "https://lovable.dev/solution-partner-program-terms",
       "held": "Lovable's supplied partner assets carry a non-sublicensable licence; the available full-colour logo also requires SVG features the importer cannot preserve (https://lovable.dev/solution-partner-program-terms)."
+    },
+    {
+      "name": "luma-ai",
+      "title": "Luma AI",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "video-generation",
+        "image-generation"
+      ],
+      "aliases": [],
+      "guidelines": "https://lumalabs.ai/legal/api-terms-of-use",
+      "held": "Luma’s API terms restrict use of its marks to specified attribution or written consent (https://lumalabs.ai/legal/api-terms-of-use)."
     },
     {
       "name": "mailchimp",
@@ -2898,6 +3151,34 @@
       "held": "Microsoft requires a licence for its product logos and app icons (https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks)."
     },
     {
+      "name": "midjourney",
+      "title": "Midjourney",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "image-generation"
+      ],
+      "aliases": [],
+      "guidelines": "https://docs.midjourney.com/hc/en-us/articles/32084281102349-Midjourney-Trademark-Policy",
+      "held": "Midjourney’s trademark policy places specific limits on the logo's use, including use in searchable fields without written consent (https://docs.midjourney.com/hc/en-us/articles/32084281102349-Midjourney-Trademark-Policy)."
+    },
+    {
+      "name": "minimax",
+      "title": "MiniMax",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "llm",
+        "speech",
+        "video-generation"
+      ],
+      "aliases": [],
+      "guidelines": "https://design.minimax.io/protocol/terms-of-service",
+      "held": "MiniMax requires written approval for use of its trademarks and logos (https://design.minimax.io/protocol/terms-of-service)."
+    },
+    {
       "name": "miro",
       "title": "Miro",
       "group": "Product & dev",
@@ -2959,6 +3240,34 @@
       }
     },
     {
+      "name": "modal-labs",
+      "title": "Modal",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "gpu",
+        "model-hosting"
+      ],
+      "aliases": [
+        "modal"
+      ],
+      "hex": "#09AF58",
+      "mono": {
+        "from": "kit",
+        "file": "modal.svg",
+        "url": "https://modal-cdn.com/brand/modal-brand-kit.zip",
+        "terms": "https://modal.com/brand"
+      },
+      "art": {
+        "from": "kit",
+        "file": "modal.art.svg",
+        "url": "https://modal-cdn.com/brand/modal-brand-kit.zip",
+        "terms": "https://modal.com/brand"
+      }
+    },
+    {
       "name": "model-context-protocol",
       "title": "Model Context Protocol",
       "group": "Product & dev",
@@ -3009,6 +3318,25 @@
       "mono": {
         "from": "simple-icons",
         "slug": "mongodb"
+      }
+    },
+    {
+      "name": "moonshot-ai",
+      "title": "Moonshot AI",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "kimi",
+        "llm"
+      ],
+      "aliases": [
+        "moonshot",
+        "moonshotai"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "moonshotai"
       }
     },
     {
@@ -3081,6 +3409,20 @@
         "slug": "n8n"
       },
       "guidelines": "https://guidelines.n8n.design/logo"
+    },
+    {
+      "name": "nebius",
+      "title": "Nebius",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "cloud"
+      ],
+      "aliases": [],
+      "guidelines": "https://nebius.com/brand-assets/trademark-usage-guidelines",
+      "held": "Nebius limits use of its assets to specified contexts and prohibits altering the supplied colour or artwork (https://nebius.com/brand-assets/trademark-usage-guidelines)."
     },
     {
       "name": "neon",
@@ -3216,6 +3558,20 @@
         "from": "simple-icons",
         "slug": "notion"
       }
+    },
+    {
+      "name": "novita-ai",
+      "title": "Novita AI",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "llm"
+      ],
+      "aliases": [],
+      "guidelines": "https://novita.ai/legal/terms-of-service",
+      "held": "Novita AI requires prior written permission to distribute or license its marks for commercial use (https://novita.ai/legal/terms-of-service)."
     },
     {
       "name": "npm",
@@ -3822,7 +4178,11 @@
         "ai",
         "model",
         "alibaba",
-        "llm"
+        "llm",
+        "model-provider",
+        "alibaba qwen",
+        "tongyi",
+        "tongyi qianwen"
       ],
       "aliases": [],
       "mono": {
@@ -3910,6 +4270,20 @@
         "from": "simple-icons",
         "slug": "reactquery"
       }
+    },
+    {
+      "name": "recraft",
+      "title": "Recraft",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "image-generation",
+        "vector"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.recraft.ai/legal/terms",
+      "held": "Recraft requires prior written consent to use the logos displayed on its website (https://www.recraft.ai/legal/terms)."
     },
     {
       "name": "reddit",
@@ -4071,6 +4445,20 @@
       "guidelines": "https://rubyonrails.org/trademarks"
     },
     {
+      "name": "runway",
+      "title": "Runway",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "video-generation",
+        "image-generation"
+      ],
+      "aliases": [],
+      "guidelines": "https://runway.com/terms-of-use",
+      "held": "Runway supplies logo artwork for API attribution and restricts redistribution outside the uses in its terms (https://runway.com/terms-of-use)."
+    },
+    {
       "name": "rust",
       "title": "Rust",
       "group": "Product & dev",
@@ -4121,6 +4509,20 @@
       "aliases": [],
       "guidelines": "https://www.salesforce.com/company/legal/intellectual-property/",
       "held": "Salesforce restricts logo use to its published exceptions or a separate licence (https://www.salesforce.com/company/legal/intellectual-property/)."
+    },
+    {
+      "name": "sambanova",
+      "title": "SambaNova",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "llm"
+      ],
+      "aliases": [],
+      "guidelines": "https://sambanova.ai/terms-and-conditions",
+      "held": "SambaNova specifically requires written permission to reproduce or distribute its logos (https://sambanova.ai/terms-and-conditions)."
     },
     {
       "name": "sanity",
@@ -4274,6 +4676,7 @@
         "workspace"
       ],
       "aliases": [],
+      "guidelines": "https://slack.com/terms-of-service/slack-brand",
       "held": "Slack's brand terms forbid distributing its logo files (https://slack.com/terms-of-service/slack-brand)."
     },
     {
@@ -4398,6 +4801,20 @@
         "from": "simple-icons",
         "slug": "squarespace"
       }
+    },
+    {
+      "name": "stability-ai",
+      "title": "Stability AI",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "stable-diffusion",
+        "image-generation"
+      ],
+      "aliases": [],
+      "guidelines": "https://stability.ai/terms-of-service",
+      "held": "Stability AI requires prior written permission for use of its logos (https://stability.ai/terms-of-service)."
     },
     {
       "name": "storybook",
@@ -4740,6 +5157,31 @@
         "icon": "todoist-icon"
       },
       "scale": 0.845
+    },
+    {
+      "name": "together-ai",
+      "title": "Together AI",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "llm"
+      ],
+      "aliases": [
+        "togetherai"
+      ],
+      "hex": "#EF2CC1",
+      "mono": {
+        "from": "art",
+        "mergeShapes": true
+      },
+      "art": {
+        "from": "kit",
+        "file": "together-ai.art.svg",
+        "url": "https://cdn.prod.website-files.com/69654e88dce9154b5f1206dd/69a6dad66e8b98c718262888_together-ai-logo-suite.zip",
+        "terms": "https://www.together.ai/brand"
+      }
     },
     {
       "name": "trello",
@@ -5221,6 +5663,21 @@
         "from": "logos",
         "icon": "youtube-icon"
       }
+    },
+    {
+      "name": "z-ai",
+      "title": "Z.ai",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "zhipu",
+        "glm",
+        "llm"
+      ],
+      "aliases": [],
+      "guidelines": "https://chat.z.ai/legal-agreement/terms-of-service",
+      "held": "Z.ai requires prior written consent to publish, copy or display its logos (https://chat.z.ai/legal-agreement/terms-of-service)."
     },
     {
       "name": "zapier",

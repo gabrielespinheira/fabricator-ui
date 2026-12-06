@@ -5,7 +5,11 @@
     "ai",
     "model",
     "alibaba",
-    "llm"
+    "llm",
+    "model-provider",
+    "alibaba qwen",
+    "tongyi",
+    "tongyi qianwen"
   ],
   "aliases": [],
   "hex": "#6950EF",

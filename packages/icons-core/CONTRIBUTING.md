@@ -52,7 +52,7 @@ Use the shared shapes in `src/ui-glyphs.ts`, `src/ui-common-glyphs.ts`, `src/ui-
 
 Use `sources/rounded/<name>-outline.svg`, `<name>-fill.svg`, and `<name>-duotone.svg` for individual drawings. Fill uses enclosed faces and transparent cutouts, or heavier strokes for open glyphs. Duotone uses the Outline drawing and a group named `secondary` with 20% weight. Review the artwork in light and dark at 14, 16 and 18 px, then check the curves and cutouts at 24 and 48 px. The 3-unit preview stroke must fit the canvas.
 
-Circle and square letters use the centre of the painted stroke to align the glyph, with small shifts that preserve space inside the frame. Fill cuts the same lettering out of the solid frame.
+Circle and square letters generally align by the centre of the painted stroke, with small shifts that preserve space inside the frame. C aligns by its outer bounds to keep its horizontal extents symmetric. Fill cuts the same lettering out of the solid frame.
 
 ## Optical sizing
 
