@@ -1,7 +1,9 @@
 import * as React from "react"
 import type { Metadata } from "next"
 
+import { getChangelogReleases } from "@/lib/changelog-releases"
 import { getComponentGroup } from "@/lib/component-groups"
+import { getNewIconKeys } from "@/lib/release-badges"
 import { source } from "@/lib/source"
 
 import { ExplorerLoader } from "../_components/explorer-loader"
@@ -18,6 +20,7 @@ export default function DesktopLayout({
 }: {
   children: React.ReactNode
 }) {
+  const newIcons = getNewIconKeys(getChangelogReleases())
   const components = source
     .getPages()
     .filter((page) => page.url.startsWith("/docs/components/base/"))
@@ -31,5 +34,9 @@ export default function DesktopLayout({
       }
     })
 
-  return <ExplorerLoader components={components}>{children}</ExplorerLoader>
+  return (
+    <ExplorerLoader components={components} newIcons={newIcons}>
+      {children}
+    </ExplorerLoader>
+  )
 }

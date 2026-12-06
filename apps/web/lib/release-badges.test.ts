@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  getNewIconKeys,
   getPageReleaseBadge,
   getReleaseBadgeFromLabel,
   getReleaseBadges,
@@ -18,6 +19,26 @@ const release = (
 })
 
 describe("release badges", () => {
+  it("keeps new icon keys for two versions, counting unreleased first", () => {
+    expect(
+      getNewIconKeys([
+        {
+          ...release("Version 0.9.0", "2026-11-17"),
+          newIcons: ["ui:arrow"],
+        },
+        {
+          ...release("Unreleased", undefined),
+          newIcons: ["ui:chart-bubble", "brands:assemblyai"],
+        },
+        {
+          ...release("Version 0.10.0", "2026-12-01"),
+          newIcons: ["brands:github", "ui:chart-bubble"],
+        },
+      ])
+    ).toEqual(["ui:chart-bubble", "brands:assemblyai", "brands:github"])
+    expect(getNewIconKeys([release("Unreleased", undefined)])).toEqual([])
+  })
+
   it("badges the two newest versions, counting unreleased as the next", () => {
     const badges = getReleaseBadges([
       release("Version 0.7.0", "2026-10-01", { new: ["editor"] }),

@@ -2,6 +2,8 @@ import * as React from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { getChangelogReleases } from "@/lib/changelog-releases"
+import { getNewIconKeys } from "@/lib/release-badges"
 import { BookOpenIcon } from "@/lib/site-icons"
 import { buttonVariants } from "@/styles/base-fabricator/ui/button"
 
@@ -23,6 +25,8 @@ export const metadata: Metadata = {
 }
 
 export default function IconsPage() {
+  const newIcons = getNewIconKeys(getChangelogReleases())
+
   return (
     <div className="mx-auto flex w-full max-w-[90rem] flex-1 flex-col gap-5 px-4 pt-8 pb-10 sm:gap-8 sm:px-8 md:pt-12 lg:px-12">
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -47,7 +51,7 @@ export default function IconsPage() {
       </header>
       {/* The browser reads its filters from the URL. */}
       <React.Suspense fallback={null}>
-        <IconsBrowser />
+        <IconsBrowser newIcons={newIcons} />
       </React.Suspense>
     </div>
   )

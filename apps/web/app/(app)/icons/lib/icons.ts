@@ -21,6 +21,15 @@ import { DEFAULT_STROKE_WIDTH } from "./icon-query"
 
 export const DEFAULT_SIZE = 24
 
+/** The four UI styles share one drawing's release entry. */
+export function getIconReleaseKey({
+  set,
+  name,
+}: Pick<CatalogEntry, "set" | "name">) {
+  const group = set === "brands" || set === "files" ? set : "ui"
+  return `${group}:${name}`
+}
+
 export function hasStrokeWidth(set: IconSet) {
   return (
     set === "outline" ||

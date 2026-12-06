@@ -8,6 +8,8 @@ import type * as Catalog from "@fabricator-ui/icons/catalog"
 import { cn } from "cn"
 import { useQueryStates } from "nuqs"
 
+import { RELEASE_BADGE_LABELS } from "@/lib/release-badges"
+import { Badge } from "@/styles/base-fabricator/ui/badge"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import { Drawer, DrawerContent } from "@/styles/base-fabricator/ui/drawer"
 import {
@@ -40,6 +42,7 @@ import {
 import {
   filterByCategory,
   getCategoryOptions,
+  getIconReleaseKey,
   hasStrokeWidth,
   toReactAttributes,
 } from "../lib/icons"
@@ -202,6 +205,7 @@ const IconCell = React.memo(function IconCell({
   icon,
   options,
   showSet,
+  isNew,
   onSelect,
   onAnimate,
   animated,
@@ -210,6 +214,7 @@ const IconCell = React.memo(function IconCell({
   icon: LoadedIcon
   options: PreviewOptions
   showSet: boolean
+  isNew: boolean
   onSelect: (entry: LoadedIcon["entry"], trigger: HTMLButtonElement) => void
   onAnimate: () => void
   /** Empty until the animated icons load; the outline drawing stands in. */
@@ -256,11 +261,19 @@ const IconCell = React.memo(function IconCell({
         payload={label}
         type="button"
         aria-haspopup="dialog"
-        aria-label={label}
+        aria-label={isNew ? `${label}, ${RELEASE_BADGE_LABELS.new}` : label}
         onClick={(event) => onSelect(icon.entry, event.currentTarget)}
-        className="grid h-(--icon-tile-height) w-full cursor-pointer place-items-center rounded-(--radius-surface) text-foreground outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-inset"
+        className="relative grid h-(--icon-tile-height) w-full cursor-pointer place-items-center rounded-(--radius-surface) text-foreground outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-inset"
         {...animationEvents}
       >
+        {isNew ? (
+          <Badge
+            variant="info"
+            className="pointer-events-none absolute end-1 top-1 h-4 px-1 text-[10px]"
+          >
+            {RELEASE_BADGE_LABELS.new}
+          </Badge>
+        ) : null}
         <span aria-hidden="true" className="pointer-events-none">
           {preview !== "idle" &&
           animated &&
@@ -284,8 +297,9 @@ const IconCell = React.memo(function IconCell({
 })
 
 /** The icon gallery: search, filters, a grid of every icon, and a detail panel. */
-export function IconsBrowser() {
+export function IconsBrowser({ newIcons }: { newIcons: string[] }) {
   const library = useLibrary()
+  const newIconKeys = React.useMemo(() => new Set(newIcons), [newIcons])
   const [params, setParams] = useQueryStates(iconQueryParsers)
   const catalogSet = params.set === "all" ? undefined : params.set
   const [tooltip] = React.useState(() => TooltipPrimitive.createHandle())
@@ -367,6 +381,7 @@ export function IconsBrowser() {
         icon={icon}
         options={gridOptions}
         showSet={catalogSet === undefined}
+        isNew={newIconKeys.has(getIconReleaseKey(icon.entry))}
         onSelect={select}
         onAnimate={requestAnimation}
         animated={icon.set === "animated" ? animated : undefined}
@@ -378,6 +393,7 @@ export function IconsBrowser() {
     page,
     gridOptions,
     catalogSet,
+    newIconKeys,
     select,
     requestAnimation,
     animated,

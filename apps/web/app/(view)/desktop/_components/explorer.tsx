@@ -209,11 +209,13 @@ function ThemeToggle() {
 /** The desktop example: a component explorer in the App Shell. */
 export function DesktopExplorer({
   components,
+  newIcons,
   children,
 }: {
   components: (ExplorerComponent & {
     toc: { title: React.ReactNode; url: string; depth: number }[]
   })[]
+  newIcons: string[]
   children: React.ReactNode
 }) {
   const items = React.useMemo(
@@ -415,7 +417,7 @@ export function DesktopExplorer({
           <div className="flex flex-col gap-6">
             <AppShellPageTitle>Fabricator UI Icons</AppShellPageTitle>
             <React.Suspense>
-              <IconsBrowser />
+              <IconsBrowser newIcons={newIcons} />
             </React.Suspense>
           </div>
         ) : isBlankTab ? (

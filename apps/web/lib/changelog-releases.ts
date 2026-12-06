@@ -19,9 +19,12 @@ const releaseSchema = z.object({
     .optional(),
   new: z.array(z.string()).default([]),
   updated: z.array(z.string()).default([]),
+  newIcons: z
+    .array(z.string().regex(/^(ui|brands|files):[a-z0-9-]+$/))
+    .optional(),
 })
 
-/** Every changelog page's release day and its `new` and `updated` lists. */
+/** Every changelog page's release day and the entries it badges. */
 export function getChangelogReleases(): ChangelogRelease[] {
   return fs
     .readdirSync(CHANGELOG_DIRECTORY)

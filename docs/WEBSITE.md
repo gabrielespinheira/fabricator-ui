@@ -81,6 +81,7 @@ The Get started page's Look step shows blocks in one `BrowserWindow` through `Bl
 - Readers always see `@fabricator-ui/icons` in code (`lib/site-icons-display.ts`). Registry JSON never contains site icons.
 - `/icons` (`app/(app)/icons/`) and `content/docs/icons/` use the workspace packages' built `dist/`. The gallery opens on All and searches UI variants, brands, and files together. All shows up to 120 results per page. The catalog and static nodes load lazily. Motion loads when someone opens the Animated tab or interacts with an animated result. The docs demo goes through `next/dynamic` in `icons-animated-loader.tsx`. Gallery filters and preview settings live in the URL through `app/(app)/icons/lib/icon-query.ts`. In All, `iconSet` identifies the selected icon's set. Existing links with only an `icon` still open Outline artwork. A shared CSS variable applies stroke changes to the stroked tiles. The bottom drawer uses the selected size and width for JSX and SVG exports.
 - Icon docs demos live in `components/icon-demos/` (`components/icons/` is shadowed by `@/components/icons.tsx`) and are named `Icons*`, so the `.md` export drops them.
+- Icon additions go in the release changelog's `newIcons` list as `ui:<name>` for all four UI styles, `brands:<name>` for brand marks or `files:<name>` for file icons. The gallery's New badges follow the same two-version window as the docs badges.
 
 ## Sounds
 

@@ -11,6 +11,7 @@ import {
   filterByCategory,
   getCategoryOptions,
   getIconDescription,
+  getIconReleaseKey,
   getImportLine,
   getInstallCommand,
   getJsxSnippet,
@@ -52,6 +53,18 @@ const animatedBell: AnimatedCatalogEntry = {
   categories: ["notifications"],
   tags: [],
 }
+
+describe("getIconReleaseKey", () => {
+  it("identifies each drawing across its UI variants and keeps other sets distinct", () => {
+    for (const set of ["outline", "fill", "duotone", "animated"] as const) {
+      expect(getIconReleaseKey({ name: "bell", set })).toBe("ui:bell")
+    }
+    expect(getIconReleaseKey({ name: "bell", set: "brands" })).toBe(
+      "brands:bell"
+    )
+    expect(getIconReleaseKey({ name: "bell", set: "files" })).toBe("files:bell")
+  })
+})
 
 describe("getIconDescription", () => {
   it("imports file icons from their pack without stroke props", () => {
