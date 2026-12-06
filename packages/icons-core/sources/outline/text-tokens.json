@@ -1,0 +1,5 @@
+{
+  "tags": ["tokenization", "tokenizer", "text segmentation", "language model", "token budget"],
+  "categories": ["ai", "development", "text"],
+  "aliases": [{ "name": "tokenization" }]
+}

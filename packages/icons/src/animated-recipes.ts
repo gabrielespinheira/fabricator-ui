@@ -117,6 +117,10 @@ function getDirectionalParts(
     return moveParts(nudge(x * 0.62, y * 0.62), first, undefined, all)
   if (name === "log-in" || name === "log-out")
     return moveParts(nudge(x * 0.59, y), (index) => index < 2, all)
+  if (name === "tool-call" || name === "tool-result") {
+    const firstArrowPart = node.length - (paint === "fill" ? 2 : 1)
+    return moveParts(nudge(x * 0.4, y), (index) => index >= firstArrowPart)
+  }
   if (/^calendar-(arrow|chevrons)-/.test(name))
     return moveParts(
       nudge(x * 0.48, y * 0.48),

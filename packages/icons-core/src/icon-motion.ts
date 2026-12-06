@@ -51,6 +51,9 @@ export function getIconMotion(
 ): IconMotion {
   const arrow = getArrowMotion(name)
   if (arrow) return arrow
+  if (name === "tool-call") return "right"
+  if (name === "tool-result") return "left"
+  if (/^reasoning-effort(-|$)/.test(name)) return "bars"
   if (name === "panel-left" || name === "panel-right") return name
   if (/^(maximize|expand|move)(-|$)/.test(name)) return "expand"
   if (/^(minimize|shrink)(-|$)/.test(name)) return "contract"

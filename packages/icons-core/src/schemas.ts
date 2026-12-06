@@ -60,7 +60,11 @@ export const animatedMapSchema = z.object({
 })
 
 export const iconCategoriesSchema = z.array(
-  z.object({ name: z.string(), title: z.string() })
+  z.object({
+    name: z.string(),
+    title: z.string(),
+    importedIcons: z.array(z.string()).optional(),
+  })
 )
 
 export const brandStopwordsSchema = z.record(z.string(), z.string())

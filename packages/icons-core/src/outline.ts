@@ -80,10 +80,16 @@ export function loadOutlineIcons({
   lucideDirectory?: string
   outlineDirectory?: string
 } = {}): OutlineIcon[] {
-  const icons = [
-    ...loadImportedIcons(lucideDirectory),
-    ...readIcons(outlineDirectory, "fabricator"),
-  ]
+  const imported = loadImportedIcons(lucideDirectory)
+  const importedByName = new Map(imported.map((icon) => [icon.name, icon]))
+  for (const { name, importedIcons = [] } of readCategoryDefinitions()) {
+    for (const importedName of importedIcons) {
+      const icon = importedByName.get(importedName)
+      if (icon && !icon.categories.includes(name)) icon.categories.push(name)
+    }
+  }
+
+  const icons = [...imported, ...readIcons(outlineDirectory, "fabricator")]
   const seen = new Set<string>()
   for (const icon of icons) {
     if (seen.has(icon.name)) {
@@ -100,8 +106,15 @@ export function readCategories() {
   return readCategoryTitles().map(({ name }) => name)
 }
 
+function readCategoryDefinitions() {
+  return readJson(ICON_CATEGORIES, iconCategoriesSchema)
+}
+
 export function readCategoryTitles() {
-  return [CUSTOM_CATEGORY, ...readJson(ICON_CATEGORIES, iconCategoriesSchema)]
+  return [
+    CUSTOM_CATEGORY,
+    ...readCategoryDefinitions().map(({ name, title }) => ({ name, title })),
+  ]
 }
 
 export function readBrandStopwords() {
