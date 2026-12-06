@@ -1,0 +1,18 @@
+{
+  "title": "Liquid AI",
+  "group": "Product & dev",
+  "tags": [
+    "ai",
+    "model-provider",
+    "llm",
+    "lfm",
+    "edge-inference"
+  ],
+  "aliases": [
+    "liquidai"
+  ],
+  "hex": "#000000",
+  "source": "https://www.liquid.ai/logos/liquid-ai-black.svg",
+  "license": "The brand's terms",
+  "guidelines": "https://www.liquid.ai/terms-conditions"
+}
