@@ -31,9 +31,10 @@
   }
 
   /* The list is divided from the search row and is the fluid hover
-     container (relative isolate). */
+     container (relative isolate). A fling at either end stays in the list,
+     not the page under a popover. */
   .cn-command-list {
-    @apply no-scrollbar border-border/60 relative isolate max-h-72 scroll-py-1 border-t p-1 outline-none;
+    @apply no-scrollbar border-border/60 relative isolate max-h-72 scroll-py-1 overscroll-contain border-t p-1 outline-none;
   }
 
   .cn-command-empty {

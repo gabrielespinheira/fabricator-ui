@@ -5,6 +5,7 @@
 // card each.
 import * as React from "react"
 
+import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import { Textarea } from "@/registry/bases/__base__/ui/textarea"
 
 function KanbanComposer({
@@ -49,7 +50,7 @@ function KanbanComposer({
         placeholder={placeholder}
         className="cn-kanban-composer-field field-sizing-content resize-none"
         onKeyDown={(event) => {
-          if (event.nativeEvent.isComposing) return
+          if (isImeComposing(event.nativeEvent)) return
           if (event.key === "Escape") {
             event.stopPropagation()
             if (field.current) field.current.value = ""

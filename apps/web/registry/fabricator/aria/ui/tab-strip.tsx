@@ -52,6 +52,8 @@ import {
   useFluidHover,
   useMergedRef,
 } from "@/registry/bases/aria/lib/fluid-hover"
+import { isImeComposing } from "@/registry/bases/aria/lib/keyboard-model"
+import { getRevealScroll } from "@/registry/bases/aria/lib/scroll-reveal-model"
 import {
   SortableProvider,
   useSortableItem,
@@ -422,12 +424,11 @@ function TabStripList({
       list.querySelectorAll<HTMLElement>('[data-slot="tab-strip-tab"]')
     ).find((element) => element.dataset.value === value)
     if (!tab) return
-    const start = tab.offsetLeft
-    const end = start + tab.offsetWidth
-    if (start < list.scrollLeft) list.scrollLeft = start
-    else if (end > list.scrollLeft + list.clientWidth) {
-      list.scrollLeft = end - list.clientWidth
-    }
+    const scroll = getRevealScroll(
+      { start: tab.offsetLeft, size: tab.offsetWidth },
+      { scroll: list.scrollLeft, size: list.clientWidth }
+    )
+    if (scroll !== null) list.scrollLeft = scroll
   }, [listRef, value])
 
   // Each tab learns its position for dragging. Keyed by the tab's own key,
@@ -964,6 +965,7 @@ function TabRenameInput({ value, title }: { value: string; title: string }) {
       onFocus={(event) => event.currentTarget.select()}
       onBlur={() => finish(true)}
       onKeyDown={(event) => {
+        if (isImeComposing(event.nativeEvent)) return
         if (event.key === "Enter") finish(true)
         if (event.key === "Escape") finish(false)
       }}

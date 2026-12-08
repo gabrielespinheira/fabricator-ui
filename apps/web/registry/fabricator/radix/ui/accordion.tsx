@@ -115,6 +115,9 @@ function AccordionTrigger({
   )
 }
 
+// Find in page can't reach closed content on Radix: its Content renders
+// children only while open, even with forceMount, so there is no text for
+// hidden="until-found" to expose. Base UI and React Aria panels support it.
 function AccordionContent({
   className,
   children,

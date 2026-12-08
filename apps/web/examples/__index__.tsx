@@ -1437,6 +1437,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "field-textarea",
       filePath: "examples/base/field-textarea.tsx",
     },
+    "file-diff-demo": {
+      name: "file-diff-demo",
+      filePath: "examples/base/file-diff-demo.tsx",
+    },
+    "file-diff-group": {
+      name: "file-diff-group",
+      filePath: "examples/base/file-diff-group.tsx",
+    },
+    "file-diff-split": {
+      name: "file-diff-split",
+      filePath: "examples/base/file-diff-split.tsx",
+    },
+    "file-diff-states": {
+      name: "file-diff-states",
+      filePath: "examples/base/file-diff-states.tsx",
+    },
     "file-tree-demo": {
       name: "file-tree-demo",
       filePath: "examples/base/file-tree-demo.tsx",
@@ -1797,6 +1813,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "input-types",
       filePath: "examples/base/input-types.tsx",
     },
+    "instrument-dial-demo": {
+      name: "instrument-dial-demo",
+      filePath: "examples/base/instrument-dial-demo.tsx",
+    },
+    "instrument-dial-live": {
+      name: "instrument-dial-live",
+      filePath: "examples/base/instrument-dial-live.tsx",
+    },
+    "instrument-dial-numerals": {
+      name: "instrument-dial-numerals",
+      filePath: "examples/base/instrument-dial-numerals.tsx",
+    },
+    "instrument-dial-shapes": {
+      name: "instrument-dial-shapes",
+      filePath: "examples/base/instrument-dial-shapes.tsx",
+    },
     "item-avatar": {
       name: "item-avatar",
       filePath: "examples/base/item-avatar.tsx",
@@ -1908,6 +1940,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "markdown-source": {
       name: "markdown-source",
       filePath: "examples/base/markdown-source.tsx",
+    },
+    "markdown-streaming": {
+      name: "markdown-streaming",
+      filePath: "examples/base/markdown-streaming.tsx",
     },
     "markdown-table": {
       name: "markdown-table",
@@ -2145,6 +2181,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "pagination-simple",
       filePath: "examples/base/pagination-simple.tsx",
     },
+    "particle-chart-demo": {
+      name: "particle-chart-demo",
+      filePath: "examples/base/particle-chart-demo.tsx",
+    },
+    "particle-chart-rain": {
+      name: "particle-chart-rain",
+      filePath: "examples/base/particle-chart-rain.tsx",
+    },
     "password-strength-demo": {
       name: "password-strength-demo",
       filePath: "examples/base/password-strength-demo.tsx",
@@ -2204,6 +2248,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "progress-demo": {
       name: "progress-demo",
       filePath: "examples/base/progress-demo.tsx",
+    },
+    "progress-indeterminate": {
+      name: "progress-indeterminate",
+      filePath: "examples/base/progress-indeterminate.tsx",
     },
     "progress-label": {
       name: "progress-label",
@@ -2629,6 +2677,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "sidebar-status",
       filePath: "examples/base/sidebar-status.tsx",
     },
+    "signal-map-actions": {
+      name: "signal-map-actions",
+      filePath: "examples/base/signal-map-actions.tsx",
+    },
+    "signal-map-demo": {
+      name: "signal-map-demo",
+      filePath: "examples/base/signal-map-demo.tsx",
+    },
+    "signal-map-routes": {
+      name: "signal-map-routes",
+      filePath: "examples/base/signal-map-routes.tsx",
+    },
     "skeleton-avatar": {
       name: "skeleton-avatar",
       filePath: "examples/base/skeleton-avatar.tsx",
@@ -2648,6 +2708,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "skeleton-loader": {
       name: "skeleton-loader",
       filePath: "examples/base/skeleton-loader.tsx",
+    },
+    "skeleton-loading-region": {
+      name: "skeleton-loading-region",
+      filePath: "examples/base/skeleton-loading-region.tsx",
     },
     "skeleton-rtl": {
       name: "skeleton-rtl",
@@ -2865,6 +2929,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "tanstack-ai-helper-demo",
       filePath: "examples/base/tanstack-ai-helper-demo.tsx",
     },
+    "test-results-demo": {
+      name: "test-results-demo",
+      filePath: "examples/base/test-results-demo.tsx",
+    },
+    "test-results-report": {
+      name: "test-results-report",
+      filePath: "examples/base/test-results-report.tsx",
+    },
+    "test-results-states": {
+      name: "test-results-states",
+      filePath: "examples/base/test-results-states.tsx",
+    },
     "text-motion-combine": {
       name: "text-motion-combine",
       filePath: "examples/base/text-motion-combine.tsx",
@@ -3001,6 +3077,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "toast-types",
       filePath: "examples/base/toast-types.tsx",
     },
+    "todo-list-demo": {
+      name: "todo-list-demo",
+      filePath: "examples/base/todo-list-demo.tsx",
+    },
+    "todo-list-states": {
+      name: "todo-list-states",
+      filePath: "examples/base/todo-list-states.tsx",
+    },
     "toggle-demo": {
       name: "toggle-demo",
       filePath: "examples/base/toggle-demo.tsx",
@@ -3056,6 +3140,30 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "toggle-text": {
       name: "toggle-text",
       filePath: "examples/base/toggle-text.tsx",
+    },
+    "tool-approval-composer": {
+      name: "tool-approval-composer",
+      filePath: "examples/base/tool-approval-composer.tsx",
+    },
+    "tool-approval-demo": {
+      name: "tool-approval-demo",
+      filePath: "examples/base/tool-approval-demo.tsx",
+    },
+    "tool-approval-states": {
+      name: "tool-approval-states",
+      filePath: "examples/base/tool-approval-states.tsx",
+    },
+    "tool-call-demo": {
+      name: "tool-call-demo",
+      filePath: "examples/base/tool-call-demo.tsx",
+    },
+    "tool-call-group": {
+      name: "tool-call-group",
+      filePath: "examples/base/tool-call-group.tsx",
+    },
+    "tool-call-states": {
+      name: "tool-call-states",
+      filePath: "examples/base/tool-call-states.tsx",
     },
     "toolbar-demo": {
       name: "toolbar-demo",
@@ -4559,6 +4667,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "field-textarea",
       filePath: "examples/aria/field-textarea.tsx",
     },
+    "file-diff-demo": {
+      name: "file-diff-demo",
+      filePath: "examples/aria/file-diff-demo.tsx",
+    },
+    "file-diff-group": {
+      name: "file-diff-group",
+      filePath: "examples/aria/file-diff-group.tsx",
+    },
+    "file-diff-split": {
+      name: "file-diff-split",
+      filePath: "examples/aria/file-diff-split.tsx",
+    },
+    "file-diff-states": {
+      name: "file-diff-states",
+      filePath: "examples/aria/file-diff-states.tsx",
+    },
     "file-tree-demo": {
       name: "file-tree-demo",
       filePath: "examples/aria/file-tree-demo.tsx",
@@ -4915,6 +5039,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "input-types",
       filePath: "examples/aria/input-types.tsx",
     },
+    "instrument-dial-demo": {
+      name: "instrument-dial-demo",
+      filePath: "examples/aria/instrument-dial-demo.tsx",
+    },
+    "instrument-dial-live": {
+      name: "instrument-dial-live",
+      filePath: "examples/aria/instrument-dial-live.tsx",
+    },
+    "instrument-dial-numerals": {
+      name: "instrument-dial-numerals",
+      filePath: "examples/aria/instrument-dial-numerals.tsx",
+    },
+    "instrument-dial-shapes": {
+      name: "instrument-dial-shapes",
+      filePath: "examples/aria/instrument-dial-shapes.tsx",
+    },
     "item-avatar": {
       name: "item-avatar",
       filePath: "examples/aria/item-avatar.tsx",
@@ -5026,6 +5166,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "markdown-source": {
       name: "markdown-source",
       filePath: "examples/aria/markdown-source.tsx",
+    },
+    "markdown-streaming": {
+      name: "markdown-streaming",
+      filePath: "examples/aria/markdown-streaming.tsx",
     },
     "markdown-table": {
       name: "markdown-table",
@@ -5255,6 +5399,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "pagination-simple",
       filePath: "examples/aria/pagination-simple.tsx",
     },
+    "particle-chart-demo": {
+      name: "particle-chart-demo",
+      filePath: "examples/aria/particle-chart-demo.tsx",
+    },
+    "particle-chart-rain": {
+      name: "particle-chart-rain",
+      filePath: "examples/aria/particle-chart-rain.tsx",
+    },
     "password-strength-demo": {
       name: "password-strength-demo",
       filePath: "examples/aria/password-strength-demo.tsx",
@@ -5314,6 +5466,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "progress-demo": {
       name: "progress-demo",
       filePath: "examples/aria/progress-demo.tsx",
+    },
+    "progress-indeterminate": {
+      name: "progress-indeterminate",
+      filePath: "examples/aria/progress-indeterminate.tsx",
     },
     "progress-label": {
       name: "progress-label",
@@ -5739,6 +5895,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "sidebar-status",
       filePath: "examples/aria/sidebar-status.tsx",
     },
+    "signal-map-actions": {
+      name: "signal-map-actions",
+      filePath: "examples/aria/signal-map-actions.tsx",
+    },
+    "signal-map-demo": {
+      name: "signal-map-demo",
+      filePath: "examples/aria/signal-map-demo.tsx",
+    },
+    "signal-map-routes": {
+      name: "signal-map-routes",
+      filePath: "examples/aria/signal-map-routes.tsx",
+    },
     "skeleton-avatar": {
       name: "skeleton-avatar",
       filePath: "examples/aria/skeleton-avatar.tsx",
@@ -5758,6 +5926,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "skeleton-loader": {
       name: "skeleton-loader",
       filePath: "examples/aria/skeleton-loader.tsx",
+    },
+    "skeleton-loading-region": {
+      name: "skeleton-loading-region",
+      filePath: "examples/aria/skeleton-loading-region.tsx",
     },
     "skeleton-rtl": {
       name: "skeleton-rtl",
@@ -6003,6 +6175,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "tabs-vertical",
       filePath: "examples/aria/tabs-vertical.tsx",
     },
+    "test-results-demo": {
+      name: "test-results-demo",
+      filePath: "examples/aria/test-results-demo.tsx",
+    },
+    "test-results-report": {
+      name: "test-results-report",
+      filePath: "examples/aria/test-results-report.tsx",
+    },
+    "test-results-states": {
+      name: "test-results-states",
+      filePath: "examples/aria/test-results-states.tsx",
+    },
     "text-motion-combine": {
       name: "text-motion-combine",
       filePath: "examples/aria/text-motion-combine.tsx",
@@ -6115,6 +6299,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "time-input-seconds",
       filePath: "examples/aria/time-input-seconds.tsx",
     },
+    "todo-list-demo": {
+      name: "todo-list-demo",
+      filePath: "examples/aria/todo-list-demo.tsx",
+    },
+    "todo-list-states": {
+      name: "todo-list-states",
+      filePath: "examples/aria/todo-list-states.tsx",
+    },
     "toggle-demo": {
       name: "toggle-demo",
       filePath: "examples/aria/toggle-demo.tsx",
@@ -6170,6 +6362,30 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "toggle-text": {
       name: "toggle-text",
       filePath: "examples/aria/toggle-text.tsx",
+    },
+    "tool-approval-composer": {
+      name: "tool-approval-composer",
+      filePath: "examples/aria/tool-approval-composer.tsx",
+    },
+    "tool-approval-demo": {
+      name: "tool-approval-demo",
+      filePath: "examples/aria/tool-approval-demo.tsx",
+    },
+    "tool-approval-states": {
+      name: "tool-approval-states",
+      filePath: "examples/aria/tool-approval-states.tsx",
+    },
+    "tool-call-demo": {
+      name: "tool-call-demo",
+      filePath: "examples/aria/tool-call-demo.tsx",
+    },
+    "tool-call-group": {
+      name: "tool-call-group",
+      filePath: "examples/aria/tool-call-group.tsx",
+    },
+    "tool-call-states": {
+      name: "tool-call-states",
+      filePath: "examples/aria/tool-call-states.tsx",
     },
     "toolbar-demo": {
       name: "toolbar-demo",
@@ -7673,6 +7889,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "field-textarea",
       filePath: "examples/radix/field-textarea.tsx",
     },
+    "file-diff-demo": {
+      name: "file-diff-demo",
+      filePath: "examples/radix/file-diff-demo.tsx",
+    },
+    "file-diff-group": {
+      name: "file-diff-group",
+      filePath: "examples/radix/file-diff-group.tsx",
+    },
+    "file-diff-split": {
+      name: "file-diff-split",
+      filePath: "examples/radix/file-diff-split.tsx",
+    },
+    "file-diff-states": {
+      name: "file-diff-states",
+      filePath: "examples/radix/file-diff-states.tsx",
+    },
     "file-tree-demo": {
       name: "file-tree-demo",
       filePath: "examples/radix/file-tree-demo.tsx",
@@ -8029,6 +8261,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "input-types",
       filePath: "examples/radix/input-types.tsx",
     },
+    "instrument-dial-demo": {
+      name: "instrument-dial-demo",
+      filePath: "examples/radix/instrument-dial-demo.tsx",
+    },
+    "instrument-dial-live": {
+      name: "instrument-dial-live",
+      filePath: "examples/radix/instrument-dial-live.tsx",
+    },
+    "instrument-dial-numerals": {
+      name: "instrument-dial-numerals",
+      filePath: "examples/radix/instrument-dial-numerals.tsx",
+    },
+    "instrument-dial-shapes": {
+      name: "instrument-dial-shapes",
+      filePath: "examples/radix/instrument-dial-shapes.tsx",
+    },
     "item-avatar": {
       name: "item-avatar",
       filePath: "examples/radix/item-avatar.tsx",
@@ -8140,6 +8388,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "markdown-source": {
       name: "markdown-source",
       filePath: "examples/radix/markdown-source.tsx",
+    },
+    "markdown-streaming": {
+      name: "markdown-streaming",
+      filePath: "examples/radix/markdown-streaming.tsx",
     },
     "markdown-table": {
       name: "markdown-table",
@@ -8373,6 +8625,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "pagination-simple",
       filePath: "examples/radix/pagination-simple.tsx",
     },
+    "particle-chart-demo": {
+      name: "particle-chart-demo",
+      filePath: "examples/radix/particle-chart-demo.tsx",
+    },
+    "particle-chart-rain": {
+      name: "particle-chart-rain",
+      filePath: "examples/radix/particle-chart-rain.tsx",
+    },
     "password-strength-demo": {
       name: "password-strength-demo",
       filePath: "examples/radix/password-strength-demo.tsx",
@@ -8432,6 +8692,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "progress-demo": {
       name: "progress-demo",
       filePath: "examples/radix/progress-demo.tsx",
+    },
+    "progress-indeterminate": {
+      name: "progress-indeterminate",
+      filePath: "examples/radix/progress-indeterminate.tsx",
     },
     "progress-label": {
       name: "progress-label",
@@ -8857,6 +9121,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "sidebar-status",
       filePath: "examples/radix/sidebar-status.tsx",
     },
+    "signal-map-actions": {
+      name: "signal-map-actions",
+      filePath: "examples/radix/signal-map-actions.tsx",
+    },
+    "signal-map-demo": {
+      name: "signal-map-demo",
+      filePath: "examples/radix/signal-map-demo.tsx",
+    },
+    "signal-map-routes": {
+      name: "signal-map-routes",
+      filePath: "examples/radix/signal-map-routes.tsx",
+    },
     "skeleton-avatar": {
       name: "skeleton-avatar",
       filePath: "examples/radix/skeleton-avatar.tsx",
@@ -8876,6 +9152,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "skeleton-loader": {
       name: "skeleton-loader",
       filePath: "examples/radix/skeleton-loader.tsx",
+    },
+    "skeleton-loading-region": {
+      name: "skeleton-loading-region",
+      filePath: "examples/radix/skeleton-loading-region.tsx",
     },
     "skeleton-rtl": {
       name: "skeleton-rtl",
@@ -9121,6 +9401,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "tabs-vertical",
       filePath: "examples/radix/tabs-vertical.tsx",
     },
+    "test-results-demo": {
+      name: "test-results-demo",
+      filePath: "examples/radix/test-results-demo.tsx",
+    },
+    "test-results-report": {
+      name: "test-results-report",
+      filePath: "examples/radix/test-results-report.tsx",
+    },
+    "test-results-states": {
+      name: "test-results-states",
+      filePath: "examples/radix/test-results-states.tsx",
+    },
     "text-motion-combine": {
       name: "text-motion-combine",
       filePath: "examples/radix/text-motion-combine.tsx",
@@ -9233,6 +9525,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "time-input-seconds",
       filePath: "examples/radix/time-input-seconds.tsx",
     },
+    "todo-list-demo": {
+      name: "todo-list-demo",
+      filePath: "examples/radix/todo-list-demo.tsx",
+    },
+    "todo-list-states": {
+      name: "todo-list-states",
+      filePath: "examples/radix/todo-list-states.tsx",
+    },
     "toggle-demo": {
       name: "toggle-demo",
       filePath: "examples/radix/toggle-demo.tsx",
@@ -9288,6 +9588,30 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "toggle-text": {
       name: "toggle-text",
       filePath: "examples/radix/toggle-text.tsx",
+    },
+    "tool-approval-composer": {
+      name: "tool-approval-composer",
+      filePath: "examples/radix/tool-approval-composer.tsx",
+    },
+    "tool-approval-demo": {
+      name: "tool-approval-demo",
+      filePath: "examples/radix/tool-approval-demo.tsx",
+    },
+    "tool-approval-states": {
+      name: "tool-approval-states",
+      filePath: "examples/radix/tool-approval-states.tsx",
+    },
+    "tool-call-demo": {
+      name: "tool-call-demo",
+      filePath: "examples/radix/tool-call-demo.tsx",
+    },
+    "tool-call-group": {
+      name: "tool-call-group",
+      filePath: "examples/radix/tool-call-group.tsx",
+    },
+    "tool-call-states": {
+      name: "tool-call-states",
+      filePath: "examples/radix/tool-call-states.tsx",
     },
     "toolbar-demo": {
       name: "toolbar-demo",
@@ -10801,6 +11125,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "field-textarea",
       filePath: "examples/__styles__/base-fabricator/field-textarea.tsx",
     },
+    "file-diff-demo": {
+      name: "file-diff-demo",
+      filePath: "examples/__styles__/base-fabricator/file-diff-demo.tsx",
+    },
+    "file-diff-group": {
+      name: "file-diff-group",
+      filePath: "examples/__styles__/base-fabricator/file-diff-group.tsx",
+    },
+    "file-diff-split": {
+      name: "file-diff-split",
+      filePath: "examples/__styles__/base-fabricator/file-diff-split.tsx",
+    },
+    "file-diff-states": {
+      name: "file-diff-states",
+      filePath: "examples/__styles__/base-fabricator/file-diff-states.tsx",
+    },
     "file-tree-demo": {
       name: "file-tree-demo",
       filePath: "examples/__styles__/base-fabricator/file-tree-demo.tsx",
@@ -11159,6 +11499,24 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "input-types",
       filePath: "examples/__styles__/base-fabricator/input-types.tsx",
     },
+    "instrument-dial-demo": {
+      name: "instrument-dial-demo",
+      filePath: "examples/__styles__/base-fabricator/instrument-dial-demo.tsx",
+    },
+    "instrument-dial-live": {
+      name: "instrument-dial-live",
+      filePath: "examples/__styles__/base-fabricator/instrument-dial-live.tsx",
+    },
+    "instrument-dial-numerals": {
+      name: "instrument-dial-numerals",
+      filePath:
+        "examples/__styles__/base-fabricator/instrument-dial-numerals.tsx",
+    },
+    "instrument-dial-shapes": {
+      name: "instrument-dial-shapes",
+      filePath:
+        "examples/__styles__/base-fabricator/instrument-dial-shapes.tsx",
+    },
     "item-avatar": {
       name: "item-avatar",
       filePath: "examples/__styles__/base-fabricator/item-avatar.tsx",
@@ -11258,6 +11616,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "markdown-source": {
       name: "markdown-source",
       filePath: "examples/__styles__/base-fabricator/markdown-source.tsx",
+    },
+    "markdown-streaming": {
+      name: "markdown-streaming",
+      filePath: "examples/__styles__/base-fabricator/markdown-streaming.tsx",
     },
     "markdown-table": {
       name: "markdown-table",
@@ -11481,6 +11843,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "pagination-simple",
       filePath: "examples/__styles__/base-fabricator/pagination-simple.tsx",
     },
+    "particle-chart-demo": {
+      name: "particle-chart-demo",
+      filePath: "examples/__styles__/base-fabricator/particle-chart-demo.tsx",
+    },
+    "particle-chart-rain": {
+      name: "particle-chart-rain",
+      filePath: "examples/__styles__/base-fabricator/particle-chart-rain.tsx",
+    },
     "password-strength-demo": {
       name: "password-strength-demo",
       filePath:
@@ -11539,6 +11909,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "progress-demo": {
       name: "progress-demo",
       filePath: "examples/__styles__/base-fabricator/progress-demo.tsx",
+    },
+    "progress-indeterminate": {
+      name: "progress-indeterminate",
+      filePath:
+        "examples/__styles__/base-fabricator/progress-indeterminate.tsx",
     },
     "progress-label": {
       name: "progress-label",
@@ -11939,6 +12314,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "sidebar-status",
       filePath: "examples/__styles__/base-fabricator/sidebar-status.tsx",
     },
+    "signal-map-actions": {
+      name: "signal-map-actions",
+      filePath: "examples/__styles__/base-fabricator/signal-map-actions.tsx",
+    },
+    "signal-map-demo": {
+      name: "signal-map-demo",
+      filePath: "examples/__styles__/base-fabricator/signal-map-demo.tsx",
+    },
+    "signal-map-routes": {
+      name: "signal-map-routes",
+      filePath: "examples/__styles__/base-fabricator/signal-map-routes.tsx",
+    },
     "skeleton-avatar": {
       name: "skeleton-avatar",
       filePath: "examples/__styles__/base-fabricator/skeleton-avatar.tsx",
@@ -11958,6 +12345,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "skeleton-loader": {
       name: "skeleton-loader",
       filePath: "examples/__styles__/base-fabricator/skeleton-loader.tsx",
+    },
+    "skeleton-loading-region": {
+      name: "skeleton-loading-region",
+      filePath:
+        "examples/__styles__/base-fabricator/skeleton-loading-region.tsx",
     },
     "skeleton-table": {
       name: "skeleton-table",
@@ -12159,6 +12551,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/base-fabricator/tanstack-ai-helper-demo.tsx",
     },
+    "test-results-demo": {
+      name: "test-results-demo",
+      filePath: "examples/__styles__/base-fabricator/test-results-demo.tsx",
+    },
+    "test-results-report": {
+      name: "test-results-report",
+      filePath: "examples/__styles__/base-fabricator/test-results-report.tsx",
+    },
+    "test-results-states": {
+      name: "test-results-states",
+      filePath: "examples/__styles__/base-fabricator/test-results-states.tsx",
+    },
     "text-motion-combine": {
       name: "text-motion-combine",
       filePath: "examples/__styles__/base-fabricator/text-motion-combine.tsx",
@@ -12291,6 +12695,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "toast-types",
       filePath: "examples/__styles__/base-fabricator/toast-types.tsx",
     },
+    "todo-list-demo": {
+      name: "todo-list-demo",
+      filePath: "examples/__styles__/base-fabricator/todo-list-demo.tsx",
+    },
+    "todo-list-states": {
+      name: "todo-list-states",
+      filePath: "examples/__styles__/base-fabricator/todo-list-states.tsx",
+    },
     "toggle-demo": {
       name: "toggle-demo",
       filePath: "examples/__styles__/base-fabricator/toggle-demo.tsx",
@@ -12339,6 +12751,31 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "toggle-text": {
       name: "toggle-text",
       filePath: "examples/__styles__/base-fabricator/toggle-text.tsx",
+    },
+    "tool-approval-composer": {
+      name: "tool-approval-composer",
+      filePath:
+        "examples/__styles__/base-fabricator/tool-approval-composer.tsx",
+    },
+    "tool-approval-demo": {
+      name: "tool-approval-demo",
+      filePath: "examples/__styles__/base-fabricator/tool-approval-demo.tsx",
+    },
+    "tool-approval-states": {
+      name: "tool-approval-states",
+      filePath: "examples/__styles__/base-fabricator/tool-approval-states.tsx",
+    },
+    "tool-call-demo": {
+      name: "tool-call-demo",
+      filePath: "examples/__styles__/base-fabricator/tool-call-demo.tsx",
+    },
+    "tool-call-group": {
+      name: "tool-call-group",
+      filePath: "examples/__styles__/base-fabricator/tool-call-group.tsx",
+    },
+    "tool-call-states": {
+      name: "tool-call-states",
+      filePath: "examples/__styles__/base-fabricator/tool-call-states.tsx",
     },
     "toolbar-demo": {
       name: "toolbar-demo",
@@ -13739,6 +14176,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "field-textarea",
       filePath: "examples/__styles__/aria-fabricator/field-textarea.tsx",
     },
+    "file-diff-demo": {
+      name: "file-diff-demo",
+      filePath: "examples/__styles__/aria-fabricator/file-diff-demo.tsx",
+    },
+    "file-diff-group": {
+      name: "file-diff-group",
+      filePath: "examples/__styles__/aria-fabricator/file-diff-group.tsx",
+    },
+    "file-diff-split": {
+      name: "file-diff-split",
+      filePath: "examples/__styles__/aria-fabricator/file-diff-split.tsx",
+    },
+    "file-diff-states": {
+      name: "file-diff-states",
+      filePath: "examples/__styles__/aria-fabricator/file-diff-states.tsx",
+    },
     "file-tree-demo": {
       name: "file-tree-demo",
       filePath: "examples/__styles__/aria-fabricator/file-tree-demo.tsx",
@@ -14093,6 +14546,24 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "input-types",
       filePath: "examples/__styles__/aria-fabricator/input-types.tsx",
     },
+    "instrument-dial-demo": {
+      name: "instrument-dial-demo",
+      filePath: "examples/__styles__/aria-fabricator/instrument-dial-demo.tsx",
+    },
+    "instrument-dial-live": {
+      name: "instrument-dial-live",
+      filePath: "examples/__styles__/aria-fabricator/instrument-dial-live.tsx",
+    },
+    "instrument-dial-numerals": {
+      name: "instrument-dial-numerals",
+      filePath:
+        "examples/__styles__/aria-fabricator/instrument-dial-numerals.tsx",
+    },
+    "instrument-dial-shapes": {
+      name: "instrument-dial-shapes",
+      filePath:
+        "examples/__styles__/aria-fabricator/instrument-dial-shapes.tsx",
+    },
     "item-avatar": {
       name: "item-avatar",
       filePath: "examples/__styles__/aria-fabricator/item-avatar.tsx",
@@ -14192,6 +14663,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "markdown-source": {
       name: "markdown-source",
       filePath: "examples/__styles__/aria-fabricator/markdown-source.tsx",
+    },
+    "markdown-streaming": {
+      name: "markdown-streaming",
+      filePath: "examples/__styles__/aria-fabricator/markdown-streaming.tsx",
     },
     "markdown-table": {
       name: "markdown-table",
@@ -14411,6 +14886,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "pagination-simple",
       filePath: "examples/__styles__/aria-fabricator/pagination-simple.tsx",
     },
+    "particle-chart-demo": {
+      name: "particle-chart-demo",
+      filePath: "examples/__styles__/aria-fabricator/particle-chart-demo.tsx",
+    },
+    "particle-chart-rain": {
+      name: "particle-chart-rain",
+      filePath: "examples/__styles__/aria-fabricator/particle-chart-rain.tsx",
+    },
     "password-strength-demo": {
       name: "password-strength-demo",
       filePath:
@@ -14469,6 +14952,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "progress-demo": {
       name: "progress-demo",
       filePath: "examples/__styles__/aria-fabricator/progress-demo.tsx",
+    },
+    "progress-indeterminate": {
+      name: "progress-indeterminate",
+      filePath:
+        "examples/__styles__/aria-fabricator/progress-indeterminate.tsx",
     },
     "progress-label": {
       name: "progress-label",
@@ -14869,6 +15357,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "sidebar-status",
       filePath: "examples/__styles__/aria-fabricator/sidebar-status.tsx",
     },
+    "signal-map-actions": {
+      name: "signal-map-actions",
+      filePath: "examples/__styles__/aria-fabricator/signal-map-actions.tsx",
+    },
+    "signal-map-demo": {
+      name: "signal-map-demo",
+      filePath: "examples/__styles__/aria-fabricator/signal-map-demo.tsx",
+    },
+    "signal-map-routes": {
+      name: "signal-map-routes",
+      filePath: "examples/__styles__/aria-fabricator/signal-map-routes.tsx",
+    },
     "skeleton-avatar": {
       name: "skeleton-avatar",
       filePath: "examples/__styles__/aria-fabricator/skeleton-avatar.tsx",
@@ -14888,6 +15388,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "skeleton-loader": {
       name: "skeleton-loader",
       filePath: "examples/__styles__/aria-fabricator/skeleton-loader.tsx",
+    },
+    "skeleton-loading-region": {
+      name: "skeleton-loading-region",
+      filePath:
+        "examples/__styles__/aria-fabricator/skeleton-loading-region.tsx",
     },
     "skeleton-table": {
       name: "skeleton-table",
@@ -15116,6 +15621,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "tabs-vertical",
       filePath: "examples/__styles__/aria-fabricator/tabs-vertical.tsx",
     },
+    "test-results-demo": {
+      name: "test-results-demo",
+      filePath: "examples/__styles__/aria-fabricator/test-results-demo.tsx",
+    },
+    "test-results-report": {
+      name: "test-results-report",
+      filePath: "examples/__styles__/aria-fabricator/test-results-report.tsx",
+    },
+    "test-results-states": {
+      name: "test-results-states",
+      filePath: "examples/__styles__/aria-fabricator/test-results-states.tsx",
+    },
     "text-motion-combine": {
       name: "text-motion-combine",
       filePath: "examples/__styles__/aria-fabricator/text-motion-combine.tsx",
@@ -15224,6 +15741,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "time-input-seconds",
       filePath: "examples/__styles__/aria-fabricator/time-input-seconds.tsx",
     },
+    "todo-list-demo": {
+      name: "todo-list-demo",
+      filePath: "examples/__styles__/aria-fabricator/todo-list-demo.tsx",
+    },
+    "todo-list-states": {
+      name: "todo-list-states",
+      filePath: "examples/__styles__/aria-fabricator/todo-list-states.tsx",
+    },
     "toggle-demo": {
       name: "toggle-demo",
       filePath: "examples/__styles__/aria-fabricator/toggle-demo.tsx",
@@ -15272,6 +15797,31 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "toggle-text": {
       name: "toggle-text",
       filePath: "examples/__styles__/aria-fabricator/toggle-text.tsx",
+    },
+    "tool-approval-composer": {
+      name: "tool-approval-composer",
+      filePath:
+        "examples/__styles__/aria-fabricator/tool-approval-composer.tsx",
+    },
+    "tool-approval-demo": {
+      name: "tool-approval-demo",
+      filePath: "examples/__styles__/aria-fabricator/tool-approval-demo.tsx",
+    },
+    "tool-approval-states": {
+      name: "tool-approval-states",
+      filePath: "examples/__styles__/aria-fabricator/tool-approval-states.tsx",
+    },
+    "tool-call-demo": {
+      name: "tool-call-demo",
+      filePath: "examples/__styles__/aria-fabricator/tool-call-demo.tsx",
+    },
+    "tool-call-group": {
+      name: "tool-call-group",
+      filePath: "examples/__styles__/aria-fabricator/tool-call-group.tsx",
+    },
+    "tool-call-states": {
+      name: "tool-call-states",
+      filePath: "examples/__styles__/aria-fabricator/tool-call-states.tsx",
     },
     "toolbar-demo": {
       name: "toolbar-demo",
@@ -16688,6 +17238,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "field-textarea",
       filePath: "examples/__styles__/radix-fabricator/field-textarea.tsx",
     },
+    "file-diff-demo": {
+      name: "file-diff-demo",
+      filePath: "examples/__styles__/radix-fabricator/file-diff-demo.tsx",
+    },
+    "file-diff-group": {
+      name: "file-diff-group",
+      filePath: "examples/__styles__/radix-fabricator/file-diff-group.tsx",
+    },
+    "file-diff-split": {
+      name: "file-diff-split",
+      filePath: "examples/__styles__/radix-fabricator/file-diff-split.tsx",
+    },
+    "file-diff-states": {
+      name: "file-diff-states",
+      filePath: "examples/__styles__/radix-fabricator/file-diff-states.tsx",
+    },
     "file-tree-demo": {
       name: "file-tree-demo",
       filePath: "examples/__styles__/radix-fabricator/file-tree-demo.tsx",
@@ -17045,6 +17611,24 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "input-types",
       filePath: "examples/__styles__/radix-fabricator/input-types.tsx",
     },
+    "instrument-dial-demo": {
+      name: "instrument-dial-demo",
+      filePath: "examples/__styles__/radix-fabricator/instrument-dial-demo.tsx",
+    },
+    "instrument-dial-live": {
+      name: "instrument-dial-live",
+      filePath: "examples/__styles__/radix-fabricator/instrument-dial-live.tsx",
+    },
+    "instrument-dial-numerals": {
+      name: "instrument-dial-numerals",
+      filePath:
+        "examples/__styles__/radix-fabricator/instrument-dial-numerals.tsx",
+    },
+    "instrument-dial-shapes": {
+      name: "instrument-dial-shapes",
+      filePath:
+        "examples/__styles__/radix-fabricator/instrument-dial-shapes.tsx",
+    },
     "item-avatar": {
       name: "item-avatar",
       filePath: "examples/__styles__/radix-fabricator/item-avatar.tsx",
@@ -17144,6 +17728,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "markdown-source": {
       name: "markdown-source",
       filePath: "examples/__styles__/radix-fabricator/markdown-source.tsx",
+    },
+    "markdown-streaming": {
+      name: "markdown-streaming",
+      filePath: "examples/__styles__/radix-fabricator/markdown-streaming.tsx",
     },
     "markdown-table": {
       name: "markdown-table",
@@ -17367,6 +17955,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "pagination-simple",
       filePath: "examples/__styles__/radix-fabricator/pagination-simple.tsx",
     },
+    "particle-chart-demo": {
+      name: "particle-chart-demo",
+      filePath: "examples/__styles__/radix-fabricator/particle-chart-demo.tsx",
+    },
+    "particle-chart-rain": {
+      name: "particle-chart-rain",
+      filePath: "examples/__styles__/radix-fabricator/particle-chart-rain.tsx",
+    },
     "password-strength-demo": {
       name: "password-strength-demo",
       filePath:
@@ -17426,6 +18022,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "progress-demo": {
       name: "progress-demo",
       filePath: "examples/__styles__/radix-fabricator/progress-demo.tsx",
+    },
+    "progress-indeterminate": {
+      name: "progress-indeterminate",
+      filePath:
+        "examples/__styles__/radix-fabricator/progress-indeterminate.tsx",
     },
     "progress-label": {
       name: "progress-label",
@@ -17827,6 +18428,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "sidebar-status",
       filePath: "examples/__styles__/radix-fabricator/sidebar-status.tsx",
     },
+    "signal-map-actions": {
+      name: "signal-map-actions",
+      filePath: "examples/__styles__/radix-fabricator/signal-map-actions.tsx",
+    },
+    "signal-map-demo": {
+      name: "signal-map-demo",
+      filePath: "examples/__styles__/radix-fabricator/signal-map-demo.tsx",
+    },
+    "signal-map-routes": {
+      name: "signal-map-routes",
+      filePath: "examples/__styles__/radix-fabricator/signal-map-routes.tsx",
+    },
     "skeleton-avatar": {
       name: "skeleton-avatar",
       filePath: "examples/__styles__/radix-fabricator/skeleton-avatar.tsx",
@@ -17846,6 +18459,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "skeleton-loader": {
       name: "skeleton-loader",
       filePath: "examples/__styles__/radix-fabricator/skeleton-loader.tsx",
+    },
+    "skeleton-loading-region": {
+      name: "skeleton-loading-region",
+      filePath:
+        "examples/__styles__/radix-fabricator/skeleton-loading-region.tsx",
     },
     "skeleton-table": {
       name: "skeleton-table",
@@ -18078,6 +18696,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "tabs-vertical",
       filePath: "examples/__styles__/radix-fabricator/tabs-vertical.tsx",
     },
+    "test-results-demo": {
+      name: "test-results-demo",
+      filePath: "examples/__styles__/radix-fabricator/test-results-demo.tsx",
+    },
+    "test-results-report": {
+      name: "test-results-report",
+      filePath: "examples/__styles__/radix-fabricator/test-results-report.tsx",
+    },
+    "test-results-states": {
+      name: "test-results-states",
+      filePath: "examples/__styles__/radix-fabricator/test-results-states.tsx",
+    },
     "text-motion-combine": {
       name: "text-motion-combine",
       filePath: "examples/__styles__/radix-fabricator/text-motion-combine.tsx",
@@ -18188,6 +18818,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "time-input-seconds",
       filePath: "examples/__styles__/radix-fabricator/time-input-seconds.tsx",
     },
+    "todo-list-demo": {
+      name: "todo-list-demo",
+      filePath: "examples/__styles__/radix-fabricator/todo-list-demo.tsx",
+    },
+    "todo-list-states": {
+      name: "todo-list-states",
+      filePath: "examples/__styles__/radix-fabricator/todo-list-states.tsx",
+    },
     "toggle-demo": {
       name: "toggle-demo",
       filePath: "examples/__styles__/radix-fabricator/toggle-demo.tsx",
@@ -18238,6 +18876,31 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "toggle-text": {
       name: "toggle-text",
       filePath: "examples/__styles__/radix-fabricator/toggle-text.tsx",
+    },
+    "tool-approval-composer": {
+      name: "tool-approval-composer",
+      filePath:
+        "examples/__styles__/radix-fabricator/tool-approval-composer.tsx",
+    },
+    "tool-approval-demo": {
+      name: "tool-approval-demo",
+      filePath: "examples/__styles__/radix-fabricator/tool-approval-demo.tsx",
+    },
+    "tool-approval-states": {
+      name: "tool-approval-states",
+      filePath: "examples/__styles__/radix-fabricator/tool-approval-states.tsx",
+    },
+    "tool-call-demo": {
+      name: "tool-call-demo",
+      filePath: "examples/__styles__/radix-fabricator/tool-call-demo.tsx",
+    },
+    "tool-call-group": {
+      name: "tool-call-group",
+      filePath: "examples/__styles__/radix-fabricator/tool-call-group.tsx",
+    },
+    "tool-call-states": {
+      name: "tool-call-states",
+      filePath: "examples/__styles__/radix-fabricator/tool-call-states.tsx",
     },
     "toolbar-demo": {
       name: "toolbar-demo",

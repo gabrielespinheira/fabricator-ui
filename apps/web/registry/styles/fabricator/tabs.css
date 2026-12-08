@@ -6,9 +6,12 @@
 
   /* Track: muted, the surface corner, p-1, 36px tall. The list is a fluid hover
      container (relative isolate): the selected pill and the hover pill are
-     overlays under the triggers. A vertical list spaces its rows 4px apart. */
+     overlays under the triggers. A vertical list spaces its rows 4px apart.
+     Tabs never wrap: a horizontal list wider than its container scrolls on
+     its own axis, without a scrollbar, with eased fades only at the edges
+     that hide tabs, and the selected tab is kept in view. */
   .cn-tabs-list {
-    @apply relative isolate rounded-(--radius-wrap) p-(--density-4) group-data-horizontal/tabs:h-(--density-36) group-data-vertical/tabs:gap-(--density-4);
+    @apply relative isolate rounded-(--radius-wrap) p-(--density-4) group-data-horizontal/tabs:h-(--density-36) group-data-vertical/tabs:gap-(--density-4) group-data-horizontal/tabs:max-w-full group-data-horizontal/tabs:overflow-x-auto group-data-horizontal/tabs:overscroll-x-contain group-data-horizontal/tabs:no-scrollbar group-data-horizontal/tabs:scroll-fade-x;
   }
 
   /* The default track is a translucent foreground step instead of bg-muted:

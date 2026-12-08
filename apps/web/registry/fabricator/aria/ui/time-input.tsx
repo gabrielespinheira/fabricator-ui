@@ -12,6 +12,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { isImeComposing } from "@/registry/bases/aria/lib/keyboard-model"
 import {
   addMinutesToTime,
   commitTimeText,
@@ -231,6 +232,7 @@ function TimeInput(
           onKeyDown={(event) => {
             onKeyDown?.(event)
             if (event.defaultPrevented) return
+            if (isImeComposing(event.nativeEvent)) return
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
               event.preventDefault()
               commitText()

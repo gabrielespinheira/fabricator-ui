@@ -152,7 +152,7 @@ export const fabricatorItems = [
     description:
       "A desktop file explorer with folder guides, file-type icons, keyboard navigation, single and range selection, and open and delete callbacks.",
     dependencies: ["@fabricator-ui/icons"],
-    registryDependencies: ["fluid-hover", "pointer-focus"],
+    registryDependencies: ["fluid-hover", "pointer-focus", "keyboard"],
     files: [
       { path: "ui/file-tree.tsx", type: "registry:ui" },
       { path: "lib/file-tree-model.ts", type: "registry:lib" },
@@ -197,7 +197,7 @@ export const fabricatorItems = [
     // voice-glow (MIT, no runtime dependencies, React 18+) draws the voice
     // chat glow; pinned like Relay, which uses the same version.
     dependencies: ["voice-glow@0.5.0"],
-    registryDependencies: ["button", "spinner", "density"],
+    registryDependencies: ["button", "spinner", "density", "keyboard"],
     files: [
       { path: "ui/chat-input.tsx", type: "registry:ui" },
       { path: "lib/chat-input-model.ts", type: "registry:lib" },
@@ -208,6 +208,135 @@ export const fabricatorItems = [
         docs: "https://fabricator.sharphaw.com/docs/components/base/chat-input",
         examples:
           "https://fabricator.sharphaw.com/docs/components/base/chat-input#examples",
+      },
+    },
+  },
+  {
+    name: "agent-status",
+    type: "registry:lib",
+    title: "Agent Status",
+    description:
+      "What every agent part reports with: one status vocabulary with its marks, a shared clock for live durations, and the header that folds a body away once the work finishes.",
+    registryDependencies: ["spinner"],
+    files: [
+      { path: "lib/agent-status.ts", type: "registry:lib" },
+      { path: "ui/agent-status.tsx", type: "registry:ui" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
+    name: "tool-call",
+    type: "registry:ui",
+    title: "Tool Call",
+    description:
+      "A tool an agent ran, as a line in the reply: a title that shimmers while it runs, the tool's name, its status and a live duration, then the output streaming in a well that folds away on success. Failures stay open with the tail and Retry; consecutive calls group under one line.",
+    registryDependencies: ["agent-status", "button", "syntax-highlight"],
+    files: [
+      { path: "ui/tool-call.tsx", type: "registry:ui" },
+      { path: "lib/tool-call-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/tool-call",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/tool-call#examples",
+      },
+    },
+  },
+  {
+    name: "file-diff",
+    type: "registry:ui",
+    title: "File Diff",
+    description:
+      'An edit an agent made to one file: the path with its counts and a five-square share, then unified rows that stream in with both line numbers, soft green and red, coloured in the file\'s language, and fold away once the edit lands. Long unchanged runs fold; split view on wide containers; too large, binary, renamed and failed edits keep to one row. Edits group under "Edited 3 files".',
+    dependencies: ["@fabricator-ui/icons"],
+    registryDependencies: [
+      "agent-status",
+      "badge",
+      "button",
+      "syntax-highlight",
+    ],
+    files: [
+      { path: "ui/file-diff.tsx", type: "registry:ui" },
+      { path: "lib/file-diff-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/file-diff",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/file-diff#examples",
+      },
+    },
+  },
+  {
+    name: "test-results",
+    type: "registry:ui",
+    title: "Test Results",
+    description:
+      "A test run an agent started: passed, failed and skipped counts with a word beside each dot, a bar in status colours, a filter that opens on failures, and suites that open failures first with each message, stack and Open at line. A crashed run offers Run again; a run that passes folds to one line. Reads JUnit XML and Vitest JSON.",
+    registryDependencies: ["agent-status", "button", "syntax-highlight"],
+    files: [
+      { path: "ui/test-results.tsx", type: "registry:ui" },
+      { path: "lib/test-results-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/test-results",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/test-results#examples",
+      },
+    },
+  },
+  {
+    name: "tool-approval",
+    type: "registry:ui",
+    title: "Tool Approval",
+    description:
+      "An agent asks before it runs a tool: a lifted card with the tool, what it will do and its details, then Allow once, Always allow with a scope, and Deny. Risky tools hold to allow. Once answered it folds into one line; in the composer's place it answers to ↵, ⌘↵ and Esc.",
+    registryDependencies: [
+      "agent-status",
+      "badge",
+      "button",
+      "dropdown-menu",
+      "hold-button",
+      "kbd",
+      "spinner",
+      "syntax-highlight",
+    ],
+    files: [
+      { path: "ui/tool-approval.tsx", type: "registry:ui" },
+      { path: "ui/tool-approval-menu.tsx", type: "registry:ui" },
+      { path: "lib/tool-approval-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/tool-approval",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/tool-approval#examples",
+      },
+    },
+  },
+  {
+    name: "todo-list",
+    type: "registry:ui",
+    title: "Todo List",
+    description:
+      "An agent's plan for the run on a lifted card: each task's mark moves from a ring to a spinner to a check, the current one shimmers by its active form, and \"2 of 5\" with a thin bar shows how far along it is. It keeps the current task in view and folds to one line once the plan is done.",
+    registryDependencies: ["agent-status", "skeleton"],
+    files: [
+      { path: "ui/todo-list.tsx", type: "registry:ui" },
+      { path: "lib/todo-list-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/todo-list",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/todo-list#examples",
       },
     },
   },
@@ -610,6 +739,7 @@ export const fabricatorItems = [
       "input-group",
       "popover",
       "time-input",
+      "keyboard",
     ],
     files: [
       { path: "ui/date-picker.tsx", type: "registry:ui" },
@@ -700,6 +830,7 @@ export const fabricatorItems = [
       "sortable",
       "switch",
       "toggle-group",
+      "keyboard",
     ],
     files: [
       { path: "ui/data-table.tsx", type: "registry:ui" },
@@ -765,6 +896,7 @@ export const fabricatorItems = [
       "textarea",
       "time-input",
       "tooltip",
+      "keyboard",
     ],
     files: [
       { path: "ui/properties.tsx", type: "registry:ui" },
@@ -792,6 +924,7 @@ export const fabricatorItems = [
       "dialog",
       "dropdown-menu",
       "skeleton",
+      "keyboard",
     ],
     files: [
       { path: "ui/record-view.tsx", type: "registry:ui" },
@@ -818,6 +951,7 @@ export const fabricatorItems = [
       "input-group",
       "skeleton",
       "textarea",
+      "keyboard",
     ],
     files: [
       { path: "ui/kanban.tsx", type: "registry:ui" },
@@ -1308,6 +1442,70 @@ export const fabricatorItems = [
     },
   },
   {
+    name: "instrument-dial",
+    type: "registry:ui",
+    title: "Instrument Dial",
+    description:
+      "Readings on hairline dials, as a mechanical gauge draws them: a ring of ticks over a 270° arc, a full circle or a half circle, lit up to the reading and fading toward the start, with a needle that swings in on a spring and an optional live drift. Each dial is a meter.",
+    registryDependencies: ["chart-kit", "spring-model"],
+    files: [
+      { path: "ui/instrument-dial.tsx", type: "registry:ui" },
+      { path: "lib/chart-dial-model.ts", type: "registry:lib" },
+    ],
+    categories: ["charts"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/instrument-dial",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/instrument-dial#examples",
+      },
+    },
+  },
+  {
+    name: "particle-chart",
+    type: "registry:ui",
+    title: "Particle Chart",
+    description:
+      "A bar chart of sand: each bar a glass of loosely packed grains with a mounded top. Grains pour in the first time the chart is on screen and fly between piles when the data changes, the values counting with them; a pointer sloshes the sand and a press bursts a pile's top.",
+    registryDependencies: ["chart-kit"],
+    files: [
+      { path: "ui/particle-chart.tsx", type: "registry:ui" },
+      { path: "lib/chart-particle-model.ts", type: "registry:lib" },
+    ],
+    categories: ["charts"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/particle-chart",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/particle-chart#examples",
+      },
+    },
+  },
+  {
+    name: "signal-map",
+    type: "registry:ui",
+    title: "Signal Map",
+    description:
+      "A dotted world map with signals arcing between places: land as a hex or square grid of dots in a Miller, Equal Earth or plate carrée projection, markers, signals with a fading trail that ring the dots where they land, autoplay while on screen, and a press that bursts signals from a point.",
+    registryDependencies: ["chart-kit"],
+    files: [
+      { path: "ui/signal-map.tsx", type: "registry:ui" },
+      { path: "lib/chart-signal-map-model.ts", type: "registry:lib" },
+      { path: "lib/signal-map-land.ts", type: "registry:lib" },
+    ],
+    categories: ["charts"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/signal-map",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/signal-map#examples",
+      },
+    },
+  },
+  {
     name: "radar-chart",
     type: "registry:ui",
     title: "Radar Chart",
@@ -1335,7 +1533,12 @@ export const fabricatorItems = [
     title: "Time Input",
     description:
       "A text field that takes a typed time or one picked on a looping 3D wheel of hours, minutes and seconds, in 12- or 24-hour form, with a range and a form value.",
-    registryDependencies: ["input-group", "popover", "spring-model"],
+    registryDependencies: [
+      "input-group",
+      "popover",
+      "spring-model",
+      "keyboard",
+    ],
     files: [
       { path: "ui/time-input.tsx", type: "registry:ui" },
       { path: "ui/time-wheel.tsx", type: "registry:ui" },
@@ -1389,6 +1592,7 @@ export const fabricatorItems = [
       { path: "lib/editor-model.ts", type: "registry:lib" },
       { path: "lib/markdown-parse.ts", type: "registry:lib" },
       { path: "lib/markdown-tree.ts", type: "registry:lib" },
+      { path: "lib/markdown-stream.ts", type: "registry:lib" },
     ],
     meta: {
       fabricator: true,
@@ -1405,7 +1609,12 @@ export const fabricatorItems = [
     title: "Rich Text Editor",
     description:
       "A rich text editor whose value is Markdown: a toolbar, a selection bar, a keyboard bar on phones, shortcuts and Markdown shortcuts, saving unedited blocks byte for byte. Its own engine, shared with React Native, no dependencies.",
-    registryDependencies: ["markdown", "syntax-highlight", "toggle"],
+    registryDependencies: [
+      "markdown",
+      "syntax-highlight",
+      "toggle",
+      "keyboard",
+    ],
     files: [
       { path: "ui/editor.tsx", type: "registry:ui" },
       { path: "hooks/use-editor-floating.ts", type: "registry:hook" },
@@ -1444,6 +1653,7 @@ export const fabricatorItems = [
       "slider",
       "tooltip",
       "fluid-hover",
+      "keyboard",
     ],
     files: [
       { path: "ui/color-picker.tsx", type: "registry:ui" },
@@ -1539,6 +1749,58 @@ export const fabricatorItems = [
       { path: "lib/pointer-focus-model.ts", type: "registry:lib" },
       { path: "hooks/use-pointer-focus.ts", type: "registry:hook" },
     ],
+    meta: { fabricator: true },
+  },
+  {
+    name: "scroll-region",
+    type: "registry:lib",
+    title: "Scroll region",
+    description:
+      "Makes a sideways scroller, such as a wide table, a named and focusable region while its content overflows, so it can be scrolled from the keyboard.",
+    registryDependencies: ["pointer-focus"],
+    files: [
+      { path: "lib/scroll-region-model.ts", type: "registry:lib" },
+      { path: "hooks/use-scroll-region.ts", type: "registry:hook" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
+    name: "keyboard",
+    type: "registry:lib",
+    title: "Keyboard",
+    description:
+      "Keys in text fields: tells an input method's Enter or Escape apart from the person's, so a field never commits half-composed Japanese, Chinese or Korean text.",
+    files: [{ path: "lib/keyboard-model.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
+    name: "field-control",
+    type: "registry:lib",
+    title: "Field control",
+    description:
+      "Ties a Field's label, description and error to the Input or Textarea inside it: ids, aria-describedby and aria-invalid, with the author's own props winning.",
+    files: [
+      { path: "lib/field-control-model.ts", type: "registry:lib" },
+      { path: "lib/field-control.tsx", type: "registry:lib" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
+    name: "carousel-model",
+    type: "registry:lib",
+    title: "Carousel model",
+    description:
+      "Carousel keys by orientation and text direction, slide positions and the status read after a scroll.",
+    files: [{ path: "lib/carousel-model.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
+    name: "scroll-reveal",
+    type: "registry:lib",
+    title: "Scroll reveal",
+    description:
+      "The offset that brings an item fully into a scrolling strip or list without moving the page, as Tabs and Tab Strip do for the selected tab.",
+    files: [{ path: "lib/scroll-reveal-model.ts", type: "registry:lib" }],
     meta: { fabricator: true },
   },
   {
@@ -1639,6 +1901,8 @@ export const fabricatorItems = [
       "dropdown-menu",
       "spinner",
       "tooltip",
+      "keyboard",
+      "scroll-reveal",
     ],
     files: [{ path: "ui/tab-strip.tsx", type: "registry:ui" }],
     categories: ["navigation"],
@@ -1844,14 +2108,14 @@ export const fabricatorOverrides: Record<
   combobox: { registryDependencies: ["fluid-hover", "density"] },
   command: { registryDependencies: ["fluid-hover"] },
   "navigation-menu": { registryDependencies: ["fluid-hover", "density"] },
-  tabs: { registryDependencies: ["fluid-hover"] },
+  tabs: { registryDependencies: ["fluid-hover", "scroll-reveal"] },
   "toggle-group": { registryDependencies: ["fluid-hover"] },
   sidebar: {
     dependencies: ["@fabricator-ui/icons"],
     registryDependencies: ["fluid-hover", "kbd", "sidebar-model"],
   },
   accordion: { registryDependencies: ["fluid-hover", "accordion-shape"] },
-  table: { registryDependencies: ["fluid-hover"] },
+  table: { registryDependencies: ["fluid-hover", "scroll-region"] },
   questionnaire: { registryDependencies: ["fluid-hover"] },
   // InputSearch: the clear button and Escape.
   "input-group": { registryDependencies: ["input-search-model"] },
@@ -1859,6 +2123,11 @@ export const fabricatorOverrides: Record<
   "radio-group": { registryDependencies: ["radio-glide"] },
   toast: { registryDependencies: ["toast-stack", "fluid-hover"] },
   sonner: { dependencies: ["cn"], registryDependencies: ["toast-stack"] },
+  carousel: { registryDependencies: ["carousel-model"] },
+  // A Field's label, description and error reach its Input or Textarea.
+  field: { registryDependencies: ["field-control"] },
+  input: { registryDependencies: ["field-control"] },
+  textarea: { registryDependencies: ["field-control"] },
   // The month and year dropdowns are the library's Select.
   calendar: { registryDependencies: ["select"] },
 }

@@ -22,6 +22,7 @@ import {
   useFluidHover,
   useMergedRef,
 } from "@/registry/bases/__base__/lib/fluid-hover"
+import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 type FileTreeProps = Omit<
@@ -216,7 +217,7 @@ function FileTree({
   ) {
     if (
       event.defaultPrevented ||
-      event.nativeEvent.isComposing ||
+      isImeComposing(event.nativeEvent) ||
       disabled ||
       row.isDisabled
     )

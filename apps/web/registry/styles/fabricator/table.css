@@ -1,9 +1,13 @@
 /* MARK: Table */
 
   /* The container is the fluid hover container (relative isolate): a square
-     bg-hover highlight glides between body rows under the table. */
+     bg-hover highlight glides between body rows under the table.
+     A table wider than its container scrolls on its own axis, with eased
+     fades only at the edges that hide columns. While it overflows the
+     container is a focusable region: its ring shows for Tab and F6, not
+     for a click inside it. */
   .cn-table-container {
-    @apply relative isolate w-full overflow-x-auto;
+    @apply relative isolate w-full overflow-x-auto overscroll-x-contain scroll-fade-x outline-none focus-visible:not-data-pointer-focus:ring-1 focus-visible:ring-ring focus-visible:ring-inset;
   }
 
   .cn-table {

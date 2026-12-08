@@ -55,6 +55,10 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
         "font-synthesis": "none",
         "-webkit-tap-highlight-color": "transparent",
       },
+      // Native parts (scrollbars, form controls, autofill, the date and
+      // colour pickers) follow the theme, not the OS.
+      ":root": { "color-scheme": "light" },
+      ".dark": { "color-scheme": "dark" },
       // Thin, low-contrast scrollbars that darken on hover. Fine pointers
       // only: touch devices keep their native overlay scrollbars.
       "@media (pointer: fine)": {
@@ -87,6 +91,69 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
           "background-color": "rgb(var(--overlay) / 0.16)",
         },
       },
+      // Asked for more contrast: a thumb you can find and a visible track.
+      "@media (pointer: fine) and (prefers-contrast: more)": {
+        "*": {
+          "scrollbar-color":
+            "rgb(var(--overlay) / 0.55) rgb(var(--overlay) / 0.06)",
+        },
+        "::-webkit-scrollbar-track": {
+          background: "rgb(var(--overlay) / 0.06)",
+        },
+        "::-webkit-scrollbar-thumb, ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active":
+          { "background-color": "rgb(var(--overlay) / 0.55)" },
+      },
+      // Forced colours (Windows contrast themes) drop every box-shadow, so
+      // shadow rings, focus rings and tinted fills vanish. Draw edges with
+      // outlines in system colours instead. `!important` in the base layer
+      // beats the utilities components set (`outline-none`, their fills).
+      "@media (forced-colors: active)": {
+        "[data-slot=dialog-content], [data-slot=alert-dialog-content], [data-slot=sheet-content], [data-slot=drawer-content], [data-slot=popover-content], [data-slot=dropdown-menu-content], [data-slot=dropdown-menu-sub-content], [data-slot=context-menu-content], [data-slot=context-menu-sub-content], [data-slot=menubar-content], [data-slot=select-content], [data-slot=combobox-content], [data-slot=hover-card-content], [data-slot=tooltip-content], [data-slot=toast], [data-slot=toolbar]":
+          { outline: "1px solid CanvasText !important" },
+        "[data-slot=button], [data-slot=toggle], [data-slot=tabs-trigger]": {
+          outline: "1px solid ButtonText !important",
+          "outline-offset": "-1px !important",
+        },
+        // Fills that carry state keep their meaning in system colours.
+        "[data-slot=tabs-trigger]:is([data-active], [data-state=active], [data-selected]), [data-slot=toggle]:is([data-pressed], [data-state=on], [data-selected]), :is([role=option], [role^=menuitem]):is([data-highlighted], [data-focused])":
+          {
+            "forced-color-adjust": "none !important",
+            "background-color": "SelectedItem !important",
+            color: "SelectedItemText !important",
+          },
+        "[data-slot=switch]": {
+          "forced-color-adjust": "none !important",
+          "background-color": "Canvas !important",
+          outline: "1px solid CanvasText !important",
+        },
+        "[data-slot=switch]:is([data-checked], [data-state=checked], [data-selected]), [data-slot=slider-range], [data-slot=progress-indicator]":
+          {
+            "forced-color-adjust": "none !important",
+            "background-color": "Highlight !important",
+          },
+        "[data-slot=switch-thumb]": {
+          "forced-color-adjust": "none !important",
+        },
+        "[data-slot=switch-thumb]::before": {
+          "background-color": "CanvasText !important",
+        },
+        "[data-slot=switch]:is([data-checked], [data-state=checked], [data-selected]) [data-slot=switch-thumb]::before":
+          { "background-color": "HighlightText !important" },
+        "[data-slot=slider-track], [data-slot=progress-track], [data-slot=progress]:not(:has([data-slot=progress-track]))":
+          { outline: "1px solid CanvasText !important" },
+        ":disabled, [aria-disabled=true], [data-disabled]": {
+          color: "GrayText !important",
+        },
+        // Colour is the content here: swatches, chart series and code
+        // tokens keep the colours they were given.
+        "[data-slot^=color-picker-swatch], [data-slot=color-picker-area], [data-slot=color-picker-hue], [data-slot=color-picker-alpha], [data-slot=chart] svg, [data-slot=syntax-highlight]":
+          { "forced-color-adjust": "none !important" },
+        // Last, so a focused button's ring beats its resting edge.
+        ":focus-visible": {
+          outline: "2px solid Highlight !important",
+          "outline-offset": "2px !important",
+        },
+      },
       // Reduced motion: fewer and gentler, not none. Enter/exit animations
       // keep their fades and drop slides, zooms, blur and the press.
       // `!important` in the base layer beats the motion utilities and the
@@ -117,6 +184,13 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
     ...LOADER_CSS,
     // Eased scroll fades (scroll-fade-*, scroll-fade-inset-*, sticky-fade-*).
     ...SCROLL_FADE_CSS,
+    // An indeterminate Progress: a segment sweeps from before the track's
+    // start to past its end. The track is an inline-size container, so cqi is
+    // its width; --progress-sweep is -1 in right-to-left text.
+    "@keyframes fabricator-progress-sweep": {
+      from: { translate: "calc(-100% * var(--progress-sweep, 1)) 0" },
+      to: { translate: "calc(100cqi * var(--progress-sweep, 1)) 0" },
+    },
     "@utility scrollbar-hide": {
       "-ms-overflow-style": "none",
       "scrollbar-width": "none",

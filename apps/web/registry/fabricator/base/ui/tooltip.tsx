@@ -11,8 +11,14 @@ import { useDensity } from "@/registry/bases/base/ui/density"
 // the nearest DensityProvider, which its portal would otherwise lose
 // (registry/fabricator/density.ts).
 
+// A first tooltip waits a moment, so passing over a toolbar doesn't flash
+// one on every control; once one is open, its neighbours open at once (the
+// primitive's group timeout). A tooltip names a control; help that matters
+// on touch goes in a toggletip (a Popover).
+const TOOLTIP_DELAY = 400
+
 function TooltipProvider({
-  delay = 0,
+  delay = TOOLTIP_DELAY,
   ...props
 }: TooltipPrimitive.Provider.Props) {
   return (

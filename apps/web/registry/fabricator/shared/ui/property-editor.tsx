@@ -8,6 +8,7 @@ import * as React from "react"
 
 import { useDelayedSave } from "@/registry/bases/__base__/hooks/use-delayed-save"
 import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
+import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import {
   formatDuration,
   getChoiceGroups,
@@ -518,7 +519,7 @@ function PropertyTextEditor({
     onKeyDown: (
       event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>
     ) => {
-      if (event.nativeEvent.isComposing) return
+      if (isImeComposing(event.nativeEvent)) return
       if (event.key === "Escape") {
         event.stopPropagation()
         isEscaping.current = true

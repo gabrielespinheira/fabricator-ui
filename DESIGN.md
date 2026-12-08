@@ -138,6 +138,7 @@ Series take the chart palette (blue, orange, aqua, amber, magenta, green, violet
 - **A comparison is grey:** a previous period or a target is a dashed series in the muted grey.
 - **A brand colour is a series' choice** (`color: "primary"`), never a change to the palette. Only `StatusBar` and candlesticks use status colours.
 - **Text stays in the text colours,** beside a coloured key.
+- **One showpiece per screen.** Particle Chart and Signal Map keep moving after they draw in, so they lead an overview or a hero; a dashboard row of figures takes the plain charts.
 
 ## Typography
 
@@ -584,7 +585,7 @@ The library covers most of what a product needs, so a screen is mostly a matter 
 ### Overlays
 
 - **Dialog** for a focused task, its actions in the footer. **AlertDialog** only for what can't be undone ("Delete Acme Inc.?", the consequence, "Delete"); everything else acts at once with Undo in a toast.
-- **Sheet** beside the list from the end edge, **Drawer** on touch screens, **Popover** for small interactive content, **HoverCard** for previews, **Tooltip** for an icon button's name and shortcut ([Iconography](#iconography)).
+- **Sheet** beside the list from the end edge, **Drawer** on touch screens, **Popover** for small interactive content, **HoverCard** for previews, **Tooltip** for an icon button's name and shortcut ([Iconography](#iconography)). Tooltips never open on touch, so help someone needs goes in a toggletip: a `Popover` behind an info button.
 - **Two modal layers at most. Escape closes, and focus returns to what opened it.**
 
 ### Menus and commands
@@ -757,6 +758,7 @@ The layout is settled before the data arrives. Everything whose size is already 
 | New data for what is on screen (period, filter) | The current content, dimmed (a chart's `loading`, `DataTable`'s bar)     |
 | The result of an action (save, send, invite)    | The result at once when it can be undone; else a `Spinner` in the button |
 | Work of known length (import, upload, export)   | `Progress` with words: "Importing 240 of 1,200 rows"                     |
+| Work whose length a value will soon give        | Indeterminate `Progress` (no value) until it does; else a `Spinner`      |
 | Text being written (an assistant, a summary)    | Shimmering status text, then the text streaming in                       |
 | An image, a map, a video                        | Its `AspectRatio` box on the muted fill until it loads                   |
 | Under about 300ms                               | Nothing                                                                  |
@@ -774,7 +776,7 @@ A skeleton fills a box whose size is settled before the data arrives (a card, a 
 - **No mosaics.** Never compose a skeleton from text bars, avatar circles and badge pills: text, names and badges take their size from the content, so the page shifts when the real text wraps or a name is longer.
 - **Quiet.** The skeleton is the hover wash with a slow pulse, at home on any surface in both themes. No gradients, colours, borders or spinners inside it, and never a skeleton of a skeleton.
 - **Only what waits:** no skeleton for headers, navigation, buttons, empty states or content already on screen.
-- **Announce once.** The waiting region is marked busy with one name ("Loading revenue"); the blocks themselves are hidden from assistive technology.
+- **Announce once.** The waiting region takes `aria-busy="true"` and `inert`, with one status inside that names the wait ("Loading revenue"); `Skeleton` hides itself from assistive technology. Both go when the content lands.
 
 ### Timing
 

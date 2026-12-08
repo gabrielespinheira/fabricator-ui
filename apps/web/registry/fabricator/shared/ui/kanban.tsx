@@ -14,6 +14,7 @@ import {
 } from "@/registry/bases/__base__/hooks/use-kanban"
 import { useKanbanKeys } from "@/registry/bases/__base__/hooks/use-kanban-keys"
 import type { KanbanLane } from "@/registry/bases/__base__/lib/kanban-model"
+import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { Input } from "@/registry/bases/__base__/ui/input"
 import { getKanbanCardGroups } from "@/registry/bases/__base__/ui/kanban-actions"
@@ -486,6 +487,7 @@ function KanbanColumnCreate<Item>({
           placeholder="Column name"
           onBlur={(event) => commit(event.target.value)}
           onKeyDown={(event) => {
+            if (isImeComposing(event.nativeEvent)) return
             if (event.key === "Enter") event.currentTarget.blur()
             if (event.key === "Escape") {
               event.currentTarget.value = ""

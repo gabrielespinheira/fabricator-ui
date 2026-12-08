@@ -44,6 +44,7 @@ import {
   useFluidHover,
   useMergedRef,
 } from "@/registry/bases/radix/lib/fluid-hover"
+import { isImeComposing } from "@/registry/bases/radix/lib/keyboard-model"
 import { Button } from "@/registry/bases/radix/ui/button"
 import { ButtonGroup } from "@/registry/bases/radix/ui/button-group"
 import {
@@ -570,6 +571,7 @@ function ColorPickerField({
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commitDraft}
         onKeyDown={(event) => {
+          if (isImeComposing(event.nativeEvent)) return
           if (event.key === "Enter") {
             event.preventDefault()
             commitDraft()

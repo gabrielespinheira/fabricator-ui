@@ -6,6 +6,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { isImeComposing } from "@/registry/bases/radix/lib/keyboard-model"
 import { Button } from "@/registry/bases/radix/ui/button"
 import { Calendar } from "@/registry/bases/radix/ui/calendar"
 import { Checkbox } from "@/registry/bases/radix/ui/checkbox"
@@ -483,6 +484,7 @@ function handleNumberKeys(
   event: React.KeyboardEvent<HTMLInputElement>,
   onEscape: () => void
 ) {
+  if (isImeComposing(event.nativeEvent)) return
   if (event.key === "Enter") event.currentTarget.blur()
   if (event.key !== "Escape") return
   event.preventDefault()

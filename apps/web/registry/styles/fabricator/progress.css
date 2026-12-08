@@ -1,17 +1,22 @@
 /* MARK: Progress */
 
   /* 6px hover-tinted track; the indicator, in the primary role's fill,
-     moves on the move timing. */
+     moves on the move timing. The track is an inline-size container so an
+     indeterminate sweep can travel its whole width. */
   .cn-progress {
-    @apply bg-hover h-1.5 rounded-full;
+    @apply @container bg-hover h-1.5 rounded-full;
   }
 
   .cn-progress-track {
-    @apply bg-hover h-1.5 rounded-full;
+    @apply @container bg-hover h-1.5 rounded-full;
   }
 
+  /* Indeterminate (Base UI and React Aria data-indeterminate, Radix
+     data-state=indeterminate): a 35% segment sweeps along the track and
+     never stops, since it is the only sign of work going on. Reduced motion
+     halves its speed instead. Five move durations make one pass. */
   .cn-progress-indicator {
-    @apply bg-primary rounded-full duration-move ease-move;
+    @apply bg-primary rounded-full duration-move ease-move rtl:[--progress-sweep:-1] data-indeterminate:w-[35%] data-indeterminate:flex-none data-indeterminate:animate-[fabricator-progress-sweep_calc(var(--motion-move)*5)_ease-in-out_infinite] motion-reduce:data-indeterminate:[animation-duration:calc(var(--motion-move)*10)] data-[state=indeterminate]:w-[35%] data-[state=indeterminate]:flex-none data-[state=indeterminate]:animate-[fabricator-progress-sweep_calc(var(--motion-move)*5)_ease-in-out_infinite] motion-reduce:data-[state=indeterminate]:[animation-duration:calc(var(--motion-move)*10)];
   }
 
   .cn-progress-label {

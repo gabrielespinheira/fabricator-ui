@@ -19,6 +19,7 @@ import {
   getPageRange,
   getPageRowRange,
   getRangeSelection,
+  getSortAnnouncement,
   getWindowsToCancel,
   getWindowsToLoad,
   indexWindows,
@@ -810,5 +811,35 @@ describe("getEdgeScrollSpeed", () => {
     expect(Math.abs(getEdgeScrollSpeed(-40, 0, 1000))).toBeGreaterThan(
       Math.abs(getEdgeScrollSpeed(20, 0, 1000))
     )
+  })
+})
+
+describe("getSortAnnouncement", () => {
+  const labels: Record<string, string> = { name: "Name", due: "Due date" }
+  const getLabel = (id: string) => labels[id] ?? id
+
+  it("names the column and direction", () => {
+    expect(getSortAnnouncement([{ id: "name", desc: false }], getLabel)).toBe(
+      "Sorted by Name, ascending"
+    )
+    expect(getSortAnnouncement([{ id: "due", desc: true }], getLabel)).toBe(
+      "Sorted by Due date, descending"
+    )
+  })
+
+  it("lists every column of a multi-sort in order", () => {
+    expect(
+      getSortAnnouncement(
+        [
+          { id: "due", desc: true },
+          { id: "name", desc: false },
+        ],
+        getLabel
+      )
+    ).toBe("Sorted by Due date, descending, then Name, ascending")
+  })
+
+  it("says when nothing is sorted", () => {
+    expect(getSortAnnouncement([], getLabel)).toBe("Not sorted")
   })
 })

@@ -888,6 +888,24 @@ export function getPageRowRange(
   return { start, end: Math.min(rowCount, start + pageSize - 1) }
 }
 
+/** One sorted column, as the table's sorting state holds it. */
+export type DataTableSortEntry = { id: string; desc: boolean }
+
+/**
+ * What the table's status says after a sort: every sorted column in order,
+ * so a multi-sort reads as one sentence.
+ */
+export function getSortAnnouncement(
+  sorting: readonly DataTableSortEntry[],
+  getLabel: (id: string) => string
+) {
+  if (sorting.length === 0) return "Not sorted"
+  const parts = sorting.map(
+    ({ id, desc }) => `${getLabel(id)}, ${desc ? "descending" : "ascending"}`
+  )
+  return `Sorted by ${parts.join(", then ")}`
+}
+
 /** Whether a scroll that shows up to `lastIndex` should load the next page. */
 export function shouldLoadMore({
   lastIndex,

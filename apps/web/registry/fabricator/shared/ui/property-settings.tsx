@@ -7,6 +7,7 @@
 import * as React from "react"
 
 import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
+import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import { PALETTE_COLORS } from "@/registry/bases/__base__/lib/palette-model"
 import {
   convertiblePropertyTypes,
@@ -340,7 +341,7 @@ function PropertySettingInput({
       defaultValue={value}
       onBlur={(event) => commit(event.target)}
       onKeyDown={(event) => {
-        if (event.key === "Enter" && !event.nativeEvent.isComposing)
+        if (event.key === "Enter" && !isImeComposing(event.nativeEvent))
           commit(event.currentTarget)
       }}
     />

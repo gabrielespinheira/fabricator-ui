@@ -44,6 +44,7 @@ import {
   type ChatInputSubmitKey,
   type ChatInputTrigger,
 } from "@/registry/bases/__base__/lib/chat-input-model"
+import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import {
   buttonVariants,
   type Button,
@@ -1097,10 +1098,7 @@ function ChatInputTextarea({
               metaKey: event.metaKey,
               ctrlKey: event.ctrlKey,
               altKey: event.altKey,
-              // Safari ends composition before keydown; 229 is its Enter.
-              isComposing:
-                event.nativeEvent.isComposing ||
-                event.nativeEvent.keyCode === 229,
+              isComposing: isImeComposing(event.nativeEvent),
             },
             { submitOn, isEmpty: value === "" }
           )
@@ -1705,7 +1703,7 @@ function ChatInputCommands({
   }
 
   const handleKey = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (!isOpen || !trigger || event.nativeEvent.isComposing) return false
+    if (!isOpen || !trigger || isImeComposing(event.nativeEvent)) return false
     if (event.key === "Escape") {
       event.preventDefault()
       setDismissed(dismissKey)

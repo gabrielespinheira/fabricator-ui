@@ -36,6 +36,9 @@ function CollapsibleContent({
         "cn-collapsible-content overflow-hidden [--accordion-panel-height:var(--collapsible-panel-height)]",
         className
       )}
+      // Closed content stays in the page as hidden="until-found": find in
+      // page and #fragment links reach its text and open it.
+      hiddenUntilFound
       {...props}
     />
   )

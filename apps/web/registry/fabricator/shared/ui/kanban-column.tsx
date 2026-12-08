@@ -19,6 +19,7 @@ import {
   renameKanbanColumn,
   type KanbanColumn as KanbanColumnDefinition,
 } from "@/registry/bases/__base__/lib/kanban-model"
+import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import {
   getPaletteVariables,
   PALETTE_COLORS,
@@ -634,6 +635,7 @@ function KanbanHeaderField({
         onClose()
       }}
       onKeyDown={(event) => {
+        if (isImeComposing(event.nativeEvent)) return
         if (event.key === "Escape") {
           event.stopPropagation()
           isCancelled.current = true
