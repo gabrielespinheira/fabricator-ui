@@ -1,0 +1,55 @@
+/* MARK: Todo List */
+
+  /* A lifted card at the second surface level, like Card, in body text. */
+  .cn-todo-list {
+    @apply gap-(--density-8) rounded-(--radius-card) bg-card px-(--density-12) py-(--density-8) shadow-surface-2 corner-curve;
+  }
+
+  /* The header row: the plan's name, then "2 of 5" at the end. */
+  .cn-todo-list-header {
+    @apply min-h-(--density-32);
+  }
+
+  .cn-todo-list-title {
+    @apply text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  .cn-todo-list-summary {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* A 2px track in the faint foreground. */
+  .cn-todo-list-progress {
+    @apply h-0.5 w-full rounded-full bg-foreground/8;
+  }
+
+  .cn-todo-list-progress-fill {
+    @apply rounded-full bg-primary;
+  }
+
+  /* Past eight rows the list scrolls inside. */
+  .cn-todo-list-items {
+    @apply max-h-[calc(8*var(--density-32))] py-(--density-4);
+  }
+
+  .cn-todo-list-item {
+    @apply min-h-(--density-32) gap-(--density-8) py-(--density-6);
+  }
+
+  .cn-todo-list-mark {
+    @apply mt-px;
+  }
+
+  /* Done tasks step back to grey without a line through them; a line means
+     cancelled. Names wrap, never truncate. */
+  .cn-todo-list-content {
+    @apply text-(length:--density-text-13) text-foreground data-[task=completed]:text-muted-foreground data-[task=cancelled]:text-muted-foreground data-[task=cancelled]:line-through;
+  }
+
+  .cn-todo-list-detail {
+    @apply text-(length:--density-text-12) text-muted-foreground data-[task=failed]:text-destructive-text;
+  }
+
+  .cn-todo-list-skeleton {
+    @apply h-2.5;
+  }

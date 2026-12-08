@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Generation · Chat expansion wireframes</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .gen { display: grid; gap: 8px; width: 240px; }
+  .gen.fluid { width: 100%; max-width: 420px; }
+  .gen .media { aspect-ratio: 1 / 1; }
+  .gen.wide .media { aspect-ratio: 16 / 9; }
+  .res { position: absolute; top: 8px; right: 8px; z-index: 2; height: 20px; padding: 0 6px; border-radius: 6px; background: oklch(0 0 0 / 0.45); color: white; font: 500 11px/20px var(--font-mono); backdrop-filter: blur(6px); }
+  .status { display: flex; align-items: center; gap: 8px; }
+  .prompt { font-size: 12px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .actions { position: absolute; bottom: 8px; right: 8px; z-index: 2; display: flex; gap: 4px; }
+  .actions .btn { background: oklch(0 0 0 / 0.45); color: white; backdrop-filter: blur(6px); }
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: oklch(0 0 0 / 0.08); }
+  .bar > span { display: block; height: 100%; background: var(--foreground); }
+  .err { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; padding: 16px; }
+</style>
+</head>
+<body data-page="image-generation">
+<main class="wf-page">
+  <header class="wf-head">
+    <span class="caption">Chat · 6 of 17</span>
+    <h1>Image Generation</h1>
+    <p class="lead">One image being made: its space is held from the first frame, it refines from waiting to done in place, and nothing around it moves.</p>
+    <div class="wf-meta">
+      <span class="wf-tag new">New component · <code>image-generation</code></span>
+      <span class="wf-tag">Reuses AspectRatio, Shimmer, Spinner, Button, Badge</span>
+      <span class="wf-tag">Shares its item with Image Results (page 16)</span>
+      <a class="caption" href="https://beui.dev/components/agents/image-generation">Reference: beUI Image Generation</a>
+    </div>
+  </header>
+
+  <section class="wf-hero">
+    <div class="wf-stage plain">
+      <div class="wf-label"><b>Anatomy</b> generating, compact size</div>
+      <div class="msg-user">A quiet mountain landscape at sunrise, low mist, film grain</div>
+      <div class="gen pinned">
+        <span class="pin">1</span>
+        <div class="media pinned"><span class="pin" style="top:6px;left:6px">2</span><div class="dither"></div><span class="res">1024 × 1024</span><div class="bar"><span style="width:46%"></span></div></div>
+        <div class="status pinned"><span class="pin">3</span><i class="ic ic-sm muted spin" data-i="loader"></i><span class="shimmer">Generating</span><span class="end caption tabular">46%</span></div>
+        <div class="prompt">“A quiet mountain landscape at sunrise, low mist, film grain”</div>
+      </div>
+    </div>
+    <aside class="wf-parts">
+      <h3>Parts</h3>
+      <ol>
+        <li><code>ImageGeneration</code>: <code>status</code> <code>queued</code>, <code>generating</code>, <code>refining</code>, <code>complete</code>, <code>error</code>. <code>aspectRatio</code> reserves the box before any pixel arrives. <code>size</code>: <code>compact</code> (240px) or <code>fluid</code>.</li>
+        <li><code>ImageGenerationMedia</code>: a soft dot field drifts while it works (static under reduced motion); a partial image shows blurred, then sharpens. Optional 2px progress when the provider reports it.</li>
+        <li><code>ImageGenerationStatus</code>: one status line in the text colours, with the prompt in grey below it.</li>
+      </ol>
+      <h3>Rules</h3>
+      <ul>
+        <li>The dither uses the foreground at low alpha, no hue, so it fits any brand.</li>
+        <li>Actions appear on hover or focus of a finished image: Download, Use in chat, Regenerate.</li>
+        <li><code>role="img"</code> with a label from the prompt; status changes are announced once.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="wf-section">
+    <h2>States</h2>
+    <div class="wf-grid">
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>Queued</b></div>
+        <div class="gen"><div class="media"><span class="res">1024 × 1024</span></div><div class="status"><i class="ic ic-sm muted" data-i="hourglass"></i><span>Waiting to generate</span><span class="end caption">2nd in line</span></div><div class="prompt">“A quiet mountain landscape at sunrise”</div></div>
+      </div>
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>Refining</b> a partial image sharpens</div>
+        <div class="gen"><div class="media"><div class="scene blurred"></div><span class="res">1024 × 1024</span></div><div class="status"><i class="ic ic-sm muted spin" data-i="loader"></i><span class="shimmer">Refining details</span></div><div class="prompt">“A quiet mountain landscape at sunrise”</div></div>
+      </div>
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>Complete</b> actions on hover</div>
+        <div class="gen"><div class="media"><div class="scene"></div><span class="res">1024 × 1024</span><div class="actions"><button class="btn icon sm" aria-label="Download"><i class="ic ic-sm" data-i="download"></i></button><button class="btn icon sm" aria-label="Regenerate"><i class="ic ic-sm" data-i="refresh-cw"></i></button><button class="btn icon sm" aria-label="Open large"><i class="ic ic-sm" data-i="maximize"></i></button></div></div><div class="status"><span>Done</span><span class="caption">in 14s</span></div><div class="prompt">“A quiet mountain landscape at sunrise”</div></div>
+      </div>
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>Error</b> in the box, with Retry</div>
+        <div class="gen"><div class="media"><div class="err"><i class="ic c-destructive" data-i="circle-x"></i><span>Couldn't generate this image</span><span class="caption">The prompt was flagged by the provider's safety filter.</span><button class="btn outline sm"><i class="ic ic-sm" data-i="rotate-ccw"></i>Try again</button></div></div><div class="prompt">“A quiet mountain landscape at sunrise”</div></div>
+      </div>
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>Wide</b> 16:9 fluid</div>
+        <div class="gen fluid wide"><div class="media"><div class="dither"></div><span class="res">1792 × 1024</span></div><div class="status"><i class="ic ic-sm muted spin" data-i="loader"></i><span class="shimmer">Generating</span></div></div>
+      </div>
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>Edit</b> source image shown small beside the result</div>
+        <div class="hstack gap-12" style="align-items:flex-start">
+          <div class="media" style="width:56px;height:56px"><div class="scene d"></div></div>
+          <i class="ic ic-sm muted" data-i="arrow-right" style="margin-top:20px"></i>
+          <div class="gen" style="width:160px"><div class="media"><div class="scene d blurred"></div></div><div class="status"><span class="shimmer">Removing the background</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/icons.js"></script>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

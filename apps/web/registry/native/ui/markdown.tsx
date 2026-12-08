@@ -4,6 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Image, Linking, Platform, ScrollView, View } from "react-native"
 
+import { splitCitations } from "@/registry/fabricator/shared/lib/citation-model"
 import {
   getRunsText,
   type EditorBlock,
@@ -14,6 +15,7 @@ import {
   parseMarkdown,
   type MarkdownSyntax,
 } from "@/registry/fabricator/shared/lib/markdown-parse"
+import { prepareStreamingMarkdown } from "@/registry/fabricator/shared/lib/markdown-stream"
 import {
   getHeadingLevel,
   getMarkdownTree,
@@ -48,6 +50,24 @@ type MarkdownComponents = {
   }>
   /** Images, for example through `expo-image`. */
   img?: React.ComponentType<{ src: string; alt: string; title?: string }>
+  /**
+   * Citation markers (`[^1]`, `[1]`, `【1】`), for example Citation's
+   * `CitationGroup`. Renders inside a Text. Without it, markers stay text.
+   */
+  cite?: React.ComponentType<{ indexes: number[] }>
+}
+
+/** A run's text, with citation markers through `cite` when there is one. */
+function renderRunText(text: string, cite: MarkdownComponents["cite"]) {
+  if (!cite) return text
+  const Cite = cite
+  return splitCitations(text).map((segment, index) =>
+    segment.kind === "cite" ? (
+      <Cite key={`c${index}`} indexes={segment.indexes} />
+    ) : (
+      <React.Fragment key={`t${index}`}>{segment.text}</React.Fragment>
+    )
+  )
 }
 
 const markdownVariants = cva("cn-markdown min-w-0 flex-col", {
@@ -234,12 +254,15 @@ function wrapInMark(
 function MarkdownInline({
   runs,
   components,
+  isStreamingEnd = false,
 }: {
   runs: readonly EditorInline[]
   components?: MarkdownComponents
+  /** The end of a streaming reply: a caret follows the last word. */
+  isStreamingEnd?: boolean
 }) {
   const { size } = React.use(MarkdownTextContext)
-  return runs.map((run, index) => {
+  const rendered = runs.map((run, index) => {
     if (run.raw) {
       return (
         <TextStyle
@@ -253,13 +276,29 @@ function MarkdownInline({
       )
     }
     const marks = run.marks ?? []
+    // A marker inside link text stays text: a mark is a link of its own.
+    const isLink = marks.some((mark) => mark.type === "link")
     // Text keeps "\n" as a line break, which is what a hard break is.
     const content = marks.reduceRight<React.ReactNode>(
       (inner, mark) => wrapInMark(inner, mark, components, size),
-      run.text
+      renderRunText(run.text, isLink ? undefined : components?.cite)
     )
     return <React.Fragment key={index}>{content}</React.Fragment>
   })
+  if (!isStreamingEnd) return rendered
+  // Nested Text can't fade word by word, so native shows the caret alone.
+  return (
+    <>
+      {rendered}
+      <View
+        aria-hidden
+        importantForAccessibility="no"
+        data-slot="markdown-caret"
+        data-size={size}
+        className="cn-markdown-caret"
+      />
+    </>
+  )
 }
 
 // Table text: the website's 0.875em of the body, on its own line height.
@@ -409,14 +448,23 @@ function MarkdownBlock({
   block,
   components,
   isFirst = false,
+  isStreamingEnd = false,
 }: {
   block: EditorBlock
   components?: MarkdownComponents
   /** Whether the block opens the document, which takes no space above a heading. */
   isFirst?: boolean
+  /** The end of a streaming reply: see `MarkdownInline`. */
+  isStreamingEnd?: boolean
 }) {
   const { size } = React.use(MarkdownTextContext)
-  const inline = <MarkdownInline runs={block.content} components={components} />
+  const inline = (
+    <MarkdownInline
+      runs={block.content}
+      components={components}
+      isStreamingEnd={isStreamingEnd}
+    />
+  )
   switch (block.type) {
     case "heading": {
       const level = getHeadingLevel(block)
@@ -553,14 +601,20 @@ function MarkdownTaskCheckbox({ isChecked }: { isChecked: boolean }) {
 function MarkdownListItemContent({
   block,
   components,
+  isStreamingEnd = false,
 }: {
   block: EditorBlock
   components?: MarkdownComponents
+  isStreamingEnd?: boolean
 }) {
   if (block.type !== "task") {
     return (
       <MarkdownText>
-        <MarkdownInline runs={block.content} components={components} />
+        <MarkdownInline
+          runs={block.content}
+          components={components}
+          isStreamingEnd={isStreamingEnd}
+        />
       </MarkdownText>
     )
   }
@@ -569,7 +623,11 @@ function MarkdownListItemContent({
     <MarkdownTextScope checked={isChecked}>
       <TextStyle className="cn-markdown-task-text">
         <MarkdownText data-slot="markdown-task-text">
-          <MarkdownInline runs={block.content} components={components} />
+          <MarkdownInline
+            runs={block.content}
+            components={components}
+            isStreamingEnd={isStreamingEnd}
+          />
         </MarkdownText>
       </TextStyle>
     </MarkdownTextScope>
@@ -580,20 +638,28 @@ function MarkdownNodes({
   nodes,
   components,
   depth = 0,
+  isStreaming = false,
 }: {
   nodes: readonly MarkdownTreeNode[]
   components?: MarkdownComponents
   depth?: number
+  /** Marks the last node as the end of a streaming reply. */
+  isStreaming?: boolean
 }) {
   const { size } = React.use(MarkdownTextContext)
+  // Keyed by position: block ids are new on every parse, and a streaming
+  // reply re-parses at every token.
   return nodes.map((node, nodeIndex) => {
+    const isEnd = isStreaming && nodeIndex === nodes.length - 1
+    const key = `${nodeIndex}-${node.kind === "block" ? node.block.type : "list"}`
     if (node.kind === "block") {
       const block = (
         <MarkdownBlock
-          key={node.block.id}
+          key={key}
           block={node.block}
           components={components}
           isFirst={depth === 0 && nodeIndex === 0}
+          isStreamingEnd={isEnd}
         />
       )
       if (depth === 0) return block
@@ -601,7 +667,7 @@ function MarkdownNodes({
       // under the item's text, after it, as a nested list sits.
       return (
         <View
-          key={node.block.id}
+          key={key}
           data-slot="markdown-list-item-block"
           data-size={size}
           className="cn-markdown-list-item-block"
@@ -612,7 +678,7 @@ function MarkdownNodes({
     }
     return (
       <View
-        key={node.items[0]?.block.id}
+        key={key}
         data-slot="markdown-list"
         data-ordered={node.ordered}
         data-size={size}
@@ -621,9 +687,10 @@ function MarkdownNodes({
       >
         {node.items.map(({ block, children }, index) => {
           const isTask = block.type === "task"
+          const isLastItem = isEnd && index === node.items.length - 1
           return (
             <View
-              key={block.id}
+              key={index}
               data-slot="markdown-list-item"
               data-task={isTask}
               data-checked={isTaskChecked(block)}
@@ -651,11 +718,13 @@ function MarkdownNodes({
                 <MarkdownListItemContent
                   block={block}
                   components={components}
+                  isStreamingEnd={isLastItem && children.length === 0}
                 />
                 <MarkdownNodes
                   nodes={children}
                   components={components}
                   depth={depth + 1}
+                  isStreaming={isLastItem}
                 />
               </View>
             </View>
@@ -671,6 +740,7 @@ function Markdown({
   size = "default",
   components,
   syntax,
+  streaming = false,
   className,
   ...props
 }: Omit<React.ComponentProps<typeof View>, "children"> & {
@@ -681,10 +751,18 @@ function Markdown({
   components?: MarkdownComponents
   /** Extra block syntax, the same kits the Editor takes. */
   syntax?: readonly MarkdownSyntax[]
+  /** The text is still arriving: a caret follows the last word. */
+  streaming?: boolean
 }) {
   const nodes = React.useMemo(
-    () => getMarkdownTree(parseMarkdown(children, { syntax }).blocks),
-    [children, syntax]
+    () =>
+      getMarkdownTree(
+        parseMarkdown(
+          streaming ? prepareStreamingMarkdown(children) : children,
+          { syntax }
+        ).blocks
+      ),
+    [children, syntax, streaming]
   )
   const text = React.useMemo(() => ({ size }), [size])
   return (
@@ -693,6 +771,7 @@ function Markdown({
         <View
           data-slot="markdown"
           data-size={size}
+          aria-busy={streaming || undefined}
           className={cn(markdownVariants({ size }), className)}
           {...props}
         >

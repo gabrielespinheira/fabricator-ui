@@ -322,6 +322,11 @@ function renderToken(token: SyntaxToken, index: number) {
   )
 }
 
+/** A line's tokens in their colours, for parts that lay out their own rows. */
+function SyntaxHighlightTokens({ tokens }: { tokens: readonly SyntaxToken[] }) {
+  return <>{tokens.map(renderToken)}</>
+}
+
 // Uniwind's font-mono is Menlo, which Android doesn't have.
 const ANDROID_MONO =
   Platform.OS === "android" ? { fontFamily: "monospace" } : undefined
@@ -459,5 +464,6 @@ export {
   SyntaxHighlightIcon,
   SyntaxHighlightLanguage,
   SyntaxHighlightTitle,
+  SyntaxHighlightTokens,
   useSyntaxHighlight,
 }

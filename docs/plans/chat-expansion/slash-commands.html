@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slash Command Menu · Chat expansion wireframes</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .menu-wrap { width: 100%; max-width: 560px; display: grid; gap: 8px; }
+  .pop.menu { width: 100%; }
+  .cmd { display: grid; grid-template-columns: 16px 112px 1fr auto; gap: 10px; align-items: center; min-height: 34px; padding: 0 8px; border-radius: var(--radius-control); }
+  .cmd.active { background: var(--hover); }
+  .cmd .name { font-weight: 550; }
+  .cmd .name.skill { font-family: var(--font-mono); font-size: 12px; color: var(--info); font-weight: 500; }
+  .cmd .desc { color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .foot { display: flex; gap: 12px; padding: 6px 8px 4px; color: var(--muted-foreground); font-size: 12px; }
+  .foot span { display: inline-flex; gap: 4px; align-items: center; }
+  .match { color: var(--foreground); font-weight: 650; }
+  .cmdchip { display: inline-flex; align-items: center; height: 22px; padding: 0 6px; border-radius: 6px; background: var(--tint); font-weight: 600; }
+  .arg-hint { font-family: var(--font-mono); font-size: 12px; color: var(--muted-foreground); }
+  .arg-hint .cur { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border); }
+</style>
+</head>
+<body data-page="slash-commands">
+<main class="wf-page">
+  <header class="wf-head">
+    <span class="caption">Chat · 10 of 17</span>
+    <h1>Slash Command Menu</h1>
+    <p class="lead">Type <span class="mono">/</span> in the composer: recent commands first, then by group. After a pick, the arguments still to type sit in the field, and an argument with set values opens a list of them.</p>
+    <div class="wf-meta">
+      <span class="wf-tag upgrade">Upgrade · <code>ChatInputCommands</code> in <code>chat-input</code></span>
+      <span class="wf-tag">Adds <code>group</code>, <code>recent</code>, <code>args</code> and an async <code>onSearch</code></span>
+      <a class="caption" href="https://www.aisdkagents.com/ai-components/slash-command-menu">Reference: AI SDK Agents Slash command menu</a>
+    </div>
+  </header>
+
+  <section class="wf-hero">
+    <div class="wf-stage plain" style="justify-items:center">
+      <div class="wf-label" style="justify-self:start"><b>Anatomy</b> the menu open on an empty query</div>
+      <div class="menu-wrap">
+        <div class="pop menu pinned" role="listbox" aria-label="Commands and skills">
+          <span class="pin">1</span>
+          <div class="group-label pinned"><span class="pin">2</span>Recent</div>
+          <div class="cmd active"><i class="ic ic-sm muted" data-i="rocket"></i><span class="name">/deploy</span><span class="desc">Ship a branch to an environment</span><span class="kbd">↵</span></div>
+          <div class="cmd"><i class="ic ic-sm muted" data-i="git-branch"></i><span class="name">/review</span><span class="desc">Look for bugs and risky changes</span><span></span></div>
+          <div class="group-label">Agent</div>
+          <div class="cmd"><i class="ic ic-sm muted" data-i="flask-conical"></i><span class="name">/eval</span><span class="desc">Run an eval suite</span><span class="badge outline pinned"><span class="pin">3</span>Runs</span></div>
+          <div class="cmd"><i class="ic ic-sm muted" data-i="sparkles"></i><span class="name skill">code-review</span><span class="desc">Skill · reviews the current diff</span><span class="badge outline">project</span></div>
+          <div class="group-label">Chat</div>
+          <div class="cmd"><i class="ic ic-sm muted" data-i="text-cursor"></i><span class="name">/summarize</span><span class="desc">Sum up the conversation so far</span><span></span></div>
+          <div class="cmd"><i class="ic ic-sm muted" data-i="cpu"></i><span class="name">/model</span><span class="desc">Switch the model</span><span></span></div>
+          <div class="foot pinned"><span class="pin">4</span><span><span class="kbd">↑</span><span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> pick</span><span><span class="kbd">Tab</span> complete</span><span><span class="kbd">Esc</span> close</span></div>
+        </div>
+        <div class="composer"><button class="btn ghost icon pill muted"><i class="ic" data-i="plus"></i></button><span class="field filled">/<span class="caret"></span></span><span class="send"><i class="ic" data-i="arrow-up"></i></span></div>
+      </div>
+    </div>
+    <aside class="wf-parts">
+      <h3>Parts</h3>
+      <ol>
+        <li>The existing <code>ChatInputCommands</code> menu: same surface, rows, keys and fluid hover. Nothing about its look changes.</li>
+        <li>New <code>group</code> on a command; a <code>recent</code> list (values) renders first as "Recent" and only on an empty query.</li>
+        <li><code>runs</code> already exists; it now shows a quiet "Runs" badge so the person knows ↵ won't just write it.</li>
+        <li>A key hint footer, hidden under 360px and on touch.</li>
+      </ol>
+      <h3>New props</h3>
+      <ul>
+        <li><code>args?: { name, placeholder, choices?, required? }[]</code> on a command. Shaped like an MCP prompt's arguments.</li>
+        <li><code>onSearch?(query) =&gt; Promise&lt;ChatInputCommand[]&gt;</code> for server commands, with loading rows.</li>
+        <li><code>onRun(command, args)</code> receives the parsed arguments.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="wf-section">
+    <h2>States</h2>
+    <div class="wf-grid two">
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Filtered</b> matched letters in bold, groups flatten</div>
+        <div class="menu-wrap">
+          <div class="pop menu">
+            <div class="cmd active"><i class="ic ic-sm muted" data-i="git-branch"></i><span class="name"><span class="match">/re</span>view</span><span class="desc">Look for bugs and risky changes</span><span class="kbd">↵</span></div>
+            <div class="cmd"><i class="ic ic-sm muted" data-i="refresh-cw"></i><span class="name"><span class="match">/re</span>set</span><span class="desc">Start a new conversation</span><span></span></div>
+            <div class="cmd"><i class="ic ic-sm muted" data-i="rocket"></i><span class="name">/<span class="match">re</span>lease</span><span class="desc">Cut a version</span><span></span></div>
+          </div>
+          <div class="composer"><span class="field filled" style="padding-left:12px">/re<span class="caret"></span></span><span class="send"><i class="ic" data-i="arrow-up"></i></span></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Argument hints</b> the next argument underlined in the field</div>
+        <div class="menu-wrap">
+          <div class="composer"><span class="field filled" style="padding-left:12px"><span class="cmdchip">/deploy</span> feat/tool-approval <span class="caret"></span><span class="arg-hint"><span class="cur">&lt;environment&gt;</span> [--dry-run]</span></span><span class="send"><i class="ic" data-i="arrow-up"></i></span></div>
+          <span class="caption">Tab skips to the next argument. Send is disabled while a required argument is empty, with the reason in its tooltip.</span>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Argument choices</b> a second list for set values</div>
+        <div class="menu-wrap">
+          <div class="pop menu">
+            <div class="group-label">environment</div>
+            <div class="cmd active"><span class="dot c-success" style="justify-self:center"></span><span class="name">preview</span><span class="desc">ui-8fq.vercel.app</span><span class="kbd">↵</span></div>
+            <div class="cmd"><span class="dot c-warning" style="justify-self:center"></span><span class="name">staging</span><span class="desc">Deploy in progress</span><span></span></div>
+            <div class="cmd"><span class="dot muted" style="justify-self:center"></span><span class="name">production</span><span class="desc">Needs approval</span><span class="badge warning">Approval</span></div>
+          </div>
+          <div class="composer"><span class="field filled" style="padding-left:12px"><span class="cmdchip">/deploy</span> feat/tool-approval <span class="caret"></span></span><span class="send"><i class="ic" data-i="arrow-up"></i></span></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>No match</b> and <b>loading</b> from <code>onSearch</code></div>
+        <div class="menu-wrap">
+          <div class="pop menu"><div class="row muted">No commands match “/dpl”.</div></div>
+          <div class="pop menu">
+            <div class="cmd"><span class="skeleton" style="width:16px;height:16px"></span><span class="skeleton" style="height:10px;width:80px"></span><span class="skeleton" style="height:10px;width:70%"></span><span></span></div>
+            <div class="cmd"><span class="skeleton" style="width:16px;height:16px"></span><span class="skeleton" style="height:10px;width:64px"></span><span class="skeleton" style="height:10px;width:50%"></span><span></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Error</b> server commands failed to load</div>
+        <div class="menu-wrap"><div class="pop menu"><div class="row"><i class="ic ic-sm c-destructive" data-i="circle-x"></i><span class="muted">Couldn't load project commands.</span><button class="btn ghost sm end">Retry</button></div><div class="cmd active"><i class="ic ic-sm muted" data-i="text-cursor"></i><span class="name">/summarize</span><span class="desc">Built-in commands still work</span><span></span></div></div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Phone</b> full-width sheet above the keyboard</div>
+        <div class="menu-wrap" style="max-width:340px">
+          <div class="pop menu">
+            <div class="group-label">Recent</div>
+            <div class="cmd" style="grid-template-columns:16px 1fr; min-height:44px"><i class="ic ic-sm muted" data-i="rocket"></i><span><span class="name">/deploy</span><br><span class="desc">Ship a branch</span></span></div>
+            <div class="cmd" style="grid-template-columns:16px 1fr; min-height:44px"><i class="ic ic-sm muted" data-i="git-branch"></i><span><span class="name">/review</span><br><span class="desc">Look for bugs</span></span></div>
+          </div>
+          <span class="caption">Descriptions drop below the name; rows grow to touch size. No key footer.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/icons.js"></script>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

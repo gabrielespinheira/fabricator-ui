@@ -1,0 +1,156 @@
+---
+title: Todo List
+description: An agent's plan for the run, with live status and progress.
+base: radix
+component: true
+---
+
+<ComponentPreview
+  styleName="radix-nova"
+  name="todo-list-demo"
+  previewClassName="h-auto"
+/>
+
+A todo list shows the agent's plan for this run: what's done, what it's on and what's left. Each task's mark moves from a ring to a spinner to a check. The current task shimmers, written by its active form ("Writing tests"); finished ones step back to grey, and only a cancelled task is struck through. "2 of 5" and a thin bar show how far along it is, with no percentage, since tasks aren't equal in size. The list never reorders. When every task is done it folds to one line: "Plan done · 5 of 5 · 3m 12s".
+
+Todo List is part of the Fabricator style. It's built on HTML, so the same component ships for every base.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add todo-list
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Install Skeleton, then copy and paste the following code into your project.
+</Step>
+
+<ComponentSource
+  src="styles/radix-fabricator/lib/agent-status.ts"
+  title="lib/agent-status.ts"
+  styleName="radix-nova"
+/>
+
+<ComponentSource
+  src="styles/radix-fabricator/ui/agent-status.tsx"
+  title="components/ui/agent-status.tsx"
+  styleName="radix-nova"
+/>
+
+<ComponentSource
+  src="styles/radix-fabricator/lib/todo-list-model.ts"
+  title="lib/todo-list-model.ts"
+  styleName="radix-nova"
+/>
+
+<ComponentSource
+  src="styles/radix-fabricator/ui/todo-list.tsx"
+  title="components/ui/todo-list.tsx"
+  styleName="radix-nova"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { TodoList } from "@/components/ui/todo-list"
+```
+
+```tsx
+<TodoList items={todos} startedAt={startedAt} endedAt={endedAt} />
+```
+
+`items` takes the shape the Claude Agent SDK's `TodoWrite` tool and the AI SDK's todo tools send: `content`, `status` (`pending`, `in_progress`, `completed`, `cancelled`, `failed`) and the `activeForm` shown while a task runs. Pass the latest list as it arrives; an `id` keeps a task's place when its words change.
+
+## Composition
+
+```text
+TodoList                 data-slot="todo-list"
+├── button               aria-expanded (title and "2 of 5")
+├── TodoListProgress     role="progressbar"
+└── div                  role="region"
+    └── ol
+        └── TodoListItem data-slot="todo-list-item"
+```
+
+## Examples
+
+### States
+
+While the agent writes the plan, `planning` shows skeleton rows under "Planning". A failed task keeps its reason in `detail` and holds the card open. `stopped` marks a run that ended early. Long task names wrap, never truncate. A finished plan folds to one line with the time it took.
+
+<ComponentPreview
+  styleName="radix-nova"
+  name="todo-list-states"
+  previewClassName="h-auto"
+/>
+
+## Motion
+
+Each new mark pops in on the move timing as a task changes, and the bar grows on the same timing. The current task shimmers. Past eight tasks the list scrolls inside and keeps the current task in view. Reduce Motion swaps marks and grows the bar at once.
+
+## API Reference
+
+### TodoList
+
+| Prop                 | Type                      | Default  |
+| -------------------- | ------------------------- | -------- |
+| `items`              | `TodoItem[]`              |          |
+| `title`              | `ReactNode`               | `"Plan"` |
+| `planning`           | `boolean`                 | `false`  |
+| `stopped`            | `boolean`                 | `false`  |
+| `startedAt`          | `number`                  |          |
+| `endedAt`            | `number`                  |          |
+| `collapseOnComplete` | `boolean`                 | `true`   |
+| `open`               | `boolean`                 |          |
+| `defaultOpen`        | `boolean`                 | `true`   |
+| `onOpenChange`       | `(open: boolean) => void` |          |
+
+```ts
+type TodoItem = {
+  id?: string
+  content: string
+  status: "pending" | "in_progress" | "completed" | "cancelled" | "failed"
+  activeForm?: string
+  detail?: string
+}
+```
+
+### TodoListItem
+
+| Prop        | Type       | Default |
+| ----------- | ---------- | ------- |
+| `item`      | `TodoItem` |         |
+| `isCurrent` | `boolean`  | `false` |
+
+### TodoListProgress
+
+| Prop        | Type     | Default |
+| ----------- | -------- | ------- |
+| `completed` | `number` |         |
+| `total`     | `number` |         |
+
+## Accessibility
+
+The header is a button with `aria-expanded` that controls the tasks, an ordered list. Each mark is named ("Running", "Done", "Failed"), so colour never carries a status alone, and the bar is a progress bar read as "2 of 5". Changes are announced politely, one at a time: when several land together, only the latest is said ("Started: Writing tests").

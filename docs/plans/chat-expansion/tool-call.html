@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tool Call · Chat expansion wireframes</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .tool { width: 100%; max-width: 560px; display: grid; gap: 4px; }
+  .tool .disclosure-body { display: grid; gap: 8px; padding: 4px 0 4px 32px; }
+  .tool .output { position: relative; max-height: 168px; }
+  .tool .tools { position: absolute; top: 6px; right: 6px; display: flex; gap: 2px; }
+  .method { font: 600 11px/1 var(--font-mono); color: var(--info); }
+  .group-body { display: grid; gap: 2px; padding-left: 12px; margin-left: 15px; }
+  .struck { color: var(--muted-foreground); }
+</style>
+</head>
+<body data-page="tool-call">
+<main class="wf-page">
+  <header class="wf-head">
+    <span class="caption">Chat · 2 of 17</span>
+    <h1>Tool Call</h1>
+    <p class="lead">A tool the agent ran: its title while it runs, the output as it streams, and a one-line summary once it's done.</p>
+    <div class="wf-meta">
+      <span class="wf-tag new">New component · <code>tool-call</code></span>
+      <span class="wf-tag">Reuses Collapsible, SyntaxHighlight, Spinner, Shimmer, Button, Marker</span>
+      <a class="caption" href="https://beui.dev/components/agents/tool-result">Reference: beUI Tool Result</a>
+    </div>
+  </header>
+
+  <section class="wf-hero">
+    <div class="wf-stage plain">
+      <div class="wf-label"><b>Anatomy</b> a terminal run streaming, then a request that finished</div>
+      <div class="msg-assistant">
+        <p>Running the suite, then checking the preview deploy.</p>
+        <div class="tool open pinned" data-disclosure>
+          <span class="pin">1</span>
+          <div class="disclosure-head" data-toggle aria-expanded="true">
+            <i class="ic ic-sm muted" data-i="square-terminal"></i>
+            <span class="title shimmer">Running accessibility tests</span>
+            <span class="mono muted">terminal.run</span>
+            <span class="end hstack gap-4 caption pinned"><span class="pin">2</span><i class="ic ic-sm spin" data-i="loader"></i><span class="tabular">4.2s</span></span>
+            <button class="btn ghost icon sm muted" aria-label="Stop"><i class="ic ic-sm" data-i="square"></i></button>
+            <i class="ic ic-sm chev" data-i="chevron-down"></i>
+          </div>
+          <div class="disclosure-body">
+            <div class="pinned"><span class="pin">3</span><div class="code output"><span class="c">$</span> bun test tests/a11y.test.tsx
+<span class="c">bun test v1.3.4</span>
+tests/a11y.test.tsx:
+<span class="s">✓</span> button has an accessible name <span class="c">[12ms]</span>
+<span class="s">✓</span> dialog traps focus <span class="c">[48ms]</span>
+<span class="s">✓</span> menu supports arrow keys <span class="c">[31ms]</span>
+  tooltip opens on focus<span class="caret"></span><div class="tools"><button class="btn ghost icon sm muted" aria-label="Copy output"><i class="ic ic-sm" data-i="copy"></i></button></div></div></div>
+          </div>
+        </div>
+        <div class="tool pinned" data-disclosure>
+          <span class="pin">4</span>
+          <div class="disclosure-head" data-toggle aria-expanded="false">
+            <i class="ic ic-sm muted" data-i="globe"></i>
+            <span class="title">Checked the preview deploy</span>
+            <span class="method">GET</span>
+            <span class="caption truncate">/api/deployments/dpl_8Fq</span>
+            <span class="end hstack gap-4 caption"><i class="ic ic-sm c-success" data-i="check"></i><span class="tabular">200 · 312ms</span></span>
+            <i class="ic ic-sm chev" data-i="chevron-down"></i>
+          </div>
+          <div class="disclosure-body">
+            <div class="code">{ <span class="k">"state"</span>: <span class="s">"READY"</span>, <span class="k">"url"</span>: <span class="s">"ui-8fq.vercel.app"</span> }</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="wf-parts">
+      <h3>Parts</h3>
+      <ol>
+        <li><code>ToolCall</code> with <code>ToolCallHeader</code>: kind icon (<code>terminal</code>, <code>request</code>, <code>custom</code>), title that shimmers while running, tool name in mono.</li>
+        <li><code>ToolCallStatus</code>: spinner and live duration, then a check, a cross or "Cancelled". Duration in tabular figures.</li>
+        <li><code>ToolCallOutput</code>: SyntaxHighlight that follows the stream, capped at 168px, Copy on hover.</li>
+        <li>Folds to its header when it finishes (<code>collapseOnComplete</code>). The header stays a button that reopens it.</li>
+      </ol>
+      <h3>Rules</h3>
+      <ul>
+        <li>No surface: a tool call is a line in the reply, not a card. Output sits in the muted well.</li>
+        <li>Errors stay open, tail visible, with Retry.</li>
+        <li>Several calls in a row group under one line: "Ran 4 tools".</li>
+        <li>Output region is <code>role="log"</code>; the title change is announced once, not each chunk.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="wf-section">
+    <h2>States</h2>
+    <div class="wf-grid two">
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Running, no output yet</b></div>
+        <div class="tool"><div class="disclosure-head"><i class="ic ic-sm muted" data-i="search"></i><span class="title shimmer">Searching the codebase</span><span class="mono muted">grep</span><span class="end hstack gap-4 caption"><i class="ic ic-sm spin" data-i="loader"></i><span class="tabular">0.8s</span></span></div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Success</b> folded</div>
+        <div class="tool"><div class="disclosure-head"><i class="ic ic-sm muted" data-i="square-terminal"></i><span class="title">Ran accessibility tests</span><span class="mono muted">terminal.run</span><span class="end hstack gap-4 caption"><i class="ic ic-sm c-success" data-i="check"></i><span class="tabular">6.1s</span></span><i class="ic ic-sm chev" data-i="chevron-down"></i></div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Error</b> stays open with Retry</div>
+        <div class="tool">
+          <div class="disclosure-head"><i class="ic ic-sm muted" data-i="square-terminal"></i><span class="title">Build failed</span><span class="mono muted">terminal.run</span><span class="end hstack gap-4 caption c-destructive"><i class="ic ic-sm" data-i="circle-x"></i><span class="tabular">Exit 1 · 9.4s</span></span><i class="ic ic-sm chev open" data-i="chevron-down"></i></div>
+          <div class="disclosure-body" style="display:grid;gap:8px;padding:4px 0 4px 32px">
+            <div class="code"><span class="c">…</span>
+src/chat/tool-call.tsx:42:7
+<span class="n">error TS2322</span>: Type 'string' is not assignable to type 'ToolCallStatus'.</div>
+            <div class="hstack"><button class="btn outline sm"><i class="ic ic-sm" data-i="rotate-ccw"></i>Retry</button><button class="btn ghost sm muted">Show all 214 lines</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Cancelled</b> by the person or the agent</div>
+        <div class="tool"><div class="disclosure-head"><i class="ic ic-sm muted" data-i="square-terminal"></i><span class="title struck">Watching for changes</span><span class="mono muted">terminal.run</span><span class="end hstack gap-4 caption"><i class="ic ic-sm" data-i="ban"></i>Cancelled after 2m 10s</span></div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Group</b> consecutive calls fold into one line</div>
+        <div class="tool open" data-disclosure>
+          <div class="disclosure-head" data-toggle aria-expanded="true"><i class="ic ic-sm muted" data-i="wrench"></i><span class="title">Ran 4 tools</span><span class="caption">read 3 files, 1 search</span><span class="end caption tabular">2.3s</span><i class="ic ic-sm chev" data-i="chevron-down"></i></div>
+          <div class="disclosure-body group-body">
+            <div class="line"><i class="ic ic-sm" data-i="file-text"></i>Read <span class="mono strong">chat-input.tsx</span><span class="end caption tabular">40ms</span></div>
+            <div class="line"><i class="ic ic-sm" data-i="file-text"></i>Read <span class="mono strong">marker.tsx</span><span class="end caption tabular">22ms</span></div>
+            <div class="line"><i class="ic ic-sm" data-i="file-text"></i>Read <span class="mono strong">message.tsx</span><span class="end caption tabular">31ms</span></div>
+            <div class="line"><i class="ic ic-sm" data-i="search"></i>Searched <span class="mono strong">"ContextMeter"</span><span class="caption">12 hits</span><span class="end caption tabular">2.2s</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Request</b> input and response tabs when both matter</div>
+        <div class="tool">
+          <div class="disclosure-head"><i class="ic ic-sm muted" data-i="globe"></i><span class="title">Created the issue</span><span class="method">POST</span><span class="caption truncate">/v1/issues</span><span class="end hstack gap-4 caption"><i class="ic ic-sm c-success" data-i="check"></i><span class="tabular">201 · 540ms</span></span><i class="ic ic-sm chev open" data-i="chevron-down"></i></div>
+          <div style="display:grid;gap:8px;padding:4px 0 4px 32px">
+            <div class="hstack gap-4"><button class="btn secondary sm">Response</button><button class="btn ghost sm muted">Request</button></div>
+            <div class="code">{ <span class="k">"id"</span>: <span class="s">"FAB-412"</span>, <span class="k">"title"</span>: <span class="s">"Tool call folds too early"</span> }</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/icons.js"></script>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

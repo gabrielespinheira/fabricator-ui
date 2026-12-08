@@ -22,7 +22,8 @@ const ROLE =
 // Fixed on purpose, as "<placeholder> <class>": chart keys and the folder
 // illustration scale with their box; Markdown's inline code and task boxes
 // scale with the text; the one-line Chat Input is a capsule around round
-// buttons in every shape; the page revealed behind the phone sidebar takes
+// buttons in every shape; File Diff's share squares are keys like a chart's;
+// the page revealed behind the phone sidebar takes
 // a phone screen's corner. Device's windows, tabs and favicons picture the
 // operating system's, so they keep its corners, scaled with the window.
 const ALLOWED = new Set([
@@ -37,6 +38,7 @@ const ALLOWED = new Set([
   "cn-candlestick-chart-legend-key rounded-[2px]",
   "cn-chart-legend-key data-[shape=square]:rounded-[2px]",
   "cn-donut-chart-list-key rounded-[2px]",
+  "cn-file-diff-square rounded-[2px]",
   "cn-folder-back rounded-[5cqw]",
   "cn-folder-file rounded-[2.5cqw]",
   "cn-markdown-code rounded-[0.3em]",

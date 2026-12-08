@@ -1,0 +1,204 @@
+---
+title: Tool Call
+description: A tool an agent ran, with its status, live duration and streaming output.
+base: radix
+component: true
+---
+
+<ComponentPreview
+  styleName="radix-nova"
+  name="tool-call-demo"
+  previewClassName="h-auto"
+/>
+
+A tool call is a line in the assistant's reply, not a card. The header names the work in words, shimmering while it runs, with the tool's own name, a status mark and a duration that ticks. The body holds what the tool printed, in a quiet well that follows the stream. When the call succeeds the body folds away, and a person can open it again from the header. A failure stays open with the end of its output and Retry.
+
+Tool Call is part of the Fabricator style. It's built on HTML and Syntax Highlight, so the same component ships for every base.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add tool-call
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Install Syntax Highlight and Button, then copy and paste the following code
+  into your project.
+</Step>
+
+<ComponentSource
+  src="styles/radix-fabricator/lib/agent-status.ts"
+  title="lib/agent-status.ts"
+  styleName="radix-nova"
+/>
+
+<ComponentSource
+  src="styles/radix-fabricator/ui/agent-status.tsx"
+  title="components/ui/agent-status.tsx"
+  styleName="radix-nova"
+/>
+
+<ComponentSource
+  src="styles/radix-fabricator/lib/tool-call-model.ts"
+  title="lib/tool-call-model.ts"
+  styleName="radix-nova"
+/>
+
+<ComponentSource
+  src="styles/radix-fabricator/ui/tool-call.tsx"
+  title="components/ui/tool-call.tsx"
+  styleName="radix-nova"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { getToolCallStatus } from "@/lib/tool-call-model"
+import { ToolCall, ToolCallOutput } from "@/components/ui/tool-call"
+```
+
+```tsx
+<ToolCall
+  kind="terminal"
+  status={getToolCallStatus(part.state)}
+  title="Running accessibility tests"
+  tool="terminal.run"
+  startedAt={startedAt}
+  onStop={stop}
+>
+  <ToolCallOutput output={output} />
+</ToolCall>
+```
+
+`getToolCallStatus` reads an AI SDK tool part's `state` (`input-available`, `output-available`, `output-error`, `output-denied`) or any of the shared status names, so a part from `useChat` renders as it is.
+
+## Composition
+
+```text
+ToolCall                 data-slot="tool-call"
+├── div                  data-slot="tool-call-header"
+│   ├── button           aria-expanded (a div when there's no body)
+│   │   ├── span         data-slot="tool-call-title"
+│   │   ├── span         data-slot="tool-call-tool"
+│   │   ├── span         data-slot="tool-call-meta"
+│   │   └── span         data-slot="tool-call-status"
+│   └── button           data-slot="tool-call-stop"
+└── div                  role="region"
+    └── div              data-slot="tool-call-body"
+        ├── ToolCallOutput | ToolCallInput | ToolCallRequest
+        └── button       data-slot="tool-call-retry"
+```
+
+## Examples
+
+### States
+
+Waiting, running, done, failed and cancelled. A call without a body is a single row. `maxLines` keeps the last lines of a long output, where a failure says why, with a button that shows the rest.
+
+<ComponentPreview
+  styleName="radix-nova"
+  name="tool-call-states"
+  previewClassName="h-auto"
+/>
+
+### Group
+
+Consecutive calls fold under one line: "Ran 4 tools", with the most urgent status of the calls inside. `summary` adds a detail and `title` replaces the line.
+
+<ComponentPreview
+  styleName="radix-nova"
+  name="tool-call-group"
+  previewClassName="h-auto"
+/>
+
+## Motion
+
+The body opens and folds on the disclosure timing by its height, and the chevron turns on the move timing. The title shimmers while the call runs. Reduce Motion opens and folds at once.
+
+## API Reference
+
+### ToolCall
+
+| Prop                 | Type                                                                                      | Default    |
+| -------------------- | ----------------------------------------------------------------------------------------- | ---------- |
+| `status`             | `"pending" \| "running" \| "success" \| "warning" \| "error" \| "cancelled" \| "skipped"` |            |
+| `title`              | `ReactNode`                                                                               |            |
+| `kind`               | `"terminal" \| "request" \| "custom"`                                                     | `"custom"` |
+| `icon`               | `ReactNode`                                                                               | A wrench   |
+| `tool`               | `string`                                                                                  |            |
+| `meta`               | `ReactNode`                                                                               |            |
+| `result`             | `ReactNode`                                                                               |            |
+| `startedAt`          | `number`                                                                                  |            |
+| `endedAt`            | `number`                                                                                  |            |
+| `onStop`             | `() => void`                                                                              |            |
+| `onRetry`            | `() => void`                                                                              |            |
+| `collapseOnComplete` | `boolean`                                                                                 | `true`     |
+| `open`               | `boolean`                                                                                 |            |
+| `defaultOpen`        | `boolean`                                                                                 | `true`     |
+| `onOpenChange`       | `(open: boolean) => void`                                                                 |            |
+
+Folding on completion only follows a clean finish: a failure or warning stays open, and a body the person opened stays open.
+
+### ToolCallOutput
+
+| Prop       | Type     | Default  |
+| ---------- | -------- | -------- |
+| `output`   | `string` |          |
+| `language` | `string` | `"bash"` |
+| `maxLines` | `number` |          |
+
+### ToolCallInput
+
+| Prop    | Type      | Default |
+| ------- | --------- | ------- |
+| `input` | `unknown` |         |
+
+### ToolCallRequest
+
+| Prop       | Type      | Default |
+| ---------- | --------- | ------- |
+| `request`  | `unknown` |         |
+| `response` | `unknown` |         |
+
+### ToolCallMethod
+
+| Prop     | Type     | Default |
+| -------- | -------- | ------- |
+| `method` | `string` |         |
+| `path`   | `string` |         |
+
+### ToolCallGroup
+
+| Prop           | Type                      | Default       |
+| -------------- | ------------------------- | ------------- |
+| `title`        | `ReactNode`               | "Ran 4 tools" |
+| `summary`      | `ReactNode`               |               |
+| `open`         | `boolean`                 |               |
+| `defaultOpen`  | `boolean`                 | `false`       |
+| `onOpenChange` | `(open: boolean) => void` |               |
+
+## Accessibility
+
+The header is a button with `aria-expanded` that controls the body, a region named by the header. Every status has its own mark and a name ("Running", "Done", "Failed"), so colour never carries it alone, and the outcome is announced once when the call settles, not for each chunk of output. The output is a `log` that doesn't announce itself, and it takes focus so it can be scrolled from the keyboard. When the body folds with focus inside, focus moves to the header.

@@ -2,6 +2,7 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
+import { splitCitations } from "@/registry/bases/__base__/lib/citation-model"
 import {
   getRunsText,
   type EditorBlock,
@@ -12,6 +13,7 @@ import {
   parseMarkdown,
   type MarkdownSyntax,
 } from "@/registry/bases/__base__/lib/markdown-parse"
+import { prepareStreamingMarkdown } from "@/registry/bases/__base__/lib/markdown-stream"
 import {
   getHeadingLevel,
   getMarkdownTree,
@@ -35,12 +37,22 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 // looks like what was written. It parses with the Editor's own parser and
 // renders plain semantic HTML, with no hooks, so it works in Server
 // Components as well as on the client.
+//
+// While `streaming`, the unfinished end is repaired so blocks never reflow,
+// the last ~40 words fade in as they arrive (each keeps its key, so a word
+// fades once), and a caret marks the end. Blocks are keyed by position, so
+// the text before the end keeps its nodes as the reply grows.
 
 type MarkdownComponents = {
   /** Links, for example through the app's router. */
   a?: React.ComponentType<React.ComponentProps<"a">>
   /** Images, for example through `next/image`. */
   img?: React.ComponentType<React.ComponentProps<"img">>
+  /**
+   * Citation markers (`[^1]`, `[1]`, `【1】`), for example Citation's
+   * `CitationGroup`. Without it, markers stay text.
+   */
+  cite?: React.ComponentType<{ indexes: number[] }>
 }
 
 const markdownVariants = cva("cn-markdown", {
@@ -117,15 +129,85 @@ function wrapInMark(
   }
 }
 
+/** Words fading in from the `fadeFrom`th, each keyed by its place. */
+function renderFadingText(text: string, firstWord: number, fadeFrom: number) {
+  let word = firstWord
+  return text.split(/(\s+)/).map((part, index) => {
+    if (part === "" || /^\s+$/.test(part)) {
+      return part.includes("\n") ? <br key={`s${index}`} /> : part
+    }
+    const place = word++
+    if (place < fadeFrom) return part
+    return (
+      <span
+        key={`w${place}`}
+        data-slot="markdown-word"
+        className="cn-markdown-word"
+      >
+        {part}
+      </span>
+    )
+  })
+}
+
+const countWords = (text: string) =>
+  text.split(/\s+/).filter((part) => part !== "").length
+
+/**
+ * A run's text: citation markers through `cite`, the rest as words that
+ * fade (`fade`, at the end of a streaming reply) or plain line breaks.
+ */
+function renderRunText(
+  text: string,
+  cite: MarkdownComponents["cite"],
+  fade: { firstWord: number; fadeFrom: number } | null
+) {
+  if (!cite) {
+    return fade
+      ? renderFadingText(text, fade.firstWord, fade.fadeFrom)
+      : renderLineBreaks(text)
+  }
+  const Cite = cite
+  let word = fade?.firstWord ?? 0
+  return splitCitations(text).map((segment, index) => {
+    if (segment.kind === "cite") {
+      return <Cite key={`c${index}`} indexes={segment.indexes} />
+    }
+    const content = fade
+      ? renderFadingText(segment.text, word, fade.fadeFrom)
+      : renderLineBreaks(segment.text)
+    word += countWords(segment.text)
+    return <React.Fragment key={`t${index}`}>{content}</React.Fragment>
+  })
+}
+
+/** How many words at the end of a streaming reply fade in. */
+const FADING_WORDS = 40
+
+/** Where each run's first word falls among all of them, and the total. */
+function getRunWordStarts(runs: readonly EditorInline[]) {
+  const starts: number[] = []
+  let total = 0
+  for (const run of runs) {
+    starts.push(total)
+    total += countWords(run.text)
+  }
+  return { starts, total }
+}
+
 /** Runs of marked text: each run wrapped in its marks, link outermost. */
 function MarkdownInline({
   runs,
   components,
+  isStreamingEnd = false,
 }: {
   runs: readonly EditorInline[]
   components?: MarkdownComponents
+  /** The end of a streaming reply: its last words fade in, then a caret. */
+  isStreamingEnd?: boolean
 }) {
-  return runs.map((run, index) => {
+  const words = isStreamingEnd ? getRunWordStarts(runs) : null
+  const rendered = runs.map((run, index) => {
     if (run.raw) {
       return (
         <span key={index} data-slot="markdown-raw" className="cn-markdown-raw">
@@ -134,12 +216,34 @@ function MarkdownInline({
       )
     }
     const marks = run.marks ?? []
+    // A marker inside link text stays text: a mark is a link of its own.
+    const isLink = marks.some((mark) => mark.type === "link")
     const content = marks.reduceRight<React.ReactNode>(
       (inner, mark) => wrapInMark(inner, mark, components),
-      renderLineBreaks(run.text)
+      renderRunText(
+        run.text,
+        isLink ? undefined : components?.cite,
+        words
+          ? {
+              firstWord: words.starts[index],
+              fadeFrom: words.total - FADING_WORDS,
+            }
+          : null
+      )
     )
     return <React.Fragment key={index}>{content}</React.Fragment>
   })
+  if (!isStreamingEnd) return rendered
+  return (
+    <>
+      {rendered}
+      <span
+        aria-hidden
+        data-slot="markdown-caret"
+        className="cn-markdown-caret"
+      />
+    </>
+  )
 }
 
 const HEADINGS = ["h1", "h2", "h3", "h4", "h5", "h6"] as const
@@ -217,11 +321,20 @@ function MarkdownTable({
 function MarkdownBlock({
   block,
   components,
+  isStreamingEnd = false,
 }: {
   block: EditorBlock
   components?: MarkdownComponents
+  /** The end of a streaming reply: see `MarkdownInline`. */
+  isStreamingEnd?: boolean
 }) {
-  const inline = <MarkdownInline runs={block.content} components={components} />
+  const inline = (
+    <MarkdownInline
+      runs={block.content}
+      components={components}
+      isStreamingEnd={isStreamingEnd}
+    />
+  )
   switch (block.type) {
     case "heading": {
       const level = getHeadingLevel(block)
@@ -293,12 +406,20 @@ function MarkdownTaskCheck() {
 function MarkdownListItemContent({
   block,
   components,
+  isStreamingEnd = false,
 }: {
   block: EditorBlock
   components?: MarkdownComponents
+  isStreamingEnd?: boolean
 }) {
   if (block.type !== "task") {
-    return <MarkdownInline runs={block.content} components={components} />
+    return (
+      <MarkdownInline
+        runs={block.content}
+        components={components}
+        isStreamingEnd={isStreamingEnd}
+      />
+    )
   }
   const isChecked = isTaskChecked(block)
   return (
@@ -319,7 +440,11 @@ function MarkdownListItemContent({
         data-checked={isChecked || undefined}
         className="cn-markdown-task-text"
       >
-        <MarkdownInline runs={block.content} components={components} />
+        <MarkdownInline
+          runs={block.content}
+          components={components}
+          isStreamingEnd={isStreamingEnd}
+        />
       </span>
     </>
   )
@@ -328,41 +453,59 @@ function MarkdownListItemContent({
 function MarkdownNodes({
   nodes,
   components,
+  isStreaming = false,
 }: {
   nodes: readonly MarkdownTreeNode[]
   components?: MarkdownComponents
+  /** Marks the last node as the end of a streaming reply. */
+  isStreaming?: boolean
 }) {
-  return nodes.map((node) => {
+  // Keyed by position: block ids are new on every parse, and a streaming
+  // reply re-parses at every token.
+  return nodes.map((node, index) => {
+    const isEnd = isStreaming && index === nodes.length - 1
     if (node.kind === "block") {
       return (
         <MarkdownBlock
-          key={node.block.id}
+          key={`${index}-${node.block.type}`}
           block={node.block}
           components={components}
+          isStreamingEnd={isEnd}
         />
       )
     }
     const List = node.ordered ? "ol" : "ul"
     return (
       <List
-        key={node.items[0]?.block.id}
+        key={`${index}-${node.ordered ? "ol" : "ul"}`}
         data-slot="markdown-list"
         data-ordered={node.ordered}
         start={node.ordered && node.start !== 1 ? node.start : undefined}
         className="cn-markdown-list"
       >
-        {node.items.map(({ block, children }) => (
-          <li
-            key={block.id}
-            data-slot="markdown-list-item"
-            data-task={block.type === "task" || undefined}
-            data-checked={isTaskChecked(block) || undefined}
-            className="cn-markdown-list-item"
-          >
-            <MarkdownListItemContent block={block} components={components} />
-            <MarkdownNodes nodes={children} components={components} />
-          </li>
-        ))}
+        {node.items.map(({ block, children }, itemIndex) => {
+          const isLastItem = isEnd && itemIndex === node.items.length - 1
+          return (
+            <li
+              key={itemIndex}
+              data-slot="markdown-list-item"
+              data-task={block.type === "task" || undefined}
+              data-checked={isTaskChecked(block) || undefined}
+              className="cn-markdown-list-item"
+            >
+              <MarkdownListItemContent
+                block={block}
+                components={components}
+                isStreamingEnd={isLastItem && children.length === 0}
+              />
+              <MarkdownNodes
+                nodes={children}
+                components={components}
+                isStreaming={isLastItem}
+              />
+            </li>
+          )
+        })}
       </List>
     )
   })
@@ -373,6 +516,7 @@ function Markdown({
   size = "default",
   components,
   syntax,
+  streaming = false,
   className,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
@@ -383,18 +527,26 @@ function Markdown({
   components?: MarkdownComponents
   /** Extra block syntax, the same kits the Editor takes. */
   syntax?: readonly MarkdownSyntax[]
+  /** The text is still arriving: new words fade in behind a caret. */
+  streaming?: boolean
 }) {
-  const document = parseMarkdown(children, { syntax })
+  const document = parseMarkdown(
+    streaming ? prepareStreamingMarkdown(children) : children,
+    { syntax }
+  )
   return (
     <div
       data-slot="markdown"
       data-size={size}
+      data-streaming={streaming || undefined}
+      aria-busy={streaming || undefined}
       className={cn(markdownVariants({ size }), className)}
       {...props}
     >
       <MarkdownNodes
         nodes={getMarkdownTree(document.blocks)}
         components={components}
+        isStreaming={streaming}
       />
     </div>
   )

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflow Canvas · Chat expansion wireframes</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .canvas-bg { height: 440px; width: 1060px; margin: 0 auto; }
+  .scroll { overflow-x: auto; border-radius: var(--radius-card); }
+  .node { width: 176px; font-size: 12px; }
+  .node .t { font-size: 13px; font-weight: 550; }
+  .node .sub { font: 11px/1.3 var(--font-mono); color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .node .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .node .ms { margin-left: auto; font-size: 11px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; align-self: start; }
+  .branch { position: relative; display: flex; justify-content: space-between; padding: 4px 8px; border-radius: 6px; font-size: 12px; color: var(--muted-foreground); }
+  .branch.taken { background: var(--muted); color: var(--foreground); font-weight: 500; }
+  html.dark .branch.taken { background: oklch(1 0 0 / 0.06); }
+  .branch .port { right: -15px; top: 50%; margin-top: -5px; }
+  .node.running { box-shadow: var(--shadow-3), 0 0 0 1.5px var(--foreground); }
+  .node.failed { box-shadow: var(--shadow-3), 0 0 0 1.5px var(--destructive); }
+  .edges { position: absolute; inset: 0; pointer-events: none; }
+  .edges path { fill: none; stroke: color-mix(in oklch, var(--foreground) 28%, transparent); stroke-width: 1.5; }
+  .edges path.taken { stroke: var(--foreground); }
+  .edges path.skip { stroke-dasharray: 4 4; }
+  .edges path.flow { stroke: var(--foreground); stroke-dasharray: 6 6; animation: flow 0.8s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -12; } }
+  .controls { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); }
+  .outcome { position: absolute; left: 16px; top: 16px; }
+  .minimap { position: absolute; right: 16px; bottom: 16px; width: 120px; height: 72px; border-radius: 10px; background: var(--card); box-shadow: var(--shadow-3); }
+  .minimap i { position: absolute; height: 6px; width: 16px; border-radius: 2px; background: var(--tint); }
+  .inspector { position: absolute; top: 16px; right: 16px; width: 260px; }
+  .seg { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--card); box-shadow: var(--shadow-3); }
+  .seg .btn { height: 26px; font-size: 12px; padding: 0 8px; }
+  .seg .btn.on { background: var(--active); }
+</style>
+</head>
+<body data-page="workflow-canvas">
+<main class="wf-page">
+  <header class="wf-head">
+    <span class="caption">Chat · 14 of 17</span>
+    <h1>Workflow Canvas</h1>
+    <p class="lead">The surface an agent workflow is drawn on. Steps lay themselves out, lines join their ports, and a run plays across them as it streams in.</p>
+    <div class="wf-meta">
+      <span class="wf-tag upgrade">Example on the existing <code>canvas</code> · <code>canvas-agent-workflow</code></span>
+      <span class="wf-tag">Uses Canvas, canvas-layout (dagre), CanvasNode parts, Toolbar, Sheet</span>
+      <a class="caption" href="https://www.aisdkagents.com/ai-components/workflow-canvas">Reference: AI SDK Agents Workflow canvas</a>
+    </div>
+  </header>
+
+  <section class="wf-section" style="margin-top:0">
+    <div class="wf-label" style="margin-bottom:8px"><b>Anatomy</b> a run in progress: lead scored, branch taken, the last step running</div>
+    <div class="scroll">
+      <div class="canvas-bg">
+        <svg class="edges" viewBox="0 0 1060 440" preserveAspectRatio="none" aria-hidden="true">
+          <path class="taken" d="M196 172 C213 172 213 172 230 172"/>
+          <path class="taken" d="M406 172 C423 172 423 152 440 152"/>
+          <path class="taken" d="M616 196 C640 196 636 62 660 62"/>
+          <path class="skip" d="M616 220 C640 220 636 292 660 292"/>
+          <path class="flow" d="M836 62 C853 62 853 62 870 62"/>
+        </svg>
+        <div class="seg outcome pinned" role="group" aria-label="Demo outcome"><span class="pin">1</span><button class="btn ghost on">Good fit</button><button class="btn ghost">Nurtured</button><button class="btn ghost">Failed</button></div>
+
+        <div class="node" style="left:20px; top:150px"><span class="port on" style="left:-5px; top:17px"></span><span class="port on" style="right:-5px; top:17px"></span>
+          <div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="database"></i></span><div class="grow"><div class="t">Enrich lead</div><div class="sub">lookUpContact</div></div><span class="ms">640ms</span></div>
+          <div class="out"><span>Acme, 180 people</span></div>
+        </div>
+        <div class="node" style="left:230px; top:150px"><span class="port on" style="left:-5px; top:17px"></span><span class="port on" style="right:-5px; top:17px"></span>
+          <div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="b-claude"></i></span><div class="grow"><div class="t">Score lead</div><div class="sub">claude-opus-5-5</div></div><span class="ms">1.4s</span></div>
+          <div class="out"><span>score: 86</span><span class="muted tabular">1.4K tokens</span></div>
+        </div>
+        <div class="node pinned" style="left:440px; top:130px"><span class="pin">2</span><span class="port on" style="left:-5px; top:17px"></span>
+          <div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="split"></i></span><div class="grow"><div class="t">Worth a call?</div><div class="sub">score &gt; 69</div></div><span class="ms">3ms</span></div>
+          <div style="display:grid; gap:2px"><div class="branch taken">Good fit<span class="port on"></span></div><div class="branch">Otherwise<span class="port"></span></div></div>
+          <div class="caption">86 is more than 69</div>
+        </div>
+        <div class="node" style="left:660px; top:40px"><span class="port on" style="left:-5px; top:17px"></span><span class="port on" style="right:-5px; top:17px"></span>
+          <div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="hash"></i></span><div class="grow"><div class="t">Notify sales</div><div class="sub">postToSlack</div></div><span class="ms">412ms</span></div>
+          <div class="out"><span>Posted to #sales-leads</span></div>
+        </div>
+        <div class="node skipped pinned" style="left:660px; top:270px"><span class="pin">3</span><span class="port" style="left:-5px; top:17px"></span>
+          <div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="mail"></i></span><div class="grow"><div class="t">Nurture</div><div class="sub">addToAudience</div></div><span class="ms">Skipped</span></div>
+        </div>
+        <div class="node running pinned" style="left:870px; top:40px"><span class="pin">4</span><span class="port on" style="left:-5px; top:17px"></span>
+          <div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="user"></i></span><div class="grow"><div class="t">Assign owner</div><div class="sub">assignOwner</div></div><i class="ic ic-sm spin muted" data-i="loader"></i></div>
+          <div class="out"><span class="shimmer">Picking from 4 reps</span></div>
+        </div>
+
+        <div class="toolbar controls pinned" role="toolbar" aria-label="Canvas"><span class="pin">5</span>
+          <button class="btn sm"><i class="ic ic-sm" data-i="plus"></i>Add step</button><span class="sep"></span>
+          <button class="btn sm icon" aria-label="Zoom out"><i class="ic ic-sm" data-i="zoom-out"></i></button><span class="caption tabular" style="align-self:center; padding:0 4px">100%</span><button class="btn sm icon" aria-label="Zoom in"><i class="ic ic-sm" data-i="zoom-in"></i></button><span class="sep"></span>
+          <button class="btn sm"><i class="ic ic-sm" data-i="wand-sparkles"></i>Tidy</button><button class="btn sm icon" aria-label="Undo"><i class="ic ic-sm" data-i="undo-2"></i></button>
+        </div>
+        <div class="minimap" aria-hidden="true"><i style="left:8px;top:34px"></i><i style="left:30px;top:34px"></i><i style="left:52px;top:30px"></i><i style="left:74px;top:16px"></i><i style="left:74px;top:52px"></i><i style="left:96px;top:16px"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wf-hero wf-section">
+    <div class="wf-parts">
+      <h3>What's already in <code>canvas</code></h3>
+      <ul>
+        <li>Nodes, typed handles, bezier edges, animated flow, per-node run status (idle, running, success, warning, error, skipped), undo, zoom, minimap, the <code>canvas-layout</code> dagre item, <code>canvas-pipeline-status</code>.</li>
+      </ul>
+      <h3>What this adds</h3>
+      <ol>
+        <li>An outcome switch for the demo only; real apps feed run events.</li>
+        <li>A condition node with one port per branch, the taken branch filled (Workflow Step, page 15).</li>
+        <li>Edges on the taken path go solid foreground; edges into skipped steps go dashed, and the step dims.</li>
+        <li>The running step: a 1.5px foreground ring and an animated inbound edge (already the canvas's running look).</li>
+        <li>A bottom Toolbar: Add step, zoom, Tidy (runs canvas-layout, animated on the settle spring), Undo.</li>
+      </ol>
+    </div>
+    <div class="wf-parts">
+      <h3>New in the canvas model</h3>
+      <ul>
+        <li><code>applyRunEvents(graph, events)</code>: pure, tested; maps a streamed run (AI SDK data parts) to node status, output and the taken path. One node commit per event.</li>
+        <li><code>edge.data.state</code>: <code>idle | taken | skipped | flowing</code>, styled in the canvas map.</li>
+      </ul>
+      <h3>Accessibility</h3>
+      <ul>
+        <li>A text summary of the graph for screen readers: "Enrich lead, then Score lead. Score lead, then Worth a call?: on Good fit, Notify sales; otherwise Nurture."</li>
+        <li>Run progress announced per step, not per token.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wf-section">
+    <h2>States</h2>
+    <div class="wf-grid two">
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Failed step</b> path stops, Retry on the node</div>
+        <div class="canvas-bg" style="height:170px; width:100%">
+          <div class="node failed" style="left:20px; top:30px">
+            <div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="hash"></i></span><div class="grow"><div class="t">Notify sales</div><div class="sub">postToSlack</div></div><i class="ic ic-sm c-destructive" data-i="circle-x"></i></div>
+            <div class="out c-destructive"><span>channel_not_found</span></div>
+            <button class="btn outline sm" style="justify-self:start"><i class="ic ic-sm" data-i="rotate-ccw"></i>Retry step</button>
+          </div>
+          <div class="node skipped" style="left:250px; top:30px"><div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="user"></i></span><div class="grow"><div class="t">Assign owner</div><div class="sub">Not reached</div></div></div></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Empty</b> first step</div>
+        <div class="canvas-bg" style="height:170px; width:100%; display:grid; place-content:center; justify-items:center; gap:8px; text-align:center">
+          <i class="ic ic-lg muted" data-i="workflow"></i><div class="strong">No steps yet</div><p class="caption">Start with what triggers the workflow.</p><button class="btn primary sm"><i class="ic ic-sm" data-i="plus"></i>Add a trigger</button>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Selected step</b> inspector in a panel</div>
+        <div class="canvas-bg" style="height:220px; width:100%">
+          <div class="node selected" style="left:20px; top:60px"><div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="b-claude"></i></span><div class="grow"><div class="t">Score lead</div><div class="sub">claude-opus-5-5</div></div></div></div>
+          <div class="card sm inspector" style="gap:8px"><div class="hstack"><span class="strong">Score lead</span><button class="btn ghost icon sm muted end"><i class="ic ic-sm" data-i="x"></i></button></div><dl class="kv" style="margin:0; grid-template-columns:72px 1fr"><dt>Input</dt><dd class="mono truncate">{ company: "Acme" }</dd><dt>Output</dt><dd class="mono">score: 86</dd><dt>Tokens</dt><dd class="tabular">1,412</dd><dt>Cost</dt><dd class="tabular">$0.004</dd></dl></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Loading</b> the saved graph</div>
+        <div class="canvas-bg" style="height:170px; width:100%">
+          <span class="skeleton" style="position:absolute; left:20px; top:50px; width:176px; height:72px; border-radius:12px"></span>
+          <span class="skeleton" style="position:absolute; left:230px; top:50px; width:176px; height:72px; border-radius:12px"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/icons.js"></script>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+---
+title: Test Results
+description: A test run an agent started, with failures ready to hand back.
+base: base
+component: true
+---
+
+<ComponentPreview
+  styleName="base-nova"
+  name="test-results-demo"
+  previewClassName="h-auto"
+/>
+
+Test results show a run the agent started: the counts at a glance, suites that open, and each failure with its message and stack. The header counts passed, failed and skipped tests, each number with its word and a dot. A bar shows the shares in status colours, filled from the left as tests finish. When anything failed, the filter opens on Failed and failing suites come first. "Fix failures" is the one primary action, for handing the failures back to the agent. A run where everything passes folds to one line.
+
+Test Results is part of the Fabricator style. It's built on HTML, so the same component ships for every base.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add test-results
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Install Syntax Highlight and Button, then copy and paste the following code
+  into your project.
+</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/agent-status.ts"
+  title="lib/agent-status.ts"
+  styleName="base-nova"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/agent-status.tsx"
+  title="components/ui/agent-status.tsx"
+  styleName="base-nova"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/test-results-model.ts"
+  title="lib/test-results-model.ts"
+  styleName="base-nova"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/test-results.tsx"
+  title="components/ui/test-results.tsx"
+  styleName="base-nova"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { TestResults } from "@/components/ui/test-results"
+```
+
+```tsx
+<TestResults
+  suites={suites}
+  status={isRunning ? "running" : "complete"}
+  duration={duration}
+  onFixFailures={() => sendToAgent(failures)}
+/>
+```
+
+`suites` is a list of suites, each with its tests. Pass the latest list as tests finish; tests not run yet are `pending`. `lib/test-results-model` reads the reports test runners write: `parseJUnitXml` for JUnit XML (Bun, Jest, pytest, Go and most CI), and `parseVitestJson` for Vitest's and Jest's JSON. Both throw `InvalidTestReportError` on text of another shape. A failure's location is read from its stack when not given.
+
+## Composition
+
+```text
+TestResults              data-slot="test-results"
+├── button               aria-expanded (TestResultsSummary)
+└── div                  role="region"
+    ├── TestResultsBar   role="meter"
+    ├── div              role="group" (All, Failed, Skipped)
+    └── TestSuite…       data-slot="test-suite"
+        └── Test…        data-slot="test"
+            └── TestError
+```
+
+## Examples
+
+### States
+
+While the run goes, the counts tick, the bar fills and the test going now shimmers under it. A run where every test passed folds to one line. A filter that matched nothing shows `emptyMessage`. A run that crashed before it had results shows the crash and Run again.
+
+<ComponentPreview
+  styleName="base-nova"
+  name="test-results-states"
+  previewClassName="h-auto"
+/>
+
+### From a report
+
+`parseJUnitXml` reads what `bun test --reporter=junit` writes. Suites nested inside a file's suite keep the file.
+
+<ComponentPreview
+  styleName="base-nova"
+  name="test-results-report"
+  previewClassName="h-auto"
+/>
+
+## Motion
+
+The bar's parts grow on the move timing as tests finish, and suites fold on the disclosure timing. The test going now shimmers. Reduce Motion grows the bar at once.
+
+## API Reference
+
+### TestResults
+
+| Prop                 | Type                                  | Default                    |
+| -------------------- | ------------------------------------- | -------------------------- |
+| `suites`             | `TestSuite[]`                         |                            |
+| `status`             | `"running" \| "complete" \| "error"`  | `"complete"`               |
+| `duration`           | `number`                              |                            |
+| `currentTest`        | `string`                              |                            |
+| `error`              | `ReactNode`                           |                            |
+| `emptyMessage`       | `ReactNode`                           |                            |
+| `filter`             | `"all" \| "failed" \| "skipped"`      | `"failed"` when any failed |
+| `defaultFilter`      | `"all" \| "failed" \| "skipped"`      |                            |
+| `onFilterChange`     | `(filter: TestResultsFilter) => void` |                            |
+| `onFixFailures`      | `() => void`                          |                            |
+| `onRunAgain`         | `() => void`                          |                            |
+| `onOpenLocation`     | `(location: TestLocation) => void`    |                            |
+| `collapseOnComplete` | `boolean`                             | `true`                     |
+| `open`               | `boolean`                             |                            |
+| `defaultOpen`        | `boolean`                             | `true`                     |
+| `onOpenChange`       | `(open: boolean) => void`             |                            |
+
+```ts
+type TestSuite = { id?: string; name: string; file?: string; tests: TestCase[] }
+
+type TestCase = {
+  id?: string
+  name: string
+  status: "passed" | "failed" | "skipped" | "running" | "pending"
+  duration?: number // milliseconds
+  error?: { message: string; stack?: string; location?: TestLocation }
+}
+
+type TestLocation = { file: string; line?: number; column?: number }
+```
+
+### TestSuite
+
+| Prop          | Type        | Default            |
+| ------------- | ----------- | ------------------ |
+| `suite`       | `TestSuite` |                    |
+| `defaultOpen` | `boolean`   | open with failures |
+
+### Test, TestError, TestResultsSummary, TestResultsBar
+
+`Test` takes a `test`, `TestError` an `error`, and the summary and bar take `counts` from `getTestRunCounts(suites)`.
+
+## Accessibility
+
+The header is a button with `aria-expanded`, and each suite's name is one too. Every count has its word and every test its named mark ("Passed", "Failed"), so colour never carries a status alone. The bar is a meter read as "2 failed · 12 passed · 1 skipped". The filter is a group of pressed buttons. The final counts are announced politely when the run completes.

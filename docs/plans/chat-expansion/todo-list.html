@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Todo List · Chat expansion wireframes</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .todo { width: 100%; max-width: 480px; padding: 4px; gap: 0; }
+  .todo .disclosure-body { display: grid; padding: 2px 0 4px; }
+  .task { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 0 8px; border-radius: var(--radius-control); }
+  .task .grow { line-height: 1.4; }
+  .task.pending { color: var(--muted-foreground); }
+  .task.done { color: var(--muted-foreground); }
+  .task.cancelled .grow { color: var(--muted-foreground); text-decoration: line-through; }
+  .mark { width: 16px; height: 16px; flex: none; display: grid; place-items: center; }
+  .mark.pending { border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--border); }
+  .mark.run { border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--tint); position: relative; }
+  .mark.run::after { content: ""; position: absolute; inset: 0; border-radius: 999px; border: 1.5px solid transparent; border-top-color: var(--foreground); animation: spin 0.9s linear infinite; }
+  .mark.done { border-radius: 999px; background: var(--primary); color: var(--primary-foreground); }
+  .mark.done .ic { width: 10px; height: 10px; }
+  .thin { height: 2px; border-radius: 999px; background: var(--tint); margin: 0 8px 4px; overflow: hidden; }
+  .thin > span { display: block; height: 100%; background: var(--primary); }
+</style>
+</head>
+<body data-page="todo-list">
+<main class="wf-page">
+  <header class="wf-head">
+    <span class="caption">Chat · 4 of 17</span>
+    <h1>Todo List</h1>
+    <p class="lead">The agent's plan for this run: what's done, what it's on, what's left. It folds to one line when the plan is finished.</p>
+    <div class="wf-meta">
+      <span class="wf-tag new">New component · <code>todo-list</code></span>
+      <span class="wf-tag">Reuses Collapsible, Shimmer, Progress tokens, Button</span>
+      <a class="caption" href="https://beui.dev/components/agents/todo-list">Reference: beUI Todo List</a>
+    </div>
+  </header>
+
+  <section class="wf-hero">
+    <div class="wf-stage plain">
+      <div class="wf-label"><b>Anatomy</b> mid-run</div>
+      <div class="card todo open pinned" data-disclosure>
+        <span class="pin">1</span>
+        <div class="disclosure-head" data-toggle aria-expanded="true">
+          <i class="ic ic-sm muted" data-i="list-checks"></i>
+          <span class="title">Plan</span>
+          <span class="end caption tabular pinned"><span class="pin">2</span>2 of 5</span>
+          <i class="ic ic-sm chev" data-i="chevron-down"></i>
+        </div>
+        <div class="thin"><span style="width:40%"></span></div>
+        <div class="disclosure-body pinned">
+          <span class="pin">3</span>
+          <div class="task done"><span class="mark done"><i class="ic" data-i="check"></i></span><span class="grow">Read the current chat-input model</span></div>
+          <div class="task done"><span class="mark done"><i class="ic" data-i="check"></i></span><span class="grow">Add groups to the command menu</span></div>
+          <div class="task"><span class="mark run"></span><span class="grow shimmer">Write tests for argument hints</span></div>
+          <div class="task pending"><span class="mark pending"></span><span class="grow">Port the change to Radix and React Aria</span></div>
+          <div class="task pending"><span class="mark pending"></span><span class="grow">Run the registry build</span></div>
+        </div>
+      </div>
+    </div>
+    <aside class="wf-parts">
+      <h3>Parts</h3>
+      <ol>
+        <li><code>TodoList</code>: one lifted card, <code>items</code> with <code>status</code>: <code>pending</code>, <code>in_progress</code>, <code>completed</code>, <code>cancelled</code>. Matches the AI SDK and Claude Agent SDK todo shapes.</li>
+        <li><code>TodoListProgress</code>: "2 of 5" in tabular figures and a 2px bar. No percentage: tasks aren't equal in size.</li>
+        <li><code>TodoListItem</code>: the mark morphs ring → spinner → filled check on the <code>move</code> timing. The current task shimmers; done ones step back to grey.</li>
+      </ol>
+      <h3>Rules</h3>
+      <ul>
+        <li>No strikethrough on done: grey is enough. Strikethrough means cancelled.</li>
+        <li>The list never reorders. A new task enters where the agent put it.</li>
+        <li>Status changes are announced politely: "Started: write tests for argument hints".</li>
+        <li>Over 8 tasks it scrolls inside, keeping the current task in view.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="wf-section">
+    <h2>States</h2>
+    <div class="wf-grid">
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Just planned</b> nothing started</div>
+        <div class="card todo">
+          <div class="disclosure-head"><i class="ic ic-sm muted" data-i="list-checks"></i><span class="title">Plan</span><span class="end caption tabular">0 of 3</span><i class="ic ic-sm chev open" data-i="chevron-down"></i></div>
+          <div class="task pending"><span class="mark pending"></span><span class="grow">Find where streaming text is split</span></div>
+          <div class="task pending"><span class="mark pending"></span><span class="grow">Fade in words as they arrive</span></div>
+          <div class="task pending"><span class="mark pending"></span><span class="grow">Check reduced motion</span></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Finished</b> folds to one line</div>
+        <div class="card todo"><div class="disclosure-head"><span class="mark done"><i class="ic" data-i="check"></i></span><span class="title">Plan done</span><span class="end caption tabular">5 of 5 · 3m 12s</span><i class="ic ic-sm chev" data-i="chevron-down"></i></div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Cancelled task</b> and a run that stopped</div>
+        <div class="card todo">
+          <div class="disclosure-head"><i class="ic ic-sm muted" data-i="list-checks"></i><span class="title">Plan</span><span class="end caption">Stopped · 2 of 4</span><i class="ic ic-sm chev open" data-i="chevron-down"></i></div>
+          <div class="task done"><span class="mark done"><i class="ic" data-i="check"></i></span><span class="grow">Draft the release notes</span></div>
+          <div class="task done"><span class="mark done"><i class="ic" data-i="check"></i></span><span class="grow">Bump the version</span></div>
+          <div class="task cancelled"><span class="mark"><i class="ic ic-sm muted" data-i="ban"></i></span><span class="grow">Publish to npm</span></div>
+          <div class="task pending"><span class="mark pending"></span><span class="grow">Announce the release</span></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Failed task</b> the run is blocked on it</div>
+        <div class="card todo">
+          <div class="disclosure-head"><i class="ic ic-sm muted" data-i="list-checks"></i><span class="title">Plan</span><span class="end caption tabular">1 of 3</span><i class="ic ic-sm chev open" data-i="chevron-down"></i></div>
+          <div class="task done"><span class="mark done"><i class="ic" data-i="check"></i></span><span class="grow">Generate the migration</span></div>
+          <div class="task"><span class="mark c-destructive"><i class="ic" data-i="circle-x"></i></span><span class="grow">Apply it to staging <span class="caption c-destructive">· lock timeout</span></span></div>
+          <div class="task pending"><span class="mark pending"></span><span class="grow">Backfill the new column</span></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Long task names</b> wrap, never truncate</div>
+        <div class="card todo" style="max-width:300px">
+          <div class="disclosure-head"><i class="ic ic-sm muted" data-i="list-checks"></i><span class="title">Plan</span><span class="end caption tabular">0 of 2</span></div>
+          <div class="task" style="align-items:flex-start; padding-top:6px; padding-bottom:6px"><span class="mark run" style="margin-top:1px"></span><span class="grow shimmer">Compare the Base UI, Radix and React Aria menus for focus return</span></div>
+          <div class="task pending"><span class="mark pending"></span><span class="grow">Write it up</span></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Loading</b> the plan is being written</div>
+        <div class="card todo">
+          <div class="disclosure-head"><i class="ic ic-sm muted" data-i="list-checks"></i><span class="title shimmer">Planning</span></div>
+          <div class="task"><span class="mark pending"></span><span class="skeleton" style="height:10px; width:70%"></span></div>
+          <div class="task"><span class="mark pending"></span><span class="skeleton" style="height:10px; width:52%"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/icons.js"></script>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

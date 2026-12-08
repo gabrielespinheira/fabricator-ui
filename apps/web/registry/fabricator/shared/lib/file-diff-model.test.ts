@@ -1,0 +1,295 @@
+import { describe, expect, it } from "vitest"
+
+import {
+  foldUnchangedLines,
+  getFileDiffCounts,
+  getFileDiffShare,
+  highlightFileDiff,
+  InvalidPatchError,
+  isFileDiffTooLarge,
+  parsePatch,
+  splitFilePath,
+  toSplitRows,
+  type FileDiffLine,
+} from "./file-diff-model"
+
+const PATCH = [
+  "diff --git a/src/agents/runner.ts b/src/agents/runner.ts",
+  "index 3f1c2aa..8b0d9e1 100644",
+  "--- a/src/agents/runner.ts",
+  "+++ b/src/agents/runner.ts",
+  "@@ -18,4 +18,5 @@ export async function run(task: Task) {",
+  "   const started = performance.now()",
+  "-  const result = await tool.call(task.input)",
+  "-  return result",
+  "+  const controller = new AbortController()",
+  "+  try {",
+  "+    return await tool.call(task.input, { signal: controller.signal })",
+  " }",
+  "\\ No newline at end of file",
+].join("\n")
+
+const context = (content: string, oldNumber: number, newNumber: number) =>
+  ({ kind: "context", content, oldNumber, newNumber }) as const
+const added = (content: string, newNumber: number) =>
+  ({ kind: "added", content, newNumber }) as const
+const removed = (content: string, oldNumber: number) =>
+  ({ kind: "removed", content, oldNumber }) as const
+
+describe("parsePatch", () => {
+  it("reads a git patch into numbered lines", () => {
+    const [file] = parsePatch(PATCH)
+    expect(file.path).toBe("src/agents/runner.ts")
+    expect(file.change).toBe("modified")
+    expect(file.isBinary).toBe(false)
+    expect(file.lines).toEqual([
+      {
+        kind: "hunk",
+        content: "@@ -18,4 +18,5 @@ export async function run(task: Task) {",
+      },
+      context("  const started = performance.now()", 18, 18),
+      removed("  const result = await tool.call(task.input)", 19),
+      removed("  return result", 20),
+      added("  const controller = new AbortController()", 19),
+      added("  try {", 20),
+      added(
+        "    return await tool.call(task.input, { signal: controller.signal })",
+        21
+      ),
+      context("}", 21, 22),
+    ])
+  })
+
+  it("reads new, deleted and renamed files", () => {
+    const [created, deleted, renamed] = parsePatch(
+      [
+        "diff --git a/docs/plan.md b/docs/plan.md",
+        "new file mode 100644",
+        "--- /dev/null",
+        "+++ b/docs/plan.md",
+        "@@ -0,0 +1,1 @@",
+        "+# Plan",
+        "diff --git a/styles/legacy.css b/styles/legacy.css",
+        "deleted file mode 100644",
+        "--- a/styles/legacy.css",
+        "+++ /dev/null",
+        "@@ -1 +0,0 @@",
+        "-.legacy {}",
+        "diff --git a/lib/trace.ts b/lib/trace-model.ts",
+        "similarity index 90%",
+        "rename from lib/trace.ts",
+        "rename to lib/trace-model.ts",
+      ].join("\n")
+    )
+    expect(created).toMatchObject({ path: "docs/plan.md", change: "added" })
+    expect(created.lines.at(-1)).toEqual(added("# Plan", 1))
+    expect(deleted).toMatchObject({
+      path: "styles/legacy.css",
+      change: "deleted",
+    })
+    expect(renamed).toMatchObject({
+      path: "lib/trace-model.ts",
+      previousPath: "lib/trace.ts",
+      change: "renamed",
+      lines: [],
+    })
+  })
+
+  it("marks binary files", () => {
+    const [file] = parsePatch(
+      [
+        "diff --git a/public/logo.png b/public/logo.png",
+        "Binary files a/public/logo.png and b/public/logo.png differ",
+      ].join("\n")
+    )
+    expect(file).toMatchObject({ path: "public/logo.png", isBinary: true })
+  })
+
+  it("reads a bare hunk with no file header", () => {
+    const [file] = parsePatch("@@ -1,2 +1,2 @@\n a\n-b\n+c")
+    expect(file.path).toBeUndefined()
+    expect(getFileDiffCounts(file.lines)).toEqual({ added: 1, removed: 1 })
+  })
+
+  it("keeps a half-streamed hunk", () => {
+    const [file] = parsePatch("@@ -1,9 +1,9 @@\n a\n-b\n+c")
+    expect(file.lines.at(-1)).toEqual(added("c", 2))
+  })
+
+  it("reads a blank line inside a hunk as an empty unchanged line", () => {
+    const [file] = parsePatch("@@ -1,3 +1,3 @@\n a\n\n-b\n+c")
+    expect(file.lines[2]).toEqual(context("", 2, 2))
+  })
+
+  it("drops the newline a patch ends with", () => {
+    const [file] = parsePatch("@@ -1,1 +1,1 @@\n-a\n+b\n")
+    expect(file.lines.at(-1)).toEqual(added("b", 1))
+  })
+
+  it("throws on a malformed hunk header", () => {
+    expect(() => parsePatch("@@ -x +1 @@\n a")).toThrow(InvalidPatchError)
+  })
+
+  it("returns nothing for an empty patch", () => {
+    expect(parsePatch("")).toEqual([])
+  })
+})
+
+describe("getFileDiffShare", () => {
+  it("splits five squares by the share of added and removed lines", () => {
+    expect(getFileDiffShare(12, 4)).toEqual([
+      "added",
+      "added",
+      "added",
+      "added",
+      "removed",
+    ])
+  })
+
+  it("keeps one square for a side that changed at all", () => {
+    expect(getFileDiffShare(400, 1)).toEqual([
+      "added",
+      "added",
+      "added",
+      "added",
+      "removed",
+    ])
+  })
+
+  it("leaves small edits partly empty", () => {
+    expect(getFileDiffShare(1, 1)).toEqual([
+      "added",
+      "removed",
+      "empty",
+      "empty",
+      "empty",
+    ])
+  })
+
+  it("is all empty with no changes", () => {
+    expect(getFileDiffShare(0, 0)).toEqual(Array(5).fill("empty"))
+  })
+})
+
+describe("foldUnchangedLines", () => {
+  const unchanged = (from: number, count: number): FileDiffLine[] =>
+    Array.from({ length: count }, (_, index) =>
+      context(`line ${from + index}`, from + index, from + index)
+    )
+
+  it("folds a long run between changes, keeping three lines each side", () => {
+    const lines = [removed("old", 1), ...unchanged(2, 12), added("new", 14)]
+    const rows = foldUnchangedLines(lines)
+    expect(rows.map((row) => row.type)).toEqual([
+      "line",
+      "line",
+      "line",
+      "line",
+      "fold",
+      "line",
+      "line",
+      "line",
+      "line",
+    ])
+    const fold = rows[4]
+    expect(fold.type === "fold" && fold.lines.length).toBe(6)
+  })
+
+  it("folds the end of a file after the last change", () => {
+    const rows = foldUnchangedLines([added("new", 1), ...unchanged(2, 24)])
+    expect(rows.at(-1)).toMatchObject({ type: "fold" })
+    expect(rows).toHaveLength(1 + 3 + 1)
+  })
+
+  it("leaves short runs open", () => {
+    const lines = [removed("old", 1), ...unchanged(2, 6), added("new", 8)]
+    expect(foldUnchangedLines(lines).every((row) => row.type === "line")).toBe(
+      true
+    )
+  })
+
+  it("gives each fold a stable id from its first line", () => {
+    const rows = foldUnchangedLines([added("new", 1), ...unchanged(2, 24)])
+    expect(rows.at(-1)).toMatchObject({ id: "fold-5" })
+  })
+})
+
+describe("toSplitRows", () => {
+  it("pairs removed lines with the added lines that replace them", () => {
+    const rows = toSplitRows([
+      context("a", 1, 1),
+      removed("b", 2),
+      removed("c", 3),
+      added("B", 2),
+      context("d", 4, 3),
+    ])
+    expect(rows).toEqual([
+      { old: context("a", 1, 1), new: context("a", 1, 1) },
+      { old: removed("b", 2), new: added("B", 2) },
+      { old: removed("c", 3), new: undefined },
+      { old: context("d", 4, 3), new: context("d", 4, 3) },
+    ])
+  })
+
+  it("keeps hunk headers across both sides", () => {
+    const hunk = { kind: "hunk", content: "@@ -1 +1 @@" } as const
+    expect(toSplitRows([hunk])).toEqual([{ hunk }])
+  })
+})
+
+describe("highlightFileDiff", () => {
+  it("colours each side in the file's language", () => {
+    const tokens = highlightFileDiff(
+      [removed("const a = 1", 1), added("const a = 2", 1)],
+      "typescript"
+    )
+    expect(tokens).toHaveLength(2)
+    expect(tokens[0].find((token) => token.content === "const")?.kind).toBe(
+      "keyword"
+    )
+    expect(tokens[1].map((token) => token.content).join("")).toBe("const a = 2")
+  })
+
+  it("keeps a string open across lines on the side it belongs to", () => {
+    const tokens = highlightFileDiff(
+      [context("const a = `one", 1, 1), removed("two`", 2), added("three`", 2)],
+      "typescript"
+    )
+    expect(tokens[1][0].kind).toBe(tokens[2][0].kind)
+  })
+
+  it("leaves hunk headers plain", () => {
+    const [tokens] = highlightFileDiff(
+      [{ kind: "hunk", content: "@@ -1 +1 @@" }],
+      "typescript"
+    )
+    expect(tokens).toEqual([
+      {
+        content: "@@ -1 +1 @@",
+        kind: "plain",
+        isStrong: false,
+        isEmphasis: false,
+      },
+    ])
+  })
+})
+
+describe("splitFilePath", () => {
+  it("splits the folder from the name", () => {
+    expect(splitFilePath("src/agents/runner.ts")).toEqual({
+      directory: "src/agents/",
+      name: "runner.ts",
+    })
+    expect(splitFilePath("bun.lock")).toEqual({
+      directory: "",
+      name: "bun.lock",
+    })
+  })
+})
+
+describe("isFileDiffTooLarge", () => {
+  it("is too large past 1,000 changed lines", () => {
+    expect(isFileDiffTooLarge({ added: 600, removed: 400 })).toBe(false)
+    expect(isFileDiffTooLarge({ added: 600, removed: 401 })).toBe(true)
+  })
+})

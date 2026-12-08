@@ -1,0 +1,42 @@
+/* MARK: Agent Status */
+
+  /* One mark per status at icon size, shared by every agent part. */
+  .cn-agent-status-icon {
+    @apply size-(--density-icon-16) data-[status=skipped]:opacity-50;
+  }
+
+  /* Only finished work takes a role colour; waiting and running stay muted. */
+  .cn-agent-status-icon-text {
+    @apply text-muted-foreground data-[status=success]:text-success data-[status=warning]:text-warning data-[status=error]:text-destructive;
+  }
+
+  /* Waiting work is an empty ring, inset like the icons' own circles. */
+  .cn-agent-status-ring {
+    @apply size-(--density-12) rounded-full border border-foreground/30;
+  }
+
+  .cn-agent-disclosure {
+    @apply min-w-0;
+  }
+
+  /* Pressed dims the header row: there is no hover to answer with. */
+  .cn-agent-disclosure-trigger {
+    @apply gap-(--density-8) active:opacity-70;
+  }
+
+  /* The chevron turns over as the body opens. */
+  .cn-agent-disclosure-chevron {
+    @apply data-[state=open]:rotate-180;
+  }
+
+  .cn-agent-disclosure-chevron-text {
+    @apply text-muted-foreground;
+  }
+
+  .cn-agent-disclosure-panel {
+    @apply w-full;
+  }
+
+  .cn-agent-disclosure-panel-inner {
+    @apply min-w-0;
+  }

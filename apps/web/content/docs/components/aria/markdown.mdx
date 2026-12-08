@@ -109,11 +109,31 @@ GitHub tables, with their column alignment. Wide tables scroll sideways in their
   previewClassName="h-auto"
 />
 
+### Streaming
+
+Pass `streaming` while a model's reply is still arriving. Half-written syntax stays out of view until it closes: an open code fence closes itself, a table waits for its divider row, and an unfinished link shows as its text. Positional keys keep every finished block mounted, the newest words fade in, and a caret marks the end.
+
+<ComponentPreview
+  styleName="aria-nova"
+  name="markdown-streaming"
+  previewClassName="h-auto"
+/>
+
 ### Links through your router
 
 `components.a` replaces the link element, for a router's link or to open external links in a new tab. `components.img` does the same for images.
 
 <ComponentPreview styleName="aria-nova" name="markdown-components" />
+
+### Citations
+
+`components.cite` turns `[^1]`, `[1]` and `【1】` into marks. Pass [Citation](/docs/components/aria/citation)'s `CitationGroup`; markers in a row arrive together as `indexes`, and a marker inside link text stays text.
+
+```tsx
+<CitationProvider sources={sources}>
+  <Markdown components={{ cite: CitationGroup }}>{reply}</Markdown>
+</CitationProvider>
+```
 
 ### Source it keeps
 
@@ -148,12 +168,13 @@ HTML blocks, inline HTML, footnotes, reference links and math aren't modelled ye
 
 All other props go to the root `<div>`.
 
-| Prop         | Type                                         | Default     |
-| ------------ | -------------------------------------------- | ----------- |
-| `children`   | `string`                                     | required    |
-| `size`       | `"sm" \| "default" \| "lg"`                  | `"default"` |
-| `components` | `{ a?: ComponentType, img?: ComponentType }` | -           |
-| `syntax`     | `MarkdownSyntax[]`                           | -           |
+| Prop         | Type                                 | Default     |
+| ------------ | ------------------------------------ | ----------- |
+| `children`   | `string`                             | required    |
+| `size`       | `"sm" \| "default" \| "lg"`          | `"default"` |
+| `components` | `{ a?, img?, cite?: ComponentType }` | -           |
+| `syntax`     | `MarkdownSyntax[]`                   | -           |
+| `streaming`  | `boolean`                            | `false`     |
 
 ## Accessibility
 
@@ -161,3 +182,4 @@ All other props go to the root `<div>`.
 - Task checkboxes are disabled inputs labelled "Done" or "Not done".
 - Images take their alt text from the Markdown; write it there.
 - Links keep their own text; a link with no text reads its address.
+- While `streaming`, the root carries `aria-busy`, so screen readers wait for the finished reply. The caret is hidden from them, and the word fade stops under reduced motion.

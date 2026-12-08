@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citations · Chat expansion wireframes</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .cite { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; margin: 0 1px; border-radius: 5px; background: var(--tint); color: var(--muted-foreground); font: 500 11px/1 var(--font-sans); font-variant-numeric: tabular-nums; vertical-align: 1px; cursor: pointer; text-decoration: none; }
+  .cite:hover, .cite.on { background: var(--active); color: var(--foreground); }
+  .reply { max-width: 560px; line-height: 1.7; }
+  .hovercard { width: 300px; padding: 12px; gap: 6px; display: grid; background: var(--popover); border-radius: var(--radius-surface); box-shadow: var(--shadow-5); }
+  .stack { display: inline-flex; }
+  .stack .favicon { box-shadow: 0 0 0 2px var(--card); }
+  .stack .favicon + .favicon { margin-left: -4px; }
+  .src { display: grid; grid-template-columns: 20px 16px 1fr auto; gap: 8px; align-items: center; min-height: 36px; padding: 0 8px; border-radius: var(--radius-control); }
+  .src:hover { background: var(--hover); }
+  .src.lit { background: color-mix(in oklch, var(--ring) 14%, transparent); }
+  .src .n { color: var(--muted-foreground); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .fv-a { background: oklch(0.55 0.15 255); } .fv-b { background: oklch(0.55 0.12 160); } .fv-c { background: oklch(0.6 0.16 40); } .fv-d { background: oklch(0.45 0 0); }
+</style>
+</head>
+<body data-page="citations">
+<main class="wf-page">
+  <header class="wf-head">
+    <span class="caption">Chat · 5 of 17</span>
+    <h1>Citations</h1>
+    <p class="lead">Numbered markers in a reply that show their source on hover, and a list of sources under it that a marker jumps to.</p>
+    <div class="wf-meta">
+      <span class="wf-tag new">New component · <code>citation</code></span>
+      <span class="wf-tag">Reuses HoverCard, Collapsible, Markdown (a <code>cite</code> node), Item</span>
+      <a class="caption" href="https://beui.dev/components/agents/citations">Reference: beUI Citations</a>
+    </div>
+  </header>
+
+  <section class="wf-hero">
+    <div class="wf-stage plain">
+      <div class="wf-label"><b>Anatomy</b> a marker hovered, sources open</div>
+      <div class="msg-assistant reply">
+        <p>Animate only the rows that were just appended<a class="cite on pinned" href="#s1"><span class="pin">1</span>1</a> and keep the disclosure's button in the tab order as the list grows<a class="cite" href="#s2">2</a>. Exits should run shorter than entrances, around two thirds of the time<a class="cite" href="#s3">3</a><a class="cite" href="#s4">4</a>.</p>
+        <div class="hovercard pinned" style="margin-top:-4px">
+          <span class="pin">2</span>
+          <div class="hstack"><span class="favicon fv-a">M</span><span class="caption">developer.mozilla.org</span></div>
+          <div class="strong">Animating list insertions with the View Transitions API</div>
+          <p class="caption">Give each new item a view-transition-name and only the inserted nodes animate; the rest keep their place…</p>
+          <div class="hstack"><button class="btn ghost sm" style="margin-left:-10px">Open <i class="ic ic-sm" data-i="external-link"></i></button></div>
+        </div>
+        <div class="open pinned" data-disclosure style="display:grid; gap:4px">
+          <span class="pin">3</span>
+          <button class="btn ghost sm muted" data-toggle aria-expanded="true" style="justify-self:start; margin-left:-10px">
+            <span class="stack"><span class="favicon fv-a">M</span><span class="favicon fv-b">W</span><span class="favicon fv-c">A</span></span>
+            4 sources <i class="ic ic-sm chev" data-i="chevron-down"></i>
+          </button>
+          <div class="disclosure-body pinned" style="display:grid">
+            <span class="pin">4</span>
+            <div class="src lit" id="s1"><span class="n">1</span><span class="favicon fv-a">M</span><span class="truncate">Animating list insertions <span class="muted">· developer.mozilla.org</span></span><i class="ic ic-sm muted" data-i="external-link"></i></div>
+            <div class="src" id="s2"><span class="n">2</span><span class="favicon fv-b">W</span><span class="truncate">Disclosure (Show/Hide) Pattern <span class="muted">· w3.org</span></span><i class="ic ic-sm muted" data-i="external-link"></i></div>
+            <div class="src" id="s3"><span class="n">3</span><span class="favicon fv-c">A</span><span class="truncate">Motion: duration and easing <span class="muted">· apple.com</span></span><i class="ic ic-sm muted" data-i="external-link"></i></div>
+            <div class="src" id="s4"><span class="n">4</span><span class="favicon fv-d"><i class="ic ic-xs" data-i="file-text"></i></span><span class="truncate">motion-guidelines.pdf <span class="muted">· p. 12</span></span><i class="ic ic-sm muted" data-i="eye"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="wf-parts">
+      <h3>Parts</h3>
+      <ol>
+        <li><code>Citation</code>: a small numbered mark in the line, tinted, never blue link text. A link to its source row, with a name that includes the number.</li>
+        <li><code>CitationPreview</code>: HoverCard on hover or focus: favicon, site, title, a snippet, Open. Tap on touch.</li>
+        <li><code>Citations</code>: a quiet button with a favicon stack and the count; opens the list.</li>
+        <li><code>CitationList</code>: numbered rows. The marker you came from lights its row and scrolls it into view.</li>
+      </ol>
+      <h3>Markdown</h3>
+      <ul>
+        <li>Markdown gets a <code>citations</code> prop and turns <code>[^1]</code> or <code>【1】</code> into <code>Citation</code> marks, so a streamed reply needs no extra parsing.</li>
+        <li>Favicons fall back to a globe; files show their file-type icon and a page.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="wf-section">
+    <h2>States</h2>
+    <div class="wf-grid">
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Folded</b> after streaming</div>
+        <div class="msg-assistant reply">
+          <p>Base UI's menu returns focus to the trigger on <span style="white-space:nowrap">close<a class="cite">1</a>.</span></p>
+          <button class="btn ghost sm muted" style="justify-self:start;margin-left:-10px"><span class="stack"><span class="favicon fv-b">B</span><span class="favicon fv-a">M</span></span>2 sources <i class="ic ic-sm chev" data-i="chevron-down"></i></button>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Grouped marks</b> several sources on one claim</div>
+        <div class="msg-assistant reply"><p>Both libraries ship a roving tab index for <span style="white-space:nowrap">toolbars<a class="cite">2</a><a class="cite">5</a><a class="cite">6</a>.</span></p><p class="caption">Three or more marks in a row collapse to <a class="cite">2</a><a class="cite">+2</a>; the hover card pages through them.</p></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Loading</b> sources still resolving</div>
+        <div class="vstack gap-4">
+          <div class="src"><span class="n">1</span><span class="skeleton" style="width:16px;height:16px;border-radius:4px"></span><span class="skeleton" style="height:10px;width:70%"></span><span></span></div>
+          <div class="src"><span class="n">2</span><span class="skeleton" style="width:16px;height:16px;border-radius:4px"></span><span class="skeleton" style="height:10px;width:50%"></span><span></span></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Missing source</b> the marker has no row</div>
+        <div class="msg-assistant reply"><p>The draft cites a page that was removed<a class="cite" style="opacity:.6">7</a>.</p>
+          <div class="hovercard"><div class="hstack"><i class="ic ic-sm muted" data-i="globe"></i><span class="caption">Source unavailable</span></div><p class="caption">The agent cited it, but it's no longer in this conversation.</p></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Many sources</b> list shows 5, then more</div>
+        <div class="vstack gap-4" style="width:100%">
+          <div class="src"><span class="n">1</span><span class="favicon fv-a">M</span><span class="truncate">MDN Web Docs</span><span></span></div>
+          <div class="src"><span class="n">2</span><span class="favicon fv-b">W</span><span class="truncate">W3C ARIA APG</span><span></span></div>
+          <div class="src"><span class="n">…</span><span></span><span class="muted">Show 9 more</span><span></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/icons.js"></script>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

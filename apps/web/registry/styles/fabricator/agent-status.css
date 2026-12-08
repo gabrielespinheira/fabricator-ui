@@ -1,0 +1,39 @@
+/* MARK: Agent Status */
+
+  /* One mark per status at icon size, shared by every agent part: a hairline
+     ring while waiting, a spinner while running, then a check, triangle, cross
+     or ban. Only finished work takes a role colour; skipped work fades. */
+  .cn-agent-status-icon {
+    @apply size-(--density-icon-16) text-muted-foreground data-[status=success]:text-success data-[status=warning]:text-warning data-[status=error]:text-destructive data-[status=skipped]:opacity-50 [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+  }
+
+  /* Waiting work is an empty ring, inset like the icons' own circles. */
+  .cn-agent-status-ring {
+    @apply size-[calc(var(--density-icon-16)-4px)] rounded-full ring-1 ring-foreground/30 ring-inset;
+  }
+
+  .cn-agent-disclosure {
+    @apply min-w-0;
+  }
+
+  /* The header is one ghost row: muted until hovered or open, with the
+     control corner for its focus ring. */
+  .cn-agent-disclosure-trigger {
+    @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) outline-none focus-visible:ring-1 focus-visible:ring-ring;
+  }
+
+  /* The chevron turns over on the move timing as its own trigger opens. */
+  .cn-agent-disclosure-chevron {
+    @apply size-(--density-icon-14) text-muted-foreground transition-transform duration-move ease-move in-aria-expanded:rotate-180 motion-reduce:transition-none [stroke-width:var(--density-icon-stroke-14)];
+  }
+
+  /* The body grows from no height by its grid row, so streaming content
+     keeps its natural height while open. It fades as it folds, on the
+     disclosure timing; reduced motion opens and closes at once. */
+  .cn-agent-disclosure-panel {
+    @apply grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-disclosure-exit ease-exit data-open:grid-rows-[1fr] data-open:opacity-100 data-open:duration-disclosure data-open:ease-enter motion-reduce:transition-none;
+  }
+
+  .cn-agent-disclosure-panel-inner {
+    @apply min-w-0;
+  }

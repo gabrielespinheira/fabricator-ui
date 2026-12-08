@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streaming Response · Chat expansion wireframes</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .reply { max-width: 580px; display: grid; gap: 12px; line-height: 1.65; }
+  .reply h4 { font-size: 14px; font-weight: 600; }
+  .reply ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+  .w { animation: wordin 0.5s var(--ease) both; }
+  .w.f1 { opacity: 0.75; } .w.f2 { opacity: 0.5; } .w.f3 { opacity: 0.25; }
+  @keyframes wordin { from { opacity: 0; filter: blur(2px); } }
+  .actions { display: flex; gap: 2px; margin-left: -8px; }
+  .actions .btn.on { color: var(--foreground); background: var(--hover); }
+  .stack { display: inline-flex; }
+  .stack .favicon { box-shadow: 0 0 0 2px var(--background); }
+  .stack .favicon + .favicon { margin-left: -4px; }
+  .fv-a { background: oklch(0.55 0.15 255); } .fv-b { background: oklch(0.55 0.12 160); }
+  .alert { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 12px; border-radius: var(--radius-surface); background: color-mix(in oklch, var(--destructive) 9%, transparent); color: var(--destructive); }
+  .alert p { grid-column: 2; color: var(--foreground); opacity: 0.8; font-size: 12px; }
+</style>
+</head>
+<body data-page="streaming-response">
+<main class="wf-page">
+  <header class="wf-head">
+    <span class="caption">Chat · 7 of 17</span>
+    <h1>Streaming Response</h1>
+    <p class="lead">The assistant's reply as it arrives: words fade in, blocks never jump, and copy, retry, rating and sources appear once it's done.</p>
+    <div class="wf-meta">
+      <span class="wf-tag upgrade">Upgrade · <code>markdown</code> <code>streaming</code> + <code>message</code> <code>MessageActions</code></span>
+      <span class="wf-tag">Reuses Markdown, Message, Marker, Shimmer, Citations, Alert, Tooltip</span>
+      <a class="caption" href="https://beui.dev/components/agents/streaming-response">Reference: beUI Streaming Response</a>
+    </div>
+  </header>
+
+  <section class="wf-hero">
+    <div class="wf-stage plain">
+      <div class="wf-label"><b>Anatomy</b> mid-stream, then complete</div>
+      <div class="msg-user">How should the tool approval behave in a narrow chat?</div>
+      <div class="reply pinned">
+        <span class="pin">1</span>
+        <p>Keep the card the full width of the reply and stack its actions once it drops under 360px, so each button stays a comfortable target.</p>
+        <h4>Order of the actions</h4>
+        <ul>
+          <li>Allow once first, as the one filled button.</li>
+          <li><span class="w">Always</span> <span class="w">allow</span> <span class="w f1">second,</span> <span class="w f2">with</span> <span class="w f3">its</span><span class="caret"></span></li>
+        </ul>
+      </div>
+      <div style="height:8px"></div>
+      <div class="reply pinned">
+        <span class="pin">2</span>
+        <p>…and Deny last, as plain text, so it's never pressed by accident.</p>
+        <div class="hstack">
+          <div class="actions pinned"><span class="pin">3</span>
+            <button class="btn ghost icon sm muted" aria-label="Copy"><i class="ic ic-sm" data-i="copy"></i></button>
+            <button class="btn ghost icon sm muted" aria-label="Retry"><i class="ic ic-sm" data-i="rotate-ccw"></i></button>
+            <button class="btn ghost icon sm muted on" aria-label="Good response" aria-pressed="true"><i class="ic ic-sm" data-i="thumbs-up"></i></button>
+            <button class="btn ghost icon sm muted" aria-label="Bad response"><i class="ic ic-sm" data-i="thumbs-down"></i></button>
+          </div>
+          <button class="btn ghost sm muted end pinned"><span class="pin">4</span><span class="stack"><span class="favicon fv-a">W</span><span class="favicon fv-b">B</span></span>2 sources</button>
+        </div>
+      </div>
+    </div>
+    <aside class="wf-parts">
+      <h3>Parts</h3>
+      <ol>
+        <li><code>Markdown streaming</code>: new words fade in over 500ms, blocks are parsed incrementally so a half-written list or table never reflows, a thin caret marks the end. Reduced motion: no fade.</li>
+        <li>On complete the caret goes and the footer arrives without shifting the text above it.</li>
+        <li><code>MessageActions</code>: Copy, Retry, thumbs up and down (toggles, <code>aria-pressed</code>), an optional More menu. Icon buttons with tooltips.</li>
+        <li>Sources: the <code>Citations</code> trigger from page 5, at the end of the row.</li>
+      </ol>
+      <h3>Why an upgrade, not a new component</h3>
+      <ul>
+        <li>The assistant's reply is already plain Markdown in a Message. A second reply component would be a parallel approach.</li>
+        <li><code>MessageScroller</code> already follows the stream and announces it; <code>announce</code> stays there.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="wf-section">
+    <h2>States</h2>
+    <div class="wf-grid two">
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Thinking</b> before the first token</div>
+        <div class="line"><i class="ic ic-sm" data-i="sparkle"></i><span class="shimmer">Thinking</span><span class="caption tabular">3s</span></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Stopped</b> by the person</div>
+        <div class="reply"><p>Keep the card the full width of the reply and stack its</p><div class="hstack caption"><i class="ic ic-sm" data-i="square"></i>Stopped<button class="btn ghost sm">Continue</button></div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Error</b> mid-stream, the text so far stays</div>
+        <div class="reply"><p>Keep the card the full width of the reply and stack</p>
+          <div class="alert"><i class="ic ic-sm" data-i="circle-x"></i><span class="strong">The response was interrupted</span><button class="btn outline sm" style="color:var(--foreground)">Retry</button><p>Lost connection to the model after 214 tokens.</p></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Rated down</b> asks why, in place</div>
+        <div class="reply">
+          <div class="actions"><button class="btn ghost icon sm muted"><i class="ic ic-sm" data-i="copy"></i></button><button class="btn ghost icon sm muted"><i class="ic ic-sm" data-i="rotate-ccw"></i></button><button class="btn ghost icon sm muted"><i class="ic ic-sm" data-i="thumbs-up"></i></button><button class="btn ghost icon sm muted on" aria-pressed="true"><i class="ic ic-sm" data-i="thumbs-down"></i></button></div>
+          <div class="hstack" style="flex-wrap:wrap"><span class="caption">What went wrong?</span><button class="btn outline sm">Wrong</button><button class="btn outline sm">Too long</button><button class="btn outline sm">Didn't follow</button><button class="btn ghost sm muted">Other…</button></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Copied</b> icon swaps for 2s</div>
+        <div class="actions"><button class="btn ghost sm"><i class="ic ic-sm c-success" data-i="check"></i>Copied</button></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Retry with variants</b> after a retry, pages through replies</div>
+        <div class="actions"><button class="btn ghost icon sm muted"><i class="ic ic-sm" data-i="chevron-right" style="transform:rotate(180deg)"></i></button><span class="caption tabular" style="align-self:center">2 / 2</span><button class="btn ghost icon sm muted" disabled><i class="ic ic-sm" data-i="chevron-right"></i></button><button class="btn ghost icon sm muted"><i class="ic ic-sm" data-i="copy"></i></button><button class="btn ghost icon sm muted"><i class="ic ic-sm" data-i="rotate-ccw"></i></button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/icons.js"></script>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

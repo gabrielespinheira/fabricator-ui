@@ -313,6 +313,11 @@ function renderToken(token: SyntaxToken, index: number) {
   )
 }
 
+/** A line's tokens in their colours, for parts that lay out their own rows. */
+function SyntaxHighlightTokens({ tokens }: { tokens: readonly SyntaxToken[] }) {
+  return <>{tokens.map(renderToken)}</>
+}
+
 type SyntaxHighlightContentProps = React.ComponentProps<"pre"> & {
   /** Numbers each line, out of the way of selection and copy. */
   showLineNumbers?: boolean
@@ -427,5 +432,6 @@ export {
   SyntaxHighlightIcon,
   SyntaxHighlightLanguage,
   SyntaxHighlightTitle,
+  SyntaxHighlightTokens,
   useSyntaxHighlight,
 }
