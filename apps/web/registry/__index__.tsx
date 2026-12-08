@@ -13296,6 +13296,7 @@ export const Index: Record<string, Record<string, any>> = {
         "An automation builder edge to edge: a support workflow on a canvas with an AI agent and its model, memory and tools, a router with a lane per topic, a grouped billing lane, typed ports, a step library, issues to fix, a test run that plays the path a ticket takes, and the picked step beside it.",
       type: "registry:block",
       registryDependencies: [
+        "keyboard",
         "app-shell",
         "app-nav",
         "workspace-switcher",
@@ -16265,6 +16266,7 @@ export const Index: Record<string, Record<string, any>> = {
         "An automation builder edge to edge: a support workflow on a canvas with an AI agent and its model, memory and tools, a router with a lane per topic, a grouped billing lane, typed ports, a step library, issues to fix, a test run that plays the path a ticket takes, and the picked step beside it.",
       type: "registry:block",
       registryDependencies: [
+        "keyboard",
         "app-shell",
         "app-nav",
         "workspace-switcher",
@@ -19245,6 +19247,7 @@ export const Index: Record<string, Record<string, any>> = {
         "An automation builder edge to edge: a support workflow on a canvas with an AI agent and its model, memory and tools, a router with a lane per topic, a grouped billing lane, typed ports, a step library, issues to fix, a test run that plays the path a ticket takes, and the picked step beside it.",
       type: "registry:block",
       registryDependencies: [
+        "keyboard",
         "app-shell",
         "app-nav",
         "workspace-switcher",
