@@ -73,8 +73,8 @@ const partial = "Keep the card the full width of the reply and stack its"
 function MessageActionsDemo() {
   const [count, setCount] = React.useState(2)
   const [index, setIndex] = React.useState(1)
-  const [ratings, setRatings] = React.useState<(MessageFeedback | null)[]>(
-    () => replies.map(() => null)
+  const [ratings, setRatings] = React.useState<(MessageFeedback | null)[]>(() =>
+    replies.map(() => null)
   )
   const reply = replies[index]
   const rating = ratings[index]
@@ -128,11 +128,6 @@ export { MessageActionsExample }
 ```
 
 ## API reference
-
-| Prop | Values |
-| --- | --- |
-| `isPressed` | `false`, `true` |
-| `state` | `copied`, `failed`, `idle` |
 
 Props it adds to what it wraps: `count`, `disabled`, `index`, `onContinue`, `onCopied`, `onIndexChange`, `onRetry`, `onSelect`, `onValueChange`, `reasons`, `reveal`, `text`, `value`.
 

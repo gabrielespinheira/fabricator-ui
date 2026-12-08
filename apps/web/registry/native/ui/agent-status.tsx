@@ -49,6 +49,15 @@ function useIconSize() {
   return parseSize(iconToken, 16)
 }
 
+/**
+ * An auxiliary icon's size: the small step beside a label (14) or in a
+ * caption-size header or row (12).
+ */
+function useAuxiliaryIconSize(step: 12 | 14) {
+  const [iconToken] = useCSSVariable([`--density-icon-${step}`])
+  return parseSize(iconToken, step)
+}
+
 type AgentStatusIconProps = Omit<
   React.ComponentProps<typeof View>,
   "children"
@@ -270,7 +279,7 @@ function AgentDisclosureTrigger({
 /** The chevron that turns with the fold. */
 function AgentDisclosureChevron({ className }: { className?: string }) {
   const { isOpen } = useAgentDisclosure()
-  const [iconToken] = useCSSVariable(["--density-icon-14"])
+  const size = useAuxiliaryIconSize(12)
   return (
     <View
       aria-hidden
@@ -278,7 +287,7 @@ function AgentDisclosureChevron({ className }: { className?: string }) {
       className={cn("cn-agent-disclosure-chevron shrink-0", className)}
     >
       <TextStyle className="cn-agent-disclosure-chevron-text">
-        <ChevronDownIcon size={parseSize(iconToken, 14)} />
+        <ChevronDownIcon size={size} />
       </TextStyle>
     </View>
   )
@@ -312,6 +321,7 @@ export {
   AgentStatusIcon,
   useAgentDisclosure,
   useAgentDuration,
+  useAuxiliaryIconSize,
   useControllable,
   useIconSize,
 }

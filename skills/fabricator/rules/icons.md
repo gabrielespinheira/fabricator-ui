@@ -12,6 +12,16 @@ Choose one metaphor for each meaning throughout the product. Use outline icons f
 
 Components own icon size, spacing and colour. In labelled buttons, mark placement with `data-icon="inline-start"` or `"inline-end"`; omit manual margins and sizing classes. An icon before text names the action; an arrow after text indicates direction.
 
+Size follows the icon's job. An icon that names an action or a thing takes the full step (`--density-icon-16`). An auxiliary icon is a step smaller: a trailing chevron or arrow, a reply's actions, a row's remove or close, open in new tab, a pager. A Button draws its `data-icon="inline-end"` icon at `--density-icon-14` by itself. For your own auxiliary parts, size with `--density-icon-14` beside a label and `--density-icon-12` in a caption-size header or row, always with the matching stroke:
+
+```tsx
+<button className="[&_svg]:size-(--density-icon-12) [&_svg]:[stroke-width:var(--density-icon-stroke-12)]">
+  <ExternalLinkIcon />
+</button>
+```
+
+A full-size icon on a secondary action outweighs its label and the main action; if a row looks loud, check its auxiliary icons first.
+
 In `DropdownMenuItem` and `ContextMenuItem` (checkbox items and sub-menu triggers too), every action leads with its icon as the first child, without `data-icon` or size classes; the item sizes it and thickens its stroke on highlight. Use the icon the action has elsewhere in the product. An action with no fitting icon takes `inset` so its label stays on the others' edge; a sub-menu of plain values (intervals, sort orders) has no icons.
 
 ```tsx

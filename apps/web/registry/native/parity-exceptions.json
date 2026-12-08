@@ -1678,5 +1678,19 @@
     "name": "citation-hover-card",
     "reason": "The web Citation's mark wired to each base's Hover Card, drawn per base beside its other UI files. A phone has no hover: React Native opens the preview in a Popover inside Citation, checked as citation.",
     "date": "2026-12-08"
+  },
+  {
+    "item": "chat-input",
+    "kind": "placeholder",
+    "name": "cn-chat-input-chip-icon",
+    "reason": "A mention chip's icon sits over its sigil in the website's overlay. A native TextInput only holds nested Text, so a chip reads as its tinted label with no icon.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "image-generation-viewer",
+    "kind": "component",
+    "name": "image-generation-viewer",
+    "reason": "The web Image Generation's full-screen view wired to each base's Dialog, drawn per base beside its other UI files. React Native has one Dialog, so the viewer lives inside Image Generation, checked as image-generation.",
+    "date": "2026-12-08"
   }
 ]

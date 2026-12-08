@@ -22,9 +22,10 @@
     @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) outline-none focus-visible:ring-1 focus-visible:ring-ring;
   }
 
-  /* The chevron turns over on the move timing as its own trigger opens. */
+  /* The chevron turns over on the move timing as its own trigger opens. It
+     serves a caption-size header, so it takes the smallest icon step. */
   .cn-agent-disclosure-chevron {
-    @apply size-(--density-icon-14) text-muted-foreground transition-transform duration-move ease-move in-aria-expanded:rotate-180 motion-reduce:transition-none [stroke-width:var(--density-icon-stroke-14)];
+    @apply size-(--density-icon-12) text-muted-foreground transition-transform duration-move ease-move in-aria-expanded:rotate-180 motion-reduce:transition-none [stroke-width:var(--density-icon-stroke-12)];
   }
 
   /* The body grows from no height by its grid row, so streaming content

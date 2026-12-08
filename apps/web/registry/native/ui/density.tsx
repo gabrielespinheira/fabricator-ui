@@ -61,9 +61,10 @@ function useDensity() {
  * if any, and the height of a control there. Call it outside the control's own scope.
  */
 function useControlSize(size?: string | null) {
-  const [controlHeight, iconSize] = useCSSVariable([
+  const [controlHeight, iconSize, smallIconSize] = useCSSVariable([
     "--density-36",
     "--density-icon-16",
+    "--density-icon-14",
   ])
   const around = getDensityName(parseNumber(controlHeight, 36))
   const density = getSizeDensity(size, around)
@@ -73,6 +74,10 @@ function useControlSize(size?: string | null) {
     icon: density
       ? getDensityTokens(density).icon[16]
       : parseNumber(iconSize, 16),
+    /** The small step, for an auxiliary icon such as a trailing chevron. */
+    smallIcon: density
+      ? getDensityTokens(density).icon[14]
+      : parseNumber(smallIconSize, 14),
     xs: getXsSize(around),
   }
 }

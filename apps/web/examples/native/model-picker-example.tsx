@@ -195,7 +195,7 @@ function ModelSwitcher() {
         {!isAuto && effort ? (
           <Text className="text-muted-foreground">{effort}</Text>
         ) : null}
-        <ChevronDownIcon />
+        <ChevronDownIcon data-icon="inline-end" />
       </PopoverTrigger>
       <PopoverContent align="center" className="w-80 gap-0 p-1">
         {view === "effort" && !isAuto && model ? (
@@ -212,7 +212,7 @@ function ModelSwitcher() {
             >
               <ProviderIcon color="brand" />
               <Text className="text-foreground">{model.label}</Text>
-              <ChevronRightIcon />
+              <ChevronRightIcon data-icon="inline-end" />
             </Button>
           </ModelPickerEffort>
         ) : (

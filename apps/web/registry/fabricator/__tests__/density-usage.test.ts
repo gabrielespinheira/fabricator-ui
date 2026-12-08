@@ -2,6 +2,12 @@ import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 
+import {
+  DENSITY_ICON_STEPS,
+  DENSITY_SPACE_STEPS,
+  DENSITY_TEXT_STEPS,
+} from "@/registry/fabricator/density"
+
 // Every Fabricator style map sizes its controls with the density tokens
 // (registry/fabricator/density.ts): `h-(--density-36)`,
 // `text-(length:--density-text-13)`, `size-(--density-icon-16)`. Fixed
@@ -60,8 +66,42 @@ function findViolations() {
     )
 }
 
+// A step the scale doesn't define compiles to nothing: the gap or the size
+// silently falls away. The native style maps read the same tokens.
+const STYLE_FOLDERS = [
+  STYLES,
+  path.join(process.cwd(), "registry/styles/native"),
+]
+
+const DEFINED_TOKENS = new Set([
+  ...DENSITY_SPACE_STEPS.map((step) => `--density-${step}`),
+  ...DENSITY_TEXT_STEPS.map((step) => `--density-text-${step}`),
+  ...DENSITY_ICON_STEPS.map((step) => `--density-icon-${step}`),
+])
+
+function findUndefinedTokens() {
+  return STYLE_FOLDERS.flatMap((folder) =>
+    readdirSync(folder)
+      .filter((name) => name.endsWith(".css"))
+      .flatMap((name) =>
+        [
+          ...readFileSync(path.join(folder, name), "utf8").matchAll(
+            /--density-(?:text-|icon-)?\d+(?![\w-])/g
+          ),
+        ]
+          .map(([token]) => token)
+          .filter((token) => !DEFINED_TOKENS.has(token))
+          .map((token) => `${path.basename(folder)}/${name}: ${token}`)
+      )
+  )
+}
+
 describe("density usage", () => {
   it("style maps size controls with the density tokens", () => {
     expect(findViolations()).toEqual([])
+  })
+
+  it("names only the steps the density scale defines", () => {
+    expect(findUndefinedTokens()).toEqual([])
   })
 })

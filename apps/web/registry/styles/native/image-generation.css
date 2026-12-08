@@ -1,0 +1,192 @@
+/* MARK: Image Generation */
+
+  /* Compact holds a chat column's width; fluid fills its container. */
+  .cn-image-generation {
+    @apply gap-(--density-8) data-[size=compact]:w-[calc(var(--density-48)*5)] data-[size=fluid]:w-full;
+  }
+
+  /* Held at the image's aspect ratio (square until it's known), on the muted
+     fill, so nothing moves when pixels arrive. */
+  .cn-image-generation-media {
+    @apply aspect-square rounded-(--radius-card) bg-muted corner-curve;
+  }
+
+  /* The dots' colour: the foreground at low alpha, no hue. */
+  .cn-image-generation-field {
+    @apply text-foreground/28;
+  }
+
+  .cn-image-generation-preview {
+    @apply size-full;
+  }
+
+  .cn-image-generation-image {
+    @apply size-full;
+  }
+
+  .cn-image-generation-error {
+    @apply gap-(--density-6) p-(--density-16);
+  }
+
+  .cn-image-generation-error-icon {
+    @apply text-destructive-text;
+  }
+
+  .cn-image-generation-error-title {
+    @apply text-center text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  /* The foreground at 75%: muted text doesn't hold 4.5:1 on the muted fill. */
+  .cn-image-generation-error-description {
+    @apply text-center text-(length:--density-text-12) text-foreground/75;
+  }
+
+  .cn-image-generation-retry {
+    @apply mt-(--density-4);
+  }
+
+  /* White on a black scrim whatever the theme: it sits on the picture. */
+  .cn-image-generation-badge {
+    @apply z-10 h-(--density-20) justify-center rounded-(--radius-mark) bg-black/45 px-(--density-6);
+  }
+
+  .cn-image-generation-badge-text {
+    @apply font-mono text-(length:--density-text-11) font-medium text-white;
+  }
+
+  .cn-image-generation-size {
+    @apply end-(--density-8) top-(--density-8);
+  }
+
+  .cn-image-generation-count {
+    @apply start-(--density-8) top-(--density-8);
+  }
+
+  .cn-image-generation-count-text {
+    @apply font-sans;
+  }
+
+  .cn-image-generation-progress {
+    @apply h-0.5 bg-foreground/8;
+  }
+
+  .cn-image-generation-progress-indicator {
+    @apply bg-foreground;
+  }
+
+  .cn-image-generation-actions {
+    @apply end-(--density-8) bottom-(--density-8) z-10 gap-(--density-4);
+  }
+
+  .cn-image-generation-action {
+    @apply size-(--density-28) rounded-(--radius-inner) bg-black/45 active:bg-black/60;
+  }
+
+  .cn-image-generation-action-icon {
+    @apply text-white;
+  }
+
+  .cn-image-generation-status {
+    @apply gap-(--density-2);
+  }
+
+  .cn-image-generation-status-row {
+    @apply gap-(--density-8);
+  }
+
+  .cn-image-generation-status-icon {
+    @apply text-muted-foreground;
+  }
+
+  .cn-image-generation-status-label {
+    @apply text-(length:--density-text-13) text-foreground;
+  }
+
+  .cn-image-generation-status-meta {
+    @apply text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  .cn-image-generation-prompt {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* MARK: Image Generation Grid */
+
+  .cn-image-generation-grid {
+    @apply w-full gap-(--density-8);
+  }
+
+  /* One outer radius with square inner corners, so the set reads as one
+     object. */
+  .cn-image-generation-grid-slots {
+    @apply gap-(--density-4) rounded-(--radius-card) corner-curve;
+  }
+
+  .cn-image-generation-grid-row {
+    @apply gap-(--density-4);
+  }
+
+  .cn-image-generation-slot {
+    @apply overflow-hidden;
+  }
+
+  .cn-image-generation-slot-media {
+    @apply rounded-none;
+  }
+
+  .cn-image-generation-slot-retry {
+    @apply bottom-(--density-12);
+  }
+
+  .cn-image-generation-grid-opened {
+    @apply gap-(--density-6);
+  }
+
+  .cn-image-generation-grid-actions {
+    @apply inset-x-(--density-8) bottom-(--density-8) z-10 gap-(--density-4);
+  }
+
+  /* The one primary action: white on the picture. */
+  .cn-image-generation-use {
+    @apply h-(--density-28) rounded-(--radius-inner) bg-white px-(--density-10) active:bg-white/90;
+  }
+
+  .cn-image-generation-use-text {
+    @apply text-(length:--density-text-12) font-medium text-black;
+  }
+
+  .cn-image-generation-thumbs {
+    @apply gap-(--density-4);
+  }
+
+  .cn-image-generation-thumb {
+    @apply h-[calc(var(--density-48)+var(--density-8))] w-(--density-48) rounded-(--radius-inner) bg-muted disabled:opacity-50 data-[current=true]:border-2 data-[current=true]:border-foreground;
+  }
+
+  .cn-image-generation-back {
+    @apply ms-auto;
+  }
+
+  .cn-image-generation-grid-prompt {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-image-generation-grid-footer {
+    @apply min-h-(--density-28) gap-(--density-8);
+  }
+
+  .cn-image-generation-grid-summary {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* MARK: Image Generation Viewer */
+
+  /* The top clears the close button, which would lose its contrast on a
+     bright picture. */
+  .cn-image-generation-viewer {
+    @apply max-w-[96%] p-(--density-8) pt-(--density-40);
+  }
+
+  .cn-image-generation-viewer-image {
+    @apply w-full rounded-(--radius-inner);
+  }

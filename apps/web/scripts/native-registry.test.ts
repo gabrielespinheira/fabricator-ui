@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   assembleNativeStyleMap,
+  expandCvaPlaceholders,
   findPlaceholders,
   findUnstyledPlaceholders,
   getNativeSourcePath,
@@ -91,6 +92,41 @@ describe("findPlaceholders", () => {
 
   it("ignores the cn function and words containing it", () => {
     expect(findPlaceholders('cn("flex", className) // scan-result')).toEqual([])
+  })
+})
+
+describe("expandCvaPlaceholders", () => {
+  const styleMap = {
+    "cn-a": "text-muted-foreground font-mono",
+    "cn-a-on": "text-foreground underline",
+  }
+
+  it("expands a placeholder in every cva that names it", () => {
+    expect(
+      expandCvaPlaceholders(
+        'const A = { on: cva("cn-a cn-a-on"), off: cva("cn-a") }\nconst B = cva("cn-a flex-row")',
+        styleMap
+      )
+    ).toBe(
+      'const A = { on: cva("font-mono text-foreground underline"), off: cva("text-muted-foreground font-mono") }\nconst B = cva("text-muted-foreground font-mono flex-row")'
+    )
+  })
+
+  it("expands the variants a cva lists", () => {
+    expect(
+      expandCvaPlaceholders(
+        'cva("cn-a", { variants: { tone: { on: "cn-a-on" } } })',
+        styleMap
+      )
+    ).toBe(
+      'cva("text-muted-foreground font-mono", { variants: { tone: { on: "text-foreground underline" } } })'
+    )
+  })
+
+  it("leaves placeholders outside a cva to the style transform", () => {
+    expect(
+      expandCvaPlaceholders('<View className="cn-a flex-row" />', styleMap)
+    ).toBe('<View className="cn-a flex-row" />')
   })
 })
 

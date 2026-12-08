@@ -201,6 +201,8 @@ export const fabricatorItems = [
     files: [
       { path: "ui/chat-input.tsx", type: "registry:ui" },
       { path: "lib/chat-input-model.ts", type: "registry:lib" },
+      { path: "lib/chat-input-commands-model.ts", type: "registry:lib" },
+      { path: "lib/chat-input-mentions-model.ts", type: "registry:lib" },
     ],
     meta: {
       fabricator: true,
@@ -332,6 +334,27 @@ export const fabricatorItems = [
         docs: "https://fabricator.sharphaw.com/docs/components/base/file-diff",
         examples:
           "https://fabricator.sharphaw.com/docs/components/base/file-diff#examples",
+      },
+    },
+  },
+  {
+    name: "image-generation",
+    type: "registry:ui",
+    title: "Image Generation",
+    description:
+      "An image being made, its box held at the image's aspect ratio from the first frame: a dot field while it waits and works, a partial image that sharpens, then the image with Download and Full screen on hover. A failed one says why with Try again. ImageGenerationGrid lays one to four results out as one object, with arrow keys, one opened large with thumbs, Use in chat and Regenerate.",
+    registryDependencies: ["agent-status", "button", "dialog"],
+    files: [
+      { path: "ui/image-generation.tsx", type: "registry:ui" },
+      { path: "ui/image-generation-viewer.tsx", type: "registry:ui" },
+      { path: "lib/image-generation-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/image-generation",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/image-generation#examples",
       },
     },
   },

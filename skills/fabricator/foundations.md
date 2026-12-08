@@ -106,7 +106,7 @@ One setting sizes every control, row, icon, text and gap:
 
 Set it on the widest region it is true for with `DensityProvider`, which also reaches the menus and dialogs opened inside. `data-density` or `density-*` classes do the same without the portals, and take breakpoints. `size="sm"` and `size="lg"` pin one control apart from its neighbours. If a region feels too big, its density is wrong.
 
-Your own parts follow it with tokens named after their default value: `h-(--density-36)`, `px-(--density-12)`, `gap-(--density-8)`, `size-(--density-icon-16)`.
+Your own parts follow it with tokens named after their default value: `h-(--density-36)`, `px-(--density-12)`, `gap-(--density-8)`, `size-(--density-icon-16)` for icons that name something, `size-(--density-icon-14)` or `-12` for auxiliary ones ([rules/icons.md](rules/icons.md)).
 
 ## Shape
 

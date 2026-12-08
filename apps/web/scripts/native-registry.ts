@@ -1,6 +1,9 @@
 // The pure parts of the native registry build, so they can be tested without
 // touching the file system. See build-native-registry.mts.
 
+import { twMerge } from "cn"
+import { Node, Project, ScriptKind, type StringLiteral } from "ts-morph"
+
 // The token modules, by their name in registry/fabricator. shadcn's CLI rewrites
 // imports by a file's last path segment, so an installed module can't share one
 // with a component or another lib.
@@ -44,6 +47,8 @@ const SHARED_LIB_FILES = [
   "time-wheel-model",
   "app-shell-model",
   "chat-input-model",
+  "chat-input-commands-model",
+  "chat-input-mentions-model",
   "spinner-model",
   "date-picker-model",
   "sidebar-model",
@@ -52,6 +57,7 @@ const SHARED_LIB_FILES = [
   "video-player-model",
   "audio-player-model",
   "image-compare-model",
+  "image-generation-model",
   "spring-model",
   "preview-rail-model",
   "rating-model",
@@ -218,6 +224,50 @@ export function findUnstyledPlaceholders(
   styleMap: Record<string, unknown>
 ) {
   return findPlaceholders(source).filter((name) => !(name in styleMap))
+}
+
+/**
+ * Expands the placeholders in every `cva()` literal, its base and its
+ * variants. shadcn's style transform expands a placeholder in the first cva
+ * that names it and strips it from the rest of the file, which fits one cva
+ * per part but blanks the native tree's groups of cvas, such as a lit and an
+ * unlit class for one part.
+ */
+export function expandCvaPlaceholders(
+  source: string,
+  styleMap: Record<string, string>
+) {
+  const file = new Project({ useInMemoryFileSystem: true }).createSourceFile(
+    "component.tsx",
+    source,
+    { scriptKind: ScriptKind.TSX }
+  )
+  const literals: StringLiteral[] = []
+  file.forEachDescendant((node) => {
+    if (!Node.isCallExpression(node)) return
+    if (node.getExpression().getText() !== "cva") return
+    const [base, config] = node.getArguments()
+    if (Node.isStringLiteral(base)) literals.push(base)
+    if (!Node.isObjectLiteralExpression(config)) return
+    const variants = config.getProperty("variants")
+    if (!Node.isPropertyAssignment(variants)) return
+    variants.forEachDescendant((child) => {
+      if (Node.isStringLiteral(child)) literals.push(child)
+    })
+  })
+  for (const literal of literals) {
+    const text = literal.getLiteralText()
+    const names = findPlaceholders(text)
+    if (names.length === 0) continue
+    const expanded = names.map((name) => styleMap[name]).join(" ")
+    literal.setLiteralValue(
+      twMerge(expanded, text)
+        .replace(PLACEHOLDER_PATTERN, "")
+        .replace(/\s+/g, " ")
+        .trim()
+    )
+  }
+  return file.getFullText()
 }
 
 /** Assembles the per-component style maps, as style-fabricator.css is. */

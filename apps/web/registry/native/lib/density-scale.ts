@@ -23,6 +23,7 @@ export const TABLET_MIN_WIDTH = 768
  */
 export const TABLET_DENSITY: DensityTokens = {
   space: {
+    2: 2,
     4: 4,
     6: 8,
     8: 10,
@@ -46,6 +47,7 @@ export const TABLET_DENSITY: DensityTokens = {
 /** A tablet's `size="sm"`: 34pt and 14pt text, for toolbars and dense rows. */
 export const TABLET_SMALL_DENSITY: DensityTokens = {
   space: {
+    2: 2,
     4: 4,
     6: 6,
     8: 8,
@@ -63,12 +65,13 @@ export const TABLET_SMALL_DENSITY: DensityTokens = {
     48: 46,
   },
   text: { 11: 12, 12: 12, 13: 14, 14: 15, 16: 16, 24: 24, 32: 30 },
-  icon: { 14: 14, 16: 16, 18: 18 },
+  icon: { 12: 12, 14: 14, 16: 16, 18: 18 },
 }
 
 /** A tablet's `size="lg"`: 48pt and 16pt text, for a screen's main action. */
 export const TABLET_LARGE_DENSITY: DensityTokens = {
   space: {
+    2: 2,
     4: 4,
     6: 8,
     8: 10,
@@ -86,7 +89,7 @@ export const TABLET_LARGE_DENSITY: DensityTokens = {
     48: 60,
   },
   text: { 11: 13, 12: 14, 13: 16, 14: 17, 16: 20, 24: 30, 32: 40 },
-  icon: { 14: 18, 16: 20, 18: 22 },
+  icon: { 12: 16, 14: 18, 16: 20, 18: 22 },
 }
 
 /**
@@ -95,6 +98,7 @@ export const TABLET_LARGE_DENSITY: DensityTokens = {
  */
 export const LARGE_DENSITY: DensityTokens = {
   space: {
+    2: 2,
     4: 4,
     6: 10,
     8: 12,
@@ -112,7 +116,7 @@ export const LARGE_DENSITY: DensityTokens = {
     48: 64,
   },
   text: { 11: 13, 12: 14, 13: 17, 14: 18, 16: 20, 24: 30, 32: 40 },
-  icon: { 14: 18, 16: 20, 18: 22 },
+  icon: { 12: 16, 14: 18, 16: 20, 18: 22 },
 }
 
 const NATIVE_DENSITIES = {

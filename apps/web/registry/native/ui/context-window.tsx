@@ -11,6 +11,7 @@ import {
   type ContextCategory,
   type ContextItem,
 } from "@/registry/fabricator/shared/lib/context-window-model"
+import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { Button } from "@/registry/native/ui/button"
 import { Skeleton } from "@/registry/native/ui/skeleton"
 import { Spinner } from "@/registry/native/ui/spinner"
@@ -63,6 +64,9 @@ function ContextWindowCategory({
     </>
   )
 
+  // The chevron and a file's remove serve caption-size rows: the smallest
+  // icon step.
+  const auxiliaryIconSize = parseNumber(useCSSVariable("--density-icon-12"), 12)
   return (
     <View
       role="listitem"
@@ -82,7 +86,7 @@ function ContextWindowCategory({
             <View
               style={{ transform: [{ rotate: isOpen ? "180deg" : "0deg" }] }}
             >
-              <ChevronDownIcon size={14} />
+              <ChevronDownIcon size={auxiliaryIconSize} />
             </View>
           </TextStyle>
         </Pressable>
@@ -118,7 +122,7 @@ function ContextWindowCategory({
                   className="cn-context-window-item-remove"
                   onPress={() => onRemoveItem(category.id, item)}
                 >
-                  <XIcon />
+                  <XIcon size={auxiliaryIconSize} />
                 </Button>
               )}
             </View>
@@ -161,6 +165,10 @@ function ContextWindow({
   const usage = getContextUsage(categories, limit)
   const colors = useCSSVariable(SERIES_TOKENS)
   const isNearlyFull = usage.level !== "calm"
+  // Tokens left, once the first usage is in and the limit is known.
+  const left = loading ? undefined : usage.free
+  const hasFooter =
+    onClear !== undefined || onCompact !== undefined || left !== undefined
 
   return (
     <View
@@ -283,11 +291,11 @@ function ContextWindow({
           )}
         </View>
       ) : (
-        (onClear || onCompact || usage.free !== undefined) && (
+        hasFooter && (
           <View className="cn-context-window-footer">
-            {usage.free !== undefined && !loading && (
+            {left !== undefined && (
               <Text className="cn-context-window-footer-label">
-                {formatContextTokens(usage.free)} left
+                {formatContextTokens(left)} left
               </Text>
             )}
             {onClear && (

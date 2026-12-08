@@ -833,9 +833,17 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "chat-input-large",
       filePath: "examples/base/chat-input-large.tsx",
     },
+    "chat-input-mention-menu": {
+      name: "chat-input-mention-menu",
+      filePath: "examples/base/chat-input-mention-menu.tsx",
+    },
     "chat-input-mentions": {
       name: "chat-input-mentions",
       filePath: "examples/base/chat-input-mentions.tsx",
+    },
+    "chat-input-slash-commands": {
+      name: "chat-input-slash-commands",
+      filePath: "examples/base/chat-input-slash-commands.tsx",
     },
     "chat-input-submit-on": {
       name: "chat-input-submit-on",
@@ -1612,6 +1620,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "image-compare-labels": {
       name: "image-compare-labels",
       filePath: "examples/base/image-compare-labels.tsx",
+    },
+    "image-generation-demo": {
+      name: "image-generation-demo",
+      filePath: "examples/base/image-generation-demo.tsx",
+    },
+    "image-generation-grid": {
+      name: "image-generation-grid",
+      filePath: "examples/base/image-generation-grid.tsx",
+    },
+    "image-generation-states": {
+      name: "image-generation-states",
+      filePath: "examples/base/image-generation-states.tsx",
     },
     "input-badge": {
       name: "input-badge",
@@ -4099,9 +4119,17 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "chat-input-large",
       filePath: "examples/aria/chat-input-large.tsx",
     },
+    "chat-input-mention-menu": {
+      name: "chat-input-mention-menu",
+      filePath: "examples/aria/chat-input-mention-menu.tsx",
+    },
     "chat-input-mentions": {
       name: "chat-input-mentions",
       filePath: "examples/aria/chat-input-mentions.tsx",
+    },
+    "chat-input-slash-commands": {
+      name: "chat-input-slash-commands",
+      filePath: "examples/aria/chat-input-slash-commands.tsx",
     },
     "chat-input-submit-on": {
       name: "chat-input-submit-on",
@@ -4866,6 +4894,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "image-compare-labels": {
       name: "image-compare-labels",
       filePath: "examples/aria/image-compare-labels.tsx",
+    },
+    "image-generation-demo": {
+      name: "image-generation-demo",
+      filePath: "examples/aria/image-generation-demo.tsx",
+    },
+    "image-generation-grid": {
+      name: "image-generation-grid",
+      filePath: "examples/aria/image-generation-grid.tsx",
+    },
+    "image-generation-states": {
+      name: "image-generation-states",
+      filePath: "examples/aria/image-generation-states.tsx",
     },
     "input-badge": {
       name: "input-badge",
@@ -7353,9 +7393,17 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "chat-input-large",
       filePath: "examples/radix/chat-input-large.tsx",
     },
+    "chat-input-mention-menu": {
+      name: "chat-input-mention-menu",
+      filePath: "examples/radix/chat-input-mention-menu.tsx",
+    },
     "chat-input-mentions": {
       name: "chat-input-mentions",
       filePath: "examples/radix/chat-input-mentions.tsx",
+    },
+    "chat-input-slash-commands": {
+      name: "chat-input-slash-commands",
+      filePath: "examples/radix/chat-input-slash-commands.tsx",
     },
     "chat-input-submit-on": {
       name: "chat-input-submit-on",
@@ -8116,6 +8164,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "image-compare-labels": {
       name: "image-compare-labels",
       filePath: "examples/radix/image-compare-labels.tsx",
+    },
+    "image-generation-demo": {
+      name: "image-generation-demo",
+      filePath: "examples/radix/image-generation-demo.tsx",
+    },
+    "image-generation-grid": {
+      name: "image-generation-grid",
+      filePath: "examples/radix/image-generation-grid.tsx",
+    },
+    "image-generation-states": {
+      name: "image-generation-states",
+      filePath: "examples/radix/image-generation-states.tsx",
     },
     "input-badge": {
       name: "input-badge",
@@ -10631,9 +10691,19 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "chat-input-large",
       filePath: "examples/__styles__/base-fabricator/chat-input-large.tsx",
     },
+    "chat-input-mention-menu": {
+      name: "chat-input-mention-menu",
+      filePath:
+        "examples/__styles__/base-fabricator/chat-input-mention-menu.tsx",
+    },
     "chat-input-mentions": {
       name: "chat-input-mentions",
       filePath: "examples/__styles__/base-fabricator/chat-input-mentions.tsx",
+    },
+    "chat-input-slash-commands": {
+      name: "chat-input-slash-commands",
+      filePath:
+        "examples/__styles__/base-fabricator/chat-input-slash-commands.tsx",
     },
     "chat-input-submit-on": {
       name: "chat-input-submit-on",
@@ -11385,6 +11455,19 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "image-compare-labels": {
       name: "image-compare-labels",
       filePath: "examples/__styles__/base-fabricator/image-compare-labels.tsx",
+    },
+    "image-generation-demo": {
+      name: "image-generation-demo",
+      filePath: "examples/__styles__/base-fabricator/image-generation-demo.tsx",
+    },
+    "image-generation-grid": {
+      name: "image-generation-grid",
+      filePath: "examples/__styles__/base-fabricator/image-generation-grid.tsx",
+    },
+    "image-generation-states": {
+      name: "image-generation-states",
+      filePath:
+        "examples/__styles__/base-fabricator/image-generation-states.tsx",
     },
     "input-badge": {
       name: "input-badge",
@@ -13720,9 +13803,19 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "chat-input-large",
       filePath: "examples/__styles__/aria-fabricator/chat-input-large.tsx",
     },
+    "chat-input-mention-menu": {
+      name: "chat-input-mention-menu",
+      filePath:
+        "examples/__styles__/aria-fabricator/chat-input-mention-menu.tsx",
+    },
     "chat-input-mentions": {
       name: "chat-input-mentions",
       filePath: "examples/__styles__/aria-fabricator/chat-input-mentions.tsx",
+    },
+    "chat-input-slash-commands": {
+      name: "chat-input-slash-commands",
+      filePath:
+        "examples/__styles__/aria-fabricator/chat-input-slash-commands.tsx",
     },
     "chat-input-submit-on": {
       name: "chat-input-submit-on",
@@ -14461,6 +14554,19 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "image-compare-labels": {
       name: "image-compare-labels",
       filePath: "examples/__styles__/aria-fabricator/image-compare-labels.tsx",
+    },
+    "image-generation-demo": {
+      name: "image-generation-demo",
+      filePath: "examples/__styles__/aria-fabricator/image-generation-demo.tsx",
+    },
+    "image-generation-grid": {
+      name: "image-generation-grid",
+      filePath: "examples/__styles__/aria-fabricator/image-generation-grid.tsx",
+    },
+    "image-generation-states": {
+      name: "image-generation-states",
+      filePath:
+        "examples/__styles__/aria-fabricator/image-generation-states.tsx",
     },
     "input-badge": {
       name: "input-badge",
@@ -16805,9 +16911,19 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "chat-input-large",
       filePath: "examples/__styles__/radix-fabricator/chat-input-large.tsx",
     },
+    "chat-input-mention-menu": {
+      name: "chat-input-mention-menu",
+      filePath:
+        "examples/__styles__/radix-fabricator/chat-input-mention-menu.tsx",
+    },
     "chat-input-mentions": {
       name: "chat-input-mentions",
       filePath: "examples/__styles__/radix-fabricator/chat-input-mentions.tsx",
+    },
+    "chat-input-slash-commands": {
+      name: "chat-input-slash-commands",
+      filePath:
+        "examples/__styles__/radix-fabricator/chat-input-slash-commands.tsx",
     },
     "chat-input-submit-on": {
       name: "chat-input-submit-on",
@@ -17553,6 +17669,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "image-compare-labels": {
       name: "image-compare-labels",
       filePath: "examples/__styles__/radix-fabricator/image-compare-labels.tsx",
+    },
+    "image-generation-demo": {
+      name: "image-generation-demo",
+      filePath:
+        "examples/__styles__/radix-fabricator/image-generation-demo.tsx",
+    },
+    "image-generation-grid": {
+      name: "image-generation-grid",
+      filePath:
+        "examples/__styles__/radix-fabricator/image-generation-grid.tsx",
+    },
+    "image-generation-states": {
+      name: "image-generation-states",
+      filePath:
+        "examples/__styles__/radix-fabricator/image-generation-states.tsx",
     },
     "input-badge": {
       name: "input-badge",

@@ -79,8 +79,9 @@
     @apply size-2 rounded-[2px] bg-foreground/10 data-[square=added]:bg-success data-[square=removed]:bg-destructive;
   }
 
+  /* Open sits in the caption-size header beside the chevron, at its step. */
   .cn-file-diff-action {
-    @apply text-muted-foreground hover:text-foreground;
+    @apply text-muted-foreground hover:text-foreground [&_svg]:size-(--density-icon-12)! [&_svg]:[stroke-width:var(--density-icon-stroke-12)]! hover:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-12)+0.25)]!;
   }
 
   .cn-file-diff-error {

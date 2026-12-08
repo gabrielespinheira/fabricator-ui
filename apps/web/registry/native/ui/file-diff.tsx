@@ -37,6 +37,7 @@ import {
   AgentDisclosurePanel,
   AgentDisclosureTrigger,
   AgentStatusIcon,
+  useAuxiliaryIconSize,
   useIconSize,
 } from "@/registry/native/ui/agent-status"
 import { Badge } from "@/registry/native/ui/badge"
@@ -202,6 +203,7 @@ function FileDiff({
     </>
   )
 
+  const openIconSize = useAuxiliaryIconSize(12)
   return (
     <AgentDisclosure
       data-slot="file-diff"
@@ -251,7 +253,7 @@ function FileDiff({
               className="cn-file-diff-action"
               onPress={onOpenFile}
             >
-              <ExternalLinkIcon />
+              <ExternalLinkIcon size={openIconSize} />
             </Button>
           )
         ) : null}

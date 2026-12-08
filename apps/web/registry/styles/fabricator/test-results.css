@@ -159,7 +159,7 @@
   }
 
   .cn-test-results-empty-icon {
-    @apply mb-(--density-4) size-(--density-icon-20) text-muted-foreground;
+    @apply mb-(--density-4) size-(--density-20) text-muted-foreground;
   }
 
   .cn-test-results-empty-title {

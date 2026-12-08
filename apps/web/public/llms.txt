@@ -216,6 +216,15 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Attachment](https://fabricator.sharphaw.com/docs/components/base/attachment.md): Displays a file or image attachment with media, metadata, upload state, and actions.
 - [Marker](https://fabricator.sharphaw.com/docs/components/base/marker.md): Displays an inline status, system note, bordered row, or labeled separator in a conversation.
 - [Questionnaire](https://fabricator.sharphaw.com/docs/components/base/questionnaire.md): A multi-step questionnaire with single-choice, multiple-choice, freeform, and skippable questions.
+- [Context Window](https://fabricator.sharphaw.com/docs/components/base/context-window.md): What fills the model's context window, how much is left, and Compact.
+- [Citation](https://fabricator.sharphaw.com/docs/components/base/citation.md): Numbered marks that preview a reply's sources and open the list.
+- [Message Actions](https://fabricator.sharphaw.com/docs/components/base/message-actions.md): Copy, retry, rate and page through a finished reply.
+- [Tool Call](https://fabricator.sharphaw.com/docs/components/base/tool-call.md): A tool an agent ran, with its status, live duration and streaming output.
+- [Tool Approval](https://fabricator.sharphaw.com/docs/components/base/tool-approval.md): An agent asks before it runs a tool; allow once, always, or deny.
+- [Todo List](https://fabricator.sharphaw.com/docs/components/base/todo-list.md): An agent's plan for the run, with live status and progress.
+- [File Diff](https://fabricator.sharphaw.com/docs/components/base/file-diff.md): An edit an agent made to one file, streaming in as unified rows.
+- [Test Results](https://fabricator.sharphaw.com/docs/components/base/test-results.md): A test run an agent started, with failures ready to hand back.
+- [Image Generation](https://fabricator.sharphaw.com/docs/components/base/image-generation.md): An image a model is making, from queue to result, alone or as a grid of options.
 
 ### Advanced
 

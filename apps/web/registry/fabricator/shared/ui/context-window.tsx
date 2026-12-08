@@ -116,7 +116,7 @@ function ContextWindowCategory({
   )
 }
 
-type ContextWindowProps = React.ComponentProps<"section"> & {
+type ContextWindowProps = React.ComponentProps<"div"> & {
   /** The model whose window this is, shown beside the title. */
   model?: string
   /** The window's size in tokens. Leave out when the model doesn't say. */
@@ -148,9 +148,16 @@ function ContextWindow({
   const titleId = React.useId()
   const usage = getContextUsage(categories, limit)
   const isNearlyFull = usage.level !== "calm"
+  // Tokens left, once the first usage is in and the limit is known.
+  const left = loading ? undefined : usage.free
+  const hasFooter =
+    onClear !== undefined || onCompact !== undefined || left !== undefined
 
   return (
-    <section
+    // A named group, not a section: several panels on a page would be
+    // regions with the same name.
+    <div
+      role="group"
       aria-labelledby={titleId}
       aria-busy={loading || compacting || undefined}
       data-slot="context-window"
@@ -158,12 +165,12 @@ function ContextWindow({
       className={cn("cn-context-window", className)}
       {...props}
     >
-      <header className="cn-context-window-header">
+      <div className="cn-context-window-header">
         <h2 id={titleId} className="cn-context-window-title">
           Context window
         </h2>
         {model && <span className="cn-context-window-model">{model}</span>}
-      </header>
+      </div>
 
       {loading ? (
         <div className="cn-context-window-loading">
@@ -240,7 +247,7 @@ function ContextWindow({
       )}
 
       {compacting ? (
-        <footer role="status" className="cn-context-window-footer">
+        <div role="status" className="cn-context-window-footer">
           <Spinner className="cn-context-window-spinner" />
           <span className="cn-context-window-footer-label">
             Summarising older turns
@@ -257,13 +264,13 @@ function ContextWindow({
               Cancel
             </button>
           )}
-        </footer>
+        </div>
       ) : (
-        (onClear || onCompact || usage.free !== undefined) && (
-          <footer className="cn-context-window-footer">
-            {usage.free !== undefined && !loading && (
+        hasFooter && (
+          <div className="cn-context-window-footer">
+            {left !== undefined && (
               <span className="cn-context-window-footer-label">
-                {formatContextTokens(usage.free)} left
+                {formatContextTokens(left)} left
               </span>
             )}
             {onClear && (
@@ -295,10 +302,10 @@ function ContextWindow({
                 Compact
               </button>
             )}
-          </footer>
+          </div>
         )
       )}
-    </section>
+    </div>
   )
 }
 

@@ -150,6 +150,7 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "message-actions": "Chat",
   citation: "Chat",
   "context-window": "Chat",
+  "image-generation": "Chat",
   kanban: "Advanced",
   // Advanced
   "data-table": "Advanced",

@@ -92,7 +92,7 @@
   }
 
   .cn-context-window-chevron {
-    @apply size-(--density-icon-14) shrink-0 text-muted-foreground transition-transform duration-move ease-move data-open:rotate-180 motion-reduce:transition-none;
+    @apply size-(--density-icon-12) shrink-0 text-muted-foreground transition-transform duration-move ease-move data-open:rotate-180 motion-reduce:transition-none [stroke-width:var(--density-icon-stroke-12)];
   }
 
   /* Files under their category, indented past the dot. */
@@ -112,8 +112,10 @@
     @apply text-(length:--density-text-12) text-muted-foreground tabular-nums;
   }
 
+  /* A file's remove serves its caption-size row: the smallest icon step,
+     as the category's chevron above it. */
   .cn-context-window-item-remove {
-    @apply text-muted-foreground hover:text-foreground;
+    @apply text-muted-foreground hover:text-foreground [&_svg]:size-(--density-icon-12)! [&_svg]:[stroke-width:var(--density-icon-stroke-12)]! hover:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-12)+0.25)]!;
   }
 
   /* MARK: Loading */

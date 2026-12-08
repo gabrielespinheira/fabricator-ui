@@ -97,6 +97,7 @@ export function AssistantModelPicker({
                 hugeicons="ArrowRight01Icon"
                 phosphor="CaretRightIcon"
                 remixicon="RiArrowRightSLine"
+                data-icon="inline-end"
               />
             </Button>
           </ModelPickerEffort>

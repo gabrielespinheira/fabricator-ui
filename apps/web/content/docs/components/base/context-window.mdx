@@ -84,7 +84,12 @@ import { ContextWindow } from "@/components/ui/context-window"
   limit={200_000}
   categories={[
     { id: "system", label: "System prompt", tokens: 3_100 },
-    { id: "conversation", label: "Conversation", tokens: 65_500, estimated: true },
+    {
+      id: "conversation",
+      label: "Conversation",
+      tokens: 65_500,
+      estimated: true,
+    },
   ]}
   onCompact={compact}
 />
@@ -96,12 +101,12 @@ Categories draw in order, so keep the order stable between updates or the colour
 
 ```text
 ContextWindow             data-slot="context-window", data-level
-├── header                title and model
+├── div                   title and model
 ├── div                   data-slot="context-window-bar" (role="meter")
 ├── ul                    categories
 │   └── li                data-slot="context-window-category"
 │       └── li            data-slot="context-window-item"
-└── footer                tokens left, Clear, Compact
+└── div                   tokens left, Clear, Compact
 ```
 
 ## Examples
@@ -130,7 +135,7 @@ A fresh window, one nearly full with Compact filled in, a compaction running, a 
 
 ### ContextWindow
 
-Takes a `<section>`'s props as well.
+Takes a `<div>`'s props as well. The root is a `group` named by its title.
 
 | Prop              | Type                                              | Default |
 | ----------------- | ------------------------------------------------- | ------- |

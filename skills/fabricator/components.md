@@ -196,6 +196,7 @@ How loud each is: [states.md](states.md#how-loud).
 | `message-actions`   | Under a finished reply: copy, retry, rate (asks why on a bad one), "2 / 2"; Stopped            |
 | `citation`          | Sources for a reply: grey numbered marks with previews, "4 sources", the list; Markdown `cite` |
 | `context-window`    | What fills the context window: total, bar per category, removable files, Compact               |
+| `image-generation`  | An image a model makes: queue, progress, blurred partial, result; `ImageGenerationGrid`        |
 
 ## Arranging
 

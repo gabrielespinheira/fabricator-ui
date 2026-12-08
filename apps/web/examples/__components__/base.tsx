@@ -1664,12 +1664,28 @@ export const Components: Record<string, any> = {
       ) || "chat-input-large"
     return { default: mod.default || mod[exportName] }
   }),
+  "chat-input-mention-menu": React.lazy(async () => {
+    const mod = await import("@/examples/base/chat-input-mention-menu")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "chat-input-mention-menu"
+    return { default: mod.default || mod[exportName] }
+  }),
   "chat-input-mentions": React.lazy(async () => {
     const mod = await import("@/examples/base/chat-input-mentions")
     const exportName =
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "chat-input-mentions"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "chat-input-slash-commands": React.lazy(async () => {
+    const mod = await import("@/examples/base/chat-input-slash-commands")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "chat-input-slash-commands"
     return { default: mod.default || mod[exportName] }
   }),
   "chat-input-submit-on": React.lazy(async () => {
@@ -3222,6 +3238,30 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "image-compare-labels"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "image-generation-demo": React.lazy(async () => {
+    const mod = await import("@/examples/base/image-generation-demo")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "image-generation-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "image-generation-grid": React.lazy(async () => {
+    const mod = await import("@/examples/base/image-generation-grid")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "image-generation-grid"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "image-generation-states": React.lazy(async () => {
+    const mod = await import("@/examples/base/image-generation-states")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "image-generation-states"
     return { default: mod.default || mod[exportName] }
   }),
   "input-badge": React.lazy(async () => {

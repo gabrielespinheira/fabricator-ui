@@ -446,6 +446,8 @@ export const contentItems: Registry["items"] = [
     files: [
       { path: "ui/chat-input.tsx", type: "registry:ui" },
       { path: "lib/chat-input-model.ts", type: "registry:lib" },
+      { path: "lib/chat-input-commands-model.ts", type: "registry:lib" },
+      { path: "lib/chat-input-mentions-model.ts", type: "registry:lib" },
       { path: "lib/chat-input-native-model.ts", type: "registry:lib" },
     ],
     meta: docs("chat-input"),
@@ -692,6 +694,32 @@ export const contentItems: Registry["items"] = [
       { path: "lib/message-actions-model.ts", type: "registry:lib" },
     ],
     meta: docs("message-actions"),
+  },
+  {
+    name: "image-generation",
+    type: "registry:ui",
+    title: "Image Generation",
+    description:
+      "An image a model is making, in the space the finished image will take: a queued image says where it is in line, a dot field breathes while it generates, a thin bar fills with reported progress, a partial image shows blurred, and the result fades in with its actions. A failed image says why with Try again. ImageGenerationGrid lays out up to four options; tap one to use, download or regenerate it.",
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "class-variance-authority",
+      "cn",
+      "react-native-reanimated",
+      "react-native-svg",
+    ],
+    registryDependencies: [
+      "@fabricator/agent-status",
+      "@fabricator/button",
+      "@fabricator/dialog",
+      "@fabricator/skeleton",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/image-generation.tsx", type: "registry:ui" },
+      { path: "lib/image-generation-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("image-generation"),
   },
   {
     name: "test-results",

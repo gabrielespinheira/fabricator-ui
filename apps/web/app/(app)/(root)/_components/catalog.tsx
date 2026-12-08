@@ -342,6 +342,14 @@ const SOURCES: CatalogSource[] = [
       import("@/examples/__styles__/base-fabricator/image-compare-demo"),
   },
   {
+    slug: "image-generation",
+    title: "Image Generation",
+    height: "lg",
+    // The grid: four options arriving on their own clocks, one failing.
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/image-generation-grid"),
+  },
+  {
     slug: "input",
     title: "Input",
     height: "md",

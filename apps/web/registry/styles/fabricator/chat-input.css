@@ -81,6 +81,27 @@
     @apply bg-primary/12 text-primary-text ring-primary/12 rounded-(--radius-mark) ring-2 box-decoration-clone data-[sigil='@']:bg-info/15 data-[sigil='@']:text-info-text data-[sigil='@']:ring-info/15 data-[sigil='/']:bg-[oklch(from_var(--info)_l_c_calc(h_+_50)_/_0.15)] data-[sigil='/']:text-[oklch(from_var(--info-text)_l_c_calc(h_+_50))] data-[sigil='/']:ring-[oklch(from_var(--info)_l_c_calc(h_+_50)_/_0.15)] data-[sigil='$']:bg-warning/15 data-[sigil='$']:text-warning-text data-[sigil='$']:ring-warning/15 data-[sigil='#']:bg-success/15 data-[sigil='#']:text-success-text data-[sigil='#']:ring-success/15;
   }
 
+  /* After a command, the arguments still to type, as a mono hint in the
+     overlay: <required> and [optional], the next one underlined. */
+  .cn-chat-input-argument-hint {
+    @apply text-muted-foreground font-mono text-[0.9em];
+  }
+
+  .cn-chat-input-argument {
+    @apply data-current:text-foreground data-current:underline data-current:decoration-border data-current:underline-offset-3;
+  }
+
+  /* A picked mention as one piece: the mention's tint, its icon over the
+     sigil (the sigil keeps the width, so the field's text lines up), and
+     the focus ring once Backspace has selected it. */
+  .cn-chat-input-chip {
+    @apply data-selected:ring-ring data-selected:bg-ring/20;
+  }
+
+  .cn-chat-input-chip-icon {
+    @apply *:size-[0.9em]! *:shrink-0 [&_[data-slot=avatar-fallback]]:text-[0.4em]!;
+  }
+
   .cn-chat-input-footer {
     @apply gap-(--density-4) px-(--density-10) pt-(--density-4) pb-(--density-10);
   }
@@ -209,8 +230,29 @@
     @apply font-medium tracking-wide uppercase;
   }
 
+  /* The keys mean nothing on touch, and crowd a narrow menu. */
   .cn-chat-input-commands-hint {
-    @apply hidden sm:inline;
+    @apply hidden sm:inline pointer-coarse:hidden;
+  }
+
+  /* Recent first, then each group under a quiet label; remote results
+     spin beside theirs while they load. */
+  .cn-chat-input-commands-group-label {
+    @apply text-muted-foreground gap-(--density-6) px-(--density-8) pt-(--density-8) pb-(--density-4) text-(length:--density-text-12);
+  }
+
+  /* All, then each group: quiet buttons under the caption, the shown one
+     on the active fill. ← and → switch it from the field. */
+  .cn-chat-input-commands-filter {
+    @apply gap-(--density-2) px-(--density-6) pb-(--density-4);
+  }
+
+  .cn-chat-input-commands-filter-button {
+    @apply text-muted-foreground hover:text-foreground aria-pressed:bg-active aria-pressed:text-foreground h-(--density-24) rounded-(--radius-inner) px-(--density-8) text-(length:--density-text-12) transition-colors duration-feedback ease-feedback;
+  }
+
+  .cn-chat-input-commands-spinner {
+    @apply size-(--density-icon-14);
   }
 
   .cn-chat-input-commands-empty {
@@ -221,12 +263,16 @@
     @apply max-h-72 p-1 pt-0;
   }
 
+  /* Menu rows, muted until active; a source that needs connecting reads
+     disabled. */
   .cn-chat-input-command {
-    @apply text-muted-foreground aria-selected:bg-hover aria-selected:text-foreground min-h-(--density-36) gap-(--density-10) rounded-(--radius-nested) px-(--density-8) transition-colors duration-feedback ease-feedback;
+    @apply text-muted-foreground aria-selected:bg-hover aria-selected:text-foreground min-h-(--density-36) gap-(--density-10) rounded-(--radius-nested) px-(--density-8) transition-colors duration-feedback ease-feedback aria-disabled:cursor-default aria-disabled:opacity-60;
   }
 
+  /* An Avatar's initials read in the foreground: muted measured 3.86:1
+     on the menu's surface. */
   .cn-chat-input-command-icon {
-    @apply text-muted-foreground [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16) in-data-[kind=skill]:text-[oklch(from_var(--info-text)_l_c_calc(h_+_50))];
+    @apply text-muted-foreground [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16) in-data-[kind=skill]:text-[oklch(from_var(--info-text)_l_c_calc(h_+_50))] [&_[data-slot=avatar-fallback]]:text-foreground;
   }
 
   /* Commands read bold; skills mono in the skill tint, as their mentions. */
@@ -234,7 +280,29 @@
     @apply text-foreground font-medium in-data-[kind=skill]:font-mono in-data-[kind=skill]:text-(length:--density-text-12) in-data-[kind=skill]:text-[oklch(from_var(--info-text)_l_c_calc(h_+_50))];
   }
 
+  /* The highlighted row's fill lowers the muted text's contrast below
+     4.5:1 in dark, so its description lifts toward the foreground. */
   .cn-chat-input-command-description {
+    @apply text-muted-foreground in-aria-selected:text-foreground/75;
+  }
+
+  /* The typed letters, a step bolder than the name. */
+  .cn-chat-input-command-match {
+    @apply font-bold;
+  }
+
+  /* The Connect row sits under the source that needs it, indented past
+     its icon. */
+  .cn-chat-input-command-connect {
+    @apply ps-(--density-32);
+  }
+
+  .cn-chat-input-command-folder {
+    @apply text-muted-foreground [&_svg]:size-(--density-icon-14);
+  }
+
+  /* A remote source that failed: one row, Retry as its badge. */
+  .cn-chat-input-command-error {
     @apply text-muted-foreground;
   }
 

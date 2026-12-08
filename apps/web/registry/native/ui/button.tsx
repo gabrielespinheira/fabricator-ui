@@ -126,6 +126,31 @@ type ButtonVariant = VariantProps<typeof buttonVariants>["variant"]
  */
 const ButtonJoinedContext = React.createContext(false)
 
+/**
+ * A trailing icon (`data-icon="inline-end"`) shows direction or opens a menu,
+ * so it draws a step smaller than the icon that names the action, as on the
+ * website.
+ */
+function withTrailingIconStep(
+  children: React.ReactNode,
+  size: number,
+  isLifted: boolean
+) {
+  return React.Children.map(children, (child) =>
+    React.isValidElement<{ "data-icon"?: unknown }>(child) &&
+    child.props["data-icon"] === "inline-end" ? (
+      <IconProvider
+        size={size}
+        strokeWidth={isLifted ? getEmphasisStroke(size) : undefined}
+      >
+        {child}
+      </IconProvider>
+    ) : (
+      child
+    )
+  )
+}
+
 // Which step of the scale each size takes: the icon sizes match their text sizes.
 const SIZE_STEP: Partial<Record<ButtonSize, "sm" | "lg">> = {
   sm: "sm",
@@ -234,7 +259,11 @@ function Button({
   const slotted = renderSlot(
     { render, asChild },
     shared,
-    render && children !== undefined ? renderTextChildren(children) : children
+    render && children !== undefined
+      ? renderTextChildren(
+          withTrailingIconStep(children, control.smallIcon, isLifted)
+        )
+      : children
   )
   return (
     <DensityScope density={control.density}>
@@ -274,7 +303,9 @@ function Button({
                   washClassName
                 )}
               />
-              {renderTextChildren(children)}
+              {renderTextChildren(
+                withTrailingIconStep(children, control.smallIcon, isLifted)
+              )}
             </AnimatedPressable>
           )}
         </IconProvider>

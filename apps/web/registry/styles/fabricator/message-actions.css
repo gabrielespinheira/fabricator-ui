@@ -5,14 +5,17 @@
      waits for the pointer or the focus on its Message; touch has no hover,
      so it always shows there. */
   .cn-message-actions {
-    @apply -ms-(--density-6) flex flex-wrap items-center gap-(--density-2) text-(length:--density-text-13) transition-opacity duration-feedback ease-feedback pointer-coarse:-ms-(--density-8) data-[reveal=hover]:opacity-0 data-[reveal=hover]:focus-within:opacity-100 data-[reveal=hover]:group-hover/message:opacity-100 data-[reveal=hover]:group-focus-within/message:opacity-100 data-[reveal=hover]:pointer-coarse:opacity-100;
+    @apply [--message-action-icon:var(--density-icon-14)] [--message-action-icon-stroke:var(--density-icon-stroke-14)] -ms-(--density-6) flex flex-wrap items-center gap-(--density-2) text-(length:--density-text-13) transition-opacity duration-feedback ease-feedback pointer-coarse:-ms-(--density-8) data-[reveal=hover]:opacity-0 data-[reveal=hover]:focus-within:opacity-100 data-[reveal=hover]:group-hover/message:opacity-100 data-[reveal=hover]:group-focus-within/message:opacity-100 data-[reveal=hover]:pointer-coarse:opacity-100;
   }
 
   /* Muted until hovered, so the reply stays the loudest thing. A pressed
-     rating keeps the hover fill and the text colour. Touch gets the 48px
-     target the other coarse-pointer controls take. */
+     rating keeps the hover fill and the text colour. The icons serve the
+     reply, so they take the small step of the region around the row (read
+     there, since `icon-sm` pins the button itself to compact, whose small
+     step is 12px). Touch gets the 48px target the other coarse-pointer
+     controls take. */
   .cn-message-action {
-    @apply text-muted-foreground hover:text-foreground aria-pressed:bg-hover aria-pressed:text-foreground pointer-coarse:size-(--density-48);
+    @apply text-muted-foreground hover:text-foreground aria-pressed:bg-hover aria-pressed:text-foreground pointer-coarse:size-(--density-48) [&_svg]:size-(--message-action-icon)! [&_svg]:[stroke-width:var(--message-action-icon-stroke)]! hover:[&_svg]:[stroke-width:calc(var(--message-action-icon-stroke)+0.25)]!;
   }
 
   .cn-message-action-copy {

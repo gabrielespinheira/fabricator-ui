@@ -4,6 +4,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   CopyIcon,
+  IconProvider,
   RotateCwIcon,
   ThumbsDownIcon,
   ThumbsUpIcon,
@@ -13,6 +14,7 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import * as Clipboard from "expo-clipboard"
 import { AccessibilityInfo, View } from "react-native"
+import { useCSSVariable } from "uniwind"
 
 import {
   getMessageBranch,
@@ -20,6 +22,7 @@ import {
   toggleMessageFeedback,
   type MessageFeedback,
 } from "@/registry/fabricator/shared/lib/message-actions-model"
+import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { Button } from "@/registry/native/ui/button"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
@@ -67,6 +70,15 @@ type MessageActionProps = {
   children: React.ReactNode
 }
 
+/**
+ * The icons serve the reply, so they take the small step of the region around
+ * the row, read here since `icon-sm` pins the button itself a size down.
+ */
+function ActionIcon({ children }: { children: React.ReactNode }) {
+  const size = parseNumber(useCSSVariable("--density-icon-14"), 14)
+  return <IconProvider size={size}>{children}</IconProvider>
+}
+
 /** Any other action: an icon button named for screen readers. */
 function MessageAction({
   label,
@@ -99,7 +111,7 @@ function MessageAction({
           isPressed ? pressedActionIconClassName() : actionIconClassName()
         }
       >
-        {children}
+        <ActionIcon>{children}</ActionIcon>
       </TextStyle>
     </Button>
   )
@@ -162,13 +174,15 @@ function MessageActionCopy({
       className="cn-message-action cn-message-action-copy"
     >
       <TextStyle className={COPY_ICON_CLASS_NAMES[state]()}>
-        {state === "copied" ? (
-          <CheckIcon />
-        ) : state === "failed" ? (
-          <XIcon />
-        ) : (
-          <CopyIcon />
-        )}
+        <ActionIcon>
+          {state === "copied" ? (
+            <CheckIcon />
+          ) : state === "failed" ? (
+            <XIcon />
+          ) : (
+            <CopyIcon />
+          )}
+        </ActionIcon>
       </TextStyle>
     </Button>
   )

@@ -1,0 +1,179 @@
+/* MARK: Image Generation */
+
+  /* Compact holds a chat column's width; fluid fills its container up to the
+     width a reading column gives an image. */
+  .cn-image-generation {
+    @apply gap-(--density-8) text-(length:--density-text-13) data-[size=compact]:w-[calc(var(--density-48)*5)] data-[size=fluid]:w-full data-[size=fluid]:max-w-[calc(var(--density-48)*9)];
+  }
+
+  /* The box is held at the image's aspect ratio (square until it's known),
+     on the muted fill, so nothing moves when pixels arrive. */
+  .cn-image-generation-media {
+    @apply aspect-square rounded-(--radius-card) bg-muted text-foreground;
+  }
+
+  /* A dot field in the foreground at low alpha, no hue, fading toward one
+     corner. It breathes while the image waits and works, and holds still
+     under Reduce Motion. */
+  .cn-image-generation-field {
+    @apply bg-[radial-gradient(color-mix(in_oklab,var(--foreground)_28%,transparent)_1px,transparent_1.5px)] bg-size-[var(--density-8)_var(--density-8)] mask-[linear-gradient(to_bottom_right,black,transparent_85%)] motion-safe:animate-pulse motion-safe:[animation-duration:calc(var(--motion-move)*10)];
+  }
+
+  /* A partial image shows blurred and sharpens as the provider refines it. */
+  .cn-image-generation-preview {
+    @apply blur-lg scale-110 transition-[filter] duration-move ease-move;
+  }
+
+  /* The finished image fades in from a blur; nothing slides. */
+  .cn-image-generation-image {
+    @apply animate-in fade-in-0 blur-in-sm duration-move ease-move;
+  }
+
+  .cn-image-generation-error {
+    @apply gap-(--density-6) p-(--density-16);
+  }
+
+  .cn-image-generation-error-icon {
+    @apply size-(--density-icon-16) text-destructive-text;
+  }
+
+  .cn-image-generation-error-title {
+    @apply font-medium text-foreground;
+  }
+
+  /* The foreground at 75%, as Slide to Confirm: muted text doesn't hold
+     4.5:1 on the muted fill. */
+  .cn-image-generation-error-description {
+    @apply text-(length:--density-text-12) text-foreground/75 text-balance;
+  }
+
+  .cn-image-generation-retry {
+    @apply mt-(--density-4);
+  }
+
+  /* White on a black scrim whatever the theme, as Video Player's chrome: it
+     sits on the picture, not on the page. */
+  .cn-image-generation-badge {
+    @apply z-10 h-(--density-20) rounded-(--radius-mark) bg-black/45 px-(--density-6) font-mono text-(length:--density-text-11) leading-(--density-20) font-medium text-white backdrop-blur-sm;
+  }
+
+  .cn-image-generation-size {
+    @apply end-(--density-8) top-(--density-8);
+  }
+
+  .cn-image-generation-count {
+    @apply start-(--density-8) top-(--density-8) font-sans;
+  }
+
+  /* Two points high, only while the provider reports progress. */
+  .cn-image-generation-progress {
+    @apply h-0.5 bg-foreground/8;
+  }
+
+  .cn-image-generation-progress-indicator {
+    @apply bg-foreground transition-[width] duration-move ease-move;
+  }
+
+  /* The actions wait for hover or focus on a pointer, and always show on
+     touch, where there is no hover to find them. */
+  .cn-image-generation-actions {
+    @apply end-(--density-8) bottom-(--density-8) z-10 gap-(--density-4) opacity-0 transition-opacity duration-feedback ease-feedback group-hover/image-generation-media:opacity-100 group-focus-within/image-generation-media:opacity-100 pointer-coarse:opacity-100;
+  }
+
+  .cn-image-generation-action {
+    @apply size-(--density-28) cursor-pointer rounded-(--radius-inner) bg-black/45 text-white backdrop-blur-sm transition-colors duration-feedback ease-feedback outline-none hover:bg-black/60 focus-visible:ring-2 focus-visible:ring-white [&_svg]:size-(--density-icon-14);
+  }
+
+  .cn-image-generation-status {
+    @apply gap-(--density-2);
+  }
+
+  .cn-image-generation-status-row {
+    @apply gap-(--density-8) text-foreground;
+  }
+
+  .cn-image-generation-status-icon {
+    @apply size-(--density-icon-14) shrink-0 text-muted-foreground;
+  }
+
+  .cn-image-generation-status-meta {
+    @apply text-muted-foreground;
+  }
+
+  .cn-image-generation-prompt {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* MARK: Image Generation Grid */
+
+  .cn-image-generation-grid {
+    @apply w-full max-w-[calc(var(--density-48)*9)] gap-(--density-8) text-(length:--density-text-13);
+  }
+
+  /* One outer radius with square inner corners, so the set reads as one
+     object. */
+  .cn-image-generation-grid-slots {
+    @apply gap-(--density-4) overflow-hidden rounded-(--radius-card) data-[columns=1]:grid-cols-1 data-[columns=2]:grid-cols-2;
+  }
+
+  .cn-image-generation-slot {
+    @apply block cursor-pointer outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset;
+  }
+
+  .cn-image-generation-slot-media {
+    @apply rounded-none;
+  }
+
+  .cn-image-generation-slot-retry {
+    @apply start-1/2 bottom-(--density-12) -translate-x-1/2 rtl:translate-x-1/2;
+  }
+
+  .cn-image-generation-grid-opened {
+    @apply gap-(--density-6);
+  }
+
+  .cn-image-generation-grid-actions {
+    @apply inset-x-(--density-8) bottom-(--density-8) z-10 gap-(--density-4);
+  }
+
+  /* The one primary action: white on the picture. */
+  .cn-image-generation-use {
+    @apply h-(--density-28) cursor-pointer rounded-(--radius-inner) bg-white px-(--density-10) text-(length:--density-text-12) font-medium text-black outline-none transition-colors duration-feedback ease-feedback hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/45;
+  }
+
+  .cn-image-generation-thumbs {
+    @apply items-center gap-(--density-4);
+  }
+
+  .cn-image-generation-thumb {
+    @apply h-[calc(var(--density-48)+var(--density-8))] w-(--density-48) cursor-pointer rounded-(--radius-inner) bg-muted outline-none transition-[box-shadow,opacity] duration-feedback ease-feedback focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50 aria-current:ring-2 aria-current:ring-foreground;
+  }
+
+  .cn-image-generation-back {
+    @apply ms-auto;
+  }
+
+  .cn-image-generation-grid-prompt {
+    @apply line-clamp-2 text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-image-generation-grid-footer {
+    @apply min-h-(--density-28) gap-(--density-8);
+  }
+
+  .cn-image-generation-grid-summary {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* MARK: Image Generation Viewer */
+
+  /* Full screen: the image as large as the window allows, on the dialog's
+     surface with a thin frame. The top clears the close button, which would
+     lose its contrast on a bright picture. */
+  .cn-image-generation-viewer {
+    @apply w-fit p-(--density-8) pt-(--density-40) sm:max-w-[calc(100vw-2*var(--density-32))];
+  }
+
+  .cn-image-generation-viewer-image {
+    @apply max-h-[calc(100dvh-4*var(--density-32))] w-auto max-w-full rounded-(--radius-inner) object-contain;
+  }

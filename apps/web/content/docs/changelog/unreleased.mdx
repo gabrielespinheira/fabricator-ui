@@ -15,8 +15,10 @@ new:
   - message-actions
   - citation
   - context-window
+  - image-generation
 updated:
   - /docs/icons
+  - model-picker
   - markdown
   - app-shell
   - kanban
@@ -46,6 +48,7 @@ updated:
   - toast
   - toggle
   - alert-dialog
+  - card
   - carousel
   - chat-input
   - collapsible
@@ -64,6 +67,9 @@ updated:
   - table
   - textarea
   - time-input
+  - event-calendar
+  - file-upload
+  - number-field
   - tooltip
 newIcons:
   - ui:alarm-clock-snooze
@@ -356,7 +362,11 @@ Changes merged since the last release.
 
 **Context Window.** A new component shows what fills the model's context window and how much is left. The used total leads in the composer meter's colours, warning from 70% and destructive from 90%, over one bar with a part per category. The categories under it are the legend, and one that holds files opens to them, each removable. Tokens left, Clear and Compact close the panel, and Compact fills in once the window is nearly full. While it runs, the footer says "Summarising older turns" with Cancel. A model that doesn't report its window size shows the total alone. Open it from Chat Input's meter in a Popover, or place it in a settings sheet. On Base UI, Radix and React Aria, and React Native. [Context Window](/docs/components/base/context-window).
 
+**Image Generation.** A new component shows an image a model is making, in the space the finished image will take, so the reply never jumps. A queued image says where it is in line, a field of dots breathes while it generates, and a thin bar fills when the provider reports progress. A partial image shows blurred and sharpens as it refines, then the result fades in with Download and Full screen over it. A failed image says why with Try again. `ImageGenerationGrid` lays out up to four options from one prompt as they arrive: open one to use it in the chat, download it or regenerate it, step through the rest from the keyboard, and regenerate the set once every image has settled. On Base UI, Radix and React Aria, and React Native. [Image Generation](/docs/components/base/image-generation).
+
 **Chat Input's slash commands.** Commands can now have a `group`, and `recent` puts the ones you used lately first, so an empty `/` lists "Recent" and then each group under its label. While you type, matches flatten into one list with the typed letters in bold, and a `runs` command shows a quiet "Runs" badge. A command with `args` stays in the draft when picked: the arguments still to type follow it as a hint, the next one underlined, and Tab moves on. An argument with `choices` lists them in the menu. Send waits while a required argument is empty and says why, and `onRun` now gets the arguments by name. `onSearch` loads commands from your server under a spinner, and a failed load leaves one row that retries while built-in commands keep working. On Base UI, Radix and React Aria, and React Native, where the hint sits in a strip over the card. [Chat Input](/docs/components/base/chat-input#groups-arguments-and-server-commands).
+
+**Chat Input's mention menu.** A command with a `target` is a mention: picking it writes its name into the draft as one piece, and `onSubmit` now gets the draft's parts as well, each mention with its kind and id. With `mentionChips` on the field, picked mentions draw as chips with their icon over the sigil, and Backspace beside one selects it, then deletes it whole, so undo brings it back. A command with `items` is a folder: Tab opens it and Backspace on an empty query leaves it. `groupFilter` adds a row of filters once there are three groups, and ← and → switch them. A source with `isConnected: false` stays in the list, disabled, with a Connect row that calls `onConnect`, and `onBrowse` adds a way out when nothing matches. The field keeps plain text throughout, so input methods, paste and screen readers work as before. On Base UI, Radix and React Aria, and React Native, where a tap opens a folder, the header's back button leaves it and a chip is its tinted name. [Chat Input](/docs/components/base/chat-input#mention-menu).
 
 **Markdown streams.** Pass `streaming` while a reply is still arriving. Half-written syntax stays out of view until it closes: an open code fence closes itself, a table waits for its divider row, an unfinished link shows as its text and a lone `**` never flashes. Finished blocks stay mounted from token to token, the newest words fade in behind a caret, and the root is `aria-busy` until the reply is done. `prepareStreamingMarkdown` holds the repair. On Base UI, Radix and React Aria, and React Native, where the words appear at once. [Markdown](/docs/components/base/markdown#streaming).
 
@@ -393,6 +403,12 @@ Changes merged since the last release.
 **Indeterminate Progress.** With no value, Progress sweeps a short segment along its track, slower under Reduce Motion. On Radix the value now reaches the primitive, so a bar reports `aria-valuenow`.
 
 **Quieter tooltips.** The first tooltip waits 400ms, so passing over a toolbar doesn't flash one on every control; its neighbours still open at once.
+
+**React Native classes shared by several variants.** A style class named by more than one variant of a part now reaches each of them. Before, only the first kept it: the deprecated `line` Tabs list didn't draw as `default`, a tray Card's fades missed its surface colour, a Tab Strip label lost its size, and Chat Input's mention tints after the first lost their size and corners.
+
+**Auxiliary icons draw smaller.** An icon that names an action keeps the full step; one that only supports it now draws a step down. A Button's trailing icon (`data-icon="inline-end"`) is 14px beside a 16px leading icon, so Model Picker's chevrons sit under its model name. Message Actions draw 14px icons in every density. The disclosure chevrons in Tool Call, Todo List, Test Results and File Diff, File Diff's Open button, and Context Window's chevrons and remove buttons use the new `--density-icon-12` step (12, 12 and 14px). React Native matches.
+
+**The 2px density step.** `--density-2` is now part of the density scale. Data Table, Event Calendar, File Upload, Multi Select and Number Field already named it for their tightest gaps and insets, which came out as zero; they now get their 2px.
 
 **Smaller fixes.** The Editor's code block copy is announced, handles a refused clipboard and clears its timer. Skeletons are hidden from assistive tech, and the docs show the loading region pattern around them.
 

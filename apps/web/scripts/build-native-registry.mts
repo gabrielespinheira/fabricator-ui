@@ -15,6 +15,7 @@ import {
 } from "./native-explorer-index"
 import {
   assembleNativeStyleMap,
+  expandCvaPlaceholders,
   findPlaceholders,
   findUnstyledPlaceholders,
   getNativeSourcePath,
@@ -98,7 +99,9 @@ async function compileFile(
     throw new Error(`${filePath} has no rule for: ${unstyled.join(", ")}`)
   }
   const compiled = filePath.endsWith(".tsx")
-    ? await transformStyle(rewritten, { styleMap })
+    ? await transformStyle(expandCvaPlaceholders(rewritten, styleMap), {
+        styleMap,
+      })
     : rewritten
   const unreached = filePath.endsWith(".tsx") ? findPlaceholders(compiled) : []
   if (unreached.length > 0) {
@@ -240,7 +243,9 @@ async function checkItems(names: string[]) {
         throw new Error(`${file.path}: no rule for ${unstyled.join(", ")}`)
       }
       const unreached = findPlaceholders(
-        await transformStyle(rewritten, { styleMap })
+        await transformStyle(expandCvaPlaceholders(rewritten, styleMap), {
+          styleMap,
+        })
       )
       if (unreached.length > 0) {
         throw new Error(

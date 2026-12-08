@@ -178,7 +178,7 @@ Density sizes every component at once. It is the main way a Fabricator product c
 | For                              | Dense dashboards, tables | Apps    | Websites, touch-first screens |
 | Controls, menu rows, table heads | 28px                     | 36px    | 44px                          |
 | Body text                        | 12px                     | 13px    | 15px                          |
-| Icons                            | 14px                     | 16px    | 18px                          |
+| Icons                            | 16px                     | 16px    | 18px                          |
 | A card's inset                   | 12px                     | 16px    | 20px                          |
 
 Set it on the widest region it is true for. A single control changes size (`size="sm"` or `"lg"`) only to differ from its neighbours. If a region feels too big, it is in the wrong density.
@@ -549,6 +549,7 @@ Every animation has a role and comes with the components (see [Built into Fabric
 - **An icon supports a label.** Icon-only buttons are for actions everyone knows (close, search, more, add, refresh) and toolbars.
 - **A button without a clear label names itself in a `Tooltip`:** every icon-only button, and any button whose visible text doesn't say the action (a count, an avatar, a lone value). The tooltip says the button's accessible name, one to three words in sentence case with no period ("Refresh", "Copy link", "Close panel"), then the shortcut in `Kbd` when the action has one: "Search ⌘K". Components with a `tooltip` or `shortcut` prop (sidebar rows, header actions) draw it themselves.
 - **Before a label an icon names the action; after it, it shows direction:** an arrow for going somewhere, a chevron for a menu or a row that opens.
+- **Size follows the icon's job.** An icon that names an action or a thing (a button's leading icon, a menu item, a row's file or tool icon) takes the full 16px step. An auxiliary icon draws a step smaller: a trailing chevron or arrow, a reply's actions, a row's remove or close, open in new tab, a pager. In a caption-size header or row (a disclosure chevron, a chip's remove) it goes one more step down, to 12px. Auxiliary icons at full size outweigh the label they serve and make a quiet row look loud.
 - **Menu items lead with an icon** (see [Menus and commands](#menus-and-commands)); in a list, every row has an icon or none does, so the labels share one edge.
 - Company logos come from the brand set and file types from the file set.
 
