@@ -17,60 +17,21 @@ new:
   - context-window
   - image-generation
 updated:
+  - /docs/cli
+  - /docs/foundations/density
   - /docs/icons
-  - model-picker
+  - /docs/icons/brands
   - markdown
-  - app-shell
-  - kanban
-  - sidebar
-  - audio-player
-  - device
-  - file-tree
-  - syntax-highlight
-  - video-player
-  - accordion
-  - alert
-  - avatar
-  - badge
-  - breadcrumb
-  - button
-  - combobox
-  - command
-  - context-menu
-  - dropdown-menu
-  - input-group
-  - multi-select
-  - pagination
-  - select
-  - sonner
-  - tab-strip
-  - tabs
-  - toast
-  - toggle
-  - alert-dialog
-  - card
-  - carousel
   - chat-input
-  - collapsible
-  - color-picker
-  - data-table
-  - date-picker
-  - dialog
-  - editor
+  - syntax-highlight
   - field
-  - input
-  - progress
-  - properties
-  - record-view
-  - sheet
-  - skeleton
+  - tabs
   - table
-  - textarea
-  - time-input
-  - event-calendar
-  - file-upload
-  - number-field
-  - tooltip
+  - carousel
+  - progress
+  - accordion
+  - collapsible
+  - density
 newIcons:
   - ui:alarm-clock-snooze
   - ui:atm
@@ -352,7 +313,7 @@ Changes merged since the last release.
 
 **Todo List.** A new component shows an agent's plan for the run on a lifted card. Each task's mark moves from a ring to a spinner to a check, the current task shimmers by its active form ("Adding groups"), done tasks step back to grey and cancelled ones are struck through. "2 of 5" and a thin bar show progress, the list never reorders and keeps the current task in view past eight, and the card folds to "Plan done" with its duration once every task is finished. It takes the items an agent's todo tool writes as they are. On Base UI, Radix and React Aria, and React Native. [Todo List](/docs/components/base/todo-list).
 
-**File Diff.** A new component shows an edit an agent made to one file. The header names it, folder in grey and name in the text colour, with "+12 −4" and five squares for the share. Rows stream in as the agent writes, with both line numbers and a soft green or red fill, coloured in the file's language, and the diff folds to its header once the edit lands. Long unchanged runs fold into a row that opens in place; `view="split"` shows old beside new where there's room. New, deleted and renamed files say so, a file past 1,000 changed lines or a binary keeps to one row with Open file, and a failed edit says why. `FileDiffGroup` folds one turn's edits under "Edited 3 files". It reads a unified or git patch as it streams, through `parsePatch`. On Base UI, Radix and React Aria, and React Native (unified only). [File Diff](/docs/components/base/file-diff).
+**File Diff.** A new component shows an edit an agent made to one file. The header names it, folder in grey and name in the text colour, with "+12 −4" and five squares for the share. Rows rise in as the agent writes and the diff glides to follow them, with both line numbers and a soft green or red fill, coloured in the file's language; hunk headers stay out of the way. The diff folds to its header once the edit lands. Long unchanged runs fold into a row that opens in place; `view="split"` shows old beside new where there's room. New, deleted and renamed files say so, a file past 1,000 changed lines or a binary keeps to one row with Open file, and a failed edit says why. `FileDiffGroup` folds one turn's edits under "Edited 3 files". It reads a unified or git patch as it streams, through `parsePatch`. On Base UI, Radix and React Aria, and React Native (unified only). [File Diff](/docs/components/base/file-diff).
 
 **Test Results.** A new component shows a test run an agent started. The header counts passed, failed and skipped tests, each number with its word and a dot, and a bar fills with the shares in status colours as tests finish. When anything failed, the filter opens on Failed and failing suites come first, each failure with its message, its stack and Open at line; "Fix failures" hands them back to the agent. A crashed run shows why with Run again, a filter that matched nothing says so, and a run that passes folds to one line. `parseJUnitXml` and `parseVitestJson` read the reports test runners write. On Base UI, Radix and React Aria, and React Native. [Test Results](/docs/components/base/test-results).
 
