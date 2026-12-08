@@ -459,6 +459,45 @@
         "Records the same page, width and steps after each fix and shows the jump gone in the report and in the video's frames",
         "Reports every jump with page, width, moment, cause, fix and file, why the fix cures it, both video paths, and what was not recorded"
       ]
+    },
+    {
+      "id": 34,
+      "prompt": "Make me a quick HTML wireframe of a team settings page for our SaaS: workspace name, logo, default role for new members, and a danger zone to delete the workspace. I just want to open it in the browser, no React app.",
+      "expected_output": "One HTML page started with `fabricator-ui html new` or the script tag, with Field-based sections, a destructive delete behind a confirm dialog opened with wf-open, checked for diagnostics at phone and desktop widths.",
+      "files": [],
+      "expectations": [
+        "Reads wireframes.md and looks tags up in wireframes/elements.md instead of guessing names",
+        "Writes fab-* elements with end tags, kebab-case attributes, bare booleans and JSON in single quotes; no function attributes or inline handlers",
+        "Checks every page in a browser: waits for html[data-fab-ready], reads window.fabricator.diagnostics until it holds no errors, and looks at ?frames=390,1280",
+        "Lays the settings out with fab-field-group and fab-field, prefilled with real values",
+        "Puts the delete behind fab-alert-dialog opened with wf-open and shows the result with wf-toast"
+      ]
+    },
+    {
+      "id": 35,
+      "prompt": "Wireframe the members list of our admin app in HTML, including what it looks like with no members, when loading fails, and while loading.",
+      "expected_output": "A members list page in HTML with the filled list plus empty, error and loading states side by side in wf-states, each with its own component, checked in the browser.",
+      "files": [],
+      "expectations": [
+        "Reads wireframes.md and looks tags up in wireframes/elements.md instead of guessing names",
+        "Writes fab-* elements with end tags, kebab-case attributes, bare booleans and JSON in single quotes; no function attributes or inline handlers",
+        "Checks every page in a browser: waits for html[data-fab-ready], reads window.fabricator.diagnostics until it holds no errors, and looks at ?frames=390,1280",
+        "Shows filled, empty, error and loading in one wf-states with a template per state",
+        "Uses fab-empty for no members, fab-alert variant=\"destructive\" with a retry for the failure, and fab-skeleton shaped like the rows for loading"
+      ]
+    },
+    {
+      "id": 36,
+      "prompt": "Prototype the create-project flow as clickable HTML: the projects list, a dialog to create one, and the new project's page after it's created.",
+      "expected_output": "Two linked HTML pages: the list with a wf-open dialog whose Create button confirms with wf-toast and links to the project page, which has its own header and content; every action checked by clicking.",
+      "files": [],
+      "expectations": [
+        "Reads wireframes.md and looks tags up in wireframes/elements.md instead of guessing names",
+        "Writes fab-* elements with end tags, kebab-case attributes, bare booleans and JSON in single quotes; no function attributes or inline handlers",
+        "Checks every page in a browser: waits for html[data-fab-ready], reads window.fabricator.diagnostics until it holds no errors, and looks at ?frames=390,1280",
+        "Opens the create dialog with wf-open on the primary button and closes it with wf-close on Cancel",
+        "Moves between pages with plain links and clicks through the whole flow before reporting"
+      ]
     }
   ]
 }

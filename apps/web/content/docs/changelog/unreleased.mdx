@@ -2,6 +2,7 @@
 title: Unreleased
 description: The agent skill and the design guide catch layout shift.
 new:
+  - /docs/html
   - toolbar
   - instrument-dial
   - particle-chart
@@ -355,6 +356,8 @@ Changes merged since the last release.
 
 **Context Window.** A new component shows what fills the model's context window and how much is left. The used total leads in the composer meter's colours, warning from 70% and destructive from 90%, over one bar with a part per category. The categories under it are the legend, and one that holds files opens to them, each removable. Tokens left, Clear and Compact close the panel, and Compact fills in once the window is nearly full. While it runs, the footer says "Summarising older turns" with Cancel. A model that doesn't report its window size shows the total alone. Open it from Chat Input's meter in a Popover, or place it in a settings sheet. On Base UI, Radix and React Aria, and React Native. [Context Window](/docs/components/base/context-window).
 
+**Chat Input's slash commands.** Commands can now have a `group`, and `recent` puts the ones you used lately first, so an empty `/` lists "Recent" and then each group under its label. While you type, matches flatten into one list with the typed letters in bold, and a `runs` command shows a quiet "Runs" badge. A command with `args` stays in the draft when picked: the arguments still to type follow it as a hint, the next one underlined, and Tab moves on. An argument with `choices` lists them in the menu. Send waits while a required argument is empty and says why, and `onRun` now gets the arguments by name. `onSearch` loads commands from your server under a spinner, and a failed load leaves one row that retries while built-in commands keep working. On Base UI, Radix and React Aria, and React Native, where the hint sits in a strip over the card. [Chat Input](/docs/components/base/chat-input#groups-arguments-and-server-commands).
+
 **Markdown streams.** Pass `streaming` while a reply is still arriving. Half-written syntax stays out of view until it closes: an open code fence closes itself, a table waits for its divider row, an unfinished link shows as its text and a lone `**` never flashes. Finished blocks stay mounted from token to token, the newest words fade in behind a caret, and the root is `aria-busy` until the reply is done. `prepareStreamingMarkdown` holds the repair. On Base UI, Radix and React Aria, and React Native, where the words appear at once. [Markdown](/docs/components/base/markdown#streaming).
 
 **Syntax Highlight tokens.** `SyntaxHighlightTokens` paints a line's tokens in their colours, for parts that lay out their own rows.
@@ -392,6 +395,12 @@ Changes merged since the last release.
 **Quieter tooltips.** The first tooltip waits 400ms, so passing over a toolbar doesn't flash one on every control; its neighbours still open at once.
 
 **Smaller fixes.** The Editor's code block copy is announced, handles a refused clipboard and clears its timer. Skeletons are hidden from assistive tech, and the docs show the loading region pattern around them.
+
+## HTML wireframes
+
+**Fabricator UI in a plain HTML file.** The new `@fabricator-ui/html` package turns the components into HTML elements, so a wireframe is one static page with a script tag and no React: `<fab-button variant="outline">`, `<fab-dialog id="invite">`, `<fab-icon name="user-plus">`, `<fab-block name="login-01">`. They are the real components with the Fabricator look, keyboard behaviour and accessibility, and Tailwind classes work on them and on your own markup. `wf-open`, `wf-close` and `wf-toast` attributes open dialogs and show toasts without code; `<wf-placeholder>`, `<wf-note>`, `<wf-states>` and `<wf-frames>` cover what wireframes need. Add `?theme=dark`, `?fidelity=low` or `?frames=390,1280` to the page URL. Mistakes show in the console and on the page with the closest valid name, and a standalone file works offline from `file://`. The elements, their attributes and an example for each are generated from the registry on every build, so new components arrive without anyone writing HTML for them. [HTML Wireframes](/docs/html).
+
+**The CLI and the agent skill write wireframes.** `fabricator-ui html new home.html` writes a starter page (`--block login-01` starts from a block), and `fabricator-ui docs button --html` prints a component's examples as HTML. The fabricator skill gains a wireframes guide and a generated reference of every element, so an agent can sketch a flow in HTML before building it.
 
 ## Fabricator Icons
 

@@ -229,6 +229,20 @@
         "react-native",
       ],
     },
+    "packages/html": {
+      "name": "@fabricator-ui/html",
+      "version": "0.10.0",
+      "devDependencies": {
+        "@fabricator-ui/icons": "workspace:*",
+        "@types/react": "19.3.3",
+        "@types/react-dom": "19.3.0",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "tailwindcss": "^4.3.5",
+        "typescript": "^6.0.3",
+        "vitest": "5.1.2",
+      },
+    },
     "packages/icons": {
       "name": "@fabricator-ui/icons",
       "version": "0.10.0",
@@ -701,6 +715,8 @@
     "@fabricator-ui/demo-tauri": ["@fabricator-ui/demo-tauri@workspace:demos/tauri"],
 
     "@fabricator-ui/editor-native": ["@fabricator-ui/editor-native@workspace:packages/editor-native"],
+
+    "@fabricator-ui/html": ["@fabricator-ui/html@workspace:packages/html"],
 
     "@fabricator-ui/icons": ["@fabricator-ui/icons@workspace:packages/icons"],
 

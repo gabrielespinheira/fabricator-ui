@@ -10,6 +10,7 @@ import { createCreateCommand } from "./commands/create"
 import { createDiffCommand } from "./commands/diff"
 import { createDocsCommand } from "./commands/docs"
 import { createDoctorCommand } from "./commands/doctor"
+import { createHtmlCommand } from "./commands/html"
 import { createInfoCommand } from "./commands/info"
 import { createInitCommand } from "./commands/init"
 import { createMcpCommand } from "./commands/mcp"
@@ -50,6 +51,7 @@ export function createProgram(): Command {
     .addCommand(createSearchCommand())
     .addCommand(createViewCommand())
     .addCommand(createDocsCommand())
+    .addCommand(createHtmlCommand())
     .addCommand(createDiffCommand())
     .addCommand(createInfoCommand())
     .addCommand(createDoctorCommand())

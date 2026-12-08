@@ -58,6 +58,7 @@ Fabricator Icons is Fabricator UI's independently maintained icon catalog. UI ic
 - [Registry](https://fabricator.sharphaw.com/docs/registry.md): How the @fabricator registry works, and how to use it from an existing project.
 - [MCP Server](https://fabricator.sharphaw.com/docs/mcp.md): Use the Fabricator MCP server to browse, search, and install Fabricator UI components with your AI assistant.
 - [Agent Skill](https://fabricator.sharphaw.com/docs/skills.md): Install the Fabricator agent skill so Claude Code, Codex, Cursor and other AI assistants build with Fabricator UI the right way.
+- [HTML Wireframes](https://fabricator.sharphaw.com/docs/html.md): Use Fabricator UI components in a plain HTML file, with no build step and no React code.
 - [JavaScript](https://fabricator.sharphaw.com/docs/javascript.md): How to use Fabricator UI with JavaScript
 
 ## App Shell

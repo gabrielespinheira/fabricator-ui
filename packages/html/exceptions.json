@@ -1,0 +1,232 @@
+{
+  "$comment": "Registry items left out of @fabricator-ui/html, or bundled without a converted example. Each entry needs a reason and the date it was last reviewed; entries older than 180 days fail the build. See docs/plans/html-wireframes.md.",
+  "excluded": [
+    {
+      "name": "sonner",
+      "reason": "Exports Toaster, as toast does. On Base UI, toast is the native implementation and backs wf-toast; sonner is the compatibility path for Radix and React Aria.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "example",
+      "reason": "Docs scaffolding that frames examples on the website, not a component for screens.",
+      "reviewed": "2026-12-08"
+    }
+  ],
+  "withoutExamples": [
+    {
+      "name": "app-nav",
+      "reason": "Every example passes functions (formatters or renderers), which HTML attributes can't hold.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "aspect-ratio",
+      "reason": "Examples compute the ratio inline (16 / 9); in HTML write the number, ratio=\"1.78\".",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "blueprint",
+      "reason": "Examples keep icon components or JSX in data props, which JSON attributes can't hold. Its loading example needs state.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "bottom-nav",
+      "reason": "Examples keep icon components or JSX in data props, which JSON attributes can't hold.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "carousel",
+      "reason": "Examples build their slides with code, and carousel-api needs state.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "citation",
+      "reason": "Examples keep icon components or JSX in data props, which JSON attributes can't hold. Its states example needs state.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "combobox",
+      "reason": "Every example passes functions (formatters or renderers), which HTML attributes can't hold.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "command",
+      "reason": "Every example needs React state, hooks or event handlers. command-demo also renders Calendar through a path outside the registry.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "context-window",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "data-table",
+      "reason": "Every example needs React state, hooks or event handlers. Column definitions are functions.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "density",
+      "reason": "Provider the runtime applies page-wide from html[data-density]; it has no examples of its own.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "direction",
+      "reason": "Provider the runtime applies page-wide from html[dir=rtl]; it has no examples of its own.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "donut-chart",
+      "reason": "Every example passes functions (formatters or renderers), which HTML attributes can't hold.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "event-calendar",
+      "reason": "Every example passes functions (formatters or renderers), which HTML attributes can't hold.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "file-diff",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "file-tree",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "heat-calendar",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "kanban",
+      "reason": "Examples keep icon components or JSX in data props, which JSON attributes can't hold. Its loader example has module-level logic.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "line-chart",
+      "reason": "Every example passes functions (formatters or renderers), which HTML attributes can't hold.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "message-actions",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "message-scroller",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "model-picker",
+      "reason": "Examples keep icon components or JSX in data props, which JSON attributes can't hold. Its effort example needs state.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "morph-island",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "multi-select",
+      "reason": "Every example passes functions (formatters or renderers), which HTML attributes can't hold.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "navigation-menu",
+      "reason": "Examples use a local ListItem helper or state.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "password-strength",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "properties",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "questionnaire",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "radial-chart",
+      "reason": "Every example passes functions (formatters or renderers), which HTML attributes can't hold.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "record-view",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "sankey-chart",
+      "reason": "Every example passes functions (formatters or renderers), which HTML attributes can't hold.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "scroll-area",
+      "reason": "Examples need state or render next/image.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "segmented-meter",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "status-bar",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "stepper",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "tab-strip",
+      "reason": "Examples keep icon components or JSX in data props, which JSON attributes can't hold.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "test-results",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "theme-toggle",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "toast",
+      "reason": "Examples call toast from event handlers; in HTML, wf-toast does that.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "tool-approval",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "treemap",
+      "reason": "Every example needs React state, hooks or event handlers.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "user-menu",
+      "reason": "Examples keep icon components or JSX in data props, which JSON attributes can't hold.",
+      "reviewed": "2026-12-08"
+    },
+    {
+      "name": "workspace-switcher",
+      "reason": "Examples keep icon components or JSX in data props, which JSON attributes can't hold.",
+      "reviewed": "2026-12-08"
+    }
+  ]
+}

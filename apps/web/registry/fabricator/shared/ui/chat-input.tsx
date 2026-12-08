@@ -10,6 +10,17 @@ import {
 } from "voice-glow"
 
 import {
+  applyChatInputChoice,
+  getChatInputArgumentHint,
+  getChatInputMissingArgument,
+  groupChatInputCommands,
+  mergeChatInputCommands,
+  parseChatInputCommandDraft,
+  splitChatInputMatch,
+  type ChatInputCommandArgument,
+  type ChatInputCommandChoice,
+} from "@/registry/bases/__base__/lib/chat-input-commands-model"
+import {
   applyChatInputPick,
   filterChatInputCommands,
   findChatInputTrigger,
@@ -277,6 +288,16 @@ type ChatInputContextValue = {
   handleMenuKey: (event: React.KeyboardEvent<HTMLTextAreaElement>) => boolean
   submit: () => void
   stop: () => void
+  /** A picked command's arguments still to type, drawn after the draft. */
+  commandHint: ChatInputCommandHint | null
+  setCommandHint: (hint: ChatInputCommandHint | null) => void
+}
+
+/** What the field shows after a command that takes arguments. */
+type ChatInputCommandHint = {
+  parts: readonly { label: string; isCurrent: boolean }[]
+  /** Why send waits, such as "/deploy needs a branch". */
+  blockedReason: string | null
 }
 
 /** The open suggestion menu, for the field's combobox attributes. */
@@ -407,6 +428,8 @@ function ChatInput({
   const [isFocused, setFocused] = React.useState(false)
   const [pendingCaret, setPendingCaret] = React.useState<number | null>(null)
   const [combobox, setCombobox] = React.useState<ChatInputCombobox | null>(null)
+  const [commandHint, setCommandHint] =
+    React.useState<ChatInputCommandHint | null>(null)
   const menuHandlers = React.useRef(
     new Map<
       string,
@@ -460,14 +483,17 @@ function ChatInput({
   )
 
   const isBusy = isChatInputBusy(status)
-  const isReady = isChatInputReady({
-    value,
-    status,
-    disabled,
-    hasContent,
-    queue,
-    isUploading,
-  })
+  // A command missing a required argument holds send until it's typed.
+  const isReady =
+    !commandHint?.blockedReason &&
+    isChatInputReady({
+      value,
+      status,
+      disabled,
+      hasContent,
+      queue,
+      isUploading,
+    })
   const canStop = isBusy && onStop !== undefined && !disabled
   const sendAction = getChatInputSendAction({
     hasMessage: hasContent || value.trim() !== "",
@@ -523,6 +549,8 @@ function ChatInput({
       handleMenuKey,
       submit,
       stop,
+      commandHint,
+      setCommandHint,
     }),
     [
       value,
@@ -552,6 +580,7 @@ function ChatInput({
       handleMenuKey,
       submit,
       stop,
+      commandHint,
     ]
   )
 
@@ -933,6 +962,7 @@ function ChatInputTextarea({
     handleMenuKey,
     submit,
     stop,
+    commandHint,
   } = useChatInput("ChatInputTextarea")
   const fieldRef = React.useRef<HTMLTextAreaElement>(null)
   const mirrorRef = React.useRef<HTMLDivElement>(null)
@@ -1018,26 +1048,50 @@ function ChatInputTextarea({
       data-slot="chat-input-field"
       className="cn-chat-input-field grid min-w-0 group-data-[layout=default]/chat-input:col-start-2 group-data-[layout=default]/chat-input:row-start-2 group-data-[layout=default]/chat-input:group-data-stacked/chat-input:col-span-full group-data-[layout=default]/chat-input:group-data-stacked/chat-input:col-start-1"
     >
-      {segments && (
+      {(segments || commandHint) && (
         <div
           ref={mirrorRef}
           aria-hidden
           data-slot="chat-input-mirror"
           className="cn-chat-input-textarea pointer-events-none col-start-1 row-start-1 overflow-hidden break-words whitespace-pre-wrap"
         >
-          {segments.map((segment, index) =>
-            segment.sigil ? (
-              <span
-                key={index}
-                data-slot="chat-input-mention"
-                data-sigil={segment.sigil}
-                className="cn-chat-input-mention"
-              >
-                {segment.text}
-              </span>
-            ) : (
-              <React.Fragment key={index}>{segment.text}</React.Fragment>
+          {segments ? (
+            segments.map((segment, index) =>
+              segment.sigil ? (
+                <span
+                  key={index}
+                  data-slot="chat-input-mention"
+                  data-sigil={segment.sigil}
+                  className="cn-chat-input-mention"
+                >
+                  {segment.text}
+                </span>
+              ) : (
+                <React.Fragment key={index}>{segment.text}</React.Fragment>
+              )
             )
+          ) : (
+            // The field draws its own text; this only holds its place.
+            <span className="invisible">{value}</span>
+          )}
+          {commandHint && commandHint.parts.length > 0 && (
+            <span
+              data-slot="chat-input-argument-hint"
+              className="cn-chat-input-argument-hint"
+            >
+              {/\s$/.test(value) ? "" : " "}
+              {commandHint.parts.map((part, index) => (
+                <React.Fragment key={part.label}>
+                  {index > 0 && " "}
+                  <span
+                    data-current={part.isCurrent || undefined}
+                    className="cn-chat-input-argument"
+                  >
+                    {part.label}
+                  </span>
+                </React.Fragment>
+              ))}
+            </span>
           )}
           {"​"}
         </div>
@@ -1213,14 +1267,27 @@ function ChatInputSubmit({
   "aria-label": ariaLabel,
   ...props
 }: ChatInputButtonProps) {
-  const { sendAction, disabled, isVoiceActive, setVoiceActive, stop } =
-    useChatInput("ChatInputSubmit")
+  const {
+    sendAction,
+    disabled,
+    isVoiceActive,
+    setVoiceActive,
+    stop,
+    commandHint,
+  } = useChatInput("ChatInputSubmit")
+  const blockedReason = commandHint?.blockedReason ?? null
   const isVoiceEnd = sendAction === "voice" && isVoiceActive
   const label = ariaLabel ?? getChatInputSendLabel(sendAction, isVoiceActive)
   const resolvedVariant =
-    variant ?? (isChatInputSendLit(sendAction) ? "default" : "secondary")
+    variant ??
+    (isChatInputSendLit(sendAction) && blockedReason === null
+      ? "default"
+      : "secondary")
   const isSubmit = sendAction === "send" || sendAction === "queue"
-  const isDisabled = disabled || isChatInputSendDisabled(sendAction)
+  const isDisabled =
+    disabled ||
+    isChatInputSendDisabled(sendAction) ||
+    (isSubmit && blockedReason !== null)
 
   return (
     <button
@@ -1238,7 +1305,9 @@ function ChatInputSubmit({
           ? "Stop (Esc)"
           : sendAction === "voice"
             ? label
-            : undefined
+            : isSubmit && blockedReason !== null
+              ? blockedReason
+              : undefined
       }
       onClick={(event) => {
         onClick?.(event)
@@ -1626,8 +1695,12 @@ type ChatInputCommand = {
   badge?: React.ReactNode
   /** `skill` names read in the skill tint, mono; `command` names in bold. */
   kind?: "command" | "skill"
-  /** Picking it runs it through `onRun` instead of writing it into the draft. */
+  /** Picking it runs it through `onRun` instead of writing it into the draft. With `args`, ↵ runs it once they're typed. */
   runs?: boolean
+  /** The heading it sits under on an empty query, such as "Agent". */
+  group?: string
+  /** What it takes after its name, typed in the field with a hint. */
+  args?: readonly ChatInputCommandArgument[]
 }
 
 type ChatInputCommandsProps = Omit<
@@ -1637,25 +1710,69 @@ type ChatInputCommandsProps = Omit<
   /** What opens the menu. Default `/`. */
   sigil?: string
   commands: readonly ChatInputCommand[]
-  /** A command with `runs`: it's taken out of the draft and handed here. */
-  onRun?: (command: ChatInputCommand) => void
+  /** A command with `runs`: it's taken out of the draft and handed here, with what was typed for each argument. */
+  onRun?: (command: ChatInputCommand, args: Record<string, string>) => void
+  /** Names of commands used lately, newest first: they lead an empty query under "Recent". */
+  recent?: readonly string[]
+  /** Commands from elsewhere, such as a server, for what's typed. They stream in under `searchLabel`. */
+  onSearch?: (query: string) => Promise<readonly ChatInputCommand[]>
+  /** The heading over `onSearch`'s results. */
+  searchLabel?: string
   /** The menu's name and heading. */
   title?: string
   /** Shown when nothing matches what's typed. */
   emptyText?: React.ReactNode
 }
 
+// How long typing pauses before `onSearch` runs.
+const COMMAND_SEARCH_DELAY_MS = 150
+
+type CommandSearch = {
+  key: string
+  status: "done" | "error"
+  commands: readonly ChatInputCommand[]
+}
+
+type CommandOption =
+  | { type: "command"; command: ChatInputCommand }
+  | { type: "choice"; choice: ChatInputCommandChoice }
+  | { type: "retry" }
+
+type CommandSection = {
+  label?: string
+  isLoading?: boolean
+  options: CommandOption[]
+}
+
+/** A command's name with the typed letters in bold. */
+function CommandName({ name, query }: { name: string; query: string }) {
+  const { before, match, after } = splitChatInputMatch(name, query)
+  return (
+    <>
+      {before}
+      {match && <b className="cn-chat-input-command-match">{match}</b>}
+      {after}
+    </>
+  )
+}
+
 /**
  * The suggestion menu for a sigil typed in the field, such as `/` for
  * commands and skills: it opens over the card as you type the sigil at the
  * start or after a space, filters by what follows, and writes the pick into
- * the draft. ↑ and ↓ move, ↵ or Tab pick, Esc dismisses.
+ * the draft. ↑ and ↓ move, ↵ or Tab pick, Esc dismisses. On an empty query,
+ * recent commands lead and the rest sit under their groups. A command that
+ * takes arguments leaves its name in the draft and the arguments still to
+ * type as a hint after it; one with set values lists them here.
  */
 function ChatInputCommands({
   className,
   sigil = "/",
   commands,
   onRun,
+  recent,
+  onSearch,
+  searchLabel = "More commands",
   title = "Commands and skills",
   emptyText = "No matching commands.",
   ...props
@@ -1665,9 +1782,11 @@ function ChatInputCommands({
     caret,
     isFocused,
     card,
+    submitOn,
     replaceValue,
     registerMenuKeys,
     setCombobox,
+    setCommandHint,
   } = useChatInput("ChatInputCommands")
   const density = useDensity()
   const id = React.useId()
@@ -1676,46 +1795,216 @@ function ChatInputCommands({
   const [dismissed, setDismissed] = React.useState<string | null>(null)
   const [active, setActive] = React.useState({ query: "", index: 0 })
   const [rect, setRect] = React.useState<DOMRect | null>(null)
+  const [announcement, setAnnouncement] = React.useState("")
+  const [search, setSearch] = React.useState<CommandSearch | null>(null)
+  const [attempt, setAttempt] = React.useState(0)
+  const onSearchRef = React.useRef(onSearch)
+  React.useLayoutEffect(() => {
+    onSearchRef.current = onSearch
+  })
 
   const trigger = findChatInputTrigger(value, caret, [sigil])
-  const dismissKey = trigger ? `${trigger.start}:${value}` : null
-  const isOpen = Boolean(trigger) && isFocused && dismissKey !== dismissed
-  const matches = trigger
-    ? filterChatInputCommands(commands, trigger.query)
-    : []
+  const searchQuery = trigger && isFocused && onSearch ? trigger.query : null
+  const searchKey = searchQuery === null ? null : `${attempt}:${searchQuery}`
+  const remote =
+    search && searchKey !== null && search.key === searchKey ? search : null
+  const remoteCommands = mergeChatInputCommands(
+    commands,
+    remote?.commands ?? []
+  ).slice(commands.length)
+  const known = [...commands, ...remoteCommands]
+
+  // The command in the draft, once its name is followed by a space.
+  const draft = parseChatInputCommandDraft(value, sigil, known)
+  const argument = draft?.command.args?.[draft.activeIndex]
+  const isAtEnd = caret === value.length
+  const choices =
+    draft && argument?.choices && isAtEnd && !trigger
+      ? filterChatInputCommands(argument.choices, draft.query)
+      : null
+  const hint = draft ? getChatInputArgumentHint(draft) : null
+  const blockedReason = draft ? getChatInputMissingArgument(draft, sigil) : null
+
+  const localSections: CommandSection[] = groupChatInputCommands(commands, {
+    query: trigger?.query ?? "",
+    recent,
+  }).map((group) => ({
+    label: group.label,
+    options: group.commands.map(
+      (command): CommandOption => ({ type: "command", command })
+    ),
+  }))
+  const remoteSection: CommandSection | null =
+    searchKey === null
+      ? null
+      : {
+          label: searchLabel,
+          isLoading: remote === null,
+          options:
+            remote?.status === "error"
+              ? [{ type: "retry" }]
+              : remoteCommands.map(
+                  (command): CommandOption => ({ type: "command", command })
+                ),
+        }
+  const sections: CommandSection[] = choices
+    ? [
+        {
+          label: argument?.name,
+          options: choices.map((choice) => ({ type: "choice", choice })),
+        },
+      ]
+    : remoteSection
+      ? [...localSections, remoteSection]
+      : localSections
+  const options = sections.flatMap((section) => section.options)
+  const menuQuery = choices ? value : (trigger?.query ?? "")
+  const menuKey = trigger
+    ? `${trigger.start}:${value}`
+    : choices
+      ? `choices:${value}`
+      : null
+  const isOpen = menuKey !== null && isFocused && menuKey !== dismissed
   const activeIndex =
-    trigger && active.query === trigger.query
-      ? Math.min(active.index, Math.max(0, matches.length - 1))
+    active.query === menuQuery
+      ? Math.min(active.index, Math.max(0, options.length - 1))
       : 0
   const activeId =
-    isOpen && matches.length > 0 ? `${id}-option-${activeIndex}` : undefined
+    isOpen && options.length > 0 ? `${id}-option-${activeIndex}` : undefined
 
-  const pick = (command: ChatInputCommand) => {
+  // onSearch runs once typing pauses; a newer query or Retry drops the
+  // answer to an older one.
+  React.useEffect(() => {
+    if (searchKey === null || searchQuery === null) return
+    let isCurrent = true
+    const timeout = setTimeout(() => {
+      onSearchRef.current?.(searchQuery).then(
+        (found) => {
+          if (isCurrent)
+            setSearch({ key: searchKey, status: "done", commands: found })
+        },
+        () => {
+          if (isCurrent)
+            setSearch({ key: searchKey, status: "error", commands: [] })
+        }
+      )
+    }, COMMAND_SEARCH_DELAY_MS)
+    return () => {
+      isCurrent = false
+      clearTimeout(timeout)
+    }
+  }, [searchKey, searchQuery])
+
+  // The field draws the arguments still to type after the draft, and send
+  // waits while a required one is empty.
+  const hintRef = React.useRef(hint)
+  React.useLayoutEffect(() => {
+    hintRef.current = hint
+  })
+  const hintSignature = hint
+    ? hint.map((part) => `${part.isCurrent ? "*" : ""}${part.label}`).join(" ")
+    : null
+  React.useLayoutEffect(() => {
+    setCommandHint(
+      hintSignature === null
+        ? null
+        : { parts: hintRef.current ?? [], blockedReason }
+    )
+  }, [hintSignature, blockedReason, setCommandHint])
+  React.useEffect(() => () => setCommandHint(null), [setCommandHint])
+
+  const pickCommand = (command: ChatInputCommand) => {
     if (!trigger) return
+    const parameters = command.args ?? []
+    if (parameters.length > 0) {
+      const next = applyChatInputPick(
+        value,
+        trigger,
+        `${sigil}${command.value}`
+      )
+      replaceValue(next.text, next.caret)
+      setAnnouncement(
+        `${sigil}${command.value}: type ${parameters
+          .map((parameter) => parameter.placeholder ?? parameter.name)
+          .join(", then ")}`
+      )
+      return
+    }
     if (command.runs) {
       const next = applyChatInputPick(value, trigger, "")
       replaceValue(next.text, next.caret)
-      onRun?.(command)
+      onRun?.(command, {})
       return
     }
     const next = applyChatInputPick(value, trigger, `${sigil}${command.value}`)
     replaceValue(next.text, next.caret)
   }
 
-  const handleKey = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (!isOpen || !trigger || isImeComposing(event.nativeEvent)) return false
-    if (event.key === "Escape") {
+  const pick = (option: CommandOption) => {
+    if (option.type === "retry") {
+      setAttempt((current) => current + 1)
+      return
+    }
+    if (option.type === "command") {
+      pickCommand(option.command)
+      return
+    }
+    if (!draft) return
+    const next = applyChatInputChoice(value, draft, option.choice.value)
+    replaceValue(next, next.length)
+  }
+
+  // ↵ on a draft that holds a command: run it, or say what it still needs.
+  const handleDraftKey = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (!draft || isImeComposing(event.nativeEvent)) return false
+    if (event.key === "Tab" && !event.shiftKey && isAtEnd) {
+      // Tab moves on to the next argument once this one has a value.
+      const parameters = draft.command.args ?? []
+      if (!draft.query || draft.activeIndex >= parameters.length - 1)
+        return false
       event.preventDefault()
-      setDismissed(dismissKey)
+      replaceValue(`${value} `, value.length + 1)
       return true
     }
-    if (matches.length === 0) return false
+    const action = getChatInputKeyAction(
+      {
+        key: event.key,
+        shiftKey: event.shiftKey,
+        metaKey: event.metaKey,
+        ctrlKey: event.ctrlKey,
+        altKey: event.altKey,
+        isComposing: false,
+      },
+      { submitOn, isEmpty: value === "" }
+    )
+    if (action !== "submit") return false
+    if (blockedReason) {
+      event.preventDefault()
+      setAnnouncement(blockedReason)
+      return true
+    }
+    if (!draft.command.runs) return false
+    event.preventDefault()
+    replaceValue("", 0)
+    onRun?.(draft.command, draft.args)
+    return true
+  }
+
+  const handleKey = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (!isOpen || isImeComposing(event.nativeEvent))
+      return handleDraftKey(event)
+    if (event.key === "Escape") {
+      event.preventDefault()
+      setDismissed(menuKey)
+      return true
+    }
+    if (options.length === 0) return handleDraftKey(event)
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault()
       const step = event.key === "ArrowDown" ? 1 : -1
       setActive({
-        query: trigger.query,
-        index: (activeIndex + step + matches.length) % matches.length,
+        query: menuQuery,
+        index: (activeIndex + step + options.length) % options.length,
       })
       return true
     }
@@ -1726,8 +2015,8 @@ function ChatInputCommands({
       !event.ctrlKey
     ) {
       event.preventDefault()
-      const command = matches[activeIndex]
-      if (command) pick(command)
+      const option = options[activeIndex]
+      if (option) pick(option)
       return true
     }
     return false
@@ -1778,91 +2067,194 @@ function ChatInputCommands({
       ?.scrollIntoView({ block: "nearest" })
   }, [activeIndex, isOpen])
 
-  if (!isOpen || !rect || typeof document === "undefined") return null
+  const status = (
+    <span role="status" className="sr-only">
+      {announcement}
+    </span>
+  )
+  if (!isOpen || !rect || typeof document === "undefined") return status
 
-  return createPortal(
-    <div
-      role="dialog"
-      aria-label={title}
-      data-slot="chat-input-commands"
-      data-density={density}
-      style={{
-        left: rect.left,
-        width: rect.width,
-        bottom: window.innerHeight - rect.top,
-      }}
-      className={cn(
-        "cn-chat-input-commands fixed z-50 flex flex-col overflow-hidden",
-        className
-      )}
-      {...props}
-    >
-      <div
-        data-slot="chat-input-commands-header"
-        className="cn-chat-input-commands-header flex items-center justify-between"
-      >
-        <span className="cn-chat-input-commands-title">{title}</span>
-        <span className="cn-chat-input-commands-hint">
-          ↑↓ to navigate · ↵ to insert · esc to dismiss
-        </span>
-      </div>
-      {matches.length === 0 ? (
-        <p className="cn-chat-input-commands-empty">{emptyText}</p>
-      ) : (
+  // Where each section's options start in the one list ↑ and ↓ walk.
+  const sectionStarts = sections.map((_, sectionIndex) =>
+    sections
+      .slice(0, sectionIndex)
+      .reduce((count, section) => count + section.options.length, 0)
+  )
+
+  return (
+    <>
+      {status}
+      {createPortal(
         <div
-          ref={listRef}
-          id={listId}
-          role="listbox"
-          aria-label={title}
-          className="cn-chat-input-commands-list relative overflow-y-auto"
+          role="dialog"
+          aria-label={choices ? (argument?.name ?? title) : title}
+          data-slot="chat-input-commands"
+          data-density={density}
+          style={{
+            left: rect.left,
+            width: rect.width,
+            bottom: window.innerHeight - rect.top,
+          }}
+          className={cn(
+            "cn-chat-input-commands fixed z-50 flex flex-col overflow-hidden",
+            className
+          )}
+          {...props}
         >
-          {matches.map((command, index) => (
+          <div
+            data-slot="chat-input-commands-header"
+            className="cn-chat-input-commands-header flex items-center justify-between"
+          >
+            <span className="cn-chat-input-commands-title">
+              {choices ? argument?.name : title}
+            </span>
+            <span className="cn-chat-input-commands-hint">
+              ↑↓ to navigate · ↵ to insert · esc to dismiss
+            </span>
+          </div>
+          {!choices && localSections.length === 0 && (
+            <p className="cn-chat-input-commands-empty">{emptyText}</p>
+          )}
+          {options.length > 0 || searchKey !== null ? (
             <div
-              key={command.value}
-              id={`${id}-option-${index}`}
-              role="option"
-              tabIndex={-1}
-              aria-selected={index === activeIndex}
-              data-index={index}
-              data-kind={command.kind ?? "command"}
-              data-slot="chat-input-command"
-              onMouseMove={() =>
-                trigger && setActive({ query: trigger.query, index })
-              }
-              onMouseDown={(event) => {
-                event.preventDefault()
-                pick(command)
-              }}
-              className="cn-chat-input-command flex cursor-pointer items-center"
+              ref={listRef}
+              id={listId}
+              role="listbox"
+              aria-label={choices ? argument?.name : title}
+              className="cn-chat-input-commands-list relative overflow-y-auto"
             >
-              {command.icon && (
-                <span
-                  aria-hidden
-                  className="cn-chat-input-command-icon flex shrink-0"
-                >
-                  {command.icon}
-                </span>
-              )}
-              <span className="cn-chat-input-command-name shrink-0">
-                {sigil}
-                {command.value}
-              </span>
-              {command.description && (
-                <span className="cn-chat-input-command-description min-w-0 flex-1 truncate">
-                  {command.description}
-                </span>
-              )}
-              {command.badge && (
-                <span className="cn-chat-input-command-badge ms-auto shrink-0">
-                  {command.badge}
-                </span>
-              )}
+              {sections.map((section, sectionIndex) => {
+                const labelId = `${id}-group-${sectionIndex}`
+                const rows = section.options.map((option, position) => {
+                  const optionIndex = sectionStarts[sectionIndex] + position
+                  const shared = {
+                    id: `${id}-option-${optionIndex}`,
+                    role: "option" as const,
+                    tabIndex: -1,
+                    "aria-selected": optionIndex === activeIndex,
+                    "data-index": optionIndex,
+                    onMouseMove: () =>
+                      setActive({ query: menuQuery, index: optionIndex }),
+                    onMouseDown: (event: React.MouseEvent) => {
+                      event.preventDefault()
+                      pick(option)
+                    },
+                  }
+                  if (option.type === "retry")
+                    return (
+                      <div
+                        key="retry"
+                        {...shared}
+                        data-slot="chat-input-command-retry"
+                        className="cn-chat-input-command cn-chat-input-command-error flex cursor-pointer items-center"
+                      >
+                        <span className="cn-chat-input-command-description min-w-0 flex-1 truncate">
+                          Couldn&apos;t load these commands.
+                        </span>
+                        <span className="cn-chat-input-command-badge ms-auto shrink-0">
+                          Retry
+                        </span>
+                      </div>
+                    )
+                  if (option.type === "choice")
+                    return (
+                      <div
+                        key={option.choice.value}
+                        {...shared}
+                        data-slot="chat-input-command-choice"
+                        className="cn-chat-input-command flex cursor-pointer items-center"
+                      >
+                        <span className="cn-chat-input-command-name shrink-0">
+                          <CommandName
+                            name={option.choice.value}
+                            query={draft?.query ?? ""}
+                          />
+                        </span>
+                        {option.choice.description && (
+                          <span className="cn-chat-input-command-description min-w-0 flex-1 truncate">
+                            {option.choice.description}
+                          </span>
+                        )}
+                        {option.choice.badge && (
+                          <span className="cn-chat-input-command-badge ms-auto shrink-0">
+                            {option.choice.badge}
+                          </span>
+                        )}
+                      </div>
+                    )
+                  const { command } = option
+                  const badge =
+                    command.badge ?? (command.runs ? "Runs" : undefined)
+                  return (
+                    <div
+                      key={command.value}
+                      {...shared}
+                      data-kind={command.kind ?? "command"}
+                      data-slot="chat-input-command"
+                      className="cn-chat-input-command flex cursor-pointer items-center"
+                    >
+                      {command.icon && (
+                        <span
+                          aria-hidden
+                          className="cn-chat-input-command-icon flex shrink-0"
+                        >
+                          {command.icon}
+                        </span>
+                      )}
+                      <span className="cn-chat-input-command-name shrink-0">
+                        {sigil}
+                        <CommandName
+                          name={command.value}
+                          query={trigger?.query ?? ""}
+                        />
+                      </span>
+                      {command.description && (
+                        <span className="cn-chat-input-command-description min-w-0 flex-1 truncate">
+                          {command.description}
+                        </span>
+                      )}
+                      {badge && (
+                        <span className="cn-chat-input-command-badge ms-auto shrink-0">
+                          {badge}
+                        </span>
+                      )}
+                    </div>
+                  )
+                })
+                if (!section.label)
+                  return (
+                    <React.Fragment key={sectionIndex}>{rows}</React.Fragment>
+                  )
+                return (
+                  <div
+                    key={sectionIndex}
+                    role="group"
+                    aria-labelledby={labelId}
+                    aria-busy={section.isLoading || undefined}
+                    data-slot="chat-input-commands-group"
+                  >
+                    <div
+                      id={labelId}
+                      className="cn-chat-input-commands-group-label flex items-center"
+                    >
+                      {section.label}
+                      {section.isLoading && (
+                        <Spinner
+                          aria-label="Loading"
+                          className="cn-chat-input-commands-spinner"
+                        />
+                      )}
+                    </div>
+                    {rows}
+                  </div>
+                )
+              })}
             </div>
-          ))}
-        </div>
+          ) : null}
+        </div>,
+        document.body
       )}
-    </div>,
-    document.body
+    </>
   )
 }
 
@@ -2207,5 +2599,7 @@ export {
   type ChatInputSendAction,
   type ChatInputTrigger,
   type ChatInputCommand,
+  type ChatInputCommandArgument,
+  type ChatInputCommandChoice,
   type ChatInputAttached,
 }

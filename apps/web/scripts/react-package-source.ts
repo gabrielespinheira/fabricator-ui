@@ -36,7 +36,25 @@ export function transformPackageSource(
     replace(node, isAttribute ? `{${literal}}` : literal)
   }
 
+  // A String.raw class list keeps its backslashes, so it stays a template literal.
+  function prefixTemplate(node: ts.NoSubstitutionTemplateLiteral) {
+    const classes = (node.rawText ?? node.text)
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((name) => {
+        const candidate = `${PACKAGE_CLASS_PREFIX}:${name}`
+        candidates.add(candidate)
+        return candidate
+      })
+    replace(node, `\`${classes.join(" ")}\``)
+  }
+
   function visitClassExpression(node: ts.Node) {
+    if (
+      ts.isTaggedTemplateExpression(node) &&
+      ts.isNoSubstitutionTemplateLiteral(node.template)
+    )
+      return prefixTemplate(node.template)
     if (ts.isStringLiteralLike(node)) return prefix(node)
     if (ts.isPropertyAssignment(node))
       return visitClassExpression(node.initializer)

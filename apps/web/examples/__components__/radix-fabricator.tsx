@@ -1676,6 +1676,16 @@ export const Components: Record<string, any> = {
       ) || "chat-input-mentions"
     return { default: mod.default || mod[exportName] }
   }),
+  "chat-input-slash-commands": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/radix-fabricator/chat-input-slash-commands"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "chat-input-slash-commands"
+    return { default: mod.default || mod[exportName] }
+  }),
   "chat-input-submit-on": React.lazy(async () => {
     const mod = await import(
       "@/examples/__styles__/radix-fabricator/chat-input-submit-on"

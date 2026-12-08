@@ -2064,6 +2064,16 @@
     @apply bg-primary/12 text-primary-text ring-primary/12 rounded-(--radius-mark) ring-2 box-decoration-clone data-[sigil='@']:bg-info/15 data-[sigil='@']:text-info-text data-[sigil='@']:ring-info/15 data-[sigil='/']:bg-[oklch(from_var(--info)_l_c_calc(h_+_50)_/_0.15)] data-[sigil='/']:text-[oklch(from_var(--info-text)_l_c_calc(h_+_50))] data-[sigil='/']:ring-[oklch(from_var(--info)_l_c_calc(h_+_50)_/_0.15)] data-[sigil='$']:bg-warning/15 data-[sigil='$']:text-warning-text data-[sigil='$']:ring-warning/15 data-[sigil='#']:bg-success/15 data-[sigil='#']:text-success-text data-[sigil='#']:ring-success/15;
   }
 
+  /* After a command, the arguments still to type, as a mono hint in the
+     overlay: <required> and [optional], the next one underlined. */
+  .cn-chat-input-argument-hint {
+    @apply text-muted-foreground font-mono text-[0.9em];
+  }
+
+  .cn-chat-input-argument {
+    @apply data-current:text-foreground data-current:underline data-current:decoration-border data-current:underline-offset-3;
+  }
+
   .cn-chat-input-footer {
     @apply gap-(--density-4) px-(--density-10) pt-(--density-4) pb-(--density-10);
   }
@@ -2192,8 +2202,19 @@
     @apply font-medium tracking-wide uppercase;
   }
 
+  /* The keys mean nothing on touch, and crowd a narrow menu. */
   .cn-chat-input-commands-hint {
-    @apply hidden sm:inline;
+    @apply hidden sm:inline pointer-coarse:hidden;
+  }
+
+  /* Recent first, then each group under a quiet label; remote results
+     spin beside theirs while they load. */
+  .cn-chat-input-commands-group-label {
+    @apply text-muted-foreground gap-(--density-6) px-(--density-8) pt-(--density-8) pb-(--density-4) text-(length:--density-text-12);
+  }
+
+  .cn-chat-input-commands-spinner {
+    @apply size-(--density-icon-14);
   }
 
   .cn-chat-input-commands-empty {
@@ -2218,6 +2239,16 @@
   }
 
   .cn-chat-input-command-description {
+    @apply text-muted-foreground;
+  }
+
+  /* The typed letters, a step bolder than the name. */
+  .cn-chat-input-command-match {
+    @apply font-bold;
+  }
+
+  /* A remote source that failed: one row, Retry as its badge. */
+  .cn-chat-input-command-error {
     @apply text-muted-foreground;
   }
 

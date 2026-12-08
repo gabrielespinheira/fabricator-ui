@@ -2850,6 +2850,50 @@
     @apply text-muted-foreground;
   }
 
+  /* A remote source that failed: one row, muted as the website's, Retry
+     as its badge. */
+  .cn-chat-input-command-error {
+    @apply text-muted-foreground;
+  }
+
+  /* The typed letters, a step bolder than the name. */
+  .cn-chat-input-command-match {
+    @apply font-bold;
+  }
+
+  /* Recent first, then each group under a quiet label; remote results
+     spin beside theirs while they load. */
+  .cn-chat-input-commands-group-label {
+    @apply gap-(--density-6) px-(--density-8) pt-(--density-8) pb-(--density-4);
+  }
+
+  .cn-chat-input-commands-group-label-text {
+    @apply text-muted-foreground text-(length:--density-text-12);
+  }
+
+  .cn-chat-input-commands-spinner {
+    @apply size-3.5 text-muted-foreground;
+  }
+
+  /* After a command, the arguments still to type. The field can't draw
+     ghost text, so they sit in a strip over the card: the command, then
+     <required> and [optional], the next one underlined. */
+  .cn-chat-input-argument-hint {
+    @apply mb-(--density-6) gap-x-(--density-6) px-(--density-12);
+  }
+
+  .cn-chat-input-argument-command {
+    @apply text-foreground font-mono text-(length:--density-text-12) font-medium;
+  }
+
+  .cn-chat-input-argument {
+    @apply text-muted-foreground font-mono text-(length:--density-text-12);
+  }
+
+  .cn-chat-input-argument-current {
+    @apply text-foreground underline;
+  }
+
   .cn-chat-input-command-badge {
     @apply bg-active rounded-(--radius-inner) px-(--density-6) corner-curve;
   }
@@ -3622,7 +3666,7 @@
   }
 
   .cn-context-window-skeleton-total {
-    @apply h-5 w-32;
+    @apply h-(--density-20) w-32;
   }
 
   .cn-context-window-skeleton-bar {

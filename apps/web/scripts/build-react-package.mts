@@ -1,21 +1,12 @@
 import { cp, mkdir, rename, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { REACT_PACKAGE_COMPONENTS } from "@fabricator-ui/setup"
-import { compile, optimize } from "@tailwindcss/node"
 import ts from "typescript"
-
-import type { CssObject } from "@/registry/fabricator/css-object"
-import {
-  FABRICATOR_FOUNDATIONS,
-  FABRICATOR_PALETTE,
-} from "@/registry/fabricator/foundations"
 
 import manifest from "../../../packages/react/package.json" with { type: "json" }
 import { readPackageRegistryFiles } from "./package-registry-files"
-import {
-  PACKAGE_CLASS_PREFIX,
-  transformPackageSource,
-} from "./react-package-source"
+import { buildPackageStyles } from "./package-styles"
+import { transformPackageSource } from "./react-package-source"
 
 const web = path.resolve(import.meta.dirname, "..")
 const repo = path.resolve(web, "../..")
@@ -24,108 +15,6 @@ const packageRoot = path.join(repo, "packages/react")
 const staged = path.join(packageRoot, ".dist-react-package")
 const source = path.join(staged, "src")
 const output = path.join(staged, "out")
-const CSS_LAYER_ORDER = "@layer theme, base, components, utilities;"
-
-function renderCss(object: CssObject): string {
-  return Object.entries(object)
-    .map(([key, value]) =>
-      typeof value === "string"
-        ? `${key}:${value};`
-        : `${key}{${renderCss(value)}}`
-    )
-    .join("\n")
-}
-
-function variables(values: Record<string, string>) {
-  return Object.fromEntries(
-    Object.entries(values).map(([key, value]) => [`--${key}`, value])
-  )
-}
-
-async function buildStyles(candidates: string[]) {
-  const { cssVars, css } = FABRICATOR_FOUNDATIONS
-  const { "@layer base": base, ...foundations } = css
-  const reducedMotion =
-    typeof base === "object"
-      ? base["@media (prefers-reduced-motion: reduce)"]
-      : undefined
-  const motion =
-    typeof reducedMotion === "object"
-      ? reducedMotion["*, ::before, ::after"]
-      : undefined
-  const scope = `:where([class^="${PACKAGE_CLASS_PREFIX}:"], [class*=" ${PACKAGE_CLASS_PREFIX}:"])`
-  const theme = {
-    ...Object.fromEntries(
-      Object.keys(FABRICATOR_PALETTE.light)
-        .filter((name) => name !== "radius")
-        .map((name) => [`color-${name}`, `var(--${name})`])
-    ),
-    ...cssVars.theme,
-    ...FABRICATOR_PALETTE.theme,
-    "radius-sm": "calc(var(--radius) * 0.6)",
-    "radius-md": "calc(var(--radius) * 0.8)",
-    "radius-lg": "var(--radius)",
-    "radius-xl": "calc(var(--radius) * 1.4)",
-    "radius-2xl": "calc(var(--radius) * 1.8)",
-    "radius-3xl": "calc(var(--radius) * 2.2)",
-    "radius-4xl": "calc(var(--radius) * 2.6)",
-  }
-  const compiler = await compile(
-    [
-      CSS_LAYER_ORDER,
-      `@import "tailwindcss/theme.css" layer(theme) prefix(${PACKAGE_CLASS_PREFIX});`,
-      `@import "tailwindcss/utilities.css" layer(components) prefix(${PACKAGE_CLASS_PREFIX}) source(none);`,
-      '@import "tw-animate-css";',
-      '@import "shadcn/tailwind.css";',
-      "@custom-variant dark (&:where(.dark, .dark *));",
-      renderCss({
-        "@theme inline": variables(theme),
-        "@layer base": {
-          ":where(:root)": variables({
-            ...cssVars.light,
-            ...FABRICATOR_PALETTE.light,
-          }),
-          ":where(.dark)": variables({
-            ...cssVars.dark,
-            ...FABRICATOR_PALETTE.dark,
-          }),
-          [scope]: {
-            "box-sizing": "border-box",
-            border: "0 solid var(--border)",
-            "outline-color": "var(--ring)",
-          },
-          [`:where(button, input, textarea)${scope}`]: {
-            font: "inherit",
-            color: "inherit",
-            margin: "0",
-            padding: "0",
-            background: "transparent",
-          },
-          ...(typeof motion === "object" && {
-            "@media (prefers-reduced-motion: reduce)": {
-              [`${scope}, ${scope}::before, ${scope}::after`]: motion,
-            },
-          }),
-          ...Object.fromEntries(
-            Object.entries(foundations).filter(
-              ([key]) => !key.startsWith("@utility")
-            )
-          ),
-        },
-        ...Object.fromEntries(
-          Object.entries(foundations).filter(([key]) =>
-            key.startsWith("@utility")
-          )
-        ),
-        "@utility cn-rtl-flip": { "&:dir(rtl)": { scale: "-1 1" } },
-      }),
-    ].join("\n"),
-    { base: web, onDependency() {} }
-  )
-  const optimized = optimize(compiler.build(candidates), { minify: true }).code
-  // Keep the layer order explicit for an app that compiles this CSS with Tailwind again.
-  return `${CSS_LAYER_ORDER}\n${optimized}`
-}
 
 function emitTypeScript(entries: string[]) {
   const program = ts.createProgram(entries, {
@@ -196,7 +85,7 @@ try {
   emitTypeScript(entries)
   await writeFile(
     path.join(output, "styles.css"),
-    await buildStyles([...candidates].sort())
+    await buildPackageStyles([...candidates].sort())
   )
   for (const notice of ["LICENSE.md", "NOTICE.md"])
     await cp(path.join(repo, notice), path.join(output, notice))

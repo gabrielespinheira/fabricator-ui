@@ -1,6 +1,6 @@
 ---
 name: fabricator
-description: Design and build product interfaces with Fabricator UI. Use for any feature page, dashboard, list, detail, settings, setup or create flow, form, chat or sign-in screen; for choosing or composing its components, blocks and icons on web, phone, desktop and React Native; for reviewing, refining or improving how a screen looks; for layout shift (content that jumps); for a project DESIGN.md; for installing, theming or updating items; and whenever components.json lists @fabricator or the app imports @fabricator-ui.
+description: Design and build product interfaces with Fabricator UI. Use for any feature page, dashboard, list, detail, settings, setup or create flow, form, chat or sign-in screen; for choosing or composing its components, blocks and icons on web, phone, desktop and React Native; for wireframes and clickable prototypes in plain HTML; for reviewing, refining or improving how a screen looks; for layout shift (content that jumps); for a project DESIGN.md; for installing, theming or updating items; and whenever components.json lists @fabricator or the app imports @fabricator-ui.
 ---
 
 # Fabricator UI
@@ -69,7 +69,7 @@ Done when the 390px, tablet and wide layouts are each a decision, and nothing de
 
 ### 7. Build
 
-Read the rules for the area you touch (table below), start from the recipes' verified layout classes, and write real content while you lay out: long names, large numbers, a negative change, an empty list.
+Read the rules for the area you touch (table below), start from the recipes' verified layout classes, and write real content while you lay out: long names, large numbers, a negative change, an empty list. A wireframe or prototype is built in HTML with [wireframes.md](wireframes.md) instead of app code.
 
 ### 8. Refine
 
@@ -112,6 +112,7 @@ Design references (the first six carry most of the quality):
 | Any visual change, when it is built; reviewing or improving a screen                       | [refine.md](refine.md); the judge reads [judge.md](judge.md) |
 | Content that jumps on load or after a press; finding and fixing layout shift               | [shift.md](shift.md), with [shift.js](shift.js)              |
 | Writing or improving a project's DESIGN.md                                                 | [design-md.md](design-md.md)                                 |
+| A wireframe, mockup or clickable prototype in HTML                                         | [wireframes.md](wireframes.md)                               |
 
 Recipes are working code, checked in a running app at phone and desktop widths in both themes. Change the content; keep the layout classes.
 

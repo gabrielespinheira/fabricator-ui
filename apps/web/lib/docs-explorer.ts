@@ -73,6 +73,7 @@ const GUIDE_SECTIONS: {
       "/docs/mcp",
       "/docs/agent",
       "/docs/skill",
+      "/docs/html",
       "/docs/utils/",
     ],
   },

@@ -33,6 +33,7 @@ Scripts live in the root `package.json`; the demos' live in `demos/package.json`
 | `demos/tauri`            | Tauri: the React explorer bundled for mobile, and the `/desktop` route in `desktop/`  |
 | `demos/react-native`     | Private Expo app; its own install, outside the bun workspace                          |
 | `packages/cli`           | The `fabricator-ui` CLI                                                               |
+| `packages/html`          | `@fabricator-ui/html`: components as HTML elements, for wireframes                    |
 | `packages/setup`         | Private, pure: one project setup, its command, plan and agent prompt                  |
 | `packages/icons*`        | Fabricator Icons: `icons-core` sources, `icons`, `icons-react-native`, `icons-static` |
 | `packages/editor-native` | The Expo module the native `editor` draws with                                        |

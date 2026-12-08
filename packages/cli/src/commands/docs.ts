@@ -1,6 +1,9 @@
 import { Command } from "commander"
+import { z } from "zod"
 
+import pkg from "../../package.json" with { type: "json" }
 import { getBaseFromStyle } from "../utils/config"
+import { getHtmlBaseUrl } from "../utils/html"
 import { highlight, logger } from "../utils/logger"
 import { captureShadcn, exitLike, runShadcn } from "../utils/shadcn"
 import { isBase, type Base } from "../utils/urls"
@@ -16,6 +19,7 @@ export interface DocsOptions {
   json?: boolean
   cwd?: string
   upstream?: boolean
+  html?: boolean
 }
 
 type Links = Record<string, string>
@@ -51,6 +55,7 @@ export async function docs(
   rawOptions: DocsOptions
 ): Promise<void> {
   const cwd = resolveCwd(rawOptions.cwd)
+  if (rawOptions.html) return printHtmlSnippets(components, rawOptions)
   if (rawOptions.upstream) {
     const args = [
       "docs",
@@ -117,6 +122,53 @@ export async function docs(
   }
 }
 
+const snippetIndexSchema = z.record(z.string(), z.array(z.string()))
+
+async function fetchText(url: string) {
+  const response = await fetch(url)
+  if (!response.ok)
+    throw new Error(`Couldn't fetch ${url} (HTTP ${response.status}).`)
+  return response.text()
+}
+
+/** Prints an item's docs examples as `@fabricator-ui/html` markup. */
+async function printHtmlSnippets(components: string[], options: DocsOptions) {
+  const base = getHtmlBaseUrl(pkg.version)
+  const index = snippetIndexSchema.parse(
+    JSON.parse(await fetchText(`${base}/snippets/index.json`))
+  )
+  const results = await Promise.all(
+    components.map(async (component) => {
+      const item = itemNameOf(component)
+      const names = index[item] ?? []
+      const snippets = await Promise.all(
+        names.map(async (name) => ({
+          name,
+          html: await fetchText(`${base}/snippets/${name}.html`),
+        }))
+      )
+      return { component: item, snippets }
+    })
+  )
+  if (options.json) {
+    console.log(JSON.stringify({ results }, null, 2))
+    return
+  }
+  for (const { component, snippets } of results) {
+    if (snippets.length === 0) {
+      logger.warn(
+        `No HTML examples for ${highlight.info(component)}. Its tags are still in the wireframe reference.`
+      )
+      continue
+    }
+    for (const { name, html } of snippets) {
+      logger.log(highlight.info(name))
+      logger.log(html.trimEnd())
+      logger.break()
+    }
+  }
+}
+
 export function createDocsCommand(): Command {
   return new Command("docs")
     .description(
@@ -133,6 +185,10 @@ export function createDocsCommand(): Command {
       "the working directory (default: current directory)"
     )
     .option("--upstream", "show the upstream shadcn/ui docs instead")
+    .option(
+      "--html",
+      "print the docs examples as HTML for wireframes (@fabricator-ui/html)"
+    )
     .action(async (components: string[], options: DocsOptions) => {
       try {
         await docs(components, options)

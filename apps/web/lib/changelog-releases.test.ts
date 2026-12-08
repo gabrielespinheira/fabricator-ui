@@ -10,8 +10,9 @@ const PLATFORMS = ["base", "radix", "aria", "native"]
 function hasDocsPage(entry: string) {
   if (entry.startsWith("/docs/")) {
     const file = entry.slice("/docs/".length)
-    return [`${file}.mdx`, `${file}/index.mdx`].some((candidate) =>
-      fs.existsSync(path.join(DOCS_DIRECTORY, candidate))
+    // `(root)` is a route group: its pages sit at /docs/<name>.
+    return [`${file}.mdx`, `${file}/index.mdx`, `(root)/${file}.mdx`].some(
+      (candidate) => fs.existsSync(path.join(DOCS_DIRECTORY, candidate))
     )
   }
   return PLATFORMS.some((platform) =>
