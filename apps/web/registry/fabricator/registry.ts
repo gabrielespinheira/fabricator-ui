@@ -648,6 +648,27 @@ export const fabricatorItems = [
     },
   },
   {
+    name: "toolbar",
+    type: "registry:ui",
+    title: "Toolbar",
+    description:
+      "A row or column of commands, icon-only or with labels, in groups split by hairlines: raised, ghost or inverted, with toggle groups, links and a field. One Tab stop and arrow keys between items.",
+    registryDependencies: ["fluid-hover"],
+    files: [
+      { path: "ui/toolbar.tsx", type: "registry:ui" },
+      { path: "lib/toolbar-model.ts", type: "registry:lib" },
+    ],
+    categories: ["forms"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/toolbar",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/toolbar#examples",
+      },
+    },
+  },
+  {
     name: "data-table",
     type: "registry:ui",
     title: "Data Table",

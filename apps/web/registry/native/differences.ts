@@ -296,6 +296,10 @@ export const NATIVE_DIFFERENCES: Record<
   },
   toggle: SAME,
   "toggle-group": SAME,
+  toolbar: {
+    tier: "touch",
+    note: "Items are pressed rather than reached with the arrow keys: the website's one Tab stop with arrow keys between items has no touch equivalent, so VoiceOver and TalkBack move through each item in turn and read the toolbar's name. A toggle group lights its highlight under the finger and follows a drag along it. `ToolbarLink` opens its `href` with the system's handler. `ToolbarInput` takes `onChangeText`, as `TextInput` does.",
+  },
   tooltip: {
     tier: "touch",
     note: "A long press shows it, and screen readers read it as the trigger's hint. One shows at a time, so it never travels from one trigger to the next as the website's does.",

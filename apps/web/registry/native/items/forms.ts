@@ -407,6 +407,32 @@ export const formItems: Registry["items"] = [
     meta: docs("toggle-group"),
   },
   {
+    name: "toolbar",
+    type: "registry:ui",
+    title: "Toolbar",
+    description:
+      "A row or column of commands, icon-only or with labels, in groups split by hairlines: raised, ghost or inverted, with toggle groups, links and a field.",
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "@rn-primitives/hooks",
+      "class-variance-authority",
+      "cn",
+      "react-native-reanimated",
+    ],
+    registryDependencies: [
+      "@fabricator/density",
+      "@fabricator/feedback",
+      "@fabricator/fluid-hover",
+      "@fabricator/motion",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/toolbar.tsx", type: "registry:ui" },
+      { path: "lib/toolbar-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("toolbar"),
+  },
+  {
     name: "collapsible",
     type: "registry:ui",
     title: "Collapsible",

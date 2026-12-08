@@ -539,6 +539,12 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/toggle-demo"),
   },
   {
+    slug: "toolbar",
+    title: "Toolbar",
+    height: "sm",
+    load: () => import("@/examples/__styles__/base-fabricator/toolbar-demo"),
+  },
+  {
     slug: "treemap",
     title: "Treemap",
     height: "lg",

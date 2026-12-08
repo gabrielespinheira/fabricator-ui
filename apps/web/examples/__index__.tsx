@@ -3057,6 +3057,42 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "toggle-text",
       filePath: "examples/base/toggle-text.tsx",
     },
+    "toolbar-demo": {
+      name: "toolbar-demo",
+      filePath: "examples/base/toolbar-demo.tsx",
+    },
+    "toolbar-disabled": {
+      name: "toolbar-disabled",
+      filePath: "examples/base/toolbar-disabled.tsx",
+    },
+    "toolbar-find": {
+      name: "toolbar-find",
+      filePath: "examples/base/toolbar-find.tsx",
+    },
+    "toolbar-labels": {
+      name: "toolbar-labels",
+      filePath: "examples/base/toolbar-labels.tsx",
+    },
+    "toolbar-menu": {
+      name: "toolbar-menu",
+      filePath: "examples/base/toolbar-menu.tsx",
+    },
+    "toolbar-sizes": {
+      name: "toolbar-sizes",
+      filePath: "examples/base/toolbar-sizes.tsx",
+    },
+    "toolbar-toggle-groups": {
+      name: "toolbar-toggle-groups",
+      filePath: "examples/base/toolbar-toggle-groups.tsx",
+    },
+    "toolbar-variants": {
+      name: "toolbar-variants",
+      filePath: "examples/base/toolbar-variants.tsx",
+    },
+    "toolbar-vertical": {
+      name: "toolbar-vertical",
+      filePath: "examples/base/toolbar-vertical.tsx",
+    },
     "tooltip-demo": {
       name: "tooltip-demo",
       filePath: "examples/base/tooltip-demo.tsx",
@@ -6134,6 +6170,42 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "toggle-text": {
       name: "toggle-text",
       filePath: "examples/aria/toggle-text.tsx",
+    },
+    "toolbar-demo": {
+      name: "toolbar-demo",
+      filePath: "examples/aria/toolbar-demo.tsx",
+    },
+    "toolbar-disabled": {
+      name: "toolbar-disabled",
+      filePath: "examples/aria/toolbar-disabled.tsx",
+    },
+    "toolbar-find": {
+      name: "toolbar-find",
+      filePath: "examples/aria/toolbar-find.tsx",
+    },
+    "toolbar-labels": {
+      name: "toolbar-labels",
+      filePath: "examples/aria/toolbar-labels.tsx",
+    },
+    "toolbar-menu": {
+      name: "toolbar-menu",
+      filePath: "examples/aria/toolbar-menu.tsx",
+    },
+    "toolbar-sizes": {
+      name: "toolbar-sizes",
+      filePath: "examples/aria/toolbar-sizes.tsx",
+    },
+    "toolbar-toggle-groups": {
+      name: "toolbar-toggle-groups",
+      filePath: "examples/aria/toolbar-toggle-groups.tsx",
+    },
+    "toolbar-variants": {
+      name: "toolbar-variants",
+      filePath: "examples/aria/toolbar-variants.tsx",
+    },
+    "toolbar-vertical": {
+      name: "toolbar-vertical",
+      filePath: "examples/aria/toolbar-vertical.tsx",
     },
     "tooltip-demo": {
       name: "tooltip-demo",
@@ -9217,6 +9289,42 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "toggle-text",
       filePath: "examples/radix/toggle-text.tsx",
     },
+    "toolbar-demo": {
+      name: "toolbar-demo",
+      filePath: "examples/radix/toolbar-demo.tsx",
+    },
+    "toolbar-disabled": {
+      name: "toolbar-disabled",
+      filePath: "examples/radix/toolbar-disabled.tsx",
+    },
+    "toolbar-find": {
+      name: "toolbar-find",
+      filePath: "examples/radix/toolbar-find.tsx",
+    },
+    "toolbar-labels": {
+      name: "toolbar-labels",
+      filePath: "examples/radix/toolbar-labels.tsx",
+    },
+    "toolbar-menu": {
+      name: "toolbar-menu",
+      filePath: "examples/radix/toolbar-menu.tsx",
+    },
+    "toolbar-sizes": {
+      name: "toolbar-sizes",
+      filePath: "examples/radix/toolbar-sizes.tsx",
+    },
+    "toolbar-toggle-groups": {
+      name: "toolbar-toggle-groups",
+      filePath: "examples/radix/toolbar-toggle-groups.tsx",
+    },
+    "toolbar-variants": {
+      name: "toolbar-variants",
+      filePath: "examples/radix/toolbar-variants.tsx",
+    },
+    "toolbar-vertical": {
+      name: "toolbar-vertical",
+      filePath: "examples/radix/toolbar-vertical.tsx",
+    },
     "tooltip-demo": {
       name: "tooltip-demo",
       filePath: "examples/radix/tooltip-demo.tsx",
@@ -12232,6 +12340,42 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "toggle-text",
       filePath: "examples/__styles__/base-fabricator/toggle-text.tsx",
     },
+    "toolbar-demo": {
+      name: "toolbar-demo",
+      filePath: "examples/__styles__/base-fabricator/toolbar-demo.tsx",
+    },
+    "toolbar-disabled": {
+      name: "toolbar-disabled",
+      filePath: "examples/__styles__/base-fabricator/toolbar-disabled.tsx",
+    },
+    "toolbar-find": {
+      name: "toolbar-find",
+      filePath: "examples/__styles__/base-fabricator/toolbar-find.tsx",
+    },
+    "toolbar-labels": {
+      name: "toolbar-labels",
+      filePath: "examples/__styles__/base-fabricator/toolbar-labels.tsx",
+    },
+    "toolbar-menu": {
+      name: "toolbar-menu",
+      filePath: "examples/__styles__/base-fabricator/toolbar-menu.tsx",
+    },
+    "toolbar-sizes": {
+      name: "toolbar-sizes",
+      filePath: "examples/__styles__/base-fabricator/toolbar-sizes.tsx",
+    },
+    "toolbar-toggle-groups": {
+      name: "toolbar-toggle-groups",
+      filePath: "examples/__styles__/base-fabricator/toolbar-toggle-groups.tsx",
+    },
+    "toolbar-variants": {
+      name: "toolbar-variants",
+      filePath: "examples/__styles__/base-fabricator/toolbar-variants.tsx",
+    },
+    "toolbar-vertical": {
+      name: "toolbar-vertical",
+      filePath: "examples/__styles__/base-fabricator/toolbar-vertical.tsx",
+    },
     "tooltip-demo": {
       name: "tooltip-demo",
       filePath: "examples/__styles__/base-fabricator/tooltip-demo.tsx",
@@ -15128,6 +15272,42 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "toggle-text": {
       name: "toggle-text",
       filePath: "examples/__styles__/aria-fabricator/toggle-text.tsx",
+    },
+    "toolbar-demo": {
+      name: "toolbar-demo",
+      filePath: "examples/__styles__/aria-fabricator/toolbar-demo.tsx",
+    },
+    "toolbar-disabled": {
+      name: "toolbar-disabled",
+      filePath: "examples/__styles__/aria-fabricator/toolbar-disabled.tsx",
+    },
+    "toolbar-find": {
+      name: "toolbar-find",
+      filePath: "examples/__styles__/aria-fabricator/toolbar-find.tsx",
+    },
+    "toolbar-labels": {
+      name: "toolbar-labels",
+      filePath: "examples/__styles__/aria-fabricator/toolbar-labels.tsx",
+    },
+    "toolbar-menu": {
+      name: "toolbar-menu",
+      filePath: "examples/__styles__/aria-fabricator/toolbar-menu.tsx",
+    },
+    "toolbar-sizes": {
+      name: "toolbar-sizes",
+      filePath: "examples/__styles__/aria-fabricator/toolbar-sizes.tsx",
+    },
+    "toolbar-toggle-groups": {
+      name: "toolbar-toggle-groups",
+      filePath: "examples/__styles__/aria-fabricator/toolbar-toggle-groups.tsx",
+    },
+    "toolbar-variants": {
+      name: "toolbar-variants",
+      filePath: "examples/__styles__/aria-fabricator/toolbar-variants.tsx",
+    },
+    "toolbar-vertical": {
+      name: "toolbar-vertical",
+      filePath: "examples/__styles__/aria-fabricator/toolbar-vertical.tsx",
     },
     "tooltip-demo": {
       name: "tooltip-demo",
@@ -18058,6 +18238,43 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "toggle-text": {
       name: "toggle-text",
       filePath: "examples/__styles__/radix-fabricator/toggle-text.tsx",
+    },
+    "toolbar-demo": {
+      name: "toolbar-demo",
+      filePath: "examples/__styles__/radix-fabricator/toolbar-demo.tsx",
+    },
+    "toolbar-disabled": {
+      name: "toolbar-disabled",
+      filePath: "examples/__styles__/radix-fabricator/toolbar-disabled.tsx",
+    },
+    "toolbar-find": {
+      name: "toolbar-find",
+      filePath: "examples/__styles__/radix-fabricator/toolbar-find.tsx",
+    },
+    "toolbar-labels": {
+      name: "toolbar-labels",
+      filePath: "examples/__styles__/radix-fabricator/toolbar-labels.tsx",
+    },
+    "toolbar-menu": {
+      name: "toolbar-menu",
+      filePath: "examples/__styles__/radix-fabricator/toolbar-menu.tsx",
+    },
+    "toolbar-sizes": {
+      name: "toolbar-sizes",
+      filePath: "examples/__styles__/radix-fabricator/toolbar-sizes.tsx",
+    },
+    "toolbar-toggle-groups": {
+      name: "toolbar-toggle-groups",
+      filePath:
+        "examples/__styles__/radix-fabricator/toolbar-toggle-groups.tsx",
+    },
+    "toolbar-variants": {
+      name: "toolbar-variants",
+      filePath: "examples/__styles__/radix-fabricator/toolbar-variants.tsx",
+    },
+    "toolbar-vertical": {
+      name: "toolbar-vertical",
+      filePath: "examples/__styles__/radix-fabricator/toolbar-vertical.tsx",
     },
     "tooltip-demo": {
       name: "tooltip-demo",

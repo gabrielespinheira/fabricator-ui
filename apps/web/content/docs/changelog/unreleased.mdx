@@ -1,6 +1,8 @@
 ---
 title: Unreleased
 description: The agent skill and the design guide catch layout shift.
+new:
+  - toolbar
 updated:
   - /docs/icons
   - app-shell
@@ -300,6 +302,8 @@ newIcons:
 Changes merged since the last release.
 
 ## Components
+
+**Toolbar.** A new component holds the commands for what's in front of the reader: formatting over a document, zoom over a canvas, find in a page, a selection's actions. Items are icon-only or icon and label, in groups split by hairlines, along a row or down a column. It floats as a raised surface, sits flat on a card or a header with `variant="ghost"`, or takes the tooltip's fill with `variant="inverted"`. `ToolbarToggleGroup` presses one item or several, gliding one hover highlight between them; `ToolbarInput` adds a field for find or a short message, and a menu trigger renders a `ToolbarButton`. It's one Tab stop with arrow keys between its items, follows the region's density, and `size` pins it compact or spacious. On Base UI, Radix and React Aria, and React Native. [Toolbar](/docs/components/base/toolbar).
 
 **Component icons follow their slots.** Input-group actions keep a full-size glyph at compact density. Badges and selection marks use the smaller step with its own stroke. Tab close icons keep the same weight inside and outside the shell, and alert icons line up with the first line. Button, toggle and field insets follow the direction of the text.
 

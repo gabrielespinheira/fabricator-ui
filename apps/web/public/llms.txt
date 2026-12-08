@@ -134,6 +134,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Color Picker](https://fabricator.sharphaw.com/docs/components/base/color-picker.md): A color picker with a saturation area, hue and alpha sliders, HEX, RGB, HSL and OKLCH fields, swatches and the eyedropper.
 - [Button Group](https://fabricator.sharphaw.com/docs/components/base/button-group.md): A container that groups related buttons together with consistent styling.
 - [Toggle Group](https://fabricator.sharphaw.com/docs/components/base/toggle-group.md): A set of two-state buttons that can be toggled on or off.
+- [Toolbar](https://fabricator.sharphaw.com/docs/components/base/toolbar.md): A row or column of commands, icon-only or with labels, in groups split by hairlines.
 - [Calendar](https://fabricator.sharphaw.com/docs/components/base/calendar.md): A calendar component that allows users to select a date or a range of dates.
 - [Date Picker](https://fabricator.sharphaw.com/docs/components/base/date-picker.md): A date field that opens a calendar, with an optional time wheel, a month or year granularity, and Calendar compositions for ranges and presets.
 - [Multi Select](https://fabricator.sharphaw.com/docs/components/base/multi-select.md): Pick several options from a searchable list, shown as chips in the field.

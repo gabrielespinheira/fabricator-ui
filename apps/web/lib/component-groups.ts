@@ -63,6 +63,7 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "color-picker": "Forms",
   "button-group": "Forms",
   "toggle-group": "Forms",
+  toolbar: "Forms",
   calendar: "Forms",
   "date-picker": "Forms",
   "multi-select": "Forms",

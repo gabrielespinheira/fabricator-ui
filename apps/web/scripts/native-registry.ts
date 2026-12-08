@@ -56,6 +56,7 @@ const SHARED_LIB_FILES = [
   "preview-rail-model",
   "rating-model",
   "folder-model",
+  "toolbar-model",
   "device-model",
   "radio-glide-model",
   "accordion-model",

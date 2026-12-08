@@ -303,6 +303,10 @@
       "@/registry/bases/*/ui/time-input": [
         "./registry/fabricator/*/ui/time-input"
       ],
+      "@/registry/bases/*/ui/toolbar": ["./registry/fabricator/*/ui/toolbar"],
+      "@/registry/bases/*/lib/toolbar-model": [
+        "./registry/fabricator/shared/lib/toolbar-model"
+      ],
       "@/registry/bases/*/ui/number-field": [
         "./registry/fabricator/*/ui/number-field"
       ],

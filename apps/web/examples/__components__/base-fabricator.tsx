@@ -6886,6 +6886,96 @@ export const Components: Record<string, any> = {
       ) || "toggle-text"
     return { default: mod.default || mod[exportName] }
   }),
+  "toolbar-demo": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/toolbar-demo"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "toolbar-disabled": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/toolbar-disabled"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-disabled"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "toolbar-find": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/toolbar-find"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-find"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "toolbar-labels": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/toolbar-labels"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-labels"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "toolbar-menu": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/toolbar-menu"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-menu"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "toolbar-sizes": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/toolbar-sizes"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-sizes"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "toolbar-toggle-groups": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/toolbar-toggle-groups"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-toggle-groups"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "toolbar-variants": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/toolbar-variants"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-variants"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "toolbar-vertical": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/toolbar-vertical"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-vertical"
+    return { default: mod.default || mod[exportName] }
+  }),
   "tooltip-demo": React.lazy(async () => {
     const mod = await import(
       "@/examples/__styles__/base-fabricator/tooltip-demo"
