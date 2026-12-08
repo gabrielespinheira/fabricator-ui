@@ -8,6 +8,7 @@ import {
   ICON_LIBRARIES,
   MOTION_SPEEDS,
   resolveStoredIconLibrary,
+  resolveStoredRadius,
   ROLE_PRESETS,
   SITE_SETTINGS_SCRIPT,
   SITE_SETTINGS_STORAGE_KEY,
@@ -27,6 +28,16 @@ function fakeStorage(stored: unknown) {
     getItem: (key: string) =>
       key === SITE_SETTINGS_STORAGE_KEY ? JSON.stringify(stored) : null,
   }
+}
+
+/** Runs the before-paint script and returns the shape it set on <html>. */
+function runBeforePaintShape(stored: unknown) {
+  const dataset: Record<string, string> = {}
+  runInNewContext(SITE_SETTINGS_SCRIPT, {
+    localStorage: fakeStorage(stored),
+    document: { documentElement: { dataset, style: { setProperty() {} } } },
+  })
+  return dataset.radius
 }
 
 /** Runs the before-paint script and returns the properties it set on <html>. */
@@ -152,7 +163,7 @@ describe("density setting", () => {
         localStorage: fakeStorage({ density }),
         document: { documentElement: { dataset, style: { setProperty() {} } } },
       })
-      expect(dataset).toEqual({})
+      expect(dataset).not.toHaveProperty("density")
     }
   })
 
@@ -194,5 +205,34 @@ describe("icon pack", () => {
     expect(resolveStoredIconLibrary({ iconLibrary: "tabler" })).toBe("tabler")
     expect(resolveStoredIconLibrary({ iconLibrary: "nope" })).toBe("fabricator")
     expect(resolveStoredIconLibrary({})).toBe("fabricator")
+  })
+})
+
+describe("shape", () => {
+  it("defaults to Squircle", () => {
+    expect(DEFAULT_SITE_SETTINGS.radius).toBe("squircle")
+    expect(resolveStoredRadius({})).toBe("squircle")
+  })
+
+  it("moves a stored Rounded to Squircle: it was the old default", () => {
+    expect(resolveStoredRadius({ radius: "rounded" })).toBe("squircle")
+  })
+
+  it("keeps a Rounded chosen since then, and any other choice", () => {
+    expect(resolveStoredRadius({ radius: "rounded", shapeVersion: 2 })).toBe(
+      "rounded"
+    )
+    expect(resolveStoredRadius({ radius: "pill" })).toBe("pill")
+    expect(resolveStoredRadius({ radius: "star" })).toBe("squircle")
+  })
+
+  it("sets the same shape before paint", () => {
+    expect(runBeforePaintShape({})).toBe("squircle")
+    expect(runBeforePaintShape({ radius: "rounded" })).toBe("squircle")
+    expect(
+      runBeforePaintShape({ radius: "rounded", shapeVersion: 2 })
+    ).toBeUndefined()
+    expect(runBeforePaintShape({ radius: "pill" })).toBe("pill")
+    expect(runBeforePaintShape({ radius: "star" })).toBe("squircle")
   })
 })

@@ -27,6 +27,8 @@ export const explorerParsers = {
   tabs: parseAsStringLiteral(TAB_PLACEMENTS).withDefault(
     EXPLORER_DEFAULTS.tabs
   ),
+  panel: parseAsBoolean.withDefault(EXPLORER_DEFAULTS.panel),
+  status: parseAsBoolean.withDefault(EXPLORER_DEFAULTS.status),
   bottomNav: parseAsBoolean.withDefault(EXPLORER_DEFAULTS.bottomNav),
 }
 

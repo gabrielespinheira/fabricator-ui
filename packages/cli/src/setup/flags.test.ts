@@ -77,6 +77,8 @@ const CREATE_SETUPS: Partial<ProjectSetup>[] = [
   { tooling: "biome" },
   { runner: "vite-plus", tooling: "biome" },
   { tooling: "vite-plus", web: false, mobile: true },
+  { tooling: "eslint-prettier", runner: "turborepo" },
+  { tooling: "eslint-prettier", web: false, mobile: true },
 ]
 
 describe("the command the site writes", () => {

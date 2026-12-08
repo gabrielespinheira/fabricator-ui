@@ -101,13 +101,16 @@ describe("getNativeTheme at the default look", () => {
     }
   })
 
-  it("takes the radius scale", () => {
+  it("takes the radius scale, Squircle's by default", () => {
     expect(getNativeTheme("light", DEFAULT_LOOK).radius).toMatchObject({
-      sm: 4.8,
-      md: 6.4,
-      lg: 8,
-      xl: 11.2,
+      sm: 6,
+      md: 8,
+      lg: 10,
+      xl: 14,
     })
+    expect(
+      getNativeTheme("light", { ...DEFAULT_LOOK, radius: "rounded" }).radius
+    ).toMatchObject({ sm: 4.8, md: 6.4, lg: 8, xl: 11.2 })
   })
 
   it("takes the default density", () => {

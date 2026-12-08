@@ -7,6 +7,7 @@ import {
 } from "@/registry/config"
 import { toFabricatorRegistryBase } from "@/registry/fabricator-init"
 import { FABRICATOR_PALETTE } from "@/registry/fabricator/foundations"
+import { SHAPE_ROOT_RADIUS } from "@/registry/fabricator/radius"
 
 import { GET } from "./route"
 
@@ -102,8 +103,12 @@ describe("GET /init", () => {
       },
     })
     expect(json.cssVars.light).toBeDefined()
-    // The default (fabricator) preset applies the Fabricator palette.
-    expect(json.cssVars.light.radius).toBe(FABRICATOR_PALETTE.light.radius)
+    // The default (fabricator) preset applies the Fabricator palette, and
+    // the default look's Squircle over it.
+    expect(json.cssVars.light.background).toBe(
+      FABRICATOR_PALETTE.light.background
+    )
+    expect(json.cssVars.light.radius).toBe(SHAPE_ROOT_RADIUS.squircle)
     expect(json.dependencies).toBeUndefined()
     expect(json.registryDependencies).toBeUndefined()
   })

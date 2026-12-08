@@ -2,7 +2,9 @@
 
 import {
   DEFAULT_PROJECT_SETUP,
+  hasRunnerChoice,
   hasTauriMobile,
+  hasToolingChoice,
   MONOREPO_FRAMEWORKS,
   normalizeProjectSetup,
   projectName,
@@ -95,12 +97,13 @@ function createArgs(setup: ProjectSetup) {
       : ["-t", setup.framework]),
     ...baseFlag(setup),
     ...appFlags(setup),
-    ...(setup.tooling === DEFAULT_PROJECT_SETUP.tooling
-      ? []
-      : ["--tooling", setup.tooling]),
-    ...(setup.runner === DEFAULT_PROJECT_SETUP.runner
-      ? []
-      : ["--runner", setup.runner]),
+    ...(hasToolingChoice(setup) &&
+    setup.tooling !== DEFAULT_PROJECT_SETUP.tooling
+      ? ["--tooling", setup.tooling]
+      : []),
+    ...(hasRunnerChoice(setup) && setup.runner !== DEFAULT_PROJECT_SETUP.runner
+      ? ["--runner", setup.runner]
+      : []),
     ...sharedFlags(setup),
     ...(setup.distribution === "package"
       ? []

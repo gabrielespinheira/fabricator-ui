@@ -3,7 +3,7 @@
 // The setup page (/create) writes them into the init URL, and /init turns
 // them into the payload's cssVars. Values are `<hue>_<chroma>` for colours
 // (no characters that need encoding, so the URL in a command stays readable),
-// `shape=squircle|pill`, `motion=<speed>`, `density=<compact|spacious>` and
+// `shape=rounded|pill`, `motion=<speed>`, `density=<compact|spacious>` and
 // `loader=blueprint`. Only values that differ from the defaults are written.
 
 import {
@@ -65,10 +65,15 @@ export type FabricatorLook = {
   loader: LoaderName
 }
 
+/**
+ * What a new project starts with. Squircle is the default shape, while the
+ * compiled styles stay Rounded (DEFAULT_RADIUS_SHAPE), so a look writes
+ * Squircle's vars unless it asks for `shape=rounded`.
+ */
 export const DEFAULT_LOOK: FabricatorLook = {
   surface: NEUTRAL_TINT,
   colors: ROLE_DEFAULTS,
-  radius: DEFAULT_RADIUS_SHAPE,
+  radius: "squircle",
   motion: DEFAULT_MOTION_SPEED,
   density: DEFAULT_DENSITY,
   loader: DEFAULT_LOADER,

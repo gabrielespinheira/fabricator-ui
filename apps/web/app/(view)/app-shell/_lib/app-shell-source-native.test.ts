@@ -68,7 +68,9 @@ describe("buildNativeAppShellSource", () => {
     expect(source({ mobileSidebar: "sheet" })).toContain(
       'mobileSidebar="sheet"'
     )
-    expect(source({ panelMobile: "swap" })).toContain('mobile="swap"')
+    expect(source({ panel: true, panelMobile: "swap" })).toContain(
+      'mobile="swap"'
+    )
     expect(source({ contentSize: "lg" })).toContain('size="lg"')
     expect(source({ switcher: "none" })).not.toContain("WorkspaceSwitcher")
     expect(source({ account: "none" })).not.toContain("UserMenu")

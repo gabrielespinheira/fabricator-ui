@@ -19,7 +19,7 @@ Use the `create` command to start a project or a monorepo. One command does the 
 npx fabricator-ui@latest create my-app
 ```
 
-On a terminal it asks for what your flags leave open. With `--yes`, or in CI, it uses the defaults instead: Next.js, Base UI, the App Shell and interface sounds.
+On a terminal it asks for what your flags leave open. With `--yes`, or in CI, it uses the defaults instead: Next.js, Base UI, Vite+, the Squircle shape, the App Shell without its right panel and status bar, and interface sounds.
 
 It starts a **monorepo** unless you say otherwise: a web app in `apps/web` and its components in `packages/ui`. `--mobile` adds a React Native app with Expo, and `--desktop` adds an Electron or Tauri window around the web app. `--no-monorepo` makes one app in one folder instead.
 
@@ -38,12 +38,12 @@ npx fabricator-ui@latest create my-app --mobile --no-web --yes
 npx fabricator-ui@latest create my-app --desktop electron --no-web --yes
 ```
 
-**Tooling.** A monorepo lints and formats with ESLint and Prettier, as the framework templates do; React Router and the mobile app get the ESLint config their templates leave out. `--tooling biome` or `--tooling vite-plus` replaces both with one tool, configured once at the root (`biome.json` or `vite.config.ts`), with `lint`, `format` and `check` scripts there.
+**Tooling.** A monorepo lints, formats and type-checks with Vite+, configured once at the root in `vite.config.ts`, with `lint`, `format` and `check` scripts there. `--tooling biome` uses Biome instead (`biome.json`), and `--tooling eslint-prettier` keeps the ESLint and Prettier the framework templates ship; React Router and the mobile app then get the ESLint config their templates leave out.
 
-Turborepo runs the monorepo's tasks, as in the templates. `--runner vite-plus` runs them with `vp run` instead, and drops `turbo.json`. A lone mobile app has no tasks to run across packages, so it gets neither.
+Vite+ also runs the monorepo's tasks, with `vp run`, so there is no `turbo.json`. `--runner turborepo` keeps Turborepo, as in the templates. A lone mobile app has no tasks to run across packages, so it gets neither.
 
 ```bash
-npx fabricator-ui@latest create my-app --tooling vite-plus --runner vite-plus --yes
+npx fabricator-ui@latest create my-app --tooling eslint-prettier --runner turborepo --yes
 ```
 
 **Options**
@@ -59,8 +59,8 @@ Options:
   --no-web                    no website: a mobile app alone stays in apps/mobile
   --mobile                    add apps/mobile: React Native with Expo
   --desktop <runtime>         add apps/desktop: electron or tauri
-  --tooling <toolchain>       linting and formatting: eslint-prettier, biome, vite-plus
-  --runner <runner>           what runs the monorepo's tasks: turborepo, vite-plus
+  --tooling <toolchain>       linting and formatting: eslint-prettier, biome, vite-plus (default: vite-plus)
+  --runner <runner>           what runs the monorepo's tasks: turborepo, vite-plus (default: vite-plus)
   --look <values>             your look, as key=value pairs: primary=260_0.2,shape=pill,loader=blueprint
   --shell [options]           the App Shell, with key=value options
   --no-shell                  skip the App Shell

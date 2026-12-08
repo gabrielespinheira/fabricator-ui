@@ -46,8 +46,10 @@ describe("planSetup", () => {
     expect(ids({ distribution: "package" })).toEqual([
       "scaffold-package-web",
       "configure-workspace",
+      "configure-tooling",
       "install",
       "write-project-docs",
+      "format-code",
       "first-commit",
     ])
   })
@@ -66,8 +68,10 @@ describe("planSetup", () => {
         "scaffold-package-web",
         "scaffold-desktop",
         "configure-workspace",
+        "configure-tooling",
         "install",
         "write-project-docs",
+        "format-code",
         "first-commit",
       ])
     }
@@ -134,6 +138,7 @@ describe("planSetup", () => {
       "setup-mobile",
       "mount",
       "write-project-docs",
+      "format-code",
       "first-commit",
     ])
   })
@@ -144,15 +149,23 @@ describe("planSetup", () => {
       "configure-monorepo",
       "add-web-items",
       "configure-workspace",
+      "configure-tooling",
       "install",
       "mount",
       "write-project-docs",
+      "format-code",
       "first-commit",
     ])
   })
 
-  it("keeps the template's ESLint and Prettier, and switches to another toolchain before installing", () => {
-    expect(ids({ project: "monorepo" })).not.toContain("configure-tooling")
+  it("keeps the template's ESLint and Prettier when asked, and switches to another toolchain before installing", () => {
+    expect(
+      ids({
+        project: "monorepo",
+        tooling: "eslint-prettier",
+        runner: "turborepo",
+      })
+    ).not.toContain("configure-tooling")
     expect(ids({ project: "monorepo", tooling: "biome" })).toEqual([
       "scaffold-web",
       "configure-monorepo",
@@ -172,16 +185,16 @@ describe("planSetup", () => {
 
   it("names the toolchain it sets up", () => {
     const step = (tooling: ProjectSetup["tooling"]) =>
-      planSetup(setup({ tooling })).find(
+      planSetup(setup({ tooling, runner: "turborepo" })).find(
         (item) => item.id === "configure-tooling"
       )?.title
     expect(step("biome")).toBe("Switch to Biome")
     expect(step("vite-plus")).toBe("Switch to Vite+")
     expect(ids({ tooling: "eslint-prettier" })).not.toContain("format-code")
     const runnerStep = (changes: Partial<ProjectSetup>) =>
-      planSetup(setup({ runner: "vite-plus", ...changes })).find(
-        (item) => item.id === "configure-tooling"
-      )
+      planSetup(
+        setup({ tooling: "eslint-prettier", runner: "vite-plus", ...changes })
+      ).find((item) => item.id === "configure-tooling")
     expect(runnerStep({})?.title).toBe("Switch to Vite+")
     expect(runnerStep({})?.detail).toContain("in place of Turborepo")
     expect(runnerStep({ tooling: "biome" })?.title).toBe(
@@ -202,6 +215,7 @@ describe("planSetup", () => {
       "setup-mobile",
       "mount",
       "write-project-docs",
+      "format-code",
       "first-commit",
     ])
   })

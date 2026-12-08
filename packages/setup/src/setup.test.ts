@@ -166,7 +166,7 @@ describe("the apps a setup chooses", () => {
         tooling: "biome",
         ...changes,
       }).tooling
-    expect(DEFAULT_PROJECT_SETUP.tooling).toBe("eslint-prettier")
+    expect(DEFAULT_PROJECT_SETUP.tooling).toBe("vite-plus")
     expect(tooling({})).toBe("biome")
     expect(tooling({ web: false, mobile: true })).toBe("biome")
     expect(tooling({ project: "new" })).toBe("eslint-prettier")
@@ -180,9 +180,13 @@ describe("the apps a setup chooses", () => {
         runner: "vite-plus",
         ...changes,
       }).runner
-    expect(DEFAULT_PROJECT_SETUP.runner).toBe("turborepo")
+    expect(DEFAULT_PROJECT_SETUP.runner).toBe("vite-plus")
     expect(runner({})).toBe("vite-plus")
     expect(runner({ web: false, desktop: "electron" })).toBe("vite-plus")
+    expect(
+      normalizeProjectSetup({ ...DEFAULT_PROJECT_SETUP, runner: "turborepo" })
+        .runner
+    ).toBe("turborepo")
     expect(runner({ web: false, mobile: true })).toBe("turborepo")
     expect(runner({ project: "existing" })).toBe("turborepo")
   })

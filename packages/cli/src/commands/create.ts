@@ -1,6 +1,7 @@
 import { intro, log } from "@clack/prompts"
 import {
   DEFAULT_PROJECT_NAME,
+  DEFAULT_PROJECT_SETUP,
   RUNNER_VALUES,
   TOOLING_VALUES,
 } from "@fabricator-ui/setup"
@@ -76,11 +77,11 @@ export function createCreateCommand(): Command {
     .option("--desktop <runtime>", "add apps/desktop: electron or tauri")
     .option(
       "--tooling <toolchain>",
-      `linting and formatting: ${TOOLING_VALUES.join(", ")} (default: eslint-prettier)`
+      `linting and formatting: ${TOOLING_VALUES.join(", ")} (default: ${DEFAULT_PROJECT_SETUP.tooling})`
     )
     .option(
       "--runner <runner>",
-      `what runs the monorepo's tasks: ${RUNNER_VALUES.join(", ")} (default: turborepo)`
+      `what runs the monorepo's tasks: ${RUNNER_VALUES.join(", ")} (default: ${DEFAULT_PROJECT_SETUP.runner})`
     )
   return addSetupOptions(command)
     .option("-y, --yes", "use the defaults for anything not given")

@@ -51,9 +51,9 @@ export const playgroundParsers = {
   actions: parseAsBoolean.withDefault(true),
   tabs: parseAsStringLiteral(TAB_PLACEMENTS).withDefault("none"),
   contentSize: parseAsStringLiteral(CONTENT_SIZES).withDefault("md"),
-  panel: parseAsBoolean.withDefault(true),
+  panel: parseAsBoolean.withDefault(false),
   panelMobile: parseAsStringLiteral(PANEL_MOBILE).withDefault("drawer"),
-  status: parseAsBoolean.withDefault(true),
+  status: parseAsBoolean.withDefault(false),
   bottomNav: parseAsBoolean.withDefault(false),
   // React Native only: its example's card sets it, and so does /create for a project with a React Native app.
   bottomNavStyle: parseAsStringLiteral(BOTTOM_NAV_STYLES).withDefault("glass"),

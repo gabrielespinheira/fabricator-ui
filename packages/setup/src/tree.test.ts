@@ -45,11 +45,7 @@ describe("getProjectTree", () => {
       "expo",
       "next",
     ])
-    expect(names(find(tree, "packages"))).toEqual([
-      "eslint-config",
-      "typescript-config",
-      "ui",
-    ])
+    expect(names(find(tree, "packages"))).toEqual(["typescript-config", "ui"])
   })
 
   it("leaves out the apps it doesn't have", () => {
@@ -61,12 +57,11 @@ describe("getProjectTree", () => {
     expect(names(tree)).toEqual([
       "apps",
       "packages",
-      ".prettierrc",
       "AGENTS.md",
       "DESIGN.md",
       "package.json",
       "README.md",
-      "turbo.json",
+      "vite.config.ts",
     ])
     expect(find(tree, "apps/web/package.json")?.id).toBe(
       "acme/apps/web/package.json"
@@ -105,8 +100,16 @@ describe("getProjectTree", () => {
 })
 
 describe("the tree's tooling", () => {
-  it("keeps the template's ESLint and Prettier by default", () => {
+  it("lints and formats with one root vite.config.ts by default", () => {
     const tree = getProjectTree(setup({ mobile: true }))
+    expect(find(tree, "vite.config.ts")).toBeDefined()
+    expect(find(tree, ".prettierrc")).toBeUndefined()
+  })
+
+  it("keeps the template's ESLint and Prettier when asked", () => {
+    const tree = getProjectTree(
+      setup({ tooling: "eslint-prettier", mobile: true })
+    )
     expect(find(tree, ".prettierrc")).toBeDefined()
     expect(find(tree, "apps/web/eslint.config.js")).toBeDefined()
     expect(find(tree, "apps/mobile/eslint.config.js")).toBeDefined()
@@ -123,11 +126,11 @@ describe("the tree's tooling", () => {
     )
   })
 
-  it("has no turbo.json when Vite+ runs the tasks", () => {
+  it("has no turbo.json when Vite+ runs the tasks, as it does by default", () => {
+    expect(find(getProjectTree(setup()), "turbo.json")).toBeUndefined()
     expect(
-      find(getProjectTree(setup({ runner: "vite-plus" })), "turbo.json")
-    ).toBeUndefined()
-    expect(find(getProjectTree(setup()), "turbo.json")).toBeDefined()
+      find(getProjectTree(setup({ runner: "turborepo" })), "turbo.json")
+    ).toBeDefined()
   })
 
   it("swaps them for a root vite.config.ts with Vite+", () => {
@@ -150,7 +153,7 @@ describe("the tree without a website", () => {
     expect(find(tree, "apps/mobile")?.mark).toBe("expo")
     expect(find(tree, "packages")).toBeUndefined()
     expect(find(tree, "turbo.json")).toBeUndefined()
-    expect(find(tree, ".prettierrc")).toBeDefined()
+    expect(find(tree, "vite.config.ts")).toBeDefined()
   })
 
   it("shows the Expo template as one Expo project", () => {

@@ -106,9 +106,13 @@ export const setupParsers = {
   ),
   desktop: parseAsStringLiteral(DESKTOP_RUNTIME_VALUES).withDefault("none"),
   /** What lints and formats a new monorepo. */
-  tooling: parseAsStringLiteral(TOOLING_VALUES).withDefault("eslint-prettier"),
+  tooling: parseAsStringLiteral(TOOLING_VALUES).withDefault(
+    DEFAULT_PROJECT_SETUP.tooling
+  ),
   /** What runs a monorepo's tasks. */
-  runner: parseAsStringLiteral(RUNNER_VALUES).withDefault("turborepo"),
+  runner: parseAsStringLiteral(RUNNER_VALUES).withDefault(
+    DEFAULT_PROJECT_SETUP.runner
+  ),
   base: parseAsStringLiteral(BASE_VALUES).withDefault("base"),
   /** Install the App Shell with the options in `shell`. */
   appShell: parseAsBoolean.withDefault(true),

@@ -15,6 +15,8 @@ export const EXPLORER_DEFAULTS = {
   breadcrumb: false,
   actions: false,
   tabs: "main",
+  panel: true,
+  status: true,
   bottomNav: true,
 } as const
 

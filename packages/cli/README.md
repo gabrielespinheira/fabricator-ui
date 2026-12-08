@@ -28,8 +28,8 @@ npx fabricator-ui@latest create my-app --yes
 # Web, mobile and desktop, one look, two assistants
 npx fabricator-ui@latest create my-app -t vite --mobile --desktop tauri --agents claude,codex --yes
 
-# Biome or Vite+ in place of ESLint and Prettier, Vite+ in place of Turborepo
-npx fabricator-ui@latest create my-app --tooling biome --runner vite-plus --yes
+# Vite+ by default; Biome or ESLint and Prettier, and Turborepo, on request
+npx fabricator-ui@latest create my-app --tooling biome --runner turborepo --yes
 
 # One app in one folder
 npx fabricator-ui@latest create my-app --no-monorepo --yes

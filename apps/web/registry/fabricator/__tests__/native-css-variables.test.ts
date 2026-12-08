@@ -153,7 +153,9 @@ describe("getNativeCssVariables", () => {
   })
 
   it("sets shadcn's radius scale, with Pill at 12", () => {
-    expect(getNativeCssVariables("light", DEFAULT_LOOK)).toMatchObject({
+    expect(
+      getNativeCssVariables("light", look({ radius: "rounded" }))
+    ).toMatchObject({
       "--radius": 8,
       "--radius-lg": 8,
       "--radius-sm": 4.8,
@@ -164,7 +166,9 @@ describe("getNativeCssVariables", () => {
   })
 
   it("sets the corner roles for the look's density", () => {
-    expect(getNativeCssVariables("light", DEFAULT_LOOK)).toMatchObject({
+    expect(
+      getNativeCssVariables("light", look({ radius: "rounded" }))
+    ).toMatchObject({
       "--radius-control": 8,
       "--radius-surface": 12,
       "--radius-nested": 8,
@@ -251,17 +255,17 @@ describe("toNativeStylesheet", () => {
     }
   })
 
-  it("draws corners with the look's curve", () => {
-    expect(css).toContain("--corner-curve: circular;")
+  it("draws corners with the look's curve, continuous for the default Squircle", () => {
+    expect(css).toContain("--corner-curve: continuous;")
     expect(css).toContain(
       "@utility corner-curve {\n  border-curve: var(--corner-curve);\n}"
     )
   })
 
   it("writes sizes in pixels and the radius scale per mode", () => {
-    expect(css).toContain("--radius-control: 8px;")
-    expect(css).toContain("--radius: 8px;")
-    expect(css).toContain("--radius-lg: 8px;")
+    expect(css).toContain("--radius-control: 9px;")
+    expect(css).toContain("--radius: 10px;")
+    expect(css).toContain("--radius-lg: 10px;")
     expect(css).toContain("--density-text-13: 13px;")
     expect(css).toContain("--motion-dialog: 250;")
   })

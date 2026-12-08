@@ -7,7 +7,6 @@ import {
   REACT_PACKAGE_STYLES,
 } from "./react-package"
 import {
-  DEFAULT_PROJECT_SETUP,
   EXPO_SDK,
   getAssistantLabel,
   getBaseLabel,
@@ -18,6 +17,8 @@ import {
   isWebFramework,
   normalizeProjectSetup,
   projectName,
+  TEMPLATE_RUNNER,
+  TEMPLATE_TOOLING,
   type Framework,
   type PackageManager,
   type ProjectSetup,
@@ -113,7 +114,7 @@ const WRITE_PROJECT_DOCS: PlanStep = {
 
 /** Biome and Vite+ format the entire scaffold after setup writes its files. */
 function formatSteps(setup: ProjectSetup): PlanStep[] {
-  if (setup.tooling === DEFAULT_PROJECT_SETUP.tooling) return []
+  if (setup.tooling === TEMPLATE_TOOLING) return []
   const tool = setup.tooling === "biome" ? "Biome" : "Vite+"
   return [
     {
@@ -131,7 +132,7 @@ const FIRST_COMMIT: PlanStep = {
 }
 
 function eslintAdditions(setup: ProjectSetup) {
-  if (setup.tooling !== DEFAULT_PROJECT_SETUP.tooling) return []
+  if (setup.tooling !== TEMPLATE_TOOLING) return []
   return [
     ...(hasWebApp(setup) ? [] : ["Prettier at the root"]),
     ...(hasWebApp(setup) && setup.framework === "react-router"
@@ -161,8 +162,8 @@ const SWITCHES = {
 /** The toolchain's step, when the template doesn't already have it. */
 function toolingSteps(setup: ProjectSetup): PlanStep[] {
   const switches = [
-    ...(setup.tooling === "eslint-prettier" ? [] : [SWITCHES[setup.tooling]]),
-    ...(setup.runner === "vite-plus" ? [SWITCHES.runner] : []),
+    ...(setup.tooling === TEMPLATE_TOOLING ? [] : [SWITCHES[setup.tooling]]),
+    ...(setup.runner === TEMPLATE_RUNNER ? [] : [SWITCHES.runner]),
   ]
   const additions = eslintAdditions(setup)
   if (switches.length === 0 && additions.length === 0) return []
