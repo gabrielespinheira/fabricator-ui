@@ -1598,6 +1598,22 @@ export const Components: Record<string, any> = {
       ) || "checkbox-table"
     return { default: mod.default || mod[exportName] }
   }),
+  "citation-demo": React.lazy(async () => {
+    const mod = await import("@/examples/aria/citation-demo")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "citation-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "citation-states": React.lazy(async () => {
+    const mod = await import("@/examples/aria/citation-states")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "citation-states"
+    return { default: mod.default || mod[exportName] }
+  }),
   "collapsible-basic": React.lazy(async () => {
     const mod = await import("@/examples/aria/collapsible-basic")
     const exportName =
@@ -1948,6 +1964,30 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "context-menu-submenus"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "context-window-demo": React.lazy(async () => {
+    const mod = await import("@/examples/aria/context-window-demo")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "context-window-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "context-window-meter": React.lazy(async () => {
+    const mod = await import("@/examples/aria/context-window-meter")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "context-window-meter"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "context-window-states": React.lazy(async () => {
+    const mod = await import("@/examples/aria/context-window-states")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "context-window-states"
     return { default: mod.default || mod[exportName] }
   }),
   "data-picker-with-dropdowns": React.lazy(async () => {
@@ -3772,6 +3812,22 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "marker-variants"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "message-actions-demo": React.lazy(async () => {
+    const mod = await import("@/examples/aria/message-actions-demo")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "message-actions-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "message-actions-states": React.lazy(async () => {
+    const mod = await import("@/examples/aria/message-actions-states")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "message-actions-states"
     return { default: mod.default || mod[exportName] }
   }),
   "message-actions": React.lazy(async () => {

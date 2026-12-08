@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflow Step · Chat expansion wireframes</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .node { position: relative; width: 236px; font-size: 12px; }
+  .node .t { font-size: 13px; font-weight: 550; }
+  .node .sub { font: 11px/1.3 var(--font-mono); color: var(--muted-foreground); }
+  .node .ms { margin-left: auto; font-size: 11px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; align-self: start; }
+  .branch { position: relative; display: flex; justify-content: space-between; padding: 5px 8px; border-radius: 6px; font-size: 12px; color: var(--muted-foreground); }
+  .branch.taken { background: var(--muted); color: var(--foreground); font-weight: 500; }
+  html.dark .branch.taken { background: oklch(1 0 0 / 0.06); }
+  .branch .port { right: -15px; top: 50%; margin-top: -5px; }
+  .node.running { box-shadow: var(--shadow-3), 0 0 0 1.5px var(--foreground); }
+  .node.failed { box-shadow: var(--shadow-3), 0 0 0 1.5px var(--destructive); }
+  .big .node { width: 300px; font-size: 13px; padding: 14px; gap: 10px; }
+  .row-nodes { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .kind { display: grid; gap: 8px; }
+</style>
+</head>
+<body data-page="workflow-step">
+<main class="wf-page">
+  <header class="wf-head">
+    <span class="caption">Chat · 15 of 17</span>
+    <h1>Workflow Step</h1>
+    <p class="lead">One step of an agent workflow: a model call, a tool, a condition or a hand-off to a person, with ports for its lines, named branches and what its last run did.</p>
+    <div class="wf-meta">
+      <span class="wf-tag upgrade">Upgrade · <code>canvas-node</code> gains <code>CanvasNodeBranches</code> and <code>CanvasNodeOutput</code>; preset <code>WorkflowStepNode</code></span>
+      <span class="wf-tag">Reuses CanvasNode, CanvasHandle, CanvasNodeStatus, Badge</span>
+      <a class="caption" href="https://www.aisdkagents.com/ai-components/workflow-step">Reference: AI SDK Agents Workflow step</a>
+    </div>
+  </header>
+
+  <section class="wf-hero">
+    <div class="wf-stage center big">
+      <div class="wf-label" style="justify-self:start"><b>Anatomy</b> a condition that ran</div>
+      <div class="node pinned"><span class="pin">1</span>
+        <span class="port on pinned" style="left:-5px; top:23px"></span>
+        <div class="hstack pinned"><span class="pin">2</span><span class="node-icon"><i class="ic ic-sm" data-i="split"></i></span><div class="grow"><div class="t">Small refund?</div><div class="sub">refund.amount &lt; 100</div></div><span class="ms">3ms</span></div>
+        <div class="pinned" style="display:grid; gap:2px"><span class="pin">3</span><div class="branch taken">Under $100<span class="port on"></span></div><div class="branch">$100 or more<span class="port"></span></div></div>
+        <div class="out pinned"><span class="pin">4</span><span>amount is $42</span></div>
+      </div>
+    </div>
+    <aside class="wf-parts">
+      <h3>Parts</h3>
+      <ol>
+        <li><code>CanvasNode</code> as today: surface, selection ring, run status ring. Works inside Canvas, and standalone (a read-only step in a chat reply) with its handles hidden.</li>
+        <li><code>CanvasNodeHeader</code>: kind icon (or the provider's brand mark), title, the model or function in mono, duration from the last run.</li>
+        <li>New <code>CanvasNodeBranches</code> / <code>CanvasNodeBranch</code>: a row per branch with its own source handle on the right edge. The taken branch fills; the rest stay grey.</li>
+        <li>New <code>CanvasNodeOutput</code>: the last run's result in a muted well, with a secondary value at the end (tokens, rows, cost).</li>
+      </ol>
+      <h3>Preset</h3>
+      <ul>
+        <li><code>WorkflowStepNode</code>: a ready node type reading <code>data: { kind, title, detail, branches?, run? }</code>. <code>kind</code>: <code>trigger</code>, <code>model</code>, <code>tool</code>, <code>condition</code>, <code>handoff</code>.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="wf-section">
+    <h2>Kinds</h2>
+    <div class="wf-stage plain">
+      <div class="row-nodes">
+        <div class="kind"><span class="caption">Trigger</span><div class="node"><span class="port on" style="right:-5px; top:23px"></span><div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="zap"></i></span><div class="grow"><div class="t">New support ticket</div><div class="sub">zendesk.ticket.created</div></div></div></div></div>
+        <div class="kind"><span class="caption">Model</span><div class="node"><span class="port on" style="left:-5px; top:23px"></span><span class="port on" style="right:-5px; top:23px"></span><div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="b-claude"></i></span><div class="grow"><div class="t">Classify request</div><div class="sub">claude-opus-5-5</div></div><span class="ms">1.1s</span></div><div class="out"><span>intent: refund</span><span class="muted tabular">1.2K tokens</span></div></div></div>
+        <div class="kind"><span class="caption">Tool</span><div class="node"><span class="port on" style="left:-5px; top:23px"></span><span class="port on" style="right:-5px; top:23px"></span><div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="b-stripe"></i></span><div class="grow"><div class="t">Issue refund</div><div class="sub">refunds.create</div></div><span class="ms">640ms</span></div><div class="out"><span>Refunded $42.00</span></div></div></div>
+        <div class="kind"><span class="caption">Hand-off</span><div class="node"><span class="port on" style="left:-5px; top:23px"></span><div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="hand"></i></span><div class="grow"><div class="t">Hand to a person</div><div class="sub">Billing on-call</div></div></div><div class="hstack"><span class="avatar sm">PM</span><span class="caption">Priya Mehta is on call</span></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wf-section">
+    <h2>Run states</h2>
+    <div class="wf-stage plain">
+      <div class="row-nodes">
+        <div class="kind"><span class="caption">Idle, never run</span><div class="node"><div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="b-stripe"></i></span><div class="grow"><div class="t">Issue refund</div><div class="sub">refunds.create</div></div></div></div></div>
+        <div class="kind"><span class="caption">Running</span><div class="node running"><div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="b-claude"></i></span><div class="grow"><div class="t">Classify request</div><div class="sub">claude-opus-5-5</div></div><i class="ic ic-sm spin muted" data-i="loader"></i></div><div class="out"><span class="shimmer">Reading the ticket</span></div></div></div>
+        <div class="kind"><span class="caption">Failed</span><div class="node failed"><div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="b-stripe"></i></span><div class="grow"><div class="t">Issue refund</div><div class="sub">refunds.create</div></div><i class="ic ic-sm c-destructive" data-i="circle-x"></i></div><div class="out c-destructive"><span>card_declined</span></div></div></div>
+        <div class="kind"><span class="caption">Skipped</span><div class="node skipped"><div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="hand"></i></span><div class="grow"><div class="t">Hand to a person</div><div class="sub">Billing on-call</div></div><span class="ms">Skipped</span></div></div></div>
+        <div class="kind"><span class="caption">Waiting on approval</span><div class="node"><div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="shield"></i></span><div class="grow"><div class="t">Issue refund</div><div class="sub">refunds.create</div></div><span class="badge warning">Approval</span></div><div class="out"><span>$420.00 needs a person</span></div></div></div>
+        <div class="kind"><span class="caption">Long title, no run</span><div class="node"><div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="database"></i></span><div class="grow"><div class="t truncate">Look up the customer's last three orders</div><div class="sub truncate">orders.listByCustomerWithItems</div></div></div></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/icons.js"></script>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

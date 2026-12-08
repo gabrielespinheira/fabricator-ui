@@ -195,6 +195,9 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Donut Chart](https://fabricator.sharphaw.com/docs/components/base/donut-chart.md): Parts of one whole as a ring, with the total in the centre and a list of values beside it.
 - [Radial Chart](https://fabricator.sharphaw.com/docs/components/base/radial-chart.md): Progress of a few values against their target as concentric rings, round a full circle or a half gauge.
 - [Radar Chart](https://fabricator.sharphaw.com/docs/components/base/radar-chart.md): Several measures of one or more subjects on shared axes, as polygons over a hairline grid.
+- [Instrument Dial](https://fabricator.sharphaw.com/docs/components/base/instrument-dial.md): Readings on hairline dials, as a mechanical gauge draws them, with a needle that swings in on a spring.
+- [Particle Chart](https://fabricator.sharphaw.com/docs/components/base/particle-chart.md): A bar chart of sand that pours into glasses and flows between bars when the data changes.
+- [Signal Map](https://fabricator.sharphaw.com/docs/components/base/signal-map.md): A dotted world map with signals arcing between places.
 - [Treemap](https://fabricator.sharphaw.com/docs/components/base/treemap.md): Hierarchical parts of a whole, as cells sized by value and coloured by their top-level group.
 - [Funnel Chart](https://fabricator.sharphaw.com/docs/components/base/funnel-chart.md): Ordered stages losing volume, with the conversion between stages, vertical or horizontal.
 - [Sankey Chart](https://fabricator.sharphaw.com/docs/components/base/sankey-chart.md): Flow volumes between stages, from sources to destinations, as ribbons as thick as each flow.

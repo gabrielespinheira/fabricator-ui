@@ -881,6 +881,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "checkbox-table",
       filePath: "examples/base/checkbox-table.tsx",
     },
+    "citation-demo": {
+      name: "citation-demo",
+      filePath: "examples/base/citation-demo.tsx",
+    },
+    "citation-states": {
+      name: "citation-states",
+      filePath: "examples/base/citation-states.tsx",
+    },
     "collapsible-basic": {
       name: "collapsible-basic",
       filePath: "examples/base/collapsible-basic.tsx",
@@ -1064,6 +1072,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "context-menu-submenus": {
       name: "context-menu-submenus",
       filePath: "examples/base/context-menu-submenus.tsx",
+    },
+    "context-window-demo": {
+      name: "context-window-demo",
+      filePath: "examples/base/context-window-demo.tsx",
+    },
+    "context-window-meter": {
+      name: "context-window-meter",
+      filePath: "examples/base/context-window-meter.tsx",
+    },
+    "context-window-states": {
+      name: "context-window-states",
+      filePath: "examples/base/context-window-states.tsx",
     },
     "data-picker-with-dropdowns": {
       name: "data-picker-with-dropdowns",
@@ -1980,6 +2000,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "marker-variants": {
       name: "marker-variants",
       filePath: "examples/base/marker-variants.tsx",
+    },
+    "message-actions-demo": {
+      name: "message-actions-demo",
+      filePath: "examples/base/message-actions-demo.tsx",
+    },
+    "message-actions-states": {
+      name: "message-actions-states",
+      filePath: "examples/base/message-actions-states.tsx",
     },
     "message-actions": {
       name: "message-actions",
@@ -4119,6 +4147,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "checkbox-table",
       filePath: "examples/aria/checkbox-table.tsx",
     },
+    "citation-demo": {
+      name: "citation-demo",
+      filePath: "examples/aria/citation-demo.tsx",
+    },
+    "citation-states": {
+      name: "citation-states",
+      filePath: "examples/aria/citation-states.tsx",
+    },
     "collapsible-basic": {
       name: "collapsible-basic",
       filePath: "examples/aria/collapsible-basic.tsx",
@@ -4294,6 +4330,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "context-menu-submenus": {
       name: "context-menu-submenus",
       filePath: "examples/aria/context-menu-submenus.tsx",
+    },
+    "context-window-demo": {
+      name: "context-window-demo",
+      filePath: "examples/aria/context-window-demo.tsx",
+    },
+    "context-window-meter": {
+      name: "context-window-meter",
+      filePath: "examples/aria/context-window-meter.tsx",
+    },
+    "context-window-states": {
+      name: "context-window-states",
+      filePath: "examples/aria/context-window-states.tsx",
     },
     "data-picker-with-dropdowns": {
       name: "data-picker-with-dropdowns",
@@ -5206,6 +5254,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "marker-variants": {
       name: "marker-variants",
       filePath: "examples/aria/marker-variants.tsx",
+    },
+    "message-actions-demo": {
+      name: "message-actions-demo",
+      filePath: "examples/aria/message-actions-demo.tsx",
+    },
+    "message-actions-states": {
+      name: "message-actions-states",
+      filePath: "examples/aria/message-actions-states.tsx",
     },
     "message-actions": {
       name: "message-actions",
@@ -7345,6 +7401,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "checkbox-table",
       filePath: "examples/radix/checkbox-table.tsx",
     },
+    "citation-demo": {
+      name: "citation-demo",
+      filePath: "examples/radix/citation-demo.tsx",
+    },
+    "citation-states": {
+      name: "citation-states",
+      filePath: "examples/radix/citation-states.tsx",
+    },
     "collapsible-basic": {
       name: "collapsible-basic",
       filePath: "examples/radix/collapsible-basic.tsx",
@@ -7528,6 +7592,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "context-menu-submenus": {
       name: "context-menu-submenus",
       filePath: "examples/radix/context-menu-submenus.tsx",
+    },
+    "context-window-demo": {
+      name: "context-window-demo",
+      filePath: "examples/radix/context-window-demo.tsx",
+    },
+    "context-window-meter": {
+      name: "context-window-meter",
+      filePath: "examples/radix/context-window-meter.tsx",
+    },
+    "context-window-states": {
+      name: "context-window-states",
+      filePath: "examples/radix/context-window-states.tsx",
     },
     "data-picker-with-dropdowns": {
       name: "data-picker-with-dropdowns",
@@ -8428,6 +8504,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "marker-variants": {
       name: "marker-variants",
       filePath: "examples/radix/marker-variants.tsx",
+    },
+    "message-actions-demo": {
+      name: "message-actions-demo",
+      filePath: "examples/radix/message-actions-demo.tsx",
+    },
+    "message-actions-states": {
+      name: "message-actions-states",
+      filePath: "examples/radix/message-actions-states.tsx",
     },
     "message-actions": {
       name: "message-actions",
@@ -10592,6 +10676,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "checkbox-table",
       filePath: "examples/__styles__/base-fabricator/checkbox-table.tsx",
     },
+    "citation-demo": {
+      name: "citation-demo",
+      filePath: "examples/__styles__/base-fabricator/citation-demo.tsx",
+    },
+    "citation-states": {
+      name: "citation-states",
+      filePath: "examples/__styles__/base-fabricator/citation-states.tsx",
+    },
     "collapsible-basic": {
       name: "collapsible-basic",
       filePath: "examples/__styles__/base-fabricator/collapsible-basic.tsx",
@@ -10768,6 +10860,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "context-menu-submenus": {
       name: "context-menu-submenus",
       filePath: "examples/__styles__/base-fabricator/context-menu-submenus.tsx",
+    },
+    "context-window-demo": {
+      name: "context-window-demo",
+      filePath: "examples/__styles__/base-fabricator/context-window-demo.tsx",
+    },
+    "context-window-meter": {
+      name: "context-window-meter",
+      filePath: "examples/__styles__/base-fabricator/context-window-meter.tsx",
+    },
+    "context-window-states": {
+      name: "context-window-states",
+      filePath: "examples/__styles__/base-fabricator/context-window-states.tsx",
     },
     "data-picker-with-dropdowns": {
       name: "data-picker-with-dropdowns",
@@ -11656,6 +11760,15 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "marker-variants": {
       name: "marker-variants",
       filePath: "examples/__styles__/base-fabricator/marker-variants.tsx",
+    },
+    "message-actions-demo": {
+      name: "message-actions-demo",
+      filePath: "examples/__styles__/base-fabricator/message-actions-demo.tsx",
+    },
+    "message-actions-states": {
+      name: "message-actions-states",
+      filePath:
+        "examples/__styles__/base-fabricator/message-actions-states.tsx",
     },
     "message-actions": {
       name: "message-actions",
@@ -13652,6 +13765,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "checkbox-table",
       filePath: "examples/__styles__/aria-fabricator/checkbox-table.tsx",
     },
+    "citation-demo": {
+      name: "citation-demo",
+      filePath: "examples/__styles__/aria-fabricator/citation-demo.tsx",
+    },
+    "citation-states": {
+      name: "citation-states",
+      filePath: "examples/__styles__/aria-fabricator/citation-states.tsx",
+    },
     "collapsible-basic": {
       name: "collapsible-basic",
       filePath: "examples/__styles__/aria-fabricator/collapsible-basic.tsx",
@@ -13819,6 +13940,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "context-menu-submenus": {
       name: "context-menu-submenus",
       filePath: "examples/__styles__/aria-fabricator/context-menu-submenus.tsx",
+    },
+    "context-window-demo": {
+      name: "context-window-demo",
+      filePath: "examples/__styles__/aria-fabricator/context-window-demo.tsx",
+    },
+    "context-window-meter": {
+      name: "context-window-meter",
+      filePath: "examples/__styles__/aria-fabricator/context-window-meter.tsx",
+    },
+    "context-window-states": {
+      name: "context-window-states",
+      filePath: "examples/__styles__/aria-fabricator/context-window-states.tsx",
     },
     "data-picker-with-dropdowns": {
       name: "data-picker-with-dropdowns",
@@ -14703,6 +14836,15 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "marker-variants": {
       name: "marker-variants",
       filePath: "examples/__styles__/aria-fabricator/marker-variants.tsx",
+    },
+    "message-actions-demo": {
+      name: "message-actions-demo",
+      filePath: "examples/__styles__/aria-fabricator/message-actions-demo.tsx",
+    },
+    "message-actions-states": {
+      name: "message-actions-states",
+      filePath:
+        "examples/__styles__/aria-fabricator/message-actions-states.tsx",
     },
     "message-actions": {
       name: "message-actions",
@@ -16708,6 +16850,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "checkbox-table",
       filePath: "examples/__styles__/radix-fabricator/checkbox-table.tsx",
     },
+    "citation-demo": {
+      name: "citation-demo",
+      filePath: "examples/__styles__/radix-fabricator/citation-demo.tsx",
+    },
+    "citation-states": {
+      name: "citation-states",
+      filePath: "examples/__styles__/radix-fabricator/citation-states.tsx",
+    },
     "collapsible-basic": {
       name: "collapsible-basic",
       filePath: "examples/__styles__/radix-fabricator/collapsible-basic.tsx",
@@ -16887,6 +17037,19 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "context-menu-submenus",
       filePath:
         "examples/__styles__/radix-fabricator/context-menu-submenus.tsx",
+    },
+    "context-window-demo": {
+      name: "context-window-demo",
+      filePath: "examples/__styles__/radix-fabricator/context-window-demo.tsx",
+    },
+    "context-window-meter": {
+      name: "context-window-meter",
+      filePath: "examples/__styles__/radix-fabricator/context-window-meter.tsx",
+    },
+    "context-window-states": {
+      name: "context-window-states",
+      filePath:
+        "examples/__styles__/radix-fabricator/context-window-states.tsx",
     },
     "data-picker-with-dropdowns": {
       name: "data-picker-with-dropdowns",
@@ -17768,6 +17931,15 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "marker-variants": {
       name: "marker-variants",
       filePath: "examples/__styles__/radix-fabricator/marker-variants.tsx",
+    },
+    "message-actions-demo": {
+      name: "message-actions-demo",
+      filePath: "examples/__styles__/radix-fabricator/message-actions-demo.tsx",
+    },
+    "message-actions-states": {
+      name: "message-actions-states",
+      filePath:
+        "examples/__styles__/radix-fabricator/message-actions-states.tsx",
     },
     "message-actions": {
       name: "message-actions",

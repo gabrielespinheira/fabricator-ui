@@ -123,6 +123,9 @@ Every chart takes `data`, a `config` naming the series (or `nameKey`/`valueKey`)
 | What is it made of?                           | `donut-chart` with its list (about 560px), `pie-chart` for two to four parts, `treemap` for a hierarchy                                                                                                                                                                                                            |
 | Where do people drop out? Where does it flow? | `funnel-chart`; `sankey-chart`                                                                                                                                                                                                                                                                                     |
 | How close to the goal?                        | `progress` for one; `radial-chart` for a few (`shape="half"` for a gauge)                                                                                                                                                                                                                                          |
+| Where does a reading sit on its scale?        | `instrument-dial`: hardware-style readings with their own `min`/`max` (latency, load, temperature); `shape="arc\|full\|half"`, `live` for a needle that drifts. A share of a goal stays `radial-chart`                                                                                                             |
+| Which are largest, as a showpiece?            | `particle-chart`: three to eight bars on a hero or a launch card, grains moving between piles as the data changes. Dashboards keep `bar-chart`                                                                                                                                                                     |
+| Where in the world?                           | `signal-map`: places by `lat`/`lng` with signals between them (traffic, deploys, latency); `routes`, `autoplay={false}` with `actionsRef` to send on real events                                                                                                                                                   |
 | How is one limit used up?                     | `segmented-meter`: storage by kind, a budget by team, seats by plan; `segments`, `max`, `formatValue`. Under a `CardValue` it keeps its own label for screen readers only                                                                                                                                          |
 | Did it move the right way?                    | `delta`: `change` (null for no comparison), `isGoodWhenUp={false}` for churn, cost, latency; `unit="pt"` for rates                                                                                                                                                                                                 |
 | When does it happen?                          | `heat-calendar`                                                                                                                                                                                                                                                                                                    |
@@ -146,7 +149,7 @@ One headline number is a `CardValue` with its `Delta` in the header's `CardActio
 
 | Component          | Reach for it when                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `markdown`         | Reading formatted text, including a model's reply                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `markdown`         | Reading formatted text, including a model's reply; `streaming` while it arrives                                                                                                                                                                                                                                                                                                                                                                                        |
 | `syntax-highlight` | Code, a key, a command, a payload: header with language and Copy                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `image-compare`    | Before and after of one picture                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `audio-player`     | Audio with its waveform; `cover` for music, compact for voice messages                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -175,16 +178,24 @@ How loud each is: [states.md](states.md#how-loud).
 
 ## Conversation and AI
 
-| Component           | Reach for it when                                                                |
-| ------------------- | -------------------------------------------------------------------------------- |
-| `message-scroller`  | Any transcript: follows streams, anchors turns, jumps to latest                  |
-| `message`, `bubble` | A row and its surface; the assistant's replies are plain `Markdown`              |
-| `attachment`        | A file or image in a conversation, with upload states                            |
-| `marker`            | Day dividers, system lines, tool steps                                           |
-| `chat-input`        | The composer: attachments, commands, mentions, context meter, queue, voice, stop |
-| `model-picker`      | Choosing a model and its effort                                                  |
-| `questionnaire`     | An assistant's clarifying questions, in the composer's place                     |
-| `bot-face`          | An assistant's identity and state                                                |
+| Component           | Reach for it when                                                                              |
+| ------------------- | ---------------------------------------------------------------------------------------------- |
+| `message-scroller`  | Any transcript: follows streams, anchors turns, jumps to latest                                |
+| `message`, `bubble` | A row and its surface; the assistant's replies are plain `Markdown`                            |
+| `attachment`        | A file or image in a conversation, with upload states                                          |
+| `marker`            | Day dividers, system lines, tool steps                                                         |
+| `chat-input`        | The composer: attachments, commands, mentions, context meter, queue, voice, stop               |
+| `model-picker`      | Choosing a model and its effort                                                                |
+| `questionnaire`     | An assistant's clarifying questions, in the composer's place                                   |
+| `bot-face`          | An assistant's identity and state                                                              |
+| `tool-call`         | A tool the agent ran: status, live duration, streaming output; `ToolCallGroup`                 |
+| `tool-approval`     | Asking before a tool runs: allow once, always (scoped), deny; risky tools hold                 |
+| `todo-list`         | An agent's plan: tasks moving ring to spinner to check, "2 of 5", folds when done              |
+| `file-diff`         | An agent's edit to a file: streaming rows, counts, folds; `FileDiffGroup`, `parsePatch`        |
+| `test-results`      | A test run: counts, status bar, failures first with stack; JUnit/Vitest parsers                |
+| `message-actions`   | Under a finished reply: copy, retry, rate (asks why on a bad one), "2 / 2"; Stopped            |
+| `citation`          | Sources for a reply: grey numbered marks with previews, "4 sources", the list; Markdown `cite` |
+| `context-window`    | What fills the context window: total, bar per category, removable files, Compact               |
 
 ## Arranging
 

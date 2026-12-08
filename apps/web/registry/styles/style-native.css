@@ -2969,6 +2969,165 @@
     @apply text-primary-foreground;
   }
 
+/* MARK: Citation */
+
+  /* The website's mark: a small numbered pill in the line, tinted grey.
+     It sits inline in the Text, so it takes a fixed height near the body's
+     cap height. Loading marks are faded; a missing source is dimmed. */
+  .cn-citation {
+    @apply mx-0.5 h-4 min-w-4 items-center justify-center rounded-full bg-hover px-1 data-[state=loading]:opacity-60 data-[state=missing]:opacity-55;
+  }
+
+  /* A run of marks, nested in the reply's Text. Between pills, its own
+     text is the muted grey of a mark. */
+  .cn-citation-group {
+    @apply text-muted-foreground;
+  }
+
+  .cn-citation-text {
+    @apply text-[10px] leading-3 font-medium text-foreground/70 tabular-nums;
+  }
+
+  /* MARK: Preview */
+
+  .cn-citation-preview {
+    @apply w-72;
+  }
+
+  .cn-citation-preview-body {
+    @apply items-start gap-(--density-6);
+  }
+
+  .cn-citation-preview-pager {
+    @apply w-full flex-row items-center gap-(--density-2);
+  }
+
+  .cn-citation-preview-count {
+    @apply me-auto text-(length:--density-text-12) text-muted-foreground tabular-nums;
+  }
+
+  .cn-citation-preview-page {
+    @apply shrink-0;
+  }
+
+  .cn-citation-preview-site {
+    @apply min-w-0 flex-row items-center gap-(--density-6);
+  }
+
+  .cn-citation-preview-site-name {
+    @apply shrink text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-citation-preview-title {
+    @apply text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  .cn-citation-preview-snippet {
+    @apply text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  .cn-citation-preview-open {
+    @apply mt-(--density-2);
+  }
+
+  .cn-citation-preview-loading {
+    @apply w-full gap-(--density-8);
+  }
+
+  .cn-citation-preview-skeleton-site {
+    @apply h-3 w-24;
+  }
+
+  .cn-citation-preview-skeleton-title {
+    @apply h-4 w-full;
+  }
+
+  /* MARK: Favicon */
+
+  /* A letter tile unless the app passes a favicon. */
+  .cn-citation-favicon {
+    @apply size-4 shrink-0 rounded-[4px];
+  }
+
+  .cn-citation-favicon-letter {
+    @apply items-center justify-center bg-muted;
+  }
+
+  .cn-citation-favicon-file {
+    @apply size-4 shrink-0;
+  }
+
+  .cn-citation-favicon-text {
+    @apply text-[10px] leading-3 font-semibold text-muted-foreground;
+  }
+
+  /* MARK: Citations */
+
+  .cn-citations {
+    @apply -ms-(--density-8) self-start;
+  }
+
+  .cn-citations-loading {
+    @apply ms-0 flex-row items-center gap-(--density-6);
+  }
+
+  /* Favicons overlap, each ringed in the background colour. */
+  .cn-citations-stack {
+    @apply flex-row items-center;
+  }
+
+  .cn-citations-favicon {
+    @apply -me-1 border-2 border-background;
+  }
+
+  .cn-citations-skeleton {
+    @apply -me-1 size-4 rounded-[4px];
+  }
+
+  .cn-citations-label {
+    @apply ms-(--density-4) text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  /* MARK: List */
+
+  .cn-citation-list-wrap {
+    @apply items-start gap-(--density-2) self-stretch;
+  }
+
+  .cn-citation-list {
+    @apply self-stretch;
+  }
+
+  .cn-citation-list-item {
+    @apply rounded-(--radius-inner);
+  }
+
+  /* On a phone the whole row is the link, 44pt tall for a thumb. */
+  .cn-citation-list-link {
+    @apply min-h-11 flex-row items-center gap-(--density-8) px-(--density-6);
+  }
+
+  .cn-citation-list-index {
+    @apply w-4 text-right text-(length:--density-text-13) text-muted-foreground tabular-nums;
+  }
+
+  .cn-citation-list-title {
+    @apply shrink text-(length:--density-text-13) text-foreground;
+  }
+
+  .cn-citation-list-site {
+    @apply ms-auto shrink-[9999] text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  /* "Show N more" reaches out by its padding to line up with the rows. */
+  .cn-citation-list-more {
+    @apply -ms-(--density-8);
+  }
+
+  .cn-citation-list-more-text {
+    @apply text-muted-foreground;
+  }
+
 /* MARK: Collapsible */
 
   /* Pressed dims the bare trigger: there is no hover to answer with. */
@@ -3334,6 +3493,158 @@
      beside the menu. */
   .cn-context-menu-subcontent {
     @apply border-border/60 my-1 ml-(--density-8) border-l pl-1;
+  }
+
+/* MARK: Context Window */
+
+  /* The website's panel: no surface of its own, in a Popover from the
+     composer's meter or inline in a settings sheet. */
+  .cn-context-window {
+    @apply w-full min-w-0 flex-col gap-(--density-12);
+  }
+
+  .cn-context-window-header {
+    @apply min-w-0 flex-row items-baseline gap-(--density-8);
+  }
+
+  .cn-context-window-title {
+    @apply text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  .cn-context-window-model {
+    @apply min-w-0 shrink font-mono text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* MARK: Summary */
+
+  /* The used total leads in the meter's level colour: warning from 70%,
+     destructive from 90%. */
+  .cn-context-window-summary {
+    @apply flex-row flex-wrap items-baseline justify-between gap-x-(--density-8) gap-y-(--density-2);
+  }
+
+  .cn-context-window-total {
+    @apply text-(length:--density-text-13) text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-used {
+    @apply text-(length:--density-text-16) font-semibold text-foreground;
+  }
+
+  .cn-context-window-used-high {
+    @apply text-warning-text;
+  }
+
+  .cn-context-window-used-full {
+    @apply text-destructive-text;
+  }
+
+  .cn-context-window-limit {
+    @apply text-muted-foreground;
+  }
+
+  .cn-context-window-percent {
+    @apply text-(length:--density-text-13) text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-note {
+    @apply w-full text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* MARK: Bar */
+
+  .cn-context-window-bar {
+    @apply h-2 flex-row gap-0.5 overflow-hidden rounded-full bg-foreground/8;
+  }
+
+  .cn-context-window-segment {
+    @apply shrink-0;
+  }
+
+  /* MARK: Categories */
+
+  .cn-context-window-categories {
+    @apply -mx-(--density-6) flex-col;
+  }
+
+  .cn-context-window-category {
+    @apply flex-col;
+  }
+
+  .cn-context-window-category-row {
+    @apply min-h-(--density-36) w-full min-w-0 flex-row items-center gap-(--density-8) rounded-(--radius-inner) px-(--density-6);
+  }
+
+  .cn-context-window-category-toggle {
+    @apply active:bg-hover;
+  }
+
+  .cn-context-window-dot {
+    @apply size-2 shrink-0 rounded-full;
+  }
+
+  .cn-context-window-category-label {
+    @apply min-w-0 flex-1 text-(length:--density-text-13) text-foreground;
+  }
+
+  .cn-context-window-category-value {
+    @apply text-(length:--density-text-13) text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-chevron {
+    @apply shrink-0 text-muted-foreground;
+  }
+
+  .cn-context-window-items {
+    @apply flex-col ps-(--density-20);
+  }
+
+  .cn-context-window-item {
+    @apply min-h-(--density-36) min-w-0 flex-row items-center gap-(--density-8) ps-(--density-6);
+  }
+
+  .cn-context-window-item-label {
+    @apply min-w-0 flex-1 font-mono text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-context-window-item-value {
+    @apply text-(length:--density-text-12) text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-item-remove {
+    @apply shrink-0;
+  }
+
+  /* MARK: Loading */
+
+  .cn-context-window-loading {
+    @apply flex-col gap-(--density-8);
+  }
+
+  .cn-context-window-skeleton-total {
+    @apply h-5 w-32;
+  }
+
+  .cn-context-window-skeleton-bar {
+    @apply h-2 w-full;
+  }
+
+  /* MARK: Footer */
+
+  .cn-context-window-footer {
+    @apply flex-row items-center gap-(--density-6) border-t border-border pt-(--density-10);
+  }
+
+  .cn-context-window-footer-label {
+    @apply me-auto shrink text-(length:--density-text-13) text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-spinner {
+    @apply size-3.5 text-muted-foreground;
+  }
+
+  .cn-context-window-action {
+    @apply shrink-0;
   }
 
 /* MARK: Date Picker */
@@ -6177,6 +6488,87 @@
 
   .cn-menu-sheet-handle-bar {
     @apply bg-active h-1 w-12 rounded-full;
+  }
+
+/* MARK: Message Actions */
+
+  /* The website's row: quiet icon buttons under a reply, reaching out by a
+     button's padding so the first icon lines up with the text. */
+  .cn-message-actions {
+    @apply -ms-(--density-8) flex-row flex-wrap items-center gap-(--density-2);
+  }
+
+  /* A pressed rating keeps the hover fill, as on the website. */
+  .cn-message-action {
+    @apply data-[pressed=true]:bg-hover;
+  }
+
+  .cn-message-action-copy {
+    @apply relative;
+  }
+
+  /* Muted until on, so the reply stays the loudest thing. */
+  .cn-message-action-icon {
+    @apply text-muted-foreground;
+  }
+
+  .cn-message-action-icon-pressed {
+    @apply text-foreground;
+  }
+
+  .cn-message-action-copy-icon {
+    @apply text-muted-foreground;
+  }
+
+  .cn-message-action-copy-icon-copied {
+    @apply text-success-text;
+  }
+
+  .cn-message-action-copy-icon-failed {
+    @apply text-destructive-text;
+  }
+
+  /* MARK: Feedback reasons */
+
+  .cn-message-feedback-reasons {
+    @apply flex-row flex-wrap items-center gap-(--density-6);
+  }
+
+  .cn-message-feedback-title {
+    @apply text-(length:--density-text-13) text-muted-foreground me-(--density-2);
+  }
+
+  .cn-message-feedback-reason {
+    @apply font-normal;
+  }
+
+  /* MARK: Branch */
+
+  .cn-message-branch {
+    @apply flex-row items-center;
+  }
+
+  .cn-message-branch-label {
+    @apply min-w-6 text-center text-(length:--density-text-12) text-muted-foreground tabular-nums;
+  }
+
+  /* MARK: Stopped */
+
+  .cn-message-stopped {
+    @apply flex-row items-center gap-(--density-6);
+  }
+
+  /* The stop button's glyph, small and filled, as on the website. */
+  .cn-message-stopped-icon {
+    @apply size-2.5 rounded-[2px] bg-muted-foreground;
+  }
+
+  .cn-message-stopped-text {
+    @apply text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  .cn-message-stopped-continue {
+    @apply ms-(--density-4);
   }
 
 /* MARK: Message Scroller */

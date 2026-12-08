@@ -56,7 +56,7 @@ Sparkline (a stat card's trend), scatter and bubble, drill-in on treemaps, brush
 
 ### Out
 
-Dual-axis charts (two y-scales; two charts or an index instead), 3D, gauges with needles, maps.
+Dual-axis charts (two y-scales; two charts or an index instead), 3D. Gauges with needles and maps were out here; since 2026-12-08 Instrument Dial and Signal Map cover them ([`charts-dial-particles-map.md`](charts-dial-particles-map.md)).
 
 ---
 

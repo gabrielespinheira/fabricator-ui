@@ -94,6 +94,9 @@ describe("getComponentGroup", () => {
     "bump-chart",
     "heat-calendar",
     "sankey-chart",
+    "instrument-dial",
+    "particle-chart",
+    "signal-map",
   ])("puts %s in Charts", (slug) => {
     expect(getComponentGroup(slug)).toBe("Charts")
   })

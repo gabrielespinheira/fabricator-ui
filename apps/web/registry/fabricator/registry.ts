@@ -245,6 +245,71 @@ export const fabricatorItems = [
     },
   },
   {
+    name: "context-window",
+    type: "registry:ui",
+    title: "Context Window",
+    description:
+      "What fills a model's context window and how much is left: the used total in the composer meter's level colours, one bar with a part per category, and the categories as its legend, files under them removable. Clear and Compact end the panel. For a Popover from Chat Input's meter or a settings sheet.",
+    registryDependencies: ["button", "skeleton", "spinner"],
+    files: [
+      { path: "ui/context-window.tsx", type: "registry:ui" },
+      { path: "lib/context-window-model.ts", type: "registry:lib" },
+      { path: "lib/chat-input-model.ts", type: "registry:lib" },
+      { path: "lib/segmented-meter-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/context-window",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/context-window#examples",
+      },
+    },
+  },
+  {
+    name: "citation",
+    type: "registry:ui",
+    title: "Citation",
+    description:
+      'Where a reply\'s claims come from: small numbered marks in the line that preview their source on hover or focus and light its row in the list when pressed. Three or more marks in a row fold into "2 +2". Under the reply, a favicon stack and "4 sources" open the numbered list. Markdown turns [^1], [1] and 【1】 into marks.',
+    dependencies: ["@fabricator-ui/icons", "class-variance-authority"],
+    registryDependencies: ["button", "hover-card", "skeleton"],
+    files: [
+      { path: "ui/citation.tsx", type: "registry:ui" },
+      { path: "ui/citation-hover-card.tsx", type: "registry:ui" },
+      { path: "lib/citation-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/citation",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/citation#examples",
+      },
+    },
+  },
+  {
+    name: "message-actions",
+    type: "registry:ui",
+    title: "Message Actions",
+    description:
+      'What a person does with a finished reply, in a row of quiet icon buttons under it: Copy swaps to a check, Retry asks again, thumbs up and down rate it and a bad rating asks why in place, and "2 / 2" steps through the replies retries made. A stopped reply says so with Continue.',
+    registryDependencies: ["button", "tooltip"],
+    files: [
+      { path: "ui/message-actions.tsx", type: "registry:ui" },
+      { path: "ui/message-actions-button.tsx", type: "registry:ui" },
+      { path: "lib/message-actions-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/message-actions",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/message-actions#examples",
+      },
+    },
+  },
+  {
     name: "file-diff",
     type: "registry:ui",
     title: "File Diff",
@@ -1593,6 +1658,7 @@ export const fabricatorItems = [
       { path: "lib/markdown-parse.ts", type: "registry:lib" },
       { path: "lib/markdown-tree.ts", type: "registry:lib" },
       { path: "lib/markdown-stream.ts", type: "registry:lib" },
+      { path: "lib/citation-model.ts", type: "registry:lib" },
     ],
     meta: {
       fabricator: true,

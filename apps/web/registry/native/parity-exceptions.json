@@ -1664,5 +1664,19 @@
     "name": "cn-markdown-word",
     "reason": "React Native can't animate the opacity of Text nested in Text, so a streaming reply's newest words can't fade in one by one. Native shows the caret alone and the words appear at once.",
     "date": "2026-12-08"
+  },
+  {
+    "item": "message-actions-button",
+    "kind": "component",
+    "name": "message-actions-button",
+    "reason": "The web Message Actions' icon button with its tooltip, drawn per base beside its other UI files. React Native has no hover tooltip and draws the button inside Message Actions, checked as message-actions.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "citation-hover-card",
+    "kind": "component",
+    "name": "citation-hover-card",
+    "reason": "The web Citation's mark wired to each base's Hover Card, drawn per base beside its other UI files. A phone has no hover: React Native opens the preview in a Popover inside Citation, checked as citation.",
+    "date": "2026-12-08"
   }
 ]

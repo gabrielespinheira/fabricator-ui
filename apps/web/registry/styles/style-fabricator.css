@@ -2327,6 +2327,154 @@
     @apply [stroke-dasharray:1_2] [stroke-dashoffset:1] transition-[stroke-dashoffset] duration-0 delay-feedback group-data-checked/checkbox-indicator:group-not-data-indeterminate/checkbox-indicator:duration-feedback-exit group-data-checked/checkbox-indicator:group-not-data-indeterminate/checkbox-indicator:ease-exit group-data-checked/checkbox-indicator:group-not-data-indeterminate/checkbox-indicator:delay-0 group-data-indeterminate/checkbox-indicator:[stroke-dashoffset:0] group-data-indeterminate/checkbox-indicator:duration-move group-data-indeterminate/checkbox-indicator:ease-enter group-data-indeterminate/checkbox-indicator:delay-0 group-data-[state=indeterminate]/checkbox-indicator:[stroke-dashoffset:0] group-data-[state=indeterminate]/checkbox-indicator:duration-move group-data-[state=indeterminate]/checkbox-indicator:ease-enter group-data-[state=indeterminate]/checkbox-indicator:delay-0 motion-reduce:transition-none;
   }
 
+/* MARK: Citation */
+
+  /* A small numbered pill in the line, sized off the text around it. It's
+     tinted grey rather than blue, so a cited claim doesn't read as a link
+     to click away; it lights up on hover. The number is the text colour at
+     70%, since muted grey falls under 4.5:1 on the pill at this size. Sources still loading pulse, and
+     a mark whose source isn't in the list is dimmed. */
+  .cn-citation {
+    @apply mx-[0.1em] inline-flex h-[1.4em] min-w-[1.4em] items-center justify-center gap-[0.15em] rounded-full bg-hover px-[0.4em] align-[0.12em] text-[0.75em] leading-none font-medium text-foreground/70 tabular-nums no-underline transition-colors duration-feedback ease-feedback hover:bg-active hover:text-foreground data-[state=loading]:animate-pulse data-[state=missing]:opacity-55 motion-reduce:data-[state=loading]:animate-none;
+  }
+
+  .cn-citation-group {
+    @apply inline whitespace-nowrap;
+  }
+
+  /* MARK: Preview */
+
+  /* The hover card: a little wider than the base card, so a title and a
+     two-line snippet fit. */
+  .cn-citation-preview {
+    @apply w-72 max-w-[calc(100vw-2rem)];
+  }
+
+  .cn-citation-preview-body {
+    @apply flex flex-col items-start gap-(--density-6);
+  }
+
+  .cn-citation-preview-pager {
+    @apply -mt-(--density-4) flex w-full items-center gap-(--density-2);
+  }
+
+  .cn-citation-preview-count {
+    @apply me-auto text-(length:--density-text-12) text-muted-foreground tabular-nums;
+  }
+
+  .cn-citation-preview-page {
+    @apply text-muted-foreground;
+  }
+
+  .cn-citation-preview-site {
+    @apply flex min-w-0 items-center gap-(--density-6) text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-citation-preview-site-name {
+    @apply truncate;
+  }
+
+  .cn-citation-preview-title {
+    @apply line-clamp-2 font-medium text-foreground;
+  }
+
+  .cn-citation-preview-snippet {
+    @apply line-clamp-3 text-muted-foreground;
+  }
+
+  .cn-citation-preview-open {
+    @apply mt-(--density-2);
+  }
+
+  .cn-citation-preview-loading {
+    @apply flex w-full flex-col gap-(--density-8);
+  }
+
+  .cn-citation-preview-skeleton-site {
+    @apply h-3 w-24;
+  }
+
+  .cn-citation-preview-skeleton-title {
+    @apply h-4 w-full;
+  }
+
+  /* MARK: Favicon */
+
+  /* A source's icon. Without one the app passed, a letter tile stands in,
+     so no request leaves the app unasked. */
+  .cn-citation-favicon {
+    @apply size-4 shrink-0 rounded-(--radius-mark) object-contain;
+  }
+
+  .cn-citation-favicon-letter {
+    @apply inline-flex items-center justify-center bg-muted text-[0.625rem] leading-none font-semibold text-muted-foreground;
+  }
+
+  .cn-citation-favicon-file {
+    @apply size-4 shrink-0;
+  }
+
+  /* MARK: Citations */
+
+  /* Under the reply: a quiet button with up to three favicons overlapping,
+     each ringed in the background so the stack reads as separate tiles. */
+  .cn-citations {
+    @apply inline-flex items-center gap-(--density-6) text-(length:--density-text-13) data-[state=loading]:text-muted-foreground aria-expanded:text-foreground;
+  }
+
+  .cn-citations-stack {
+    @apply flex items-center -space-x-1;
+  }
+
+  .cn-citations-favicon {
+    @apply ring-2 ring-background;
+  }
+
+  .cn-citations-skeleton {
+    @apply size-4 rounded-(--radius-mark) ring-2 ring-background;
+  }
+
+  .cn-citations-label {
+    @apply tabular-nums;
+  }
+
+  /* MARK: List */
+
+  .cn-citation-list-wrap {
+    @apply flex flex-col items-start gap-(--density-2) animate-in fade-in-0 slide-in-from-top-1 duration-popup ease-enter motion-reduce:slide-in-from-top-0;
+  }
+
+  /* Numbered rows, the number in tabular figures so titles line up. */
+  .cn-citation-list {
+    @apply flex w-full flex-col text-(length:--density-text-13);
+  }
+
+  /* The row a mark opened lights up, then fades back after 1.5s. */
+  .cn-citation-list-item {
+    @apply scroll-my-(--density-8) rounded-(--radius-inner) transition-colors duration-move ease-move data-active:bg-active;
+  }
+
+  .cn-citation-list-link {
+    @apply flex min-h-(--density-32) min-w-0 items-center gap-(--density-8) rounded-[inherit] px-(--density-6) text-foreground no-underline [a]:hover:bg-hover;
+  }
+
+  .cn-citation-list-index {
+    @apply w-[2ch] shrink-0 text-end text-muted-foreground tabular-nums;
+  }
+
+  .cn-citation-list-title {
+    @apply min-w-0 truncate;
+  }
+
+  /* The site gives way to the title on a narrow reply. */
+  .cn-citation-list-site {
+    @apply ms-auto min-w-0 shrink-[9999] truncate text-muted-foreground;
+  }
+
+  .cn-citation-list-more {
+    @apply text-muted-foreground;
+  }
+
 /* MARK: Collapsible */
 
   .cn-collapsible-trigger {
@@ -2733,6 +2881,158 @@
 
   .cn-context-menu-sub-content-aria {
     @apply motion-popup bg-surface-3 shadow-surface-3 text-popover-foreground relative isolate min-w-32 rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] p-1;
+  }
+
+/* MARK: Context Window */
+
+  /* A panel: in a Popover from the composer's meter, or inline in a
+     settings sheet. It brings no surface of its own. */
+  .cn-context-window {
+    @apply flex w-full min-w-0 flex-col gap-(--density-12) text-(length:--density-text-13);
+  }
+
+  .cn-context-window-header {
+    @apply flex min-w-0 items-baseline gap-(--density-8);
+  }
+
+  .cn-context-window-title {
+    @apply font-medium text-foreground;
+  }
+
+  /* The model id is a code, so it's mono and gives way first. */
+  .cn-context-window-model {
+    @apply min-w-0 truncate font-mono text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* MARK: Summary */
+
+  /* The used total leads, in the meter's level colour: warning from 70%,
+     destructive from 90%. The percent sits beside it in grey. */
+  .cn-context-window-summary {
+    @apply flex flex-wrap items-baseline justify-between gap-x-(--density-8) gap-y-(--density-2);
+  }
+
+  .cn-context-window-total {
+    @apply text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-used {
+    @apply text-(length:--density-text-16) font-semibold text-foreground in-data-[level=high]:text-warning-text in-data-[level=full]:text-destructive-text;
+  }
+
+  .cn-context-window-limit {
+    @apply text-muted-foreground;
+  }
+
+  .cn-context-window-percent {
+    @apply text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-note {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* MARK: Bar */
+
+  /* Segmented Meter's bar: a part per category in the chart series
+     colours, the free space as the track. */
+  .cn-context-window-bar {
+    @apply flex h-2 gap-0.5 overflow-hidden rounded-full bg-foreground/8;
+  }
+
+  .cn-context-window-segment {
+    @apply w-(--context-share) shrink-0 bg-(--context-color) transition-[width] duration-move ease-move motion-reduce:transition-none;
+  }
+
+  /* MARK: Categories */
+
+  /* The legend is the list. A category that holds files is a row button
+     that opens to them. */
+  .cn-context-window-categories {
+    @apply -mx-(--density-6) flex flex-col;
+  }
+
+  .cn-context-window-category {
+    @apply flex flex-col;
+  }
+
+  .cn-context-window-category-row {
+    @apply flex min-h-(--density-28) w-full min-w-0 items-center gap-(--density-8) rounded-(--radius-inner) px-(--density-6) text-start;
+  }
+
+  .cn-context-window-category-toggle {
+    @apply transition-colors duration-feedback ease-feedback hover:bg-hover;
+  }
+
+  .cn-context-window-dot {
+    @apply size-2 shrink-0 rounded-full bg-(--context-color);
+  }
+
+  .cn-context-window-category-label {
+    @apply min-w-0 flex-1 truncate text-foreground;
+  }
+
+  .cn-context-window-category-value {
+    @apply text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-chevron {
+    @apply size-(--density-icon-14) shrink-0 text-muted-foreground transition-transform duration-move ease-move data-open:rotate-180 motion-reduce:transition-none;
+  }
+
+  /* Files under their category, indented past the dot. */
+  .cn-context-window-items {
+    @apply flex flex-col ps-(--density-20) animate-in fade-in-0 duration-popup ease-enter;
+  }
+
+  .cn-context-window-item {
+    @apply flex min-h-(--density-28) min-w-0 items-center gap-(--density-8) ps-(--density-6);
+  }
+
+  .cn-context-window-item-label {
+    @apply min-w-0 flex-1 truncate font-mono text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-context-window-item-value {
+    @apply text-(length:--density-text-12) text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-item-remove {
+    @apply text-muted-foreground hover:text-foreground;
+  }
+
+  /* MARK: Loading */
+
+  .cn-context-window-loading {
+    @apply flex flex-col gap-(--density-8);
+  }
+
+  .cn-context-window-skeleton-total {
+    @apply h-(--density-20) w-32;
+  }
+
+  .cn-context-window-skeleton-bar {
+    @apply h-2 w-full;
+  }
+
+  /* MARK: Footer */
+
+  /* What's left on the start side, then Clear and Compact. Compact is the
+     panel's one action and fills once the window is nearly full. */
+  .cn-context-window-footer {
+    @apply flex items-center gap-(--density-6) border-t border-border pt-(--density-10);
+  }
+
+  .cn-context-window-footer-label {
+    @apply me-auto text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-spinner {
+    @apply size-(--density-icon-14) text-muted-foreground;
+  }
+
+  .cn-context-window-action {
+    @apply shrink-0;
   }
 
 /* MARK: Data Table */
@@ -6241,17 +6541,18 @@
 
 /* MARK: Streaming */
 
-  /* The newest words of a streaming reply fade in over half a second, so
-     text arrives instead of jumping in. Reduced motion shows them at once. */
+  /* The newest words of a streaming reply fade in on the reveal timing, the
+     one Text Motion lays words out with, so text arrives smoothly. Reduced
+     motion shows them at once. */
   .cn-markdown-word {
-    @apply animate-in fade-in-0 duration-500 ease-out motion-reduce:animate-none;
+    @apply animate-in fade-in-0 duration-reveal ease-enter motion-reduce:animate-none;
   }
 
   /* A slim bar after the last word marks where the reply is still writing.
      It pulses instead of blinking hard, and holds still under reduced
      motion. */
   .cn-markdown-caret {
-    @apply bg-foreground/60 ms-[0.15em] inline-block h-[1em] w-[0.4em] translate-y-[0.15em] rounded-[0.1em] animate-pulse motion-reduce:animate-none;
+    @apply bg-foreground/60 ms-[0.15em] inline-block h-[1em] w-[0.4em] translate-y-[0.15em] rounded-full animate-pulse motion-reduce:animate-none;
   }
 
 /* MARK: Marker */
@@ -6291,6 +6592,79 @@
 
   .cn-menu-translucent-aria {
     @apply **:data-[slot$=-item]:data-focused:not-in-data-[fluid-hover]:bg-hover;
+  }
+
+/* MARK: Message Actions */
+
+  /* A row of quiet icon buttons under a reply. It reaches out by a button's
+     padding so the first icon lines up with the reply's text. A `hover` row
+     waits for the pointer or the focus on its Message; touch has no hover,
+     so it always shows there. */
+  .cn-message-actions {
+    @apply -ms-(--density-6) flex flex-wrap items-center gap-(--density-2) text-(length:--density-text-13) transition-opacity duration-feedback ease-feedback pointer-coarse:-ms-(--density-8) data-[reveal=hover]:opacity-0 data-[reveal=hover]:focus-within:opacity-100 data-[reveal=hover]:group-hover/message:opacity-100 data-[reveal=hover]:group-focus-within/message:opacity-100 data-[reveal=hover]:pointer-coarse:opacity-100;
+  }
+
+  /* Muted until hovered, so the reply stays the loudest thing. A pressed
+     rating keeps the hover fill and the text colour. Touch gets the 48px
+     target the other coarse-pointer controls take. */
+  .cn-message-action {
+    @apply text-muted-foreground hover:text-foreground aria-pressed:bg-hover aria-pressed:text-foreground pointer-coarse:size-(--density-48);
+  }
+
+  .cn-message-action-copy {
+    @apply relative;
+  }
+
+  /* The copy icon swaps to a green check, or a red cross when the clipboard
+     refused, and scales in so the swap reads as an answer to the press. */
+  .cn-message-action-copy-icon {
+    @apply flex animate-in zoom-in-75 fade-in-0 duration-feedback ease-feedback data-[state=copied]:text-success-text data-[state=failed]:text-destructive-text motion-reduce:animate-none;
+  }
+
+  /* MARK: Feedback reasons */
+
+  /* Asked in place under the actions after a bad rating: a muted question,
+     then the reasons as small outline buttons that wrap. */
+  .cn-message-feedback-reasons {
+    @apply flex flex-wrap items-center gap-(--density-6) text-(length:--density-text-13) animate-in fade-in-0 slide-in-from-top-1 duration-popup ease-enter motion-reduce:slide-in-from-top-0;
+  }
+
+  .cn-message-feedback-title {
+    @apply text-muted-foreground me-(--density-2);
+  }
+
+  .cn-message-feedback-reason {
+    @apply font-normal;
+  }
+
+  /* MARK: Branch */
+
+  /* "2 / 2" between its arrows, in tabular figures so it doesn't shift as
+     the count grows. */
+  .cn-message-branch {
+    @apply flex items-center;
+  }
+
+  .cn-message-branch-label {
+    @apply min-w-[3ch] text-center text-muted-foreground tabular-nums text-(length:--density-text-12);
+  }
+
+  /* MARK: Stopped */
+
+  /* A reply the person stopped: a grey line under the text so far, with
+     Continue as a small outline button, the same as an interrupted reply's
+     Retry. The mark is a small filled square, the stop button's glyph, so
+     it never reads as an empty checkbox. */
+  .cn-message-stopped {
+    @apply flex items-center gap-(--density-6) text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  .cn-message-stopped-icon {
+    @apply size-2.5 shrink-0 fill-current;
+  }
+
+  .cn-message-stopped-continue {
+    @apply ms-(--density-4);
   }
 
 /* MARK: Message Scroller */
