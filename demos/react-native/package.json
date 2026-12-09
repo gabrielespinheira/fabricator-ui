@@ -74,7 +74,6 @@
     "typescript": "~6.0.3"
   },
   "patchedDependencies": {
-    "react-native-bottom-tabs@1.5.0": "patches/react-native-bottom-tabs@1.5.0.patch",
     "@super-calendar/native@2.23.1": "patches/@super-calendar%2Fnative@2.23.1.patch"
   }
 }

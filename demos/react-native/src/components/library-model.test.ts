@@ -44,8 +44,8 @@ describe("the React Native example's explorer", () => {
     expect(new Set(names).size).toBe(names.length)
   })
 
-  it("says why a component isn't on React Native yet", () => {
-    expect(getDeferral("stepper")?.reason).toMatch(/native port/i)
+  it("has no deferral for a component on React Native", () => {
+    expect(getDeferral("stepper")).toBeNull()
     expect(getDeferral("button")).toBeNull()
   })
 
@@ -70,9 +70,9 @@ describe("the React Native example's details panel", () => {
     )
   })
 
-  it("links a component not on React Native yet to its web docs", () => {
+  it("links a component on React Native to its native docs", () => {
     expect(getComponentDocsUrl("stepper")).toBe(
-      "https://fabricator.sharphaw.com/docs/components/base/stepper"
+      "https://fabricator.sharphaw.com/docs/components/native/stepper"
     )
   })
 })
