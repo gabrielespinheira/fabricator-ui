@@ -143,13 +143,13 @@ describe("getNativeCssVariables", () => {
     )
   })
 
-  it("writes the App Shell's card edge without commas in its colours", () => {
+  it("gives the App Shell's dark cards a drop shadow and no hairline", () => {
     const light = getNativeCssVariables("light", DEFAULT_LOOK)
     expect(light["--app-shell-card-shadow"]).toBe(light["--shadow-2"])
     const dark = String(
       getNativeCssVariables("dark", DEFAULT_LOOK)["--app-shell-card-shadow"]
     )
-    expect(dark).toMatch(/^inset 0 0 0 1px #[0-9a-f]{8}, 0 1px 2px #0000003d$/)
+    expect(dark).toBe("0 1px 2px #0000003d")
   })
 
   it("sets shadcn's radius scale, with Pill at 12", () => {

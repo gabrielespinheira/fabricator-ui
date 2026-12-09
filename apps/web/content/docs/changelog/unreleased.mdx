@@ -32,6 +32,7 @@ updated:
   - accordion
   - collapsible
   - density
+  - app-shell
 newIcons:
   - ui:alarm-clock-snooze
   - ui:atm
@@ -336,6 +337,8 @@ Changes merged since the last release.
 **Component icons follow their slots.** Input-group actions keep a full-size glyph at compact density. Badges and selection marks use the smaller step with its own stroke. Tab close icons keep the same weight inside and outside the shell, and alert icons line up with the first line. Button, toggle and field insets follow the direction of the text.
 
 **App Shell cards follow the window's corner.** In a macOS window, the main card and the side panels of the inset layout now take their corners from the window's: its radius minus the 8px gap, so they sit concentric with it. With the Squircle shape the cards used to be rounder than the window around them. A fullscreen window, and a shell without the `window` prop, keeps the shape's panel corner.
+
+**App Shell cards drop the dark hairline.** In dark mode the main card and the side panels had a faint inset line round their edge. A header with its own fill hid it, so the line showed beside the content and stopped at the header. The cards now rest on a soft drop shadow alone and read apart from the frame by their surface, so every row of a card meets the frame the same way. Light mode is unchanged.
 
 **Kanban columns line up with their cards.** A column's status mark and its options button now sit on the cards' edges, so the button's hover no longer reaches past them. An empty column shows its New card row where the first card would go, always visible, in place of "No cards yet". A column you can't add to, or one emptied by a search or filter, keeps its message.
 

@@ -89,9 +89,7 @@ describe("getNativeTheme at the default look", () => {
     expect(light.card).toBe(
       "0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 1px -0.5px rgba(0, 0, 0, 0.06)"
     )
-    expect(dark.card).toBe(
-      "inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.24)"
-    )
+    expect(dark.card).toBe("0 1px 2px rgba(0, 0, 0, 0.24)")
     expect(light.selection).toBe(light.card)
     expect(dark.selection).toBe(
       "inset 0 1px 0 0 rgba(255, 255, 255, 0.01), inset 0 0 0 1px rgba(255, 255, 255, 0.02), 0 1px 1px -0.5px rgba(0, 0, 0, 0.18)"
