@@ -1,0 +1,13 @@
+{
+  "title": "Ollama",
+  "group": "Product & dev",
+  "tags": [
+    "ai",
+    "model",
+    "developer-tools"
+  ],
+  "aliases": [],
+  "hex": "#000000",
+  "source": "Simple Icons 16.38.1 (https://github.com/ollama/ollama/issues/2152#issuecomment-1905286922)",
+  "license": "CC0-1.0"
+}

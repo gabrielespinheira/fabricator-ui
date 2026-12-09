@@ -100,7 +100,7 @@ function RadialChart<TDatum extends ChartDatum>({
   className,
   ...props
 }: RadialChartProps<TDatum>) {
-  const { ref: plotRef, size, fontSize } = useChartSize<HTMLDivElement>()
+  const { ref: plotRef, size } = useChartSize<HTMLDivElement>()
   const [active, setActive] = React.useState<number | null>(null)
 
   const parts = React.useMemo(
@@ -147,8 +147,8 @@ function RadialChart<TDatum extends ChartDatum>({
 
   const activeIndex =
     active !== null && active < model.rings.length ? active : null
-  const highlighted =
-    activeIndex === null ? spotlight : model.rings[activeIndex].id
+  const activeRing = activeIndex === null ? undefined : model.rings[activeIndex]
+  const highlighted = activeRing ? activeRing.id : spotlight
   // The readout outlives inspection by the tooltip role's exit, to fade out.
   const shown = useChartPresence(plotRef, activeIndex)
   const shownIndex =
@@ -169,8 +169,11 @@ function RadialChart<TDatum extends ChartDatum>({
     if (!onActiveChange) return
     const ring = next === null ? null : model.rings[next]
     const row = parts.find((part) => part.id === ring?.id)?.row
+    const datum = row === undefined ? undefined : data[row]
     onActiveChange(
-      row === undefined ? null : { index: row, datum: data[row], key: ring?.id }
+      row === undefined || datum === undefined
+        ? null
+        : { index: row, datum, key: ring?.id }
     )
   }
 

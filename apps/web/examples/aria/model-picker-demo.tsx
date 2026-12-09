@@ -174,7 +174,7 @@ export function ModelPickerDemo() {
         {!isAuto && effort && (
           <span className="text-muted-foreground">{effort}</span>
         )}
-        <ChevronDownIcon />
+        <ChevronDownIcon data-icon="inline-end" />
       </Button>
       <Popover className="w-80 gap-0 p-1">
         {view === "effort" && !isAuto && model ? (
@@ -191,7 +191,7 @@ export function ModelPickerDemo() {
             >
               <ProviderIcon color="brand" />
               {model.label}
-              <ChevronRightIcon />
+              <ChevronRightIcon data-icon="inline-end" />
             </Button>
           </ModelPickerEffort>
         ) : (

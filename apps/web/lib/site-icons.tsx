@@ -105,6 +105,7 @@ import {
   EyeIcon as FabricatorEyeIcon,
   EyeOffIcon as FabricatorEyeOffIcon,
   FileCodeIcon as FabricatorFileCodeIcon,
+  FileDiffIcon as FabricatorFileDiffIcon,
   FileIcon as FabricatorFileIcon,
   FilePenIcon as FabricatorFilePenIcon,
   FileSearchIcon as FabricatorFileSearchIcon,
@@ -112,6 +113,7 @@ import {
   FileTextIcon as FabricatorFileTextIcon,
   FileWarningIcon as FabricatorFileWarningIcon,
   FilterIcon as FabricatorFilterIcon,
+  FlaskConicalIcon as FabricatorFlaskConicalIcon,
   Folder as FabricatorFolder,
   FolderIcon as FabricatorFolderIcon,
   FolderInputIcon as FabricatorFolderInputIcon,
@@ -309,6 +311,7 @@ import {
   WaypointsIcon as FabricatorWaypointsIcon,
   WebhookIcon as FabricatorWebhookIcon,
   WorkflowIcon as FabricatorWorkflowIcon,
+  WrenchIcon as FabricatorWrenchIcon,
   XIcon as FabricatorXIcon,
   ZapIcon as FabricatorZapIcon,
   ZoomInIcon as FabricatorZoomInIcon,
@@ -1032,6 +1035,13 @@ export const FileCodeIcon = createSiteIcon(FabricatorFileCodeIcon, {
   phosphor: "FileCodeIcon",
   remixicon: "RiFileCodeLine",
 })
+export const FileDiffIcon = createSiteIcon(FabricatorFileDiffIcon, {
+  lucide: "FileDiffIcon",
+  tabler: "IconFileDiff",
+  hugeicons: "FileEditIcon",
+  phosphor: "GitDiffIcon",
+  remixicon: "RiFileEditLine",
+})
 export const FileIcon = createSiteIcon(FabricatorFileIcon, {
   lucide: "FileIcon",
   tabler: "IconFileWord",
@@ -1080,6 +1090,13 @@ export const FilterIcon = createSiteIcon(FabricatorFilterIcon, {
   hugeicons: "FilterIcon",
   phosphor: "FunnelIcon",
   remixicon: "RiFilterLine",
+})
+export const FlaskConicalIcon = createSiteIcon(FabricatorFlaskConicalIcon, {
+  lucide: "FlaskConicalIcon",
+  tabler: "IconFlask",
+  hugeicons: "TestTube01Icon",
+  phosphor: "FlaskIcon",
+  remixicon: "RiFlaskLine",
 })
 export const Folder = createSiteIcon(FabricatorFolder, {
   lucide: "Folder",
@@ -2413,6 +2430,13 @@ export const WorkflowIcon = createSiteIcon(FabricatorWorkflowIcon, {
   hugeicons: "WorkflowSquare01Icon",
   phosphor: "FlowArrowIcon",
   remixicon: "RiFlowChart",
+})
+export const WrenchIcon = createSiteIcon(FabricatorWrenchIcon, {
+  lucide: "WrenchIcon",
+  tabler: "IconTool",
+  hugeicons: "Wrench01Icon",
+  phosphor: "WrenchIcon",
+  remixicon: "RiToolsLine",
 })
 export const XIcon = createSiteIcon(FabricatorXIcon, {
   lucide: "XIcon",

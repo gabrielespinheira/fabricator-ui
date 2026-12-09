@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selection Actions · Chat expansion wireframes</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .doc { position: relative; max-width: 580px; display: grid; gap: 12px; line-height: 1.7; padding-top: 44px; }
+  .float { position: absolute; top: 0; left: 210px; }
+  .toolbar .btn { height: 30px; padding: 0 10px; font-size: 12px; }
+  .ask { display: flex; align-items: center; gap: 4px; width: 340px; padding: 4px 4px 4px 10px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow-5); }
+  .ask .field { flex: 1; color: var(--muted-foreground); }
+  .quote { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: start; margin: 0 6px 4px; padding: 8px 10px; border-radius: 12px; background: var(--hover); font-size: 12px; }
+  .quote p { color: var(--muted-foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .composer.tall { display: grid; border-radius: 20px; padding: 6px; }
+  .composer.tall .bottom { display: flex; align-items: center; gap: 4px; }
+  .tip { position: absolute; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); bottom: -4px; left: 50%; margin-left: -5px; border-radius: 2px; }
+</style>
+</head>
+<body data-page="selection-actions">
+<main class="wf-page">
+  <header class="wf-head">
+    <span class="caption">Chat · 12 of 17</span>
+    <h1>Selection Actions</h1>
+    <p class="lead">Select part of a reply and a small toolbar offers to ask about it, explain it, shorten it, quote it in your reply or copy it.</p>
+    <div class="wf-meta">
+      <span class="wf-tag new">New component · <code>selection-actions</code></span>
+      <span class="wf-tag">Reuses Toolbar (<code>variant="inverted"</code>), Popover positioning, ChatInput tray, Tooltip</span>
+      <a class="caption" href="https://www.aisdkagents.com/ai-components/selection-actions">Reference: AI SDK Agents Selection actions</a>
+    </div>
+  </header>
+
+  <section class="wf-hero">
+    <div class="wf-stage plain">
+      <div class="wf-label"><b>Anatomy</b> text selected in a reply</div>
+      <div class="doc pinned">
+        <span class="pin">1</span>
+        <div class="float pinned"><span class="pin">2</span>
+          <div class="toolbar inverted" role="toolbar" aria-label="Selection">
+            <button class="btn"><i class="ic ic-sm" data-i="message-square"></i>Ask</button>
+            <button class="btn">Explain</button>
+            <button class="btn">Shorten</button>
+            <span class="sep"></span>
+            <button class="btn"><i class="ic ic-sm" data-i="quote"></i>Quote</button>
+            <button class="btn icon" aria-label="Copy" style="width:30px;padding:0"><i class="ic ic-sm" data-i="copy"></i></button>
+          </div>
+        </div>
+        <p>Yes. A refund moves money and cannot be undone, so <span class="hl pinned"><span class="pin" style="top:-14px;left:-12px">3</span>mark the tool as needing approval</span> and let the read-only lookups run without asking.</p>
+        <p>Keep the approval cheap to give. Show the reviewer the customer, the order, the amount and the reason the agent gave, so the decision takes a few seconds.</p>
+        <p>Once you trust it, raise the bar instead of removing it: approve small refunds automatically and keep a person on anything over a threshold you choose.</p>
+      </div>
+    </div>
+    <aside class="wf-parts">
+      <h3>Parts</h3>
+      <ol>
+        <li><code>SelectionActions</code>: wraps any text (a Markdown reply, a document). Watches selection inside itself only.</li>
+        <li><code>SelectionActionsToolbar</code>: the inverted Toolbar, centred above the selection (below near the top edge), 8px off. Appears after the pointer lifts; follows keyboard selection too.</li>
+        <li>The browser's own selection colour: no fake highlight while the toolbar is open.</li>
+      </ol>
+      <h3>API</h3>
+      <ul>
+        <li><code>actions</code>: built-ins <code>ask</code>, <code>explain</code>, <code>shorten</code>, <code>quote</code>, <code>copy</code>, plus custom ones with an icon and label.</li>
+        <li><code>onAction(action, { text, messageId, range })</code>: the app turns it into a message.</li>
+        <li>Esc or a click outside closes. The toolbar is reachable with Shift+F10 when text is selected, and arrows move along it.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="wf-section">
+    <h2>States</h2>
+    <div class="wf-grid two">
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Ask</b> the toolbar becomes a one-line field</div>
+        <div class="ask"><i class="ic ic-sm muted" data-i="message-square"></i><span class="field">Ask about this…</span><span class="send" style="width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--primary);color:var(--primary-foreground)"><i class="ic ic-sm" data-i="arrow-up"></i></span></div>
+        <span class="caption">The width morphs from the toolbar's; Esc returns to the actions.</span>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Quote</b> lands in the composer's tray</div>
+        <div class="composer tall" style="width:100%; max-width:520px">
+          <div class="quote"><i class="ic ic-sm muted" data-i="quote"></i><p>mark the tool as needing approval</p><button class="btn ghost icon sm muted" aria-label="Remove quote" style="margin:-6px -6px 0 0"><i class="ic ic-sm" data-i="x"></i></button></div>
+          <div class="bottom"><button class="btn ghost icon pill muted"><i class="ic" data-i="plus"></i></button><span class="field filled" style="flex:1; padding:0 6px">What threshold would you start with?<span class="caret"></span></span><span class="send"><i class="ic" data-i="arrow-up"></i></span></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Working</b> Explain and Shorten answer as a new turn</div>
+        <div class="toolbar inverted"><button class="btn" disabled style="opacity:1"><i class="ic ic-sm spin" data-i="loader"></i>Explaining</button></div>
+        <span class="caption">The toolbar closes once the request is sent; the answer streams into the thread as usual.</span>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Copied</b></div>
+        <div class="toolbar inverted"><button class="btn"><i class="ic ic-sm" data-i="check"></i>Copied</button></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Narrow</b> labels drop to icons with tooltips</div>
+        <div class="toolbar inverted"><button class="btn icon" style="width:30px;padding:0"><i class="ic ic-sm" data-i="message-square"></i></button><button class="btn icon" style="width:30px;padding:0"><i class="ic ic-sm" data-i="book-open"></i></button><button class="btn icon" style="width:30px;padding:0"><i class="ic ic-sm" data-i="scissors"></i></button><span class="sep"></span><button class="btn icon" style="width:30px;padding:0"><i class="ic ic-sm" data-i="quote"></i></button><button class="btn icon" style="width:30px;padding:0"><i class="ic ic-sm" data-i="copy"></i></button></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Touch</b> joins the system selection menu</div>
+        <div class="toolbar"><button class="btn sm">Copy</button><button class="btn sm">Ask</button><button class="btn sm">Quote</button><button class="btn sm icon"><i class="ic ic-sm" data-i="ellipsis"></i></button></div>
+        <span class="caption">iOS and Android: custom items in the native text menu, no floating bar fighting it. A parity exception on React Native.</span>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/icons.js"></script>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

@@ -191,6 +191,12 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/chat-input-demo"),
   },
   {
+    slug: "citation",
+    title: "Citation",
+    height: "md",
+    load: () => import("@/examples/__styles__/base-fabricator/citation-demo"),
+  },
+  {
     slug: "collapsible",
     title: "Collapsible",
     height: "sm",
@@ -217,6 +223,13 @@ const SOURCES: CatalogSource[] = [
     height: "sm",
     load: () =>
       import("@/examples/__styles__/base-fabricator/context-menu-demo"),
+  },
+  {
+    slug: "context-window",
+    title: "Context Window",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/context-window-demo"),
   },
   {
     slug: "date-picker",
@@ -283,6 +296,12 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/field-demo"),
   },
   {
+    slug: "file-diff",
+    title: "File Diff",
+    height: "md",
+    load: () => import("@/examples/__styles__/base-fabricator/file-diff-demo"),
+  },
+  {
     slug: "file-upload",
     title: "File Upload",
     height: "md",
@@ -323,12 +342,27 @@ const SOURCES: CatalogSource[] = [
       import("@/examples/__styles__/base-fabricator/image-compare-demo"),
   },
   {
+    slug: "image-generation",
+    title: "Image Generation",
+    height: "lg",
+    // The grid: four options arriving on their own clocks, one failing.
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/image-generation-grid"),
+  },
+  {
     slug: "input",
     title: "Input",
     height: "md",
     // Homepage demo: a filled, an invalid and an empty field.
     load: () =>
       import("./demos-forms").then((mod) => ({ InputDemo: mod.InputDemo })),
+  },
+  {
+    slug: "instrument-dial",
+    title: "Instrument Dial",
+    height: "lg",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/instrument-dial-demo"),
   },
   {
     slug: "item",
@@ -374,6 +408,13 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/message-demo"),
   },
   {
+    slug: "message-actions",
+    title: "Message Actions",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/message-actions-demo"),
+  },
+  {
     slug: "message-scroller",
     title: "Message Scroller",
     height: "lg",
@@ -406,6 +447,13 @@ const SOURCES: CatalogSource[] = [
     title: "Pagination",
     height: "sm",
     load: () => import("@/examples/__styles__/base-fabricator/pagination-demo"),
+  },
+  {
+    slug: "particle-chart",
+    title: "Particle Chart",
+    height: "lg",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/particle-chart-demo"),
   },
   {
     slug: "pie-chart",
@@ -486,6 +534,12 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/sheet-demo"),
   },
   {
+    slug: "signal-map",
+    title: "Signal Map",
+    height: "lg",
+    load: () => import("@/examples/__styles__/base-fabricator/signal-map-demo"),
+  },
+  {
     slug: "skeleton",
     title: "Skeleton",
     height: "sm",
@@ -509,15 +563,20 @@ const SOURCES: CatalogSource[] = [
     height: "md",
     // The numbered excerpt: short enough for a card, with every colour.
     load: () =>
-      import(
-        "@/examples/__styles__/base-fabricator/syntax-highlight-line-numbers"
-      ),
+      import("@/examples/__styles__/base-fabricator/syntax-highlight-line-numbers"),
   },
   {
     slug: "blueprint",
     title: "Blueprint",
     height: "lg",
     load: () => import("@/examples/__styles__/base-fabricator/blueprint-demo"),
+  },
+  {
+    slug: "test-results",
+    title: "Test Results",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/test-results-demo"),
   },
   {
     slug: "text-motion",
@@ -533,10 +592,35 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/textarea-demo"),
   },
   {
+    slug: "todo-list",
+    title: "Todo List",
+    height: "md",
+    load: () => import("@/examples/__styles__/base-fabricator/todo-list-demo"),
+  },
+  {
     slug: "toggle",
     title: "Toggle",
     height: "sm",
     load: () => import("@/examples/__styles__/base-fabricator/toggle-demo"),
+  },
+  {
+    slug: "tool-approval",
+    title: "Tool Approval",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/tool-approval-demo"),
+  },
+  {
+    slug: "tool-call",
+    title: "Tool Call",
+    height: "md",
+    load: () => import("@/examples/__styles__/base-fabricator/tool-call-demo"),
+  },
+  {
+    slug: "toolbar",
+    title: "Toolbar",
+    height: "sm",
+    load: () => import("@/examples/__styles__/base-fabricator/toolbar-demo"),
   },
   {
     slug: "treemap",

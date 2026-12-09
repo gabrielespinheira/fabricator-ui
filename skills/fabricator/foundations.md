@@ -106,7 +106,7 @@ One setting sizes every control, row, icon, text and gap:
 
 Set it on the widest region it is true for with `DensityProvider`, which also reaches the menus and dialogs opened inside. `data-density` or `density-*` classes do the same without the portals, and take breakpoints. `size="sm"` and `size="lg"` pin one control apart from its neighbours. If a region feels too big, its density is wrong.
 
-Your own parts follow it with tokens named after their default value: `h-(--density-36)`, `px-(--density-12)`, `gap-(--density-8)`, `size-(--density-icon-16)`.
+Your own parts follow it with tokens named after their default value: `h-(--density-36)`, `px-(--density-12)`, `gap-(--density-8)`, `size-(--density-icon-16)` for icons that name something, `size-(--density-icon-14)` or `-12` for auxiliary ones ([rules/icons.md](rules/icons.md)).
 
 ## Shape
 
@@ -144,7 +144,7 @@ Small decisions that separate finished from generated:
 - **Edge to edge in cards.** A table in a card drops the content's padding and pads its end cells by `--card-spacing`; a list pads by the inset minus its rows' own padding.
 - **Names shorten, facts don't.** Truncate names with a tooltip; numbers, dates and statuses always show in full. In a table the name column is `w-full max-w-0` with a `min-w-*`, so it takes the slack and truncates.
 - **Missing has a shape:** a grey "None" or "No data", never a dash that could be a minus.
-- **Nothing shifts:** tabular figures, buttons sized for their longer label, skeletons that fill boxes sized before the data.
+- **Nothing shifts:** tabular figures, buttons sized for their longer label, skeletons that fill boxes sized before the data, images with their dimensions, controls that never appear or move after the page draws. [shift.md](shift.md) records what still jumps and maps each cause to its fix.
 - **Rows have one voice:** in a list, every row has an icon or none does, and every row has the same parts in the same order.
 - **Relative time while it is fresh** ("2 hours ago"), a date after a week, the full timestamp in a tooltip.
 - **Keyboard shown quietly:** `Kbd` in tooltips and menu rows, `⌘K` in the search field's end.

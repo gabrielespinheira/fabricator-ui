@@ -43,6 +43,7 @@ import {
   useFluidHover,
   useMergedRef,
 } from "@/registry/bases/aria/lib/fluid-hover"
+import { isImeComposing } from "@/registry/bases/aria/lib/keyboard-model"
 import { Button } from "@/registry/bases/aria/ui/button"
 import { ButtonGroup } from "@/registry/bases/aria/ui/button-group"
 import {
@@ -525,6 +526,7 @@ function ColorPickerField({
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commitDraft}
         onKeyDown={(event) => {
+          if (isImeComposing(event.nativeEvent)) return
           if (event.key === "Enter") {
             event.preventDefault()
             commitDraft()

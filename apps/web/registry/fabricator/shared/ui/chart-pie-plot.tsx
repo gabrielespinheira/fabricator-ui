@@ -194,10 +194,11 @@ function ChartPiePlot<TDatum extends ChartDatum>({
     if (!onActiveChange) return
     const slice = next === null ? null : model.slices[next]
     const row = parts.find((part) => part.id === slice?.id)?.rows[0]
+    const datum = row === undefined ? undefined : data[row]
     onActiveChange(
-      row === undefined
+      row === undefined || datum === undefined
         ? null
-        : { index: row, datum: data[row], key: slice?.id }
+        : { index: row, datum, key: slice?.id }
     )
   }
 

@@ -50,6 +50,10 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "touch",
     note: 'A horizontal drag moves the line and a vertical one scrolls the page; a tap glides it there and a flick sends it to the edge, with a notch every step. One SVG draws both pictures with the same cover crop and clips the "before" one along the curve. Screen readers adjust it by `step` with swipes up and down. There\'s no hover or keyboard, and the labels have no backdrop blur.',
   },
+  "image-generation": {
+    tier: "touch",
+    note: "The actions over a finished image always show, since there's no hover to find them. A grid opens an image on tap and switches with its thumbnails; there are no arrow keys, D or Esc, and \"All images\" goes back. A failed slot's Retry is its own button. The dot field draws in SVG and breathes as Skeleton does, the partial image blurs with the image's own `blurRadius`, and the full-screen view is a Dialog. Each stage and the grid's summary are announced once.",
+  },
   rating: {
     tier: "touch",
     note: "A tap sets the score under the finger and a horizontal drag scrubs it with a notch each step; a vertical one scrolls. The star under the finger lifts while dragging, as the hovered star does on the website. Screen readers adjust it by `step` with swipes up and down. There's no hover preview or keyboard, and `name` is accepted without HTML form submission.",
@@ -68,7 +72,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "time-wheel": {
     tier: "touch",
-    note: "Native scroll views snap each column to its rows, and the rows are moved onto the same drum as the website's from the scroll position. Looping columns repeat their rows and jump back to the middle turn when they come to rest. A row turns the foreground colour once it settles on the band, not as it crosses the band's edge. Accessibility adjustment actions step it. Values and bounds use the same shared time model. DOM keyboard shortcuts have no native equivalent.",
+    note: "Each column is a drum turned by a pan gesture on the UI thread, with the website's flick, coast and settle, so every drag, flick, tap and catch comes to rest on a whole row; a row brightens as it crosses the band's edge. Accessibility adjustment actions step it. Values and bounds use the same shared time model. Mouse wheels and DOM keyboard shortcuts have no native equivalent.",
   },
 
   accordion: SAME,
@@ -111,7 +115,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "chat-input": {
     tier: "touch",
-    note: "The on-screen keyboard's return key sends, and adds a line with `submitOn=\"mod-enter\"`, where only the send slot sends; Shift+Enter and Cmd+Enter have no equivalent. While a `/` menu is open, the return key picks its first row, a tap picks any, and a close button stands in for Escape. A streaming reply shows the stop square, where the website spins and shows it on hover. Escape and ↑ work only where a hardware keyboard reports them, so `recall` and `attach` are on `useChatInput()` for buttons of your own. There's no drag and drop or pasted files: `onAttach` and `useChatInputAttachments` take picked files (`ChatInputFile`: Expo's picker assets fit), and images preview from their URI. Attachments' remove buttons always show. Mentions are tinted inside the text field, skills in the syntax keyword's violet. There's no `voiceStream`: pass the level as `voiceLevel`. The voice glow is our own, three lobes in the colour roles along the card's bottom edge for each of voice-glow's palette names, rising with the level. `sticky` rides the keyboard for a composer pinned to the bottom of a screen, and needs `KeyboardProvider` from `react-native-keyboard-controller` at the app's root.",
+    note: "The on-screen keyboard's return key sends, and adds a line with `submitOn=\"mod-enter\"`, where only the send slot sends; Shift+Enter and Cmd+Enter have no equivalent. While a `/` menu is open, the return key picks its first row, a tap picks any, and a close button stands in for Escape. A streaming reply shows the stop square, where the website spins and shows it on hover. Escape and ↑ work only where a hardware keyboard reports them, so `recall` and `attach` are on `useChatInput()` for buttons of your own. There's no drag and drop or pasted files: `onAttach` and `useChatInputAttachments` take picked files (`ChatInputFile`: Expo's picker assets fit), and images preview from their URI. Attachments' remove buttons always show. Mentions are tinted inside the text field, skills in the syntax keyword's violet. With `mentionChips`, a picked mention is its tinted name with no icon, since a text field holds only text, and Backspace takes it whole at once. A command's argument hint sits in a strip over the card rather than after the text. A tap opens a folder in the mention menu and a back button in its header leaves it, where the website uses Tab and Backspace; the group filter is a row of taps. There's no `voiceStream`: pass the level as `voiceLevel`. The voice glow is our own, three lobes in the colour roles along the card's bottom edge for each of voice-glow's palette names, rising with the level. `sticky` rides the keyboard for a composer pinned to the bottom of a screen, and needs `KeyboardProvider` from `react-native-keyboard-controller` at the app's root.",
   },
   checkbox: SAME,
   collapsible: SAME,
@@ -271,7 +275,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "syntax-highlight": {
     tier: "same",
-    note: "The same tokenizer and colours. Lines scroll sideways in their own `ScrollView`, and Copy writes through `expo-clipboard` and announces the copy to VoiceOver and TalkBack. Android draws the code in its `monospace` font, as it has no Menlo.",
+    note: "The same tokenizer and colours. Lines scroll sideways in their own `ScrollView`, and Copy writes through `expo-clipboard` and announces the copy to VoiceOver and TalkBack. Android draws the code in its `monospace` font, as it has no Menlo. React Native text doesn't inherit from a view, so `SyntaxHighlightContent` takes `textClassName` for a caption-size block where the website sets the size on `className`.",
   },
   switch: {
     tier: "same",
@@ -296,6 +300,10 @@ export const NATIVE_DIFFERENCES: Record<
   },
   toggle: SAME,
   "toggle-group": SAME,
+  toolbar: {
+    tier: "touch",
+    note: "Items are pressed rather than reached with the arrow keys: the website's one Tab stop with arrow keys between items has no touch equivalent, so VoiceOver and TalkBack move through each item in turn and read the toolbar's name. A toggle group lights its highlight under the finger and follows a drag along it. `ToolbarLink` opens its `href` with the system's handler. `ToolbarInput` takes `onChangeText`, as `TextInput` does.",
+  },
   tooltip: {
     tier: "touch",
     note: "A long press shows it, and screen readers read it as the trigger's hint. One shows at a time, so it never travels from one trigger to the next as the website's does.",

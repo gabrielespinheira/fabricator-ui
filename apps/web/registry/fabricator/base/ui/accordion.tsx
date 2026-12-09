@@ -121,6 +121,9 @@ function AccordionContent({
     <AccordionPrimitive.Panel
       data-slot="accordion-content"
       className="cn-accordion-content overflow-hidden"
+      // Closed panels stay in the page as hidden="until-found": find in page
+      // and #fragment links reach their text and open the item.
+      hiddenUntilFound
       {...props}
     >
       <div

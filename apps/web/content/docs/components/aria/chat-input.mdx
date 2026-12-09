@@ -36,7 +36,7 @@ npx fabricator-ui@latest add chat-input
 <Step>Install the Button and Spinner components, and `voice-glow`.</Step>
 
 ```bash
-npm install voice-glow@0.5.0
+npm install voice-glow
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -136,6 +136,16 @@ Every part reads the root through context. `ChatInputButton` is a ghost Button t
 
 <ComponentPreview styleName="aria-nova" name="chat-input-demo" />
 
+### Groups, arguments and server commands
+
+Give commands a `group` and pass `recent` (names, newest first): an empty `/` lists recent ones under "Recent", then each group under its label. Once you type, the groups give way to one list of matches with the typed letters in bold. A command with `runs` shows a quiet "Runs" badge, so ↵ won't come as a surprise.
+
+A command with `args` stays in the draft when picked, and the arguments still to type follow it in the field as a hint: `<required>` and `[optional]`, the next one underlined. Arguments are read by position, one word each, the last taking the rest of the line; Tab moves on to the next. An argument with `choices` lists them in the menu while you type it. Send waits while a required argument is empty, says why in its tooltip and announces it on ↵. A `runs` command runs on ↵ once its arguments are in, and `onRun` gets them by name.
+
+`onSearch` adds commands from elsewhere, such as your server. Built-in commands show at once; the others load under `searchLabel` with a spinner, and a failed load leaves one row that retries, so the rest still work. In this example the first load fails on purpose.
+
+<ComponentPreview styleName="aria-nova" name="chat-input-slash-commands" />
+
 ### Attachments
 
 `ChatInputAttachments` holds `ChatInputAttachment` tiles: an image is a square thumbnail, anything else a chip with its name, and `isUploading` dims it under a spinner while send waits. With `onAttach`, files dropped on the input ("Drop to attach") or pasted into the field reach you; `isUploading` on the root makes send wait for them, and `hasContent` sends them without text. In the pill, up to three images ride beside send while the draft is on one line, and move above it otherwise; the large card lays them across its top. `useChatInputAttachments()` holds the files for you: spread its `attach`, `hasContent` and `isUploading` onto the root, render its `attachments`, and call `clear` when the message sends. Images get a preview it releases when they're removed or sent, so take what you send from each entry's `file` first. With `upload`, each file waits for your upload to resolve; a rejected one drops the file and reports the error.
@@ -153,6 +163,14 @@ With `onVoiceActiveChange`, an empty input offers voice chat in send's place; wh
 `mentions` lists the sigils whose mentions are drawn tinted as you type: files (`@`) info, skills (`/`) violet, artifacts (`$`) warning, cards (`#`) success. The tint is an overlay under the text, so the field keeps its metrics and its caret. Drive a suggestion menu of your own from the textarea's `onKeyDown`; a key you `preventDefault()` never sends.
 
 <ComponentPreview styleName="aria-nova" name="chat-input-mentions" />
+
+### Mention menu
+
+`ChatInputCommands` with `sigil="@"` is the mention menu: one menu, one set of keys. A command with a `target` is a mention: its row shows the name without the sigil, with its `icon` (a file-type icon, an Avatar, a brand mark) and a grey `description` (a path, a team). Picked, it's written into the draft as its label, and `mentionChips` on the textarea draws it as one chip with its icon. Backspace beside a chip selects it, a second Backspace deletes it, and undo brings it back; the caret steps over a chip rather than into it. `onSubmit` gets the draft as `parts` too, text and `{ type: "mention", kind, id, label }`, ready for a message's data parts.
+
+With `groupFilter` and three or more groups, a row of filters sits over the list; ← and → switch it. An item with `items` is a folder: Tab opens it, Backspace on an empty query leaves it. A source with `isConnected: false` stays in the list, disabled, with a Connect row under it that calls `onConnect`. When nothing matches, `onBrowse` adds a way out.
+
+<ComponentPreview styleName="aria-nova" name="chat-input-mention-menu" />
 
 ### Context meter
 
@@ -187,7 +205,7 @@ All other props go to the `<form>`.
 | `value`               | `string`                                           | -            |
 | `defaultValue`        | `string`                                           | `""`         |
 | `onValueChange`       | `(value: string) => void`                          | -            |
-| `onSubmit`            | `(value: string) => void`                          | -            |
+| `onSubmit`            | `(value: string, parts: ChatInputPart[]) => void`  | -            |
 | `onStop`              | `() => void`                                       | -            |
 | `status`              | `"ready" \| "submitted" \| "streaming" \| "error"` | `"ready"`    |
 | `layout`              | `"default" \| "large"`                             | `"default"`  |
@@ -217,6 +235,7 @@ A `<textarea>` with every prop except `value` and `defaultValue`, which belong t
 | `placeholder`    | `string \| readonly string[]`  | `""`          |
 | `mentions`       | `readonly string[]`            | -             |
 | `isKnownMention` | `(mention: string) => boolean` | every mention |
+| `mentionChips`   | `boolean`                      | `false`       |
 
 A list of placeholders takes turns every four seconds while the field is empty, each fading out before the next; reduced motion holds the first.
 
@@ -255,15 +274,43 @@ A `ChatInputAttached` is `{ id, name, src?, file?, isUploading }`.
 
 A menu in a portal over the card, named by `title`. The field becomes its combobox: `aria-autocomplete="list"`, `aria-controls` and `aria-activedescendant` follow the open menu.
 
-| Prop        | Type                                  | Default                   |
-| ----------- | ------------------------------------- | ------------------------- |
-| `commands`  | `readonly ChatInputCommand[]`         | -                         |
-| `sigil`     | `string`                              | `"/"`                     |
-| `onRun`     | `(command: ChatInputCommand) => void` | -                         |
-| `title`     | `string`                              | `"Commands and skills"`   |
-| `emptyText` | `ReactNode`                           | `"No matching commands."` |
+| Prop          | Type                                                                | Default                   |
+| ------------- | ------------------------------------------------------------------- | ------------------------- |
+| `commands`    | `readonly ChatInputCommand[]`                                       | -                         |
+| `sigil`       | `string`                                                            | `"/"`                     |
+| `onRun`       | `(command: ChatInputCommand, args: Record<string, string>) => void` | -                         |
+| `recent`      | `readonly string[]`                                                 | -                         |
+| `onSearch`    | `(query: string) => Promise<readonly ChatInputCommand[]>`           | -                         |
+| `searchLabel` | `string`                                                            | `"More commands"`         |
+| `groupFilter` | `boolean`                                                           | `false`                   |
+| `onConnect`   | `(command: ChatInputCommand) => void`                               | -                         |
+| `onBrowse`    | `() => void`                                                        | -                         |
+| `browseLabel` | `string`                                                            | `"Browse…"`               |
+| `title`       | `string`                                                            | `"Commands and skills"`   |
+| `emptyText`   | `ReactNode`                                                         | `"No matching commands."` |
 
-`ChatInputCommand` is `{ value: string; description?: ReactNode; icon?: ReactNode; badge?: ReactNode; kind?: "command" | "skill"; runs?: boolean }`.
+```ts
+type ChatInputCommand = {
+  value: string
+  description?: ReactNode
+  icon?: ReactNode
+  badge?: ReactNode
+  kind?: "command" | "skill"
+  runs?: boolean
+  group?: string
+  args?: ChatInputCommandArgument[]
+  target?: { kind: string; id: string } // a mention
+  items?: ChatInputCommand[] // a folder
+  isConnected?: boolean
+}
+
+type ChatInputCommandArgument = {
+  name: string
+  placeholder?: string // shown in the hint in place of the name
+  required?: boolean
+  choices?: { value: string; description?: string; badge?: string }[]
+}
+```
 
 ### ChatInputOptions
 
@@ -379,7 +426,9 @@ Plain functions, exported for your own parts and tests: `getChatInputKeyAction`,
 - Attachments are a list named "Attachments". Each remove button is named after its file and shows on hover and on focus; an uploading tile reports `aria-busy` and its spinner names the file.
 - Dropping files is a shortcut: give the input an attach button too.
 - The mention tint is drawn in an overlay hidden from assistive technology; the textarea keeps the text.
-- The `/` menu is a listbox the field controls: focus stays in the field, ↑ and ↓ move `aria-activedescendant` through the options, ↵ or Tab pick, Esc closes it before it would stop a reply. A pointer picks on press without taking focus from the field.
+- The `/` menu is a listbox the field controls: focus stays in the field, ↑ and ↓ move `aria-activedescendant` through the options, ↵ or Tab pick, Esc closes it before it would stop a reply. A pointer picks on press without taking focus from the field. Groups are `group`s named by their label. A source still loading is a status row under the list, outside it.
+- A chip is the label's own text in the field, so screen readers, input methods, paste and undo treat it as text; the chip and its icon are drawn in the hidden overlay. The group filter's buttons report `aria-pressed`; a disabled source reports `aria-disabled`, and its Connect row is an option of its own.
+- Picking a command with arguments announces what to type next. The argument hint is drawn in the hidden overlay, so send names the missing argument in its tooltip and ↵ announces it.
 - `ChatInputOptions` is a `radiogroup` of `radio` buttons: only the one in use is in the tab order, arrows move and pick, Home and End jump to the ends. Name it (`aria-label="Permissions"`).
 - Tray rows that open are buttons with `aria-expanded` and `aria-controls`; their actions (Steer, Stop, Pause) are named for the row.
 - ↑ in an empty field takes the last queued message back only with `onRecall`; otherwise it moves the caret as usual.

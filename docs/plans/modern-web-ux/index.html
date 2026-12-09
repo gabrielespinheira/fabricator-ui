@@ -1,0 +1,4038 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Component UX pass · Modern Web Guidance · Fabricator UI</title>
+    <style>
+      /* Wireframes only. Token values mirror apps/web/app/fabricator.css (fabricator
+   look, neutral palette, default density); the real changes land in the
+   registry's style maps and sources, per docs/plans/modern-web-ux.md. */
+      :root {
+        color-scheme: light;
+        --surface-1: oklch(0.985 0 0);
+        --surface-2: oklch(0.991 0 0);
+        --surface-3: oklch(1 0 0);
+        --sc: oklch(0 0 0 / 0.06);
+        --shadow-2: 0 0 0 1px var(--sc), 0 1px 1px -0.5px var(--sc);
+        --shadow-3:
+          0 0 0 1px var(--sc), 0 1px 1px -0.5px var(--sc),
+          0 3px 3px -1.5px var(--sc);
+        --shadow-5:
+          0 0 0 1px var(--sc), 0 1px 1px -0.5px var(--sc),
+          0 3px 3px -1.5px var(--sc), 0 6px 6px -3px var(--sc),
+          0 12px 12px -6px var(--sc);
+        --background: var(--surface-1);
+        --foreground: oklch(0.205 0 0);
+        --muted-foreground: oklch(0.52 0 0);
+        --border: oklch(0.205 0 0 / 0.12);
+        --hover: oklch(0 0 0 / 0.04);
+        --active: oklch(0 0 0 / 0.07);
+        --tint: oklch(0 0 0 / 0.08);
+        --primary: oklch(0.205 0 0);
+        --primary-foreground: oklch(0.985 0 0);
+        --ring: oklch(0.62 0.17 262);
+        --destructive: oklch(0.55 0.2 25);
+        --destructive-text: oklch(0.5 0.19 25);
+        --success: oklch(0.55 0.14 150);
+        --warning: oklch(0.6 0.13 70);
+        --info: oklch(0.55 0.17 255);
+        --annotate: oklch(0.58 0.2 280);
+        --radius-control: 8px;
+        --radius-surface: 12px;
+        --radius-card: 16px;
+        --font-sans:
+          "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+          sans-serif;
+        --font-mono:
+          "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+      }
+      html.dark {
+        color-scheme: dark;
+        --surface-1: oklch(0.205 0 0);
+        --surface-2: oklch(0.235 0 0);
+        --surface-3: oklch(0.264 0 0);
+        --sc: oklch(0 0 0 / 0.3);
+        --shadow-2:
+          inset 0 0 0 1px oklch(1 0 0 / 0.04), 0 1px 1px -0.5px var(--sc);
+        --shadow-3:
+          inset 0 0 0 1px oklch(1 0 0 / 0.05), 0 0 0 1px oklch(0 0 0 / 0.2),
+          0 3px 3px -1.5px var(--sc);
+        --shadow-5:
+          inset 0 0 0 1px oklch(1 0 0 / 0.06), 0 0 0 1px oklch(0 0 0 / 0.25),
+          0 6px 6px -3px var(--sc), 0 12px 12px -6px var(--sc);
+        --foreground: oklch(0.97 0 0);
+        --muted-foreground: oklch(0.72 0 0);
+        --border: oklch(1 0 0 / 0.14);
+        --hover: oklch(1 0 0 / 0.06);
+        --active: oklch(1 0 0 / 0.1);
+        --tint: oklch(1 0 0 / 0.12);
+        --primary: oklch(0.97 0 0);
+        --primary-foreground: oklch(0.205 0 0);
+        --destructive-text: oklch(0.72 0.16 25);
+        --annotate: oklch(0.7 0.17 280);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-font-smoothing: antialiased;
+        font-synthesis: none;
+      }
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--foreground);
+        font: 14px/1.5 var(--font-sans);
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        text-wrap: balance;
+      }
+      p {
+        margin: 0;
+        text-wrap: pretty;
+      }
+      code {
+        font: 12px/1.4 var(--font-mono);
+        background: var(--hover);
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+      a {
+        color: inherit;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+      }
+
+      /* MARK: Page */
+      .wrap {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 32px 24px 120px;
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 48px;
+      }
+      .toc {
+        position: sticky;
+        top: 24px;
+        align-self: start;
+        max-height: calc(100dvh - 48px);
+        overflow: auto;
+        overscroll-behavior: contain;
+        display: grid;
+        gap: 2px;
+        font-size: 13px;
+      }
+      .toc b {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted-foreground);
+        padding: 14px 8px 4px;
+      }
+      .toc a {
+        text-decoration: none;
+        padding: 5px 8px;
+        border-radius: var(--radius-control);
+        color: var(--muted-foreground);
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+      }
+      .toc a:hover {
+        background: var(--hover);
+        color: var(--foreground);
+      }
+      .toc a .n {
+        font: 500 11px var(--font-mono);
+        min-width: 18px;
+      }
+      main {
+        min-width: 0;
+      }
+      .hero {
+        display: grid;
+        gap: 12px;
+        padding-bottom: 32px;
+      }
+      .hero h1 {
+        font-size: 28px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+      }
+      .hero .lead {
+        color: var(--muted-foreground);
+        max-width: 70ch;
+      }
+      .hero .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .theme-btn {
+        margin-left: auto;
+        height: 32px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: var(--radius-control);
+        background: var(--hover);
+        cursor: pointer;
+        font-size: 13px;
+      }
+      .theme-btn:hover {
+        background: var(--active);
+      }
+
+      .summary {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .summary-wrap {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        background: var(--surface-3);
+        box-shadow: var(--shadow-2);
+        border-radius: var(--radius-card);
+      }
+      .summary th,
+      .summary td {
+        text-align: start;
+        padding: 9px 12px;
+        border-bottom: 1px solid
+          color-mix(in oklch, var(--border) 60%, transparent);
+        vertical-align: top;
+      }
+      .summary th {
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .summary tr:last-child td {
+        border-bottom: 0;
+      }
+      .summary td:first-child {
+        white-space: nowrap;
+        font-weight: 500;
+      }
+      .summary td:first-child a {
+        text-decoration: none;
+      }
+      .summary td:first-child a:hover {
+        text-decoration: underline;
+      }
+
+      .group-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted-foreground);
+        padding-top: 48px;
+      }
+      .item {
+        scroll-margin-top: 16px;
+        padding-top: 24px;
+        margin-top: 24px;
+        border-top: 1px solid var(--border);
+        display: grid;
+        gap: 14px;
+      }
+      .item-head {
+        display: grid;
+        gap: 8px;
+      }
+      .item h2 {
+        font-size: 20px;
+        font-weight: 620;
+        display: flex;
+        gap: 10px;
+        align-items: baseline;
+      }
+      .item h2 .n {
+        font: 500 13px var(--font-mono);
+        color: var(--muted-foreground);
+      }
+      .item .why {
+        color: var(--muted-foreground);
+        max-width: 80ch;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1;
+        padding: 6px 9px;
+        border-radius: 999px;
+        background: var(--hover);
+        color: var(--muted-foreground);
+        white-space: nowrap;
+      }
+      .chip.p0 {
+        background: color-mix(in oklch, var(--destructive) 14%, transparent);
+        color: var(--destructive-text);
+      }
+      .chip.p1 {
+        background: color-mix(in oklch, var(--warning) 18%, transparent);
+        color: color-mix(in oklch, var(--warning) 70%, var(--foreground));
+      }
+      .chip.p2 {
+        background: color-mix(in oklch, var(--info) 14%, transparent);
+        color: color-mix(in oklch, var(--info) 75%, var(--foreground));
+      }
+      .chip.guide {
+        font-family: var(--font-mono);
+        font-weight: 400;
+      }
+      .chip.ok {
+        background: color-mix(in oklch, var(--success) 14%, transparent);
+        color: color-mix(in oklch, var(--success) 75%, var(--foreground));
+      }
+
+      .compare {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .pane {
+        background: var(--surface-3);
+        box-shadow: var(--shadow-2);
+        border-radius: var(--radius-card);
+        padding: 12px;
+        display: grid;
+        gap: 12px;
+        align-content: start;
+        min-width: 0;
+      }
+      .pane-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 2px 4px 0;
+      }
+      .pane-head::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--destructive);
+      }
+      .pane.after .pane-head::before {
+        background: var(--success);
+      }
+      .pane-head span {
+        font-weight: 400;
+        color: var(--muted-foreground);
+      }
+      .stage {
+        position: relative;
+        min-height: 300px;
+        border-radius: var(--radius-surface);
+        background-color: var(--surface-1);
+        background-image: radial-gradient(var(--tint) 1px, transparent 1px);
+        background-size: 14px 14px;
+        display: grid;
+        place-items: center;
+        padding: 24px 16px;
+        overflow: hidden;
+      }
+      .stage.tall {
+        min-height: 470px;
+      }
+      .stage.top {
+        place-items: start center;
+      }
+      .notes {
+        margin: 0;
+        padding: 0 4px 4px;
+        list-style: none;
+        display: grid;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--muted-foreground);
+      }
+      .notes li {
+        display: grid;
+        grid-template-columns: 20px 1fr;
+        gap: 8px;
+        align-items: start;
+      }
+      .notes li b {
+        color: var(--foreground);
+        font-weight: 550;
+      }
+      .pin {
+        display: inline-grid;
+        place-items: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--annotate);
+        color: white;
+        font: 600 11px/1 var(--font-sans);
+        flex: none;
+      }
+      .pin.abs {
+        position: absolute;
+        z-index: 5;
+        box-shadow: 0 0 0 2px var(--surface-1);
+      }
+      .change {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: 16px;
+        font-size: 13px;
+      }
+      .change ul {
+        margin: 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 4px;
+      }
+      .change h3 {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted-foreground);
+        margin-bottom: 6px;
+      }
+      .change blockquote {
+        margin: 0;
+        padding: 10px 12px;
+        border-left: 2px solid var(--annotate);
+        background: var(--hover);
+        border-radius: 0 8px 8px 0;
+        color: var(--muted-foreground);
+      }
+      .try {
+        font-size: 12px;
+        color: var(--annotate);
+        font-weight: 550;
+      }
+
+      /* MARK: Wireframe kit */
+      .w-col {
+        display: grid;
+        gap: 10px;
+        width: 100%;
+      }
+      .w-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .w-surface {
+        background: var(--surface-3);
+        box-shadow: var(--shadow-3);
+        border-radius: var(--radius-surface);
+      }
+      .w-dialog {
+        background: var(--surface-3);
+        box-shadow: var(--shadow-5);
+        border-radius: var(--radius-surface);
+        padding: 16px;
+        display: grid;
+        gap: 10px;
+        width: 100%;
+        position: relative;
+      }
+      .w-title {
+        font-weight: 650;
+        font-size: 14px;
+        line-height: 1.3;
+      }
+      .w-text {
+        color: var(--muted-foreground);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .w-label {
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .w-bar {
+        height: 8px;
+        border-radius: 4px;
+        background: var(--tint);
+      }
+      .w-btn {
+        height: 32px;
+        padding: 0 12px;
+        border-radius: var(--radius-control);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border: 0;
+        white-space: nowrap;
+      }
+      .w-btn.outline {
+        background: transparent;
+        color: var(--foreground);
+        box-shadow: inset 0 0 0 1px var(--border);
+      }
+      .w-btn.ghost {
+        background: transparent;
+        color: var(--muted-foreground);
+      }
+      .w-btn.icon {
+        width: 32px;
+        padding: 0;
+      }
+      .w-btn.sm {
+        height: 28px;
+        font-size: 12px;
+      }
+      .w-btn[disabled] {
+        opacity: 0.5;
+      }
+      .w-input {
+        height: 34px;
+        border-radius: var(--radius-control);
+        box-shadow: inset 0 0 0 1px var(--border);
+        padding: 0 10px;
+        display: flex;
+        align-items: center;
+        font-size: 12px;
+        background: transparent;
+        color: var(--foreground);
+        border: 0;
+        width: 100%;
+        font-family: inherit;
+      }
+      .w-input.focus,
+      .w-input:focus-visible {
+        outline: none;
+        box-shadow: inset 0 0 0 1px
+          color-mix(in oklch, var(--foreground) 25%, transparent);
+      }
+      .w-input.invalid {
+        box-shadow: inset 0 0 0 1px
+          color-mix(in oklch, var(--destructive) 50%, transparent);
+      }
+      .w-error {
+        color: var(--destructive-text);
+        font-size: 12px;
+      }
+      .w-x {
+        width: 24px;
+        height: 24px;
+        display: grid;
+        place-items: center;
+        color: var(--muted-foreground);
+        font-size: 15px;
+        position: absolute;
+        top: 10px;
+        right: 10px;
+      }
+      .w-caret {
+        display: inline-block;
+        width: 1px;
+        height: 14px;
+        background: var(--foreground);
+        margin-left: 1px;
+        vertical-align: middle;
+      }
+      .phone {
+        width: 230px;
+        height: 430px;
+        border-radius: 30px;
+        background: var(--background);
+        box-shadow:
+          0 0 0 7px color-mix(in oklch, var(--foreground) 10%, transparent),
+          var(--shadow-3);
+        position: relative;
+        overflow: hidden;
+        flex: none;
+      }
+      .phone::before {
+        content: "";
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        translate: -50% 0;
+        width: 64px;
+        height: 18px;
+        border-radius: 10px;
+        background: oklch(0.16 0 0);
+        z-index: 4;
+      }
+      .scrim {
+        position: absolute;
+        inset: 0;
+        background: rgb(0 0 0 / 0.4);
+      }
+      .sr {
+        font: 12px/1.45 var(--font-mono);
+        background: var(--foreground);
+        color: var(--background);
+        border-radius: 10px;
+        padding: 8px 10px;
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        max-width: 100%;
+      }
+      .sr::before {
+        content: "SR";
+        font-weight: 700;
+        font-size: 10px;
+        padding: 1px 4px;
+        border-radius: 4px;
+        background: color-mix(in oklch, var(--background) 22%, transparent);
+        flex: none;
+      }
+      .sr.muted {
+        opacity: 0.55;
+      }
+      .cut {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: repeating-linear-gradient(
+          90deg,
+          var(--destructive) 0 6px,
+          transparent 6px 10px
+        );
+        z-index: 6;
+      }
+      .fade-y {
+        mask-image: linear-gradient(
+          transparent,
+          #000 18px,
+          #000 calc(100% - 18px),
+          transparent
+        );
+      }
+      .thumb {
+        position: absolute;
+        right: 3px;
+        width: 4px;
+        border-radius: 4px;
+        background: color-mix(in oklch, var(--foreground) 30%, transparent);
+      }
+      .kbd {
+        font: 500 11px var(--font-mono);
+        padding: 2px 5px;
+        border-radius: 4px;
+        background: var(--hover);
+        box-shadow: inset 0 -1px 0 var(--border);
+      }
+      .flow {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 10px;
+        align-items: center;
+        width: 100%;
+      }
+      .flow .arrow {
+        color: var(--muted-foreground);
+        font-size: 18px;
+      }
+      .cursor {
+        position: absolute;
+        width: 14px;
+        height: 20px;
+        z-index: 6;
+        background: var(--foreground);
+        clip-path: polygon(
+          0 0,
+          0 16px,
+          4px 12px,
+          7px 19px,
+          9px 18px,
+          6px 11px,
+          12px 11px
+        );
+      }
+
+      /* Forced-colors simulation: Windows "Night sky" palette. */
+      .hc {
+        background: #000;
+        color: #fff;
+      }
+      .hc .hc-dialog {
+        background: #000;
+        padding: 16px;
+        display: grid;
+        gap: 10px;
+        width: 100%;
+        border-radius: 12px;
+        position: relative;
+      }
+      .hc .hc-input {
+        height: 34px;
+        border-radius: 8px;
+        padding: 0 10px;
+        display: flex;
+        align-items: center;
+        font-size: 12px;
+        color: #fff;
+      }
+      .hc .hc-btn {
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        font-size: 12px;
+        color: #fff;
+      }
+      .hc .hc-check {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        display: inline-grid;
+        place-items: center;
+        font-size: 11px;
+      }
+      .hc .muted {
+        color: #fff;
+        opacity: 0.85;
+      }
+      .hc.after .hc-dialog {
+        outline: 1px solid #fff;
+      }
+      .hc.after .hc-input {
+        outline: 1px solid #fff;
+      }
+      .hc.after .hc-input.focus {
+        outline: 2px solid #1aebff;
+        outline-offset: 2px;
+      }
+      .hc.after .hc-btn {
+        outline: 1px solid #fff;
+      }
+      .hc.after .hc-check {
+        background: #1aebff;
+        color: #000;
+      }
+      .hc.before .hc-check {
+        outline: 0;
+      }
+
+      /* Live: tabs that scroll with eased edge fades. */
+      .tabs-list {
+        display: inline-flex;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 12px;
+        background: var(--hover);
+        height: 36px;
+        align-items: stretch;
+      }
+      .tab {
+        border: 0;
+        background: transparent;
+        border-radius: 8px;
+        padding: 0 10px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--muted-foreground);
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .tab[aria-selected="true"] {
+        background: var(--surface-3);
+        color: var(--foreground);
+        box-shadow: var(--shadow-2);
+      }
+      .tabs-scroll {
+        max-width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        scroll-padding-inline: 24px;
+      }
+      @supports (animation-timeline: scroll()) {
+        .tabs-scroll,
+        .table-scroll {
+          --fade-s: 0px;
+          --fade-e: 0px;
+          mask-image: linear-gradient(
+            to right,
+            transparent,
+            #000 var(--fade-s),
+            #000 calc(100% - var(--fade-e)),
+            transparent
+          );
+          animation: fade-edges linear both;
+          animation-timeline: scroll(self inline);
+        }
+        @property --fade-s {
+          syntax: "<length>";
+          inherits: false;
+          initial-value: 0px;
+        }
+        @property --fade-e {
+          syntax: "<length>";
+          inherits: false;
+          initial-value: 0px;
+        }
+        @keyframes fade-edges {
+          0% {
+            --fade-s: 0px;
+            --fade-e: 28px;
+          }
+          8%,
+          92% {
+            --fade-s: 28px;
+            --fade-e: 28px;
+          }
+          100% {
+            --fade-s: 28px;
+            --fade-e: 0px;
+          }
+        }
+      }
+
+      /* Live: table region. */
+      .table-scroll {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        border-radius: 10px;
+        width: 100%;
+      }
+      .table-scroll:focus-visible {
+        outline: 1px solid var(--ring);
+        outline-offset: 0;
+      }
+      .w-table {
+        border-collapse: collapse;
+        font-size: 12px;
+        min-width: 460px;
+        width: 100%;
+      }
+      .w-table caption {
+        text-align: start;
+        font-size: 12px;
+        color: var(--muted-foreground);
+        padding: 0 0 8px;
+      }
+      .w-table th,
+      .w-table td {
+        text-align: start;
+        padding: 7px 10px;
+        border-bottom: 1px solid
+          color-mix(in oklch, var(--border) 60%, transparent);
+        white-space: nowrap;
+      }
+      .w-table th {
+        font-weight: 600;
+      }
+      .w-table td.num {
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Live: accordion. */
+      .acc {
+        width: 100%;
+        display: grid;
+        gap: 2px;
+      }
+      .acc-item {
+        background: color-mix(in oklch, var(--foreground) 6%, transparent);
+        border-radius: 12px;
+        padding: 4px;
+      }
+      .acc-trigger {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        text-align: start;
+        padding: 8px 10px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        display: flex;
+        justify-content: space-between;
+        cursor: pointer;
+      }
+      .acc-trigger:hover {
+        background: var(--hover);
+      }
+      .acc-trigger .chev {
+        color: var(--muted-foreground);
+        transition: rotate 150ms;
+        rotate: -90deg;
+      }
+      .acc-trigger[aria-expanded="true"] .chev {
+        rotate: 0deg;
+      }
+      .acc-panel {
+        padding: 0 10px 10px;
+        font-size: 12px;
+        color: color-mix(in oklch, var(--foreground) 65%, transparent);
+      }
+
+      /* Live: progress. */
+      .progress {
+        height: 6px;
+        border-radius: 999px;
+        background: var(--hover);
+        overflow: hidden;
+        width: 100%;
+        position: relative;
+        container-type: inline-size;
+      }
+      .progress > i {
+        position: absolute;
+        inset-block: 0;
+        left: 0;
+        border-radius: inherit;
+        background: var(--primary);
+      }
+      .progress.indeterminate > i {
+        width: 35%;
+        animation: indeterminate 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+      }
+      @keyframes indeterminate {
+        from {
+          translate: -100% 0;
+        }
+        to {
+          translate: calc(100cqi + 0%) 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress.indeterminate > i {
+          animation-duration: 3.2s;
+        }
+      }
+
+      /* Live: user-invalid. */
+      .live-field {
+        display: grid;
+        gap: 6px;
+        width: 100%;
+      }
+      .live-field input {
+        height: 34px;
+        border: 0;
+        border-radius: var(--radius-control);
+        box-shadow: inset 0 0 0 1px var(--border);
+        padding: 0 10px;
+        font: 13px var(--font-sans);
+        background: transparent;
+        color: var(--foreground);
+      }
+      .live-field input:focus-visible {
+        outline: none;
+        box-shadow: inset 0 0 0 1px
+          color-mix(in oklch, var(--foreground) 25%, transparent);
+      }
+      .before-live input:invalid {
+        box-shadow: inset 0 0 0 1px
+          color-mix(in oklch, var(--destructive) 50%, transparent);
+      }
+      .before-live .live-error {
+        display: none;
+      }
+      .before-live:has(input:invalid) .live-error {
+        display: block;
+      }
+      .after-live input:user-invalid {
+        box-shadow: inset 0 0 0 1px
+          color-mix(in oklch, var(--destructive) 50%, transparent);
+      }
+      .after-live .live-error {
+        display: none;
+      }
+      .after-live:has(input:user-invalid) .live-error {
+        display: block;
+      }
+      .after-live:has(input:user-invalid) label {
+        color: var(--destructive-text);
+      }
+      .live-error {
+        color: var(--destructive-text);
+        font-size: 12px;
+      }
+
+      /* Live: native controls under the page's colour scheme. */
+      .scheme-box {
+        display: grid;
+        gap: 8px;
+        padding: 14px;
+        border-radius: 12px;
+        background: oklch(0.205 0 0);
+        color: oklch(0.97 0 0);
+        width: 100%;
+      }
+      .scheme-box.light-scheme {
+        color-scheme: light;
+      }
+      .scheme-box.dark-scheme {
+        color-scheme: dark;
+      }
+      .scheme-box select,
+      .scheme-box input {
+        font: 13px var(--font-sans);
+        height: 32px;
+      }
+      .scheme-box .scroller {
+        height: 64px;
+        overflow: auto;
+        font-size: 12px;
+        padding-right: 6px;
+      }
+
+      /* Live: scrollbar contrast. */
+      .sb-demo {
+        height: 150px;
+        overflow: auto;
+        width: 100%;
+        border-radius: 10px;
+        background: var(--surface-3);
+        box-shadow: var(--shadow-2);
+        padding: 10px 12px;
+        font-size: 12px;
+        display: grid;
+        gap: 6px;
+      }
+      .sb-before {
+        scrollbar-width: thin;
+        scrollbar-color: oklch(0 0 0 / 0.08) transparent;
+      }
+      .sb-after {
+        scrollbar-width: thin;
+        scrollbar-color: oklch(0 0 0 / 0.55) oklch(0 0 0 / 0.06);
+      }
+      html.dark .sb-before {
+        scrollbar-color: oklch(1 0 0 / 0.08) transparent;
+      }
+      html.dark .sb-after {
+        scrollbar-color: oklch(1 0 0 / 0.6) oklch(1 0 0 / 0.08);
+      }
+
+      @media (width < 1000px) {
+        .wrap {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 24px;
+        }
+        .toc {
+          position: static;
+          max-height: none;
+          grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        }
+        .toc b {
+          grid-column: 1 / -1;
+        }
+      }
+      @media (width < 760px) {
+        .wrap {
+          padding: 20px 14px 80px;
+        }
+        .compare,
+        .change {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .hero h1 {
+          font-size: 22px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <nav class="toc" aria-label="Findings">
+        <b>Foundations</b>
+        <a href="#forced-colors"><span class="n">01</span>Forced colors</a>
+        <a href="#color-scheme"><span class="n">02</span>Root color scheme</a>
+        <a href="#scrollbars"><span class="n">03</span>Scrollbar contrast</a>
+        <b>Overlays</b>
+        <a href="#dialog"
+          ><span class="n">04</span>Dialog, Alert Dialog, Sheet</a
+        >
+        <a href="#tooltip"><span class="n">05</span>Tooltip</a>
+        <b>Forms</b>
+        <a href="#ime"><span class="n">06</span>Inline editors (IME)</a>
+        <a href="#field"><span class="n">07</span>Field</a>
+        <a href="#user-invalid"><span class="n">08</span>Input, Textarea</a>
+        <a href="#chat-input"><span class="n">09</span>Chat Input</a>
+        <b>Navigation and structure</b>
+        <a href="#tabs"><span class="n">10</span>Tabs</a>
+        <a href="#accordion"><span class="n">11</span>Accordion, Collapsible</a>
+        <a href="#table"><span class="n">12</span>Table</a>
+        <a href="#data-table"><span class="n">13</span>Data Table</a>
+        <a href="#carousel"><span class="n">14</span>Carousel</a>
+        <b>Feedback</b>
+        <a href="#progress"><span class="n">15</span>Progress</a>
+        <a href="#copy"><span class="n">16</span>Editor code copy</a>
+        <a href="#skeleton"><span class="n">17</span>Skeleton</a>
+      </nav>
+
+      <main>
+        <header class="hero">
+          <div class="row">
+            <span class="chip">Fabricator UI · plan wireframes</span>
+            <span class="chip">8 Dec 2026</span>
+            <button class="theme-btn" type="button" id="theme">Dark</button>
+          </div>
+          <h1>Component UX pass against Modern Web Guidance</h1>
+          <p class="lead">
+            Seventeen findings from a read of the registry against the Modern
+            Web Guidance catalog. Each one keeps the look; most change nothing a
+            sighted mouse user sees, and fix what keyboard, screen reader,
+            touch, IME and High Contrast users hit. Red is today, green is the
+            proposal. Pins match the notes under each frame. Sections marked
+            <span class="try">Live</span> use the real platform feature in this
+            page, so you can try them.
+          </p>
+          <div class="row">
+            <span class="chip p0">P0 bug or blocker</span>
+            <span class="chip p1">P1 clear UX gain</span>
+            <span class="chip p2">P2 polish</span>
+            <span class="chip ok">UI change: none or minimal</span>
+          </div>
+        </header>
+
+        <div
+          class="summary-wrap"
+          tabindex="0"
+          role="region"
+          aria-label="Summary of findings"
+        >
+          <table class="summary">
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Today</th>
+                <th>Proposal</th>
+                <th>Pri.</th>
+                <th>Guide</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a href="#forced-colors">Every surface and control</a></td>
+                <td>
+                  Edges and focus rings are box-shadows; High Contrast removes
+                  them
+                </td>
+                <td>Forced-colors outlines in the foundations</td>
+                <td><span class="chip p0">P0</span></td>
+                <td><code>color</code></td>
+              </tr>
+              <tr>
+                <td><a href="#color-scheme">Theme foundations</a></td>
+                <td><code>.dark</code> flips tokens only</td>
+                <td><code>color-scheme</code> on the root per theme</td>
+                <td><span class="chip p2">P2</span></td>
+                <td><code>dark-mode</code></td>
+              </tr>
+              <tr>
+                <td><a href="#scrollbars">Scrollbars</a></td>
+                <td>8% thumb, no high-contrast path</td>
+                <td><code>prefers-contrast: more</code> override</td>
+                <td><span class="chip p2">P2</span></td>
+                <td><code>adapt-scrollbar-to-contrast-preferences</code></td>
+              </tr>
+              <tr>
+                <td><a href="#dialog">Dialog, Alert Dialog, Sheet</a></td>
+                <td>Tall content runs off screen, unreachable</td>
+                <td>Bounded height, inner scroll, contained overscroll</td>
+                <td><span class="chip p0">P0</span></td>
+                <td><code>dialog</code></td>
+              </tr>
+              <tr>
+                <td><a href="#tooltip">Tooltip</a></td>
+                <td>0 ms delay; info tips unreachable on touch</td>
+                <td>First-open delay; toggletip pattern</td>
+                <td><span class="chip p2">P2</span></td>
+                <td><code>tooltip</code>, <code>hovercard</code></td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="#ime"
+                    >Tab Strip, Data Table, Kanban, Record View, …</a
+                  >
+                </td>
+                <td>Enter commits mid-composition</td>
+                <td>One shared IME guard</td>
+                <td><span class="chip p0">P0</span></td>
+                <td><code>ime-safe-enter-submit</code></td>
+              </tr>
+              <tr>
+                <td><a href="#field">Field</a></td>
+                <td>Description and error not linked to the control</td>
+                <td>
+                  Field wires ids, <code>aria-describedby</code>,
+                  <code>aria-invalid</code>
+                </td>
+                <td><span class="chip p1">P1</span></td>
+                <td><code>accessible-error-announcement</code></td>
+              </tr>
+              <tr>
+                <td><a href="#user-invalid">Input, Textarea</a></td>
+                <td>Native constraint errors unstyled</td>
+                <td>
+                  <code>:user-invalid</code> styles, after interaction only
+                </td>
+                <td><span class="chip p1">P1</span></td>
+                <td><code>validate-input-after-interaction</code></td>
+              </tr>
+              <tr>
+                <td><a href="#chat-input">Chat Input</a></td>
+                <td>Layout read on every keystroke</td>
+                <td><code>field-sizing: content</code>, JS fallback</td>
+                <td><span class="chip p2">P2</span></td>
+                <td><code>form-fields-automatically-fit-contents</code></td>
+              </tr>
+              <tr>
+                <td><a href="#tabs">Tabs</a></td>
+                <td>Overflowing tabs are clipped and unreachable</td>
+                <td>Scroll with eased fades, active tab kept in view</td>
+                <td><span class="chip p1">P1</span></td>
+                <td>
+                  <code>tabs</code>, <code>scrollability-affordance-hints</code>
+                </td>
+              </tr>
+              <tr>
+                <td><a href="#accordion">Accordion, Collapsible</a></td>
+                <td>Find in page can't see closed panels</td>
+                <td><code>hidden="until-found"</code></td>
+                <td><span class="chip p1">P1</span></td>
+                <td>
+                  <code>accordion</code>, <code>search-hidden-content</code>
+                </td>
+              </tr>
+              <tr>
+                <td><a href="#table">Table</a></td>
+                <td>Scroller not focusable, unnamed, no hint</td>
+                <td>Focusable named region with edge fades</td>
+                <td><span class="chip p1">P1</span></td>
+                <td><code>responsive-table</code></td>
+              </tr>
+              <tr>
+                <td><a href="#data-table">Data Table</a></td>
+                <td>
+                  Every sortable header says "not sorted"; sorts are silent;
+                  focused rows hide under the sticky head
+                </td>
+                <td>
+                  <code>aria-sort</code> on the sorted column only, one status,
+                  <code>scroll-padding</code>
+                </td>
+                <td><span class="chip p1">P1</span></td>
+                <td>
+                  <code>sortable-table</code>,
+                  <code>form-factor-adaptation</code>
+                </td>
+              </tr>
+              <tr>
+                <td><a href="#carousel">Carousel</a></td>
+                <td>Arrow keys hijacked, focus lost at ends, no positions</td>
+                <td>Scoped keys, focus handoff, "n of m", status</td>
+                <td><span class="chip p1">P1</span></td>
+                <td><code>carousel</code></td>
+              </tr>
+              <tr>
+                <td><a href="#progress">Progress</a></td>
+                <td>Indeterminate shows an empty track</td>
+                <td>Sliding segment, slower under reduced motion</td>
+                <td><span class="chip p1">P1</span></td>
+                <td><code>progress</code></td>
+              </tr>
+              <tr>
+                <td><a href="#copy">Editor code copy</a></td>
+                <td>Silent to screen readers; failures unhandled</td>
+                <td>Same contract as Syntax Highlight's copy</td>
+                <td><span class="chip p2">P2</span></td>
+                <td><code>copy-button</code></td>
+              </tr>
+              <tr>
+                <td><a href="#skeleton">Skeleton</a></td>
+                <td>No loading semantics for the region</td>
+                <td><code>aria-busy</code> region and one status message</td>
+                <td><span class="chip p2">P2</span></td>
+                <td><code>skeleton</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ======================================================= FOUNDATIONS -->
+        <h2 class="group-title">Foundations</h2>
+
+        <section class="item" id="forced-colors">
+          <div class="item-head">
+            <h2><span class="n">01</span>Forced colors: surfaces and focus</h2>
+            <p class="why">
+              Fabricator draws every surface edge and every focus ring with
+              <code>box-shadow</code> ("the ring is the edge"). Windows High
+              Contrast and other forced-colors modes delete box-shadows, so
+              popovers, menus and dialogs lose their outline and focused
+              controls show nothing. Measured on the running site with
+              <code>forced-colors: active</code>: the dialog's and the focused
+              input's <code>box-shadow</code> both compute to <code>none</code>,
+              outline <code>none</code>.
+            </p>
+            <div class="chips">
+              <span class="chip p0">P0</span
+              ><span class="chip ok">No change outside High Contrast</span
+              ><span class="chip guide">color</span
+              ><span class="chip">All bases · native: n/a</span>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="pane before">
+              <div class="pane-head">
+                Before <span>Windows High Contrast (simulated)</span>
+              </div>
+              <div class="stage hc before">
+                <div class="hc-dialog">
+                  <span class="pin abs" style="top: -8px; left: -8px">1</span>
+                  <div style="font-weight: 650">Invite people</div>
+                  <div class="muted" style="font-size: 12px">
+                    They get an email with a join link.
+                  </div>
+                  <div class="hc-input">rosa@fabricator.dev</div>
+                  <div style="position: relative">
+                    <div class="hc-input">Editor</div>
+                    <span class="pin abs" style="top: 8px; right: 6px">2</span>
+                  </div>
+                  <label
+                    style="
+                      display: flex;
+                      gap: 8px;
+                      align-items: center;
+                      font-size: 12px;
+                    "
+                    ><span class="hc-check" style="position: relative"
+                      >✓<span class="pin abs" style="top: -12px; left: -12px"
+                        >3</span
+                      ></span
+                    >Notify by email</label
+                  >
+                  <div style="display: flex; gap: 8px; justify-content: end">
+                    <span class="hc-btn">Cancel</span
+                    ><span class="hc-btn">Send invite</span>
+                  </div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    ><b>The dialog has no edge.</b> Its shadow ring is removed;
+                    it merges into the page behind.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">2</span
+                  ><span
+                    ><b>Focus is invisible.</b> The second field has keyboard
+                    focus. Fields have no frame either.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">3</span
+                  ><span
+                    ><b>Checked state is a fill</b> that the system palette
+                    flattens; buttons read as plain text.</span
+                  >
+                </li>
+              </ol>
+            </div>
+            <div class="pane after">
+              <div class="pane-head">After <span>same mode</span></div>
+              <div class="stage hc after">
+                <div class="hc-dialog">
+                  <div style="font-weight: 650">Invite people</div>
+                  <div class="muted" style="font-size: 12px">
+                    They get an email with a join link.
+                  </div>
+                  <div class="hc-input">rosa@fabricator.dev</div>
+                  <div class="hc-input focus">Editor</div>
+                  <label
+                    style="
+                      display: flex;
+                      gap: 8px;
+                      align-items: center;
+                      font-size: 12px;
+                    "
+                    ><span class="hc-check">✓</span>Notify by email</label
+                  >
+                  <div style="display: flex; gap: 8px; justify-content: end">
+                    <span class="hc-btn">Cancel</span
+                    ><span class="hc-btn">Send invite</span>
+                  </div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >Surfaces get <code>outline: 1px solid CanvasText</code>;
+                    fields and buttons the same, so every edge returns.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">2</span
+                  ><span
+                    ><code>:focus-visible</code> gets
+                    <code>outline: 2px solid Highlight</code>, offset 2px.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">3</span
+                  ><span
+                    >Checked controls, slider ranges, progress and switch tracks
+                    fill with <code>Highlight</code>; selected tabs, toggles and
+                    segmented items get a 2px <code>Highlight</code> underline,
+                    since their raised pill is a background and a shadow;
+                    disabled uses <code>GrayText</code>.</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="change">
+            <div>
+              <h3>What changes</h3>
+              <ul>
+                <li>
+                  One <code>@media (forced-colors: active)</code> block in
+                  <code>foundations.ts</code> (base layer), keyed on
+                  <code>data-slot</code>s and the surface utilities, so no
+                  component source changes.
+                </li>
+                <li>
+                  <code>forced-color-adjust: none</code> only where colour is
+                  the data: Color Picker swatches, chart series, Syntax
+                  Highlight. Charts already ship a table for screen readers.
+                </li>
+                <li>
+                  A Playwright check that emulates
+                  <code>forced-colors</code> and asserts a visible outline on
+                  focused controls and open popups.
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Guidance</h3>
+              <blockquote>
+                Forced colors removes <code>box-shadow</code>. Don't rely on it
+                to convey borders, separators or state; provide an
+                <code>outline</code> or <code>border</code> with system colours.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <section class="item" id="color-scheme">
+          <div class="item-head">
+            <h2><span class="n">02</span>Root color scheme per theme</h2>
+            <p class="why">
+              The registry's <code>.dark</code> block swaps tokens but never
+              declares <code>color-scheme</code>. Only Input sets it on itself.
+              next-themes sets it for Next.js apps by default; any app that
+              toggles <code>.dark</code> itself (a Vite, Tauri or Electron app,
+              or next-themes with <code>enableColorScheme</code> off) gets light
+              native scrollbars, a light <code>&lt;select&gt;</code> popup and
+              light date pickers inside a dark UI.
+            </p>
+            <div class="chips">
+              <span class="chip p2">P2</span
+              ><span class="chip ok">No change in light mode</span
+              ><span class="chip guide">dark-mode</span
+              ><span class="chip">Foundations · CLI init</span>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="pane before">
+              <div class="pane-head">
+                Before <span>Live: dark UI, light scheme</span>
+              </div>
+              <div class="stage">
+                <div class="scheme-box light-scheme">
+                  <span class="w-label">Workspace region</span>
+                  <select>
+                    <option>Lisbon (eu-west)</option>
+                    <option>Frankfurt</option>
+                    <option>Virginia</option>
+                  </select>
+                  <input type="date" value="2026-12-08" />
+                  <div class="scroller">
+                    Activity log<br />Rosa invited Sam<br />Deploy 1339
+                    passed<br />Ana renamed Billing<br />Token rotated<br />Webhook
+                    retried<br />Backup finished
+                  </div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >Open the select or the date picker, and scroll the log: the
+                    browser draws them light.</span
+                  >
+                </li>
+              </ol>
+            </div>
+            <div class="pane after">
+              <div class="pane-head">
+                After <span>Live: <code>color-scheme: dark</code></span>
+              </div>
+              <div class="stage">
+                <div class="scheme-box dark-scheme">
+                  <span class="w-label">Workspace region</span>
+                  <select>
+                    <option>Lisbon (eu-west)</option>
+                    <option>Frankfurt</option>
+                    <option>Virginia</option>
+                  </select>
+                  <input type="date" value="2026-12-08" />
+                  <div class="scroller">
+                    Activity log<br />Rosa invited Sam<br />Deploy 1339
+                    passed<br />Ana renamed Billing<br />Token rotated<br />Webhook
+                    retried<br />Backup finished
+                  </div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >Native popups, pickers, scrollbars, autofill and
+                    spell-check marks follow the theme.</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="change">
+            <div>
+              <h3>What changes</h3>
+              <ul>
+                <li>
+                  <code>:root { color-scheme: light }</code> and
+                  <code>.dark { color-scheme: dark }</code> in the foundations'
+                  base layer, so it travels with the init CSS.
+                </li>
+                <li>
+                  Keep Input's own <code>scheme-*</code> classes (a light
+                  preview inside the dark site still needs them).
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Guidance</h3>
+              <blockquote>
+                Apply <code>color-scheme</code> to <code>:root</code>. Browsers
+                read the root to theme scrollbars, form controls and the canvas.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <section class="item" id="scrollbars">
+          <div class="item-head">
+            <h2><span class="n">03</span>Scrollbar contrast</h2>
+            <p class="why">
+              The foundations paint every fine-pointer scrollbar thumb at 8% of
+              the foreground on a transparent track. That is the look, but
+              nothing changes for people who ask their OS for more contrast, and
+              an 8% thumb is far below the 3:1 non-text contrast the guide asks
+              for.
+            </p>
+            <div class="chips">
+              <span class="chip p2">P2</span
+              ><span class="chip ok">Only with "Increase contrast" on</span
+              ><span class="chip guide"
+                >adapt-scrollbar-to-contrast-preferences</span
+              ><span class="chip">Foundations</span>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="pane before">
+              <div class="pane-head">Before <span>Live</span></div>
+              <div class="stage">
+                <div class="sb-demo sb-before">
+                  <b>Members</b><span>Rosa Almeida · Owner</span
+                  ><span>Sam Okafor · Admin</span
+                  ><span>Ana Ribeiro · Editor</span
+                  ><span>Leo Martins · Editor</span
+                  ><span>Mia Costa · Viewer</span
+                  ><span>Noah Silva · Viewer</span
+                  ><span>Ivy Duarte · Viewer</span><span>Tom Reis · Viewer</span
+                  ><span>Zoe Lima · Viewer</span>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >The thumb almost disappears, with or without the contrast
+                    preference.</span
+                  >
+                </li>
+              </ol>
+            </div>
+            <div class="pane after">
+              <div class="pane-head">
+                After
+                <span>Live: what <code>prefers-contrast: more</code> gets</span>
+              </div>
+              <div class="stage">
+                <div class="sb-demo sb-after">
+                  <b>Members</b><span>Rosa Almeida · Owner</span
+                  ><span>Sam Okafor · Admin</span
+                  ><span>Ana Ribeiro · Editor</span
+                  ><span>Leo Martins · Editor</span
+                  ><span>Mia Costa · Viewer</span
+                  ><span>Noah Silva · Viewer</span
+                  ><span>Ivy Duarte · Viewer</span><span>Tom Reis · Viewer</span
+                  ><span>Zoe Lima · Viewer</span>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >Thumb at 55% foreground on a visible track, only under
+                    <code>prefers-contrast: more</code>. Default look
+                    unchanged.</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="change">
+            <div>
+              <h3>What changes</h3>
+              <ul>
+                <li>
+                  A <code>@media (prefers-contrast: more)</code> block next to
+                  the scrollbar rules in <code>foundations.ts</code>, plus
+                  <code>contrast-more:</code> on <code>border</code>-based
+                  dividers if a later audit asks.
+                </li>
+                <li>
+                  Never transition <code>scrollbar-color</code> (WebKit
+                  flickers).
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Guidance</h3>
+              <blockquote>
+                Provide an explicit high-contrast override for low-contrast
+                scrollbars; the default thumb still needs 3:1 against its track.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== OVERLAYS -->
+        <h2 class="group-title">Overlays</h2>
+
+        <section class="item" id="dialog">
+          <div class="item-head">
+            <h2>
+              <span class="n">04</span>Dialog, Alert Dialog, Sheet: tall content
+            </h2>
+            <p class="why">
+              Dialog content is centred with
+              <code>inset-0 m-auto h-fit</code> and has no maximum height or
+              overflow. Measured at 390×700 with long content: the dialog spans
+              −656px to 1357px; the title, close button and footer are off
+              screen, and the page scroll is locked, so nothing reaches them.
+              Phones in landscape and an open keyboard hit this with ordinary
+              forms. Sheet has the same gap; the Command list scrolls without
+              containment.
+            </p>
+            <div class="chips">
+              <span class="chip p0">P0</span
+              ><span class="chip ok">Identical when content fits</span
+              ><span class="chip guide">dialog</span
+              ><span class="chip guide"
+                >prevent-page-scroll-under-modal-dialog</span
+              ><span class="chip">All bases · native: check sheet</span>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="pane before">
+              <div class="pane-head">
+                Before <span>390×700, long release notes</span>
+              </div>
+              <div class="stage tall">
+                <div class="phone">
+                  <div class="scrim"></div>
+                  <div class="cut" style="top: 24px"></div>
+                  <div
+                    class="w-dialog"
+                    style="
+                      position: absolute;
+                      left: 14px;
+                      right: 14px;
+                      top: -120px;
+                      width: auto;
+                    "
+                  >
+                    <div class="w-title">What's new in 0.11</div>
+                    <div class="w-text">
+                      Toolbar, AI icons and 4 new charts.
+                    </div>
+                    <div class="w-bar" style="width: 92%"></div>
+                    <div class="w-bar" style="width: 80%"></div>
+                    <div class="w-bar" style="width: 88%"></div>
+                    <div class="w-bar" style="width: 70%"></div>
+                    <div class="w-bar" style="width: 90%"></div>
+                    <div class="w-bar" style="width: 76%"></div>
+                    <div class="w-bar" style="width: 84%"></div>
+                    <div class="w-bar" style="width: 66%"></div>
+                    <div class="w-bar" style="width: 92%"></div>
+                    <div class="w-bar" style="width: 80%"></div>
+                    <div class="w-bar" style="width: 88%"></div>
+                    <div class="w-bar" style="width: 70%"></div>
+                    <div class="w-bar" style="width: 90%"></div>
+                    <div class="w-bar" style="width: 76%"></div>
+                    <div class="w-bar" style="width: 84%"></div>
+                    <div class="w-bar" style="width: 66%"></div>
+                    <div class="w-bar" style="width: 92%"></div>
+                    <div class="w-bar" style="width: 80%"></div>
+                    <div class="w-bar" style="width: 88%"></div>
+                    <div class="w-bar" style="width: 70%"></div>
+                    <div class="w-bar" style="width: 90%"></div>
+                    <div class="w-bar" style="width: 76%"></div>
+                    <div class="w-bar" style="width: 84%"></div>
+                    <div class="w-bar" style="width: 66%"></div>
+                    <div class="w-bar" style="width: 84%"></div>
+                    <div class="w-bar" style="width: 66%"></div>
+                    <div style="display: flex; gap: 8px; justify-content: end">
+                      <span class="w-btn outline">Later</span
+                      ><span class="w-btn">Update</span>
+                    </div>
+                  </div>
+                  <div class="cut" style="bottom: 20px"></div>
+                  <span class="pin abs" style="top: 30px; left: 10px">1</span>
+                  <span class="pin abs" style="bottom: 26px; right: 10px"
+                    >2</span
+                  >
+                  <span class="pin abs" style="top: 200px; right: 4px">3</span>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    ><b>Title and close button are above the screen.</b> Escape
+                    is the only way out on a keyboard; touch has none.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">2</span
+                  ><span
+                    ><b>The actions are below it.</b> "Update" can't be
+                    pressed.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">3</span
+                  ><span
+                    >Swiping moves nothing: the dialog doesn't scroll and the
+                    page is locked.</span
+                  >
+                </li>
+              </ol>
+            </div>
+            <div class="pane after">
+              <div class="pane-head">After <span>same content</span></div>
+              <div class="stage tall">
+                <div class="phone">
+                  <div class="scrim"></div>
+                  <div
+                    class="w-dialog"
+                    style="
+                      position: absolute;
+                      left: 14px;
+                      right: 14px;
+                      top: 40px;
+                      bottom: 40px;
+                      width: auto;
+                      align-content: start;
+                      overflow: hidden;
+                      padding-right: 12px;
+                    "
+                  >
+                    <div class="w-title">What's new in 0.11</div>
+                    <div class="w-text">
+                      Toolbar, AI icons and 4 new charts.
+                    </div>
+                    <span class="w-x">✕</span>
+                    <div
+                      class="w-col fade-y"
+                      style="
+                        gap: 10px;
+                        padding: 6px 0;
+                        margin-block: -6px;
+                        height: 270px;
+                        overflow: hidden;
+                      "
+                    >
+                      <div class="w-bar" style="width: 92%"></div>
+                      <div class="w-bar" style="width: 80%"></div>
+                      <div class="w-bar" style="width: 88%"></div>
+                      <div class="w-bar" style="width: 70%"></div>
+                      <div class="w-bar" style="width: 90%"></div>
+                      <div class="w-bar" style="width: 76%"></div>
+                      <div class="w-bar" style="width: 84%"></div>
+                      <div class="w-bar" style="width: 66%"></div>
+                      <div class="w-bar" style="width: 92%"></div>
+                      <div class="w-bar" style="width: 80%"></div>
+                      <div class="w-bar" style="width: 88%"></div>
+                      <div class="w-bar" style="width: 70%"></div>
+                      <div class="w-bar" style="width: 90%"></div>
+                      <div class="w-bar" style="width: 76%"></div>
+                      <div class="w-bar" style="width: 84%"></div>
+                    </div>
+                    <span class="thumb" style="top: 96px; height: 64px"></span>
+                  </div>
+                  <span class="pin abs" style="top: 46px; left: 6px">1</span>
+                  <span class="pin abs" style="top: 220px; right: 2px">2</span>
+                  <span class="pin abs" style="bottom: 46px; left: 6px">3</span>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >The dialog never exceeds <code>100dvh − 2 × gutter</code>,
+                    so it opens with its title and close button in view.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">2</span
+                  ><span
+                    >It scrolls inside with
+                    <code>overscroll-behavior: contain</code> and the library's
+                    <code>scroll-fade</code> edges, so a fling never chains to
+                    the page.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">3</span
+                  ><span
+                    >The footer is the last thing in the scroll. Short dialogs
+                    look exactly as today.</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="change">
+            <div>
+              <h3>What changes</h3>
+              <ul>
+                <li>
+                  <code>cn-dialog-content</code>,
+                  <code>cn-alert-dialog-content</code>:
+                  <code
+                    >max-h-[calc(100dvh-2*var(--density-16))] overflow-y-auto
+                    overscroll-contain scroll-fade</code
+                  >. Same rule in the three bases' style maps (contract 5).
+                </li>
+                <li>
+                  <code>cn-sheet-content</code>:
+                  <code>overflow-y-auto overscroll-contain</code> so a long side
+                  sheet scrolls instead of clipping.
+                </li>
+                <li>
+                  <code>cn-command-list</code>:
+                  <code>overscroll-contain</code> (Combobox already has it), for
+                  Command inside non-modal popovers.
+                </li>
+                <li>
+                  Upstream styles untouched; this is a Fabricator style-map
+                  change only.
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Guidance</h3>
+              <blockquote>
+                Keep the dialog within the viewport and let its content scroll;
+                set <code>overscroll-behavior: contain</code> on the dialog's
+                scroll container so scrolling never chains to the page.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <section class="item" id="tooltip">
+          <div class="item-head">
+            <h2>
+              <span class="n">05</span>Tooltip: first-open delay and toggletips
+            </h2>
+            <p class="why">
+              <code>TooltipProvider</code> defaults <code>delay</code> to 0, so
+              sweeping the pointer across a toolbar flashes a tooltip on every
+              icon. And a tooltip never opens on touch, so an "i" button whose
+              only content is a tooltip gives phone users nothing.
+            </p>
+            <div class="chips">
+              <span class="chip p2">P2</span
+              ><span class="chip ok">Same tooltip, later first appearance</span
+              ><span class="chip guide">tooltip</span
+              ><span class="chip guide">hovercard</span
+              ><span class="chip">All bases · docs + DESIGN.md</span>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="pane before">
+              <div class="pane-head">
+                Before <span>pointer passing over a toolbar; a phone</span>
+              </div>
+              <div class="stage">
+                <div class="w-col" style="gap: 28px; justify-items: center">
+                  <div style="position: relative">
+                    <div class="w-surface w-row" style="padding: 4px; gap: 2px">
+                      <span class="w-btn ghost icon">B</span
+                      ><span class="w-btn ghost icon">I</span
+                      ><span class="w-btn ghost icon">U</span
+                      ><span class="w-btn ghost icon">⌘</span
+                      ><span class="w-btn ghost icon">↺</span>
+                    </div>
+                    <span
+                      style="
+                        position: absolute;
+                        top: -30px;
+                        left: -6px;
+                        font-size: 11px;
+                        background: var(--foreground);
+                        color: var(--background);
+                        padding: 3px 7px;
+                        border-radius: 7px;
+                        opacity: 0.35;
+                      "
+                      >Bold</span
+                    >
+                    <span
+                      style="
+                        position: absolute;
+                        top: -30px;
+                        left: 34px;
+                        font-size: 11px;
+                        background: var(--foreground);
+                        color: var(--background);
+                        padding: 3px 7px;
+                        border-radius: 7px;
+                        opacity: 0.6;
+                      "
+                      >Italic</span
+                    >
+                    <span
+                      style="
+                        position: absolute;
+                        top: -30px;
+                        left: 66px;
+                        font-size: 11px;
+                        background: var(--foreground);
+                        color: var(--background);
+                        padding: 3px 7px;
+                        border-radius: 7px;
+                      "
+                      >Underline</span
+                    >
+                    <span class="cursor" style="top: 12px; left: 86px"></span>
+                    <span class="pin abs" style="top: -40px; right: -28px"
+                      >1</span
+                    >
+                  </div>
+                  <div class="w-row" style="gap: 6px; position: relative">
+                    <span class="w-label">Retention</span
+                    ><span
+                      style="
+                        width: 18px;
+                        height: 18px;
+                        border-radius: 50%;
+                        box-shadow: inset 0 0 0 1.5px var(--muted-foreground);
+                        display: grid;
+                        place-items: center;
+                        font-size: 11px;
+                        color: var(--muted-foreground);
+                      "
+                      >i</span
+                    ><span class="w-text">tap: nothing</span
+                    ><span class="pin abs" style="top: -4px; right: -26px"
+                      >2</span
+                    >
+                  </div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    ><b>Every icon the pointer crosses flashes its label.</b>
+                    Noise for anyone just moving to the canvas.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">2</span
+                  ><span
+                    ><b>Help hidden in a tooltip is unreachable on touch</b> and
+                    easy to miss for screen reader users.</span
+                  >
+                </li>
+              </ol>
+            </div>
+            <div class="pane after">
+              <div class="pane-head">After</div>
+              <div class="stage">
+                <div class="w-col" style="gap: 28px; justify-items: center">
+                  <div style="position: relative">
+                    <div class="w-surface w-row" style="padding: 4px; gap: 2px">
+                      <span class="w-btn ghost icon">B</span
+                      ><span class="w-btn ghost icon">I</span
+                      ><span
+                        class="w-btn ghost icon"
+                        style="
+                          background: var(--hover);
+                          color: var(--foreground);
+                        "
+                        >U</span
+                      ><span class="w-btn ghost icon">⌘</span
+                      ><span class="w-btn ghost icon">↺</span>
+                    </div>
+                    <span
+                      style="
+                        position: absolute;
+                        top: -30px;
+                        left: 66px;
+                        font-size: 11px;
+                        background: var(--foreground);
+                        color: var(--background);
+                        padding: 3px 7px;
+                        border-radius: 7px;
+                      "
+                      >Underline
+                      <span
+                        class="kbd"
+                        style="
+                          background: transparent;
+                          box-shadow: none;
+                          color: inherit;
+                          opacity: 0.7;
+                        "
+                        >⌘U</span
+                      ></span
+                    >
+                    <span class="cursor" style="top: 12px; left: 86px"></span>
+                    <span class="pin abs" style="top: -40px; right: -28px"
+                      >1</span
+                    >
+                  </div>
+                  <div
+                    style="
+                      display: grid;
+                      gap: 8px;
+                      justify-items: start;
+                      position: relative;
+                    "
+                  >
+                    <div class="w-row" style="gap: 6px">
+                      <span class="w-label">Retention</span
+                      ><span
+                        style="
+                          width: 18px;
+                          height: 18px;
+                          border-radius: 50%;
+                          background: var(--active);
+                          display: grid;
+                          place-items: center;
+                          font-size: 11px;
+                        "
+                        >i</span
+                      >
+                    </div>
+                    <div
+                      class="w-surface"
+                      style="padding: 10px 12px; max-width: 220px"
+                    >
+                      <div class="w-text" style="color: var(--foreground)">
+                        Deleted files stay in the bin for 30 days, then go for
+                        good.
+                      </div>
+                    </div>
+                    <span class="pin abs" style="top: -4px; right: -26px"
+                      >2</span
+                    >
+                  </div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >The first tooltip waits for the pointer to rest (~400 ms);
+                    once one is open, neighbours open instantly and the existing
+                    travel animation carries it.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">2</span
+                  ><span
+                    >Info buttons use a <b>toggletip</b>: Popover opened by
+                    click/tap and by hover, with the text in a real
+                    surface.</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="change">
+            <div>
+              <h3>What changes</h3>
+              <ul>
+                <li>
+                  <code>TooltipProvider</code> default <code>delay</code> → ~400
+                  ms in the Fabricator overrides (base, radix
+                  <code>delayDuration</code>, aria <code>delay</code>); the
+                  provider's group timeout keeps adjacent tooltips instant.
+                  Needs a native note (no hover).
+                </li>
+                <li>
+                  A <code>popover-toggletip</code> example per base and a
+                  DESIGN.md rule: "a tooltip names a control; help text is a
+                  toggletip".
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Guidance</h3>
+              <blockquote>
+                Interest is shown and lost with a delay (half a second by
+                default) so popovers don't open while tabbing or moving the
+                mouse; drop it to 0 when one is already open. Use a toggletip
+                for information users may want.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================= FORMS -->
+        <h2 class="group-title">Forms</h2>
+
+        <section class="item" id="ime">
+          <div class="item-head">
+            <h2><span class="n">06</span>Inline editors: IME-safe Enter</h2>
+            <p class="why">
+              Eleven components act on <code>Enter</code> in a text field
+              without checking for an active IME composition: Tab Strip rename,
+              Data Table cell editor, Kanban board and column titles, Record
+              View inline edit, Property Manager, Property Controls, Color
+              Picker hex, Date Picker and Time Input typing, and the Automation
+              block's title. Four more check <code>isComposing</code> but not
+              the <code>keyCode 229</code> Safari needs (Kanban composer,
+              Property Editor, Property Settings, File Tree). Chat Input and
+              Editor already do it right.
+            </p>
+            <div class="chips">
+              <span class="chip p0">P0</span
+              ><span class="chip ok">No visual change</span
+              ><span class="chip guide">ime-safe-enter-submit</span
+              ><span class="chip">All bases (shared helper)</span>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="pane before">
+              <div class="pane-head">
+                Before <span>renaming a tab in Japanese</span>
+              </div>
+              <div class="stage">
+                <div class="flow">
+                  <div class="w-col" style="gap: 6px">
+                    <div class="w-input focus" style="width: 100%">
+                      <u>とうきょう</u><span class="w-caret"></span>
+                    </div>
+                    <div
+                      class="w-surface"
+                      style="padding: 4px; font-size: 12px; display: grid"
+                    >
+                      <span
+                        style="
+                          padding: 4px 8px;
+                          background: var(--active);
+                          border-radius: 6px;
+                        "
+                        >東京</span
+                      ><span style="padding: 4px 8px">東經</span
+                      ><span style="padding: 4px 8px">凍京</span>
+                    </div>
+                    <span class="w-text"
+                      >Enter to pick 東京
+                      <span class="pin" style="vertical-align: middle"
+                        >1</span
+                      ></span
+                    >
+                  </div>
+                  <span class="arrow">→</span>
+                  <div class="w-col" style="gap: 6px">
+                    <div
+                      class="w-surface w-row"
+                      style="padding: 4px; gap: 2px; font-size: 12px"
+                    >
+                      <span
+                        style="
+                          padding: 6px 10px;
+                          border-radius: 8px;
+                          background: var(--active);
+                        "
+                        >とうきょう</span
+                      ><span
+                        style="
+                          padding: 6px 10px;
+                          color: var(--muted-foreground);
+                        "
+                        >Osaka</span
+                      >
+                    </div>
+                    <span class="w-text"
+                      >Renamed and closed
+                      <span class="pin" style="vertical-align: middle"
+                        >2</span
+                      ></span
+                    >
+                  </div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >The Enter that confirms a conversion candidate fires
+                    <code>keydown</code> with
+                    <code>key === "Enter"</code>.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">2</span
+                  ><span
+                    ><b>The rename commits the raw kana</b> and closes the
+                    field. Same in a Data Table cell, a column title, a record
+                    field.</span
+                  >
+                </li>
+              </ol>
+            </div>
+            <div class="pane after">
+              <div class="pane-head">After</div>
+              <div class="stage">
+                <div class="flow">
+                  <div class="w-col" style="gap: 6px">
+                    <div class="w-input focus" style="width: 100%">
+                      東京<span class="w-caret"></span>
+                    </div>
+                    <span class="w-text"
+                      >1st Enter confirms 東京
+                      <span class="pin" style="vertical-align: middle"
+                        >1</span
+                      ></span
+                    >
+                  </div>
+                  <span class="arrow">→</span>
+                  <div class="w-col" style="gap: 6px">
+                    <div
+                      class="w-surface w-row"
+                      style="padding: 4px; gap: 2px; font-size: 12px"
+                    >
+                      <span
+                        style="
+                          padding: 6px 10px;
+                          border-radius: 8px;
+                          background: var(--active);
+                        "
+                        >東京</span
+                      ><span
+                        style="
+                          padding: 6px 10px;
+                          color: var(--muted-foreground);
+                        "
+                        >Osaka</span
+                      >
+                    </div>
+                    <span class="w-text"
+                      >2nd Enter commits
+                      <span class="pin" style="vertical-align: middle"
+                        >2</span
+                      ></span
+                    >
+                  </div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >The handler ignores Enter while
+                    <code>event.isComposing || event.keyCode === 229</code
+                    >.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">2</span
+                  ><span
+                    >The next Enter commits as before. Latin typing is
+                    unchanged.</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="change">
+            <div>
+              <h3>What changes</h3>
+              <ul>
+                <li>
+                  One pure helper, <code>isImeComposing(event)</code>, in
+                  <code>shared/lib/keyboard-model.ts</code> with a test; Chat
+                  Input and Editor's private checks move to it.
+                </li>
+                <li>
+                  Every Enter (and Escape) handler on an editable field calls it
+                  first, in all three bases and the shared components.
+                </li>
+                <li>
+                  A test per component: Enter with
+                  <code>isComposing: true</code> and with
+                  <code>keyCode: 229</code> does not commit.
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Guidance</h3>
+              <blockquote>
+                The composition check applies to any custom
+                <code>keydown</code> handler that acts on Enter: inline rename
+                fields, find bars, dialog fields, command palettes. Pair
+                <code>isComposing</code> with <code>keyCode === 229</code> for
+                Safari.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <section class="item" id="field">
+          <div class="item-head">
+            <h2>
+              <span class="n">07</span>Field: link the description and error to
+              the control
+            </h2>
+            <p class="why">
+              Field is layout only. <code>FieldDescription</code> and
+              <code>FieldError</code> render text nobody points at, so a screen
+              reader announces "Email, edit text" and nothing else. Authors wire
+              <code>aria-describedby</code> by hand: 19 of the 25 examples and
+              blocks that use <code>FieldError</code> do; 6 don't.
+              <code>FieldError</code> is also <code>role="alert"</code>, which
+              interrupts on every change.
+            </p>
+            <div class="chips">
+              <span class="chip p1">P1</span
+              ><span class="chip ok">No visual change</span
+              ><span class="chip guide">accessible-error-announcement</span
+              ><span class="chip guide">forms</span
+              ><span class="chip">All bases · native: accessibilityHint</span>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="pane before">
+              <div class="pane-head">Before</div>
+              <div class="stage">
+                <div class="w-col" style="max-width: 280px">
+                  <div style="display: grid; gap: 6px; position: relative">
+                    <span class="w-label" style="color: var(--destructive-text)"
+                      >Work email</span
+                    >
+                    <div class="w-input invalid">rosa@fabricator</div>
+                    <span class="w-text">We send the invite here.</span>
+                    <span class="w-error">Enter a full email address.</span>
+                    <span class="pin abs" style="top: 62px; right: -8px"
+                      >1</span
+                    >
+                    <span class="pin abs" style="top: 84px; right: -8px"
+                      >2</span
+                    >
+                  </div>
+                  <div class="sr">"Work email, edit text, rosa@fabricator"</div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    ><b>The description is never read</b> with the field.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">2</span
+                  ><span
+                    ><b>The error isn't tied to the field</b> and
+                    <code>aria-invalid</code> depends on the author; the alert
+                    fires on each keystroke that changes the message.</span
+                  >
+                </li>
+              </ol>
+            </div>
+            <div class="pane after">
+              <div class="pane-head">After</div>
+              <div class="stage">
+                <div class="w-col" style="max-width: 280px">
+                  <div style="display: grid; gap: 6px">
+                    <span class="w-label" style="color: var(--destructive-text)"
+                      >Work email</span
+                    >
+                    <div class="w-input invalid">rosa@fabricator</div>
+                    <span class="w-text">We send the invite here.</span>
+                    <span class="w-error">Enter a full email address.</span>
+                  </div>
+                  <div class="sr">
+                    "Work email, invalid entry, edit text, rosa@fabricator.
+                    Enter a full email address. We send the invite here."
+                  </div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    ><code>Field</code> makes ids; the control gets
+                    <code>id</code>, <code>aria-describedby</code> (error, then
+                    description) and <code>aria-invalid</code> from
+                    <code>data-invalid</code>. Explicit props still win.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">2</span
+                  ><span
+                    ><code>FieldError</code> becomes a polite live region that
+                    announces when the error first appears, not on every
+                    edit.</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="change">
+            <div>
+              <h3>What changes</h3>
+              <ul>
+                <li>
+                  A <code>FieldContext</code> (ids + invalid) in a new
+                  <code>field.tsx</code> override per base;
+                  <code>FieldLabel</code> fills <code>htmlFor</code>,
+                  <code>FieldDescription</code>/<code>FieldError</code> fill
+                  <code>id</code>.
+                </li>
+                <li>
+                  Input and Textarea (new overrides), the Select trigger,
+                  Combobox input and Number Field read it and merge (author
+                  values first). Base UI's own <code>Field</code> primitive is
+                  not adopted: that would break the superset.
+                </li>
+                <li>
+                  Remove the hand-wired ids from the 19 examples; the 6 that
+                  lacked them gain them for free.
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Guidance</h3>
+              <blockquote>
+                Tie errors to the control with <code>aria-invalid</code> and
+                <code>aria-describedby</code>, set them when the visual error
+                shows, and don't announce errors while the person is still
+                typing.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <section class="item" id="user-invalid">
+          <div class="item-head">
+            <h2>
+              <span class="n">08</span>Input, Textarea: errors after interaction
+            </h2>
+            <p class="why">
+              Only <code>aria-invalid</code> is styled, so native constraints
+              (<code>required</code>, <code>type="email"</code>,
+              <code>pattern</code>, <code>min</code>) show nothing unless the
+              author adds JS. Authors who style <code>:invalid</code> get the
+              opposite problem: red fields before anyone typed.
+              <code>:user-invalid</code> is Baseline widely available and shows
+              the error only after the person interacts.
+            </p>
+            <div class="chips">
+              <span class="chip p1">P1</span
+              ><span class="chip ok">Reuses the invalid look</span
+              ><span class="chip guide">validate-input-after-interaction</span
+              ><span class="chip guide">required-field-feedback</span
+              ><span class="chip">Style maps only</span>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="pane before">
+              <div class="pane-head">
+                Before <span>Live: styling <code>:invalid</code></span>
+              </div>
+              <div class="stage">
+                <div class="live-field before-live" style="max-width: 280px">
+                  <label class="w-label" for="ui-a">Work email</label>
+                  <input
+                    id="ui-a"
+                    type="email"
+                    required
+                    placeholder="name@company.com"
+                  />
+                  <span class="live-error">Enter a full email address.</span>
+                  <span class="w-text"
+                    >Red before you've typed anything.
+                    <span class="pin" style="vertical-align: middle"
+                      >1</span
+                    ></span
+                  >
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    ><b>Errors on a pristine form</b>, and an error on every
+                    keystroke until the address is complete. Today's default (no
+                    style at all) is the other failure: no feedback.</span
+                  >
+                </li>
+              </ol>
+            </div>
+            <div class="pane after">
+              <div class="pane-head">
+                After <span>Live: <code>:user-invalid</code></span>
+              </div>
+              <div class="stage">
+                <div class="live-field after-live" style="max-width: 280px">
+                  <label class="w-label" for="ui-b">Work email</label>
+                  <input
+                    id="ui-b"
+                    type="email"
+                    required
+                    placeholder="name@company.com"
+                  />
+                  <span class="live-error">Enter a full email address.</span>
+                  <span class="w-text"
+                    >Type "rosa@", then Tab away.
+                    <span class="pin" style="vertical-align: middle"
+                      >1</span
+                    ></span
+                  >
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >Quiet until the person edits and leaves, or submits; then
+                    the same ring, hover wash and label colour as
+                    <code>aria-invalid</code>. Fixing it clears it live.</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="change">
+            <div>
+              <h3>What changes</h3>
+              <ul>
+                <li>
+                  Every rule that styles <code>aria-invalid:</code> on a native
+                  field (Input, Textarea, Input Group, Number Field, Input OTP)
+                  also styles <code>user-invalid:</code>; Field's label and
+                  error follow with <code>has-[:user-invalid]:</code>.
+                </li>
+                <li>
+                  Field (item 07) sets <code>aria-invalid</code> on
+                  <code>invalid</code>/<code>blur</code> so assistive tech hears
+                  what is shown.
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Guidance</h3>
+              <blockquote>
+                Show validation feedback only after the user's initial
+                interaction, using <code>:user-invalid</code>, and keep
+                <code>aria-invalid</code> in sync with the visual state.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <section class="item" id="chat-input">
+          <div class="item-head">
+            <h2>
+              <span class="n">09</span>Chat Input: grow with
+              <code>field-sizing</code>
+            </h2>
+            <p class="why">
+              Chat Input grows by setting <code>height: auto</code> and reading
+              <code>scrollHeight</code> on every input event: a forced layout
+              per keystroke in the component most sensitive to typing latency.
+              Upstream's Textarea already uses
+              <code>field-sizing: content</code>, now Baseline (June 2026).
+            </p>
+            <div class="chips">
+              <span class="chip p2">P2</span
+              ><span class="chip ok">Same growth and max height</span
+              ><span class="chip guide"
+                >form-fields-automatically-fit-contents</span
+              ><span class="chip">Shared · measure INP first</span>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="pane before">
+              <div class="pane-head">Before</div>
+              <div class="stage">
+                <div class="w-col" style="max-width: 320px">
+                  <div
+                    class="w-surface"
+                    style="padding: 12px 14px; display: grid; gap: 10px"
+                  >
+                    <div style="font-size: 13px">
+                      Draft the release notes for 0.11 and keep it under 200
+                      words, with the toolbar first<span class="w-caret"></span>
+                    </div>
+                    <div class="w-row" style="justify-content: space-between">
+                      <span class="w-btn ghost icon sm">+</span
+                      ><span class="w-btn icon sm">↑</span>
+                    </div>
+                  </div>
+                  <code style="justify-self: start"
+                    >style.height = "auto"; style.height = scrollHeight</code
+                  >
+                  <span class="w-text"
+                    >Write, then read layout, on every keystroke
+                    <span class="pin" style="vertical-align: middle"
+                      >1</span
+                    ></span
+                  >
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >Each keystroke forces style and layout before paint; on a
+                    long thread that shows in INP.</span
+                  >
+                </li>
+              </ol>
+            </div>
+            <div class="pane after">
+              <div class="pane-head">After</div>
+              <div class="stage">
+                <div class="w-col" style="max-width: 320px">
+                  <div
+                    class="w-surface"
+                    style="padding: 12px 14px; display: grid; gap: 10px"
+                  >
+                    <div style="font-size: 13px">
+                      Draft the release notes for 0.11 and keep it under 200
+                      words, with the toolbar first<span class="w-caret"></span>
+                    </div>
+                    <div class="w-row" style="justify-content: space-between">
+                      <span class="w-btn ghost icon sm">+</span
+                      ><span class="w-btn icon sm">↑</span>
+                    </div>
+                  </div>
+                  <code style="justify-self: start"
+                    >field-sizing: content; max-height: 18rem</code
+                  >
+                  <span class="w-text"
+                    >The browser sizes it; JS only where unsupported
+                    <span class="pin" style="vertical-align: middle"
+                      >1</span
+                    ></span
+                  >
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >Gate the JS path on
+                    <code>CSS.supports("field-sizing", "content")</code>. Keep
+                    the one-line "wraps" check, but run it from a
+                    <code>ResizeObserver</code> instead of each input.</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="change">
+            <div>
+              <h3>What changes</h3>
+              <ul>
+                <li>
+                  <code>cn-chat-input-textarea</code>:
+                  <code>field-sizing-content</code>;
+                  <code>chat-input.tsx</code> keeps its resize code behind the
+                  support check.
+                </li>
+                <li>
+                  Record a Performance trace typing 200 characters before and
+                  after; ship only if the forced layouts disappear.
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Guidance</h3>
+              <blockquote>
+                Let fields grow and shrink to fit input with
+                <code>field-sizing: content</code>, bounded by min and max
+                sizes; use script only as the fallback.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================== NAVIGATION AND STRUCTURE -->
+        <h2 class="group-title">Navigation and structure</h2>
+
+        <section class="item" id="tabs">
+          <div class="item-head">
+            <h2><span class="n">10</span>Tabs: when they don't fit</h2>
+            <p class="why">
+              The tabs list is <code>inline-flex</code> with visible overflow.
+              Measured at 390px with six tabs: a 486px list in a 373px
+              container, both ends clipped; the last two tabs can't be clicked
+              or seen. Tab Strip already solves this (scroll with eased fades,
+              overflow menu); Tabs has nothing.
+            </p>
+            <div class="chips">
+              <span class="chip p1">P1</span
+              ><span class="chip ok">Identical when tabs fit</span
+              ><span class="chip guide">tabs</span
+              ><span class="chip guide">scrollability-affordance-hints</span
+              ><span class="chip"
+                >All bases · native: horizontal ScrollView</span
+              >
+            </div>
+          </div>
+          <div class="compare">
+            <div class="pane before">
+              <div class="pane-head">Before <span>390px, six tabs</span></div>
+              <div class="stage">
+                <div
+                  style="
+                    width: 300px;
+                    overflow: hidden;
+                    position: relative;
+                    padding: 6px 0;
+                  "
+                >
+                  <div class="tabs-list" style="margin-left: -40px">
+                    <span
+                      class="tab"
+                      aria-selected="true"
+                      style="display: grid; place-items: center"
+                      >Overview</span
+                    ><span
+                      class="tab"
+                      style="display: grid; place-items: center"
+                      >Analytics</span
+                    ><span
+                      class="tab"
+                      style="display: grid; place-items: center"
+                      >Reports</span
+                    ><span
+                      class="tab"
+                      style="display: grid; place-items: center"
+                      >Notifications</span
+                    ><span
+                      class="tab"
+                      style="display: grid; place-items: center"
+                      >Billing</span
+                    ><span
+                      class="tab"
+                      style="display: grid; place-items: center"
+                      >Members</span
+                    >
+                  </div>
+                  <span class="pin abs" style="top: 0; left: 4px">1</span>
+                  <span class="pin abs" style="top: 0; right: 4px">2</span>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    ><b>The active tab is cut at the start</b> because the list
+                    centres in its container.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">2</span
+                  ><span
+                    ><b>Billing and Members are off the edge</b> and nothing
+                    hints they exist. Arrow keys move selection to them out of
+                    sight.</span
+                  >
+                </li>
+              </ol>
+            </div>
+            <div class="pane after">
+              <div class="pane-head">
+                After <span>Live: scroll, or click a tab</span>
+              </div>
+              <div class="stage">
+                <div style="width: 300px">
+                  <div class="tabs-scroll" id="tabs-demo">
+                    <div
+                      class="tabs-list"
+                      role="tablist"
+                      aria-label="Project sections"
+                    >
+                      <button class="tab" role="tab" aria-selected="true">
+                        Overview</button
+                      ><button class="tab" role="tab" aria-selected="false">
+                        Analytics</button
+                      ><button class="tab" role="tab" aria-selected="false">
+                        Reports</button
+                      ><button class="tab" role="tab" aria-selected="false">
+                        Notifications</button
+                      ><button class="tab" role="tab" aria-selected="false">
+                        Billing</button
+                      ><button class="tab" role="tab" aria-selected="false">
+                        Members
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >The list scrolls on its own axis
+                    (<code>overscroll-x-contain</code>, no scrollbar), starts at
+                    the start, and fades only the edge that has more.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">2</span
+                  ><span
+                    >Selecting or arrowing to a tab scrolls it into view (<code
+                      >scrollIntoView({ inline: "nearest" })</code
+                    >, honouring reduced motion).</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="change">
+            <div>
+              <h3>What changes</h3>
+              <ul>
+                <li>
+                  <code>cn-tabs-list</code> (horizontal):
+                  <code
+                    >max-w-full overflow-x-auto overscroll-x-contain
+                    no-scrollbar scroll-fade-x</code
+                  >, <code>justify-start</code> when overflowing.
+                </li>
+                <li>
+                  Tabs override in each base: scroll the selected trigger into
+                  view on value change; the fluid hover selection already
+                  measures in whole pixels and follows the scroll.
+                </li>
+                <li>
+                  Vertical tabs unchanged. Native: the list becomes a horizontal
+                  <code>ScrollView</code>.
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Guidance</h3>
+              <blockquote>
+                When not all tabs fit, let the list scroll on its own axis, show
+                which edge has more, and keep the selected tab in view.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <section class="item" id="accordion">
+          <div class="item-head">
+            <h2>
+              <span class="n">11</span>Accordion, Collapsible: find in page
+            </h2>
+            <p class="why">
+              Closed panels are <code>display: none</code>, so
+              <kbd>⌘F</kbd> can't find an answer inside an FAQ, and a
+              <code>#fragment</code> link into one does nothing.
+              <code>hidden="until-found"</code> keeps them searchable; the
+              browser fires <code>beforematch</code> and the panel opens. Base
+              UI ships it as <code>hiddenUntilFound</code>; React Aria's
+              Disclosure already uses it; Radix has no support.
+            </p>
+            <div class="chips">
+              <span class="chip p1">P1</span
+              ><span class="chip ok">No visual change</span
+              ><span class="chip guide">accordion</span
+              ><span class="chip guide">search-hidden-content</span
+              ><span class="chip">Base: prop · Radix: custom · Aria: done</span>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="pane before">
+              <div class="pane-head">
+                Before <span>Live: try ⌘F / Ctrl+F "refund"</span>
+              </div>
+              <div class="stage top">
+                <div class="acc" data-acc>
+                  <div class="acc-item">
+                    <button class="acc-trigger" aria-expanded="false">
+                      Can I change plans later?<span class="chev">⌄</span>
+                    </button>
+                    <div class="acc-panel" hidden>
+                      Yes. Upgrades apply now; downgrades at the next invoice.
+                    </div>
+                  </div>
+                  <div class="acc-item">
+                    <button class="acc-trigger" aria-expanded="false">
+                      How do refunds work?<span class="chev">⌄</span>
+                    </button>
+                    <div class="acc-panel" hidden>
+                      Annual plans get a prorated refund within 30 days of
+                      renewal.
+                    </div>
+                  </div>
+                  <div class="acc-item">
+                    <button class="acc-trigger" aria-expanded="false">
+                      Where is my data stored?<span class="chev">⌄</span>
+                    </button>
+                    <div class="acc-panel" hidden>
+                      In the EU region you pick at setup, encrypted at rest.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    ><b>"prorated refund" is never found</b>: the browser search
+                    skips <code>display: none</code>.</span
+                  >
+                </li>
+              </ol>
+            </div>
+            <div class="pane after">
+              <div class="pane-head">
+                After
+                <span>Live: search "prorated" (Chrome, Edge, Firefox)</span>
+              </div>
+              <div class="stage top">
+                <div class="acc" data-acc>
+                  <div class="acc-item">
+                    <button class="acc-trigger" aria-expanded="false">
+                      Can I change plans later?<span class="chev">⌄</span>
+                    </button>
+                    <div class="acc-panel" hidden="until-found">
+                      Yes. Upgrades apply now; downgrades at the next invoice.
+                    </div>
+                  </div>
+                  <div class="acc-item">
+                    <button class="acc-trigger" aria-expanded="false">
+                      How do refunds work?<span class="chev">⌄</span>
+                    </button>
+                    <div class="acc-panel" hidden="until-found">
+                      Annual plans get a prorated refund within 30 days of
+                      renewal.
+                    </div>
+                  </div>
+                  <div class="acc-item">
+                    <button class="acc-trigger" aria-expanded="false">
+                      Where is my data stored?<span class="chev">⌄</span>
+                    </button>
+                    <div class="acc-panel" hidden="until-found">
+                      In the EU region you pick at setup, encrypted at rest.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >The match opens its item (state updated from
+                    <code>beforematch</code>) and scrolls to it. Safari falls
+                    back to today's behaviour.</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="change">
+            <div>
+              <h3>What changes</h3>
+              <ul>
+                <li>
+                  Base: pass <code>hiddenUntilFound</code> on
+                  <code>AccordionPrimitive.Panel</code> and
+                  <code>Collapsible.Panel</code> (Base UI 1.9 supports both).
+                </li>
+                <li>
+                  Radix: <code>forceMount</code> plus
+                  <code>hidden="until-found"</code> while closed and an
+                  <code>onbeforematch</code> listener that opens the item; or a
+                  dated parity note if that fights Radix's presence logic.
+                </li>
+                <li>
+                  Aria: confirm the existing behaviour and add a test. Check the
+                  bounce height animation starts from the found state.
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Guidance</h3>
+              <blockquote>
+                Hide collapsed content with <code>hidden="until-found"</code> so
+                find-in-page and fragment navigation reveal it, and sync
+                component state on <code>beforematch</code>.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <section class="item" id="table">
+          <div class="item-head">
+            <h2><span class="n">12</span>Table: the scroll container</h2>
+            <p class="why">
+              <code>table-container</code> scrolls sideways, but it has no
+              <code>tabindex</code>, role or name (measured: 343px of content in
+              276px at 390 wide). Keyboard users in Safari can't scroll it,
+              screen readers don't announce a region, and nothing shows that
+              more columns exist.
+            </p>
+            <div class="chips">
+              <span class="chip p1">P1</span
+              ><span class="chip ok">Fades only when it overflows</span
+              ><span class="chip guide">responsive-table</span
+              ><span class="chip guide">scrollability-affordance-hints</span
+              ><span class="chip">All bases</span>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="pane before">
+              <div class="pane-head">Before</div>
+              <div class="stage">
+                <div style="width: 280px; overflow: hidden; position: relative">
+                  <table class="w-table">
+                    <caption>
+                      Invoices, December
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th>Invoice</th>
+                        <th>Customer</th>
+                        <th>Status</th>
+                        <th>Method</th>
+                        <th class="num">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>INV-1042</td>
+                        <td>Rosa Almeida</td>
+                        <td>Paid</td>
+                        <td>Card</td>
+                        <td class="num">€250.00</td>
+                      </tr>
+                      <tr>
+                        <td>INV-1043</td>
+                        <td>Sam Okafor</td>
+                        <td>Pending</td>
+                        <td>Transfer</td>
+                        <td class="num">€1,180.00</td>
+                      </tr>
+                      <tr>
+                        <td>INV-1044</td>
+                        <td>Ana Ribeiro</td>
+                        <td>Overdue</td>
+                        <td>Card</td>
+                        <td class="num">€96.40</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <span class="pin abs" style="top: 30px; right: 4px">1</span>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    ><b>Amount is cut off with no hint</b>; Tab goes straight
+                    past the table, so arrow-scrolling needs a mouse or
+                    trackpad.</span
+                  >
+                </li>
+              </ol>
+            </div>
+            <div class="pane after">
+              <div class="pane-head">
+                After <span>Live: Tab into it, then use ← →</span>
+              </div>
+              <div class="stage">
+                <div style="width: 280px">
+                  <div
+                    class="table-scroll"
+                    tabindex="0"
+                    role="region"
+                    aria-labelledby="inv-cap"
+                  >
+                    <table class="w-table">
+                      <caption id="inv-cap">
+                        Invoices, December
+                      </caption>
+                      <thead>
+                        <tr>
+                          <th>Invoice</th>
+                          <th>Customer</th>
+                          <th>Status</th>
+                          <th>Method</th>
+                          <th class="num">Amount</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>INV-1042</td>
+                          <td>Rosa Almeida</td>
+                          <td>Paid</td>
+                          <td>Card</td>
+                          <td class="num">€250.00</td>
+                        </tr>
+                        <tr>
+                          <td>INV-1043</td>
+                          <td>Sam Okafor</td>
+                          <td>Pending</td>
+                          <td>Transfer</td>
+                          <td class="num">€1,180.00</td>
+                        </tr>
+                        <tr>
+                          <td>INV-1044</td>
+                          <td>Ana Ribeiro</td>
+                          <td>Overdue</td>
+                          <td>Card</td>
+                          <td class="num">€96.40</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >Focusable, named after the caption, ringed for keyboard
+                    only (<code>usePointerFocus</code>, as App Shell does), with
+                    an eased fade on the edge that hides columns.</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="change">
+            <div>
+              <h3>What changes</h3>
+              <ul>
+                <li>
+                  Table override per base: <code>tabIndex={0}</code>,
+                  <code>role="region"</code> and
+                  <code>aria-labelledby</code> the caption's id (or an
+                  <code>aria-label</code> prop) only while it overflows (one
+                  <code>ResizeObserver</code>), so tables that fit add no Tab
+                  stop.
+                </li>
+                <li>
+                  <code>cn-table-container</code>:
+                  <code>scroll-fade-x overscroll-x-contain</code> and the region
+                  focus ring.
+                </li>
+                <li>Data Table keeps its own grid semantics; out of scope.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Guidance</h3>
+              <blockquote>
+                Give the overflow wrapper <code>tabindex="0"</code>,
+                <code>role="region"</code> and a name from the caption so
+                keyboard users can scroll it; show scroll hints only where more
+                content exists.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <section class="item" id="data-table">
+          <div class="item-head">
+            <h2>
+              <span class="n">13</span>Data Table: sort semantics and the sticky
+              head
+            </h2>
+            <p class="why">
+              Every sortable header gets <code>aria-sort="none"</code> until
+              sorted, so a screen reader says "not sorted" on each column it
+              crosses. A new sort changes the rows with no announcement. Rows
+              and cells take focus (Tab, arrow keys), but the viewport has no
+              <code>scroll-padding</code>: moving focus up scrolls the row to
+              the top edge, under the 40px sticky head (WCAG 2.4.11 Focus Not
+              Obscured), and the same at the bottom with a sticky footer.
+            </p>
+            <div class="chips">
+              <span class="chip p1">P1</span
+              ><span class="chip ok">No visual change</span
+              ><span class="chip guide">sortable-table</span
+              ><span class="chip guide">form-factor-adaptation</span
+              ><span class="chip">All bases · native: n/a</span>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="pane before">
+              <div class="pane-head">
+                Before <span>arrow up through rows</span>
+              </div>
+              <div class="stage">
+                <div
+                  class="w-surface"
+                  style="
+                    width: 100%;
+                    max-width: 340px;
+                    overflow: hidden;
+                    position: relative;
+                  "
+                >
+                  <div
+                    style="
+                      position: absolute;
+                      inset: 0 0 auto;
+                      height: 34px;
+                      background: var(--surface-3);
+                      border-bottom: 1px solid var(--border);
+                      display: grid;
+                      grid-template-columns: 1.2fr 1fr 0.9fr;
+                      align-items: center;
+                      padding: 0 10px;
+                      font-size: 12px;
+                      font-weight: 600;
+                      z-index: 2;
+                    "
+                  >
+                    <span>Customer</span><span>Status</span
+                    ><span style="text-align: end">Amount ↓</span>
+                  </div>
+                  <div style="display: grid; font-size: 12px">
+                    <div
+                      style="
+                        height: 34px;
+                        display: grid;
+                        grid-template-columns: 1.2fr 1fr 0.9fr;
+                        align-items: center;
+                        padding: 0 10px;
+                        margin-top: 14px;
+                        outline: 1px solid var(--ring);
+                        outline-offset: -1px;
+                      "
+                    >
+                      <span>Rosa Almeida</span><span>Paid</span
+                      ><span style="text-align: end">€1,180.00</span>
+                    </div>
+                    <div
+                      style="
+                        height: 34px;
+                        display: grid;
+                        grid-template-columns: 1.2fr 1fr 0.9fr;
+                        align-items: center;
+                        padding: 0 10px;
+                        border-top: 1px solid
+                          color-mix(in oklch, var(--border) 60%, transparent);
+                      "
+                    >
+                      <span>Sam Okafor</span><span>Pending</span
+                      ><span style="text-align: end">€250.00</span>
+                    </div>
+                    <div
+                      style="
+                        height: 34px;
+                        display: grid;
+                        grid-template-columns: 1.2fr 1fr 0.9fr;
+                        align-items: center;
+                        padding: 0 10px;
+                        border-top: 1px solid
+                          color-mix(in oklch, var(--border) 60%, transparent);
+                      "
+                    >
+                      <span>Ana Ribeiro</span><span>Overdue</span
+                      ><span style="text-align: end">€96.40</span>
+                    </div>
+                  </div>
+                  <span class="pin abs" style="top: 22px; left: 4px">1</span>
+                </div>
+              </div>
+              <div class="sr" style="margin: 0 4px">
+                "Customer, column header, not sorted. Status, column header, not
+                sorted. Amount, sorted descending"
+                <span class="pin" style="background: var(--annotate)">2</span>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    ><b>The focused row sits under the sticky head</b>; its ring
+                    and first line are hidden.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">2</span
+                  ><span
+                    ><b>"Not sorted" on every sortable column</b>; after
+                    clicking a header, the new order is never announced.</span
+                  >
+                </li>
+              </ol>
+            </div>
+            <div class="pane after">
+              <div class="pane-head">After</div>
+              <div class="stage">
+                <div
+                  class="w-surface"
+                  style="
+                    width: 100%;
+                    max-width: 340px;
+                    overflow: hidden;
+                    position: relative;
+                  "
+                >
+                  <div
+                    style="
+                      height: 34px;
+                      background: var(--surface-3);
+                      border-bottom: 1px solid var(--border);
+                      display: grid;
+                      grid-template-columns: 1.2fr 1fr 0.9fr;
+                      align-items: center;
+                      padding: 0 10px;
+                      font-size: 12px;
+                      font-weight: 600;
+                    "
+                  >
+                    <span>Customer</span><span>Status</span
+                    ><span style="text-align: end">Amount ↓</span>
+                  </div>
+                  <div style="display: grid; font-size: 12px">
+                    <div
+                      style="
+                        height: 34px;
+                        display: grid;
+                        grid-template-columns: 1.2fr 1fr 0.9fr;
+                        align-items: center;
+                        padding: 0 10px;
+                        outline: 1px solid var(--ring);
+                        outline-offset: -1px;
+                      "
+                    >
+                      <span>Rosa Almeida</span><span>Paid</span
+                      ><span style="text-align: end">€1,180.00</span>
+                    </div>
+                    <div
+                      style="
+                        height: 34px;
+                        display: grid;
+                        grid-template-columns: 1.2fr 1fr 0.9fr;
+                        align-items: center;
+                        padding: 0 10px;
+                        border-top: 1px solid
+                          color-mix(in oklch, var(--border) 60%, transparent);
+                      "
+                    >
+                      <span>Sam Okafor</span><span>Pending</span
+                      ><span style="text-align: end">€250.00</span>
+                    </div>
+                    <div
+                      style="
+                        height: 34px;
+                        display: grid;
+                        grid-template-columns: 1.2fr 1fr 0.9fr;
+                        align-items: center;
+                        padding: 0 10px;
+                        border-top: 1px solid
+                          color-mix(in oklch, var(--border) 60%, transparent);
+                      "
+                    >
+                      <span>Ana Ribeiro</span><span>Overdue</span
+                      ><span style="text-align: end">€96.40</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="sr" style="margin: 0 4px">
+                "Customer, column header, sortable … Amount, sorted descending"
+                · status: "Sorted by Amount, descending"
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >The viewport gets <code>scroll-padding-block</code> equal
+                    to the head and footer heights, so focus always lands fully
+                    in view.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">2</span
+                  ><span
+                    ><code>aria-sort</code> only on the sorted header; the
+                    others get <code>aria-description="Sortable"</code> on their
+                    button; one polite status announces each sort.</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="change">
+            <div>
+              <h3>What changes</h3>
+              <ul>
+                <li>
+                  <code>data-table.tsx</code> (three bases):
+                  <code>aria-sort</code> → <code>undefined</code> when unsorted;
+                  a visually hidden status beside the selection count, fed by a
+                  pure <code>getSortAnnouncement(sorting, columns)</code> in
+                  <code>data-table-model.ts</code> (tested).
+                </li>
+                <li>
+                  <code>cn-data-table-viewport</code>:
+                  <code>scroll-pt-(--data-table-head-height)</code>, and
+                  <code>scroll-pb</code> by the footer height when present.
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Guidance</h3>
+              <blockquote>
+                <code>aria-sort</code> goes only on the currently sorted header,
+                never <code>"none"</code>; announce the result in one status.
+                Set scroll padding at least the height of sticky bars so focused
+                elements are never hidden.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <section class="item" id="carousel">
+          <div class="item-head">
+            <h2><span class="n">14</span>Carousel: keys, focus, positions</h2>
+            <p class="why">
+              Carousel is upstream's. The root listens with
+              <code>onKeyDownCapture</code>, so ← and → are stolen from any
+              field or slider inside a slide. Pressing "Next" until the end
+              disables the focused button and focus falls to
+              <code>&lt;body&gt;</code>. Slides are labelled "slide" with no
+              position, nothing announces a change, and a vertical carousel
+              still uses ← →.
+            </p>
+            <div class="chips">
+              <span class="chip p1">P1</span
+              ><span class="chip ok">No visual change</span
+              ><span class="chip guide">carousel</span
+              ><span class="chip">New override, all bases · native: check</span>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="pane before">
+              <div class="pane-head">Before</div>
+              <div class="stage">
+                <div class="w-col" style="max-width: 320px; gap: 12px">
+                  <div class="w-row" style="gap: 8px">
+                    <span class="w-btn icon outline" style="border-radius: 50%"
+                      >‹</span
+                    >
+                    <div
+                      class="w-surface"
+                      style="
+                        flex: 1;
+                        height: 120px;
+                        display: grid;
+                        place-items: center;
+                        position: relative;
+                      "
+                    >
+                      <div style="display: grid; gap: 6px; width: 80%">
+                        <span class="w-label">Gift note</span>
+                        <div class="w-input focus">
+                          Happy birth<span class="w-caret"></span>day
+                        </div>
+                      </div>
+                      <span class="pin abs" style="top: -8px; left: -8px"
+                        >1</span
+                      >
+                    </div>
+                    <span style="position: relative; display: inline-flex"
+                      ><span
+                        class="w-btn icon outline"
+                        style="border-radius: 50%"
+                        disabled
+                        >›</span
+                      ><span class="pin abs" style="top: -12px; right: -12px"
+                        >2</span
+                      ></span
+                    >
+                  </div>
+                  <div class="sr">
+                    "slide"
+                    <span style="opacity: 0.6"
+                      >(no position, no change announced)</span
+                    >
+                  </div>
+                  <span
+                    class="pin"
+                    style="
+                      justify-self: end;
+                      margin-top: -34px;
+                      margin-right: -8px;
+                    "
+                    >3</span
+                  >
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    ><b>← in the field changes slide</b> instead of moving the
+                    caret.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">2</span
+                  ><span
+                    ><b>Next disables while focused</b>; focus drops to the page
+                    start.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">3</span
+                  ><span
+                    >No "3 of 5", no announcement after a swipe or a button
+                    press.</span
+                  >
+                </li>
+              </ol>
+            </div>
+            <div class="pane after">
+              <div class="pane-head">After</div>
+              <div class="stage">
+                <div class="w-col" style="max-width: 320px; gap: 12px">
+                  <div class="w-row" style="gap: 8px">
+                    <span
+                      class="w-btn icon outline"
+                      style="border-radius: 50%; outline: 1px solid var(--ring)"
+                      >‹</span
+                    >
+                    <div
+                      class="w-surface"
+                      style="
+                        flex: 1;
+                        height: 120px;
+                        display: grid;
+                        place-items: center;
+                      "
+                    >
+                      <div style="display: grid; gap: 6px; width: 80%">
+                        <span class="w-label">Gift note</span>
+                        <div class="w-input">Happy birthday</div>
+                      </div>
+                    </div>
+                    <span
+                      class="w-btn icon outline"
+                      style="border-radius: 50%"
+                      disabled
+                      >›</span
+                    >
+                  </div>
+                  <div class="sr">
+                    "Slide 5 of 5"
+                    <span style="opacity: 0.6"
+                      >(polite, after scrolling settles)</span
+                    >
+                  </div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >Keys only act when the event target is the region or a
+                    slide, never an editable or a control; vertical uses ↑
+                    ↓.</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">2</span
+                  ><span
+                    >When the focused arrow disables, focus moves to the other
+                    arrow (ringed above).</span
+                  >
+                </li>
+                <li>
+                  <span class="pin">3</span
+                  ><span
+                    >Each slide:
+                    <code>aria-label="3 of 5"</code> (prop-overridable); a
+                    visually hidden <code>role="status"</code> announces on
+                    Embla's <code>settle</code>;
+                    <code>overscroll-x-contain</code> on the viewport.</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="change">
+            <div>
+              <h3>What changes</h3>
+              <ul>
+                <li>
+                  A Fabricator carousel override (all bases; the markup is plain
+                  HTML, so one shared source).
+                </li>
+                <li>
+                  <code>carousel-plugin</code> example: a visible pause/play
+                  button and pause on hover and focus, for WCAG 2.2.2.
+                </li>
+                <li>
+                  Upstream source untouched; the override is additive (same
+                  slots and exports).
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Guidance</h3>
+              <blockquote>
+                Label slides with their position, announce the current slide
+                politely after scrolling settles, redirect focus when a control
+                disables, and don't intercept keys from links, fields or
+                buttons.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== FEEDBACK -->
+        <h2 class="group-title">Feedback</h2>
+
+        <section class="item" id="progress">
+          <div class="item-head">
+            <h2><span class="n">15</span>Progress: indeterminate state</h2>
+            <p class="why">
+              Base UI's Progress takes <code>value={null}</code> for "working,
+              amount unknown", but the indicator has no width then and the style
+              map has no indeterminate rule: the bar shows an empty track, which
+              reads as "0%, stuck".
+            </p>
+            <div class="chips">
+              <span class="chip p1">P1</span
+              ><span class="chip ok">Determinate unchanged</span
+              ><span class="chip guide">progress</span
+              ><span class="chip">All bases · native: same animation</span>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="pane before">
+              <div class="pane-head">
+                Before <span><code>value={null}</code></span>
+              </div>
+              <div class="stage">
+                <div class="w-col" style="max-width: 300px; gap: 8px">
+                  <div class="w-row" style="justify-content: space-between">
+                    <span class="w-label">Importing contacts</span
+                    ><span class="w-text">—</span>
+                  </div>
+                  <div class="progress"></div>
+                  <span class="w-text"
+                    >Looks like nothing is happening.
+                    <span class="pin" style="vertical-align: middle"
+                      >1</span
+                    ></span
+                  >
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    ><b>An empty track</b>; no motion, no difference from
+                    0%.</span
+                  >
+                </li>
+              </ol>
+            </div>
+            <div class="pane after">
+              <div class="pane-head">After <span>Live</span></div>
+              <div class="stage">
+                <div class="w-col" style="max-width: 300px; gap: 8px">
+                  <div class="w-row" style="justify-content: space-between">
+                    <span class="w-label">Importing contacts</span
+                    ><span class="w-text">Preparing…</span>
+                  </div>
+                  <div
+                    class="progress indeterminate"
+                    role="progressbar"
+                    aria-label="Importing contacts"
+                  >
+                    <i></i>
+                  </div>
+                  <span class="w-text"
+                    >A segment sweeps the track until a value arrives.</span
+                  >
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >A 35% segment on <code>translate</code> in
+                    <code>cqi</code> (track is a size container), on the move
+                    role. Reduced motion slows it down rather than stopping it,
+                    as the guide asks.</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="change">
+            <div>
+              <h3>What changes</h3>
+              <ul>
+                <li>
+                  <code>cn-progress-indicator</code>: width and keyframes on
+                  Base UI's <code>data-indeterminate</code>, Radix's
+                  <code>data-state="indeterminate"</code>, and a
+                  <code>data-indeterminate</code> the Aria source sets from
+                  <code>isIndeterminate</code>; <code>cn-progress-track</code>:
+                  <code>@container</code>.
+                </li>
+                <li>
+                  A <code>progress-indeterminate</code> example; DESIGN.md:
+                  prefer Spinner unless a value will follow soon.
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Guidance</h3>
+              <blockquote>
+                Animate a short segment along the track for the indeterminate
+                state. Never disable that animation; for reduced motion, slow it
+                down.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <section class="item" id="copy">
+          <div class="item-head">
+            <h2><span class="n">16</span>Editor code block copy</h2>
+            <p class="why">
+              Syntax Highlight's copy button does it right: a polite live region
+              says "Copied to clipboard" and a failed write leaves the button as
+              it was. The Editor's code block copy only swaps
+              <code>aria-label</code> (not announced reliably), leaves the
+              promise rejection unhandled, and never clears its 2 s timer on
+              unmount.
+            </p>
+            <div class="chips">
+              <span class="chip p2">P2</span
+              ><span class="chip ok">No visual change</span
+              ><span class="chip guide">copy-button</span
+              ><span class="chip">Shared</span>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="pane before">
+              <div class="pane-head">Before</div>
+              <div class="stage">
+                <div class="w-col" style="max-width: 320px">
+                  <div
+                    class="w-surface"
+                    style="
+                      padding: 10px 12px;
+                      font: 12px/1.6 var(--font-mono);
+                      position: relative;
+                    "
+                  >
+                    bun run registry:build<span
+                      class="w-btn ghost icon sm"
+                      style="position: absolute; top: 6px; right: 6px"
+                      >✓</span
+                    >
+                  </div>
+                  <div class="sr muted">(silence)</div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    ><b>Nothing is announced</b>; on an insecure origin the
+                    click throws and nothing tells anyone.</span
+                  >
+                </li>
+              </ol>
+            </div>
+            <div class="pane after">
+              <div class="pane-head">After</div>
+              <div class="stage">
+                <div class="w-col" style="max-width: 320px">
+                  <div
+                    class="w-surface"
+                    style="
+                      padding: 10px 12px;
+                      font: 12px/1.6 var(--font-mono);
+                      position: relative;
+                    "
+                  >
+                    bun run registry:build<span
+                      class="w-btn ghost icon sm"
+                      style="position: absolute; top: 6px; right: 6px"
+                      >✓</span
+                    >
+                  </div>
+                  <div class="sr">"Copied to clipboard"</div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >Reuse Syntax Highlight's copy contract (live region,
+                    try/catch, cleared timer); extract it to a
+                    <code>useCopy</code> hook on this second use if a third
+                    appears.</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="change">
+            <div>
+              <h3>What changes</h3>
+              <ul>
+                <li>
+                  <code>editor.tsx</code> code block toolbar: the same sr-only
+                  <code>aria-live="polite"</code> span, <code>await</code> in
+                  try/catch, timer in an effect with cleanup.
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Guidance</h3>
+              <blockquote>
+                Confirm the copy visually and to assistive tech through a live
+                region, and handle a rejected clipboard write.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <section class="item" id="skeleton">
+          <div class="item-head">
+            <h2>
+              <span class="n">17</span>Skeleton: a loading region, not loose
+              boxes
+            </h2>
+            <p class="why">
+              Skeletons are empty divs; assistive tech hears nothing while a
+              card loads and nothing when it's ready, and focus can land in
+              half-built content. The pattern belongs in the examples and blocks
+              that use Skeleton, not in its API.
+            </p>
+            <div class="chips">
+              <span class="chip p2">P2</span
+              ><span class="chip ok">No visual change</span
+              ><span class="chip guide">skeleton</span
+              ><span class="chip">Examples, blocks, DESIGN.md</span>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="pane before">
+              <div class="pane-head">Before</div>
+              <div class="stage">
+                <div class="w-col" style="max-width: 300px">
+                  <div
+                    class="w-surface"
+                    style="padding: 14px; display: grid; gap: 10px"
+                  >
+                    <div class="w-row">
+                      <span
+                        style="
+                          width: 32px;
+                          height: 32px;
+                          border-radius: 50%;
+                          background: var(--tint);
+                        "
+                      ></span>
+                      <div style="display: grid; gap: 6px; flex: 1">
+                        <div class="w-bar" style="width: 60%"></div>
+                        <div class="w-bar" style="width: 40%"></div>
+                      </div>
+                    </div>
+                    <div class="w-bar" style="width: 90%"></div>
+                    <div class="w-bar" style="width: 75%"></div>
+                  </div>
+                  <div class="sr muted">(silence, then silence)</div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span>No busy state, no "loading" or "loaded" message.</span>
+                </li>
+              </ol>
+            </div>
+            <div class="pane after">
+              <div class="pane-head">After</div>
+              <div class="stage">
+                <div class="w-col" style="max-width: 300px">
+                  <div
+                    class="w-surface"
+                    style="padding: 14px; display: grid; gap: 10px"
+                  >
+                    <div class="w-row">
+                      <span
+                        style="
+                          width: 32px;
+                          height: 32px;
+                          border-radius: 50%;
+                          background: var(--tint);
+                        "
+                      ></span>
+                      <div style="display: grid; gap: 6px; flex: 1">
+                        <div class="w-bar" style="width: 60%"></div>
+                        <div class="w-bar" style="width: 40%"></div>
+                      </div>
+                    </div>
+                    <div class="w-bar" style="width: 90%"></div>
+                    <div class="w-bar" style="width: 75%"></div>
+                  </div>
+                  <div class="sr">"Loading activity" … "Activity loaded"</div>
+                </div>
+              </div>
+              <ol class="notes">
+                <li>
+                  <span class="pin">1</span
+                  ><span
+                    >The region gets <code>aria-busy</code> and
+                    <code>inert</code> while loading; one status element,
+                    present before loading starts, says when it starts and
+                    ends.</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="change">
+            <div>
+              <h3>What changes</h3>
+              <ul>
+                <li>
+                  <code>skeleton-card</code> and the dashboard blocks' loading
+                  states follow the pattern; Skeleton itself gets
+                  <code>aria-hidden</code> by default. DESIGN.md's loading row
+                  names it.
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Guidance</h3>
+              <blockquote>
+                Put <code>aria-busy="true"</code> on the container, hide
+                placeholders from assistive tech, and announce loading once
+                through a status element that exists before the skeleton
+                appears.
+              </blockquote>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      // Theme toggle for the wireframes.
+      const themeButton = document.getElementById("theme")
+      themeButton.addEventListener("click", () => {
+        const isDark = document.documentElement.classList.toggle("dark")
+        themeButton.textContent = isDark ? "Light" : "Dark"
+      })
+
+      // Accordion demos: the same click handler for both panes; the "after" pane's
+      // panels are hidden="until-found" and open on beforematch.
+      for (const accordion of document.querySelectorAll("[data-acc]")) {
+        for (const trigger of accordion.querySelectorAll(".acc-trigger")) {
+          const panel = trigger.nextElementSibling
+          const isUntilFound = panel.getAttribute("hidden") === "until-found"
+          const setOpen = (open) => {
+            trigger.setAttribute("aria-expanded", String(open))
+            if (open) panel.removeAttribute("hidden")
+            else panel.setAttribute("hidden", isUntilFound ? "until-found" : "")
+          }
+          trigger.addEventListener("click", () =>
+            setOpen(trigger.getAttribute("aria-expanded") !== "true")
+          )
+          panel.addEventListener("beforematch", () => setOpen(true))
+        }
+      }
+
+      // Tabs demo: selecting a tab keeps it in view.
+      const tabsDemo = document.getElementById("tabs-demo")
+      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)")
+      for (const tab of tabsDemo.querySelectorAll(".tab")) {
+        tab.addEventListener("click", () => {
+          for (const other of tabsDemo.querySelectorAll(".tab"))
+            other.setAttribute("aria-selected", String(other === tab))
+          tab.scrollIntoView({
+            block: "nearest",
+            inline: "nearest",
+            behavior: reduceMotion.matches ? "auto" : "smooth",
+          })
+        })
+      }
+    </script>
+  </body>
+</html>

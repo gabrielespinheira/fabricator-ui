@@ -26,12 +26,14 @@ const registryAlias = "@/registry/fabricator/"
 const nativeAlias = "@/registry/native/"
 const examplesAlias = "@/examples/native/"
 
-// The website's pure modules the example shares: the component groups and the
-// explorer's navigation, which the desktop example renders too.
+// The website's pure modules the example shares: the component groups, the
+// explorer's navigation, which the desktop example renders too, and the
+// changelog's badge labels.
 const SHARED_LIB = new Set([
   "@/lib/component-groups",
   "@/lib/component-explorer",
   "@/lib/icon-explorer",
+  "@/lib/release-badges",
 ])
 
 const config = getDefaultConfig(__dirname)
@@ -80,6 +82,8 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     "@fabricator-ui/icons/catalog": "packages/icons/dist/esm/catalog.js",
     "@fabricator-ui/icons-static/nodes":
       "packages/icons-static/dist/esm/nodes.js",
+    "@fabricator-ui/icons-static/variants":
+      "packages/icons-static/dist/esm/variants.js",
     "@fabricator-ui/icons-react-native/files":
       "packages/icons-react-native/dist/esm/files.js",
     "@fabricator-ui/icons-react-native/animated":

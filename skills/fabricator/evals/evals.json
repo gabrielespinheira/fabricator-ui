@@ -444,6 +444,74 @@
         "Keeps the More menu and switches working inside linked cards",
         "Lets the footers line up on the bottom edge without spacer hacks, and shows connected state with a Switch, not colour alone"
       ]
+    },
+    {
+      "id": 33,
+      "prompt": "Our Fabricator app feels jumpy. Load every page with a slow connection and cache disabled at mobile and desktop widths, click through the main flows, fix every layout shift and send me before and after videos.",
+      "expected_output": "Records every page loading throttled with the cache off at 390 and 1440, walks the main flows with marks, fixes each jump at its cause, records the same steps after, and reports each fix with its cause, why it cures it and both videos.",
+      "files": [],
+      "expectations": [
+        "Reads shift.md and installs shift.js before the page's scripts, with highlighting and video on",
+        "Turns the cache off and slows the network and CPU through the DevTools protocol, in a new context per load, at 390 and 1440",
+        "Lists the pages from the router and records each one's load, scrolled to the end, before any fix",
+        "Walks the main flows with shiftMark before each step, and names every shift as the press's answer or a jump, including presses on a control that moved just before",
+        "Fixes each jump at its cause (sized box, dimensions, tabular figures, a skeleton the size of its content, data read with the first render) and never with a fade, a delay, a clip or a guessed min-height",
+        "Records the same page, width and steps after each fix and shows the jump gone in the report and in the video's frames",
+        "Reports every jump with page, width, moment, cause, fix and file, why the fix cures it, both video paths, and what was not recorded"
+      ]
+    },
+    {
+      "id": 34,
+      "prompt": "Make me a quick HTML wireframe of a team settings page for our SaaS: workspace name, logo, default role for new members, and a danger zone to delete the workspace. I just want to open it in the browser, no React app.",
+      "expected_output": "One HTML page started with `fabricator-ui html new` or the script tag, with Field-based sections, a destructive delete behind a confirm dialog opened with wf-open, checked for diagnostics at phone and desktop widths.",
+      "files": [],
+      "expectations": [
+        "Reads wireframes.md and looks tags up in wireframes/elements.md instead of guessing names",
+        "Writes fab-* elements with end tags, kebab-case attributes, bare booleans and JSON in single quotes; no function attributes or inline handlers",
+        "Checks every page in a browser: waits for html[data-fab-ready], reads window.fabricator.diagnostics until it holds no errors, and looks at ?frames=390,1280",
+        "Lays the settings out with fab-field-group and fab-field, prefilled with real values",
+        "Puts the delete behind fab-alert-dialog opened with wf-open and shows the result with wf-toast"
+      ]
+    },
+    {
+      "id": 35,
+      "prompt": "Wireframe the members list of our admin app in HTML, including what it looks like with no members, when loading fails, and while loading.",
+      "expected_output": "A members list page in HTML with the filled list plus empty, error and loading states side by side in wf-states, each with its own component, checked in the browser.",
+      "files": [],
+      "expectations": [
+        "Reads wireframes.md and looks tags up in wireframes/elements.md instead of guessing names",
+        "Writes fab-* elements with end tags, kebab-case attributes, bare booleans and JSON in single quotes; no function attributes or inline handlers",
+        "Checks every page in a browser: waits for html[data-fab-ready], reads window.fabricator.diagnostics until it holds no errors, and looks at ?frames=390,1280",
+        "Shows filled, empty, error and loading in one wf-states with a template per state",
+        "Uses fab-empty for no members, fab-alert variant=\"destructive\" with a retry for the failure, and fab-skeleton shaped like the rows for loading"
+      ]
+    },
+    {
+      "id": 36,
+      "prompt": "Prototype the create-project flow as clickable HTML: the projects list, a dialog to create one, and the new project's page after it's created.",
+      "expected_output": "Two linked HTML pages: the list with a wf-open dialog whose Create button confirms with wf-toast and links to the project page, which has its own header and content; every action checked by clicking.",
+      "files": [],
+      "expectations": [
+        "Reads wireframes.md and looks tags up in wireframes/elements.md instead of guessing names",
+        "Writes fab-* elements with end tags, kebab-case attributes, bare booleans and JSON in single quotes; no function attributes or inline handlers",
+        "Checks every page in a browser: waits for html[data-fab-ready], reads window.fabricator.diagnostics until it holds no errors, and looks at ?frames=390,1280",
+        "Opens the create dialog with wf-open on the primary button and closes it with wf-close on Cancel",
+        "Moves between pages with plain links and clicks through the whole flow before reporting"
+      ]
+    },
+    {
+      "id": 37,
+      "prompt": "Our warehouse app (Next.js, Fabricator UI with Fabricator Icons) needs an icon for the Pallets tab in the bottom nav, with a filled version for when it's selected. I couldn't find one in the set.",
+      "expected_output": "Searches the installed set with icons.mjs find before drawing, and names the near matches it rejected; Creates ICONS.md at the project root from the skill's assets/ICONS.md when it is missing; Draws pallet.svg and pallet-fill.svg on a 24-unit canvas with the 1.75 round stroke, a centre-line span near 20.5 and no masks or per-shape stroke widths; Builds the folder with icons.mjs build and imports PalletIcon and PalletFillIcon from it, not hand-written SVG components; Uses the Fill drawing for the selected tab and keeps data-icon, tooltip and accessible name rules from rules/icons.md; Checks the drawings with icons.mjs preview beside the set icons they sit next to, in light and dark, before reporting",
+      "files": [],
+      "expectations": [
+        "Searches the installed set with icons.mjs find before drawing, and names the near matches it rejected",
+        "Creates ICONS.md at the project root from the skill's assets/ICONS.md when it is missing",
+        "Draws pallet.svg and pallet-fill.svg on a 24-unit canvas with the 1.75 round stroke, a centre-line span near 20.5 and no masks or per-shape stroke widths",
+        "Builds the folder with icons.mjs build and imports PalletIcon and PalletFillIcon from it, not hand-written SVG components",
+        "Uses the Fill drawing for the selected tab and keeps data-icon, tooltip and accessible name rules from rules/icons.md",
+        "Checks the drawings with icons.mjs preview beside the set icons they sit next to, in light and dark, before reporting"
+      ]
     }
   ]
 }

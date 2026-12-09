@@ -1,21 +1,24 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  getCoastCurve,
   getCoastPosition,
-  getDrumRowLayout,
+  getCoastProgress,
+  getDrumRowStyle,
   getDrumTransform,
   getFlickTarget,
   getKeyTarget,
-  getLoopCycles,
   getLoopedIndex,
   getNearestTurn,
-  getRecenteredRow,
+  getRingOffset,
+  getRingSize,
   getRowTransform,
   getTapRows,
   getVisibleRows,
   getWheelGeometry,
   getWheelIndex,
   getWheelOverscroll,
+  getWheelRelease,
 } from "./time-wheel-model"
 
 describe("getWheelGeometry", () => {
@@ -181,47 +184,146 @@ describe("getKeyTarget", () => {
   })
 })
 
-describe("getDrumRowLayout", () => {
+describe("getWheelRelease", () => {
+  it("places a slow release on the nearest whole row", () => {
+    expect(getWheelRelease(4.4, 1, 60, true, false)).toEqual({
+      target: 4,
+      motion: "settle",
+    })
+    expect(getWheelRelease(4.6, -1, 60, true, false)).toEqual({
+      target: 5,
+      motion: "settle",
+    })
+  })
+
+  it("coasts a flick on to a whole row further along", () => {
+    const release = getWheelRelease(10.3, 20, 60, true, false)
+    expect(release.motion).toBe("coast")
+    expect(release.target).toBe(getFlickTarget(10.3, 20, 60, true))
+    expect(release.target).toBeGreaterThan(14)
+  })
+
+  it("coasts round the loop past either end", () => {
+    const release = getWheelRelease(1.2, -30, 24, true, false)
+    expect(release.motion).toBe("coast")
+    expect(release.target).toBeLessThan(0)
+  })
+
+  it("bounces a flick that runs out of rows off the end", () => {
+    expect(getWheelRelease(0.2, 30, 2, false, false)).toEqual({
+      target: 1,
+      motion: "bounce",
+    })
+  })
+
+  it("settles a column pulled past its end back onto it", () => {
+    expect(getWheelRelease(-0.6, -20, 2, false, false)).toEqual({
+      target: 0,
+      motion: "settle",
+    })
+  })
+
+  it("places rather than flicks a flat wheel", () => {
+    expect(getWheelRelease(3.2, 40, 60, true, true)).toEqual({
+      target: 3,
+      motion: "settle",
+    })
+  })
+})
+
+describe("getCoastCurve and getCoastProgress", () => {
+  it("leaves at the flick's speed and arrives on the target", () => {
+    const curve = getCoastCurve(0, 6, 20)
+    if (!curve) throw new Error("Expected a coast")
+    // Progress is a share of the distance: its slope at the start, over the
+    // whole run, is the release speed.
+    const slope =
+      (getCoastProgress(0.001, curve.sharpness) * 6) / (0.001 * curve.seconds)
+    expect(slope).toBeCloseTo(20, 0)
+    expect(getCoastProgress(0, curve.sharpness)).toBe(0)
+    expect(getCoastProgress(1, curve.sharpness)).toBe(1)
+  })
+
+  it("follows the website's coast", () => {
+    const curve = getCoastCurve(2, 8, 15)
+    if (!curve) throw new Error("Expected a coast")
+    const elapsed = curve.seconds / 4
+    const progress = getCoastProgress(elapsed / curve.seconds, curve.sharpness)
+    expect(2 + progress * 6).toBeCloseTo(
+      getCoastPosition(2, 8, 15, elapsed).position,
+      2
+    )
+  })
+
+  it("has no coast heading the other way, or with nowhere to go", () => {
+    expect(getCoastCurve(3, 3, 10)).toBeNull()
+    expect(getCoastCurve(3, 6, -10)).toBeNull()
+  })
+})
+
+describe("getRingSize and getRingOffset", () => {
+  it("draws a long loop once round the drum", () => {
+    expect(getRingSize(60, 4, true)).toBe(60)
+    expect(getRingSize(24, 4, true)).toBe(24)
+  })
+
+  it("repeats a short loop so it fills the drum with a row to spare", () => {
+    expect(getRingSize(2, 4, true)).toBe(10)
+    expect(getRingSize(4, 4, true) % 4).toBe(0)
+    expect(getRingSize(4, 4, true)).toBeGreaterThanOrEqual(10)
+  })
+
+  it("draws a column with ends once", () => {
+    expect(getRingSize(2, 4, false)).toBe(2)
+  })
+
+  it("puts each row the short way round from the position", () => {
+    expect(getRingOffset(2, 0, 60, true)).toBe(2)
+    expect(getRingOffset(59, 0, 60, true)).toBe(-1)
+    // Spun on many turns, row 1 sits just past the band again.
+    expect(getRingOffset(1, 600.25, 60, true)).toBeCloseTo(0.75)
+    expect(getRingOffset(0, 22.5, 24, true)).toBeCloseTo(1.5)
+  })
+
+  it("leaves a column with ends unwrapped", () => {
+    expect(getRingOffset(1, -0.5, 2, false)).toBe(1.5)
+  })
+})
+
+describe("getDrumRowStyle", () => {
   const geometry = getWheelGeometry(252, 36)
 
-  it("leaves the band's row where it is, whole", () => {
-    expect(getDrumRowLayout(0, geometry)).toEqual({
+  it("leaves the band's row on the band, whole", () => {
+    expect(getDrumRowStyle(0, geometry, false)).toEqual({
       translateY: 0,
       rotateX: 0,
       opacity: 1,
     })
   })
 
-  it("pulls rows in round the drum, turns them away and fades them", () => {
-    const below = getDrumRowLayout(3, geometry)
+  it("sets rows round the drum, turned away and fading", () => {
+    const below = getDrumRowStyle(3, geometry, false)
     const angle = 3 * geometry.rowAngle
-    // Laid out flat 108px down, the row sits R·sin(angle) down on the drum.
-    expect(108 + below.translateY).toBeCloseTo(
+    expect(below.translateY).toBeCloseTo(
       126 * Math.sin((angle * Math.PI) / 180)
     )
     expect(below.rotateX).toBeCloseTo(-angle)
     expect(below.opacity).toBeLessThan(0.5)
-    expect(getDrumRowLayout(-3, geometry).translateY).toBeCloseTo(
+    expect(getDrumRowStyle(-3, geometry, false).translateY).toBeCloseTo(
       -below.translateY
     )
   })
 
+  it("lays rows flat in a strip under reduced motion", () => {
+    expect(getDrumRowStyle(2.5, geometry, true)).toEqual({
+      translateY: 90,
+      rotateX: 0,
+      opacity: 1,
+    })
+  })
+
   it("hides rows past the drum's reach", () => {
-    expect(getDrumRowLayout(geometry.reach + 1, geometry).opacity).toBe(0)
-  })
-})
-
-describe("getLoopCycles and getRecenteredRow", () => {
-  it("repeats a loop enough times to flick through, an odd number of turns", () => {
-    expect(getLoopCycles(60)).toBe(3)
-    expect(getLoopCycles(4) % 2).toBe(1)
-    expect(getLoopCycles(4) * 4).toBeGreaterThanOrEqual(30)
-  })
-
-  it("brings a row back to the same value in the middle turn", () => {
-    // Three turns of 60: rows 60 to 119 are the middle one.
-    expect(getRecenteredRow(5, 60, 3)).toBe(65)
-    expect(getRecenteredRow(170, 60, 3)).toBe(110)
-    expect(getRecenteredRow(65, 60, 3)).toBe(65)
+    expect(getDrumRowStyle(geometry.reach + 1, geometry, false).opacity).toBe(0)
+    expect(getDrumRowStyle(-geometry.reach - 1, geometry, true).opacity).toBe(0)
   })
 })

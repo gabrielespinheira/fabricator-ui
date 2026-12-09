@@ -59,14 +59,13 @@ function createFailedExchange(
       error: "The connection dropped before the reply finished.",
       parts: message.parts
         .filter((part) => part.type !== "artifact")
-        .map(
-          (part): AssistantPart =>
-            part.type === "text"
-              ? {
-                  type: "text",
-                  text: part.text.split(" ").slice(0, 9).join(" "),
-                }
-              : part
+        .map((part): AssistantPart =>
+          part.type === "text"
+            ? {
+                type: "text",
+                text: part.text.split(" ").slice(0, 9).join(" "),
+              }
+            : part
         ),
     }
   })

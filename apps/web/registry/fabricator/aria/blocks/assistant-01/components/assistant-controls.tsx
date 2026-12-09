@@ -150,7 +150,7 @@ export function AssistantDisclosure({
           hugeicons="ArrowRight01Icon"
           phosphor="CaretRightIcon"
           remixicon="RiArrowRightSLine"
-          className="size-(--density-icon-16) shrink-0 text-muted-foreground transition-transform duration-move ease-move group-aria-expanded/disclosure:rotate-90"
+          className="size-(--density-icon-14) shrink-0 [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground transition-transform duration-move ease-move group-aria-expanded/disclosure:rotate-90"
         />
       </CollapsibleTrigger>
       <CollapsibleContent>{children}</CollapsibleContent>

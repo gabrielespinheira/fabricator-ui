@@ -17,7 +17,7 @@ const load = (query: string) =>
   createLoader(playgroundParsers)(new URLSearchParams(query))
 
 describe("playground options", () => {
-  it("starts from an inset sidebar with a panel and no tabs", () => {
+  it("starts from an inset sidebar with no panel, status bar or tabs", () => {
     expect(DEFAULT_PLAYGROUND_OPTIONS).toMatchObject({
       variant: "inset",
       collapse: "offcanvas",
@@ -25,7 +25,8 @@ describe("playground options", () => {
       switcher: "menu",
       account: "footer",
       tabs: "none",
-      panel: true,
+      panel: false,
+      status: false,
       window: "web",
     })
   })
@@ -35,10 +36,10 @@ describe("playground options", () => {
   })
 
   it("reads the options from the URL", () => {
-    expect(load("variant=floating&tabs=titlebar&panel=false")).toMatchObject({
+    expect(load("variant=floating&tabs=titlebar&panel=true")).toMatchObject({
       variant: "floating",
       tabs: "titlebar",
-      panel: false,
+      panel: true,
     })
   })
 
@@ -49,7 +50,7 @@ describe("playground options", () => {
 
   it("counts the options that differ from the defaults", () => {
     expect(countChangedOptions(DEFAULT_PLAYGROUND_OPTIONS)).toBe(0)
-    expect(countChangedOptions(load("tabs=main&status=false"))).toBe(2)
+    expect(countChangedOptions(load("tabs=main&status=true"))).toBe(2)
   })
 
   it("reveals the phone sidebar unless asked for a sheet", () => {

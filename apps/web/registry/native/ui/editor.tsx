@@ -402,12 +402,10 @@ function toViewContent(document: EditorDocument): EditorNativeContent {
   const content = getNativeEditorContent(document, getContentVersion(document))
   return {
     ...content,
-    paragraphs: content.paragraphs.map(
-      (paragraph): EditorNativeParagraph => ({
-        ...paragraph,
-        kind: isParagraphKind(paragraph.kind) ? paragraph.kind : "paragraph",
-      })
-    ),
+    paragraphs: content.paragraphs.map((paragraph): EditorNativeParagraph => ({
+      ...paragraph,
+      kind: isParagraphKind(paragraph.kind) ? paragraph.kind : "paragraph",
+    })),
   }
 }
 
@@ -1803,7 +1801,7 @@ function EditorBlockTypeMenu({
  * own menu sits over a touch selection, so on phones and tablets the keyboard
  * bar carries the marks instead. Kept so shared code renders it.
  */
-function EditorBubbleMenu(props: React.ComponentProps<typeof View>) {
+function EditorBubbleMenu(_props: React.ComponentProps<typeof View>) {
   return null
 }
 

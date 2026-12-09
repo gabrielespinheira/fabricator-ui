@@ -1,0 +1,16 @@
+{
+  "title": "Angular",
+  "group": "Product & dev",
+  "tags": [
+    "development",
+    "programming",
+    "technology"
+  ],
+  "aliases": [],
+  "hex": "#0F0F11",
+  "source": "Simple Icons 16.38.1 (https://angular.dev/press-kit)",
+  "license": "CC-BY-4.0",
+  "guidelines": "https://angular.dev/press-kit",
+  "artSource": "gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0)",
+  "credit": "Angular artwork by the Angular team, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)."
+}

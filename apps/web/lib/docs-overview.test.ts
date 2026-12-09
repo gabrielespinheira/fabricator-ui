@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 
 import { getDocsExplorerGroups } from "./docs-explorer"
 import {
+  countComponentPages,
+  getDocsOverview,
   getDocsOverviewGroups,
   getLatestRelease,
   MissingGroupSummaryError,
@@ -82,5 +84,30 @@ describe("docs overview", () => {
         { url: "/docs/changelog/unreleased", title: "Unreleased" },
       ])
     ).toBeUndefined()
+  })
+
+  it("counts each group page and the pages listed under it", () => {
+    expect(countComponentPages(getComponentItems())).toBe(6)
+  })
+
+  it("builds the overview from the docs pages for the default base", () => {
+    const overview = getDocsOverview([
+      ...pages,
+      {
+        url: "/docs/changelog/v0-9-0",
+        title: "Version 0.9.0",
+        date: "2026-11-10",
+      },
+    ])
+    expect(overview.pageCount).toBe(6)
+    expect(overview.groups.map(({ id }) => id)).toEqual([
+      "group-basics",
+      "group-app-shell",
+      "group-forms",
+    ])
+    expect(overview.latestRelease).toEqual({
+      url: "/docs/changelog/v0-9-0",
+      title: "Version 0.9.0",
+    })
   })
 })

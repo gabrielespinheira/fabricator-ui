@@ -1,0 +1,118 @@
+/* MARK: Toolbar */
+
+  /* A row or column of commands. Its body text is the control text, so a
+     label set in it matches the buttons. */
+  .cn-toolbar {
+    @apply text-(length:--density-text-13);
+  }
+
+  /* Floats over the page or a canvas as a raised surface (level 3, a menu's
+     height): the shadow's ring is its edge. It hugs its items with the
+     track gap, so its corner is the item corner plus that gap and the two
+     stay concentric. */
+  .cn-toolbar-variant-default {
+    @apply bg-surface-3 text-foreground shadow-surface-3 rounded-(--radius-wrap) p-(--density-4);
+  }
+
+  /* No surface: the items sit straight on a header, a card or a panel and
+     line up with the content around them. */
+  .cn-toolbar-variant-ghost {
+    @apply bg-transparent text-foreground;
+  }
+
+  /* The tooltip's inverted fill, for a bar that must stand out from
+     anything under it (a selection's actions, a reply). Its washes are the
+     background colour at low opacity, so they read on the fill in both
+     themes. */
+  .cn-toolbar-variant-inverted {
+    @apply bg-foreground text-background shadow-surface-3 rounded-(--radius-wrap) p-(--density-4);
+  }
+
+  /* Sizes pin a density, as Button's do: sm is compact, lg spacious, and
+     default follows the region. Items sit a small step apart. */
+  .cn-toolbar-size-sm {
+    @apply density-compact gap-(--density-4);
+  }
+
+  .cn-toolbar-size-default {
+    @apply gap-(--density-4);
+  }
+
+  .cn-toolbar-size-lg {
+    @apply density-spacious gap-(--density-4);
+  }
+
+  .cn-toolbar-group {
+    @apply gap-(--density-4);
+  }
+
+  /* A hairline across the toolbar between groups, in the border colour (a
+     twelfth of the foreground), with the item gap on each side so a group
+     reads as one. In a row it stands half an item tall; in a column it spans
+     the items' width, inset a step from the edges, so it reads under labels
+     as well as icons. */
+  .cn-toolbar-separator {
+    @apply bg-border data-[orientation=vertical]:mx-(--density-4) data-[orientation=vertical]:h-(--density-20) data-[orientation=vertical]:w-px data-[orientation=vertical]:self-center data-[orientation=horizontal]:mx-(--density-6) data-[orientation=horizontal]:my-(--density-4) data-[orientation=horizontal]:h-px data-[orientation=horizontal]:self-stretch group-data-[variant=inverted]/toolbar:bg-background/20;
+  }
+
+  /* Items are ghost controls: 36px at the default density with the control
+     corner, muted at rest and foreground with the hover wash, the active
+     step while pressed or while their menu is open, and the press scale.
+     Commands aren't alternatives, so each takes its own wash rather than a
+     gliding one. Icons follow the density and gain a quarter unit when lit.
+     In a vertical toolbar labels start at the edge. Disabled items that stay
+     focusable (Base UI's toolbar keeps them in the arrow-key order) show
+     not-allowed. */
+  .cn-toolbar-button {
+    @apply cursor-pointer h-(--density-36) gap-(--density-6) rounded-(--radius-control) font-medium text-muted-foreground transition-[color,background-color,box-shadow,scale] duration-feedback ease-feedback motion-press hover:bg-hover hover:text-foreground active:bg-active aria-expanded:bg-active aria-expanded:text-foreground focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground group-data-[orientation=vertical]/toolbar:justify-start group-data-[variant=inverted]/toolbar:text-background/70 group-data-[variant=inverted]/toolbar:hover:bg-background/12 group-data-[variant=inverted]/toolbar:hover:text-background group-data-[variant=inverted]/toolbar:active:bg-background/18 group-data-[variant=inverted]/toolbar:aria-expanded:bg-background/18 group-data-[variant=inverted]/toolbar:aria-expanded:text-background group-data-[variant=inverted]/toolbar:aria-disabled:hover:text-background/70 [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] [&_svg]:transition-[stroke-width] [&_svg]:duration-feedback hover:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] aria-expanded:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16);
+  }
+
+  /* With a label: the button's padding a step tighter, and an icon a step
+     closer to its edge than text. */
+  .cn-toolbar-button-size-default {
+    @apply min-w-(--density-36) px-(--density-10) has-data-[icon=inline-start]:ps-(--density-8) has-data-[icon=inline-end]:pe-(--density-8);
+  }
+
+  /* Icon only: square. */
+  .cn-toolbar-button-size-icon {
+    @apply w-(--density-36) group-data-[orientation=vertical]/toolbar:justify-center;
+  }
+
+  /* A link looks like the commands beside it. */
+  .cn-toolbar-link {
+    @apply no-underline;
+  }
+
+  /* A borderless field in the bar, for find or a short message: the hover
+     wash marks it, and focus takes the text fields' neutral ring because the
+     caret already shows where typing goes. 16px on phones so iOS doesn't
+     zoom. */
+  .cn-toolbar-input {
+    @apply h-(--density-36) rounded-(--radius-control) bg-transparent px-(--density-10) text-base text-foreground transition-[background-color,box-shadow] duration-feedback ease-feedback placeholder:text-muted-foreground hover:bg-hover focus-visible:ring-1 focus-visible:ring-foreground/25 disabled:cursor-not-allowed disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50 md:text-(length:--density-text-13) group-data-[variant=inverted]/toolbar:text-background group-data-[variant=inverted]/toolbar:placeholder:text-background/60 group-data-[variant=inverted]/toolbar:hover:bg-background/12 group-data-[variant=inverted]/toolbar:focus-visible:ring-background/30;
+  }
+
+  /* A set of alternatives (alignment, a mode) or of formats that combine:
+     a fluid hover container (relative isolate), so one highlight glides
+     between its items. */
+  .cn-toolbar-toggle-group {
+    @apply relative isolate gap-(--density-4);
+  }
+
+  /* On is the active step and foreground, with the heavier icon; it holds
+     its size rather than the press scale. Inside the fluid group items paint
+     no hover of their own, and in a single-select group no on fill either:
+     the sliding selection does. Base UI marks on with aria-pressed, Radix
+     with data-state (aria-checked in a single group), React Aria with
+     data-selected. */
+  .cn-toolbar-toggle-item {
+    @apply aria-pressed:bg-active aria-pressed:text-foreground aria-pressed:not-active:scale-100! aria-checked:bg-active aria-checked:text-foreground data-[state=on]:bg-active data-[state=on]:text-foreground data-selected:bg-active data-selected:text-foreground aria-pressed:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-[state=on]:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-selected:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-fluid-hover-active:text-foreground data-fluid-hover-active:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] group-data-[fluid-hover]/toolbar-toggle-group:hover:bg-transparent! group-[[data-fluid-hover]:not([data-multiple])]/toolbar-toggle-group:aria-pressed:bg-transparent! group-[[data-fluid-hover]:not([data-multiple])]/toolbar-toggle-group:aria-checked:bg-transparent! group-[[data-fluid-hover]:not([data-multiple])]/toolbar-toggle-group:data-[state=on]:bg-transparent! group-[[data-fluid-hover]:not([data-multiple])]/toolbar-toggle-group:data-selected:bg-transparent! group-data-[variant=inverted]/toolbar:aria-pressed:bg-background/18 group-data-[variant=inverted]/toolbar:aria-pressed:text-background group-data-[variant=inverted]/toolbar:data-[state=on]:bg-background/18 group-data-[variant=inverted]/toolbar:data-[state=on]:text-background group-data-[variant=inverted]/toolbar:data-selected:bg-background/18 group-data-[variant=inverted]/toolbar:data-selected:text-background group-data-[variant=inverted]/toolbar:data-fluid-hover-active:text-background;
+  }
+
+  /* On the inverted fill the overlays are the background colour's washes. */
+  .cn-toolbar-toggle-group-highlight {
+    @apply group-data-[variant=inverted]/toolbar:bg-background/12;
+  }
+
+  .cn-toolbar-toggle-group-selection {
+    @apply group-data-[variant=inverted]/toolbar:bg-background/18;
+  }

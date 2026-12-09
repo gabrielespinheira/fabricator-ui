@@ -1,0 +1,14 @@
+{
+  "title": "Ruby on Rails",
+  "group": "Product & dev",
+  "tags": [
+    "ruby",
+    "rails",
+    "web-framework"
+  ],
+  "aliases": [],
+  "hex": "#D30001",
+  "source": "Simple Icons 16.38.1 (https://github.com/simple-icons/simple-icons/issues/9619#issuecomment-1735150580)",
+  "license": "CC0-1.0",
+  "guidelines": "https://rubyonrails.org/trademarks"
+}

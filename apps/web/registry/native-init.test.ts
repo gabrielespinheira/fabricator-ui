@@ -66,6 +66,6 @@ describe("buildNativeInit", () => {
     const pill = buildNativeInit({ ...DEFAULT_NATIVE_LOOK, radius: "pill" })
     expect(pill.files?.[0]?.content).toContain("--radius: 12px;")
     expect(pill.files?.[0]?.content).toContain("--radius-control: 18px;")
-    expect(item.files?.[0]?.content).toContain("--radius: 8px;")
+    expect(item.files?.[0]?.content).toContain("--radius: 10px;")
   })
 })

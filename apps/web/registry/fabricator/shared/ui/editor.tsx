@@ -70,6 +70,7 @@ import {
   createEditorState,
   setBlock,
 } from "@/registry/bases/__base__/lib/editor-transaction"
+import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import {
   parseMarkdown,
   type MarkdownSyntax,
@@ -371,6 +372,8 @@ const EditorBlockElement = React.memo(function EditorBlockElement({
     case "heading": {
       const level = getHeadingLevel(block)
       const Heading = HEADINGS[level - 1]
+      if (!Heading)
+        throw new RangeError(`Heading level ${level} is out of range.`)
       return (
         <Heading
           {...shared}
@@ -761,6 +764,9 @@ function EditorCodeLanguage({ block }: { block: EditorBlock }) {
  * A code block: Syntax Highlight's panel and colours around editable code,
  * with the language and Copy in a strip above it.
  */
+// How long the copy button shows its check.
+const COPIED_MS = 2000
+
 function EditorCodeBlock({
   block,
   placeholder,
@@ -770,7 +776,25 @@ function EditorCodeBlock({
 }) {
   const code = getBlockText(block)
   const language = getStringAttribute(block, "language")
-  const [isCopied, setCopied] = React.useState(false)
+  const [isCopied, setIsCopied] = React.useState(false)
+
+  React.useEffect(() => {
+    if (!isCopied) return
+    const timeout = window.setTimeout(() => setIsCopied(false), COPIED_MS)
+    return () => window.clearTimeout(timeout)
+  }, [isCopied])
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code)
+    } catch {
+      // No clipboard (an insecure page, a denied permission): leave the
+      // button as it was rather than claim a copy that didn't happen.
+      return
+    }
+    setIsCopied(true)
+  }
+
   return (
     <div data-slot="editor-code-block" className="cn-editor-code-block">
       <div
@@ -782,18 +806,13 @@ function EditorCodeBlock({
         <EditorCodeLanguage block={block} />
         <button
           type="button"
-          aria-label={isCopied ? "Copied" : "Copy code"}
+          aria-label="Copy code"
           data-copied={isCopied || undefined}
           className={cn(
             toggleVariants({ size: "sm" }),
             "cn-editor-code-copy ms-auto"
           )}
-          onClick={() => {
-            void navigator.clipboard.writeText(code).then(() => {
-              setCopied(true)
-              setTimeout(() => setCopied(false), 2000)
-            })
-          }}
+          onClick={() => void copy()}
         >
           {isCopied ? (
             <IconPlaceholder
@@ -813,6 +832,10 @@ function EditorCodeBlock({
             />
           )}
         </button>
+        {/* A changed aria-label isn't reliably read; a live region is. */}
+        <span className="sr-only" aria-live="polite">
+          {isCopied ? "Copied to clipboard" : ""}
+        </span>
       </div>
       <pre className="cn-editor-code-pre [contain:inline-size]">
         <code
@@ -959,7 +982,7 @@ function EditorTableEditor({ block }: { block: EditorBlock }) {
   }
 
   const onCellKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing) return
+    if (isImeComposing(event.nativeEvent)) return
     if (event.key === "Escape") {
       event.preventDefault()
       close(false)
@@ -1475,7 +1498,7 @@ function useSurfaceEvents(root: React.RefObject<HTMLDivElement | null>) {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (isInIsland(event.target)) return
-      if (event.isComposing || event.keyCode === 229) return
+      if (isImeComposing(event)) return
       syncSelection()
       const isModifier = event.metaKey || event.ctrlKey
       if (isModifier && event.shiftKey && event.code === "KeyV") {

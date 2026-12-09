@@ -16,12 +16,12 @@ export const chartItems: Registry["items"] = [
     dependencies: [
       "class-variance-authority",
       "cn",
-      "d3-scale@4.0.3",
+      "d3-scale@^4.0.3",
       "react-native-gesture-handler",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.0",
-      "@types/d3-scale@4.0.9",
+      "uniwind@^1.14.1",
+      "@types/d3-scale@^4.0.9",
     ],
     registryDependencies: [
       "@fabricator/feedback",
@@ -43,10 +43,10 @@ export const chartItems: Registry["items"] = [
     dependencies: [
       "class-variance-authority",
       "cn",
-      "d3-shape@3.2.1",
+      "d3-shape@^3.2.1",
       "react-native-svg",
-      "uniwind@1.14.0",
-      "@types/d3-shape@3.2.0",
+      "uniwind@^1.14.1",
+      "@types/d3-shape@^3.2.0",
     ],
     registryDependencies: ["@fabricator/chart-kit"],
     files: [
@@ -65,10 +65,10 @@ export const chartItems: Registry["items"] = [
     dependencies: [
       "class-variance-authority",
       "cn",
-      "d3-shape@3.2.1",
+      "d3-shape@^3.2.1",
       "react-native-svg",
-      "uniwind@1.14.0",
-      "@types/d3-shape@3.2.0",
+      "uniwind@^1.14.1",
+      "@types/d3-shape@^3.2.0",
     ],
     registryDependencies: ["@fabricator/chart-kit"],
     files: [
@@ -88,7 +88,7 @@ export const chartItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/chart-kit"],
     files: [
@@ -108,7 +108,7 @@ export const chartItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/chart-kit",
@@ -133,7 +133,7 @@ export const chartItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/chart-kit", "@fabricator/text"],
     files: [
@@ -151,10 +151,10 @@ export const chartItems: Registry["items"] = [
     dependencies: [
       "class-variance-authority",
       "cn",
-      "d3-shape@3.2.1",
+      "d3-shape@^3.2.1",
       "react-native-svg",
-      "uniwind@1.14.0",
-      "@types/d3-shape@3.2.0",
+      "uniwind@^1.14.1",
+      "@types/d3-shape@^3.2.0",
     ],
     registryDependencies: [
       "@fabricator/chart-kit",
@@ -176,11 +176,11 @@ export const chartItems: Registry["items"] = [
     dependencies: [
       "class-variance-authority",
       "cn",
-      "d3-shape@3.2.1",
+      "d3-shape@^3.2.1",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.0",
-      "@types/d3-shape@3.2.0",
+      "uniwind@^1.14.1",
+      "@types/d3-shape@^3.2.0",
     ],
     registryDependencies: [
       "@fabricator/chart-kit",
@@ -203,11 +203,11 @@ export const chartItems: Registry["items"] = [
     dependencies: [
       "class-variance-authority",
       "cn",
-      "d3-shape@3.2.1",
+      "d3-shape@^3.2.1",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.0",
-      "@types/d3-shape@3.2.0",
+      "uniwind@^1.14.1",
+      "@types/d3-shape@^3.2.0",
     ],
     registryDependencies: [
       "@fabricator/chart-kit",
@@ -230,10 +230,10 @@ export const chartItems: Registry["items"] = [
     dependencies: [
       "class-variance-authority",
       "cn",
-      "d3-shape@3.2.1",
+      "d3-shape@^3.2.1",
       "react-native-svg",
-      "uniwind@1.14.0",
-      "@types/d3-shape@3.2.0",
+      "uniwind@^1.14.1",
+      "@types/d3-shape@^3.2.0",
     ],
     registryDependencies: ["@fabricator/chart-kit", "@fabricator/text"],
     files: [
@@ -241,6 +241,76 @@ export const chartItems: Registry["items"] = [
       { path: "lib/chart-radial-model.ts", type: "registry:lib" },
     ],
     meta: docs("radial-chart"),
+  },
+  {
+    name: "instrument-dial",
+    type: "registry:ui",
+    title: "Instrument Dial",
+    description:
+      "Readings on hairline dials, as a mechanical gauge draws them: a ring of ticks over a 270° arc, a full circle or a half circle, lit up to the reading and fading toward the start, with a needle that swings in on a spring and an optional live drift.",
+    dependencies: [
+      "class-variance-authority",
+      "cn",
+      "react-native-svg",
+      "uniwind@^1.14.1",
+    ],
+    registryDependencies: [
+      "@fabricator/chart-kit",
+      "@fabricator/motion",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/instrument-dial.tsx", type: "registry:ui" },
+      { path: "lib/chart-dial-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("instrument-dial"),
+  },
+  {
+    name: "particle-chart",
+    type: "registry:ui",
+    title: "Particle Chart",
+    description:
+      "A bar chart of sand: each bar a glass of grains with a mounded top. Grains pour in once the chart has a size and fly between piles when the data changes, the values counting with them; a tap bursts a pile's top.",
+    dependencies: [
+      "class-variance-authority",
+      "cn",
+      "react-native-svg",
+      "uniwind@^1.14.1",
+    ],
+    registryDependencies: [
+      "@fabricator/chart-kit",
+      "@fabricator/motion",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/particle-chart.tsx", type: "registry:ui" },
+      { path: "lib/chart-particle-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("particle-chart"),
+  },
+  {
+    name: "signal-map",
+    type: "registry:ui",
+    title: "Signal Map",
+    description:
+      "A dotted world map with signals arcing between places: land as a hex or square grid of dots, markers, signals with a fading trail that ring the dots where they land, autoplay, and a tap that names a point and bursts signals from it.",
+    dependencies: [
+      "class-variance-authority",
+      "cn",
+      "react-native-svg",
+      "uniwind@^1.14.1",
+    ],
+    registryDependencies: [
+      "@fabricator/chart-kit",
+      "@fabricator/motion",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/signal-map.tsx", type: "registry:ui" },
+      { path: "lib/chart-signal-map-model.ts", type: "registry:lib" },
+      { path: "lib/signal-map-land.ts", type: "registry:lib" },
+    ],
+    meta: docs("signal-map"),
   },
   {
     name: "radar-chart",
@@ -252,7 +322,7 @@ export const chartItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/chart-kit"],
     files: [
@@ -268,13 +338,13 @@ export const chartItems: Registry["items"] = [
     description:
       "A value per day over months, as a grid of weeks by weekdays in five levels of one hue, that scrolls sideways on a phone from the latest week, with a lifted day and tooltip a tap or a press and hold moves, a diagonal draw-in and levels that ease with the data.",
     dependencies: [
-      "@date-fns/tz@1.5.0",
+      "@date-fns/tz@^1.5.0",
       "class-variance-authority",
       "cn",
       "date-fns",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/chart-kit", "@fabricator/text"],
     files: [
@@ -290,13 +360,13 @@ export const chartItems: Registry["items"] = [
     description:
       "Uptime as one tall pill per day, coloured by status, with the uptime share, a legend naming each status, a lifted pill and tooltip with the day's note a finger scrubs, pills that rise in a wave and crossfade when a status changes.",
     dependencies: [
-      "@date-fns/tz@1.5.0",
+      "@date-fns/tz@^1.5.0",
       "class-variance-authority",
       "cn",
       "date-fns",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/chart-kit", "@fabricator/text"],
     files: [
@@ -314,10 +384,10 @@ export const chartItems: Registry["items"] = [
     dependencies: [
       "class-variance-authority",
       "cn",
-      "d3-hierarchy@3.1.3",
+      "d3-hierarchy@^3.1.3",
       "react-native-svg",
-      "uniwind@1.14.0",
-      "@types/d3-hierarchy@3.1.7",
+      "uniwind@^1.14.1",
+      "@types/d3-hierarchy@^3.1.7",
     ],
     registryDependencies: ["@fabricator/chart-kit"],
     files: [
@@ -336,7 +406,7 @@ export const chartItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/chart-kit"],
     files: [
@@ -355,7 +425,7 @@ export const chartItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/chart-kit"],
     files: [

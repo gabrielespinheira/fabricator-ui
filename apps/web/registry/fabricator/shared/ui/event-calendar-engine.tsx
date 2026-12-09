@@ -33,7 +33,6 @@ import dayGridPlugin from "@fullcalendar/react/daygrid"
 import interactionPlugin from "@fullcalendar/react/interaction"
 import timeGridPlugin from "@fullcalendar/react/timegrid"
 import { cn } from "cn"
-
 import "@fullcalendar/react/skeleton.css"
 
 import { type EventCalendarController } from "@/registry/bases/__base__/hooks/use-event-calendar"
@@ -52,7 +51,6 @@ import {
   setEventTimes,
   type CalendarEvent,
   type EventCalendarRange,
-  type EventCalendarView,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
 import { useDensity } from "@/registry/bases/__base__/ui/density"
 import {
@@ -890,10 +888,9 @@ type CreateDrag = {
 
 /** The calendar day after a "YYYY-MM-DD". */
 function nextDay(day: string) {
-  const [year, month, date] = day.split("-").map(Number)
-  return new Date(Date.UTC(year, month - 1, date + 1))
-    .toISOString()
-    .slice(0, 10)
+  const next = new Date(`${day}T00:00:00Z`)
+  next.setUTCDate(next.getUTCDate() + 1)
+  return next.toISOString().slice(0, 10)
 }
 
 /** A wall time on a day: "YYYY-MM-DDTHH:mm:ss", midnight after as the next day. */

@@ -5,12 +5,12 @@
      are overridden with ! (they win any plain conflict), so the 1px blue
      focus ring and the interaction tokens hold in every build. */
   .cn-toggle {
-    @apply cursor-pointer text-muted-foreground gap-(--density-6) rounded-(--radius-control) text-(length:--density-text-13) font-medium transition-[color,background-color,box-shadow,scale] duration-feedback ease-feedback motion-press hover:bg-hover! hover:text-foreground active:bg-active! focus-visible:ring-1! focus-visible:ring-ring aria-invalid:ring-1 aria-invalid:ring-destructive/50 aria-pressed:bg-active! aria-pressed:text-foreground data-[state=on]:bg-active! data-[state=on]:text-foreground [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg]:transition-[stroke-width] [&_svg]:duration-feedback hover:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] aria-pressed:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-[state=on]:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+    @apply cursor-pointer text-muted-foreground gap-(--density-6) rounded-(--radius-control) text-(length:--density-text-13) font-medium transition-[color,background-color,box-shadow,scale] duration-feedback ease-feedback motion-press hover:bg-hover! hover:text-foreground active:bg-active! focus-visible:ring-1! focus-visible:ring-ring aria-invalid:ring-1 aria-invalid:ring-destructive/50 aria-pressed:bg-active! aria-pressed:text-foreground data-[state=on]:bg-active! data-[state=on]:text-foreground [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] [&_svg]:transition-[stroke-width] [&_svg]:duration-feedback hover:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] aria-pressed:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-[state=on]:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16);
   }
 
   /* React Aria: data-selected is "on", data-pressed is the press itself. */
   .cn-toggle-aria {
-    @apply cursor-pointer data-pressed:bg-active! data-selected:bg-active! data-selected:text-foreground data-selected:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+    @apply cursor-pointer data-pressed:bg-active! data-selected:bg-active! data-selected:text-foreground data-selected:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
   }
 
   .cn-toggle-variant-default {
@@ -25,13 +25,13 @@
      buttons, sm pins the toggle to the compact density and lg to spacious;
      default follows the nearest one. */
   .cn-toggle-size-default {
-    @apply h-(--density-36) min-w-(--density-36) px-(--density-10) has-data-[icon=inline-end]:pr-(--density-8) has-data-[icon=inline-start]:pl-(--density-8);
+    @apply h-(--density-36) min-w-(--density-36) px-(--density-10) has-data-[icon=inline-end]:pe-(--density-8) has-data-[icon=inline-start]:ps-(--density-8);
   }
 
   .cn-toggle-size-sm {
-    @apply density-compact h-(--density-36) min-w-(--density-36) px-(--density-10) has-data-[icon=inline-end]:pr-(--density-8) has-data-[icon=inline-start]:pl-(--density-8);
+    @apply density-compact h-(--density-36) min-w-(--density-36) px-(--density-10) has-data-[icon=inline-end]:pe-(--density-8) has-data-[icon=inline-start]:ps-(--density-8);
   }
 
   .cn-toggle-size-lg {
-    @apply density-spacious h-(--density-36) min-w-(--density-36) px-(--density-10) has-data-[icon=inline-end]:pr-(--density-8) has-data-[icon=inline-start]:pl-(--density-8);
+    @apply density-spacious h-(--density-36) min-w-(--density-36) px-(--density-10) has-data-[icon=inline-end]:pe-(--density-8) has-data-[icon=inline-start]:ps-(--density-8);
   }

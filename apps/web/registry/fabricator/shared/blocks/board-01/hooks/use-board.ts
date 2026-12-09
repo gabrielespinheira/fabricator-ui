@@ -29,6 +29,16 @@ const DEFAULT_VIEW: KanbanView = {
   colorColumns: true,
 }
 
+/** The chosen project, or the first one once it is gone. */
+function findProject(
+  projects: readonly BoardProject[],
+  projectId: BoardProject["id"]
+): BoardProject {
+  const project = projects.find(({ id }) => id === projectId) ?? projects[0]
+  if (!project) throw new RangeError("The board has no projects.")
+  return project
+}
+
 /** The open project with its tickets, and everything that changes them. */
 export function useBoard() {
   // Undefined until the page is in the browser, whose day the dates follow.
@@ -42,7 +52,7 @@ export function useBoard() {
   const [openId, setOpenId] = React.useState<string | null>(null)
   const numbers = React.useRef(new Map<string, number>())
 
-  const project = projects.find(({ id }) => id === projectId) ?? projects[0]
+  const project = findProject(projects, projectId)
   const view = views[project.id] ?? DEFAULT_VIEW
   const properties = React.useMemo(
     () => createBoardProperties(project.columns),

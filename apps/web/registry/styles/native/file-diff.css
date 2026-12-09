@@ -1,0 +1,136 @@
+/* MARK: File Diff */
+
+  /* A lifted card at the second surface level, like Todo List. Inside a group
+     it drops the card and sits as a row. */
+  .cn-file-diff {
+    @apply overflow-hidden rounded-(--radius-card) bg-card shadow-surface-2 corner-curve data-[in-group=true]:rounded-none data-[in-group=true]:bg-transparent data-[in-group=true]:shadow-none;
+  }
+
+  .cn-file-diff-header {
+    @apply gap-(--density-4) pe-(--density-8);
+  }
+
+  .cn-file-diff-trigger {
+    @apply min-h-(--density-40) gap-(--density-8) ps-(--density-12) pe-(--density-4);
+  }
+
+  .cn-file-diff-icon {
+    @apply size-(--density-icon-16);
+  }
+
+  .cn-file-diff-arrow {
+    @apply text-muted-foreground;
+  }
+
+  /* Mono path in caption size; it truncates from its start, so the folder
+     gives way before the name. */
+  .cn-file-diff-path {
+    @apply font-mono text-(length:--density-text-12);
+  }
+
+  .cn-file-diff-directory {
+    @apply text-muted-foreground;
+  }
+
+  .cn-file-diff-name {
+    @apply font-medium text-foreground data-[deleted=true]:text-muted-foreground data-[deleted=true]:line-through;
+  }
+
+  .cn-file-diff-badge {
+    @apply shrink-0;
+  }
+
+  .cn-file-diff-status {
+    @apply gap-(--density-6) ps-(--density-8);
+  }
+
+  .cn-file-diff-status-text {
+    @apply text-(length:--density-text-12) text-muted-foreground data-[status=error]:text-destructive-text;
+  }
+
+  .cn-file-diff-note {
+    @apply min-w-0 shrink text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-file-diff-stats {
+    @apply gap-(--density-6);
+  }
+
+  .cn-file-diff-added {
+    @apply text-(length:--density-text-12) font-medium text-success-text;
+  }
+
+  .cn-file-diff-removed {
+    @apply text-(length:--density-text-12) font-medium text-destructive-text;
+  }
+
+  .cn-file-diff-share {
+    @apply gap-px;
+  }
+
+  .cn-file-diff-square {
+    @apply size-2 rounded-[2px] bg-foreground/10 data-[square=added]:bg-success data-[square=removed]:bg-destructive;
+  }
+
+  .cn-file-diff-action {
+    @apply shrink-0;
+  }
+
+  .cn-file-diff-error {
+    @apply px-(--density-12) pb-(--density-12) ps-[calc(var(--density-12)+var(--density-icon-16)+var(--density-8))] text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  /* Capped at 260pt; it scrolls inside beyond that. The first row meets the
+     hairline, so a changed line's fill doesn't float under the header. */
+  .cn-file-diff-content {
+    @apply max-h-65 border-t border-border/60 pb-(--density-4);
+  }
+
+  /* Caption mono on a relaxed line height for every row; the syntax tokens
+     read it from the content, as in Syntax Highlight. */
+  .cn-file-diff-content-text {
+    @apply font-mono text-(length:--density-text-12) leading-relaxed text-foreground;
+  }
+
+  /* Added and removed lines take their status's soft fill; the sign and the
+     numbers carry the meaning, so colour is never alone. */
+  .cn-file-diff-line {
+    @apply pe-(--density-12) data-[kind=added]:bg-success/12 data-[kind=removed]:bg-destructive/12;
+  }
+
+  .cn-file-diff-number {
+    @apply ps-(--density-8) text-syntax-comment data-[kind=added]:text-success-text data-[kind=removed]:text-destructive-text;
+  }
+
+  .cn-file-diff-sign {
+    @apply w-(--density-20) text-center data-[kind=added]:text-success-text data-[kind=removed]:text-destructive-text;
+  }
+
+
+  .cn-file-diff-code {
+    @apply text-foreground;
+  }
+
+  .cn-file-diff-gap {
+    @apply my-(--density-2) h-(--density-8) bg-muted/50;
+  }
+
+  .cn-file-diff-fold {
+    @apply gap-(--density-8) bg-muted/50 px-(--density-12) py-(--density-2) active:opacity-70;
+  }
+
+  .cn-file-diff-fold-text {
+    @apply font-sans text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-file-diff-group-icon {
+    @apply text-muted-foreground;
+  }
+
+  .cn-file-diff-title {
+    @apply text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  .cn-file-diff-group-body {
+    @apply border-t border-border/60;
+  }

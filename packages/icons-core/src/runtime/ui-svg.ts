@@ -23,14 +23,12 @@ export function renderUiSvg(
 ) {
   const fill = data.paint === "fill"
   const secondary =
-    data.secondary?.map(
-      ([tag, attrs]): IconElement => [
-        tag,
-        attrs.stroke
-          ? { ...attrs, fill: "none", stroke: color, "stroke-opacity": "0.2" }
-          : { ...attrs, stroke: "none", fill: color, "fill-opacity": "0.2" },
-      ]
-    ) ?? []
+    data.secondary?.map(([tag, attrs]): IconElement => [
+      tag,
+      attrs.stroke
+        ? { ...attrs, fill: "none", stroke: color, "stroke-opacity": "0.2" }
+        : { ...attrs, stroke: "none", fill: color, "fill-opacity": "0.2" },
+    ]) ?? []
   const body = shapes(secondary) + shapes(resolveUiPaint(data.node, color))
   const id = `fab-${data.name}-cutout`
   const artwork = data.cutout?.length

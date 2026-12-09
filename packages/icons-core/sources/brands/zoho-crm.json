@@ -1,0 +1,16 @@
+{
+  "title": "Zoho CRM",
+  "group": "Product & dev",
+  "tags": [
+    "integration",
+    "customer-support",
+    "business-operations"
+  ],
+  "aliases": [
+    "zohocrm"
+  ],
+  "hex": "#006EB9",
+  "source": "https://www.zohowebstatic.com/sites/zweb/images/crm/zoho-crm-product-logo.svg",
+  "license": "The brand's terms",
+  "guidelines": "https://www.zoho.com/branding/visual-guidelines.html"
+}

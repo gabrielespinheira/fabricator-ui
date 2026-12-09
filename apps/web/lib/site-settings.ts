@@ -44,8 +44,8 @@ import {
  *
  * - sound: whether components play interface sounds (on by default).
  * - iconLibrary: the icon pack the site's previews render (Fabricator by default).
- * - radius: the look's shape, data-radius on <html> (rounded, squircle or
- *   pill; registry/fabricator/radius.ts).
+ * - radius: the look's shape, data-radius on <html> (squircle by default,
+ *   rounded or pill; registry/fabricator/radius.ts).
  * - motion: the motion speed, data-motion on <html> (smooth to instant, or off).
  * - density: compact, default or spacious, data-density on <html>.
  * - loader: skeleton or blueprint, how placeholders look while content
@@ -90,7 +90,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   sound: true,
   iconLibrary: "fabricator",
   spinner: "orbit",
-  radius: "rounded",
+  radius: "squircle",
   motion: "default",
   density: DEFAULT_DENSITY,
   loader: DEFAULT_LOADER,
@@ -119,6 +119,24 @@ export function resolveStoredIconLibrary(stored: {
     : library
 }
 
+/** Written with the settings since Squircle became the default shape. */
+const SHAPE_VERSION = 2
+
+/**
+ * As with the icon pack, a stored Rounded from before version 2 is the old
+ * default, not a choice, so it moves to Squircle.
+ */
+export function resolveStoredRadius(stored: {
+  radius?: unknown
+  shapeVersion?: unknown
+}): SiteRadius {
+  const radius = RADIUS_SHAPES.find((shape) => shape === stored.radius)
+  if (!radius) return DEFAULT_SITE_SETTINGS.radius
+  return radius === "rounded" && stored.shapeVersion !== SHAPE_VERSION
+    ? DEFAULT_SITE_SETTINGS.radius
+    : radius
+}
+
 const listeners = new Set<() => void>()
 let current: SiteSettings | null = null
 
@@ -139,9 +157,7 @@ function read(): SiteSettings {
     spinner: isSpinnerVariant(stored.spinner)
       ? stored.spinner
       : DEFAULT_SITE_SETTINGS.spinner,
-    radius:
-      RADIUS_SHAPES.find((shape) => shape === stored.radius) ??
-      DEFAULT_SITE_SETTINGS.radius,
+    radius: resolveStoredRadius(stored),
     motion: MOTION_OPTIONS.some((speed) => speed.value === stored.motion)
       ? (stored.motion as SiteMotion)
       : DEFAULT_SITE_SETTINGS.motion,
@@ -179,7 +195,11 @@ export function setSiteSettings(patch: Partial<SiteSettings>) {
   try {
     localStorage.setItem(
       SITE_SETTINGS_STORAGE_KEY,
-      JSON.stringify({ ...current, iconPackVersion: ICON_PACK_VERSION })
+      JSON.stringify({
+        ...current,
+        iconPackVersion: ICON_PACK_VERSION,
+        shapeVersion: SHAPE_VERSION,
+      })
     )
   } catch {}
   for (const listener of listeners) listener()
@@ -247,7 +267,7 @@ export function applyColorRoles(colors: Record<ColorRole, RoleColor>) {
 }
 
 /**
- * Runs before paint (inlined in <head>) so a stored shape, motion
+ * Runs before paint (inlined in <head>) so the shape (resolveStoredRadius), motion
  * speed, density, loader, surface tint or colour role doesn't flash the defaults
  * first. Keep
  * in step with the rules in app/fabricator-site.css, applySurfaceTint and
@@ -255,6 +275,8 @@ export function applyColorRoles(colors: Record<ColorRole, RoleColor>) {
  */
 export const SITE_SETTINGS_SCRIPT = `try{var s=JSON.parse(localStorage.getItem(${JSON.stringify(
   SITE_SETTINGS_STORAGE_KEY
-)})||"{}"),r=document.documentElement,d=r.dataset,t=s.surface;if(s.radius==="pill"||s.radius==="squircle")d.radius=s.radius;if(s.motion&&s.motion!=="default")d.motion=s.motion;if(s.density==="compact"||s.density==="spacious")d.density=s.density;if(s.loader==="blueprint")d.loader=s.loader;if(t&&isFinite(t.hue)&&t.chroma>0&&t.chroma<=${SURFACE_MAX_CHROMA}){r.style.setProperty("--surface-hue",t.hue);r.style.setProperty("--surface-chroma",t.chroma)}var c=s.colors||{},k=${JSON.stringify(
+)})||"{}"),r=document.documentElement,d=r.dataset,t=s.surface,h=s.radius;if(h==="rounded"?s.shapeVersion!==${SHAPE_VERSION}:h!=="pill")h=${JSON.stringify(
+  DEFAULT_SITE_SETTINGS.radius
+)};if(h!=="rounded")d.radius=h;if(s.motion&&s.motion!=="default")d.motion=s.motion;if(s.density==="compact"||s.density==="spacious")d.density=s.density;if(s.loader==="blueprint")d.loader=s.loader;if(t&&isFinite(t.hue)&&t.chroma>0&&t.chroma<=${SURFACE_MAX_CHROMA}){r.style.setProperty("--surface-hue",t.hue);r.style.setProperty("--surface-chroma",t.chroma)}var c=s.colors||{},k=${JSON.stringify(
   COLOR_ROLES
 )};for(var i=0;i<k.length;i++){var v=c[k[i]];if(v&&isFinite(v.hue)&&isFinite(v.chroma)&&v.chroma>=0&&v.chroma<=0.4){r.style.setProperty("--"+k[i]+"-hue",v.hue);r.style.setProperty("--"+k[i]+"-chroma",v.chroma)}}}catch(e){}`

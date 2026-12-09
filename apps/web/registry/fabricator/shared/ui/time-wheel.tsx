@@ -37,7 +37,6 @@ import {
   clampWheelPosition,
   getCoastPosition,
   getDrumTransform,
-  getFlickTarget,
   getKeyTarget,
   getLoopedIndex,
   getNearestTurn,
@@ -47,6 +46,7 @@ import {
   getWheelGeometry,
   getWheelIndex,
   getWheelOverscroll,
+  getWheelRelease,
   type WheelGeometry,
 } from "@/registry/bases/__base__/lib/time-wheel-model"
 
@@ -74,8 +74,6 @@ type WheelDrag = {
 const TAP_SLOP = 4
 // Release speed is measured over the drag's last moments.
 const VELOCITY_WINDOW = 80
-// Slower than this, in rows a second, a release places rather than flicks.
-const MIN_FLICK_SPEED = 2
 // Pixels of mouse wheel or trackpad travel per row.
 const WHEEL_PIXELS_PER_ROW = 60
 const WHEEL_SETTLE_DELAY = 120
@@ -355,13 +353,16 @@ function TimeWheelColumn({
     const current = drag.current
     if (!current || current.pointerId !== event.pointerId || !geometry) return
     drag.current = null
-    // A press that didn't move: turn to the row under it.
+    const from = position.current
     if (!current.hasMoved) {
-      if (event.type !== "pointerup") return
+      // A tap turns to the row under it. A press cut short, which may have
+      // caught a turning drum, still has to come to rest on a row.
       const bounds = event.currentTarget.getBoundingClientRect()
       const offsetY = event.clientY - (bounds.top + bounds.height / 2)
+      const rows =
+        event.type === "pointerup" ? getTapRows(offsetY, geometry, isFlat) : 0
       const target = clampWheelPosition(
-        Math.round(position.current) + getTapRows(offsetY, geometry, isFlat),
+        Math.round(from) + rows,
         count,
         isLooping
       )
@@ -377,17 +378,16 @@ function TimeWheelColumn({
       first && last && seconds > 0 && !isHeld
         ? (last.position - first.position) / seconds
         : 0
-    const from = position.current
-    const isPastEnd = !isLooping && (from < 0 || from > count - 1)
-    if (Math.abs(velocity) < MIN_FLICK_SPEED || isPastEnd || isFlat) {
-      const target = clampWheelPosition(Math.round(from), count, isLooping)
+    const { target, motion } = getWheelRelease(
+      from,
+      velocity,
+      count,
+      isLooping,
+      isFlat
+    )
+    if (motion === "settle") {
       turnTo(target, { velocity })
-      return commit(target)
-    }
-    const target = getFlickTarget(from, velocity, count, isLooping)
-    // Running out of rows, the flick bounces off the end instead.
-    const runsOut = !isLooping && Math.round(from + velocity * 0.3) !== target
-    if (runsOut || !readSettleSpring(event.currentTarget)) {
+    } else if (motion === "bounce" || !readSettleSpring(event.currentTarget)) {
       turnTo(target, { velocity, canOvershoot: true })
     } else {
       start({

@@ -6,30 +6,20 @@ import {
   renderGradientMarkup,
   type BrandIconData,
 } from "@fabricator-ui/icons/brands"
-import type {
-  CatalogEntry,
-  IconCategory,
-  IconSet,
-} from "@fabricator-ui/icons/catalog"
+import type { CatalogEntry, IconSet } from "@fabricator-ui/icons/catalog"
 import {
   renderFileSvg,
   type FileIconData,
   type FilePalette,
 } from "@fabricator-ui/icons/files"
 
+import { hasStrokeWidth } from "@/lib/icon-explorer"
+
 import { DEFAULT_STROKE_WIDTH } from "./icon-query"
 
 export const DEFAULT_SIZE = 24
 
-export function hasStrokeWidth(set: IconSet) {
-  return (
-    set === "outline" ||
-    set === "fill" ||
-    set === "duotone" ||
-    set === "animated"
-  )
-}
-
+/** The four UI styles share one drawing's release entry. */
 /** `arrow-up-0-1` → `ArrowUp01Icon`, as the packages export it. */
 export function toComponentName(name: string) {
   const pascal = name
@@ -150,50 +140,6 @@ export function buildSvgMarkup(
   const defs = renderGradientMarkup(art?.gradients, prefix)
   const node = prefixGradientFills(art?.node ?? data.node, defs ? prefix : "")
   return `<svg ${attributes({ ...box, viewBox, fill })}>${defs}${shapes(node)}</svg>`
-}
-
-export type CategoryOption = { value: string; label: string; count: number }
-
-/** Categories for a set or the whole catalog, with a count for each. */
-export function getCategoryOptions(
-  entries: CatalogEntry[],
-  titles: IconCategory[],
-  set?: IconSet
-): CategoryOption[] {
-  const labels = new Map(
-    set === "brands" || set === "files"
-      ? []
-      : titles.map(({ name, title }) => [name, title])
-  )
-  const counts = new Map<string, number>()
-  for (const entry of entries) {
-    if (set && entry.set !== set) continue
-    const keys = entry.set === "brands" ? [entry.group] : entry.categories
-    for (const key of keys) {
-      if (!labels.has(key)) {
-        if (entry.set === "brands") labels.set(key, key)
-        if (entry.set === "files")
-          labels.set(key, key === "folders" ? "Folders" : "Files")
-      }
-      counts.set(key, (counts.get(key) ?? 0) + 1)
-    }
-  }
-  return [...labels].flatMap(([value, label]) => {
-    const count = counts.get(value)
-    return count ? [{ value, label, count }] : []
-  })
-}
-
-export function filterByCategory<Entry extends CatalogEntry>(
-  entries: Entry[],
-  category: string | null
-) {
-  if (!category) return entries
-  return entries.filter((entry) =>
-    entry.set === "brands"
-      ? entry.group === category
-      : entry.categories.includes(category)
-  )
 }
 
 export type PackageManager = "npm" | "pnpm" | "yarn" | "bun"

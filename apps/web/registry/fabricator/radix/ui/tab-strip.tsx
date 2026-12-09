@@ -42,6 +42,8 @@ import {
   useFluidHover,
   useMergedRef,
 } from "@/registry/bases/radix/lib/fluid-hover"
+import { isImeComposing } from "@/registry/bases/radix/lib/keyboard-model"
+import { getRevealScroll } from "@/registry/bases/radix/lib/scroll-reveal-model"
 import {
   SortableProvider,
   useSortableItem,
@@ -421,12 +423,11 @@ function TabStripList({
       list.querySelectorAll<HTMLElement>('[data-slot="tab-strip-tab"]')
     ).find((element) => element.dataset.value === value)
     if (!tab) return
-    const start = tab.offsetLeft
-    const end = start + tab.offsetWidth
-    if (start < list.scrollLeft) list.scrollLeft = start
-    else if (end > list.scrollLeft + list.clientWidth) {
-      list.scrollLeft = end - list.clientWidth
-    }
+    const scroll = getRevealScroll(
+      { start: tab.offsetLeft, size: tab.offsetWidth },
+      { scroll: list.scrollLeft, size: list.clientWidth }
+    )
+    if (scroll !== null) list.scrollLeft = scroll
   }, [listRef, value])
 
   // Each tab learns its position for dragging. Keyed by the tab's own key,
@@ -492,7 +493,10 @@ function TabStripList({
               selection={fluid.selection}
               className="cn-tab-strip-selection"
             />
-            <FluidHoverHighlight hover={fluid.hover} />
+            <FluidHoverHighlight
+              hover={fluid.hover}
+              className="cn-tab-strip-highlight"
+            />
             {items}
           </div>
         </ContextMenuTrigger>
@@ -508,11 +512,11 @@ function hasMenuEntries(strip: TabStripContextValue, tabValue: string | null) {
   if (tab) {
     return Boolean(
       strip.onPin ||
-        strip.onRename ||
-        strip.onReorder ||
-        strip.onClose ||
-        strip.onReopen ||
-        tab.info.actions.length > 0
+      strip.onRename ||
+      strip.onReorder ||
+      strip.onClose ||
+      strip.onReopen ||
+      tab.info.actions.length > 0
     )
   }
   return Boolean(strip.onNew || strip.onReopen)
@@ -950,6 +954,7 @@ function TabRenameInput({ value, title }: { value: string; title: string }) {
       onFocus={(event) => event.currentTarget.select()}
       onBlur={() => finish(true)}
       onKeyDown={(event) => {
+        if (isImeComposing(event.nativeEvent)) return
         if (event.key === "Enter") finish(true)
         if (event.key === "Escape") finish(false)
       }}

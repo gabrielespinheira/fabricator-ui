@@ -1,19 +1,22 @@
 import * as React from "react"
 import { cn } from "cn"
-import {
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from "react-native"
+import { View } from "react-native"
+import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
-  useAnimatedScrollHandler,
+  cancelAnimation,
+  ReduceMotion,
+  runOnJS,
+  runOnUI,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withSpring,
+  withTiming,
   type SharedValue,
 } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
+import { getCriticalSpring } from "@/registry/fabricator/shared/lib/spring-model"
 import {
   clampTime,
   fromHour12,
@@ -27,49 +30,72 @@ import {
   type TimeParts,
 } from "@/registry/fabricator/shared/lib/time-input-model"
 import {
-  getDrumRowLayout,
-  getLoopCycles,
+  clampWheelPosition,
+  getCoastCurve,
+  getCoastProgress,
+  getDrumRowStyle,
   getLoopedIndex,
-  getRecenteredRow,
+  getNearestTurn,
+  getRingOffset,
+  getRingSize,
+  getTapRows,
   getWheelGeometry,
   getWheelIndex,
+  getWheelOverscroll,
+  getWheelRelease,
   type WheelGeometry,
+  type WheelRelease,
 } from "@/registry/fabricator/shared/lib/time-wheel-model"
+import { useMotionSprings } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { Text } from "@/registry/native/ui/text"
 
 // Time Wheel: hours, minutes, optional seconds and AM/PM as scroll wheels, as
-// in the iOS Clock app. Each column is a native scroll view that snaps to its
-// rows; the rows are moved onto a drum from the scroll position on the UI
-// thread, so they bunch up and turn away towards the edges (flat under Reduce
-// Motion). Hours, minutes and seconds loop: their rows repeat, and a column
-// that comes to rest away from the middle turn jumps back to the same value
-// there. Accessibility actions step each column.
+// in the iOS Clock app. Each column is a drum turned on the UI thread, with
+// the website's model: drag, flick or tap it, and it always comes to rest
+// with a whole row on the band, which is the value. A touch catches a turning
+// drum, and letting go settles it on a row again. Hours, minutes and seconds
+// loop, so 59 runs on into 00; AM/PM stops at its ends. The rows are drawn
+// twice, muted and in the foreground clipped to the band, so a row changes
+// colour as it crosses the band's edge. Under reduced motion the rows lie
+// flat and jump. Accessibility actions step each column.
 
 // Rows tall, as on the website.
 const WHEEL_ROWS = 7
+// Finger travel before a press turns the drum, in points.
+const DRAG_SLOP = 4
+// Sideways travel that leaves the touch to what's around the wheel.
+const SIDEWAYS_SLOP = 16
+// A position this close to a whole row is resting on it.
+const REST_EPSILON = 0.001
 
-function TimeWheelRow({
+type WheelItem = { value: number; text: string }
+
+const TimeWheelRow = React.memo(function TimeWheelRow({
   row,
   text,
-  isSelected,
-  scrollY,
+  position,
+  ringSize,
+  isLooping,
   geometry,
   isFlat,
+  isSelected,
 }: {
   row: number
   text: string
-  isSelected: boolean
-  scrollY: SharedValue<number>
+  position: SharedValue<number>
+  ringSize: number
+  isLooping: boolean
   geometry: WheelGeometry
   isFlat: boolean
+  isSelected: boolean
 }) {
   const style = useAnimatedStyle(() => {
-    const layout = getDrumRowLayout(
-      row - scrollY.value / geometry.rowHeight,
-      geometry
+    const layout = getDrumRowStyle(
+      getRingOffset(row, position.value, ringSize, isLooping),
+      geometry,
+      isFlat
     )
-    if (isFlat) return { opacity: layout.opacity > 0 ? 1 : 0, transform: [] }
     return {
       opacity: layout.opacity,
       transform: [
@@ -82,9 +108,14 @@ function TimeWheelRow({
   return (
     <Animated.View
       data-slot="time-wheel-item"
-      data-selected={isSelected}
-      className="cn-time-wheel-item items-center justify-center"
-      style={[{ height: geometry.rowHeight }, style]}
+      className="cn-time-wheel-item absolute inset-x-0 items-center justify-center"
+      style={[
+        {
+          top: (geometry.radius * 2 - geometry.rowHeight) / 2,
+          height: geometry.rowHeight,
+        },
+        style,
+      ]}
     >
       <Text
         className={cn(
@@ -96,6 +127,32 @@ function TimeWheelRow({
       </Text>
     </Animated.View>
   )
+})
+
+function TimeWheelLayer({
+  rows,
+  items,
+  isSelected = false,
+  ...rowProps
+}: {
+  rows: number[]
+  items: WheelItem[]
+  isSelected?: boolean
+  position: SharedValue<number>
+  ringSize: number
+  isLooping: boolean
+  geometry: WheelGeometry
+  isFlat: boolean
+}) {
+  return rows.map((row) => (
+    <TimeWheelRow
+      key={row}
+      row={row}
+      text={items[getLoopedIndex(row, items.length)]?.text ?? ""}
+      isSelected={isSelected}
+      {...rowProps}
+    />
+  ))
 }
 
 function TimeWheelColumn({
@@ -106,72 +163,212 @@ function TimeWheelColumn({
   onValueChange,
 }: {
   label: string
-  items: { value: number; text: string }[]
+  items: WheelItem[]
   value: number
   isLooping?: boolean
   onValueChange: (value: number) => void
 }) {
-  const ref = React.useRef<Animated.ScrollView>(null)
   const rowHeight = parseNumber(useCSSVariable("--density-36"), 36)
+  const height = rowHeight * WHEEL_ROWS
   const geometry = React.useMemo(
-    () => getWheelGeometry(rowHeight * WHEEL_ROWS, rowHeight),
-    [rowHeight]
+    () => getWheelGeometry(height, rowHeight),
+    [height, rowHeight]
   )
-  const isFlat = useReducedMotion()
+  const { isReduced, springs } = useMotionSprings()
+  // As on the website: reduced motion, or motion off, lays the rows flat.
+  const isFlat = isReduced || springs === null
+  // Placing a row eases onto it; a flick that runs out of rows bounces.
+  const settleSprings = React.useMemo(() => {
+    if (!springs) return null
+    return { settle: getCriticalSpring(springs.settle), bounce: springs.settle }
+  }, [springs])
   const count = items.length
-  const cycles = isLooping ? getLoopCycles(count) : 1
   const index = getWheelIndex(
     items.map((item) => item.value),
     value
   )
-  const restRow = isLooping ? getRecenteredRow(index, count, cycles) : index
-  const [centerRow, setCenterRow] = React.useState(restRow)
-  const scrollY = useSharedValue(restRow * rowHeight)
-  const onScroll = useAnimatedScrollHandler((event) => {
-    scrollY.value = event.contentOffset.y
+  const ringSize = getRingSize(count, geometry.reach, isLooping)
+  const rows = React.useMemo(
+    () => Array.from({ length: ringSize }, (_, row) => row),
+    [ringSize]
+  )
+
+  // The drum's position in rows: unbounded on a looping column, whole at
+  // rest. `target` is the row it rests on, or is heading for.
+  const position = useSharedValue(index)
+  const target = useSharedValue(index)
+  const dragStart = useSharedValue(index)
+  const isDragging = useSharedValue(false)
+  // Bumped by every turn, so a turn that's replaced doesn't mark the drum
+  // as resting.
+  const turnId = useSharedValue(0)
+  const isTurning = useSharedValue(false)
+
+  const latest = React.useRef({ items, value, onValueChange })
+  React.useLayoutEffect(() => {
+    latest.current = { items, value, onValueChange }
   })
 
-  // A value from outside (typed, clamped to a range, another column) moves
-  // the column to its row in the middle turn.
-  React.useEffect(() => {
-    if (getLoopedIndex(centerRow, count) === index) return
-    setCenterRow(restRow)
-    ref.current?.scrollTo({ y: restRow * rowHeight, animated: false })
-  }, [index, count, centerRow, restRow, rowHeight])
-
-  const select = (row: number) => {
-    const total = count * cycles
-    const clamped = Math.max(0, Math.min(total - 1, row))
-    const next = items[getLoopedIndex(clamped, count)]
-    // Back to the middle turn, so there's always a turn to flick through.
-    const recentered = isLooping
-      ? getRecenteredRow(clamped, count, cycles)
-      : clamped
-    setCenterRow(recentered)
-    if (recentered !== clamped) {
-      ref.current?.scrollTo({ y: recentered * rowHeight, animated: false })
-    }
+  // The row on the band becomes the value.
+  const commit = React.useCallback((row: number) => {
+    const { items, value, onValueChange } = latest.current
+    const next = items[getLoopedIndex(row, items.length)]
     if (next && next.value !== value) onValueChange(next.value)
-  }
+  }, [])
 
-  const settle = (event: NativeSyntheticEvent<NativeScrollEvent>) =>
-    select(Math.round(event.nativeEvent.contentOffset.y / rowHeight))
+  /** Turns the drum onto `to`, the way the release asks; at once when flat. */
+  const turnTo = React.useCallback(
+    (
+      to: number,
+      velocity: number,
+      motion: WheelRelease["motion"] = "settle"
+    ) => {
+      "worklet"
+      target.value = to
+      turnId.value += 1
+      const id = turnId.value
+      if (isFlat || !settleSprings) {
+        cancelAnimation(position)
+        position.value = to
+        isTurning.value = false
+        return
+      }
+      isTurning.value = true
+      const onDone = (isFinished?: boolean) => {
+        "worklet"
+        if (isFinished && turnId.value === id) isTurning.value = false
+      }
+      const coast =
+        motion === "coast" ? getCoastCurve(position.value, to, velocity) : null
+      if (coast) {
+        const { sharpness } = coast
+        position.value = withTiming(
+          to,
+          {
+            duration: coast.seconds * 1000,
+            easing: (progress) => {
+              "worklet"
+              return getCoastProgress(progress, sharpness)
+            },
+            reduceMotion: ReduceMotion.Never,
+          },
+          onDone
+        )
+        return
+      }
+      const spring =
+        motion === "settle" ? settleSprings.settle : settleSprings.bounce
+      position.value = withSpring(
+        to,
+        { ...spring, mass: 1, velocity, reduceMotion: ReduceMotion.Never },
+        onDone
+      )
+    },
+    [isFlat, isTurning, position, settleSprings, target, turnId]
+  )
+
+  const gesture = React.useMemo(() => {
+    // A touch that stopped a turning drum, and didn't tap or drag it, still
+    // has to come to rest on a row.
+    const settleCaught = () => {
+      "worklet"
+      if (isTurning.value) return
+      const nearest = clampWheelPosition(
+        Math.round(position.value),
+        count,
+        isLooping
+      )
+      if (
+        Math.abs(position.value - nearest) < REST_EPSILON &&
+        target.value === nearest
+      ) {
+        return
+      }
+      turnTo(nearest, 0)
+      runOnJS(commit)(nearest)
+    }
+
+    const pan = Gesture.Pan()
+      .activeOffsetY([-DRAG_SLOP, DRAG_SLOP])
+      .failOffsetX([-SIDEWAYS_SLOP, SIDEWAYS_SLOP])
+      .onBegin(() => {
+        cancelAnimation(position)
+        isTurning.value = false
+        dragStart.value = position.value
+      })
+      .onStart(() => {
+        isDragging.value = true
+      })
+      .onUpdate((event) => {
+        position.value = getWheelOverscroll(
+          dragStart.value - event.translationY / rowHeight,
+          count,
+          isLooping
+        )
+      })
+      .onEnd((event) => {
+        const velocity = -event.velocityY / rowHeight
+        const release = getWheelRelease(
+          position.value,
+          velocity,
+          count,
+          isLooping,
+          isFlat
+        )
+        turnTo(release.target, velocity, release.motion)
+        runOnJS(commit)(release.target)
+      })
+      .onFinalize((_event, isSuccess) => {
+        isDragging.value = false
+        if (!isSuccess) settleCaught()
+      })
+
+    const tap = Gesture.Tap().onEnd((event, isSuccess) => {
+      if (!isSuccess) return
+      const rows = getTapRows(event.y - height / 2, geometry, isFlat)
+      const to = clampWheelPosition(
+        Math.round(position.value) + rows,
+        count,
+        isLooping
+      )
+      turnTo(to, 0)
+      runOnJS(commit)(to)
+    })
+
+    return Gesture.Race(pan, tap)
+  }, [
+    commit,
+    count,
+    dragStart,
+    geometry,
+    height,
+    isDragging,
+    isFlat,
+    isLooping,
+    isTurning,
+    position,
+    rowHeight,
+    target,
+    turnTo,
+  ])
+
+  // A value from outside (typed, clamped to a range, another column) turns
+  // the drum, the short way round. A turn already heading there carries on.
+  React.useEffect(() => {
+    if (isDragging.get()) return
+    const heading = target.get()
+    if (getLoopedIndex(heading, count) === index) return
+    runOnUI(turnTo)(getNearestTurn(heading, index, count, isLooping), 0)
+  }, [count, index, isDragging, isLooping, target, turnTo])
 
   const step = (offset: number) => {
-    const next = isLooping
-      ? centerRow + offset
-      : Math.max(0, Math.min(count - 1, centerRow + offset))
-    setCenterRow(next)
-    ref.current?.scrollTo({ y: next * rowHeight, animated: !isFlat })
-    const item = items[getLoopedIndex(next, count)]
-    if (item && item.value !== value) onValueChange(item.value)
+    const to = clampWheelPosition(target.get() + offset, count, isLooping)
+    runOnUI(turnTo)(to, 0)
+    commit(to)
   }
 
-  const rows = React.useMemo(
-    () => Array.from({ length: count * cycles }, (_, row) => row),
-    [count, cycles]
-  )
-  const spacer = (geometry.radius * 2 - rowHeight) / 2
+  const layer = { rows, items, position, ringSize, isLooping, geometry, isFlat }
+  const bandTop = (height - rowHeight) / 2
 
   return (
     <View
@@ -186,41 +383,34 @@ function TimeWheelColumn({
         step(event.nativeEvent.actionName === "increment" ? 1 : -1)
       }
     >
-      <Animated.ScrollView
-        ref={ref}
-        nestedScrollEnabled
-        className="cn-time-wheel-drum"
-        showsVerticalScrollIndicator={false}
-        snapToInterval={rowHeight}
-        decelerationRate="fast"
-        scrollEventThrottle={16}
-        style={{ height: rowHeight * WHEEL_ROWS }}
-        contentOffset={{ x: 0, y: restRow * rowHeight }}
-        onScroll={onScroll}
-        onMomentumScrollEnd={settle}
-        onScrollEndDrag={(event) => {
-          if (!event.nativeEvent.velocity?.y) settle(event)
-        }}
-      >
-        <View className="cn-time-wheel-spacer" style={{ height: spacer }} />
-        <View data-slot="time-wheel-layer" className="cn-time-wheel-layer">
-          {rows.map((row) => {
-            const item = items[getLoopedIndex(row, count)]
-            return (
-              <TimeWheelRow
-                key={row}
-                row={row}
-                text={item?.text ?? ""}
-                isSelected={row === centerRow}
-                scrollY={scrollY}
-                geometry={geometry}
-                isFlat={isFlat}
-              />
-            )
-          })}
+      <GestureDetector gesture={gesture}>
+        <View
+          className="cn-time-wheel-drum relative overflow-hidden"
+          style={{ height }}
+        >
+          <View
+            data-slot="time-wheel-layer"
+            pointerEvents="none"
+            className="cn-time-wheel-layer absolute inset-0"
+          >
+            <TimeWheelLayer {...layer} />
+          </View>
+          <View
+            data-slot="time-wheel-layer"
+            data-selected
+            pointerEvents="none"
+            className="cn-time-wheel-layer absolute inset-x-0 overflow-hidden"
+            style={{ top: bandTop, height: rowHeight }}
+          >
+            <View
+              className="absolute inset-x-0"
+              style={{ top: -bandTop, height }}
+            >
+              <TimeWheelLayer {...layer} isSelected />
+            </View>
+          </View>
         </View>
-        <View className="cn-time-wheel-spacer" style={{ height: spacer }} />
-      </Animated.ScrollView>
+      </GestureDetector>
     </View>
   )
 }

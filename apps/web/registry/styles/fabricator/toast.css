@@ -64,7 +64,7 @@
   /* Out of the way at rest: a toast is only its message. It sits on the corner
      and shows on hover and focus, or always where there is no hover. */
   .cn-toast-close {
-    @apply bg-surface-5 text-muted-foreground shadow-surface-3 hover:bg-surface-5 hover:text-foreground size-(--density-24) -top-2 -left-2 scale-75 rounded-full opacity-0 transition-[opacity,scale,color] duration-feedback ease-enter group-hover/toast:scale-100 group-hover/toast:opacity-100 group-focus-visible/toast:scale-100 group-focus-visible/toast:opacity-100 focus-visible:scale-100 focus-visible:opacity-100 pointer-coarse:scale-100 pointer-coarse:opacity-100 group-data-behind-front/toast:pointer-events-none group-data-behind-front/toast:opacity-0 [&_svg]:size-(--density-icon-16)!;
+    @apply bg-surface-5 text-muted-foreground shadow-surface-3 hover:bg-surface-5 hover:text-foreground size-(--density-24) -top-2 -left-2 scale-75 rounded-full opacity-0 transition-[opacity,scale,color] duration-feedback ease-enter group-hover/toast:scale-100 group-hover/toast:opacity-100 group-focus-visible/toast:scale-100 group-focus-visible/toast:opacity-100 focus-visible:scale-100 focus-visible:opacity-100 pointer-coarse:scale-100 pointer-coarse:opacity-100 group-data-behind-front/toast:pointer-events-none group-data-behind-front/toast:opacity-0 [&_svg]:size-(--density-icon-16)! [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
   }
 
   /* Sonner: the same toast on Sonner's element. Everything is important because
@@ -118,5 +118,5 @@
 
   /* See Toast's close button. */
   .cn-sonner-close {
-    @apply bg-surface-5! text-muted-foreground! shadow-surface-3! hover:text-foreground! -top-2! right-auto! -left-2! size-(--density-24)! transform-none! scale-75 rounded-full border-0! opacity-0! transition-[opacity,scale,color]! duration-feedback! ease-enter! after:absolute after:-inset-2 after:content-[''] focus-visible:ring-1! focus-visible:ring-ring! group-hover/toast:scale-100 group-hover/toast:opacity-100! group-focus-visible/toast:scale-100 group-focus-visible/toast:opacity-100! focus-visible:scale-100 focus-visible:opacity-100! pointer-coarse:scale-100 pointer-coarse:opacity-100! group-data-behind-front/toast:pointer-events-none group-data-behind-front/toast:opacity-0! [&_svg]:size-(--density-icon-16)! motion-press;
+    @apply bg-surface-5! text-muted-foreground! shadow-surface-3! hover:text-foreground! -top-2! right-auto! -left-2! size-(--density-24)! transform-none! scale-75 rounded-full border-0! opacity-0! transition-[opacity,scale,color]! duration-feedback! ease-enter! after:absolute after:-inset-2 after:content-[''] focus-visible:ring-1! focus-visible:ring-ring! group-hover/toast:scale-100 group-hover/toast:opacity-100! group-focus-visible/toast:scale-100 group-focus-visible/toast:opacity-100! focus-visible:scale-100 focus-visible:opacity-100! pointer-coarse:scale-100 pointer-coarse:opacity-100! group-data-behind-front/toast:pointer-events-none group-data-behind-front/toast:opacity-0! [&_svg]:size-(--density-icon-16)! motion-press [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
   }

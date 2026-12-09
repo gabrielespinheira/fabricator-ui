@@ -173,6 +173,24 @@ describe("getExplorerNavGroups", () => {
     )
   })
 
+  it("badges a component new or updated in a recent release, as the docs sidebar does", () => {
+    const groups = getExplorerNavGroups(
+      [
+        { slug: "button", title: "Button", group: "Basics", release: "new" },
+        { slug: "badge", title: "Badge", group: "Basics", release: "updated" },
+        { slug: "kbd", title: "Kbd", group: "Basics" },
+      ],
+      icons
+    )
+    expect(
+      groups[1]?.items[0]?.children?.map((child) => [child.id, child.badge])
+    ).toEqual([
+      ["badge", "Updated"],
+      ["button", "New"],
+      ["kbd", undefined],
+    ])
+  })
+
   it("lets the components be dragged into a new order when asked", () => {
     expect(getExplorerNavGroups([], icons)[1]?.reorderable).toBe(false)
     expect(

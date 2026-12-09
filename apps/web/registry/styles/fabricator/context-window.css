@@ -1,0 +1,153 @@
+/* MARK: Context Window */
+
+  /* A panel: in a Popover from the composer's meter, or inline in a
+     settings sheet. It brings no surface of its own. */
+  .cn-context-window {
+    @apply flex w-full min-w-0 flex-col gap-(--density-12) text-(length:--density-text-13);
+  }
+
+  .cn-context-window-header {
+    @apply flex min-w-0 items-baseline gap-(--density-8);
+  }
+
+  .cn-context-window-title {
+    @apply font-medium text-foreground;
+  }
+
+  /* The model id is a code, so it's mono and gives way first. */
+  .cn-context-window-model {
+    @apply min-w-0 truncate font-mono text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* MARK: Summary */
+
+  /* The used total leads, in the meter's level colour: warning from 70%,
+     destructive from 90%. The percent sits beside it in grey. */
+  .cn-context-window-summary {
+    @apply flex flex-wrap items-baseline justify-between gap-x-(--density-8) gap-y-(--density-2);
+  }
+
+  .cn-context-window-total {
+    @apply text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-used {
+    @apply text-(length:--density-text-16) font-semibold text-foreground in-data-[level=high]:text-warning-text in-data-[level=full]:text-destructive-text;
+  }
+
+  .cn-context-window-limit {
+    @apply text-muted-foreground;
+  }
+
+  .cn-context-window-percent {
+    @apply text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-note {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* MARK: Bar */
+
+  /* Segmented Meter's bar: a part per category in the chart series
+     colours, the free space as the track. */
+  .cn-context-window-bar {
+    @apply flex h-2 gap-0.5 overflow-hidden rounded-full bg-foreground/8;
+  }
+
+  .cn-context-window-segment {
+    @apply w-(--context-share) shrink-0 bg-(--context-color) transition-[width] duration-move ease-move motion-reduce:transition-none;
+  }
+
+  /* MARK: Categories */
+
+  /* The legend is the list. A category that holds files is a row button
+     that opens to them. */
+  .cn-context-window-categories {
+    @apply -mx-(--density-6) flex flex-col;
+  }
+
+  .cn-context-window-category {
+    @apply flex flex-col;
+  }
+
+  .cn-context-window-category-row {
+    @apply flex min-h-(--density-28) w-full min-w-0 items-center gap-(--density-8) rounded-(--radius-inner) px-(--density-6) text-start;
+  }
+
+  .cn-context-window-category-toggle {
+    @apply transition-colors duration-feedback ease-feedback hover:bg-hover;
+  }
+
+  .cn-context-window-dot {
+    @apply size-2 shrink-0 rounded-full bg-(--context-color);
+  }
+
+  .cn-context-window-category-label {
+    @apply min-w-0 flex-1 truncate text-foreground;
+  }
+
+  .cn-context-window-category-value {
+    @apply text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-chevron {
+    @apply size-(--density-icon-12) shrink-0 text-muted-foreground transition-transform duration-move ease-move data-open:rotate-180 motion-reduce:transition-none [stroke-width:var(--density-icon-stroke-12)];
+  }
+
+  /* Files under their category, indented past the dot. */
+  .cn-context-window-items {
+    @apply flex flex-col ps-(--density-20) animate-in fade-in-0 duration-popup ease-enter;
+  }
+
+  .cn-context-window-item {
+    @apply flex min-h-(--density-28) min-w-0 items-center gap-(--density-8) ps-(--density-6);
+  }
+
+  .cn-context-window-item-label {
+    @apply min-w-0 flex-1 truncate font-mono text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-context-window-item-value {
+    @apply text-(length:--density-text-12) text-muted-foreground tabular-nums;
+  }
+
+  /* A file's remove serves its caption-size row: the smallest icon step,
+     as the category's chevron above it. */
+  .cn-context-window-item-remove {
+    @apply text-muted-foreground hover:text-foreground [&_svg]:size-(--density-icon-12)! [&_svg]:[stroke-width:var(--density-icon-stroke-12)]! hover:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-12)+0.25)]!;
+  }
+
+  /* MARK: Loading */
+
+  .cn-context-window-loading {
+    @apply flex flex-col gap-(--density-8);
+  }
+
+  .cn-context-window-skeleton-total {
+    @apply h-(--density-20) w-32;
+  }
+
+  .cn-context-window-skeleton-bar {
+    @apply h-2 w-full;
+  }
+
+  /* MARK: Footer */
+
+  /* What's left on the start side, then Clear and Compact. Compact is the
+     panel's one action and fills once the window is nearly full. */
+  .cn-context-window-footer {
+    @apply flex items-center gap-(--density-6) border-t border-border pt-(--density-10);
+  }
+
+  .cn-context-window-footer-label {
+    @apply me-auto text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-spinner {
+    @apply size-(--density-icon-14) text-muted-foreground;
+  }
+
+  .cn-context-window-action {
+    @apply shrink-0;
+  }

@@ -1,0 +1,182 @@
+---
+title: Particle Chart
+description: A bar chart of sand that pours into glasses and flows between bars when the data changes.
+base: aria
+component: true
+---
+
+<ComponentPreview
+  styleName="aria-nova"
+  name="particle-chart-demo"
+  previewClassName="h-auto"
+/>
+
+Give it rows of data with a name and a value: each row is a bar, drawn as a glass of loosely packed grains with a mounded top. The empty part of the glass shows in faint grains, each value rides the top of its pile, and the names sit under the glasses.
+
+The first time the chart is on screen the grains pour in. When the data changes, grains fly on arcs from the piles that shrink to the piles that grow, missing ones pour in from above and spare ones lift away, and the values count with them. Move the pointer through a pile and its sand sloshes away from it; press a pile and its top bursts up and settles.
+
+Particle Chart is part of the Fabricator style. Its grains are drawn on a canvas, since a chart holds thousands, so the same component ships for every base, and its layout comes from the same model as the React Native version.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add particle-chart
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Install the following dependencies.</Step>
+
+```bash
+npm install d3-scale
+npm install -D @types/d3-scale
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/aria-fabricator/lib/chart-model.ts"
+  title="lib/chart-model.ts"
+  styleName="aria-nova"
+/>
+
+<ComponentSource
+  src="styles/aria-fabricator/lib/chart-cartesian-model.ts"
+  title="lib/chart-cartesian-model.ts"
+  styleName="aria-nova"
+/>
+
+<ComponentSource
+  src="styles/aria-fabricator/lib/chart-particle-model.ts"
+  title="lib/chart-particle-model.ts"
+  styleName="aria-nova"
+/>
+
+<ComponentSource
+  src="styles/aria-fabricator/ui/chart-kit.tsx"
+  title="components/ui/chart-kit.tsx"
+  styleName="aria-nova"
+/>
+
+<ComponentSource
+  src="styles/aria-fabricator/ui/particle-chart.tsx"
+  title="components/ui/particle-chart.tsx"
+  styleName="aria-nova"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { ParticleChart } from "@/components/ui/particle-chart"
+```
+
+```tsx
+const data = [
+  { channel: "Search", visits: 48.2 },
+  { channel: "Social", visits: 31.6 },
+]
+
+<ParticleChart
+  data={data}
+  nameKey="channel"
+  valueKey="visits"
+  max={50}
+  label="Visits by channel"
+/>
+```
+
+`nameKey` and `valueKey` name the fields to read, and default to `name` and `value`. `max` is the value at the top of the glass; without it, the largest value fills its glass. A value past `max` fills its glass and keeps its label. A row without a value has an empty glass and a dash in the table.
+
+## Composition
+
+Switching between datasets, a total, and autoplay belong to the page: pass a new `data` and the grains move. Keep `max` the same across the datasets you switch between, so grains flow between bars instead of every pile rescaling. The demo switches weeks with buttons in the card's action and shows the week's total as its title. For exact comparison, or more than about ten bars, use [Bar Chart](/docs/components/aria/bar-chart).
+
+## Examples
+
+### Rain and squares
+
+`grain="square"` draws square grains, `pour="rain"` drops them straight down over the whole glass instead of from a stream over its middle, and `track={false}` leaves out the empty glass. `config` gives a bar its own colour.
+
+<ComponentPreview
+  styleName="aria-nova"
+  name="particle-chart-rain"
+  previewClassName="h-auto"
+/>
+
+## Colours
+
+Bars share one hue, `--chart-series-1`, since they are one measure. Give one its own with `config[name].color`: a palette slot, an upstream chart token, a role, a CSS variable or any CSS colour. The empty glass is a faint neutral; values and names stay in the text colours.
+
+## Motion
+
+- **Pour:** the first time the chart is a quarter on screen, grains pour in, bottom first, every bar at once, over a little under twice the `reveal` role.
+- **Flow:** when `data` changes on the same glasses, grains move between piles on ballistic arcs over one and a half `reveal` roles, and each value counts with its pile.
+- **Slosh and burst:** with `interactive` on, grains kicked by the pointer or a press spring back to their places.
+- **Spotlight:** the other piles fade back on the `feedback` role while one is inspected.
+
+All follow the [motion speed](/docs/foundations/motion) of the region they sit in. Reduce Motion, the `instant` and `off` speeds and `animate={false}` draw the piles at once, change them in place and turn off the slosh.
+
+## API Reference
+
+### ParticleChart
+
+All other props go to the root `<div>`.
+
+| Prop             | Type                                            | Default                       |
+| ---------------- | ----------------------------------------------- | ----------------------------- |
+| `data`           | `TDatum[]`                                      | required                      |
+| `label`          | `string`                                        | required: the accessible name |
+| `nameKey`        | `keyof TDatum`                                  | `"name"`                      |
+| `valueKey`       | `keyof TDatum`                                  | `"value"`                     |
+| `max`            | `number`                                        | the largest value             |
+| `grain`          | `"circle" \| "square"`                          | `"circle"`                    |
+| `pour`           | `"stream" \| "rain"`                            | `"stream"`                    |
+| `track`          | `boolean`                                       | `true`                        |
+| `values`         | `boolean`                                       | `true`                        |
+| `interactive`    | `boolean`                                       | `true`                        |
+| `config`         | `ChartConfig`, keyed by bar name                | names and `chart-series-1`    |
+| `formatValue`    | `(value: number, key: string) => string`        | `1,234`                       |
+| `animate`        | `boolean`                                       | `true`                        |
+| `loading`        | `boolean`                                       | `false`                       |
+| `empty`          | `ReactNode`                                     | "No data"                     |
+| `onActiveChange` | `(active: ChartActive<TDatum> \| null) => void` | -                             |
+
+`formatValue` receives `valueKey` as its `key`. With `values={false}`, only the inspected bar shows its value.
+
+### Data attributes
+
+| Attribute                           | Element    | Present when                                          |
+| ----------------------------------- | ---------- | ----------------------------------------------------- |
+| `data-slot="particle-chart"`        | root       | always                                                |
+| `data-loading`                      | root       | `loading` is true                                     |
+| `data-slot="chart-plot"`            | the plot   | always; `data-interactive` when interactive           |
+| `data-slot="particle-chart-canvas"` | the grains | always                                                |
+| `data-slot="particle-chart-value"`  | a value    | values show; `data-dimmed` while another is inspected |
+| `data-slot="particle-chart-name"`   | a name     | always; `data-active` while inspected                 |
+
+## Accessibility
+
+- The plot is a slider named after `label` ("Visits by channel: inspect values"). Tab to it, then the arrow keys step through the bars, Home and End jump, Escape lets go, and Enter or Space bursts the inspected pile. Its value text reads the bar's name and value.
+- Every value is also in a table hidden from sight.
+- The canvas is hidden from assistive technology; the values and names are text.
+- `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives.

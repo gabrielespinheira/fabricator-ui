@@ -1,0 +1,17 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M9.4 6.2H14.6C17.32 6.2 18.85 7.73 18.85 10.45V16.9C18.85 19.62 17.32 21.15 14.6 21.15H9.4C6.68 21.15 5.15 19.62 5.15 16.9V10.45C5.15 7.73 6.68 6.2 9.4 6.2Z" />
+  <ellipse cx="12" cy="6.05" rx="6.85" ry="2.9" />
+  <circle cx="12" cy="12.5" r="0.26" fill="currentColor" />
+  <circle cx="9" cy="16.3" r="0.26" fill="currentColor" />
+  <circle cx="15" cy="16.3" r="0.26" fill="currentColor" />
+</svg>

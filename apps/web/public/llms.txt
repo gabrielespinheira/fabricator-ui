@@ -58,6 +58,7 @@ Fabricator Icons is Fabricator UI's independently maintained icon catalog. UI ic
 - [Registry](https://fabricator.sharphaw.com/docs/registry.md): How the @fabricator registry works, and how to use it from an existing project.
 - [MCP Server](https://fabricator.sharphaw.com/docs/mcp.md): Use the Fabricator MCP server to browse, search, and install Fabricator UI components with your AI assistant.
 - [Agent Skill](https://fabricator.sharphaw.com/docs/skills.md): Install the Fabricator agent skill so Claude Code, Codex, Cursor and other AI assistants build with Fabricator UI the right way.
+- [HTML Wireframes](https://fabricator.sharphaw.com/docs/html.md): Use Fabricator UI components in a plain HTML file, with no build step and no React code.
 - [JavaScript](https://fabricator.sharphaw.com/docs/javascript.md): How to use Fabricator UI with JavaScript
 
 ## App Shell
@@ -134,6 +135,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Color Picker](https://fabricator.sharphaw.com/docs/components/base/color-picker.md): A color picker with a saturation area, hue and alpha sliders, HEX, RGB, HSL and OKLCH fields, swatches and the eyedropper.
 - [Button Group](https://fabricator.sharphaw.com/docs/components/base/button-group.md): A container that groups related buttons together with consistent styling.
 - [Toggle Group](https://fabricator.sharphaw.com/docs/components/base/toggle-group.md): A set of two-state buttons that can be toggled on or off.
+- [Toolbar](https://fabricator.sharphaw.com/docs/components/base/toolbar.md): A row or column of commands, icon-only or with labels, in groups split by hairlines.
 - [Calendar](https://fabricator.sharphaw.com/docs/components/base/calendar.md): A calendar component that allows users to select a date or a range of dates.
 - [Date Picker](https://fabricator.sharphaw.com/docs/components/base/date-picker.md): A date field that opens a calendar, with an optional time wheel, a month or year granularity, and Calendar compositions for ranges and presets.
 - [Multi Select](https://fabricator.sharphaw.com/docs/components/base/multi-select.md): Pick several options from a searchable list, shown as chips in the field.
@@ -194,6 +196,9 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Donut Chart](https://fabricator.sharphaw.com/docs/components/base/donut-chart.md): Parts of one whole as a ring, with the total in the centre and a list of values beside it.
 - [Radial Chart](https://fabricator.sharphaw.com/docs/components/base/radial-chart.md): Progress of a few values against their target as concentric rings, round a full circle or a half gauge.
 - [Radar Chart](https://fabricator.sharphaw.com/docs/components/base/radar-chart.md): Several measures of one or more subjects on shared axes, as polygons over a hairline grid.
+- [Instrument Dial](https://fabricator.sharphaw.com/docs/components/base/instrument-dial.md): Readings on hairline dials, as a mechanical gauge draws them, with a needle that swings in on a spring.
+- [Particle Chart](https://fabricator.sharphaw.com/docs/components/base/particle-chart.md): A bar chart of sand that pours into glasses and flows between bars when the data changes.
+- [Signal Map](https://fabricator.sharphaw.com/docs/components/base/signal-map.md): A dotted world map with signals arcing between places.
 - [Treemap](https://fabricator.sharphaw.com/docs/components/base/treemap.md): Hierarchical parts of a whole, as cells sized by value and coloured by their top-level group.
 - [Funnel Chart](https://fabricator.sharphaw.com/docs/components/base/funnel-chart.md): Ordered stages losing volume, with the conversion between stages, vertical or horizontal.
 - [Sankey Chart](https://fabricator.sharphaw.com/docs/components/base/sankey-chart.md): Flow volumes between stages, from sources to destinations, as ribbons as thick as each flow.
@@ -211,6 +216,15 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Attachment](https://fabricator.sharphaw.com/docs/components/base/attachment.md): Displays a file or image attachment with media, metadata, upload state, and actions.
 - [Marker](https://fabricator.sharphaw.com/docs/components/base/marker.md): Displays an inline status, system note, bordered row, or labeled separator in a conversation.
 - [Questionnaire](https://fabricator.sharphaw.com/docs/components/base/questionnaire.md): A multi-step questionnaire with single-choice, multiple-choice, freeform, and skippable questions.
+- [Context Window](https://fabricator.sharphaw.com/docs/components/base/context-window.md): What fills the model's context window, how much is left, and Compact.
+- [Citation](https://fabricator.sharphaw.com/docs/components/base/citation.md): Numbered marks that preview a reply's sources and open the list.
+- [Message Actions](https://fabricator.sharphaw.com/docs/components/base/message-actions.md): Copy, retry, rate and page through a finished reply.
+- [Tool Call](https://fabricator.sharphaw.com/docs/components/base/tool-call.md): A tool an agent ran, with its status, live duration and streaming output.
+- [Tool Approval](https://fabricator.sharphaw.com/docs/components/base/tool-approval.md): An agent asks before it runs a tool; allow once, always, or deny.
+- [Todo List](https://fabricator.sharphaw.com/docs/components/base/todo-list.md): An agent's plan for the run, with live status and progress.
+- [File Diff](https://fabricator.sharphaw.com/docs/components/base/file-diff.md): An edit an agent made to one file, streaming in as unified rows.
+- [Test Results](https://fabricator.sharphaw.com/docs/components/base/test-results.md): A test run an agent started, with failures ready to hand back.
+- [Image Generation](https://fabricator.sharphaw.com/docs/components/base/image-generation.md): An image a model is making, from queue to result, alone or as a grid of options.
 
 ### Advanced
 

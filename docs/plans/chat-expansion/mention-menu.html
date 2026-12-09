@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mention Menu · Chat expansion wireframes</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .menu-wrap { width: 100%; max-width: 560px; display: grid; gap: 8px; }
+  .pop.menu { width: 100%; }
+  .ment { display: grid; grid-template-columns: 20px auto 1fr auto; gap: 8px; align-items: center; min-height: 34px; padding: 0 8px; border-radius: var(--radius-control); }
+  .ment.active { background: var(--hover); }
+  .ment .name { font-weight: 550; }
+  .ment .desc { color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tabs { display: flex; gap: 2px; padding: 4px 4px 2px; }
+  .tabs .btn { height: 26px; font-size: 12px; padding: 0 8px; }
+  .tabs .btn.on { background: var(--active); }
+  .match { font-weight: 700; }
+  .mchip { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 6px 0 4px; border-radius: 6px; background: var(--tint); font-weight: 500; vertical-align: 1px; }
+  .mchip .ic { width: 14px; height: 14px; }
+  .mchip.sel { box-shadow: 0 0 0 2px var(--ring); }
+  .a1 { background: oklch(0.8 0.08 50); } .a2 { background: oklch(0.8 0.07 220); }
+</style>
+</head>
+<body data-page="mention-menu">
+<main class="wf-page">
+  <header class="wf-head">
+    <span class="caption">Chat · 11 of 17</span>
+    <h1>Mention Menu</h1>
+    <p class="lead">Type <span class="mono">@</span> to pull a file, a doc, a person or a tool into the message. Results are grouped as you type, and a mention deletes as one piece.</p>
+    <div class="wf-meta">
+      <span class="wf-tag upgrade">Upgrade · <code>ChatInputCommands sigil="@"</code> + mention chips in <code>chat-input</code></span>
+      <span class="wf-tag">Reuses Avatar, file-type and brand icons, the command menu</span>
+      <a class="caption" href="https://www.aisdkagents.com/ai-components/mention-menu">Reference: AI SDK Agents Mention menu</a>
+    </div>
+  </header>
+
+  <section class="wf-hero">
+    <div class="wf-stage plain" style="justify-items:center">
+      <div class="wf-label" style="justify-self:start"><b>Anatomy</b> open on “@”</div>
+      <div class="menu-wrap">
+        <div class="pop menu pinned" role="listbox" aria-label="Mention">
+          <span class="pin">1</span>
+          <div class="tabs pinned"><span class="pin">2</span><button class="btn ghost on">All</button><button class="btn ghost muted">Files</button><button class="btn ghost muted">Docs</button><button class="btn ghost muted">People</button><button class="btn ghost muted">Tools</button></div>
+          <div class="group-label">Files</div>
+          <div class="ment active pinned"><span class="pin">3</span><i class="ic" data-i="f-file-typescript"></i><span class="name">checkout.ts</span><span class="desc mono">src/payments</span><span class="kbd">↵</span></div>
+          <div class="ment"><i class="ic" data-i="f-file-typescript"></i><span class="name">apple-pay.ts</span><span class="desc mono">src/payments</span><span></span></div>
+          <div class="group-label">Docs</div>
+          <div class="ment"><i class="ic" data-i="b-notion"></i><span class="name">Checkout runbook</span><span class="desc">Notion</span><span></span></div>
+          <div class="group-label">People</div>
+          <div class="ment"><span class="avatar sm a1">MO</span><span class="name">Maya Okafor</span><span class="desc">Payments</span><span></span></div>
+          <div class="ment"><span class="avatar sm a2">TL</span><span class="name">Theo Lindqvist</span><span class="desc">Web platform</span><span></span></div>
+          <div class="group-label">Tools</div>
+          <div class="ment"><i class="ic" data-i="b-linear"></i><span class="name">linear</span><span class="desc">Read and update issues</span><span class="badge outline">MCP</span></div>
+          <div class="ment"><i class="ic" data-i="b-sentry"></i><span class="name">sentry</span><span class="desc">Search errors by release</span><span class="badge outline">MCP</span></div>
+        </div>
+        <div class="composer"><button class="btn ghost icon pill muted"><i class="ic" data-i="plus"></i></button><span class="field filled">Why did Safari checkout drop after @<span class="caret"></span></span><span class="send"><i class="ic" data-i="arrow-up"></i></span></div>
+      </div>
+    </div>
+    <aside class="wf-parts">
+      <h3>Parts</h3>
+      <ol>
+        <li>The same command menu with <code>sigil="@"</code>, so one menu, one set of keys and one look serve both. Each item gains a <code>group</code> and a <code>leading</code> visual (file-type icon, Avatar, brand icon).</li>
+        <li>Group filter as a small ToggleGroup, only with 3+ groups. ←/→ switch it while the list has focus.</li>
+        <li>Rows: visual, name, a grey detail (path, source, team), an optional badge.</li>
+      </ol>
+      <h3>Mention chips (new in <code>ChatInputTextarea</code>)</h3>
+      <ul>
+        <li>A picked mention becomes a chip with its icon. Backspace next to it selects it first, a second Backspace deletes it whole.</li>
+        <li>Sent as structured parts: <code>{ type: "mention", kind, id, label }</code> next to the text, for AI SDK data parts.</li>
+        <li>Today's tinted <code>mentions</code> text stays for plain-text sigils; chips are opt-in with <code>mentionChips</code>.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="wf-section">
+    <h2>States</h2>
+    <div class="wf-grid two">
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Filtered</b> “@che”, empty groups hide</div>
+        <div class="menu-wrap"><div class="pop menu">
+          <div class="group-label">Files</div>
+          <div class="ment active"><i class="ic" data-i="f-file-typescript"></i><span class="name"><span class="match">che</span>ckout.ts</span><span class="desc mono">src/payments</span><span class="kbd">↵</span></div>
+          <div class="group-label">Docs</div>
+          <div class="ment"><i class="ic" data-i="b-notion"></i><span class="name"><span class="match">Che</span>ckout runbook</span><span class="desc">Notion</span><span></span></div>
+        </div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Chips in the field</b> one selected by Backspace</div>
+        <div class="menu-wrap"><div class="composer"><span class="field filled" style="padding-left:12px; line-height:2">Why did Safari checkout drop after <span class="mchip"><i class="ic" data-i="f-file-typescript"></i>checkout.ts</span> changed? Ask <span class="mchip sel"><span class="avatar sm a1" style="width:16px;height:16px;font-size:8px">MO</span>Maya Okafor</span><span class="caret"></span></span><span class="send"><i class="ic" data-i="arrow-up"></i></span></div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Loading</b> remote groups stream in, local ones show at once</div>
+        <div class="menu-wrap"><div class="pop menu">
+          <div class="group-label">Files</div>
+          <div class="ment active"><i class="ic" data-i="f-file-typescript"></i><span class="name">checkout.ts</span><span class="desc mono">src/payments</span><span></span></div>
+          <div class="group-label hstack gap-4">Docs <i class="ic ic-xs spin" data-i="loader"></i></div>
+          <div class="ment"><span class="skeleton" style="width:16px;height:16px"></span><span class="skeleton" style="height:10px;width:120px"></span><span></span><span></span></div>
+        </div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Nothing found</b> with a way out</div>
+        <div class="menu-wrap"><div class="pop menu"><div class="row muted">Nothing matches “@quarterly”.</div><div class="ment"><i class="ic ic-sm muted" data-i="search"></i><span class="name">Browse files…</span><span></span><span></span></div></div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Unavailable source</b> a tool that needs sign-in</div>
+        <div class="menu-wrap"><div class="pop menu">
+          <div class="group-label">Tools</div>
+          <div class="ment" style="opacity:.55"><i class="ic" data-i="b-github"></i><span class="name">github</span><span class="desc">Not connected</span><span></span></div>
+          <div class="ment active"><span></span><span class="name">Connect GitHub</span><span></span><i class="ic ic-sm muted" data-i="external-link"></i></div>
+        </div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Folder drill-in</b> Tab enters, Backspace leaves</div>
+        <div class="menu-wrap"><div class="pop menu">
+          <div class="row muted"><i class="ic ic-sm" data-i="f-default-folder"></i><span class="mono">src/payments/</span></div>
+          <div class="ment active"><i class="ic" data-i="f-file-typescript"></i><span class="name">checkout.ts</span><span class="desc">edited 2h ago</span><span></span></div>
+          <div class="ment"><i class="ic" data-i="f-file-test-blue"></i><span class="name">checkout.test.ts</span><span class="desc">edited 2h ago</span><span></span></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/icons.js"></script>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

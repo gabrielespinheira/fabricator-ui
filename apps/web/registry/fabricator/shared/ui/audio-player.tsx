@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
 import {
   AUDIO_PLAYER_RATES,
   formatAudioRate,
@@ -162,6 +163,7 @@ function AudioPlayer({
   onKeyDown,
   ...props
 }: AudioPlayerProps) {
+  usePointerFocus()
   const audioRef = React.useRef<HTMLAudioElement>(null)
   const seekRef = React.useRef<HTMLDivElement>(null)
   const volumeReadoutTimer =
@@ -855,7 +857,8 @@ function useWaveformBarCount(ref: React.RefObject<HTMLDivElement | null>) {
   React.useEffect(() => {
     const element = ref.current
     if (!element) return
-    const observer = new ResizeObserver(([entry]) =>
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return
       setCount(
         getAudioWaveformBarCount({
           width: entry.contentRect.width,
@@ -863,7 +866,7 @@ function useWaveformBarCount(ref: React.RefObject<HTMLDivElement | null>) {
           gap: WAVEFORM_GAP,
         })
       )
-    )
+    })
     observer.observe(element)
     return () => observer.disconnect()
   }, [ref])

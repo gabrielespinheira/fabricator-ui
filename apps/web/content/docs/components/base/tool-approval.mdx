@@ -1,0 +1,184 @@
+---
+title: Tool Approval
+description: An agent asks before it runs a tool; allow once, always, or deny.
+base: base
+component: true
+---
+
+<ComponentPreview
+  styleName="base-nova"
+  name="tool-approval-demo"
+  previewClassName="h-auto"
+/>
+
+Tool Approval is how an agent asks before it runs a tool. A lifted card names the tool and what it will do, with its arguments behind Show details. There's one primary action, Allow once; Always allow is a split button with a scope (this chat, this project); Deny is quiet. Asking isn't an error, so the badge is the warning tint, never red. A risky tool holds to allow instead, and can't be always allowed. Once answered, the card folds into one line in the transcript.
+
+Tool Approval is part of the Fabricator style. It's built on HTML, Hold Button and Syntax Highlight; only the scope menu is drawn with each base's Dropdown Menu.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add tool-approval
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Install Tool Call's Agent Status, Badge, Button, Dropdown Menu, Hold Button,
+  Kbd, Spinner and Syntax Highlight, then copy and paste the following code into
+  your project.
+</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/tool-approval-model.ts"
+  title="lib/tool-approval-model.ts"
+  styleName="base-nova"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/tool-approval-menu.tsx"
+  title="components/ui/tool-approval-menu.tsx"
+  styleName="base-nova"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/tool-approval.tsx"
+  title="components/ui/tool-approval.tsx"
+  styleName="base-nova"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  ToolApproval,
+  ToolApprovalCode,
+  ToolApprovalDescription,
+  ToolApprovalDetails,
+  ToolApprovalParameter,
+} from "@/components/ui/tool-approval"
+```
+
+```tsx
+<ToolApproval
+  status="pending"
+  tool="terminal.run"
+  onApprove={approve}
+  onAlwaysAllow={(scope) => alwaysAllow(scope)}
+  onDeny={deny}
+>
+  <ToolApprovalDescription>
+    Runs the project test suite. It can read files and start processes.
+  </ToolApprovalDescription>
+  <ToolApprovalDetails>
+    <ToolApprovalParameter label="Command">
+      <ToolApprovalCode code="bun test tests/a11y.test.tsx" />
+    </ToolApprovalParameter>
+  </ToolApprovalDetails>
+</ToolApproval>
+```
+
+With the AI SDK, render it for a tool part in the `approval-requested` state and answer with `addToolApprovalResponse`.
+
+## Composition
+
+```text
+ToolApproval             data-slot="tool-approval"  role="group"
+├── div                  data-slot="tool-approval-header"
+├── div                  data-slot="tool-approval-body"
+│   ├── ToolApprovalDescription
+│   └── ToolApprovalDetails
+│       └── ToolApprovalParameter
+│           └── ToolApprovalCode
+└── div                  data-slot="tool-approval-actions"
+```
+
+## Examples
+
+### States
+
+A risky tool (`risk="high"`) holds to allow and hides Always allow. A queue shows its place and Allow all. While the agent confirms, the actions wait. An expired request offers Ask again. Once answered, it folds into one line: allowed once, always allowed with Undo, or denied.
+
+<ComponentPreview
+  styleName="base-nova"
+  name="tool-approval-states"
+  previewClassName="h-auto"
+/>
+
+### In the composer's place
+
+`placement="composer"` is for a request the reply waits on, shown where the message box was, as Questionnaire is. It takes focus on Allow once and answers to ↵ (allow once), ⌘↵ (always allow) and Esc (deny), with the shortcuts on the buttons. Inline, it registers no keys.
+
+<ComponentPreview
+  styleName="base-nova"
+  name="tool-approval-composer"
+  previewClassName="h-auto"
+/>
+
+## API Reference
+
+### ToolApproval
+
+| Prop            | Type                                                                         | Default                   |
+| --------------- | ---------------------------------------------------------------------------- | ------------------------- |
+| `status`        | `"pending" \| "approving" \| "approved" \| "denied" \| "expired" \| "error"` |                           |
+| `tool`          | `string`                                                                     |                           |
+| `title`         | `ReactNode`                                                                  | "Allow this tool to run?" |
+| `risk`          | `"default" \| "high"`                                                        | `"default"`               |
+| `riskLabel`     | `string`                                                                     | "Can't be undone"         |
+| `placement`     | `"inline" \| "composer"`                                                     | `"inline"`                |
+| `scopes`        | `{ id: string; label: string }[]`                                            | This chat, this project   |
+| `decision`      | `{ kind: "once" } \| { kind: "always"; scope: string }`                      |                           |
+| `index`         | `number`                                                                     |                           |
+| `total`         | `number`                                                                     |                           |
+| `onApprove`     | `() => void`                                                                 |                           |
+| `onAlwaysAllow` | `(scope: string) => void`                                                    |                           |
+| `onDeny`        | `() => void`                                                                 |                           |
+| `onApproveAll`  | `() => void`                                                                 |                           |
+| `onRetry`       | `() => void`                                                                 |                           |
+| `onUndo`        | `() => void`                                                                 |                           |
+
+### ToolApprovalDetails
+
+| Prop           | Type                      | Default |
+| -------------- | ------------------------- | ------- |
+| `open`         | `boolean`                 |         |
+| `defaultOpen`  | `boolean`                 | `false` |
+| `onOpenChange` | `(open: boolean) => void` |         |
+
+### ToolApprovalParameter
+
+| Prop    | Type        | Default |
+| ------- | ----------- | ------- |
+| `label` | `ReactNode` |         |
+
+### ToolApprovalCode
+
+| Prop       | Type     | Default  |
+| ---------- | -------- | -------- |
+| `code`     | `string` |          |
+| `language` | `string` | `"bash"` |
+
+## Accessibility
+
+The card is a group named by its question. Show details is a button with `aria-expanded` that controls the arguments, a description list. Hold to allow explains itself to screen readers and also completes from a held Space or Enter. "Allowing" is announced once while the agent confirms. Colour never carries the risk alone: the badge says it in words.

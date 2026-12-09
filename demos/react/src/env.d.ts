@@ -2,6 +2,7 @@
 
 declare module "virtual:fabricator-explorer" {
   import type { ComponentType } from "react"
+
   import type { CatalogItem } from "./explorer-model"
 
   export type ExplorerDemo = {

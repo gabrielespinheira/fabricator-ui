@@ -13,7 +13,7 @@ yarn dlx fabricator-ui@latest create my-app
 bunx --bun fabricator-ui@latest create my-app
 ```
 
-Requires Node.js 20.18.1 or later (or Bun). Projects need React 19 and Tailwind CSS v4.
+Requires Node.js 22.12 or later (or Bun). Projects need React 19 and Tailwind CSS v4.
 
 ## Commands
 
@@ -28,8 +28,8 @@ npx fabricator-ui@latest create my-app --yes
 # Web, mobile and desktop, one look, two assistants
 npx fabricator-ui@latest create my-app -t vite --mobile --desktop tauri --agents claude,codex --yes
 
-# Biome or Vite+ in place of ESLint and Prettier, Vite+ in place of Turborepo
-npx fabricator-ui@latest create my-app --tooling biome --runner vite-plus --yes
+# Vite+ by default; Biome or ESLint and Prettier, and Turborepo, on request
+npx fabricator-ui@latest create my-app --tooling biome --runner turborepo --yes
 
 # One app in one folder
 npx fabricator-ui@latest create my-app --no-monorepo --yes
@@ -46,13 +46,13 @@ npx fabricator-ui@latest create my-app --mobile --dry-run
 
 The setup page at https://fabricator.sharphaw.com/create writes this command for you. If a step fails, run the same command again to pick up where it stopped.
 
-### `apps add`, `agents add`, `upgrade`
+### `apps add`, `agents add`, `update`
 
 ```bash
 npx fabricator-ui@latest apps add mobile          # add an app to a monorepo
 npx fabricator-ui@latest apps add desktop tauri
 npx fabricator-ui@latest agents add claude codex  # the skill and MCP server
-npx fabricator-ui@latest upgrade                  # reinstall your components
+npx fabricator-ui@latest update                   # packages, icons and components to latest
 ```
 
 ### `init`

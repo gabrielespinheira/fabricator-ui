@@ -1,0 +1,17 @@
+{
+  "title": "Keycloak",
+  "group": "Product & dev",
+  "tags": [
+    "auth",
+    "identity",
+    "single-sign-on",
+    "openid-connect"
+  ],
+  "aliases": [],
+  "hex": "#4D4D4D",
+  "source": "Simple Icons 16.38.1 (https://github.com/keycloak/keycloak-misc/blob/dee033f2d6d6b5c3a6ce8eb84e285f7e5626dbf6/logo/icon-black.svg)",
+  "license": "custom",
+  "guidelines": "https://www.linuxfoundation.org/legal/trademark-usage",
+  "artSource": "https://github.com/keycloak/keycloak-misc/blob/dee033f2d6d6b5c3a6ce8eb84e285f7e5626dbf6/logo/icon.svg (The brand's terms)",
+  "credit": "Keycloak project artwork. Use is subject to the CNCF and Linux Foundation trademark guidelines (https://www.linuxfoundation.org/legal/trademark-usage)."
+}

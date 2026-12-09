@@ -127,3 +127,19 @@
   .cn-markdown-raw-block {
     @apply bg-muted text-muted-foreground rounded-(--radius-inner) p-[0.75em] font-mono text-[0.8125em] whitespace-pre-wrap;
   }
+
+/* MARK: Streaming */
+
+  /* The newest words of a streaming reply fade in on the reveal timing, the
+     one Text Motion lays words out with, so text arrives smoothly. Reduced
+     motion shows them at once. */
+  .cn-markdown-word {
+    @apply animate-in fade-in-0 duration-reveal ease-enter motion-reduce:animate-none;
+  }
+
+  /* A slim bar after the last word marks where the reply is still writing.
+     It pulses instead of blinking hard, and holds still under reduced
+     motion. */
+  .cn-markdown-caret {
+    @apply bg-foreground/60 ms-[0.15em] inline-block h-[1em] w-[0.4em] translate-y-[0.15em] rounded-full animate-pulse motion-reduce:animate-none;
+  }

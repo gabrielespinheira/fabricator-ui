@@ -123,11 +123,10 @@ export function FinanceOverview({ isComparing }: { isComparing: boolean }) {
 
   const retryPayment = ({ id, payee, amount }: FinanceTransaction) => {
     setTransactions((current) =>
-      current.map(
-        (transaction): FinanceTransaction =>
-          transaction.id === id
-            ? { ...transaction, status: "pending" }
-            : transaction
+      current.map((transaction): FinanceTransaction =>
+        transaction.id === id
+          ? { ...transaction, status: "pending" }
+          : transaction
       )
     )
     // The alert leaves with its button, so focus goes to what it was about.

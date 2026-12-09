@@ -58,9 +58,9 @@ describe("the preview's address", () => {
       getShellPreviewQuery({
         ...DEFAULT_PLAYGROUND_OPTIONS,
         variant: "floating",
-        panel: false,
+        panel: true,
       })
-    ).toBe("?variant=floating&panel=false")
+    ).toBe("?variant=floating&panel=true")
   })
 
   it("reads back what it writes", () => {

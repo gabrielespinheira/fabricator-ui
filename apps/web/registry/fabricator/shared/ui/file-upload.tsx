@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import { cn } from "cn"
-
 // A file picker with a drop zone, built on a real <input type="file"> that
 // stays out of sight: the drop zone and the trigger open it, drops go
 // through the same checks, and its FileList follows the picked files so a

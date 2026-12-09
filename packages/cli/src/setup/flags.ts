@@ -9,6 +9,8 @@ import {
   parseKeyValues,
   projectSetupSchema,
   SPINNER_VALUES,
+  TEMPLATE_RUNNER,
+  TEMPLATE_TOOLING,
   type ProjectSetup,
 } from "@fabricator-ui/setup"
 import type { Command } from "commander"
@@ -152,6 +154,9 @@ export function setupFromInitFlags(flags: SetupFlags): ProjectSetup {
     ...DEFAULT_PROJECT_SETUP,
     ...commonFields(flags),
     project: "existing",
+    // An existing project keeps its own toolchain.
+    tooling: TEMPLATE_TOOLING,
+    runner: TEMPLATE_RUNNER,
     appShell: flags.shell !== undefined && flags.shell !== false,
     sound: flags.sounds === true,
   })
@@ -162,12 +167,12 @@ export function setupFromInitFlags(flags: SetupFlags): ProjectSetup {
 export function hasSetupFlags(flags: SetupFlags) {
   return Boolean(
     flags.distribution === "package" ||
-      flags.look ||
-      flags.shell ||
-      flags.sounds ||
-      flags.all ||
-      flags.agents ||
-      flags.icons ||
-      flags.spinner
+    flags.look ||
+    flags.shell ||
+    flags.sounds ||
+    flags.all ||
+    flags.agents ||
+    flags.icons ||
+    flags.spinner
   )
 }

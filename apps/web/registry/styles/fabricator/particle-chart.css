@@ -1,0 +1,31 @@
+/* MARK: Particle Chart */
+
+  /* The chart fills its container's width; 16rem tall until the page gives
+     it a height, with values over the piles and names under them. */
+  .cn-particle-chart {
+    @apply h-64 w-full;
+  }
+
+  /* The plot takes the chart's height. A pointer over sand can slosh it
+     and press it, so it says so. */
+  .cn-particle-chart-plot {
+    @apply min-h-0 flex-1 data-interactive:[&_[data-slot=chart-inspector]]:cursor-pointer;
+  }
+
+  /* The empty glass: grains one step off the surface, so the sand reads as
+     a share of the whole. Read by the canvas as its colour. */
+  .cn-particle-chart-track {
+    @apply text-foreground/8;
+  }
+
+  /* Values ride the top of each pile, tabular so they hold still as they
+     count; they fade back while another pile is inspected. */
+  .cn-particle-chart-value {
+    @apply text-foreground text-(length:--density-text-12) font-semibold tabular-nums transition-opacity duration-feedback ease-feedback select-none data-dimmed:opacity-40;
+  }
+
+  /* Names under the piles, captions that turn to the text colour while
+     their pile is inspected. */
+  .cn-particle-chart-name {
+    @apply text-muted-foreground text-(length:--density-text-11) transition-colors duration-feedback ease-feedback select-none data-active:text-foreground;
+  }

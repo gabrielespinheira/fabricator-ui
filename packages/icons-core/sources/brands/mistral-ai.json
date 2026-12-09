@@ -1,0 +1,17 @@
+{
+  "title": "Mistral AI",
+  "group": "Product & dev",
+  "tags": [
+    "ai",
+    "model",
+    "developer-tools"
+  ],
+  "aliases": [
+    "mistralai"
+  ],
+  "hex": "#FA520F",
+  "scale": 0.848,
+  "source": "Simple Icons 16.38.1 (https://chat.mistral.ai)",
+  "license": "CC0-1.0",
+  "artSource": "gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0)"
+}

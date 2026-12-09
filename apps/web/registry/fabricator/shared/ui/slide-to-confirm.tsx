@@ -29,7 +29,7 @@ type SlideToConfirmProps = Omit<
   /** Shown once confirmed. */
   confirmedLabel?: React.ReactNode
   /** Runs on confirm; return a promise to show the confirming state. */
-  onConfirm?: () => Promise<unknown> | unknown
+  onConfirm?: () => unknown
 }
 
 type Drag = { pointerId: number; startX: number; travel: number }

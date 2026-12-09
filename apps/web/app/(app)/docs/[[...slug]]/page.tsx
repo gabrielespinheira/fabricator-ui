@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { mdxComponents } from "@/mdx-components"
@@ -7,11 +8,17 @@ import { cn } from "cn"
 import { getDateFromFile, isChangelogEntry } from "@/lib/changelog"
 import { formatChangelogDate } from "@/lib/changelog-order"
 import { getDocsNeighbours } from "@/lib/docs-explorer"
+import { getDocsExplorerPages } from "@/lib/docs-explorer-pages"
+import { getDocsOverview } from "@/lib/docs-overview"
 import { isWideDocsPage } from "@/lib/docs-wide-pages"
 import { replaceComponentsList } from "@/lib/llm"
 import { source } from "@/lib/source"
 import { absoluteUrl } from "@/lib/utils"
 import { DocsCopyPage } from "@/components/fabricator/docs-copy-page"
+import {
+  DocsOverview,
+  DocsOverviewWithSearch,
+} from "@/components/fabricator/docs-overview"
 import { AppShellPageTitle } from "@/styles/base-fabricator/ui/app-shell"
 
 export const revalidate = false
@@ -99,97 +106,107 @@ export default async function Page(props: {
   // On /docs the overview above holds the page title and lead, so the
   // introduction reads as one more section of the page.
   const isOverview = page.url === "/docs"
+  const overview = isOverview && getDocsOverview(getDocsExplorerPages())
 
   return (
-    <div
-      data-slot="docs"
-      data-wide={isWideDocsPage(page.url) || undefined}
-      className="flex items-start"
-    >
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div
-          className={cn(
-            "mx-auto flex w-full min-w-0 flex-1 flex-col gap-8 pb-16 text-foreground",
-            isOverview && "gap-3"
-          )}
-        >
-          <header className="flex flex-col gap-2">
-            {changelogDate && (
-              <time
-                dateTime={changelogDate.toISOString().slice(0, 10)}
-                className="text-[13px] font-medium text-muted-foreground"
-              >
-                {formatChangelogDate(changelogDate)}
-              </time>
+    <>
+      {/* In the page, not the layout: Next scrolls a new page into view, so
+          an overview above it would be skipped when navigating to /docs. */}
+      {overview && (
+        <Suspense fallback={<DocsOverview {...overview} search="" />}>
+          <DocsOverviewWithSearch {...overview} />
+        </Suspense>
+      )}
+      <div
+        data-slot="docs"
+        data-wide={isWideDocsPage(page.url) || undefined}
+        className="flex items-start"
+      >
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div
+            className={cn(
+              "mx-auto flex w-full min-w-0 flex-1 flex-col gap-8 pb-16 text-foreground",
+              isOverview && "gap-3"
             )}
-            <div
-              className={cn(
-                "flex items-start justify-between gap-4",
-                isOverview && "items-center"
-              )}
-            >
-              {isOverview ? (
-                <h2 className="text-base font-semibold tracking-tight">
-                  {doc.title}
-                </h2>
-              ) : (
-                <AppShellPageTitle>{doc.title}</AppShellPageTitle>
+          >
+            <header className="flex flex-col gap-2">
+              {changelogDate && (
+                <time
+                  dateTime={changelogDate.toISOString().slice(0, 10)}
+                  className="text-[13px] font-medium text-muted-foreground"
+                >
+                  {formatChangelogDate(changelogDate)}
+                </time>
               )}
               <div
                 className={cn(
-                  "docs-nav flex shrink-0 items-center gap-1 pt-1",
-                  isOverview && "pt-0"
+                  "flex items-start justify-between gap-4",
+                  isOverview && "items-center"
                 )}
               >
-                <div className="hidden sm:block">
-                  <DocsCopyPage page={raw} url={absoluteUrl(page.url)} />
+                {isOverview ? (
+                  <h2 className="text-base font-semibold tracking-tight">
+                    {doc.title}
+                  </h2>
+                ) : (
+                  <AppShellPageTitle>{doc.title}</AppShellPageTitle>
+                )}
+                <div
+                  className={cn(
+                    "docs-nav flex shrink-0 items-center gap-1 pt-1",
+                    isOverview && "pt-0"
+                  )}
+                >
+                  <div className="hidden sm:block">
+                    <DocsCopyPage page={raw} url={absoluteUrl(page.url)} />
+                  </div>
+                  {neighbours.previous && (
+                    <Link
+                      href={neighbours.previous.url}
+                      className={NAV_ICON_CLASS}
+                    >
+                      <ArrowLeftIcon />
+                      <span className="sr-only">Previous</span>
+                    </Link>
+                  )}
+                  {neighbours.next && (
+                    <Link href={neighbours.next.url} className={NAV_ICON_CLASS}>
+                      <span className="sr-only">Next</span>
+                      <ArrowRightIcon />
+                    </Link>
+                  )}
                 </div>
-                {neighbours.previous && (
-                  <Link
-                    href={neighbours.previous.url}
-                    className={NAV_ICON_CLASS}
-                  >
-                    <ArrowLeftIcon />
-                    <span className="sr-only">Previous</span>
-                  </Link>
-                )}
-                {neighbours.next && (
-                  <Link href={neighbours.next.url} className={NAV_ICON_CLASS}>
-                    <span className="sr-only">Next</span>
-                    <ArrowRightIcon />
-                  </Link>
-                )}
               </div>
+              {doc.description && !isOverview && (
+                <p className="max-w-[85%] text-[14px] text-balance text-muted-foreground">
+                  {doc.description}
+                </p>
+              )}
+            </header>
+            <div className="typeset w-full flex-1 *:data-[slot=alert]:first:mt-0">
+              <MDX components={mdxComponents} />
             </div>
-            {doc.description && !isOverview && (
-              <p className="max-w-[85%] text-[14px] text-balance text-muted-foreground">
-                {doc.description}
-              </p>
-            )}
-          </header>
-          <div className="typeset w-full flex-1 *:data-[slot=alert]:first:mt-0">
-            <MDX components={mdxComponents} />
+            <nav className="hidden items-center gap-2 sm:flex">
+              {neighbours.previous && (
+                <Link href={neighbours.previous.url} className={NAV_LINK_CLASS}>
+                  <ArrowLeftIcon className="size-4" />
+                  {neighbours.previous.title}
+                </Link>
+              )}
+              {neighbours.next && (
+                <Link
+                  href={neighbours.next.url}
+                  className={cn(NAV_LINK_CLASS, "ms-auto")}
+                >
+                  {neighbours.next.title}
+                  <ArrowRightIcon className="size-4" />
+                </Link>
+              )}
+            </nav>
           </div>
-          <nav className="hidden items-center gap-2 sm:flex">
-            {neighbours.previous && (
-              <Link href={neighbours.previous.url} className={NAV_LINK_CLASS}>
-                <ArrowLeftIcon className="size-4" />
-                {neighbours.previous.title}
-              </Link>
-            )}
-            {neighbours.next && (
-              <Link
-                href={neighbours.next.url}
-                className={cn(NAV_LINK_CLASS, "ms-auto")}
-              >
-                {neighbours.next.title}
-                <ArrowRightIcon className="size-4" />
-              </Link>
-            )}
-          </nav>
         </div>
       </div>
-    </div>
+    </>
   )
 }
 

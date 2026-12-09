@@ -17,6 +17,9 @@ import {
 import { MOTION_SPEEDS, toMotionVars } from "@/registry/fabricator/motion"
 import { SQUIRCLE_CORNER_SCALE } from "@/registry/fabricator/radius"
 
+/** The look the compiled styles draw: Rounded, where a project's default is Squircle. */
+const COMPILED_LOOK: FabricatorLook = { ...DEFAULT_LOOK, radius: "rounded" }
+
 const CUSTOM_LOOK: FabricatorLook = {
   surface: { hue: 145, chroma: 0.022 },
   colors: {
@@ -33,6 +36,13 @@ const CUSTOM_LOOK: FabricatorLook = {
 describe("lookToSearchParams", () => {
   it("writes nothing for the default look", () => {
     expect(lookToSearchParams(DEFAULT_LOOK).toString()).toBe("")
+  })
+
+  it("writes Rounded, since Squircle is the default", () => {
+    expect(lookToSearchParams(COMPILED_LOOK).toString()).toBe("shape=rounded")
+    expect(
+      parseLook(new URLSearchParams("")).success && DEFAULT_LOOK.radius
+    ).toBe("squircle")
   })
 
   it("writes only what differs from the defaults", () => {
@@ -104,13 +114,20 @@ describe("parseLook", () => {
 })
 
 describe("lookCssVars", () => {
-  it("adds nothing for the default look", () => {
-    expect(lookCssVars(DEFAULT_LOOK)).toEqual({ light: {}, dark: {} })
+  it("adds nothing for the compiled styles' look", () => {
+    expect(lookCssVars(COMPILED_LOOK)).toEqual({ light: {}, dark: {} })
+  })
+
+  it("starts a project on Squircle", () => {
+    expect(DEFAULT_LOOK.radius).toBe("squircle")
+    expect(lookCssVars(DEFAULT_LOOK).light).toEqual(
+      lookCssVars({ ...COMPILED_LOOK, radius: "squircle" }).light
+    )
   })
 
   it("tints the surfaces and links the theme tokens to them", () => {
     const { light, dark } = lookCssVars({
-      ...DEFAULT_LOOK,
+      ...COMPILED_LOOK,
       surface: { hue: 145, chroma: 0.022 },
     })
     expect(light).toEqual({
@@ -123,7 +140,7 @@ describe("lookCssVars", () => {
 
   it("sets the colour roles and links the theme tokens to them", () => {
     const { light, dark } = lookCssVars({
-      ...DEFAULT_LOOK,
+      ...COMPILED_LOOK,
       colors: { ...ROLE_DEFAULTS, primary: { hue: 260, chroma: 0.2 } },
     })
     expect(light).toMatchObject({
@@ -137,7 +154,7 @@ describe("lookCssVars", () => {
 
   it("sets a status colour without relinking the theme tokens", () => {
     const { light, dark } = lookCssVars({
-      ...DEFAULT_LOOK,
+      ...COMPILED_LOOK,
       colors: { ...ROLE_DEFAULTS, success: { hue: 165, chroma: 0.09 } },
     })
     expect(light).toEqual({ "success-hue": "165", "success-chroma": "0.09" })
@@ -145,7 +162,7 @@ describe("lookCssVars", () => {
   })
 
   it("rounds the corners into pills", () => {
-    expect(lookCssVars({ ...DEFAULT_LOOK, radius: "pill" }).light).toEqual({
+    expect(lookCssVars({ ...COMPILED_LOOK, radius: "pill" }).light).toEqual({
       "radius-control-ratio": "0.5",
       "radius-surface-ratio": "0.5",
       "radius-surface-base": "4px",
@@ -158,20 +175,23 @@ describe("lookCssVars", () => {
   })
 
   it("draws squircles, scaled where the browser supports them", () => {
-    expect(lookCssVars({ ...DEFAULT_LOOK, radius: "squircle" }).light).toEqual({
-      "radius-control-ratio": "0.25",
-      "radius-surface-base": "14px",
-      "radius-panel-base": "20px",
-      "radius-mark-base": "5px",
-      "radius-card-base": "2px",
-      "corner-shape": "superellipse(1.5)",
-      "radius-squircle-scale": String(SQUIRCLE_CORNER_SCALE),
-      radius: "0.625rem",
-    })
+    expect(lookCssVars({ ...COMPILED_LOOK, radius: "squircle" }).light).toEqual(
+      {
+        "radius-control-ratio": "0.25",
+        "radius-surface-base": "14px",
+        "radius-panel-base": "20px",
+        "radius-mark-base": "5px",
+        "radius-card-base": "2px",
+        "corner-shape": "superellipse(1.5)",
+        "radius-squircle-scale": String(SQUIRCLE_CORNER_SCALE),
+        radius: "0.625rem",
+      }
+    )
   })
 
   it("round-trips the squircle shape", () => {
-    const look = { ...DEFAULT_LOOK, radius: "squircle" as const }
+    const look = { ...COMPILED_LOOK, radius: "squircle" as const }
+    expect(lookToSearchParams(look).toString()).toBe("")
     expect(parseLook(lookToSearchParams(look))).toEqual({
       success: true,
       look,
@@ -179,25 +199,25 @@ describe("lookCssVars", () => {
   })
 
   it("sets the density's tokens", () => {
-    expect(lookCssVars({ ...DEFAULT_LOOK, density: "compact" }).light).toEqual(
+    expect(lookCssVars({ ...COMPILED_LOOK, density: "compact" }).light).toEqual(
       toDensityVars(DENSITIES.compact)
     )
   })
 
   it("sets the loader's tokens", () => {
-    expect(lookCssVars({ ...DEFAULT_LOOK, loader: "blueprint" }).light).toEqual(
-      LOADERS.blueprint
-    )
+    expect(
+      lookCssVars({ ...COMPILED_LOOK, loader: "blueprint" }).light
+    ).toEqual(LOADERS.blueprint)
   })
 
   it("sets the motion speed's tokens", () => {
-    expect(lookCssVars({ ...DEFAULT_LOOK, motion: "snappy" }).light).toEqual(
+    expect(lookCssVars({ ...COMPILED_LOOK, motion: "snappy" }).light).toEqual(
       toMotionVars(MOTION_SPEEDS.snappy)
     )
   })
 
   it("stops motion", () => {
-    expect(lookCssVars({ ...DEFAULT_LOOK, motion: "off" }).light).toEqual({
+    expect(lookCssVars({ ...COMPILED_LOOK, motion: "off" }).light).toEqual({
       "motion-scale": "0",
     })
   })

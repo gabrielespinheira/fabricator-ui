@@ -1,5 +1,8 @@
+import * as React from "react"
 import { Example, ExampleWrapper } from "@/examples/native/example"
+import { View } from "react-native"
 
+import { Button } from "@/registry/native/ui/button"
 import {
   Markdown,
   type MarkdownComponents,
@@ -55,6 +58,52 @@ const components: MarkdownComponents = {
   ),
 }
 
+const reply = `The timeout comes from \`tool.call\`, which never sees an abort signal. **Three changes** fix it:
+
+1. Create an \`AbortController\` per task.
+2. Abort it after \`task.timeoutMs\`.
+3. Clear the timer in a \`finally\`.
+
+See the [runner docs](https://example.com) for the retry policy.`
+
+// A few characters at a time, as tokens arrive from a model.
+const CHUNK = 6
+
+function MarkdownStreaming() {
+  const [run, setRun] = React.useState(0)
+  const [length, setLength] = React.useState(0)
+
+  React.useEffect(() => {
+    setLength(0)
+    const timer = setInterval(() => {
+      setLength((value) => {
+        if (value + CHUNK >= reply.length) clearInterval(timer)
+        return Math.min(value + CHUNK, reply.length)
+      })
+    }, 40)
+    return () => clearInterval(timer)
+  }, [run])
+
+  const isDone = length >= reply.length
+
+  return (
+    <View className="min-h-64 gap-4 self-stretch">
+      <Markdown size="sm" streaming={!isDone}>
+        {reply.slice(0, length)}
+      </Markdown>
+      <Button
+        variant="outline"
+        size="sm"
+        className="self-start"
+        disabled={!isDone}
+        onPress={() => setRun((value) => value + 1)}
+      >
+        Stream again
+      </Button>
+    </View>
+  )
+}
+
 function MarkdownExample() {
   return (
     <ExampleWrapper>
@@ -69,6 +118,9 @@ function MarkdownExample() {
       </Example>
       <Example title="Tables, dividers and raw Markdown">
         <Markdown>{table}</Markdown>
+      </Example>
+      <Example title="Streaming">
+        <MarkdownStreaming />
       </Example>
       <Example title="Custom links">
         <Markdown components={components}>{links}</Markdown>

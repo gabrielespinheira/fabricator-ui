@@ -11,11 +11,12 @@
  * still proves that everything else matches ui.shadcn.com.
  *
  * Usage:
- *   bun run rebrand           # rewrite source files, then prettier-format them
+ *   bun run rebrand           # rewrite source files, then format them with Oxfmt
  *   bun run rebrand --check   # list files that still need rebranding (exit 1)
  *
  * Run it after every `sync:upstream` merge.
  */
+import { execFileSync } from "node:child_process"
 import fs from "node:fs/promises"
 import path from "node:path"
 
@@ -171,16 +172,11 @@ async function main() {
   }
 
   if (changed.length) {
-    // Longer strings can change line wrapping; keep files prettier-clean.
-    const prettier = await import("prettier")
-    for (const file of changed) {
-      const options = await prettier.resolveConfig(file)
-      const source = await fs.readFile(file, "utf8")
-      await fs.writeFile(
-        file,
-        await prettier.format(source, { ...options, filepath: file })
-      )
-    }
+    // Longer strings can change line wrapping; keep files format-clean.
+    execFileSync(path.join(ROOT, "node_modules/.bin/vp"), ["fmt", ...changed], {
+      cwd: ROOT,
+      stdio: "inherit",
+    })
   }
   console.log(`✅ Rebranded ${changed.length} files.`)
 }

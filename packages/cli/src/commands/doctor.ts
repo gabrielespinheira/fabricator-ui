@@ -7,6 +7,7 @@ import {
   getPackageDeclaration,
   getPackageOnlyDirectory,
   getPackageStatus,
+  NATIVE_REACT_MINIMUM,
 } from "../setup/package-install"
 import {
   getBaseFromStyle,
@@ -509,7 +510,7 @@ export async function doctor(options: { cwd?: string }): Promise<void> {
     logger.log(`${status.package} ${status.version ?? "could not be resolved"}`)
     logger.log(
       status.reactNative
-        ? `React ${status.react ?? "unresolved"} and React Native ${status.reactNative}${status.hasCompatibleReact ? "" : " must match the supported Expo SDK"}.`
+        ? `React ${status.react ?? "unresolved"} and React Native ${status.reactNative}${status.hasCompatibleReact ? "" : ` needs React ${NATIVE_REACT_MINIMUM.react} and React Native ${NATIVE_REACT_MINIMUM.reactNative} or newer`}.`
         : `React ${status.react ?? "unresolved"} and React DOM ${status.reactDom ?? "unresolved"}${status.hasCompatibleReact ? "" : " require matching React 19 versions"}.`
     )
     logger.log(

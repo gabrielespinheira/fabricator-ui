@@ -5,6 +5,7 @@ import {
   ASSISTANTS,
   BASES,
   DEFAULT_PROJECT_NAME,
+  DEFAULT_PROJECT_SETUP,
   DESKTOP_RUNTIMES,
   FRAMEWORKS,
   hasTauriMobile,
@@ -159,13 +160,16 @@ export async function askForSetup(
   }
 
   if (project === "monorepo" && hasWebApp(apps) && !flags.runner) {
-    next.runner = await promptSelect("Task runner", toChoices(RUNNERS))
+    next.runner = await promptSelect("Task runner", toChoices(RUNNERS), {
+      initial: DEFAULT_PROJECT_SETUP.runner,
+    })
   }
 
   if (project === "monorepo" && !flags.tooling) {
     next.tooling = await promptSelect(
       "Linting and formatting",
-      toChoices(TOOLINGS)
+      toChoices(TOOLINGS),
+      { initial: DEFAULT_PROJECT_SETUP.tooling }
     )
   }
 

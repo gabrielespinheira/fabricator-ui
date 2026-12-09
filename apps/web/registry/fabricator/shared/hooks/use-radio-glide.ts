@@ -49,7 +49,7 @@ function glide(group: HTMLElement, from: HTMLElement, to: HTMLElement) {
 export function useRadioGlide<T extends HTMLElement>(
   checked: string,
   ref?: React.Ref<T>
-) {
+): React.RefCallback<T> {
   const attach = React.useCallback(
     (group: T | null) => {
       if (!group) return

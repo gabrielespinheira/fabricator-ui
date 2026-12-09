@@ -1,0 +1,14 @@
+{
+  "title": "Clerk",
+  "group": "Product & dev",
+  "tags": [
+    "auth",
+    "identity",
+    "single-sign-on"
+  ],
+  "aliases": [],
+  "hex": "#6C47FF",
+  "source": "Simple Icons 16.38.1 (https://clerk.com)",
+  "license": "CC0-1.0",
+  "artSource": "gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0)"
+}

@@ -1,0 +1,139 @@
+/* MARK: Tool Call */
+
+  /* A line in the reply, not a card: no surface. */
+  .cn-tool-call {
+    @apply w-full;
+  }
+
+  .cn-tool-call-header {
+    @apply gap-(--density-4);
+  }
+
+  .cn-tool-call-trigger {
+    @apply min-h-(--density-28) gap-(--density-8);
+  }
+
+  .cn-tool-call-icon {
+    @apply size-(--density-icon-16);
+  }
+
+  .cn-tool-call-icon-text {
+    @apply text-muted-foreground;
+  }
+
+  /* The work in words; struck through once cancelled, so the state reads
+     without the icon. */
+  .cn-tool-call-title {
+    @apply text-(length:--density-text-13) font-medium text-foreground data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:line-through;
+  }
+
+  .cn-tool-call-tool {
+    @apply font-mono text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-tool-call-meta {
+    @apply gap-(--density-6);
+  }
+
+  .cn-tool-call-method-row {
+    @apply gap-(--density-6);
+  }
+
+  /* The HTTP method as a small mono chip on the mark corner. */
+  .cn-tool-call-method {
+    @apply rounded-(--radius-mark) bg-muted px-(--density-4);
+  }
+
+  .cn-tool-call-method-text {
+    @apply font-mono text-(length:--density-text-11) font-medium text-foreground;
+  }
+
+  .cn-tool-call-path {
+    @apply font-mono text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* Status, result and duration at the end, in caption size; a failure
+     colours its text, never the row. */
+  .cn-tool-call-status {
+    @apply gap-(--density-4) ps-(--density-8);
+  }
+
+  .cn-tool-call-status-text {
+    @apply text-(length:--density-text-12) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
+  }
+
+  .cn-tool-call-duration {
+    @apply text-(length:--density-text-12) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
+  }
+
+  .cn-tool-call-action {
+    @apply opacity-80;
+  }
+
+  /* The body lines up under the title: the icon and the gap after it. */
+  .cn-tool-call-body {
+    @apply gap-(--density-8) ps-[calc(var(--density-icon-16)+var(--density-8))] pt-(--density-4) pb-(--density-8);
+  }
+
+  .cn-tool-call-output {
+    @apply gap-(--density-4);
+  }
+
+  /* Output sits in a quiet well rather than a raised panel. */
+  .cn-tool-call-output-code {
+    @apply bg-muted border-0;
+  }
+
+  /* Capped at 168pt; it scrolls inside beyond that. */
+  .cn-tool-call-output-scroll {
+    @apply max-h-42;
+  }
+
+  .cn-tool-call-output-content {
+    @apply py-(--density-10);
+  }
+
+  /* Copy shows at all times on touch, so lines end clear of it rather than
+     running under it. */
+  .cn-tool-call-output-content-copy {
+    @apply pe-(--density-24);
+  }
+
+  /* Caption mono, as the website's output: the reply's text stays the
+     larger voice. */
+  .cn-tool-call-output-text {
+    @apply text-(length:--density-text-12) leading-normal;
+  }
+
+  .cn-tool-call-copy {
+    @apply end-(--density-4) top-(--density-4);
+  }
+
+  .cn-tool-call-show-all {
+    @apply opacity-80;
+  }
+
+  .cn-tool-call-actions {
+    @apply gap-(--density-8);
+  }
+
+  .cn-tool-call-section {
+    @apply gap-(--density-6);
+  }
+
+  .cn-tool-call-section-label {
+    @apply text-(length:--density-text-12) font-medium text-muted-foreground;
+  }
+
+  .cn-tool-call-switch {
+    @apply gap-(--density-4);
+  }
+
+  .cn-tool-call-summary {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* Calls inside a group sit under its title, close together. */
+  .cn-tool-call-group-body {
+    @apply ps-[calc(var(--density-icon-16)+var(--density-8))] pb-(--density-4);
+  }

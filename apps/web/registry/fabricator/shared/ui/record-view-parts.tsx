@@ -5,6 +5,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import {
   type RecordViewMode,
   type RecordViewProps,
@@ -179,6 +180,7 @@ function RecordViewTitle({
         className
       )}
       onKeyDown={(event) => {
+        if (isImeComposing(event.nativeEvent)) return
         if (event.key === "Enter") {
           event.preventDefault()
           event.currentTarget.blur()

@@ -1,0 +1,37 @@
+/* MARK: Signal Map */
+
+  /* The map fills its container's width; its height follows the
+     projection. */
+  .cn-signal-map {
+    @apply w-full;
+  }
+
+  /* The plot fills the map's width; its height follows the projection,
+     set on the element. */
+  .cn-signal-map-plot {
+    @apply w-full;
+  }
+
+  /* Land: dots one step off the surface, read as their fill, quiet enough
+     that the signals are the loudest thing on the map. */
+  .cn-signal-map-land {
+    @apply text-foreground/22;
+  }
+
+  /* The sea, when drawn: fainter than land, just enough to show the
+     projection's outline. */
+  .cn-signal-map-ocean {
+    @apply text-foreground/5;
+  }
+
+  /* Markers are ringed by the card's surface, read as their stroke, so they
+     stay legible on land dots. */
+  .cn-signal-map-marker {
+    @apply text-card;
+  }
+
+  /* Names beside the points when `labels="always"`: small captions in the
+     text colour. */
+  .cn-signal-map-label {
+    @apply text-foreground text-(length:--density-text-11) font-medium;
+  }

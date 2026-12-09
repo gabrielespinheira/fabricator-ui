@@ -17,13 +17,33 @@ export type BotFaceEyeMorph = {
   anchors: (number[] | null)[]
 }
 
+// Contours, curves and their samples are flat [x, y, x, y, …] arrays built to
+// a fixed length, so every read is in range; one that isn't is a bug upstream.
+function readCoordinate(values: readonly number[], index: number) {
+  "worklet"
+  const value = values[index]
+  if (value === undefined)
+    throw new RangeError(`BotFace eye contour has no coordinate ${index}`)
+  return value
+}
+
+function readContour(contours: readonly number[][], index: number) {
+  "worklet"
+  const contour = contours[index]
+  if (contour === undefined)
+    throw new RangeError(`BotFace eye morph has no contour ${index}`)
+  return contour
+}
+
 // Equal perimeter distances make a capsule, hook, arc and cross comparable.
 function sampleContour(curve: number[]) {
   "worklet"
-  const dense = [curve[0], curve[1]]
+  const originX = readCoordinate(curve, 0)
+  const originY = readCoordinate(curve, 1)
+  const dense = [originX, originY]
   const distances = [0]
-  let startX = curve[0]
-  let startY = curve[1]
+  let startX = originX
+  let startY = originY
   let length = 0
   for (let segment = 2; segment < curve.length; segment += 6) {
     for (let step = 1; step <= 8; step++) {
@@ -35,40 +55,46 @@ function sampleContour(curve: number[]) {
       const last = time ** 3
       const x =
         startX * first +
-        curve[segment] * second +
-        curve[segment + 2] * third +
-        curve[segment + 4] * last
+        readCoordinate(curve, segment) * second +
+        readCoordinate(curve, segment + 2) * third +
+        readCoordinate(curve, segment + 4) * last
       const y =
         startY * first +
-        curve[segment + 1] * second +
-        curve[segment + 3] * third +
-        curve[segment + 5] * last
+        readCoordinate(curve, segment + 1) * second +
+        readCoordinate(curve, segment + 3) * third +
+        readCoordinate(curve, segment + 5) * last
       length += Math.hypot(
-        x - dense[dense.length - 2],
-        y - dense[dense.length - 1]
+        x - readCoordinate(dense, dense.length - 2),
+        y - readCoordinate(dense, dense.length - 1)
       )
       dense.push(x, y)
       distances.push(length)
     }
-    startX = curve[segment + 4]
-    startY = curve[segment + 5]
+    startX = readCoordinate(curve, segment + 4)
+    startY = readCoordinate(curve, segment + 5)
   }
   const points: number[] = []
   let cursor = 1
   for (let point = 0; point < POINTS; point++) {
     if (length < 0.000001) {
-      points.push(curve[0], curve[1])
+      points.push(originX, originY)
       continue
     }
     const distance = (point * length) / POINTS
-    while (cursor < distances.length - 1 && distances[cursor] < distance)
+    while (
+      cursor < distances.length - 1 &&
+      readCoordinate(distances, cursor) < distance
+    )
       cursor++
-    const span = distances[cursor] - distances[cursor - 1]
-    const progress = span > 0 ? (distance - distances[cursor - 1]) / span : 0
+    const previous = readCoordinate(distances, cursor - 1)
+    const span = readCoordinate(distances, cursor) - previous
+    const progress = span > 0 ? (distance - previous) / span : 0
     const index = cursor * 2
+    const fromX = readCoordinate(dense, index - 2)
+    const fromY = readCoordinate(dense, index - 1)
     points.push(
-      dense[index - 2] + (dense[index] - dense[index - 2]) * progress,
-      dense[index - 1] + (dense[index + 1] - dense[index - 1]) * progress
+      fromX + (readCoordinate(dense, index) - fromX) * progress,
+      fromY + (readCoordinate(dense, index + 1) - fromY) * progress
     )
   }
   return points
@@ -88,7 +114,8 @@ function getArea(contour: number[]) {
   for (let index = 0; index < contour.length; index += 2) {
     const next = (index + 2) % contour.length
     area +=
-      contour[index] * contour[next + 1] - contour[next] * contour[index + 1]
+      readCoordinate(contour, index) * readCoordinate(contour, next + 1) -
+      readCoordinate(contour, next) * readCoordinate(contour, index + 1)
   }
   return area / 2
 }
@@ -98,24 +125,30 @@ function getCenter(contour: number[]) {
   let x = 0
   let y = 0
   for (let index = 0; index < contour.length; index += 2) {
-    x += contour[index] / POINTS
-    y += contour[index + 1] / POINTS
+    x += readCoordinate(contour, index) / POINTS
+    y += readCoordinate(contour, index + 1) / POINTS
   }
   return [x, y]
 }
 
 function getNearestPoint(contour: number[], center: number[]) {
   "worklet"
+  const centerX = readCoordinate(center, 0)
+  const centerY = readCoordinate(center, 1)
   let nearest = 0
   let distance = Infinity
   for (let index = 0; index < contour.length; index += 2) {
     const next =
-      (contour[index] - center[0]) ** 2 + (contour[index + 1] - center[1]) ** 2
+      (readCoordinate(contour, index) - centerX) ** 2 +
+      (readCoordinate(contour, index + 1) - centerY) ** 2
     if (next >= distance) continue
     nearest = index
     distance = next
   }
-  return [contour[nearest], contour[nearest + 1]]
+  return [
+    readCoordinate(contour, nearest),
+    readCoordinate(contour, nearest + 1),
+  ]
 }
 
 function getContourOrder(source: number[], target: number[]): ContourOrder {
@@ -132,8 +165,11 @@ function getContourOrder(source: number[], target: number[]): ContourOrder {
     for (let point = 0; point < POINTS; point++) {
       const next = ((shift + direction * point + POINTS) % POINTS) * 2
       cost +=
-        (source[point * 2] - target[next]) ** 2 +
-        (source[point * 2 + 1] - target[next + 1]) ** 2
+        (readCoordinate(source, point * 2) - readCoordinate(target, next)) **
+          2 +
+        (readCoordinate(source, point * 2 + 1) -
+          readCoordinate(target, next + 1)) **
+          2
     }
     if (cost >= distance) continue
     best = shift
@@ -177,30 +213,34 @@ export function stepBotFaceEyeMorph(
     current.shouldMatch || current.state !== state || current.style !== style
   const source = current.contours.map((contour) => [...contour])
   const orders = isRetargeted
-    ? target.map((contour, index) => getContourOrder(source[index], contour))
+    ? target.map((contour, index) =>
+        getContourOrder(readContour(source, index), contour)
+      )
     : current.orders
   const anchors = isRetargeted
     ? target.map((contour, index) => {
         if (Math.abs(getArea(contour)) > 0.000001) return null
         return getNearestPoint(
-          target[Math.floor(index / 3) * 3],
-          getCenter(source[index])
+          readContour(target, Math.floor(index / 3) * 3),
+          getCenter(readContour(source, index))
         )
       })
     : current.anchors
   if (isRetargeted) {
     for (let index = 0; index < source.length; index++) {
+      const contour = readContour(source, index)
+      const targetContour = readContour(target, index)
       if (
-        Math.abs(getArea(source[index])) > 0.000001 ||
-        Math.abs(getArea(target[index])) < 0.000001
+        Math.abs(getArea(contour)) > 0.000001 ||
+        Math.abs(getArea(targetContour)) < 0.000001
       )
         continue
       const anchor = getNearestPoint(
-        source[Math.floor(index / 3) * 3],
-        getCenter(target[index])
+        readContour(source, Math.floor(index / 3) * 3),
+        getCenter(targetContour)
       )
-      source[index] = source[index].map(
-        (_, coordinate) => anchor[coordinate % 2]
+      source[index] = contour.map((_, coordinate) =>
+        readCoordinate(anchor, coordinate % 2)
       )
     }
   }
@@ -211,22 +251,27 @@ export function stepBotFaceEyeMorph(
   for (let part = 0; part < source.length; part++) {
     const points: number[] = []
     const speeds: number[] = []
-    for (let coordinate = 0; coordinate < source[part].length; coordinate++) {
+    const sourceContour = readContour(source, part)
+    const targetContour = readContour(target, part)
+    const partVelocity = readContour(current.velocity, part)
+    const order = orders[part]
+    if (order === undefined)
+      throw new RangeError(`BotFace eye morph has no order ${part}`)
+    const anchor = anchors[part]
+    for (let coordinate = 0; coordinate < sourceContour.length; coordinate++) {
       const point = Math.floor(coordinate / 2)
       const next =
-        ((orders[part].shift + orders[part].direction * point + POINTS) %
-          POINTS) *
-          2 +
+        ((order.shift + order.direction * point + POINTS) % POINTS) * 2 +
         (coordinate % 2)
-      const destination = anchors[part]?.[coordinate % 2] ?? target[part][next]
-      const displacement = source[part][coordinate] - destination
-      const momentum =
-        current.velocity[part][coordinate] + frequency * displacement
+      const destination = anchor
+        ? readCoordinate(anchor, coordinate % 2)
+        : readCoordinate(targetContour, next)
+      const speed = readCoordinate(partVelocity, coordinate)
+      const displacement =
+        readCoordinate(sourceContour, coordinate) - destination
+      const momentum = speed + frequency * displacement
       points.push(destination + (displacement + momentum * elapsed) * decay)
-      speeds.push(
-        (current.velocity[part][coordinate] - frequency * momentum * elapsed) *
-          decay
-      )
+      speeds.push((speed - frequency * momentum * elapsed) * decay)
     }
     contours.push(points)
     velocity.push(speeds)
@@ -250,12 +295,14 @@ export function getBotFaceMorphedEyePath(
   let path = ""
   const first = side === "left" ? 0 : 3
   for (let part = first; part < first + 3; part++) {
-    const contour = morph.contours[part]
+    const contour = readContour(morph.contours, part)
     const last = contour.length - 2
-    path += `M${((contour[last] + contour[0]) / 2).toFixed(3)} ${((contour[last + 1] + contour[1]) / 2).toFixed(3)}`
+    path += `M${((readCoordinate(contour, last) + readCoordinate(contour, 0)) / 2).toFixed(3)} ${((readCoordinate(contour, last + 1) + readCoordinate(contour, 1)) / 2).toFixed(3)}`
     for (let index = 0; index < contour.length; index += 2) {
       const next = (index + 2) % contour.length
-      path += `Q${contour[index].toFixed(3)} ${contour[index + 1].toFixed(3)} ${((contour[index] + contour[next]) / 2).toFixed(3)} ${((contour[index + 1] + contour[next + 1]) / 2).toFixed(3)}`
+      const x = readCoordinate(contour, index)
+      const y = readCoordinate(contour, index + 1)
+      path += `Q${x.toFixed(3)} ${y.toFixed(3)} ${((x + readCoordinate(contour, next)) / 2).toFixed(3)} ${((y + readCoordinate(contour, next + 1)) / 2).toFixed(3)}`
     }
     path += "Z"
   }

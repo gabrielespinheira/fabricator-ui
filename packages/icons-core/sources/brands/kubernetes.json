@@ -1,0 +1,16 @@
+{
+  "title": "Kubernetes",
+  "group": "Product & dev",
+  "tags": [
+    "containers",
+    "orchestration",
+    "cloud",
+    "k8s"
+  ],
+  "aliases": [],
+  "hex": "#326CE5",
+  "source": "Simple Icons 16.38.1 (https://github.com/kubernetes/kubernetes/tree/cac53883f4714452f3084a22e4be20d042a9df33/logo)",
+  "license": "CC0-1.0",
+  "guidelines": "https://github.com/cncf/artwork",
+  "artSource": "gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0)"
+}

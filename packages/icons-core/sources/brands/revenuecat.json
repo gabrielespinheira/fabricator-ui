@@ -1,0 +1,18 @@
+{
+  "title": "RevenueCat",
+  "group": "Marketing & commerce",
+  "tags": [
+    "subscriptions",
+    "mobile",
+    "in-app-purchases"
+  ],
+  "aliases": [
+    "revenue-cat"
+  ],
+  "hex": "#F2545B",
+  "scale": 0.877,
+  "source": "Simple Icons 16.38.1 (https://www.revenuecat.com/integrations)",
+  "license": "CC0-1.0",
+  "guidelines": "https://www.revenuecat.com/press-kit",
+  "artSource": "https://www.revenuecat.com/favicon/favicon.svg (The brand's terms)"
+}

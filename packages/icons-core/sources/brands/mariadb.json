@@ -1,0 +1,15 @@
+{
+  "title": "MariaDB",
+  "group": "Product & dev",
+  "tags": [
+    "database",
+    "data",
+    "integration"
+  ],
+  "aliases": [],
+  "hex": "#003545",
+  "source": "Simple Icons 16.38.1 (https://mariadb.com/about-us/logos/)",
+  "license": "CC0-1.0",
+  "guidelines": "https://mariadb.com/about-us/logos/",
+  "artSource": "gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0)"
+}

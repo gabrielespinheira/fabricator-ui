@@ -78,12 +78,13 @@ function diffElements<TElement extends { id: string }>(
     before.map((element, index) => [element.id, index])
   )
   const afterIndex = new Map(after.map((element, index) => [element.id, index]))
+  // Like the index maps, a repeated id keeps its last element.
+  const beforeById = new Map(before.map((element) => [element.id, element]))
+  const afterById = new Map(after.map((element) => [element.id, element]))
   const diffs: CanvasElementDiff<TElement>[] = []
   for (const id of new Set(ids)) {
-    const previous = beforeIndex.has(id)
-      ? before[beforeIndex.get(id) ?? 0]
-      : null
-    const next = afterIndex.has(id) ? after[afterIndex.get(id) ?? 0] : null
+    const previous = beforeById.get(id) ?? null
+    const next = afterById.get(id) ?? null
     if (!isEditDifference(previous, next)) continue
     diffs.push({
       id,

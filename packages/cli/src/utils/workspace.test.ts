@@ -14,6 +14,7 @@ import {
   exportTsxLibs,
   findWorkspaceRoot,
   getUiPackageDir,
+  listPackageFolders,
   listWorkspaceApps,
   removeUnusedScaffoldLucide,
   shareIconDependency,
@@ -94,6 +95,23 @@ describe("workspace helpers", () => {
       ).toEqual([
         { name: "mobile", isNative: true },
         { name: "web", isNative: false },
+      ])
+    })
+  })
+
+  describe("listPackageFolders", () => {
+    it("lists the root, its apps and its packages", () => {
+      mkdirSync(path.join(root, "apps/empty"))
+      expect(listPackageFolders(root)).toEqual([
+        root,
+        path.join(root, "apps/web"),
+        path.join(root, "packages/ui"),
+      ])
+    })
+
+    it("is just the folder outside a workspace", () => {
+      expect(listPackageFolders(path.join(root, "apps/web"))).toEqual([
+        path.join(root, "apps/web"),
       ])
     })
   })

@@ -25,9 +25,10 @@
   }
 
   /* The system's scrollbars give way to the table's own for a mouse or
-     trackpad; touch keeps them. */
+     trackpad; touch keeps them. Scroll padding the size of the sticky head
+     and footer keeps a row that takes focus clear of both (WCAG 2.4.11). */
   .cn-data-table-viewport {
-    @apply contain-content data-empty:min-h-72 pointer-fine:scrollbar-hide;
+    @apply contain-content data-empty:min-h-72 pointer-fine:scrollbar-hide scroll-pt-(--data-table-head-height) scroll-pb-(--data-table-foot-height);
   }
 
   /* Scrollbars: drawn over the rows. The vertical track runs from under

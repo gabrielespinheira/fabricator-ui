@@ -48,6 +48,7 @@ import {
   getPageRange,
   getPageRowRange,
   getRangeSelection,
+  getSortAnnouncement,
   needsFilterValue,
   parseEditText,
   readFilter,
@@ -60,6 +61,7 @@ import {
   type DataTableFilterKind,
   type DataTableOperator,
 } from "@/registry/bases/radix/lib/data-table-model"
+import { isImeComposing } from "@/registry/bases/radix/lib/keyboard-model"
 import {
   BoardDragProvider,
   SortableProvider,
@@ -1438,6 +1440,28 @@ function DataTableColumnItem<TData extends RowData>({
   )
 }
 
+/** Says the new order once a sort settles; headers only carry `aria-sort`. */
+function DataTableSortStatus<TData extends RowData>({
+  table,
+}: {
+  table: DataTableTable<TData>
+}) {
+  const sorting = table.state.sorting
+  const announcement = React.useMemo(
+    () =>
+      getSortAnnouncement(sorting, (id) => {
+        const column = table.getColumn(id)
+        return column ? getColumnLabel(column) : id
+      }),
+    [sorting, table]
+  )
+  return (
+    <span role="status" className="sr-only">
+      {announcement}
+    </span>
+  )
+}
+
 /** A header's sort button, type icon and options. Select and actions columns draw their own. */
 function DataTableColumnHeader<TData extends RowData>({
   header,
@@ -1483,6 +1507,8 @@ function DataTableColumnHeader<TData extends RowData>({
         >
           <DataTableSortIcon type={meta?.type} direction={sorted} />
           <span className="truncate">{label}</span>
+          {/* Says the header sorts; aria-sort only marks the sorted one. */}
+          <span className="sr-only">, sortable</span>
           {multiSort && sortIndex >= 0 && (
             <span className="cn-data-table-sort-index">{sortIndex + 1}</span>
           )}
@@ -1525,13 +1551,11 @@ function DataTableHead<TData extends RowData>({
       data-pinned={column.getIsPinned() || undefined}
       data-kind={column.columnDef.meta?.kind}
       aria-sort={
-        column.getCanSort()
-          ? sorted === "asc"
-            ? "ascending"
-            : sorted === "desc"
-              ? "descending"
-              : "none"
-          : undefined
+        sorted === "asc"
+          ? "ascending"
+          : sorted === "desc"
+            ? "descending"
+            : undefined
       }
       data-pin-column={getPinColumn(column)}
       data-pin-edge={getPinEdge(column)}
@@ -2088,6 +2112,7 @@ function DataTableTextEditor<TData extends RowData>({
           else input.setSelectionRange(input.value.length, input.value.length)
         }}
         onKeyDown={(event) => {
+          if (isImeComposing(event.nativeEvent)) return
           if (event.key === "Enter") {
             event.preventDefault()
             finish(true, event.currentTarget, true)
@@ -2212,6 +2237,14 @@ function DataTableEditorPopover({
   )
 }
 
+function isOptionValue(value: unknown): value is string | number | boolean {
+  return (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  )
+}
+
 /** Statuses and people pick one option; tags toggle several. */
 function DataTableOptionEditor<TData extends RowData>({
   cell,
@@ -2224,9 +2257,9 @@ function DataTableOptionEditor<TData extends RowData>({
   const value = cell.getValue()
   const picked = Array.isArray(value)
     ? value.map(String)
-    : value === null || value === undefined || value === ""
-      ? []
-      : [String(value)]
+    : isOptionValue(value) && value !== ""
+      ? [String(value)]
+      : []
   const options = meta?.options ?? []
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState("")
@@ -3216,6 +3249,7 @@ function DataTableContent<TData extends RowData>({
       )}
       {...props}
     >
+      <DataTableSortStatus table={table} />
       <DataTableColumnDrag table={table} viewportRef={viewportRef}>
         <style>{pinRules}</style>
         <div

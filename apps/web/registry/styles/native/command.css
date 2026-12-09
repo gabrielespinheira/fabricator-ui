@@ -79,10 +79,10 @@
   }
 
   .cn-command-item-indicator {
-    @apply opacity-0 data-[checked=true]:opacity-100;
+    @apply ms-auto opacity-0 data-[checked=true]:opacity-100;
   }
 
   /* Keyboard shortcuts wait for a tablet: a phone has no keyboard to press them on. */
   .cn-command-shortcut {
-    @apply hidden sm:flex text-muted-foreground ml-auto text-(length:--density-text-11) tracking-normal;
+    @apply hidden sm:flex text-muted-foreground ms-auto text-(length:--density-text-11) tracking-normal;
   }

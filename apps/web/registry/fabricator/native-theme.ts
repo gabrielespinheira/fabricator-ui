@@ -42,8 +42,7 @@ export type NativeMode = "light" | "dark"
 // can't drift from it.
 export const APP_SHELL_FRAME_BLACK = { light: 0.04, dark: 0.22 }
 export const APP_SHELL_FRAME_MUTED_BLACK = { light: 0.1, dark: 0 }
-export const APP_SHELL_CARD_SHADOW_DARK =
-  "inset 0 0 0 1px var(--dm-ring-high),0 1px 2px oklch(0 0 0/0.24)"
+export const APP_SHELL_CARD_SHADOW_DARK = "0 1px 2px oklch(0 0 0/0.24)"
 
 // getNativeRadii's camelCase keys as the web's variable names.
 const RADIUS_VAR_NAMES: Record<string, string> = {

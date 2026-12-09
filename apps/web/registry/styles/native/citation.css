@@ -1,0 +1,158 @@
+/* MARK: Citation */
+
+  /* The website's mark: a small numbered pill in the line, tinted grey.
+     It sits inline in the Text, so it takes a fixed height near the body's
+     cap height. Loading marks are faded; a missing source is dimmed. */
+  .cn-citation {
+    @apply mx-0.5 h-4 min-w-4 items-center justify-center rounded-full bg-hover px-1 data-[state=loading]:opacity-60 data-[state=missing]:opacity-55;
+  }
+
+  /* A run of marks, nested in the reply's Text. Between pills, its own
+     text is the muted grey of a mark. */
+  .cn-citation-group {
+    @apply text-muted-foreground;
+  }
+
+  .cn-citation-text {
+    @apply text-[10px] leading-3 font-medium text-foreground/70 tabular-nums;
+  }
+
+  /* MARK: Preview */
+
+  .cn-citation-preview {
+    @apply w-72;
+  }
+
+  .cn-citation-preview-body {
+    @apply items-start gap-(--density-6);
+  }
+
+  .cn-citation-preview-pager {
+    @apply w-full flex-row items-center gap-(--density-2);
+  }
+
+  .cn-citation-preview-count {
+    @apply me-auto text-(length:--density-text-12) text-muted-foreground tabular-nums;
+  }
+
+  .cn-citation-preview-page {
+    @apply shrink-0;
+  }
+
+  .cn-citation-preview-site {
+    @apply min-w-0 flex-row items-center gap-(--density-6);
+  }
+
+  .cn-citation-preview-site-name {
+    @apply shrink text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-citation-preview-title {
+    @apply text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  .cn-citation-preview-snippet {
+    @apply text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  .cn-citation-preview-open {
+    @apply mt-(--density-2);
+  }
+
+  .cn-citation-preview-loading {
+    @apply w-full gap-(--density-8);
+  }
+
+  .cn-citation-preview-skeleton-site {
+    @apply h-3 w-24;
+  }
+
+  .cn-citation-preview-skeleton-title {
+    @apply h-4 w-full;
+  }
+
+  /* MARK: Favicon */
+
+  /* A letter tile unless the app passes a favicon. */
+  .cn-citation-favicon {
+    @apply size-4 shrink-0 rounded-[4px];
+  }
+
+  .cn-citation-favicon-letter {
+    @apply items-center justify-center bg-muted;
+  }
+
+  .cn-citation-favicon-file {
+    @apply size-4 shrink-0;
+  }
+
+  .cn-citation-favicon-text {
+    @apply text-[10px] leading-3 font-semibold text-muted-foreground;
+  }
+
+  /* MARK: Citations */
+
+  .cn-citations {
+    @apply -ms-(--density-8) self-start;
+  }
+
+  .cn-citations-loading {
+    @apply ms-0 flex-row items-center gap-(--density-6);
+  }
+
+  /* Favicons overlap, each ringed in the background colour. */
+  .cn-citations-stack {
+    @apply flex-row items-center;
+  }
+
+  .cn-citations-favicon {
+    @apply -me-1 border-2 border-background;
+  }
+
+  .cn-citations-skeleton {
+    @apply -me-1 size-4 rounded-[4px];
+  }
+
+  .cn-citations-label {
+    @apply ms-(--density-4) text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  /* MARK: List */
+
+  .cn-citation-list-wrap {
+    @apply items-start gap-(--density-2) self-stretch;
+  }
+
+  .cn-citation-list {
+    @apply self-stretch;
+  }
+
+  .cn-citation-list-item {
+    @apply rounded-(--radius-inner);
+  }
+
+  /* On a phone the whole row is the link, 44pt tall for a thumb. */
+  .cn-citation-list-link {
+    @apply min-h-11 flex-row items-center gap-(--density-8) px-(--density-6);
+  }
+
+  .cn-citation-list-index {
+    @apply w-4 text-right text-(length:--density-text-13) text-muted-foreground tabular-nums;
+  }
+
+  .cn-citation-list-title {
+    @apply shrink text-(length:--density-text-13) text-foreground;
+  }
+
+  .cn-citation-list-site {
+    @apply ms-auto shrink-[9999] text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  /* "Show N more" reaches out by its padding to line up with the rows. */
+  .cn-citation-list-more {
+    @apply -ms-(--density-8);
+  }
+
+  .cn-citation-list-more-text {
+    @apply text-muted-foreground;
+  }

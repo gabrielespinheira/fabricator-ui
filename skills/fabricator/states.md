@@ -1,6 +1,6 @@
 # States and flows
 
-The happy path is one of about a dozen things a screen does. Design the rest in the same pass: work through the two lists below for the feature, keep the rows that can happen, and give each an answer. Code for the common ones is in [recipes/states.md](recipes/states.md); skeleton and layout-shift rules are in [rules/loading.md](rules/loading.md).
+The happy path is one of about a dozen things a screen does. Design the rest in the same pass: work through the two lists below for the feature, keep the rows that can happen, and give each an answer. Code for the common ones is in [recipes/states.md](recipes/states.md); skeleton and layout-shift rules are in [rules/loading.md](rules/loading.md), and [shift.md](shift.md) records what still jumps.
 
 ## Every region
 

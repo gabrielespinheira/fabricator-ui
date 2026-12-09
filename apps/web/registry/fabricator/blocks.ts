@@ -454,6 +454,7 @@ export const fabricatorBlocks = [
     categories: ["automation"],
     target: "app/automations/page.tsx",
     registryDependencies: [
+      "keyboard",
       "app-shell",
       "app-nav",
       "workspace-switcher",

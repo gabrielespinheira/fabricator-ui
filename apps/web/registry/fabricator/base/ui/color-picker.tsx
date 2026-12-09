@@ -43,6 +43,7 @@ import {
   useFluidHover,
   useMergedRef,
 } from "@/registry/bases/base/lib/fluid-hover"
+import { isImeComposing } from "@/registry/bases/base/lib/keyboard-model"
 import { Button } from "@/registry/bases/base/ui/button"
 import { ButtonGroup } from "@/registry/bases/base/ui/button-group"
 import {
@@ -550,6 +551,7 @@ function ColorPickerField({
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commitDraft}
         onKeyDown={(event) => {
+          if (isImeComposing(event.nativeEvent)) return
           if (event.key === "Enter") {
             event.preventDefault()
             commitDraft()

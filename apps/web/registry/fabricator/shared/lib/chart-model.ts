@@ -96,8 +96,8 @@ export function getChartPaint(
     if (index >= CHART_SERIES_SLOTS) return { token: "muted-foreground" }
     return { token: `chart-series-${index + 1}` }
   }
-  const variable = VARIABLE_PATTERN.exec(color)
-  if (variable) return { token: variable[1] }
+  const variable = VARIABLE_PATTERN.exec(color)?.[1]
+  if (variable !== undefined) return { token: variable }
   if (TOKEN_PATTERN.test(color) || ROLE_TOKENS.includes(color)) {
     return { token: color }
   }
@@ -138,7 +138,15 @@ export function readChartNumber(datum: ChartDatum, key: string) {
 export function readChartText(datum: ChartDatum, key: string) {
   const value = datum[key]
   if (value instanceof Date) return value.toISOString().slice(0, 10)
-  return value === undefined || value === null ? "" : String(value)
+  if (typeof value === "string") return value
+  if (
+    typeof value === "number" ||
+    typeof value === "bigint" ||
+    typeof value === "boolean"
+  ) {
+    return String(value)
+  }
+  return ""
 }
 
 // --- Formatting ---------------------------------------------------------------
@@ -161,9 +169,10 @@ function trimZeros(text: string) {
 }
 
 function formatPlain(value: number, decimals: number) {
-  const [whole, fraction] = trimZeros(Math.abs(value).toFixed(decimals)).split(
-    "."
-  )
+  // split always returns at least one part.
+  const [whole = "", fraction] = trimZeros(
+    Math.abs(value).toFixed(decimals)
+  ).split(".")
   const sign = value < 0 && Number(whole + (fraction ?? "")) !== 0 ? "-" : ""
   return `${sign}${groupThousands(whole)}${fraction ? `.${fraction}` : ""}`
 }
@@ -171,13 +180,14 @@ function formatPlain(value: number, decimals: number) {
 function formatCompact(value: number) {
   const absolute = Math.abs(value)
   const unitIndex = COMPACT_UNITS.findIndex((unit) => absolute >= unit.size)
-  if (unitIndex === -1) return formatPlain(value, absolute < 10 ? 1 : 0)
   const unit = COMPACT_UNITS[unitIndex]
+  if (!unit) return formatPlain(value, absolute < 10 ? 1 : 0)
   const scaled = absolute / unit.size
   const rounded = Number(scaled.toFixed(scaled < 10 ? 1 : 0))
   // 999,950 rounds to 1000K: write it as the next unit up.
-  if (rounded >= 1000 && unitIndex > 0) {
-    return formatCompact(Math.sign(value) * COMPACT_UNITS[unitIndex - 1].size)
+  const larger = COMPACT_UNITS[unitIndex - 1]
+  if (rounded >= 1000 && larger) {
+    return formatCompact(Math.sign(value) * larger.size)
   }
   const sign = value < 0 ? "-" : ""
   return `${sign}${trimZeros(rounded.toFixed(scaled < 10 ? 1 : 0))}${unit.suffix}`
@@ -245,7 +255,8 @@ export function getValueScale({
     }
   }
   const scale = scaleLinear().domain([low, high]).range(range).nice(tickCount)
-  const [start, end] = scale.domain()
+  // A linear scale's domain has the two ends it was given, niced.
+  const [start = low, end = high] = scale.domain()
   return {
     domain: [start, end],
     ticks: scale.ticks(tickCount),
@@ -260,10 +271,14 @@ export function getNearestIndex(positions: readonly number[], value: number) {
   let high = positions.length - 1
   while (high - low > 1) {
     const middle = (low + high) >> 1
-    if (positions[middle] < value) low = middle
+    const position = positions[middle]
+    if (position !== undefined && position < value) low = middle
     else high = middle
   }
-  return Math.abs(positions[low] - value) <= Math.abs(positions[high] - value)
+  const lowPosition = positions[low]
+  const highPosition = positions[high]
+  if (lowPosition === undefined || highPosition === undefined) return -1
+  return Math.abs(lowPosition - value) <= Math.abs(highPosition - value)
     ? low
     : high
 }
@@ -395,13 +410,21 @@ export function getScaledDuration(duration: string, scale: string) {
 
 /** The four numbers of a CSS `cubic-bezier()`, or null for anything else. */
 export function parseCubicBezier(css: string): CubicBezier | null {
-  const match = /cubic-bezier\(([^)]+)\)/.exec(css)
-  if (!match) return null
-  const values = match[1].split(",").map((part) => Number(part.trim()))
-  if (values.length !== 4 || values.some((value) => !Number.isFinite(value))) {
+  const body = /cubic-bezier\(([^)]+)\)/.exec(css)?.[1]
+  if (body === undefined) return null
+  const values = body.split(",").map((part) => Number(part.trim()))
+  const [x1, y1, x2, y2] = values
+  if (
+    values.length !== 4 ||
+    x1 === undefined ||
+    y1 === undefined ||
+    x2 === undefined ||
+    y2 === undefined ||
+    values.some((value) => !Number.isFinite(value))
+  ) {
     return null
   }
-  return [values[0], values[1], values[2], values[3]]
+  return [x1, y1, x2, y2]
 }
 
 /**
@@ -520,7 +543,8 @@ function addNewKeys(order: readonly string[], next: readonly string[]) {
   const grown = [...order]
   next.forEach((key, position) => {
     if (known.has(key)) return
-    const before = position === 0 ? -1 : grown.indexOf(next[position - 1])
+    const previous = next[position - 1]
+    const before = previous === undefined ? -1 : grown.indexOf(previous)
     grown.splice(before + 1, 0, key)
     known.add(key)
   })

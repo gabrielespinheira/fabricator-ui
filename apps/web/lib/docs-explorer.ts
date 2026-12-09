@@ -21,7 +21,7 @@ export type ExplorerPage = {
 }
 
 const CHANGELOG_URL = "/docs/changelog"
-const APP_SHELL_REFERENCE_PATH = "/docs/app-shell/"
+export const APP_SHELL_REFERENCE_PATH = "/docs/app-shell/"
 export const ADVANCED_REFERENCE_PATH = "/docs/advanced/"
 const APP_SHELL_REFERENCES = [
   "main",
@@ -73,11 +73,40 @@ const GUIDE_SECTIONS: {
       "/docs/mcp",
       "/docs/agent",
       "/docs/skill",
+      "/docs/html",
       "/docs/utils/",
     ],
   },
   { label: "Changelog", prefixes: [CHANGELOG_URL] },
 ]
+
+/**
+ * The reference pages each component's sidebar row nests: App Shell's parts in
+ * the order a shell is built, and Advanced references by title. The React
+ * Native demo's sidebar lists the same.
+ */
+export function getComponentReferences<Page extends ExplorerPage>(
+  pages: Page[]
+): Map<string, Page[]> {
+  const references = new Map<string, Page[]>()
+  for (const page of pages) {
+    if (!page.url.startsWith(ADVANCED_REFERENCE_PATH)) continue
+    const slug = page.url.slice(ADVANCED_REFERENCE_PATH.length).split("/")[0]
+    references.set(slug, [...(references.get(slug) ?? []), page])
+  }
+  for (const list of references.values()) {
+    list.sort((a, b) => a.title.localeCompare(b.title))
+  }
+  const byUrl = new Map(pages.map((page) => [page.url, page]))
+  references.set(
+    "app-shell",
+    APP_SHELL_REFERENCES.flatMap((slug) => {
+      const page = byUrl.get(APP_SHELL_REFERENCE_PATH + slug)
+      return page ? [page] : []
+    })
+  )
+  return references
+}
 
 /** The docs sidebar and pagination share the same section and page order. */
 export function getDocsExplorerGroups(
@@ -87,23 +116,11 @@ export function getDocsExplorerGroups(
   const componentPath = `/docs/components/${base}/`
   const byUrl = new Map(pages.map((page) => [page.url, page]))
   const components = pages.filter((page) => page.url.startsWith(componentPath))
-  const referencesByComponent = new Map<string, NavItem<undefined>[]>()
-  for (const page of pages) {
-    if (!page.url.startsWith(ADVANCED_REFERENCE_PATH)) continue
-    const slug = page.url.slice(ADVANCED_REFERENCE_PATH.length).split("/")[0]
-    const references = referencesByComponent.get(slug) ?? []
-    references.push(getPageItem(page))
-    referencesByComponent.set(slug, references)
-  }
-  for (const references of referencesByComponent.values()) {
-    references.sort((a, b) => a.label.localeCompare(b.label))
-  }
-  referencesByComponent.set(
-    "app-shell",
-    APP_SHELL_REFERENCES.flatMap((slug) => {
-      const page = byUrl.get(APP_SHELL_REFERENCE_PATH + slug)
-      return page ? [getPageItem(page)] : []
-    })
+  const referencesByComponent = new Map(
+    [...getComponentReferences(pages)].map(([slug, references]) => [
+      slug,
+      references.map(getPageItem),
+    ])
   )
   const [overview, componentSection] = getExplorerNavGroups(
     components.map((page) => {

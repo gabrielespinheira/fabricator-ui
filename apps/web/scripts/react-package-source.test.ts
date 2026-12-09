@@ -28,6 +28,21 @@ export const Dialog = ({ className }) => <Button data-slot="dialog" className={c
     expect(dependencies).toEqual(["class-variance-authority"])
   })
 
+  it("prefixes String.raw classes and keeps them a template literal", () => {
+    const { content, candidates } = transformPackageSource(
+      "ui/calendar.tsx",
+      'const classes = cn(String.raw`rtl:**:[.rdp-button_next>svg]:rotate-180`, "p-2")',
+      new Set(["ui/calendar.tsx"])
+    )
+    expect(content).toBe(
+      'const classes = cn(String.raw`fab:rtl:**:[.rdp-button_next>svg]:rotate-180`, "fab:p-2")'
+    )
+    expect(candidates).toEqual([
+      "fab:rtl:**:[.rdp-button_next>svg]:rotate-180",
+      "fab:p-2",
+    ])
+  })
+
   it("fails on aliases outside the installed component closure", () => {
     expect(() =>
       transformPackageSource(

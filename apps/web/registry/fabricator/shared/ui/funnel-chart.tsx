@@ -154,7 +154,10 @@ function FunnelChart<TDatum extends ChartDatum>({
 
   const inspect = (next: number | null) => {
     setActive(next)
-    onActiveChange?.(next === null ? null : { index: next, datum: data[next] })
+    const datum = next === null ? undefined : data[next]
+    onActiveChange?.(
+      next === null || datum === undefined ? null : { index: next, datum }
+    )
   }
 
   const isVertical = orientation === "vertical"
@@ -221,7 +224,9 @@ function FunnelChart<TDatum extends ChartDatum>({
               />
             ))}
             {drawnStages.map((stage, position) => {
-              const { name, pill, conversion } = labels[position]
+              const stageLabels = labels[position]
+              if (!stageLabels) return null
+              const { name, pill, conversion } = stageLabels
               const amount = getStaggeredProgress(
                 reveal,
                 stage.index,

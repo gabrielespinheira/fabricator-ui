@@ -1,0 +1,16 @@
+{
+  "title": "Drizzle ORM",
+  "group": "Product & dev",
+  "tags": [
+    "orm",
+    "database",
+    "typescript",
+    "sql"
+  ],
+  "aliases": [
+    "drizzle-orm"
+  ],
+  "hex": "#C5F74F",
+  "source": "Simple Icons 16.38.1 (https://orm.drizzle.team)",
+  "license": "CC0-1.0"
+}

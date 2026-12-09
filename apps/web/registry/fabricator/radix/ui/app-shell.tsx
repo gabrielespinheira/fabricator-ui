@@ -13,6 +13,7 @@ import * as React from "react"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
 
+import { usePointerFocus } from "@/registry/bases/radix/hooks/use-pointer-focus"
 import {
   foldBreadcrumbs,
   formatShortcut,
@@ -1501,6 +1502,7 @@ function AppShellContent({
   const { contentId } = useAppShell()
   const { isScrolled, setIsScrolled, setScrollRoot, setContentTarget } =
     useAppShellScroll()
+  usePointerFocus()
   const targetId = id ?? contentId
   React.useLayoutEffect(() => {
     setContentTarget(targetId)

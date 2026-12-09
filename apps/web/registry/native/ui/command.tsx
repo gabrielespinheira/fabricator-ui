@@ -25,7 +25,7 @@ import {
   FluidHoverScrollList,
   useFluidRow,
 } from "@/registry/native/lib/fluid-hover"
-import { useIconStroke } from "@/registry/native/lib/icon-stroke"
+import { useIconStroke, useMarkIcon } from "@/registry/native/lib/icon-stroke"
 import {
   Dialog,
   DialogContent,
@@ -61,7 +61,11 @@ function useCommandSelector<TValue>(
   store: CommandStore,
   selector: (snapshot: CommandSnapshot) => TValue
 ) {
-  return React.useSyncExternalStore(store.subscribe, () =>
+  const subscribe = React.useCallback(
+    (listener: () => void) => store.subscribe(listener),
+    [store]
+  )
+  return React.useSyncExternalStore(subscribe, () =>
     selector(store.getSnapshot())
   )
 }
@@ -358,8 +362,12 @@ function CommandItem({
       }),
     [groupId, id, itemKeywords, itemValue, store]
   )
+  const subscribe = React.useCallback(
+    (listener: () => void) => store.subscribe(listener),
+    [store]
+  )
   const isVisible = React.useSyncExternalStore(
-    store.subscribe,
+    subscribe,
     () => forceMount || store.isItemVisible(id)
   )
   if (!isVisible) return null
@@ -393,6 +401,7 @@ function CommandItemRow({
     },
   })
   const isChecked = checked === true || checked === "true"
+  const markIcon = useMarkIcon()
   const hasShortcut = React.Children.toArray(children).some(
     (child) => React.isValidElement(child) && child.type === CommandShortcut
   )
@@ -435,9 +444,9 @@ function CommandItemRow({
           {!hasShortcut && (
             <View
               data-checked={isChecked}
-              className="cn-command-item-indicator ml-auto"
+              className="cn-command-item-indicator"
             >
-              <CheckIcon aria-hidden />
+              <CheckIcon {...markIcon} aria-hidden />
             </View>
           )}
         </IconProvider>

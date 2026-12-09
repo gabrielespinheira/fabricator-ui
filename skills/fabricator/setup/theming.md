@@ -87,7 +87,7 @@ Check 4.5:1 for text and 3:1 for controls in both themes. `warning`, `success` a
 
 ## Radius, motion and density
 
-- **Radius:** the look's shape: Rounded (default), Squircle (`add radius-squircle`, continuous corners where supported, round elsewhere) or Pill (`add radius-pill`). Components take corners from roles, never `rounded-lg`: `rounded-(--radius-control)` for controls, `rounded-(--radius-surface)` for containers, `rounded-(--radius-panel)` for large frames, `rounded-(--radius-mark)` for small parts. A layer inside another is the outer corner minus the gap: `rounded-(--radius-nested)` for a row in a `p-1` popup. shadcn's `--radius` still drives `rounded-lg` in your own markup.
+- **Radius:** the look's shape: Squircle (the default `create` and `init` install, or `add radius-squircle`; continuous corners where supported, round elsewhere), Rounded (`--look shape=rounded`, and what components draw with no look) or Pill (`add radius-pill`). Components take corners from roles, never `rounded-lg`: `rounded-(--radius-control)` for controls, `rounded-(--radius-surface)` for containers, `rounded-(--radius-panel)` for large frames, `rounded-(--radius-mark)` for small parts. A layer inside another is the outer corner minus the gap: `rounded-(--radius-nested)` for a row in a `p-1` popup. shadcn's `--radius` still drives `rounded-lg` in your own markup.
 - **Motion:** `data-motion="smooth|snappy|instant|off"` on `<html>`, or any element for its subtree; portalled popups follow `<html>`. Retune one role with `:root { --motion-popup: 200ms; }`; `--motion-scale` multiplies all.
 - **Density:** `<html data-density="spacious">` or `DensityProvider` around a region. `density-*` utilities take breakpoints.
 

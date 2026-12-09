@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/demo-tauri",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "description": "The Tauri demos: the React demo bundled for iOS and Android, and the website's /desktop route in a desktop window.",
   "license": "MIT",
@@ -19,7 +19,7 @@
     "tauri": "tauri",
     "typecheck": "tsc --noEmit",
     "check:assets": "bun ./scripts/check-assets.ts",
-    "format:check": "prettier --check src scripts package.json tsconfig.json vite.config.ts index.html postcss.config.mjs README.md verification.md src-tauri/tauri.conf.json src-tauri/capabilities desktop/src-tauri/tauri.conf.json desktop/src-tauri/capabilities"
+    "format:check": "vp fmt --check src scripts package.json tsconfig.json vite.config.ts index.html postcss.config.mjs README.md verification.md src-tauri/tauri.conf.json src-tauri/capabilities desktop/src-tauri/tauri.conf.json desktop/src-tauri/capabilities"
   },
   "dependencies": {
     "@fabricator-ui/icons": "workspace:*",
@@ -29,12 +29,12 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
-    "@tauri-apps/cli": "2.12.6",
+    "@tauri-apps/cli": "2.13.0",
     "@types/node": "22.20.7",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "tailwindcss": "4.3.5",
-    "typescript": "6.0.3",
-    "vite": "8.4.0"
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
   }
 }

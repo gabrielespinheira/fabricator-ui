@@ -1,6 +1,6 @@
-// The example's navigation: the desktop example's component explorer
-// (lib/component-explorer), with the library's icons. The app adds what only it
-// has: its native Icons screen.
+// The example's navigation: the docs sidebar's components (lib/component-explorer)
+// with the same groups and reference pages, and the library's icons. The app
+// adds what only it has: its native Icons screen.
 import {
   AppWindowIcon,
   BoxesIcon,
@@ -22,6 +22,7 @@ import {
   getExplorerComponents,
   getExplorerDemoNames,
 } from "./components/component-model"
+import { getExplorerReferences } from "./components/reference-model"
 import { getMobilePages } from "./nav-model"
 
 export const WORKSPACES = [
@@ -49,6 +50,9 @@ const EXPLORER_ICONS = {
   },
 }
 
+// App Shell's parts and the Advanced references, nested as the docs sidebar does.
+const REFERENCES = getExplorerReferences<AppNavIcon>()
+
 const APP_PAGES = getMobilePages<AppNavIcon>({
   components: BoxesIcon,
   icons: SparklesIcon,
@@ -62,6 +66,7 @@ export function getNavGroups({
   return getExplorerNavGroups<AppNavIcon>(EXPLORER_COMPONENTS, EXPLORER_ICONS, {
     reorderable,
     pages: APP_PAGES,
+    referencesByComponent: REFERENCES,
   })
 }
 

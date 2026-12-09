@@ -1,9 +1,5 @@
-// "New" and "Updated" badges in the docs sidebar, read from the changelog:
-// each page lists the components (by slug) and other docs pages (by path) it
-// adds or changes in its `new` and `updated` frontmatter. The two newest
-// versions count, with unreleased changes as the next version: a badge stays
-// for the version that ships it and the next one. Pure, safe for client
-// components.
+// Changelog badges stay for the version that ships them and the next one.
+// Unreleased changes count as the next version.
 
 import { sortNewestFirst } from "./changelog-order"
 
@@ -20,11 +16,24 @@ export type ChangelogRelease = {
   date?: string
   new: string[]
   updated: string[]
+  newIcons?: string[]
+}
+
+function getRecentReleases(releases: ChangelogRelease[]) {
+  return sortNewestFirst(releases).slice(0, RECENT_VERSION_COUNT)
+}
+
+export function getNewIconKeys(releases: ChangelogRelease[]) {
+  return [
+    ...new Set(
+      getRecentReleases(releases).flatMap(({ newIcons }) => newIcons ?? [])
+    ),
+  ]
 }
 
 /** Slug or docs path → its badge. New wins over Updated. */
 export function getReleaseBadges(releases: ChangelogRelease[]) {
-  const recent = sortNewestFirst(releases).slice(0, RECENT_VERSION_COUNT)
+  const recent = getRecentReleases(releases)
   const badges = new Map<string, ReleaseBadge>()
   for (const entry of recent.flatMap((release) => release.updated)) {
     badges.set(entry, "updated")

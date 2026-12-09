@@ -4,6 +4,7 @@ import {
   COMPONENTS_HREF,
   getComponentSections,
   getExplorerComponents,
+  getExplorerDemoNames,
   getPathFromUrl,
 } from "./component-model"
 
@@ -12,6 +13,14 @@ describe("the Components directory", () => {
     expect(getExplorerComponents(["bot-face"])).toEqual([
       { slug: "bot-face", title: "BotFace", group: "Chat" },
     ])
+  })
+  it("badges the components the changelog marks new or updated", () => {
+    const releases = new Set(
+      getExplorerComponents(getExplorerDemoNames()).map(
+        (component) => component.release
+      )
+    )
+    expect(releases).toEqual(new Set([undefined, "new", "updated"]))
   })
   it("groups every component in docs order and sorts each group by title", () => {
     const components = getExplorerComponents([

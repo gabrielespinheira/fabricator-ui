@@ -1,6 +1,6 @@
 ---
 version: alpha # the DESIGN.md format's version
-fabricatorVersion: 0.10.0 # the Fabricator UI release
+fabricatorVersion: 0.11.0 # the Fabricator UI release
 name: Fabricator UI
 description: >-
   Calm, precise interfaces for SaaS apps, dashboards and websites: neutral
@@ -55,7 +55,8 @@ Pick the mode for the product, then for each region that differs (a marketing pa
 5. **One grid, one edge.** Every region, card and row starts on a shared edge, and every gap is a step of the spacing scale. Alignment is most of what makes a screen look expensive.
 6. **The region decides the size.** Density is set on a region and everything inside follows it.
 7. **Every view has all its states.** Loading, empty, error, partial and disabled are designed with the happy path.
-8. **The keyboard is a first-class pointer.** Every action is reachable from it, focus is always visible, and frequent actions have shortcuts the interface shows.
+8. **Nothing moves by itself.** The layout is settled before fonts, images and data arrive, and holds still under the pointer. What moves is what the person just pressed open.
+9. **The keyboard is a first-class pointer.** Every action is reachable from it, focus is always visible, and frequent actions have shortcuts the interface shows.
 
 ### Designing a screen
 
@@ -69,7 +70,7 @@ Work through these in order. Each step is done when its last sentence is true.
 6. **Choose the components** from [Wrappers by scenario](#wrappers-by-scenario), [Choosing a control](#choosing-a-control) and [Choosing a component](#choosing-a-component). Done when nothing is hand-built that a component covers, and no text field asks for something a control could offer.
 7. **Design every state** in the same pass (see [States](#states)). Done when each region answers loading, empty, error, partial, disabled and long or missing values.
 8. **Write the words** (see [Content](#content)) with real data: real names, real magnitudes, a negative change, an empty list. Done when every button is a verb and every error says how to fix it.
-9. **Review** the running screen against [the checklist](#review-checklist): light and dark, phone and wide desktop, keyboard only.
+9. **Review** the running screen against [the checklist](#review-checklist): light and dark, phone and wide desktop, keyboard only, and loading on a slow connection (see [Check it](#check-it)).
 
 ### Hierarchy
 
@@ -137,6 +138,7 @@ Series take the chart palette (blue, orange, aqua, amber, magenta, green, violet
 - **A comparison is grey:** a previous period or a target is a dashed series in the muted grey.
 - **A brand colour is a series' choice** (`color: "primary"`), never a change to the palette. Only `StatusBar` and candlesticks use status colours.
 - **Text stays in the text colours,** beside a coloured key.
+- **One showpiece per screen.** Particle Chart and Signal Map keep moving after they draw in, so they lead an overview or a hero; a dashboard row of figures takes the plain charts.
 
 ## Typography
 
@@ -176,7 +178,7 @@ Density sizes every component at once. It is the main way a Fabricator product c
 | For                              | Dense dashboards, tables | Apps    | Websites, touch-first screens |
 | Controls, menu rows, table heads | 28px                     | 36px    | 44px                          |
 | Body text                        | 12px                     | 13px    | 15px                          |
-| Icons                            | 14px                     | 16px    | 18px                          |
+| Icons                            | 16px                     | 16px    | 18px                          |
 | A card's inset                   | 12px                     | 16px    | 20px                          |
 
 Set it on the widest region it is true for. A single control changes size (`size="sm"` or `"lg"`) only to differ from its neighbours. If a region feels too big, it is in the wrong density.
@@ -543,10 +545,12 @@ Every animation has a role and comes with the components (see [Built into Fabric
 ## Iconography
 
 - **One icon library per product, one icon per meaning.** The default is Fabricator Icons, a line set at the text's weight whose strokes thicken on hover with their row or button. Never emoji, never two libraries on one screen.
+- **A meaning the set lacks gets an icon of the product's own,** drawn to the set's grid, weight and corners and built with its `createIcon`, so it takes the same props and sizes. Its rules live in `ICONS.md` at the project's root.
 - **Components size their icons** and colour them with their label; beside a label an icon rests in grey.
 - **An icon supports a label.** Icon-only buttons are for actions everyone knows (close, search, more, add, refresh) and toolbars.
 - **A button without a clear label names itself in a `Tooltip`:** every icon-only button, and any button whose visible text doesn't say the action (a count, an avatar, a lone value). The tooltip says the button's accessible name, one to three words in sentence case with no period ("Refresh", "Copy link", "Close panel"), then the shortcut in `Kbd` when the action has one: "Search ⌘K". Components with a `tooltip` or `shortcut` prop (sidebar rows, header actions) draw it themselves.
 - **Before a label an icon names the action; after it, it shows direction:** an arrow for going somewhere, a chevron for a menu or a row that opens.
+- **Size follows the icon's job.** An icon that names an action or a thing (a button's leading icon, a menu item, a row's file or tool icon) takes the full 16px step. An auxiliary icon draws a step smaller: a trailing chevron or arrow, a reply's actions, a row's remove or close, open in new tab, a pager. In a caption-size header or row (a disclosure chevron, a chip's remove) it goes one more step down, to 12px. Auxiliary icons at full size outweigh the label they serve and make a quiet row look loud.
 - **Menu items lead with an icon** (see [Menus and commands](#menus-and-commands)); in a list, every row has an icon or none does, so the labels share one edge.
 - Company logos come from the brand set and file types from the file set.
 
@@ -563,7 +567,7 @@ The library covers most of what a product needs, so a screen is mostly a matter 
 
 ### Choosing a component
 
-- **Actions:** `Button`, `ButtonGroup`, `Toggle`; `DropdownMenu`, `ContextMenu`; `Command` in a `CommandDialog`; `HoldButton` for one action worth a second thought without a dialog, `SlideToConfirm` for a commit on a touch screen.
+- **Actions:** `Button`, `ButtonGroup`, `Toggle`; `Toolbar` for the commands on what's in view (formatting over a document, zoom over a canvas, find, a selection's actions), raised over content, `ghost` in a card or header, `inverted` for a selection bar; `DropdownMenu`, `ContextMenu`; `Command` in a `CommandDialog`; `HoldButton` for one action worth a second thought without a dialog, `SlideToConfirm` for a commit on a touch screen.
 - **Overlays:** `Dialog`, `AlertDialog`, `Sheet`, `Drawer` on phones, `Popover`, `HoverCard`, `Tooltip`.
 - **Frame:** `AppShell`, `AppNav`, `Sidebar`, `TabStrip`, `WorkspaceSwitcher`, `UserMenu`, `NavigationMenu` on websites, `Breadcrumb`, `Pagination`, `PreviewRail`, `Stepper` for a flow done in steps, `BottomNav` for a phone web app outside the App Shell.
 - **Records:** `Card`, `ItemGroup`, `Table`, `DataTable`, `EventCalendar`, `FileTree`, `Folder`, `Badge`, `Avatar`, `AvatarGroup`, `Kbd`, `SyntaxHighlight`.
@@ -583,7 +587,7 @@ The library covers most of what a product needs, so a screen is mostly a matter 
 ### Overlays
 
 - **Dialog** for a focused task, its actions in the footer. **AlertDialog** only for what can't be undone ("Delete Acme Inc.?", the consequence, "Delete"); everything else acts at once with Undo in a toast.
-- **Sheet** beside the list from the end edge, **Drawer** on touch screens, **Popover** for small interactive content, **HoverCard** for previews, **Tooltip** for an icon button's name and shortcut ([Iconography](#iconography)).
+- **Sheet** beside the list from the end edge, **Drawer** on touch screens, **Popover** for small interactive content, **HoverCard** for previews, **Tooltip** for an icon button's name and shortcut ([Iconography](#iconography)). Tooltips never open on touch, so help someone needs goes in a toggletip: a `Popover` behind an info button.
 - **Two modal layers at most. Escape closes, and focus returns to what opened it.**
 
 ### Menus and commands
@@ -611,6 +615,9 @@ The library covers most of what a product needs, so a screen is mostly a matter 
 
 - **The transcript** is a `MessageScroller`: the person's messages in bubbles at the end edge, the assistant's replies as plain formatted text, files as `Attachment`s, day markers as `Marker`s.
 - **The composer is a `ChatInput`** docked under the transcript, with the `ModelPicker` and send at its end. Clarifying questions are a `Questionnaire` in its place; an assistant's identity is a `BotFace`.
+- **A reply streams as `Markdown` with `streaming`**, and its `MessageActions` (copy, retry, rating, "2 / 2") appear once it's done: always on the last reply, on hover or focus above it.
+- **An agent's work sits in the reply as a line** until it needs an answer: `ToolCall` for what it ran, `FileDiff` and `TestResults` for what it changed and checked, a lifted `TodoList` for its plan, and a `ToolApproval` in the composer's place when it needs a yes.
+- **Sources are `Citation` marks**: small grey numbered pills in the line, never blue link text, with the numbered list behind a "4 sources" button under the reply.
 
 ### Cursors
 
@@ -756,6 +763,7 @@ The layout is settled before the data arrives. Everything whose size is already 
 | New data for what is on screen (period, filter) | The current content, dimmed (a chart's `loading`, `DataTable`'s bar)     |
 | The result of an action (save, send, invite)    | The result at once when it can be undone; else a `Spinner` in the button |
 | Work of known length (import, upload, export)   | `Progress` with words: "Importing 240 of 1,200 rows"                     |
+| Work whose length a value will soon give        | Indeterminate `Progress` (no value) until it does; else a `Spinner`      |
 | Text being written (an assistant, a summary)    | Shimmering status text, then the text streaming in                       |
 | An image, a map, a video                        | Its `AspectRatio` box on the muted fill until it loads                   |
 | Under about 300ms                               | Nothing                                                                  |
@@ -773,7 +781,7 @@ A skeleton fills a box whose size is settled before the data arrives (a card, a 
 - **No mosaics.** Never compose a skeleton from text bars, avatar circles and badge pills: text, names and badges take their size from the content, so the page shifts when the real text wraps or a name is longer.
 - **Quiet.** The skeleton is the hover wash with a slow pulse, at home on any surface in both themes. No gradients, colours, borders or spinners inside it, and never a skeleton of a skeleton.
 - **Only what waits:** no skeleton for headers, navigation, buttons, empty states or content already on screen.
-- **Announce once.** The waiting region is marked busy with one name ("Loading revenue"); the blocks themselves are hidden from assistive technology.
+- **Announce once.** The waiting region takes `aria-busy="true"` and `inert`, with one status inside that names the wait ("Loading revenue"); `Skeleton` hides itself from assistive technology. Both go when the content lands.
 
 ### Timing
 
@@ -787,15 +795,25 @@ A skeleton fills a box whose size is settled before the data arrives (a card, a 
 
 - **Media:** every image, map and embed sits in an `AspectRatio` or declares its size. An `Avatar` shows its initials at once and swaps to the photo in the same circle.
 - **Charts and tables** have a set height, so their first draw fills a box that is already there. A chart given `loading` keeps its place and never flashes "No data".
-- **Numbers** use tabular figures, so a value that ticks or refreshes keeps its width.
-- **Pending buttons** keep their width: the spinner takes the icon's place, and the button is sized for its longer label.
-- **Fonts** load through the framework's font loader, so text doesn't reflow when the typeface arrives.
+- **Fonts** load through the framework's font loader, which fits the fallback face to the font's metrics, so text doesn't reflow when the typeface arrives.
+- **The frame is decided before it draws.** Theme, sidebar state, the signed-in person, their permissions and plan come with the first render (a cookie, the page's first data, CSS media and container queries), never from an effect after it.
+- **The scrollbar keeps its room:** what scrolls sets `scrollbar-gutter: stable`, so a page growing past one screen or a dialog opening never slides it sideways.
+
+### Nothing moves under the pointer
+
+- **Controls stay where they were aimed.** No button appears, disappears or moves once the page has drawn; one that may become usable waits disabled in its place.
+- **A press changes what it opens.** What it opens or adds grows below or beside it at once. Data it fetches fills a box already there, with the previous result dimmed until then.
+- **Values keep their width.** Numbers, counters, timers and relative times use tabular figures, and a value that gains digits ends its line. A button whose label changes ("Save" → "Saving…", "Copy" → "Copied") is sized for the longer one, and its spinner takes the icon's place.
+- **Hover changes colour,** never weight, border width or padding.
+- **Panels of different heights** (tabs, segments) sit in a region with a set height, or end the page.
 
 ### With the framework
 
 **Use the framework's tools:** route-level loading states and streaming boundaries per region, transitions that keep the current view while the next prepares, optimistic results for quick actions, the previous data kept while refetching, and sized images and fonts. The fabricator skill's `rules/loading.md` maps them for Next.js, React and React Native.
 
-A page loaded on a slow connection moves nothing after its first paint except placeholders filling in; its layout-shift score stays under 0.1.
+### Check it
+
+Load every page on a slow connection with the cache disabled, at phone and desktop widths, then click through its main flows. Nothing moves after the first paint except placeholders filling in, nothing moves under the pointer, and the layout-shift score stays under 0.1. Fix each jump at its cause (reserve the space, set dimensions, use tabular figures, keep the skeleton the size of its content), never by hiding it behind a fade, a delay or a clip. The fabricator skill's `shift.md` records it on video, before and after each fix.
 
 ## Accessibility
 
@@ -834,7 +852,7 @@ A page loaded on a slow connection moves nothing after its first paint except pl
 - Do compare periods with a dashed grey line; don't use two axes or coloured comparison areas.
 - Do align text to the start in apps; don't centre lists, forms, stats or body text.
 - Do use what is built in (motion, fluid hover, density, focus, the App Shell); don't hand-code transitions, hover colours or a sidebar.
-- Do settle the layout before the data arrives; don't let content, alerts or images push the page as they load, or send a refreshing page back to skeletons.
+- Do settle the layout before the data arrives and keep it still under the pointer; don't let content, alerts, fonts or images push the page as they load, move a control just before it is pressed, or send a refreshing page back to skeletons.
 - Do confirm only what can't be undone; offer Undo for the rest.
 
 ### Review checklist
@@ -856,6 +874,6 @@ A screen is done when every line holds. Check it in the running app, never from 
 - [ ] Every cursor says what a press does: a pointer only on what acts, grab on what drags, the arrow elsewhere.
 - [ ] It works on a phone and a wide desktop, with no label cut off at phone width.
 - [ ] Loading, empty, error and disabled states exist and use their components.
-- [ ] Nothing moves when data arrives, on a slow connection or a fast one: skeletons fill cards and rows sized before the data, and refreshes keep the content on screen.
+- [ ] Nothing moves by itself, on a slow connection with the cache disabled, at phone and desktop widths: not when fonts, images or data arrive, not after a press, and no control just before it is pressed. Skeletons fill cards and rows sized before the data, and refreshes keep the content on screen.
 - [ ] It holds with the longest name, the largest number and no data at all.
 - [ ] Copy is in sentence case, buttons are verbs, errors say how to fix.

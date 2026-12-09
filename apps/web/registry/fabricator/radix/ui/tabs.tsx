@@ -11,6 +11,7 @@ import {
   useFluidHover,
   useMergedRef,
 } from "@/registry/bases/radix/lib/fluid-hover"
+import { getRevealScroll } from "@/registry/bases/radix/lib/scroll-reveal-model"
 
 // Fabricator override of the upstream tabs: the list is a fluid hover
 // container. The selected tab's pill slides between tabs, and a softer hover
@@ -39,7 +40,7 @@ function Tabs({
 }
 
 const tabsListVariants = cva(
-  "cn-tabs-list group/tabs-list inline-flex w-fit items-center justify-center text-muted-foreground group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col",
+  "cn-tabs-list group/tabs-list inline-flex w-fit items-center justify-center-safe text-muted-foreground group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col",
   {
     variants: {
       variant: {
@@ -56,6 +57,41 @@ const tabsListVariants = cva(
   }
 )
 
+// A list too wide for its container scrolls sideways; this keeps the
+// selected tab in view on mount (a tab chosen from the URL) and whenever the
+// selection moves, by arrow key or from outside. Scrolling the list itself,
+// not scrollIntoView, keeps the page still.
+function useRevealSelectedTab() {
+  return React.useCallback((list: HTMLDivElement | null) => {
+    if (!list) return
+    const reveal = (behavior: ScrollBehavior) => {
+      if (list.scrollWidth <= list.clientWidth) return
+      const tab = list.querySelector<HTMLElement>(
+        `${TAB}[aria-selected="true"]`
+      )
+      if (!tab) return
+      const left = getRevealScroll(
+        { start: tab.offsetLeft, size: tab.offsetWidth },
+        { scroll: list.scrollLeft, size: list.clientWidth }
+      )
+      if (left !== null) list.scrollTo({ left, behavior })
+    }
+    reveal("instant")
+    const observer = new MutationObserver(() =>
+      reveal(
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth"
+      )
+    )
+    observer.observe(list, {
+      subtree: true,
+      attributeFilter: ["aria-selected"],
+    })
+    return () => observer.disconnect()
+  }, [])
+}
+
 function TabsList({
   className,
   variant = "default",
@@ -70,7 +106,8 @@ function TabsList({
     // Follows the list's orientation, set from the root.
     axis: "auto",
   })
-  const mergedRef = useMergedRef(fluid.attach, ref)
+  const reveal = useRevealSelectedTab()
+  const mergedRef = useMergedRef(fluid.attach, reveal, ref)
 
   return (
     <TabsPrimitive.List

@@ -88,8 +88,10 @@ function getAudioPeaks(samples: ArrayLike<number>, count: number) {
     const start = Math.floor((index * samples.length) / total)
     const end = Math.floor(((index + 1) * samples.length) / total)
     let peak = 0
-    for (let sample = start; sample < end; sample++)
-      peak = Math.max(peak, Math.abs(samples[sample]))
+    for (let sample = start; sample < end; sample++) {
+      const value = samples[sample]
+      if (value !== undefined) peak = Math.max(peak, Math.abs(value))
+    }
     return Math.round(Math.min(1, peak) * 100) / 100
   })
 }

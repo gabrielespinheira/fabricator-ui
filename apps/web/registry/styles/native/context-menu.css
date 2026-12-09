@@ -68,7 +68,7 @@
   }
 
   .cn-context-menu-item-indicator {
-    @apply right-(--density-8);
+    @apply end-(--density-8) w-(--density-icon-16);
   }
 
   .cn-context-menu-item-indicator-text {

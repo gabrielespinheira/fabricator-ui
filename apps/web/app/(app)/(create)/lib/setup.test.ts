@@ -129,8 +129,8 @@ describe("the apps in the command", () => {
   })
 
   it("names the toolchain, and drops it for an existing project", () => {
-    expect(buildSetupCommand(setup({ tooling: "vite-plus" }), "npm")).toBe(
-      "npx fabricator-ui@latest create fabricator-ui --tooling vite-plus --yes"
+    expect(buildSetupCommand(setup({ tooling: "biome" }), "npm")).toBe(
+      "npx fabricator-ui@latest create fabricator-ui --tooling biome --yes"
     )
     expect(
       buildSetupCommand(setup({ project: "existing", tooling: "biome" }), "npm")
@@ -206,9 +206,11 @@ describe("getSetupPlan", () => {
       "configure-monorepo",
       "add-web-items",
       "configure-workspace",
+      "configure-tooling",
       "install",
       "mount",
       "write-project-docs",
+      "format-code",
       "first-commit",
     ])
   })

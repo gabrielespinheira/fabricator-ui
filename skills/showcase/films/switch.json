@@ -1,0 +1,40 @@
+{
+  "url": "http://localhost:4000/examples/base-fabricator/switch-choice-card?stage=24rem",
+  "name": "switch",
+  "size": {
+    "width": 540,
+    "height": 540
+  },
+  "steps": [
+    {
+      "do": "hover",
+      "target": "label[for=switch-share] [role=switch]",
+      "seconds": 0.6
+    },
+    {
+      "do": "click",
+      "target": "label[for=switch-share] [role=switch]",
+      "seconds": 1.0
+    },
+    {
+      "do": "click",
+      "target": "label[for=switch-notifications] [role=switch]",
+      "seconds": 1
+    },
+    {
+      "do": "theme",
+      "to": "dark",
+      "seconds": 0.5
+    },
+    {
+      "do": "click",
+      "target": "label[for=switch-notifications] [role=switch]",
+      "seconds": 0.8
+    },
+    {
+      "do": "click",
+      "target": "label[for=switch-share] [role=switch]",
+      "seconds": 1.0
+    }
+  ]
+}

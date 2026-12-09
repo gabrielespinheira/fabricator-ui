@@ -154,15 +154,13 @@ function animatedBarrel(icons: OutlineIcon[]) {
 }
 
 function catalogData(icons: UiIcon[], brands: BrandIcon[], animated: boolean) {
-  const outline = icons.map(
-    (icon): OutlineCatalogEntry => ({
-      name: icon.name,
-      set: "outline",
-      aliases: icon.aliases.map((alias) => alias.name),
-      categories: icon.categories,
-      tags: icon.tags,
-    })
-  )
+  const outline = icons.map((icon): OutlineCatalogEntry => ({
+    name: icon.name,
+    set: "outline",
+    aliases: icon.aliases.map((alias) => alias.name),
+    categories: icon.categories,
+    tags: icon.tags,
+  }))
   const brand: BrandCatalogEntry[] = brands.map((mark) => ({
     name: mark.name,
     set: "brands",

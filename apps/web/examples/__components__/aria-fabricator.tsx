@@ -1640,6 +1640,16 @@ export const Components: Record<string, any> = {
       ) || "chat-input-large"
     return { default: mod.default || mod[exportName] }
   }),
+  "chat-input-mention-menu": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/chat-input-mention-menu"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "chat-input-mention-menu"
+    return { default: mod.default || mod[exportName] }
+  }),
   "chat-input-mentions": React.lazy(async () => {
     const mod = await import(
       "@/examples/__styles__/aria-fabricator/chat-input-mentions"
@@ -1648,6 +1658,16 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "chat-input-mentions"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "chat-input-slash-commands": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/chat-input-slash-commands"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "chat-input-slash-commands"
     return { default: mod.default || mod[exportName] }
   }),
   "chat-input-submit-on": React.lazy(async () => {
@@ -1748,6 +1768,26 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "checkbox-table"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "citation-demo": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/citation-demo"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "citation-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "citation-states": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/citation-states"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "citation-states"
     return { default: mod.default || mod[exportName] }
   }),
   "collapsible-basic": React.lazy(async () => {
@@ -2148,6 +2188,36 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "context-menu-submenus"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "context-window-demo": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/context-window-demo"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "context-window-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "context-window-meter": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/context-window-meter"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "context-window-meter"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "context-window-states": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/context-window-states"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "context-window-states"
     return { default: mod.default || mod[exportName] }
   }),
   "data-picker-with-dropdowns": React.lazy(async () => {
@@ -3002,6 +3072,46 @@ export const Components: Record<string, any> = {
       ) || "field-textarea"
     return { default: mod.default || mod[exportName] }
   }),
+  "file-diff-demo": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/file-diff-demo"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "file-diff-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "file-diff-group": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/file-diff-group"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "file-diff-group"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "file-diff-split": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/file-diff-split"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "file-diff-split"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "file-diff-states": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/file-diff-states"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "file-diff-states"
+    return { default: mod.default || mod[exportName] }
+  }),
   "file-tree-demo": React.lazy(async () => {
     const mod = await import(
       "@/examples/__styles__/aria-fabricator/file-tree-demo"
@@ -3330,6 +3440,36 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "image-compare-labels"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "image-generation-demo": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/image-generation-demo"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "image-generation-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "image-generation-grid": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/image-generation-grid"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "image-generation-grid"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "image-generation-states": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/image-generation-states"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "image-generation-states"
     return { default: mod.default || mod[exportName] }
   }),
   "input-badge": React.lazy(async () => {
@@ -3844,6 +3984,46 @@ export const Components: Record<string, any> = {
       ) || "input-types"
     return { default: mod.default || mod[exportName] }
   }),
+  "instrument-dial-demo": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/instrument-dial-demo"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "instrument-dial-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "instrument-dial-live": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/instrument-dial-live"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "instrument-dial-live"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "instrument-dial-numerals": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/instrument-dial-numerals"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "instrument-dial-numerals"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "instrument-dial-shapes": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/instrument-dial-shapes"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "instrument-dial-shapes"
+    return { default: mod.default || mod[exportName] }
+  }),
   "item-avatar": React.lazy(async () => {
     const mod = await import(
       "@/examples/__styles__/aria-fabricator/item-avatar"
@@ -4074,6 +4254,16 @@ export const Components: Record<string, any> = {
       ) || "markdown-source"
     return { default: mod.default || mod[exportName] }
   }),
+  "markdown-streaming": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/markdown-streaming"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "markdown-streaming"
+    return { default: mod.default || mod[exportName] }
+  }),
   "markdown-table": React.lazy(async () => {
     const mod = await import(
       "@/examples/__styles__/aria-fabricator/markdown-table"
@@ -4162,6 +4352,26 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "marker-variants"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "message-actions-demo": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/message-actions-demo"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "message-actions-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "message-actions-states": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/message-actions-states"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "message-actions-states"
     return { default: mod.default || mod[exportName] }
   }),
   "message-actions": React.lazy(async () => {
@@ -4584,6 +4794,26 @@ export const Components: Record<string, any> = {
       ) || "pagination-simple"
     return { default: mod.default || mod[exportName] }
   }),
+  "particle-chart-demo": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/particle-chart-demo"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "particle-chart-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "particle-chart-rain": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/particle-chart-rain"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "particle-chart-rain"
+    return { default: mod.default || mod[exportName] }
+  }),
   "password-strength-demo": React.lazy(async () => {
     const mod = await import(
       "@/examples/__styles__/aria-fabricator/password-strength-demo"
@@ -4722,6 +4952,16 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "progress-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "progress-indeterminate": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/progress-indeterminate"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "progress-indeterminate"
     return { default: mod.default || mod[exportName] }
   }),
   "progress-label": React.lazy(async () => {
@@ -5680,6 +5920,36 @@ export const Components: Record<string, any> = {
       ) || "sidebar-status"
     return { default: mod.default || mod[exportName] }
   }),
+  "signal-map-actions": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/signal-map-actions"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "signal-map-actions"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "signal-map-demo": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/signal-map-demo"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "signal-map-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "signal-map-routes": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/signal-map-routes"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "signal-map-routes"
+    return { default: mod.default || mod[exportName] }
+  }),
   "skeleton-avatar": React.lazy(async () => {
     const mod = await import(
       "@/examples/__styles__/aria-fabricator/skeleton-avatar"
@@ -5728,6 +5998,16 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "skeleton-loader"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "skeleton-loading-region": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/skeleton-loading-region"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "skeleton-loading-region"
     return { default: mod.default || mod[exportName] }
   }),
   "skeleton-table": React.lazy(async () => {
@@ -6272,6 +6552,36 @@ export const Components: Record<string, any> = {
       ) || "tabs-vertical"
     return { default: mod.default || mod[exportName] }
   }),
+  "test-results-demo": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/test-results-demo"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "test-results-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "test-results-report": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/test-results-report"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "test-results-report"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "test-results-states": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/test-results-states"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "test-results-states"
+    return { default: mod.default || mod[exportName] }
+  }),
   "text-motion-combine": React.lazy(async () => {
     const mod = await import(
       "@/examples/__styles__/aria-fabricator/text-motion-combine"
@@ -6542,6 +6852,26 @@ export const Components: Record<string, any> = {
       ) || "time-input-seconds"
     return { default: mod.default || mod[exportName] }
   }),
+  "todo-list-demo": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/todo-list-demo"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "todo-list-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "todo-list-states": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/todo-list-states"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "todo-list-states"
+    return { default: mod.default || mod[exportName] }
+  }),
   "toggle-demo": React.lazy(async () => {
     const mod = await import(
       "@/examples/__styles__/aria-fabricator/toggle-demo"
@@ -6660,6 +6990,156 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "toggle-text"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "tool-approval-composer": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/tool-approval-composer"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "tool-approval-composer"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "tool-approval-demo": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/tool-approval-demo"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "tool-approval-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "tool-approval-states": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/tool-approval-states"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "tool-approval-states"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "tool-call-demo": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/tool-call-demo"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "tool-call-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "tool-call-group": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/tool-call-group"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "tool-call-group"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "tool-call-states": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/tool-call-states"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "tool-call-states"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "toolbar-demo": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/toolbar-demo"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "toolbar-disabled": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/toolbar-disabled"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-disabled"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "toolbar-find": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/toolbar-find"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-find"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "toolbar-labels": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/toolbar-labels"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-labels"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "toolbar-menu": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/toolbar-menu"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-menu"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "toolbar-sizes": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/toolbar-sizes"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-sizes"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "toolbar-toggle-groups": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/toolbar-toggle-groups"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-toggle-groups"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "toolbar-variants": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/toolbar-variants"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-variants"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "toolbar-vertical": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/aria-fabricator/toolbar-vertical"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "toolbar-vertical"
     return { default: mod.default || mod[exportName] }
   }),
   "tooltip-demo": React.lazy(async () => {

@@ -847,6 +847,13 @@
     "phosphor": "FileCodeIcon",
     "remixicon": "RiFileCodeLine"
   },
+  "FileDiffIcon": {
+    "lucide": "FileDiffIcon",
+    "tabler": "IconFileDiff",
+    "hugeicons": "FileEditIcon",
+    "phosphor": "GitDiffIcon",
+    "remixicon": "RiFileEditLine"
+  },
   "FileIcon": {
     "lucide": "FileIcon",
     "tabler": "IconFileWord",
@@ -895,6 +902,13 @@
     "hugeicons": "FilterIcon",
     "phosphor": "FunnelIcon",
     "remixicon": "RiFilterLine"
+  },
+  "FlaskConicalIcon": {
+    "lucide": "FlaskConicalIcon",
+    "tabler": "IconFlask",
+    "hugeicons": "TestTube01Icon",
+    "phosphor": "FlaskIcon",
+    "remixicon": "RiFlaskLine"
   },
   "FlipHorizontalIcon": {
     "lucide": "FlipHorizontalIcon",
@@ -1987,6 +2001,13 @@
     "hugeicons": "WorkflowSquare01Icon",
     "phosphor": "FlowArrowIcon",
     "remixicon": "RiFlowChart"
+  },
+  "WrenchIcon": {
+    "lucide": "WrenchIcon",
+    "tabler": "IconTool",
+    "hugeicons": "Wrench01Icon",
+    "phosphor": "WrenchIcon",
+    "remixicon": "RiToolsLine"
   },
   "ZapIcon": {
     "lucide": "ZapIcon",

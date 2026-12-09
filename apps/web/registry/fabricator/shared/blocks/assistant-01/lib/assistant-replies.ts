@@ -531,12 +531,10 @@ export function createFinishedParts(
   idPrefix: string
 ): AssistantPart[] {
   return [
-    ...script.steps.map(
-      ({ step, result }, index): AssistantPart => ({
-        type: "step",
-        step: { ...step, ...result, id: `${idPrefix}-step-${index + 1}` },
-      })
-    ),
+    ...script.steps.map(({ step, result }, index): AssistantPart => ({
+      type: "step",
+      step: { ...step, ...result, id: `${idPrefix}-step-${index + 1}` },
+    })),
     { type: "text", text: script.text },
     ...(script.artifact
       ? [{ type: "artifact" as const, artifact: script.artifact }]

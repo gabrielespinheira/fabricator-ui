@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Results · Chat expansion wireframes</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .results { width: 100%; max-width: 420px; display: grid; gap: 8px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; border-radius: var(--radius-card); overflow: hidden; }
+  .grid2 .media { aspect-ratio: 4 / 5; border-radius: 0; }
+  .grid2 .media:first-child { border-top-left-radius: var(--radius-card); }
+  .grid2 .media:nth-child(2) { border-top-right-radius: var(--radius-card); }
+  .grid2 .media:nth-child(3) { border-bottom-left-radius: var(--radius-card); }
+  .grid2 .media:nth-child(4) { border-bottom-right-radius: var(--radius-card); }
+  .fadein { animation: fade 0.6s var(--ease) both; }
+  @keyframes fade { from { opacity: 0; filter: blur(8px); } }
+  .focus .media.big { aspect-ratio: 4 / 5; border-radius: var(--radius-card); }
+  .thumbs { display: flex; gap: 4px; }
+  .thumbs .media { width: 48px; height: 60px; border-radius: 8px; cursor: pointer; }
+  .thumbs .media.on { box-shadow: 0 0 0 2px var(--foreground); }
+  .overlay-actions { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 4px; z-index: 2; }
+  .overlay-actions .btn { background: oklch(0 0 0 / 0.5); color: white; backdrop-filter: blur(6px); }
+  .overlay-actions .btn.primary { background: white; color: oklch(0.205 0 0); }
+  .prompt { color: var(--muted-foreground); font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .err { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 8px; text-align: center; font-size: 12px; }
+  .n { position: absolute; top: 8px; left: 8px; z-index: 2; height: 20px; padding: 0 6px; border-radius: 6px; background: oklch(0 0 0 / 0.45); color: white; font: 500 11px/20px var(--font-sans); }
+</style>
+</head>
+<body data-page="image-results">
+<main class="wf-page">
+  <header class="wf-head">
+    <span class="caption">Chat · 16 of 17</span>
+    <h1>Image Results</h1>
+    <p class="lead">The images a model made and almost nothing else. Each fades in as it arrives; click one to see it large, download or use it, and click again for all of them.</p>
+    <div class="wf-meta">
+      <span class="wf-tag new">Part of <code>image-generation</code> · <code>ImageGenerationGrid</code></span>
+      <span class="wf-tag">Reuses ImageGeneration slots (page 6), Button, Tooltip, Dialog for full screen</span>
+      <a class="caption" href="https://www.aisdkagents.com/ai-components/image-results">Reference: AI SDK Agents Image results</a>
+    </div>
+  </header>
+
+  <section class="wf-hero">
+    <div class="wf-stage plain" style="justify-items:center">
+      <div class="wf-label" style="justify-self:start"><b>Anatomy</b> four images, two still arriving</div>
+      <div class="results pinned">
+        <span class="pin">1</span>
+        <div class="grid2">
+          <div class="media fadein pinned"><span class="pin" style="top:6px;left:6px">2</span><div class="scene"></div></div>
+          <div class="media fadein"><div class="scene b"></div></div>
+          <div class="media pinned"><span class="pin" style="top:6px;left:6px">3</span><div class="scene c blurred"></div></div>
+          <div class="media"><div class="dither"></div></div>
+        </div>
+        <p class="prompt">A sunlit room above the sea, windows open to towering summer clouds, patterned tiles and potted plants, painted anime background, warm afternoon light</p>
+        <div class="hstack pinned"><span class="pin">4</span><span class="caption tabular">2 of 4 ready</span><button class="btn ghost sm end" disabled><i class="ic ic-sm" data-i="refresh-cw"></i>Regenerate</button></div>
+      </div>
+    </div>
+    <aside class="wf-parts">
+      <h3>Why it joins Image Generation</h3>
+      <p class="muted">A grid of results is several generation slots sharing one prompt. Two items would mean two status models; one item gives <code>ImageGeneration</code> for one image and <code>ImageGenerationGrid</code> for a set.</p>
+      <h3>Parts</h3>
+      <ol>
+        <li><code>ImageGenerationGrid</code>: 1 image full width, 2 side by side, 3 or 4 in a 2×2. One outer radius; inner corners square, so the set reads as one object.</li>
+        <li>A finished slot fades in from a blur (no slide: nothing moves).</li>
+        <li>A slot still working shows its own stage from page 6.</li>
+        <li>The prompt under the set, two lines then clipped; Regenerate waits until every slot settles.</li>
+      </ol>
+      <h3>Keyboard</h3>
+      <ul><li>Arrows move between images, Enter focuses one, Esc returns to the grid, D downloads the focused image.</li></ul>
+    </aside>
+  </section>
+
+  <section class="wf-section">
+    <h2>States</h2>
+    <div class="wf-grid">
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>Focused</b> one large, the rest as thumbs</div>
+        <div class="results focus">
+          <div class="media big"><div class="scene b"></div><span class="n">2 of 4</span>
+            <div class="overlay-actions"><button class="btn sm primary">Use in chat</button><button class="btn sm icon" aria-label="Download"><i class="ic ic-sm" data-i="download"></i></button><button class="btn sm icon" aria-label="Vary"><i class="ic ic-sm" data-i="wand-sparkles"></i></button><button class="btn sm icon end" aria-label="Full screen"><i class="ic ic-sm" data-i="maximize"></i></button></div>
+          </div>
+          <div class="thumbs"><div class="media"><div class="scene"></div></div><div class="media on"><div class="scene b"></div></div><div class="media"><div class="scene c"></div></div><div class="media"><div class="scene d"></div></div></div>
+        </div>
+      </div>
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>All ready</b></div>
+        <div class="results">
+          <div class="grid2"><div class="media"><div class="scene"></div></div><div class="media"><div class="scene b"></div></div><div class="media"><div class="scene c"></div></div><div class="media"><div class="scene d"></div></div></div>
+          <div class="hstack"><span class="caption">4 images · 18s</span><button class="btn ghost sm end"><i class="ic ic-sm" data-i="refresh-cw"></i>Regenerate</button></div>
+        </div>
+      </div>
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>One failed</b> the slot keeps its place</div>
+        <div class="results">
+          <div class="grid2"><div class="media"><div class="scene"></div></div><div class="media"><div class="scene b"></div></div><div class="media"><div class="scene c"></div></div><div class="media"><div class="err"><i class="ic ic-sm c-destructive" data-i="circle-x"></i><span>Couldn't make this one</span><button class="btn outline sm">Retry</button></div></div></div>
+        </div>
+      </div>
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>Single image</b> full width</div>
+        <div class="results" style="max-width:300px"><div class="media" style="aspect-ratio:1/1; border-radius:var(--radius-card)"><div class="scene c"></div></div><p class="prompt">A greenhouse at dawn, mist on the glass</p></div>
+      </div>
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>Two images</b> side by side</div>
+        <div class="results"><div class="grid2"><div class="media" style="border-radius:var(--radius-card) 0 0 var(--radius-card)"><div class="scene d"></div></div><div class="media" style="border-radius:0 var(--radius-card) var(--radius-card) 0"><div class="scene"></div></div></div></div>
+      </div>
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>Used</b> lands in the composer as an attachment</div>
+        <div class="composer" style="width:100%; max-width:380px"><span class="media" style="width:36px;height:36px;border-radius:8px; flex:none"><span class="scene b"></span></span><span class="field filled">Make the clouds taller<span class="caret"></span></span><span class="send"><i class="ic" data-i="arrow-up"></i></span></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/icons.js"></script>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

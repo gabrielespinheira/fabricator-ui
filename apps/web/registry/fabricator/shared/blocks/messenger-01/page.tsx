@@ -122,6 +122,8 @@ function Messenger() {
   const conversation =
     state.conversations.find(({ id }) => id === state.openId) ??
     state.conversations[0]
+  // The seed has conversations and none is ever removed.
+  if (!conversation) throw new RangeError("The messenger has no conversations")
   const { id } = conversation
   const members = conversation.memberIds.flatMap(
     (memberId) => PEOPLE.find((person) => person.id === memberId) ?? []

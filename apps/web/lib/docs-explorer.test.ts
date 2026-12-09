@@ -1,10 +1,34 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  getComponentReferences,
   getDocsExplorerGroups,
   getDocsNeighbours,
   type ExplorerPage,
 } from "./docs-explorer"
+
+describe("getComponentReferences", () => {
+  it("lists App Shell's parts in docs order and other references by title, under their component", () => {
+    const references = getComponentReferences([
+      { url: "/docs/app-shell/header", title: "AppShellHeader" },
+      { url: "/docs/app-shell/main", title: "AppShellMain" },
+      { url: "/docs/advanced/kanban/toolbar", title: "Kanban toolbar" },
+      { url: "/docs/advanced/kanban/card", title: "Kanban card" },
+      { url: "/docs/components/base/kanban", title: "Kanban" },
+    ])
+    expect(
+      Object.fromEntries(
+        [...references].map(([slug, pages]) => [
+          slug,
+          pages.map((page) => page.url),
+        ])
+      )
+    ).toEqual({
+      kanban: ["/docs/advanced/kanban/card", "/docs/advanced/kanban/toolbar"],
+      "app-shell": ["/docs/app-shell/main", "/docs/app-shell/header"],
+    })
+  })
+})
 
 describe("docs explorer", () => {
   it("nests shared Advanced references under the selected base's component", () => {

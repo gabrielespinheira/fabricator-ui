@@ -521,7 +521,8 @@ export function splitQuote(body: string): {
   if (quoted.length === 0) return { text: body }
 
   const quote = quoted.map((line) => line.replace(/^> ?/, "")).join("\n")
-  const attribution = lastOwn === -1 ? "" : lines[lastOwn]
+  // lastOwn is -1 when every line is quoted: no attribution line then.
+  const attribution = lines[lastOwn] ?? ""
   if (!attribution.endsWith(":")) {
     return {
       text: lines
@@ -581,9 +582,10 @@ export function getParticipants(thread: MailThread, contacts: MailContact[]) {
     id === ME
       ? "me"
       : (contacts.find((contact) => contact.id === id)?.name ?? "")
+  const [firstSender, ...otherSenders] = senderIds
   const label =
-    senderIds.length === 1
-      ? name(senderIds[0])
+    firstSender !== undefined && otherSenders.length === 0
+      ? name(firstSender)
       : senderIds
           .map((id) => (id === ME ? "me" : name(id).split(" ")[0]))
           .join(", ")
@@ -598,7 +600,8 @@ export function findContact(contacts: MailContact[], id: string) {
 export function getShortName(contact: MailContact | undefined) {
   if (!contact) return ""
   if (contact.brand || contact.isCompany) return contact.name
-  return contact.name.split(" ")[0]
+  const space = contact.name.indexOf(" ")
+  return space === -1 ? contact.name : contact.name.slice(0, space)
 }
 
 // MARK: Time

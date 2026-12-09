@@ -288,7 +288,15 @@ function toText(value: unknown): string {
   if (value === null || value === undefined) return ""
   if (Array.isArray(value)) return value.map(toText).join(" ")
   if (value instanceof Date) return value.toISOString()
-  return String(value)
+  if (typeof value === "string") return value
+  if (
+    typeof value === "number" ||
+    typeof value === "bigint" ||
+    typeof value === "boolean"
+  ) {
+    return String(value)
+  }
+  return ""
 }
 
 function toList(value: unknown): string[] {
@@ -888,6 +896,24 @@ export function getPageRowRange(
   return { start, end: Math.min(rowCount, start + pageSize - 1) }
 }
 
+/** One sorted column, as the table's sorting state holds it. */
+export type DataTableSortEntry = { id: string; desc: boolean }
+
+/**
+ * What the table's status says after a sort: every sorted column in order,
+ * so a multi-sort reads as one sentence.
+ */
+export function getSortAnnouncement(
+  sorting: readonly DataTableSortEntry[],
+  getLabel: (id: string) => string
+) {
+  if (sorting.length === 0) return "Not sorted"
+  const parts = sorting.map(
+    ({ id, desc }) => `${getLabel(id)}, ${desc ? "descending" : "ascending"}`
+  )
+  return `Sorted by ${parts.join(", then ")}`
+}
+
 /** Whether a scroll that shows up to `lastIndex` should load the next page. */
 export function shouldLoadMore({
   lastIndex,
@@ -1265,7 +1291,7 @@ export function indexWindows<T>(
   }
   return {
     rows,
-    rowIndexAt(position: number) {
+    rowIndexAt: (position: number) => {
       const window = Math.floor(position / size)
       const loaded = starts.get(window)
       const offset = position - window * size
@@ -1273,9 +1299,7 @@ export function indexWindows<T>(
         ? loaded.start + offset
         : undefined
     },
-    positionOf(rowIndex: number) {
-      return positions[rowIndex] ?? rowIndex
-    },
+    positionOf: (rowIndex: number) => positions[rowIndex] ?? rowIndex,
   }
 }
 

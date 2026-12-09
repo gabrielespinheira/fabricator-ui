@@ -1,0 +1,15 @@
+{
+  "title": "Bitwarden",
+  "group": "Product & dev",
+  "tags": [
+    "password-manager",
+    "security",
+    "identity"
+  ],
+  "aliases": [],
+  "hex": "#175DDC",
+  "scale": 0.914,
+  "source": "Simple Icons 16.38.1 (https://bitwarden.com/brand)",
+  "license": "CC0-1.0",
+  "guidelines": "https://bitwarden.com/brand"
+}

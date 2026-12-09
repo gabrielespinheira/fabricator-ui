@@ -1,0 +1,13 @@
+{
+  "title": "Django",
+  "group": "Product & dev",
+  "tags": [
+    "framework",
+    "python",
+    "backend"
+  ],
+  "aliases": [],
+  "hex": "#092E20",
+  "source": "Simple Icons 16.38.1 (https://www.djangoproject.com/community/logos/)",
+  "license": "CC0-1.0"
+}

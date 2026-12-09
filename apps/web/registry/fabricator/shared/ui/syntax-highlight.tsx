@@ -4,6 +4,7 @@ import * as React from "react"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 
+import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
 import {
   getCodeLanguage,
   getLanguageLabel,
@@ -66,7 +67,7 @@ function SyntaxHighlight({
     [code, requested]
   )
   const value = React.useMemo(
-    () => ({ code, language: requested, filename, lines }),
+    () => ({ code, language: requested ?? null, filename, lines }),
     [code, requested, filename, lines]
   )
 
@@ -312,6 +313,11 @@ function renderToken(token: SyntaxToken, index: number) {
   )
 }
 
+/** A line's tokens in their colours, for parts that lay out their own rows. */
+function SyntaxHighlightTokens({ tokens }: { tokens: readonly SyntaxToken[] }) {
+  return <>{tokens.map(renderToken)}</>
+}
+
 type SyntaxHighlightContentProps = React.ComponentProps<"pre"> & {
   /** Numbers each line, out of the way of selection and copy. */
   showLineNumbers?: boolean
@@ -338,6 +344,7 @@ function SyntaxHighlightContent({
   style,
   ...props
 }: SyntaxHighlightContentProps) {
+  usePointerFocus()
   const { lines } = useSyntaxHighlight()
   const lastLine = startLine + lines.length - 1
   const rows = React.useMemo(() => {
@@ -425,5 +432,6 @@ export {
   SyntaxHighlightIcon,
   SyntaxHighlightLanguage,
   SyntaxHighlightTitle,
+  SyntaxHighlightTokens,
   useSyntaxHighlight,
 }

@@ -1,0 +1,147 @@
+/* MARK: Citation */
+
+  /* A small numbered pill in the line, sized off the text around it. It's
+     tinted grey rather than blue, so a cited claim doesn't read as a link
+     to click away; it lights up on hover. The number is the text colour at
+     70%, since muted grey falls under 4.5:1 on the pill at this size. Sources still loading pulse, and
+     a mark whose source isn't in the list is dimmed. */
+  .cn-citation {
+    @apply mx-[0.1em] inline-flex h-[1.4em] min-w-[1.4em] items-center justify-center gap-[0.15em] rounded-full bg-hover px-[0.4em] align-[0.12em] text-[0.75em] leading-none font-medium text-foreground/70 tabular-nums no-underline transition-colors duration-feedback ease-feedback hover:bg-active hover:text-foreground data-[state=loading]:animate-pulse data-[state=missing]:opacity-55 motion-reduce:data-[state=loading]:animate-none;
+  }
+
+  .cn-citation-group {
+    @apply inline whitespace-nowrap;
+  }
+
+  /* MARK: Preview */
+
+  /* The hover card: a little wider than the base card, so a title and a
+     two-line snippet fit. */
+  .cn-citation-preview {
+    @apply w-72 max-w-[calc(100vw-2rem)];
+  }
+
+  .cn-citation-preview-body {
+    @apply flex flex-col items-start gap-(--density-6);
+  }
+
+  .cn-citation-preview-pager {
+    @apply -mt-(--density-4) flex w-full items-center gap-(--density-2);
+  }
+
+  .cn-citation-preview-count {
+    @apply me-auto text-(length:--density-text-12) text-muted-foreground tabular-nums;
+  }
+
+  .cn-citation-preview-page {
+    @apply text-muted-foreground;
+  }
+
+  .cn-citation-preview-site {
+    @apply flex min-w-0 items-center gap-(--density-6) text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-citation-preview-site-name {
+    @apply truncate;
+  }
+
+  .cn-citation-preview-title {
+    @apply line-clamp-2 font-medium text-foreground;
+  }
+
+  .cn-citation-preview-snippet {
+    @apply line-clamp-3 text-muted-foreground;
+  }
+
+  .cn-citation-preview-open {
+    @apply mt-(--density-2);
+  }
+
+  .cn-citation-preview-loading {
+    @apply flex w-full flex-col gap-(--density-8);
+  }
+
+  .cn-citation-preview-skeleton-site {
+    @apply h-3 w-24;
+  }
+
+  .cn-citation-preview-skeleton-title {
+    @apply h-4 w-full;
+  }
+
+  /* MARK: Favicon */
+
+  /* A source's icon. Without one the app passed, a letter tile stands in,
+     so no request leaves the app unasked. */
+  .cn-citation-favicon {
+    @apply size-4 shrink-0 rounded-(--radius-mark) object-contain;
+  }
+
+  .cn-citation-favicon-letter {
+    @apply inline-flex items-center justify-center bg-muted text-[0.625rem] leading-none font-semibold text-muted-foreground;
+  }
+
+  .cn-citation-favicon-file {
+    @apply size-4 shrink-0;
+  }
+
+  /* MARK: Citations */
+
+  /* Under the reply: a quiet button with up to three favicons overlapping,
+     each ringed in the background so the stack reads as separate tiles. */
+  .cn-citations {
+    @apply inline-flex items-center gap-(--density-6) text-(length:--density-text-13) data-[state=loading]:text-muted-foreground aria-expanded:text-foreground;
+  }
+
+  .cn-citations-stack {
+    @apply flex items-center -space-x-1;
+  }
+
+  .cn-citations-favicon {
+    @apply ring-2 ring-background;
+  }
+
+  .cn-citations-skeleton {
+    @apply size-4 rounded-(--radius-mark) ring-2 ring-background;
+  }
+
+  .cn-citations-label {
+    @apply tabular-nums;
+  }
+
+  /* MARK: List */
+
+  .cn-citation-list-wrap {
+    @apply flex flex-col items-start gap-(--density-2) animate-in fade-in-0 slide-in-from-top-1 duration-popup ease-enter motion-reduce:slide-in-from-top-0;
+  }
+
+  /* Numbered rows, the number in tabular figures so titles line up. */
+  .cn-citation-list {
+    @apply flex w-full flex-col text-(length:--density-text-13);
+  }
+
+  /* The row a mark opened lights up, then fades back after 1.5s. */
+  .cn-citation-list-item {
+    @apply scroll-my-(--density-8) rounded-(--radius-inner) transition-colors duration-move ease-move data-active:bg-active;
+  }
+
+  .cn-citation-list-link {
+    @apply flex min-h-(--density-32) min-w-0 items-center gap-(--density-8) rounded-[inherit] px-(--density-6) text-foreground no-underline [a]:hover:bg-hover;
+  }
+
+  .cn-citation-list-index {
+    @apply w-[2ch] shrink-0 text-end text-muted-foreground tabular-nums;
+  }
+
+  .cn-citation-list-title {
+    @apply min-w-0 truncate;
+  }
+
+  /* The site gives way to the title on a narrow reply. */
+  .cn-citation-list-site {
+    @apply ms-auto min-w-0 shrink-[9999] truncate text-muted-foreground;
+  }
+
+  .cn-citation-list-more {
+    @apply text-muted-foreground;
+  }

@@ -4,6 +4,7 @@ import * as React from "react"
 import { FileTypeIcon } from "@fabricator-ui/icons/files"
 import { cn } from "cn"
 
+import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
 import {
   getFileTreeDeleteNodes,
   getFileTreeIconKind,
@@ -21,6 +22,7 @@ import {
   useFluidHover,
   useMergedRef,
 } from "@/registry/bases/__base__/lib/fluid-hover"
+import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 type FileTreeProps = Omit<
@@ -125,6 +127,7 @@ function FileTree({
   onPointerLeave,
   ...props
 }: FileTreeProps) {
+  usePointerFocus()
   const [localSelectedIds, setLocalSelectedIds] =
     React.useState(defaultSelectedIds)
   const [localExpandedIds, setLocalExpandedIds] =
@@ -214,7 +217,7 @@ function FileTree({
   ) {
     if (
       event.defaultPrevented ||
-      event.nativeEvent.isComposing ||
+      isImeComposing(event.nativeEvent) ||
       disabled ||
       row.isDisabled
     )
@@ -333,7 +336,7 @@ function FileTree({
       onBlurCapture={(event) => {
         hasFocus.current = Boolean(
           event.relatedTarget &&
-            event.currentTarget.contains(event.relatedTarget)
+          event.currentTarget.contains(event.relatedTarget)
         )
         onBlurCapture?.(event)
       }}

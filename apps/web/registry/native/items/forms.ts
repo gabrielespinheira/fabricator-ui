@@ -24,7 +24,12 @@ export const formItems: Registry["items"] = [
     name: "time-wheel",
     type: "registry:ui",
     title: "Time Wheel",
-    dependencies: ["cn", "react-native-reanimated", "uniwind@1.14.0"],
+    dependencies: [
+      "cn",
+      "react-native-gesture-handler",
+      "react-native-reanimated",
+      "uniwind@^1.14.1",
+    ],
     registryDependencies: ["@fabricator/text", "@fabricator/motion"],
     files: [
       { path: "ui/time-wheel.tsx", type: "registry:ui" },
@@ -116,7 +121,7 @@ export const formItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-reanimated",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/field-model", "@fabricator/motion"],
     files: [
@@ -136,7 +141,7 @@ export const formItems: Registry["items"] = [
       "@rn-primitives/hooks",
       "class-variance-authority",
       "cn",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/button",
@@ -240,7 +245,7 @@ export const formItems: Registry["items"] = [
       "@rn-primitives/hooks",
       "cn",
       "react-native-reanimated",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/density",
@@ -261,7 +266,7 @@ export const formItems: Registry["items"] = [
       "cn",
       "react-native-gesture-handler",
       "react-native-reanimated",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/density",
@@ -312,7 +317,7 @@ export const formItems: Registry["items"] = [
       "react-native-gesture-handler",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/feedback",
@@ -336,7 +341,7 @@ export const formItems: Registry["items"] = [
       "cn",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/density",
@@ -363,7 +368,7 @@ export const formItems: Registry["items"] = [
       "cn",
       "react-native-gesture-handler",
       "react-native-reanimated",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/feedback", "@fabricator/motion"],
     files: [
@@ -405,6 +410,32 @@ export const formItems: Registry["items"] = [
     registryDependencies: ["@fabricator/fluid-hover", "@fabricator/toggle"],
     files: [{ path: "ui/toggle-group.tsx", type: "registry:ui" }],
     meta: docs("toggle-group"),
+  },
+  {
+    name: "toolbar",
+    type: "registry:ui",
+    title: "Toolbar",
+    description:
+      "A row or column of commands, icon-only or with labels, in groups split by hairlines: raised, ghost or inverted, with toggle groups, links and a field.",
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "@rn-primitives/hooks",
+      "class-variance-authority",
+      "cn",
+      "react-native-reanimated",
+    ],
+    registryDependencies: [
+      "@fabricator/density",
+      "@fabricator/feedback",
+      "@fabricator/fluid-hover",
+      "@fabricator/motion",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/toolbar.tsx", type: "registry:ui" },
+      { path: "lib/toolbar-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("toolbar"),
   },
   {
     name: "collapsible",
@@ -485,7 +516,7 @@ export const formItems: Registry["items"] = [
       "@fabricator-ui/icons-react-native",
       "class-variance-authority",
       "cn",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/app-shell-model",
@@ -523,7 +554,7 @@ export const formItems: Registry["items"] = [
       "react-native-keyboard-controller",
       "react-native-reanimated",
       "react-native-safe-area-context",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/bottom-bar",

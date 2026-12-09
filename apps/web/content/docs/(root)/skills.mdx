@@ -13,6 +13,7 @@ For example, you can ask:
 - _"This settings page is a wall of fields. Rework it."_
 - _"Adapt the App Shell to our product: queues, saved views and a settings area."_
 - _"Make a chat view that streams the assistant's replies."_
+- _"We need a pallet icon for the inventory tab."_
 - _"Switch this project to preset a2r6bw."_
 - _"Update the button component but keep my changes."_
 
@@ -111,6 +112,10 @@ Building is half of it. After every visual change, and whenever you ask it to re
 
 Ask for it on its own, too: _"Judge the billing page and tell me what to improve."_
 
+### Drawing your own icons
+
+When Fabricator Icons has nothing for a meaning only your product has, the assistant searches the set first, then draws the icon to the set's rules, starting from the shapes of the icons it will sit beside. It records those rules in an `ICONS.md` at your project's root, builds the drawings into components with `createIcon` for the web and React Native, and shows each one beside its neighbours at every size in light and dark before you see it in the screen. Your icons take the same props and sizes as the set's. If you have the draw-icons skill installed, the assistant uses it for the drawing.
+
 ### Updating components
 
 Ask the assistant to update a component and keep your changes. It previews the update with `add --dry-run` and `--diff`, overwrites the files you haven't touched, and merges registry changes into the ones you have. It only runs `--overwrite` after you approve it.
@@ -135,6 +140,7 @@ Ask the assistant to switch presets. It asks how you want to apply the preset (o
 | Foundations | Surfaces, colour roles, type, space, density, shape, motion and the small details that make a screen look finished         |
 | Recipes     | Working layout code for dashboards, lists, setup pages, settings, create overlays and states                               |
 | Rules       | Composition, fields, styling, icons, loading, chat, the differences between bases, and React Native                        |
+| Icons       | Finding the right icon in the set, and drawing, building and checking the product's own icons when it has none             |
 | Setup       | The CLI, presets, registries, theming and the [MCP server](/docs/mcp)                                                      |
 
 Each area is a separate file. The assistant reads one only when the task touches it, so the skill adds little to the context of each session.

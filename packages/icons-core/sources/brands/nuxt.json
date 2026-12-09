@@ -1,0 +1,17 @@
+{
+  "title": "Nuxt",
+  "group": "Product & dev",
+  "tags": [
+    "development",
+    "programming",
+    "technology"
+  ],
+  "aliases": [
+    "nuxt-js",
+    "nuxtjs"
+  ],
+  "hex": "#00DC82",
+  "source": "Simple Icons 16.38.1 (https://nuxt.com/design-kit)",
+  "license": "CC0-1.0",
+  "guidelines": "https://nuxt.com/design-kit"
+}

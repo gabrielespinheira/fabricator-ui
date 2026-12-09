@@ -6,6 +6,7 @@
     "[Dark Mode](/docs/dark-mode)",
     "components-json",
     "package-imports",
+    "html",
     "monorepo",
     "[Changelog](/docs/changelog)",
     "!new"

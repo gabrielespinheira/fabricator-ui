@@ -8,6 +8,7 @@ import { CalendarDate, getLocalTimeZone, today } from "@internationalized/date"
 import { cn } from "cn"
 import { Dialog } from "react-aria-components"
 
+import { isImeComposing } from "@/registry/bases/aria/lib/keyboard-model"
 import { Button } from "@/registry/bases/aria/ui/button"
 import { Calendar, RangeCalendar } from "@/registry/bases/aria/ui/calendar"
 import { Checkbox } from "@/registry/bases/aria/ui/checkbox"
@@ -493,6 +494,7 @@ function handleNumberKeys(
   event: React.KeyboardEvent<HTMLInputElement>,
   onEscape: () => void
 ) {
+  if (isImeComposing(event.nativeEvent)) return
   if (event.key === "Enter") event.currentTarget.blur()
   if (event.key !== "Escape") return
   event.preventDefault()

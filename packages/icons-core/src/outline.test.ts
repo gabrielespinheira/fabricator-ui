@@ -4,7 +4,12 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 
 import { readLock } from "./lock"
-import { loadOutlineIcons, readCategories, readCategoryTitles } from "./outline"
+import {
+  loadImportedIcons,
+  loadOutlineIcons,
+  readCategories,
+  readCategoryTitles,
+} from "./outline"
 import { loadUiIcons } from "./ui-icons"
 
 describe("loadOutlineIcons", () => {
@@ -23,6 +28,17 @@ describe("loadOutlineIcons", () => {
   it("returns icons sorted by name", () => {
     const names = icons.map((icon) => icon.name)
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
+  })
+
+  it("adds the AI category to published icons while preserving their source categories", () => {
+    const source = loadImportedIcons().find(({ name }) => name === "cpu-ai")
+    const published = icons.find(({ name }) => name === "cpu-ai")
+    expect(source?.categories).not.toContain("ai")
+    expect(published?.categories).toEqual([...(source?.categories ?? []), "ai"])
+    expect(icons.find(({ name }) => name === "cpu")?.categories).not.toContain(
+      "ai"
+    )
+    expect(readCategoryTitles()).toContainEqual({ name: "ai", title: "AI" })
   })
 })
 

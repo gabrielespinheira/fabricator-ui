@@ -5,6 +5,7 @@
 // hoisted linker.
 
 import type { PackageManager, Runner } from "@fabricator-ui/setup"
+import { z } from "zod"
 
 import { buildDevScripts } from "./tooling"
 
@@ -109,5 +110,35 @@ export function buildWebPackageForDesktop(
         ([a], [b]) => a.localeCompare(b)
       )
     ),
+  }
+}
+
+// The template's packages/typescript-config/react-library.json, exactly.
+const reactLibraryTsconfigSchema = z.strictObject({
+  $schema: z.string(),
+  display: z.literal("React Library"),
+  extends: z.literal("./base.json"),
+  compilerOptions: z.strictObject({ jsx: z.literal("react-jsx") }),
+})
+
+/**
+ * packages/ui typed the way the registry is written. base.json is NodeNext
+ * with ES2022, so extensionless imports and findLast fail there, though the
+ * apps' bundlers build both. Nothing declares *.css here as next-env.d.ts does
+ * for the app, so TS 6 rejects stylesheet imports the bundlers handle. Null for
+ * any other shape.
+ */
+export function buildReactLibraryTsconfig(current: unknown) {
+  const parsed = reactLibraryTsconfigSchema.safeParse(current)
+  if (!parsed.success) return null
+  return {
+    ...parsed.data,
+    compilerOptions: {
+      ...parsed.data.compilerOptions,
+      module: "ESNext",
+      moduleResolution: "Bundler",
+      lib: ["ESNext", "DOM", "DOM.Iterable"],
+      noUncheckedSideEffectImports: false,
+    },
   }
 }

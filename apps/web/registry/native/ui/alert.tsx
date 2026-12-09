@@ -2,7 +2,9 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { View } from "react-native"
+import { useCSSVariable } from "uniwind"
 
+import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 // Fabricator's alert: the status variants info, success, warning and error, and
@@ -76,6 +78,12 @@ function Alert({
   ...props
 }: React.ComponentProps<typeof View> & VariantProps<typeof alertVariants>) {
   const resolvedVariant = variant ?? "default"
+  const [lineHeight, mediaSize] = useCSSVariable([
+    "--density-20",
+    "--density-icon-16",
+  ])
+  const mediaInset =
+    (parseNumber(lineHeight, 20) - parseNumber(mediaSize, 16)) / 2
   // No grid here: the title and description get a column of their own, and
   // anything else, an icon on the website, sits beside it.
   const parts = React.Children.toArray(children)
@@ -103,7 +111,12 @@ function Alert({
         >
           {media.length > 0 ? (
             <TextStyle className={alertIconVariants({ variant })}>
-              <View className="cn-alert-media shrink-0">{media}</View>
+              <View
+                className="cn-alert-media shrink-0 self-start"
+                style={{ marginTop: mediaInset }}
+              >
+                {media}
+              </View>
             </TextStyle>
           ) : null}
           <View className="cn-alert-body min-w-0 flex-1">

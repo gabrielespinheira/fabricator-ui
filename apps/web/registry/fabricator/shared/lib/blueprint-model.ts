@@ -615,9 +615,12 @@ export function getReticle(
     -1
   )
   if (current < 0 || e >= BLUEPRINT_PHASES.parts[1] + 0.06) return null
-  const from = current > 0 ? parts[current - 1].rect : frameRect
-  const to = parts[current].rect
-  const travel = easeDraw(clamp((e - windows[current].start) / 0.05))
+  const part = parts[current]
+  const window = windows[current]
+  if (!part || !window) return null
+  const from = parts[current - 1]?.rect ?? frameRect
+  const to = part.rect
+  const travel = easeDraw(clamp((e - window.start) / 0.05))
   const pad = BLUEPRINT_GEOMETRY.reticlePadding
   const [phaseStart, phaseEnd] = BLUEPRINT_PHASES.parts
   return {
@@ -655,8 +658,9 @@ export function getHoldReticle(
   if (!parts.length) return null
   const hops = holdElapsed / (duration * HOLD_HOP)
   const index = Math.floor(hops) % parts.length
-  const from = parts[(index + parts.length - 1) % parts.length].rect
-  const to = parts[index].rect
+  const from = parts[(index + parts.length - 1) % parts.length]?.rect
+  const to = parts[index]?.rect
+  if (!from || !to) return null
   const travel = easeDraw(clamp((hops % 1) / 0.25))
   const pad = BLUEPRINT_GEOMETRY.reticlePadding
   return {

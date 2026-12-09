@@ -13,9 +13,11 @@
   }
 
   /* Label, control and caption sit close; an invalid field turns its label
-     red. A checkbox, radio or switch leaves its label 10 of room. */
+     red, from data-invalid or from a native constraint (required, type,
+     pattern) the person has broken. A checkbox, radio or switch leaves its
+     label 10 of room. */
   .cn-field {
-    @apply data-[invalid=true]:text-destructive-text gap-(--density-6) has-[>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch])]:gap-(--density-10);
+    @apply data-[invalid=true]:text-destructive-text has-[>:is([data-slot=input],[data-slot=textarea]):user-invalid]:text-destructive-text gap-(--density-6) has-[>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch])]:gap-(--density-10);
   }
 
   /* Beside a checkbox, radio or switch it anchors the label's hit area. */

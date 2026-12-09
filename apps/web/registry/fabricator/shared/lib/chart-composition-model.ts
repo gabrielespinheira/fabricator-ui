@@ -53,16 +53,17 @@ export function getCompositionShares<TDatum extends ChartDatum>({
   const at = position ?? data.length - 1
   const datum = at >= 0 ? data[at] : undefined
   const series = getChartSeries(config)
-  const values = series.map((item) =>
-    datum && !hidden.has(item.key) ? readChartNumber(datum, item.key) : null
-  )
-  const total = values.reduce<number>(
-    (sum, value) => sum + Math.max(0, value ?? 0),
+  const rows = series.map((item) => ({
+    item,
+    value:
+      datum && !hidden.has(item.key) ? readChartNumber(datum, item.key) : null,
+  }))
+  const total = rows.reduce<number>(
+    (sum, row) => sum + Math.max(0, row.value ?? 0),
     0
   )
 
-  return series.map((item, index) => {
-    const value = values[index]
+  return rows.map(({ item, value }) => {
     const share =
       value === null || total === 0 ? null : Math.max(0, value) / total
     return {

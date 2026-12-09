@@ -12,7 +12,6 @@ import {
   addDays,
   addMinutes,
   addMonths,
-  differenceInMinutes,
   endOfMonth,
   endOfWeek,
   format,
@@ -41,7 +40,9 @@ const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const
 
 /** Any whole number as a weekday, wrapping round the week (7 is Sunday). */
 function toEventCalendarWeekday(value: number): EventCalendarWeekday {
-  return WEEKDAYS[((Math.trunc(value) % 7) + 7) % 7]
+  const weekday = WEEKDAYS[((Math.trunc(value) % 7) + 7) % 7]
+  if (weekday === undefined) throw new RangeError(`No weekday for ${value}`)
+  return weekday
 }
 
 const EVENT_CALENDAR_ROLES = PALETTE_ROLES
@@ -230,6 +231,8 @@ function getSteadyMidnight(
 
 function wallTime(parts: number[], timeZone: string | undefined): Date {
   const [year, month, day, hours = 0, minutes = 0, seconds = 0] = parts
+  if (year === undefined || month === undefined || day === undefined)
+    throw new RangeError("A wall time needs a year, month and day")
   if (!timeZone) return new Date(year, month - 1, day, hours, minutes, seconds)
   const midnight =
     hours < 24 ? getSteadyMidnight(year, month, day, timeZone) : null
@@ -447,12 +450,14 @@ function firstColumn(
   start: Date,
   { showWeekends, timeZone }: ContinuityOptions
 ) {
-  return stepColumns(
+  const [column] = stepColumns(
     startOfDay(toZoned(start, timeZone)),
     1,
     1,
     showWeekends
-  )[0]
+  )
+  if (!column) throw new RangeError("Stepping one column returned none")
+  return column
 }
 
 /** The range of a continuous grid that starts on a day: its columns' days. */
@@ -467,9 +472,13 @@ function getContinuousRange(
     1,
     options.showWeekends
   )
+  const first = days[0]
+  const last = days[days.length - 1]
+  if (!first || !last)
+    throw new RangeError("A continuous range needs at least one column")
   return {
-    start: toInstant(days[0]),
-    end: toInstant(addDays(days[days.length - 1], 1)),
+    start: toInstant(first),
+    end: toInstant(addDays(last, 1)),
   }
 }
 
@@ -497,11 +506,15 @@ function getContinuousWindow(
   ).reverse()
   const after = stepColumns(first, columns + buffer, 1, options.showWeekends)
   const dates = [...before, ...after].map(toInstant)
+  const firstDate = dates[0]
+  const lastColumn = after[after.length - 1]
+  if (!firstDate || !lastColumn)
+    throw new RangeError("A continuous window needs at least one column")
   return {
     dates,
     first: before.length,
-    start: dates[0],
-    end: toInstant(addDays(after[after.length - 1], 1)),
+    start: firstDate,
+    end: toInstant(addDays(lastColumn, 1)),
   }
 }
 

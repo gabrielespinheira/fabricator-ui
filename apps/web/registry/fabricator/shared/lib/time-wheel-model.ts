@@ -3,7 +3,8 @@
 // A looping column (hours, minutes, seconds) runs past either end into the
 // next turn, so its position is unbounded and the row is the position modulo
 // the count. Rows sit round a drum as tall as the wheel; under reduced motion
-// they lie flat in a strip instead.
+// they lie flat in a strip instead. React Native runs the same functions on
+// its UI thread, so those it calls there are worklets.
 
 export type WheelGeometry = {
   rowHeight: number
@@ -26,6 +27,8 @@ const MAX_OVERSCROLL = 1
 const MAX_ROW_ANGLE = 75
 // A coast counts as arrived within this many rows of its target.
 const COAST_REST = 0.002
+// Slower than this, in rows a second, a release places rather than flicks.
+const MIN_FLICK_SPEED = 2
 
 export function getWheelGeometry(
   height: number,
@@ -53,6 +56,7 @@ export function getWheelIndex(values: number[], value: number) {
 }
 
 export function getLoopedIndex(position: number, count: number) {
+  "worklet"
   const index = Math.round(position) % count
   return index < 0 ? index + count : index + 0
 }
@@ -97,6 +101,7 @@ export function getWheelOverscroll(
   count: number,
   isLooping: boolean
 ) {
+  "worklet"
   if (isLooping) return position
   const damp = (distance: number) =>
     MAX_OVERSCROLL * (1 - Math.exp(-distance / MAX_OVERSCROLL))
@@ -110,6 +115,7 @@ export function clampWheelPosition(
   count: number,
   isLooping: boolean
 ) {
+  "worklet"
   return isLooping ? position : Math.min(Math.max(position, 0), count - 1)
 }
 
@@ -144,6 +150,7 @@ export function getTapRows(
   { rowHeight, radius, rowAngle }: WheelGeometry,
   isFlat: boolean
 ) {
+  "worklet"
   if (isFlat) return Math.round(offsetY / rowHeight)
   const ratio = Math.max(-1, Math.min(1, offsetY / radius))
   return Math.round((Math.asin(ratio) * 180) / Math.PI / rowAngle)
@@ -156,6 +163,7 @@ export function getFlickTarget(
   count: number,
   isLooping: boolean
 ) {
+  "worklet"
   return clampWheelPosition(
     Math.round(position + velocity * COAST_SECONDS),
     count,
@@ -186,6 +194,64 @@ export function getCoastPosition(
   return { position: target - remaining, isDone: false }
 }
 
+export type WheelRelease = {
+  /** The whole row the column comes to rest on. */
+  target: number
+  /**
+   * How it gets there: settle eases onto the row, coast carries a flick on
+   * and slows into it, bounce springs off the end of a column with ends.
+   */
+  motion: "settle" | "coast" | "bounce"
+}
+
+/**
+ * Where a column let go at `position`, moving at `velocity` rows a second,
+ * comes to rest, always on a whole row. A slow release, a column pulled past
+ * its end and a flat wheel place the nearest row; a flick carries on.
+ */
+export function getWheelRelease(
+  position: number,
+  velocity: number,
+  count: number,
+  isLooping: boolean,
+  isFlat: boolean
+): WheelRelease {
+  "worklet"
+  const isPastEnd = !isLooping && (position < 0 || position > count - 1)
+  if (Math.abs(velocity) < MIN_FLICK_SPEED || isPastEnd || isFlat) {
+    return {
+      target: clampWheelPosition(Math.round(position), count, isLooping),
+      motion: "settle",
+    }
+  }
+  const target = getFlickTarget(position, velocity, count, isLooping)
+  // Running out of rows, the flick bounces off the end instead.
+  const runsOut =
+    !isLooping && Math.round(position + velocity * COAST_SECONDS) !== target
+  return { target, motion: runsOut ? "bounce" : "coast" }
+}
+
+/**
+ * getCoastPosition as a timed curve, for an animation that takes a duration
+ * and an easing: `seconds` long, with getCoastProgress as the easing. Null
+ * when there's no coast to make.
+ */
+export function getCoastCurve(from: number, target: number, velocity: number) {
+  "worklet"
+  const distance = target - from
+  if (distance * velocity <= 0 || Math.abs(distance) <= COAST_REST) return null
+  const timeConstant = distance / velocity
+  const sharpness = Math.log(Math.abs(distance) / COAST_REST)
+  return { seconds: timeConstant * sharpness, sharpness }
+}
+
+/** The share of a coast's distance covered `progress` of the way through it. */
+export function getCoastProgress(progress: number, sharpness: number) {
+  "worklet"
+  if (progress >= 1) return 1
+  return (1 - Math.exp(-sharpness * progress)) / (1 - Math.exp(-sharpness))
+}
+
 /**
  * The position a key moves a column to, as a spinbutton: up is the next
  * value. Home and End go to the first and last rows of the current turn.
@@ -213,42 +279,52 @@ export function getKeyTarget(
 }
 
 /**
- * A row laid out flat in a scroll view, moved onto the drum: `offsetRows`
- * from the band, it's pulled in towards the band, turned away and faded.
- * React Native draws its wheel this way, from the scroll position.
+ * How many rows a native column draws round its drum. A looping column draws
+ * its rows once, or repeats a short loop until it fills the drum with a row
+ * to spare, so every row in reach shows a value.
  */
-export function getDrumRowLayout(
+export function getRingSize(count: number, reach: number, isLooping: boolean) {
+  if (!isLooping) return count
+  return count * Math.ceil((2 * reach + 2) / count)
+}
+
+/**
+ * How many rows from the band a native column's `row` sits at `position`: a
+ * looping column's rows go round, so a row is the short way round from it.
+ */
+export function getRingOffset(
+  row: number,
+  position: number,
+  ringSize: number,
+  isLooping: boolean
+) {
+  "worklet"
+  const offset = row - position
+  if (!isLooping) return offset
+  return offset - ringSize * Math.round(offset / ringSize)
+}
+
+/**
+ * Where a native row centred on the band sits `offsetRows` from it: round
+ * the drum, turned away and faded towards the edges, or flat in a strip.
+ */
+export function getDrumRowStyle(
   offsetRows: number,
-  { rowHeight, radius, rowAngle, reach }: WheelGeometry
+  { rowHeight, radius, rowAngle, reach }: WheelGeometry,
+  isFlat: boolean
 ) {
   "worklet"
   if (Math.abs(offsetRows) > reach + 0.5) {
     return { translateY: 0, rotateX: 0, opacity: 0 }
   }
+  if (isFlat)
+    return { translateY: offsetRows * rowHeight, rotateX: 0, opacity: 1 }
   const angle = offsetRows * rowAngle
   const radians = (angle * Math.PI) / 180
   const facing = Math.cos(radians)
   return {
-    translateY: radius * Math.sin(radians) - offsetRows * rowHeight + 0,
+    translateY: radius * Math.sin(radians) + 0,
     rotateX: -angle + 0,
     opacity: facing * facing,
   }
-}
-
-// A native looping column repeats its rows to at least this many.
-const MIN_LOOP_ROWS = 30
-
-/**
- * How many times a native looping column repeats its rows: odd, so the
- * value sits in the middle turn with a turn's worth either side to flick
- * through, and enough that a short loop fills the drum.
- */
-export function getLoopCycles(count: number) {
-  const cycles = Math.max(3, Math.ceil(MIN_LOOP_ROWS / count))
-  return cycles % 2 === 0 ? cycles + 1 : cycles
-}
-
-/** The row in the middle turn that shows the same value as `row`. */
-export function getRecenteredRow(row: number, count: number, cycles: number) {
-  return Math.floor(cycles / 2) * count + getLoopedIndex(row, count)
 }

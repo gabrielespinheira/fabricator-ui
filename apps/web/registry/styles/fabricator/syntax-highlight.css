@@ -42,7 +42,7 @@
      bottom edges while there is more. 14px mono on a relaxed line height;
      wrapping breaks anywhere so a long URL can't push the panel wider. */
   .cn-syntax-highlight-content {
-    @apply scroll-fade-y py-(--density-12) font-mono text-(length:--density-text-14) leading-relaxed focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset data-wrap:whitespace-pre-wrap;
+    @apply scroll-fade-y py-(--density-12) font-mono text-(length:--density-text-14) leading-relaxed focus-visible:not-data-pointer-focus:ring-1 focus-visible:ring-ring focus-visible:ring-inset data-wrap:whitespace-pre-wrap;
   }
 
   .cn-syntax-highlight-code {

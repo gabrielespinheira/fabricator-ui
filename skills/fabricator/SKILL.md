@@ -1,6 +1,6 @@
 ---
 name: fabricator
-description: Design and build product interfaces with Fabricator UI. Use for any feature page, dashboard, list, detail, settings, setup or create flow, form, chat or sign-in screen; for choosing or composing its components, blocks and icons on web, phone, desktop and React Native; for reviewing, refining or improving how a screen looks; for a project DESIGN.md; for installing, theming or updating items; and whenever components.json lists @fabricator or the app imports @fabricator-ui.
+description: Design and build product interfaces with Fabricator UI. Use for any feature page, dashboard, list, detail, settings, setup or create flow, form, chat or sign-in screen; for choosing or composing its components, blocks and icons on web, phone, desktop and React Native; for drawing a product's own icons when the set lacks one; for wireframes and clickable prototypes in plain HTML; for reviewing, refining or improving how a screen looks; for layout shift (content that jumps); for a project DESIGN.md; for installing, theming or updating items; and whenever components.json lists @fabricator or the app imports @fabricator-ui.
 ---
 
 # Fabricator UI
@@ -51,7 +51,7 @@ Done when the layout reads as plain blocks of text and gaps, with no box drawn a
 
 ### 4. Choose components
 
-Map each region and each ask to a component from [components.md](components.md), installed ones first. The library covers nearly everything a product needs, so hand-built markup usually means a component was missed. Read the docs page or installed source of each one you use; verify exports and props instead of inventing them.
+Map each region and each ask to a component from [components.md](components.md), installed ones first, and each action and object to its icon; a meaning the icon set lacks gets one drawn with [custom-icons.md](custom-icons.md). The library covers nearly everything a product needs, so hand-built markup usually means a component was missed. Read the docs page or installed source of each one you use; verify exports and props instead of inventing them.
 
 Done when every region has a component name, and every text field left is one only the person can fill.
 
@@ -69,13 +69,13 @@ Done when the 390px, tablet and wide layouts are each a decision, and nothing de
 
 ### 7. Build
 
-Read the rules for the area you touch (table below), start from the recipes' verified layout classes, and write real content while you lay out: long names, large numbers, a negative change, an empty list.
+Read the rules for the area you touch (table below), start from the recipes' verified layout classes, and write real content while you lay out: long names, large numbers, a negative change, an empty list. A wireframe or prototype is built in HTML with [wireframes.md](wireframes.md) instead of app code.
 
 ### 8. Refine
 
-Every change to what a screen looks like ends here, however small: run the project's checks, then the loop in [refine.md](refine.md), sized to the change. It captures the running screen at every width, in both themes and in its failure states; has it judged by a sub-agent that has seen only the pictures, or by you in a separate pass with [judge.md](judge.md); checks each finding; shows the list and asks what to address; fixes what was chosen; and looks again. Operate the screen with the keyboard alone while you are there.
+Every change to what a screen looks like ends here, however small: run the project's checks, then the loop in [refine.md](refine.md), sized to the change. It captures the running screen at every width, in both themes and in its failure states; records it loading on a slow connection and through its flows, on video, so anything that jumps is caught ([shift.md](shift.md)); has it judged by a sub-agent that has seen only the pictures, or by you in a separate pass with [judge.md](judge.md); checks each finding; shows the list and asks what to address; fixes what was chosen; and looks again. Operate the screen with the keyboard alone while you are there.
 
-Done when no Broken or Weak finding is left that nobody chose to leave, and the report names what was not looked at. A successful build is not a visual review.
+Done when no Broken or Weak finding is left that nobody chose to leave, no recorded jump is left unfixed, and the report names what was not looked at. A successful build is not a visual review.
 
 ## House rules
 
@@ -87,6 +87,7 @@ These hold on every screen. Each replaces a habit that makes generated UI look g
 - **Colour comes from the roles, from chart series and from content** (avatars, logos, file icons, a colour the person chose). Status colours mean their status, always with an icon, sign or word.
 - **Text has two greys:** `text-foreground` and `text-muted-foreground`. A third level comes from size or weight.
 - **Density and motion belong to the region.** `DensityProvider` sizes everything inside; motion comes with the components. Write no per-control heights, hover colours, durations or keyframes.
+- **Nothing moves by itself.** The layout is settled before fonts, images and data arrive, and stays still under the pointer: each box that waits has its content's size, images their dimensions, figures are tabular, a button holds its longer label, and controls never appear or move once the page has drawn. What a press opens grows below it.
 - **Text you write takes its type role** ([foundations.md](foundations.md#type)); the browser's 16px is never right in an app.
 - **Every number** has a unit, tabular figures and, where it changed, a signed delta coloured by whether the change is good.
 - **Every action is a verb and its object** ("Invite people"), and the verb follows the action through its dialog and toast.
@@ -99,17 +100,20 @@ These hold on every screen. Each replaces a habit that makes generated UI look g
 
 Design references (the first six carry most of the quality):
 
-| Doing                                                                                      | Read                                                         |
-| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| Any screen: which page, regions, layout, or a SaaS feature blueprint                       | [patterns.md](patterns.md)                                   |
-| The app's frame: sidebar, navigation, header, panels, tabs, status bar, layouts and routes | [app-shell.md](app-shell.md)                                 |
-| Anything that collects values: forms, setup, create, filters                               | [asking.md](asking.md)                                       |
-| Picking a component for a need                                                             | [components.md](components.md)                               |
-| Errors, warnings, empty, loading, limits, permissions, undo                                | [states.md](states.md)                                       |
-| Phone, tablet, desktop window, React Native, several platforms                             | [platforms.md](platforms.md)                                 |
-| Surfaces, colour, type, space, density, shape, motion                                      | [foundations.md](foundations.md)                             |
-| Any visual change, when it is built; reviewing or improving a screen                       | [refine.md](refine.md); the judge reads [judge.md](judge.md) |
-| Writing or improving a project's DESIGN.md                                                 | [design-md.md](design-md.md)                                 |
+| Doing                                                                                      | Read                                                            |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| Any screen: which page, regions, layout, or a SaaS feature blueprint                       | [patterns.md](patterns.md)                                      |
+| The app's frame: sidebar, navigation, header, panels, tabs, status bar, layouts and routes | [app-shell.md](app-shell.md)                                    |
+| Anything that collects values: forms, setup, create, filters                               | [asking.md](asking.md)                                          |
+| Picking a component for a need                                                             | [components.md](components.md)                                  |
+| Errors, warnings, empty, loading, limits, permissions, undo                                | [states.md](states.md)                                          |
+| Phone, tablet, desktop window, React Native, several platforms                             | [platforms.md](platforms.md)                                    |
+| Surfaces, colour, type, space, density, shape, motion                                      | [foundations.md](foundations.md)                                |
+| Any visual change, when it is built; reviewing or improving a screen                       | [refine.md](refine.md); the judge reads [judge.md](judge.md)    |
+| Content that jumps on load or after a press; finding and fixing layout shift               | [shift.md](shift.md), with [shift.js](shift.js)                 |
+| Writing or improving a project's DESIGN.md                                                 | [design-md.md](design-md.md)                                    |
+| A wireframe, mockup or clickable prototype in HTML                                         | [wireframes.md](wireframes.md)                                  |
+| An icon the set lacks, or one only this product needs                                      | [custom-icons.md](custom-icons.md), with [icons.mjs](icons.mjs) |
 
 Recipes are working code, checked in a running app at phone and desktop widths in both themes. Change the content; keep the layout classes.
 

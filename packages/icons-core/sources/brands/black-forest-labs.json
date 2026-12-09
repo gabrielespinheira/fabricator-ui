@@ -1,0 +1,17 @@
+{
+  "title": "Black Forest Labs",
+  "group": "Product & dev",
+  "tags": [
+    "ai",
+    "model-provider",
+    "flux",
+    "image-generation"
+  ],
+  "aliases": [
+    "blackforestlabs"
+  ],
+  "hex": "#000000",
+  "source": "https://bfl.ai/brand/symbol-black.svg",
+  "license": "The brand's terms",
+  "guidelines": "https://bfl.ai/brand"
+}

@@ -106,9 +106,9 @@ function useIsNarrow(ref: React.RefObject<HTMLElement | null>) {
   React.useLayoutEffect(() => {
     const element = ref.current
     if (!element) return
-    const observer = new ResizeObserver(([entry]) =>
-      setNarrow(entry.contentRect.width < NARROW_CANVAS)
-    )
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setNarrow(entry.contentRect.width < NARROW_CANVAS)
+    })
     observer.observe(element)
     setNarrow(element.clientWidth < NARROW_CANVAS)
     return () => observer.disconnect()

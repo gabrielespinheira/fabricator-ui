@@ -19,7 +19,11 @@ export function writeGeneratedDirectory(
   fs.mkdirSync(directory, { recursive: true })
   const existing = new Set(
     (fs.readdirSync(directory, { recursive: true }) as string[])
-      .filter((file) => fs.statSync(path.join(directory, file)).isFile())
+      .filter((file) =>
+        fs
+          .statSync(path.join(directory, file), { throwIfNoEntry: false })
+          ?.isFile()
+      )
       .map((file) => file.split(path.sep).join("/"))
   )
   let written = 0
@@ -32,7 +36,8 @@ export function writeGeneratedDirectory(
     fs.writeFileSync(file, content)
     written += 1
   }
-  for (const stale of existing) fs.rmSync(path.join(directory, stale))
+  for (const stale of existing)
+    fs.rmSync(path.join(directory, stale), { force: true })
   return { written, removed: existing.size }
 }
 

@@ -276,13 +276,16 @@ const sameStyle = (a: SyntaxToken, b: SyntaxToken) =>
   a.isEmphasis === b.isEmphasis
 
 function toLines(tokens: SyntaxToken[]): SyntaxLine[] {
-  const lines: SyntaxLine[] = [{ tokens: [], diff: null }]
+  let line: SyntaxLine = { tokens: [], diff: null }
+  const lines: SyntaxLine[] = [line]
   for (const token of tokens) {
     token.content.split("\n").forEach((content, index) => {
-      if (index > 0) lines.push({ tokens: [], diff: null })
+      if (index > 0) {
+        line = { tokens: [], diff: null }
+        lines.push(line)
+      }
       if (!content) return
-      const line = lines[lines.length - 1]
-      const previous = line.tokens[line.tokens.length - 1]
+      const previous = line.tokens.at(-1)
       // Whitespace looks the same in any colour: it joins the token before
       // it, so a line renders fewer elements.
       const isBlank = !content.trim()
@@ -378,6 +381,7 @@ function highlightDiff(source: string, language: string): SyntaxLine[] {
       return { tokens: [token(row.text, kind)], diff: null }
     }
     const line = highlighted[index]
+    if (!line) throw new Error(`Diff line ${index} has no highlighted body.`)
     index += 1
     const diff = DIFF_MARKS[row.mark ?? ""] ?? null
     const prefix = row.mark ? [token(row.mark, diff ?? "plain")] : []
@@ -574,8 +578,9 @@ const LABELS: Record<string, string> = {
 export function getLanguageLabel(language?: string | null) {
   if (!language) return "Plain text"
   const name = language.trim().toLowerCase()
-  if (name.startsWith(DIFF_PREFIX)) return LABELS.diff
-  if (name in LABELS) return LABELS[name]
+  const key = name.startsWith(DIFF_PREFIX) ? "diff" : name
+  const label = key in LABELS ? LABELS[key] : undefined
+  if (label !== undefined) return label
   if (PLAIN_TEXT.has(name)) return "Plain text"
   return name.charAt(0).toUpperCase() + name.slice(1)
 }

@@ -3,7 +3,7 @@
 /* A desktop explorer: 13px names in 28px rows, inset a little from the panel
    edge so the rounded highlight has room. Density scales every size. */
 .cn-file-tree {
-  @apply text-foreground p-(--density-4) text-(length:--density-text-13) leading-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-focus-ring data-disabled:opacity-50;
+  @apply text-foreground p-(--density-4) text-(length:--density-text-13) leading-none focus-visible:not-data-pointer-focus:ring-1 focus-visible:ring-inset focus-visible:ring-focus-ring data-disabled:opacity-50;
 }
 
 /* Fluid Hover draws the hover (and a single selection), so rows stay clear
@@ -29,7 +29,7 @@
 }
 
 .cn-file-tree-chevron {
-  @apply h-full w-(--density-16) text-muted-foreground [&_svg]:size-(--density-icon-14) [&_svg]:transition-transform [&_svg]:duration-move [&_svg]:ease-move motion-reduce:[&_svg]:transition-none data-expanded:[&_svg]:rotate-90;
+  @apply h-full w-(--density-16) text-muted-foreground [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg]:transition-transform [&_svg]:duration-move [&_svg]:ease-move motion-reduce:[&_svg]:transition-none data-expanded:[&_svg]:rotate-90;
 }
 
 /* The file pack owns its palette; the tree controls only size and spacing. */

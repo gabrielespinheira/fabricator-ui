@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Results · Chat expansion wireframes</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .tr { width: 100%; max-width: 620px; padding: 12px; gap: 12px; }
+  .summary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .summary .stat { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+  .segbar { height: 6px; }
+  .suite { display: grid; }
+  .suite .disclosure-body { display: grid; padding-left: 16px; }
+  .test { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 8px; border-radius: var(--radius-control); }
+  .test:hover { background: var(--hover); }
+  .test .dur { margin-left: auto; font-size: 12px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .err { display: grid; gap: 6px; margin: 2px 0 6px 32px; }
+  .err .msg { color: var(--destructive); font-size: 12px; }
+  .seg { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--hover); }
+  .seg .btn { height: 26px; font-size: 12px; padding: 0 8px; }
+  .seg .btn.on { background: var(--card); box-shadow: var(--shadow-2); }
+</style>
+</head>
+<body data-page="test-results">
+<main class="wf-page">
+  <header class="wf-head">
+    <span class="caption">Chat · 8 of 17</span>
+    <h1>Test Results</h1>
+    <p class="lead">A test run the agent started: the counts at a glance, suites that open, and each failure with its message and stack, ready to hand back to the agent.</p>
+    <div class="wf-meta">
+      <span class="wf-tag new">New component · <code>test-results</code></span>
+      <span class="wf-tag">Reuses SegmentedMeter, Collapsible, ToggleGroup, SyntaxHighlight, Button</span>
+      <a class="caption" href="https://elements.ai-sdk.dev/components/test-results">Reference: AI Elements Test Results</a>
+    </div>
+  </header>
+
+  <section class="wf-hero">
+    <div class="wf-stage plain">
+      <div class="wf-label"><b>Anatomy</b> a run with failures</div>
+      <div class="card tr">
+        <div class="summary pinned">
+          <span class="pin">1</span>
+          <span class="stat"><span class="dot c-success"></span><b>12</b> passed</span>
+          <span class="stat"><span class="dot c-destructive"></span><b>2</b> failed</span>
+          <span class="stat"><span class="dot c-warning"></span><b>1</b> skipped</span>
+          <span class="end caption tabular">15 tests · 3.25s</span>
+        </div>
+        <div class="segbar pinned" role="img" aria-label="12 passed, 2 failed, 1 skipped"><span class="pin">2</span><span style="flex:12; background:var(--success)"></span><span style="flex:2; background:var(--destructive)"></span><span style="flex:1; background:var(--warning)"></span></div>
+        <div class="hstack pinned"><span class="pin">3</span>
+          <div class="seg" role="group" aria-label="Show"><button class="btn ghost">All</button><button class="btn ghost on">Failed 2</button><button class="btn ghost">Skipped 1</button></div>
+          <button class="btn outline sm end"><i class="ic ic-sm" data-i="sparkles"></i>Fix failures</button>
+        </div>
+        <div class="suite open pinned" data-disclosure>
+          <span class="pin">4</span>
+          <div class="disclosure-head" data-toggle aria-expanded="true"><i class="ic ic-sm c-destructive" data-i="circle-x"></i><span class="title">User API</span><span class="caption">1 failed · 2 passed</span><i class="ic ic-sm chev end" data-i="chevron-down"></i></div>
+          <div class="disclosure-body">
+            <div class="test"><i class="ic ic-sm c-destructive" data-i="circle-x"></i><span>creates a new user</span><span class="dur">120ms</span></div>
+            <div class="err pinned"><span class="pin">5</span>
+              <span class="msg">Expected status 200, received 500</span>
+              <div class="code">  at Object.&lt;anonymous&gt; (<span class="k">src/user.test.ts:45:12</span>)
+  at Promise.then.completed (node_modules/bun-test/utils.js:391:28)</div>
+              <div class="hstack gap-4"><button class="btn ghost sm" style="margin-left:-10px"><i class="ic ic-sm" data-i="external-link"></i>Open at line 45</button><button class="btn ghost sm"><i class="ic ic-sm" data-i="copy"></i>Copy</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="suite" data-disclosure>
+          <div class="disclosure-head" data-toggle aria-expanded="false"><i class="ic ic-sm c-destructive" data-i="circle-x"></i><span class="title">Database</span><span class="caption">1 failed · 3 passed · 1 skipped</span><i class="ic ic-sm chev end" data-i="chevron-down"></i></div>
+        </div>
+        <div class="suite" data-disclosure>
+          <div class="disclosure-head" data-toggle aria-expanded="false"><i class="ic ic-sm c-success" data-i="circle-check"></i><span class="title">Authentication</span><span class="caption">3 passed</span><i class="ic ic-sm chev end" data-i="chevron-down"></i></div>
+        </div>
+      </div>
+    </div>
+    <aside class="wf-parts">
+      <h3>Parts</h3>
+      <ol>
+        <li><code>TestResultsSummary</code>: counts with a status dot each, total and duration. Colour always next to a word.</li>
+        <li>SegmentedMeter with status colours instead of a percent bar: the reference's "80%" hid what the 20% was.</li>
+        <li>Filter as a ToggleGroup: All, Failed, Skipped, with counts. Defaults to Failed when there are failures. One primary action for the region: hand the failures to the agent.</li>
+        <li><code>TestSuite</code>: Collapsible, failing suites open first and sort to the top.</li>
+        <li><code>TestError</code>: message in red, stack in SyntaxHighlight; file paths link out through <code>onOpenLocation</code>.</li>
+      </ol>
+      <h3>Shape</h3>
+      <ul>
+        <li>Accepts <code>suites: TestSuite[]</code>; a parser for JUnit XML and Vitest/Bun JSON ships in the shared model, so the agent's raw output maps straight in.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="wf-section">
+    <h2>States</h2>
+    <div class="wf-grid two">
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Running</b> counts tick, bar fills from the left</div>
+        <div class="card tr">
+          <div class="summary"><span class="stat"><span class="dot c-success"></span><b>7</b> passed</span><span class="stat"><span class="dot c-destructive"></span><b>0</b> failed</span><span class="end caption tabular hstack gap-4"><i class="ic ic-sm spin" data-i="loader"></i>7 of 15</span></div>
+          <div class="segbar"><span style="flex:7; background:var(--success)"></span><span style="flex:8; background:var(--tint)"></span></div>
+          <div class="test"><i class="ic ic-sm spin muted" data-i="loader"></i><span class="shimmer">handles expired tokens</span></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>All passed</b> folds to one line</div>
+        <div class="card tr" style="padding:4px"><div class="disclosure-head"><i class="ic ic-sm c-success" data-i="circle-check"></i><span class="title">15 tests passed</span><span class="end caption tabular">3.25s</span><i class="ic ic-sm chev" data-i="chevron-down"></i></div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>No tests found</b></div>
+        <div class="card tr" style="justify-items:center; text-align:center; padding:24px">
+          <i class="ic ic-lg muted" data-i="flask-conical"></i>
+          <div class="strong">No tests matched</div>
+          <p class="caption">The filter <span class="mono">tests/a11y/**</span> matched no files.</p>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Run crashed</b> before results</div>
+        <div class="card tr">
+          <div class="hstack c-destructive"><i class="ic ic-sm" data-i="octagon-x"></i><span class="strong">The test run crashed</span></div>
+          <div class="code">SyntaxError: Unexpected token '&lt;' in setup.ts:3</div>
+          <div class="hstack"><button class="btn outline sm"><i class="ic ic-sm" data-i="rotate-ccw"></i>Run again</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/icons.js"></script>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

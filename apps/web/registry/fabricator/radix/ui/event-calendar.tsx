@@ -43,7 +43,6 @@ import {
   type CalendarSource,
   type EventCalendarColor,
   type EventCalendarView,
-  type EventCalendarWeekday,
   type RecurrenceScope,
 } from "@/registry/bases/radix/lib/event-calendar-model"
 import {
@@ -302,6 +301,7 @@ function EventCalendarFrame<TData>({
     const element = rootRef.current
     if (!element) return
     const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return
       setCompact(entry.contentRect.width < COMPACT_WIDTH)
     })
     observer.observe(element)

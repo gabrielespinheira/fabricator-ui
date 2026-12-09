@@ -2,7 +2,7 @@
 
   /* The frame. The app's own content sits on the page's surface: the main column
      and the side panels are surface 1, with one edge (--app-shell-card-shadow: a
-     light hairline in dark mode). The frame and the sidebar sit just below them,
+     soft drop shadow in dark mode). The frame and the sidebar sit just below them,
      surface 1 darkened, so the cards read apart from it. React Native has no
      color-mix(), so registry/fabricator/native-theme.ts resolves these tokens.
 

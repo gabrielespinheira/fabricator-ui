@@ -38,6 +38,7 @@ import {
 import {
   useChevronIcon,
   useIconStroke,
+  useMarkIcon,
 } from "@/registry/native/lib/icon-stroke"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
@@ -518,6 +519,7 @@ function ComboboxItem({
   /** After a drag, letting go over the row runs this with no press to pass on. */
   onPress?: (event?: GestureResponderEvent) => void
 }) {
+  const indicatorIcon = useMarkIcon()
   const combobox = useCombobox()
   const isSelected = combobox.isSelected(value)
   const feedback = useFeedback()
@@ -577,7 +579,7 @@ function ComboboxItem({
       {isSelected && (
         <TextStyle className="cn-combobox-item-indicator-icon">
           <View className="cn-combobox-item-indicator absolute items-center justify-center">
-            <CheckIcon aria-hidden />
+            <CheckIcon {...indicatorIcon} aria-hidden />
           </View>
         </TextStyle>
       )}

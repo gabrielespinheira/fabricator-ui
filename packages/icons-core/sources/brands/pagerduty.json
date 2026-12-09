@@ -1,0 +1,14 @@
+{
+  "title": "PagerDuty",
+  "group": "Product & dev",
+  "tags": [
+    "monitoring",
+    "analytics",
+    "observability"
+  ],
+  "aliases": [],
+  "hex": "#06AC38",
+  "source": "Simple Icons 16.38.1 (https://www.pagerduty.com/brand/)",
+  "license": "CC0-1.0",
+  "guidelines": "https://www.pagerduty.com/brand/"
+}

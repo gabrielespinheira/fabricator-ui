@@ -1,0 +1,15 @@
+{
+  "title": "Algolia",
+  "group": "Product & dev",
+  "tags": [
+    "search",
+    "search-as-a-service",
+    "indexing"
+  ],
+  "aliases": [],
+  "hex": "#003DFF",
+  "scale": 0.84,
+  "source": "Simple Icons 16.38.1 (https://algolia.frontify.com/d/1AZwVNcFZiu7/style-guide#/basics/algolia-logo)",
+  "license": "CC0-1.0",
+  "guidelines": "https://algolia.frontify.com/d/1AZwVNcFZiu7/style-guide"
+}

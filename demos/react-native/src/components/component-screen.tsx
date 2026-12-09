@@ -26,9 +26,11 @@ import { Text } from "@/registry/native/ui/text"
 
 import {
   getComponentDocsUrl,
+  getComponentRelease,
   getComponentTitle,
   getDeferral,
 } from "./component-model"
+import { ReleaseBadge } from "./release-badge"
 
 function PageTransition({
   pageKey,
@@ -50,12 +52,16 @@ function ComponentDemo({ name }: { name: string }) {
   const Example = getExample?.()
   // The way back is in the header's breadcrumb. The title scrolls with the demo,
   // under the header, and takes the header's place once it's gone.
+  const release = getComponentRelease(name)
   const heading = (
     <View className="gap-1">
       <AppShellPageTitle>{getComponentTitle(name)}</AppShellPageTitle>
-      <Text className="text-sm text-muted-foreground">
-        {getExplorerSectionLabel(name, getComponentGroup(name))}
-      </Text>
+      <View className="flex-row items-center gap-2">
+        <Text className="text-sm text-muted-foreground">
+          {getExplorerSectionLabel(name, getComponentGroup(name))}
+        </Text>
+        {release ? <ReleaseBadge release={release} /> : null}
+      </View>
     </View>
   )
   const deferral = getDeferral(name)

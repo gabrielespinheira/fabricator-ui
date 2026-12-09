@@ -4,6 +4,7 @@
 // state when run.
 
 import {
+  blockAt,
   getIndentOperations,
   getMarksAt,
   getSelectedBlockIndices,
@@ -144,7 +145,7 @@ function getTextSegments(
   )
   const toIndex = document.blocks.findIndex((block) => block.id === to.blockId)
   for (let index = fromIndex; index <= toIndex; index += 1) {
-    const block = document.blocks[index]
+    const block = blockAt(document.blocks, index)
     if (!isPlainTextBlock(block)) continue
     const length = getRunsText(block.content).length
     const start = index === fromIndex ? from.offset : 0
@@ -213,7 +214,7 @@ function getSelectedText(
   const toIndex = document.blocks.findIndex((block) => block.id === to.blockId)
   const parts: string[] = []
   for (let index = fromIndex; index <= toIndex; index += 1) {
-    const block = document.blocks[index]
+    const block = blockAt(document.blocks, index)
     if (isVoidBlock(block)) continue
     const text = getBlockText(block)
     const start = index === fromIndex ? from.offset : 0
@@ -376,11 +377,23 @@ function getLinkExtent(document: EditorDocument, position: EditorPosition) {
   if (!touching || !link) return null
   const sharesLink = (run: EditorInline) =>
     run.marks?.some((mark) => isSameMark(mark, link)) ?? false
-  let first = spans.indexOf(touching)
-  let last = first
-  while (first > 0 && sharesLink(spans[first - 1].run)) first -= 1
-  while (last < spans.length - 1 && sharesLink(spans[last + 1].run)) last += 1
-  return { block, start: spans[first].start, end: spans[last].end }
+  let first = touching
+  let last = touching
+  for (let index = spans.indexOf(touching) - 1; index >= 0; index -= 1) {
+    const span = spans[index]
+    if (!span || !sharesLink(span.run)) break
+    first = span
+  }
+  for (
+    let index = spans.indexOf(touching) + 1;
+    index < spans.length;
+    index += 1
+  ) {
+    const span = spans[index]
+    if (!span || !sharesLink(span.run)) break
+    last = span
+  }
+  return { block, start: first.start, end: last.end }
 }
 
 function runLink(state: EditorState, context?: EditorCommandContext) {
@@ -455,15 +468,16 @@ function toCodeBlock(
   targets: readonly { block: EditorBlock; index: number }[],
   context?: EditorCommandContext
 ) {
-  const isContiguous = targets.every(
-    (target, position) =>
-      position === 0 || target.index === targets[position - 1].index + 1
-  )
+  const isContiguous = targets.every((target, position) => {
+    const previous = targets[position - 1]
+    return !previous || target.index === previous.index + 1
+  })
   const groups = isContiguous ? [targets] : targets.map((target) => [target])
   const draft = createEditorDraft(state.document)
   for (const group of groups) {
-    const first = group[0].block
-    const last = group[group.length - 1].block
+    const first = group[0]?.block
+    const last = group.at(-1)?.block
+    if (!first || !last) continue
     const text = group.map(({ block }) => getBlockText(block)).join("\n")
     // Code holds plain text: one block, no marks.
     draft.apply(
@@ -504,25 +518,21 @@ function setBlockType(
     const nextType = isActive && type !== "paragraph" ? "paragraph" : type
     const nextAttrs = nextType === type ? attrs : {}
     if (nextType === "code") return toCodeBlock(state, targets, context)
-    const indents = document.blocks.map((block) => block.indent)
-    const types = document.blocks.map((block) => block.type)
+    const shapes = document.blocks.map(({ type, indent }) => ({
+      type,
+      indent,
+    }))
     const operations: EditorOperation[] = []
     for (const { block, index } of targets) {
       // List items and paragraphs keep their nesting where it stays valid.
-      const maximum =
-        index > 0
-          ? getIndentLimit({
-              type: types[index - 1],
-              indent: indents[index - 1],
-            })
-          : 0
+      // The first block has no shape before it, so its limit is 0.
+      const maximum = getIndentLimit(shapes[index - 1])
       const indent = isNestableBlock({ type: nextType })
         ? Math.min(block.indent, maximum)
         : 0
       const blockAttrs =
         block.type === nextType ? { ...block.attrs, ...nextAttrs } : nextAttrs
-      indents[index] = indent
-      types[index] = nextType
+      shapes[index] = { type: nextType, indent }
       const isSame =
         block.type === nextType &&
         indent === block.indent &&
@@ -565,7 +575,7 @@ function runDivider(state: EditorState, context?: EditorCommandContext) {
   const { document } = state
   const caret = getSelectionRange(document, state.selection).to
   const index = document.blocks.findIndex((block) => block.id === caret.blockId)
-  const block = document.blocks[index]
+  const block = blockAt(document.blocks, index)
   const divider = createBlock({ id: createId(), type: "divider" })
   const draft = createEditorDraft(document)
   const isAtEnd =

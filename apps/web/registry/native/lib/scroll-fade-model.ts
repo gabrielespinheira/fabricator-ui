@@ -8,10 +8,10 @@ const RGB = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i
 function parseChannels(color: string) {
   const hex = HEX.exec(color)?.[1]
   if (hex) {
+    // Not [...hex].map(): Oxlint's no-useless-spread autofix reads that as an
+    // array copy and drops the spread, leaving .map on a string.
     const digits =
-      hex.length < 6
-        ? [...hex.slice(0, 3)].map((digit) => digit + digit).join("")
-        : hex.slice(0, 6)
+      hex.length < 6 ? hex.slice(0, 3).replace(/./g, "$&$&") : hex.slice(0, 6)
     return [0, 2, 4].map((start) =>
       Number.parseInt(digits.slice(start, start + 2), 16)
     )

@@ -1,0 +1,16 @@
+{
+  "title": "Go",
+  "group": "Product & dev",
+  "tags": [
+    "language",
+    "golang",
+    "backend"
+  ],
+  "aliases": [
+    "golang"
+  ],
+  "hex": "#00ADD8",
+  "source": "Simple Icons 16.38.1 (https://blog.golang.org/go-brand)",
+  "license": "CC0-1.0",
+  "guidelines": "https://blog.golang.org/go-brand"
+}

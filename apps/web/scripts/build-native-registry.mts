@@ -4,6 +4,7 @@ import { pathToFileURL } from "url"
 import { registryItemSchema, type RegistryItem } from "shadcn/schema"
 import { createStyleMap, transformStyle } from "shadcn/utils"
 
+import { getNewIconKeys } from "@/lib/release-badges"
 import { FABRICATOR_REGISTRY } from "@/registry/fabricator"
 import { toNativeStylesheet } from "@/registry/fabricator/native-theme"
 import { nativeItems } from "@/registry/native/_registry"
@@ -11,10 +12,12 @@ import { nativeItems } from "@/registry/native/_registry"
 import {
   collectNativeExplorerInputs,
   getNativeExplorerEntries,
+  getNativeExplorerReferences,
   renderNativeExplorerIndex,
 } from "./native-explorer-index"
 import {
   assembleNativeStyleMap,
+  expandCvaPlaceholders,
   findPlaceholders,
   findUnstyledPlaceholders,
   getNativeSourcePath,
@@ -98,7 +101,9 @@ async function compileFile(
     throw new Error(`${filePath} has no rule for: ${unstyled.join(", ")}`)
   }
   const compiled = filePath.endsWith(".tsx")
-    ? await transformStyle(rewritten, { styleMap })
+    ? await transformStyle(expandCvaPlaceholders(rewritten, styleMap), {
+        styleMap,
+      })
     : rewritten
   const unreached = filePath.endsWith(".tsx") ? findPlaceholders(compiled) : []
   if (unreached.length > 0) {
@@ -128,14 +133,21 @@ function getThemeItem(content: string): RegistryItem {
   }
 }
 
-// The example app's catalog: its examples, deferrals and titles.
+// The example app's catalog: its examples, deferrals, titles, badges and references.
 async function buildExamplesIndex() {
-  const entries = getNativeExplorerEntries(
-    await collectNativeExplorerInputs(ROOT)
-  )
+  const inputs = await collectNativeExplorerInputs(ROOT)
+  const entries = getNativeExplorerEntries(inputs)
   await writeIfChanged(
     path.join(ROOT, "examples/native/__index__.ts"),
-    renderNativeExplorerIndex(entries)
+    renderNativeExplorerIndex(
+      entries,
+      getNewIconKeys(inputs.releases),
+      getNativeExplorerReferences(
+        inputs.referencePages,
+        new Set(entries.map((entry) => entry.name)),
+        inputs.releases
+      )
+    )
   )
 }
 
@@ -240,7 +252,9 @@ async function checkItems(names: string[]) {
         throw new Error(`${file.path}: no rule for ${unstyled.join(", ")}`)
       }
       const unreached = findPlaceholders(
-        await transformStyle(rewritten, { styleMap })
+        await transformStyle(expandCvaPlaceholders(rewritten, styleMap), {
+          styleMap,
+        })
       )
       if (unreached.length > 0) {
         throw new Error(

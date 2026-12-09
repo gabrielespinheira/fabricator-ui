@@ -654,13 +654,11 @@ export function messengerReducer(
             ),
             ...conversation.messages
               .filter(({ id }) => id === action.messageId)
-              .map(
-                (message): ChatMessage => ({
-                  ...message,
-                  status: "sending",
-                  sentAt: action.at,
-                })
-              ),
+              .map((message): ChatMessage => ({
+                ...message,
+                status: "sending",
+                sentAt: action.at,
+              })),
           ],
         })),
       }

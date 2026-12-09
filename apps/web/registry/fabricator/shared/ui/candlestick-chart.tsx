@@ -207,7 +207,10 @@ function CandlestickChart<TDatum extends ChartDatum>({
 
   const inspect = (next: number | null) => {
     setActive(next)
-    onActiveChange?.(next === null ? null : { index: next, datum: data[next] })
+    const datum = next === null ? undefined : data[next]
+    onActiveChange?.(
+      next === null || datum === undefined ? null : { index: next, datum }
+    )
   }
 
   const { plot, valueTicks } = model.layout
@@ -231,11 +234,15 @@ function CandlestickChart<TDatum extends ChartDatum>({
     shownIndex === null
       ? undefined
       : shown.find((candle) => candle.index === shownIndex && !candle.isLeaving)
-  const anchor =
+  const shownX =
     shownIndex === null
+      ? undefined
+      : (drawnCandle?.x ?? model.centers[shownIndex])
+  const anchor =
+    shownX === undefined
       ? null
       : {
-          x: drawnCandle?.x ?? model.centers[shownIndex],
+          x: shownX,
           y: drawnCandle ? drawnCandle.high : price.y + price.height / 2,
         }
 
@@ -283,10 +290,13 @@ function CandlestickChart<TDatum extends ChartDatum>({
             <ChartAxis
               side="bottom"
               offset={plot.y + plot.height + CHART_LABEL_GAP}
-              ticks={model.labelIndices.map((position) => ({
-                position: model.centers[position],
-                label: model.labels[position],
-              }))}
+              ticks={model.labelIndices.flatMap((position) => {
+                const center = model.centers[position]
+                const tick = model.labels[position]
+                return center === undefined || tick === undefined
+                  ? []
+                  : [{ position: center, label: tick }]
+              })}
             />
             <CandlestickCandles candles={drawnCandles} clipId={`${id}-plot`} />
             {mark && (
@@ -318,9 +328,9 @@ function CandlestickChart<TDatum extends ChartDatum>({
                 </text>
               </g>
             )}
-            {shownIndex !== null && (
+            {shownX !== undefined && (
               <ChartCrosshair
-                x={drawnCandle?.x ?? model.centers[shownIndex]}
+                x={shownX}
                 top={plot.y}
                 bottom={plot.y + plot.height}
                 leaving={readout.isLeaving}

@@ -4,6 +4,7 @@ import * as React from "react"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 
+import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
 import {
   DEVICE_GLYPHS,
   getButtonStyle,
@@ -193,6 +194,7 @@ function DevicePanel({
   /** The value of the tab that shows it. */
   value: string
 }) {
+  usePointerFocus()
   const state = React.use(DeviceTabsContext)
   if (!state) throw new DevicePanelOutsideTabsError()
   if (state.value !== value) return null
@@ -233,9 +235,10 @@ function DeviceTabList({
     index: number
   ) {
     const target = getTabTargetIndex(event.key, index, tabs.length)
-    if (target === undefined) return
+    const tab = target === undefined ? undefined : tabs[target]
+    if (target === undefined || tab === undefined) return
     event.preventDefault()
-    onSelect(tabs[target].value)
+    onSelect(tab.value)
     tabRefs.current[target]?.focus()
   }
 

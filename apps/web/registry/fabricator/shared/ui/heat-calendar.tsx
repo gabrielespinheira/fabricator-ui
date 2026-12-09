@@ -259,9 +259,7 @@ function HeatCalendar<TDatum extends ChartDatum>({
   )
   const shownOffset = useChartPresence(plotRef, active?.offset ?? null)
   const shownCell =
-    shown.value !== null && shown.value < model.cells.length
-      ? model.cells[shown.value]
-      : null
+    (shown.value === null ? undefined : model.cells[shown.value]) ?? null
   const content =
     shownCell === null
       ? null

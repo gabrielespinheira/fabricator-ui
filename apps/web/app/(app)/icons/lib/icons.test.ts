@@ -6,10 +6,10 @@ import type {
 } from "@fabricator-ui/icons/catalog"
 import { describe, expect, it } from "vitest"
 
+import { filterByCategory, getCategoryOptions } from "@/lib/icon-explorer"
+
 import {
   buildSvgMarkup,
-  filterByCategory,
-  getCategoryOptions,
   getIconDescription,
   getImportLine,
   getInstallCommand,
@@ -287,55 +287,6 @@ describe("buildSvgMarkup", () => {
       '<defs><linearGradient id="fab-firefox-g0" x1="0" x2="1"><stop offset="0" stop-color="#FFE226"/><stop offset="1" stop-color="#FF3647"/></linearGradient></defs>'
     )
     expect(markup).toContain('<path fill="url(#fab-firefox-g0)" d="M0 0h1"/>')
-  })
-})
-
-describe("categories", () => {
-  const titles = [
-    { name: "buildings", title: "Buildings" },
-    { name: "home", title: "Home" },
-    { name: "notifications", title: "Notifications" },
-  ]
-
-  it("lists outline categories with their counts, skipping empty ones", () => {
-    expect(getCategoryOptions([house, bell], titles, "outline")).toEqual([
-      { value: "buildings", label: "Buildings", count: 1 },
-      { value: "home", label: "Home", count: 1 },
-      { value: "notifications", label: "Notifications", count: 1 },
-    ])
-  })
-
-  it("uses brand groups as the brands' categories", () => {
-    expect(getCategoryOptions([github], titles, "brands")).toEqual([
-      { value: "Product & dev", label: "Product & dev", count: 1 },
-    ])
-  })
-
-  it("includes UI categories, brand groups, and file types in All", () => {
-    const file: FileCatalogEntry = {
-      name: "file-github",
-      set: "files",
-      aliases: [],
-      categories: ["files"],
-      tags: ["github"],
-    }
-    const entries = [bell, animatedBell, github, file]
-    expect(getCategoryOptions(entries, titles)).toEqual([
-      { value: "notifications", label: "Notifications", count: 2 },
-      { value: "Product & dev", label: "Product & dev", count: 1 },
-      { value: "files", label: "Files", count: 1 },
-    ])
-    expect(filterByCategory(entries, "notifications")).toEqual([
-      bell,
-      animatedBell,
-    ])
-    expect(filterByCategory(entries, "files")).toEqual([file])
-  })
-
-  it("filters by category, or not at all", () => {
-    expect(filterByCategory([house, bell, github], "home")).toEqual([house])
-    expect(filterByCategory([github], "Product & dev")).toEqual([github])
-    expect(filterByCategory([house, bell], null)).toEqual([house, bell])
   })
 })
 

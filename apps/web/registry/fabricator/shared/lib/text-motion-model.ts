@@ -92,8 +92,10 @@ const graphemes =
 
 // What joins the code point before it: combining marks and variation
 // selectors, the joiner, skin tones, tag characters, and the character after
-// a joiner.
-const EXTENDS = /^[\p{M}\u200d\u{1F3FB}-\u{1F3FF}\u{E0020}-\u{E007F}]$/u
+// a joiner. Skin tones stay out of the class, where they read as a modifier
+// misused on the character before them.
+const EXTENDS =
+  /^(?:[\p{M}\u200d\u{E0020}-\u{E007F}]|\u{1F3FB}|\u{1F3FC}|\u{1F3FD}|\u{1F3FE}|\u{1F3FF})$/u
 const REGIONAL = /^\p{RI}$/u
 
 /**
@@ -104,14 +106,14 @@ function toCodePointGraphemes(text: string) {
   const parts: string[] = []
   let joinsNext = false
   for (const point of text) {
-    const last = parts.length - 1
+    const last = parts.at(-1)
     const isPair =
       REGIONAL.test(point) &&
-      last >= 0 &&
-      Array.from(parts[last]).length === 1 &&
-      REGIONAL.test(parts[last])
-    if (last >= 0 && (joinsNext || EXTENDS.test(point) || isPair)) {
-      parts[last] += point
+      last !== undefined &&
+      Array.from(last).length === 1 &&
+      REGIONAL.test(last)
+    if (last !== undefined && (joinsNext || EXTENDS.test(point) || isPair)) {
+      parts[parts.length - 1] = last + point
     } else {
       parts.push(point)
     }
@@ -200,7 +202,11 @@ export function getTextMotionOrder(
     const shuffled = [...indexes]
     for (let index = shuffled.length - 1; index > 0; index--) {
       const swap = Math.floor(random() * (index + 1))
-      ;[shuffled[index], shuffled[swap]] = [shuffled[swap], shuffled[index]]
+      const current = shuffled[index]
+      const other = shuffled[swap]
+      if (current === undefined || other === undefined) continue
+      shuffled[index] = other
+      shuffled[swap] = current
     }
     return shuffled
   }
@@ -225,11 +231,16 @@ export function getTextMotionSpan(
 
 /** When each Text Motion in a group starts, in piece durations. */
 export function getTextMotionStarts(spans: number[]) {
-  return spans.reduce<number[]>((starts, _, index) => {
-    if (index === 0) return [0]
-    const previous = starts[index - 1] + spans[index - 1] - GROUP_OVERLAP
-    return [...starts, Math.max(starts[index - 1], previous)]
-  }, [])
+  const starts: number[] = []
+  let previous: { start: number; span: number } | null = null
+  for (const span of spans) {
+    const start: number = previous
+      ? Math.max(previous.start, previous.start + previous.span - GROUP_OVERLAP)
+      : 0
+    starts.push(start)
+    previous = { start, span }
+  }
+  return starts
 }
 
 /** The entrance layers, once each; fade, blur and rise by default. */

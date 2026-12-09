@@ -53,7 +53,7 @@ function useCell(
   const column = React.use(TableColumnContext)
   return {
     minWidth: getSpanWidth(widths, column, colSpan),
-    onLayout(event: LayoutChangeEvent) {
+    onLayout: (event: LayoutChangeEvent) => {
       // A spanning cell doesn't say how wide any one column should be.
       if (colSpan === 1) report(column, event.nativeEvent.layout.width)
       onLayout?.(event)

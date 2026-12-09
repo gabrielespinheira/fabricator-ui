@@ -1,0 +1,5 @@
+{
+  "tags": ["inference", "model run", "prediction", "forward pass", "model execution"],
+  "categories": ["ai", "development", "devices"],
+  "aliases": [{ "name": "inference" }]
+}

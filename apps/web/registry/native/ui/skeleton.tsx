@@ -50,6 +50,10 @@ function Skeleton({
   const pulseStyle = usePulse()
   return (
     <Animated.View
+      // Hidden from assistive tech, as on the web: the loading region names
+      // the wait, not each placeholder.
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
       data-slot="skeleton"
       className={cn("cn-skeleton", className)}
       style={[pulseStyle, style]}

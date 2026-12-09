@@ -1,0 +1,75 @@
+/* MARK: Message Actions */
+
+  /* A row of quiet icon buttons under a reply. It reaches out by a button's
+     padding so the first icon lines up with the reply's text. A `hover` row
+     waits for the pointer or the focus on its Message; touch has no hover,
+     so it always shows there. */
+  .cn-message-actions {
+    @apply [--message-action-icon:var(--density-icon-14)] [--message-action-icon-stroke:var(--density-icon-stroke-14)] -ms-(--density-6) flex flex-wrap items-center gap-(--density-2) text-(length:--density-text-13) transition-opacity duration-feedback ease-feedback pointer-coarse:-ms-(--density-8) data-[reveal=hover]:opacity-0 data-[reveal=hover]:focus-within:opacity-100 data-[reveal=hover]:group-hover/message:opacity-100 data-[reveal=hover]:group-focus-within/message:opacity-100 data-[reveal=hover]:pointer-coarse:opacity-100;
+  }
+
+  /* Muted until hovered, so the reply stays the loudest thing. A pressed
+     rating keeps the hover fill and the text colour. The icons serve the
+     reply, so they take the small step of the region around the row (read
+     there, since `icon-sm` pins the button itself to compact, whose small
+     step is 12px). Touch gets the 48px target the other coarse-pointer
+     controls take. */
+  .cn-message-action {
+    @apply text-muted-foreground hover:text-foreground aria-pressed:bg-hover aria-pressed:text-foreground pointer-coarse:size-(--density-48) [&_svg]:size-(--message-action-icon)! [&_svg]:[stroke-width:var(--message-action-icon-stroke)]! hover:[&_svg]:[stroke-width:calc(var(--message-action-icon-stroke)+0.25)]!;
+  }
+
+  .cn-message-action-copy {
+    @apply relative;
+  }
+
+  /* The copy icon swaps to a green check, or a red cross when the clipboard
+     refused, and scales in so the swap reads as an answer to the press. */
+  .cn-message-action-copy-icon {
+    @apply flex animate-in zoom-in-75 fade-in-0 duration-feedback ease-feedback data-[state=copied]:text-success-text data-[state=failed]:text-destructive-text motion-reduce:animate-none;
+  }
+
+  /* MARK: Feedback reasons */
+
+  /* Asked in place under the actions after a bad rating: a muted question,
+     then the reasons as small outline buttons that wrap. */
+  .cn-message-feedback-reasons {
+    @apply flex flex-wrap items-center gap-(--density-6) text-(length:--density-text-13) animate-in fade-in-0 slide-in-from-top-1 duration-popup ease-enter motion-reduce:slide-in-from-top-0;
+  }
+
+  .cn-message-feedback-title {
+    @apply text-muted-foreground me-(--density-2);
+  }
+
+  .cn-message-feedback-reason {
+    @apply font-normal;
+  }
+
+  /* MARK: Branch */
+
+  /* "2 / 2" between its arrows, in tabular figures so it doesn't shift as
+     the count grows. */
+  .cn-message-branch {
+    @apply flex items-center;
+  }
+
+  .cn-message-branch-label {
+    @apply min-w-[3ch] text-center text-muted-foreground tabular-nums text-(length:--density-text-12);
+  }
+
+  /* MARK: Stopped */
+
+  /* A reply the person stopped: a grey line under the text so far, with
+     Continue as a small outline button, the same as an interrupted reply's
+     Retry. The mark is a small filled square, the stop button's glyph, so
+     it never reads as an empty checkbox. */
+  .cn-message-stopped {
+    @apply flex items-center gap-(--density-6) text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  .cn-message-stopped-icon {
+    @apply size-2.5 shrink-0 fill-current;
+  }
+
+  .cn-message-stopped-continue {
+    @apply ms-(--density-4);
+  }

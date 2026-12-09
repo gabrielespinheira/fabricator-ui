@@ -72,12 +72,10 @@ export function transformFileSvg(
     throw new FileIconSourceError("File icons must use a 16 × 16 grid")
   const node = parsed.ordered.flatMap((entry) =>
     "node" in entry
-      ? entry.node.map(
-          ([tag, attributes]): IconElement => [
-            tag,
-            { ...entry.attributes, ...attributes },
-          ]
-        )
+      ? entry.node.map(([tag, attributes]): IconElement => [
+          tag,
+          { ...entry.attributes, ...attributes },
+        ])
       : [entry]
   )
   const names = new Map<string, string>()

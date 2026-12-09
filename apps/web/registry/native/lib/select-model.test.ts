@@ -1,3 +1,4 @@
+import { createElement } from "react"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -98,6 +99,14 @@ describe("getSelectLabel", () => {
 
   it("joins the labels of a multiple value", () => {
     expect(getSelectLabel(list, ["apple", "banana"])).toBe("Apple, Banana")
+  })
+
+  it("leaves a multiple value with a non-text label to the caller", () => {
+    const rich = [
+      { label: "Apple", value: "apple" },
+      { label: createElement("b", null, "Banana"), value: "banana" },
+    ]
+    expect(getSelectLabel(rich, ["apple", "banana"])).toBeUndefined()
   })
 
   it("has no label for what it doesn't know", () => {

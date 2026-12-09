@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/demo-react",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "description": "The React demo: every web component, example and block in a Vite app.",
   "license": "MIT",
@@ -13,7 +13,7 @@
     "check:browser": "bun ./scripts/check-browser.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "format:check": "prettier --check src scripts package.json tsconfig.json explorer-config.ts vite.config.ts vitest.config.ts index.html postcss.config.mjs README.md"
+    "format:check": "vp fmt --check src scripts package.json tsconfig.json explorer-config.ts vite.config.ts vitest.config.ts index.html postcss.config.mjs README.md"
   },
   "dependencies": {
     "@fabricator-ui/icons": "workspace:*",
@@ -27,11 +27,12 @@
     "@types/node": "22.20.7",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@typescript/typescript6": "6.0.2",
     "axe-core": "4.14.1",
     "puppeteer-core": "25.19.0",
     "tailwindcss": "4.3.5",
-    "typescript": "6.0.3",
-    "vite": "8.4.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
     "vitest": "5.1.2"
   }
 }

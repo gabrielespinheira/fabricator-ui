@@ -140,34 +140,40 @@ import { toast } from "@/registry/native/ui/toast"
 
 type CanvasLibraryItem = CanvasLibraryEntry
 
+// A property, so passing it on can't lose `this`, but compared like a method:
+// handlers typed for a project's own nodes fit, as React's event handlers do.
+type Handler<Args extends unknown[], Result = void> = {
+  bivarianceHack(...args: Args): Result
+}["bivarianceHack"]
+
 type CanvasProps = Omit<React.ComponentProps<typeof View>, "children"> & {
   nodes?: CanvasNode[]
   defaultNodes?: CanvasNode[]
   edges?: CanvasEdge[]
   defaultEdges?: CanvasEdge[]
-  onNodesChange?(changes: CanvasNodeChange[]): void
-  onEdgesChange?(changes: CanvasEdgeChange[]): void
-  onConnect?(
-    connection: CanvasConnection,
-    edge: CanvasEdge
-  ): void | Promise<void>
-  onDelete?(
-    event: CanvasDeleteEvent<CanvasNode, CanvasEdge>
-  ): void | Promise<void>
-  onConnectToPane?(event: {
+  onNodesChange?: Handler<[changes: CanvasNodeChange[]]>
+  onEdgesChange?: Handler<[changes: CanvasEdgeChange[]]>
+  onConnect?: Handler<
+    [connection: CanvasConnection, edge: CanvasEdge],
+    void | Promise<void>
+  >
+  onDelete?: Handler<
+    [event: CanvasDeleteEvent<CanvasNode, CanvasEdge>],
+    void | Promise<void>
+  >
+  onConnectToPane?: (event: {
     position: CanvasPosition
     source: {
       nodeId: string
       handleId: string | null
       kind: "source" | "target"
     }
-  }): void
-  onEdgeInsert?(edgeId: string, position: CanvasPosition): void
-  onNodeOpen?(node: CanvasNode): void
-  onSelectionChange?(selection: {
-    nodes: CanvasNode[]
-    edges: CanvasEdge[]
-  }): void
+  }) => void
+  onEdgeInsert?: (edgeId: string, position: CanvasPosition) => void
+  onNodeOpen?: Handler<[node: CanvasNode]>
+  onSelectionChange?: Handler<
+    [selection: { nodes: CanvasNode[]; edges: CanvasEdge[] }]
+  >
   validateConnection?: CanvasConnectionRule
   allowCycles?: boolean
   allowSelfLoops?: boolean
@@ -187,16 +193,16 @@ type CanvasProps = Omit<React.ComponentProps<typeof View>, "children"> & {
   maxZoom?: number
   viewport?: CanvasViewport
   defaultViewport?: CanvasViewport
-  onViewportChange?(viewport: CanvasViewport): void
-  onViewportChangeEnd?(viewport: CanvasViewport): void
+  onViewportChange?: (viewport: CanvasViewport) => void
+  onViewportChangeEnd?: (viewport: CanvasViewport) => void
   layout?: CanvasLayoutEngine
   library?: readonly CanvasLibraryItem[]
   history?: boolean | { limit: number }
-  createId?(): string
+  createId?: () => string
   clipboard?: CanvasClipboardPort<CanvasNode, CanvasEdge>
   loading?: boolean
   error?: React.ReactNode
-  onRetry?(): void
+  onRetry?: () => void
   disabled?: boolean
   label?: string
   labels?: Partial<CanvasLabels>

@@ -1,0 +1,171 @@
+/* MARK: Test Results */
+
+  /* A lifted card at the second surface level, like Todo List and File Diff. */
+  .cn-test-results {
+    @apply gap-(--density-8) rounded-(--radius-card) bg-card px-(--density-12) py-(--density-8) text-(length:--density-text-13) text-card-foreground shadow-surface-2;
+  }
+
+  /* The header row is the fold's button; it reaches out by its padding so the
+     focus ring has room. */
+  .cn-test-results-header {
+    @apply -mx-(--density-4) min-h-(--density-32) px-(--density-4);
+  }
+
+  .cn-test-results-title {
+    @apply font-medium text-foreground;
+  }
+
+  .cn-test-results-summary {
+    @apply gap-x-(--density-12) gap-y-(--density-2) @max-sm/test-results:gap-x-(--density-8);
+  }
+
+  /* A count with its dot and its word, so colour is never alone. */
+  .cn-test-results-count {
+    @apply gap-(--density-4) text-muted-foreground;
+  }
+
+  .cn-test-results-count-value {
+    @apply font-medium text-foreground;
+  }
+
+  .cn-test-results-dot {
+    @apply size-1.5 rounded-full in-data-[test=passed]:bg-success in-data-[test=failed]:bg-destructive in-data-[test=skipped]:bg-warning;
+  }
+
+  .cn-test-results-meta {
+    @apply gap-(--density-6) ps-(--density-8) text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* On a phone the counts already say how many; only the time stays. */
+  .cn-test-results-total {
+    @apply whitespace-pre @max-sm/test-results:hidden;
+  }
+
+  .cn-test-results-body {
+    @apply gap-(--density-8) pt-(--density-4) pb-(--density-4);
+  }
+
+  /* A 6px track; passed, failed and skipped sit end to end in status colours
+     (statuses, not series), what hasn't run is the bare track. */
+  .cn-test-results-bar {
+    @apply h-1.5 gap-0.5 rounded-full bg-foreground/8;
+  }
+
+  .cn-test-results-segment {
+    @apply transition-[width] duration-move ease-move motion-reduce:transition-none data-[test=passed]:bg-success data-[test=failed]:bg-destructive data-[test=skipped]:bg-warning;
+  }
+
+  .cn-test-results-current {
+    @apply gap-(--density-8) text-muted-foreground;
+  }
+
+  .cn-test-results-toolbar {
+    @apply gap-(--density-8);
+  }
+
+  /* The filter looks like a small toggle group: quiet until pressed. */
+  .cn-test-results-filter {
+    @apply gap-(--density-2);
+  }
+
+  .cn-test-results-filter-item {
+    @apply h-(--density-28) cursor-pointer gap-(--density-4) rounded-(--radius-control) px-(--density-8) text-(length:--density-text-12) font-medium text-muted-foreground outline-none transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring aria-pressed:bg-active aria-pressed:text-foreground;
+  }
+
+  .cn-test-results-filter-count {
+    @apply text-muted-foreground;
+  }
+
+  .cn-test-results-suites {
+    @apply -mx-(--density-4);
+  }
+
+  .cn-test-suite {
+    @apply min-w-0;
+  }
+
+  .cn-test-suite-header {
+    @apply min-h-(--density-32) px-(--density-4);
+  }
+
+  .cn-test-suite-name {
+    @apply font-medium text-foreground;
+  }
+
+  .cn-test-suite-summary {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* Tests sit under the suite's name: the icon and the gap after it. */
+  .cn-test-suite-tests {
+    @apply ps-[calc(var(--density-icon-16)+var(--density-8))] pb-(--density-4);
+  }
+
+  .cn-test {
+    @apply gap-(--density-4) py-(--density-4);
+  }
+
+  .cn-test-row {
+    @apply gap-(--density-8) px-(--density-4);
+  }
+
+  .cn-test-name {
+    @apply text-foreground in-data-[test=skipped]:text-muted-foreground;
+  }
+
+  .cn-test-duration {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* The failure lines up under the test's name. */
+  .cn-test-error {
+    @apply gap-(--density-6) ps-[calc(var(--density-icon-16)+var(--density-8)+var(--density-4))] pe-(--density-4);
+  }
+
+  .cn-test-error-message {
+    @apply text-(length:--density-text-12) text-destructive-text wrap-anywhere;
+  }
+
+  /* The stack in a quiet well, like Tool Call's output. */
+  .cn-test-error-stack {
+    @apply bg-muted ring-0;
+  }
+
+  .cn-test-error-stack-content {
+    @apply max-h-42 py-(--density-8) text-(length:--density-text-12) leading-normal;
+  }
+
+  .cn-test-error-copy {
+    @apply end-(--density-4) top-(--density-4) bg-muted transition-opacity duration-feedback ease-feedback pointer-fine:opacity-0 pointer-fine:in-[[data-slot=test-error]:hover]:opacity-100 focus-visible:opacity-100 data-copied:opacity-100;
+  }
+
+  .cn-test-error-open {
+    @apply -ms-(--density-8) text-muted-foreground;
+  }
+
+  /* A crash replaces the results: its title in the destructive colour, the
+     reason in a mono well, then Run again. */
+  .cn-test-results-crash-title {
+    @apply gap-(--density-8) font-medium text-destructive-text;
+  }
+
+  .cn-test-results-crash {
+    @apply rounded-(--radius-control) bg-muted px-(--density-12) py-(--density-8) text-(length:--density-text-12) wrap-anywhere whitespace-pre-wrap;
+  }
+
+  /* Nothing matched: a small empty state inside the card. */
+  .cn-test-results-empty {
+    @apply gap-(--density-4) py-(--density-24);
+  }
+
+  .cn-test-results-empty-icon {
+    @apply mb-(--density-4) size-(--density-20) text-muted-foreground;
+  }
+
+  .cn-test-results-empty-title {
+    @apply font-medium text-foreground;
+  }
+
+  .cn-test-results-empty-message {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }

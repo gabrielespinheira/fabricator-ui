@@ -1,0 +1,18 @@
+{
+  "title": "GitHub Copilot",
+  "group": "Product & dev",
+  "tags": [
+    "coding",
+    "ai",
+    "github",
+    "assistant"
+  ],
+  "aliases": [
+    "githubcopilot"
+  ],
+  "hex": "#000000",
+  "source": "Simple Icons 16.38.1 (https://primer.style/foundations/icons/copilot-24)",
+  "license": "MIT",
+  "guidelines": "https://primer.style/foundations/icons/copilot-24",
+  "credit": "Copilot Octicon by GitHub, Inc., MIT (https://github.com/primer/octicons/blob/main/LICENSE)."
+}

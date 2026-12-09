@@ -19,17 +19,21 @@ const releaseSchema = z.object({
     .optional(),
   new: z.array(z.string()).default([]),
   updated: z.array(z.string()).default([]),
+  newIcons: z
+    .array(z.string().regex(/^(ui|brands|files):[a-z0-9-]+$/))
+    .optional(),
 })
 
-/** Every changelog page's release day and its `new` and `updated` lists. */
-export function getChangelogReleases(): ChangelogRelease[] {
+/** Every changelog page's release day and the entries it badges. */
+export function getChangelogReleases(
+  directory = CHANGELOG_DIRECTORY
+): ChangelogRelease[] {
   return fs
-    .readdirSync(CHANGELOG_DIRECTORY)
+    .readdirSync(directory)
     .filter((file) => file.endsWith(".mdx") && file !== INDEX_FILE)
     .map((file) =>
       releaseSchema.parse(
-        fm(fs.readFileSync(path.join(CHANGELOG_DIRECTORY, file), "utf-8"))
-          .attributes
+        fm(fs.readFileSync(path.join(directory, file), "utf-8")).attributes
       )
     )
 }

@@ -16,8 +16,7 @@ export function parseColor(color: string): Rgba | null {
   const value = color.trim()
   const hex = HEX_PATTERN.exec(value)?.[1]
   if (hex) {
-    const full =
-      hex.length === 3 ? [...hex].map((digit) => digit + digit).join("") : hex
+    const full = hex.length === 3 ? hex.replace(/./g, "$&$&") : hex
     const channel = (at: number) => Number.parseInt(full.slice(at, at + 2), 16)
     return {
       r: channel(0),

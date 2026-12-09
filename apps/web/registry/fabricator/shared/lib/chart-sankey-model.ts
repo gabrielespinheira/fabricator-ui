@@ -204,8 +204,7 @@ function resolveCollisions(
     edge = node.y + node.height + padding
   }
   edge = height
-  for (let index = column.length - 1; index >= 0; index--) {
-    const node = column[index]
+  for (const node of column.slice().reverse()) {
     if (node.y + node.height > edge) node.y = edge - node.height
     edge = node.y - padding
   }
@@ -301,7 +300,9 @@ function getSankeyModel<
 
   const columns: LayoutNode[][] = Array.from({ length: columnCount }, () => [])
   for (const id of ids) {
-    columns[columnOf.get(id) ?? 0].push({
+    const column = columns[columnOf.get(id) ?? 0]
+    if (!column) throw new RangeError(`No sankey column for ${id}`)
+    column.push({
       id,
       order: byId.get(id)?.order ?? 0,
       y: 0,
@@ -371,12 +372,10 @@ function getSankeyModel<
   for (const column of columns) resolveCollisions(column, padding, size.height)
   for (let pass = 0; pass < iterations; pass++) {
     const alpha = 0.99 ** pass
-    for (let index = columnCount - 2; index >= 0; index--) {
-      relax(columns[index], targets, alpha)
+    for (const column of columns.slice(0, -1).reverse()) {
+      relax(column, targets, alpha)
     }
-    for (let index = 1; index < columnCount; index++) {
-      relax(columns[index], sources, alpha)
-    }
+    for (const column of columns.slice(1)) relax(column, sources, alpha)
   }
 
   const xOf = (column: number) =>
@@ -439,13 +438,6 @@ function getSankeyModel<
 
   // Each node stacks its links in the order of the nodes at their other
   // ends, centred on it, so neighbouring links leave side by side.
-  const seenIds = new Set<string>()
-  const linkIds = kept.map((link, position) => {
-    const base = `${link.source}→${link.target}`
-    const id = seenIds.has(base) ? `${base}#${position}` : base
-    seenIds.add(id)
-    return id
-  })
   const sourceTops = new Map<number, number>()
   const targetTops = new Map<number, number>()
   for (const node of sankeyNodes) {
@@ -476,7 +468,11 @@ function getSankeyModel<
     stack("target", targetTops, node.valueIn)
   }
 
+  const seenIds = new Set<string>()
   const sankeyLinks = kept.flatMap((link, position): SankeyLink<TLink>[] => {
+    const base = `${link.source}→${link.target}`
+    const id = seenIds.has(base) ? `${base}#${position}` : base
+    seenIds.add(id)
     const source = placed.get(link.source)
     const target = placed.get(link.target)
     if (!source || !target) return []
@@ -485,7 +481,7 @@ function getSankeyModel<
     const targetTop = targetTops.get(position) ?? target.y
     return [
       {
-        id: linkIds[position],
+        id,
         source: link.source,
         target: link.target,
         value: link.value,

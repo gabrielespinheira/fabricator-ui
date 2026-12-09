@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publish Review · Chat expansion wireframes</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .pr { width: 100%; max-width: 440px; gap: 16px; }
+  .sec { display: grid; gap: 2px; }
+  .sec > .caption { padding: 0 8px 4px; }
+  .it { display: grid; grid-template-columns: 20px auto 1fr auto auto; gap: 8px; align-items: center; min-height: 34px; padding: 0 8px; margin: 0 -8px; border-radius: var(--radius-control); }
+  .it:hover { background: var(--hover); }
+  .it .d { color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+  .field { min-height: 64px; padding: 8px 10px; border-radius: var(--radius-control); box-shadow: inset 0 0 0 1px var(--border); color: var(--muted-foreground); }
+  .foot { display: flex; align-items: center; gap: 8px; }
+  .alert { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; padding: 10px 12px; border-radius: var(--radius-surface); }
+  .alert p { grid-column: 2; font-size: 12px; color: var(--foreground); opacity: 0.8; }
+  .alert.warn { background: color-mix(in oklch, var(--warning) 12%, transparent); color: var(--warning); }
+  .alert.bad { background: color-mix(in oklch, var(--destructive) 10%, transparent); color: var(--destructive); }
+  .hold { position: relative; overflow: hidden; }
+  .hold::before { content: ""; position: absolute; inset: 0; width: 55%; background: color-mix(in oklch, var(--primary-foreground) 18%, transparent); }
+</style>
+</head>
+<body data-page="publish-review">
+<main class="wf-page">
+  <header class="wf-head">
+    <span class="caption">Chat · 13 of 17</span>
+    <h1>Publish Review</h1>
+    <p class="lead">The moment a draft agent goes live: what changes, whether its checks hold, where it lands, and one button that waits for the checks.</p>
+    <div class="wf-meta">
+      <span class="wf-tag block">Block · <code>agent-publish-review</code></span>
+      <span class="wf-tag">Composed from Card, Item, Badge, Spinner, Textarea, Alert, Button, HoldButton</span>
+      <a class="caption" href="https://www.aisdkagents.com/ai-components/publish-review">Reference: AI SDK Agents Publish review</a>
+    </div>
+  </header>
+
+  <section class="wf-hero">
+    <div class="wf-stage plain" style="justify-items:center">
+      <div class="wf-label" style="justify-self:start"><b>Anatomy</b> checks still running</div>
+      <div class="card pr pinned">
+        <span class="pin">1</span>
+        <div class="hstack"><span class="node-icon"><i class="ic ic-sm" data-i="rocket"></i></span><div class="grow"><div class="strong">Publish Draft 4</div><div class="caption">Replaces version 3, live since Nov 28</div></div></div>
+        <div class="sec pinned"><span class="pin">2</span>
+          <span class="caption">Changes</span>
+          <div class="it"><i class="ic ic-sm muted" data-i="pencil"></i><span>Instructions</span><span class="d">2 lines added, 1 removed</span><span class="badge">Changed</span><i class="ic ic-sm muted" data-i="chevron-right"></i></div>
+          <div class="it"><i class="ic ic-sm" data-i="b-claude"></i><span>Model</span><span class="d mono">claude-opus-5-5</span><span class="badge">Changed</span><i class="ic ic-sm muted" data-i="chevron-right"></i></div>
+          <div class="it"><i class="ic ic-sm muted" data-i="wrench"></i><span>Tool</span><span class="d mono">refundOrder</span><span class="badge success">Added</span><i class="ic ic-sm muted" data-i="chevron-right"></i></div>
+        </div>
+        <div class="sec pinned"><span class="pin">3</span>
+          <span class="caption">Checks</span>
+          <div class="it"><i class="ic ic-sm spin muted" data-i="loader"></i><span>Evals</span><span class="d tabular">31 of 48 cases so far</span><span></span><span></span></div>
+          <div class="it"><i class="ic ic-sm c-success" data-i="circle-check"></i><span>Guardrails</span><span class="d">Refunds capped at $50</span><span></span><span></span></div>
+        </div>
+        <div class="sec">
+          <span class="caption">Goes live on</span>
+          <div class="it"><i class="ic ic-sm muted" data-i="hash"></i><span>Slack</span><span class="d">#support in Acme Inc</span><span></span><span></span></div>
+          <div class="it"><i class="ic ic-sm muted" data-i="globe"></i><span>Website</span><span class="d">acme.example/help</span><span></span><span></span></div>
+        </div>
+        <div class="field">Note for the team (optional)</div>
+        <div class="foot pinned"><span class="pin">4</span><span class="caption">Waiting on evals.</span><button class="btn primary end" disabled><i class="ic ic-sm spin" data-i="loader"></i>Publish</button></div>
+      </div>
+    </div>
+    <aside class="wf-parts">
+      <h3>Why a block</h3>
+      <p class="muted">Every part already exists. The value is the layout and the rule for the button, which belongs in an example people copy, not a prop surface.</p>
+      <h3>Parts</h3>
+      <ol>
+        <li>A Card with a small rocket mark and the version it replaces.</li>
+        <li>Changes as Items: icon, what, a grey summary, a badge. The chevron opens the diff (File Diff on page 3) in a Sheet.</li>
+        <li>Checks: spinner while running, then a check, a warning or a cross, each with its word.</li>
+        <li>One primary action. Disabled while a check runs, with the reason beside it, never only in a tooltip.</li>
+      </ol>
+    </aside>
+  </section>
+
+  <section class="wf-section">
+    <h2>States of the button</h2>
+    <div class="wf-grid">
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Ready</b> every check passed</div>
+        <div class="card pr" style="gap:12px"><div class="it"><i class="ic ic-sm c-success" data-i="circle-check"></i><span>Evals</span><span class="d tabular">48 of 48 passed</span><span></span><span></span></div><div class="foot"><span class="caption">Goes live on 2 channels.</span><button class="btn primary end">Publish</button></div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Regressed</b> a check got worse: hold to publish anyway</div>
+        <div class="card pr" style="gap:12px">
+          <div class="it"><i class="ic ic-sm c-warning" data-i="triangle-exclamation-point"></i><span>Evals</span><span class="d tabular">44 of 48, down from 47</span><span></span><span></span></div>
+          <div class="alert warn"><i class="ic ic-sm" data-i="triangle-exclamation-point"></i><span class="strong">3 cases regressed</span><p>Refund over limit, partial refund, refund in EUR.</p></div>
+          <div class="foot"><button class="btn ghost sm">See cases</button><button class="btn primary end hold">Hold to publish anyway</button></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Blocked</b> a blocking check failed</div>
+        <div class="card pr" style="gap:12px">
+          <div class="it"><i class="ic ic-sm c-destructive" data-i="circle-x"></i><span>Guardrails</span><span class="d">Refund cap missing</span><span></span><span></span></div>
+          <div class="alert bad"><i class="ic ic-sm" data-i="octagon-x"></i><span class="strong">Can't publish</span><p>refundOrder has no cap. Add one in Tools, then run checks again.</p></div>
+          <div class="foot"><button class="btn outline sm">Open Tools</button><button class="btn primary end" disabled>Publish</button></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Publishing</b> then <b>Published</b></div>
+        <div class="card pr" style="gap:12px">
+          <div class="foot"><span class="caption hstack gap-4"><i class="ic ic-sm spin" data-i="loader"></i>Rolling out to Slack, 1 of 2</span><button class="btn primary end" disabled>Publishing</button></div>
+          <div class="foot"><i class="ic ic-sm c-success" data-i="circle-check"></i><span>Version 4 is live</span><button class="btn ghost sm end">Undo for 30s</button></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Failed to publish</b></div>
+        <div class="card pr" style="gap:12px"><div class="alert bad"><i class="ic ic-sm" data-i="circle-x"></i><span class="strong">Slack didn't accept the update</span><p>The app token expired. Reconnect Slack; the website is already on version 4.</p></div><div class="foot"><button class="btn outline sm end">Reconnect Slack</button></div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>No changes</b></div>
+        <div class="card pr" style="gap:8px; justify-items:center; text-align:center; padding:24px"><i class="ic ic-lg muted" data-i="check"></i><div class="strong">Nothing to publish</div><p class="caption">Draft 4 matches version 3.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/icons.js"></script>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

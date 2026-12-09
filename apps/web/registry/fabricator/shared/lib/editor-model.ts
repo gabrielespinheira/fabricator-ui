@@ -149,7 +149,10 @@ function hasSameMarks(
   const left = a ?? []
   const right = b ?? []
   if (left.length !== right.length) return false
-  return left.every((mark, index) => isSameMark(mark, right[index]))
+  return left.every((mark, index) => {
+    const other = right[index]
+    return other !== undefined && isSameMark(mark, other)
+  })
 }
 
 function hasMark(run: EditorInline, type: string) {
@@ -281,6 +284,18 @@ function getBlockLayout({ blocks }: Pick<EditorDocument, "blocks">) {
   return layout
 }
 
+/** A block's span in flat text; an index outside the layout is a model bug. */
+function getBlockSpan(
+  layout: { starts: readonly number[]; lengths: readonly number[] },
+  index: number
+) {
+  const start = layout.starts[index]
+  const length = layout.lengths[index]
+  if (start === undefined || length === undefined)
+    throw new Error(`Editor block ${index} is outside the layout.`)
+  return { start, length }
+}
+
 /** Where each block starts in flat text. The caller owns the returned array. */
 function getBlockStarts(document: Pick<EditorDocument, "blocks">) {
   return [...getBlockLayout(document).starts]
@@ -303,10 +318,8 @@ function toFlatOffset(
   const layout = getBlockLayout(document)
   const index = getBlockIndex(document, position.blockId)
   if (index === -1) return layout.end
-  return (
-    layout.starts[index] +
-    Math.min(Math.max(position.offset, 0), layout.lengths[index])
-  )
+  const { start, length } = getBlockSpan(layout, index)
+  return start + Math.min(Math.max(position.offset, 0), length)
 }
 
 function fromFlatOffset(
@@ -316,17 +329,21 @@ function fromFlatOffset(
   const { blocks } = document
   if (blocks.length === 0)
     throw new Error("An editor document needs at least one block.")
-  const { starts, lengths } = getBlockLayout(document)
+  const layout = getBlockLayout(document)
   let low = 0
   let high = blocks.length - 1
   while (low < high) {
     const middle = Math.floor((low + high) / 2)
-    if (offset <= starts[middle] + lengths[middle]) high = middle
+    const { start, length } = getBlockSpan(layout, middle)
+    if (offset <= start + length) high = middle
     else low = middle + 1
   }
+  const block = blocks[low]
+  if (!block) throw new Error(`Editor block ${low} is outside the document.`)
+  const { start, length } = getBlockSpan(layout, low)
   return {
-    blockId: blocks[low].id,
-    offset: Math.min(Math.max(offset - starts[low], 0), lengths[low]),
+    blockId: block.id,
+    offset: Math.min(Math.max(offset - start, 0), length),
   }
 }
 
@@ -375,10 +392,11 @@ function normalizeIndents(
   for (const [index, block] of blocks.entries()) {
     const previous = result ? result[index - 1] : blocks[index - 1]
     const original = Math.max(0, Math.floor(block.indent))
-    while (shifts.length > 0 && shifts[shifts.length - 1].indent > original) {
+    let top = shifts.at(-1)
+    while (top && top.indent > original) {
       shifts.pop()
+      top = shifts.at(-1)
     }
-    const top = shifts.at(-1)
     const inherited = top ? top.shift : 0
     if (top && top.indent === original) shifts.pop()
     const indent = isNestableBlock(block)

@@ -1809,7 +1809,10 @@ function KanbanColumn<Item>({
                     <KanbanCardSkeleton />
                     <KanbanCardSkeleton />
                   </View>
-                ) : page?.error === undefined && !target ? (
+                ) : page?.error === undefined &&
+                  !target &&
+                  // An empty column offers the add row in place of a message.
+                  (isFiltered || !(isComposing || (canAdd && !hasMore))) ? (
                   <Text
                     data-slot="kanban-column-empty"
                     className="cn-kanban-column-message"

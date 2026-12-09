@@ -54,6 +54,11 @@ import {
 import { CLI, forPackageManager } from "@/app/(app)/(create)/lib/setup"
 import { IconsBrowser } from "@/app/(app)/icons/_components/icons-browser"
 
+import { CliCommand } from "../../app-shell/_components/cli-command"
+import { OptionShell } from "../../app-shell/_components/option-shell"
+import { SetupCards } from "../../app-shell/_components/options-card"
+import { getWindowOption } from "../../app-shell/_lib/install"
+import { getTabsPlacement } from "../../app-shell/_lib/options"
 import { withGlass, type DesktopHost } from "../_lib/desktop"
 import {
   DEFAULT_EXPLORER_OPTIONS,
@@ -61,11 +66,6 @@ import {
   getHiddenExplorerOptions,
 } from "../_lib/explorer-options"
 import { getDesktopHref } from "../_lib/navigation"
-import { CliCommand } from "../../app-shell/_components/cli-command"
-import { OptionShell } from "../../app-shell/_components/option-shell"
-import { SetupCards } from "../../app-shell/_components/options-card"
-import { getWindowOption } from "../../app-shell/_lib/install"
-import { getTabsPlacement } from "../../app-shell/_lib/options"
 import { useDesktopTabs } from "./use-desktop-tabs"
 
 const NEW_TAB_TITLE = "New tab"
@@ -209,11 +209,13 @@ function ThemeToggle() {
 /** The desktop example: a component explorer in the App Shell. */
 export function DesktopExplorer({
   components,
+  newIcons,
   children,
 }: {
   components: (ExplorerComponent & {
     toc: { title: React.ReactNode; url: string; depth: number }[]
   })[]
+  newIcons: string[]
   children: React.ReactNode
 }) {
   const items = React.useMemo(
@@ -415,7 +417,7 @@ export function DesktopExplorer({
           <div className="flex flex-col gap-6">
             <AppShellPageTitle>Fabricator UI Icons</AppShellPageTitle>
             <React.Suspense>
-              <IconsBrowser />
+              <IconsBrowser newIcons={newIcons} />
             </React.Suspense>
           </div>
         ) : isBlankTab ? (

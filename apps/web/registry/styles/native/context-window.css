@@ -1,0 +1,151 @@
+/* MARK: Context Window */
+
+  /* The website's panel: no surface of its own, in a Popover from the
+     composer's meter or inline in a settings sheet. */
+  .cn-context-window {
+    @apply w-full min-w-0 flex-col gap-(--density-12);
+  }
+
+  .cn-context-window-header {
+    @apply min-w-0 flex-row items-baseline gap-(--density-8);
+  }
+
+  .cn-context-window-title {
+    @apply text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  .cn-context-window-model {
+    @apply min-w-0 shrink font-mono text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* MARK: Summary */
+
+  /* The used total leads in the meter's level colour: warning from 70%,
+     destructive from 90%. */
+  .cn-context-window-summary {
+    @apply flex-row flex-wrap items-baseline justify-between gap-x-(--density-8) gap-y-(--density-2);
+  }
+
+  .cn-context-window-total {
+    @apply text-(length:--density-text-13) text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-used {
+    @apply text-(length:--density-text-16) font-semibold text-foreground;
+  }
+
+  .cn-context-window-used-high {
+    @apply text-warning-text;
+  }
+
+  .cn-context-window-used-full {
+    @apply text-destructive-text;
+  }
+
+  .cn-context-window-limit {
+    @apply text-muted-foreground;
+  }
+
+  .cn-context-window-percent {
+    @apply text-(length:--density-text-13) text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-note {
+    @apply w-full text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* MARK: Bar */
+
+  .cn-context-window-bar {
+    @apply h-2 flex-row gap-0.5 overflow-hidden rounded-full bg-foreground/8;
+  }
+
+  .cn-context-window-segment {
+    @apply shrink-0;
+  }
+
+  /* MARK: Categories */
+
+  .cn-context-window-categories {
+    @apply -mx-(--density-6) flex-col;
+  }
+
+  .cn-context-window-category {
+    @apply flex-col;
+  }
+
+  .cn-context-window-category-row {
+    @apply min-h-(--density-36) w-full min-w-0 flex-row items-center gap-(--density-8) rounded-(--radius-inner) px-(--density-6);
+  }
+
+  .cn-context-window-category-toggle {
+    @apply active:bg-hover;
+  }
+
+  .cn-context-window-dot {
+    @apply size-2 shrink-0 rounded-full;
+  }
+
+  .cn-context-window-category-label {
+    @apply min-w-0 flex-1 text-(length:--density-text-13) text-foreground;
+  }
+
+  .cn-context-window-category-value {
+    @apply text-(length:--density-text-13) text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-chevron {
+    @apply shrink-0 text-muted-foreground;
+  }
+
+  .cn-context-window-items {
+    @apply flex-col ps-(--density-20);
+  }
+
+  .cn-context-window-item {
+    @apply min-h-(--density-36) min-w-0 flex-row items-center gap-(--density-8) ps-(--density-6);
+  }
+
+  .cn-context-window-item-label {
+    @apply min-w-0 flex-1 font-mono text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-context-window-item-value {
+    @apply text-(length:--density-text-12) text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-item-remove {
+    @apply shrink-0;
+  }
+
+  /* MARK: Loading */
+
+  .cn-context-window-loading {
+    @apply flex-col gap-(--density-8);
+  }
+
+  .cn-context-window-skeleton-total {
+    @apply h-(--density-20) w-32;
+  }
+
+  .cn-context-window-skeleton-bar {
+    @apply h-2 w-full;
+  }
+
+  /* MARK: Footer */
+
+  .cn-context-window-footer {
+    @apply flex-row items-center gap-(--density-6) border-t border-border pt-(--density-10);
+  }
+
+  .cn-context-window-footer-label {
+    @apply me-auto shrink text-(length:--density-text-13) text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-spinner {
+    @apply size-3.5 text-muted-foreground;
+  }
+
+  .cn-context-window-action {
+    @apply shrink-0;
+  }

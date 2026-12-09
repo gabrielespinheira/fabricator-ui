@@ -41,6 +41,7 @@ import {
   FluidHoverSelection,
   useFluidHover,
 } from "@/registry/bases/aria/lib/fluid-hover"
+import { isImeComposing } from "@/registry/bases/aria/lib/keyboard-model"
 import {
   formatTimeValue,
   getTimeOfDay,
@@ -640,6 +641,7 @@ function DatePicker(
           onKeyDown={(event) => {
             onKeyDown?.(event)
             if (event.defaultPrevented) return
+            if (isImeComposing(event.nativeEvent)) return
             if (event.key === "ArrowDown" && event.altKey) {
               event.preventDefault()
               commitText()

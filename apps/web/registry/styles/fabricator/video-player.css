@@ -6,7 +6,7 @@
      deviations). The cursor hides with the controls. Compact steps down to
      the compact density and smaller corners. */
   .cn-video-player {
-    @apply aspect-video rounded-(--radius-surface) bg-black text-white text-(length:--density-text-13) focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-fullscreen:rounded-none data-[controls=hidden]:cursor-none data-[variant=compact]:density-compact data-[variant=compact]:rounded-(--radius-control);
+    @apply aspect-video rounded-(--radius-surface) bg-black text-white text-(length:--density-text-13) focus-visible:not-data-pointer-focus:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-fullscreen:rounded-none data-[controls=hidden]:cursor-none data-[variant=compact]:density-compact data-[variant=compact]:rounded-(--radius-control);
   }
 
   .cn-video-player-video {

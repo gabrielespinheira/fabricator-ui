@@ -14,6 +14,7 @@ import {
   type CanvasEdge,
   type CanvasNode,
 } from "@/registry/bases/__base__/lib/canvas-model"
+import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import {
   AppShellPanelClose,
   AppShellPanelContent,
@@ -179,6 +180,7 @@ function StepDetails({
             onChange={(event) => setTitle(event.target.value)}
             onBlur={saveTitle}
             onKeyDown={(event) => {
+              if (isImeComposing(event.nativeEvent)) return
               if (event.key === "Enter") saveTitle()
               if (event.key === "Escape") setTitle(step.title)
             }}

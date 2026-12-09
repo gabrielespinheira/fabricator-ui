@@ -101,12 +101,17 @@ const LABEL_PADDING_X = 6
 const LABEL_PADDING_Y = 3
 const LABEL_MARGIN = 2
 
-function getUniqueIds(names: readonly string[]) {
+/** Each row with its name and an id unique among the rows. */
+function getNamedRows<TDatum>(
+  data: readonly TDatum[],
+  readName: (datum: TDatum) => string
+) {
   const seen = new Set<string>()
-  return names.map((name, index) => {
-    const id = seen.has(name) ? `${name}#${index}` : name
+  return data.map((datum, row) => {
+    const name = readName(datum)
+    const id = seen.has(name) ? `${name}#${row}` : name
     seen.add(id)
-    return id
+    return { datum, name, id }
   })
 }
 
@@ -126,12 +131,17 @@ export function getPieParts<TDatum extends ChartDatum>({
   valueKey?: string
   config?: PieConfig
 }): PiePart[] {
-  const names = data.map((datum) => readChartText(datum, nameKey))
-  const ids = getUniqueIds(names)
-  const entries = data
-    .map((datum, row) => ({ row, value: readChartNumber(datum, valueKey) }))
+  const entries = getNamedRows(data, (datum) => readChartText(datum, nameKey))
+    .map(({ datum, name, id }, row) => ({
+      row,
+      name,
+      id,
+      value: readChartNumber(datum, valueKey),
+    }))
     .filter(
-      (entry): entry is { row: number; value: number } =>
+      (
+        entry
+      ): entry is { row: number; name: string; id: string; value: number } =>
         entry.value !== null && entry.value > 0
     )
   const isFolding = entries.length > MAX_PARTS
@@ -146,11 +156,10 @@ export function getPieParts<TDatum extends ChartDatum>({
   const kept = entries
     .filter((entry) => keptRows.has(entry.row))
     .map((entry, position) => {
-      const name = names[entry.row]
-      const own = config[name]
+      const own = config[entry.name]
       return {
-        id: ids[entry.row],
-        label: own?.label ?? name,
+        id: entry.id,
+        label: own?.label ?? entry.name,
         value: entry.value,
         paint: getChartPaint(own?.color, position),
         rows: [entry.row],
@@ -470,8 +479,8 @@ export function interpolatePieSlices(
   // Where a new slice starts: the end of the nearest slice before it that
   // was already there.
   const enteringAngle = (position: number) => {
-    for (let index = position - 1; index >= 0; index--) {
-      const before = previous.get(to[index].id)
+    for (const slice of to.slice(0, position).reverse()) {
+      const before = previous.get(slice.id)
       if (before) return before.endAngle
     }
     return 0
@@ -479,8 +488,8 @@ export function interpolatePieSlices(
   // Where a leaving slice ends: the end of the nearest slice before it that
   // stays.
   const leavingAngle = (position: number) => {
-    for (let index = position - 1; index >= 0; index--) {
-      const after = next.get(from[index].id)
+    for (const slice of from.slice(0, position).reverse()) {
+      const after = next.get(slice.id)
       if (after) return after.endAngle
     }
     return 0

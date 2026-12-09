@@ -1,0 +1,17 @@
+{
+  "title": "Hugging Face",
+  "group": "Product & dev",
+  "tags": [
+    "ai",
+    "model",
+    "developer-tools"
+  ],
+  "aliases": [
+    "huggingface"
+  ],
+  "hex": "#FFD21E",
+  "source": "Simple Icons 16.38.1 (https://huggingface.co/brand)",
+  "license": "CC0-1.0",
+  "guidelines": "https://huggingface.co/brand",
+  "artSource": "gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0)"
+}

@@ -64,6 +64,49 @@
     @apply px-(--density-12) pt-0 pb-(--density-12);
   }
 
+/* MARK: Agent Status */
+
+  /* One mark per status at icon size, shared by every agent part. */
+  .cn-agent-status-icon {
+    @apply size-(--density-icon-16) data-[status=skipped]:opacity-50;
+  }
+
+  /* Only finished work takes a role colour; waiting and running stay muted. */
+  .cn-agent-status-icon-text {
+    @apply text-muted-foreground data-[status=success]:text-success data-[status=warning]:text-warning data-[status=error]:text-destructive;
+  }
+
+  /* Waiting work is an empty ring, inset like the icons' own circles. */
+  .cn-agent-status-ring {
+    @apply size-(--density-12) rounded-full border border-foreground/30;
+  }
+
+  .cn-agent-disclosure {
+    @apply min-w-0;
+  }
+
+  /* Pressed dims the header row: there is no hover to answer with. */
+  .cn-agent-disclosure-trigger {
+    @apply gap-(--density-8) active:opacity-70;
+  }
+
+  /* The chevron turns over as the body opens. */
+  .cn-agent-disclosure-chevron {
+    @apply data-[state=open]:rotate-180;
+  }
+
+  .cn-agent-disclosure-chevron-text {
+    @apply text-muted-foreground;
+  }
+
+  .cn-agent-disclosure-panel {
+    @apply w-full;
+  }
+
+  .cn-agent-disclosure-panel-inner {
+    @apply min-w-0;
+  }
+
 /* MARK: Alert Dialog */
 
   /* Same scrim and panel recipe as Dialog: surface 5, the surface corner, p-6, on the
@@ -128,9 +171,8 @@
     @apply text-foreground text-(length:--density-text-13);
   }
 
-  /* The website's `*:[svg]:translate-y-0.5`, lining the icon up with the title. */
   .cn-alert-media {
-    @apply mt-0.5;
+    @apply self-start;
   }
 
   .cn-alert-body {
@@ -221,11 +263,11 @@
   }
 
   .cn-alert-title {
-    @apply text-foreground text-(length:--density-text-14) leading-5 font-medium;
+    @apply text-foreground text-(length:--density-text-14) leading-(--density-20) font-medium;
   }
 
   .cn-alert-description {
-    @apply text-foreground/70 text-(length:--density-text-13);
+    @apply text-foreground/70 text-(length:--density-text-13) leading-(--density-20);
   }
 
   .cn-alert-action {
@@ -320,7 +362,7 @@
 
   /* The frame. The app's own content sits on the page's surface: the main column
      and the side panels are surface 1, with one edge (--app-shell-card-shadow: a
-     light hairline in dark mode). The frame and the sidebar sit just below them,
+     soft drop shadow in dark mode). The frame and the sidebar sit just below them,
      surface 1 darkened, so the cards read apart from it. React Native has no
      color-mix(), so registry/fabricator/native-theme.ts resolves these tokens.
 
@@ -2578,6 +2620,10 @@
     @apply bg-primary/12 text-primary-text;
   }
 
+  .cn-chat-input-chip {
+    @apply font-medium;
+  }
+
   .cn-chat-input-field {
     @apply min-w-0;
   }
@@ -2775,7 +2821,35 @@
   }
 
   .cn-chat-input-command {
-    @apply min-h-(--density-36) gap-(--density-10) rounded-(--radius-control) px-(--density-8) data-[active=true]:data-[lit=false]:bg-hover corner-curve;
+    @apply min-h-(--density-36) gap-(--density-10) rounded-(--radius-control) px-(--density-8) data-[active=true]:data-[lit=false]:bg-hover data-[disabled=true]:opacity-60 corner-curve;
+  }
+
+  .cn-chat-input-command-connect {
+    @apply ps-(--density-32);
+  }
+
+  .cn-chat-input-command-folder {
+    @apply items-center;
+  }
+
+  .cn-chat-input-commands-filter {
+    @apply gap-(--density-2) px-(--density-6) pb-(--density-4);
+  }
+
+  .cn-chat-input-commands-filter-button {
+    @apply h-(--density-24) justify-center rounded-(--radius-inner) px-(--density-8) corner-curve;
+  }
+
+  .cn-chat-input-commands-filter-button-on {
+    @apply bg-active;
+  }
+
+  .cn-chat-input-commands-filter-text {
+    @apply text-muted-foreground text-(length:--density-text-12);
+  }
+
+  .cn-chat-input-commands-filter-text-on {
+    @apply text-foreground;
   }
 
   .cn-chat-input-command-text {
@@ -2806,6 +2880,50 @@
 
   .cn-chat-input-command-description {
     @apply text-muted-foreground;
+  }
+
+  /* A remote source that failed: one row, muted as the website's, Retry
+     as its badge. */
+  .cn-chat-input-command-error {
+    @apply text-muted-foreground;
+  }
+
+  /* The typed letters, a step bolder than the name. */
+  .cn-chat-input-command-match {
+    @apply font-bold;
+  }
+
+  /* Recent first, then each group under a quiet label; remote results
+     spin beside theirs while they load. */
+  .cn-chat-input-commands-group-label {
+    @apply gap-(--density-6) px-(--density-8) pt-(--density-8) pb-(--density-4);
+  }
+
+  .cn-chat-input-commands-group-label-text {
+    @apply text-muted-foreground text-(length:--density-text-12);
+  }
+
+  .cn-chat-input-commands-spinner {
+    @apply size-3.5 text-muted-foreground;
+  }
+
+  /* After a command, the arguments still to type. The field can't draw
+     ghost text, so they sit in a strip over the card: the command, then
+     <required> and [optional], the next one underlined. */
+  .cn-chat-input-argument-hint {
+    @apply mb-(--density-6) gap-x-(--density-6) px-(--density-12);
+  }
+
+  .cn-chat-input-argument-command {
+    @apply text-foreground font-mono text-(length:--density-text-12) font-medium;
+  }
+
+  .cn-chat-input-argument {
+    @apply text-muted-foreground font-mono text-(length:--density-text-12);
+  }
+
+  .cn-chat-input-argument-current {
+    @apply text-foreground underline;
   }
 
   .cn-chat-input-command-badge {
@@ -2927,6 +3045,165 @@
     @apply text-primary-foreground;
   }
 
+/* MARK: Citation */
+
+  /* The website's mark: a small numbered pill in the line, tinted grey.
+     It sits inline in the Text, so it takes a fixed height near the body's
+     cap height. Loading marks are faded; a missing source is dimmed. */
+  .cn-citation {
+    @apply mx-0.5 h-4 min-w-4 items-center justify-center rounded-full bg-hover px-1 data-[state=loading]:opacity-60 data-[state=missing]:opacity-55;
+  }
+
+  /* A run of marks, nested in the reply's Text. Between pills, its own
+     text is the muted grey of a mark. */
+  .cn-citation-group {
+    @apply text-muted-foreground;
+  }
+
+  .cn-citation-text {
+    @apply text-[10px] leading-3 font-medium text-foreground/70 tabular-nums;
+  }
+
+  /* MARK: Preview */
+
+  .cn-citation-preview {
+    @apply w-72;
+  }
+
+  .cn-citation-preview-body {
+    @apply items-start gap-(--density-6);
+  }
+
+  .cn-citation-preview-pager {
+    @apply w-full flex-row items-center gap-(--density-2);
+  }
+
+  .cn-citation-preview-count {
+    @apply me-auto text-(length:--density-text-12) text-muted-foreground tabular-nums;
+  }
+
+  .cn-citation-preview-page {
+    @apply shrink-0;
+  }
+
+  .cn-citation-preview-site {
+    @apply min-w-0 flex-row items-center gap-(--density-6);
+  }
+
+  .cn-citation-preview-site-name {
+    @apply shrink text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-citation-preview-title {
+    @apply text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  .cn-citation-preview-snippet {
+    @apply text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  .cn-citation-preview-open {
+    @apply mt-(--density-2);
+  }
+
+  .cn-citation-preview-loading {
+    @apply w-full gap-(--density-8);
+  }
+
+  .cn-citation-preview-skeleton-site {
+    @apply h-3 w-24;
+  }
+
+  .cn-citation-preview-skeleton-title {
+    @apply h-4 w-full;
+  }
+
+  /* MARK: Favicon */
+
+  /* A letter tile unless the app passes a favicon. */
+  .cn-citation-favicon {
+    @apply size-4 shrink-0 rounded-[4px];
+  }
+
+  .cn-citation-favicon-letter {
+    @apply items-center justify-center bg-muted;
+  }
+
+  .cn-citation-favicon-file {
+    @apply size-4 shrink-0;
+  }
+
+  .cn-citation-favicon-text {
+    @apply text-[10px] leading-3 font-semibold text-muted-foreground;
+  }
+
+  /* MARK: Citations */
+
+  .cn-citations {
+    @apply -ms-(--density-8) self-start;
+  }
+
+  .cn-citations-loading {
+    @apply ms-0 flex-row items-center gap-(--density-6);
+  }
+
+  /* Favicons overlap, each ringed in the background colour. */
+  .cn-citations-stack {
+    @apply flex-row items-center;
+  }
+
+  .cn-citations-favicon {
+    @apply -me-1 border-2 border-background;
+  }
+
+  .cn-citations-skeleton {
+    @apply -me-1 size-4 rounded-[4px];
+  }
+
+  .cn-citations-label {
+    @apply ms-(--density-4) text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  /* MARK: List */
+
+  .cn-citation-list-wrap {
+    @apply items-start gap-(--density-2) self-stretch;
+  }
+
+  .cn-citation-list {
+    @apply self-stretch;
+  }
+
+  .cn-citation-list-item {
+    @apply rounded-(--radius-inner);
+  }
+
+  /* On a phone the whole row is the link, 44pt tall for a thumb. */
+  .cn-citation-list-link {
+    @apply min-h-11 flex-row items-center gap-(--density-8) px-(--density-6);
+  }
+
+  .cn-citation-list-index {
+    @apply w-4 text-right text-(length:--density-text-13) text-muted-foreground tabular-nums;
+  }
+
+  .cn-citation-list-title {
+    @apply shrink text-(length:--density-text-13) text-foreground;
+  }
+
+  .cn-citation-list-site {
+    @apply ms-auto shrink-[9999] text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  /* "Show N more" reaches out by its padding to line up with the rows. */
+  .cn-citation-list-more {
+    @apply -ms-(--density-8);
+  }
+
+  .cn-citation-list-more-text {
+    @apply text-muted-foreground;
+  }
+
 /* MARK: Collapsible */
 
   /* Pressed dims the bare trigger: there is no hover to answer with. */
@@ -3008,7 +3285,7 @@
   }
 
   .cn-combobox-item-indicator {
-    @apply right-(--density-8) size-(--density-icon-16);
+    @apply end-(--density-8) size-(--density-icon-16);
   }
 
   .cn-combobox-item-indicator-icon {
@@ -3169,12 +3446,12 @@
   }
 
   .cn-command-item-indicator {
-    @apply opacity-0 data-[checked=true]:opacity-100;
+    @apply ms-auto opacity-0 data-[checked=true]:opacity-100;
   }
 
   /* Keyboard shortcuts wait for a tablet: a phone has no keyboard to press them on. */
   .cn-command-shortcut {
-    @apply hidden sm:flex text-muted-foreground ml-auto text-(length:--density-text-11) tracking-normal;
+    @apply hidden sm:flex text-muted-foreground ms-auto text-(length:--density-text-11) tracking-normal;
   }
 
 /* MARK: Composition Chart */
@@ -3262,7 +3539,7 @@
   }
 
   .cn-context-menu-item-indicator {
-    @apply right-(--density-8);
+    @apply end-(--density-8) w-(--density-icon-16);
   }
 
   .cn-context-menu-item-indicator-text {
@@ -3292,6 +3569,158 @@
      beside the menu. */
   .cn-context-menu-subcontent {
     @apply border-border/60 my-1 ml-(--density-8) border-l pl-1;
+  }
+
+/* MARK: Context Window */
+
+  /* The website's panel: no surface of its own, in a Popover from the
+     composer's meter or inline in a settings sheet. */
+  .cn-context-window {
+    @apply w-full min-w-0 flex-col gap-(--density-12);
+  }
+
+  .cn-context-window-header {
+    @apply min-w-0 flex-row items-baseline gap-(--density-8);
+  }
+
+  .cn-context-window-title {
+    @apply text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  .cn-context-window-model {
+    @apply min-w-0 shrink font-mono text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* MARK: Summary */
+
+  /* The used total leads in the meter's level colour: warning from 70%,
+     destructive from 90%. */
+  .cn-context-window-summary {
+    @apply flex-row flex-wrap items-baseline justify-between gap-x-(--density-8) gap-y-(--density-2);
+  }
+
+  .cn-context-window-total {
+    @apply text-(length:--density-text-13) text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-used {
+    @apply text-(length:--density-text-16) font-semibold text-foreground;
+  }
+
+  .cn-context-window-used-high {
+    @apply text-warning-text;
+  }
+
+  .cn-context-window-used-full {
+    @apply text-destructive-text;
+  }
+
+  .cn-context-window-limit {
+    @apply text-muted-foreground;
+  }
+
+  .cn-context-window-percent {
+    @apply text-(length:--density-text-13) text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-note {
+    @apply w-full text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* MARK: Bar */
+
+  .cn-context-window-bar {
+    @apply h-2 flex-row gap-0.5 overflow-hidden rounded-full bg-foreground/8;
+  }
+
+  .cn-context-window-segment {
+    @apply shrink-0;
+  }
+
+  /* MARK: Categories */
+
+  .cn-context-window-categories {
+    @apply -mx-(--density-6) flex-col;
+  }
+
+  .cn-context-window-category {
+    @apply flex-col;
+  }
+
+  .cn-context-window-category-row {
+    @apply min-h-(--density-36) w-full min-w-0 flex-row items-center gap-(--density-8) rounded-(--radius-inner) px-(--density-6);
+  }
+
+  .cn-context-window-category-toggle {
+    @apply active:bg-hover;
+  }
+
+  .cn-context-window-dot {
+    @apply size-2 shrink-0 rounded-full;
+  }
+
+  .cn-context-window-category-label {
+    @apply min-w-0 flex-1 text-(length:--density-text-13) text-foreground;
+  }
+
+  .cn-context-window-category-value {
+    @apply text-(length:--density-text-13) text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-chevron {
+    @apply shrink-0 text-muted-foreground;
+  }
+
+  .cn-context-window-items {
+    @apply flex-col ps-(--density-20);
+  }
+
+  .cn-context-window-item {
+    @apply min-h-(--density-36) min-w-0 flex-row items-center gap-(--density-8) ps-(--density-6);
+  }
+
+  .cn-context-window-item-label {
+    @apply min-w-0 flex-1 font-mono text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-context-window-item-value {
+    @apply text-(length:--density-text-12) text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-item-remove {
+    @apply shrink-0;
+  }
+
+  /* MARK: Loading */
+
+  .cn-context-window-loading {
+    @apply flex-col gap-(--density-8);
+  }
+
+  .cn-context-window-skeleton-total {
+    @apply h-(--density-20) w-32;
+  }
+
+  .cn-context-window-skeleton-bar {
+    @apply h-2 w-full;
+  }
+
+  /* MARK: Footer */
+
+  .cn-context-window-footer {
+    @apply flex-row items-center gap-(--density-6) border-t border-border pt-(--density-10);
+  }
+
+  .cn-context-window-footer-label {
+    @apply me-auto shrink text-(length:--density-text-13) text-muted-foreground tabular-nums;
+  }
+
+  .cn-context-window-spinner {
+    @apply size-3.5 text-muted-foreground;
+  }
+
+  .cn-context-window-action {
+    @apply shrink-0;
   }
 
 /* MARK: Date Picker */
@@ -3806,7 +4235,7 @@
   }
 
   .cn-dropdown-menu-item-indicator {
-    @apply right-(--density-8);
+    @apply end-(--density-8) w-(--density-icon-16);
   }
 
   .cn-dropdown-menu-item-indicator-text {
@@ -4588,6 +5017,143 @@
     @apply text-destructive-text text-(length:--density-text-12) font-normal;
   }
 
+/* MARK: File Diff */
+
+  /* A lifted card at the second surface level, like Todo List. Inside a group
+     it drops the card and sits as a row. */
+  .cn-file-diff {
+    @apply overflow-hidden rounded-(--radius-card) bg-card shadow-surface-2 corner-curve data-[in-group=true]:rounded-none data-[in-group=true]:bg-transparent data-[in-group=true]:shadow-none;
+  }
+
+  .cn-file-diff-header {
+    @apply gap-(--density-4) pe-(--density-8);
+  }
+
+  .cn-file-diff-trigger {
+    @apply min-h-(--density-40) gap-(--density-8) ps-(--density-12) pe-(--density-4);
+  }
+
+  .cn-file-diff-icon {
+    @apply size-(--density-icon-16);
+  }
+
+  .cn-file-diff-arrow {
+    @apply text-muted-foreground;
+  }
+
+  /* Mono path in caption size; it truncates from its start, so the folder
+     gives way before the name. */
+  .cn-file-diff-path {
+    @apply font-mono text-(length:--density-text-12);
+  }
+
+  .cn-file-diff-directory {
+    @apply text-muted-foreground;
+  }
+
+  .cn-file-diff-name {
+    @apply font-medium text-foreground data-[deleted=true]:text-muted-foreground data-[deleted=true]:line-through;
+  }
+
+  .cn-file-diff-badge {
+    @apply shrink-0;
+  }
+
+  .cn-file-diff-status {
+    @apply gap-(--density-6) ps-(--density-8);
+  }
+
+  .cn-file-diff-status-text {
+    @apply text-(length:--density-text-12) text-muted-foreground data-[status=error]:text-destructive-text;
+  }
+
+  .cn-file-diff-note {
+    @apply min-w-0 shrink text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-file-diff-stats {
+    @apply gap-(--density-6);
+  }
+
+  .cn-file-diff-added {
+    @apply text-(length:--density-text-12) font-medium text-success-text;
+  }
+
+  .cn-file-diff-removed {
+    @apply text-(length:--density-text-12) font-medium text-destructive-text;
+  }
+
+  .cn-file-diff-share {
+    @apply gap-px;
+  }
+
+  .cn-file-diff-square {
+    @apply size-2 rounded-[2px] bg-foreground/10 data-[square=added]:bg-success data-[square=removed]:bg-destructive;
+  }
+
+  .cn-file-diff-action {
+    @apply shrink-0;
+  }
+
+  .cn-file-diff-error {
+    @apply px-(--density-12) pb-(--density-12) ps-[calc(var(--density-12)+var(--density-icon-16)+var(--density-8))] text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  /* Capped at 260pt; it scrolls inside beyond that. The first row meets the
+     hairline, so a changed line's fill doesn't float under the header. */
+  .cn-file-diff-content {
+    @apply max-h-65 border-t border-border/60 pb-(--density-4);
+  }
+
+  /* Caption mono on a relaxed line height for every row; the syntax tokens
+     read it from the content, as in Syntax Highlight. */
+  .cn-file-diff-content-text {
+    @apply font-mono text-(length:--density-text-12) leading-relaxed text-foreground;
+  }
+
+  /* Added and removed lines take their status's soft fill; the sign and the
+     numbers carry the meaning, so colour is never alone. */
+  .cn-file-diff-line {
+    @apply pe-(--density-12) data-[kind=added]:bg-success/12 data-[kind=removed]:bg-destructive/12;
+  }
+
+  .cn-file-diff-number {
+    @apply ps-(--density-8) text-syntax-comment data-[kind=added]:text-success-text data-[kind=removed]:text-destructive-text;
+  }
+
+  .cn-file-diff-sign {
+    @apply w-(--density-20) text-center data-[kind=added]:text-success-text data-[kind=removed]:text-destructive-text;
+  }
+
+
+  .cn-file-diff-code {
+    @apply text-foreground;
+  }
+
+  .cn-file-diff-gap {
+    @apply my-(--density-2) h-(--density-8) bg-muted/50;
+  }
+
+  .cn-file-diff-fold {
+    @apply gap-(--density-8) bg-muted/50 px-(--density-12) py-(--density-2) active:opacity-70;
+  }
+
+  .cn-file-diff-fold-text {
+    @apply font-sans text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-file-diff-group-icon {
+    @apply text-muted-foreground;
+  }
+
+  .cn-file-diff-title {
+    @apply text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  .cn-file-diff-group-body {
+    @apply border-t border-border/60;
+  }
+
 /* MARK: File Tree */
 .cn-file-tree { @apply p-(--density-4); }
 .cn-file-tree-item { @apply min-h-(--density-40) rounded-(--radius-inner) data-[disabled=true]:opacity-50 corner-curve; }
@@ -4986,6 +5552,200 @@
     @apply text-neutral-950;
   }
 
+/* MARK: Image Generation */
+
+  /* Compact holds a chat column's width; fluid fills its container. */
+  .cn-image-generation {
+    @apply gap-(--density-8) data-[size=compact]:w-[calc(var(--density-48)*5)] data-[size=fluid]:w-full;
+  }
+
+  /* Held at the image's aspect ratio (square until it's known), on the muted
+     fill, so nothing moves when pixels arrive. */
+  .cn-image-generation-media {
+    @apply aspect-square rounded-(--radius-card) bg-muted corner-curve;
+  }
+
+  /* The dots' colour, the foreground with no hue; the field sets each dot's
+     alpha as the pulse passes. */
+  .cn-image-generation-field {
+    @apply text-foreground;
+  }
+
+  .cn-image-generation-preview {
+    @apply size-full;
+  }
+
+  .cn-image-generation-image {
+    @apply size-full;
+  }
+
+  .cn-image-generation-error {
+    @apply gap-(--density-6) p-(--density-16);
+  }
+
+  .cn-image-generation-error-icon {
+    @apply text-destructive-text;
+  }
+
+  .cn-image-generation-error-title {
+    @apply text-center text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  /* The foreground at 75%: muted text doesn't hold 4.5:1 on the muted fill. */
+  .cn-image-generation-error-description {
+    @apply text-center text-(length:--density-text-12) text-foreground/75;
+  }
+
+  .cn-image-generation-retry {
+    @apply mt-(--density-4);
+  }
+
+  /* White on a black scrim whatever the theme: it sits on the picture. */
+  .cn-image-generation-badge {
+    @apply z-10 h-(--density-20) justify-center rounded-(--radius-mark) bg-black/45 px-(--density-6);
+  }
+
+  .cn-image-generation-badge-text {
+    @apply font-mono text-(length:--density-text-11) font-medium text-white;
+  }
+
+  .cn-image-generation-size {
+    @apply end-(--density-8) top-(--density-8);
+  }
+
+  .cn-image-generation-count {
+    @apply start-(--density-8) top-(--density-8);
+  }
+
+  .cn-image-generation-count-text {
+    @apply font-sans;
+  }
+
+  .cn-image-generation-progress {
+    @apply h-0.5 bg-foreground/8;
+  }
+
+  .cn-image-generation-progress-indicator {
+    @apply bg-foreground;
+  }
+
+  .cn-image-generation-actions {
+    @apply end-(--density-8) bottom-(--density-8) z-10 gap-(--density-4);
+  }
+
+  .cn-image-generation-action {
+    @apply size-(--density-28) rounded-(--radius-inner) bg-black/45 active:bg-black/60;
+  }
+
+  .cn-image-generation-action-icon {
+    @apply text-white;
+  }
+
+  .cn-image-generation-status {
+    @apply gap-(--density-2);
+  }
+
+  .cn-image-generation-status-row {
+    @apply gap-(--density-8);
+  }
+
+  .cn-image-generation-status-icon {
+    @apply text-muted-foreground;
+  }
+
+  .cn-image-generation-status-label {
+    @apply text-(length:--density-text-13) text-foreground;
+  }
+
+  .cn-image-generation-status-meta {
+    @apply text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  .cn-image-generation-prompt {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* MARK: Image Generation Grid */
+
+  .cn-image-generation-grid {
+    @apply w-full gap-(--density-8);
+  }
+
+  /* One outer radius with square inner corners, so the set reads as one
+     object. */
+  .cn-image-generation-grid-slots {
+    @apply gap-(--density-4) rounded-(--radius-card) corner-curve;
+  }
+
+  .cn-image-generation-grid-row {
+    @apply gap-(--density-4);
+  }
+
+  .cn-image-generation-slot {
+    @apply overflow-hidden;
+  }
+
+  .cn-image-generation-slot-media {
+    @apply rounded-none;
+  }
+
+  .cn-image-generation-slot-retry {
+    @apply bottom-(--density-12);
+  }
+
+  .cn-image-generation-grid-opened {
+    @apply gap-(--density-6);
+  }
+
+  .cn-image-generation-grid-actions {
+    @apply inset-x-(--density-8) bottom-(--density-8) z-10 gap-(--density-4);
+  }
+
+  /* The one primary action: white on the picture. */
+  .cn-image-generation-use {
+    @apply h-(--density-28) rounded-(--radius-inner) bg-white px-(--density-10) active:bg-white/90;
+  }
+
+  .cn-image-generation-use-text {
+    @apply text-(length:--density-text-12) font-medium text-black;
+  }
+
+  .cn-image-generation-thumbs {
+    @apply gap-(--density-4);
+  }
+
+  .cn-image-generation-thumb {
+    @apply h-[calc(var(--density-48)+var(--density-8))] w-(--density-48) rounded-(--radius-inner) bg-muted disabled:opacity-50 data-[current=true]:border-2 data-[current=true]:border-foreground;
+  }
+
+  .cn-image-generation-back {
+    @apply ms-auto;
+  }
+
+  .cn-image-generation-grid-prompt {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-image-generation-grid-footer {
+    @apply min-h-(--density-28) gap-(--density-8);
+  }
+
+  .cn-image-generation-grid-summary {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* MARK: Image Generation Viewer */
+
+  /* The top clears the close button, which would lose its contrast on a
+     bright picture. */
+  .cn-image-generation-viewer {
+    @apply max-w-[96%] p-(--density-8) pt-(--density-40);
+  }
+
+  .cn-image-generation-viewer-image {
+    @apply w-full rounded-(--radius-inner);
+  }
+
 /* MARK: Input Group */
 
   /* The group is the frame (same recipe as the input): a hairline, transparent at
@@ -5000,8 +5760,8 @@
     @apply h-auto gap-(--density-8) py-(--density-6);
   }
 
-  /* Addons: muted 13pt text and icons at stroke 1.5; they wake to foreground
-     (stroke 2) while the group has focus. */
+  /* Addons take their size from the density. They wake to foreground
+     and gain a quarter unit of stroke while the group has focus. */
   .cn-input-group-addon-text {
     @apply text-muted-foreground text-(length:--density-text-13) font-normal;
   }
@@ -5011,11 +5771,11 @@
   }
 
   .cn-input-group-addon-align-inline-start {
-    @apply pl-(--density-10);
+    @apply ps-(--density-10);
   }
 
   .cn-input-group-addon-align-inline-end {
-    @apply pr-(--density-10);
+    @apply pe-(--density-10);
   }
 
   .cn-input-group-addon-align-block-start {
@@ -5164,6 +5924,66 @@
 
   .cn-input-focus {
     @apply border-foreground/25 bg-card;
+  }
+
+/* MARK: Instrument Dial */
+
+  /* Dials sit side by side and wrap in equal columns, so a phone shows two
+     and a tablet three or four. */
+  .cn-instrument-dial {
+    @apply w-full flex-row flex-wrap justify-center gap-(--density-16);
+  }
+
+  /* One dial: its scale over its name, its width set from the column. */
+  .cn-instrument-dial-item {
+    @apply shrink-0 gap-(--density-6);
+  }
+
+  /* Read as numbers, never applied: a column is at least 9rem and a dial
+     at most 15rem, as on the website. */
+  .cn-instrument-dial-column {
+    @apply min-w-36 max-w-60;
+  }
+
+  /* Up to 15rem wide. A circle is square; an arc is cut just under its
+     open foot, where the readout sits; a half dial is wider than tall, with
+     a floor under its baseline for the readout. */
+  .cn-instrument-dial-plot {
+    @apply aspect-square w-full data-[shape=arc]:aspect-[20/17] data-[shape=half]:aspect-[20/14];
+  }
+
+  /* Unlit ticks: hairlines one step off the surface, read as their stroke,
+     so the lit ones carry the reading. */
+  .cn-instrument-dial-track {
+    @apply text-foreground/15;
+  }
+
+  /* The needle and its hub in the text colour, read as their stroke and
+     fill: a pointer reads as ink, not as data. */
+  .cn-instrument-dial-needle {
+    @apply text-foreground;
+  }
+
+  /* The scale's values: small and grey, read as their fill. */
+  .cn-instrument-dial-numeral {
+    @apply text-muted-foreground;
+  }
+
+  /* The reading leads, large and tabular so it doesn't jitter as it counts;
+     its size comes from the dial. */
+  .cn-instrument-dial-value {
+    @apply text-foreground text-center font-semibold tracking-tight tabular-nums;
+  }
+
+  /* The dial's name under it, a caption. */
+  .cn-instrument-dial-label {
+    @apply text-muted-foreground text-center text-(length:--density-text-12);
+  }
+
+  /* With nothing to show, the empty line takes a dial's height across the
+     whole row. */
+  .cn-instrument-dial-empty {
+    @apply h-40 w-full;
   }
 
 /* MARK: Item */
@@ -5435,9 +6255,9 @@
     @apply text-(length:--density-text-13) text-muted-foreground data-[limit=at]:text-foreground data-[limit=over]:text-warning-text;
   }
 
-  /* Pulls out by the air around its last icon. */
+  /* Its box ends on the cards' edge, like the mark's starts on the other. */
   .cn-kanban-column-actions {
-    @apply -me-1.5 gap-px;
+    @apply gap-px;
   }
 
   .cn-kanban-column-body {
@@ -5879,6 +6699,14 @@
     @apply text-muted-foreground font-mono;
   }
 
+/* MARK: Streaming */
+
+  /* The website's caret: a slim bar after the last word, as tall as the
+     body text at each size. It sits inline in the Text, on the baseline. */
+  .cn-markdown-caret {
+    @apply bg-foreground/60 ms-0.5 h-4 w-1.5 rounded-[1px] data-[size=sm]:h-3.5 data-[size=lg]:h-[18px];
+  }
+
 /* MARK: Marker */
 
   /* Status and thinking lines: 13pt muted text with 1.5-stroke icons. A marker
@@ -5938,6 +6766,87 @@
 
   .cn-menu-sheet-handle-bar {
     @apply bg-active h-1 w-12 rounded-full;
+  }
+
+/* MARK: Message Actions */
+
+  /* The website's row: quiet icon buttons under a reply, reaching out by a
+     button's padding so the first icon lines up with the text. */
+  .cn-message-actions {
+    @apply -ms-(--density-8) flex-row flex-wrap items-center gap-(--density-2);
+  }
+
+  /* A pressed rating keeps the hover fill, as on the website. */
+  .cn-message-action {
+    @apply data-[pressed=true]:bg-hover;
+  }
+
+  .cn-message-action-copy {
+    @apply relative;
+  }
+
+  /* Muted until on, so the reply stays the loudest thing. */
+  .cn-message-action-icon {
+    @apply text-muted-foreground;
+  }
+
+  .cn-message-action-icon-pressed {
+    @apply text-foreground;
+  }
+
+  .cn-message-action-copy-icon {
+    @apply text-muted-foreground;
+  }
+
+  .cn-message-action-copy-icon-copied {
+    @apply text-success-text;
+  }
+
+  .cn-message-action-copy-icon-failed {
+    @apply text-destructive-text;
+  }
+
+  /* MARK: Feedback reasons */
+
+  .cn-message-feedback-reasons {
+    @apply flex-row flex-wrap items-center gap-(--density-6);
+  }
+
+  .cn-message-feedback-title {
+    @apply text-(length:--density-text-13) text-muted-foreground me-(--density-2);
+  }
+
+  .cn-message-feedback-reason {
+    @apply font-normal;
+  }
+
+  /* MARK: Branch */
+
+  .cn-message-branch {
+    @apply flex-row items-center;
+  }
+
+  .cn-message-branch-label {
+    @apply min-w-6 text-center text-(length:--density-text-12) text-muted-foreground tabular-nums;
+  }
+
+  /* MARK: Stopped */
+
+  .cn-message-stopped {
+    @apply flex-row items-center gap-(--density-6);
+  }
+
+  /* The stop button's glyph, small and filled, as on the website. */
+  .cn-message-stopped-icon {
+    @apply size-2.5 rounded-[2px] bg-muted-foreground;
+  }
+
+  .cn-message-stopped-text {
+    @apply text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  .cn-message-stopped-continue {
+    @apply ms-(--density-4);
   }
 
 /* MARK: Message Scroller */
@@ -6462,11 +7371,11 @@
   }
 
   .cn-pagination-previous {
-    @apply pl-(--density-10);
+    @apply ps-(--density-10);
   }
 
   .cn-pagination-next {
-    @apply pr-(--density-10);
+    @apply pe-(--density-10);
   }
 
   /* The labels fold away on phones: the chevrons and their labels for a screen
@@ -6477,6 +7386,37 @@
 
   .cn-pagination-next-text {
     @apply text-(length:--density-text-13);
+  }
+
+/* MARK: Particle Chart */
+
+  /* The chart fills its container's width; 16rem tall until the screen
+     gives it a height, with values over the piles and names under them. */
+  .cn-particle-chart {
+    @apply h-64 w-full;
+  }
+
+  /* The plot takes the chart's height. */
+  .cn-particle-chart-plot {
+    @apply min-h-0 flex-1;
+  }
+
+  /* The empty glass: grains one step off the surface, so the sand reads as
+     a share of the whole. Read as its colour and drawn into SVG. */
+  .cn-particle-chart-track {
+    @apply text-foreground/8;
+  }
+
+  /* Values ride the top of each pile, tabular so they hold still as they
+     count. */
+  .cn-particle-chart-value {
+    @apply text-foreground text-(length:--density-text-12) font-semibold tabular-nums;
+  }
+
+  /* Names under the piles, captions that turn to the text colour while
+     their pile is inspected. */
+  .cn-particle-chart-name {
+    @apply text-muted-foreground text-(length:--density-text-11) data-[active=true]:text-foreground;
   }
 
 /* MARK: Password Strength */
@@ -7631,7 +8571,7 @@
   }
 
   .cn-select-item-indicator {
-    @apply right-(--density-8);
+    @apply end-(--density-8);
   }
 
   .cn-select-item-indicator-text {
@@ -8042,6 +8982,44 @@
 
   .cn-sidebar-menu-sub-button-label {
     @apply flex-1;
+  }
+
+/* MARK: Signal Map */
+
+  /* The map fills its container's width; its height follows the
+     projection. */
+  .cn-signal-map {
+    @apply w-full;
+  }
+
+  /* The plot fills the map's width; its height follows the projection,
+     set on the element. */
+  .cn-signal-map-plot {
+    @apply w-full;
+  }
+
+  /* Land: dots one step off the surface, read as their fill, quiet enough
+     that the signals are the loudest thing on the map. */
+  .cn-signal-map-land {
+    @apply text-foreground/22;
+  }
+
+  /* The sea, when drawn: fainter than land, just enough to show the
+     projection's outline. */
+  .cn-signal-map-ocean {
+    @apply text-foreground/5;
+  }
+
+  /* Markers are ringed by the card's surface, read as their stroke, so they
+     stay legible on land dots. */
+  .cn-signal-map-marker {
+    @apply text-card;
+  }
+
+  /* Names beside the points when `labels="always"`: small captions in the
+     text colour. */
+  .cn-signal-map-label {
+    @apply text-foreground text-(length:--density-text-11) font-medium;
   }
 
 /* MARK: Skeleton */
@@ -8516,19 +9494,23 @@
   }
 
   /* The list is as wide as its tabs, so the new tab button follows the last one,
-     and shrinks and then scrolls sideways, with no scrollbar. */
+     and shrinks and then scrolls sideways, with no scrollbar. A scroll view clips
+     at its bounds, so the list reaches 4pt past the row's start and end and its
+     content pads back in: the pill's ring and shadow stay whole. */
   .cn-tab-strip-list {
-    @apply h-full;
+    @apply -mx-(--density-4) h-full;
   }
 
   /* The active tab's raised pill slides between tabs over this row. It keeps a
      little width with no tabs, so a long press can still reach the menu. */
   .cn-tab-strip-list-content {
-    @apply h-full min-w-(--density-48) gap-(--density-4) py-(--density-4);
+    @apply h-full min-w-(--density-48) gap-(--density-4) px-(--density-4) py-(--density-4);
   }
 
+  /* In dark surface 4 is barely lighter than the card under the strip, so the
+     pill is a step over it, foreground/14, as in Tabs. */
   .cn-tab-strip-selection {
-    @apply bg-surface-4 shadow-surface-4 rounded-(--radius-control) corner-curve;
+    @apply bg-surface-4 dark:bg-foreground/14 shadow-surface-4 rounded-(--radius-control) corner-curve;
   }
 
   .cn-tab-strip-highlight {
@@ -8568,11 +9550,11 @@
      screen has no hover to hide the button behind, so it always shows, except that
      a dirty tab shows its dot there instead. */
   .cn-tab-strip-close-slot {
-    @apply me-(--density-4) size-(--density-20);
+    @apply me-(--density-4) size-(--density-24);
   }
 
   .cn-tab-strip-close {
-    @apply active:bg-hover size-(--density-20) rounded-(--radius-inner) corner-curve;
+    @apply active:bg-hover size-(--density-24) rounded-(--radius-inner) corner-curve;
   }
 
   .cn-tab-strip-dirty {
@@ -8811,6 +9793,191 @@
     @apply text-(length:--density-text-13);
   }
 
+/* MARK: Test Results */
+
+  /* A lifted card at the second surface level, like Todo List and File Diff. */
+  .cn-test-results {
+    @apply gap-(--density-8) rounded-(--radius-card) bg-card px-(--density-12) py-(--density-8) shadow-surface-2 corner-curve;
+  }
+
+  .cn-test-results-header {
+    @apply min-h-(--density-32);
+  }
+
+  .cn-test-results-title {
+    @apply text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  .cn-test-results-summary {
+    @apply gap-x-(--density-8) gap-y-(--density-2);
+  }
+
+  /* A count with its dot and its word, so colour is never alone. */
+  .cn-test-results-count {
+    @apply gap-(--density-4);
+  }
+
+  .cn-test-results-count-text {
+    @apply text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  .cn-test-results-count-value {
+    @apply font-medium text-foreground;
+  }
+
+  .cn-test-results-dot {
+    @apply size-1.5 rounded-full data-[test=passed]:bg-success data-[test=failed]:bg-destructive data-[test=skipped]:bg-warning;
+  }
+
+  .cn-test-results-meta {
+    @apply gap-(--density-6) ps-(--density-8);
+  }
+
+  .cn-test-results-meta-text {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-test-results-body {
+    @apply gap-(--density-8) pt-(--density-4) pb-(--density-4);
+  }
+
+  /* A 6pt track; passed, failed and skipped sit end to end in status colours. */
+  .cn-test-results-bar {
+    @apply h-1.5 w-full gap-0.5 rounded-full bg-foreground/8;
+  }
+
+  .cn-test-results-segment {
+    @apply data-[test=passed]:bg-success data-[test=failed]:bg-destructive data-[test=skipped]:bg-warning;
+  }
+
+  .cn-test-results-current {
+    @apply gap-(--density-8);
+  }
+
+  .cn-test-results-current-text {
+    @apply text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  .cn-test-results-toolbar {
+    @apply gap-(--density-8);
+  }
+
+  .cn-test-results-filter {
+    @apply gap-(--density-2);
+  }
+
+  /* Quiet until pressed, like a small toggle group. */
+  .cn-test-results-filter-item {
+    @apply h-(--density-28) rounded-(--radius-control) px-(--density-8) active:bg-hover data-[pressed=true]:bg-active;
+  }
+
+  .cn-test-results-filter-text {
+    @apply text-(length:--density-text-12) font-medium text-muted-foreground data-[pressed=true]:text-foreground;
+  }
+
+  .cn-test-results-filter-count {
+    @apply text-muted-foreground;
+  }
+
+  .cn-test-results-suites {
+    @apply gap-(--density-2);
+  }
+
+  .cn-test-suite {
+    @apply min-w-0;
+  }
+
+  .cn-test-suite-header {
+    @apply min-h-(--density-32);
+  }
+
+  .cn-test-suite-name {
+    @apply text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  .cn-test-suite-summary {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* Tests sit under the suite's name: the icon and the gap after it. */
+  .cn-test-suite-tests {
+    @apply ps-[calc(var(--density-icon-16)+var(--density-8))] pb-(--density-4);
+  }
+
+  .cn-test {
+    @apply gap-(--density-4) py-(--density-4);
+  }
+
+  .cn-test-row {
+    @apply gap-(--density-8);
+  }
+
+  .cn-test-name {
+    @apply text-(length:--density-text-13) text-foreground data-[test=skipped]:text-muted-foreground;
+  }
+
+  .cn-test-duration {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-test-error {
+    @apply gap-(--density-6) ps-[calc(var(--density-icon-16)+var(--density-8))];
+  }
+
+  .cn-test-error-message {
+    @apply text-(length:--density-text-12) text-destructive-text;
+  }
+
+  /* The stack in a quiet well, like Tool Call's output. */
+  .cn-test-error-stack {
+    @apply border-0 bg-muted;
+  }
+
+  .cn-test-error-stack-content {
+    @apply py-(--density-8);
+  }
+
+  /* Caption mono, as on the website. */
+  .cn-test-error-stack-text {
+    @apply text-(length:--density-text-12) leading-normal;
+  }
+
+  .cn-test-error-copy {
+    @apply end-(--density-4) top-(--density-4);
+  }
+
+  .cn-test-error-open {
+    @apply -ms-(--density-8);
+  }
+
+  .cn-test-results-crash-title {
+    @apply gap-(--density-8);
+  }
+
+  .cn-test-results-crash-title-text {
+    @apply text-(length:--density-text-13) font-medium text-destructive-text;
+  }
+
+  .cn-test-results-crash {
+    @apply rounded-(--radius-control) bg-muted px-(--density-12) py-(--density-8) font-mono text-(length:--density-text-12) text-foreground;
+  }
+
+  .cn-test-results-empty {
+    @apply gap-(--density-4) py-(--density-24);
+  }
+
+  .cn-test-results-empty-icon {
+    @apply mb-(--density-4) text-muted-foreground;
+  }
+
+  .cn-test-results-empty-title {
+    @apply text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  .cn-test-results-empty-message {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
 /* MARK: TextMotion */
 
   /* Text Motion takes the type around it: a TextStyle, or its textClassName,
@@ -8893,12 +10060,11 @@
 .cn-time-range-input-duration { @apply text-muted-foreground text-(length:--density-text-13) tabular-nums; }
 
 /* MARK: Time Wheel */
-/* Seven rows tall, the band across the middle; the rows sit on a drum drawn
-   from the scroll position, as on the website. */
+/* Seven rows tall, the band across the middle; each column is a drum turned
+   by a drag, as on the website. */
 .cn-time-wheel { @apply gap-(--density-4) px-(--density-8) min-w-56; }
 .cn-time-wheel-band { @apply bg-active rounded-(--radius-control) corner-curve; }
 .cn-time-wheel-column { @apply w-14; }
-.cn-time-wheel-spacer { @apply shrink-0; }
 .cn-time-wheel-item { @apply px-(--density-4); }
 .cn-time-wheel-item-text { @apply text-xl font-medium tabular-nums; }
 .cn-time-wheel-drum { @apply grow-0; }
@@ -8984,6 +10150,62 @@
     @apply text-destructive;
   }
 
+/* MARK: Todo List */
+
+  /* A lifted card at the second surface level, like Card, in body text. */
+  .cn-todo-list {
+    @apply gap-(--density-8) rounded-(--radius-card) bg-card px-(--density-12) py-(--density-8) shadow-surface-2 corner-curve;
+  }
+
+  /* The header row: the plan's name, then "2 of 5" at the end. */
+  .cn-todo-list-header {
+    @apply min-h-(--density-32);
+  }
+
+  .cn-todo-list-title {
+    @apply text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  .cn-todo-list-summary {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* A 2px track in the faint foreground. */
+  .cn-todo-list-progress {
+    @apply h-0.5 w-full rounded-full bg-foreground/8;
+  }
+
+  .cn-todo-list-progress-fill {
+    @apply rounded-full bg-primary;
+  }
+
+  /* Past eight rows the list scrolls inside. */
+  .cn-todo-list-items {
+    @apply max-h-[calc(8*var(--density-32))] py-(--density-4);
+  }
+
+  .cn-todo-list-item {
+    @apply min-h-(--density-32) gap-(--density-8) py-(--density-6);
+  }
+
+  .cn-todo-list-mark {
+    @apply mt-px;
+  }
+
+  /* Done tasks step back to grey without a line through them; a line means
+     cancelled. Names wrap, never truncate. */
+  .cn-todo-list-content {
+    @apply text-(length:--density-text-13) text-foreground data-[task=completed]:text-muted-foreground data-[task=cancelled]:text-muted-foreground data-[task=cancelled]:line-through;
+  }
+
+  .cn-todo-list-detail {
+    @apply text-(length:--density-text-12) text-muted-foreground data-[task=failed]:text-destructive-text;
+  }
+
+  .cn-todo-list-skeleton {
+    @apply h-2.5;
+  }
+
 /* MARK: Toggle Group */
 
   /* A press lights one bg-hover highlight, and in a single-select group the
@@ -9053,6 +10275,419 @@
 
   .cn-toggle-size-lg {
     @apply h-(--density-36) min-w-(--density-36) px-(--density-10);
+  }
+
+/* MARK: Tool Approval */
+
+  /* A lifted card at the second surface level, like Card: the shadow is the
+     edge, no border. In the composer's place it takes the panel corner. */
+  .cn-tool-approval {
+    @apply w-full gap-(--density-12) rounded-(--radius-card) bg-card p-(--density-16) shadow-surface-2 corner-curve data-[placement=composer]:rounded-(--radius-panel);
+  }
+
+  .cn-tool-approval-header {
+    @apply gap-(--density-12);
+  }
+
+  /* The tool's mark on a quiet tile; a risky tool's tile takes the soft
+     destructive wash so the risk reads before the words. */
+  .cn-tool-approval-icon {
+    @apply size-(--density-32) rounded-(--radius-control) bg-muted data-[risk=high]:bg-destructive/12;
+  }
+
+  .cn-tool-approval-icon-text {
+    @apply text-muted-foreground data-[risk=high]:text-destructive-text;
+  }
+
+  .cn-tool-approval-heading {
+    @apply gap-(--density-2);
+  }
+
+  .cn-tool-approval-title {
+    @apply text-(length:--density-text-14) leading-tight font-medium text-foreground;
+  }
+
+  .cn-tool-approval-tool {
+    @apply font-mono text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-tool-approval-badge {
+    @apply self-start;
+  }
+
+  .cn-tool-approval-queue {
+    @apply text-(length:--density-text-12) text-muted-foreground tabular-nums;
+  }
+
+  /* What it will do and its details sit under the header at full width:
+     a phone has no room for the website's indent. */
+  .cn-tool-approval-body {
+    @apply gap-(--density-8);
+  }
+
+  .cn-tool-approval-description {
+    @apply text-(length:--density-text-13) text-muted-foreground;
+  }
+
+  .cn-tool-approval-details {
+    @apply gap-(--density-4);
+  }
+
+  .cn-tool-approval-details-trigger {
+    @apply min-h-(--density-28) gap-(--density-4) active:opacity-70;
+  }
+
+  .cn-tool-approval-details-label {
+    @apply text-(length:--density-text-12) font-medium text-muted-foreground;
+  }
+
+  .cn-tool-approval-details-chevron {
+    @apply data-[state=open]:rotate-180;
+  }
+
+  /* Each value under its label, on a faint well. */
+  .cn-tool-approval-parameters {
+    @apply gap-(--density-8) rounded-(--radius-surface) bg-muted p-(--density-12);
+  }
+
+  .cn-tool-approval-parameter {
+    @apply gap-(--density-2);
+  }
+
+  .cn-tool-approval-parameter-label {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-tool-approval-parameter-value {
+    @apply font-mono text-(length:--density-text-12) text-foreground;
+  }
+
+  /* A command sits in a quiet well, wrapped rather than scrolled. */
+  .cn-tool-approval-code {
+    @apply bg-muted border-0;
+  }
+
+  .cn-tool-approval-code-content {
+    @apply py-(--density-8);
+  }
+
+  /* Caption mono, as on the website. */
+  .cn-tool-approval-code-text {
+    @apply text-(length:--density-text-12) leading-normal;
+  }
+
+  .cn-tool-approval-actions {
+    @apply gap-(--density-8);
+  }
+
+  /* The split button: the action and its scope menu joined, with a hairline
+     cut between them. */
+  .cn-tool-approval-split {
+    @apply gap-px;
+  }
+
+  .cn-tool-approval-split-main {
+    @apply rounded-e-none;
+  }
+
+  .cn-tool-approval-split-menu {
+    @apply rounded-s-none;
+  }
+
+  .cn-tool-approval-deny {
+    @apply opacity-80;
+  }
+
+  /* Once answered it folds into one muted line in the transcript. */
+  .cn-tool-approval-decided {
+    @apply w-full min-h-(--density-28) gap-(--density-8);
+  }
+
+  .cn-tool-approval-decided-icon {
+    @apply text-muted-foreground;
+  }
+
+  .cn-tool-approval-decided-label {
+    @apply text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  .cn-tool-approval-decided-tool {
+    @apply font-mono text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-tool-approval-undo {
+    @apply opacity-80;
+  }
+
+/* MARK: Tool Call */
+
+  /* A line in the reply, not a card: no surface. */
+  .cn-tool-call {
+    @apply w-full;
+  }
+
+  .cn-tool-call-header {
+    @apply gap-(--density-4);
+  }
+
+  .cn-tool-call-trigger {
+    @apply min-h-(--density-28) gap-(--density-8);
+  }
+
+  .cn-tool-call-icon {
+    @apply size-(--density-icon-16);
+  }
+
+  .cn-tool-call-icon-text {
+    @apply text-muted-foreground;
+  }
+
+  /* The work in words; struck through once cancelled, so the state reads
+     without the icon. */
+  .cn-tool-call-title {
+    @apply text-(length:--density-text-13) font-medium text-foreground data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:line-through;
+  }
+
+  .cn-tool-call-tool {
+    @apply font-mono text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  .cn-tool-call-meta {
+    @apply gap-(--density-6);
+  }
+
+  .cn-tool-call-method-row {
+    @apply gap-(--density-6);
+  }
+
+  /* The HTTP method as a small mono chip on the mark corner. */
+  .cn-tool-call-method {
+    @apply rounded-(--radius-mark) bg-muted px-(--density-4);
+  }
+
+  .cn-tool-call-method-text {
+    @apply font-mono text-(length:--density-text-11) font-medium text-foreground;
+  }
+
+  .cn-tool-call-path {
+    @apply font-mono text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* Status, result and duration at the end, in caption size; a failure
+     colours its text, never the row. */
+  .cn-tool-call-status {
+    @apply gap-(--density-4) ps-(--density-8);
+  }
+
+  .cn-tool-call-status-text {
+    @apply text-(length:--density-text-12) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
+  }
+
+  .cn-tool-call-duration {
+    @apply text-(length:--density-text-12) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
+  }
+
+  .cn-tool-call-action {
+    @apply opacity-80;
+  }
+
+  /* The body lines up under the title: the icon and the gap after it. */
+  .cn-tool-call-body {
+    @apply gap-(--density-8) ps-[calc(var(--density-icon-16)+var(--density-8))] pt-(--density-4) pb-(--density-8);
+  }
+
+  .cn-tool-call-output {
+    @apply gap-(--density-4);
+  }
+
+  /* Output sits in a quiet well rather than a raised panel. */
+  .cn-tool-call-output-code {
+    @apply bg-muted border-0;
+  }
+
+  /* Capped at 168pt; it scrolls inside beyond that. */
+  .cn-tool-call-output-scroll {
+    @apply max-h-42;
+  }
+
+  .cn-tool-call-output-content {
+    @apply py-(--density-10);
+  }
+
+  /* Copy shows at all times on touch, so lines end clear of it rather than
+     running under it. */
+  .cn-tool-call-output-content-copy {
+    @apply pe-(--density-24);
+  }
+
+  /* Caption mono, as the website's output: the reply's text stays the
+     larger voice. */
+  .cn-tool-call-output-text {
+    @apply text-(length:--density-text-12) leading-normal;
+  }
+
+  .cn-tool-call-copy {
+    @apply end-(--density-4) top-(--density-4);
+  }
+
+  .cn-tool-call-show-all {
+    @apply opacity-80;
+  }
+
+  .cn-tool-call-actions {
+    @apply gap-(--density-8);
+  }
+
+  .cn-tool-call-section {
+    @apply gap-(--density-6);
+  }
+
+  .cn-tool-call-section-label {
+    @apply text-(length:--density-text-12) font-medium text-muted-foreground;
+  }
+
+  .cn-tool-call-switch {
+    @apply gap-(--density-4);
+  }
+
+  .cn-tool-call-summary {
+    @apply text-(length:--density-text-12) text-muted-foreground;
+  }
+
+  /* Calls inside a group sit under its title, close together. */
+  .cn-tool-call-group-body {
+    @apply ps-[calc(var(--density-icon-16)+var(--density-8))] pb-(--density-4);
+  }
+
+/* MARK: Toolbar */
+
+  /* A row or column of commands. */
+  .cn-toolbar {
+    @apply corner-curve;
+  }
+
+  /* Floats over the page or a canvas as a raised surface (level 3, a menu's
+     height): the shadow's ring is its edge. It hugs its items with the track
+     gap, so its corner is the item corner plus that gap and the two stay
+     concentric. */
+  .cn-toolbar-variant-default {
+    @apply bg-surface-3 shadow-surface-3 rounded-(--radius-wrap) p-(--density-4);
+  }
+
+  /* No surface: the items sit straight on a header, a card or a panel. */
+  .cn-toolbar-variant-ghost {
+    @apply bg-transparent;
+  }
+
+  /* The tooltip's inverted fill, for a bar that must stand out from what's
+     under it. Its washes are the background colour at low opacity. */
+  .cn-toolbar-variant-inverted {
+    @apply bg-foreground shadow-surface-3 rounded-(--radius-wrap) p-(--density-4);
+  }
+
+  /* Sizes pin a density in the source (sm compact, lg spacious); items sit a
+     small step apart. */
+  .cn-toolbar-size-sm {
+    @apply gap-(--density-4);
+  }
+
+  .cn-toolbar-size-default {
+    @apply gap-(--density-4);
+  }
+
+  .cn-toolbar-size-lg {
+    @apply gap-(--density-4);
+  }
+
+  .cn-toolbar-group {
+    @apply gap-(--density-4);
+  }
+
+  /* A hairline across the toolbar between groups: half an item tall in a
+     row, the items' width inset a step in a column. */
+  .cn-toolbar-separator {
+    @apply bg-border data-[orientation=vertical]:mx-(--density-4) data-[orientation=vertical]:h-(--density-20) data-[orientation=vertical]:w-px data-[orientation=vertical]:self-center data-[orientation=horizontal]:mx-(--density-6) data-[orientation=horizontal]:my-(--density-4) data-[orientation=horizontal]:h-px data-[orientation=horizontal]:self-stretch data-[variant=inverted]:bg-background/20;
+  }
+
+  /* Ghost controls: 36pt at the default density with the control corner.
+     Pressed is a wash under the content plus the press scale; on is the same
+     fill, held. In a vertical toolbar labels start at the edge. */
+  .cn-toolbar-button {
+    @apply h-(--density-36) gap-(--density-6) rounded-(--radius-control) corner-curve data-[orientation=vertical]:data-[size=default]:justify-start;
+  }
+
+  .cn-toolbar-button-size-default {
+    @apply min-w-(--density-36) px-(--density-10);
+  }
+
+  .cn-toolbar-button-size-icon {
+    @apply w-(--density-36);
+  }
+
+  .cn-toolbar-button-wash {
+    @apply rounded-(--radius-control) corner-curve;
+  }
+
+  .cn-toolbar-button-wash-variant-default {
+    @apply bg-active;
+  }
+
+  .cn-toolbar-button-wash-variant-ghost {
+    @apply bg-active;
+  }
+
+  .cn-toolbar-button-wash-variant-inverted {
+    @apply bg-background/18;
+  }
+
+  /* 13pt medium, muted at rest and foreground when held, on or lit; on the
+     inverted fill, the background colour's two steps. The icon's stroke
+     follows in the source. */
+  .cn-toolbar-button-text-rest {
+    @apply text-(length:--density-text-13) font-medium text-muted-foreground;
+  }
+
+  .cn-toolbar-button-text-lit {
+    @apply text-(length:--density-text-13) font-medium text-foreground;
+  }
+
+  .cn-toolbar-button-text-inverted-rest {
+    @apply text-(length:--density-text-13) font-medium text-background/70;
+  }
+
+  .cn-toolbar-button-text-inverted-lit {
+    @apply text-(length:--density-text-13) font-medium text-background;
+  }
+
+  /* A link looks like the commands beside it. */
+  .cn-toolbar-link {
+    @apply bg-transparent;
+  }
+
+  /* A toggle item is a button that holds its on fill; the group's overlays
+     paint the press and, in single mode, the on fill. */
+  .cn-toolbar-toggle-item {
+    @apply bg-transparent;
+  }
+
+  /* A borderless field for find or a short message. */
+  .cn-toolbar-input {
+    @apply h-(--density-36) rounded-(--radius-control) bg-transparent px-(--density-10) font-sans text-(length:--density-text-13) text-foreground corner-curve data-[variant=inverted]:text-background;
+  }
+
+  .cn-toolbar-toggle-group {
+    @apply gap-(--density-4);
+  }
+
+  /* A press lights one highlight, and in a single-select group the on item's
+     fill slides between items. On the inverted fill both are the background
+     colour's washes. */
+  .cn-toolbar-toggle-group-highlight {
+    @apply bg-hover rounded-(--radius-control) corner-curve data-[variant=inverted]:bg-background/12;
+  }
+
+  .cn-toolbar-toggle-group-selection {
+    @apply bg-active rounded-(--radius-control) corner-curve data-[variant=inverted]:bg-background/18;
   }
 
 /* MARK: Tooltip */

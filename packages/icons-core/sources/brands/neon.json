@@ -1,0 +1,16 @@
+{
+  "title": "Neon",
+  "group": "Product & dev",
+  "tags": [
+    "postgres",
+    "database",
+    "serverless"
+  ],
+  "aliases": [],
+  "hex": "#34D59A",
+  "scale": 0.841,
+  "source": "Simple Icons 16.38.1 (https://neon.com/brand)",
+  "license": "CC0-1.0",
+  "guidelines": "https://neon.com/brand",
+  "artSource": "gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0)"
+}

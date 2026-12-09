@@ -1204,6 +1204,27 @@
     "date": "2026-11-15"
   },
   {
+    "item": "agent-status",
+    "kind": "demo",
+    "name": "examples/native/agent-status-example.tsx",
+    "reason": "Agent Status is the status marks, clock and fold every agent part is drawn with and has no page of its own on either platform; Tool Call's demo shows every status and the fold.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "tool-approval-menu",
+    "kind": "component",
+    "name": "tool-approval-menu",
+    "reason": "The web Tool Approval's scope menu, drawn per base beside its other UI files. React Native draws the same menu inside Tool Approval, checked as tool-approval.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "tool-approval",
+    "kind": "placeholder",
+    "name": "cn-tool-approval-kbd",
+    "reason": "The website shows ↵, ⌘↵ and Esc on the buttons in the composer's place. A phone has no keyboard shortcuts to show.",
+    "date": "2026-12-08"
+  },
+  {
     "item": "sign-in-01",
     "kind": "component",
     "name": "sign-in-01",
@@ -1524,5 +1545,152 @@
     "name": "canvas-commands",
     "reason": "A part of the web Canvas, installed with it beside its other UI files. React Native ships Canvas with its own parts, checked as canvas.",
     "date": "2026-12-02"
+  },
+  {
+    "item": "instrument-dial",
+    "kind": "placeholder",
+    "name": "cn-instrument-dial-tick",
+    "reason": "Lit ticks are SVG strokes styled only by width and caps. react-native-svg takes stroke width, caps and opacity as props, not classes, so the native component sets the same values on the element.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "particle-chart",
+    "kind": "slot",
+    "name": "particle-chart-canvas",
+    "reason": "The website draws grains on a canvas; React Native has none, so each glass is an SVG path and there is no canvas element to carry the slot.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "signal-map",
+    "kind": "placeholder",
+    "name": "cn-signal-map-trace",
+    "reason": "The trace is an SVG stroke styled only by its width. react-native-svg takes stroke width, caps and opacity as props, not classes, so the native component sets the same values on the element.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "signal-map",
+    "kind": "placeholder",
+    "name": "cn-signal-map-trail",
+    "reason": "The trail is an SVG stroke styled only by width, caps and joins. react-native-svg takes stroke width, caps and opacity as props, not classes, so the native component sets the same values on the element.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "signal-map",
+    "kind": "placeholder",
+    "name": "cn-signal-map-glow",
+    "reason": "The head's glow is styled only by its opacity. react-native-svg takes stroke width, caps and opacity as props, not classes, so the native component sets the same values on the element.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "file-diff",
+    "kind": "export",
+    "name": "FileDiffView",
+    "reason": "A phone has no room for two columns of code, so native File Diff is unified only and its rows wrap.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "file-diff",
+    "kind": "slot",
+    "name": "file-diff-split-row",
+    "reason": "A phone has no room for two columns of code, so native File Diff is unified only and its rows wrap.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "file-diff",
+    "kind": "placeholder",
+    "name": "cn-file-diff-split-row",
+    "reason": "A phone has no room for two columns of code, so native File Diff is unified only and its rows wrap.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "file-diff",
+    "kind": "placeholder",
+    "name": "cn-file-diff-rows",
+    "reason": "The website's row grid sizes unified rows to their widest line for sideways scroll; native rows wrap in the ScrollView itself.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "file-diff",
+    "kind": "placeholder",
+    "name": "cn-file-diff-note-count",
+    "reason": "The line count after \"Too large to show\" only appears on wide containers on the website; a phone always shows the short note.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "progress",
+    "kind": "look",
+    "name": "indeterminate-sweep",
+    "reason": "Web sweeps a segment along an indeterminate track with a CSS keyframe in cqi. Native reports the indeterminate status but draws no sweep until it gets the same animation through useMotion.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "tabs",
+    "kind": "look",
+    "name": "list-overflow",
+    "reason": "Web scrolls a horizontal tab list that doesn't fit, with edge fades, and keeps the selected tab in view. Native lists don't scroll yet; that needs a horizontal ScrollView around the triggers and the fluid selection measured in its content.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "carousel",
+    "kind": "look",
+    "name": "slide-positions",
+    "reason": "Web names each slide \"n of m\", announces the slide in view after a scroll and moves focus between arrows at the ends. Native keeps its own accessibility labels until the same model (carousel-model) drives them.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "field",
+    "kind": "look",
+    "name": "control-wiring",
+    "reason": "Web ties a Field's description and error to its Input or Textarea (field-control). Native Field doesn't pass them to the control's accessibilityHint yet.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "test-results",
+    "kind": "placeholder",
+    "name": "cn-test-results-total",
+    "reason": "The website drops \"10 tests ·\" below 384px, where the counts already say how many. A phone is always below that, so native shows only the time.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "markdown",
+    "kind": "slot",
+    "name": "markdown-word",
+    "reason": "React Native can't animate the opacity of Text nested in Text, so a streaming reply's newest words can't fade in one by one. Native shows the caret alone and the words appear at once.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "markdown",
+    "kind": "placeholder",
+    "name": "cn-markdown-word",
+    "reason": "React Native can't animate the opacity of Text nested in Text, so a streaming reply's newest words can't fade in one by one. Native shows the caret alone and the words appear at once.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "message-actions-button",
+    "kind": "component",
+    "name": "message-actions-button",
+    "reason": "The web Message Actions' icon button with its tooltip, drawn per base beside its other UI files. React Native has no hover tooltip and draws the button inside Message Actions, checked as message-actions.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "citation-hover-card",
+    "kind": "component",
+    "name": "citation-hover-card",
+    "reason": "The web Citation's mark wired to each base's Hover Card, drawn per base beside its other UI files. A phone has no hover: React Native opens the preview in a Popover inside Citation, checked as citation.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "chat-input",
+    "kind": "placeholder",
+    "name": "cn-chat-input-chip-icon",
+    "reason": "A mention chip's icon sits over its sigil in the website's overlay. A native TextInput only holds nested Text, so a chip reads as its tinted label with no icon.",
+    "date": "2026-12-08"
+  },
+  {
+    "item": "image-generation-viewer",
+    "kind": "component",
+    "name": "image-generation-viewer",
+    "reason": "The web Image Generation's full-screen view wired to each base's Dialog, drawn per base beside its other UI files. React Native has one Dialog, so the viewer lives inside Image Generation, checked as image-generation.",
+    "date": "2026-12-08"
   }
 ]

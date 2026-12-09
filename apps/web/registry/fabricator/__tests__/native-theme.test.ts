@@ -89,9 +89,7 @@ describe("getNativeTheme at the default look", () => {
     expect(light.card).toBe(
       "0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 1px -0.5px rgba(0, 0, 0, 0.06)"
     )
-    expect(dark.card).toBe(
-      "inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.24)"
-    )
+    expect(dark.card).toBe("0 1px 2px rgba(0, 0, 0, 0.24)")
     expect(light.selection).toBe(light.card)
     expect(dark.selection).toBe(
       "inset 0 1px 0 0 rgba(255, 255, 255, 0.01), inset 0 0 0 1px rgba(255, 255, 255, 0.02), 0 1px 1px -0.5px rgba(0, 0, 0, 0.18)"
@@ -101,13 +99,16 @@ describe("getNativeTheme at the default look", () => {
     }
   })
 
-  it("takes the radius scale", () => {
+  it("takes the radius scale, Squircle's by default", () => {
     expect(getNativeTheme("light", DEFAULT_LOOK).radius).toMatchObject({
-      sm: 4.8,
-      md: 6.4,
-      lg: 8,
-      xl: 11.2,
+      sm: 6,
+      md: 8,
+      lg: 10,
+      xl: 14,
     })
+    expect(
+      getNativeTheme("light", { ...DEFAULT_LOOK, radius: "rounded" }).radius
+    ).toMatchObject({ sm: 4.8, md: 6.4, lg: 8, xl: 11.2 })
   })
 
   it("takes the default density", () => {
@@ -273,9 +274,21 @@ describe("the App Shell's tokens", () => {
     }
   })
 
-  it("leave a translucent window's frame to the native material", () => {
+  it("paint a translucent window's glass once, tinted with the surface", () => {
+    // Everything that paints the frame turns see-through; the root alone
+    // paints the glass, so the sidebar and the status bar never double it.
     expect(styleMap).toContain(
       "data-translucent:not-data-[size=phone]:[--app-shell-frame:transparent]"
+    )
+    expect(styleMap).toContain(
+      "data-translucent:not-data-[size=phone]:bg-(--app-shell-glass)"
+    )
+    // See-through, with the chroma raised so the tint survives the blend.
+    expect(styleMap).toContain(
+      "[--app-shell-glass:oklch(from_var(--app-shell-frame-fill)_l_calc(c*2.2)_h/0.45)]"
+    )
+    expect(styleMap).toContain(
+      "dark:[--app-shell-glass:oklch(from_var(--surface-1)_l_calc(c*2.2)_h/0.45)]"
     )
     // A theme variant writing the frame ties with the rule above on
     // specificity, wins on order, and paints over the glass.

@@ -62,6 +62,7 @@ function getPropertyMenuItem<Item>(
   ids: readonly string[]
 ): ControlMenuItem {
   const items = ids.flatMap((id) => board.byId.get(id) ?? [])
+  const [first] = items
   const values = items.map((item) =>
     readPropertyKeys(board.getValue(item, property.id))
   )
@@ -95,7 +96,9 @@ function getPropertyMenuItem<Item>(
                 property.id,
                 togglePropertyOption(
                   property,
-                  items.length ? board.getValue(items[0], property.id) : null,
+                  first === undefined
+                    ? null
+                    : board.getValue(first, property.id),
                   option.value
                 )
               ),

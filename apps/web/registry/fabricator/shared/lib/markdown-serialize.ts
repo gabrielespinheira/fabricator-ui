@@ -57,7 +57,8 @@ const WRAPPING_MARKS: ReadonlySet<string> = new Set([
   "strike",
 ])
 
-const URI_AUTOLINK_TEXT = /^[A-Za-z][A-Za-z0-9.+-]{1,31}:[^<>\u0000-\u0020]*$/
+// Anything above a space but "<" and ">": ! to ; then = then ? on up.
+const URI_AUTOLINK_TEXT = /^[A-Za-z][A-Za-z0-9.+-]{1,31}:[!-;=?-\uFFFF]*$/
 const EMAIL_AUTOLINK_TEXT =
   /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/
 
@@ -81,14 +82,16 @@ function removeMark(runs: readonly EditorInline[], type: string) {
 function trimMarkEdges(runs: readonly EditorInline[], type: string) {
   const result: EditorInline[] = []
   let index = 0
-  while (index < runs.length) {
-    if (!hasMark(runs[index], type)) {
-      result.push(runs[index])
+  for (let run = runs[index]; run; run = runs[index]) {
+    if (!hasMark(run, type)) {
+      result.push(run)
       index += 1
       continue
     }
-    let end = index
-    while (end < runs.length && hasMark(runs[end], type)) end += 1
+    let end = index + 1
+    for (let next = runs[end]; next && hasMark(next, type); next = runs[end]) {
+      end += 1
+    }
     const span = runs.slice(index, end)
     const visible = span
       .map((run) => (isOpaqueRun(run) ? "x".repeat(run.text.length) : run.text))
@@ -145,10 +148,20 @@ function escapeEntities(text: string) {
   return result
 }
 
+function hasControlCharacter(text: string) {
+  for (let index = 0; index < text.length; index++) {
+    const code = text.charCodeAt(index)
+    if (code < 0x20 || code === 0x7f) return true
+  }
+  return false
+}
+
 function formatDestination(href: string) {
   if (href === "") return "<>"
   const needsBrackets =
-    /[\s<>\u0000-\u001f\u007f]/.test(href) || !hasBalancedParentheses(href)
+    /[\s<>]/.test(href) ||
+    hasControlCharacter(href) ||
+    !hasBalancedParentheses(href)
   if (needsBrackets) {
     return `<${escapeEntities(href.replace(/[\\<>]/g, "\\$&")).replace(/\n/g, " ")}>`
   }
@@ -181,8 +194,7 @@ function formatCodeSpan(text: string, isCell: boolean) {
 }
 
 function getLastCharacter(segments: readonly Segment[]) {
-  for (let index = segments.length - 1; index >= 0; index -= 1) {
-    const { text } = segments[index]
+  for (const { text } of [...segments].reverse()) {
     if (text !== "") return text.charAt(text.length - 1)
   }
   return ""
@@ -195,6 +207,7 @@ function getAutolinkSyntax(
   before: string
 ) {
   const run = runs[index]
+  if (!run) return null
   const link = getLinkMark(run)
   const href = link?.attrs?.href
   const form = link?.attrs?.autolink
@@ -307,13 +320,10 @@ function buildSegments(
         WRAPPING_MARKS.has(mark.type) &&
         !(autolink !== null && mark.type === "link")
     )
+    const isStillOpen = (entry: (typeof open)[number] | undefined) =>
+      entry !== undefined && marks.some((mark) => isSameMark(mark, entry.mark))
     let depth = 0
-    while (
-      depth < open.length &&
-      marks.some((mark) => isSameMark(mark, open[depth].mark))
-    ) {
-      depth += 1
-    }
+    while (isStillOpen(open[depth])) depth += 1
     closeTo(depth)
     for (const mark of marks) {
       if (open.some((entry) => isSameMark(entry.mark, mark))) continue
@@ -357,7 +367,7 @@ function encodeForcedBreaks(
       context !== "block" ||
       index === 0 ||
       index === segments.length - 1 ||
-      segments[index - 1].kind === "break"
+      segments[index - 1]?.kind === "break"
     return isForced ? { kind: "syntax", text: "&#10;" } : segment
   })
 }
@@ -384,7 +394,7 @@ function getLineStartEscape(line: string) {
     return 0
   }
   const ordered = /^(\d{1,9})[.)](?:[ \t]|$)/.exec(line)
-  return ordered ? ordered[1].length : -1
+  return ordered?.[1]?.length ?? -1
 }
 
 function getPlainText(segment: Segment) {
@@ -406,12 +416,10 @@ function planLineEscapes(plan: EscapePlan, context: InlineContext) {
     const end = newline < 0 ? plain.length : newline
     const line = plain.slice(start, end)
     if (context !== "alt" && end > start) {
-      if (isText[start] && SPACE_ENTITIES[plain[start]]) {
-        entities.set(start, SPACE_ENTITIES[plain[start]])
-      }
-      if (isText[end - 1] && SPACE_ENTITIES[plain[end - 1]]) {
-        entities.set(end - 1, SPACE_ENTITIES[plain[end - 1]])
-      }
+      const leading = SPACE_ENTITIES[plain.charAt(start)]
+      if (isText[start] && leading) entities.set(start, leading)
+      const trailing = SPACE_ENTITIES[plain.charAt(end - 1)]
+      if (isText[end - 1] && trailing) entities.set(end - 1, trailing)
     }
     if (context === "block" && !entities.has(start)) {
       const offset = getLineStartEscape(line)
@@ -433,14 +441,14 @@ function planLineEscapes(plan: EscapePlan, context: InlineContext) {
 function getNeighbour(plan: EscapePlan, index: number, isBefore: boolean) {
   if (index < 0 || index >= plan.plain.length) return ""
   if (plan.entities.has(index)) return isBefore ? ";" : "&"
-  return plan.plain[index]
+  return plan.plain.charAt(index)
 }
 
 function planDelimiterEscapes(plan: EscapePlan) {
   const { plain, isText, escapes } = plan
   let index = 0
   while (index < plain.length) {
-    const character = plain[index]
+    const character = plain.charAt(index)
     if (character !== "*" && character !== "_") {
       index += 1
       continue
@@ -682,14 +690,18 @@ function recordSourceItem(
   const depth = getListDepth(block, lists)
   lists.length = depth
   if (!match) return
-  const spaces = match[5].length
-  const isEnd = match[0].length >= text.split(/\r\n|\n|\r/)[0].length
+  const [whole, indent, marker, digits, delimiter, trailing] = match
+  if (indent === undefined || marker === undefined || trailing === undefined)
+    return
+  const spaces = trailing.length
+  const lineEnd = text.search(/\r|\n/)
+  const isEnd = whole.length >= (lineEnd < 0 ? text.length : lineEnd)
   const padding = spaces === 0 || spaces >= 5 || isEnd ? 1 : spaces
   lists[depth] = {
-    column: match[1].length + match[2].length + padding,
+    column: indent.length + marker.length + padding,
     type: block.type,
-    number: match[3] ? Number(match[3]) : 0,
-    delimiter: match[4] ?? "",
+    number: digits ? Number(digits) : 0,
+    delimiter: delimiter ?? "",
   }
 }
 
@@ -700,7 +712,7 @@ function writeListItem(
 ) {
   const { lists, lineEnding } = context
   const depth = getListDepth(block, lists)
-  const parentColumn = depth === 0 ? 0 : lists[depth - 1].column
+  const parentColumn = lists[depth - 1]?.column ?? 0
   const marker =
     block.type === "numbered"
       ? `${number}${getDelimiter(block)}`
@@ -737,7 +749,7 @@ function writeListItem(
 function writeParagraph(block: EditorBlock, context: WriteContext) {
   const { lists, lineEnding } = context
   const depth = Math.max(0, Math.min(block.indent, lists.length))
-  const column = depth === 0 ? 0 : lists[depth - 1].column
+  const column = lists[depth - 1]?.column ?? 0
   lists.length = depth
   return serializeInline(block.content, getInlineStyle(block), "block")
     .split("\n")
@@ -791,9 +803,9 @@ function writeQuote(block: EditorBlock, lineEnding: string) {
 function getLongestFenceRun(text: string, character: string) {
   let longest = 0
   for (const line of text.split("\n")) {
-    const match = /^ {0,3}(`+|~+)/.exec(line)
-    if (match && match[1][0] === character) {
-      longest = Math.max(longest, match[1].length)
+    const run = /^ {0,3}(`+|~+)/.exec(line)?.[1]
+    if (run !== undefined && run.charAt(0) === character) {
+      longest = Math.max(longest, run.length)
     }
   }
   return longest
@@ -802,6 +814,8 @@ function getLongestFenceRun(text: string, character: string) {
 function writeCode(block: EditorBlock, context: WriteContext) {
   const text = getRunsText(block.content)
   const lines = text === "" ? [] : text.split("\n")
+  const first = lines[0]
+  const last = lines.at(-1)
   const isIndentable =
     block.attrs.fence === "indent" &&
     !isListBlock(context.previous) &&
@@ -811,9 +825,10 @@ function writeCode(block: EditorBlock, context: WriteContext) {
       context.previous?.type === "code" &&
       context.previous.attrs.fence === "indent"
     ) &&
-    lines.length > 0 &&
-    lines[0].trim() !== "" &&
-    lines[lines.length - 1].trim() !== ""
+    first !== undefined &&
+    first.trim() !== "" &&
+    last !== undefined &&
+    last.trim() !== ""
   if (isIndentable) {
     return lines
       .map((line) => (line === "" ? "" : `    ${line}`))

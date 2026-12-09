@@ -2,6 +2,68 @@
   "$comment": "Brand marks Fabricator ships. Edit this file, then run bun run icons:brands. A held mark stays out of every package; the reason says why.",
   "brands": [
     {
+      "name": "1password",
+      "title": "1Password",
+      "group": "Product & dev",
+      "tags": [
+        "infrastructure",
+        "developer-tools",
+        "integration"
+      ],
+      "aliases": [
+        "onepassword"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "1password"
+      },
+      "guidelines": "https://1password.com/legal-center",
+      "held": "1Password's integration terms grant a non-transferable, non-sublicensable licence for identifying an integration (https://1password.com/legal-center)."
+    },
+    {
+      "name": "adobe",
+      "title": "Adobe",
+      "group": "Product & dev",
+      "tags": [
+        "design",
+        "media",
+        "creative"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.adobe.com/legal/permissions/trademarks.html",
+      "held": "Adobe requires prior written permission for its logos and product icons in software (https://www.adobe.com/legal/permissions/trademarks.html)."
+    },
+    {
+      "name": "adobe-acrobat",
+      "title": "Adobe Acrobat",
+      "group": "Product & dev",
+      "tags": [
+        "design",
+        "media",
+        "creative"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.adobe.com/legal/permissions/trademarks.html",
+      "held": "Adobe requires prior written permission for its logos and product icons in software (https://www.adobe.com/legal/permissions/trademarks.html)."
+    },
+    {
+      "name": "adyen",
+      "title": "Adyen",
+      "group": "Marketing & commerce",
+      "tags": [
+        "billing",
+        "payments",
+        "commerce"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "adyen"
+      },
+      "guidelines": "https://www.adyen.com/legal/list-restricted-prohibited",
+      "held": "Adyen requires express permission for logo use outside the scope of its permitted use (https://www.adyen.com/legal/list-restricted-prohibited)."
+    },
+    {
       "name": "airbnb",
       "title": "Airbnb",
       "group": "Marketing & commerce",
@@ -39,6 +101,56 @@
       }
     },
     {
+      "name": "algolia",
+      "title": "Algolia",
+      "group": "Product & dev",
+      "tags": [
+        "search",
+        "search-as-a-service",
+        "indexing"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "algolia"
+      },
+      "guidelines": "https://algolia.frontify.com/d/1AZwVNcFZiu7/style-guide",
+      "scale": 0.84
+    },
+    {
+      "name": "american-express",
+      "title": "American Express",
+      "group": "Marketing & commerce",
+      "tags": [
+        "payments",
+        "checkout",
+        "credit-card",
+        "amex"
+      ],
+      "aliases": [
+        "amex"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "americanexpress"
+      },
+      "guidelines": "https://www.americanexpress.com/us/legal-disclosures/website-rules-and-regulations.html",
+      "held": "American Express requires permission for logo use outside its authorized purposes and publishes a specific acceptance mark (https://www.americanexpress.com/us/legal-disclosures/website-rules-and-regulations.html)."
+    },
+    {
+      "name": "amplitude",
+      "title": "Amplitude",
+      "group": "Product & dev",
+      "tags": [
+        "monitoring",
+        "analytics",
+        "observability"
+      ],
+      "aliases": [],
+      "guidelines": "https://brand.amplitude.com/references/press-kit",
+      "held": "Amplitude asks third parties to check with it before putting its logo on products or websites (https://brand.amplitude.com/references/press-kit)."
+    },
+    {
       "name": "android",
       "title": "Android",
       "group": "Product & dev",
@@ -53,6 +165,27 @@
         "from": "simple-icons",
         "slug": "android"
       }
+    },
+    {
+      "name": "angular",
+      "title": "Angular",
+      "group": "Product & dev",
+      "tags": [
+        "development",
+        "programming",
+        "technology"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "angular"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "angular-icon"
+      },
+      "guidelines": "https://angular.dev/press-kit",
+      "credit": "Angular artwork by the Angular team, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)."
     },
     {
       "name": "anthropic",
@@ -88,6 +221,23 @@
       }
     },
     {
+      "name": "apple-pay",
+      "title": "Apple Pay",
+      "group": "Marketing & commerce",
+      "tags": [
+        "wallet",
+        "payments",
+        "checkout"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "applepay"
+      },
+      "guidelines": "https://developer.apple.com/apple-pay/marketing/",
+      "held": "Apple provides the mark for communicating Apple Pay acceptance and requires use of its supplied artwork (https://developer.apple.com/apple-pay/marketing/)."
+    },
+    {
       "name": "asana",
       "title": "Asana",
       "group": "Product & dev",
@@ -102,6 +252,32 @@
       "mono": {
         "from": "simple-icons",
         "slug": "asana"
+      }
+    },
+    {
+      "name": "assemblyai",
+      "title": "AssemblyAI",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "speech-to-text",
+        "transcription",
+        "audio"
+      ],
+      "aliases": [],
+      "hex": "#C7C3B2",
+      "mono": {
+        "from": "kit",
+        "file": "assemblyai.svg",
+        "url": "https://www.assemblyai.com/_aai/images/logos/assemblyai-logo-full-secondary.svg",
+        "terms": "https://www.assemblyai.com/legal/terms-of-service"
+      },
+      "art": {
+        "from": "kit",
+        "file": "assemblyai.art.svg",
+        "url": "https://www.assemblyai.com/_aai/images/logos/assemblyai-logo-full-secondary.svg",
+        "terms": "https://www.assemblyai.com/legal/terms-of-service"
       }
     },
     {
@@ -124,6 +300,38 @@
         "recolor": {
           "#17191e": "currentColor"
         }
+      }
+    },
+    {
+      "name": "atlassian",
+      "title": "Atlassian",
+      "group": "Product & dev",
+      "tags": [
+        "atlassian",
+        "project-management",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "atlassian"
+      },
+      "guidelines": "https://www.atlassian.com/legal/trademark",
+      "held": "Atlassian requires official unmodified logos and approval for uses outside those in its policy (https://www.atlassian.com/legal/trademark)."
+    },
+    {
+      "name": "auth0",
+      "title": "Auth0",
+      "group": "Product & dev",
+      "tags": [
+        "identity",
+        "sign-in",
+        "security"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "auth0"
       }
     },
     {
@@ -151,6 +359,42 @@
         "from": "simple-icons",
         "slug": "baseui"
       }
+    },
+    {
+      "name": "basecamp",
+      "title": "Basecamp",
+      "group": "Product & dev",
+      "tags": [
+        "workspace",
+        "project-management",
+        "tasks"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "basecamp"
+      }
+    },
+    {
+      "name": "baseten",
+      "title": "Baseten",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "model-hosting"
+      ],
+      "aliases": [],
+      "hex": "#000000",
+      "mono": {
+        "from": "art"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "baseten-icon"
+      },
+      "guidelines": "https://www.baseten.co/brand/"
     },
     {
       "name": "behance",
@@ -183,6 +427,42 @@
         "from": "simple-icons",
         "slug": "betterauth"
       }
+    },
+    {
+      "name": "better-stack",
+      "title": "Better Stack",
+      "group": "Product & dev",
+      "tags": [
+        "monitoring",
+        "analytics",
+        "observability"
+      ],
+      "aliases": [
+        "betterstack"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "betterstack"
+      }
+    },
+    {
+      "name": "bigcommerce",
+      "title": "BigCommerce",
+      "group": "Marketing & commerce",
+      "tags": [
+        "billing",
+        "payments",
+        "commerce"
+      ],
+      "aliases": [
+        "big-commerce"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "bigcommerce"
+      },
+      "guidelines": "https://partners.bigcommerce.com/English/bc_trademark_usage.aspx",
+      "held": "BigCommerce requires consent to alter its logo, including colour, beyond the licensed partner variants (https://partners.bigcommerce.com/English/bc_trademark_usage.aspx)."
     },
     {
       "name": "biome",
@@ -219,6 +499,44 @@
       }
     },
     {
+      "name": "bitwarden",
+      "title": "Bitwarden",
+      "group": "Product & dev",
+      "tags": [
+        "password-manager",
+        "security",
+        "identity"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "bitwarden"
+      },
+      "guidelines": "https://bitwarden.com/brand",
+      "scale": 0.914
+    },
+    {
+      "name": "black-forest-labs",
+      "title": "Black Forest Labs",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "flux",
+        "image-generation"
+      ],
+      "aliases": [
+        "blackforestlabs"
+      ],
+      "hex": "#000000",
+      "mono": {
+        "from": "kit",
+        "file": "black-forest-labs.svg",
+        "url": "https://bfl.ai/brand/symbol-black.svg",
+        "terms": "https://bfl.ai/brand"
+      }
+    },
+    {
       "name": "bluesky",
       "title": "Bluesky",
       "group": "Social",
@@ -252,6 +570,39 @@
       "art": {
         "from": "underlay",
         "shape": "square"
+      }
+    },
+    {
+      "name": "box",
+      "title": "Box",
+      "group": "Product & dev",
+      "tags": [
+        "workspace",
+        "documents",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "box"
+      },
+      "guidelines": "https://www.box.com/legal/trademark",
+      "held": "Box's third-party guidelines require a licence for logo use (https://www.box.com/legal/trademark)."
+    },
+    {
+      "name": "brevo",
+      "title": "Brevo",
+      "group": "Marketing & commerce",
+      "tags": [
+        "email",
+        "marketing",
+        "campaigns",
+        "sendinblue"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "brevo"
       }
     },
     {
@@ -331,6 +682,47 @@
       }
     },
     {
+      "name": "canva",
+      "title": "Canva",
+      "group": "Product & dev",
+      "tags": [
+        "design",
+        "media",
+        "creative"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.canva.com/newsroom/news/",
+      "held": "A current, reusable pair of Canva marks in both colour modes needs confirmation (https://www.canva.com/newsroom/news/)."
+    },
+    {
+      "name": "cartesia",
+      "title": "Cartesia",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "audio",
+        "text-to-speech"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.cartesia.ai/legal/terms",
+      "held": "Cartesia's terms require written permission to reproduce logos displayed through its services (https://www.cartesia.ai/legal/terms)."
+    },
+    {
+      "name": "cerebras",
+      "title": "Cerebras",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "hardware"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.cerebras.ai/terms-of-service",
+      "held": "Cerebras requires express written permission to distribute or reproduce site content, including its logos (https://www.cerebras.ai/terms-of-service)."
+    },
+    {
       "name": "claude",
       "title": "Claude",
       "group": "Product & dev",
@@ -346,6 +738,66 @@
         "from": "simple-icons",
         "slug": "claude"
       }
+    },
+    {
+      "name": "clerk",
+      "title": "Clerk",
+      "group": "Product & dev",
+      "tags": [
+        "auth",
+        "identity",
+        "single-sign-on"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "clerk"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "clerk-icon"
+      }
+    },
+    {
+      "name": "clickhouse",
+      "title": "ClickHouse",
+      "group": "Product & dev",
+      "tags": [
+        "database",
+        "data",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "clickhouse"
+      },
+      "art": {
+        "from": "kit",
+        "file": "clickhouse.art.svg",
+        "url": "https://github.com/ClickHouse/ClickHouse/blob/12bd453a43819176d25ecf247033f6cb1af54beb/website/images/logo-clickhouse.svg",
+        "terms": "https://clickhouse.com/legal/trademark-policy"
+      },
+      "guidelines": "https://clickhouse.com/legal/trademark-policy",
+      "credit": "ClickHouse is a registered trademark of ClickHouse, Inc. (https://clickhouse.com/).",
+      "scale": 0.871
+    },
+    {
+      "name": "clickup",
+      "title": "ClickUp",
+      "group": "Product & dev",
+      "tags": [
+        "workspace",
+        "documents",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "clickup"
+      },
+      "guidelines": "https://clickup.com/brand/trademark-guidelines",
+      "held": "ClickUp prohibits copying or using its logo without prior written permission and bars modifications (https://clickup.com/brand/trademark-guidelines)."
     },
     {
       "name": "cloudflare",
@@ -367,6 +819,73 @@
         "from": "logos",
         "icon": "cloudflare-icon"
       }
+    },
+    {
+      "name": "cloudinary",
+      "title": "Cloudinary",
+      "group": "Product & dev",
+      "tags": [
+        "cms",
+        "media",
+        "content"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "cloudinary"
+      }
+    },
+    {
+      "name": "cohere",
+      "title": "Cohere",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "llm",
+        "embeddings",
+        "rerank"
+      ],
+      "aliases": [],
+      "guidelines": "https://cohere.com/terms-of-use",
+      "held": "Cohere requires express written consent for use of the logos appearing in its products (https://cohere.com/terms-of-use)."
+    },
+    {
+      "name": "confluence",
+      "title": "Confluence",
+      "group": "Product & dev",
+      "tags": [
+        "atlassian",
+        "project-management",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "confluence"
+      },
+      "guidelines": "https://www.atlassian.com/legal/trademark",
+      "held": "Atlassian requires official unmodified logos and approval for uses outside those in its policy (https://www.atlassian.com/legal/trademark)."
+    },
+    {
+      "name": "contentful",
+      "title": "Contentful",
+      "group": "Product & dev",
+      "tags": [
+        "cms",
+        "media",
+        "content"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "contentful"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "contentful"
+      },
+      "guidelines": "https://www.contentful.com/legal/intellectual-property/trademark-and-brand-use-policy/2021-01-21/"
     },
     {
       "name": "convex",
@@ -437,6 +956,65 @@
       }
     },
     {
+      "name": "customer-io",
+      "title": "Customer.io",
+      "group": "Marketing & commerce",
+      "tags": [
+        "email",
+        "marketing",
+        "messaging"
+      ],
+      "aliases": [
+        "customerio"
+      ],
+      "hex": "#7131FF",
+      "mono": {
+        "from": "art",
+        "mergeShapes": true
+      },
+      "art": {
+        "from": "logos",
+        "icon": "customerio-icon"
+      },
+      "guidelines": "https://customer.io/brand"
+    },
+    {
+      "name": "cypress",
+      "title": "Cypress",
+      "group": "Product & dev",
+      "tags": [
+        "development",
+        "developer-tools",
+        "tooling"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "cypress"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "cypress-icon"
+      }
+    },
+    {
+      "name": "databricks",
+      "title": "Databricks",
+      "group": "Product & dev",
+      "tags": [
+        "database",
+        "data",
+        "integration"
+      ],
+      "aliases": [],
+      "hex": "#FF3621",
+      "mono": {
+        "from": "simple-icons",
+        "slug": "databricks"
+      },
+      "guidelines": "https://brand.databricks.com/Styleguide/Guide/"
+    },
+    {
       "name": "datadog",
       "title": "Datadog",
       "group": "Product & dev",
@@ -450,6 +1028,52 @@
       "mono": {
         "from": "simple-icons",
         "slug": "datadog"
+      }
+    },
+    {
+      "name": "deepgram",
+      "title": "Deepgram",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "audio",
+        "speech-to-text"
+      ],
+      "aliases": [],
+      "guidelines": "https://deepgram.com/terms",
+      "held": "Deepgram's terms forbid copying or distributing its intellectual property outside expressly permitted uses (https://deepgram.com/terms)."
+    },
+    {
+      "name": "deepinfra",
+      "title": "DeepInfra",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "llm"
+      ],
+      "aliases": [
+        "deep-infra"
+      ],
+      "guidelines": "https://deepinfra.com/terms",
+      "held": "DeepInfra requires express written authorization for its logos and restricts redistribution of its assets (https://deepinfra.com/terms)."
+    },
+    {
+      "name": "deepseek",
+      "title": "DeepSeek",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model",
+        "developer-tools"
+      ],
+      "aliases": [],
+      "hex": "#4D6BFE",
+      "mono": {
+        "from": "simple-icons",
+        "slug": "deepseek"
       }
     },
     {
@@ -489,6 +1113,38 @@
       }
     },
     {
+      "name": "digitalocean",
+      "title": "DigitalOcean",
+      "group": "Product & dev",
+      "tags": [
+        "infrastructure",
+        "developer-tools",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "digitalocean"
+      },
+      "guidelines": "https://www.digitalocean.com/legal/trademark-usage-guidelines",
+      "held": "DigitalOcean requires permission for logo use beyond its guidelines and limits colour variants to its supplied files (https://www.digitalocean.com/legal/trademark-usage-guidelines)."
+    },
+    {
+      "name": "directus",
+      "title": "Directus",
+      "group": "Product & dev",
+      "tags": [
+        "cms",
+        "media",
+        "content"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "directus"
+      }
+    },
+    {
       "name": "discord",
       "title": "Discord",
       "group": "Social",
@@ -505,6 +1161,21 @@
       }
     },
     {
+      "name": "django",
+      "title": "Django",
+      "group": "Product & dev",
+      "tags": [
+        "framework",
+        "python",
+        "backend"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "django"
+      }
+    },
+    {
       "name": "docker",
       "title": "Docker",
       "group": "Product & dev",
@@ -518,6 +1189,41 @@
         "from": "simple-icons",
         "slug": "docker"
       }
+    },
+    {
+      "name": "docusign",
+      "title": "Docusign",
+      "group": "Product & dev",
+      "tags": [
+        "workspace",
+        "documents",
+        "integration"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.docusign.com/ip",
+      "held": "Docusign directs third-party logo use through its brand asset terms and licensing process (https://www.docusign.com/ip)."
+    },
+    {
+      "name": "dotnet",
+      "title": ".NET",
+      "group": "Product & dev",
+      "tags": [
+        "dotnet",
+        "runtime",
+        "csharp",
+        "microsoft"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "dotnet"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "dotnet"
+      },
+      "guidelines": "https://github.com/dotnet/brand/blob/c7d0f51b8ec59531332d05fb27a5b758a7a3d689/dotnet-styleGuide-2024.pdf",
+      "scale": 0.84
     },
     {
       "name": "dribbble",
@@ -539,6 +1245,24 @@
       }
     },
     {
+      "name": "drizzle",
+      "title": "Drizzle ORM",
+      "group": "Product & dev",
+      "tags": [
+        "orm",
+        "database",
+        "typescript",
+        "sql"
+      ],
+      "aliases": [
+        "drizzle-orm"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "drizzle"
+      }
+    },
+    {
       "name": "dropbox",
       "title": "Dropbox",
       "group": "Product & dev",
@@ -552,6 +1276,48 @@
       "mono": {
         "from": "simple-icons",
         "slug": "dropbox"
+      }
+    },
+    {
+      "name": "duckdb",
+      "title": "DuckDB",
+      "group": "Product & dev",
+      "tags": [
+        "database",
+        "data",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "duckdb"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "duckdb-icon"
+      },
+      "guidelines": "https://duckdb.org/trademark_guidelines",
+      "credit": "DuckDB is a trademark of the DuckDB Foundation."
+    },
+    {
+      "name": "elasticsearch",
+      "title": "Elasticsearch",
+      "group": "Product & dev",
+      "tags": [
+        "database",
+        "data",
+        "integration"
+      ],
+      "aliases": [
+        "elastic-search"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "elasticsearch"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "elasticsearch"
       }
     },
     {
@@ -585,6 +1351,25 @@
       "mono": {
         "from": "simple-icons",
         "slug": "elevenlabs"
+      }
+    },
+    {
+      "name": "eslint",
+      "title": "ESLint",
+      "group": "Product & dev",
+      "tags": [
+        "development",
+        "developer-tools",
+        "tooling"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "eslint"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "eslint"
       }
     },
     {
@@ -637,6 +1422,40 @@
       "art": {
         "from": "underlay",
         "shape": "circle"
+      }
+    },
+    {
+      "name": "fal",
+      "title": "fal",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "generative-media",
+        "inference",
+        "image-generation"
+      ],
+      "aliases": [
+        "fal-ai"
+      ],
+      "guidelines": "https://fal.ai/legal/terms-of-service",
+      "held": "fal requires prior written permission to copy or use its logos (https://fal.ai/legal/terms-of-service)."
+    },
+    {
+      "name": "fastapi",
+      "title": "FastAPI",
+      "group": "Product & dev",
+      "tags": [
+        "development",
+        "programming",
+        "technology"
+      ],
+      "aliases": [
+        "fast-api"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "fastapi"
       }
     },
     {
@@ -695,6 +1514,75 @@
       }
     },
     {
+      "name": "fireworks-ai",
+      "title": "Fireworks AI",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "llm"
+      ],
+      "aliases": [
+        "fireworksai"
+      ],
+      "guidelines": "https://fireworks.ai/terms-of-service",
+      "held": "Fireworks AI's terms prohibit copying or distributing its logos outside the uses expressly permitted (https://fireworks.ai/terms-of-service)."
+    },
+    {
+      "name": "fish-audio",
+      "title": "Fish Audio",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "audio",
+        "text-to-speech"
+      ],
+      "aliases": [],
+      "guidelines": "https://fish.audio/terms/",
+      "held": "Fish Audio requires written permission to redistribute website content, including its brand assets (https://fish.audio/terms/)."
+    },
+    {
+      "name": "flutter",
+      "title": "Flutter",
+      "group": "Product & dev",
+      "tags": [
+        "mobile",
+        "dart",
+        "framework"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "flutter"
+      },
+      "guidelines": "https://docs.flutter.dev/tos",
+      "held": "Google's Flutter mark licence is non-transferable and subject to the supplied variants (https://docs.flutter.dev/tos)."
+    },
+    {
+      "name": "fly-io",
+      "title": "Fly.io",
+      "group": "Product & dev",
+      "tags": [
+        "hosting",
+        "cloud",
+        "deployment"
+      ],
+      "aliases": [
+        "flydotio"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "flydotio"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "fly-icon"
+      },
+      "guidelines": "https://fly.io/docs/about/brand"
+    },
+    {
       "name": "framer",
       "title": "Framer",
       "group": "Product & dev",
@@ -711,6 +1599,53 @@
       }
     },
     {
+      "name": "freshdesk",
+      "title": "Freshdesk",
+      "group": "Product & dev",
+      "tags": [
+        "integration",
+        "customer-support",
+        "business-operations"
+      ],
+      "aliases": [],
+      "guidelines": "https://developers.freshworks.com/terms-of-use/",
+      "held": "Freshworks limits logo use to its stated permissions; verify permission and an official monochrome product asset (https://developers.freshworks.com/terms-of-use/)."
+    },
+    {
+      "name": "ghost",
+      "title": "Ghost",
+      "group": "Product & dev",
+      "tags": [
+        "cms",
+        "media",
+        "content"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "ghost"
+      },
+      "guidelines": "https://ghost.org/trademark"
+    },
+    {
+      "name": "git",
+      "title": "Git",
+      "group": "Product & dev",
+      "tags": [
+        "source-control",
+        "version-control",
+        "vcs"
+      ],
+      "aliases": [],
+      "hex": "#F03C2E",
+      "mono": {
+        "from": "simple-icons",
+        "slug": "git"
+      },
+      "guidelines": "https://git-scm.com/about/#logo",
+      "credit": "Git logo by Jason Long, CC BY 3.0 Unported (https://creativecommons.org/licenses/by/3.0/)."
+    },
+    {
       "name": "github",
       "title": "GitHub",
       "group": "Product & dev",
@@ -725,6 +1660,45 @@
         "from": "simple-icons",
         "slug": "github"
       }
+    },
+    {
+      "name": "github-actions",
+      "title": "GitHub Actions",
+      "group": "Product & dev",
+      "tags": [
+        "ci",
+        "automation",
+        "github"
+      ],
+      "aliases": [
+        "githubactions"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "githubactions"
+      },
+      "guidelines": "https://brand.github.com/foundations/logo",
+      "scale": 0.84
+    },
+    {
+      "name": "github-copilot",
+      "title": "GitHub Copilot",
+      "group": "Product & dev",
+      "tags": [
+        "coding",
+        "ai",
+        "github",
+        "assistant"
+      ],
+      "aliases": [
+        "githubcopilot"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "githubcopilot"
+      },
+      "guidelines": "https://primer.style/foundations/icons/copilot-24",
+      "credit": "Copilot Octicon by GitHub, Inc., MIT (https://github.com/primer/octicons/blob/main/LICENSE)."
     },
     {
       "name": "gitlab",
@@ -766,6 +1740,24 @@
         "from": "logos",
         "icon": "google-gmail-2020"
       }
+    },
+    {
+      "name": "go",
+      "title": "Go",
+      "group": "Product & dev",
+      "tags": [
+        "language",
+        "golang",
+        "backend"
+      ],
+      "aliases": [
+        "golang"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "go"
+      },
+      "guidelines": "https://blog.golang.org/go-brand"
     },
     {
       "name": "google",
@@ -859,6 +1851,23 @@
       }
     },
     {
+      "name": "google-chat",
+      "title": "Google Chat",
+      "group": "Product & dev",
+      "tags": [
+        "workspace",
+        "google",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "googlechat"
+      },
+      "guidelines": "https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/",
+      "held": "Google requires approval for product icon use outside its stated exceptions (https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/)."
+    },
+    {
       "name": "google-chrome",
       "title": "Google Chrome",
       "group": "Product & dev",
@@ -897,6 +1906,57 @@
         "icon": "google-cloud"
       },
       "held": "Google Cloud allows a plain-text mention only; its logo and icon need approval from Google's Cloud brand team (https://services.google.com/fh/files/misc/external_customer_co_branding_eligibility.pdf)."
+    },
+    {
+      "name": "google-docs",
+      "title": "Google Docs",
+      "group": "Product & dev",
+      "tags": [
+        "workspace",
+        "google",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "googledocs"
+      },
+      "guidelines": "https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/",
+      "held": "Google requires approval for product icon use outside its stated exceptions (https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/)."
+    },
+    {
+      "name": "google-drive",
+      "title": "Google Drive",
+      "group": "Product & dev",
+      "tags": [
+        "workspace",
+        "google",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "googledrive"
+      },
+      "guidelines": "https://developers.google.com/workspace/drive/api/guides/branding",
+      "held": "The Drive API guidelines cover specific integration use and require approved artwork; packaging a derived monochrome mark is outside that guidance (https://developers.google.com/workspace/drive/api/guides/branding)."
+    },
+    {
+      "name": "google-forms",
+      "title": "Google Forms",
+      "group": "Product & dev",
+      "tags": [
+        "workspace",
+        "google",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "googleforms"
+      },
+      "guidelines": "https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/",
+      "held": "Google requires approval for product icon use outside its stated exceptions (https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/)."
     },
     {
       "name": "google-gemini",
@@ -944,6 +2004,40 @@
         "from": "logos",
         "icon": "google-maps"
       }
+    },
+    {
+      "name": "google-meet",
+      "title": "Google Meet",
+      "group": "Product & dev",
+      "tags": [
+        "workspace",
+        "google",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "googlemeet"
+      },
+      "guidelines": "https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/",
+      "held": "Google requires approval for product icon use outside its stated exceptions (https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/)."
+    },
+    {
+      "name": "google-pay",
+      "title": "Google Pay",
+      "group": "Marketing & commerce",
+      "tags": [
+        "wallet",
+        "payments",
+        "checkout"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "googlepay"
+      },
+      "guidelines": "https://developers.google.com/pay/api/web/guides/brand-guidelines",
+      "held": "Google requires its own unaltered acceptance mark in payment flows (https://developers.google.com/pay/api/web/guides/brand-guidelines)."
     },
     {
       "name": "google-search-console",
@@ -994,6 +2088,23 @@
       }
     },
     {
+      "name": "google-slides",
+      "title": "Google Slides",
+      "group": "Product & dev",
+      "tags": [
+        "workspace",
+        "google",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "googleslides"
+      },
+      "guidelines": "https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/",
+      "held": "Google requires approval for product icon use outside its stated exceptions (https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/)."
+    },
+    {
       "name": "google-tag-manager",
       "title": "Google Tag Manager",
       "group": "Marketing & commerce",
@@ -1015,6 +2126,23 @@
         "from": "logos",
         "icon": "google-tag-manager"
       }
+    },
+    {
+      "name": "grafana",
+      "title": "Grafana",
+      "group": "Product & dev",
+      "tags": [
+        "infrastructure",
+        "developer-tools",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "grafana"
+      },
+      "guidelines": "https://grafana.com/trademark-policy/",
+      "held": "Grafana Labs requires permission for logo use beyond its trademark policy and prohibits changing logo colours (https://grafana.com/trademark-policy/)."
     },
     {
       "name": "graphql",
@@ -1056,6 +2184,20 @@
       "credit": "Grok and its logo are trademarks of SpaceXSI (formerly xAI) and belong to it. Terms: https://x.ai/legal/brand-guidelines"
     },
     {
+      "name": "groq",
+      "title": "Groq",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "inference",
+        "model",
+        "hardware"
+      ],
+      "aliases": [],
+      "guidelines": "https://groq.com/trademark-policy",
+      "held": "Groq requires a licence to use its logos in UI (https://groq.com/trademark-policy)."
+    },
+    {
       "name": "gsap",
       "title": "GSAP",
       "group": "Product & dev",
@@ -1087,6 +2229,40 @@
         "from": "simple-icons",
         "slug": "hashnode"
       }
+    },
+    {
+      "name": "help-scout",
+      "title": "Help Scout",
+      "group": "Product & dev",
+      "tags": [
+        "integration",
+        "customer-support",
+        "business-operations"
+      ],
+      "aliases": [
+        "helpscout"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "helpscout"
+      },
+      "guidelines": "https://www.helpscout.com/brand/"
+    },
+    {
+      "name": "hetzner",
+      "title": "Hetzner",
+      "group": "Product & dev",
+      "tags": [
+        "hosting",
+        "cloud",
+        "deployment"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "hetzner"
+      },
+      "scale": 0.84
     },
     {
       "name": "hono",
@@ -1157,6 +2333,42 @@
       }
     },
     {
+      "name": "hugging-face",
+      "title": "Hugging Face",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model",
+        "developer-tools"
+      ],
+      "aliases": [
+        "huggingface"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "huggingface"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "hugging-face-icon"
+      },
+      "guidelines": "https://huggingface.co/brand"
+    },
+    {
+      "name": "inception",
+      "title": "Inception",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "llm",
+        "mercury"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.inceptionlabs.ai/docs/terms-of-use",
+      "held": "Inception requires prior written permission to redistribute its site content (https://www.inceptionlabs.ai/docs/terms-of-use)."
+    },
+    {
       "name": "instagram",
       "title": "Instagram",
       "group": "Social",
@@ -1176,6 +2388,23 @@
       }
     },
     {
+      "name": "intercom",
+      "title": "Intercom",
+      "group": "Product & dev",
+      "tags": [
+        "integration",
+        "customer-support",
+        "business-operations"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "intercom"
+      },
+      "guidelines": "https://www.intercom.com/legal/trademark-usage",
+      "held": "Intercom confines third-party logo use to its stated permitted uses or a written agreement (https://www.intercom.com/legal/trademark-usage)."
+    },
+    {
       "name": "ios",
       "title": "iOS",
       "group": "Product & dev",
@@ -1191,6 +2420,19 @@
         "from": "simple-icons",
         "slug": "ios"
       }
+    },
+    {
+      "name": "java",
+      "title": "Java",
+      "group": "Product & dev",
+      "tags": [
+        "development",
+        "developer-tools",
+        "technology"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.oracle.com/a/ocom/docs/java-licensing-logo-guidelines-1908204.pdf",
+      "held": "Oracle restricts use of the Java coffee-cup logo to licensed or authorized uses (https://www.oracle.com/a/ocom/docs/java-licensing-logo-guidelines-1908204.pdf)."
     },
     {
       "name": "javascript",
@@ -1231,6 +2473,108 @@
       }
     },
     {
+      "name": "jetbrains",
+      "title": "JetBrains",
+      "group": "Product & dev",
+      "tags": [
+        "development",
+        "developer-tools",
+        "tooling"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "jetbrains"
+      },
+      "guidelines": "https://www.jetbrains.com/company/brand/",
+      "scale": 0.85
+    },
+    {
+      "name": "jira",
+      "title": "Jira",
+      "group": "Product & dev",
+      "tags": [
+        "atlassian",
+        "project-management",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "jira"
+      },
+      "guidelines": "https://www.atlassian.com/legal/trademark",
+      "held": "Atlassian requires official unmodified logos and approval for uses outside those in its policy (https://www.atlassian.com/legal/trademark)."
+    },
+    {
+      "name": "keycloak",
+      "title": "Keycloak",
+      "group": "Product & dev",
+      "tags": [
+        "auth",
+        "identity",
+        "single-sign-on",
+        "openid-connect"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "keycloak"
+      },
+      "art": {
+        "from": "kit",
+        "file": "keycloak.art.svg",
+        "url": "https://github.com/keycloak/keycloak-misc/blob/dee033f2d6d6b5c3a6ce8eb84e285f7e5626dbf6/logo/icon.svg",
+        "terms": "https://www.linuxfoundation.org/legal/trademark-usage"
+      },
+      "guidelines": "https://www.linuxfoundation.org/legal/trademark-usage",
+      "credit": "Keycloak project artwork. Use is subject to the CNCF and Linux Foundation trademark guidelines (https://www.linuxfoundation.org/legal/trademark-usage)."
+    },
+    {
+      "name": "kimi",
+      "title": "Kimi",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "moonshot",
+        "llm",
+        "assistant"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.kimi.ai/policies/logo-usage-terms",
+      "held": "Moonshot AI licenses Kimi’s brand assets for editorial, media and non-commercial promotion and prohibits recolouring or altering the logo (https://www.kimi.ai/policies/logo-usage-terms)."
+    },
+    {
+      "name": "klarna",
+      "title": "Klarna",
+      "group": "Marketing & commerce",
+      "tags": [
+        "billing",
+        "payments",
+        "commerce"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "klarna"
+      },
+      "scale": 0.871
+    },
+    {
+      "name": "klaviyo",
+      "title": "Klaviyo",
+      "group": "Marketing & commerce",
+      "tags": [
+        "email",
+        "marketing",
+        "messaging"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.klaviyo.com/newsroom",
+      "held": "The available newsroom artwork does not provide a verified standalone vector mark for both modes (https://www.klaviyo.com/newsroom)."
+    },
+    {
       "name": "konva",
       "title": "Konva",
       "group": "Product & dev",
@@ -1250,6 +2594,63 @@
       }
     },
     {
+      "name": "kotlin",
+      "title": "Kotlin",
+      "group": "Product & dev",
+      "tags": [
+        "development",
+        "programming",
+        "technology"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "kotlin"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "kotlin-icon"
+      },
+      "guidelines": "https://www.jetbrains.com/company/brand/",
+      "scale": 0.84
+    },
+    {
+      "name": "kubernetes",
+      "title": "Kubernetes",
+      "group": "Product & dev",
+      "tags": [
+        "containers",
+        "orchestration",
+        "cloud",
+        "k8s"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "kubernetes"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "kubernetes"
+      },
+      "guidelines": "https://github.com/cncf/artwork"
+    },
+    {
+      "name": "langchain",
+      "title": "LangChain",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model",
+        "developer-tools"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "langchain"
+      }
+    },
+    {
       "name": "laravel",
       "title": "Laravel",
       "group": "Product & dev",
@@ -1263,6 +2664,23 @@
       "mono": {
         "from": "simple-icons",
         "slug": "laravel"
+      }
+    },
+    {
+      "name": "lemon-squeezy",
+      "title": "Lemon Squeezy",
+      "group": "Marketing & commerce",
+      "tags": [
+        "payments",
+        "subscriptions",
+        "merchant-of-record"
+      ],
+      "aliases": [
+        "lemonsqueezy"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "lemonsqueezy"
       }
     },
     {
@@ -1335,6 +2753,28 @@
       "credit": "Tux by Larry Ewing (lewing@isc.tamu.edu) and The GIMP. Linux® is the registered trademark of Linus Torvalds."
     },
     {
+      "name": "liquid-ai",
+      "title": "Liquid AI",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "llm",
+        "lfm",
+        "edge-inference"
+      ],
+      "aliases": [
+        "liquidai"
+      ],
+      "hex": "#000000",
+      "mono": {
+        "from": "kit",
+        "file": "liquid-ai.svg",
+        "url": "https://www.liquid.ai/logos/liquid-ai-black.svg",
+        "terms": "https://www.liquid.ai/terms-conditions"
+      }
+    },
+    {
       "name": "loom",
       "title": "Loom",
       "group": "Product & dev",
@@ -1351,6 +2791,33 @@
       }
     },
     {
+      "name": "lovable",
+      "title": "Lovable",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model",
+        "developer-tools"
+      ],
+      "aliases": [],
+      "guidelines": "https://lovable.dev/solution-partner-program-terms",
+      "held": "Lovable's supplied partner assets carry a non-sublicensable licence; the available full-colour logo also requires SVG features the importer cannot preserve (https://lovable.dev/solution-partner-program-terms)."
+    },
+    {
+      "name": "luma-ai",
+      "title": "Luma AI",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "video-generation",
+        "image-generation"
+      ],
+      "aliases": [],
+      "guidelines": "https://lumalabs.ai/legal/api-terms-of-use",
+      "held": "Luma’s API terms restrict use of its marks to specified attribution or written consent (https://lumalabs.ai/legal/api-terms-of-use)."
+    },
+    {
       "name": "mailchimp",
       "title": "MailChimp",
       "group": "Marketing & commerce",
@@ -1365,6 +2832,81 @@
         "from": "simple-icons",
         "slug": "mailchimp"
       }
+    },
+    {
+      "name": "mailgun",
+      "title": "Mailgun",
+      "group": "Marketing & commerce",
+      "tags": [
+        "email",
+        "marketing",
+        "messaging"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "mailgun"
+      }
+    },
+    {
+      "name": "make",
+      "title": "Make",
+      "group": "Product & dev",
+      "tags": [
+        "automation",
+        "workflow",
+        "integromat",
+        "no-code"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "make"
+      },
+      "art": {
+        "from": "kit",
+        "file": "make.art.svg",
+        "url": "https://www.make.com/make-app-icon.zip",
+        "terms": "https://www.make.com/press"
+      },
+      "guidelines": "https://www.make.com/press"
+    },
+    {
+      "name": "mariadb",
+      "title": "MariaDB",
+      "group": "Product & dev",
+      "tags": [
+        "database",
+        "data",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "mariadb"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "mariadb-icon"
+      },
+      "guidelines": "https://mariadb.com/about-us/logos/"
+    },
+    {
+      "name": "mastercard",
+      "title": "Mastercard",
+      "group": "Marketing & commerce",
+      "tags": [
+        "payments",
+        "checkout",
+        "card"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "mastercard"
+      },
+      "guidelines": "https://www.mastercard.com/brandcenter/us/en/brand-requirements/mastercard.html",
+      "held": "Mastercard defines specific checkout and acceptance artwork and colour rules; confirm library redistribution before including both modes (https://www.mastercard.com/brandcenter/us/en/brand-requirements/mastercard.html)."
     },
     {
       "name": "mastodon",
@@ -1453,6 +2995,190 @@
       "held": "Microsoft licenses its logos to third parties only by formal agreement (https://learn.microsoft.com/en-us/windows/apps/publish/partner-center/trademark-and-copyright-protection)."
     },
     {
+      "name": "microsoft-365",
+      "title": "Microsoft 365",
+      "group": "Product & dev",
+      "tags": [
+        "microsoft",
+        "integration",
+        "enterprise"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "held": "Microsoft requires a licence for its product logos and app icons (https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks)."
+    },
+    {
+      "name": "microsoft-azure",
+      "title": "Microsoft Azure",
+      "group": "Product & dev",
+      "tags": [
+        "microsoft",
+        "integration",
+        "enterprise"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "held": "Microsoft requires a licence for its product logos and app icons (https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks)."
+    },
+    {
+      "name": "microsoft-entra-id",
+      "title": "Microsoft Entra ID",
+      "group": "Product & dev",
+      "tags": [
+        "microsoft",
+        "integration",
+        "enterprise"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "held": "Microsoft requires a licence for its product logos and app icons (https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks)."
+    },
+    {
+      "name": "microsoft-excel",
+      "title": "Microsoft Excel",
+      "group": "Product & dev",
+      "tags": [
+        "microsoft",
+        "integration",
+        "enterprise"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "held": "Microsoft requires a licence for its product logos and app icons (https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks)."
+    },
+    {
+      "name": "microsoft-onedrive",
+      "title": "Microsoft OneDrive",
+      "group": "Product & dev",
+      "tags": [
+        "microsoft",
+        "integration",
+        "enterprise"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "held": "Microsoft requires a licence for its product logos and app icons (https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks)."
+    },
+    {
+      "name": "microsoft-outlook",
+      "title": "Microsoft Outlook",
+      "group": "Product & dev",
+      "tags": [
+        "microsoft",
+        "integration",
+        "enterprise"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "held": "Microsoft requires a licence for its product logos and app icons (https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks)."
+    },
+    {
+      "name": "microsoft-power-bi",
+      "title": "Microsoft Power BI",
+      "group": "Product & dev",
+      "tags": [
+        "microsoft",
+        "integration",
+        "enterprise"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "held": "Microsoft requires a licence for its product logos and app icons (https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks)."
+    },
+    {
+      "name": "microsoft-powerpoint",
+      "title": "Microsoft PowerPoint",
+      "group": "Product & dev",
+      "tags": [
+        "microsoft",
+        "integration",
+        "enterprise"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "held": "Microsoft requires a licence for its product logos and app icons (https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks)."
+    },
+    {
+      "name": "microsoft-sharepoint",
+      "title": "Microsoft SharePoint",
+      "group": "Product & dev",
+      "tags": [
+        "microsoft",
+        "integration",
+        "enterprise"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "held": "Microsoft requires a licence for its product logos and app icons (https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks)."
+    },
+    {
+      "name": "microsoft-sql-server",
+      "title": "Microsoft SQL Server",
+      "group": "Product & dev",
+      "tags": [
+        "microsoft",
+        "integration",
+        "enterprise"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "held": "Microsoft requires a licence for its product logos and app icons (https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks)."
+    },
+    {
+      "name": "microsoft-teams",
+      "title": "Microsoft Teams",
+      "group": "Product & dev",
+      "tags": [
+        "microsoft",
+        "integration",
+        "enterprise"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "held": "Microsoft requires a licence for its product logos and app icons (https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks)."
+    },
+    {
+      "name": "microsoft-word",
+      "title": "Microsoft Word",
+      "group": "Product & dev",
+      "tags": [
+        "microsoft",
+        "integration",
+        "enterprise"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "held": "Microsoft requires a licence for its product logos and app icons (https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks)."
+    },
+    {
+      "name": "midjourney",
+      "title": "Midjourney",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "image-generation"
+      ],
+      "aliases": [],
+      "guidelines": "https://docs.midjourney.com/hc/en-us/articles/32084281102349-Midjourney-Trademark-Policy",
+      "held": "Midjourney’s trademark policy places specific limits on the logo's use, including use in searchable fields without written consent (https://docs.midjourney.com/hc/en-us/articles/32084281102349-Midjourney-Trademark-Policy)."
+    },
+    {
+      "name": "minimax",
+      "title": "MiniMax",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "llm",
+        "speech",
+        "video-generation"
+      ],
+      "aliases": [],
+      "guidelines": "https://design.minimax.io/protocol/terms-of-service",
+      "held": "MiniMax requires written approval for use of its trademarks and logos (https://design.minimax.io/protocol/terms-of-service)."
+    },
+    {
       "name": "miro",
       "title": "Miro",
       "group": "Product & dev",
@@ -1475,6 +3201,28 @@
       }
     },
     {
+      "name": "mistral-ai",
+      "title": "Mistral AI",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model",
+        "developer-tools"
+      ],
+      "aliases": [
+        "mistralai"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "mistralai"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "mistral-ai-icon"
+      },
+      "scale": 0.848
+    },
+    {
       "name": "mixpanel",
       "title": "Mixpanel",
       "group": "Marketing & commerce",
@@ -1489,6 +3237,34 @@
       "mono": {
         "from": "simple-icons",
         "slug": "mixpanel"
+      }
+    },
+    {
+      "name": "modal-labs",
+      "title": "Modal",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "gpu",
+        "model-hosting"
+      ],
+      "aliases": [
+        "modal"
+      ],
+      "hex": "#09AF58",
+      "mono": {
+        "from": "kit",
+        "file": "modal.svg",
+        "url": "https://modal-cdn.com/brand/modal-brand-kit.zip",
+        "terms": "https://modal.com/brand"
+      },
+      "art": {
+        "from": "kit",
+        "file": "modal.art.svg",
+        "url": "https://modal-cdn.com/brand/modal-brand-kit.zip",
+        "terms": "https://modal.com/brand"
       }
     },
     {
@@ -1507,6 +3283,29 @@
       }
     },
     {
+      "name": "monday-com",
+      "title": "monday.com",
+      "group": "Product & dev",
+      "tags": [
+        "project-management",
+        "work-management",
+        "tasks"
+      ],
+      "aliases": [
+        "monday"
+      ],
+      "hex": "#F62B54",
+      "mono": {
+        "from": "art",
+        "mergeShapes": true
+      },
+      "art": {
+        "from": "logos",
+        "icon": "monday-icon"
+      },
+      "guidelines": "https://monday.com/newsroom/press-kit/logos"
+    },
+    {
       "name": "mongodb",
       "title": "MongoDB",
       "group": "Product & dev",
@@ -1519,6 +3318,25 @@
       "mono": {
         "from": "simple-icons",
         "slug": "mongodb"
+      }
+    },
+    {
+      "name": "moonshot-ai",
+      "title": "Moonshot AI",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "kimi",
+        "llm"
+      ],
+      "aliases": [
+        "moonshot",
+        "moonshotai"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "moonshotai"
       }
     },
     {
@@ -1547,6 +3365,19 @@
       }
     },
     {
+      "name": "mux",
+      "title": "Mux",
+      "group": "Product & dev",
+      "tags": [
+        "cms",
+        "media",
+        "content"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.mux.com/terms",
+      "held": "Mux limits use of its trademarks to expressly permitted uses (https://www.mux.com/terms)."
+    },
+    {
       "name": "mysql",
       "title": "MySQL",
       "group": "Product & dev",
@@ -1561,6 +3392,58 @@
         "slug": "mysql"
       },
       "held": "Oracle limits the MySQL logo to MySQL representatives and companies with a written agreement (https://www.mysql.com/about/legal/logos.html)."
+    },
+    {
+      "name": "n8n",
+      "title": "n8n",
+      "group": "Product & dev",
+      "tags": [
+        "automation",
+        "workflow",
+        "orchestration",
+        "self-hosted"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "n8n"
+      },
+      "guidelines": "https://guidelines.n8n.design/logo"
+    },
+    {
+      "name": "nebius",
+      "title": "Nebius",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "cloud"
+      ],
+      "aliases": [],
+      "guidelines": "https://nebius.com/brand-assets/trademark-usage-guidelines",
+      "held": "Nebius limits use of its assets to specified contexts and prohibits altering the supplied colour or artwork (https://nebius.com/brand-assets/trademark-usage-guidelines)."
+    },
+    {
+      "name": "neon",
+      "title": "Neon",
+      "group": "Product & dev",
+      "tags": [
+        "postgres",
+        "database",
+        "serverless"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "neon"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "neon-icon"
+      },
+      "guidelines": "https://neon.com/brand",
+      "scale": 0.841
     },
     {
       "name": "nestjs",
@@ -1606,6 +3489,24 @@
         "from": "simple-icons",
         "slug": "netlify"
       }
+    },
+    {
+      "name": "new-relic",
+      "title": "New Relic",
+      "group": "Product & dev",
+      "tags": [
+        "monitoring",
+        "analytics",
+        "observability"
+      ],
+      "aliases": [
+        "newrelic"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "newrelic"
+      },
+      "guidelines": "https://newrelic.com/about/media-assets#guidelines"
     },
     {
       "name": "next-js",
@@ -1659,6 +3560,20 @@
       }
     },
     {
+      "name": "novita-ai",
+      "title": "Novita AI",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "llm"
+      ],
+      "aliases": [],
+      "guidelines": "https://novita.ai/legal/terms-of-service",
+      "held": "Novita AI requires prior written permission to distribute or license its marks for commercial use (https://novita.ai/legal/terms-of-service)."
+    },
+    {
       "name": "npm",
       "title": "npm",
       "group": "Product & dev",
@@ -1681,6 +3596,103 @@
           "#c12127": "#CB3837"
         }
       }
+    },
+    {
+      "name": "nuxt",
+      "title": "Nuxt",
+      "group": "Product & dev",
+      "tags": [
+        "development",
+        "programming",
+        "technology"
+      ],
+      "aliases": [
+        "nuxt-js",
+        "nuxtjs"
+      ],
+      "hex": "#00DC82",
+      "mono": {
+        "from": "simple-icons",
+        "slug": "nuxt"
+      },
+      "guidelines": "https://nuxt.com/design-kit"
+    },
+    {
+      "name": "nvidia",
+      "title": "NVIDIA",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "gpu",
+        "cuda",
+        "hardware"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "nvidia"
+      },
+      "guidelines": "https://www.nvidia.com/en-us/about-nvidia/legal-info/logo-brand-usage/",
+      "held": "NVIDIA requires express written authorization for its logo assets (https://www.nvidia.com/en-us/about-nvidia/legal-info/logo-brand-usage/)."
+    },
+    {
+      "name": "okta",
+      "title": "Okta",
+      "group": "Product & dev",
+      "tags": [
+        "infrastructure",
+        "developer-tools",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "okta"
+      },
+      "guidelines": "https://www.okta.com/legal/terms-of-use-for-okta-content/",
+      "held": "Okta limits reuse of supplied brand content to its press and brand asset terms (https://www.okta.com/legal/terms-of-use-for-okta-content/)."
+    },
+    {
+      "name": "ollama",
+      "title": "Ollama",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model",
+        "developer-tools"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "ollama"
+      }
+    },
+    {
+      "name": "open-telemetry",
+      "title": "OpenTelemetry",
+      "group": "Product & dev",
+      "tags": [
+        "traces",
+        "logs",
+        "metrics",
+        "observability",
+        "otel"
+      ],
+      "aliases": [
+        "opentelemetry",
+        "otel"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "opentelemetry"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "opentelemetry-icon"
+      },
+      "guidelines": "https://cncf-branding.netlify.app/projects/opentelemetry/",
+      "credit": "OpenTelemetry artwork by the OpenTelemetry project and CNCF, CC BY 4.0.",
+      "scale": 0.91
     },
     {
       "name": "openai",
@@ -1712,11 +3724,11 @@
         "terminal"
       ],
       "aliases": [],
+      "scale": 0.872,
       "mono": {
         "from": "simple-icons",
         "slug": "opencode"
-      },
-      "scale": 0.872
+      }
     },
     {
       "name": "openrouter",
@@ -1734,6 +3746,74 @@
         "from": "simple-icons",
         "slug": "openrouter"
       }
+    },
+    {
+      "name": "opentofu",
+      "title": "OpenTofu",
+      "group": "Product & dev",
+      "tags": [
+        "infrastructure",
+        "iac",
+        "terraform",
+        "cloud"
+      ],
+      "aliases": [
+        "open-tofu"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "opentofu"
+      },
+      "art": {
+        "from": "kit",
+        "file": "opentofu.art.svg",
+        "url": "https://opentofu.org/favicons/favicon.svg",
+        "terms": "https://www.linuxfoundation.org/legal/trademark-usage"
+      }
+    },
+    {
+      "name": "oracle",
+      "title": "Oracle",
+      "group": "Product & dev",
+      "tags": [
+        "database",
+        "cloud",
+        "enterprise"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.oracle.com/legal/logos/",
+      "held": "Oracle requires authorization to use its logos (https://www.oracle.com/legal/logos/)."
+    },
+    {
+      "name": "paddle",
+      "title": "Paddle",
+      "group": "Marketing & commerce",
+      "tags": [
+        "billing",
+        "payments",
+        "commerce"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "paddle"
+      }
+    },
+    {
+      "name": "pagerduty",
+      "title": "PagerDuty",
+      "group": "Product & dev",
+      "tags": [
+        "monitoring",
+        "analytics",
+        "observability"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "pagerduty"
+      },
+      "guidelines": "https://www.pagerduty.com/brand/"
     },
     {
       "name": "patreon",
@@ -1768,6 +3848,22 @@
       }
     },
     {
+      "name": "perplexity",
+      "title": "Perplexity",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model",
+        "developer-tools"
+      ],
+      "aliases": [],
+      "hex": "#20808D",
+      "mono": {
+        "from": "simple-icons",
+        "slug": "perplexity"
+      }
+    },
+    {
       "name": "php",
       "title": "PHP",
       "group": "Product & dev",
@@ -1797,6 +3893,63 @@
       "mono": {
         "from": "simple-icons",
         "slug": "pinterest"
+      }
+    },
+    {
+      "name": "pipedream",
+      "title": "Pipedream",
+      "group": "Product & dev",
+      "tags": [
+        "automation",
+        "workflow",
+        "integration"
+      ],
+      "aliases": [],
+      "guidelines": "https://pipedream.com/terms",
+      "held": "Pipedream's website terms require express written permission to reuse website visual assets (https://pipedream.com/terms)."
+    },
+    {
+      "name": "pipedrive",
+      "title": "Pipedrive",
+      "group": "Product & dev",
+      "tags": [
+        "integration",
+        "customer-support",
+        "business-operations"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.pipedrive.com/en/developer-agreement",
+      "held": "Pipedrive requires prior written approval to use its marks under its developer agreement (https://www.pipedrive.com/en/developer-agreement)."
+    },
+    {
+      "name": "plaid",
+      "title": "Plaid",
+      "group": "Marketing & commerce",
+      "tags": [
+        "billing",
+        "payments",
+        "commerce"
+      ],
+      "aliases": [],
+      "guidelines": "https://plaid.com/legal/terms-of-use/",
+      "held": "Plaid’s production terms grant logo use only to identify the parties’ relationship (https://plaid.com/legal/terms-of-use/)."
+    },
+    {
+      "name": "plausible",
+      "title": "Plausible Analytics",
+      "group": "Product & dev",
+      "tags": [
+        "analytics",
+        "privacy",
+        "traffic"
+      ],
+      "aliases": [
+        "plausible-analytics",
+        "plausibleanalytics"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "plausibleanalytics"
       }
     },
     {
@@ -1877,6 +4030,56 @@
       }
     },
     {
+      "name": "postman",
+      "title": "Postman",
+      "group": "Product & dev",
+      "tags": [
+        "development",
+        "developer-tools",
+        "tooling"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "postman"
+      },
+      "guidelines": "https://www.postman.com/legal/logo-usage/",
+      "held": "Postman has a logo approval process for external use (https://www.postman.com/legal/logo-usage/)."
+    },
+    {
+      "name": "postmark",
+      "title": "Postmark",
+      "group": "Marketing & commerce",
+      "tags": [
+        "email",
+        "marketing",
+        "messaging"
+      ],
+      "aliases": [],
+      "guidelines": "https://postmarkapp.com/terms-of-service",
+      "held": "The official full-colour stamp is available, but a verified one-colour version is still needed (https://postmarkapp.com/terms-of-service)."
+    },
+    {
+      "name": "prettier",
+      "title": "Prettier",
+      "group": "Product & dev",
+      "tags": [
+        "development",
+        "developer-tools",
+        "tooling"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "prettier"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "prettier"
+      },
+      "scale": 0.84
+    },
+    {
       "name": "prisma",
       "title": "Prisma",
       "group": "Product & dev",
@@ -1890,6 +4093,43 @@
         "from": "simple-icons",
         "slug": "prisma"
       }
+    },
+    {
+      "name": "prometheus",
+      "title": "Prometheus",
+      "group": "Product & dev",
+      "tags": [
+        "monitoring",
+        "metrics",
+        "alerts"
+      ],
+      "aliases": [],
+      "hex": "#E6522C",
+      "mono": {
+        "from": "simple-icons",
+        "slug": "prometheus"
+      },
+      "guidelines": "https://github.com/cncf/artwork"
+    },
+    {
+      "name": "pulumi",
+      "title": "Pulumi",
+      "group": "Product & dev",
+      "tags": [
+        "hosting",
+        "cloud",
+        "deployment"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "pulumi"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "pulumi-icon"
+      },
+      "guidelines": "https://www.pulumi.com/brand/"
     },
     {
       "name": "python",
@@ -1912,6 +4152,49 @@
       "held": "The PSF requires permission for logos in other colours and publishes no one-colour logo (https://www.python.org/psf/trademarks/). Its policy says such requests are likely to be approved."
     },
     {
+      "name": "quickbooks",
+      "title": "QuickBooks",
+      "group": "Marketing & commerce",
+      "tags": [
+        "business",
+        "integration",
+        "finance"
+      ],
+      "aliases": [
+        "quick-books"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "quickbooks"
+      },
+      "guidelines": "https://www.intuit.com/legal/trademark/",
+      "held": "Intuit requires a written licence for use of its marks outside the stated exceptions (https://www.intuit.com/legal/trademark/)."
+    },
+    {
+      "name": "qwen",
+      "title": "Qwen",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model",
+        "alibaba",
+        "llm",
+        "model-provider",
+        "alibaba qwen",
+        "tongyi",
+        "tongyi qianwen"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "qwen"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "qwen-icon"
+      }
+    },
+    {
       "name": "radix-ui",
       "title": "Radix UI",
       "group": "Product & dev",
@@ -1924,6 +4207,21 @@
       "mono": {
         "from": "simple-icons",
         "slug": "radixui"
+      }
+    },
+    {
+      "name": "railway",
+      "title": "Railway",
+      "group": "Product & dev",
+      "tags": [
+        "hosting",
+        "cloud",
+        "deployment"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "railway"
       }
     },
     {
@@ -1974,6 +4272,20 @@
       }
     },
     {
+      "name": "recraft",
+      "title": "Recraft",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "image-generation",
+        "vector"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.recraft.ai/legal/terms",
+      "held": "Recraft requires prior written consent to use the logos displayed on its website (https://www.recraft.ai/legal/terms)."
+    },
+    {
       "name": "reddit",
       "title": "Reddit",
       "group": "Social",
@@ -1994,6 +4306,71 @@
       }
     },
     {
+      "name": "redis",
+      "title": "Redis",
+      "group": "Product & dev",
+      "tags": [
+        "infrastructure",
+        "developer-tools",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "redis"
+      },
+      "guidelines": "https://redis.io/legal/trademark-policy/",
+      "held": "Redis's trademark policy limits use to specified contexts; the old stack artwork also differs from the current logomark (https://redis.io/legal/trademark-policy/)."
+    },
+    {
+      "name": "render",
+      "title": "Render",
+      "group": "Product & dev",
+      "tags": [
+        "hosting",
+        "cloud",
+        "deployment"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "render"
+      },
+      "scale": 0.863
+    },
+    {
+      "name": "replicate",
+      "title": "Replicate",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model",
+        "developer-tools"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "replicate"
+      },
+      "scale": 0.84
+    },
+    {
+      "name": "replit",
+      "title": "Replit",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model",
+        "developer-tools"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "replit"
+      },
+      "scale": 0.9
+    },
+    {
       "name": "resend",
       "title": "Resend",
       "group": "Product & dev",
@@ -2009,6 +4386,94 @@
         "from": "simple-icons",
         "slug": "resend"
       }
+    },
+    {
+      "name": "retool",
+      "title": "Retool",
+      "group": "Product & dev",
+      "tags": [
+        "internal-tools",
+        "low-code",
+        "automation"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "retool"
+      },
+      "scale": 0.849
+    },
+    {
+      "name": "revenuecat",
+      "title": "RevenueCat",
+      "group": "Marketing & commerce",
+      "tags": [
+        "subscriptions",
+        "mobile",
+        "in-app-purchases"
+      ],
+      "aliases": [
+        "revenue-cat"
+      ],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "revenuecat"
+      },
+      "art": {
+        "from": "kit",
+        "file": "revenuecat.art.svg",
+        "url": "https://www.revenuecat.com/favicon/favicon.svg",
+        "terms": "https://www.revenuecat.com/press-kit"
+      },
+      "guidelines": "https://www.revenuecat.com/press-kit",
+      "scale": 0.877
+    },
+    {
+      "name": "ruby-on-rails",
+      "title": "Ruby on Rails",
+      "group": "Product & dev",
+      "tags": [
+        "ruby",
+        "rails",
+        "web-framework"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "rubyonrails"
+      },
+      "guidelines": "https://rubyonrails.org/trademarks"
+    },
+    {
+      "name": "runway",
+      "title": "Runway",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "video-generation",
+        "image-generation"
+      ],
+      "aliases": [],
+      "guidelines": "https://runway.com/terms-of-use",
+      "held": "Runway supplies logo artwork for API attribution and restricts redistribution outside the uses in its terms (https://runway.com/terms-of-use)."
+    },
+    {
+      "name": "rust",
+      "title": "Rust",
+      "group": "Product & dev",
+      "tags": [
+        "language",
+        "systems",
+        "cargo"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "rust"
+      },
+      "guidelines": "https://rust-lang.org/policies/media-guide",
+      "credit": "Rust logo by the Rust Foundation, distributed under Creative Commons attribution terms (https://rust-lang.org/policies/media-guide)."
     },
     {
       "name": "safari",
@@ -2033,6 +4498,78 @@
       }
     },
     {
+      "name": "salesforce",
+      "title": "Salesforce",
+      "group": "Product & dev",
+      "tags": [
+        "integration",
+        "customer-support",
+        "business-operations"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.salesforce.com/company/legal/intellectual-property/",
+      "held": "Salesforce restricts logo use to its published exceptions or a separate licence (https://www.salesforce.com/company/legal/intellectual-property/)."
+    },
+    {
+      "name": "sambanova",
+      "title": "SambaNova",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "llm"
+      ],
+      "aliases": [],
+      "guidelines": "https://sambanova.ai/terms-and-conditions",
+      "held": "SambaNova specifically requires written permission to reproduce or distribute its logos (https://sambanova.ai/terms-and-conditions)."
+    },
+    {
+      "name": "sanity",
+      "title": "Sanity",
+      "group": "Product & dev",
+      "tags": [
+        "cms",
+        "media",
+        "content"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "sanity"
+      }
+    },
+    {
+      "name": "sap",
+      "title": "SAP",
+      "group": "Product & dev",
+      "tags": [
+        "integration",
+        "customer-support",
+        "business-operations"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "sap"
+      },
+      "guidelines": "https://www.sap.com/about/legal/trademark.html",
+      "held": "SAP requires specific written permission for use of its logos (https://www.sap.com/about/legal/trademark.html)."
+    },
+    {
+      "name": "segment",
+      "title": "Segment",
+      "group": "Product & dev",
+      "tags": [
+        "monitoring",
+        "analytics",
+        "observability"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.twilio.com/en-us/legal/trademark",
+      "held": "Twilio limits logo use to its stated exceptions and otherwise requires written permission (https://www.twilio.com/en-us/legal/trademark)."
+    },
+    {
       "name": "semrush",
       "title": "Semrush",
       "group": "Marketing & commerce",
@@ -2049,6 +4586,21 @@
       }
     },
     {
+      "name": "sendgrid",
+      "title": "SendGrid",
+      "group": "Marketing & commerce",
+      "tags": [
+        "business",
+        "integration",
+        "finance"
+      ],
+      "aliases": [
+        "send-grid"
+      ],
+      "guidelines": "https://www.twilio.com/en-us/legal/trademark",
+      "held": "Twilio limits logo use to its stated exceptions and otherwise requires written permission (https://www.twilio.com/en-us/legal/trademark)."
+    },
+    {
       "name": "sentry",
       "title": "Sentry",
       "group": "Product & dev",
@@ -2063,6 +4615,19 @@
         "from": "simple-icons",
         "slug": "sentry"
       }
+    },
+    {
+      "name": "servicenow",
+      "title": "ServiceNow",
+      "group": "Product & dev",
+      "tags": [
+        "integration",
+        "customer-support",
+        "business-operations"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.servicenow.com/logousage.html",
+      "held": "ServiceNow requires permission to reproduce its brand features (https://www.servicenow.com/logousage.html)."
     },
     {
       "name": "shadcn-ui",
@@ -2111,7 +4676,21 @@
         "workspace"
       ],
       "aliases": [],
+      "guidelines": "https://slack.com/terms-of-service/slack-brand",
       "held": "Slack's brand terms forbid distributing its logo files (https://slack.com/terms-of-service/slack-brand)."
+    },
+    {
+      "name": "smartsheet",
+      "title": "Smartsheet",
+      "group": "Product & dev",
+      "tags": [
+        "workspace",
+        "project-management",
+        "tasks"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.smartsheet.com/legal/site-terms",
+      "held": "Smartsheet requires prior written consent to use its trade names and marks outside permitted uses (https://www.smartsheet.com/legal/site-terms)."
     },
     {
       "name": "snapchat",
@@ -2127,6 +4706,22 @@
         "from": "simple-icons",
         "slug": "snapchat"
       }
+    },
+    {
+      "name": "snowflake",
+      "title": "Snowflake",
+      "group": "Product & dev",
+      "tags": [
+        "database",
+        "data",
+        "integration"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "snowflake"
+      },
+      "guidelines": "https://www.snowflake.com/brand-guidelines/"
     },
     {
       "name": "spotify",
@@ -2145,6 +4740,21 @@
       }
     },
     {
+      "name": "spring-boot",
+      "title": "Spring Boot",
+      "group": "Product & dev",
+      "tags": [
+        "framework",
+        "java",
+        "backend"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "springboot"
+      }
+    },
+    {
       "name": "sqlite",
       "title": "SQLite",
       "group": "Product & dev",
@@ -2158,6 +4768,23 @@
         "from": "simple-icons",
         "slug": "sqlite"
       }
+    },
+    {
+      "name": "square",
+      "title": "Square",
+      "group": "Marketing & commerce",
+      "tags": [
+        "billing",
+        "payments",
+        "commerce"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "square"
+      },
+      "guidelines": "https://squareup.com/us/en/press",
+      "scale": 0.84
     },
     {
       "name": "squarespace",
@@ -2174,6 +4801,62 @@
         "from": "simple-icons",
         "slug": "squarespace"
       }
+    },
+    {
+      "name": "stability-ai",
+      "title": "Stability AI",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "stable-diffusion",
+        "image-generation"
+      ],
+      "aliases": [],
+      "guidelines": "https://stability.ai/terms-of-service",
+      "held": "Stability AI requires prior written permission for use of its logos (https://stability.ai/terms-of-service)."
+    },
+    {
+      "name": "storybook",
+      "title": "Storybook",
+      "group": "Product & dev",
+      "tags": [
+        "development",
+        "developer-tools",
+        "tooling"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "storybook"
+      },
+      "art": {
+        "from": "kit",
+        "file": "storybook.art.svg",
+        "url": "https://storybook.js.org/icon.svg",
+        "terms": "https://github.com/storybookjs/storybook/blob/next/LICENSE"
+      }
+    },
+    {
+      "name": "strapi",
+      "title": "Strapi",
+      "group": "Product & dev",
+      "tags": [
+        "cms",
+        "media",
+        "content"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "strapi"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "strapi-icon"
+      },
+      "guidelines": "https://handbook.strapi.io/strapi-brand-book-2022",
+      "scale": 0.865
     },
     {
       "name": "stripe",
@@ -2230,6 +4913,35 @@
       }
     },
     {
+      "name": "superhuman-docs",
+      "title": "Superhuman Docs (formerly Coda)",
+      "group": "Product & dev",
+      "tags": [
+        "coda",
+        "documents",
+        "workspace",
+        "productivity"
+      ],
+      "aliases": [
+        "coda"
+      ],
+      "hex": "#D4C7FF",
+      "mono": {
+        "from": "kit",
+        "file": "superhuman-docs.svg",
+        "url": "https://superhuman.com/docs",
+        "terms": "https://blog.superhuman.com/docs-new-visual-identity/"
+      },
+      "art": {
+        "from": "kit",
+        "file": "superhuman-docs.art.svg",
+        "url": "https://superhuman.com/docs",
+        "terms": "https://blog.superhuman.com/docs-new-visual-identity/"
+      },
+      "guidelines": "https://blog.superhuman.com/docs-new-visual-identity/",
+      "scale": 0.923
+    },
+    {
       "name": "svelte",
       "title": "Svelte",
       "group": "Product & dev",
@@ -2246,6 +4958,22 @@
       }
     },
     {
+      "name": "tailscale",
+      "title": "Tailscale",
+      "group": "Product & dev",
+      "tags": [
+        "networking",
+        "vpn",
+        "wireguard"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "tailscale"
+      },
+      "scale": 0.84
+    },
+    {
       "name": "tailwind-css",
       "title": "Tailwind CSS",
       "group": "Product & dev",
@@ -2260,6 +4988,30 @@
         "from": "simple-icons",
         "slug": "tailwindcss"
       }
+    },
+    {
+      "name": "tanstack",
+      "title": "TanStack",
+      "group": "Product & dev",
+      "tags": [
+        "typescript",
+        "ui",
+        "query",
+        "router"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "tanstack"
+      },
+      "art": {
+        "from": "kit",
+        "file": "tanstack.art.svg",
+        "url": "https://tanstack.com/favicon-light.svg",
+        "terms": "https://tanstack.com/brand-guide"
+      },
+      "guidelines": "https://tanstack.com/brand-guide",
+      "scale": 0.88
     },
     {
       "name": "tauri",
@@ -2387,6 +5139,51 @@
       }
     },
     {
+      "name": "todoist",
+      "title": "Todoist",
+      "group": "Product & dev",
+      "tags": [
+        "workspace",
+        "project-management",
+        "tasks"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "todoist"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "todoist-icon"
+      },
+      "scale": 0.845
+    },
+    {
+      "name": "together-ai",
+      "title": "Together AI",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "inference",
+        "llm"
+      ],
+      "aliases": [
+        "togetherai"
+      ],
+      "hex": "#EF2CC1",
+      "mono": {
+        "from": "art",
+        "mergeShapes": true
+      },
+      "art": {
+        "from": "kit",
+        "file": "together-ai.art.svg",
+        "url": "https://cdn.prod.website-files.com/69654e88dce9154b5f1206dd/69a6dad66e8b98c718262888_together-ai-logo-suite.zip",
+        "terms": "https://www.together.ai/brand"
+      }
+    },
+    {
       "name": "trello",
       "title": "Trello",
       "group": "Product & dev",
@@ -2417,6 +5214,19 @@
         "from": "simple-icons",
         "slug": "turborepo"
       }
+    },
+    {
+      "name": "twilio",
+      "title": "Twilio",
+      "group": "Marketing & commerce",
+      "tags": [
+        "business",
+        "integration",
+        "finance"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.twilio.com/en-us/legal/trademark",
+      "held": "Twilio limits logo use to its stated exceptions and otherwise requires written permission (https://www.twilio.com/en-us/legal/trademark)."
     },
     {
       "name": "twitch",
@@ -2472,6 +5282,26 @@
       }
     },
     {
+      "name": "upstash",
+      "title": "Upstash",
+      "group": "Product & dev",
+      "tags": [
+        "redis",
+        "queue",
+        "serverless",
+        "database"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "upstash"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "upstash-icon"
+      }
+    },
+    {
       "name": "uptime-kuma",
       "title": "Uptime Kuma",
       "group": "Product & dev",
@@ -2520,6 +5350,23 @@
         "from": "simple-icons",
         "slug": "vimeo"
       }
+    },
+    {
+      "name": "visa",
+      "title": "Visa",
+      "group": "Marketing & commerce",
+      "tags": [
+        "payments",
+        "checkout",
+        "card"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "visa"
+      },
+      "guidelines": "https://corporate.visa.com/en/about-visa/brand.html",
+      "held": "Visa restricts its brand assets to approved partners, clients, and merchants (https://corporate.visa.com/en/about-visa/brand.html)."
     },
     {
       "name": "visual-studio-code",
@@ -2621,6 +5468,39 @@
       }
     },
     {
+      "name": "windsurf",
+      "title": "Windsurf",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model",
+        "developer-tools"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "windsurf"
+      },
+      "guidelines": "https://windsurf.com/brand"
+    },
+    {
+      "name": "wise",
+      "title": "Wise",
+      "group": "Marketing & commerce",
+      "tags": [
+        "billing",
+        "payments",
+        "commerce"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "wise"
+      },
+      "guidelines": "https://wise.design/foundations/logo",
+      "scale": 0.912
+    },
+    {
       "name": "wix",
       "title": "Wix",
       "group": "Marketing & commerce",
@@ -2670,6 +5550,45 @@
       }
     },
     {
+      "name": "workato",
+      "title": "Workato",
+      "group": "Product & dev",
+      "tags": [
+        "automation",
+        "workflow",
+        "integration"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.workato.com/legal/terms-of-service",
+      "held": "The current Workato product symbol is still missing a verified vector source for both modes (https://www.workato.com/legal/terms-of-service)."
+    },
+    {
+      "name": "workday",
+      "title": "Workday",
+      "group": "Product & dev",
+      "tags": [
+        "integration",
+        "customer-support",
+        "business-operations"
+      ],
+      "aliases": [],
+      "guidelines": "https://www.workday.com/en-us/legal/workday-trademark-usage-guidelines.html",
+      "held": "Workday requires prior express written permission for use of its logos (https://www.workday.com/en-us/legal/workday-trademark-usage-guidelines.html)."
+    },
+    {
+      "name": "workos",
+      "title": "WorkOS",
+      "group": "Product & dev",
+      "tags": [
+        "infrastructure",
+        "developer-tools",
+        "integration"
+      ],
+      "aliases": [],
+      "guidelines": "https://workos.com/legal/terms",
+      "held": "WorkOS's website terms restrict display of its logo without consent (https://workos.com/legal/terms)."
+    },
+    {
       "name": "x",
       "title": "X",
       "group": "Social",
@@ -2685,6 +5604,44 @@
         "from": "simple-icons",
         "slug": "x"
       }
+    },
+    {
+      "name": "xero",
+      "title": "Xero",
+      "group": "Marketing & commerce",
+      "tags": [
+        "business",
+        "integration",
+        "finance"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "xero"
+      },
+      "guidelines": "https://developer.xero.com/xero-developer-platform-terms-conditions",
+      "held": "Xero's developer terms require written agreement for use of its brand materials and supply specific logo assets for integrations (https://developer.xero.com/xero-developer-platform-terms-conditions)."
+    },
+    {
+      "name": "yarn",
+      "title": "Yarn",
+      "group": "Product & dev",
+      "tags": [
+        "package-manager",
+        "javascript",
+        "node"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "yarn"
+      },
+      "art": {
+        "from": "logos",
+        "icon": "yarn"
+      },
+      "guidelines": "https://github.com/yarnpkg/assets",
+      "credit": "Yarn logo by the Yarn project, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)."
     },
     {
       "name": "youtube",
@@ -2708,6 +5665,21 @@
       }
     },
     {
+      "name": "z-ai",
+      "title": "Z.ai",
+      "group": "Product & dev",
+      "tags": [
+        "ai",
+        "model-provider",
+        "zhipu",
+        "glm",
+        "llm"
+      ],
+      "aliases": [],
+      "guidelines": "https://chat.z.ai/legal-agreement/terms-of-service",
+      "held": "Z.ai requires prior written consent to publish, copy or display its logos (https://chat.z.ai/legal-agreement/terms-of-service)."
+    },
+    {
       "name": "zapier",
       "title": "Zapier",
       "group": "Product & dev",
@@ -2725,6 +5697,39 @@
       }
     },
     {
+      "name": "zed",
+      "title": "Zed",
+      "group": "Product & dev",
+      "tags": [
+        "development",
+        "developer-tools",
+        "tooling"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "zedindustries"
+      },
+      "scale": 0.84
+    },
+    {
+      "name": "zendesk",
+      "title": "Zendesk",
+      "group": "Product & dev",
+      "tags": [
+        "integration",
+        "customer-support",
+        "business-operations"
+      ],
+      "aliases": [],
+      "mono": {
+        "from": "simple-icons",
+        "slug": "zendesk"
+      },
+      "guidelines": "https://www.zendesk.com/company/brand-guidelines/",
+      "held": "Zendesk requires a licence or written permission for third-party logo use (https://www.zendesk.com/company/brand-guidelines/)."
+    },
+    {
       "name": "zod",
       "title": "Zod",
       "group": "Product & dev",
@@ -2738,6 +5743,27 @@
         "from": "simple-icons",
         "slug": "zod"
       }
+    },
+    {
+      "name": "zoho-crm",
+      "title": "Zoho CRM",
+      "group": "Product & dev",
+      "tags": [
+        "integration",
+        "customer-support",
+        "business-operations"
+      ],
+      "aliases": [
+        "zohocrm"
+      ],
+      "hex": "#006EB9",
+      "mono": {
+        "from": "kit",
+        "file": "zoho-crm.svg",
+        "url": "https://www.zohowebstatic.com/sites/zweb/images/crm/zoho-crm-product-logo.svg",
+        "terms": "https://www.zoho.com/branding/visual-guidelines.html"
+      },
+      "guidelines": "https://www.zoho.com/branding/visual-guidelines.html"
     },
     {
       "name": "zoom",

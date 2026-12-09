@@ -150,23 +150,31 @@ function getFunnelModel<TDatum extends ChartDatum>({
     dashed: false,
   }
   const seen = new Set<string>()
-  const names = data.map((datum) => readChartText(datum, nameKey))
-  const ids = names.map((name, position) => {
+  let previous: number | null = null
+  const rows = data.map((datum, position) => {
+    const name = readChartText(datum, nameKey)
     const id = seen.has(name) ? `${name}#${position}` : name
     seen.add(id)
-    return id
+    const value = readChartNumber(datum, valueKey)
+    const conversion =
+      value === null || previous === null || previous <= 0
+        ? null
+        : value / previous
+    previous = value
+    return {
+      datum,
+      id,
+      name,
+      value,
+      conversion,
+      conversionText:
+        conversion === null ? null : formatChartPercent(conversion),
+    }
   })
-  const values = data.map((datum) => readChartNumber(datum, valueKey))
+  const names = rows.map((row) => row.name)
+  const values = rows.map((row) => row.value)
   const first = values[0] ?? null
-  const conversions = values.map((value, position) => {
-    const previous = position > 0 ? values[position - 1] : null
-    return value === null || previous === null || previous <= 0
-      ? null
-      : value / previous
-  })
-  const conversionTexts = conversions.map((conversion) =>
-    conversion === null ? null : formatChartPercent(conversion)
-  )
+  const conversionTexts = rows.map((row) => row.conversionText)
   const largest = Math.max(0, ...values.map((value) => value ?? 0))
   const count = data.length
   const isVertical = orientation === "vertical"
@@ -209,35 +217,38 @@ function getFunnelModel<TDatum extends ChartDatum>({
   const center = before + maxSize / 2
   const band = mainLength / Math.max(1, count)
 
-  const sizes = values.map((value) =>
-    value === null || value <= 0 || largest <= 0
-      ? 0
-      : Math.max(MIN_SIZE, (value / largest) * maxSize)
-  )
+  const sizedRows = rows.map((row) => ({
+    ...row,
+    size:
+      row.value === null || row.value <= 0 || largest <= 0
+        ? 0
+        : Math.max(MIN_SIZE, (row.value / largest) * maxSize),
+  }))
 
-  const stages = data.map((datum, position): FunnelStage<TDatum> => {
+  const stages = sizedRows.map((row, position): FunnelStage<TDatum> => {
     const isLast = position === count - 1
     const start = position * band
     const end = isLast ? start + band : start + band - FUNNEL_GAP
-    const value = values[position]
+    const { value } = row
     return {
-      id: ids[position],
-      name: names[position],
+      id: row.id,
+      name: row.name,
       index: position,
       value,
       valueText: value === null ? MISSING_VALUE : formatValue(value, valueKey),
-      datum,
+      datum: row.datum,
       start,
       flatEnd: isLast ? end : start + (end - start) * FLAT_SHARE,
       end,
       center,
-      size: sizes[position],
-      nextSize: isLast ? sizes[position] : sizes[position + 1],
+      size: row.size,
+      // The last stage holds its size to the end.
+      nextSize: sizedRows[position + 1]?.size ?? row.size,
       opacity: getStageOpacity(position, count),
       share:
         value === null || first === null || first <= 0 ? null : value / first,
-      conversion: conversions[position],
-      conversionText: conversionTexts[position],
+      conversion: row.conversion,
+      conversionText: row.conversionText,
     }
   })
 

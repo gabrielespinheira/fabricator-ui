@@ -1,7 +1,7 @@
 import type { IconElement } from "./types"
 import { drawInSlot } from "./ui-families"
 import { drawUiGlyph, drawUiMark } from "./ui-glyphs"
-import { drawPaths, drawRoundedBox } from "./ui-grid"
+import { drawPaths, drawRoundedBox, drawSolidDot } from "./ui-grid"
 
 const marks: Readonly<Record<string, string>> = {
   code: "m8.75 8.25-3.75 3.75 3.75 3.75m6.5-7.5 3.75 3.75-3.75 3.75",
@@ -30,11 +30,18 @@ const messageStates = [
   "stop",
   "text",
 ]
+const folderDotPositions = new Map([
+  ["folder", { x: 12, y: 15.6 }],
+  ["folder-open", { x: 13.65, y: 15.5 }],
+])
+
+type StateSlot = { x: number; y: number; span: number }
 
 type StateFamily = {
   name: string
   suffixes: readonly string[]
-  mark: { x: number; y: number; span: number }
+  mark: StateSlot
+  markOverrides?: Readonly<Record<string, StateSlot & { path?: string }>>
   body?: readonly string[]
 }
 
@@ -49,7 +56,6 @@ const families: readonly StateFamily[] = [
     suffixes: [
       ...commonStates,
       "code",
-      "dot",
       "down",
       "heart",
       "key",
@@ -100,7 +106,6 @@ const families: readonly StateFamily[] = [
     suffixes: [
       "activity",
       "check",
-      "dot",
       "down",
       "key",
       "lock",
@@ -111,10 +116,19 @@ const families: readonly StateFamily[] = [
       "x",
     ],
     mark: { x: 12, y: 10.7, span: 7.25 },
+    markOverrides: {
+      key: {
+        x: 12.1,
+        y: 9.65,
+        span: 11.7,
+        path: "M10.5 11.6a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0Zm0 0h9.8v2.55m-3.85-2.55v2.25",
+      },
+      play: { x: 12.25, y: 9.65, span: 6.75 },
+    },
   },
   {
     name: "bell",
-    suffixes: ["check", "dot", "minus", "plus"],
+    suffixes: ["check", "minus", "plus"],
     mark: { x: 12, y: 11.6, span: 5.5 },
   },
   {
@@ -175,7 +189,10 @@ const families: readonly StateFamily[] = [
 ]
 
 export function hasStateFrame(name: string) {
-  return families.some((family) => family.name === name && !family.body)
+  return (
+    folderDotPositions.has(name) ||
+    families.some((family) => family.name === name && !family.body)
+  )
 }
 
 export function drawStateMark(suffix: string) {
@@ -187,20 +204,39 @@ export function drawStateMark(suffix: string) {
   return drawUiMark(name) ?? drawUiGlyph(name)
 }
 
+type StateDrawing = {
+  node: IconElement[]
+  frame: string
+  base?: string
+  cutout?: IconElement[]
+}
+
 export function drawStateGlyph(
   name: string,
   getBase: (name: string) => IconElement[] | undefined
-) {
-  for (const { name: base, suffixes, mark, body } of families) {
+): StateDrawing | undefined {
+  if (name.endsWith("-dot")) {
+    const base = name.slice(0, -4)
+    const position = folderDotPositions.get(base)
+    if (!position) return
+    const frame = getBase(base)
+    if (!frame) return
+    const dot = drawSolidDot(position.x, position.y, 2.15)
+    return { node: [...frame, dot], frame: base, base, cutout: [dot] }
+  }
+
+  for (const { name: base, suffixes, mark, markOverrides, body } of families) {
     if (!name.startsWith(`${base}-`)) continue
     const suffix = name.slice(base.length + 1)
     if (!suffixes.includes(suffix)) continue
-    const state = drawStateMark(suffix)
+    const override = markOverrides?.[suffix]
+    const state = override?.path
+      ? drawPaths([override.path])
+      : drawStateMark(suffix)
     const frame = body ? drawPaths(body) : getBase(base)
     if (!state || !frame) return
-    const slot = suffix === "dot" ? { ...mark, span: 0.65 } : mark
     return {
-      node: [...frame, ...drawInSlot(state, slot)],
+      node: [...frame, ...drawInSlot(state, override ?? mark)],
       frame: body ? `${base}-state` : base,
       ...(body === undefined && { base }),
     }

@@ -111,7 +111,7 @@ import {
   useFluidHover,
   useFluidRow,
 } from "@/registry/native/lib/fluid-hover"
-import { useIconStroke } from "@/registry/native/lib/icon-stroke"
+import { getEmphasisStroke } from "@/registry/native/lib/icon-stroke"
 import { useMotion, useSurfaceAnimation } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
@@ -1916,7 +1916,9 @@ function AppShellBottomNavItem({
       >
         <IconProvider
           size={iconSize}
-          strokeWidth={useIconStroke(isActive || isLit)}
+          strokeWidth={
+            isActive || isLit ? getEmphasisStroke(iconSize) : undefined
+          }
         >
           <IconSlot icon={icon} />
         </IconProvider>

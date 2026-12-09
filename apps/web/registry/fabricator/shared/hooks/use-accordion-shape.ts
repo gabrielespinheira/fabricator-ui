@@ -16,9 +16,11 @@ const OPEN_ATTRIBUTES = ["data-open", "data-state", "data-expanded"]
 function applyAccordionShape(root: HTMLElement) {
   const items = Array.from(root.querySelectorAll<HTMLElement>(ITEM))
   const keys = items.map((_, index) => String(index))
-  const open = keys.filter((_, index) => items[index].matches(OPEN))
+  const open = items.flatMap((item, index) =>
+    item.matches(OPEN) ? [String(index)] : []
+  )
   items.forEach((item, index) => {
-    const shape = getAccordionItemShape(keys, open, keys[index])
+    const shape = getAccordionItemShape(keys, open, String(index))
     item.toggleAttribute("data-gap", shape.hasGap)
     item.toggleAttribute("data-joined-top", !shape.isTopRound)
     item.toggleAttribute("data-joined-bottom", !shape.isBottomRound)

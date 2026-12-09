@@ -36,8 +36,10 @@ function getNeighbour(
     index >= 0 && index < columns.length;
     index += step
   ) {
+    const target = columns[index]
+    if (!target) break
     let nearest: { card: HTMLElement; distance: number } | null = null
-    for (const entry of columns[index].querySelectorAll<HTMLElement>(
+    for (const entry of target.querySelectorAll<HTMLElement>(
       "[data-kanban-id]"
     )) {
       const distance = Math.abs(entry.getBoundingClientRect().top - top)

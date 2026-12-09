@@ -173,8 +173,9 @@ function StatusBar<TDatum extends ChartDatum>({
   const inspect = (next: number | null) => {
     setActive(next)
     const pill = next === null ? undefined : model.pills[next]
+    const datum = pill === undefined ? undefined : data[pill.index]
     onActiveChange?.(
-      pill ? { index: pill.index, datum: data[pill.index] } : null
+      pill && datum !== undefined ? { index: pill.index, datum } : null
     )
   }
 

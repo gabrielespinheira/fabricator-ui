@@ -3,6 +3,7 @@
  *   bun run icons:brands            import every brand that isn't held
  *   bun run icons:brands --measure  also measure optical scales for brands
  *                                   that aren't SharpOS's (theirs stay pinned)
+ *   bun run icons:brands --only <name>  refresh just these names (repeatable)
  */
 import fs from "node:fs"
 import { createRequire } from "node:module"
@@ -21,7 +22,7 @@ import {
 import { getOpticalScale, measureReach } from "../src/brand-scale"
 import type { BrandMetadata } from "../src/brands"
 import { readLock, writeLock } from "../src/lock"
-import { writeGeneratedDirectory } from "../src/output"
+import { writeGeneratedDirectory, writeGeneratedFile } from "../src/output"
 import { BRAND_SOURCES, PACKAGE_ROOT } from "../src/paths"
 import {
   allowlistSchema,
@@ -110,7 +111,13 @@ function readKit(file: string) {
   return fs.readFileSync(path.join(KIT_SOURCES, file), "utf8")
 }
 
-type MonoMark = { d: string; hex: string; source: string; license: string }
+type MonoMark = {
+  d: string
+  hex: string
+  source: string
+  license: string
+  fillRule?: string
+}
 
 function art(ref: SourceRef, mark?: MonoMark) {
   switch (ref.from) {
@@ -166,7 +173,8 @@ function mono(entry: AllowlistEntry) {
       if (!entry.art) throw new Error(`${entry.name}: mono from art needs art`)
       const { width, height, node, source, license } = art(entry.art)
       return {
-        d: toMonoPath(node, width, height),
+        d: toMonoPath(node, width, height, { mergeShapes: ref.mergeShapes }),
+        fillRule: ref.mergeShapes ? undefined : node[0]?.[1]["fill-rule"],
         hex: undefined,
         source,
         license,
@@ -186,6 +194,7 @@ function mono(entry: AllowlistEntry) {
       const { width, height, node } = parseArtDocument(readKit(ref.file))
       return {
         d: toMonoPath(node, width, height),
+        fillRule: node[0]?.[1]["fill-rule"],
         hex: undefined,
         source: ref.url,
         license: KIT_LICENSE,
@@ -227,20 +236,28 @@ function squareSvg(width: number, height: number, node: IconElement[]) {
 }
 
 const { values } = parseArgs({
-  options: { measure: { type: "boolean", default: false } },
+  options: {
+    measure: { type: "boolean", default: false },
+    only: { type: "string", multiple: true },
+  },
 })
 const allowlistFile = path.join(BRAND_SOURCES, "allowlist.json")
 const allowlist = readJson(allowlistFile, allowlistSchema)
+const only = new Set(values.only)
+const entries = only.size
+  ? allowlist.brands.filter((entry) => only.has(entry.name))
+  : allowlist.brands
 
-const files = new Map<string, string>([
-  ["allowlist.json", fs.readFileSync(allowlistFile, "utf8")],
-  // Kit files are sources, not output: keep them as they are.
-  ...fs
-    .readdirSync(KIT_SOURCES)
-    .map((file): [string, string] => [`kits/${file}`, readKit(file)]),
-])
+if (only.size && entries.length !== only.size) {
+  const selected = new Set(entries.map(({ name }) => name))
+  throw new Error(
+    `No allowlist entry for ${[...only].filter((name) => !selected.has(name)).join(", ")}`
+  )
+}
+
+const files = new Map<string, string>()
 const kept = new Map<string, string>()
-for (const entry of allowlist.brands) {
+for (const entry of entries) {
   if (entry.held) {
     kept.set(entry.name, "held")
     continue
@@ -249,11 +266,18 @@ for (const entry of allowlist.brands) {
   const hex = entry.hex ?? one.hex
   if (!hex) throw new Error(`${entry.name}: no hex`)
   const multi = entry.art && art(entry.art, { ...one, hex })
+  const guidelines =
+    entry.guidelines ??
+    ("guidelines" in one ? one.guidelines : undefined) ??
+    (multi && "guidelines" in multi ? multi.guidelines : undefined)
+  const monoNode: IconElement[] = [
+    ["path", { d: one.d, ...(one.fillRule && { "fill-rule": one.fillRule }) }],
+  ]
 
   if (values.measure && !sharpos.has(entry.aliases[0] ?? entry.name)) {
     const svg = multi
       ? squareSvg(multi.width, multi.height, multi.node)
-      : squareSvg(24, 24, [["path", { d: one.d }]])
+      : squareSvg(24, 24, monoNode)
     const scale = getOpticalScale(measureReach(svg), BRAND_REACH_MEDIAN)
     if (scale === undefined) delete entry.scale
     else entry.scale = scale
@@ -267,7 +291,7 @@ for (const entry of allowlist.brands) {
         viewBox: "0 0 24 24",
         fill: "currentColor",
       },
-      [["path", { d: one.d }]]
+      monoNode
     )
   )
   if (multi) {
@@ -295,11 +319,7 @@ for (const entry of allowlist.brands) {
     ...(entry.scale !== undefined && { scale: entry.scale }),
     source: one.source,
     license: one.license,
-    ...("guidelines" in one &&
-      one.guidelines && { guidelines: one.guidelines }),
-    ...(multi &&
-      "guidelines" in multi &&
-      !("guidelines" in one) && { guidelines: multi.guidelines }),
+    ...(guidelines && { guidelines }),
     ...(multi && { artSource: `${multi.source} (${multi.license})` }),
     ...(entry.credit && { credit: entry.credit }),
   }
@@ -309,14 +329,29 @@ for (const entry of allowlist.brands) {
 
 if (values.measure) {
   fs.writeFileSync(allowlistFile, `${JSON.stringify(allowlist, null, 2)}\n`)
-  files.set("allowlist.json", fs.readFileSync(allowlistFile, "utf8"))
 }
-writeGeneratedDirectory(BRAND_SOURCES, files)
-writeLock({
-  ...readLock(),
-  simpleIcons: { version: simpleIconsVersion },
-  logos: { version: logosVersion },
-})
+if (only.size) {
+  for (const { name } of entries) {
+    for (const extension of [".svg", ".art.svg", ".json"]) {
+      const file = `${name}${extension}`
+      const target = path.join(BRAND_SOURCES, file)
+      const contents = files.get(file)
+      if (contents === undefined) fs.rmSync(target, { force: true })
+      else writeGeneratedFile(target, contents)
+    }
+  }
+} else {
+  files.set("allowlist.json", fs.readFileSync(allowlistFile, "utf8"))
+  // Kit files are sources, not output: keep them as they are.
+  for (const file of fs.readdirSync(KIT_SOURCES))
+    files.set(`kits/${file}`, readKit(file))
+  writeGeneratedDirectory(BRAND_SOURCES, files)
+  writeLock({
+    ...readLock(),
+    simpleIcons: { version: simpleIconsVersion },
+    logos: { version: logosVersion },
+  })
+}
 
 const held = [...kept]
   .filter(([, status]) => status === "held")

@@ -197,6 +197,14 @@ export const RUNNERS = [
   description: string
 }[]
 
+/**
+ * What the templates ship. A setup that can't change its tooling (a single
+ * project, an existing one) or its runner (no web app's tasks to fan out)
+ * keeps these.
+ */
+export const TEMPLATE_TOOLING = "eslint-prettier" satisfies Tooling
+export const TEMPLATE_RUNNER = "turborepo" satisfies Runner
+
 export function getToolingLabel(tooling: Tooling) {
   return TOOLINGS.find(({ value }) => value === tooling)?.label ?? tooling
 }
@@ -231,9 +239,9 @@ export const projectSetupSchema = z.object({
   iconLibrary: z.enum(ICON_LIBRARY_VALUES),
   spinner: z.enum(SPINNER_VALUES).default("orbit"),
   /** A new monorepo's linter and formatter. */
-  tooling: z.enum(TOOLING_VALUES).default("eslint-prettier"),
+  tooling: z.enum(TOOLING_VALUES).default("vite-plus"),
   /** What runs a monorepo's tasks, when it has a web app's to run. */
-  runner: z.enum(RUNNER_VALUES).default("turborepo"),
+  runner: z.enum(RUNNER_VALUES).default("vite-plus"),
   /** The look's values that differ from the defaults, as URL params. */
   look: z.record(z.string(), z.string()),
 })
@@ -259,8 +267,8 @@ export const DEFAULT_PROJECT_SETUP: ProjectSetup = {
   mcp: true,
   iconLibrary: "fabricator",
   spinner: "orbit",
-  tooling: "eslint-prettier",
-  runner: "turborepo",
+  tooling: "vite-plus",
+  runner: "vite-plus",
   look: {},
 }
 
@@ -371,6 +379,16 @@ export function resolveApps(choices: AppChoices): AppChoices {
   }
 }
 
+/** Only a new monorepo picks what lints and formats it. */
+export function hasToolingChoice(apps: Pick<AppChoices, "project">) {
+  return apps.project === "monorepo"
+}
+
+/** Only a monorepo with a web app's tasks to fan out picks what runs them. */
+export function hasRunnerChoice(apps: AppChoices) {
+  return apps.project === "monorepo" && hasWebApp(apps)
+}
+
 /** Whether the resolved apps include a web renderer. */
 export function hasWebApp(apps: AppChoices) {
   if (apps.project === "monorepo")
@@ -386,14 +404,8 @@ export function normalizeProjectSetup(setup: ProjectSetup): ProjectSetup {
     ...apps,
     mobileRuntime: hasTauriMobile(apps) ? "tauri" : "expo",
     base: hasWebApp(apps) ? setup.base : DEFAULT_PROJECT_SETUP.base,
-    tooling:
-      apps.project === "monorepo"
-        ? setup.tooling
-        : DEFAULT_PROJECT_SETUP.tooling,
-    runner:
-      apps.project === "monorepo" && hasWebApp(apps)
-        ? setup.runner
-        : DEFAULT_PROJECT_SETUP.runner,
+    tooling: hasToolingChoice(apps) ? setup.tooling : TEMPLATE_TOOLING,
+    runner: hasRunnerChoice(apps) ? setup.runner : TEMPLATE_RUNNER,
     shell: normalizeShell(setup.shell, apps.desktop !== "none"),
     assistants: ASSISTANT_VALUES.filter((assistant) =>
       setup.assistants.includes(assistant)

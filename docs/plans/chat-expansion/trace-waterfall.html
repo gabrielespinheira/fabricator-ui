@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace Waterfall · Chat expansion wireframes</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .trace { width: 100%; padding: 16px; gap: 16px; overflow-x: auto; }
+  .trace .tl { min-width: 640px; }
+  .kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+  .kpi .label { font-size: 12px; color: var(--muted-foreground); }
+  .kpi .value { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .kpi .value.bad { color: var(--destructive); }
+  .tl { display: grid; grid-template-columns: 240px 1fr; }
+  .tl .names { display: grid; }
+  .tl .lanes { position: relative; display: grid; }
+  .nm { display: flex; align-items: center; gap: 6px; height: 28px; padding-right: 8px; border-radius: 6px; white-space: nowrap; overflow: hidden; }
+  .nm:hover, .nm.sel { background: var(--hover); }
+  .nm .ic { width: 14px; height: 14px; }
+  .nm .twisty { width: 14px; color: var(--muted-foreground); }
+  .ln { position: relative; height: 28px; }
+  .ln:hover { background: var(--hover); }
+  .sp { position: absolute; top: 7px; height: 14px; border-radius: 4px; }
+  .sp span { position: absolute; left: calc(100% + 6px); top: -1px; font: 11px/16px var(--font-sans); color: var(--muted-foreground); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .k-model { background: var(--series-1); } .k-tool { background: var(--series-3); } .k-handoff { background: var(--series-7); }
+  .k-wait { background: repeating-linear-gradient(135deg, var(--tint) 0 4px, transparent 4px 8px); box-shadow: inset 0 0 0 1px var(--border); }
+  .k-fail { background: var(--series-8); }
+  .axis { position: relative; height: 24px; font-size: 11px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .axis span { position: absolute; top: 4px; transform: translateX(-50%); }
+  .grid-lines { position: absolute; inset: 24px 0 0 0; pointer-events: none; background-image: linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 20% 100%; opacity: 0.5; }
+  .playhead { position: absolute; top: 18px; bottom: 0; width: 1.5px; background: var(--foreground); }
+  .playhead::before { content: ""; position: absolute; top: -2px; left: -4px; width: 9px; height: 9px; border-radius: 999px; background: var(--foreground); }
+  .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search { display: flex; align-items: center; gap: 6px; height: 32px; width: 220px; padding: 0 10px; border-radius: var(--radius-control); box-shadow: inset 0 0 0 1px var(--border); color: var(--muted-foreground); }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted-foreground); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .tip { position: absolute; z-index: 5; width: 240px; padding: 10px 12px; display: grid; gap: 6px; background: var(--popover); border-radius: var(--radius-surface); box-shadow: var(--shadow-5); }
+  @media (max-width: 900px) { .kpis { grid-template-columns: repeat(3, 1fr); } .tl { grid-template-columns: 160px 1fr; } }
+</style>
+</head>
+<body data-page="trace-waterfall">
+<main class="wf-page">
+  <header class="wf-head">
+    <span class="caption">Chat · 17 of 17</span>
+    <h1>Trace Waterfall</h1>
+    <p class="lead">A live trace of one agent run on a single timeline: every model call, tool call, wait and hand-off as a bar, with the totals above and a playhead you can scrub.</p>
+    <div class="wf-meta">
+      <span class="wf-tag new">New component · <code>trace-waterfall</code></span>
+      <span class="wf-tag">Reuses the KPI row, chart palette and crosshair, InputSearch, Select, Toolbar, HoverCard, Sheet</span>
+      <a class="caption" href="https://kobra.systems/components/trace-waterfall">Reference: Kobra Trace Waterfall</a>
+    </div>
+  </header>
+
+  <section class="wf-section" style="margin-top:0">
+    <div class="wf-label" style="margin-bottom:8px"><b>Anatomy</b> a finished run with one failed tool call, a span hovered</div>
+    <div class="card trace">
+      <div class="bar pinned"><span class="pin">1</span><span class="strong">Trace</span><span class="caption mono">run_8f2a</span><span class="badge destructive">1 error</span><span class="search end"><i class="ic ic-sm" data-i="search"></i>Search steps<span class="kbd" style="margin-left:auto">⌘F</span></span></div>
+      <div class="kpis pinned"><span class="pin">2</span>
+        <div class="kpi"><div class="label">Duration</div><div class="value">8.4s</div></div>
+        <div class="kpi"><div class="label">Cost</div><div class="value">$0.042</div></div>
+        <div class="kpi"><div class="label">Tokens</div><div class="value">18.2K</div></div>
+        <div class="kpi"><div class="label">LLM calls</div><div class="value">4</div></div>
+        <div class="kpi"><div class="label">Tool calls</div><div class="value">6</div></div>
+        <div class="kpi"><div class="label">Errors</div><div class="value bad">1</div></div>
+      </div>
+      <div class="tl pinned"><span class="pin">3</span>
+        <div class="names">
+          <div class="axis caption" style="display:flex; align-items:center">Steps</div>
+          <div class="nm"><i class="ic twisty" data-i="chevron-down"></i><i class="ic" data-i="b-claude"></i><span class="strong">Orchestrator</span><span class="caption">Opus 5.5</span></div>
+          <div class="nm" style="padding-left:20px"><i class="ic twisty" data-i="chevron-down"></i><i class="ic" data-i="cpu"></i>Plan the refund</div>
+          <div class="nm" style="padding-left:40px"><span class="twisty"></span><i class="ic" data-i="database"></i><span class="mono">orders.get</span></div>
+          <div class="nm sel" style="padding-left:40px"><span class="twisty"></span><i class="ic c-destructive" data-i="circle-x"></i><span class="mono">refunds.create</span></div>
+          <div class="nm" style="padding-left:40px"><span class="twisty"></span><i class="ic" data-i="hourglass"></i>Wait for approval</div>
+          <div class="nm" style="padding-left:40px"><span class="twisty"></span><i class="ic" data-i="b-stripe"></i><span class="mono">refunds.create</span><span class="caption">retry</span></div>
+          <div class="nm" style="padding-left:20px"><span class="twisty"></span><i class="ic" data-i="users"></i>Hand to Billing agent</div>
+          <div class="nm" style="padding-left:20px"><span class="twisty"></span><i class="ic" data-i="cpu"></i>Write the reply</div>
+        </div>
+        <div class="lanes">
+          <div class="axis"><span style="left:0; transform:none">0s</span><span style="left:20%">2s</span><span style="left:40%">4s</span><span style="left:60%">6s</span><span style="left:80%">8s</span></div>
+          <div class="grid-lines"></div>
+          <div class="ln"><div class="sp k-model" style="left:0; width:84%; opacity:.35"></div></div>
+          <div class="ln"><div class="sp k-model" style="left:1%; width:13%"><span>1.3s</span></div></div>
+          <div class="ln"><div class="sp k-tool" style="left:14.5%; width:4%"><span>380ms</span></div></div>
+          <div class="ln"><div class="sp k-fail" style="left:19%; width:5%"><span>card_declined · 510ms</span></div></div>
+          <div class="ln"><div class="sp k-wait" style="left:24.5%; width:30%"><span>3.0s</span></div></div>
+          <div class="ln"><div class="sp k-tool" style="left:55%; width:6%"><span>640ms</span></div></div>
+          <div class="ln"><div class="sp k-handoff" style="left:61.5%; width:4%"><span>handoff</span></div></div>
+          <div class="ln"><div class="sp k-model" style="left:66%; width:18%"><span>1.8s</span></div></div>
+          <div class="playhead pinned" style="left:84%"><span class="pin" style="top:-12px;left:6px">4</span></div>
+          <div class="tip pinned" style="left:27%; top:92px"><span class="pin">5</span>
+            <div class="hstack"><span class="legend-swatch k-fail"></span><span class="strong mono">refunds.create</span><span class="end caption tabular">0.95s → 1.46s</span></div>
+            <div class="c-destructive" style="font-size:12px">StripeCardError: card_declined</div>
+            <dl class="kv" style="margin:0; grid-template-columns:64px 1fr; font-size:12px"><dt>Input</dt><dd class="mono truncate">{ amount: 4200, order: "ord_91" }</dd><dt>Retried</dt><dd>after approval, succeeded</dd></dl>
+          </div>
+        </div>
+      </div>
+      <div class="bar pinned"><span class="pin">6</span>
+        <div class="toolbar" style="box-shadow:var(--shadow-2)"><button class="btn sm icon" aria-label="Play"><i class="ic ic-sm" data-i="play"></i></button><button class="btn sm icon" aria-label="Restart"><i class="ic ic-sm" data-i="rotate-ccw"></i></button></div>
+        <button class="btn outline sm">1× <i class="ic ic-sm muted" data-i="chevron-down"></i></button>
+        <div class="legend end"><span><i class="legend-swatch k-model"></i>Model call</span><span><i class="legend-swatch k-tool"></i>Tool call</span><span><i class="legend-swatch k-wait"></i>Waiting</span><span><i class="legend-swatch k-handoff"></i>Hand-off</span><span><i class="legend-swatch k-fail"></i>Failed</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wf-hero wf-section">
+    <div class="wf-parts">
+      <h3>Parts</h3>
+      <ol>
+        <li>Header: title, run id in mono, an error badge, InputSearch that filters steps (⌘F inside the panel).</li>
+        <li>The dashboard KPI row, not bordered tiles: six values at Metric weight on one line, three per line under 900px. Errors take destructive only when above zero.</li>
+        <li>Two columns that scroll together: a tree of steps (indented by parent, collapsible) and lanes on a shared time axis with faint gridlines. Bars take chart series colours by kind; waiting is hatched grey; a failure is the palette's red with its icon in the tree.</li>
+        <li>Playhead: drag to scrub; while live it follows <code>now</code> and bars grow.</li>
+        <li>HoverCard on a bar: start → end, error, input. Click opens the step in a Sheet with full input, output, tokens and cost.</li>
+        <li>Playback: play or pause, restart, speed (0.5× to 4×). Legend at the end, toggles kinds on click.</li>
+      </ol>
+    </div>
+    <div class="wf-parts">
+      <h3>API</h3>
+      <ul>
+        <li><code>spans: TraceSpan[]</code> with <code>id, parentId, kind, name, start, end?, status, tokens?, cost?, input?, output?</code>. An open span (no <code>end</code>) is running.</li>
+        <li><code>now</code> / <code>defaultNow</code> / <code>onNowChange</code>, <code>playing</code>, <code>speed</code>: controlled or not, as the reference.</li>
+        <li>An OpenTelemetry GenAI adapter in the shared model maps <code>gen_ai.*</code> spans in.</li>
+      </ul>
+      <h3>Group</h3>
+      <p class="muted">Bars on a time scale lean towards Charts, but people look for it with the agent parts. Chat, beside Tool Call. See the plan's open decision on the group name.</p>
+      <h3>Accessibility</h3>
+      <ul><li>The tree is a <code>treegrid</code>; each row reads "refunds.create, tool call, failed, 0.95 to 1.46 seconds". A table fallback lists all spans.</li></ul>
+    </div>
+  </section>
+
+  <section class="wf-section">
+    <h2>States</h2>
+    <div class="wf-grid two">
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Live</b> the playhead follows, open spans grow</div>
+        <div class="card trace" style="padding:12px">
+          <div class="tl" style="grid-template-columns:150px 1fr">
+            <div class="names"><div class="nm"><i class="ic" data-i="b-claude"></i><span class="strong">Orchestrator</span></div><div class="nm" style="padding-left:16px"><i class="ic" data-i="database"></i><span class="mono">orders.get</span></div><div class="nm" style="padding-left:16px"><i class="ic spin" data-i="loader"></i><span class="mono shimmer">refunds.create</span></div></div>
+            <div class="lanes"><div class="ln"><div class="sp k-model" style="left:0; width:62%; opacity:.35"></div></div><div class="ln"><div class="sp k-tool" style="left:30%; width:12%"></div></div><div class="ln"><div class="sp k-tool" style="left:44%; width:18%; opacity:.7"></div></div><div class="playhead" style="left:62%; top:0"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Search, no match</b></div>
+        <div class="card trace" style="padding:12px; justify-items:center; text-align:center"><i class="ic ic-lg muted" data-i="search"></i><div class="strong">No matching steps</div><p class="caption">Nothing in this trace matches “stripe.charge”.</p><button class="btn ghost sm">Clear search</button></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Empty</b> the run hasn't started</div>
+        <div class="card trace" style="padding:12px; justify-items:center; text-align:center"><i class="ic ic-lg muted" data-i="clock"></i><div class="strong">Waiting for the first step</div><p class="caption">Spans appear here as the agent runs.</p></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Loading</b> a saved trace</div>
+        <div class="card trace" style="padding:12px">
+          <div class="kpis" style="grid-template-columns:repeat(3,1fr)"><span class="skeleton" style="height:36px"></span><span class="skeleton" style="height:36px"></span><span class="skeleton" style="height:36px"></span></div>
+          <span class="skeleton" style="height:14px; width:70%"></span><span class="skeleton" style="height:14px; width:40%; margin-left:20%"></span><span class="skeleton" style="height:14px; width:55%; margin-left:30%"></span>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Phone</b> tree on top, bars full width</div>
+        <div class="card trace" style="max-width:340px; padding:12px; gap:8px">
+          <div class="kpis" style="grid-template-columns:repeat(3,1fr); gap:8px"><div class="kpi"><div class="label">Duration</div><div class="value" style="font-size:16px">8.4s</div></div><div class="kpi"><div class="label">Cost</div><div class="value" style="font-size:16px">$0.042</div></div><div class="kpi"><div class="label">Errors</div><div class="value bad" style="font-size:16px">1</div></div></div>
+          <div class="nm" style="height:auto; display:grid; gap:2px; padding:6px 0"><span class="hstack gap-4"><i class="ic ic-sm" data-i="database"></i><span class="mono">orders.get</span><span class="end caption tabular">380ms</span></span><div class="ln" style="height:10px"><div class="sp k-tool" style="top:2px; height:6px; left:14%; width:4%"></div></div></div>
+          <div class="nm" style="height:auto; display:grid; gap:2px; padding:6px 0"><span class="hstack gap-4"><i class="ic ic-sm c-destructive" data-i="circle-x"></i><span class="mono">refunds.create</span><span class="end caption tabular">510ms</span></span><div class="ln" style="height:10px"><div class="sp k-fail" style="top:2px; height:6px; left:19%; width:5%"></div></div></div>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Many spans</b> virtualized rows, collapsed by default past depth 2</div>
+        <p class="caption">Over 200 spans: rows virtualize (the Data Table's approach), children past depth 2 start collapsed, and the minimum bar width is 2px so a 3ms call still shows.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/icons.js"></script>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

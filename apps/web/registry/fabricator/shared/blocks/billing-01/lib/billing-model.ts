@@ -200,7 +200,10 @@ export function isBillingExtraRuns(value: unknown): value is BillingExtraRuns {
 }
 
 export function getPlan(id: BillingPlanId) {
-  return BILLING_PLANS.find((plan) => plan.id === id) ?? BILLING_PLANS[0]
+  const plan =
+    BILLING_PLANS.find((candidate) => candidate.id === id) ?? BILLING_PLANS[0]
+  if (!plan) throw new RangeError("BILLING_PLANS has no plans")
+  return plan
 }
 
 export function getCountryName(country: BillingCountry) {

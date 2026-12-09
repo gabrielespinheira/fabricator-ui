@@ -2,12 +2,17 @@ import * as React from "react"
 import { Example, ExampleWrapper } from "@/examples/native/example"
 import {
   AtSignIcon,
+  BookOpenIcon,
   BotIcon,
+  BugIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   CornerDownRightIcon,
+  CpuIcon,
   DollarSignIcon,
+  FlaskConicalIcon,
+  FolderIcon,
   HashIcon,
   ImageIcon,
   ListEndIcon,
@@ -16,6 +21,8 @@ import {
   PlayIcon,
   PlusIcon,
   RadarIcon,
+  RocketIcon,
+  ScanSearchIcon,
   ShieldCheckIcon,
   ShieldIcon,
   ShieldOffIcon,
@@ -23,6 +30,7 @@ import {
   SquareIcon,
   TargetIcon,
   TerminalIcon,
+  TextIcon,
   Trash2Icon,
   WandSparklesIcon,
   WaypointsIcon,
@@ -31,10 +39,15 @@ import {
 } from "@fabricator-ui/icons-react-native"
 import {
   ClaudeIcon,
+  GithubIcon,
+  LinearIcon,
   OpenaiIcon,
+  SentryIcon,
 } from "@fabricator-ui/icons-react-native/brands"
+import { FileTypeIcon } from "@fabricator-ui/icons-react-native/files"
 import { View } from "react-native"
 
+import { Avatar, AvatarFallback } from "@/registry/native/ui/avatar"
 import {
   ChatInput,
   ChatInputActions,
@@ -65,6 +78,7 @@ import {
   type ChatInputCommand,
   type ChatInputFile,
   type ChatInputMicActivity,
+  type ChatInputPart,
   type ChatInputStatus,
 } from "@/registry/native/ui/chat-input"
 import {
@@ -973,6 +987,265 @@ function MentionsDemo() {
   )
 }
 
+// Slash commands with groups, a recent list, arguments with choices and
+// commands from a stand-in server whose first load fails.
+const SLASH_COMMANDS: ChatInputCommand[] = [
+  {
+    value: "deploy",
+    description: "Ship a branch to an environment",
+    icon: <RocketIcon />,
+    group: "Agent",
+    runs: true,
+    args: [
+      { name: "branch", required: true },
+      {
+        name: "environment",
+        required: true,
+        choices: [
+          { value: "preview", description: "ui-8fq.vercel.app" },
+          { value: "staging", description: "Deploy in progress" },
+          {
+            value: "production",
+            description: "Needs approval",
+            badge: "Approval",
+          },
+        ],
+      },
+      { name: "flags", placeholder: "--dry-run" },
+    ],
+  },
+  {
+    value: "review",
+    description: "Look for bugs and risky changes",
+    icon: <BugIcon />,
+    group: "Agent",
+  },
+  {
+    value: "eval",
+    description: "Run an eval suite",
+    icon: <FlaskConicalIcon />,
+    group: "Agent",
+    runs: true,
+  },
+  {
+    value: "code-review",
+    description: "Skill · reviews the current diff",
+    icon: <ScanSearchIcon />,
+    kind: "skill",
+    group: "Agent",
+    badge: "project",
+  },
+  {
+    value: "summarize",
+    description: "Sum up the conversation so far",
+    icon: <TextIcon />,
+    group: "Chat",
+  },
+  {
+    value: "model",
+    description: "Switch the model",
+    icon: <CpuIcon />,
+    group: "Chat",
+    runs: true,
+    args: [
+      {
+        name: "model",
+        required: true,
+        choices: [
+          { value: "claude-opus-5-5" },
+          { value: "claude-sonnet-5-5" },
+          { value: "claude-haiku-5-5" },
+        ],
+      },
+    ],
+  },
+]
+
+const PROJECT_COMMANDS: ChatInputCommand[] = [
+  { value: "release", description: "Cut a version" },
+  { value: "rollback", description: "Return to the last good deploy" },
+  { value: "seed", description: "Fill the database with demo data" },
+]
+
+function SlashCommandsDemo() {
+  const [ran, setRan] = React.useState<string | null>(null)
+  const attempts = React.useRef(0)
+  const searchProject = React.useCallback((query: string) => {
+    attempts.current += 1
+    const isFirst = attempts.current === 1
+    return new Promise<ChatInputCommand[]>((resolve, reject) =>
+      setTimeout(() => {
+        if (isFirst) reject(new Error("Project commands are unavailable"))
+        else
+          resolve(
+            PROJECT_COMMANDS.filter((command) =>
+              command.value.includes(query.toLowerCase())
+            )
+          )
+      }, 700)
+    )
+  }, [])
+
+  return (
+    <View className="gap-3 self-stretch">
+      <ChatInput onSubmit={(text) => setRan(`Sent “${text}”`)}>
+        <ChatInputTextarea mentions={["/"]} placeholder="Type / for commands" />
+        <ChatInputFooter>
+          <ChatInputActions>
+            <ChatInputSubmit />
+          </ChatInputActions>
+        </ChatInputFooter>
+        <ChatInputCommands
+          commands={SLASH_COMMANDS}
+          recent={["deploy", "review"]}
+          onSearch={searchProject}
+          searchLabel="Project commands"
+          onRun={(command, args) =>
+            setRan(
+              `Ran /${command.value}${Object.values(args)
+                .filter(Boolean)
+                .map((value) => ` ${value}`)
+                .join("")}`
+            )
+          }
+        />
+      </ChatInput>
+      <Text role="status" className="min-h-5 text-sm text-muted-foreground">
+        {ran}
+      </Text>
+    </View>
+  )
+}
+
+// A mention menu: files with a folder to open, a doc, people and tools, one
+// of them not connected yet.
+function mentionFile(path: string): ChatInputCommand {
+  const name = path.split("/").at(-1) ?? path
+  return {
+    value: name,
+    description: path.split("/").slice(0, -1).join("/"),
+    icon: <FileTypeIcon name={name} kind="file" size={16} />,
+    group: "Files",
+    target: { kind: "file", id: path },
+  }
+}
+
+function mentionPerson(name: string, team: string): ChatInputCommand {
+  return {
+    value: name,
+    description: team,
+    icon: (
+      <Avatar size="sm">
+        <AvatarFallback>
+          {name
+            .split(" ")
+            .map((word) => word[0])
+            .join("")}
+        </AvatarFallback>
+      </Avatar>
+    ),
+    group: "People",
+    target: { kind: "person", id: name.toLowerCase().replace(" ", "-") },
+  }
+}
+
+const MENTION_TARGETS: ChatInputCommand[] = [
+  mentionFile("src/payments/checkout.ts"),
+  {
+    value: "payments",
+    description: "src/payments",
+    icon: <FolderIcon />,
+    group: "Files",
+    target: { kind: "folder", id: "src/payments" },
+    items: [
+      mentionFile("src/payments/checkout.ts"),
+      mentionFile("src/payments/checkout.test.ts"),
+      mentionFile("src/payments/apple-pay.ts"),
+    ],
+  },
+  mentionFile("src/payments/apple-pay.ts"),
+  {
+    value: "Checkout runbook",
+    description: "Notion",
+    icon: <BookOpenIcon />,
+    group: "Docs",
+    target: { kind: "doc", id: "checkout-runbook" },
+  },
+  mentionPerson("Maya Okafor", "Payments"),
+  mentionPerson("Theo Lindqvist", "Web platform"),
+  {
+    value: "linear",
+    description: "Read and update issues",
+    icon: <LinearIcon />,
+    group: "Tools",
+    badge: "MCP",
+    target: { kind: "tool", id: "linear" },
+  },
+  {
+    value: "sentry",
+    description: "Search errors by release",
+    icon: <SentryIcon />,
+    group: "Tools",
+    badge: "MCP",
+    target: { kind: "tool", id: "sentry" },
+  },
+  {
+    value: "github",
+    description: "Pull requests and checks",
+    icon: <GithubIcon />,
+    group: "Tools",
+    isConnected: false,
+    target: { kind: "tool", id: "github" },
+  },
+]
+
+function describeMentions(parts: ChatInputPart[]) {
+  return parts
+    .filter((part) => part.type === "mention")
+    .map((part) => `${part.kind} ${part.id}`)
+    .join(", ")
+}
+
+function MentionMenuDemo() {
+  const [sent, setSent] = React.useState<string | null>(null)
+  const [note, setNote] = React.useState<string | null>(null)
+
+  return (
+    <View className="gap-3 self-stretch">
+      <ChatInput
+        onSubmit={(_text, parts) =>
+          setSent(describeMentions(parts) || "No mentions")
+        }
+      >
+        <ChatInputTextarea
+          mentionChips
+          placeholder="Type @ to mention a file, a doc, a person or a tool"
+        />
+        <ChatInputFooter>
+          <ChatInputActions>
+            <ChatInputSubmit />
+          </ChatInputActions>
+        </ChatInputFooter>
+        <ChatInputCommands
+          sigil="@"
+          title="Mention"
+          commands={MENTION_TARGETS}
+          groupFilter
+          emptyText="Nothing matches."
+          onBrowse={() => setNote("A file picker would open here.")}
+          browseLabel="Browse files…"
+          onConnect={(command) =>
+            setNote(`Connecting ${command.value} would open its sign-in.`)
+          }
+        />
+      </ChatInput>
+      <Text role="status" className="min-h-5 text-sm text-muted-foreground">
+        {sent ? `Sent with ${sent}` : note}
+      </Text>
+    </View>
+  )
+}
+
 // Voice chat: a stand-in session hears you, transcribes, speaks the reply,
 // and listens again.
 const CYCLE: { activity: ChatInputMicActivity; ms: number }[] = [
@@ -1336,6 +1609,12 @@ function ChatInputExample() {
       </Example>
       <Example title="Mentions" framed={false}>
         <MentionsDemo />
+      </Example>
+      <Example title="Groups, arguments and server commands" framed={false}>
+        <SlashCommandsDemo />
+      </Example>
+      <Example title="Mention menu" framed={false}>
+        <MentionMenuDemo />
       </Example>
       <Example title="Context meter" framed={false}>
         <ChatInput>

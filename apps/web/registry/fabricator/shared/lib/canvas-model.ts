@@ -590,9 +590,10 @@ function getGroupChanges<TNode extends CanvasNode>(
     (node) => !node.parentId || !memberIds.has(node.parentId)
   )
   const bounds = getNodesBounds(roots, nodesById)
-  if (!bounds || roots.length === 0) return []
+  const firstRoot = roots[0]
+  if (!bounds || !firstRoot) return []
   const position = { x: bounds.x - padding, y: bounds.y - padding }
-  const parentId = roots[0].parentId
+  const parentId = firstRoot.parentId
   const parent = parentId ? nodesById.get(parentId) : undefined
   const parentOrigin = parent
     ? getAbsolutePosition(parent, nodesById)
@@ -687,7 +688,9 @@ function getReadingOrder<TNode extends CanvasNode>(
   const rows: (typeof placed)[] = []
   for (const entry of placed) {
     const row = rows[rows.length - 1]
-    if (row && Math.abs(entry.y - row[0].y) <= rowTolerance) row.push(entry)
+    const rowStart = row?.[0]
+    if (row && rowStart && Math.abs(entry.y - rowStart.y) <= rowTolerance)
+      row.push(entry)
     else rows.push([entry])
   }
   return rows.flatMap((row) =>

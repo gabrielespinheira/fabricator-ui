@@ -1,0 +1,15 @@
+{
+  "title": "Storybook",
+  "group": "Product & dev",
+  "tags": [
+    "development",
+    "developer-tools",
+    "tooling"
+  ],
+  "aliases": [],
+  "hex": "#FF4785",
+  "source": "Simple Icons 16.38.1 (https://github.com/storybookjs/brand/tree/6f4d67f65f8275c53c310a73a8da6c6e96c8488c)",
+  "license": "MIT",
+  "guidelines": "https://github.com/storybookjs/storybook/blob/next/LICENSE",
+  "artSource": "https://storybook.js.org/icon.svg (The brand's terms)"
+}

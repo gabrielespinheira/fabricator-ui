@@ -1,0 +1,16 @@
+{
+  "title": "Strapi",
+  "group": "Product & dev",
+  "tags": [
+    "cms",
+    "media",
+    "content"
+  ],
+  "aliases": [],
+  "hex": "#4945FF",
+  "scale": 0.865,
+  "source": "Simple Icons 16.38.1 (https://handbook.strapi.io/strapi-brand-book-2022/strapi-logo)",
+  "license": "CC0-1.0",
+  "guidelines": "https://handbook.strapi.io/strapi-brand-book-2022",
+  "artSource": "gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0)"
+}

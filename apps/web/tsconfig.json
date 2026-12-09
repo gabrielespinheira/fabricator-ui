@@ -106,6 +106,33 @@
       "@/registry/bases/*/hooks/use-tooltip-travel": [
         "./registry/fabricator/shared/hooks/use-tooltip-travel"
       ],
+      "@/registry/bases/*/lib/pointer-focus-model": [
+        "./registry/fabricator/shared/lib/pointer-focus-model"
+      ],
+      "@/registry/bases/*/lib/keyboard-model": [
+        "./registry/fabricator/shared/lib/keyboard-model"
+      ],
+      "@/registry/bases/*/lib/scroll-reveal-model": [
+        "./registry/fabricator/shared/lib/scroll-reveal-model"
+      ],
+      "@/registry/bases/*/lib/carousel-model": [
+        "./registry/fabricator/shared/lib/carousel-model"
+      ],
+      "@/registry/bases/*/lib/field-control-model": [
+        "./registry/fabricator/shared/lib/field-control-model"
+      ],
+      "@/registry/bases/*/lib/field-control": [
+        "./registry/fabricator/shared/lib/field-control"
+      ],
+      "@/registry/bases/*/hooks/use-pointer-focus": [
+        "./registry/fabricator/shared/hooks/use-pointer-focus"
+      ],
+      "@/registry/bases/*/hooks/use-scroll-region": [
+        "./registry/fabricator/shared/hooks/use-scroll-region"
+      ],
+      "@/registry/bases/*/lib/scroll-region-model": [
+        "./registry/fabricator/shared/lib/scroll-region-model"
+      ],
       "@/registry/bases/*/lib/submenu-aim-model": [
         "./registry/fabricator/shared/lib/submenu-aim-model"
       ],
@@ -296,6 +323,10 @@
       ],
       "@/registry/bases/*/ui/time-input": [
         "./registry/fabricator/*/ui/time-input"
+      ],
+      "@/registry/bases/*/ui/toolbar": ["./registry/fabricator/*/ui/toolbar"],
+      "@/registry/bases/*/lib/toolbar-model": [
+        "./registry/fabricator/shared/lib/toolbar-model"
       ],
       "@/registry/bases/*/ui/number-field": [
         "./registry/fabricator/*/ui/number-field"

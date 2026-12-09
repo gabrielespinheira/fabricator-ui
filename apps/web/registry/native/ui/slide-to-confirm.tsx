@@ -169,7 +169,7 @@ function SlideToConfirm({
   /** Shown once confirmed. */
   confirmedLabel?: React.ReactNode
   /** Runs on confirm; return a promise to show the confirming state. */
-  onConfirm?: () => Promise<unknown> | unknown
+  onConfirm?: () => unknown
 }) {
   const [phase, setPhase] = React.useState<SlidePhase>("idle")
   const [isArmed, setIsArmed] = React.useState(false)

@@ -1,0 +1,18 @@
+{
+  "title": "OpenTofu",
+  "group": "Product & dev",
+  "tags": [
+    "infrastructure",
+    "iac",
+    "terraform",
+    "cloud"
+  ],
+  "aliases": [
+    "open-tofu"
+  ],
+  "hex": "#FFDA18",
+  "source": "Simple Icons 16.38.1 (https://github.com/opentofu/brand-artifacts/blob/0d4d0d6050ca0ff06471400bc3249a64c145f659/symbol-only/transparent/SVG/on-light-mono.svg)",
+  "license": "CC0-1.0",
+  "guidelines": "https://www.linuxfoundation.org/legal/trademark-usage",
+  "artSource": "https://opentofu.org/favicons/favicon.svg (The brand's terms)"
+}

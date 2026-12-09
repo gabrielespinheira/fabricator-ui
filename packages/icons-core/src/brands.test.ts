@@ -146,6 +146,19 @@ describe("brand rules", () => {
     ).toEqual([])
   })
 
+  it("ships every active allowlist entry and leaves held marks out", () => {
+    const allowlist = readJson(
+      path.join(BRAND_SOURCES, "allowlist.json"),
+      allowlistSchema
+    )
+    expect(brands.map(({ name }) => name).sort()).toEqual(
+      allowlist.brands
+        .filter((entry) => !entry.held)
+        .map(({ name }) => name)
+        .sort()
+    )
+  })
+
   it("only ever shrinks, and never past the floor", () => {
     for (const { name, scale } of brands) {
       if (scale === undefined) continue
@@ -233,11 +246,19 @@ describe("marks copied from a brand's own files", () => {
   it("record where they came from and the terms they ship under", () => {
     expect(kitEntries.length).toBeGreaterThan(0)
     for (const entry of kitEntries) {
-      const kit = [entry.mono, entry.art].find((ref) => ref?.from === "kit")
       const brand = brands.find((candidate) => candidate.name === entry.name)
-      if (kit?.from !== "kit") throw new Error(`${entry.name} has no kit`)
-      expect(brand?.source, entry.name).toBe(kit.url)
-      expect(brand?.guidelines, entry.name).toBe(kit.terms)
+      const { mono, art } = entry
+      if (mono?.from === "kit") {
+        expect(brand?.source, entry.name).toBe(mono.url)
+      }
+      if (art?.from === "kit") {
+        expect(brand?.artSource, entry.name).toContain(art.url)
+      }
+      const terms =
+        entry.guidelines ??
+        (mono?.from === "kit" ? mono.terms : undefined) ??
+        (art?.from === "kit" ? art.terms : undefined)
+      expect(brand?.guidelines, entry.name).toBe(terms)
     }
   })
 
@@ -248,6 +269,14 @@ describe("marks copied from a brand's own files", () => {
       "#FBD509",
       "#080B08",
     ])
+  })
+
+  it("keeps the fill rule and separate colour artwork for Superhuman Docs", () => {
+    const docs = brands.find((brand) => brand.name === "superhuman-docs")
+    expect(docs?.node[0]?.[1]["fill-rule"]).toBe("evenodd")
+    expect(docs?.art?.node.map(([, attributes]) => attributes.fill)).toContain(
+      "#D4C7FF"
+    )
   })
 })
 

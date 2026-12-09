@@ -30,6 +30,7 @@ import { z } from "zod"
 
 import { writeMcpConfigs, type McpClient } from "../commands/mcp"
 import { fetchCatalog } from "../commands/shared"
+import { removeUnusedFontImports } from "../mount/fonts"
 import { writeNativePages, writeWebPages } from "../mount/pages"
 import { mountAstroRoot, mountNativeRoot, mountWebRoot } from "../mount/root"
 import { ensureRegistry, readComponentsJson } from "../utils/config"
@@ -94,6 +95,7 @@ import {
   type PackageJson,
 } from "./tooling"
 import {
+  buildReactLibraryTsconfig,
   buildRootPackage,
   buildWebPackageForDesktop,
   buildWorkspaceRoot,
@@ -538,6 +540,14 @@ const configureWorkspace: Step = async (context) => {
   if (hasExpoApp(setup) && packageManager === "bun") {
     writeFileSync(path.join(root, "bunfig.toml"), BUN_HOISTED_CONFIG)
   }
+  const reactLibrary = path.join(
+    root,
+    "packages/typescript-config/react-library.json"
+  )
+  const typedReactLibrary =
+    existsSync(reactLibrary) &&
+    buildReactLibraryTsconfig(readJsonFile(reactLibrary))
+  if (typedReactLibrary) writeJsonFile(reactLibrary, typedReactLibrary)
   if (setup.distribution === "package" && mobileReact && hasWebApp(setup)) {
     const manifest = path.join(webDir, "package.json")
     const pkg = readPackageJson(webDir)
@@ -854,6 +864,17 @@ function mountWeb(
   if (setup.sound) notes.push(`To turn sounds on, ${SOUNDS_SNIPPET}.`)
 }
 
+/** A new app's layout only: an existing project's imports are its own. */
+function tidyNextFonts(appDir: string) {
+  const file = WEB_ROOT_FILES.next
+    ?.map((relative) => path.join(appDir, relative))
+    .find((candidate) => existsSync(candidate))
+  if (!file) return
+  const source = readFileSync(file, "utf8")
+  const next = removeUnusedFontImports(source)
+  if (next !== source) writeFileSync(file, next)
+}
+
 function cssImportFrom(appDir: string, layout: string) {
   const cssEntry = findCssEntry((relative) =>
     existsSync(path.join(appDir, relative))
@@ -907,6 +928,7 @@ const mount: Step = async (context) => {
   }
   if (!hasWebApp(setup)) return
   mountWeb(context, webDir, setup.framework)
+  if (setup.framework === "next") tidyNextFonts(webDir)
   if (setup.appShell) {
     context.notes.push(...writeWebPages(webDir, setup.framework))
   }

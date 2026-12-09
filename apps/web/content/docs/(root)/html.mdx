@@ -1,0 +1,184 @@
+---
+title: HTML Wireframes
+description: Use Fabricator UI components in a plain HTML file, with no build step and no React code.
+---
+
+`@fabricator-ui/html` turns Fabricator UI components into HTML elements. Write
+`<fab-button>` in a static page, open it in a browser, and you get the real
+component: the same look, keyboard behaviour and accessibility as in an app. It
+is made for wireframes and prototypes that you, a designer or an agent can
+write by hand.
+
+```html title="home.html" showLineNumbers
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :not(:defined) {
+        visibility: hidden;
+      }
+    </style>
+    <script
+      type="module"
+      src="https://fabricator.sharphaw.com/html.js"
+    ></script>
+  </head>
+  <body class="p-6">
+    <fab-card class="max-w-sm">
+      <fab-card-header>
+        <fab-card-title>Invite people</fab-card-title>
+        <fab-card-description
+          >They get an email with a link.</fab-card-description
+        >
+      </fab-card-header>
+      <fab-card-content class="grid gap-3">
+        <fab-input
+          placeholder="name@company.com"
+          aria-label="Email"
+        ></fab-input>
+        <fab-button wf-toast="Invite sent">Send invite</fab-button>
+      </fab-card-content>
+    </fab-card>
+  </body>
+</html>
+```
+
+## Start a page
+
+The CLI writes a starter page with a sidebar, a dialog and a load check:
+
+```bash
+npx fabricator-ui@latest html new home.html
+```
+
+`--block` starts from a block instead:
+
+```bash
+npx fabricator-ui@latest html new login.html --block login-01
+```
+
+Or add the script tag above to any HTML file. `https://fabricator.sharphaw.com/html.js`
+always serves the latest release. To keep a wireframe stable, pin a version:
+
+```html
+<script
+  type="module"
+  src="https://cdn.jsdelivr.net/npm/@fabricator-ui/html@0.11.0/dist/fabricator.js"
+></script>
+```
+
+To open a page from your disk (`file://`) or offline, use the standalone file. It
+is one larger script with every component and icon inside, loaded as a classic
+script with `fabricator.css` next to it:
+
+```html
+<script src="fabricator.standalone.js"></script>
+```
+
+## Write components
+
+Every React export is an element named after it in kebab case, prefixed with
+`fab-`: `Button` is `<fab-button>`, `DialogTrigger` is `<fab-dialog-trigger>`.
+Nest them as you nest the React components.
+
+- **Attributes are props in kebab case.** `variant="outline"`, `size="sm"`,
+  `default-value="email"`. Boolean props are bare attributes: `disabled`,
+  `default-open`. Numbers are written as numbers: `default-value="40"`.
+- **Data props take JSON** in single quotes: `items='[{"label":"Admin","value":"admin"}]'`.
+- **`class` holds Tailwind classes** and works on components and plain HTML
+  alike, with the Fabricator theme: `text-muted-foreground`, `bg-card`,
+  `gap-4`.
+- **Close every element** with its end tag. HTML has no self-closing custom
+  elements, so `<fab-input />` swallows what follows it.
+- **Props that take an element** use a `slot` attribute on a child:
+  `<fab-button slot="render">` fills the `render` prop.
+- **Functions can't be written in HTML.** Use the actions below for behaviour.
+
+Icons are `<fab-icon name="user-plus"></fab-icon>`, with any name from
+[Fabricator Icons](/icons). Blocks are `<fab-block name="dashboard-01"></fab-block>`.
+
+Run `npx fabricator-ui@latest docs <component> --html` to print a component's
+examples as HTML.
+
+## Add behaviour
+
+Components keep their own behaviour: menus open, tabs switch, inputs type. For
+what an app would do in code, add `wf-*` attributes:
+
+| Attribute                | On click                                                                               |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| `wf-open="invite"`       | Opens the dialog, sheet, popover or drawer with `id="invite"`                          |
+| `wf-close="invite"`      | Closes it                                                                              |
+| `wf-toggle="invite"`     | Opens or closes it                                                                     |
+| `wf-toast="Invite sent"` | Shows a toast; `wf-toast-type="success"` (or `error`, `warning`, `info`) sets its kind |
+
+Links work as links, so `<a href="settings.html">` moves between pages of a
+flow. Forms without an `action` don't submit.
+
+## Wireframe kit
+
+| Element                          | Use                                                                               |
+| -------------------------------- | --------------------------------------------------------------------------------- |
+| `<wf-placeholder label="Chart">` | A hatched box for content you haven't designed                                    |
+| `<wf-note>`                      | A sticky note for reviewers; hide notes with `?notes=off`                         |
+| `<wf-states>`                    | Shows each `<template state="…">` inside it side by side, labelled with the state |
+| `<wf-frames widths="390,1280">`  | Shows the page at several widths                                                  |
+
+```html
+<wf-states>
+  <template state="filled">…</template>
+  <template state="empty">
+    <fab-empty>…</fab-empty>
+  </template>
+  <template state="error">
+    <fab-alert variant="destructive">…</fab-alert>
+  </template>
+  <template state="loading">
+    <fab-skeleton class="h-16"></fab-skeleton>
+  </template>
+</wf-states>
+```
+
+## Page settings
+
+Add these to the page URL:
+
+| Parameter          | Effect                                                       |
+| ------------------ | ------------------------------------------------------------ |
+| `?theme=dark`      | Dark mode (`light` forces light)                             |
+| `?fidelity=low`    | Greyscale: colour drops out so the review stays on structure |
+| `?frames=390,1280` | Phone and desktop side by side                               |
+| `?notes=off`       | Hides `wf-note` elements                                     |
+| `?wf-strict`       | Shows warnings on the page as well as errors                 |
+
+`<html data-density="compact">` and `<html dir="rtl">` work as in an app.
+
+## Check a page
+
+The runtime reports mistakes in the browser console and in a panel at the
+bottom left of the page: unknown elements (with the closest name), attributes a
+component doesn't have, values it doesn't accept, and invalid JSON. A component
+that fails shows a red box in its place and the rest of the page keeps working.
+
+When every component has rendered, `<html>` gets `data-fab-ready` and
+`window.fabricator.ready` resolves, so screenshots and tests can wait for it.
+`window.fabricator.diagnostics` lists every problem found.
+
+## Move to code
+
+The markup maps one to one to React. `<fab-button variant="outline">` becomes
+`<Button variant="outline">`, `class` becomes `className`, JSON attributes
+become JavaScript values, and `wf-*` actions become state and handlers. Install
+the components with `npx fabricator-ui@latest add` and copy the structure
+across.
+
+## Limits
+
+- Components that need code to be useful, such as Data Table columns or chart
+  formatters, take data through JSON only. Their HTML reference lists their
+  attributes, but they have no ready-made HTML example.
+- Caption tracks (`<track>`) only load from the page's own origin.
+- The first load downloads about 100 KB of script and 120 KB of styles
+  (compressed); each component then loads once, on first use.

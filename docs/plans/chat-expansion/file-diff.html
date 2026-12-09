@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Diff · Chat expansion wireframes</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .fd { width: 100%; max-width: 620px; }
+  .fd .disclosure-body { padding: 0 0 4px; }
+  .fd .diff { max-height: 260px; overflow: auto; }
+  .path .dir { color: var(--muted-foreground); }
+  .counts { font: 500 12px/1 var(--font-sans); font-variant-numeric: tabular-nums; display: inline-flex; gap: 6px; }
+  .bars { display: inline-flex; gap: 1px; }
+  .bars i { width: 6px; height: 6px; border-radius: 1px; background: var(--tint); }
+  .bars i.a { background: var(--success); } .bars i.d { background: var(--destructive); }
+  .gap-row { display: flex; align-items: center; gap: 8px; padding: 2px 12px; color: var(--muted-foreground); background: var(--hover); font: 12px/20px var(--font-sans); cursor: pointer; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .split .diff .l { grid-template-columns: 32px 16px 1fr; }
+</style>
+</head>
+<body data-page="file-diff">
+<main class="wf-page">
+  <header class="wf-head">
+    <span class="caption">Chat · 3 of 17</span>
+    <h1>File Diff</h1>
+    <p class="lead">An edit the agent made to one file: rows stream in with live counts, then the diff folds to its header with the totals.</p>
+    <div class="wf-meta">
+      <span class="wf-tag new">New component · <code>file-diff</code></span>
+      <span class="wf-tag">Reuses SyntaxHighlight and its shared tokenizer, Collapsible, file-type icons, Button, Badge</span>
+      <a class="caption" href="https://beui.dev/components/agents/file-diff">Reference: beUI File Diff</a>
+    </div>
+  </header>
+
+  <section class="wf-hero">
+    <div class="wf-stage plain">
+      <div class="wf-label"><b>Anatomy</b> streaming an edit</div>
+      <div class="fd card open pinned" data-disclosure style="padding:4px; gap:0">
+        <span class="pin">1</span>
+        <div class="disclosure-head" data-toggle aria-expanded="true">
+          <i class="ic" data-i="f-file-typescript"></i>
+          <span class="mono path truncate"><span class="dir">src/agents/</span><span class="strong">runner.ts</span></span>
+          <span class="end counts pinned"><span class="pin">2</span><span class="add-n">+12</span><span class="del-n">−4</span></span>
+          <span class="bars" aria-hidden="true"><i class="a"></i><i class="a"></i><i class="a"></i><i class="d"></i><i></i></span>
+          <span class="caption hstack gap-4"><i class="ic ic-sm spin" data-i="loader"></i>Editing</span>
+          <i class="ic ic-sm chev" data-i="chevron-down"></i>
+        </div>
+        <div class="disclosure-body">
+          <div class="pinned"><span class="pin">3</span><span class="pin" style="top:auto; bottom:2px">4</span><div class="diff">
+            <div class="hunk">@@ -18,9 +18,17 @@ export async function run(task: Task)</div>
+            <div class="l"><span>18</span><span>18</span><span></span><span>  const started = performance.now()</span></div>
+            <div class="l del"><span>19</span><span></span><span>−</span><span>  const result = await tool.call(task.input)</span></div>
+            <div class="l del"><span>20</span><span></span><span>−</span><span>  return result</span></div>
+            <div class="l add"><span></span><span>19</span><span>+</span><span>  const controller = new AbortController()</span></div>
+            <div class="l add"><span></span><span>20</span><span>+</span><span>  const timeout = setTimeout(() =&gt; controller.abort(), task.timeoutMs)</span></div>
+            <div class="l add"><span></span><span>21</span><span>+</span><span>  try {</span></div>
+            <div class="l add"><span></span><span>22</span><span>+</span><span>    return await tool.call(task.input, { signal: controller.signal })</span></div>
+            <div class="l add new"><span></span><span>23</span><span>+</span><span>  } finally {<span class="caret"></span></span></div>
+            <div class="gap-row"><i class="ic ic-sm" data-i="ellipsis"></i>24 unchanged lines</div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+    <aside class="wf-parts">
+      <h3>Parts</h3>
+      <ol>
+        <li><code>FileDiff</code>: header with the file-type icon from Fabricator Icons, folder in grey and name in the text colour. Mono path truncates from the start, never the name.</li>
+        <li><code>FileDiffStats</code>: +added −removed in tabular figures, and five squares for the share. Colour is paired with the sign.</li>
+        <li><code>FileDiffContent</code>: unified rows with both line numbers, soft green and red tints, tokens from <code>syntax-highlight-model</code> on top. Follows the stream, caps at 260px.</li>
+        <li>Unchanged runs fold into a row that expands in place.</li>
+      </ol>
+      <h3>Props</h3>
+      <ul>
+        <li><code>lines</code> or a unified <code>patch</code> string, parsed in the shared model.</li>
+        <li><code>status</code>: <code>streaming</code>, <code>complete</code>, <code>error</code>. <code>view</code>: <code>unified</code> or <code>split</code> (split only above 720px).</li>
+        <li><code>onOpenFile</code>, <code>copyText</code>, <code>collapseOnComplete</code>.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="wf-section">
+    <h2>States</h2>
+    <div class="wf-grid two">
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Complete</b> folded</div>
+        <div class="fd card flush" style="padding:4px"><div class="disclosure-head"><i class="ic" data-i="f-file-react-typescript"></i><span class="mono path truncate"><span class="dir">registry/ui/</span><span class="strong">tool-call.tsx</span></span><span class="end counts"><span class="add-n">+48</span><span class="del-n">−9</span></span><span class="bars"><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="d"></i></span><button class="btn ghost icon sm muted" aria-label="Open file"><i class="ic ic-sm" data-i="external-link"></i></button><i class="ic ic-sm chev" data-i="chevron-down"></i></div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>New file</b> and <b>deleted file</b></div>
+        <div class="fd card flush" style="padding:4px"><div class="disclosure-head"><i class="ic" data-i="f-file-markdown"></i><span class="mono path truncate"><span class="dir">docs/plans/</span><span class="strong">chat-expansion.md</span></span><span class="badge success">New</span><span class="end counts"><span class="add-n">+212</span></span><i class="ic ic-sm chev" data-i="chevron-down"></i></div></div>
+        <div class="fd card flush" style="padding:4px"><div class="disclosure-head"><i class="ic" data-i="f-file-css"></i><span class="mono path truncate" style="text-decoration:line-through; text-decoration-color: var(--muted-foreground)"><span class="dir">styles/</span>legacy-chat.css</span><span class="badge destructive">Deleted</span><span class="end counts"><span class="del-n">−86</span></span></div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Renamed</b> with a small change</div>
+        <div class="fd card flush" style="padding:4px"><div class="disclosure-head"><i class="ic" data-i="f-file-typescript"></i><span class="mono path truncate"><span class="dir">lib/</span>trace.ts <span class="muted">→</span> <span class="dir">lib/</span><span class="strong">trace-model.ts</span></span><span class="end counts"><span class="add-n">+1</span><span class="del-n">−1</span></span><i class="ic ic-sm chev" data-i="chevron-down"></i></div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Too large or binary</b> no rows, one action</div>
+        <div class="fd card flush" style="padding:4px"><div class="disclosure-head"><i class="ic" data-i="f-file-json"></i><span class="mono path truncate"><span class="strong">bun.lock</span></span><span class="end caption">2,418 lines changed · too large to show</span><button class="btn ghost sm">Open file</button></div></div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Error</b> the patch didn't apply</div>
+        <div class="fd card flush" style="padding:4px; gap:4px">
+          <div class="disclosure-head"><i class="ic" data-i="f-file-typescript"></i><span class="mono path truncate"><span class="dir">src/</span><span class="strong">index.ts</span></span><span class="end caption c-destructive hstack gap-4"><i class="ic ic-sm" data-i="circle-x"></i>Edit failed</span></div>
+          <p class="caption" style="padding:0 8px 8px 32px">The file changed since the agent read it. Nothing was written.</p>
+        </div>
+      </div>
+      <div class="wf-stage plain">
+        <div class="wf-label"><b>Group</b> one turn's edits, one summary</div>
+        <div class="card flush" style="padding:4px; max-width:620px; width:100%">
+          <div class="disclosure-head"><i class="ic ic-sm muted" data-i="file-diff"></i><span class="title">Edited 3 files</span><span class="end counts"><span class="add-n">+61</span><span class="del-n">−14</span></span><button class="btn ghost sm muted">Review all</button></div>
+          <div class="row"><i class="ic" data-i="f-file-react-typescript"></i><span class="mono truncate">tool-call.tsx</span><span class="end counts"><span class="add-n">+48</span><span class="del-n">−9</span></span></div>
+          <div class="row"><i class="ic" data-i="f-file-css"></i><span class="mono truncate">tool-call.css</span><span class="end counts"><span class="add-n">+12</span><span class="del-n">−4</span></span></div>
+          <div class="row"><i class="ic" data-i="f-file-test-blue"></i><span class="mono truncate">tool-call.test.tsx</span><span class="end counts"><span class="add-n">+1</span><span class="del-n">−1</span></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wf-section">
+    <h2>Split view</h2>
+    <p>Optional on wide containers. It falls back to unified below 720px, so a narrow chat never shows two cramped columns.</p>
+    <div class="wf-stage plain">
+      <div class="split">
+        <div class="diff">
+          <div class="l"><span>18</span><span></span><span>  const started = performance.now()</span></div>
+          <div class="l del"><span>19</span><span>−</span><span>  const result = await tool.call(input)</span></div>
+          <div class="l del"><span>20</span><span>−</span><span>  return result</span></div>
+          <div class="l"><span></span><span></span><span></span></div>
+        </div>
+        <div class="diff">
+          <div class="l"><span>18</span><span></span><span>  const started = performance.now()</span></div>
+          <div class="l add"><span>19</span><span>+</span><span>  const controller = new AbortController()</span></div>
+          <div class="l add"><span>20</span><span>+</span><span>  try {</span></div>
+          <div class="l add"><span>21</span><span>+</span><span>    return await tool.call(input, { signal })</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/icons.js"></script>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

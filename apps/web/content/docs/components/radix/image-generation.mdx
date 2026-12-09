@@ -1,0 +1,250 @@
+---
+title: Image Generation
+description: An image a model is making, from queue to result, alone or as a grid of options.
+base: radix
+component: true
+---
+
+<ComponentPreview
+  styleName="radix-nova"
+  name="image-generation-demo"
+  previewClassName="h-auto"
+/>
+
+Image Generation shows an image a model is making, in the space the finished image will take. Its width and height reserve the shape from the start, so the reply never jumps. A queued image says where it is in line. While it generates, a field of dots breathes and a thin bar fills when the provider reports progress. A partial image appears blurred and sharpens as it refines, then the result fades in with Download and Full screen over it. A failed image says why and offers Try again. The status line names each stage, with the prompt in grey under it.
+
+`ImageGenerationGrid` lays out up to four options from one prompt. Each slot arrives on its own. Opening one shows it large with Use in chat, Download and Regenerate this one, and thumbnails to switch between them.
+
+Image Generation is part of the Fabricator style. Its viewer is built on Dialog; the rest is HTML.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add image-generation
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Install Button and Dialog, then copy and paste the following code into your
+  project.
+</Step>
+
+<ComponentSource
+  src="styles/radix-fabricator/lib/agent-status-model.ts"
+  title="lib/agent-status-model.ts"
+  styleName="radix-nova"
+/>
+
+<ComponentSource
+  src="styles/radix-fabricator/ui/agent-status.tsx"
+  title="components/ui/agent-status.tsx"
+  styleName="radix-nova"
+/>
+
+<ComponentSource
+  src="styles/radix-fabricator/lib/image-generation-model.ts"
+  title="lib/image-generation-model.ts"
+  styleName="radix-nova"
+/>
+
+<ComponentSource
+  src="styles/radix-fabricator/ui/image-generation-viewer.tsx"
+  title="components/ui/image-generation-viewer.tsx"
+  styleName="radix-nova"
+/>
+
+<ComponentSource
+  src="styles/radix-fabricator/ui/image-generation.tsx"
+  title="components/ui/image-generation.tsx"
+  styleName="radix-nova"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  ImageGeneration,
+  ImageGenerationAction,
+  ImageGenerationActions,
+  ImageGenerationExpand,
+  ImageGenerationMedia,
+  ImageGenerationStatus,
+} from "@/components/ui/image-generation"
+```
+
+```tsx
+<ImageGeneration
+  status={job.status}
+  progress={job.progress}
+  prompt={job.prompt}
+  width={1024}
+  height={1024}
+>
+  <ImageGenerationMedia
+    src={job.url}
+    preview={job.partialUrl}
+    error={job.error}
+    onRetry={retry}
+  >
+    <ImageGenerationActions>
+      <ImageGenerationAction label="Download" onClick={download}>
+        <DownloadIcon />
+      </ImageGenerationAction>
+      <ImageGenerationExpand />
+    </ImageGenerationActions>
+  </ImageGenerationMedia>
+  <ImageGenerationStatus position={job.queuePosition} duration={job.took} />
+</ImageGeneration>
+```
+
+`status` moves through `queued`, `generating`, `refining` and `complete`, or ends at `error`. Pass `progress` from 0 to 1 when the provider reports it; without it the field breathes alone. Pass `preview` with a partial image while it refines, then `src` when it's done.
+
+For several options from one prompt:
+
+```tsx
+import { ImageGenerationGrid } from "@/components/ui/image-generation"
+```
+
+```tsx
+<ImageGenerationGrid
+  images={jobs}
+  prompt={prompt}
+  duration={took}
+  onUse={(index) => attach(jobs[index])}
+  onDownload={(index) => download(jobs[index])}
+  onRegenerate={(index) => regenerate(index)}
+/>
+```
+
+`onRegenerate` gets an index for one image, from an opened image or a failed slot's Retry, and none for the whole set. The set's Regenerate waits until every image has settled.
+
+## Composition
+
+```text
+ImageGeneration                data-slot="image-generation"
+├── ImageGenerationMedia       data-slot="image-generation-media"
+│   ├── div                    role="progressbar" (with progress)
+│   └── ImageGenerationActions
+│       ├── ImageGenerationAction
+│       └── ImageGenerationExpand   opens the viewer (Dialog)
+└── ImageGenerationStatus      role="status"
+
+ImageGenerationGrid            data-slot="image-generation-grid"
+├── div                        role="group" (the slots, or the opened image)
+│   └── button | div           one per image
+└── div                        role="status" ("2 of 4 ready") and Regenerate
+```
+
+## Examples
+
+### States
+
+Queued says where it is in line. Refining shows the partial image blurred. A finished image says how long it took. A failed one says why and offers Try again. `size="fluid"` fills its container, here at 1792 × 1024.
+
+<ComponentPreview
+  styleName="radix-nova"
+  name="image-generation-states"
+  previewClassName="h-auto"
+/>
+
+### Grid
+
+Four options from one prompt, arriving on their own clocks. The last fails on the first run; retry it from its slot, or open one to use, download or regenerate it.
+
+<ComponentPreview
+  styleName="radix-nova"
+  name="image-generation-grid"
+  previewClassName="h-auto"
+/>
+
+## Motion
+
+While the image works, a pulse travels out from the centre of the dot field along diamond rings, lighting and nudging out the dots it passes, a few reveals long. It runs dimmer and slower while the image is queued, and keeps going over a partial image as it refines. The progress bar and the blur on a partial image ease on the move timing, and the finished image fades in over the field and the preview before they go. Actions fade in on hover or focus on the feedback timing; on touch they stay shown. Reduce Motion and motion off hold the field still, and it stops drawing off screen.
+
+## API Reference
+
+### ImageGeneration
+
+| Prop       | Type                                                              | Default     |
+| ---------- | ----------------------------------------------------------------- | ----------- |
+| `status`   | `"queued" \| "generating" \| "refining" \| "complete" \| "error"` |             |
+| `prompt`   | `string`                                                          |             |
+| `width`    | `number`                                                          |             |
+| `height`   | `number`                                                          |             |
+| `progress` | `number`                                                          |             |
+| `size`     | `"compact" \| "fluid"`                                            | `"compact"` |
+
+### ImageGenerationMedia
+
+| Prop       | Type         | Default    |
+| ---------- | ------------ | ---------- |
+| `src`      | `string`     |            |
+| `preview`  | `string`     |            |
+| `alt`      | `string`     | the prompt |
+| `error`    | `ReactNode`  |            |
+| `onRetry`  | `() => void` |            |
+| `children` | `ReactNode`  |            |
+
+### ImageGenerationAction, ImageGenerationExpand
+
+`ImageGenerationAction` is an icon button that takes a `label`, its accessible name. `ImageGenerationExpand` is one labelled "Full screen" that opens the image in a dialog.
+
+### ImageGenerationStatus
+
+| Prop         | Type      | Default |
+| ------------ | --------- | ------- |
+| `position`   | `number`  |         |
+| `duration`   | `number`  |         |
+| `hidePrompt` | `boolean` | `false` |
+
+### ImageGenerationGrid
+
+| Prop           | Type                         | Default |
+| -------------- | ---------------------------- | ------- |
+| `images`       | `ImageGenerationGridImage[]` |         |
+| `prompt`       | `string`                     |         |
+| `width`        | `number`                     | `4`     |
+| `height`       | `number`                     | `5`     |
+| `duration`     | `number`                     |         |
+| `onUse`        | `(index: number) => void`    |         |
+| `onDownload`   | `(index: number) => void`    |         |
+| `onRegenerate` | `(index?: number) => void`   |         |
+
+```ts
+type ImageGenerationGridImage = {
+  status: ImageGenerationStage
+  src?: string
+  preview?: string
+  alt?: string
+  error?: ReactNode
+}
+```
+
+`lib/image-generation-model` holds the wording and keyboard logic: `getImageGenerationLabel`, `summarizeImageGrid`, `formatImageQueuePosition`, `formatImageSize` and `moveImageGridIndex`.
+
+## Accessibility
+
+The image is named by its `alt`, or the prompt. The status line is a polite live region, so each stage is announced once; the dot field and badges are hidden from screen readers. Progress is a progressbar named "Image progress". Actions are buttons with labels and show on focus as well as hover.
+
+In the grid, the slots are one tab stop: arrows move between them (mirrored right to left), Home and End jump to the ends. Enter opens a finished image or retries a failed one, and D downloads. In an opened image, arrows step through the finished ones, D downloads and Esc returns to the slot it came from. The summary ("2 of 4 ready") is announced as images arrive.

@@ -25,7 +25,7 @@ export const siteConfig = {
       label: "Features",
     },
     {
-      href: "/docs/installation",
+      href: "/docs",
       label: "Docs",
     },
     {

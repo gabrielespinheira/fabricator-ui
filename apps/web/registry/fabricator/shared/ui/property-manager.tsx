@@ -6,6 +6,7 @@ import * as React from "react"
 import { cn } from "cn"
 
 import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
+import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import {
   suggestPropertyType,
   type PropertyConversionControls,
@@ -348,6 +349,7 @@ function PropertyAdd({
           value={name}
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => {
+            if (isImeComposing(event.nativeEvent)) return
             if (event.key === "Enter" && suggested) {
               event.preventDefault()
               add(suggested)

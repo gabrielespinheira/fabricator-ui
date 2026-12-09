@@ -109,10 +109,15 @@ function toPromptOptions(choices: readonly PromptChoice<string>[]) {
 
 export async function promptSelect<T extends string>(
   message: string,
-  choices: readonly PromptChoice<T>[]
+  choices: readonly PromptChoice<T>[],
+  { initial }: { initial?: T } = {}
 ): Promise<T> {
   const answer = exitIfCancelled(
-    await select<string>({ message, options: toPromptOptions(choices) })
+    await select<string>({
+      message,
+      initialValue: initial,
+      options: toPromptOptions(choices),
+    })
   )
   const chosen = choices.find(({ value }) => value === answer)
   if (!chosen) throw new Error(`Unknown choice: ${answer}`)

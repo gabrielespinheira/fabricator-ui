@@ -4,7 +4,11 @@ import { createRequire } from "node:module"
 import path from "node:path"
 
 const require = createRequire(import.meta.url)
-const TSC = require.resolve("typescript/bin/tsc")
+// TypeScript 7's exports map leaves out bin/, so resolve it from the package root.
+const TSC = path.join(
+  path.dirname(require.resolve("typescript/package.json")),
+  "bin/tsc"
+)
 const ABANDONED_AFTER_MS = 60 * 60 * 1000
 
 function tsc(cwd: string, args: string[]) {

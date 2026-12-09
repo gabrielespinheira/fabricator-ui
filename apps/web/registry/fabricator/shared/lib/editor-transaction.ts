@@ -175,9 +175,15 @@ function requireBlockIndex(document: EditorDocument, id: string) {
   return index
 }
 
+function requireBlockAt(blocks: readonly EditorBlock[], index: number) {
+  const block = blocks[index]
+  if (!block) throw new EditorOperationError(`No block at ${index}.`)
+  return block
+}
+
 function requireTextBlock(document: EditorDocument, id: string) {
   const index = requireBlockIndex(document, id)
-  const block = document.blocks[index]
+  const block = requireBlockAt(document.blocks, index)
   if (isVoidBlock(block)) {
     throw new EditorOperationError(`Block "${id}" is void and holds no text.`)
   }
@@ -237,7 +243,7 @@ function getMarkedRanges(
   const { fromIndex, toIndex } = getRangeIndices(document, from, to)
   const ranges: { index: number; start: number; end: number }[] = []
   for (let index = fromIndex; index <= toIndex; index += 1) {
-    const block = document.blocks[index]
+    const block = requireBlockAt(document.blocks, index)
     if (isVoidBlock(block)) continue
     const start = index === fromIndex ? clampOffset(block, from.offset) : 0
     const end =
@@ -264,8 +270,8 @@ function applyReplaceRange(
     operation.from,
     operation.to
   )
-  const first = document.blocks[fromIndex]
-  const last = document.blocks[toIndex]
+  const first = requireBlockAt(document.blocks, fromIndex)
+  const last = requireBlockAt(document.blocks, toIndex)
   if (isVoidBlock(first) || isVoidBlock(last)) {
     throw new EditorOperationError(
       "A text range can't start or end in a void block."
@@ -297,7 +303,7 @@ function applySetMarks(
     operation.from,
     operation.to
   )) {
-    const block = blocks[index]
+    const block = requireBlockAt(blocks, index)
     const content = normalizeRuns([
       ...sliceRuns(block.content, 0, start),
       ...sliceRuns(block.content, start, end).map((run) =>
@@ -355,7 +361,7 @@ function applySetBlock(
   operation: Extract<EditorOperation, { kind: "setBlock" }>
 ) {
   const index = requireBlockIndex(document, operation.id)
-  const block = document.blocks[index]
+  const block = requireBlockAt(document.blocks, index)
   const { type, attrs, indent } = operation.changes
   const next: EditorBlock = {
     ...block,
@@ -446,7 +452,7 @@ function invertReplaceRange(
       insertBlocks(fromIndex, document.blocks.slice(fromIndex, toIndex + 1)),
     ]
   }
-  const block = document.blocks[fromIndex]
+  const block = requireBlockAt(document.blocks, fromIndex)
   const from = clampOffset(block, operation.from.offset)
   const to = clampOffset(block, operation.to.offset)
   const inserted = getRunsText(operation.content).length
@@ -465,7 +471,7 @@ function invertSetMarks(
 ): EditorOperation[] {
   return getMarkedRanges(document, operation.from, operation.to).map(
     ({ index, start, end }) => {
-      const block = document.blocks[index]
+      const block = requireBlockAt(document.blocks, index)
       return replaceRange(
         { blockId: block.id, offset: start },
         { blockId: block.id, offset: end },
@@ -498,7 +504,10 @@ function invertSetBlock(
   document: EditorDocument,
   operation: Extract<EditorOperation, { kind: "setBlock" }>
 ): EditorOperation[] {
-  const block = document.blocks[requireBlockIndex(document, operation.id)]
+  const block = requireBlockAt(
+    document.blocks,
+    requireBlockIndex(document, operation.id)
+  )
   const { changes } = operation
   return [
     setBlock(block.id, {
@@ -621,7 +630,7 @@ function isSpaceInsertion(transaction: EditorTransaction) {
   if (transaction.operations.length !== 1) return false
   const [operation] = transaction.operations
   return (
-    operation.kind === "replaceRange" &&
+    operation?.kind === "replaceRange" &&
     isSamePosition(operation.from, operation.to) &&
     /^[^\S\n]+$/u.test(getRunsText(operation.content))
   )

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context Window · Chat expansion wireframes</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .cw { width: 340px; padding: 12px; gap: 12px; display: grid; }
+  .big { font-size: 28px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .segbar { height: 8px; }
+  .legend { display: grid; gap: 0; margin: 0 -8px; }
+  .legend .row { min-height: 30px; }
+  .legend .v { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+  .legend .sub { padding-left: 24px; }
+  .legend .sub .v { font-size: 12px; }
+  .meter { position: relative; width: 16px; height: 16px; }
+  .ring { width: 16px; height: 16px; }
+  .composer-wrap { width: 100%; max-width: 560px; display: grid; gap: 8px; justify-items: end; }
+  .warn { color: var(--warning); }
+  .seg-free { background: var(--tint); }
+</style>
+</head>
+<body data-page="context-window">
+<main class="wf-page">
+  <header class="wf-head">
+    <span class="caption">Chat · 9 of 17</span>
+    <h1>Context Window</h1>
+    <p class="lead">What the model is holding right now, by kind, and what's left. Opens from the composer's context meter; Compact and Clear free space.</p>
+    <div class="wf-meta">
+      <span class="wf-tag new">New component · <code>context-window</code></span>
+      <span class="wf-tag upgrade">Upgrade · <code>ChatInputContextMeter</code> opens it</span>
+      <span class="wf-tag">Reuses SegmentedMeter, Popover, Collapsible, Button</span>
+      <a class="caption" href="https://www.aisdkagents.com/ai-components/context-window">Reference: AI SDK Agents Context window</a>
+    </div>
+  </header>
+
+  <section class="wf-hero">
+    <div class="wf-stage plain" style="justify-items:center">
+      <div class="wf-label" style="justify-self:start"><b>Anatomy</b> mid-session, opened from the meter</div>
+      <div class="pop cw pinned">
+        <span class="pin">1</span>
+        <div class="hstack"><span class="strong">Context window</span><span class="end caption mono">claude-opus-5-5</span></div>
+        <div class="hstack pinned" style="align-items:baseline"><span class="pin">2</span><span class="big">112.4K</span><span class="muted tabular">/ 200K</span><span class="end muted tabular">56%</span></div>
+        <div class="segbar pinned" role="img" aria-label="112.4K of 200K tokens used"><span class="pin">3</span>
+          <span style="flex:3.1; background:var(--series-1)"></span><span style="flex:9.6; background:var(--series-2)"></span><span style="flex:31.5; background:var(--series-3)"></span><span style="flex:65.5; background:var(--series-4)"></span><span style="flex:2.7; background:var(--series-5)"></span><span class="seg-free" style="flex:87.6"></span>
+        </div>
+        <div class="legend pinned"><span class="pin">4</span>
+          <div class="row"><span class="legend-swatch" style="background:var(--series-1)"></span>System prompt<span class="v">3.1K</span></div>
+          <div class="row"><span class="legend-swatch" style="background:var(--series-2)"></span>Tools<span class="v">9.6K</span></div>
+          <div class="open" data-disclosure>
+            <div class="row" data-toggle aria-expanded="true"><span class="legend-swatch" style="background:var(--series-3)"></span>Files <i class="ic ic-sm chev muted" data-i="chevron-down"></i><span class="v">31.5K</span></div>
+            <div class="disclosure-body">
+              <div class="row sub"><i class="ic ic-sm" data-i="f-file-typescript"></i><span class="mono">agent.ts</span><span class="v">6.2K</span><button class="btn ghost icon sm muted" aria-label="Remove agent.ts" style="margin-right:-6px"><i class="ic ic-sm" data-i="x"></i></button></div>
+              <div class="row sub"><i class="ic ic-sm" data-i="f-file-json"></i><span class="mono">trace.jsonl</span><span class="v">25.3K</span><button class="btn ghost icon sm muted" aria-label="Remove trace.jsonl" style="margin-right:-6px"><i class="ic ic-sm" data-i="x"></i></button></div>
+            </div>
+          </div>
+          <div class="row"><span class="legend-swatch" style="background:var(--series-4)"></span>Conversation<span class="v">~65.5K</span></div>
+          <div class="row"><span class="legend-swatch" style="background:var(--series-5)"></span>Memory<span class="v">2.7K</span></div>
+        </div>
+        <div class="hstack pinned"><span class="pin">5</span><span class="caption tabular">87.6K left</span><button class="btn ghost sm end">Clear</button><button class="btn outline sm">Compact</button></div>
+      </div>
+      <div class="composer-wrap">
+        <div class="composer" style="width:100%"><button class="btn ghost icon pill muted"><i class="ic" data-i="plus"></i></button><span class="field">Message</span>
+          <button class="btn ghost icon sm pill pinned" aria-label="Context 56% used"><span class="pin">6</span><svg class="ring" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.25" fill="none" stroke="var(--tint)" stroke-width="2"/><circle cx="8" cy="8" r="5.25" fill="none" stroke="var(--foreground)" stroke-width="2" stroke-dasharray="18.5 33" transform="rotate(-90 8 8)" stroke-linecap="round"/></svg></button>
+          <span class="send"><i class="ic" data-i="arrow-up"></i></span></div>
+      </div>
+    </div>
+    <aside class="wf-parts">
+      <h3>Parts</h3>
+      <ol>
+        <li><code>ContextWindow</code>: a panel, used in a Popover from the meter or inline in a settings sheet. Props: <code>model</code>, <code>limit</code>, <code>categories</code>.</li>
+        <li>The used total as a Metric value; the percent beside it in grey. Warning colour from 80%, destructive from 95%, same thresholds as the meter's <code>data-level</code>.</li>
+        <li>SegmentedMeter with series colours, free space as the track. Chosen over the reference's cell grid: one bar reads at once and already exists on web and native.</li>
+        <li>The legend is the list. A category with <code>items</code> opens to its files; each can be removed (<code>onRemoveItem</code>).</li>
+        <li>Clear (quiet) and Compact (the region's one action; filled once over 80%).</li>
+        <li>The existing ring meter becomes the trigger: no change to its look.</li>
+      </ol>
+      <h3>Rules</h3>
+      <ul>
+        <li>Counts are estimates until the provider returns usage; estimates carry a <code>~</code>.</li>
+        <li>Compact is a request: the panel shows progress until <code>categories</code> update.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="wf-section">
+    <h2>States</h2>
+    <div class="wf-grid">
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>Fresh</b></div>
+        <div class="pop cw">
+          <div class="hstack" style="align-items:baseline"><span class="big">12.7K</span><span class="muted tabular">/ 200K</span><span class="end muted tabular">6%</span></div>
+          <div class="segbar"><span style="flex:3.1; background:var(--series-1)"></span><span style="flex:9.6; background:var(--series-2)"></span><span class="seg-free" style="flex:187"></span></div>
+          <div class="hstack"><span class="caption tabular">187.3K left</span><button class="btn ghost sm end" disabled>Clear</button><button class="btn outline sm" disabled>Compact</button></div>
+        </div>
+      </div>
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>Nearly full</b> 97%, Compact becomes primary</div>
+        <div class="pop cw">
+          <div class="hstack" style="align-items:baseline"><span class="big">193.4K</span><span class="muted tabular">/ 200K</span><span class="end tabular c-destructive">97%</span></div>
+          <div class="segbar"><span style="flex:3.1; background:var(--series-1)"></span><span style="flex:9.6; background:var(--series-2)"></span><span style="flex:48.5; background:var(--series-3)"></span><span style="flex:129.5; background:var(--series-4)"></span><span style="flex:2.7; background:var(--series-5)"></span><span class="seg-free" style="flex:6.6"></span></div>
+          <p class="caption">Older turns will be summarised automatically at 100%.</p>
+          <div class="hstack"><span class="caption tabular">6.6K left</span><button class="btn ghost sm end">Clear</button><button class="btn primary sm">Compact</button></div>
+        </div>
+      </div>
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>Compacting</b></div>
+        <div class="pop cw">
+          <div class="hstack" style="align-items:baseline"><span class="big">193.4K</span><span class="muted tabular">/ 200K</span></div>
+          <div class="segbar" style="opacity:.6"><span style="flex:3.1; background:var(--series-1)"></span><span style="flex:9.6; background:var(--series-2)"></span><span style="flex:48.5; background:var(--series-3)"></span><span style="flex:129.5; background:var(--series-4)"></span><span class="seg-free" style="flex:9"></span></div>
+          <div class="hstack"><i class="ic ic-sm spin muted" data-i="loader"></i><span class="shimmer">Summarising 41 turns</span><button class="btn ghost sm end">Cancel</button></div>
+        </div>
+      </div>
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>Unknown limit</b> no <code>limit</code> given</div>
+        <div class="pop cw">
+          <div class="hstack" style="align-items:baseline"><span class="big">~48K</span><span class="muted">tokens in context</span></div>
+          <p class="caption">This model doesn't report its window size.</p>
+        </div>
+      </div>
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>Meter levels</b> in the composer</div>
+        <div class="hstack gap-16">
+          <span class="vstack gap-4" style="align-items:center"><svg class="ring" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.25" fill="none" stroke="var(--tint)" stroke-width="2"/><circle cx="8" cy="8" r="5.25" fill="none" stroke="var(--foreground)" stroke-width="2" stroke-dasharray="3 33" transform="rotate(-90 8 8)"/></svg><span class="caption">6%</span></span>
+          <span class="vstack gap-4" style="align-items:center"><svg class="ring" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.25" fill="none" stroke="var(--tint)" stroke-width="2"/><circle cx="8" cy="8" r="5.25" fill="none" stroke="var(--warning)" stroke-width="2" stroke-dasharray="28 33" transform="rotate(-90 8 8)"/></svg><span class="caption">85%</span></span>
+          <span class="vstack gap-4" style="align-items:center"><svg class="ring" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.25" fill="none" stroke="var(--tint)" stroke-width="2"/><circle cx="8" cy="8" r="5.25" fill="none" stroke="var(--destructive)" stroke-width="2" stroke-dasharray="32 33" transform="rotate(-90 8 8)"/></svg><span class="caption">97%</span></span>
+        </div>
+      </div>
+      <div class="wf-stage plain center">
+        <div class="wf-label"><b>Loading</b> first usage not back yet</div>
+        <div class="pop cw">
+          <span class="skeleton" style="height:28px;width:120px"></span>
+          <span class="skeleton" style="height:8px;border-radius:999px"></span>
+          <span class="skeleton" style="height:10px;width:60%"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/icons.js"></script>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

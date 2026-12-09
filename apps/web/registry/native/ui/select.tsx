@@ -30,6 +30,7 @@ import {
 import {
   useChevronIcon,
   useIconStroke,
+  useMarkIcon,
 } from "@/registry/native/lib/icon-stroke"
 import { useSurfaceAnimation } from "@/registry/native/lib/motion"
 import {
@@ -189,8 +190,15 @@ function SelectValue({
   const isEmpty = isSelectValueEmpty(value)
   const labelOf = (entry: unknown) =>
     getSelectLabel(items, entry) ?? labels.get(entry) ?? String(entry)
+  // Only text joins into one label; an element would read [object Object].
+  const textOf = (entry: unknown) => {
+    const label = labelOf(entry)
+    return typeof label === "string" || typeof label === "number"
+      ? String(label)
+      : (labels.get(entry) ?? String(entry))
+  }
   const label = Array.isArray(value)
-    ? value.map(labelOf).join(", ")
+    ? value.map(textOf).join(", ")
     : labelOf(value)
   const content =
     typeof children === "function"
@@ -475,6 +483,7 @@ function SelectItem({
   onPress?: (event?: GestureResponderEvent) => void
   children?: React.ReactNode
 }) {
+  const indicatorIcon = useMarkIcon()
   const { choose, multiple, registerLabel, value: current } = useSelect()
   const isSelected = isValueSelected(current, value, multiple)
   const text = label ?? getTextContent(children)
@@ -530,7 +539,7 @@ function SelectItem({
             className="cn-select-item-indicator cn-select-item-indicator-icon absolute items-center justify-center"
           >
             <TextStyle className="cn-select-item-indicator-text">
-              <CheckIcon />
+              <CheckIcon {...indicatorIcon} />
             </TextStyle>
           </View>
         ) : null}

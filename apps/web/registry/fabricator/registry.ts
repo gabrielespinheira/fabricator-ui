@@ -108,7 +108,7 @@ export const fabricatorItems = [
     title: "Fluid Hover",
     description:
       "One highlight that glides to the item nearest the pointer, and a selection background that slides between selected items. Both stretch toward their target on springs.",
-    dependencies: ["@radix-ui/react-compose-refs@1.1.5"],
+    dependencies: ["@radix-ui/react-compose-refs@^1.1.6"],
     registryDependencies: ["spring-model"],
     files: [{ path: "lib/fluid-hover.tsx", type: "registry:lib" }],
   },
@@ -152,7 +152,7 @@ export const fabricatorItems = [
     description:
       "A desktop file explorer with folder guides, file-type icons, keyboard navigation, single and range selection, and open and delete callbacks.",
     dependencies: ["@fabricator-ui/icons"],
-    registryDependencies: ["fluid-hover"],
+    registryDependencies: ["fluid-hover", "pointer-focus", "keyboard"],
     files: [
       { path: "ui/file-tree.tsx", type: "registry:ui" },
       { path: "lib/file-tree-model.ts", type: "registry:lib" },
@@ -196,11 +196,13 @@ export const fabricatorItems = [
       "The message box of a chat: a pill that stacks once the draft wraps, or a large card, attachments with drop and paste, voice chat with a glow and a level-following mic, a context meter, and one send slot that starts voice, sends, queues and stops.",
     // voice-glow (MIT, no runtime dependencies, React 18+) draws the voice
     // chat glow; pinned like Relay, which uses the same version.
-    dependencies: ["voice-glow@0.5.0"],
-    registryDependencies: ["button", "spinner", "density"],
+    dependencies: ["voice-glow@^0.5.0"],
+    registryDependencies: ["button", "spinner", "density", "keyboard"],
     files: [
       { path: "ui/chat-input.tsx", type: "registry:ui" },
       { path: "lib/chat-input-model.ts", type: "registry:lib" },
+      { path: "lib/chat-input-commands-model.ts", type: "registry:lib" },
+      { path: "lib/chat-input-mentions-model.ts", type: "registry:lib" },
     ],
     meta: {
       fabricator: true,
@@ -212,12 +214,228 @@ export const fabricatorItems = [
     },
   },
   {
+    name: "agent-status",
+    type: "registry:lib",
+    title: "Agent Status",
+    description:
+      "What every agent part reports with: one status vocabulary with its marks, a shared clock for live durations, and the header that folds a body away once the work finishes.",
+    registryDependencies: ["spinner"],
+    files: [
+      { path: "lib/agent-status-model.ts", type: "registry:lib" },
+      { path: "ui/agent-status.tsx", type: "registry:ui" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
+    name: "tool-call",
+    type: "registry:ui",
+    title: "Tool Call",
+    description:
+      "A tool an agent ran, as a line in the reply: a title that shimmers while it runs, the tool's name, its status and a live duration, then the output streaming in a well that folds away on success. Failures stay open with the tail and Retry; consecutive calls group under one line.",
+    registryDependencies: ["agent-status", "button", "syntax-highlight"],
+    files: [
+      { path: "ui/tool-call.tsx", type: "registry:ui" },
+      { path: "lib/tool-call-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/tool-call",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/tool-call#examples",
+      },
+    },
+  },
+  {
+    name: "context-window",
+    type: "registry:ui",
+    title: "Context Window",
+    description:
+      "What fills a model's context window and how much is left: the used total in the composer meter's level colours, one bar with a part per category, and the categories as its legend, files under them removable. Clear and Compact end the panel. For a Popover from Chat Input's meter or a settings sheet.",
+    registryDependencies: ["button", "skeleton", "spinner"],
+    files: [
+      { path: "ui/context-window.tsx", type: "registry:ui" },
+      { path: "lib/context-window-model.ts", type: "registry:lib" },
+      { path: "lib/chat-input-model.ts", type: "registry:lib" },
+      { path: "lib/segmented-meter-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/context-window",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/context-window#examples",
+      },
+    },
+  },
+  {
+    name: "citation",
+    type: "registry:ui",
+    title: "Citation",
+    description:
+      'Where a reply\'s claims come from: small numbered marks in the line that preview their source on hover or focus and light its row in the list when pressed. Three or more marks in a row fold into "2 +2". Under the reply, a favicon stack and "4 sources" open the numbered list. Markdown turns [^1], [1] and 【1】 into marks.',
+    dependencies: ["@fabricator-ui/icons", "class-variance-authority"],
+    registryDependencies: ["button", "hover-card", "skeleton"],
+    files: [
+      { path: "ui/citation.tsx", type: "registry:ui" },
+      { path: "ui/citation-hover-card.tsx", type: "registry:ui" },
+      { path: "lib/citation-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/citation",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/citation#examples",
+      },
+    },
+  },
+  {
+    name: "message-actions",
+    type: "registry:ui",
+    title: "Message Actions",
+    description:
+      'What a person does with a finished reply, in a row of quiet icon buttons under it: Copy swaps to a check, Retry asks again, thumbs up and down rate it and a bad rating asks why in place, and "2 / 2" steps through the replies retries made. A stopped reply says so with Continue.',
+    registryDependencies: ["button", "tooltip"],
+    files: [
+      { path: "ui/message-actions.tsx", type: "registry:ui" },
+      { path: "ui/message-actions-button.tsx", type: "registry:ui" },
+      { path: "lib/message-actions-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/message-actions",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/message-actions#examples",
+      },
+    },
+  },
+  {
+    name: "file-diff",
+    type: "registry:ui",
+    title: "File Diff",
+    description:
+      'An edit an agent made to one file: the path with its counts and a five-square share, then unified rows that stream in with both line numbers, soft green and red, coloured in the file\'s language, and fold away once the edit lands. Long unchanged runs fold; split view on wide containers; too large, binary, renamed and failed edits keep to one row. Edits group under "Edited 3 files".',
+    dependencies: ["@fabricator-ui/icons"],
+    registryDependencies: [
+      "agent-status",
+      "badge",
+      "button",
+      "spring-model",
+      "syntax-highlight",
+    ],
+    files: [
+      { path: "ui/file-diff.tsx", type: "registry:ui" },
+      { path: "lib/file-diff-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/file-diff",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/file-diff#examples",
+      },
+    },
+  },
+  {
+    name: "image-generation",
+    type: "registry:ui",
+    title: "Image Generation",
+    description:
+      "An image being made, its box held at the image's aspect ratio from the first frame: a dot field while it waits and works, a partial image that sharpens, then the image with Download and Full screen on hover. A failed one says why with Try again. ImageGenerationGrid lays one to four results out as one object, with arrow keys, one opened large with thumbs, Use in chat and Regenerate.",
+    registryDependencies: ["agent-status", "button", "dialog"],
+    files: [
+      { path: "ui/image-generation.tsx", type: "registry:ui" },
+      { path: "ui/image-generation-viewer.tsx", type: "registry:ui" },
+      { path: "lib/image-generation-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/image-generation",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/image-generation#examples",
+      },
+    },
+  },
+  {
+    name: "test-results",
+    type: "registry:ui",
+    title: "Test Results",
+    description:
+      "A test run an agent started: passed, failed and skipped counts with a word beside each dot, a bar in status colours, a filter that opens on failures, and suites that open failures first with each message, stack and Open at line. A crashed run offers Run again; a run that passes folds to one line. Reads JUnit XML and Vitest JSON.",
+    registryDependencies: ["agent-status", "button", "syntax-highlight"],
+    files: [
+      { path: "ui/test-results.tsx", type: "registry:ui" },
+      { path: "lib/test-results-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/test-results",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/test-results#examples",
+      },
+    },
+  },
+  {
+    name: "tool-approval",
+    type: "registry:ui",
+    title: "Tool Approval",
+    description:
+      "An agent asks before it runs a tool: a lifted card with the tool, what it will do and its details, then Allow once, Always allow with a scope, and Deny. Risky tools hold to allow. Once answered it folds into one line; in the composer's place it answers to ↵, ⌘↵ and Esc.",
+    registryDependencies: [
+      "agent-status",
+      "badge",
+      "button",
+      "dropdown-menu",
+      "hold-button",
+      "kbd",
+      "spinner",
+      "syntax-highlight",
+    ],
+    files: [
+      { path: "ui/tool-approval.tsx", type: "registry:ui" },
+      { path: "ui/tool-approval-menu.tsx", type: "registry:ui" },
+      { path: "lib/tool-approval-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/tool-approval",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/tool-approval#examples",
+      },
+    },
+  },
+  {
+    name: "todo-list",
+    type: "registry:ui",
+    title: "Todo List",
+    description:
+      "An agent's plan for the run on a lifted card: each task's mark moves from a ring to a spinner to a check, the current one shimmers by its active form, and \"2 of 5\" with a thin bar shows how far along it is. It keeps the current task in view and folds to one line once the plan is done.",
+    registryDependencies: ["agent-status", "skeleton"],
+    files: [
+      { path: "ui/todo-list.tsx", type: "registry:ui" },
+      { path: "lib/todo-list-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/todo-list",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/todo-list#examples",
+      },
+    },
+  },
+  {
     name: "video-player",
     type: "registry:ui",
     title: "Video Player",
     description:
       "A video with its own controls over the picture: a seek bar with chapters and a time preview, skip, volume, captions, speed, picture in picture, full screen and the common keyboard shortcuts. A compact variant keeps play, the seek bar, the time, mute and full screen.",
-    registryDependencies: ["spinner"],
+    registryDependencies: ["spinner", "pointer-focus"],
     files: [
       { path: "ui/video-player.tsx", type: "registry:ui" },
       { path: "lib/video-player-model.ts", type: "registry:lib" },
@@ -237,7 +455,7 @@ export const fabricatorItems = [
     title: "Audio Player",
     description:
       "An audio file on a card: the artwork, title and artist, a seek bar drawn as the file's waveform, the time played and left, skip back and forward, speed and volume. A cover variant shows a large artwork that breathes with the music, and a compact variant fits play, the waveform, the time and the speed on one row.",
-    registryDependencies: ["spinner"],
+    registryDependencies: ["spinner", "pointer-focus"],
     files: [
       { path: "ui/audio-player.tsx", type: "registry:ui" },
       { path: "lib/audio-player-model.ts", type: "registry:lib" },
@@ -318,6 +536,7 @@ export const fabricatorItems = [
     title: "Device",
     description:
       "A device around anything you want to show: a screenshot, a video, an iframe or live components. Safari, Chrome and Windows 11 windows, and an iPhone, iPad and Android phone drawn in their real proportions, with status bars, cameras and buttons.",
+    registryDependencies: ["pointer-focus"],
     files: [
       { path: "ui/device.tsx", type: "registry:ui" },
       { path: "lib/device-model.ts", type: "registry:lib" },
@@ -609,6 +828,7 @@ export const fabricatorItems = [
       "input-group",
       "popover",
       "time-input",
+      "keyboard",
     ],
     files: [
       { path: "ui/date-picker.tsx", type: "registry:ui" },
@@ -647,6 +867,27 @@ export const fabricatorItems = [
     },
   },
   {
+    name: "toolbar",
+    type: "registry:ui",
+    title: "Toolbar",
+    description:
+      "A row or column of commands, icon-only or with labels, in groups split by hairlines: raised, ghost or inverted, with toggle groups, links and a field. One Tab stop and arrow keys between items.",
+    registryDependencies: ["fluid-hover"],
+    files: [
+      { path: "ui/toolbar.tsx", type: "registry:ui" },
+      { path: "lib/toolbar-model.ts", type: "registry:lib" },
+    ],
+    categories: ["forms"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/toolbar",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/toolbar#examples",
+      },
+    },
+  },
+  {
     name: "data-table",
     type: "registry:ui",
     title: "Data Table",
@@ -655,8 +896,8 @@ export const fabricatorItems = [
     // @internationalized/date is for the React Aria date filter's
     // RangeCalendar, as with Date Picker.
     dependencies: [
-      "@tanstack/react-table@9.3.1",
-      "@tanstack/react-virtual@3.14.28",
+      "@tanstack/react-table@^9.3.1",
+      "@tanstack/react-virtual@^3.14.32",
       "@internationalized/date",
     ],
     registryDependencies: [
@@ -678,6 +919,7 @@ export const fabricatorItems = [
       "sortable",
       "switch",
       "toggle-group",
+      "keyboard",
     ],
     files: [
       { path: "ui/data-table.tsx", type: "registry:ui" },
@@ -743,6 +985,7 @@ export const fabricatorItems = [
       "textarea",
       "time-input",
       "tooltip",
+      "keyboard",
     ],
     files: [
       { path: "ui/properties.tsx", type: "registry:ui" },
@@ -770,6 +1013,7 @@ export const fabricatorItems = [
       "dialog",
       "dropdown-menu",
       "skeleton",
+      "keyboard",
     ],
     files: [
       { path: "ui/record-view.tsx", type: "registry:ui" },
@@ -784,7 +1028,7 @@ export const fabricatorItems = [
     title: "Kanban",
     description:
       "A board of columns and cards: drag and drop, keyboard moves, swimlanes, typed properties, filters, grouping, selection, quick create, limits and cursor pagination.",
-    dependencies: ["@tanstack/react-virtual@3.14.28"],
+    dependencies: ["@tanstack/react-virtual@^3.14.32"],
     registryDependencies: [
       "palette-model",
       "record-properties-model",
@@ -796,6 +1040,7 @@ export const fabricatorItems = [
       "input-group",
       "skeleton",
       "textarea",
+      "keyboard",
     ],
     files: [
       { path: "ui/kanban.tsx", type: "registry:ui" },
@@ -822,12 +1067,12 @@ export const fabricatorItems = [
     // is for the React Aria date and time fields in the event form, and
     // @tanstack/react-virtual draws the agenda's days in view.
     dependencies: [
-      "@fullcalendar/react@7.1.5",
-      "temporal-polyfill@1.0.8",
-      "@date-fns/tz@1.5.0",
+      "@fullcalendar/react@^7.1.5",
+      "temporal-polyfill@^1.0.9",
+      "@date-fns/tz@^1.5.0",
       "date-fns",
       "@internationalized/date",
-      "@tanstack/react-virtual@3.14.28",
+      "@tanstack/react-virtual@^3.14.32",
     ],
     registryDependencies: [
       "palette-model",
@@ -884,7 +1129,7 @@ export const fabricatorItems = [
     // React Flow 13 draws the web canvas. Its structural stylesheet goes in
     // Tailwind's base layer, under the utilities, so the style map's classes
     // and the --xy-* variables it sets win without a layer order to set up.
-    dependencies: ["@xyflow/react@13.0.3"],
+    dependencies: ["@xyflow/react@^13.0.3"],
     registryDependencies: [
       "palette-model",
       "properties",
@@ -936,7 +1181,7 @@ export const fabricatorItems = [
     title: "Canvas Layout",
     description:
       "Automatic layered layout for the Canvas on dagre: flows, trees and org charts arranged down or across, through the Canvas's layout port.",
-    dependencies: ["@dagrejs/dagre@3.1.4"],
+    dependencies: ["@dagrejs/dagre@^3.1.4"],
     registryDependencies: ["canvas"],
     files: [{ path: "lib/canvas-layout-dagre.ts", type: "registry:lib" }],
     categories: ["diagram"],
@@ -950,8 +1195,8 @@ export const fabricatorItems = [
       "What every chart is drawn with: series colours from the chart palette, number formatting, value scales, the tooltip, the legend, axes, the keyboard inspector and the hidden data table. The same model lays charts out on React Native.",
     // d3-scale (ISC, no DOM) rounds value domains to clean ticks; tree-shaken
     // to the linear scale. Pinned: the model relies on its tick rules.
-    dependencies: ["d3-scale@4.0.3"],
-    devDependencies: ["@types/d3-scale@4.0.9"],
+    dependencies: ["d3-scale@^4.0.3"],
+    devDependencies: ["@types/d3-scale@^4.0.9"],
     files: [
       { path: "ui/chart-kit.tsx", type: "registry:ui" },
       { path: "lib/chart-model.ts", type: "registry:lib" },
@@ -967,8 +1212,8 @@ export const fabricatorItems = [
     description:
       "Change over time as filled areas: one or several series, stacked or stretched to 100%, smooth, straight or stepped, with a gliding crosshair and tooltip, a legend that hides and spotlights series, a draw-in and morphing data.",
     // d3-shape (ISC, no DOM) draws the curves and areas.
-    dependencies: ["d3-shape@3.2.1"],
-    devDependencies: ["@types/d3-shape@3.2.0"],
+    dependencies: ["d3-shape@^3.2.1"],
+    devDependencies: ["@types/d3-shape@^3.2.0"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/area-chart.tsx", type: "registry:ui" },
@@ -991,8 +1236,8 @@ export const fabricatorItems = [
     title: "Line Chart",
     description:
       "Change over time as lines for comparing series, with dashed series for targets and forecasts, a gliding crosshair and tooltip, a legend that hides and spotlights series, a draw-in and morphing data.",
-    dependencies: ["d3-shape@3.2.1"],
-    devDependencies: ["@types/d3-shape@3.2.0"],
+    dependencies: ["d3-shape@^3.2.1"],
+    devDependencies: ["@types/d3-shape@^3.2.0"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/line-chart.tsx", type: "registry:ui" },
@@ -1038,8 +1283,8 @@ export const fabricatorItems = [
     description:
       "Parts of one whole: slices clockwise from 12 o'clock as one unbroken disc, the smallest past seven folded into Other, shares printed inside on request, a slice that lifts under the pointer with a tooltip, a legend, a sweep-in and slices that turn with the data.",
     // d3-shape (ISC, no DOM) lays out the pie and draws its arcs.
-    dependencies: ["d3-shape@3.2.1"],
-    devDependencies: ["@types/d3-shape@3.2.0"],
+    dependencies: ["d3-shape@^3.2.1"],
+    devDependencies: ["@types/d3-shape@^3.2.0"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/pie-chart.tsx", type: "registry:ui" },
@@ -1062,8 +1307,8 @@ export const fabricatorItems = [
     title: "Donut Chart",
     description:
       "Parts of one whole as a ring with the total in the centre, which swaps to the slice under the pointer, and a value list with share bars beside or under it, a sweep-in and slices that turn with the data.",
-    dependencies: ["d3-shape@3.2.1"],
-    devDependencies: ["@types/d3-shape@3.2.0"],
+    dependencies: ["d3-shape@^3.2.1"],
+    devDependencies: ["@types/d3-shape@^3.2.0"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/donut-chart.tsx", type: "registry:ui" },
@@ -1131,8 +1376,8 @@ export const fabricatorItems = [
     description:
       "Rank over time, who overtook whom: a line per series through its rank at every index, ranks as given or scores ranked per index, rings holding each rank, names at the line ends, a tooltip with each move, a legend with the latest standing, a sweep-in and points that move to their new places.",
     // d3-shape (ISC, no DOM) draws the bump curves.
-    dependencies: ["d3-shape@3.2.1"],
-    devDependencies: ["@types/d3-shape@3.2.0"],
+    dependencies: ["d3-shape@^3.2.1"],
+    devDependencies: ["@types/d3-shape@^3.2.0"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/bump-chart.tsx", type: "registry:ui" },
@@ -1155,8 +1400,8 @@ export const fabricatorItems = [
     description:
       "Hierarchical parts of a whole: a cell per leaf sized by its value, washed in its top-level group's colour with its name and value inside when they fit, a deeper wash and tooltip under the pointer, a legend that hides and spotlights groups, cells that scale in and re-lay smoothly with the data.",
     // d3-hierarchy (ISC, no DOM) lays out the squarified treemap.
-    dependencies: ["d3-hierarchy@3.1.3"],
-    devDependencies: ["@types/d3-hierarchy@3.1.7"],
+    dependencies: ["d3-hierarchy@^3.1.3"],
+    devDependencies: ["@types/d3-hierarchy@^3.1.7"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/treemap.tsx", type: "registry:ui" },
@@ -1222,7 +1467,7 @@ export const fabricatorItems = [
       "A value per day over months, as a grid of weeks by weekdays in five levels of one hue: month and weekday labels, the range and a Less to More key, square cells sized to the width that scroll past their minimum, a lifted cell and tooltip that glide from day to day, a diagonal draw-in and levels that ease with the data.",
     // date-fns does the calendar maths and @date-fns/tz keeps it in UTC, so
     // a server and a browser put a value on the same day.
-    dependencies: ["date-fns", "@date-fns/tz@1.5.0"],
+    dependencies: ["date-fns", "@date-fns/tz@^1.5.0"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/heat-calendar.tsx", type: "registry:ui" },
@@ -1245,7 +1490,7 @@ export const fabricatorItems = [
     description:
       "Uptime as one tall pill per day or period, coloured by status with the status roles: the first and last day and the uptime share under it, a legend naming every status shown, a lifted pill and tooltip with the day's note, pills that rise in a wave and crossfade when a status changes.",
     // date-fns and @date-fns/tz read dates as UTC days, as Heat Calendar does.
-    dependencies: ["date-fns", "@date-fns/tz@1.5.0"],
+    dependencies: ["date-fns", "@date-fns/tz@^1.5.0"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/status-bar.tsx", type: "registry:ui" },
@@ -1268,8 +1513,8 @@ export const fabricatorItems = [
     description:
       "Progress of a few values against their target as concentric rings, round a full circle or a half gauge: a faint track and a round-capped arc per ring, the first ring's share in the centre, a tooltip, a legend, arcs that sweep in and turn with the data.",
     // d3-shape (ISC, no DOM) draws the round-capped arcs.
-    dependencies: ["d3-shape@3.2.1"],
-    devDependencies: ["@types/d3-shape@3.2.0"],
+    dependencies: ["d3-shape@^3.2.1"],
+    devDependencies: ["@types/d3-shape@^3.2.0"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/radial-chart.tsx", type: "registry:ui" },
@@ -1282,6 +1527,70 @@ export const fabricatorItems = [
         docs: "https://fabricator.sharphaw.com/docs/components/base/radial-chart",
         examples:
           "https://fabricator.sharphaw.com/docs/components/base/radial-chart#examples",
+      },
+    },
+  },
+  {
+    name: "instrument-dial",
+    type: "registry:ui",
+    title: "Instrument Dial",
+    description:
+      "Readings on hairline dials, as a mechanical gauge draws them: a ring of ticks over a 270° arc, a full circle or a half circle, lit up to the reading and fading toward the start, with a needle that swings in on a spring and an optional live drift. Each dial is a meter.",
+    registryDependencies: ["chart-kit", "spring-model"],
+    files: [
+      { path: "ui/instrument-dial.tsx", type: "registry:ui" },
+      { path: "lib/chart-dial-model.ts", type: "registry:lib" },
+    ],
+    categories: ["charts"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/instrument-dial",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/instrument-dial#examples",
+      },
+    },
+  },
+  {
+    name: "particle-chart",
+    type: "registry:ui",
+    title: "Particle Chart",
+    description:
+      "A bar chart of sand: each bar a glass of loosely packed grains with a mounded top. Grains pour in the first time the chart is on screen and fly between piles when the data changes, the values counting with them; a pointer sloshes the sand and a press bursts a pile's top.",
+    registryDependencies: ["chart-kit"],
+    files: [
+      { path: "ui/particle-chart.tsx", type: "registry:ui" },
+      { path: "lib/chart-particle-model.ts", type: "registry:lib" },
+    ],
+    categories: ["charts"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/particle-chart",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/particle-chart#examples",
+      },
+    },
+  },
+  {
+    name: "signal-map",
+    type: "registry:ui",
+    title: "Signal Map",
+    description:
+      "A dotted world map with signals arcing between places: land as a hex or square grid of dots in a Miller, Equal Earth or plate carrée projection, markers, signals with a fading trail that ring the dots where they land, autoplay while on screen, and a press that bursts signals from a point.",
+    registryDependencies: ["chart-kit"],
+    files: [
+      { path: "ui/signal-map.tsx", type: "registry:ui" },
+      { path: "lib/chart-signal-map-model.ts", type: "registry:lib" },
+      { path: "lib/signal-map-land.ts", type: "registry:lib" },
+    ],
+    categories: ["charts"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/base/signal-map",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/base/signal-map#examples",
       },
     },
   },
@@ -1313,7 +1622,12 @@ export const fabricatorItems = [
     title: "Time Input",
     description:
       "A text field that takes a typed time or one picked on a looping 3D wheel of hours, minutes and seconds, in 12- or 24-hour form, with a range and a form value.",
-    registryDependencies: ["input-group", "popover", "spring-model"],
+    registryDependencies: [
+      "input-group",
+      "popover",
+      "spring-model",
+      "keyboard",
+    ],
     files: [
       { path: "ui/time-input.tsx", type: "registry:ui" },
       { path: "ui/time-wheel.tsx", type: "registry:ui" },
@@ -1340,8 +1654,8 @@ export const fabricatorItems = [
     // plain ESM, synchronous, so it renders on the server and on React
     // Native alike. Core plus the bundled languages is ~37 kB gzipped.
     // Pinned: the model maps its token names.
-    dependencies: ["refractor@5.0.0"],
-    registryDependencies: ["button"],
+    dependencies: ["refractor@^5.0.0"],
+    registryDependencies: ["button", "pointer-focus"],
     files: [
       { path: "ui/syntax-highlight.tsx", type: "registry:ui" },
       { path: "lib/syntax-highlight-model.ts", type: "registry:lib" },
@@ -1367,6 +1681,8 @@ export const fabricatorItems = [
       { path: "lib/editor-model.ts", type: "registry:lib" },
       { path: "lib/markdown-parse.ts", type: "registry:lib" },
       { path: "lib/markdown-tree.ts", type: "registry:lib" },
+      { path: "lib/markdown-stream.ts", type: "registry:lib" },
+      { path: "lib/citation-model.ts", type: "registry:lib" },
     ],
     meta: {
       fabricator: true,
@@ -1383,7 +1699,12 @@ export const fabricatorItems = [
     title: "Rich Text Editor",
     description:
       "A rich text editor whose value is Markdown: a toolbar, a selection bar, a keyboard bar on phones, shortcuts and Markdown shortcuts, saving unedited blocks byte for byte. Its own engine, shared with React Native, no dependencies.",
-    registryDependencies: ["markdown", "syntax-highlight", "toggle"],
+    registryDependencies: [
+      "markdown",
+      "syntax-highlight",
+      "toggle",
+      "keyboard",
+    ],
     files: [
       { path: "ui/editor.tsx", type: "registry:ui" },
       { path: "hooks/use-editor-floating.ts", type: "registry:hook" },
@@ -1422,6 +1743,7 @@ export const fabricatorItems = [
       "slider",
       "tooltip",
       "fluid-hover",
+      "keyboard",
     ],
     files: [
       { path: "ui/color-picker.tsx", type: "registry:ui" },
@@ -1508,6 +1830,70 @@ export const fabricatorItems = [
     meta: { fabricator: true },
   },
   {
+    name: "pointer-focus",
+    type: "registry:lib",
+    title: "Pointer focus",
+    description:
+      "Marks focus that arrives without Tab or F6, so a focusable region draws its focus ring for keyboard navigation and stays clean under a pointer.",
+    files: [
+      { path: "lib/pointer-focus-model.ts", type: "registry:lib" },
+      { path: "hooks/use-pointer-focus.ts", type: "registry:hook" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
+    name: "scroll-region",
+    type: "registry:lib",
+    title: "Scroll region",
+    description:
+      "Makes a sideways scroller, such as a wide table, a named and focusable region while its content overflows, so it can be scrolled from the keyboard.",
+    registryDependencies: ["pointer-focus"],
+    files: [
+      { path: "lib/scroll-region-model.ts", type: "registry:lib" },
+      { path: "hooks/use-scroll-region.ts", type: "registry:hook" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
+    name: "keyboard",
+    type: "registry:lib",
+    title: "Keyboard",
+    description:
+      "Keys in text fields: tells an input method's Enter or Escape apart from the person's, so a field never commits half-composed Japanese, Chinese or Korean text.",
+    files: [{ path: "lib/keyboard-model.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
+    name: "field-control",
+    type: "registry:lib",
+    title: "Field control",
+    description:
+      "Ties a Field's label, description and error to the Input or Textarea inside it: ids, aria-describedby and aria-invalid, with the author's own props winning.",
+    files: [
+      { path: "lib/field-control-model.ts", type: "registry:lib" },
+      { path: "lib/field-control.tsx", type: "registry:lib" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
+    name: "carousel-model",
+    type: "registry:lib",
+    title: "Carousel model",
+    description:
+      "Carousel keys by orientation and text direction, slide positions and the status read after a scroll.",
+    files: [{ path: "lib/carousel-model.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
+    name: "scroll-reveal",
+    type: "registry:lib",
+    title: "Scroll reveal",
+    description:
+      "The offset that brings an item fully into a scrolling strip or list without moving the page, as Tabs and Tab Strip do for the selected tab.",
+    files: [{ path: "lib/scroll-reveal-model.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
     name: "submenu-aim",
     type: "registry:lib",
     title: "Submenu aim",
@@ -1553,9 +1939,9 @@ export const fabricatorItems = [
     // Pinned exactly: @dnd-kit/react is pre-1.0 and changes its API between
     // minors. This file is the only one that imports it.
     dependencies: [
-      "@dnd-kit/react@0.5.3",
-      "@dnd-kit/dom@0.5.3",
-      "@dnd-kit/abstract@0.5.3",
+      "@dnd-kit/react@^0.5.3",
+      "@dnd-kit/dom@^0.5.3",
+      "@dnd-kit/abstract@^0.5.3",
     ],
     files: [{ path: "lib/sortable.tsx", type: "registry:lib" }],
   },
@@ -1576,6 +1962,7 @@ export const fabricatorItems = [
       "sheet",
       "tabs",
       "tooltip",
+      "pointer-focus",
     ],
     files: [{ path: "ui/app-shell.tsx", type: "registry:ui" }],
     categories: ["layout"],
@@ -1604,6 +1991,8 @@ export const fabricatorItems = [
       "dropdown-menu",
       "spinner",
       "tooltip",
+      "keyboard",
+      "scroll-reveal",
     ],
     files: [{ path: "ui/tab-strip.tsx", type: "registry:ui" }],
     categories: ["navigation"],
@@ -1809,14 +2198,14 @@ export const fabricatorOverrides: Record<
   combobox: { registryDependencies: ["fluid-hover", "density"] },
   command: { registryDependencies: ["fluid-hover"] },
   "navigation-menu": { registryDependencies: ["fluid-hover", "density"] },
-  tabs: { registryDependencies: ["fluid-hover"] },
+  tabs: { registryDependencies: ["fluid-hover", "scroll-reveal"] },
   "toggle-group": { registryDependencies: ["fluid-hover"] },
   sidebar: {
     dependencies: ["@fabricator-ui/icons"],
     registryDependencies: ["fluid-hover", "kbd", "sidebar-model"],
   },
   accordion: { registryDependencies: ["fluid-hover", "accordion-shape"] },
-  table: { registryDependencies: ["fluid-hover"] },
+  table: { registryDependencies: ["fluid-hover", "scroll-region"] },
   questionnaire: { registryDependencies: ["fluid-hover"] },
   // InputSearch: the clear button and Escape.
   "input-group": { registryDependencies: ["input-search-model"] },
@@ -1824,6 +2213,11 @@ export const fabricatorOverrides: Record<
   "radio-group": { registryDependencies: ["radio-glide"] },
   toast: { registryDependencies: ["toast-stack", "fluid-hover"] },
   sonner: { dependencies: ["cn"], registryDependencies: ["toast-stack"] },
+  carousel: { registryDependencies: ["carousel-model"] },
+  // A Field's label, description and error reach its Input or Textarea.
+  field: { registryDependencies: ["field-control"] },
+  input: { registryDependencies: ["field-control"] },
+  textarea: { registryDependencies: ["field-control"] },
   // The month and year dropdowns are the library's Select.
   calendar: { registryDependencies: ["select"] },
 }

@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { useScrollRegion } from "@/registry/bases/base/hooks/use-scroll-region"
 import {
   FluidHoverHighlight,
   useFluidHover,
@@ -12,18 +13,22 @@ import {
 // Fabricator override of the upstream table: the container is a fluid hover
 // container (a table can't hold the overlay), so one square highlight glides
 // between body rows. The pointer lights a row only while it is over the
-// body; the header, footer and caption switch it off.
+// body; the header, footer and caption switch it off. While the table is
+// wider than the container, the container is a focusable region named by
+// the caption, so a keyboard can scroll it.
 const ROW = "tbody > tr"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   const fluid = useFluidHover<HTMLDivElement>({ items: ROW, gapClick: false })
-  const containerRef = useMergedRef(fluid.attach)
+  const region = useScrollRegion<HTMLDivElement>()
+  const containerRef = useMergedRef(fluid.attach, region.ref)
 
   return (
     <div
       ref={containerRef}
       data-slot="table-container"
       className="cn-table-container"
+      {...region.props}
       {...fluid.props}
       onPointerMove={(event) => {
         if ((event.target as Element).closest(ROW)) {
@@ -107,8 +112,11 @@ function TableCaption({
   className,
   ...props
 }: React.ComponentProps<"caption">) {
+  // The id names the table's scroll region while the table overflows.
+  const id = React.useId()
   return (
     <caption
+      id={id}
       data-slot="table-caption"
       className={cn("cn-table-caption", className)}
       {...props}

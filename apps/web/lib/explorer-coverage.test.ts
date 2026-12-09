@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { NATIVE_DEFERRED } from "@/examples/native/__index__"
-import ts from "typescript"
+import ts from "@typescript/typescript6"
 import { describe, expect, it } from "vitest"
 import { z } from "zod"
 

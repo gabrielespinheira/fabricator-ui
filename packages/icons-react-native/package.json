@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/icons-react-native",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Fabricator UI's rounded Outline, Fill and Duotone icons, brand marks and file icons for React Native and Expo.",
   "license": "MIT",
   "type": "module",
@@ -142,14 +142,14 @@
     "build": "bun run generate && bun ./scripts/build.ts",
     "typecheck": "bun run generate && tsc --noEmit",
     "test": "bun run generate && vitest run",
-    "format:write": "prettier --write \"{src,scripts}/**/*.ts\" \"!src/generated/**\" \"*.json\" \"README.md\" --cache",
-    "format:check": "prettier --check \"{src,scripts}/**/*.ts\" \"!src/generated/**\" \"*.json\" \"README.md\" --cache"
+    "format:write": "vp fmt \"{src,scripts}/**/*.ts\" \"!src/generated/**\" package.json tsconfig.json tsconfig.build.json tsconfig.cjs.json README.md",
+    "format:check": "vp fmt --check \"{src,scripts}/**/*.ts\" \"!src/generated/**\" package.json tsconfig.json tsconfig.build.json tsconfig.cjs.json README.md"
   },
   "peerDependencies": {
-    "react": "^19.0.0",
+    "react": ">=19.0.0",
     "react-native": "*",
-    "react-native-reanimated": "^4.7.1",
-    "react-native-svg": "^15.0.0"
+    "react-native-reanimated": ">=4.7.1",
+    "react-native-svg": ">=15.0.0"
   },
   "peerDependenciesMeta": {
     "react-native-reanimated": {
@@ -158,15 +158,15 @@
   },
   "devDependencies": {
     "@fabricator-ui/icons-core": "workspace:*",
-    "@types/node": "^20.19.0",
+    "@types/node": "^22.20.7",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-native": "0.88.1",
-    "react-native-reanimated": "4.7.1",
-    "react-native-svg": "15.16.1",
-    "typescript": "^6.0.3",
+    "react-native": "0.88.2",
+    "react-native-reanimated": "4.8.1",
+    "react-native-svg": "15.16.2",
+    "typescript": "^7.0.2",
     "vitest": "5.1.2"
   }
 }

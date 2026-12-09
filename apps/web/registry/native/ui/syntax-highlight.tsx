@@ -322,6 +322,11 @@ function renderToken(token: SyntaxToken, index: number) {
   )
 }
 
+/** A line's tokens in their colours, for parts that lay out their own rows. */
+function SyntaxHighlightTokens({ tokens }: { tokens: readonly SyntaxToken[] }) {
+  return <>{tokens.map(renderToken)}</>
+}
+
 // Uniwind's font-mono is Menlo, which Android doesn't have.
 const ANDROID_MONO =
   Platform.OS === "android" ? { fontFamily: "monospace" } : undefined
@@ -339,6 +344,12 @@ type SyntaxHighlightContentProps = React.ComponentProps<typeof ScrollView> & {
   deletedLines?: readonly SyntaxLineRange[]
   /** Wraps long lines instead of scrolling sideways. */
   wrap?: boolean
+  /**
+   * The code's text size and leading. React Native text doesn't inherit from
+   * a view, so a caption-size block (`text-(length:--density-text-12)`) says
+   * so here rather than on `className`.
+   */
+  textClassName?: string
 }
 
 function SyntaxHighlightContent({
@@ -348,6 +359,7 @@ function SyntaxHighlightContent({
   insertedLines,
   deletedLines,
   wrap = false,
+  textClassName,
   className,
   ...props
 }: SyntaxHighlightContentProps) {
@@ -425,7 +437,9 @@ function SyntaxHighlightContent({
   ])
 
   return (
-    <TextStyle className="cn-syntax-highlight-content-text">
+    <TextStyle
+      className={cn("cn-syntax-highlight-content-text", textClassName)}
+    >
       <ScrollView
         data-slot="syntax-highlight-content"
         data-wrap={wrap}
@@ -459,5 +473,6 @@ export {
   SyntaxHighlightIcon,
   SyntaxHighlightLanguage,
   SyntaxHighlightTitle,
+  SyntaxHighlightTokens,
   useSyntaxHighlight,
 }

@@ -19,6 +19,7 @@ import {
   renameKanbanColumn,
   type KanbanColumn as KanbanColumnDefinition,
 } from "@/registry/bases/__base__/lib/kanban-model"
+import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import {
   getPaletteVariables,
   PALETTE_COLORS,
@@ -287,6 +288,7 @@ function KanbanColumnHeader<Item>({
   function moveTo(to: number) {
     const columns = [...board.columns]
     const [entry] = columns.splice(index, 1)
+    if (!entry) return
     columns.splice(to, 0, entry)
     onColumnsChange?.(columns)
   }
@@ -634,6 +636,7 @@ function KanbanHeaderField({
         onClose()
       }}
       onKeyDown={(event) => {
+        if (isImeComposing(event.nativeEvent)) return
         if (event.key === "Escape") {
           event.stopPropagation()
           isCancelled.current = true
@@ -709,7 +712,10 @@ function KanbanColumnBody<Item>({
     id ? items.findIndex((item) => getId(item) === id) : []
   )
   const getItemKey = React.useCallback(
-    (index: number) => getId(items[index]),
+    (index: number) => {
+      const item = items[index]
+      return item === undefined ? index : getId(item)
+    },
     [items, getId]
   )
   // Cards are placed at their measured or most common height before they are
@@ -729,7 +735,11 @@ function KanbanColumnBody<Item>({
     count: items.length,
     enabled: isVirtual,
     getScrollElement: () => viewport.current,
-    estimateSize: (index) => sizes.estimate(getId(items[index])),
+    estimateSize: (index) => {
+      const item = items[index]
+      // No card has the empty key, so a missing one gets the common size.
+      return sizes.estimate(item === undefined ? "" : getId(item))
+    },
     measureElement: (element, entry, instance) => {
       const size = measureVirtualElement(element, entry, instance)
       const item = items[instance.indexFromElement(element)]
@@ -765,8 +775,10 @@ function KanbanColumnBody<Item>({
         entry.start < (virtual.scrollOffset ?? 0)
       )
         return
+      const item = items[index]
+      if (item === undefined) return
       const size = Math.round(node.getBoundingClientRect().height)
-      sizes.record(getId(items[index]), size)
+      sizes.record(getId(item), size)
       virtual.resizeItem(index, size)
     },
     [virtual, sizes, getId, items]
@@ -775,6 +787,16 @@ function KanbanColumnBody<Item>({
   // Cards slide only while one is held. On a drop the list already has the
   // card in place, so the slide ends in the same frame, with nothing to play.
   const isSliding = isDragging || drag?.phase === "cancelling"
+  const isFiltered = !!(board.view.search || board.view.filters)
+  const canAdd = !!onAdd && !hasMore
+  // An empty column offers the add row in place of a message, where the first
+  // card would sit.
+  const isAddFirst =
+    items.length === 0 &&
+    !isLoading &&
+    page?.error === undefined &&
+    !isFiltered &&
+    !target
 
   function renderItem(item: Item, index: number, position?: number) {
     const id = getId(item)
@@ -848,11 +870,12 @@ function KanbanColumnBody<Item>({
             }}
           >
             {isVirtual
-              ? virtual
-                  .getVirtualItems()
-                  .map(({ index, start }) =>
-                    renderItem(items[index], index, start)
-                  )
+              ? virtual.getVirtualItems().map(({ index, start }) => {
+                  const item = items[index]
+                  return item === undefined
+                    ? null
+                    : renderItem(item, index, start)
+                })
               : items.map((item, index) => renderItem(item, index))}
             {isDragging && target && (
               <li
@@ -868,8 +891,10 @@ function KanbanColumnBody<Item>({
             column={column}
             isEmpty={items.length === 0}
             isLoading={isLoading}
+            isFiltered={isFiltered}
             error={page?.error}
             hasRoom={!!target}
+            isAddShown={isAdding === "end" || canAdd}
           />
           {hasMore && paging === "scroll" && (
             <KanbanMoreSentinel
@@ -893,10 +918,10 @@ function KanbanColumnBody<Item>({
               onClose={onComposingClose}
             />
           ) : (
-            onAdd &&
-            !hasMore && (
+            canAdd && (
               <Button
                 variant="ghost"
+                data-first={isAddFirst || undefined}
                 className="cn-kanban-add cn-kanban-add-card w-full"
                 onClick={onAdd}
               >
@@ -975,15 +1000,19 @@ function KanbanColumnState<Item>({
   column,
   isEmpty,
   isLoading,
+  isFiltered,
   error,
   hasRoom,
+  isAddShown,
 }: {
   board: KanbanController<Item>
   column: KanbanColumnDefinition
   isEmpty: boolean
   isLoading: boolean
+  isFiltered: boolean
   error: unknown
   hasRoom: boolean
+  isAddShown: boolean
 }) {
   if (isLoading)
     return (
@@ -1027,11 +1056,10 @@ function KanbanColumnState<Item>({
       </div>
     )
   if (!isEmpty || hasRoom) return null
+  if (!isFiltered && isAddShown) return null
   return (
     <p data-slot="kanban-column-empty" className="cn-kanban-column-message">
-      {board.view.search || board.view.filters
-        ? "No matching cards"
-        : "No cards yet"}
+      {isFiltered ? "No matching cards" : "No cards yet"}
     </p>
   )
 }

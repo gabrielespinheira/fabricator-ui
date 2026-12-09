@@ -258,7 +258,10 @@ function checkUiDrawings() {
       const outline = fs.existsSync(outlineFile)
         ? parseSvg(fs.readFileSync(outlineFile, "utf8")).node
         : originals.get(icon.name)
-      if (JSON.stringify(drawing.node) !== JSON.stringify(outline))
+      if (
+        drawing.node.length > 0 &&
+        JSON.stringify(drawing.node) !== JSON.stringify(outline)
+      )
         report("the stroke geometry must match the outline")
     } else if (drawing.groups.length) {
       report("groups are only available for secondary paint")

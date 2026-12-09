@@ -558,18 +558,16 @@ export function addInvitations(
     ...rows.filter(
       (row) => !(row.kind === "invitation" && emails.has(row.email))
     ),
-    ...addresses.map(
-      ({ email, name }): Invitation => ({
-        kind: "invitation",
-        id: `invitation-${email}`,
-        email,
-        name,
-        role,
-        status: "pending",
-        sentAt,
-        invitedBy,
-      })
-    ),
+    ...addresses.map(({ email, name }): Invitation => ({
+      kind: "invitation",
+      id: `invitation-${email}`,
+      email,
+      name,
+      role,
+      status: "pending",
+      sentAt,
+      invitedBy,
+    })),
   ]
 }
 

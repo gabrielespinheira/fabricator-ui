@@ -1,0 +1,16 @@
+{
+  "title": "DuckDB",
+  "group": "Product & dev",
+  "tags": [
+    "database",
+    "data",
+    "integration"
+  ],
+  "aliases": [],
+  "hex": "#FFF000",
+  "source": "Simple Icons 16.38.1 (https://duckdb.org)",
+  "license": "CC0-1.0",
+  "guidelines": "https://duckdb.org/trademark_guidelines",
+  "artSource": "gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0)",
+  "credit": "DuckDB is a trademark of the DuckDB Foundation."
+}

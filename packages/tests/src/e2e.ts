@@ -954,7 +954,20 @@ const scenarios: Scenario[] = [
     name: "react-router-eslint",
     run(dir: string) {
       // React Router's template ships Prettier alone; ESLint is added.
-      cli(["create", "app", "-t", "react-router", "--yes", "-c", dir], dir)
+      cli(
+        [
+          "create",
+          "app",
+          "-t",
+          "react-router",
+          "--tooling",
+          "eslint-prettier",
+          "--yes",
+          "-c",
+          dir,
+        ],
+        dir
+      )
       const root = path.join(dir, "app")
       assert(
         fs.existsSync(path.join(root, "apps/web/eslint.config.js")),
@@ -994,7 +1007,20 @@ const scenarios: Scenario[] = [
   {
     name: "mobile-only",
     run(dir: string) {
-      cli(["create", "app", "--mobile", "--no-web", "--yes", "-c", dir], dir)
+      cli(
+        [
+          "create",
+          "app",
+          "--mobile",
+          "--no-web",
+          "--tooling",
+          "eslint-prettier",
+          "--yes",
+          "-c",
+          dir,
+        ],
+        dir
+      )
       const root = path.join(dir, "app")
       assertScaffoldDocs(root)
       const mobile = path.join(root, "apps/mobile")
@@ -1083,7 +1109,8 @@ const scenarios: Scenario[] = [
         cli(["doctor", "-c", root], root).includes("mobile"),
         "`doctor` didn't look at the apps"
       )
-      cli(["upgrade", "--dry-run", "-c", web], root)
+      cli(["update", "--dry-run", "-c", web], root)
+      cli(["update", "--dry-run"], root)
 
       run("bun", ["run", "build"], web)
       run("bun", ["run", "build:static"], web)

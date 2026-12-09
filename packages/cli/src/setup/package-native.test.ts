@@ -15,6 +15,7 @@ import {
 } from "@fabricator-ui/setup"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
+import manifest from "../../../react-native/package.json" with { type: "json" }
 import { configureNativePackage } from "./package-native"
 import type { SetupContext } from "./steps"
 
@@ -51,6 +52,12 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 
 describe("Expo package setup", () => {
+  it("tests the package against one version of each peer", () => {
+    expect(Object.keys(manifest.devDependencies).sort()).toEqual(
+      Object.keys(manifest.peerDependencies).sort()
+    )
+  })
+
   it("wires a clean app to imports and resumes without generating source copies", async () => {
     const layout = path.join(root, "src/app/_layout.tsx")
     const stylesheet = path.join(root, "src/global.css")
@@ -90,5 +97,25 @@ describe("Expo package setup", () => {
     )
     expect(readFileSync(path.join(root, "metro.config.js"), "utf8")).toBe(metro)
     expect(context.notes).toHaveLength(2)
+  })
+
+  it("installs the tested version of each peer and keeps the app's own", async () => {
+    writeFileSync(
+      path.join(root, "package.json"),
+      JSON.stringify({
+        dependencies: { expo: `~${EXPO_SDK}.0.0`, uniwind: "9.0.0" },
+      })
+    )
+    await configureNativePackage(context, root, false)
+    const exact = expect.stringMatching(/^\d+\.\d+\.\d+$/)
+    expect(
+      JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"))
+    ).toMatchObject({
+      dependencies: {
+        uniwind: "9.0.0",
+        tailwindcss: exact,
+        "react-native-reanimated": exact,
+      },
+    })
   })
 })

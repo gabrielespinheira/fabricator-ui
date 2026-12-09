@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/setup",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "description": "One setup, one command: what the setup page shows and the CLI runs. Bundled into the CLI.",
   "license": "MIT",
@@ -11,14 +11,14 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "format:write": "prettier --write \"src/**/*.ts\" \"*.json\" --cache",
-    "format:check": "prettier --check \"src/**/*.ts\" \"*.json\" --cache"
+    "format:write": "vp fmt \"src/**/*.ts\" package.json tsconfig.json",
+    "format:check": "vp fmt --check \"src/**/*.ts\" package.json tsconfig.json"
   },
   "dependencies": {
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "vitest": "5.1.2"
   }
 }

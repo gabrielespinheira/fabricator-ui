@@ -27,12 +27,11 @@ export function useIconStroke(
   return isEmphasised ? getEmphasisStroke(size) : undefined
 }
 
-/**
- * A disclosure chevron's size and stroke (select, menu and collapsible
- * triggers): the small icon step, at that size's stroke, steady while its
- * row is lit. Spread it on the chevron.
- */
-export function useChevronIcon() {
+/** A small mark's size and steady stroke, even inside a highlighted row. */
+export function useMarkIcon() {
   const size = parseNumber(useCSSVariable("--density-icon-14"), 14)
   return { size, strokeWidth: getAutoStrokeWidth(1.75, size) }
 }
+
+/** A disclosure chevron shares the steady mark step. */
+export const useChevronIcon = useMarkIcon

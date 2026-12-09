@@ -1,0 +1,15 @@
+{
+  "title": "Prettier",
+  "group": "Product & dev",
+  "tags": [
+    "development",
+    "developer-tools",
+    "tooling"
+  ],
+  "aliases": [],
+  "hex": "#F7B93E",
+  "scale": 0.84,
+  "source": "Simple Icons 16.38.1 (https://github.com/prettier/prettier-logo/blob/06997b307e0608ebee2044dafa0b9429d6b5a103/images/prettier-icon-clean-centred.svg)",
+  "license": "CC0-1.0",
+  "artSource": "gilbarbara/logos via @iconify-json/logos 1.2.21 (CC0-1.0)"
+}

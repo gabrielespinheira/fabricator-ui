@@ -103,7 +103,7 @@ function getNavGroups(unread: number): AppNavGroup[] {
 
 /** The app's navigation, an icon rail until it is opened. */
 export function MessengerSidebar({ unread }: { unread: number }) {
-  const [workspaceId, setWorkspaceId] = React.useState(WORKSPACES[0].id)
+  const [workspaceId, setWorkspaceId] = React.useState(WORKSPACES[0]?.id ?? "")
 
   return (
     <Sidebar variant="inset" collapsible="icon">

@@ -170,7 +170,9 @@ function matchEntity(text: string, index: number) {
   if (match[2]) {
     return { value: decodeCodePoint(parseInt(match[2], 16)), length }
   }
-  const value = NAMED_ENTITIES.get(match[3])
+  const name = match[3]
+  if (name === undefined) return null
+  const value = NAMED_ENTITIES.get(name)
   return value === undefined ? null : { value, length }
 }
 
@@ -244,11 +246,12 @@ const FRONTMATTER_CLOSE = /^(?:---|\.\.\.)[ \t]*$/
 
 /** The closing fence's line, or -1. A blank first line reads as a divider. */
 function findFrontmatterEnd(lines: readonly SourceLine[]) {
-  if (lines.length < 2 || lines[0].start !== 0) return -1
-  if (!FRONTMATTER_OPEN.test(lines[0].text)) return -1
-  if (lines[1].text.trim() === "") return -1
-  for (let index = 1; index < lines.length; index += 1) {
-    if (FRONTMATTER_CLOSE.test(lines[index].text)) return index
+  const [first, second] = lines
+  if (!first || !second || first.start !== 0) return -1
+  if (!FRONTMATTER_OPEN.test(first.text)) return -1
+  if (second.text.trim() === "") return -1
+  for (const [index, line] of lines.entries()) {
+    if (index >= 1 && FRONTMATTER_CLOSE.test(line.text)) return index
   }
   return -1
 }
@@ -258,7 +261,10 @@ function getFrontmatterText(
   lines: readonly SourceLine[],
   end: number
 ) {
-  return end === 1 ? "" : source.slice(lines[1].start, lines[end - 1].end)
+  const first = lines[1]
+  const last = lines[end - 1]
+  if (end === 1 || !first || !last) return ""
+  return source.slice(first.start, last.end)
 }
 
 /** The YAML inside a frontmatter source, or null when it isn't one. */
@@ -306,7 +312,8 @@ const UNQUOTED_VALUE = /[^\s"'=<>`]+/y
 
 function skipWhitespace(text: string, index: number) {
   let position = index
-  while (position < text.length && /\s/.test(text[position])) position += 1
+  while (position < text.length && /\s/.test(text.charAt(position)))
+    position += 1
   return position
 }
 
@@ -445,7 +452,7 @@ function parseLinkDestination(text: string, index: number) {
   let position = index
   let depth = 0
   while (position < text.length) {
-    const character = text[position]
+    const character = text.charAt(position)
     if (character === "\\" && isAsciiPunctuation(text.charAt(position + 1))) {
       position += 2
       continue
@@ -577,8 +584,9 @@ function matchBareAutolink(text: string, index: number) {
   if (!isAutolinkBoundary(getCharacterBefore(text, index))) return null
   BARE_AUTOLINK.lastIndex = index
   const match = BARE_AUTOLINK.exec(text)
-  if (!match) return null
-  const segments = match[1].split(".")
+  const host = match?.[1]
+  if (!match || host === undefined) return null
+  const segments = host.split(".")
   if (segments.slice(-2).some((segment) => segment.includes("_"))) return null
   AUTOLINK_PATH.lastIndex = index + match[0].length
   const path = AUTOLINK_PATH.exec(text)
@@ -865,10 +873,7 @@ function finalize(parser: BlockParser, node: BlockNode) {
   node.isOpen = false
   if (node.kind === "paragraph") extractDefinitions(parser, node)
   if (node.kind === "code" && node.fence === "") {
-    while (
-      node.lines.length > 1 &&
-      node.lines[node.lines.length - 1].trim() === ""
-    ) {
+    while (node.lines.length > 1 && node.lines.at(-1)?.trim() === "") {
       node.lines.pop()
     }
     node.endLine = node.startLine + node.lines.length - 1
@@ -916,12 +921,12 @@ function continueNode(parser: BlockParser, node: BlockNode): 0 | 1 | 2 {
     case "code": {
       if (node.fence !== "") {
         const rest = getRest(parser)
-        const closing = /^(`{3,}|~{3,})[ \t]*$/.exec(rest)
+        const closing = /^(`{3,}|~{3,})[ \t]*$/.exec(rest)?.[1]
         if (
           !parser.isIndented &&
-          closing &&
-          closing[1][0] === node.fence &&
-          closing[1].length >= node.fenceLength
+          closing !== undefined &&
+          closing.charAt(0) === node.fence &&
+          closing.length >= node.fenceLength
         ) {
           node.endLine = parser.lineIndex
           finalize(parser, node)
@@ -979,7 +984,8 @@ function parseListMarker(
   const bullet = BULLET_MARKER.exec(rest)
   const ordered = bullet ? null : ORDERED_MARKER.exec(rest)
   const markerLength = bullet ? 1 : ordered ? ordered[0].length : 0
-  if (markerLength === 0) return null
+  const marker = bullet ? bullet[0] : ordered?.[2]
+  if (markerLength === 0 || marker === undefined) return null
   const next = rest.charAt(markerLength)
   if (next !== "" && !isSpaceOrTab(next)) return null
   if (container.kind === "paragraph") {
@@ -988,7 +994,7 @@ function parseListMarker(
   }
   const data: ListData = {
     isOrdered: !bullet,
-    marker: bullet ? bullet[0] : ordered ? ordered[2] : "",
+    marker,
     number: ordered ? Number(ordered[1]) : 0,
     markerOffset: parser.indent,
     padding: 0,
@@ -1067,7 +1073,7 @@ function startBlock(parser: BlockParser, container: BlockNode): 0 | 1 | 2 {
     if (fence) {
       closeUnmatchedBlocks(parser)
       const code = addChild(parser, "code")
-      code.fence = fence[0][0]
+      code.fence = fence[0].charAt(0)
       code.fenceLength = fence[0].length
       code.fenceOffset = parser.indent
       code.info = rest.slice(fence[0].length).replace(/^[ \t]+|[ \t]+$/g, "")
@@ -1130,12 +1136,9 @@ function startBlock(parser: BlockParser, container: BlockNode): 0 | 1 | 2 {
       parser.tip = container.parent ?? parser.document
       return 1
     }
-    if (
-      container.kind === "paragraph" &&
-      container.lines.length > 0 &&
-      isTableDelimiterRow(rest)
-    ) {
-      const header = container.lines[container.lines.length - 1]
+    const header =
+      container.kind === "paragraph" ? container.lines.at(-1) : undefined
+    if (header !== undefined && isTableDelimiterRow(rest)) {
       const headerCells = splitTableCells(header)
       if (headerCells.length === splitTableCells(rest).length) {
         closeUnmatchedBlocks(parser)
@@ -1219,9 +1222,9 @@ function isTopLevel(container: BlockNode) {
 const MAYBE_SPECIAL = /^[#`~*+_=<>0-9|:$[-]/
 
 /** Reads one line into the tree; returns the index of the next line. */
-function incorporateLine(parser: BlockParser) {
+function incorporateLine(parser: BlockParser, line: SourceLine) {
   const index = parser.lineIndex
-  parser.line = parser.lines[index].text
+  parser.line = line.text
   parser.offset = 0
   parser.column = 0
   parser.isBlank = false
@@ -1303,11 +1306,12 @@ function incorporateLine(parser: BlockParser) {
         container.endLine === index &&
         container.lines.length === 2)
     if (!isOpeningLine) addLine(parser)
-    if (kind === "html" && container.htmlType >= 1 && container.htmlType <= 5) {
-      const closing = HTML_BLOCK_CLOSE[container.htmlType - 1]
-      if (closing.test(parser.line.slice(parser.offset)))
-        finalize(parser, container)
-    }
+    const closing =
+      kind === "html" && container.htmlType >= 1 && container.htmlType <= 5
+        ? HTML_BLOCK_CLOSE[container.htmlType - 1]
+        : undefined
+    if (closing?.test(parser.line.slice(parser.offset)))
+      finalize(parser, container)
     if (kind === "math" && isMathClosed(container)) finalize(parser, container)
   } else if (parser.offset < parser.line.length && !parser.isBlank) {
     addChild(parser, "paragraph")
@@ -1319,11 +1323,13 @@ function incorporateLine(parser: BlockParser) {
 
 function isMathClosed(node: BlockNode) {
   const lines = node.lines
-  if (lines.length === 1) {
-    const only = lines[0].trim()
+  const [first] = lines
+  if (lines.length === 1 && first !== undefined) {
+    const only = first.trim()
     return only.length >= 4 && only.startsWith("$$") && only.endsWith("$$")
   }
-  return lines.length > 1 && lines[lines.length - 1].trimEnd().endsWith("$$")
+  const last = lines.at(-1)
+  return lines.length > 1 && last !== undefined && last.trimEnd().endsWith("$$")
 }
 
 function getNodeEnd(node: BlockNode): number {
@@ -1359,8 +1365,12 @@ function parseBlockTree(
     isBlank: false,
     isPartiallyConsumedTab: false,
   }
-  while (parser.lineIndex < lines.length) {
-    parser.lineIndex = incorporateLine(parser)
+  for (
+    let line = lines[parser.lineIndex];
+    line;
+    line = lines[parser.lineIndex]
+  ) {
+    parser.lineIndex = incorporateLine(parser, line)
   }
   while (parser.tip !== document) finalize(parser, parser.tip)
   collectFootnoteLabels(document, parser.definitions, lines)
@@ -1373,8 +1383,9 @@ function collectFootnoteLabels(
   lines: readonly SourceLine[]
 ) {
   for (const child of node.children) {
-    if (child.kind === "footnote") {
-      const match = /\[\^([^\]\s]+)\]:/.exec(lines[child.startLine].text)
+    const line = lines[child.startLine]
+    if (child.kind === "footnote" && line) {
+      const match = /\[\^([^\]\s]+)\]:/.exec(line.text)
       if (match) definitions.add(normalizeLabel(`^${match[1]}`))
     }
     collectFootnoteLabels(child, definitions, lines)
@@ -1451,7 +1462,9 @@ const INLINE_SPECIAL: ReadonlySet<string> = new Set([
   "&",
 ])
 
-const URI_AUTOLINK = /<([A-Za-z][A-Za-z0-9.+-]{1,31}:[^<>\u0000-\u0020]*)>/y
+// The destination runs to ">" over anything above a space but "<": ! to ; then
+// = then ? on up.
+const URI_AUTOLINK = /<([A-Za-z][A-Za-z0-9.+-]{1,31}:[!-;=?-\uFFFF]*)>/y
 const EMAIL_AUTOLINK =
   /<([a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*)>/y
 
@@ -1491,7 +1504,7 @@ function parseNewline(state: InlineState) {
   const last = state.nodes[state.nodes.length - 1]
   if (last && last.kind === "text") {
     const trailing = /( *)$/.exec(last.text)
-    const strip = Math.min(spaces, trailing ? trailing[1].length : 0)
+    const strip = Math.min(spaces, trailing?.[1]?.length ?? 0)
     last.text = last.text.slice(0, last.text.length - strip)
     if (last.text === "") state.nodes.pop()
   }
@@ -1557,7 +1570,7 @@ function parseBackticks(state: InlineState) {
 function parseDelimiterRun(state: InlineState) {
   const { source } = state
   const start = state.position
-  const character = source[start]
+  const character = source.charAt(start)
   const length = countRun(source, start, character)
   state.position = start + length
   const text = character.repeat(length)
@@ -1760,15 +1773,17 @@ function parseAngle(state: InlineState) {
   const { source, position } = state
   URI_AUTOLINK.lastIndex = position
   const uri = URI_AUTOLINK.exec(source)
-  if (uri) {
-    state.nodes.push(createLinkNode(uri[1], uri[1], "angle"))
+  const uriTarget = uri?.[1]
+  if (uri && uriTarget !== undefined) {
+    state.nodes.push(createLinkNode(uriTarget, uriTarget, "angle"))
     state.position = position + uri[0].length
     return
   }
   EMAIL_AUTOLINK.lastIndex = position
   const email = EMAIL_AUTOLINK.exec(source)
-  if (email) {
-    state.nodes.push(createLinkNode(email[1], `mailto:${email[1]}`, "angle"))
+  const address = email?.[1]
+  if (email && address !== undefined) {
+    state.nodes.push(createLinkNode(address, `mailto:${address}`, "angle"))
     state.position = position + email[0].length
     return
   }
@@ -1806,8 +1821,11 @@ function parsePlainText(state: InlineState) {
   const { source } = state
   const start = state.position
   let position = start
-  while (position < source.length && !INLINE_SPECIAL.has(source[position])) {
-    if (isAutolinkStart(source[position])) {
+  while (
+    position < source.length &&
+    !INLINE_SPECIAL.has(source.charAt(position))
+  ) {
+    if (isAutolinkStart(source.charAt(position))) {
       const autolink = matchBareAutolink(source, position)
       if (autolink) {
         if (position > start) appendText(state, source.slice(start, position))
@@ -1831,8 +1849,11 @@ function processEmphasis(
 ) {
   const openersBottom = new Map<string, DelimiterEntry | null>()
   let closerIndex = bottom
-  while (closerIndex < delimiters.length) {
-    const closer = delimiters[closerIndex]
+  for (
+    let closer = delimiters[closerIndex];
+    closer;
+    closer = delimiters[closerIndex]
+  ) {
     if (!closer.canClose) {
       closerIndex += 1
       continue
@@ -1842,7 +1863,7 @@ function processEmphasis(
     let openerIndex = -1
     for (let index = closerIndex - 1; index >= bottom; index -= 1) {
       const opener = delimiters[index]
-      if (stopAt !== undefined && opener === stopAt) break
+      if (!opener || (stopAt !== undefined && opener === stopAt)) break
       if (opener.character !== closer.character || !opener.canOpen) continue
       if (closer.character === "~") {
         if (opener.node.length === closer.node.length) {
@@ -1860,16 +1881,16 @@ function processEmphasis(
         break
       }
     }
-    if (openerIndex < 0) {
+    const opener = openerIndex < 0 ? undefined : delimiters[openerIndex]
+    if (!opener) {
       openersBottom.set(
         key,
-        closerIndex > bottom ? delimiters[closerIndex - 1] : null
+        closerIndex > bottom ? (delimiters[closerIndex - 1] ?? null) : null
       )
       if (closer.canOpen) closerIndex += 1
       else delimiters.splice(closerIndex, 1)
       continue
     }
-    const opener = delimiters[openerIndex]
     const isStrike = closer.character === "~"
     const used =
       isStrike || (closer.node.length >= 2 && opener.node.length >= 2) ? 2 : 1
@@ -2038,10 +2059,17 @@ type DraftContext = {
   definitions: ReadonlySet<string>
 }
 
+/** A line the block tree points at; one outside the source is a parser bug. */
+function getLine(lines: readonly SourceLine[], index: number) {
+  const line = lines[index]
+  if (!line) throw new Error(`Markdown line ${index} is outside the source.`)
+  return line
+}
+
 function getSlice(context: DraftContext, startLine: number, endLine: number) {
   return context.source.slice(
-    context.lines[startLine].start,
-    context.lines[endLine].end
+    getLine(context.lines, startLine).start,
+    getLine(context.lines, endLine).end
   )
 }
 
@@ -2093,6 +2121,9 @@ function getTableAlignment(cell: string): EditorJson {
 
 function draftTable(context: DraftContext, node: BlockNode): BlockDraft {
   const [header, delimiter, ...body] = node.lines
+  if (header === undefined || delimiter === undefined) {
+    throw new Error("A Markdown table needs a header and a delimiter row.")
+  }
   const align = splitTableCells(delimiter).map(getTableAlignment)
   const style = createInlineStyle()
   const toCells = (line: string) => {
@@ -2149,7 +2180,7 @@ function draftParagraph(context: DraftContext, node: BlockNode): BlockDraft {
   )
   const range = { startLine: node.startLine, endLine: node.endLine }
   const [only] = nodes
-  if (nodes.length === 1 && only.kind === "image") {
+  if (nodes.length === 1 && only?.kind === "image") {
     return {
       block: {
         type: "image",
@@ -2348,7 +2379,7 @@ function createDocument(
   const frontmatterEnd = findFrontmatterEnd(lines)
   const hasFrontmatter = frontmatterEnd > 0
   const frontmatterSource = hasFrontmatter
-    ? source.slice(0, lines[frontmatterEnd].next)
+    ? source.slice(0, getLine(lines, frontmatterEnd).next)
     : ""
   const { document, definitions } = parseBlockTree(
     lines,
@@ -2360,11 +2391,12 @@ function createDocument(
   const blocks: EditorBlock[] = []
   let previousEnd = frontmatterSource.length
   for (const draft of drafts) {
-    const start = lines[draft.startLine].start
+    const start = getLine(lines, draft.startLine).start
     if (start < previousEnd || draft.endLine < draft.startLine) {
       throw new Error("Overlapping Markdown blocks.")
     }
-    const text = source.slice(start, lines[draft.endLine].end)
+    const end = getLine(lines, draft.endLine).end
+    const text = source.slice(start, end)
     const block: EditorBlock = { id: createBlockId(), ...draft.block }
     blocks.push({
       ...block,
@@ -2374,7 +2406,7 @@ function createDocument(
         fingerprint: getBlockFingerprint(block),
       },
     })
-    previousEnd = lines[draft.endLine].end
+    previousEnd = end
   }
   return {
     frontmatter: hasFrontmatter

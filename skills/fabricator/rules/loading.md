@@ -63,6 +63,4 @@ The rule behind all of it: the layout is settled before the data arrives, everyt
 
 ## Checks
 
-- Load the page on a throttled connection: after the first paint nothing moves except placeholders filling in. The layout-shift score stays under 0.1.
-- Load it on a fast connection: no skeleton flashes.
-- Change the period and a filter: the content stays, dims, and updates in place.
+Record it with [shift.md](../shift.md): every page on a slow connection with the cache off, at phone and desktop widths, then its main flows. After the first paint nothing moves except placeholders filling in, the layout-shift score stays under 0.1, and no control moves before it is pressed. On a fast connection no skeleton flashes. Changing the period or a filter keeps the content, dims it and updates it in place.

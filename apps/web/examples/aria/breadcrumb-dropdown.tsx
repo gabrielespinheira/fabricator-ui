@@ -37,7 +37,10 @@ export function BreadcrumbDropdown() {
           <DropdownMenuTrigger>
             <Button className="flex items-center gap-1">
               Components
-              <ChevronDownIcon data-icon="inline-end" className="size-3.5" />
+              <ChevronDownIcon
+                data-icon="inline-end"
+                className="size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)]"
+              />
             </Button>
             <DropdownMenu placement="bottom start">
               <DropdownMenuGroup>

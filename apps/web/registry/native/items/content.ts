@@ -33,7 +33,7 @@ export const contentItems: Registry["items"] = [
       "class-variance-authority",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/motion"],
     files: [
@@ -85,7 +85,7 @@ export const contentItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-reanimated",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/field-model", "@fabricator/motion"],
     files: [
@@ -105,7 +105,7 @@ export const contentItems: Registry["items"] = [
       "cn",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/feedback",
@@ -124,8 +124,9 @@ export const contentItems: Registry["items"] = [
       "@fabricator-ui/icons-react-native",
       "class-variance-authority",
       "cn",
+      "uniwind@^1.14.1",
     ],
-    registryDependencies: ["@fabricator/text"],
+    registryDependencies: ["@fabricator/motion", "@fabricator/text"],
     files: [{ path: "ui/alert.tsx", type: "registry:ui" }],
     meta: docs("alert"),
   },
@@ -150,7 +151,7 @@ export const contentItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-reanimated",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/button",
@@ -173,7 +174,7 @@ export const contentItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-reanimated",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/motion",
@@ -195,9 +196,13 @@ export const contentItems: Registry["items"] = [
       "@fabricator-ui/icons-react-native",
       "class-variance-authority",
       "cn",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
-    registryDependencies: ["@fabricator/render", "@fabricator/text"],
+    registryDependencies: [
+      "@fabricator/motion",
+      "@fabricator/render",
+      "@fabricator/text",
+    ],
     files: [{ path: "ui/badge.tsx", type: "registry:ui" }],
     meta: docs("badge"),
   },
@@ -248,7 +253,7 @@ export const contentItems: Registry["items"] = [
       "@fabricator-ui/icons-react-native",
       "class-variance-authority",
       "cn",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/text"],
     files: [{ path: "ui/empty.tsx", type: "registry:ui" }],
@@ -265,7 +270,7 @@ export const contentItems: Registry["items"] = [
       "cn",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/feedback",
@@ -293,7 +298,7 @@ export const contentItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/feedback", "@fabricator/text"],
     files: [
@@ -343,7 +348,7 @@ export const contentItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "expo-clipboard",
-      "refractor@5.0.0",
+      "refractor@^5.0.0",
     ],
     registryDependencies: ["@fabricator/button", "@fabricator/text"],
     files: [
@@ -369,6 +374,8 @@ export const contentItems: Registry["items"] = [
       { path: "lib/editor-model.ts", type: "registry:lib" },
       { path: "lib/markdown-parse.ts", type: "registry:lib" },
       { path: "lib/markdown-tree.ts", type: "registry:lib" },
+      { path: "lib/markdown-stream.ts", type: "registry:lib" },
+      { path: "lib/citation-model.ts", type: "registry:lib" },
     ],
     meta: docs("markdown"),
   },
@@ -425,7 +432,7 @@ export const contentItems: Registry["items"] = [
       "react-native-keyboard-controller",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/button",
@@ -439,6 +446,8 @@ export const contentItems: Registry["items"] = [
     files: [
       { path: "ui/chat-input.tsx", type: "registry:ui" },
       { path: "lib/chat-input-model.ts", type: "registry:lib" },
+      { path: "lib/chat-input-commands-model.ts", type: "registry:lib" },
+      { path: "lib/chat-input-mentions-model.ts", type: "registry:lib" },
       { path: "lib/chat-input-native-model.ts", type: "registry:lib" },
     ],
     meta: docs("chat-input"),
@@ -455,7 +464,7 @@ export const contentItems: Registry["items"] = [
       "cn",
       "react-native-gesture-handler",
       "react-native-reanimated",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/feedback",
@@ -492,7 +501,7 @@ export const contentItems: Registry["items"] = [
       "cn",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/motion", "@fabricator/text"],
     files: [
@@ -507,13 +516,245 @@ export const contentItems: Registry["items"] = [
     title: "Segmented Meter",
     description:
       "Parts of one total in a single bar, each in a chart series colour, with a legend. A changed part springs to its new size and the parts after it slide over.",
-    dependencies: ["cn", "react-native-reanimated", "uniwind@1.14.0"],
+    dependencies: ["cn", "react-native-reanimated", "uniwind@^1.14.1"],
     registryDependencies: ["@fabricator/motion", "@fabricator/text"],
     files: [
       { path: "ui/segmented-meter.tsx", type: "registry:ui" },
       { path: "lib/segmented-meter-model.ts", type: "registry:lib" },
     ],
     meta: docs("segmented-meter"),
+  },
+  {
+    name: "agent-status",
+    type: "registry:lib",
+    title: "Agent Status",
+    description:
+      "What every agent part reports with: one status vocabulary with its marks, a shared clock for live durations, and the header that folds a body away once the work finishes.",
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "@rn-primitives/hooks",
+      "cn",
+      "uniwind@^1.14.1",
+    ],
+    registryDependencies: [
+      "@fabricator/collapsible",
+      "@fabricator/spinner",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "lib/agent-status-model.ts", type: "registry:lib" },
+      { path: "ui/agent-status.tsx", type: "registry:ui" },
+    ],
+  },
+  {
+    name: "tool-call",
+    type: "registry:ui",
+    title: "Tool Call",
+    description:
+      "A tool an agent ran, as a line in the reply: a title that pulses while it runs, the tool's name, its status and a live duration, then the output in a well that folds away on success. Failures stay open with Retry; consecutive calls group under one line.",
+    dependencies: [
+      "class-variance-authority",
+      "@fabricator-ui/icons-react-native",
+      "cn",
+      "react-native-reanimated",
+    ],
+    registryDependencies: [
+      "@fabricator/agent-status",
+      "@fabricator/button",
+      "@fabricator/skeleton",
+      "@fabricator/syntax-highlight",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/tool-call.tsx", type: "registry:ui" },
+      { path: "lib/tool-call-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("tool-call"),
+  },
+  {
+    name: "tool-approval",
+    type: "registry:ui",
+    title: "Tool Approval",
+    description:
+      "An agent asks before it runs a tool: a lifted card with the tool, what it will do and its details, then Allow once, Always allow with a scope, and Deny. Risky tools hold to allow. Once answered it folds into one line.",
+    dependencies: [
+      "class-variance-authority",
+      "@fabricator-ui/icons-react-native",
+      "cn",
+    ],
+    registryDependencies: [
+      "@fabricator/agent-status",
+      "@fabricator/badge",
+      "@fabricator/button",
+      "@fabricator/collapsible",
+      "@fabricator/dropdown-menu",
+      "@fabricator/hold-button",
+      "@fabricator/syntax-highlight",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/tool-approval.tsx", type: "registry:ui" },
+      { path: "lib/tool-approval-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("tool-approval"),
+  },
+  {
+    name: "todo-list",
+    type: "registry:ui",
+    title: "Todo List",
+    description:
+      "An agent's plan for the run on a lifted card: each task's mark moves from a ring to a spinner to a check, the current one pulses by its active form, and \"2 of 5\" with a thin bar shows how far along it is. It keeps the current task in view and folds to one line once the plan is done.",
+    dependencies: ["cn", "react-native-reanimated"],
+    registryDependencies: [
+      "@fabricator/agent-status",
+      "@fabricator/skeleton",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/todo-list.tsx", type: "registry:ui" },
+      { path: "lib/todo-list-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("todo-list"),
+  },
+  {
+    name: "file-diff",
+    type: "registry:ui",
+    title: "File Diff",
+    description:
+      'An edit an agent made to one file: the path with its counts and a five-square share, then unified rows that stream in with both line numbers, soft green and red, coloured in the file\'s language, and fold away once the edit lands. Long unchanged runs fold; too large, binary, renamed and failed edits keep to one row. Edits group under "Edited 3 files".',
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "cn",
+      "react-native-reanimated",
+    ],
+    registryDependencies: [
+      "@fabricator/agent-status",
+      "@fabricator/badge",
+      "@fabricator/button",
+      "@fabricator/motion",
+      "@fabricator/syntax-highlight",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/file-diff.tsx", type: "registry:ui" },
+      { path: "lib/file-diff-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("file-diff"),
+  },
+  {
+    name: "citation",
+    type: "registry:ui",
+    title: "Citation",
+    description:
+      'Where a reply\'s claims come from: small numbered marks in the line that preview their source in a popover on press. Three or more marks in a row fold into "2 +2". Under the reply, a favicon stack and "4 sources" open the numbered list. Markdown turns [^1], [1] and 【1】 into marks.',
+    dependencies: ["@fabricator-ui/icons-react-native", "cn"],
+    registryDependencies: [
+      "@fabricator/button",
+      "@fabricator/popover",
+      "@fabricator/skeleton",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/citation.tsx", type: "registry:ui" },
+      { path: "lib/citation-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("citation"),
+  },
+  {
+    name: "context-window",
+    type: "registry:ui",
+    title: "Context Window",
+    description:
+      "What fills the model's context window and how much is left: the used total in the composer meter's level colour, one bar with a part per category, the categories as its legend with removable files, then tokens left, Clear and Compact. Shows a compaction running, a model that doesn't report its size, and the first load.",
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "class-variance-authority",
+      "cn",
+      "uniwind@^1.14.1",
+    ],
+    registryDependencies: [
+      "@fabricator/button",
+      "@fabricator/skeleton",
+      "@fabricator/spinner",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/context-window.tsx", type: "registry:ui" },
+      { path: "lib/context-window-model.ts", type: "registry:lib" },
+      { path: "lib/chat-input-model.ts", type: "registry:lib" },
+      { path: "lib/segmented-meter-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("context-window"),
+  },
+  {
+    name: "message-actions",
+    type: "registry:ui",
+    title: "Message Actions",
+    description:
+      'What a person does with a finished reply, in a row of quiet icon buttons under it: Copy swaps to a check, Retry asks again, thumbs up and down rate it and a bad rating asks why in place, and "2 / 2" steps through the replies retries made. A stopped reply says so with Continue.',
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "class-variance-authority",
+      "cn",
+      "expo-clipboard",
+    ],
+    registryDependencies: ["@fabricator/button", "@fabricator/text"],
+    files: [
+      { path: "ui/message-actions.tsx", type: "registry:ui" },
+      { path: "lib/message-actions-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("message-actions"),
+  },
+  {
+    name: "image-generation",
+    type: "registry:ui",
+    title: "Image Generation",
+    description:
+      "An image a model is making, in the space the finished image will take: a queued image says where it is in line, a pulse travels out across a dot field while it generates, a thin bar fills with reported progress, a partial image shows blurred, and the result fades in with its actions. A failed image says why with Try again. ImageGenerationGrid lays out up to four options; tap one to use, download or regenerate it.",
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "class-variance-authority",
+      "cn",
+      "react-native-reanimated",
+      "react-native-svg",
+    ],
+    registryDependencies: [
+      "@fabricator/agent-status",
+      "@fabricator/button",
+      "@fabricator/dialog",
+      "@fabricator/skeleton",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/image-generation.tsx", type: "registry:ui" },
+      { path: "lib/image-generation-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("image-generation"),
+  },
+  {
+    name: "test-results",
+    type: "registry:ui",
+    title: "Test Results",
+    description:
+      "A test run an agent started: passed, failed and skipped counts with a word beside each dot, a bar in status colours, a filter that opens on failures, and suites that open failures first with each message, stack and Open at line. A crashed run offers Run again; a run that passes folds to one line. Reads JUnit XML and Vitest JSON.",
+    dependencies: [
+      "class-variance-authority",
+      "@fabricator-ui/icons-react-native",
+      "cn",
+      "react-native-reanimated",
+    ],
+    registryDependencies: [
+      "@fabricator/agent-status",
+      "@fabricator/button",
+      "@fabricator/skeleton",
+      "@fabricator/syntax-highlight",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/test-results.tsx", type: "registry:ui" },
+      { path: "lib/test-results-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("test-results"),
   },
   {
     name: "separator",
@@ -552,7 +793,7 @@ export const contentItems: Registry["items"] = [
       "cn",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/motion",
@@ -572,7 +813,7 @@ export const contentItems: Registry["items"] = [
       "@rn-primitives/hooks",
       "cn",
       "react-native-reanimated",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/motion", "@fabricator/text"],
     files: [
@@ -594,7 +835,7 @@ export const contentItems: Registry["items"] = [
       "cn",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/motion", "@fabricator/text"],
     files: [

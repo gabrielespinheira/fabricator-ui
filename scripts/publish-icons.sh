@@ -12,7 +12,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-for dir in packages/icons packages/icons-react-native packages/icons-static packages/editor-native packages/react packages/react-native; do
+for dir in packages/icons packages/icons-react-native packages/icons-static packages/editor-native packages/react packages/react-native packages/html; do
   name=$(node -p "require('./$dir/package.json').name")
   version=$(node -p "require('./$dir/package.json').version")
 
@@ -32,6 +32,8 @@ for dir in packages/icons packages/icons-react-native packages/icons-static pack
       bun run --cwd ../.. react:build
     elif [ "$dir" = packages/react-native ]; then
       bun run --cwd ../.. react-native:build
+    elif [ "$dir" = packages/html ]; then
+      bun run --cwd ../.. html:build
     else
       bun run --if-present build
     fi

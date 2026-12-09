@@ -1,0 +1,19 @@
+{
+  "title": "Modal",
+  "group": "Product & dev",
+  "tags": [
+    "ai",
+    "model-provider",
+    "inference",
+    "gpu",
+    "model-hosting"
+  ],
+  "aliases": [
+    "modal"
+  ],
+  "hex": "#09AF58",
+  "source": "https://modal-cdn.com/brand/modal-brand-kit.zip",
+  "license": "The brand's terms",
+  "guidelines": "https://modal.com/brand",
+  "artSource": "https://modal-cdn.com/brand/modal-brand-kit.zip (The brand's terms)"
+}

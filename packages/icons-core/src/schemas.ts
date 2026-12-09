@@ -60,7 +60,11 @@ export const animatedMapSchema = z.object({
 })
 
 export const iconCategoriesSchema = z.array(
-  z.object({ name: z.string(), title: z.string() })
+  z.object({
+    name: z.string(),
+    title: z.string(),
+    importedIcons: z.array(z.string()).optional(),
+  })
 )
 
 export const brandStopwordsSchema = z.record(z.string(), z.string())
@@ -78,8 +82,8 @@ const sourceRefSchema = z.discriminatedUnion("from", [
     dropShadows: z.boolean().optional(),
   }),
   z.object({ from: z.literal("sharpos"), slug: z.string() }),
-  /** Mono only: the entry's single-path art, in one colour. */
-  z.object({ from: z.literal("art") }),
+  /** Mono only: the entry's artwork has the same silhouette in one colour. */
+  z.object({ from: z.literal("art"), mergeShapes: z.boolean().optional() }),
   /**
    * A file copied from the brand's own site or kit into sources/brands/kits/:
    * a one-colour mark for `mono`, artwork for `art`. `terms` are the brand's
@@ -113,6 +117,7 @@ export const allowlistSchema = z.object({
       scale: z.number().optional(),
       mono: sourceRefSchema.optional(),
       art: sourceRefSchema.optional(),
+      guidelines: z.url().optional(),
       /** The credit the mark's licence asks for, shown wherever its source is. */
       credit: z.string().optional(),
       held: z.string().optional(),

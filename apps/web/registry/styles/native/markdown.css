@@ -247,3 +247,11 @@
   .cn-markdown-raw-block-text {
     @apply text-muted-foreground font-mono;
   }
+
+/* MARK: Streaming */
+
+  /* The website's caret: a slim bar after the last word, as tall as the
+     body text at each size. It sits inline in the Text, on the baseline. */
+  .cn-markdown-caret {
+    @apply bg-foreground/60 ms-0.5 h-4 w-1.5 rounded-[1px] data-[size=sm]:h-3.5 data-[size=lg]:h-[18px];
+  }

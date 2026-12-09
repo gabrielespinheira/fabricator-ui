@@ -38,7 +38,7 @@ npx fabricator-ui@latest add syntax-highlight
 <Step>Install the following dependency.</Step>
 
 ```bash
-npm install refractor@5.0.0
+npm install refractor
 ```
 
 <Step>Add the [Button](/docs/components/aria/button) component.</Step>
@@ -247,6 +247,14 @@ All other props go to the `<button>`. A handler that calls `event.preventDefault
 | ---------- | ------------------------- | -------- |
 | `value`    | `string`                  | the code |
 | `onCopied` | `(value: string) => void` | -        |
+
+### SyntaxHighlightTokens
+
+Paints one line's tokens in their colours, for parts that lay out their own rows, such as [File Diff](/docs/components/aria/file-diff). Take the tokens from `highlightCode` in `lib/syntax-highlight-model`.
+
+| Prop     | Type            | Default |
+| -------- | --------------- | ------- |
+| `tokens` | `SyntaxToken[]` |         |
 
 ### SyntaxHighlightTitle, SyntaxHighlightLanguage
 

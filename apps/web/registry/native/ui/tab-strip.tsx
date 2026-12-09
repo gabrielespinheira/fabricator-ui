@@ -18,6 +18,7 @@ import {
   ChevronDownIcon,
   CircleAlertIcon,
   FileIcon,
+  getAutoStrokeWidth,
   IconProvider,
   PinIcon,
   PlusIcon,
@@ -421,10 +422,10 @@ function hasMenuEntries(strip: TabStripContextValue, isTab: boolean) {
   if (isTab) {
     return Boolean(
       strip.onPin ||
-        strip.onRename ||
-        strip.onReorder ||
-        strip.onClose ||
-        strip.onReopen
+      strip.onRename ||
+      strip.onReorder ||
+      strip.onClose ||
+      strip.onReopen
     )
   }
   return Boolean(strip.onNew || strip.onReopen)
@@ -633,11 +634,18 @@ function TabStripTab({
       onLayout?.(event)
     },
   })
-  const [iconToken, padToken] = useCSSVariable([
-    "--density-icon-14",
-    "--density-4",
-  ])
-  const iconSize = parseNumber(iconToken, 14)
+  const [iconToken, actionIconToken, closeIconToken, padToken] = useCSSVariable(
+    [
+      "--density-icon-14",
+      "--density-icon-16",
+      "--density-icon-12",
+      "--density-4",
+    ]
+  )
+  const actionIconSize = parseNumber(actionIconToken, 16)
+  // A 12pt cross, about the title's cap height, as on the website.
+  const closeIconSize = parseNumber(closeIconToken, 12)
+  const iconSize = pinned ? actionIconSize : parseNumber(iconToken, 14)
   // A press takes the strip's whole height. The list scrolls, so it clips any
   // reach past its own edges.
   const tabSlop = parseNumber(padToken, 4)
@@ -747,7 +755,12 @@ function TabStripTab({
             }}
           >
             {/* The dot takes the icon's place; the slot still closes. */}
-            {status === "dirty" ? null : <XIcon />}
+            {status === "dirty" ? null : (
+              <XIcon
+                size={closeIconSize}
+                strokeWidth={getAutoStrokeWidth(1.75, closeIconSize)}
+              />
+            )}
           </Pressable>
         </View>
       )}
@@ -834,6 +847,8 @@ function TabStripNew({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { onNew, isCompact } = useTabStrip()
+  // The close button's 12pt, so the plus sits with the tabs.
+  const iconSize = parseNumber(useCSSVariable("--density-icon-12"), 12)
   // On a phone the switcher's sheet has the new tab button.
   if (isCompact) return null
   return (
@@ -846,7 +861,12 @@ function TabStripNew({
       className={cn("cn-tab-strip-new", className)}
       {...props}
     >
-      {children ?? <PlusIcon />}
+      {children ?? (
+        <PlusIcon
+          size={iconSize}
+          strokeWidth={getAutoStrokeWidth(1.75, iconSize)}
+        />
+      )}
     </Button>
   )
 }
@@ -1024,12 +1044,7 @@ function TabCard({
   onPick: () => void
 }) {
   const feedback = useFeedback()
-  const [iconToken, closeToken] = useCSSVariable([
-    "--density-icon-16",
-    "--density-icon-14",
-  ])
-  const iconSize = parseNumber(iconToken, 16)
-  const closeSize = parseNumber(closeToken, 14)
+  const iconSize = parseNumber(useCSSVariable("--density-icon-16"), 16)
   const isActive = strip.value === tab.value
   const { title, pinned, preview, closable, actions } = tab.info
   const Trigger =
@@ -1104,7 +1119,7 @@ function TabCard({
           }}
         >
           <TextStyle className="cn-tab-strip-card-text">
-            <IconProvider size={closeSize}>
+            <IconProvider size={iconSize}>
               <XIcon />
             </IconProvider>
           </TextStyle>

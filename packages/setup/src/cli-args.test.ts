@@ -170,12 +170,12 @@ describe("the apps in the command", () => {
     ])
   })
 
-  it("names a toolchain other than ESLint and Prettier", () => {
-    expect(args({ tooling: "vite-plus" })).toEqual([
+  it("names a toolchain other than the default Vite+", () => {
+    expect(args({ tooling: "biome" })).toEqual([
       "create",
       "fabricator-ui",
       "--tooling",
-      "vite-plus",
+      "biome",
       "--yes",
     ])
     expect(args({ project: "new", tooling: "biome" })).toEqual(
@@ -183,14 +183,19 @@ describe("the apps in the command", () => {
     )
   })
 
-  it("names Vite+ as the task runner", () => {
-    expect(args({ runner: "vite-plus" })).toEqual([
+  it("names Turborepo as the task runner, Vite+ being the default", () => {
+    expect(args({ runner: "turborepo" })).toEqual([
       "create",
       "fabricator-ui",
       "--runner",
-      "vite-plus",
+      "turborepo",
       "--yes",
     ])
+  })
+
+  it("names no tooling or runner where neither applies", () => {
+    expect(args({ project: "new" })).not.toContain("--tooling")
+    expect(args({ web: false, mobile: true })).not.toContain("--runner")
   })
 
   it("writes a lone mobile app as a monorepo without a website", () => {

@@ -7,7 +7,7 @@ import Animated, { useAnimatedStyle } from "react-native-reanimated"
 
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import { useFeedback, type FeedbackName } from "@/registry/native/lib/feedback"
-import { useIconStroke } from "@/registry/native/lib/icon-stroke"
+import { getEmphasisStroke } from "@/registry/native/lib/icon-stroke"
 import { usePressScale } from "@/registry/native/lib/motion"
 import { PressWash } from "@/registry/native/lib/press-wash"
 import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
@@ -126,6 +126,31 @@ type ButtonVariant = VariantProps<typeof buttonVariants>["variant"]
  */
 const ButtonJoinedContext = React.createContext(false)
 
+/**
+ * A trailing icon (`data-icon="inline-end"`) shows direction or opens a menu,
+ * so it draws a step smaller than the icon that names the action, as on the
+ * website.
+ */
+function withTrailingIconStep(
+  children: React.ReactNode,
+  size: number,
+  isLifted: boolean
+) {
+  return React.Children.map(children, (child) =>
+    React.isValidElement<{ "data-icon"?: unknown }>(child) &&
+    child.props["data-icon"] === "inline-end" ? (
+      <IconProvider
+        size={size}
+        strokeWidth={isLifted ? getEmphasisStroke(size) : undefined}
+      >
+        {child}
+      </IconProvider>
+    ) : (
+      child
+    )
+  )
+}
+
 // Which step of the scale each size takes: the icon sizes match their text sizes.
 const SIZE_STEP: Partial<Record<ButtonSize, "sm" | "lg">> = {
   sm: "sm",
@@ -203,6 +228,7 @@ function Button({
   const groupItem = props["data-group-item"]
   const control = useControlSize(SIZE_STEP[resolvedSize])
   const isXs = resolvedSize === "xs" || resolvedSize === "icon-xs"
+  const iconSize = isXs ? control.xs.icon : control.icon
   const shared = {
     "data-slot": "button",
     role: "button" as const,
@@ -233,7 +259,11 @@ function Button({
   const slotted = renderSlot(
     { render, asChild },
     shared,
-    render && children !== undefined ? renderTextChildren(children) : children
+    render && children !== undefined
+      ? renderTextChildren(
+          withTrailingIconStep(children, control.smallIcon, isLifted)
+        )
+      : children
   )
   return (
     <DensityScope density={control.density}>
@@ -247,8 +277,8 @@ function Button({
         )}
       >
         <IconProvider
-          strokeWidth={useIconStroke(isLifted)}
-          {...(isXs ? { size: control.xs.icon } : {})}
+          strokeWidth={isLifted ? getEmphasisStroke(iconSize) : undefined}
+          {...(isXs || control.density ? { size: iconSize } : {})}
         >
           {slotted ?? (
             <AnimatedPressable
@@ -273,7 +303,9 @@ function Button({
                   washClassName
                 )}
               />
-              {renderTextChildren(children)}
+              {renderTextChildren(
+                withTrailingIconStep(children, control.smallIcon, isLifted)
+              )}
             </AnimatedPressable>
           )}
         </IconProvider>

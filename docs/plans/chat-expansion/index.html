@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat expansion · Wireframes</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+<style>
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .entry { display: grid; gap: 8px; padding: 16px; border-radius: var(--radius-card); background: var(--card); box-shadow: var(--shadow-3); text-decoration: none; transition: box-shadow 0.15s var(--ease), transform 0.15s var(--ease); }
+  .entry:hover { box-shadow: var(--shadow-5); }
+  .entry:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .entry h3 { font-size: 14px; font-weight: 550; display: flex; align-items: center; gap: 8px; }
+  .entry h3 .n { color: var(--muted-foreground); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .entry p { color: var(--muted-foreground); }
+  .entry .wf-meta { margin-top: 0; }
+  .counts { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+  .counts div { display: grid; }
+  .counts b { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body data-page="index">
+<main class="wf-page">
+  <header class="wf-head">
+    <span class="caption">Plan · <a href="../chat-expansion.md">docs/plans/chat-expansion.md</a></span>
+    <h1>Chat expansion: wireframes</h1>
+    <p class="lead">Seventeen references redrawn in the Fabricator look: neutral surfaces lifted by shadow, colour only for status and series, 13px text, 36px controls, Fabricator Icons. Each page shows the anatomy, then every state. Use the Dark button to check both themes.</p>
+    <div class="counts">
+      <div><b>10</b><span class="caption">new components</span></div>
+      <div><b>4</b><span class="caption">upgrades to existing items</span></div>
+      <div><b>1</b><span class="caption">block</span></div>
+      <div><b>1</b><span class="caption">canvas example</span></div>
+    </div>
+  </header>
+
+  <section class="wf-section">
+    <h2>In the transcript</h2>
+    <p>What the agent shows while it works and after.</p>
+    <div class="list">
+      <a class="entry" href="tool-approval.html"><h3><span class="n">1</span>Tool Approval</h3><p>Allow once, always, or deny a tool before it runs.</p><div class="wf-meta"><span class="wf-tag new">New · tool-approval</span></div></a>
+      <a class="entry" href="tool-call.html"><h3><span class="n">2</span>Tool Call</h3><p>A tool's run: streaming output that folds to one line.</p><div class="wf-meta"><span class="wf-tag new">New · tool-call</span></div></a>
+      <a class="entry" href="file-diff.html"><h3><span class="n">3</span>File Diff</h3><p>One file's edit with live counts and folded unchanged runs.</p><div class="wf-meta"><span class="wf-tag new">New · file-diff</span></div></a>
+      <a class="entry" href="todo-list.html"><h3><span class="n">4</span>Todo List</h3><p>The agent's plan with morphing status marks.</p><div class="wf-meta"><span class="wf-tag new">New · todo-list</span></div></a>
+      <a class="entry" href="citations.html"><h3><span class="n">5</span>Citations</h3><p>Inline source marks, hover previews and a source list.</p><div class="wf-meta"><span class="wf-tag new">New · citation</span></div></a>
+      <a class="entry" href="streaming-response.html"><h3><span class="n">7</span>Streaming Response</h3><p>Words that fade in, then copy, retry, rating and sources.</p><div class="wf-meta"><span class="wf-tag upgrade">Upgrade · markdown + message</span></div></a>
+      <a class="entry" href="test-results.html"><h3><span class="n">8</span>Test Results</h3><p>Counts, suites and failures ready to hand back.</p><div class="wf-meta"><span class="wf-tag new">New · test-results</span></div></a>
+    </div>
+  </section>
+
+  <section class="wf-section">
+    <h2>Images</h2>
+    <div class="list">
+      <a class="entry" href="image-generation.html"><h3><span class="n">6</span>Image Generation</h3><p>One image refining in place, with no layout shift.</p><div class="wf-meta"><span class="wf-tag new">New · image-generation</span></div></a>
+      <a class="entry" href="image-results.html"><h3><span class="n">16</span>Image Results</h3><p>A set of results that open one at a time.</p><div class="wf-meta"><span class="wf-tag new">Part of image-generation</span></div></a>
+    </div>
+  </section>
+
+  <section class="wf-section">
+    <h2>In the composer</h2>
+    <div class="list">
+      <a class="entry" href="context-window.html"><h3><span class="n">9</span>Context Window</h3><p>What the model holds, by kind, with Compact and Clear.</p><div class="wf-meta"><span class="wf-tag new">New · context-window</span><span class="wf-tag upgrade">Meter opens it</span></div></a>
+      <a class="entry" href="slash-commands.html"><h3><span class="n">10</span>Slash Command Menu</h3><p>Recent first, groups, argument hints and choices.</p><div class="wf-meta"><span class="wf-tag upgrade">Upgrade · ChatInputCommands</span></div></a>
+      <a class="entry" href="mention-menu.html"><h3><span class="n">11</span>Mention Menu</h3><p>Files, docs, people and tools as chips.</p><div class="wf-meta"><span class="wf-tag upgrade">Upgrade · ChatInputCommands</span></div></a>
+      <a class="entry" href="selection-actions.html"><h3><span class="n">12</span>Selection Actions</h3><p>Ask, explain, shorten or quote selected text.</p><div class="wf-meta"><span class="wf-tag new">New · selection-actions</span></div></a>
+    </div>
+  </section>
+
+  <section class="wf-section">
+    <h2>Agents behind the chat</h2>
+    <div class="list">
+      <a class="entry" href="publish-review.html"><h3><span class="n">13</span>Publish Review</h3><p>A draft agent going live, gated by its checks.</p><div class="wf-meta"><span class="wf-tag block">Block · agent-publish-review</span></div></a>
+      <a class="entry" href="workflow-canvas.html"><h3><span class="n">14</span>Workflow Canvas</h3><p>A run playing across a workflow graph.</p><div class="wf-meta"><span class="wf-tag upgrade">Example · canvas-agent-workflow</span></div></a>
+      <a class="entry" href="workflow-step.html"><h3><span class="n">15</span>Workflow Step</h3><p>A step node with branches and its last run.</p><div class="wf-meta"><span class="wf-tag upgrade">Upgrade · canvas-node</span></div></a>
+      <a class="entry" href="trace-waterfall.html"><h3><span class="n">17</span>Trace Waterfall</h3><p>Every span of a run on one timeline.</p><div class="wf-meta"><span class="wf-tag new">New · trace-waterfall</span></div></a>
+    </div>
+  </section>
+</main>
+<script src="assets/icons.js"></script>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

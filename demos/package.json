@@ -5,7 +5,8 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "check": "turbo run typecheck format:check test --filter=\"./demos/*\" --cwd=.. && bun run test && bun run --cwd react-native typecheck",
+    "check": "turbo run typecheck format:check test --filter=\"./demos/*\" --cwd=.. && bun run format:check && bun run test && bun run --cwd react-native typecheck",
+    "format:check": "vp fmt --check \"scripts/**/*.ts\" package.json vitest.config.ts README.md",
     "test": "vitest run",
     "react": "bun run --cwd react dev",
     "react:build": "bun run --cwd react build",

@@ -1,0 +1,15 @@
+{
+  "title": "n8n",
+  "group": "Product & dev",
+  "tags": [
+    "automation",
+    "workflow",
+    "orchestration",
+    "self-hosted"
+  ],
+  "aliases": [],
+  "hex": "#FF91AC",
+  "source": "Simple Icons 16.38.1 (https://guidelines.n8n.design/logo)",
+  "license": "CC0-1.0",
+  "guidelines": "https://guidelines.n8n.design/logo"
+}

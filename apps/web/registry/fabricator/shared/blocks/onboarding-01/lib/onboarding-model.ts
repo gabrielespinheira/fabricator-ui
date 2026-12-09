@@ -31,8 +31,10 @@ export const ONBOARDING_SIZES = [
   { label: "More than 200 people", short: "200+", teams: 4 },
 ]
 
+const BLUE = { value: "#2563eb", label: "Blue" }
+
 export const ONBOARDING_COLORS = [
-  { value: "#2563eb", label: "Blue" },
+  BLUE,
   { value: "#7c3aed", label: "Violet" },
   { value: "#db2777", label: "Pink" },
   { value: "#ea580c", label: "Orange" },
@@ -155,7 +157,7 @@ const STEPS: OnboardingStep[] = [
 
 const PERSONAL_DOMAINS = ["gmail.com", "outlook.com", "icloud.com", "yahoo.com"]
 const TAKEN_ADDRESSES = ["northwind", "demo", "linear", "acme-inc"]
-const DEFAULT_COLOR = ONBOARDING_COLORS[0].value
+const DEFAULT_COLOR = BLUE.value
 const FALLBACK_NAME = "Your workspace"
 const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/
 

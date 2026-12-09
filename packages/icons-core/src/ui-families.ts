@@ -61,7 +61,7 @@ const outsideFrames: Readonly<
 
 const alphabet: Readonly<Record<string, string>> = {
   a: "m7.75 17 3.55-9.25q.7-1.45 1.4 0L16.25 17m-7.4-3.3h6.3",
-  b: "M8.5 17V7h4.25c3.75 0 3.85 4.75.2 4.75h-4.4m4.1 0c4.45 0 4.6 5.25 0 5.25Z",
+  b: "M8.25 17V7h4c3.65 0 3.65 4.75 0 4.75 4.3 0 4.3 5.25 0 5.25h-4Zm0-5.25h4",
   c: "M15.8 8.5c-2.15-2.65-7.55-1.9-7.55 3.5s5.4 6.15 7.55 3.5",
   d: "M8.25 17V7h2.75c3.25 0 5 1.75 5 5s-1.75 5-5 5Z",
   e: "M15.75 7h-7.5v10h7.5m-7.5-5h5.85",
@@ -125,18 +125,24 @@ function getFrameMark(mark: string, drawMark: DrawMark) {
     return drawMark(mark)
 }
 
-function drawFramedLetter(path: string, slot: MarkSlot) {
+function drawFramedLetter(
+  path: string,
+  slot: MarkSlot,
+  alignment: "ink" | "bounds"
+) {
   const node = drawPaths([path])
   const letterSlot = { ...slot, span: 10.25 }
   const centred = drawInSlot(node, letterSlot)
-  const { inkCentre } = measureIconFootprint(
-    renderUiSvg({ name: "letter", node: centred })
-  )
+  const centre =
+    alignment === "bounds"
+      ? slot
+      : measureIconFootprint(renderUiSvg({ name: "letter", node: centred }))
+          .inkCentre
   // Preserve breathing room and the cap line on letters with one heavy stem.
   const shift = (delta: number, limit: number) =>
     Math.round(Math.max(-limit, Math.min(limit, delta)) * 20) / 20
-  const x = shift(slot.x - inkCentre.x, 1)
-  const y = shift(slot.y - inkCentre.y, 0.6)
+  const x = shift(slot.x - centre.x, 1)
+  const y = shift(slot.y - centre.y, 0.6)
   const positioned = drawInSlot(node, {
     ...letterSlot,
     x: slot.x + x,
@@ -170,7 +176,9 @@ function drawEnclosedGlyph(name: string, drawMark: DrawMark) {
   if (letter) {
     const shape = alphabet[letter]
     if (!shape) return
-    return [...frame, ...drawFramedLetter(shape, slot)]
+    // The open right side of C makes its ink centre sit left of its bounds.
+    const alignment = letter === "c" ? "bounds" : "ink"
+    return [...frame, ...drawFramedLetter(shape, slot, alignment)]
   }
   const mark = getFrameMark(markName, drawMark)
   if (!mark) return
@@ -192,6 +200,20 @@ const sharedFrames = new Map(
 )
 sharedFrames.set(panelFrame, "panel")
 
+export const authoredIconFrames = new Map([
+  ["bot-shield", "bot-user"],
+  ["bot-user", "bot-user"],
+  ["bot-wrench", "bot-user"],
+  ["cpu-play", "cpu-play"],
+  ["cpu-repeat", "cpu-play"],
+  ["reasoning-effort", "reasoning-effort"],
+  ["reasoning-effort-high", "reasoning-effort"],
+  ["reasoning-effort-low", "reasoning-effort"],
+  ["reasoning-effort-medium", "reasoning-effort"],
+  ["tool-call", "tool-call"],
+  ["tool-result", "tool-call"],
+])
+
 export function getSharedFrame(node: IconElement[]) {
   const frame = node[0]
   return frame?.[0] === "path" ? sharedFrames.get(frame[1].d ?? "") : undefined
@@ -203,6 +225,23 @@ const panelDividers = {
   top: "M2.25 9h19.5",
   bottom: "M2.25 15h19.5",
 }
+const panelPattern = /^panel-(left|right|top|bottom)(?:-(open|close|dashed))?$/
+
+export function drawPanelDuotone(name: string) {
+  const side = panelPattern.exec(name)?.[1]
+  if (!side) return
+  const vertical =
+    "M8.75 3.75H6.5C3.78 3.75 2.25 5.28 2.25 8V16C2.25 18.72 3.78 20.25 6.5 20.25H8.75Z"
+  const horizontal =
+    "M2.25 9V8C2.25 5.28 3.78 3.75 6.5 3.75H17.5C20.22 3.75 21.75 5.28 21.75 8V9Z"
+  const face = side === "left" || side === "right" ? vertical : horizontal
+  return drawPaths([
+    side === "right" || side === "bottom"
+      ? svgpath(face).rotate(180, 12, 12).round(3).toString()
+      : face,
+  ])
+}
+
 const panelCenters = {
   left: { x: 15.25, y: 12 },
   right: { x: 8.75, y: 12 },
@@ -223,9 +262,7 @@ const opposite = {
 } as const
 
 function drawPanelGlyph(name: string, drawMark: DrawMark) {
-  const match = /^panel-(left|right|top|bottom)(?:-(open|close|dashed))?$/.exec(
-    name
-  )
+  const match = panelPattern.exec(name)
   const side = match?.[1]
   if (
     side !== "left" &&

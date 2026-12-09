@@ -1,4 +1,4 @@
-import ts from "typescript"
+import ts from "@typescript/typescript6"
 import { describe, expect, it } from "vitest"
 
 import { DEFAULT_SITE_SETTINGS } from "@/lib/site-settings"
@@ -73,7 +73,7 @@ describe("buildAppShellInstallUrl", () => {
       }),
       SITE
     )
-    expect(url).toBe(`${SITE}/init/app-shell?collapse=icon&panel=false`)
+    expect(url).toBe(`${SITE}/init/app-shell?collapse=icon`)
   })
 
   it("round-trips through the endpoint's parser", () => {
@@ -256,8 +256,8 @@ describe("buildAppShellSource", () => {
     expect(source({ breadcrumb: false })).not.toContain("AppShellBreadcrumb")
     expect(source()).toContain("<AppShellHeaderActions")
     expect(source({ actions: false })).not.toContain("AppShellHeaderActions")
-    expect(source()).toContain("<AppShellStatusBar>")
-    expect(source({ status: false })).not.toContain("AppShellStatusBar")
+    expect(source()).not.toContain("AppShellStatusBar")
+    expect(source({ status: true })).toContain("<AppShellStatusBar>")
   })
 
   it("has no tabs by default", () => {
@@ -287,11 +287,13 @@ describe("buildAppShellSource", () => {
   })
 
   it("follows the panel and how it opens on phones", () => {
-    expect(source()).toContain("<AppShellPanel")
-    expect(source()).not.toContain("mobile=")
-    expect(source({ panelMobile: "swap" })).toContain('mobile="swap"')
-    const off = source({ panel: false })
-    expect(off).not.toContain("AppShellPanel")
+    expect(source()).not.toContain("AppShellPanel")
+    const on = source({ panel: true })
+    expect(on).toContain("<AppShellPanel")
+    expect(on).not.toContain("mobile=")
+    expect(source({ panel: true, panelMobile: "swap" })).toContain(
+      'mobile="swap"'
+    )
   })
 
   it("adds the phone tab bar only when asked", () => {

@@ -249,7 +249,9 @@ export function getCandlestickChartModel<TDatum extends ChartDatum>({
 
   const candles: Candle[] = []
   values.forEach((value, position) => {
-    if (!value) return
+    const id = ids[position]
+    const x = bands.centers[position]
+    if (!value || id === undefined || x === undefined) return
     const direction = value.close >= value.open ? "up" : "down"
     const volumeBar =
       volumeArea && value.volume !== null
@@ -261,11 +263,11 @@ export function getCandlestickChartModel<TDatum extends ChartDatum>({
           }
         : null
     candles.push({
-      id: ids[position],
+      id,
       index: position,
       direction,
       paint: directions[direction].paint,
-      x: bands.centers[position],
+      x,
       width: candleWidth,
       open: toPixel(value.open),
       high: toPixel(value.high),

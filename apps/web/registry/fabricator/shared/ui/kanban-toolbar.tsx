@@ -59,9 +59,9 @@ function useKanbanRoom(element: React.RefObject<HTMLElement | null>) {
   React.useLayoutEffect(() => {
     if (!element.current) return
     setRoom(getKanbanRoom(element.current.offsetWidth))
-    const observer = new ResizeObserver(([entry]) =>
-      setRoom(getKanbanRoom(entry.contentRect.width))
-    )
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setRoom(getKanbanRoom(entry.contentRect.width))
+    })
     observer.observe(element.current)
     return () => observer.disconnect()
   }, [element])
@@ -414,6 +414,7 @@ function KanbanFilterValue<Item>({
     picked.includes(value)
   )
   if (!choices.length) return null
+  const onlyChoice = choices.length === 1 ? choices[0] : undefined
   return (
     <span className="cn-kanban-filter-value inline-flex min-w-0 items-center">
       <span className="cn-kanban-filter-marks inline-flex shrink-0 items-center">
@@ -424,7 +425,7 @@ function KanbanFilterValue<Item>({
         ))}
       </span>
       <span className="truncate">
-        {choices.length === 1 ? choices[0].label : `${choices.length} selected`}
+        {onlyChoice ? onlyChoice.label : `${choices.length} selected`}
       </span>
     </span>
   )

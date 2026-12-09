@@ -8,7 +8,7 @@ Configuration is read from `components.json`.
 
 ## Contents
 
-- Commands: create, init, apply, add (dry-run, smart merge), apps, agents, upgrade, search, view, docs, diff, info, doctor, mcp
+- Commands: create, init, apply, add (dry-run, smart merge), apps, agents, update, search, view, docs, diff, info, doctor, mcp
 - Global options and environment
 - Templates: next, vite, start, react-router, astro, laravel
 - Presets: named, code, URL
@@ -26,24 +26,26 @@ npx fabricator-ui@latest create [name] [options]
 
 Creates the app, installs the look and components, adds the App Shell and sounds to the root layout, and sets up AI assistants. Prefer it for a new project: it needs no follow-up commands or file edits. Pass `--yes` when running without a person, and use `--dry-run --json` to read the plan first.
 
-| Flag                               | Short | Description                                                                                                 |
-| ---------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------- |
-| `--template <framework>`           | `-t`  | `next` (default), `vite`, `start`, `react-router`, `astro`, `laravel`, `expo`                               |
-| `--base <base>`                    | `-b`  | `base` (default), `radix` or `aria`                                                                         |
-| `--no-monorepo`                    |       | One app in one folder. The default is a monorepo: `apps/web` and `packages/ui`                              |
-| `--no-web`                         |       | No website. `--mobile` alone is a plain Expo project; `--desktop` alone keeps `apps/web` as the window's UI |
-| `--mobile-runtime <runtime>`       |       | Enable mobile with `expo` or `tauri`. Tauri uses a Vite monorepo.                                           |
-| `--mobile`                         |       | Add `apps/mobile`: React Native with Expo                                                                   |
-| `--desktop <runtime>`              |       | Add `apps/desktop`: `electron` or `tauri`                                                                   |
-| `--look <values>`                  |       | `key=value` pairs: `primary=260_0.2,shape=squircle,loader=blueprint` (`shape` is `squircle` or `pill`)      |
-| `--shell [options]` / `--no-shell` |       | The App Shell, with `key=value` options: `variant=floating,tabs=main`                                       |
-| `--icons <library>`                |       | An icon library other than Fabricator's                                                                     |
-| `--no-sounds`                      |       | Skip the interface sounds                                                                                   |
-| `--all`                            |       | Add every component                                                                                         |
-| `--agents <assistants>`            |       | `claude`, `cursor`, `vscode`, `codex`, `opencode`, comma-separated                                          |
-| `--no-skill` / `--no-mcp`          |       | Narrow what `--agents` sets up                                                                              |
-| `--yes`                            | `-y`  | Use the defaults for anything not given                                                                     |
-| `--dry-run` / `--json`             |       | Print the plan; machine-readable output                                                                     |
+| Flag                               | Short | Description                                                                                                            |
+| ---------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------- |
+| `--template <framework>`           | `-t`  | `next` (default), `vite`, `start`, `react-router`, `astro`, `laravel`, `expo`                                          |
+| `--base <base>`                    | `-b`  | `base` (default), `radix` or `aria`                                                                                    |
+| `--no-monorepo`                    |       | One app in one folder. The default is a monorepo: `apps/web` and `packages/ui`                                         |
+| `--no-web`                         |       | No website. `--mobile` alone is a plain Expo project; `--desktop` alone keeps `apps/web` as the window's UI            |
+| `--mobile-runtime <runtime>`       |       | Enable mobile with `expo` or `tauri`. Tauri uses a Vite monorepo.                                                      |
+| `--mobile`                         |       | Add `apps/mobile`: React Native with Expo                                                                              |
+| `--desktop <runtime>`              |       | Add `apps/desktop`: `electron` or `tauri`                                                                              |
+| `--tooling <toolchain>`            |       | `vite-plus` (default), `biome` or `eslint-prettier`                                                                    |
+| `--runner <runner>`                |       | `vite-plus` (default) or `turborepo`                                                                                   |
+| `--look <values>`                  |       | `key=value` pairs: `primary=260_0.2,shape=pill,loader=blueprint` (`shape`: `squircle` default, `rounded`, `pill`)      |
+| `--shell [options]` / `--no-shell` |       | The App Shell, with `key=value` options: `variant=floating,panel=true,status=true` (no panel or status bar by default) |
+| `--icons <library>`                |       | An icon library other than Fabricator's                                                                                |
+| `--no-sounds`                      |       | Skip the interface sounds                                                                                              |
+| `--all`                            |       | Add every component                                                                                                    |
+| `--agents <assistants>`            |       | `claude`, `cursor`, `vscode`, `codex`, `opencode`, comma-separated                                                     |
+| `--no-skill` / `--no-mcp`          |       | Narrow what `--agents` sets up                                                                                         |
+| `--yes`                            | `-y`  | Use the defaults for anything not given                                                                                |
+| `--dry-run` / `--json`             |       | Print the plan; machine-readable output                                                                                |
 
 ### `apps add`: Add an app to a monorepo
 
@@ -61,13 +63,13 @@ npx fabricator-ui@latest agents add claude codex
 
 Writes the skill and the MCP server for each. `--no-skill` and `--no-mcp` narrow it.
 
-### `upgrade`: Reinstall components at their latest versions
+### `update`: Update packages, icons and components to their latest versions
 
 ```bash
-npx fabricator-ui@latest upgrade [items...] [--dry-run] [--yes] [--force]
+npx fabricator-ui@latest update [items...] [--dry-run] [--yes] [--force]
 ```
 
-Overwrites component files, so it stops on uncommitted work unless `--force` is passed.
+Lists every `@fabricator-ui/*` package in the project or monorepo with its installed and latest npm version, bumps the outdated ones with the project's package manager (keeping exact pins exact and `^`/`~` ranges as ranges), then reinstalls the copy-in components. `workspace:`, `catalog:` and `file:` versions are left to where they're defined. Naming items updates only those components. Overwrites component files, so it stops on uncommitted work unless `--force` is passed. `upgrade` is an alias.
 
 ### `init`: Initialize or create a project
 

@@ -17,7 +17,17 @@ export function getItemLabel<TItem>(
   if (typeof item === "number") return String(item)
   if (typeof item === "object" && item !== null) {
     if ("label" in item && typeof item.label === "string") return item.label
-    if ("value" in item && item.value != null) return String(item.value)
+    if ("value" in item) {
+      const { value } = item
+      if (typeof value === "string") return value
+      if (
+        typeof value === "number" ||
+        typeof value === "bigint" ||
+        typeof value === "boolean"
+      ) {
+        return String(value)
+      }
+    }
   }
   return ""
 }

@@ -809,17 +809,15 @@ function createColleagueEvents(at: At): CalendarAppEvent[] {
   return CALENDAR_APP_COLLEAGUES.flatMap(({ id: calendarId, name }, index) => {
     const person = Object.values(PEOPLE).find(({ id }) => id === calendarId)
     const guests = person ? [host(person)] : []
-    return [1, 2, 4].map(
-      (day): CalendarAppEvent => ({
-        id: `${calendarId}-${day}`,
-        title: "Busy",
-        start: at(day, `${pad(16 + (index % 2))}:00`),
-        end: at(day, `${pad(16 + (index % 2))}:45`),
-        calendarId,
-        location: "Not shared",
-        description: `${name} shares only when they are busy.`,
-        data: { conference: zoom("80000000000"), reminderMinutes: 10, guests },
-      })
-    )
+    return [1, 2, 4].map((day): CalendarAppEvent => ({
+      id: `${calendarId}-${day}`,
+      title: "Busy",
+      start: at(day, `${pad(16 + (index % 2))}:00`),
+      end: at(day, `${pad(16 + (index % 2))}:45`),
+      calendarId,
+      location: "Not shared",
+      description: `${name} shares only when they are busy.`,
+      data: { conference: zoom("80000000000"), reminderMinutes: 10, guests },
+    }))
   })
 }
