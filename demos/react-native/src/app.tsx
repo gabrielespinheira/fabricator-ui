@@ -72,6 +72,8 @@ import {
 } from "./components/component-model"
 import { ComponentScreen } from "./components/component-screen"
 import { ComponentsPage } from "./components/components-page"
+import { getReference } from "./components/reference-model"
+import { ReferenceScreen } from "./components/reference-screen"
 import { DetailsPanel } from "./details-panel"
 import { NewTabPage, OverviewPage } from "./explorer-pages"
 import { EXPLORER_COMPONENTS, getNavGroups, USER, WORKSPACES } from "./nav"
@@ -236,6 +238,10 @@ function Page({
   if (demoName) {
     return <ComponentScreen name={demoName} />
   }
+  const reference = getReference(pathname)
+  if (reference) {
+    return <ReferenceScreen reference={reference} onOpen={onOpen} />
+  }
   if (pathname === NEW_TAB_PATH) {
     return (
       <NewTabPage
@@ -313,7 +319,9 @@ function Shell() {
   const path = activeId ? getNavPath(groups, activeId) : []
   const getTitle = (tabPath: string) => getPageTitle(tabPath, groups)
   const title = pathname === NEW_TAB_PATH ? NEW_TAB_TITLE : getTitle(pathname)
-  const activeComponent = getDemoName(pathname)
+  // A reference page's Details are its component's.
+  const activeComponent =
+    getDemoName(pathname) ?? getReference(pathname)?.component ?? null
   const workspace =
     WORKSPACES.find((entry) => entry.id === workspaceId) ?? WORKSPACES[0]
   const navigate = (item: AppNavItem) => {

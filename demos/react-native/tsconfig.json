@@ -24,11 +24,15 @@
       "@/lib/component-groups": ["../../apps/web/lib/component-groups.ts"],
       "@/lib/component-explorer": ["../../apps/web/lib/component-explorer.ts"],
       "@/lib/icon-explorer": ["../../apps/web/lib/icon-explorer.ts"],
+      "@/lib/release-badges": ["../../apps/web/lib/release-badges.ts"],
       "@fabricator-ui/icons/catalog": [
         "../../packages/icons/dist/esm/catalog.d.ts"
       ],
       "@fabricator-ui/icons-static/nodes": [
         "../../packages/icons-static/dist/esm/nodes.d.ts"
+      ],
+      "@fabricator-ui/icons-static/variants": [
+        "../../packages/icons-static/dist/esm/variants.d.ts"
       ],
       "@fabricator-ui/icons-react-native/files": [
         "../../packages/icons-react-native/dist/esm/files.d.ts"

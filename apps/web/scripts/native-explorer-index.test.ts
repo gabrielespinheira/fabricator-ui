@@ -2,9 +2,12 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 
+import { getNewIconKeys } from "@/lib/release-badges"
+
 import {
   collectNativeExplorerInputs,
   getNativeExplorerEntries,
+  getNativeExplorerReferences,
   renderNativeExplorerIndex,
 } from "./native-explorer-index"
 
@@ -28,6 +31,7 @@ describe("the native explorer's catalog", () => {
         deferrals: [],
         documented: new Set(["button", "slide-to-confirm"]),
         titles,
+        releases: [],
       })
     ).toEqual([
       { name: "button", title: "Button", exportName: "ButtonExample" },
@@ -48,6 +52,7 @@ describe("the native explorer's catalog", () => {
         ],
         documented: new Set(["stepper"]),
         titles,
+        releases: [],
       })
     ).toEqual([
       {
@@ -68,6 +73,7 @@ describe("the native explorer's catalog", () => {
         ],
         documented: new Set(["data-table"]),
         titles,
+        releases: [],
       })
     ).toEqual([
       {
@@ -78,6 +84,121 @@ describe("the native explorer's catalog", () => {
     ])
   })
 
+  it("badges a demo new or updated in a recent release, as the docs do", () => {
+    const entries = getNativeExplorerEntries({
+      examples: [
+        { name: "button", exportName: "ButtonExample" },
+        { name: "data-table", exportName: "DataTableExample" },
+        { name: "slide-to-confirm", exportName: "SlideToConfirmExample" },
+      ],
+      deferrals: [{ item: "stepper", reason: "Follows.", date: "2026-11-26" }],
+      documented: new Set(["stepper"]),
+      titles,
+      releases: [
+        { title: "Unreleased", new: ["stepper"], updated: ["button"] },
+        {
+          title: "Version 0.2.0",
+          date: "2026-11-01T00:00:00.000Z",
+          new: ["data-table"],
+          updated: ["stepper"],
+        },
+        {
+          title: "Version 0.1.0",
+          date: "2026-10-01T00:00:00.000Z",
+          new: ["slide-to-confirm"],
+          updated: [],
+        },
+      ],
+    })
+    expect(
+      Object.fromEntries(entries.map(({ name, release }) => [name, release]))
+    ).toEqual({
+      button: "updated",
+      "data-table": "new",
+      "slide-to-confirm": undefined,
+      stepper: "new",
+    })
+    const index = renderNativeExplorerIndex(
+      entries,
+      ["ui:bell", "brands:x"],
+      {}
+    )
+    expect(index).toContain('  "button": "updated",')
+    expect(index).toContain('  "stepper": "new",')
+    expect(index).not.toContain('"slide-to-confirm": "new"')
+    expect(index).toContain(
+      'export const NATIVE_NEW_ICONS: string[] = [\n  "ui:bell",\n  "brands:x",\n]'
+    )
+  })
+
+  it("nests the docs' reference pages under their component, with their badge", () => {
+    const references = getNativeExplorerReferences(
+      [
+        {
+          url: "/docs/app-shell/header",
+          title: "AppShellHeader",
+          description: "The header row.",
+        },
+        {
+          url: "/docs/app-shell/main",
+          title: "AppShellMain",
+          description: "The main column.",
+        },
+        {
+          url: "/docs/advanced/kanban/card",
+          title: "Kanban card",
+          description: "One card.",
+        },
+        {
+          url: "/docs/advanced/missing/part",
+          title: "Not a demo",
+          description: "Its component has no demo.",
+        },
+      ],
+      new Set(["app-shell", "kanban"]),
+      [{ title: "Unreleased", new: ["/docs/app-shell/main"], updated: [] }]
+    )
+    expect(references).toEqual({
+      "app-shell": [
+        {
+          slug: "main",
+          title: "AppShellMain",
+          description: "The main column.",
+          url: "/docs/app-shell/main",
+          release: "new",
+        },
+        {
+          slug: "header",
+          title: "AppShellHeader",
+          description: "The header row.",
+          url: "/docs/app-shell/header",
+        },
+      ],
+      kanban: [
+        {
+          slug: "card",
+          title: "Kanban card",
+          description: "One card.",
+          url: "/docs/advanced/kanban/card",
+        },
+      ],
+    })
+    const index = renderNativeExplorerIndex(
+      getNativeExplorerEntries({
+        examples: [],
+        deferrals: [],
+        documented: new Set(),
+        titles,
+        releases: [],
+      }),
+      [],
+      references
+    )
+    expect(index).toContain(
+      '  "kanban": [\n    { slug: "card", title: "Kanban card", description: "One card.", url: "/docs/advanced/kanban/card" },\n  ],'
+    )
+  })
+
   it("fails a demo without a docs title", () => {
     expect(() =>
       getNativeExplorerEntries({
@@ -85,6 +206,7 @@ describe("the native explorer's catalog", () => {
         deferrals: [],
         documented: new Set(),
         titles,
+        releases: [],
       })
     ).toThrow(/mystery/)
   })
@@ -94,11 +216,18 @@ describe("the native explorer's catalog", () => {
       path.join(ROOT, "examples/native/__index__.ts"),
       "utf8"
     )
-    const entries = getNativeExplorerEntries(
-      await collectNativeExplorerInputs(ROOT)
-    )
+    const inputs = await collectNativeExplorerInputs(ROOT)
+    const entries = getNativeExplorerEntries(inputs)
     expect(committed, "Run `bun run registry:native` in apps/web").toBe(
-      renderNativeExplorerIndex(entries)
+      renderNativeExplorerIndex(
+        entries,
+        getNewIconKeys(inputs.releases),
+        getNativeExplorerReferences(
+          inputs.referencePages,
+          new Set(entries.map((entry) => entry.name)),
+          inputs.releases
+        )
+      )
     )
   })
 })

@@ -1,4 +1,5 @@
 import * as React from "react"
+import { NATIVE_NEW_ICONS } from "@/examples/native/__index__"
 import { Icon } from "@fabricator-ui/icons-react-native"
 import { BrandIcon } from "@fabricator-ui/icons-react-native/brands"
 import { FileIcon } from "@fabricator-ui/icons-react-native/files"
@@ -8,20 +9,28 @@ import {
   outlineNodes,
   outlineScales,
 } from "@fabricator-ui/icons-static/nodes"
-import { searchIcons, type CatalogEntry } from "@fabricator-ui/icons/catalog"
-import { Pressable, View } from "react-native"
+import { duotoneNodes, fillNodes } from "@fabricator-ui/icons-static/variants"
+import {
+  catalog,
+  outlineCategories,
+  searchIcons,
+  type CatalogEntry,
+} from "@fabricator-ui/icons/catalog"
+import { FlatList, Pressable, View } from "react-native"
 
 import {
+  filterByCategory,
+  getCategoryOptions,
   getIconImport,
-  getIconPage,
-  getIconSets,
-  type ExplorerIconSet,
+  getIconReleaseKey,
+  ICON_TAB_LABELS,
 } from "@/lib/icon-explorer"
+import { RELEASE_BADGE_LABELS } from "@/lib/release-badges"
 import {
   AppShellContent,
   AppShellPageTitle,
 } from "@/registry/native/ui/app-shell"
-import { Button } from "@/registry/native/ui/button"
+import { Badge } from "@/registry/native/ui/badge"
 import {
   Dialog,
   DialogContent,
@@ -29,244 +38,240 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/registry/native/ui/dialog"
-import { Input } from "@/registry/native/ui/input"
-import { Tabs, TabsList, TabsTrigger } from "@/registry/native/ui/tabs"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/registry/native/ui/empty"
 import { Text } from "@/registry/native/ui/text"
 
 import { CommandBox } from "../shell/command-box"
+import { getGridColumns, getIconKey, GRID_GAP } from "./icons-model"
+import { IconsToolbar, type IconFilters } from "./icons-toolbar"
 
-const SETS = getIconSets("native")
-const LABELS = {
-  outline: "Outline",
-  brands: "Brands",
-  files: "Files",
-  animated: "Animated",
+const DEFAULT_FILTERS: IconFilters = {
+  query: "",
+  tab: "all",
+  category: null,
+  size: 24,
+  stroke: 1.75,
+  isBrandColor: false,
 }
-const SIZES = [16, 20, 24] as const
-const DEFAULT_STROKE_WIDTH = 1.75
-const STROKES = [1.5, DEFAULT_STROKE_WIDTH, 2]
+const NEW_ICONS = new Set(NATIVE_NEW_ICONS)
+const NATIVE_INSTALL =
+  "bun add @fabricator-ui/icons-react-native react-native-svg"
+const ANIMATED_INSTALL = "bun add @fabricator-ui/icons motion"
 
-type NativeCatalogEntry = Extract<
-  CatalogEntry,
-  { set: "outline" | "brands" | "files" }
->
+type GlyphOptions = { size: number; stroke: number; isBrandColor: boolean }
 
-function isNativeCatalogEntry(
-  entry: CatalogEntry
-): entry is NativeCatalogEntry {
-  return (
-    entry.set === "outline" || entry.set === "brands" || entry.set === "files"
-  )
+function getEntryLabel(entry: CatalogEntry) {
+  return entry.set === "brands" ? entry.title : entry.name
 }
 
 function IconGlyph({
   entry,
   size,
-  strokeWidth,
-  brandColor,
-}: {
-  entry: NativeCatalogEntry
-  size: number
-  strokeWidth: number
-  brandColor: boolean
-}) {
-  if (entry.set === "brands")
-    return (
-      <BrandIcon
-        data={{ name: entry.name, ...brandNodes[entry.name] }}
-        size={size}
-        color={brandColor ? "brand" : undefined}
-      />
-    )
-  if (entry.set === "files")
-    return <FileIcon data={fileNodes[entry.name]} size={size} />
-  return (
-    <Icon
-      data={{
-        name: entry.name,
-        node: outlineNodes[entry.name],
-        opticalScale: outlineScales[entry.name],
-      }}
-      size={size}
-      strokeWidth={strokeWidth}
-    />
-  )
+  stroke,
+  isBrandColor,
+}: GlyphOptions & { entry: CatalogEntry }) {
+  switch (entry.set) {
+    case "brands":
+      return (
+        <BrandIcon
+          data={{ name: entry.name, ...brandNodes[entry.name] }}
+          size={size}
+          color={isBrandColor ? "brand" : undefined}
+        />
+      )
+    case "files":
+      return <FileIcon data={fileNodes[entry.name]} size={size} />
+    case "fill":
+    case "duotone":
+      return (
+        <Icon
+          data={(entry.set === "fill" ? fillNodes : duotoneNodes)[entry.name]}
+          size={size}
+          strokeWidth={stroke}
+        />
+      )
+    // React Native has no animated icons: the drawing they move stands still.
+    case "outline":
+    case "animated":
+      return (
+        <Icon
+          data={{
+            name: entry.name,
+            node: outlineNodes[entry.name],
+            opticalScale: outlineScales[entry.name],
+          }}
+          size={size}
+          strokeWidth={stroke}
+        />
+      )
+  }
 }
 
 const IconTile = React.memo(function IconTile({
   entry,
-  size,
-  strokeWidth,
-  brandColor,
+  width,
+  options,
+  isNew,
+  showSet,
   onSelect,
 }: {
-  entry: NativeCatalogEntry
-  size: number
-  strokeWidth: number
-  brandColor: boolean
-  onSelect: (entry: NativeCatalogEntry) => void
+  entry: CatalogEntry
+  width: number
+  options: GlyphOptions
+  isNew: boolean
+  showSet: boolean
+  onSelect: (entry: CatalogEntry) => void
 }) {
+  const name = getEntryLabel(entry)
+  const label = showSet ? `${name}, ${ICON_TAB_LABELS[entry.set]}` : name
   return (
     <Pressable
       role="button"
-      accessibilityLabel={entry.set === "brands" ? entry.title : entry.name}
+      accessibilityLabel={
+        isNew ? `${label}, ${RELEASE_BADGE_LABELS.new}` : label
+      }
       onPress={() => onSelect(entry)}
-      className="min-h-24 w-1/3 items-center justify-center gap-2 rounded-xl p-2 active:bg-active md:w-1/6"
+      style={{ width, height: options.size >= 32 ? 96 : 76 }}
+      className="items-center justify-center rounded-(--radius-surface) bg-surface-2 shadow-surface-2 active:bg-active"
     >
-      <IconGlyph
-        entry={entry}
-        size={size}
-        strokeWidth={strokeWidth}
-        brandColor={brandColor}
-      />
-      <Text numberOfLines={1} className="text-xs text-muted-foreground">
-        {entry.set === "brands" ? entry.title : entry.name}
-      </Text>
+      <IconGlyph entry={entry} {...options} />
+      {isNew ? (
+        <Badge
+          variant="info"
+          className="pointer-events-none absolute end-1 top-1 h-4 px-1"
+        >
+          <Text className="text-[10px]">{RELEASE_BADGE_LABELS.new}</Text>
+        </Badge>
+      ) : null}
     </Pressable>
   )
 })
 
-export function NativeIconsPage() {
-  const [query, setQuery] = React.useState("")
-  const [set, setSet] = React.useState<ExplorerIconSet>("outline")
-  const [size, setSize] = React.useState<number>(24)
-  const [strokeWidth, setStrokeWidth] = React.useState(DEFAULT_STROKE_WIDTH)
-  const [brandColor, setBrandColor] = React.useState(false)
-  const [requestedPage, setRequestedPage] = React.useState(0)
-  const [selected, setSelected] = React.useState<NativeCatalogEntry | null>(
-    null
-  )
-  const results = React.useMemo(
-    () => searchIcons(query, { set }).filter(isNativeCatalogEntry),
-    [query, set]
-  )
-  const page = getIconPage(results, requestedPage, 48)
+function IconDetail({
+  entry,
+  options,
+}: {
+  entry: CatalogEntry
+  options: GlyphOptions
+}) {
+  const isAnimated = entry.set === "animated"
   return (
     <>
-      <AppShellContent size="lg" contentContainerClassName="gap-6">
-        <View className="gap-2">
-          <AppShellPageTitle>Fabricator UI Icons</AppShellPageTitle>
-          <Text className="text-muted-foreground">
-            Outline icons, brand marks, and file and folder icons. Animated
-            icons are available on web and desktop.
-          </Text>
-        </View>
-        <Input
-          accessibilityLabel="Search icons"
-          placeholder="Search icons"
-          value={query}
-          onChangeText={(next) => {
-            setQuery(next)
-            setRequestedPage(0)
-          }}
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-        <Tabs
-          value={set}
-          onValueChange={(value) => {
-            const next = SETS.find((entry) => entry === value)
-            if (next) {
-              setSet(next)
-              setRequestedPage(0)
-            }
-          }}
-        >
-          <TabsList accessibilityLabel="Icon family">
-            {SETS.map((entry) => (
-              <TabsTrigger key={entry} value={entry}>
-                {LABELS[entry]}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-        <View className="flex-row flex-wrap items-center gap-4">
-          <Tabs
-            value={String(size)}
-            onValueChange={(value) => {
-              const next = SIZES.find((entry) => String(entry) === value)
-              if (next) setSize(next)
-            }}
-          >
-            <TabsList accessibilityLabel="Icon size">
-              {SIZES.map((entry) => (
-                <TabsTrigger key={entry} value={String(entry)}>
-                  {entry}px
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-          {set === "outline" && (
-            <Tabs
-              value={String(strokeWidth)}
-              onValueChange={(value) => {
-                const stroke = STROKES.find((width) => String(width) === value)
-                if (stroke !== undefined) setStrokeWidth(stroke)
-              }}
-            >
-              <TabsList accessibilityLabel="Stroke width">
-                {STROKES.map((width) => (
-                  <TabsTrigger key={width} value={String(width)}>
-                    {width}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-          )}
-        </View>
-        {set === "brands" && (
-          <Tabs
-            value={brandColor ? "brand" : "mono"}
-            onValueChange={(value) => setBrandColor(value === "brand")}
-          >
-            <TabsList accessibilityLabel="Brand colors">
-              <TabsTrigger value="mono">Mono</TabsTrigger>
-              <TabsTrigger value="brand">Brand</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        )}
-        <Text
-          accessibilityLiveRegion="polite"
-          className="text-muted-foreground"
-        >
-          {results.length} icons
+      <DialogHeader>
+        <DialogTitle>{getEntryLabel(entry)}</DialogTitle>
+        <DialogDescription>
+          {isAnimated
+            ? "Animated on web and desktop. React Native draws it still."
+            : `${ICON_TAB_LABELS[entry.set]} · React Native`}
+        </DialogDescription>
+      </DialogHeader>
+      <View className="items-center p-6">
+        <IconGlyph entry={entry} {...options} size={64} />
+      </View>
+      <CommandBox command={isAnimated ? ANIMATED_INSTALL : NATIVE_INSTALL} />
+      <CommandBox command={getIconImport(entry, "native")} />
+    </>
+  )
+}
+
+/** Fabricator UI Icons: every set, searchable, in a grid that renders as it scrolls. */
+export function NativeIconsPage() {
+  const [filters, setFilters] = React.useState(DEFAULT_FILTERS)
+  const [width, setWidth] = React.useState(0)
+  const [selected, setSelected] = React.useState<CatalogEntry | null>(null)
+  const { query, tab, category, size, stroke, isBrandColor } = filters
+  const set = tab === "all" ? undefined : tab
+
+  const results = React.useMemo(
+    () => filterByCategory(searchIcons(query, { set }), category),
+    [query, set, category]
+  )
+  const categories = React.useMemo(
+    () => getCategoryOptions(catalog, outlineCategories, set),
+    [set]
+  )
+  const { columns, tile } = getGridColumns(width, size)
+  const rows = React.useMemo(() => {
+    if (columns === 0) return []
+    return Array.from(
+      { length: Math.ceil(results.length / columns) },
+      (_, row) => results.slice(row * columns, (row + 1) * columns)
+    )
+  }, [results, columns])
+  const options = React.useMemo(
+    () => ({ size, stroke, isBrandColor }),
+    [size, stroke, isBrandColor]
+  )
+  const updateFilters = React.useCallback(
+    (next: Partial<IconFilters>) =>
+      setFilters((current) => ({ ...current, ...next })),
+    []
+  )
+
+  const header = (
+    <View
+      className="gap-6 pb-4"
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+    >
+      <View className="gap-2">
+        <AppShellPageTitle>Fabricator UI Icons</AppShellPageTitle>
+        <Text className="text-muted-foreground">
+          Outline, fill and duotone icons, brand marks, and file and folder
+          icons. Animated icons move on web and desktop; here they stand still.
         </Text>
-        <View className="flex-row flex-wrap rounded-xl bg-card p-1 shadow-surface-2">
-          {page.items.map((entry) => (
-            <IconTile
-              key={`${entry.set}:${entry.name}`}
-              entry={entry}
-              size={size}
-              strokeWidth={strokeWidth}
-              brandColor={brandColor}
-              onSelect={setSelected}
-            />
-          ))}
-        </View>
-        {results.length === 0 ? (
-          <Text>No icons found.</Text>
-        ) : (
-          <View className="flex-row items-center justify-between gap-2">
-            <Button
-              variant="outline"
-              disabled={page.page === 0}
-              onPress={() => setRequestedPage(page.page - 1)}
-            >
-              Previous
-            </Button>
-            <Text className="text-muted-foreground">
-              {page.page + 1} / {page.pages}
-            </Text>
-            <Button
-              variant="outline"
-              disabled={page.page + 1 === page.pages}
-              onPress={() => setRequestedPage(page.page + 1)}
-            >
-              Next
-            </Button>
+      </View>
+      <IconsToolbar
+        filters={filters}
+        categories={categories}
+        onChange={updateFilters}
+      />
+      <Text
+        accessibilityLiveRegion="polite"
+        className="text-(length:--density-text-13) text-muted-foreground tabular-nums"
+      >
+        {results.length.toLocaleString("en")}{" "}
+        {results.length === 1 ? "icon" : "icons"}
+      </Text>
+    </View>
+  )
+
+  return (
+    <>
+      <FlatList
+        data={rows}
+        keyExtractor={(_, index) => String(index)}
+        renderScrollComponent={(props) => (
+          <AppShellContent {...props} size="lg" />
+        )}
+        ListHeaderComponent={header}
+        ListEmptyComponent={columns > 0 ? <NoIcons query={query} /> : undefined}
+        ItemSeparatorComponent={RowGap}
+        initialNumToRender={10}
+        maxToRenderPerBatch={8}
+        windowSize={7}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+        renderItem={({ item: row }) => (
+          <View className="flex-row" style={{ gap: GRID_GAP }}>
+            {row.map((entry) => (
+              <IconTile
+                key={getIconKey(entry)}
+                entry={entry}
+                width={tile}
+                options={options}
+                isNew={NEW_ICONS.has(getIconReleaseKey(entry))}
+                showSet={set === undefined}
+                onSelect={setSelected}
+              />
+            ))}
           </View>
         )}
-      </AppShellContent>
+      />
       <Dialog
         open={selected !== null}
         onOpenChange={(open) => {
@@ -274,30 +279,29 @@ export function NativeIconsPage() {
         }}
       >
         <DialogContent>
-          {selected && (
-            <>
-              <DialogHeader>
-                <DialogTitle>
-                  {selected.set === "brands" ? selected.title : selected.name}
-                </DialogTitle>
-                <DialogDescription>
-                  {LABELS[selected.set]} · React Native
-                </DialogDescription>
-              </DialogHeader>
-              <View className="items-center p-6">
-                <IconGlyph
-                  entry={selected}
-                  size={64}
-                  strokeWidth={strokeWidth}
-                  brandColor={brandColor}
-                />
-              </View>
-              <CommandBox command="bun add @fabricator-ui/icons-react-native react-native-svg" />
-              <CommandBox command={getIconImport(selected, "native")} />
-            </>
-          )}
+          {selected ? <IconDetail entry={selected} options={options} /> : null}
         </DialogContent>
       </Dialog>
     </>
   )
+}
+
+function NoIcons({ query }: { query: string }) {
+  const search = query.trim()
+  return (
+    <Empty>
+      <EmptyHeader>
+        <EmptyTitle>No icons found</EmptyTitle>
+        <EmptyDescription>
+          {search
+            ? `No results for “${search}”.`
+            : "No icons match the selected filter."}
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  )
+}
+
+function RowGap() {
+  return <View style={{ height: GRID_GAP }} />
 }

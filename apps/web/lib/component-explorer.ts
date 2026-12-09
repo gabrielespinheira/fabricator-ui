@@ -6,6 +6,7 @@ import type {
 } from "@/registry/fabricator/shared/lib/app-shell-model"
 
 import { COMPONENT_GROUPS, type ComponentGroup } from "./component-groups"
+import { RELEASE_BADGE_LABELS, type ReleaseBadge } from "./release-badges"
 
 /** Shared starting point for docs, desktop and the native explorer. */
 export const EXPLORER_DEFAULTS = {
@@ -24,6 +25,8 @@ export type ExplorerComponent = {
   slug: string
   title: string
   group: ComponentGroup
+  /** New or updated in a recent release (lib/release-badges.ts). */
+  release?: ReleaseBadge
 }
 
 const APP_SHELL = "App Shell"
@@ -169,15 +172,18 @@ export function getExplorerNavGroups<TIcon>(
 ): [NavGroup<TIcon>, NavGroup<TIcon>] {
   const groupRows = getExplorerComponentSections(components).map(
     ({ label, overview, entries }) => {
-      const children = entries.map(({ slug, title }): NavItem<TIcon> => {
-        const references = referencesByComponent?.get(slug)
-        return {
-          id: slug,
-          label: title,
-          href: `${componentPath}${slug}`,
-          ...(references?.length && { children: references }),
+      const children = entries.map(
+        ({ slug, title, release }): NavItem<TIcon> => {
+          const references = referencesByComponent?.get(slug)
+          return {
+            id: slug,
+            label: title,
+            href: `${componentPath}${slug}`,
+            ...(release && { badge: RELEASE_BADGE_LABELS[release] }),
+            ...(references?.length && { children: references }),
+          }
         }
-      })
+      )
       if (overview)
         children.push(...(referencesByComponent?.get(overview.slug) ?? []))
       return {

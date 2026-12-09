@@ -12,6 +12,7 @@ import { Text } from "@/registry/native/ui/text"
 import { EXPLORER_COMPONENTS } from "../nav"
 import type { ShellOptions } from "../shell-options"
 import { COMPONENTS_HREF, getComponentSections } from "./component-model"
+import { ReleaseBadge } from "./release-badge"
 
 const SECTIONS = getComponentSections(EXPLORER_COMPONENTS)
 
@@ -54,6 +55,7 @@ export function ComponentsPage({
           <ItemContent>
             <ItemTitle>{item.title}</ItemTitle>
           </ItemContent>
+          {item.release ? <ReleaseBadge release={item.release} /> : null}
           <ChevronRightIcon />
         </Item>
       )}

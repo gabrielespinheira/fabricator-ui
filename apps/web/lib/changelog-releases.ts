@@ -25,14 +25,15 @@ const releaseSchema = z.object({
 })
 
 /** Every changelog page's release day and the entries it badges. */
-export function getChangelogReleases(): ChangelogRelease[] {
+export function getChangelogReleases(
+  directory = CHANGELOG_DIRECTORY
+): ChangelogRelease[] {
   return fs
-    .readdirSync(CHANGELOG_DIRECTORY)
+    .readdirSync(directory)
     .filter((file) => file.endsWith(".mdx") && file !== INDEX_FILE)
     .map((file) =>
       releaseSchema.parse(
-        fm(fs.readFileSync(path.join(CHANGELOG_DIRECTORY, file), "utf-8"))
-          .attributes
+        fm(fs.readFileSync(path.join(directory, file), "utf-8")).attributes
       )
     )
 }

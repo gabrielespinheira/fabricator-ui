@@ -56,8 +56,10 @@ function ExampleWrapper({
 }
 
 /**
- * One labelled state or variant, on a card. `framed={false}` drops the card
- * for a component with a frame of its own, which then takes the full width.
+ * One labelled state or variant, in an outlined frame on the page, as the docs
+ * previews show it: a filled card would match the fill of the cards, items and
+ * panels it holds. `framed={false}` drops the frame for a component with a
+ * frame of its own, which then takes the full width.
  */
 function Example({
   title,
@@ -78,7 +80,7 @@ function Example({
       {framed ? (
         <View
           className={cn(
-            "rounded-xl bg-card p-(--density-20) shadow-surface-2",
+            "rounded-xl border border-border p-(--density-20)",
             !fit && body,
             !fit && className
           )}

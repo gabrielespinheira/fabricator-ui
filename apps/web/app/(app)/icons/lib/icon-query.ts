@@ -8,29 +8,14 @@ import {
   type inferParserType,
 } from "nuqs/server"
 
-const ICON_SETS = [
-  "outline",
-  "fill",
-  "duotone",
-  "animated",
-  "brands",
-  "files",
-] as const
+import {
+  ICON_SETS,
+  ICON_TABS,
+  PREVIEW_SIZES,
+  PREVIEW_STROKE,
+} from "@/lib/icon-explorer"
 
-export const ICON_TABS = ["all", ...ICON_SETS] as const
-export const ICON_TAB_LABELS: Record<(typeof ICON_TABS)[number], string> = {
-  all: "All",
-  outline: "Outline",
-  fill: "Fill",
-  duotone: "Duotone",
-  animated: "Animated",
-  brands: "Brands",
-  files: "Files",
-}
-
-export const PREVIEW_SIZES = [14, 16, 18, 20, 24, 32, 48] as const
 export const DEFAULT_STROKE_WIDTH = UI_STROKE_WIDTH
-export const PREVIEW_STROKE = { min: 0.5, max: 3, step: 0.05 }
 const BRAND_COLORS = ["mono", "brand"] as const
 
 const parseAsStroke = createParser({

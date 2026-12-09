@@ -1,6 +1,7 @@
 import {
   NATIVE_DEFERRED,
   NATIVE_EXAMPLES,
+  NATIVE_RELEASES,
   NATIVE_TITLES,
 } from "@/examples/native/__index__"
 
@@ -13,11 +14,11 @@ import { getComponentGroup } from "@/lib/component-groups"
 
 export const COMPONENTS_HREF = "/components"
 
-/** The demo a path opens, or null for a page without a component. */
+const DEMO_PATH = new RegExp(`^${COMPONENTS_HREF}/([a-z0-9-]+)$`)
+
+/** The demo a path opens, or null for a page without one, a reference among them. */
 export function getDemoName(pathname: string) {
-  return pathname.startsWith(`${COMPONENTS_HREF}/`)
-    ? pathname.slice(COMPONENTS_HREF.length + 1)
-    : null
+  return DEMO_PATH.exec(pathname)?.[1] ?? null
 }
 
 /**
@@ -46,13 +47,22 @@ export function getDeferral(name: string) {
   return NATIVE_DEFERRED[name] ?? null
 }
 
+/** New or Updated, as the docs sidebar badges it, or undefined. */
+export function getComponentRelease(name: string) {
+  return NATIVE_RELEASES[name]
+}
+
 /** The demos as the explorer lists them: titled, in the website's groups. */
 export function getExplorerComponents(names: string[]): ExplorerComponent[] {
-  return names.map((slug) => ({
-    slug,
-    title: getComponentTitle(slug),
-    group: getComponentGroup(slug),
-  }))
+  return names.map((slug) => {
+    const release = getComponentRelease(slug)
+    return {
+      slug,
+      title: getComponentTitle(slug),
+      group: getComponentGroup(slug),
+      ...(release && { release }),
+    }
+  })
 }
 
 export function getComponentSections(components: ExplorerComponent[]) {
@@ -64,7 +74,7 @@ export function getComponentSections(components: ExplorerComponent[]) {
   )
 }
 
-const SITE_URL = "https://fabricator.sharphaw.com"
+export const SITE_URL = "https://fabricator.sharphaw.com"
 
 /** What adds a component to a React Native project. */
 export function getComponentInstallCommand(slug: string) {
@@ -78,8 +88,9 @@ export function getComponentDocsUrl(slug: string) {
   return `${SITE_URL}/docs/components/native/${component}`
 }
 
+// A component's link can name one of its reference pages after it.
 const DEEP_LINK =
-  /^fabricator-ui:\/\/((?:components|blocks)(?:\/[a-z0-9-]+)?|icons)\/?(?:\?.*)?$/
+  /^fabricator-ui:\/\/((?:components|blocks)(?:\/[a-z0-9-]+){0,2}|icons)\/?(?:\?.*)?$/
 
 /** The path a `fabricator-ui://components/<name>` link opens, if it is one. */
 export function getPathFromUrl(url: string | null | undefined) {

@@ -8,6 +8,14 @@ import type * as Catalog from "@fabricator-ui/icons/catalog"
 import { cn } from "cn"
 import { useQueryStates } from "nuqs"
 
+import {
+  filterByCategory,
+  getCategoryOptions,
+  getIconReleaseKey,
+  hasStrokeWidth,
+  ICON_TAB_LABELS,
+  ICON_TABS,
+} from "@/lib/icon-explorer"
 import { RELEASE_BADGE_LABELS } from "@/lib/release-badges"
 import { Badge } from "@/styles/base-fabricator/ui/badge"
 import { Button } from "@/styles/base-fabricator/ui/button"
@@ -35,17 +43,9 @@ import {
 import {
   DEFAULT_STROKE_WIDTH,
   getPreviewSet,
-  ICON_TAB_LABELS,
-  ICON_TABS,
   iconQueryParsers,
 } from "../lib/icon-query"
-import {
-  filterByCategory,
-  getCategoryOptions,
-  getIconReleaseKey,
-  hasStrokeWidth,
-  toReactAttributes,
-} from "../lib/icons"
+import { toReactAttributes } from "../lib/icons"
 import {
   AnimatedIconView,
   useAnimatedRenderer,

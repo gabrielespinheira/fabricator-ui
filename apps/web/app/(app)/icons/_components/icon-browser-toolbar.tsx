@@ -2,6 +2,14 @@ import type { Ref } from "react"
 import { cn } from "cn"
 import type { SetValues } from "nuqs"
 
+import {
+  hasStrokeWidth,
+  ICON_TAB_LABELS,
+  ICON_TABS,
+  PREVIEW_SIZES,
+  PREVIEW_STROKE,
+  type CategoryOption,
+} from "@/lib/icon-explorer"
 import { InputSearch } from "@/styles/base-fabricator/ui/input-group"
 import {
   Select,
@@ -14,15 +22,7 @@ import {
 import { Slider } from "@/styles/base-fabricator/ui/slider"
 import { TabsList, TabsTrigger } from "@/styles/base-fabricator/ui/tabs"
 
-import {
-  ICON_TAB_LABELS,
-  ICON_TABS,
-  PREVIEW_SIZES,
-  PREVIEW_STROKE,
-  type IconQuery,
-  type iconQueryParsers,
-} from "../lib/icon-query"
-import { hasStrokeWidth, type CategoryOption } from "../lib/icons"
+import { type IconQuery, type iconQueryParsers } from "../lib/icon-query"
 
 const SIZE_ITEMS = PREVIEW_SIZES.map((value) => ({
   value,
