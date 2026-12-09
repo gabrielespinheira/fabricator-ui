@@ -374,6 +374,8 @@ Changes merged since the last release.
 
 **The 2px density step.** `--density-2` is now part of the density scale. Data Table, Event Calendar, File Upload, Multi Select and Number Field already named it for their tightest gaps and insets, which came out as zero; they now get their 2px.
 
+**Time Wheel always comes to rest on a row.** On React Native, a column could stop between two rows and stay there: when a touch caught a turning wheel and let go without dragging, or a hard flick ran out of rows. Each column now turns on the UI thread with the website's model, so every drag, flick, tap and catch ends on a whole row, and a row brightens as it crosses the band's edge, as it does on the website. On the website, a touch cut short while it held a turning wheel now settles it on a row too. [Time Wheel](/docs/components/native/time-wheel).
+
 **Smaller fixes.** The Editor's code block copy is announced, handles a refused clipboard and clears its timer. Skeletons are hidden from assistive tech, and the docs show the loading region pattern around them.
 
 ## HTML wireframes

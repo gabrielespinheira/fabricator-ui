@@ -72,7 +72,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "time-wheel": {
     tier: "touch",
-    note: "Native scroll views snap each column to its rows, and the rows are moved onto the same drum as the website's from the scroll position. Looping columns repeat their rows and jump back to the middle turn when they come to rest. A row turns the foreground colour once it settles on the band, not as it crosses the band's edge. Accessibility adjustment actions step it. Values and bounds use the same shared time model. DOM keyboard shortcuts have no native equivalent.",
+    note: "Each column is a drum turned by a pan gesture on the UI thread, with the website's flick, coast and settle, so every drag, flick, tap and catch comes to rest on a whole row; a row brightens as it crosses the band's edge. Accessibility adjustment actions step it. Values and bounds use the same shared time model. Mouse wheels and DOM keyboard shortcuts have no native equivalent.",
   },
 
   accordion: SAME,
