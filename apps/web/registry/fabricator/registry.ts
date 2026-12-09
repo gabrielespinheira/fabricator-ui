@@ -108,7 +108,7 @@ export const fabricatorItems = [
     title: "Fluid Hover",
     description:
       "One highlight that glides to the item nearest the pointer, and a selection background that slides between selected items. Both stretch toward their target on springs.",
-    dependencies: ["@radix-ui/react-compose-refs@1.1.5"],
+    dependencies: ["@radix-ui/react-compose-refs@1.1.6"],
     registryDependencies: ["spring-model"],
     files: [{ path: "lib/fluid-hover.tsx", type: "registry:lib" }],
   },
@@ -897,7 +897,7 @@ export const fabricatorItems = [
     // RangeCalendar, as with Date Picker.
     dependencies: [
       "@tanstack/react-table@9.3.1",
-      "@tanstack/react-virtual@3.14.28",
+      "@tanstack/react-virtual@3.14.32",
       "@internationalized/date",
     ],
     registryDependencies: [
@@ -1028,7 +1028,7 @@ export const fabricatorItems = [
     title: "Kanban",
     description:
       "A board of columns and cards: drag and drop, keyboard moves, swimlanes, typed properties, filters, grouping, selection, quick create, limits and cursor pagination.",
-    dependencies: ["@tanstack/react-virtual@3.14.28"],
+    dependencies: ["@tanstack/react-virtual@3.14.32"],
     registryDependencies: [
       "palette-model",
       "record-properties-model",
@@ -1068,11 +1068,11 @@ export const fabricatorItems = [
     // @tanstack/react-virtual draws the agenda's days in view.
     dependencies: [
       "@fullcalendar/react@7.1.5",
-      "temporal-polyfill@1.0.8",
+      "temporal-polyfill@1.0.9",
       "@date-fns/tz@1.5.0",
       "date-fns",
       "@internationalized/date",
-      "@tanstack/react-virtual@3.14.28",
+      "@tanstack/react-virtual@3.14.32",
     ],
     registryDependencies: [
       "palette-model",

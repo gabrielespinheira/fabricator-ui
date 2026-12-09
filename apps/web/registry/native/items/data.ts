@@ -3,7 +3,7 @@ import { type Registry } from "shadcn/schema"
 
 import { docs } from "./shared"
 
-const UNIWIND = "uniwind@1.14.0"
+const UNIWIND = "uniwind@1.14.1"
 
 // Pickers, feedback, data and scrolling.
 export const dataItems: Registry["items"] = [
@@ -181,7 +181,7 @@ export const dataItems: Registry["items"] = [
       "expo-video@58.0.14",
       "react-native-gesture-handler",
       "react-native-reanimated",
-      "uniwind@1.14.0",
+      "uniwind@1.14.1",
     ],
     registryDependencies: [
       "@fabricator/density",
@@ -241,7 +241,7 @@ export const dataItems: Registry["items"] = [
       "react-native-gesture-handler",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.0",
+      "uniwind@1.14.1",
     ],
     registryDependencies: [
       "@fabricator/feedback",
@@ -260,7 +260,7 @@ export const dataItems: Registry["items"] = [
     title: "Morph Island",
     description:
       "One pill that morphs between live activities, such as a timer, an upload or a call. It takes each state's size on springs, landing sideways first and keeping its volume, while the states cross-fade.",
-    dependencies: ["cn", "react-native-reanimated", "uniwind@1.14.0"],
+    dependencies: ["cn", "react-native-reanimated", "uniwind@1.14.1"],
     registryDependencies: ["@fabricator/motion", "@fabricator/text"],
     files: [
       { path: "ui/morph-island.tsx", type: "registry:ui" },
@@ -393,7 +393,7 @@ export const dataItems: Registry["items"] = [
     dependencies: [
       "cn",
       "@fabricator-ui/icons-react-native",
-      "@legendapp/list@3.9.2",
+      "@legendapp/list@3.9.3",
       "react-native-gesture-handler",
       "react-native-reanimated",
       "uniwind",
@@ -433,7 +433,7 @@ export const dataItems: Registry["items"] = [
     dependencies: [
       "@date-fns/tz@1.5.0",
       "@fabricator-ui/icons-react-native",
-      "@legendapp/list@3.9.2",
+      "@legendapp/list@3.9.3",
       "@super-calendar/native@2.23.1",
       "cn",
       "date-fns",
