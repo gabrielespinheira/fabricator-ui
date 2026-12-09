@@ -99,6 +99,11 @@
       "reviewed": "2026-12-08"
     },
     {
+      "name": "image-generation",
+      "reason": "Every example needs React state, hooks or event handlers: a timed run through the stages, per-slot arrivals and a retry count.",
+      "reviewed": "2026-12-09"
+    },
+    {
       "name": "kanban",
       "reason": "Examples keep icon components or JSX in data props, which JSON attributes can't hold. Its loader example has module-level logic.",
       "reviewed": "2026-12-08"

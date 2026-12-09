@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.11.0: 686 elements from 127 components, and 46 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.11.0: 694 elements from 128 components, and 46 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -1581,8 +1581,8 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 ### resizable
 
 - `<fab-resizable-handle>` `id` string, `disabled` boolean, `disable-double-click` boolean, `element-ref` json, `preview` slot, `with-handle` boolean. No children.
-- `<fab-resizable-panel>` `id` string, `collapsed-size` string, `collapsed-threshold` string, `collapsible` boolean, `default-size` string, `disabled` boolean, `element-ref` json, `group-resize-behavior` "preserve-pixel-size" | "preserve-relative-size", `max-size` string, `min-size` string, `panel-ref` json.
-- `<fab-resizable-panel-group>` `id` string, `default-layout` json, `disable-cursor` boolean, `disabled` boolean, `element-ref` json, `group-ref` json, `resize-preview-mode` "panel" | "separator", `resize-target-minimum-size` json, `orientation` "horizontal" | "vertical".
+- `<fab-resizable-panel>` `id` string, `collapsed-size` string, `collapsed-threshold` string, `collapsible` boolean, `default-size` string, `disabled` boolean, `element-ref` json, `group-resize-behavior` "preserve-pixel-size" | "preserve-relative-size", `max-size` string, `min-size` string, `panel-ref` json, `snap-sizes` json.
+- `<fab-resizable-panel-group>` `id` string, `default-layout` json, `disable-cursor` boolean, `disabled` boolean, `element-ref` json, `group-ref` json, `resize-preview-mode` "panel" | "separator", `resize-target-minimum-size` json, `snap-behavior` "on-drag" | "on-release", `orientation` "horizontal" | "vertical".
 
 ```html
 <fab-resizable-panel-group orientation="horizontal" class="max-w-sm rounded-lg border">
@@ -2354,7 +2354,7 @@ import { Markdown } from "@/components/ui/markdown"
 - `<fab-chat-input-attachment>` `name` string (required), `src` string, `is-uploading` boolean.
 - `<fab-chat-input-attachments>`
 - `<fab-chat-input-button>` `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
-- `<fab-chat-input-commands>` `sigil` string, `commands` json (required), `title` string, `empty-text` slot.
+- `<fab-chat-input-commands>` `sigil` string, `commands` json (required), `recent` json, `search-label` string, `title` string, `empty-text` slot, `group-filter` boolean, `browse-label` string.
 - `<fab-chat-input-context-meter>` `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `value` number (required), `label` slot.
 - `<fab-chat-input-footer>`
 - `<fab-chat-input-header>`
@@ -2362,7 +2362,7 @@ import { Markdown } from "@/components/ui/markdown"
 - `<fab-chat-input-option>` `value` string (required), `label` slot (required), `description` slot, `icon` slot.
 - `<fab-chat-input-options>` `value` string, `default-value` string.
 - `<fab-chat-input-submit>` `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs". No children.
-- `<fab-chat-input-textarea>` `placeholder` string, `mentions` json. No children.
+- `<fab-chat-input-textarea>` `placeholder` string, `mentions` json, `mention-chips` boolean. No children.
 - `<fab-chat-input-tools>`
 - `<fab-chat-input-tray>` `level` number.
 - `<fab-chat-input-tray-content>`
@@ -2411,6 +2411,17 @@ import { Markdown } from "@/components/ui/markdown"
 - `<fab-file-diff-content>` `lines` json (required), `language` string, `view` "split" | "unified", `is-streaming` boolean.
 - `<fab-file-diff-group>` `title` slot, `open` boolean, `default-open` boolean.
 - `<fab-file-diff-stats>` `added` number (required), `removed` number (required), `show-share` boolean.
+
+### image-generation
+
+- `<fab-image-generation>` `status` "complete" | "error" | "generating" | "queued" | "refining" (required), `prompt` string, `width` number, `height` number, `progress` number, `size` "compact" | "fluid".
+- `<fab-image-generation-action>` `label` string (required).
+- `<fab-image-generation-actions>`
+- `<fab-image-generation-expand>` `label` string.
+- `<fab-image-generation-grid>` `images` json (required), `prompt` string, `width` number, `height` number, `duration` number.
+- `<fab-image-generation-media>` `src` string, `preview` string, `alt` string, `error` slot.
+- `<fab-image-generation-status>` `position` number, `duration` number, `hide-prompt` boolean.
+- `<fab-image-generation-viewer>` `open` boolean (required), `src` string (required), `alt` string (required).
 
 ### marker
 
