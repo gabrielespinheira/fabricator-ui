@@ -617,11 +617,16 @@ export const contentItems: Registry["items"] = [
     title: "File Diff",
     description:
       'An edit an agent made to one file: the path with its counts and a five-square share, then unified rows that stream in with both line numbers, soft green and red, coloured in the file\'s language, and fold away once the edit lands. Long unchanged runs fold; too large, binary, renamed and failed edits keep to one row. Edits group under "Edited 3 files".',
-    dependencies: ["@fabricator-ui/icons-react-native", "cn"],
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "cn",
+      "react-native-reanimated",
+    ],
     registryDependencies: [
       "@fabricator/agent-status",
       "@fabricator/badge",
       "@fabricator/button",
+      "@fabricator/motion",
       "@fabricator/syntax-highlight",
       "@fabricator/text",
     ],

@@ -25,6 +25,13 @@ import {
   type FileDiffLine,
 } from "@/registry/bases/__base__/lib/file-diff-model"
 import {
+  getCriticalSpring,
+  isSpringAtRest,
+  resolveSpring,
+  stepSpring,
+  type SpringState,
+} from "@/registry/bases/__base__/lib/spring-model"
+import {
   getLanguageFromFilename,
   type SyntaxToken,
 } from "@/registry/bases/__base__/lib/syntax-highlight-model"
@@ -425,7 +432,8 @@ function FileDiffContent({
   ...props
 }: FileDiffContentProps) {
   const contentRef = React.useRef<HTMLDivElement>(null)
-  const isFollowingRef = React.useRef(true)
+  const { follow, onScroll } = useFollowEnd(contentRef)
+  const hasMounted = useHasMounted()
   const [openFolds, setOpenFolds] = React.useState<ReadonlySet<string>>(
     () => new Set()
   )
@@ -436,7 +444,10 @@ function FileDiffContent({
     return new Map(lines.map((line, index) => [line, highlighted[index]]))
   }, [lines, language])
 
-  const rows = React.useMemo(() => foldUnchangedLines(lines), [lines])
+  const rows = React.useMemo(
+    () => foldUnchangedLines(lines, { isOpenEnded: isStreaming }),
+    [lines, isStreaming]
+  )
   const lastNumber = lines.reduce(
     (largest, line) =>
       Math.max(largest, line.oldNumber ?? 0, line.newNumber ?? 0),
@@ -444,10 +455,8 @@ function FileDiffContent({
   )
 
   React.useLayoutEffect(() => {
-    const content = contentRef.current
-    if (!content || !isStreaming || !isFollowingRef.current) return
-    content.scrollTop = content.scrollHeight
-  }, [lines, isStreaming])
+    if (isStreaming) follow()
+  }, [lines, isStreaming, follow])
 
   // The fold's button goes away as it opens; focus stays in the rows.
   const openFold = (id: string) => {
@@ -455,15 +464,19 @@ function FileDiffContent({
     contentRef.current?.focus({ preventScroll: true })
   }
 
-  const shownLines = rows.flatMap((row) =>
-    row.type === "line" ? [row.line] : openFolds.has(row.id) ? row.lines : []
-  )
+  const shownLines = rows.flatMap((row) => {
+    if (row.type === "fold") return openFolds.has(row.id) ? row.lines : []
+    return [row.line]
+  })
 
   return (
     <div
       ref={contentRef}
       data-slot="file-diff-content"
       data-view={isSplit ? "split" : "unified"}
+      // Rows that arrive after the first paint rise in: streamed lines and
+      // an opened fold's.
+      data-animate={isStreaming || hasMounted}
       role="group"
       // A scrolling region must take focus, so keyboard users can scroll it.
       tabIndex={0}
@@ -474,18 +487,14 @@ function FileDiffContent({
           ...style,
         } as React.CSSProperties
       }
-      onScroll={(event) => {
-        const content = event.currentTarget
-        isFollowingRef.current =
-          content.scrollHeight - content.scrollTop - content.clientHeight < 8
-      }}
+      onScroll={onScroll}
       {...props}
     >
       <div className="cn-file-diff-rows grid">
         {isSplit
           ? toSplitRows(shownLines).map((row, index) =>
-              "hunk" in row ? (
-                <FileDiffHunk key={index} line={row.hunk} />
+              "gap" in row ? (
+                <FileDiffGap key={row.gap} />
               ) : (
                 <div
                   key={index}
@@ -528,10 +537,8 @@ function FileDiffContent({
                   </button>
                 )
               }
+              if (row.type === "gap") return <FileDiffGap key={row.id} />
               const { line } = row
-              if (line.kind === "hunk") {
-                return <FileDiffHunk key={line.content} line={line} />
-              }
               return (
                 <FileDiffRow
                   key={`${line.kind}-${line.oldNumber}-${line.newNumber}`}
@@ -552,15 +559,92 @@ const SIGNS: Record<FileDiffLine["kind"], string> = {
   hunk: "",
 }
 
-function FileDiffHunk({ line }: { line: FileDiffLine }) {
+/** Where the line numbers jump between two hunks. */
+function FileDiffGap() {
   return (
     <div
-      data-slot="file-diff-hunk"
-      className="cn-file-diff-hunk col-span-full truncate"
-    >
-      {line.content}
-    </div>
+      role="separator"
+      aria-label="Skipped lines"
+      data-slot="file-diff-gap"
+      className="cn-file-diff-gap col-span-full"
+    />
   )
+}
+
+/**
+ * Glides a scroller to its end as rows arrive, on the follow spring damped
+ * so it never overshoots. Each new row bends the glide instead of restarting
+ * it, so a stream reads as one motion. A scroll up by the person stops it
+ * until they come back to the end; Reduce Motion and motion off jump.
+ */
+function useFollowEnd(ref: React.RefObject<HTMLElement | null>) {
+  const isFollowingRef = React.useRef(true)
+  const lastTopRef = React.useRef(0)
+  const frameRef = React.useRef(0)
+  const stateRef = React.useRef<SpringState | null>(null)
+
+  React.useEffect(() => () => cancelAnimationFrame(frameRef.current), [])
+
+  const follow = React.useCallback(() => {
+    const element = ref.current
+    if (!element || !isFollowingRef.current) return
+    const getEnd = () => element.scrollHeight - element.clientHeight
+    const style = getComputedStyle(element)
+    const spring = resolveSpring(
+      style.getPropertyValue("--motion-spring-follow"),
+      style.getPropertyValue("--motion-scale")
+    )
+    if (
+      !spring ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      element.scrollTop = getEnd()
+      return
+    }
+    if (stateRef.current) return
+    const critical = getCriticalSpring(spring)
+    stateRef.current = { value: element.scrollTop, velocity: 0 }
+    let last = performance.now()
+    const tick = (now: number) => {
+      const state = stateRef.current
+      if (!state || !isFollowingRef.current) {
+        stateRef.current = null
+        return
+      }
+      const end = getEnd()
+      const next = stepSpring(state, end, critical, (now - last) / 1000)
+      last = now
+      if (isSpringAtRest(next, end)) {
+        element.scrollTop = end
+        stateRef.current = null
+        return
+      }
+      stateRef.current = next
+      element.scrollTop = next.value
+      frameRef.current = requestAnimationFrame(tick)
+    }
+    frameRef.current = requestAnimationFrame(tick)
+  }, [ref])
+
+  const onScroll = React.useCallback((event: React.UIEvent<HTMLElement>) => {
+    const element = event.currentTarget
+    const isAtEnd =
+      element.scrollHeight - element.scrollTop - element.clientHeight < 8
+    if (isAtEnd) isFollowingRef.current = true
+    else if (element.scrollTop < lastTopRef.current - 1) {
+      isFollowingRef.current = false
+    }
+    lastTopRef.current = element.scrollTop
+  }, [])
+
+  return { follow, onScroll }
+}
+
+/** False on the first paint, so rows already there don't animate in. */
+function useHasMounted() {
+  const [hasMounted, setHasMounted] = React.useState(false)
+  React.useEffect(() => setHasMounted(true), [])
+  return hasMounted
 }
 
 function FileDiffCode({

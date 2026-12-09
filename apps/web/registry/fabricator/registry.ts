@@ -322,6 +322,7 @@ export const fabricatorItems = [
       "agent-status",
       "badge",
       "button",
+      "spring-model",
       "syntax-highlight",
     ],
     files: [

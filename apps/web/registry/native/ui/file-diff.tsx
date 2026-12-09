@@ -13,7 +13,11 @@ import {
   Pressable,
   ScrollView,
   View,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from "react-native"
+import Animated from "react-native-reanimated"
 
 import { type AgentStatus } from "@/registry/fabricator/shared/lib/agent-status"
 import {
@@ -28,9 +32,19 @@ import {
   type FileDiffLine,
 } from "@/registry/fabricator/shared/lib/file-diff-model"
 import {
+  getCriticalSpring,
+  isSpringAtRest,
+  stepSpring,
+  type SpringState,
+} from "@/registry/fabricator/shared/lib/spring-model"
+import {
   getLanguageFromFilename,
   type SyntaxToken,
 } from "@/registry/fabricator/shared/lib/syntax-highlight-model"
+import {
+  useMotionSprings,
+  useSurfaceAnimation,
+} from "@/registry/native/lib/motion"
 import {
   AgentDisclosure,
   AgentDisclosureChevron,
@@ -377,17 +391,25 @@ function FileDiffContent({
   ...props
 }: FileDiffContentProps) {
   const scrollRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
-  const isFollowingRef = React.useRef(true)
+  const followEnd = useFollowEnd(scrollRef, isStreaming)
   const [openFolds, setOpenFolds] = React.useState<ReadonlySet<string>>(
     () => new Set()
   )
   const iconSize = useIconSize()
+  // Rows that arrive after the first paint (streamed, or out of an opened
+  // fold) rise 4px and fade in on the move timing.
+  const { entering } = useSurfaceAnimation("move", { translateY: 4, scale: 1 })
+  const hasMounted = useHasMounted()
+  const rowEntering = isStreaming || hasMounted ? entering : undefined
 
   const tokens = React.useMemo(() => {
     const highlighted = highlightFileDiff(lines, language)
     return new Map(lines.map((line, index) => [line, highlighted[index]]))
   }, [lines, language])
-  const rows = React.useMemo(() => foldUnchangedLines(lines), [lines])
+  const rows = React.useMemo(
+    () => foldUnchangedLines(lines, { isOpenEnded: isStreaming }),
+    [lines, isStreaming]
+  )
   const gutter = String(
     lines.reduce(
       (largest, line) =>
@@ -402,91 +424,174 @@ function FileDiffContent({
       data-slot="file-diff-content"
       nestedScrollEnabled
       className={cn("cn-file-diff-content", className)}
-      onScroll={(event) => {
-        const { contentOffset, contentSize, layoutMeasurement } =
-          event.nativeEvent
-        isFollowingRef.current =
-          contentSize.height - contentOffset.y - layoutMeasurement.height < 8
-      }}
-      scrollEventThrottle={64}
-      onContentSizeChange={() => {
-        if (isStreaming && isFollowingRef.current) {
-          scrollRef.current?.scrollToEnd({ animated: false })
-        }
-      }}
+      scrollEventThrottle={16}
+      {...followEnd}
       {...props}
     >
-      {rows.map((row) => {
-        if (row.type === "fold") {
-          if (openFolds.has(row.id)) {
-            return row.lines.map((line) => (
-              <FileDiffRow
-                key={`${row.id}-${line.oldNumber}`}
-                line={line}
-                tokens={tokens.get(line) ?? []}
-                gutter={gutter}
-              />
-            ))
+      {/* Tokens are Texts of their own: this gives them the mono code text,
+          as Syntax Highlight's content does. */}
+      <TextStyle className="cn-file-diff-content-text">
+        {rows.map((row) => {
+          if (row.type === "fold") {
+            if (openFolds.has(row.id)) {
+              return row.lines.map((line) => (
+                <FileDiffRow
+                  key={`${row.id}-${line.oldNumber}`}
+                  line={line}
+                  tokens={tokens.get(line) ?? []}
+                  gutter={gutter}
+                  entering={rowEntering}
+                />
+              ))
+            }
+            return (
+              <Animated.View key={row.id} entering={rowEntering}>
+                <Pressable
+                  role="button"
+                  data-slot="file-diff-fold"
+                  className="cn-file-diff-fold flex-row items-center"
+                  onPress={() =>
+                    setOpenFolds((current) => new Set(current).add(row.id))
+                  }
+                >
+                  <TextStyle className="cn-file-diff-fold-text">
+                    <MoreHorizontalIcon size={iconSize - 2} />
+                  </TextStyle>
+                  <Text className="cn-file-diff-fold-text">
+                    {row.lines.length} unchanged lines
+                  </Text>
+                </Pressable>
+              </Animated.View>
+            )
           }
+          // Hunk headers never show; a short band marks where the line
+          // numbers jump between two hunks.
+          if (row.type === "gap") {
+            return (
+              <View
+                key={row.id}
+                role="separator"
+                aria-label="Skipped lines"
+                data-slot="file-diff-gap"
+                className="cn-file-diff-gap"
+              />
+            )
+          }
+          const { line } = row
           return (
-            <Pressable
-              key={row.id}
-              role="button"
-              data-slot="file-diff-fold"
-              className="cn-file-diff-fold flex-row items-center"
-              onPress={() =>
-                setOpenFolds((current) => new Set(current).add(row.id))
-              }
-            >
-              <TextStyle className="cn-file-diff-fold-text">
-                <MoreHorizontalIcon size={iconSize - 2} />
-              </TextStyle>
-              <Text className="cn-file-diff-fold-text">
-                {row.lines.length} unchanged lines
-              </Text>
-            </Pressable>
+            <FileDiffRow
+              key={`${line.kind}-${line.oldNumber}-${line.newNumber}`}
+              line={line}
+              tokens={tokens.get(line) ?? []}
+              gutter={gutter}
+              entering={rowEntering}
+            />
           )
-        }
-        const { line } = row
-        if (line.kind === "hunk") {
-          return (
-            <Text
-              key={line.content}
-              data-slot="file-diff-hunk"
-              numberOfLines={1}
-              className="cn-file-diff-hunk"
-              style={ANDROID_MONO}
-            >
-              {line.content}
-            </Text>
-          )
-        }
-        return (
-          <FileDiffRow
-            key={`${line.kind}-${line.oldNumber}-${line.newNumber}`}
-            line={line}
-            tokens={tokens.get(line) ?? []}
-            gutter={gutter}
-          />
-        )
-      })}
+        })}
+      </TextStyle>
     </ScrollView>
   )
+}
+
+/**
+ * Glides the rows to their end as they arrive, on the follow spring damped so
+ * it never overshoots. Each new row bends the glide instead of restarting it,
+ * so a stream reads as one motion. A scroll up by the person stops it until
+ * they come back to the end; Reduce Motion and motion off jump.
+ */
+function useFollowEnd(
+  scrollRef: React.RefObject<React.ComponentRef<typeof ScrollView> | null>,
+  isStreaming: boolean
+) {
+  const { springs, isReduced } = useMotionSprings()
+  const isFollowingRef = React.useRef(true)
+  const metricsRef = React.useRef({ top: 0, content: 0, layout: 0 })
+  const stateRef = React.useRef<SpringState | null>(null)
+  const frameRef = React.useRef(0)
+
+  React.useEffect(() => () => cancelAnimationFrame(frameRef.current), [])
+
+  const getEnd = () => {
+    const { content, layout } = metricsRef.current
+    return Math.max(0, content - layout)
+  }
+
+  const follow = () => {
+    const scroll = scrollRef.current
+    if (!scroll || !isStreaming || !isFollowingRef.current) return
+    if (!springs || isReduced) {
+      scroll.scrollToEnd({ animated: false })
+      return
+    }
+    if (stateRef.current) return
+    const spring = getCriticalSpring(springs.follow)
+    stateRef.current = { value: metricsRef.current.top, velocity: 0 }
+    let last = performance.now()
+    const tick = (now: number) => {
+      const state = stateRef.current
+      if (!state || !isFollowingRef.current) {
+        stateRef.current = null
+        return
+      }
+      const end = getEnd()
+      const next = stepSpring(state, end, spring, (now - last) / 1000)
+      last = now
+      const isDone = isSpringAtRest(next, end)
+      stateRef.current = isDone ? null : next
+      scrollRef.current?.scrollTo({
+        y: isDone ? end : next.value,
+        animated: false,
+      })
+      if (!isDone) frameRef.current = requestAnimationFrame(tick)
+    }
+    frameRef.current = requestAnimationFrame(tick)
+  }
+
+  return {
+    onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const { contentOffset, contentSize, layoutMeasurement } =
+        event.nativeEvent
+      const isAtEnd =
+        contentSize.height - contentOffset.y - layoutMeasurement.height < 8
+      if (isAtEnd) isFollowingRef.current = true
+      else if (contentOffset.y < metricsRef.current.top - 1) {
+        isFollowingRef.current = false
+      }
+      metricsRef.current.top = contentOffset.y
+    },
+    onLayout: (event: LayoutChangeEvent) => {
+      metricsRef.current.layout = event.nativeEvent.layout.height
+    },
+    onContentSizeChange: (_width: number, height: number) => {
+      metricsRef.current.content = height
+      follow()
+    },
+  }
+}
+
+/** False on the first paint, so rows already there don't animate in. */
+function useHasMounted() {
+  const [hasMounted, setHasMounted] = React.useState(false)
+  React.useEffect(() => setHasMounted(true), [])
+  return hasMounted
 }
 
 function FileDiffRow({
   line,
   tokens,
   gutter,
+  entering,
 }: {
   line: FileDiffLine
   tokens: readonly SyntaxToken[]
   gutter: number
+  entering: ReturnType<typeof useSurfaceAnimation>["entering"]
 }) {
   const number = (value: number | undefined) =>
     String(value ?? "").padStart(gutter, " ")
   return (
-    <View
+    <Animated.View
+      entering={entering}
       data-slot="file-diff-line"
       data-kind={line.kind}
       accessibilityLabel={
@@ -517,7 +622,7 @@ function FileDiffRow({
       <Text className="cn-file-diff-code min-w-0 flex-1" style={ANDROID_MONO}>
         {tokens.length > 0 ? <SyntaxHighlightTokens tokens={tokens} /> : " "}
       </Text>
-    </View>
+    </Animated.View>
   )
 }
 

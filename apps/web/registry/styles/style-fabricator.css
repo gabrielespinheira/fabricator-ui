@@ -5172,9 +5172,11 @@
   }
 
   /* Added and removed lines take their status's soft fill; the sign and the
-     numbers carry the meaning, so colour is never alone. */
+     numbers carry the meaning, so colour is never alone. A row that arrives
+     after the first paint (streamed, or out of an opened fold) rises 4px and
+     fades in on the move timing; Reduce Motion keeps the fade. */
   .cn-file-diff-line {
-    @apply pe-(--density-12) whitespace-pre in-data-[view=split]:whitespace-pre-wrap in-data-[view=split]:wrap-anywhere data-[kind=added]:bg-success/12 data-[kind=removed]:bg-destructive/12 data-[kind=empty]:bg-muted/60;
+    @apply in-data-[animate=true]:animate-in in-data-[animate=true]:fade-in-0 in-data-[animate=true]:slide-in-from-bottom-1 in-data-[animate=true]:duration-move in-data-[animate=true]:ease-enter motion-reduce:slide-in-from-bottom-0 pe-(--density-12) whitespace-pre in-data-[view=split]:whitespace-pre-wrap in-data-[view=split]:wrap-anywhere data-[kind=added]:bg-success/12 data-[kind=removed]:bg-destructive/12 data-[kind=empty]:bg-muted/60;
   }
 
   .cn-file-diff-number {
@@ -5191,20 +5193,20 @@
     @apply no-underline;
   }
 
-  /* The hunk header in grey on a faint fill, the function it sits in after
-     the ranges. */
-  .cn-file-diff-hunk {
-    @apply bg-muted/50 px-(--density-12) text-muted-foreground;
+  /* Hunk headers never show; where the line numbers jump between two hunks,
+     a short band on the fold's fill marks the gap. */
+  .cn-file-diff-gap {
+    @apply my-(--density-2) h-(--density-8) bg-muted/50;
   }
 
   /* An unchanged run folded to one row; it opens in place. */
   .cn-file-diff-fold {
-    @apply cursor-pointer gap-(--density-8) bg-muted/50 px-(--density-12) font-sans text-muted-foreground outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-(--density-icon-14);
+    @apply in-data-[animate=true]:animate-in in-data-[animate=true]:fade-in-0 in-data-[animate=true]:duration-move in-data-[animate=true]:ease-enter cursor-pointer gap-(--density-8) bg-muted/50 px-(--density-12) font-sans text-muted-foreground outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-(--density-icon-14);
   }
 
   /* Old beside new with a hairline between the halves. */
   .cn-file-diff-split-row {
-    @apply divide-x divide-border/60;
+    @apply in-data-[animate=true]:animate-in in-data-[animate=true]:fade-in-0 in-data-[animate=true]:slide-in-from-bottom-1 in-data-[animate=true]:duration-move in-data-[animate=true]:ease-enter motion-reduce:slide-in-from-bottom-0 divide-x divide-border/60;
   }
 
   .cn-file-diff-group-icon {

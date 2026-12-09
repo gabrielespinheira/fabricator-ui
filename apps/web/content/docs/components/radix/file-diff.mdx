@@ -11,7 +11,7 @@ component: true
   previewClassName="h-auto"
 />
 
-A file diff shows an edit the agent made to one file. The header names the file, its folder in grey and its name in the text colour, with "+12 −4" and five squares for the share. Rows stream in as the agent writes, with both line numbers and a soft green or red fill, coloured in the file's language, and the counts tick as they arrive. Once the edit lands the diff folds to its header. Long unchanged runs fold into a row that opens in place.
+A file diff shows an edit the agent made to one file. The header names the file, its folder in grey and its name in the text colour, with "+12 −4" and five squares for the share. Rows stream in as the agent writes, with both line numbers and a soft green or red fill, coloured in the file's language, and the counts tick as they arrive. Once the edit lands the diff folds to its header. Long unchanged runs fold into a row that opens in place. Hunk headers (`@@ -14,22 +14,27 @@`) never show; where the line numbers jump between two hunks, a short band marks the gap.
 
 File Diff is part of the Fabricator style. It's built on HTML, so the same component ships for every base.
 
@@ -132,7 +132,7 @@ A finished edit can start folded. A new file shows "New" and its additions only,
 
 ## Motion
 
-The body folds on the disclosure timing, and the chevron turns with it. While rows stream in, the diff follows the end unless the person scrolled up. Reduce Motion folds at once.
+The body folds on the disclosure timing, and the chevron turns with it. Each streamed row rises 4px and fades in on the move timing, as do the rows of an opened fold, and the diff glides to follow the end unless the person scrolled up. Unchanged lines after the last change fold as they arrive, so no line shows and then folds away. Reduce Motion folds at once, keeps the fade and jumps to the end.
 
 ## API Reference
 

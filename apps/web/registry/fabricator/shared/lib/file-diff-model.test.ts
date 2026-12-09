@@ -212,6 +212,48 @@ describe("foldUnchangedLines", () => {
     const rows = foldUnchangedLines([added("new", 1), ...unchanged(2, 24)])
     expect(rows.at(-1)).toMatchObject({ id: "fold-5" })
   })
+
+  it("folds a streaming tail at once, so no line shows and then hides", () => {
+    const lines = [added("new", 1), ...unchanged(2, 5)]
+    const rows = foldUnchangedLines(lines, { isOpenEnded: true })
+    expect(rows.map((row) => row.type)).toEqual([
+      "line",
+      "line",
+      "line",
+      "line",
+      "fold",
+    ])
+    expect(rows.at(-1)).toMatchObject({ id: "fold-5" })
+    expect(foldUnchangedLines(lines).every((row) => row.type === "line")).toBe(
+      true
+    )
+  })
+
+  it("keeps a streaming run open until a change arrives", () => {
+    const rows = foldUnchangedLines(unchanged(1, 8), { isOpenEnded: true })
+    expect(rows.every((row) => row.type === "line")).toBe(true)
+  })
+
+  it("drops the opening hunk header and marks later ones as a gap", () => {
+    const first = { kind: "hunk", content: "@@ -1,2 +1,2 @@" } as const
+    const second = { kind: "hunk", content: "@@ -40,2 +40,2 @@ run" } as const
+    const rows = foldUnchangedLines([
+      first,
+      removed("a", 1),
+      added("A", 1),
+      second,
+      removed("b", 40),
+      added("B", 40),
+    ])
+    expect(rows.map((row) => row.type)).toEqual([
+      "line",
+      "line",
+      "gap",
+      "line",
+      "line",
+    ])
+    expect(rows[2]).toEqual({ type: "gap", id: "gap-40", line: second })
+  })
 })
 
 describe("toSplitRows", () => {
@@ -231,9 +273,20 @@ describe("toSplitRows", () => {
     ])
   })
 
-  it("keeps hunk headers across both sides", () => {
-    const hunk = { kind: "hunk", content: "@@ -1 +1 @@" } as const
-    expect(toSplitRows([hunk])).toEqual([{ hunk }])
+  it("drops the opening hunk header and marks later ones as a gap", () => {
+    const hunk = (content: string) => ({ kind: "hunk", content }) as const
+    expect(
+      toSplitRows([
+        hunk("@@ -1 +1 @@"),
+        context("a", 1, 1),
+        hunk("@@ -9 +9 @@"),
+        context("b", 9, 9),
+      ])
+    ).toEqual([
+      { old: context("a", 1, 1), new: context("a", 1, 1) },
+      { gap: "gap-9" },
+      { old: context("b", 9, 9), new: context("b", 9, 9) },
+    ])
   })
 })
 

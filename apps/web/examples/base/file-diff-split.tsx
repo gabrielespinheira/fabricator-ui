@@ -14,6 +14,11 @@ const PATCH = [
   "+    log.debug(`ran ${task.tool}`, performance.now() - started)",
   "+  }",
   " }",
+  "@@ -52,3 +54,3 @@ export function getBackoff(attempt: number) {",
+  " export function getBackoff(attempt: number) {",
+  "-  return 2 ** attempt * 250",
+  "+  return Math.min(30_000, 2 ** attempt * 250)",
+  " }",
 ].join("\n")
 
 export function FileDiffSplit() {

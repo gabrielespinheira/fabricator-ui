@@ -5104,6 +5104,12 @@
     @apply max-h-65 border-t border-border/60 py-(--density-4);
   }
 
+  /* Caption mono on a relaxed line height for every row; the syntax tokens
+     read it from the content, as in Syntax Highlight. */
+  .cn-file-diff-content-text {
+    @apply font-mono text-(length:--density-text-12) leading-relaxed text-foreground;
+  }
+
   /* Added and removed lines take their status's soft fill; the sign and the
      numbers carry the meaning, so colour is never alone. */
   .cn-file-diff-line {
@@ -5111,19 +5117,20 @@
   }
 
   .cn-file-diff-number {
-    @apply ps-(--density-8) font-mono text-(length:--density-text-12) leading-relaxed text-syntax-comment data-[kind=added]:text-success-text data-[kind=removed]:text-destructive-text;
+    @apply ps-(--density-8) text-syntax-comment data-[kind=added]:text-success-text data-[kind=removed]:text-destructive-text;
   }
 
   .cn-file-diff-sign {
-    @apply w-(--density-20) text-center font-mono text-(length:--density-text-12) leading-relaxed data-[kind=added]:text-success-text data-[kind=removed]:text-destructive-text;
+    @apply w-(--density-20) text-center data-[kind=added]:text-success-text data-[kind=removed]:text-destructive-text;
   }
+
 
   .cn-file-diff-code {
-    @apply font-mono text-(length:--density-text-12) leading-relaxed text-foreground;
+    @apply text-foreground;
   }
 
-  .cn-file-diff-hunk {
-    @apply bg-muted/50 px-(--density-12) font-mono text-(length:--density-text-12) leading-relaxed text-muted-foreground;
+  .cn-file-diff-gap {
+    @apply my-(--density-2) h-(--density-8) bg-muted/50;
   }
 
   .cn-file-diff-fold {
@@ -5131,7 +5138,7 @@
   }
 
   .cn-file-diff-fold-text {
-    @apply text-(length:--density-text-12) text-muted-foreground;
+    @apply font-sans text-(length:--density-text-12) text-muted-foreground;
   }
 
   .cn-file-diff-group-icon {

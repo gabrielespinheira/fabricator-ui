@@ -186,22 +186,37 @@ export function getFileDiffShare(
 export type FileDiffRow =
   | { type: "line"; line: FileDiffLine }
   | { type: "fold"; id: string; lines: FileDiffLine[] }
+  | { type: "gap"; id: string; line: FileDiffLine }
 
 const isChange = (line: FileDiffLine) =>
   line.kind === "added" || line.kind === "removed"
 
 /**
+ * A hunk header carries no code, so it never shows: the first is dropped and
+ * a later one becomes a gap where the line numbers jump.
+ */
+const getGapId = (hunk: FileDiffLine) =>
+  `gap-${HUNK_HEADER.exec(hunk.content)?.[2] ?? hunk.content}`
+
+/**
  * Unchanged runs keep `context` lines next to each change and fold the rest
- * into one row, when that hides at least `minimumFolded` lines.
+ * into one row, when that hides at least `minimumFolded` lines. While a patch
+ * streams (`isOpenEnded`), the run after the last change folds from its first
+ * extra line, so a line never shows and then folds away.
  */
 export function foldUnchangedLines(
   lines: readonly FileDiffLine[],
-  { context = 3, minimumFolded = 4 } = {}
+  { context = 3, minimumFolded = 4, isOpenEnded = false } = {}
 ): FileDiffRow[] {
   const rows: FileDiffRow[] = []
   let index = 0
   while (index < lines.length) {
     const line = lines[index]
+    if (line.kind === "hunk") {
+      if (rows.length > 0) rows.push({ type: "gap", id: getGapId(line), line })
+      index++
+      continue
+    }
     if (line.kind !== "context") {
       rows.push({ type: "line", line })
       index++
@@ -213,7 +228,11 @@ export function foldUnchangedLines(
     const keepBefore = index > 0 && isChange(lines[index - 1]) ? context : 0
     const keepAfter = end < lines.length && isChange(lines[end]) ? context : 0
     const folded = run.length - keepBefore - keepAfter
-    if (folded < minimumFolded) {
+    const isStreamingTail = isOpenEnded && end === lines.length
+    const isFolded = isStreamingTail
+      ? keepBefore > 0 && folded > 0
+      : folded >= minimumFolded
+    if (!isFolded) {
       for (const item of run) rows.push({ type: "line", line: item })
     } else {
       for (const item of run.slice(0, keepBefore)) {
@@ -236,7 +255,7 @@ export function foldUnchangedLines(
 
 export type FileDiffSplitRow =
   | { old: FileDiffLine | undefined; new: FileDiffLine | undefined }
-  | { hunk: FileDiffLine }
+  | { gap: string }
 
 /** Side-by-side rows: each removed line beside the added line replacing it. */
 export function toSplitRows(
@@ -247,7 +266,7 @@ export function toSplitRows(
   while (index < lines.length) {
     const line = lines[index]
     if (line.kind === "hunk") {
-      rows.push({ hunk: line })
+      if (rows.length > 0) rows.push({ gap: getGapId(line) })
       index++
       continue
     }
