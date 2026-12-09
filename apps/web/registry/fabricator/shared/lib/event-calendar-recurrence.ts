@@ -135,7 +135,7 @@ function toNumbers(value: string) {
 function parseRule(text: string): RecurrenceRule {
   const parts = new Map(
     text.split(";").map((part) => {
-      const [key, value = ""] = part.split("=")
+      const [key = "", value = ""] = part.split("=")
       return [key.toUpperCase(), value] as const
     })
   )
@@ -169,12 +169,13 @@ function parseRule(text: string): RecurrenceRule {
       case "BYDAY":
         rule.byDay = value.split(",").map((day) => {
           const match = /^([+-]?\d{1,2})?([A-Z]{2})$/.exec(day)
-          if (!match) {
+          const code = match?.[2]
+          if (!match || !code) {
             throw new EventCalendarRecurrenceError(
               `Unsupported recurrence day: ${day}`
             )
           }
-          const weekday = toWeekday(match[2])
+          const weekday = toWeekday(code)
           return match[1] ? { weekday, nth: Number(match[1]) } : { weekday }
         })
         break
@@ -192,7 +193,7 @@ function parseRecurrence(text: string): Recurrence {
   let rule: RecurrenceRule | undefined
   const exdates: string[] = []
   for (const line of text.split(/\r?\n/).filter(Boolean)) {
-    const [name, ...rest] = line.split(":")
+    const [name = "", ...rest] = line.split(":")
     const value = rest.join(":")
     if (line.startsWith("FREQ=")) {
       rule = parseRule(line)
@@ -252,15 +253,15 @@ const BASIC = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/
 function parseBasicDate(value: string, timeZone?: string): Date {
   const zoned = /^TZID=([^:]+):(.+)$/.exec(value)
   const zone = zoned ? zoned[1] : timeZone
-  const match = BASIC.exec(zoned ? zoned[2] : value)
+  const match = BASIC.exec(zoned?.[2] ?? value)
   if (!match) {
     throw new EventCalendarRecurrenceError(
       `Unsupported recurrence date: ${value}`
     )
   }
-  const [year, month, day, hours = 0, minutes = 0, seconds = 0] = match
-    .slice(1, 7)
-    .map((part) => Number(part ?? 0))
+  // BASIC always captures the date, so only the time parts can be missing.
+  const [year = 0, month = 1, day = 1, hours = 0, minutes = 0, seconds = 0] =
+    match.slice(1, 7).map((part) => Number(part ?? 0))
   if (match[7]) {
     return new Date(Date.UTC(year, month - 1, day, hours, minutes, seconds))
   }
@@ -586,7 +587,8 @@ function findFirstStart<TData>(entries: IndexedEvent<TData>[], time: number) {
   let high = entries.length
   while (low < high) {
     const middle = (low + high) >>> 1
-    if (entries[middle].start < time) low = middle + 1
+    const entry = entries[middle]
+    if (entry && entry.start < time) low = middle + 1
     else high = middle
   }
   return low
@@ -607,7 +609,7 @@ function queryEventIndex<TData>(
   const first = findFirstStart(index.short, from - index.maxShortDuration)
   for (let position = first; position < index.short.length; position++) {
     const entry = index.short[position]
-    if (entry.start >= to) break
+    if (!entry || entry.start >= to) break
     if (entry.end > from) visible.push(entry)
   }
   for (const entry of index.long) {

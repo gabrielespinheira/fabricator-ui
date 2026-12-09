@@ -11,6 +11,7 @@ import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import {
+  buildExpoTsconfig,
   buildMetroConfig,
   buildNativeComponentsJson,
   ensureCssImports,
@@ -155,8 +156,14 @@ describe("files", () => {
     expect(result.changes.map((change) => change.file)).toEqual([
       "src/global.css",
       "metro.config.js",
+      "src/uniwind-types.d.ts",
       "components.json",
     ])
+    // Metro writes the full file on its first start; until then, type-aware
+    // lint and tsc need Uniwind's className props on React Native components.
+    expect(readFileSync(file("src/uniwind-types.d.ts"), "utf8")).toBe(
+      'import "uniwind/types"\n'
+    )
     expect(readFileSync(file("src/global.css"), "utf8")).toContain(
       '@import "uniwind";'
     )
@@ -177,6 +184,32 @@ describe("files", () => {
     )
     expect(readFileSync(file("components.json"), "utf8")).toBe(
       '{"style":"base-nova"}\n'
+    )
+  })
+
+  it("gives an Expo app's tsconfig DOM iteration", () => {
+    writeFileSync(
+      file("tsconfig.json"),
+      JSON.stringify({ extends: "expo/tsconfig.base" })
+    )
+    const result = writeNativeSetup(cwd, "https://x.dev")
+    expect(result.changes).toContainEqual({
+      file: "tsconfig.json",
+      action: "updated",
+    })
+    expect(
+      JSON.parse(readFileSync(file("tsconfig.json"), "utf8")).compilerOptions
+    ).toEqual({ lib: ["DOM", "DOM.Iterable", "ESNext"] })
+    expect(writeNativeSetup(cwd, "https://x.dev").changes).toEqual([])
+  })
+
+  it("keeps the Uniwind types Metro already generated", () => {
+    mkdirSync(file("src"))
+    writeFileSync(file("src/global.css"), ":root { --a: 1; }\n")
+    writeFileSync(file("src/uniwind-types.d.ts"), "// generated\n")
+    writeNativeSetup(cwd, "https://x.dev")
+    expect(readFileSync(file("src/uniwind-types.d.ts"), "utf8")).toBe(
+      "// generated\n"
     )
   })
 
@@ -201,5 +234,35 @@ describe("files", () => {
     expect(registryTemplateFor(cwd, "https://x.dev")).toBe(
       "https://x.dev/r/fabricator/{style}/{name}.json"
     )
+  })
+})
+
+describe("buildExpoTsconfig", () => {
+  const expo = {
+    extends: "expo/tsconfig.base",
+    compilerOptions: { strict: true, paths: { "@/*": ["./src/*"] } },
+    include: ["**/*.ts", "**/*.tsx"],
+  }
+
+  it("adds DOM iteration to Expo's libraries", () => {
+    // Expo's base has DOM without DOM.Iterable, and a dependency the calendar
+    // installs ships TypeScript source that iterates a NodeList.
+    expect(buildExpoTsconfig(expo)).toEqual({
+      ...expo,
+      compilerOptions: {
+        ...expo.compilerOptions,
+        lib: ["DOM", "DOM.Iterable", "ESNext"],
+      },
+    })
+  })
+
+  it("leaves a tsconfig with its own libraries or base alone", () => {
+    expect(
+      buildExpoTsconfig({
+        ...expo,
+        compilerOptions: { ...expo.compilerOptions, lib: ["ESNext"] },
+      })
+    ).toBeNull()
+    expect(buildExpoTsconfig({ ...expo, extends: "./base.json" })).toBeNull()
   })
 })

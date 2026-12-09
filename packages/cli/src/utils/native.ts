@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
+import { z } from "zod"
 
 import { getRegistryUrl, type ComponentsJson } from "./config"
 import { fabricatorRegistryTemplate } from "./urls"
@@ -140,6 +141,26 @@ export function writeNativeEnvironment(cwd: string): {
   const hasCustomMetro =
     hasMetro && !readFileSync(metroPath, "utf8").includes("withUniwindConfig")
 
+  const tsconfigPath = resolve("tsconfig.json")
+  const tsconfig = existsSync(tsconfigPath)
+    ? buildExpoTsconfig(JSON.parse(readFileSync(tsconfigPath, "utf8")))
+    : null
+  if (tsconfig) {
+    writeFileSync(tsconfigPath, `${JSON.stringify(tsconfig, null, 2)}\n`)
+    changes.push({ file: "tsconfig.json", action: "updated" })
+  }
+
+  // Metro writes the full declarations on its first start. Until then tsc and
+  // type-aware lint need Uniwind's className props on React Native components.
+  const types = path.posix.join(
+    path.posix.dirname(cssEntry),
+    "uniwind-types.d.ts"
+  )
+  if (!existsSync(resolve(types))) {
+    writeFileSync(resolve(types), 'import "uniwind/types"\n')
+    changes.push({ file: types, action: "created" })
+  }
+
   return { cssEntry, changes, hasCustomMetro }
 }
 
@@ -154,4 +175,27 @@ export function writeNativeSetup(cwd: string, baseUrl: string) {
     result.changes.push({ file: "components.json", action: "created" })
   }
   return result
+}
+
+// An Expo app's tsconfig.json on Expo's base, without libraries of its own.
+const expoTsconfigSchema = z.looseObject({
+  extends: z.literal("expo/tsconfig.base"),
+  compilerOptions: z.looseObject({ lib: z.never().optional() }).optional(),
+})
+
+/**
+ * Expo's base has DOM without DOM.Iterable, and a dependency the calendar
+ * installs ships TypeScript source that iterates a NodeList. Null for any
+ * other shape.
+ */
+export function buildExpoTsconfig(current: unknown) {
+  const parsed = expoTsconfigSchema.safeParse(current)
+  if (!parsed.success) return null
+  return {
+    ...parsed.data,
+    compilerOptions: {
+      ...parsed.data.compilerOptions,
+      lib: ["DOM", "DOM.Iterable", "ESNext"],
+    },
+  }
 }

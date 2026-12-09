@@ -372,6 +372,8 @@ const EditorBlockElement = React.memo(function EditorBlockElement({
     case "heading": {
       const level = getHeadingLevel(block)
       const Heading = HEADINGS[level - 1]
+      if (!Heading)
+        throw new RangeError(`Heading level ${level} is out of range.`)
       return (
         <Heading
           {...shared}

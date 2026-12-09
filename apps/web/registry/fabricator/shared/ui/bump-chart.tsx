@@ -241,7 +241,10 @@ function BumpChart<TDatum extends ChartDatum>({
 
   const inspect = (next: number | null) => {
     setActive(next)
-    onActiveChange?.(next === null ? null : { index: next, datum: data[next] })
+    const datum = next === null ? undefined : data[next]
+    onActiveChange?.(
+      next === null || datum === undefined ? null : { index: next, datum }
+    )
   }
 
   const { plot, radius } = model
@@ -252,6 +255,7 @@ function BumpChart<TDatum extends ChartDatum>({
     item.isLeaving !== true && focus !== null && focus !== item.key
   const sweep =
     reveal >= 1 ? Number.POSITIVE_INFINITY : (size?.width ?? 0) * reveal
+  const shownX = shownIndex === null ? undefined : model.positions[shownIndex]
   const anchor =
     shownIndex === null ? null : getBumpAnchor(model, shownIndex, anchorKey)
 
@@ -304,14 +308,17 @@ function BumpChart<TDatum extends ChartDatum>({
             <ChartAxis
               side="bottom"
               offset={model.axisOffset}
-              ticks={model.labelIndices.map((position) => ({
-                position: model.positions[position],
-                label: model.labels[position],
-              }))}
+              ticks={model.labelIndices.flatMap((index) => {
+                const position = model.positions[index]
+                const label = model.labels[index]
+                return position === undefined || label === undefined
+                  ? []
+                  : [{ position, label }]
+              })}
             />
-            {shownIndex !== null && (
+            {shownX !== undefined && (
               <ChartCrosshair
-                x={model.positions[shownIndex]}
+                x={shownX}
                 top={plot.y - radius}
                 bottom={plot.y + plot.height + radius}
                 leaving={shown.isLeaving}

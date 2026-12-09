@@ -340,9 +340,10 @@ export function pickSignalRoute(
   random: () => number
 ): SignalRouteIndex | null {
   if (routes.length === 0) return null
-  return routes[
-    Math.min(routes.length - 1, Math.floor(random() * routes.length))
-  ]
+  return (
+    routes[Math.min(routes.length - 1, Math.floor(random() * routes.length))] ??
+    null
+  )
 }
 
 /**

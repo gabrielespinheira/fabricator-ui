@@ -14,7 +14,7 @@ import Animated from "react-native-reanimated"
 import {
   isAgentStatusSettled,
   type AgentStatus,
-} from "@/registry/fabricator/shared/lib/agent-status"
+} from "@/registry/fabricator/shared/lib/agent-status-model"
 import {
   getToolCallGroupStatus,
   getToolOutputTail,

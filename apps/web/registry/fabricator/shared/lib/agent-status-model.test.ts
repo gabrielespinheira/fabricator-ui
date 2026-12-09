@@ -6,7 +6,7 @@ import {
   shouldFoldOnSettle,
   toAgentStatus,
   UnknownAgentStatusError,
-} from "./agent-status"
+} from "./agent-status-model"
 
 describe("toAgentStatus", () => {
   it("keeps the shared names", () => {

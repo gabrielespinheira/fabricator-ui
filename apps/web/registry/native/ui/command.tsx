@@ -61,7 +61,11 @@ function useCommandSelector<TValue>(
   store: CommandStore,
   selector: (snapshot: CommandSnapshot) => TValue
 ) {
-  return React.useSyncExternalStore(store.subscribe, () =>
+  const subscribe = React.useCallback(
+    (listener: () => void) => store.subscribe(listener),
+    [store]
+  )
+  return React.useSyncExternalStore(subscribe, () =>
     selector(store.getSnapshot())
   )
 }
@@ -358,8 +362,12 @@ function CommandItem({
       }),
     [groupId, id, itemKeywords, itemValue, store]
   )
+  const subscribe = React.useCallback(
+    (listener: () => void) => store.subscribe(listener),
+    [store]
+  )
   const isVisible = React.useSyncExternalStore(
-    store.subscribe,
+    subscribe,
     () => forceMount || store.isItemVisible(id)
   )
   if (!isVisible) return null

@@ -58,6 +58,30 @@ describe("removeExpoDemo", () => {
     expect(existsSync(path.join(ui, "button.tsx"))).toBe(true)
   })
 
+  it("removes the script that resets the demo", () => {
+    write("app/_layout.tsx")
+    const script = path.join(mobileDir, "scripts/reset-project.js")
+    mkdirSync(path.dirname(script), { recursive: true })
+    writeFileSync(script, "")
+    writeFileSync(
+      path.join(mobileDir, "package.json"),
+      JSON.stringify({
+        name: "mobile",
+        scripts: {
+          start: "expo start",
+          "reset-project": "node ./scripts/reset-project.js",
+        },
+      })
+    )
+
+    removeExpoDemo(mobileDir)
+
+    expect(existsSync(path.join(mobileDir, "scripts"))).toBe(false)
+    expect(
+      JSON.parse(readFileSync(path.join(mobileDir, "package.json"), "utf8"))
+    ).toEqual({ name: "mobile", scripts: { start: "expo start" } })
+  })
+
   it("declares CSS modules for TypeScript", () => {
     write("app/_layout.tsx")
 

@@ -321,8 +321,10 @@ function getLedger(entries: readonly FinanceEntry[], now: number) {
         nets.set(age, (nets.get(age) ?? 0) + entry.amount)
       }
       const balances = [balance]
+      let running = balance
       for (let age = 0; age < days; age++) {
-        balances.push(balances[age] - (nets.get(age) ?? 0))
+        running -= nets.get(age) ?? 0
+        balances.push(running)
       }
       return balances
     },
@@ -345,21 +347,27 @@ export function getFinanceOverview({
   const today = getDay(now)
   const ledger = getLedger(entries, now)
   const balances = ledger.getBalances(balance, days * 2)
+  // Two periods of days back from today, so every age read here exists.
+  const balanceAt = (age: number) => {
+    const value = balances[age]
+    if (value === undefined) throw new RangeError(`No balance ${age} days ago.`)
+    return value
+  }
   const points = Math.floor((days - 1) / step) + 1
 
   const cash = Array.from({ length: points }, (_, index): CashPoint => {
     const age = (points - 1 - index) * step
     return {
       date: formatDay(today - age),
-      current: balances[age],
-      previous: balances[age + days],
+      current: balanceAt(age),
+      previous: balanceAt(age + days),
     }
   })
 
   const current = ledger.getWindow(days)
   const flows = getFlows(current)
   const previousFlows = getFlows(ledger.getWindow(days, days))
-  const previousCash = balances[days]
+  const previousCash = balanceAt(days)
   const payroll = getFlows(
     current.filter(({ category }) => category === "Payroll")
   ).moneyOut

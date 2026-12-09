@@ -202,12 +202,13 @@ function getStepPoints(
       points = axis === "x" ? horizontalSplit : verticalSplit
     }
   } else {
-    const sourceTarget = [{ x: sourceGapped.x, y: targetGapped.y }]
-    const targetSource = [{ x: targetGapped.x, y: sourceGapped.y }]
+    const sourceTarget = { x: sourceGapped.x, y: targetGapped.y }
+    const targetSource = { x: targetGapped.x, y: sourceGapped.y }
+    let corner: CanvasPoint
     if (axis === "x") {
-      points = sourceDir.x === currentDir ? targetSource : sourceTarget
+      corner = sourceDir.x === currentDir ? targetSource : sourceTarget
     } else {
-      points = sourceDir.y === currentDir ? sourceTarget : targetSource
+      corner = sourceDir.y === currentDir ? sourceTarget : targetSource
     }
 
     if (sourceSide === targetSide) {
@@ -238,8 +239,9 @@ function getStepPoints(
         (sourceDir[axis] !== 1 &&
           ((!isSameDir && sourceBeforeTarget) ||
             (isSameDir && sourceAfterTarget)))
-      if (shouldFlip) points = axis === "x" ? sourceTarget : targetSource
+      if (shouldFlip) corner = axis === "x" ? sourceTarget : targetSource
     }
+    points = [corner]
 
     const sourceGapPoint = {
       x: sourceGapped.x + sourceGapOffset.x,
@@ -250,19 +252,19 @@ function getStepPoints(
       y: targetGapped.y + targetGapOffset.y,
     }
     const maxXDistance = Math.max(
-      Math.abs(sourceGapPoint.x - points[0].x),
-      Math.abs(targetGapPoint.x - points[0].x)
+      Math.abs(sourceGapPoint.x - corner.x),
+      Math.abs(targetGapPoint.x - corner.x)
     )
     const maxYDistance = Math.max(
-      Math.abs(sourceGapPoint.y - points[0].y),
-      Math.abs(targetGapPoint.y - points[0].y)
+      Math.abs(sourceGapPoint.y - corner.y),
+      Math.abs(targetGapPoint.y - corner.y)
     )
     // The label sits on the longest segment.
     if (maxXDistance >= maxYDistance) {
       centerX = (sourceGapPoint.x + targetGapPoint.x) / 2
-      centerY = points[0].y
+      centerY = corner.y
     } else {
-      centerX = points[0].x
+      centerX = corner.x
       centerY = (sourceGapPoint.y + targetGapPoint.y) / 2
     }
   }
@@ -329,16 +331,17 @@ function getSmoothStepPath(
     offset,
     stepPosition
   )
-  let path = `M${points[0].x} ${points[0].y}`
-  for (let index = 1; index < points.length - 1; index++) {
-    path += getBend(
-      points[index - 1],
-      points[index],
-      points[index + 1],
-      borderRadius
-    )
-  }
+  const first = points[0]
   const last = points[points.length - 1]
+  if (!first || !last) throw new RangeError("A step edge needs its ends.")
+  let path = `M${first.x} ${first.y}`
+  for (let index = 1; index < points.length - 1; index++) {
+    const before = points[index - 1]
+    const bend = points[index]
+    const after = points[index + 1]
+    if (!before || !bend || !after) continue
+    path += getBend(before, bend, after, borderRadius)
+  }
   path += `L${last.x} ${last.y}`
   return { path, labelX, labelY }
 }

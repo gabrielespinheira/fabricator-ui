@@ -216,6 +216,7 @@ function ImageGenerationField({
     }
 
     const resizeObserver = new ResizeObserver(([entry]) => {
+      if (!entry) return
       const ratio = window.devicePixelRatio
       width = entry.contentRect.width
       height = entry.contentRect.height
@@ -225,6 +226,7 @@ function ImageGenerationField({
       draw(performance.now())
     })
     const visibilityObserver = new IntersectionObserver(([entry]) => {
+      if (!entry) return
       isVisible = entry.isIntersecting
       cancelAnimationFrame(frame)
       if (isVisible && period > 0) frame = requestAnimationFrame(loop)

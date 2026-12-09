@@ -378,11 +378,9 @@ const TITLE_LENGTH = 40
 
 /** A new chat's name, from the first thing the person asked. */
 export function getChatTitle(text: string) {
-  const sentence = text
-    .trim()
-    .split(/[.?!\n]/)[0]
-    .replace(/\s+/g, " ")
-    .trim()
+  // split always returns at least one part.
+  const [first = ""] = text.trim().split(/[.?!\n]/)
+  const sentence = first.replace(/\s+/g, " ").trim()
   if (!sentence) return "New chat"
   if (sentence.length <= TITLE_LENGTH) return sentence
 

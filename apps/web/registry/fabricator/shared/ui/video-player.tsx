@@ -29,7 +29,6 @@ import {
   VIDEO_PLAYER_VOLUME_READOUT_DURATION,
   type VideoPlayerAction,
   type VideoPlayerChapter,
-  type VideoPlayerStatus,
   type VideoPlayerVariant,
   type VideoPlayerVolumeLevel,
 } from "@/registry/bases/__base__/lib/video-player-model"
@@ -540,7 +539,7 @@ function VideoPlayer({
     ? []
     : getVideoChapterSegments(chapters, state.duration)
   const chapterIndex = getVideoChapterIndex(chapters, state.time)
-  const chapterTitle = chapterIndex >= 0 ? chapters[chapterIndex].title : ""
+  const chapterTitle = chapters[chapterIndex]?.title ?? ""
   const volumeLevel = getVideoVolumeLevel(state.volume, state.isMuted)
   const progress =
     Number.isFinite(state.duration) && state.duration > 0
@@ -1134,7 +1133,8 @@ function VideoPlayerSeek({
     "--video-player-buffered": buffered,
   }
   const previewTime = hover === null ? 0 : hover * duration
-  const previewChapter = getVideoChapterIndex(chapters, previewTime)
+  const previewTitle =
+    chapters[getVideoChapterIndex(chapters, previewTime)]?.title
 
   return (
     <div
@@ -1210,9 +1210,9 @@ function VideoPlayerSeek({
             left: `clamp(2.5rem, ${hover * 100}%, calc(100% - 2.5rem))`,
           }}
         >
-          {previewChapter >= 0 && (
+          {previewTitle !== undefined && (
             <span className="cn-video-player-seek-preview-chapter max-w-48 truncate">
-              {chapters[previewChapter].title}
+              {previewTitle}
             </span>
           )}
           <span className="tabular-nums">

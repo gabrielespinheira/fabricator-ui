@@ -130,6 +130,12 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 type CanvasLibraryItem = CanvasLibraryEntry
 
+// A property, so passing it on can't lose `this`, but compared like a method:
+// handlers typed for a project's own nodes fit, as React's event handlers do.
+type Handler<Args extends unknown[], Result = void> = {
+  bivarianceHack(...args: Args): Result
+}["bivarianceHack"]
+
 type CanvasProps = Omit<
   React.ComponentProps<"div">,
   "onChange" | "defaultValue" | "onSelect"
@@ -138,37 +144,35 @@ type CanvasProps = Omit<
   defaultNodes?: CanvasNode[]
   edges?: CanvasEdge[]
   defaultEdges?: CanvasEdge[]
-  // Callbacks are written as methods so handlers typed for a project's own
-  // nodes fit, the way React's event handler types do.
   /** Every node change; apply them with `applyCanvasNodeChanges`. */
-  onNodesChange?(changes: CanvasNodeChange[]): void
-  onEdgesChange?(changes: CanvasEdgeChange[]): void
+  onNodesChange?: Handler<[changes: CanvasNodeChange[]]>
+  onEdgesChange?: Handler<[changes: CanvasEdgeChange[]]>
   /** A connection was made; a rejected promise removes it again. */
-  onConnect?(
-    connection: CanvasConnection,
-    edge: CanvasEdge
-  ): void | Promise<void>
+  onConnect?: Handler<
+    [connection: CanvasConnection, edge: CanvasEdge],
+    void | Promise<void>
+  >
   /** Nodes and connections were deleted; a rejected promise puts them back. */
-  onDelete?(
-    event: CanvasDeleteEvent<CanvasNode, CanvasEdge>
-  ): void | Promise<void>
+  onDelete?: Handler<
+    [event: CanvasDeleteEvent<CanvasNode, CanvasEdge>],
+    void | Promise<void>
+  >
   /** A connection dropped on empty canvas: create a node there, already connected. */
-  onConnectToPane?(event: {
+  onConnectToPane?: (event: {
     position: CanvasPosition
     source: {
       nodeId: string
       handleId: string | null
       kind: "source" | "target"
     }
-  }): void
+  }) => void
   /** Shows a + on edges that inserts a node there. */
-  onEdgeInsert?(edgeId: string, position: CanvasPosition): void
+  onEdgeInsert?: (edgeId: string, position: CanvasPosition) => void
   /** Double click, Enter or Open in a node's menu. */
-  onNodeOpen?(node: CanvasNode): void
-  onSelectionChange?(selection: {
-    nodes: CanvasNode[]
-    edges: CanvasEdge[]
-  }): void
+  onNodeOpen?: Handler<[node: CanvasNode]>
+  onSelectionChange?: Handler<
+    [selection: { nodes: CanvasNode[]; edges: CanvasEdge[] }]
+  >
   /** A project rule on top of handle types and limits: true, or why not. */
   validateConnection?: CanvasConnectionRule
   allowCycles?: boolean
@@ -192,22 +196,22 @@ type CanvasProps = Omit<
   maxZoom?: number
   viewport?: CanvasViewport
   defaultViewport?: CanvasViewport
-  onViewportChange?(viewport: CanvasViewport): void
+  onViewportChange?: (viewport: CanvasViewport) => void
   /** Once a pan or zoom settles, for saving the view. */
-  onViewportChangeEnd?(viewport: CanvasViewport): void
+  onViewportChangeEnd?: (viewport: CanvasViewport) => void
   /** Arranges the graph from the menus; install `canvas-layout` for dagre. */
   layout?: CanvasLayoutEngine
   /** Kinds of node the library and the pane menu add. */
   library?: readonly CanvasLibraryItem[]
   history?: boolean | { limit: number }
   /** New ids for pasted, duplicated and grouped elements. */
-  createId?(): string
+  createId?: () => string
   /** The system clipboard; `canvasClipboard` reads and writes the browser's. */
   clipboard?: CanvasClipboardPort<CanvasNode, CanvasEdge>
   loading?: boolean
   /** A load failure: its message shows with Retry. */
   error?: React.ReactNode
-  onRetry?(): void
+  onRetry?: () => void
   disabled?: boolean
   /** Names the canvas for screen readers. */
   label?: string
@@ -379,10 +383,8 @@ function Canvas({
     )
     .join("\u0001")
   const meta = React.useMemo(() => {
-    const entries = namesKey
-      ? namesKey.split("\u0001").map((entry) => entry.split("\u0000"))
-      : []
-    const names = new Map(entries.map(([id, name]) => [id, name]))
+    const entries = namesKey ? namesKey.split("\u0001").map(readNamesEntry) : []
+    const names = new Map(entries.map(({ id, name }) => [id, name]))
     const incoming = new Map<string, string[]>()
     const outgoing = new Map<string, string[]>()
     for (const edge of controller.edges) {
@@ -393,7 +395,7 @@ function Canvas({
       outgoing.set(edge.source, [...(outgoing.get(edge.source) ?? []), target])
     }
     const descriptions = new Map<string, string>()
-    for (const [id, , status, invalid] of entries) {
+    for (const { id, status, invalid } of entries) {
       descriptions.set(
         id,
         [
@@ -479,12 +481,9 @@ function Canvas({
   // Selection changes reach the owner once per change.
   const selectionKey = `${controller.selection.nodeIds.join(",")}|${controller.selection.edgeIds.join(",")}`
   React.useEffect(() => {
-    const nodeIds = new Set(
-      selectionKey.split("|")[0].split(",").filter(Boolean)
-    )
-    const edgeIds = new Set(
-      selectionKey.split("|")[1].split(",").filter(Boolean)
-    )
+    const [nodeKey = "", edgeKey = ""] = selectionKey.split("|")
+    const nodeIds = new Set(nodeKey.split(",").filter(Boolean))
+    const edgeIds = new Set(edgeKey.split(",").filter(Boolean))
     latest.current.onSelectionChange?.({
       nodes: api.getNodes().filter(({ id }) => nodeIds.has(id)),
       edges: api.getEdges().filter(({ id }) => edgeIds.has(id)),
@@ -2010,4 +2009,11 @@ export {
   type CanvasNodeComponent,
   type CanvasNodeProps,
   type CanvasProps,
+}
+
+// One node in the names key: id, name, status and invalid, joined by \u0000.
+// The key always writes all four, an empty string for a missing one.
+function readNamesEntry(entry: string) {
+  const [id = "", name = "", status = "", invalid = ""] = entry.split("\u0000")
+  return { id, name, status, invalid }
 }

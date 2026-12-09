@@ -191,12 +191,20 @@ function useMessageScroller() {
 
 function useMessageScrollerScrollable() {
   const { scrollable } = useScrollerState()
-  return React.useSyncExternalStore(scrollable.subscribe, scrollable.get)
+  const subscribe = React.useCallback(
+    (listener: () => void) => scrollable.subscribe(listener),
+    [scrollable]
+  )
+  return React.useSyncExternalStore(subscribe, scrollable.get)
 }
 
 function useMessageScrollerVisibility() {
   const { visibility } = useScrollerState()
-  return React.useSyncExternalStore(visibility.subscribe, visibility.get)
+  const subscribe = React.useCallback(
+    (listener: () => void) => visibility.subscribe(listener),
+    [visibility]
+  )
+  return React.useSyncExternalStore(subscribe, visibility.get)
 }
 
 function MessageScrollerProvider({
@@ -263,10 +271,11 @@ function MessageScrollerViewport({
   preserveScrollOnPrepend?: boolean
 }) {
   const { isPending } = useScrollerState()
-  const isWaiting = React.useSyncExternalStore(
-    isPending.subscribe,
-    isPending.get
+  const subscribe = React.useCallback(
+    (listener: () => void) => isPending.subscribe(listener),
+    [isPending]
   )
+  const isWaiting = React.useSyncExternalStore(subscribe, isPending.get)
   return (
     <View
       data-slot="message-scroller-viewport"

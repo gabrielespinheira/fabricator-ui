@@ -71,6 +71,10 @@ function findLabel(items: SelectItems, value: unknown): React.ReactNode {
   return undefined
 }
 
+function isTextLabel(label: React.ReactNode): label is string | number {
+  return typeof label === "string" || typeof label === "number"
+}
+
 /** What a value reads as. A null item in `items` labels the empty value. */
 export function getSelectLabel(
   items: SelectItems | undefined,
@@ -79,9 +83,8 @@ export function getSelectLabel(
   if (!items) return undefined
   if (Array.isArray(value)) {
     const labels = value.map((entry) => findLabel(items, entry))
-    return labels.every((label) => label !== undefined)
-      ? labels.join(", ")
-      : undefined
+    // Only text joins into one label; an element would read [object Object].
+    return labels.every(isTextLabel) ? labels.join(", ") : undefined
   }
   return findLabel(items, value)
 }

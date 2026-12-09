@@ -82,10 +82,6 @@ export async function configureNativePackage(
   const theme = await fetchNativeLook(context)
   const { cssEntry, hasCustomMetro } = writeNativeEnvironment(directory)
   const stylesheet = path.join(directory, cssEntry)
-  const types = path.join(path.dirname(stylesheet), "uniwind-types.d.ts")
-  if (!existsSync(types)) {
-    writeFileSync(types, 'import "uniwind/types"\n', { flag: "wx" })
-  }
   const css = readFileSync(stylesheet, "utf8")
   const imports = []
   if (!css.includes(REACT_NATIVE_PACKAGE_STYLES))

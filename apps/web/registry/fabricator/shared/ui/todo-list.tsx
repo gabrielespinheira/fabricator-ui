@@ -100,7 +100,7 @@ function TodoList({
             planning && "shimmer"
           )}
         >
-          {planning ? "Planning" : progress.isDone ? `${title} done` : title}
+          {planning ? "Planning" : progress.isDone ? <>{title} done</> : title}
         </span>
         {planning ? null : (
           <span className="cn-todo-list-summary ms-auto shrink-0 tabular-nums">

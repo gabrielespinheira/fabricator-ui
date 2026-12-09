@@ -141,8 +141,9 @@ function ToolApproval({
   const isComposer = placement === "composer"
   const isBusy = status === "approving"
   const isHighRisk = risk === "high"
+  const [defaultScope] = scopes
   const canAlwaysAllow =
-    !isHighRisk && scopes.length > 0 && onAlwaysAllow !== undefined
+    !isHighRisk && defaultScope !== undefined && onAlwaysAllow !== undefined
 
   // In the composer's place the reply waits on this, so it takes focus.
   React.useEffect(() => {
@@ -231,7 +232,7 @@ function ToolApproval({
         if (!shortcut) return
         event.preventDefault()
         if (shortcut === "deny") onDeny?.()
-        else onAlwaysAllow?.(scopes[0].id)
+        else if (defaultScope) onAlwaysAllow?.(defaultScope.id)
       }}
       {...props}
     >
@@ -333,7 +334,7 @@ function ToolApproval({
                     buttonVariants({ variant: "secondary", size: "sm" }),
                     "cn-tool-approval-split-main"
                   )}
-                  onClick={() => onAlwaysAllow(scopes[0].id)}
+                  onClick={() => onAlwaysAllow(defaultScope.id)}
                 >
                   Always allow
                   {isComposer ? (

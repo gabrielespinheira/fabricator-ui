@@ -218,7 +218,10 @@ function ChartLinePlot<TDatum extends ChartDatum>({
 
   const inspect = (next: number | null) => {
     setActive(next)
-    onActiveChange?.(next === null ? null : { index: next, datum: data[next] })
+    const datum = next === null ? undefined : data[next]
+    onActiveChange?.(
+      next === null || datum === undefined ? null : { index: next, datum }
+    )
   }
 
   const { plot, valueTicks } = model.layout
@@ -236,11 +239,12 @@ function ChartLinePlot<TDatum extends ChartDatum>({
             (entry): entry is { item: LineSeriesGeometry; top: number } =>
               entry.top !== null && entry.top !== undefined
           )
+  const shownX = shownIndex === null ? undefined : model.positions[shownIndex]
   const anchor =
-    shownIndex === null
+    shownX === undefined
       ? null
       : {
-          x: model.positions[shownIndex],
+          x: shownX,
           y: activeTops.length
             ? Math.min(...activeTops.map((entry) => entry.top))
             : plot.y + plot.height / 2,
@@ -310,10 +314,13 @@ function ChartLinePlot<TDatum extends ChartDatum>({
             <ChartAxis
               side="bottom"
               offset={plot.y + plot.height + CHART_LABEL_GAP}
-              ticks={model.labelIndices.map((position) => ({
-                position: model.positions[position],
-                label: model.labels[position],
-              }))}
+              ticks={model.labelIndices.flatMap((index) => {
+                const position = model.positions[index]
+                const label = model.labels[index]
+                return position === undefined || label === undefined
+                  ? []
+                  : [{ position, label }]
+              })}
             />
             <ChartLineSeries
               id={id}
@@ -323,22 +330,23 @@ function ChartLinePlot<TDatum extends ChartDatum>({
               curve={curve}
               spotlight={spotlight}
             />
-            {shownIndex !== null && (
+            {shownX !== undefined && (
               <ChartCrosshair
-                x={model.positions[shownIndex]}
+                x={shownX}
                 top={plot.y}
                 bottom={plot.y + plot.height}
                 leaving={shown.isLeaving}
               />
             )}
-            {activeTops.map(({ item, top }) => (
-              <ChartDot
-                key={item.key}
-                point={{ x: model.positions[shownIndex ?? 0], y: top }}
-                color={getChartColor(item.paint)}
-                leaving={shown.isLeaving}
-              />
-            ))}
+            {shownX !== undefined &&
+              activeTops.map(({ item, top }) => (
+                <ChartDot
+                  key={item.key}
+                  point={{ x: shownX, y: top }}
+                  color={getChartColor(item.paint)}
+                  leaving={shown.isLeaving}
+                />
+              ))}
           </svg>
         )}
         {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}

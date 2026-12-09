@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  buildReactLibraryTsconfig,
   buildRootPackage,
   buildWebPackageForDesktop,
   buildWorkspaceRoot,
@@ -165,5 +166,40 @@ describe("buildWebPackageForDesktop", () => {
       "cross-env FABRICATOR_DESKTOP=1 bun run build"
     )
     expect(Object.keys(web.devDependencies)).toEqual(["cross-env", "z"])
+  })
+})
+
+describe("buildReactLibraryTsconfig", () => {
+  const upstream = {
+    $schema: "https://json.schemastore.org/tsconfig",
+    display: "React Library",
+    extends: "./base.json",
+    compilerOptions: { jsx: "react-jsx" },
+  }
+
+  it("types packages/ui the way the registry is written", () => {
+    // base.json is NodeNext with ES2022: extensionless imports and findLast
+    // fail there, though a bundler builds both. Nothing declares *.css in
+    // packages/ui, so TS 6 rejects a component's stylesheet import.
+    expect(buildReactLibraryTsconfig(upstream)).toEqual({
+      ...upstream,
+      compilerOptions: {
+        jsx: "react-jsx",
+        module: "ESNext",
+        moduleResolution: "Bundler",
+        lib: ["ESNext", "DOM", "DOM.Iterable"],
+        noUncheckedSideEffectImports: false,
+      },
+    })
+  })
+
+  it("leaves any other shape alone", () => {
+    expect(
+      buildReactLibraryTsconfig({
+        ...upstream,
+        compilerOptions: { jsx: "react-jsx", strict: false },
+      })
+    ).toBeNull()
+    expect(buildReactLibraryTsconfig(null)).toBeNull()
   })
 })

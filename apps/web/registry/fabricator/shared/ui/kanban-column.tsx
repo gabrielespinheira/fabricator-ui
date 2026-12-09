@@ -288,6 +288,7 @@ function KanbanColumnHeader<Item>({
   function moveTo(to: number) {
     const columns = [...board.columns]
     const [entry] = columns.splice(index, 1)
+    if (!entry) return
     columns.splice(to, 0, entry)
     onColumnsChange?.(columns)
   }
@@ -711,7 +712,10 @@ function KanbanColumnBody<Item>({
     id ? items.findIndex((item) => getId(item) === id) : []
   )
   const getItemKey = React.useCallback(
-    (index: number) => getId(items[index]),
+    (index: number) => {
+      const item = items[index]
+      return item === undefined ? index : getId(item)
+    },
     [items, getId]
   )
   // Cards are placed at their measured or most common height before they are
@@ -731,7 +735,11 @@ function KanbanColumnBody<Item>({
     count: items.length,
     enabled: isVirtual,
     getScrollElement: () => viewport.current,
-    estimateSize: (index) => sizes.estimate(getId(items[index])),
+    estimateSize: (index) => {
+      const item = items[index]
+      // No card has the empty key, so a missing one gets the common size.
+      return sizes.estimate(item === undefined ? "" : getId(item))
+    },
     measureElement: (element, entry, instance) => {
       const size = measureVirtualElement(element, entry, instance)
       const item = items[instance.indexFromElement(element)]
@@ -767,8 +775,10 @@ function KanbanColumnBody<Item>({
         entry.start < (virtual.scrollOffset ?? 0)
       )
         return
+      const item = items[index]
+      if (item === undefined) return
       const size = Math.round(node.getBoundingClientRect().height)
-      sizes.record(getId(items[index]), size)
+      sizes.record(getId(item), size)
       virtual.resizeItem(index, size)
     },
     [virtual, sizes, getId, items]
@@ -860,11 +870,12 @@ function KanbanColumnBody<Item>({
             }}
           >
             {isVirtual
-              ? virtual
-                  .getVirtualItems()
-                  .map(({ index, start }) =>
-                    renderItem(items[index], index, start)
-                  )
+              ? virtual.getVirtualItems().map(({ index, start }) => {
+                  const item = items[index]
+                  return item === undefined
+                    ? null
+                    : renderItem(item, index, start)
+                })
               : items.map((item, index) => renderItem(item, index))}
             {isDragging && target && (
               <li

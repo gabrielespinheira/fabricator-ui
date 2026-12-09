@@ -75,8 +75,6 @@ const LINE_HEIGHT_EM = 1.5
 
 type Matrix = [number, number, number, number, number, number]
 
-const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0]
-
 /** The parts of a React Native host element this module reads. */
 export type BlueprintHostNode = {
   nodeType?: number

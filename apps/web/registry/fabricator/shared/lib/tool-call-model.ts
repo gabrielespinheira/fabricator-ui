@@ -1,7 +1,7 @@
 // What Tool Call reads from an agent run: a status from the SDK's tool part
 // state, the tail of a long output, and one status for a group of calls.
 
-import { toAgentStatus, type AgentStatus } from "./agent-status"
+import { toAgentStatus, type AgentStatus } from "./agent-status-model"
 
 // AI SDK tool parts (`tool-<name>`) move through these states; the approval
 // states arrive when a tool needs the person's permission.

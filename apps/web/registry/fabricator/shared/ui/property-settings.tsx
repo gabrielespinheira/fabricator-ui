@@ -53,8 +53,8 @@ const paletteNames = Object.keys(PALETTE_COLORS)
 
 function moveEntry<Entry>(list: readonly Entry[], from: number, to: number) {
   const next = [...list]
-  const [entry] = next.splice(from, 1)
-  next.splice(to, 0, entry)
+  const moved = next.splice(from, 1)
+  next.splice(to, 0, ...moved)
   return next
 }
 

@@ -105,13 +105,17 @@ const GRAIN_SIZE = 0.8
 const GRAIN_STIFFNESS = 90
 const GRAIN_DAMPING = 9
 
-function getUniqueIds(names: readonly string[]) {
-  const seen = new Set<string>()
-  return names.map((name, index) => {
-    const id = seen.has(name) ? `${name}#${index}` : name
-    seen.add(id)
-    return id
-  })
+/** A packed number the layout put there itself; a gap is a bug, not data. */
+function readPacked(values: ArrayLike<number>, index: number) {
+  const value = values[index]
+  if (value === undefined) throw new RangeError(`No packed value at ${index}`)
+  return value
+}
+
+function getBar(layout: ParticleLayout, index: number) {
+  const bar = layout.bars[index]
+  if (!bar) throw new RangeError(`No particle bar at ${index}`)
+  return bar
 }
 
 /** A repeatable 0 to 1 from two integers, so grains sit the same each time. */
@@ -138,13 +142,15 @@ export function getParticleParts<TDatum extends ChartDatum>({
   valueKey?: string
   config?: ChartConfig
 }): ParticlePart[] {
-  const names = data.map((datum) => readChartText(datum, nameKey))
-  const ids = getUniqueIds(names)
+  const seen = new Set<string>()
   return data.map((datum, row) => {
-    const own = config[names[row]]
+    const name = readChartText(datum, nameKey)
+    const id = seen.has(name) ? `${name}#${row}` : name
+    seen.add(id)
+    const own = config[name]
     return {
-      id: ids[row],
-      label: own?.label ?? names[row],
+      id,
+      label: own?.label ?? name,
       paint: getChartPaint(own?.color, 0),
       value: readChartNumber(datum, valueKey),
       row,
@@ -198,7 +204,7 @@ function getBarSlots(
   slots.forEach((slot, index) => {
     packed[index * 2] = slot.x
     packed[index * 2 + 1] = slot.y
-    crest[index + 1] = Math.min(crest[index], slot.y - spacing / 2)
+    crest[index + 1] = Math.min(readPacked(crest, index), slot.y - spacing / 2)
   })
   return { slots: packed, crest, capacity: slots.length }
 }
@@ -259,7 +265,10 @@ export function getParticleCounts(layout: ParticleLayout) {
 }
 
 function slotAt(bar: ParticleBar, index: number) {
-  return { x: bar.slots[index * 2], y: bar.slots[index * 2 + 1] }
+  return {
+    x: readPacked(bar.slots, index * 2),
+    y: readPacked(bar.slots, index * 2 + 1),
+  }
 }
 
 /** Grains in a list, ordered by how far through their bar's change they are. */
@@ -306,8 +315,9 @@ export function getParticleTransition({
   for (let index = 0; index < paired; index++) {
     const source = sources[index]
     const sink = sinks[index]
-    const start = slotAt(layout.bars[source.bar], source.slot)
-    const end = slotAt(layout.bars[sink.bar], sink.slot)
+    if (!source || !sink) break
+    const start = slotAt(getBar(layout, source.bar), source.slot)
+    const end = slotAt(getBar(layout, sink.bar), sink.slot)
     flights.push({
       kind: "move",
       source: source.bar,
@@ -320,7 +330,7 @@ export function getParticleTransition({
     })
   }
   for (const sink of sinks.slice(paired)) {
-    const bar = layout.bars[sink.bar]
+    const bar = getBar(layout, sink.bar)
     const end = slotAt(bar, sink.slot)
     const chance = hash(sink.bar + 31, sink.slot)
     const fromX =
@@ -339,7 +349,7 @@ export function getParticleTransition({
     })
   }
   for (const source of sources.slice(paired)) {
-    const start = slotAt(layout.bars[source.bar], source.slot)
+    const start = slotAt(getBar(layout, source.bar), source.slot)
     const chance = hash(source.bar + 53, source.slot)
     flights.push({
       kind: "leave",
@@ -365,6 +375,13 @@ export function getParticleTransition({
   }
 }
 
+/** A flight's end off the chart (-1), or past a layout that shrank, counts nowhere. */
+function shiftCount(counts: number[], index: number, change: number) {
+  const count = counts[index]
+  if (count === undefined) return
+  counts[index] = count + change
+}
+
 /**
  * The transition at `progress` (0 to 1): how many grains rest in each pile,
  * and where the ones in the air are.
@@ -381,9 +398,9 @@ export function getParticleFrame(
   for (const flight of transition.flights) {
     const local = (progress - flight.delay) / flight.duration
     if (local <= 0) continue
-    if (flight.source >= 0) counts[flight.source]--
+    shiftCount(counts, flight.source, -1)
     if (local >= 1) {
-      if (flight.target >= 0) counts[flight.target]++
+      shiftCount(counts, flight.target, 1)
       continue
     }
     if (flight.kind === "move") {
@@ -458,8 +475,8 @@ export function getParticleGrainPath(
   let d = ""
   for (let index = 0; index < bar.capacity; index++) {
     offsets[index] = d.length
-    const x = bar.slots[index * 2]
-    const y = bar.slots[index * 2 + 1]
+    const x = readPacked(bar.slots, index * 2)
+    const y = readPacked(bar.slots, index * 2 + 1)
     d +=
       grain === "square"
         ? `M${(x - radius).toFixed(2)} ${(y - radius).toFixed(2)}h${size}v${size}h-${size}z`
@@ -519,16 +536,35 @@ export function pushGrains({
   const speed = Math.min(1500, Math.hypot(velocity.x, velocity.y))
   if (speed < 1) return
   for (let index = 0; index < count; index++) {
-    const x = bar.slots[index * 2] + motion.offsetX[index]
-    const y = bar.slots[index * 2 + 1] + motion.offsetY[index]
+    const slotX = bar.slots[index * 2]
+    const slotY = bar.slots[index * 2 + 1]
+    const offsetX = motion.offsetX[index]
+    const offsetY = motion.offsetY[index]
+    const velocityX = motion.velocityX[index]
+    const velocityY = motion.velocityY[index]
+    // The pile can outgrow motion made for an older layout; those grains stay put.
+    if (
+      slotX === undefined ||
+      slotY === undefined ||
+      offsetX === undefined ||
+      offsetY === undefined ||
+      velocityX === undefined ||
+      velocityY === undefined
+    ) {
+      continue
+    }
+    const x = slotX + offsetX
+    const y = slotY + offsetY
     const distance = Math.hypot(x - pointer.x, y - pointer.y)
     if (distance >= reach) continue
     const falloff = 1 - distance / reach
     const awayX = distance > 0 ? (x - pointer.x) / distance : velocity.x / speed
     const awayY = distance > 0 ? (y - pointer.y) / distance : 0
     const kick = speed * 0.3 * falloff
-    motion.velocityX[index] += awayX * kick + velocity.x * 0.12 * falloff
-    motion.velocityY[index] += Math.min(0, awayY) * kick - kick * 0.25
+    motion.velocityX[index] =
+      velocityX + awayX * kick + velocity.x * 0.12 * falloff
+    motion.velocityY[index] =
+      velocityY + Math.min(0, awayY) * kick - kick * 0.25
   }
 }
 
@@ -545,8 +581,11 @@ export function burstGrains({
   random: () => number
 }) {
   for (let index = Math.max(0, count - layer); index < count; index++) {
-    motion.velocityY[index] -= 120 + random() * 160
-    motion.velocityX[index] += (random() - 0.5) * 120
+    const velocityX = motion.velocityX[index]
+    const velocityY = motion.velocityY[index]
+    if (velocityX === undefined || velocityY === undefined) break
+    motion.velocityY[index] = velocityY - (120 + random() * 160)
+    motion.velocityX[index] = velocityX + (random() - 0.5) * 120
   }
 }
 
@@ -560,18 +599,18 @@ export function stepGrainMotion(motion: GrainMotion, elapsedSeconds: number) {
   const step = elapsed / steps
   const { offsetX, offsetY, velocityX, velocityY } = motion
   for (let index = 0; index < offsetX.length; index++) {
-    if (
-      offsetX[index] === 0 &&
-      offsetY[index] === 0 &&
-      velocityX[index] === 0 &&
-      velocityY[index] === 0
-    ) {
-      continue
-    }
     let x = offsetX[index]
     let y = offsetY[index]
     let vx = velocityX[index]
     let vy = velocityY[index]
+    if (
+      x === undefined ||
+      y === undefined ||
+      vx === undefined ||
+      vy === undefined
+    )
+      continue
+    if (x === 0 && y === 0 && vx === 0 && vy === 0) continue
     for (let substep = 0; substep < steps; substep++) {
       vx += (-GRAIN_STIFFNESS * x - GRAIN_DAMPING * vx) * step
       vy += (-GRAIN_STIFFNESS * y - GRAIN_DAMPING * vy) * step

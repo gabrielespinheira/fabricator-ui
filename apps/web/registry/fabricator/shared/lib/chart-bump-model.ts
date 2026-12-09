@@ -26,6 +26,7 @@ import {
   type ChartDatum,
   type ChartPaint,
   type ChartPoint,
+  type ChartSeries,
   type ChartSize,
   type ChartTableData,
   type ChartTooltipContent,
@@ -82,38 +83,34 @@ const NAMED_PLOT_SHARE = 0.6
 
 function readRanks<TDatum extends ChartDatum>(
   data: readonly TDatum[],
-  keys: readonly string[],
+  series: readonly ChartSeries[],
   ranking: BumpRanking
 ) {
-  const scores = keys.map((key) =>
-    data.map((datum) => readChartNumber(datum, key))
-  )
-  if (ranking === "rank") {
+  const columns = series.map((item) => {
+    const scores = data.map((datum) => readChartNumber(datum, item.key))
     return {
+      item,
       scores,
-      ranks: scores.map((list) =>
-        list.map((value) => (value !== null && value >= 1 ? value : null))
+      ranks: scores.map((value): number | null =>
+        ranking === "rank" && value !== null && value >= 1 ? value : null
       ),
     }
-  }
-  const ranks = keys.map(() => data.map((): number | null => null))
+  })
+  if (ranking === "rank") return columns
   data.forEach((_, position) => {
-    keys
-      .map((_, seriesIndex) => ({
-        seriesIndex,
-        score: scores[seriesIndex][position],
-      }))
+    columns
+      .map((column) => ({ column, score: column.scores[position] ?? null }))
       .filter(
-        (entry): entry is { seriesIndex: number; score: number } =>
+        (entry): entry is { column: (typeof columns)[number]; score: number } =>
           entry.score !== null
       )
       // Stable: equal scores keep config order.
       .sort((a, b) => b.score - a.score)
       .forEach((entry, place) => {
-        ranks[entry.seriesIndex][position] = place + 1
+        entry.column.ranks[position] = place + 1
       })
   })
-  return { scores, ranks }
+  return columns
 }
 
 export function getBumpChartModel<TDatum extends ChartDatum>({
@@ -140,14 +137,12 @@ export function getBumpChartModel<TDatum extends ChartDatum>({
     const text = readChartText(datum, index)
     return formatIndex ? formatIndex(text, datum) : text
   })
-  const { scores, ranks } = readRanks(
-    data,
-    series.map((item) => item.key),
-    ranking
-  )
+  const columns = readRanks(data, series, ranking)
   const slotCount = Math.max(
     1,
-    ...ranks.flat().filter((rank): rank is number => rank !== null)
+    ...columns
+      .flatMap((column) => column.ranks)
+      .filter((rank): rank is number => rank !== null)
   )
 
   const width = (text: string) => estimateTextWidth(text, fontSize)
@@ -164,9 +159,9 @@ export function getBumpChartModel<TDatum extends ChartDatum>({
   const plainEnd = Math.ceil(Math.max(edge, lastHalf))
 
   const last = data.length - 1
-  const named = series.filter(
-    (_, seriesIndex) => ranks[seriesIndex][last] != null
-  )
+  const named = columns
+    .filter((column) => column.ranks[last] != null)
+    .map((column) => column.item)
   const nameWidth = Math.max(0, ...named.map((item) => width(item.label)))
   const namedEnd = Math.ceil(
     Math.max(lastHalf, DOT_RADIUS + NAME_GAP + nameWidth + 2)
@@ -199,13 +194,14 @@ export function getBumpChartModel<TDatum extends ChartDatum>({
   const toY = (rank: number) =>
     slotCount > 1 ? plot.y + (rank - 1) * slotGap : plot.y + plot.height / 2
 
-  const geometry = series.map((item, seriesIndex) => ({
-    ...item,
-    ranks: ranks[seriesIndex],
-    scores: scores[seriesIndex],
-    points: ranks[seriesIndex].map((rank, position) =>
-      rank === null ? null : { x: positions[position], y: toY(rank), rank }
-    ),
+  const geometry = columns.map((column) => ({
+    ...column.item,
+    ranks: column.ranks,
+    scores: column.scores,
+    points: column.ranks.map((rank, position) => {
+      const x = positions[position]
+      return rank === null || x === undefined ? null : { x, y: toY(rank), rank }
+    }),
   }))
   const labelWidth = Math.max(0, ...labels.map(width))
 
@@ -416,6 +412,7 @@ export function getBumpAnchor(
   pointed: string | null
 ): ChartPoint {
   const x = model.positions[index]
+  if (x === undefined) throw new RangeError(`No bump position at ${index}`)
   const pointedPoint =
     pointed === null
       ? null

@@ -137,6 +137,7 @@ function getDomPointFromFlat(
   if (document.blocks.length === 0) return null
   const editorPosition = fromFlatOffset(document, offset)
   const block = document.blocks[getBlockIndex(document, editorPosition.blockId)]
+  if (!block) return null
   const element = getBlockElement(root, block.id)
   if (!element) return null
   const local = editorPosition.offset
@@ -150,6 +151,7 @@ function getDomPointFromFlat(
   const found = getSegmentAtOffset(segments, local)
   if (!found) return { node: element, offset: 0 }
   const segment = segments[found.index]
+  if (!segment) return { node: element, offset: 0 }
   if (isText(segment.node)) return { node: segment.node, offset: found.offset }
   const parent = segment.node.parentNode
   if (!parent) return null

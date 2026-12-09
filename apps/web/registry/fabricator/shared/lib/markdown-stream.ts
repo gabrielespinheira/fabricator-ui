@@ -54,7 +54,11 @@ function repairLastLine(line: string) {
 /** Drops a table that has no delimiter row yet, or its half-written row. */
 function holdTable(lines: string[]) {
   let start = lines.length
-  while (start > 0 && TABLE_ROW.test(lines[start - 1])) start--
+  for (let index = lines.length - 1; index >= 0; index--) {
+    const line = lines[index]
+    if (line === undefined || !TABLE_ROW.test(line)) break
+    start = index
+  }
   if (start === lines.length) return lines
   const table = lines.slice(start)
   if (!table.some((line) => TABLE_DELIMITER.test(line))) {

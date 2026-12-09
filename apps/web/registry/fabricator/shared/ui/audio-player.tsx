@@ -857,7 +857,8 @@ function useWaveformBarCount(ref: React.RefObject<HTMLDivElement | null>) {
   React.useEffect(() => {
     const element = ref.current
     if (!element) return
-    const observer = new ResizeObserver(([entry]) =>
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return
       setCount(
         getAudioWaveformBarCount({
           width: entry.contentRect.width,
@@ -865,7 +866,7 @@ function useWaveformBarCount(ref: React.RefObject<HTMLDivElement | null>) {
           gap: WAVEFORM_GAP,
         })
       )
-    )
+    })
     observer.observe(element)
     return () => observer.disconnect()
   }, [ref])

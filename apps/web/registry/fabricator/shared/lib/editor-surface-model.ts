@@ -8,9 +8,7 @@ type EditorSegment = { length: number }
 
 function getSegmentStart(segments: readonly EditorSegment[], index: number) {
   let start = 0
-  for (let position = 0; position < index; position += 1) {
-    start += segments[position].length
-  }
+  for (const segment of segments.slice(0, index)) start += segment.length
   return start
 }
 
@@ -197,33 +195,32 @@ function getToolbarFit({
   const last = items[items.length - 1]
   if (!last || last.end <= available) return items.map(() => false)
 
-  const advances = items.map(
-    (item, index) => item.end - (items[index - 1]?.end ?? 0)
-  )
-  // A control always shows, and so does the separator before it.
-  const isKept = items.map(
-    (item, index) =>
+  const entries = items.map((item, index) => ({
+    item,
+    advance: item.end - (items[index - 1]?.end ?? 0),
+    // A control always shows, and so does the separator before it.
+    isKept:
       item.kind === "control" ||
-      (item.kind === "separator" && items[index + 1]?.kind === "control")
-  )
-  let reserved = advances.reduce(
-    (sum, advance, index) => (isKept[index] ? sum + advance : sum),
+      (item.kind === "separator" && items[index + 1]?.kind === "control"),
+  }))
+  let reserved = entries.reduce(
+    (sum, entry) => (entry.isKept ? sum + entry.advance : sum),
     0
   )
   let used = 0
   let isCut = false
-  const isHidden = items.map((item, index) => {
-    if (isKept[index]) {
-      reserved -= advances[index]
-      used += advances[index]
+  const isHidden = entries.map(({ item, advance, isKept }) => {
+    if (isKept) {
+      reserved -= advance
+      used += advance
       return false
     }
     if (item.kind === "separator") {
-      if (!isCut) used += advances[index]
+      if (!isCut) used += advance
       return false
     }
-    isCut = isCut || used + advances[index] + reserved > availableWithMore
-    if (!isCut) used += advances[index]
+    isCut = isCut || used + advance + reserved > availableWithMore
+    if (!isCut) used += advance
     return isCut
   })
 

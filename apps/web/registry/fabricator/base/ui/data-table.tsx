@@ -2232,6 +2232,14 @@ function DataTableEditorPopover({
   )
 }
 
+function isOptionValue(value: unknown): value is string | number | boolean {
+  return (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  )
+}
+
 /** Statuses and people pick one option; tags toggle several. */
 function DataTableOptionEditor<TData extends RowData>({
   cell,
@@ -2244,9 +2252,9 @@ function DataTableOptionEditor<TData extends RowData>({
   const value = cell.getValue()
   const picked = Array.isArray(value)
     ? value.map(String)
-    : value === null || value === undefined || value === ""
-      ? []
-      : [String(value)]
+    : isOptionValue(value) && value !== ""
+      ? [String(value)]
+      : []
   const options = meta?.options ?? []
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState("")

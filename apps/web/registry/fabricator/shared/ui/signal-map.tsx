@@ -185,11 +185,18 @@ function SignalMap({
     () => (layout ? getSignalDotsPath(layout.ocean, dotRadius, dotShape) : ""),
     [layout, dotRadius, dotShape]
   )
-  const placed = React.useMemo(
+  // Each point with where it lands on the map.
+  const pins = React.useMemo(
     () =>
-      layout ? points.map((point) => layout.project(point.lat, point.lng)) : [],
+      layout
+        ? points.map((point) => ({
+            point,
+            at: layout.project(point.lat, point.lng),
+          }))
+        : [],
     [layout, points]
   )
+  const placed = React.useMemo(() => pins.map((pin) => pin.at), [pins])
   const routeIndices = React.useMemo(
     () => getSignalRoutes(points, routes),
     [points, routes]
@@ -314,6 +321,7 @@ function SignalMap({
     shownIndex === null
       ? null
       : getSignalTooltip(points, shownIndex, paint, formatValue)
+  const shownAnchor = shownIndex === null ? undefined : placed[shownIndex]
   const valueText =
     activeIndex === null
       ? undefined
@@ -446,14 +454,14 @@ function SignalMap({
               </g>
             ))}
             {markers &&
-              placed.map((point, index) => (
+              pins.map(({ point, at }, index) => (
                 <circle
-                  key={points[index].id}
+                  key={point.id}
                   data-slot="signal-map-marker"
                   data-active={index === activeIndex || undefined}
                   className="cn-signal-map-marker"
-                  cx={point.x}
-                  cy={point.y}
+                  cx={at.x}
+                  cy={at.y}
                   r={Math.max(3, layout.spacing * 0.75)}
                   fill={fill}
                 />
@@ -462,24 +470,24 @@ function SignalMap({
         )}
         {layout &&
           labels === "always" &&
-          placed.map((point, index) => (
+          pins.map(({ point, at }) => (
             <span
-              key={points[index].id}
+              key={point.id}
               aria-hidden
               data-slot="signal-map-label"
               className="cn-signal-map-label pointer-events-none absolute -translate-y-1/2 whitespace-nowrap"
               style={{
-                left: point.x + Math.max(6, layout.spacing * 1.5),
-                top: point.y,
+                left: at.x + Math.max(6, layout.spacing * 1.5),
+                top: at.y,
               }}
             >
-              {points[index].label}
+              {point.label}
             </span>
           ))}
-        {labels !== "none" && size && content && shownIndex !== null && (
+        {labels !== "none" && size && content && shownAnchor && (
           <ChartTooltip
             content={content}
-            anchor={placed[shownIndex]}
+            anchor={shownAnchor}
             frame={size}
             side="top"
             leaving={shown.isLeaving}

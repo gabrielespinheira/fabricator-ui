@@ -85,15 +85,17 @@ export function getLineChartModel<TDatum extends ChartDatum>({
     const text = readChartText(datum, index)
     return formatIndex ? formatIndex(text, datum) : text
   })
-  const values = series.map((item) =>
-    data.map((datum) => readChartNumber(datum, item.key))
-  )
+  const columns = series.map((item) => ({
+    item,
+    list: data.map((datum) => readChartNumber(datum, item.key)),
+  }))
+  const values = columns.map(({ list }) => list)
   const totals = data.map((_, position) =>
     values.reduce((sum, list) => sum + Math.max(0, list[position] ?? 0), 0)
   )
-  // Stacked values per series, as [low, high] in data units.
-  const stacked = values.map((list, seriesIndex) =>
-    list.map((_, position) => {
+  // Each series with its stacked values, as [low, high] in data units.
+  const stacked = columns.map(({ item, list }, seriesIndex) => {
+    const ranges = list.map((_, position) => {
       const below = values
         .slice(0, seriesIndex)
         .reduce((sum, other) => sum + (other[position] ?? 0), 0)
@@ -104,13 +106,14 @@ export function getLineChartModel<TDatum extends ChartDatum>({
       }
       return [below, below + own] as const
     })
-  )
+    return { item, list, ranges }
+  })
 
   const flat = values.flat().filter((value): value is number => value !== null)
   const tops =
     stack === "none"
       ? flat
-      : stacked.flatMap((list) => list.map(([, high]) => high))
+      : stacked.flatMap(({ ranges }) => ranges.map(([, high]) => high))
   const layout = getCartesianLayout({
     size,
     labels,
@@ -146,19 +149,17 @@ export function getLineChartModel<TDatum extends ChartDatum>({
         ),
     baseline,
     stack,
-    series: series.map((item, seriesIndex) => ({
+    series: stacked.map(({ item, list, ranges }) => ({
       ...item,
-      values: values[seriesIndex],
+      values: list,
       top:
         stack === "none"
-          ? values[seriesIndex].map((value) =>
-              value === null ? null : toPixel(value)
-            )
-          : stacked[seriesIndex].map(([, high]) => toPixel(high)),
+          ? list.map((value) => (value === null ? null : toPixel(value)))
+          : ranges.map(([, high]) => toPixel(high)),
       bottom:
         stack === "none"
           ? positions.map(() => baseline)
-          : stacked[seriesIndex].map(([low]) => toPixel(low)),
+          : ranges.map(([low]) => toPixel(low)),
     })),
   }
 }
@@ -177,10 +178,10 @@ export function getLinePath(
 ) {
   return (
     line<number>()
-      .defined((position) => top[position] !== null)
-      .x((position) => positions[position])
-      .y((position) => top[position] ?? 0)
-      .curve(CURVES[curve])(positions.map((_, position) => position)) ?? ""
+      .defined((_, position) => top[position] !== null)
+      .x((x) => x)
+      .y((_, position) => top[position] ?? 0)
+      .curve(CURVES[curve])([...positions]) ?? ""
   )
 }
 
@@ -193,11 +194,14 @@ export function getAreaPath(
 ) {
   return (
     area<number>()
-      .defined((position) => top[position] !== null)
-      .x((position) => positions[position])
-      .y0((position) => bottom[position])
-      .y1((position) => top[position] ?? 0)
-      .curve(CURVES[curve])(positions.map((_, position) => position)) ?? ""
+      .defined(
+        (_, position) =>
+          top[position] !== null && bottom[position] !== undefined
+      )
+      .x((x) => x)
+      .y0((_, position) => bottom[position] ?? 0)
+      .y1((_, position) => top[position] ?? 0)
+      .curve(CURVES[curve])([...positions]) ?? ""
   )
 }
 
@@ -307,7 +311,7 @@ export function getLineTable(
     rows: model.labels.map((label, position) => ({
       header: label,
       cells: model.series.map((series) => {
-        const value = series.values[position]
+        const value = series.values[position] ?? null
         return value === null ? MISSING_VALUE : formatValue(value, series.key)
       }),
     })),

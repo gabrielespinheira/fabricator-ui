@@ -218,16 +218,14 @@ function MarkdownInline({
     const marks = run.marks ?? []
     // A marker inside link text stays text: a mark is a link of its own.
     const isLink = marks.some((mark) => mark.type === "link")
+    const firstWord = words?.starts[index]
     const content = marks.reduceRight<React.ReactNode>(
       (inner, mark) => wrapInMark(inner, mark, components),
       renderRunText(
         run.text,
         isLink ? undefined : components?.cite,
-        words
-          ? {
-              firstWord: words.starts[index],
-              fadeFrom: words.total - FADING_WORDS,
-            }
+        words && firstWord !== undefined
+          ? { firstWord, fadeFrom: words.total - FADING_WORDS }
           : null
       )
     )
@@ -339,6 +337,8 @@ function MarkdownBlock({
     case "heading": {
       const level = getHeadingLevel(block)
       const Heading = HEADINGS[level - 1]
+      if (!Heading)
+        throw new RangeError(`Heading level ${level} is out of range.`)
       return (
         <Heading
           data-slot="markdown-heading"

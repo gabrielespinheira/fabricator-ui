@@ -292,7 +292,7 @@ function Carousel({
       api: result,
       measure,
       emitPointer: emit,
-      release(at: number, velocity: number) {
+      release: (at: number, velocity: number) => {
         const { opts: currentOpts, motion: currentMotion } = latest.current
         if (currentOpts?.dragFree && !currentMotion.isOff) {
           const settle = () => {
@@ -331,24 +331,24 @@ function Carousel({
   const internals = React.useMemo(() => {
     const state = engine.current
     return {
-      setItemCount(count: number) {
+      setItemCount: (count: number) => {
         state.itemCount = count
         for (const index of state.items.keys()) {
           if (index >= count) state.items.delete(index)
         }
         measure()
       },
-      onViewportLayout(event: LayoutChangeEvent) {
+      onViewportLayout: (event: LayoutChangeEvent) => {
         const { width, height } = event.nativeEvent.layout
         state.viewport = latest.current.isHorizontal ? width : height
         measure()
       },
-      onContentLayout(event: LayoutChangeEvent) {
+      onContentLayout: (event: LayoutChangeEvent) => {
         const { x, y } = event.nativeEvent.layout
         state.contentStart = latest.current.isHorizontal ? x : y
         measure()
       },
-      onItemLayout(index: number, event: LayoutChangeEvent) {
+      onItemLayout: (index: number, event: LayoutChangeEvent) => {
         const { x, y, width, height } = event.nativeEvent.layout
         state.items.set(
           index,

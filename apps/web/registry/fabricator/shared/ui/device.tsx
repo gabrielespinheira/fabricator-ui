@@ -235,9 +235,10 @@ function DeviceTabList({
     index: number
   ) {
     const target = getTabTargetIndex(event.key, index, tabs.length)
-    if (target === undefined) return
+    const tab = target === undefined ? undefined : tabs[target]
+    if (target === undefined || tab === undefined) return
     event.preventDefault()
-    onSelect(tabs[target].value)
+    onSelect(tab.value)
     tabRefs.current[target]?.focus()
   }
 

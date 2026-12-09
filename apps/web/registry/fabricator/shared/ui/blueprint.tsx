@@ -101,13 +101,6 @@ function isMotionReduced() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches
 }
 
-function getAlpha(color: string) {
-  const channels = color.match(/rgba?\(([^)]+)\)/)
-  if (!channels) return color && color !== "transparent" ? 1 : 0
-  const values = channels[1].split(/[ ,/]+/).filter(Boolean)
-  return values.length > 3 ? Number(values[3]) : 1
-}
-
 function isHidden(element: Element, root: Element) {
   for (
     let node: Element | null = element;
@@ -224,14 +217,15 @@ function measureContent(root: HTMLElement): Measurement {
             lines.push(line)
           }
         }
-        if (!lines.length) continue
+        const [first] = lines
+        if (!first) continue
         const left = Math.min(...lines.map((line) => line.x))
         parts.push({
           kind: "text",
           name: "TEXT",
           rect: {
             x: left,
-            y: lines[0].y,
+            y: first.y,
             width: Math.max(...lines.map((line) => line.x + line.width)) - left,
             height: lines.reduce((total, line) => total + line.height, 0),
           },
@@ -368,7 +362,7 @@ function drawStroke(stroke: Stroke, progress: number) {
   const isLive = progress > 0 && progress < 1
   const dot = Math.round(getPenDistance(stroke.length, gap, progress) / gap)
   stroke.pen = isLive
-    ? stroke.points[Math.min(dot, stroke.points.length - 1)]
+    ? (stroke.points[Math.min(dot, stroke.points.length - 1)] ?? null)
     : null
   if (stroke.head) {
     setAttribute(stroke.head, "opacity", isLive ? "1" : "0")
@@ -597,11 +591,12 @@ function buildDrawing(
   })
 
   const keys = parts.flatMap((part, index) => {
-    if (!part.isKey) return []
+    const keyWindow = windows[index]
+    if (!part.isKey || !keyWindow) return []
     return [
       {
         part,
-        window: windows[index],
+        window: keyWindow,
         guides: getFrameGuides(part.rect, keyOvershoot).map((path) =>
           createStroke(path, svg, "blueprint-guide", guideGap)
         ),
@@ -654,8 +649,9 @@ function buildDrawing(
     ]) {
       measureStroke(stroke)
     }
-    const flyers = getFlyers(seed).map((flyer) => {
+    const flyers = getFlyers(seed).flatMap((flyer) => {
       const half = outline[flyer.half]
+      if (!half) return []
       const target = half.element.getPointAtLength(half.length * flyer.along)
       return {
         flyer,
@@ -716,11 +712,13 @@ function buildDrawing(
       // and the flyers that land on it. Layout has none.
       if (isComponent) {
         for (const [index, guide] of guides.entries()) {
-          drawStroke(guide, frame.guides[index])
+          const progress = frame.guides[index]
+          if (progress === undefined) continue
+          drawStroke(guide, progress)
           setStyle(
             guide.element,
             "opacity",
-            frame.guides[index] > 0 ? frame.guideOpacity.toFixed(2) : "0"
+            progress > 0 ? frame.guideOpacity.toFixed(2) : "0"
           )
         }
 
@@ -731,7 +729,8 @@ function buildDrawing(
         setAttribute(dimension, "opacity", frame.dimOpacity.toFixed(2))
         for (const stroke of outline) drawStroke(stroke, frame.outline)
         for (const [index, handle] of handles.entries()) {
-          scaleHandle(handle, frame.handleScales[index])
+          const scale = frame.handleScales[index]
+          if (scale !== undefined) scaleHandle(handle, scale)
         }
 
         for (const { flyer, from, to } of flyers) {
@@ -752,11 +751,13 @@ function buildDrawing(
       }
 
       for (const [index, strokes] of partStrokes.entries()) {
+        const partWindow = windows[index]
+        if (!partWindow) continue
         const count = Math.max(...strokes.map((stroke) => stroke.order)) + 1
         for (const stroke of strokes) {
           drawStroke(
             stroke,
-            getStrokeProgress(windows[index], e, stroke.order, count)
+            getStrokeProgress(partWindow, e, stroke.order, count)
           )
         }
       }
@@ -764,11 +765,13 @@ function buildDrawing(
       for (const key of keys) {
         const state = getKeyState(key.window, e)
         for (const [index, guide] of key.guides.entries()) {
-          drawStroke(guide, state.guides[index])
+          const progress = state.guides[index]
+          if (progress === undefined) continue
+          drawStroke(guide, progress)
           setStyle(
             guide.element,
             "opacity",
-            state.guides[index] > 0 ? (0.5 * frame.keyFade).toFixed(2) : "0"
+            progress > 0 ? (0.5 * frame.keyFade).toFixed(2) : "0"
           )
         }
         for (const handle of key.handles) {
@@ -792,14 +795,16 @@ function buildDrawing(
       setAttribute(reticle, "opacity", reticleOpacity)
       setAttribute(tag, "opacity", reticleOpacity)
       if (current) {
-        const part = parts[current.index]
         setAttribute(reticle, "d", getBracketPath(current.rect))
         setAttribute(tag, "x", current.rect.x.toFixed(2))
         setAttribute(tag, "y", (current.rect.y - 4).toFixed(2))
-        setText(
-          tag,
-          `${part.name} ${Math.round(part.rect.width)}×${Math.round(part.rect.height)}`
-        )
+        const part = parts[current.index]
+        if (part) {
+          setText(
+            tag,
+            `${part.name} ${Math.round(part.rect.width)}×${Math.round(part.rect.height)}`
+          )
+        }
       }
 
       const pen = [...outline, ...partStrokes.flat()].findLast(

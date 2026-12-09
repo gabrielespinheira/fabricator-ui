@@ -66,18 +66,6 @@ export const MAX_BAR_THICKNESS = 24
 const BAR_GAP = 2
 const BAR_RADIUS = 4
 
-function getBarIds(keys: readonly string[], labels: readonly string[]) {
-  const seen = new Set<string>()
-  return keys.map((key) =>
-    labels.map((label, index) => {
-      const base = `${key}:${label}`
-      const id = seen.has(base) ? `${base}#${index}` : base
-      seen.add(id)
-      return id
-    })
-  )
-}
-
 export function getBarChartModel<TDatum extends ChartDatum>({
   data,
   config,
@@ -111,9 +99,18 @@ export function getBarChartModel<TDatum extends ChartDatum>({
     const text = readChartText(datum, index)
     return formatIndex ? formatIndex(text, datum) : text
   })
-  const values = series.map((item) =>
-    data.map((datum) => readChartNumber(datum, item.key))
-  )
+  const seen = new Set<string>()
+  const columns = series.map((item) => ({
+    item,
+    values: data.map((datum) => readChartNumber(datum, item.key)),
+    ids: labels.map((label, position) => {
+      const base = `${item.key}:${label}`
+      const id = seen.has(base) ? `${base}#${position}` : base
+      seen.add(id)
+      return id
+    }),
+  }))
+  const values = columns.map((column) => column.values)
   const positiveTotals = data.map((_, position) =>
     values.reduce((sum, list) => sum + Math.max(0, list[position] ?? 0), 0)
   )
@@ -145,10 +142,6 @@ export function getBarChartModel<TDatum extends ChartDatum>({
     ? getBandPositions(data.length, plot.x, plot.width, bandPadding)
     : getBandPositions(data.length, plot.y, plot.height, bandPadding)
   const baseline = scale.toPixel(0)
-  const ids = getBarIds(
-    series.map((item) => item.key),
-    labels
-  )
 
   const thickness = (count: number) =>
     Math.max(
@@ -160,8 +153,7 @@ export function getBarChartModel<TDatum extends ChartDatum>({
     )
 
   const bars: BarRect[] = []
-  data.forEach((_, position) => {
-    const center = bandsAxis.centers[position]
+  bandsAxis.centers.forEach((center, position) => {
     const isStacked = stack !== "none"
     const width = thickness(isStacked ? 1 : series.length)
     const groupWidth = isStacked
@@ -170,16 +162,18 @@ export function getBarChartModel<TDatum extends ChartDatum>({
     const total = positiveTotals[position] || 1
     let positiveRunning = 0
     let negativeRunning = 0
-    const lastPositive = series.findLastIndex(
-      (_, seriesIndex) => (values[seriesIndex][position] ?? 0) > 0
+    const lastPositive = values.findLastIndex(
+      (list) => (list[position] ?? 0) > 0
     )
-    const lastNegative = series.findLastIndex(
-      (_, seriesIndex) => (values[seriesIndex][position] ?? 0) < 0
+    const lastNegative = values.findLastIndex(
+      (list) => (list[position] ?? 0) < 0
     )
 
-    series.forEach((item, seriesIndex) => {
-      const value = values[seriesIndex][position]
-      if (value === null) return
+    columns.forEach((column, seriesIndex) => {
+      const { item } = column
+      const value = column.values[position]
+      const id = column.ids[position]
+      if (value === null || value === undefined || id === undefined) return
       const isNegative = value < 0
       let low = 0
       let high = value
@@ -238,7 +232,7 @@ export function getBarChartModel<TDatum extends ChartDatum>({
               : "end"
       bars.push({
         ...rect,
-        id: ids[seriesIndex][position],
+        id,
         key: item.key,
         index: position,
         paint: item.paint,
@@ -310,7 +304,10 @@ export function getBarPath({
       )
     )
   )
-  const [left, top, right, bottom] = [x, y, x + width, y + height].map(round)
+  const left = round(x)
+  const top = round(y)
+  const right = round(x + width)
+  const bottom = round(y + height)
   const r = radius
   switch (rounded) {
     case "top":
@@ -394,7 +391,7 @@ export function getBarTooltip(
   return {
     title: model.labels[position] ?? "",
     rows: model.series.map((series, seriesIndex) => {
-      const value = model.values[seriesIndex][position]
+      const value = model.values[seriesIndex]?.[position]
       return {
         key: series.key,
         label: series.label,
@@ -421,8 +418,10 @@ export function getBarTable(
     rows: model.labels.map((label, position) => ({
       header: label,
       cells: model.series.map((series, seriesIndex) => {
-        const value = model.values[seriesIndex][position]
-        return value === null ? MISSING_VALUE : formatValue(value, series.key)
+        const value = model.values[seriesIndex]?.[position]
+        return value === null || value === undefined
+          ? MISSING_VALUE
+          : formatValue(value, series.key)
       }),
     })),
   }

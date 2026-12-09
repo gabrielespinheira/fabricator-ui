@@ -17,7 +17,7 @@ import {
   isAgentStatusSettled,
   shouldFoldOnSettle,
   type AgentStatus,
-} from "@/registry/fabricator/shared/lib/agent-status"
+} from "@/registry/fabricator/shared/lib/agent-status-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { DisclosurePanel } from "@/registry/native/ui/collapsible"
 import { Spinner } from "@/registry/native/ui/spinner"

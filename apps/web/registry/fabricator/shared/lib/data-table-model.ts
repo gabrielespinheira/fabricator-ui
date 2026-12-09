@@ -288,7 +288,15 @@ function toText(value: unknown): string {
   if (value === null || value === undefined) return ""
   if (Array.isArray(value)) return value.map(toText).join(" ")
   if (value instanceof Date) return value.toISOString()
-  return String(value)
+  if (typeof value === "string") return value
+  if (
+    typeof value === "number" ||
+    typeof value === "bigint" ||
+    typeof value === "boolean"
+  ) {
+    return String(value)
+  }
+  return ""
 }
 
 function toList(value: unknown): string[] {
@@ -1283,7 +1291,7 @@ export function indexWindows<T>(
   }
   return {
     rows,
-    rowIndexAt(position: number) {
+    rowIndexAt: (position: number) => {
       const window = Math.floor(position / size)
       const loaded = starts.get(window)
       const offset = position - window * size
@@ -1291,9 +1299,7 @@ export function indexWindows<T>(
         ? loaded.start + offset
         : undefined
     },
-    positionOf(rowIndex: number) {
-      return positions[rowIndex] ?? rowIndex
-    },
+    positionOf: (rowIndex: number) => positions[rowIndex] ?? rowIndex,
   }
 }
 

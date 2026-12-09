@@ -226,13 +226,16 @@ function readMotion(element: Element | null, role: "move" | "popup") {
 function isSameGuides(a: CanvasGuide[], b: CanvasGuide[]) {
   return (
     a.length === b.length &&
-    a.every(
-      (guide, index) =>
-        guide.orientation === b[index].orientation &&
-        guide.position === b[index].position &&
-        guide.from === b[index].from &&
-        guide.to === b[index].to
-    )
+    a.every((guide, index) => {
+      const other = b[index]
+      return (
+        other !== undefined &&
+        guide.orientation === other.orientation &&
+        guide.position === other.position &&
+        guide.from === other.from &&
+        guide.to === other.to
+      )
+    })
   )
 }
 
@@ -348,8 +351,8 @@ function CanvasEngine({
         api.applyNodeChanges(changes)
         return
       }
-      const change = moving[0]
-      if (change.type !== "position" || !change.position) {
+      const [change] = moving
+      if (change?.type !== "position" || !change.position) {
         api.applyNodeChanges(changes)
         return
       }

@@ -211,7 +211,9 @@ function ParticleChart<TDatum extends ChartDatum>({
       const colors = [...probes.children].map(
         (probe) => getComputedStyle(probe).color
       )
-      const trackColor = colors[0]
+      // The track probe always renders first.
+      const [trackColor] = colors
+      if (trackColor === undefined) return
       const radius = layout.grainRadius
       const highlighted = activeRef.current
 
@@ -223,23 +225,23 @@ function ParticleChart<TDatum extends ChartDatum>({
         if (track) {
           context.beginPath()
           for (let slot = count; slot < bar.capacity; slot++) {
-            drawGrain(
-              context,
-              bar.slots[slot * 2],
-              bar.slots[slot * 2 + 1],
-              radius,
-              grain
-            )
+            const x = bar.slots[slot * 2]
+            const y = bar.slots[slot * 2 + 1]
+            if (x === undefined || y === undefined) continue
+            drawGrain(context, x, y, radius, grain)
           }
           context.fillStyle = trackColor
           context.fill()
         }
         context.beginPath()
         for (let slot = 0; slot < count; slot++) {
+          const x = bar.slots[slot * 2]
+          const y = bar.slots[slot * 2 + 1]
+          if (x === undefined || y === undefined) continue
           drawGrain(
             context,
-            bar.slots[slot * 2] + (motion?.offsetX[slot] ?? 0),
-            bar.slots[slot * 2 + 1] + (motion?.offsetY[slot] ?? 0),
+            x + (motion?.offsetX[slot] ?? 0),
+            y + (motion?.offsetY[slot] ?? 0),
             radius,
             grain
           )
@@ -415,15 +417,19 @@ function ParticleChart<TDatum extends ChartDatum>({
   const inspect = (next: number | null) => {
     setActive(next)
     if (!onActiveChange) return
-    const part = next === null ? null : parts[next]
+    const part = next === null ? undefined : parts[next]
+    const datum = part === undefined ? undefined : data[part.row]
     onActiveChange(
-      part ? { index: part.row, datum: data[part.row], key: part.id } : null
+      part && datum !== undefined
+        ? { index: part.row, datum, key: part.id }
+        : null
     )
   }
+  const activePart = activeIndex === null ? undefined : parts[activeIndex]
   const valueText =
-    activeIndex === null
+    activePart === undefined
       ? undefined
-      : `${parts[activeIndex].label}: ${getParticleReadout(parts[activeIndex], parts[activeIndex].value, formatValue)}`
+      : `${activePart.label}: ${getParticleReadout(activePart, activePart.value, formatValue)}`
 
   const isEmpty = parts.length === 0
   const band =
@@ -480,8 +486,11 @@ function ParticleChart<TDatum extends ChartDatum>({
         {layout &&
           layout.bars.map((bar, index) => {
             const count = shown.counts[index] ?? 0
+            const crest = bar.crest[Math.min(bar.capacity, count)]
             const isShowing =
-              (values || index === activeIndex) && bar.value !== null
+              (values || index === activeIndex) &&
+              bar.value !== null &&
+              crest !== undefined
             return (
               <React.Fragment key={bar.id}>
                 {isShowing && (
@@ -495,7 +504,7 @@ function ParticleChart<TDatum extends ChartDatum>({
                     className="cn-particle-chart-value pointer-events-none absolute -translate-x-1/2 -translate-y-full text-center whitespace-nowrap"
                     style={{
                       left: bar.x + bar.width / 2,
-                      top: bar.crest[Math.min(bar.capacity, count)] - 4,
+                      top: crest - 4,
                     }}
                   >
                     {getParticleReadout(

@@ -18,7 +18,10 @@ function getAccordionItemShape(
   const index = items.indexOf(value)
   if (index === -1)
     return { hasGap: false, isTopRound: true, isBottomRound: true }
-  const isOpen = (at: number) => open.includes(items[at])
+  const isOpen = (at: number) => {
+    const item = items[at]
+    return item !== undefined && open.includes(item)
+  }
   const hasPrevious = index > 0
   const hasNext = index < items.length - 1
   if (isOpen(index)) {

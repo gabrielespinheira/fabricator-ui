@@ -42,7 +42,6 @@ import {
   type EventCalendarRange,
   type EventCalendarSettings,
   type EventCalendarView,
-  type EventCalendarWeekday,
   type RecurrenceScope,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
 import {
@@ -350,7 +349,10 @@ function useEventCalendar<TData = unknown>(
         buffer: columns,
         ...continuity,
       })
-      setDate(window.dates[window.first + direction * columns])
+      // The window buffers a full step on each side, so the target is in it.
+      const target = window.dates[window.first + direction * columns]
+      if (!target) throw new RangeError("The step left the continuous window")
+      setDate(target)
     },
     [columns, continuity, date, days, isFree, setDate, timeZone, view]
   )
@@ -883,6 +885,12 @@ type EventCalendarController<TData = unknown> = ReturnType<
   typeof useEventCalendar<TData>
 >
 
+// TypeScript 6 types Intl.Locale#getWeekInfo and TypeScript 5 doesn't, so
+// projects on either compile: this names the one part the hook reads.
+type WeekInfoLocale = Intl.Locale & {
+  getWeekInfo?: () => { firstDay: number }
+}
+
 /** The locale's hour cycle and first day, where Intl knows them. */
 function getLocaleSettings(locale: string): Partial<EventCalendarSettings> {
   const settings: Partial<EventCalendarSettings> = {}
@@ -894,7 +902,7 @@ function getLocaleSettings(locale: string): Partial<EventCalendarSettings> {
   // Hermes may have no Intl.Locale, and Firefox no getWeekInfo: the first
   // day then stays the default.
   if (typeof Intl.Locale !== "function") return settings
-  const intlLocale = new Intl.Locale(locale)
+  const intlLocale: WeekInfoLocale = new Intl.Locale(locale)
   if (typeof intlLocale.getWeekInfo === "function") {
     settings.weekStartsOn = toEventCalendarWeekday(
       intlLocale.getWeekInfo().firstDay

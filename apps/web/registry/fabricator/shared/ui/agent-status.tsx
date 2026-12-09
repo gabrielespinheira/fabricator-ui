@@ -13,7 +13,7 @@ import {
   isAgentStatusSettled,
   shouldFoldOnSettle,
   type AgentStatus,
-} from "@/registry/bases/__base__/lib/agent-status"
+} from "@/registry/bases/__base__/lib/agent-status-model"
 import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 

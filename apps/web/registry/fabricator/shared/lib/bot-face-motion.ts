@@ -335,12 +335,15 @@ function sampleTrack(
   for (let index = 1; index < track.length; index++) {
     const left = track[index - 1]
     const right = track[index]
+    if (!left || !right) break
     if (phase > right[0]) continue
     const progress = (phase - left[0]) / (right[0] - left[0])
     const eased = progress * progress * (3 - 2 * progress)
     return left[1] + (right[1] - left[1]) * eased
   }
-  return track[track.length - 1][1]
+  const last = track[track.length - 1]
+  if (!last) throw new RangeError("A motion track needs at least one key.")
+  return last[1]
 }
 
 /** State-local gestures: gaze, eyelids and eye spacing tell the same story. */
@@ -717,8 +720,12 @@ function createEyeContour(
     -inner,
     -height,
   ]
-  for (let index = 1; index < contour.length; index += 2)
-    contour[index] += curve * (1 - (contour[index - 1] / width) ** 2)
+  for (let index = 1; index < contour.length; index += 2) {
+    const x = contour[index - 1]
+    const y = contour[index]
+    if (x === undefined || y === undefined) continue
+    contour[index] = y + curve * (1 - (x / width) ** 2)
+  }
   return contour
 }
 
@@ -818,6 +825,7 @@ function createCuriousContour(style: EyeStyle, hook: number) {
   for (let index = 0; index < contour.length; index += 2) {
     const x = contour[index]
     const y = contour[index + 1]
+    if (x === undefined || y === undefined) continue
     const nx = x / width
     const ny = -y / height
     const right = Math.max(0, Math.min(1, (nx - 0.05) / 0.9))
@@ -840,7 +848,7 @@ function createCuriousContour(style: EyeStyle, hook: number) {
 
 function createErrorContour() {
   "worklet"
-  const vertices = [
+  const vertices: [number, number][] = [
     [-6, -9],
     [0, -3],
     [6, -9],
@@ -859,6 +867,7 @@ function createErrorContour() {
     const previous = vertices[(index + vertices.length - 1) % vertices.length]
     const vertex = vertices[index]
     const next = vertices[(index + 1) % vertices.length]
+    if (!previous || !vertex || !next) continue
     contour.push(
       vertex[0] + (previous[0] - vertex[0]) / 6,
       vertex[1] + (previous[1] - vertex[1]) / 6,
@@ -903,6 +912,7 @@ function drawEyeContour(
   for (let index = 0; index < contour.length; index += 2) {
     const x = contour[index]
     const y = contour[index + 1]
+    if (x === undefined || y === undefined) continue
     coordinates.push(
       `${(centerX + x * cosine - y * sine).toFixed(3)} ${(centerY + x * sine + y * cosine).toFixed(3)}`
     )
@@ -982,17 +992,24 @@ export function getBotFaceEyeContours(
     const normal = part === 0 ? base : COLLAPSED_CONTOUR
     const contour = normal.map((value, index) => {
       let coordinate = value * Math.max(0, 1 - total)
-      for (let symbol = 0; symbol < weights.length; symbol++)
-        coordinate +=
-          (symbolContours[symbol][part][index] * weights[symbol]) / normalizer
+      for (let symbol = 0; symbol < weights.length; symbol++) {
+        const sample = symbolContours[symbol]?.[part]?.[index]
+        const weight = weights[symbol]
+        if (sample === undefined || weight === undefined) continue
+        coordinate += (sample * weight) / normalizer
+      }
       return coordinate
     })
     const transformed: number[] = []
-    for (let index = 0; index < contour.length; index += 2)
+    for (let index = 0; index < contour.length; index += 2) {
+      const x = contour[index]
+      const y = contour[index + 1]
+      if (x === undefined || y === undefined) continue
       transformed.push(
-        centerX + contour[index] * cosine - contour[index + 1] * sine,
-        centerY + contour[index] * sine + contour[index + 1] * cosine
+        centerX + x * cosine - y * sine,
+        centerY + x * sine + y * cosine
       )
+    }
     contours.push(transformed)
   }
   return contours

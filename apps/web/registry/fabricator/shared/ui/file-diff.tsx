@@ -11,7 +11,7 @@ import * as React from "react"
 import { FileTypeIcon } from "@fabricator-ui/icons/files"
 import { cn } from "cn"
 
-import { type AgentStatus } from "@/registry/bases/__base__/lib/agent-status"
+import { type AgentStatus } from "@/registry/bases/__base__/lib/agent-status-model"
 import {
   foldUnchangedLines,
   getFileDiffCounts,
@@ -413,7 +413,7 @@ function useIsWiderThan(
     const element = ref.current
     if (!element || !isEnabled) return
     const observer = new ResizeObserver(([entry]) => {
-      setIsWider(entry.contentRect.width >= width)
+      if (entry) setIsWider(entry.contentRect.width >= width)
     })
     observer.observe(element)
     return () => observer.disconnect()
@@ -441,7 +441,12 @@ function FileDiffContent({
 
   const tokens = React.useMemo(() => {
     const highlighted = highlightFileDiff(lines, language)
-    return new Map(lines.map((line, index) => [line, highlighted[index]]))
+    const byLine = new Map<FileDiffLine, readonly SyntaxToken[]>()
+    lines.forEach((line, index) => {
+      const lineTokens = highlighted[index]
+      if (lineTokens) byLine.set(line, lineTokens)
+    })
+    return byLine
   }, [lines, language])
 
   const rows = React.useMemo(

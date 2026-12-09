@@ -109,6 +109,7 @@ function EventCalendarAgenda<TData>({
         <div style={{ paddingTop, paddingBottom }}>
           {items.map(({ index }) => {
             const day = days[index]
+            if (!day) return null
             return (
               <section
                 key={day.key}

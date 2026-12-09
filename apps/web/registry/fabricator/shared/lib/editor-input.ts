@@ -134,8 +134,16 @@ function isPlainTextBlock(block: Pick<EditorBlock, "type">) {
 
 function requireBlock(document: EditorDocument, id: string) {
   const index = getBlockIndex(document, id)
-  if (index === -1) throw new EditorOperationError(`No block "${id}".`)
-  return { index, block: document.blocks[index] }
+  const block = document.blocks[index]
+  if (!block) throw new EditorOperationError(`No block "${id}".`)
+  return { index, block }
+}
+
+/** The block at an index the caller already knows is in range. */
+function blockAt(blocks: readonly EditorBlock[], index: number): EditorBlock {
+  const block = blocks[index]
+  if (!block) throw new EditorOperationError(`No block at ${index}.`)
+  return block
 }
 
 function getTextLength(block: EditorBlock) {
@@ -188,7 +196,7 @@ function snapUpToCharacter(text: string, offset: number) {
 }
 
 function removeLoneSurrogates(text: string) {
-  return [...text]
+  return Array.from(text)
     .filter(
       (character) =>
         character.length === 2 || !/[\uD800-\uDFFF]/.test(character)
@@ -367,7 +375,7 @@ function removeBlocksAt(
   if (next && !isVoidBlock(next)) return { blockId: next.id, offset: 0 }
   const previous = index > 0 ? document.blocks.at(index - 1) : undefined
   if (previous) return getBlockEnd(previous)
-  return { blockId: document.blocks[0].id, offset: 0 }
+  return { blockId: blockAt(document.blocks, 0).id, offset: 0 }
 }
 
 /** Deletes a range; void blocks it covers go whole, and never join text. */
@@ -382,24 +390,24 @@ function deleteRange(
   let fromIndex = getBlockIndex(document, from.blockId)
   let toIndex = getBlockIndex(document, to.blockId)
   if (
-    isVoidBlock(document.blocks[fromIndex]) &&
+    isVoidBlock(blockAt(document.blocks, fromIndex)) &&
     from.offset > 0 &&
     fromIndex < toIndex
   ) {
     fromIndex += 1
-    from = { blockId: document.blocks[fromIndex].id, offset: 0 }
+    from = { blockId: blockAt(document.blocks, fromIndex).id, offset: 0 }
   }
   if (
-    isVoidBlock(document.blocks[toIndex]) &&
+    isVoidBlock(blockAt(document.blocks, toIndex)) &&
     to.offset === 0 &&
     toIndex > fromIndex
   ) {
     toIndex -= 1
-    to = getBlockEnd(document.blocks[toIndex])
+    to = getBlockEnd(blockAt(document.blocks, toIndex))
   }
   if (isSamePosition(from, to)) return from
-  const first = document.blocks[fromIndex]
-  const last = document.blocks[toIndex]
+  const first = blockAt(document.blocks, fromIndex)
+  const last = blockAt(document.blocks, toIndex)
   const startsInVoid = isVoidBlock(first)
   const endsInVoid = isVoidBlock(last)
   if (!startsInVoid && !endsInVoid) {
@@ -508,25 +516,26 @@ function getIndentOperations(
   let first = -1
   let last = -1
   for (let index = fromIndex; index <= toIndex; index += 1) {
-    if (!canShift(blocks[index])) continue
+    if (!canShift(blockAt(blocks, index))) continue
     if (first === -1) first = index
     last = index
   }
   if (first === -1) return []
   if (delta > 0) {
     const previous = first > 0 ? blocks.at(first - 1) : undefined
-    if (blocks[first].indent + 1 > getIndentLimit(previous)) return []
+    if (blockAt(blocks, first).indent + 1 > getIndentLimit(previous)) return []
   }
   let minimum = Infinity
   for (let index = first; index <= last; index += 1) {
-    if (canShift(blocks[index]))
-      minimum = Math.min(minimum, blocks[index].indent)
+    const block = blockAt(blocks, index)
+    if (canShift(block)) minimum = Math.min(minimum, block.indent)
   }
   let end = last
-  while (end + 1 < blocks.length && blocks[end + 1].indent > minimum) end += 1
+  while (end + 1 < blocks.length && blockAt(blocks, end + 1).indent > minimum)
+    end += 1
   const operations: EditorOperation[] = []
   for (let index = first; index <= end; index += 1) {
-    const block = blocks[index]
+    const block = blockAt(blocks, index)
     const isNested = block.indent > minimum
     if (!canShift(block) && !isNested) continue
     operations.push(
@@ -598,7 +607,7 @@ function findInlineWrap(text: string, delimiter: string) {
   if (open > 0 && text[open - 1] === marker) return null
   const content = text.slice(open + delimiter.length, close)
   if (/^\s|\s$|\n/u.test(content)) return null
-  if (open > 0 && WORD_CHARACTER.test(text[open - 1])) return null
+  if (open > 0 && WORD_CHARACTER.test(text.charAt(open - 1))) return null
   return { open, close }
 }
 
@@ -1141,8 +1150,8 @@ function insertPastedBlocks(
   context: EditorContext
 ): EditorPosition {
   const blocks = pasted.map((block) => copyPastedBlock(block, context))
-  const first = blocks[0]
-  const last = blocks[blocks.length - 1]
+  const first = blockAt(blocks, 0)
+  const last = blockAt(blocks, blocks.length - 1)
   const { index, block: current } = requireBlock(
     draft.getDocument(),
     caret.blockId
@@ -1321,6 +1330,7 @@ function getTextEdit(
 }
 
 export {
+  blockAt,
   getDeleteBoundary,
   getIndentOperations,
   getMarksAt,

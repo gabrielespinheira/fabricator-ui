@@ -77,22 +77,29 @@ function isRecord(item: unknown): item is Record<string, unknown> {
   return typeof item === "object" && item !== null
 }
 
+function toText(value: unknown): string | undefined {
+  if (typeof value === "string") return value
+  if (
+    typeof value === "number" ||
+    typeof value === "bigint" ||
+    typeof value === "boolean"
+  ) {
+    return String(value)
+  }
+  return undefined
+}
+
 /** What a chip says: the item's `label`, its `value`, or the item itself. */
 export function getMultiSelectItemLabel(item: unknown): string {
   if (isRecord(item)) {
-    if (item.label != null) return String(item.label)
-    if (item.value != null) return String(item.value)
-    return JSON.stringify(item)
+    return toText(item.label) ?? toText(item.value) ?? JSON.stringify(item)
   }
   return String(item)
 }
 
 /** A stable key for an item: its `value`, or its text. */
 export function getMultiSelectItemKey(item: unknown): string {
-  if (isRecord(item)) {
-    if (item.value != null) return String(item.value)
-    return JSON.stringify(item)
-  }
+  if (isRecord(item)) return toText(item.value) ?? JSON.stringify(item)
   return String(item)
 }
 

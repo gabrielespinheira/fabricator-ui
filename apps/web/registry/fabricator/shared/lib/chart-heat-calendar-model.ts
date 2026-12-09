@@ -169,7 +169,11 @@ function getQuantile(sorted: readonly number[], share: number) {
   const position = (sorted.length - 1) * share
   const lower = Math.floor(position)
   const upper = Math.min(sorted.length - 1, lower + 1)
-  return interpolateNumber(sorted[lower], sorted[upper], position - lower)
+  const lowerValue = sorted[lower]
+  const upperValue = sorted[upper]
+  // No days with something in them: nothing to split.
+  if (lowerValue === undefined || upperValue === undefined) return 0
+  return interpolateNumber(lowerValue, upperValue, position - lower)
 }
 
 /**
@@ -195,7 +199,9 @@ export function getHeatLevel(
   const passed = thresholds
     .slice(0, 3)
     .filter((threshold) => value > threshold).length
-  return HEAT_LEVELS[1 + passed]
+  if (passed >= 3) return 4
+  if (passed === 2) return 3
+  return passed === 1 ? 2 : 1
 }
 
 /**
@@ -232,8 +238,7 @@ function getMonthLabels({
   }
   const kept: { label: string; x: number }[] = []
   let limit = width
-  for (let index = candidates.length - 1; index >= 0; index--) {
-    const candidate = candidates[index]
+  for (const candidate of [...candidates].reverse()) {
     const end = candidate.x + estimateTextWidth(candidate.label, fontSize)
     if (end > limit) continue
     kept.unshift(candidate)
@@ -363,16 +368,19 @@ export function getHeatCalendarModel<TDatum extends ChartDatum>({
   const days = Array.from({ length: dayCount }, (_, index) =>
     addDays(start, index, { in: UTC })
   )
-  const values = days.map((date) => totals.get(getDayKey(date)) ?? null)
+  const dayValues = days.map((date) => ({
+    date,
+    value: totals.get(getDayKey(date)) ?? null,
+  }))
+  const values = dayValues.map(({ value }) => value)
   const thresholds = fixedThresholds
     ? [...fixedThresholds].sort((a, b) => a - b).slice(0, 3)
     : getHeatCalendarThresholds(values)
 
-  const cells = days.map((date, index): HeatCell => {
+  const cells = dayValues.map(({ date, value }, index): HeatCell => {
     const offset = leadingDays + index
     const week = Math.floor(offset / 7)
     const day = offset % 7
-    const value = values[index]
     const level = getHeatLevel(value, thresholds)
     const id = getDayKey(date)
     return {

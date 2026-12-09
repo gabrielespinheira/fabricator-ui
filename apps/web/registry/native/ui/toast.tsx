@@ -82,16 +82,21 @@ function useToastStore() {
 
 function useToastManager() {
   const manager = useToastStore()
-  const toasts = React.useSyncExternalStore(
-    manager.subscribe,
-    manager.getToasts
+  const bound = React.useMemo(
+    () => ({
+      subscribe: manager.subscribe.bind(manager),
+      close: manager.close.bind(manager),
+      promise: manager.promise.bind(manager),
+    }),
+    [manager]
   )
+  const toasts = React.useSyncExternalStore(bound.subscribe, manager.getToasts)
   return {
     toasts,
     add: manager.add,
-    close: manager.close,
+    close: bound.close,
     update: manager.update,
-    promise: manager.promise,
+    promise: bound.promise,
   }
 }
 
@@ -391,7 +396,8 @@ function Toast({
     ],
   }))
 
-  const { close, pause } = manager
+  const close = React.useCallback((id: string) => manager.close(id), [manager])
+  const pause = React.useCallback(() => manager.pause(), [manager])
   const pan = React.useMemo(() => {
     const exit = {
       duration: motion.exitMs,

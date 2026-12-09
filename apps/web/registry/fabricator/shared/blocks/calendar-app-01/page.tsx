@@ -255,6 +255,8 @@ function CalendarApp() {
   }
 
   const createEvent = () => {
+    const [defaultCalendar] = CALENDAR_APP_CALENDARS
+    if (!defaultCalendar) return
     const { start, end } = getCreateRange({
       now: new Date(),
       range: calendar.range,
@@ -268,7 +270,7 @@ function CalendarApp() {
         start,
         end,
         allDay: false,
-        calendarId: CALENDAR_APP_CALENDARS[0].id,
+        calendarId: defaultCalendar.id,
         timeZone,
       })
     )

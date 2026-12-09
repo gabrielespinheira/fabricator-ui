@@ -291,9 +291,9 @@ function getVideoChapterSegments(
   const inside = sortChapters(chapters).filter(
     (chapter) => chapter.start < duration
   )
-  if (inside.length === 0) return []
-  const starts =
-    inside[0].start > 0 ? [{ start: 0, title: "" }, ...inside] : inside
+  const [first] = inside
+  if (!first) return []
+  const starts = first.start > 0 ? [{ start: 0, title: "" }, ...inside] : inside
   return starts.map((chapter, index) => {
     const end = starts[index + 1]?.start ?? duration
     return {

@@ -600,7 +600,8 @@ function TextMotionRotate({
     return () => window.clearTimeout(timer)
   }, [turn, hasLanded, isPaused, interval, texts.length])
 
-  const textAt = (index: number) => texts[index % texts.length]
+  // No texts leave nothing to show.
+  const textAt = (index: number) => texts[index % texts.length] ?? ""
   const shared = { effect, by, from }
 
   return (

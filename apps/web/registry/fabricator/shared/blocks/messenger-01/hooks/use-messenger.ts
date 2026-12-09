@@ -99,6 +99,7 @@ export function useMessenger({ isReading }: { isReading: boolean }) {
     const turn = replyTurns.current[id] ?? 0
     replyTurns.current[id] = turn + 1
     const reply = replies[turn % replies.length]
+    if (!reply) return
     later(READ_AFTER, () =>
       dispatch({ type: "read", id, at: clock(), personId: reply.senderId })
     )

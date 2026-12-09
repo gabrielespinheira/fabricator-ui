@@ -542,7 +542,7 @@ export const contentItems: Registry["items"] = [
       "@fabricator/text",
     ],
     files: [
-      { path: "lib/agent-status.ts", type: "registry:lib" },
+      { path: "lib/agent-status-model.ts", type: "registry:lib" },
       { path: "ui/agent-status.tsx", type: "registry:ui" },
     ],
   },

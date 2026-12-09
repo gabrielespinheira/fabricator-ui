@@ -58,29 +58,33 @@ function collectList(
   minimumIndent: number
 ): { node: MarkdownTreeNode; end: number } {
   const first = blocks[start]
+  if (!first) throw new RangeError(`No block at ${start} to start a list`)
   const ordered = isOrderedList(first)
   const items: MarkdownListItem[] = []
   let index = start
-  while (index < blocks.length) {
-    const block = blocks[index]
+  let block = blocks[index]
+  while (block) {
+    const lastItem = items.at(-1)
     if (!isListBlock(block)) {
       // A deeper paragraph continues the item before it, inside its <li>.
-      if (block.indent <= minimumIndent || items.length === 0) break
-      items[items.length - 1].children.push({ kind: "block", block })
+      if (block.indent <= minimumIndent || !lastItem) break
+      lastItem.children.push({ kind: "block", block })
       index += 1
+      block = blocks[index]
       continue
     }
-    const isDeeper = block.indent > minimumIndent && items.length > 0
-    if (isDeeper) {
+    if (block.indent > minimumIndent && lastItem) {
       const nested = collectList(blocks, index, block.indent)
-      items[items.length - 1].children.push(nested.node)
+      lastItem.children.push(nested.node)
       index = nested.end
+      block = blocks[index]
       continue
     }
-    if (block.indent < minimumIndent && items.length > 0) break
-    if (items.length > 0 && isOrderedList(block) !== ordered) break
+    if (block.indent < minimumIndent && lastItem) break
+    if (lastItem && isOrderedList(block) !== ordered) break
     items.push({ block, children: [] })
     index += 1
+    block = blocks[index]
   }
   return {
     node: {
@@ -96,16 +100,17 @@ function collectList(
 function getMarkdownTree(blocks: readonly EditorBlock[]): MarkdownTreeNode[] {
   const nodes: MarkdownTreeNode[] = []
   let index = 0
-  while (index < blocks.length) {
-    const block = blocks[index]
+  let block = blocks[index]
+  while (block) {
     if (!isListBlock(block)) {
       nodes.push({ kind: "block", block })
       index += 1
-      continue
+    } else {
+      const list = collectList(blocks, index, block.indent)
+      nodes.push(list.node)
+      index = list.end
     }
-    const list = collectList(blocks, index, block.indent)
-    nodes.push(list.node)
-    index = list.end
+    block = blocks[index]
   }
   return nodes
 }

@@ -210,8 +210,7 @@ export function foldUnchangedLines(
 ): FileDiffRow[] {
   const rows: FileDiffRow[] = []
   let index = 0
-  while (index < lines.length) {
-    const line = lines[index]
+  for (let line = lines[index]; line !== undefined; line = lines[index]) {
     if (line.kind === "hunk") {
       if (rows.length > 0) rows.push({ type: "gap", id: getGapId(line), line })
       index++
@@ -223,25 +222,28 @@ export function foldUnchangedLines(
       continue
     }
     let end = index
-    while (end < lines.length && lines[end].kind === "context") end++
+    while (lines[end]?.kind === "context") end++
     const run = lines.slice(index, end)
-    const keepBefore = index > 0 && isChange(lines[index - 1]) ? context : 0
-    const keepAfter = end < lines.length && isChange(lines[end]) ? context : 0
+    const previous = lines[index - 1]
+    const following = lines[end]
+    const keepBefore = previous && isChange(previous) ? context : 0
+    const keepAfter = following && isChange(following) ? context : 0
     const folded = run.length - keepBefore - keepAfter
     const isStreamingTail = isOpenEnded && end === lines.length
     const isFolded = isStreamingTail
       ? keepBefore > 0 && folded > 0
       : folded >= minimumFolded
-    if (!isFolded) {
+    const hidden = run.slice(keepBefore, run.length - keepAfter)
+    const [firstHidden] = hidden
+    if (!isFolded || firstHidden === undefined) {
       for (const item of run) rows.push({ type: "line", line: item })
     } else {
       for (const item of run.slice(0, keepBefore)) {
         rows.push({ type: "line", line: item })
       }
-      const hidden = run.slice(keepBefore, run.length - keepAfter)
       rows.push({
         type: "fold",
-        id: `fold-${hidden[0].newNumber ?? hidden[0].oldNumber}`,
+        id: `fold-${firstHidden.newNumber ?? firstHidden.oldNumber}`,
         lines: hidden,
       })
       for (const item of run.slice(run.length - keepAfter)) {
@@ -263,8 +265,7 @@ export function toSplitRows(
 ): FileDiffSplitRow[] {
   const rows: FileDiffSplitRow[] = []
   let index = 0
-  while (index < lines.length) {
-    const line = lines[index]
+  for (let line = lines[index]; line !== undefined; line = lines[index]) {
     if (line.kind === "hunk") {
       if (rows.length > 0) rows.push({ gap: getGapId(line) })
       index++
@@ -277,11 +278,17 @@ export function toSplitRows(
     }
     const removedLines: FileDiffLine[] = []
     const addedLines: FileDiffLine[] = []
-    while (index < lines.length && lines[index].kind === "removed") {
-      removedLines.push(lines[index++])
+    for (
+      let next = lines[index];
+      next?.kind === "removed";
+      next = lines[index]
+    ) {
+      removedLines.push(next)
+      index++
     }
-    while (index < lines.length && lines[index].kind === "added") {
-      addedLines.push(lines[index++])
+    for (let next = lines[index]; next?.kind === "added"; next = lines[index]) {
+      addedLines.push(next)
+      index++
     }
     const length = Math.max(removedLines.length, addedLines.length)
     for (let pair = 0; pair < length; pair++) {

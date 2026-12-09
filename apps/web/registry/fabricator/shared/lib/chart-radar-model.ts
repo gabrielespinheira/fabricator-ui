@@ -76,12 +76,14 @@ const MIN_RADIUS_SHARE = 0.5
 /** Labels within this of straight up or down centre on their spoke. */
 const CENTRED = 0.15
 
-function getUniqueIds(names: readonly string[]) {
+/** One spoke per label: a unique id and its angle, clockwise from the top. */
+function getSpokes(labels: readonly string[]) {
   const seen = new Set<string>()
-  return names.map((name, index) => {
-    const id = seen.has(name) ? `${name}#${index}` : name
+  return labels.map((label, index) => {
+    const id = seen.has(label) ? `${label}#${index}` : label
     seen.add(id)
-    return id
+    const angle = (index / Math.max(1, labels.length)) * Math.PI * 2
+    return { id, label, angle }
   })
 }
 
@@ -98,16 +100,15 @@ function getAnchor(angle: number): RadarAxis["anchor"] {
 function getRadius(
   size: ChartSize,
   center: ChartPoint,
-  labels: readonly string[],
-  angles: readonly number[],
+  spokes: readonly { label: string; angle: number }[],
   fontSize: number
 ) {
   const lineHeight = fontSize * 1.2
   let radius = Math.min(size.width, size.height) / 2 - 1
-  angles.forEach((angle, index) => {
+  spokes.forEach(({ label, angle }) => {
     const sine = Math.sin(angle)
     const cosine = Math.cos(angle)
-    const width = estimateTextWidth(labels[index], fontSize)
+    const width = estimateTextWidth(label, fontSize)
     const anchor = getAnchor(angle)
     if (anchor === "start") {
       radius = Math.min(
@@ -197,17 +198,18 @@ export function getRadarChartModel<TDatum extends ChartDatum>({
   hidden?: ReadonlySet<string>
 }): RadarChartModel {
   const series = getChartSeries(config, hidden)
-  const labels = data.map((datum) => readChartText(datum, index))
-  const ids = getUniqueIds(labels)
-  const angles = data.map(
-    (_, position) => (position / Math.max(1, data.length)) * Math.PI * 2
-  )
+  const spokes = getSpokes(data.map((datum) => readChartText(datum, index)))
+  const ids = spokes.map((spoke) => spoke.id)
   const center = { x: size.width / 2, y: size.height / 2 }
-  const radius = getRadius(size, center, labels, angles, fontSize)
-  const values = series.map((item) =>
-    data.map((datum) => readChartNumber(datum, item.key))
+  const radius = getRadius(size, center, spokes, fontSize)
+  const seriesValues = series.map((item) => ({
+    item,
+    values: data.map((datum) => readChartNumber(datum, item.key)),
+  }))
+  const largest = Math.max(
+    0,
+    ...seriesValues.flatMap(({ values }) => values.map((value) => value ?? 0))
   )
-  const largest = Math.max(0, ...values.flat().map((value) => value ?? 0))
   const scale = getValueScale({
     min: 0,
     max: largest,
@@ -216,12 +218,11 @@ export function getRadarChartModel<TDatum extends ChartDatum>({
   })
   const max = scale.domain[1]
 
-  const axes = data.map((_, position) => {
-    const angle = angles[position]
+  const axes = spokes.map(({ id, label, angle }) => {
     return {
-      id: ids[position],
-      label: labels[position],
-      text: fitLabel(labels[position], angle, center, radius, size, fontSize),
+      id,
+      label,
+      text: fitLabel(label, angle, center, radius, size, fontSize),
       angle,
       end: {
         x: center.x + Math.sin(angle) * radius,
@@ -240,13 +241,13 @@ export function getRadarChartModel<TDatum extends ChartDatum>({
       (_, level) => (radius * (level + 1)) / RADAR_LEVELS
     ),
     axes,
-    series: series.map((item, seriesIndex) => ({
+    series: seriesValues.map(({ item, values }) => ({
       key: item.key,
       label: item.label,
       paint: item.paint,
-      values: values[seriesIndex],
+      values,
       axes: ids,
-      radii: values[seriesIndex].map((value) =>
+      radii: values.map((value) =>
         max > 0 ? (Math.max(0, value ?? 0) / max) * radius : 0
       ),
     })),
@@ -348,8 +349,9 @@ export function interpolateRadarSeries(
     ])
   )
   const next = new Set(to.map((item) => item.key))
-  const startOf = (key: string, axis: string) =>
-    previous.get(key)?.get(axis) ?? 0
+  // An axis or series that wasn't there grows from the centre.
+  const startOf = (key: string, axis: string | undefined) =>
+    axis === undefined ? 0 : (previous.get(key)?.get(axis) ?? 0)
 
   const moving = to.map((item) => ({
     ...item,
@@ -414,7 +416,9 @@ export function getRadarTable(
       header: axis.label,
       cells: model.series.map((item) => {
         const value = item.values[axisIndex]
-        return value === null ? MISSING_VALUE : formatValue(value, item.key)
+        return value === null || value === undefined
+          ? MISSING_VALUE
+          : formatValue(value, item.key)
       }),
     })),
   }

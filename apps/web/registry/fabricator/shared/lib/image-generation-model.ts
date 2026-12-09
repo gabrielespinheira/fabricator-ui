@@ -1,7 +1,7 @@
 // Image Generation's rules: the stage names, the queue line, the size badge,
 // and how a grid of results lays out, moves by arrow key and sums up.
 
-import { formatAgentDuration, type AgentStatus } from "./agent-status"
+import { formatAgentDuration, type AgentStatus } from "./agent-status-model"
 
 const IMAGE_GENERATION_STATUSES = [
   "queued",

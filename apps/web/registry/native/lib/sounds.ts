@@ -149,7 +149,8 @@ function getPlayer(name: FeedbackName, pitch: number) {
   const file = new File(Paths.cache, getSoundFileName(name, partials, pitch))
   if (!file.exists) {
     file.create({ overwrite: true })
-    file.write(
+    // Before the player opens it: since expo-file-system 58, write is async.
+    file.writeSync(
       encodeWav(
         renderSound(partials, { sampleRate: SAMPLE_RATE, pitch }),
         SAMPLE_RATE

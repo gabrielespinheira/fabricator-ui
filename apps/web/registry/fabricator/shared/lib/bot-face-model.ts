@@ -47,13 +47,16 @@ export function isBotFaceNamedColor(color: string): color is BotFaceNamedColor {
 export function getBotFaceCustomColors(color: string) {
   const parsed = color.startsWith("#") ? parseHex(color) : null
   if (!parsed) throw new RangeError(`Invalid BotFace hex color: ${color}`)
-  const linear = [parsed.r, parsed.g, parsed.b].map((value) => {
+  const toLinear = (value: number) => {
     const channel = value / 255
     return channel <= 0.04045
       ? channel / 12.92
       : ((channel + 0.055) / 1.055) ** 2.4
-  })
-  const luminance = linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722
+  }
+  const luminance =
+    toLinear(parsed.r) * 0.2126 +
+    toLinear(parsed.g) * 0.7152 +
+    toLinear(parsed.b) * 0.0722
   const blackContrast = (luminance + 0.05) / 0.05
   const whiteContrast = 1.05 / (luminance + 0.05)
   return {

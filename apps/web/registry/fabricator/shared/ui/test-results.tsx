@@ -12,7 +12,7 @@ import { cn } from "cn"
 import {
   formatAgentDuration,
   type AgentStatus,
-} from "@/registry/bases/__base__/lib/agent-status"
+} from "@/registry/bases/__base__/lib/agent-status-model"
 import {
   filterTestSuites,
   getDefaultTestFilter,

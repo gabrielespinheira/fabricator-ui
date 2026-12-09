@@ -1078,9 +1078,9 @@ function ChatInputTextarea({
   React.useLayoutEffect(() => {
     const field = fieldRef.current
     if (!field || typeof ResizeObserver === "undefined") return
-    const observer = new ResizeObserver(([entry]) =>
-      setWidth(Math.round(entry.contentRect.width))
-    )
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setWidth(Math.round(entry.contentRect.width))
+    })
     observer.observe(field)
     return () => observer.disconnect()
   }, [])
@@ -2355,11 +2355,12 @@ function ChatInputCommands({
   if (!isOpen || !rect || typeof document === "undefined") return status
 
   // Where each section's options start in the one list ↑ and ↓ walk.
-  const sectionStarts = sections.map((_, sectionIndex) =>
-    sections
+  const startedSections = sections.map((section, sectionIndex) => ({
+    section,
+    start: sections
       .slice(0, sectionIndex)
-      .reduce((count, section) => count + section.options.length, 0)
-  )
+      .reduce((count, earlier) => count + earlier.options.length, 0),
+  }))
 
   return (
     <>
@@ -2430,11 +2431,11 @@ function ChatInputCommands({
               aria-label={choices ? argument?.name : title}
               className="cn-chat-input-commands-list relative overflow-y-auto"
             >
-              {sections.map((section, sectionIndex) => {
+              {startedSections.map(({ section, start }, sectionIndex) => {
                 if (section.options.length === 0) return null
                 const labelId = `${id}-group-${sectionIndex}`
                 const rows = section.options.map((option, position) => {
-                  const optionIndex = sectionStarts[sectionIndex] + position
+                  const optionIndex = start + position
                   const shared = {
                     id: `${id}-option-${optionIndex}`,
                     role: "option" as const,

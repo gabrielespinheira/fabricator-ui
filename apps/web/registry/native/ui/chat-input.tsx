@@ -1767,7 +1767,6 @@ function ChatInputSubmit({
   ...props
 }: ChatInputButtonProps) {
   const {
-    layout,
     sendAction,
     disabled,
     isVoiceActive,

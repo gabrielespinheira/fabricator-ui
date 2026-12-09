@@ -29,13 +29,14 @@ function getFileTreeNavigationTarget(
   const index = enabled.findIndex(({ node }) => node.id === id)
   if (key === "Home") return enabled[0]
   if (key === "End") return enabled[enabled.length - 1]
-  if (index < 0) return undefined
+  const current = enabled[index]
+  if (current === undefined) return undefined
   if (key === "ArrowUp") return enabled[Math.max(0, index - 1)]
   if (key === "ArrowDown")
     return enabled[Math.min(enabled.length - 1, index + 1)]
   if (key === "ArrowRight") return enabled.find((row) => row.parentId === id)
   if (key === "ArrowLeft")
-    return enabled.find((row) => row.node.id === enabled[index].parentId)
+    return enabled.find((row) => row.node.id === current.parentId)
   return undefined
 }
 
@@ -46,9 +47,12 @@ function getFileTreeTypeaheadTarget(
 ) {
   const enabled = rows.filter((row) => !row.isDisabled)
   const index = enabled.findIndex(({ node }) => node.id === id)
-  const query = [...text].every((character) => character === text[0])
-    ? text[0]
-    : text
+  const first = text[0]
+  const query =
+    first !== undefined &&
+    text.split("").every((character) => character === first)
+      ? first
+      : text
   const ordered = [...enabled.slice(index + 1), ...enabled.slice(0, index + 1)]
   return ordered.find(({ node }) => node.name.toLowerCase().startsWith(query))
 }
@@ -100,7 +104,8 @@ function getFileTreeSelection(
   }
 ): string[] {
   const target = rows.findIndex(({ node }) => node.id === targetId)
-  if (mode === "none" || target < 0 || rows[target].isDisabled)
+  const targetRow = rows[target]
+  if (mode === "none" || !targetRow || targetRow.isDisabled)
     return [...selectedIds]
   if (mode === "single") return [targetId]
   const anchor = rows.findIndex(({ node }) => node.id === anchorId)

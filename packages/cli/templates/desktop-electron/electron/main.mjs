@@ -105,7 +105,7 @@ ipcMain.on("fabricator:traffic-lights", (event, position) => {
   })
 })
 
-app.whenReady().then(() => {
+void app.whenReady().then(() => {
   protocol.handle("app", (request) => {
     const file = resolveFile(new URL(request.url).pathname)
     return file

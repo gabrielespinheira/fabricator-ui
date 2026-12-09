@@ -169,10 +169,10 @@ export function getCartesianLayout({
     orientation,
     plot,
     scale,
-    valueTicks: scale.ticks.map((value, index) => ({
+    valueTicks: scale.ticks.map((value) => ({
       value,
       position: scale.toPixel(value),
-      label: tickLabels[index],
+      label: format(value),
     })),
   }
 }

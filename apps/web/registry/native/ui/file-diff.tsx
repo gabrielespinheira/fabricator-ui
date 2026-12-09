@@ -19,7 +19,7 @@ import {
 } from "react-native"
 import Animated from "react-native-reanimated"
 
-import { type AgentStatus } from "@/registry/fabricator/shared/lib/agent-status"
+import { type AgentStatus } from "@/registry/fabricator/shared/lib/agent-status-model"
 import {
   foldUnchangedLines,
   getFileDiffCounts,

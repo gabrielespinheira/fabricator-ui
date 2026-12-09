@@ -190,8 +190,15 @@ function SelectValue({
   const isEmpty = isSelectValueEmpty(value)
   const labelOf = (entry: unknown) =>
     getSelectLabel(items, entry) ?? labels.get(entry) ?? String(entry)
+  // Only text joins into one label; an element would read [object Object].
+  const textOf = (entry: unknown) => {
+    const label = labelOf(entry)
+    return typeof label === "string" || typeof label === "number"
+      ? String(label)
+      : (labels.get(entry) ?? String(entry))
+  }
   const label = Array.isArray(value)
-    ? value.map(labelOf).join(", ")
+    ? value.map(textOf).join(", ")
     : labelOf(value)
   const content =
     typeof children === "function"

@@ -161,9 +161,11 @@ function PropertyList({
       {onPropertiesChange ? (
         <SortableProvider
           axis="y"
-          onMove={({ id, toIndex }) =>
-            onPropertiesChange(placeProperty(properties, id, rows[toIndex].id))
-          }
+          onMove={({ id, toIndex }) => {
+            const target = rows[toIndex]
+            if (target)
+              onPropertiesChange(placeProperty(properties, id, target.id))
+          }}
         >
           {list}
         </SortableProvider>

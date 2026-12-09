@@ -196,11 +196,14 @@ function getTreemapModel<TDatum extends ChartDatum>({
   )
 
   const roots = data
-    .map((datum, position) =>
-      hidden?.has(groupKeys[position])
+    .map((datum, position) => {
+      const groupKey = groupKeys[position]
+      if (groupKey === undefined)
+        throw new RangeError(`Treemap datum ${position} has no group`)
+      return hidden?.has(groupKey)
         ? null
-        : buildNode(datum, groupKeys[position], groupKeys[position], keys)
-    )
+        : buildNode(datum, groupKey, groupKey, keys)
+    })
     .filter((node): node is TreeNode<TDatum> => node !== null)
 
   const root = hierarchy<TreeNode<TDatum>>(

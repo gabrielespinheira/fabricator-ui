@@ -221,7 +221,7 @@ export const fabricatorItems = [
       "What every agent part reports with: one status vocabulary with its marks, a shared clock for live durations, and the header that folds a body away once the work finishes.",
     registryDependencies: ["spinner"],
     files: [
-      { path: "lib/agent-status.ts", type: "registry:lib" },
+      { path: "lib/agent-status-model.ts", type: "registry:lib" },
       { path: "ui/agent-status.tsx", type: "registry:ui" },
     ],
     meta: { fabricator: true },

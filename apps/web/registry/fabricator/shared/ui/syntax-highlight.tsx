@@ -67,7 +67,7 @@ function SyntaxHighlight({
     [code, requested]
   )
   const value = React.useMemo(
-    () => ({ code, language: requested, filename, lines }),
+    () => ({ code, language: requested ?? null, filename, lines }),
     [code, requested, filename, lines]
   )
 

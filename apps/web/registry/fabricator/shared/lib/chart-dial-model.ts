@@ -97,12 +97,17 @@ export function getDialShapeDefaults(shape: DialShape): ShapeDefaults {
   return SHAPES[shape]
 }
 
-function getUniqueIds(names: readonly string[]) {
+/** Each row with its name and an id unique among the rows. */
+function getNamedRows<TDatum>(
+  data: readonly TDatum[],
+  readName: (datum: TDatum) => string
+) {
   const seen = new Set<string>()
-  return names.map((name, index) => {
-    const id = seen.has(name) ? `${name}#${index}` : name
+  return data.map((datum, row) => {
+    const name = readName(datum)
+    const id = seen.has(name) ? `${name}#${row}` : name
     seen.add(id)
-    return id
+    return { datum, name, id }
   })
 }
 
@@ -130,13 +135,12 @@ export function getDialParts<TDatum extends ChartDatum>({
   maxKey?: string
   config?: ChartConfig
 }): DialPart[] {
-  const names = data.map((datum) => readChartText(datum, nameKey))
-  const ids = getUniqueIds(names)
-  return data.map((datum, row) => {
-    const own = config[names[row]]
+  const rows = getNamedRows(data, (datum) => readChartText(datum, nameKey))
+  return rows.map(({ datum, name, id }, row) => {
+    const own = config[name]
     return {
-      id: ids[row],
-      label: own?.label ?? names[row],
+      id,
+      label: own?.label ?? name,
       paint: getChartPaint(own?.color, 0),
       value: readChartNumber(datum, valueKey),
       min: (minKey ? readChartNumber(datum, minKey) : null) ?? min,

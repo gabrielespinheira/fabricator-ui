@@ -13,7 +13,7 @@ import Animated from "react-native-reanimated"
 import {
   formatAgentDuration,
   type AgentStatus,
-} from "@/registry/fabricator/shared/lib/agent-status"
+} from "@/registry/fabricator/shared/lib/agent-status-model"
 import {
   filterTestSuites,
   getDefaultTestFilter,

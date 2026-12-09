@@ -3,7 +3,7 @@
 // XML (Bun, Jest, pytest, Go) and Vitest's JSON. No DOM and no React, so the
 // website and React Native read a report the same way.
 
-import { type AgentStatus } from "./agent-status"
+import { type AgentStatus } from "./agent-status-model"
 
 type TestStatus = "passed" | "failed" | "skipped" | "running" | "pending"
 
@@ -127,8 +127,9 @@ function getStackLocation(stack: string): TestLocation | undefined {
   for (const line of stack.split("\n")) {
     if (!/^\s*at\s/.test(line)) continue
     const frame = STACK_FRAME.exec(line)
-    if (!frame || frame[1].includes("node_modules")) continue
-    return { file: frame[1], line: Number(frame[2]), column: Number(frame[3]) }
+    const file = frame?.[1]
+    if (!frame || !file || file.includes("node_modules")) continue
+    return { file, line: Number(frame[2]), column: Number(frame[3]) }
   }
   return undefined
 }
@@ -169,7 +170,9 @@ function readAttributes(source: string) {
   for (const match of source.matchAll(
     /([\w:.-]+)\s*=\s*("([^"]*)"|'([^']*)')/g
   )) {
-    attributes.set(match[1], decodeEntities(match[3] ?? match[4] ?? ""))
+    const [, name, , doubleQuoted, singleQuoted] = match
+    if (!name) continue
+    attributes.set(name, decodeEntities(doubleQuoted ?? singleQuoted ?? ""))
   }
   return attributes
 }
@@ -209,7 +212,8 @@ function parseJUnitXml(xml: string): TestSuite[] {
   }
 
   for (const match of xml.matchAll(XML_TOKEN)) {
-    const [, cdata, closing, tag, attributeSource, selfClosing, text] = match
+    const [, cdata, closing, tag, attributeSource = "", selfClosing, text] =
+      match
     const content =
       cdata ?? (text === undefined ? undefined : decodeEntities(text))
     if (content !== undefined) {

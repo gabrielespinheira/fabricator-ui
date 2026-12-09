@@ -64,7 +64,7 @@ const SHARED_LIB_FILES = [
   "folder-model",
   "toolbar-model",
   "device-model",
-  "agent-status",
+  "agent-status-model",
   "tool-call-model",
   "todo-list-model",
   "file-diff-model",

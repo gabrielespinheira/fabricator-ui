@@ -164,7 +164,7 @@ function CitationPreview({ indexes }: { indexes: readonly number[] }) {
   const { sources, isLoading } = useCitations("CitationPreview")
   const [page, setPage] = React.useState(0)
   const index = indexes[page]
-  const source = sources[index - 1]
+  const source = index === undefined ? undefined : sources[index - 1]
   const site = source ? getSourceSite(source) : undefined
 
   return (
@@ -300,7 +300,8 @@ function Citation({ index }: { index: number }) {
 function CitationGroup({ indexes }: { indexes: number[] }) {
   const { sources, listId, select } = useCitations("CitationGroup")
   const { shown, hidden } = getCitationGroup(indexes)
-  if (hidden.length === 0) {
+  const [first] = shown
+  if (hidden.length === 0 || first === undefined) {
     return (
       <span data-slot="citation-group" className="cn-citation-group">
         {shown.map((index, place) => (
@@ -309,7 +310,6 @@ function CitationGroup({ indexes }: { indexes: number[] }) {
       </span>
     )
   }
-  const first = indexes[0]
   return (
     <span data-slot="citation-group" className="cn-citation-group">
       <CitationHoverCard

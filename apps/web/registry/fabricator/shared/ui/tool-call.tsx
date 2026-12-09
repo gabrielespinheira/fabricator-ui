@@ -11,7 +11,7 @@ import { cn } from "cn"
 import {
   isAgentStatusSettled,
   type AgentStatus,
-} from "@/registry/bases/__base__/lib/agent-status"
+} from "@/registry/bases/__base__/lib/agent-status-model"
 import {
   getToolCallGroupStatus,
   getToolOutputTail,

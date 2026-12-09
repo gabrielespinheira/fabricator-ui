@@ -221,7 +221,10 @@ export function getStatusBarModel<TDatum extends ChartDatum>({
     const id = seen.has(text) ? `${text}#${position}` : text
     seen.add(id)
     const note = noteKey ? readChartText(datum, noteKey) : ""
-    const status = statusMap.get(rawStatuses[position]) ?? NO_DATA
+    const rawStatus = rawStatuses[position]
+    const status =
+      (rawStatus === undefined ? undefined : statusMap.get(rawStatus)) ??
+      NO_DATA
     return {
       id,
       title: formatIndex

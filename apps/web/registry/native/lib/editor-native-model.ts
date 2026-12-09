@@ -85,7 +85,7 @@ function toNativeHexColor(value: unknown): string | null {
   const hex = /^#([0-9a-f]{3,8})$/.exec(color)?.[1]
   if (hex) {
     if (hex.length === 3 || hex.length === 4) {
-      const expanded = [...hex].map((digit) => digit + digit).join("")
+      const expanded = hex.replace(/./g, "$&$&")
       return toNativeHexColor(`#${expanded}`)
     }
     if (hex.length === 6) return `#${hex.toUpperCase()}FF`

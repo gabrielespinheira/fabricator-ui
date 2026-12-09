@@ -1803,7 +1803,7 @@ function EditorBlockTypeMenu({
  * own menu sits over a touch selection, so on phones and tablets the keyboard
  * bar carries the marks instead. Kept so shared code renders it.
  */
-function EditorBubbleMenu(props: React.ComponentProps<typeof View>) {
+function EditorBubbleMenu(_props: React.ComponentProps<typeof View>) {
   return null
 }
 

@@ -114,10 +114,14 @@ export function getRadialParts<TDatum extends ChartDatum>({
   const parts: RadialPart[] = []
   data.forEach((datum, row) => {
     if (readChartNumber(datum, valueKey) === null) return
-    const own = config[names[row]]
+    const name = names[row]
+    const id = ids[row]
+    if (name === undefined || id === undefined)
+      throw new RangeError(`Radial row ${row} has no name`)
+    const own = config[name]
     parts.push({
-      id: ids[row],
-      label: own?.label ?? names[row],
+      id,
+      label: own?.label ?? name,
       paint: getChartPaint(own?.color, parts.length),
       row,
     })
@@ -148,12 +152,15 @@ export function getRadialChartModel<TDatum extends ChartDatum>({
   shape?: RadialShape
   hidden?: ReadonlySet<string>
 }): RadialChartModel {
-  const names = data.map((datum) => readChartText(datum, nameKey))
   const values = data.map((datum) => readChartNumber(datum, valueKey))
   const largest = Math.max(0, ...values.map((value) => value ?? 0))
-  const maxes = data.map((datum) => {
+  const rows = data.map((datum, row) => {
     const own = maxKey ? readChartNumber(datum, maxKey) : null
-    return own ?? max ?? largest
+    return {
+      name: readChartText(datum, nameKey),
+      value: values[row] ?? null,
+      max: own ?? max ?? largest,
+    }
   })
   const parts = getRadialParts({ data, nameKey, valueKey, config })
   const visible = parts.filter((part) => !hidden.has(part.id))
@@ -176,8 +183,10 @@ export function getRadialChartModel<TDatum extends ChartDatum>({
 
   const rings = visible.map((part, position) => {
     const ringOuter = outerRadius - position * (thickness + gap)
-    const value = values[part.row] ?? 0
-    const ringMax = maxes[part.row]
+    const row = rows[part.row]
+    if (!row) throw new RangeError(`Radial part ${part.id} has no row`)
+    const value = row.value ?? 0
+    const ringMax = row.max
     return {
       id: part.id,
       label: part.label,
@@ -200,11 +209,7 @@ export function getRadialChartModel<TDatum extends ChartDatum>({
     holeRadius: rings.at(-1)?.innerRadius ?? outerRadius,
     parts,
     rings,
-    rows: data.map((_, row) => ({
-      name: names[row],
-      value: values[row],
-      max: maxes[row],
-    })),
+    rows,
     valueKey,
   }
 }
