@@ -142,6 +142,11 @@
     @apply py-(--density-8);
   }
 
+  /* Caption mono, as on the website. */
+  .cn-test-error-stack-text {
+    @apply text-(length:--density-text-12) leading-normal;
+  }
+
   .cn-test-error-copy {
     @apply end-(--density-4) top-(--density-4);
   }

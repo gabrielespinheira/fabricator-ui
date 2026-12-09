@@ -11,9 +11,10 @@
     @apply aspect-square rounded-(--radius-card) bg-muted corner-curve;
   }
 
-  /* The dots' colour: the foreground at low alpha, no hue. */
+  /* The dots' colour, the foreground with no hue; the field sets each dot's
+     alpha as the pulse passes. */
   .cn-image-generation-field {
-    @apply text-foreground/28;
+    @apply text-foreground;
   }
 
   .cn-image-generation-preview {

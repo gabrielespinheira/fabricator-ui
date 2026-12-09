@@ -93,6 +93,18 @@
     @apply py-(--density-10);
   }
 
+  /* Copy shows at all times on touch, so lines end clear of it rather than
+     running under it. */
+  .cn-tool-call-output-content-copy {
+    @apply pe-(--density-24);
+  }
+
+  /* Caption mono, as the website's output: the reply's text stays the
+     larger voice. */
+  .cn-tool-call-output-text {
+    @apply text-(length:--density-text-12) leading-normal;
+  }
+
   .cn-tool-call-copy {
     @apply end-(--density-4) top-(--density-4);
   }

@@ -553,6 +553,7 @@ export const contentItems: Registry["items"] = [
     description:
       "A tool an agent ran, as a line in the reply: a title that pulses while it runs, the tool's name, its status and a live duration, then the output in a well that folds away on success. Failures stay open with Retry; consecutive calls group under one line.",
     dependencies: [
+      "class-variance-authority",
       "@fabricator-ui/icons-react-native",
       "cn",
       "react-native-reanimated",
@@ -576,7 +577,11 @@ export const contentItems: Registry["items"] = [
     title: "Tool Approval",
     description:
       "An agent asks before it runs a tool: a lifted card with the tool, what it will do and its details, then Allow once, Always allow with a scope, and Deny. Risky tools hold to allow. Once answered it folds into one line.",
-    dependencies: ["@fabricator-ui/icons-react-native", "cn"],
+    dependencies: [
+      "class-variance-authority",
+      "@fabricator-ui/icons-react-native",
+      "cn",
+    ],
     registryDependencies: [
       "@fabricator/agent-status",
       "@fabricator/badge",
@@ -705,7 +710,7 @@ export const contentItems: Registry["items"] = [
     type: "registry:ui",
     title: "Image Generation",
     description:
-      "An image a model is making, in the space the finished image will take: a queued image says where it is in line, a dot field breathes while it generates, a thin bar fills with reported progress, a partial image shows blurred, and the result fades in with its actions. A failed image says why with Try again. ImageGenerationGrid lays out up to four options; tap one to use, download or regenerate it.",
+      "An image a model is making, in the space the finished image will take: a queued image says where it is in line, a pulse travels out across a dot field while it generates, a thin bar fills with reported progress, a partial image shows blurred, and the result fades in with its actions. A failed image says why with Try again. ImageGenerationGrid lays out up to four options; tap one to use, download or regenerate it.",
     dependencies: [
       "@fabricator-ui/icons-react-native",
       "class-variance-authority",
@@ -733,6 +738,7 @@ export const contentItems: Registry["items"] = [
     description:
       "A test run an agent started: passed, failed and skipped counts with a word beside each dot, a bar in status colours, a filter that opens on failures, and suites that open failures first with each message, stack and Open at line. A crashed run offers Run again; a run that passes folds to one line. Reads JUnit XML and Vitest JSON.",
     dependencies: [
+      "class-variance-authority",
       "@fabricator-ui/icons-react-native",
       "cn",
       "react-native-reanimated",

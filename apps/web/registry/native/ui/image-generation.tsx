@@ -11,24 +11,26 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { AccessibilityInfo, Image, Pressable, View } from "react-native"
 import Animated, {
+  cancelAnimation,
+  Easing,
+  runOnJS,
+  useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
+  withRepeat,
   withTiming,
+  type SharedValue,
 } from "react-native-reanimated"
-import Svg, {
-  Circle,
-  Defs,
-  LinearGradient,
-  Mask,
-  Pattern,
-  Rect,
-  Stop,
-} from "react-native-svg"
-import { useResolveClassNames } from "uniwind"
+import Svg, { Circle, Defs, G, Pattern, Rect } from "react-native-svg"
+import { useCSSVariable, useResolveClassNames } from "uniwind"
 
 import {
   formatImageQueuePosition,
   formatImageSize,
+  getImageFieldLight,
+  getImageFieldPulse,
+  getImageFieldReach,
+  getImageFieldRing,
   getImageGenerationLabel,
   getImageGridColumns,
   isImageGridSettled,
@@ -37,6 +39,7 @@ import {
   type ImageGenerationStatus as ImageGenerationStage,
 } from "@/registry/fabricator/shared/lib/image-generation-model"
 import { useMotion } from "@/registry/native/lib/motion"
+import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { AgentStatusIcon, useIconSize } from "@/registry/native/ui/agent-status"
 import { Button } from "@/registry/native/ui/button"
 import { Dialog, DialogContent } from "@/registry/native/ui/dialog"
@@ -112,59 +115,167 @@ function ImageGeneration({
 // The dots' colour lives in the style map, so it follows the theme.
 const fieldVariants = cva("cn-image-generation-field")
 
-/** Dots in the foreground at low alpha, fading toward one corner. */
-function DotField({ isActive }: { isActive: boolean }) {
+const AnimatedG = Animated.createAnimatedComponent(G)
+
+type FieldDot = { x: number; y: number }
+
+/**
+ * The dot field a working image shows: a grid of dots in the foreground with
+ * a pulse travelling out from the centre along diamond rings, lighting the
+ * dots it passes. Each ring is one group whose opacity the UI thread drives.
+ * Dimmer and slower while queued, quieter over a preview, and still under
+ * Reduce Motion, with motion off and once the image is done.
+ */
+function DotField({
+  stage,
+  hasPreview,
+}: {
+  stage: ImageGenerationStage
+  hasPreview: boolean
+}) {
   const dotStyle = useResolveClassNames(fieldVariants())
   const color = typeof dotStyle.color === "string" ? dotStyle.color : "#a3a3a3"
-  const pulseStyle = usePulse(isActive)
+  const gap = parseNumber(useCSSVariable("--density-10"), 10)
+  const motion = useMotion("reveal")
+  const [size, setSize] = React.useState({ width: 0, height: 0 })
+  const phase = useSharedValue(0.5)
+  const isPlaying = stage !== "complete" && stage !== "error"
+  const strength =
+    stage === "queued" ? 0.45 : hasPreview || stage === "refining" ? 0.7 : 1
+  const period =
+    isPlaying && !motion.isOff && !motion.isReduced
+      ? getImageFieldPulse(motion.enterMs) * (stage === "queued" ? 1.4 : 1)
+      : 0
+
+  React.useEffect(() => {
+    if (period === 0) {
+      phase.value = 0.5
+      return
+    }
+    phase.value = 0
+    phase.value = withRepeat(
+      withTiming(1, { duration: period, easing: Easing.linear }),
+      -1,
+      false
+    )
+    return () => cancelAnimation(phase)
+  }, [period, phase])
+
+  const columns = Math.max(1, Math.floor(size.width / gap))
+  const rows = Math.max(1, Math.floor(size.height / gap))
+  const offsetX = (size.width - (columns - 1) * gap) / 2
+  const offsetY = (size.height - (rows - 1) * gap) / 2
+  const reach = getImageFieldReach(columns, rows)
+  const rings = React.useMemo(() => {
+    const byRing = new Map<number, FieldDot[]>()
+    if (size.width === 0) return byRing
+    // Past the reach plus a band the glow is too faint to draw.
+    const limit = reach * 1.4
+    for (let row = 0; row < rows; row++) {
+      for (let column = 0; column < columns; column++) {
+        const ring = getImageFieldRing(column, row, columns, rows)
+        if (ring > limit) continue
+        const dots = byRing.get(ring) ?? []
+        dots.push({ x: offsetX + column * gap, y: offsetY + row * gap })
+        byRing.set(ring, dots)
+      }
+    }
+    return byRing
+  }, [size.width, columns, rows, offsetX, offsetY, gap, reach])
+
   return (
-    <Animated.View
+    <View
       pointerEvents="none"
       data-slot="image-generation-field"
       className="absolute inset-0"
-      style={pulseStyle}
+      onLayout={(event) => {
+        const { width, height } = event.nativeEvent.layout
+        setSize({ width, height })
+      }}
     >
-      <Svg width="100%" height="100%">
-        <Defs>
-          <Pattern
-            id="image-generation-dots"
-            width={8}
-            height={8}
-            patternUnits="userSpaceOnUse"
-          >
-            <Circle cx={4} cy={4} r={1} fill={color} />
-          </Pattern>
-          <LinearGradient
-            id="image-generation-fade"
-            x1="0"
-            y1="0"
-            x2="1"
-            y2="1"
-          >
-            <Stop offset="0" stopColor="white" stopOpacity={1} />
-            <Stop offset="0.85" stopColor="white" stopOpacity={0} />
-          </LinearGradient>
-          <Mask id="image-generation-mask">
-            <Rect
-              width="100%"
-              height="100%"
-              fill="url(#image-generation-fade)"
+      {size.width > 0 ? (
+        <Svg width={size.width} height={size.height}>
+          <Defs>
+            <Pattern
+              id="image-generation-dots"
+              x={offsetX - gap / 2}
+              y={offsetY - gap / 2}
+              width={gap}
+              height={gap}
+              patternUnits="userSpaceOnUse"
+            >
+              <Circle
+                cx={gap / 2}
+                cy={gap / 2}
+                r={0.75}
+                fill={color}
+                fillOpacity={0.16}
+              />
+            </Pattern>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#image-generation-dots)" />
+          {[...rings].map(([ring, dots]) => (
+            <FieldRing
+              key={ring}
+              ring={ring}
+              reach={reach}
+              strength={strength}
+              phase={phase}
+              dots={dots}
+              color={color}
             />
-          </Mask>
-        </Defs>
-        <Rect
-          width="100%"
-          height="100%"
-          fill="url(#image-generation-dots)"
-          mask="url(#image-generation-mask)"
+          ))}
+        </Svg>
+      ) : null}
+    </View>
+  )
+}
+
+/** One diamond ring of lit dots, as bright as the pulse makes it. */
+function FieldRing({
+  ring,
+  reach,
+  strength,
+  phase,
+  dots,
+  color,
+}: {
+  ring: number
+  reach: number
+  strength: number
+  phase: SharedValue<number>
+  dots: readonly FieldDot[]
+  color: string
+}) {
+  const animatedProps = useAnimatedProps(() => ({
+    opacity: getImageFieldLight(ring, reach, phase.value) * strength * 0.9,
+  }))
+  return (
+    <AnimatedG animatedProps={animatedProps}>
+      {dots.map((dot) => (
+        <Circle
+          key={`${dot.x}-${dot.y}`}
+          cx={dot.x}
+          cy={dot.y}
+          r={1.5}
+          fill={color}
         />
-      </Svg>
-    </Animated.View>
+      ))}
+    </AnimatedG>
   )
 }
 
 /** The finished image, fading in on the move timing. */
-function FadeInImage({ src, alt }: { src: string; alt: string }) {
+function FadeInImage({
+  src,
+  alt,
+  onSettled,
+}: {
+  src: string
+  alt: string
+  /** Once it has faded in, so what's under it can go. */
+  onSettled: () => void
+}) {
   const motion = useMotion("move")
   const opacity = useSharedValue(0)
   const style = useAnimatedStyle(() => ({ opacity: opacity.value }))
@@ -179,10 +290,16 @@ function FadeInImage({ src, alt }: { src: string; alt: string }) {
         blurRadius={0}
         data-slot="image-generation-image"
         onLoad={() => {
-          opacity.value = withTiming(1, {
-            duration: motion.isReduced ? 0 : motion.enterMs,
-            easing: motion.moveEasing,
-          })
+          opacity.value = withTiming(
+            1,
+            {
+              duration: motion.isReduced ? 0 : motion.enterMs,
+              easing: motion.moveEasing,
+            },
+            (isFinished) => {
+              if (isFinished) runOnJS(onSettled)()
+            }
+          )
         }}
         className="cn-image-generation-image"
       />
@@ -227,6 +344,11 @@ function ImageMedia({
   const working = isWorking(status)
   const isComplete = status === "complete" && src !== undefined
   const percent = progress === undefined ? null : Math.round(progress * 100)
+  // The field and the preview stay under the finished image until it has
+  // faded in, so it rises out of them rather than from an empty box.
+  const [settledSrc, setSettledSrc] = React.useState<string>()
+  const isSettled = isComplete && settledSrc === src
+  const showsField = (working || isComplete) && !isSettled
   return (
     <View
       data-slot="image-generation-media"
@@ -238,8 +360,7 @@ function ImageMedia({
       }
       className={cn("cn-image-generation-media overflow-hidden", className)}
     >
-      {working && !preview ? <DotField isActive /> : null}
-      {working && preview ? (
+      {showsField && preview ? (
         <Image
           source={{ uri: preview }}
           alt=""
@@ -251,7 +372,12 @@ function ImageMedia({
           className="cn-image-generation-preview absolute inset-0"
         />
       ) : null}
-      {isComplete ? <FadeInImage src={src} alt={alt} /> : null}
+      {showsField ? (
+        <DotField stage={status} hasPreview={preview !== undefined} />
+      ) : null}
+      {isComplete ? (
+        <FadeInImage src={src} alt={alt} onSettled={() => setSettledSrc(src)} />
+      ) : null}
       {status === "error" ? (
         <View
           data-slot="image-generation-error"

@@ -88,10 +88,11 @@
     @apply px-(--density-12) pb-(--density-12) ps-[calc(var(--density-12)+var(--density-icon-16)+var(--density-8))] text-muted-foreground;
   }
 
-  /* The rows in caption mono, on the card with a hairline above. Capped at
-     260px; it scrolls and fades at its edges beyond that. */
+  /* The rows in caption mono, on the card with a hairline above that the
+     first row meets, so a changed line's fill doesn't float under the header.
+     Capped at 260px; it scrolls and fades at its edges beyond that. */
   .cn-file-diff-content {
-    @apply scroll-fade-y max-h-65 border-t border-border/60 py-(--density-4) font-mono text-(length:--density-text-12) leading-relaxed outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset;
+    @apply scroll-fade-y max-h-65 border-t border-border/60 pb-(--density-4) font-mono text-(length:--density-text-12) leading-relaxed outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset;
   }
 
   /* Unified rows scroll sideways; split halves wrap, so neither side hides

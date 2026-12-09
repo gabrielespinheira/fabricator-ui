@@ -5,6 +5,7 @@ import {
   RotateCcwIcon,
   SparklesIcon,
 } from "@fabricator-ui/icons-react-native"
+import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { AccessibilityInfo, Platform, Pressable, View } from "react-native"
 import Animated from "react-native-reanimated"
@@ -52,6 +53,9 @@ import { Text, TextStyle } from "@/registry/native/ui/text"
 // default when anything failed). Suites open with failures first; each
 // failure keeps its message, its stack and the line it broke on. A run that
 // passes folds to one line.
+
+// The code's text size, which a view can't pass down to React Native text.
+const stackTextVariants = cva("cn-test-error-stack-text")
 
 type TestResultsStatus = "running" | "complete" | "error"
 
@@ -568,6 +572,7 @@ function TestError({
             wrap
             accessibilityLabel="Stack trace"
             className="cn-test-error-stack-content"
+            textClassName={stackTextVariants()}
           />
           <SyntaxHighlightCopy
             value={`${error.message}\n${error.stack}`}

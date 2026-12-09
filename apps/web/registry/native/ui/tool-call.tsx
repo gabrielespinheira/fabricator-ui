@@ -6,6 +6,7 @@ import {
   SquareTerminalIcon,
   WrenchIcon,
 } from "@fabricator-ui/icons-react-native"
+import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { AccessibilityInfo, ScrollView, View } from "react-native"
 import Animated from "react-native-reanimated"
@@ -42,6 +43,9 @@ import { Text, TextStyle } from "@/registry/native/ui/text"
 // and a live duration; the body holds the output in a muted well and folds
 // away once the call succeeds. Failures stay open with Retry. Consecutive
 // calls fold under one "Ran 4 tools" line.
+
+// The code's text size, which a view can't pass down to React Native text.
+const outputTextVariants = cva("cn-tool-call-output-text")
 
 type ToolCallKind = "terminal" | "request" | "custom"
 
@@ -306,7 +310,8 @@ function ToolCallOutput({
         >
           <SyntaxHighlightContent
             wrap
-            className="cn-tool-call-output-content"
+            className="cn-tool-call-output-content cn-tool-call-output-content-copy"
+            textClassName={outputTextVariants()}
           />
         </ScrollView>
         <SyntaxHighlightCopy
@@ -339,7 +344,11 @@ function ToolCallCode({ value }: { value: unknown }) {
       language={typeof value === "string" ? "text" : "json"}
       className="cn-tool-call-output-code"
     >
-      <SyntaxHighlightContent wrap className="cn-tool-call-output-content" />
+      <SyntaxHighlightContent
+        wrap
+        className="cn-tool-call-output-content"
+        textClassName={outputTextVariants()}
+      />
     </SyntaxHighlight>
   )
 }

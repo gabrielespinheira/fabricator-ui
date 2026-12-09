@@ -6,6 +6,7 @@ import {
   ShieldIcon,
   TriangleAlertIcon,
 } from "@fabricator-ui/icons-react-native"
+import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { AccessibilityInfo, Pressable, View } from "react-native"
 
@@ -36,6 +37,9 @@ import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 // the tool and what it will do, with the details behind a disclosure, then
 // Allow once, Always allow with a scope from a menu, and a quiet Deny. A
 // risky tool holds to allow instead. Once decided it folds into one line.
+
+// The code's text size, which a view can't pass down to React Native text.
+const codeTextVariants = cva("cn-tool-approval-code-text")
 
 type ToolApprovalStatus =
   | "pending"
@@ -431,7 +435,11 @@ function ToolApprovalCode({
       className={cn("cn-tool-approval-code", className)}
       {...props}
     >
-      <SyntaxHighlightContent wrap className="cn-tool-approval-code-content" />
+      <SyntaxHighlightContent
+        wrap
+        className="cn-tool-approval-code-content"
+        textClassName={codeTextVariants()}
+      />
     </SyntaxHighlight>
   )
 }

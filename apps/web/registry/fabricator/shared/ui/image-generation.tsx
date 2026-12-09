@@ -12,6 +12,10 @@ import { cn } from "cn"
 import {
   formatImageQueuePosition,
   formatImageSize,
+  getImageFieldLight,
+  getImageFieldPeriod,
+  getImageFieldReach,
+  getImageFieldRing,
   getImageGenerationLabel,
   getImageGridColumns,
   isImageGridSettled,
@@ -113,6 +117,137 @@ type ImageMediaProps = {
   children?: React.ReactNode
 }
 
+/**
+ * The dot field a working image shows, on a canvas: a grid of dots in the
+ * foreground with a pulse travelling out from the centre along diamond rings,
+ * lighting, growing and nudging out the dots it passes. Dimmer and slower
+ * while queued, quieter over a preview. Still under Reduce Motion, with
+ * motion off, once the image is done, and while off screen.
+ */
+function ImageGenerationField({
+  stage,
+  hasPreview,
+}: {
+  stage: ImageGenerationStage
+  hasPreview: boolean
+}) {
+  const canvasRef = React.useRef<HTMLCanvasElement>(null)
+  const isPlaying = stage !== "complete" && stage !== "error"
+  const strength =
+    stage === "queued" ? 0.45 : hasPreview || stage === "refining" ? 0.7 : 1
+
+  React.useEffect(() => {
+    const canvas = canvasRef.current
+    const context = canvas?.getContext("2d")
+    if (!canvas || !context) return
+    const style = getComputedStyle(canvas)
+    // The density tokens are rem.
+    const gapToken = style.getPropertyValue("--image-generation-dot-gap")
+    const gap =
+      Number.parseFloat(gapToken) *
+      (gapToken.trim().endsWith("rem")
+        ? Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+        : 1)
+    const isReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches
+    const period =
+      isReduced || !isPlaying
+        ? 0
+        : getImageFieldPeriod(
+            style.getPropertyValue("--motion-reveal"),
+            style.getPropertyValue("--motion-scale")
+          ) * (stage === "queued" ? 1.4 : 1)
+    const start = performance.now()
+    let width = 0
+    let height = 0
+    let frame = 0
+    let isVisible = true
+
+    const draw = (now: number) => {
+      if (width === 0 || !(gap > 0)) return
+      const columns = Math.max(1, Math.floor(width / gap))
+      const rows = Math.max(1, Math.floor(height / gap))
+      const offsetX = (width - (columns - 1) * gap) / 2
+      const offsetY = (height - (rows - 1) * gap) / 2
+      const reach = getImageFieldReach(columns, rows)
+      const phase = period > 0 ? ((now - start) % period) / period : 0.5
+      context.clearRect(0, 0, width, height)
+      context.fillStyle = style.color
+      context.globalAlpha = 0.16
+      context.beginPath()
+      for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < columns; column++) {
+          const x = offsetX + column * gap
+          const y = offsetY + row * gap
+          context.moveTo(x + 0.75, y)
+          context.arc(x, y, 0.75, 0, Math.PI * 2)
+        }
+      }
+      context.fill()
+      const centerX = width / 2
+      const centerY = height / 2
+      for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < columns; column++) {
+          const ring = getImageFieldRing(column, row, columns, rows)
+          const glow = getImageFieldLight(ring, reach, phase) * strength
+          if (glow < 0.02) continue
+          const x = offsetX + column * gap
+          const y = offsetY + row * gap
+          const distance = Math.hypot(x - centerX, y - centerY) || 1
+          const push = glow * 1.5
+          context.globalAlpha = 0.16 + glow * 0.74
+          context.beginPath()
+          context.arc(
+            x + ((x - centerX) / distance) * push,
+            y + ((y - centerY) / distance) * push,
+            0.75 + glow * 0.75,
+            0,
+            Math.PI * 2
+          )
+          context.fill()
+        }
+      }
+    }
+
+    const loop = (now: number) => {
+      draw(now)
+      if (period > 0 && isVisible) frame = requestAnimationFrame(loop)
+    }
+
+    const resizeObserver = new ResizeObserver(([entry]) => {
+      const ratio = window.devicePixelRatio
+      width = entry.contentRect.width
+      height = entry.contentRect.height
+      canvas.width = Math.round(width * ratio)
+      canvas.height = Math.round(height * ratio)
+      context.setTransform(ratio, 0, 0, ratio, 0, 0)
+      draw(performance.now())
+    })
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting
+      cancelAnimationFrame(frame)
+      if (isVisible && period > 0) frame = requestAnimationFrame(loop)
+    })
+    resizeObserver.observe(canvas)
+    visibilityObserver.observe(canvas)
+    return () => {
+      cancelAnimationFrame(frame)
+      resizeObserver.disconnect()
+      visibilityObserver.disconnect()
+    }
+  }, [stage, isPlaying, strength])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden
+      data-slot="image-generation-field"
+      className="cn-image-generation-field absolute inset-0 size-full"
+    />
+  )
+}
+
 /** The box every stage draws in: the field, the blurred preview, the image or the error. */
 function ImageMedia({
   status,
@@ -132,6 +267,11 @@ function ImageMedia({
   const isWorking = status !== "complete" && status !== "error"
   const isComplete = status === "complete" && src !== undefined
   const percent = progress === undefined ? null : Math.round(progress * 100)
+  // The field and the preview stay under the finished image until it has
+  // faded in, so it rises out of them rather than from an empty box.
+  const [settledSrc, setSettledSrc] = React.useState<string>()
+  const isSettled = isComplete && settledSrc === src
+  const showsField = (isWorking || isComplete) && !isSettled
   return (
     <div
       data-slot="image-generation-media"
@@ -146,19 +286,18 @@ function ImageMedia({
         className
       )}
     >
-      {isWorking && !preview && (
-        <div
-          aria-hidden
-          data-slot="image-generation-field"
-          className="cn-image-generation-field absolute inset-0"
-        />
-      )}
-      {isWorking && preview && (
+      {showsField && preview && (
         <img
           src={preview}
           alt=""
           data-slot="image-generation-preview"
           className="cn-image-generation-preview absolute inset-0 size-full object-cover"
+        />
+      )}
+      {showsField && (
+        <ImageGenerationField
+          stage={status}
+          hasPreview={preview !== undefined}
         />
       )}
       {isComplete && (
@@ -167,6 +306,9 @@ function ImageMedia({
           alt={alt}
           data-slot="image-generation-image"
           className="cn-image-generation-image absolute inset-0 size-full object-cover"
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget) setSettledSrc(src)
+          }}
         />
       )}
       {status === "error" && (

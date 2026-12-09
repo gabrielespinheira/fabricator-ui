@@ -3,6 +3,12 @@ import { describe, expect, it } from "vitest"
 import {
   formatImageQueuePosition,
   formatImageSize,
+  getImageFieldGlow,
+  getImageFieldLight,
+  getImageFieldPeriod,
+  getImageFieldPulse,
+  getImageFieldReach,
+  getImageFieldRing,
   getImageGenerationLabel,
   getImageGridColumns,
   isImageGridSettled,
@@ -133,5 +139,93 @@ describe("summarizeImageGrid", () => {
       "2 images · 1 failed"
     )
     expect(summarizeImageGrid(["error", "error"])).toBe("2 failed")
+  })
+})
+
+describe("getImageFieldRing", () => {
+  it("counts dots from the centre along both axes, so rings are diamonds", () => {
+    expect(getImageFieldRing(5, 5, 11, 11)).toBe(0)
+    expect(getImageFieldRing(5, 2, 11, 11)).toBe(3)
+    expect(getImageFieldRing(7, 6, 11, 11)).toBe(3)
+  })
+
+  it("centres between the middle dots of an even grid", () => {
+    expect(getImageFieldRing(4, 4, 10, 10)).toBe(1)
+    expect(getImageFieldRing(5, 5, 10, 10)).toBe(1)
+  })
+})
+
+describe("getImageFieldReach", () => {
+  it("travels about a quarter of the shorter side", () => {
+    expect(getImageFieldReach(32, 32)).toBe(8)
+    expect(getImageFieldReach(40, 20)).toBe(5)
+  })
+
+  it("travels a few rings even in a small slot", () => {
+    expect(getImageFieldReach(6, 6)).toBe(3)
+  })
+})
+
+describe("getImageFieldGlow", () => {
+  it("is dark as a pulse starts and ends", () => {
+    expect(getImageFieldGlow(3, 12, 0)).toBe(0)
+    expect(getImageFieldGlow(3, 12, 1)).toBeCloseTo(0)
+  })
+
+  it("lights the rings at its front, which travels outward", () => {
+    const early = [0, 2, 4, 6, 8, 10, 12].map((ring) =>
+      getImageFieldGlow(ring, 12, 0.3)
+    )
+    const late = [0, 2, 4, 6, 8, 10, 12].map((ring) =>
+      getImageFieldGlow(ring, 12, 0.7)
+    )
+    const peak = (glows: number[]) => glows.indexOf(Math.max(...glows))
+    expect(peak(late)).toBeGreaterThan(peak(early))
+  })
+
+  it("stays between dark and fully lit", () => {
+    for (let ring = 0; ring <= 14; ring++) {
+      for (let phase = 0; phase <= 1; phase += 0.05) {
+        const glow = getImageFieldGlow(ring, 12, phase)
+        expect(glow).toBeGreaterThanOrEqual(0)
+        expect(glow).toBeLessThanOrEqual(1)
+      }
+    }
+  })
+})
+
+describe("getImageFieldLight", () => {
+  it("keeps a ring lit through the whole loop, one pulse rising as the last fades", () => {
+    for (let phase = 0; phase < 1; phase += 0.05) {
+      const brightest = Math.max(
+        ...Array.from({ length: 13 }, (_, ring) =>
+          getImageFieldLight(ring, 12, phase)
+        )
+      )
+      expect(brightest).toBeGreaterThan(0.5)
+    }
+  })
+
+  it("is the brighter of two pulses half a loop apart", () => {
+    expect(getImageFieldLight(4, 12, 0.2)).toBe(
+      Math.max(getImageFieldGlow(4, 12, 0.2), getImageFieldGlow(4, 12, 0.7))
+    )
+  })
+})
+
+describe("getImageFieldPeriod", () => {
+  it("is a few reveals long, read as the page writes the token", () => {
+    expect(getImageFieldPeriod("700ms", "")).toBe(1680)
+    expect(getImageFieldPeriod(".7s", "1")).toBe(1680)
+    expect(getImageFieldPeriod("700ms", "2")).toBe(3360)
+  })
+
+  it("takes a reveal already in milliseconds, as React Native reads it", () => {
+    expect(getImageFieldPulse(700)).toBe(1680)
+  })
+
+  it("is zero, so the field holds still, when motion is off", () => {
+    expect(getImageFieldPeriod("700ms", "0")).toBe(0)
+    expect(getImageFieldPeriod("", "")).toBe(0)
   })
 })

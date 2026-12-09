@@ -5159,10 +5159,11 @@
     @apply px-(--density-12) pb-(--density-12) ps-[calc(var(--density-12)+var(--density-icon-16)+var(--density-8))] text-muted-foreground;
   }
 
-  /* The rows in caption mono, on the card with a hairline above. Capped at
-     260px; it scrolls and fades at its edges beyond that. */
+  /* The rows in caption mono, on the card with a hairline above that the
+     first row meets, so a changed line's fill doesn't float under the header.
+     Capped at 260px; it scrolls and fades at its edges beyond that. */
   .cn-file-diff-content {
-    @apply scroll-fade-y max-h-65 border-t border-border/60 py-(--density-4) font-mono text-(length:--density-text-12) leading-relaxed outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset;
+    @apply scroll-fade-y max-h-65 border-t border-border/60 pb-(--density-4) font-mono text-(length:--density-text-12) leading-relaxed outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset;
   }
 
   /* Unified rows scroll sideways; split halves wrap, so neither side hides
@@ -5744,11 +5745,11 @@
     @apply aspect-square rounded-(--radius-card) bg-muted text-foreground;
   }
 
-  /* A dot field in the foreground at low alpha, no hue, fading toward one
-     corner. It breathes while the image waits and works, and holds still
-     under Reduce Motion. */
+  /* A dot field in the foreground, no hue, a dot every 10px at the default
+     density. A pulse travels out from the centre and lights the dots it
+     passes (drawn on a canvas from the gap and the text colour). */
   .cn-image-generation-field {
-    @apply bg-[radial-gradient(color-mix(in_oklab,var(--foreground)_28%,transparent)_1px,transparent_1.5px)] bg-size-[var(--density-8)_var(--density-8)] mask-[linear-gradient(to_bottom_right,black,transparent_85%)] motion-safe:animate-pulse motion-safe:[animation-duration:calc(var(--motion-move)*10)];
+    @apply pointer-events-none text-foreground [--image-generation-dot-gap:var(--density-10)];
   }
 
   /* A partial image shows blurred and sharpens as the provider refines it. */

@@ -5099,9 +5099,10 @@
     @apply px-(--density-12) pb-(--density-12) ps-[calc(var(--density-12)+var(--density-icon-16)+var(--density-8))] text-(length:--density-text-13) text-muted-foreground;
   }
 
-  /* Capped at 260pt; it scrolls inside beyond that. */
+  /* Capped at 260pt; it scrolls inside beyond that. The first row meets the
+     hairline, so a changed line's fill doesn't float under the header. */
   .cn-file-diff-content {
-    @apply max-h-65 border-t border-border/60 py-(--density-4);
+    @apply max-h-65 border-t border-border/60 pb-(--density-4);
   }
 
   /* Caption mono on a relaxed line height for every row; the syntax tokens
@@ -5564,9 +5565,10 @@
     @apply aspect-square rounded-(--radius-card) bg-muted corner-curve;
   }
 
-  /* The dots' colour: the foreground at low alpha, no hue. */
+  /* The dots' colour, the foreground with no hue; the field sets each dot's
+     alpha as the pulse passes. */
   .cn-image-generation-field {
-    @apply text-foreground/28;
+    @apply text-foreground;
   }
 
   .cn-image-generation-preview {
@@ -9931,6 +9933,11 @@
     @apply py-(--density-8);
   }
 
+  /* Caption mono, as on the website. */
+  .cn-test-error-stack-text {
+    @apply text-(length:--density-text-12) leading-normal;
+  }
+
   .cn-test-error-copy {
     @apply end-(--density-4) top-(--density-4);
   }
@@ -10361,6 +10368,11 @@
     @apply py-(--density-8);
   }
 
+  /* Caption mono, as on the website. */
+  .cn-tool-approval-code-text {
+    @apply text-(length:--density-text-12) leading-normal;
+  }
+
   .cn-tool-approval-actions {
     @apply gap-(--density-8);
   }
@@ -10497,6 +10509,18 @@
 
   .cn-tool-call-output-content {
     @apply py-(--density-10);
+  }
+
+  /* Copy shows at all times on touch, so lines end clear of it rather than
+     running under it. */
+  .cn-tool-call-output-content-copy {
+    @apply pe-(--density-24);
+  }
+
+  /* Caption mono, as the website's output: the reply's text stays the
+     larger voice. */
+  .cn-tool-call-output-text {
+    @apply text-(length:--density-text-12) leading-normal;
   }
 
   .cn-tool-call-copy {

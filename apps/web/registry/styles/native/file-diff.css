@@ -80,9 +80,10 @@
     @apply px-(--density-12) pb-(--density-12) ps-[calc(var(--density-12)+var(--density-icon-16)+var(--density-8))] text-(length:--density-text-13) text-muted-foreground;
   }
 
-  /* Capped at 260pt; it scrolls inside beyond that. */
+  /* Capped at 260pt; it scrolls inside beyond that. The first row meets the
+     hairline, so a changed line's fill doesn't float under the header. */
   .cn-file-diff-content {
-    @apply max-h-65 border-t border-border/60 py-(--density-4);
+    @apply max-h-65 border-t border-border/60 pb-(--density-4);
   }
 
   /* Caption mono on a relaxed line height for every row; the syntax tokens

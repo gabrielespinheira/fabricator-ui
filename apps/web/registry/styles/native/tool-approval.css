@@ -92,6 +92,11 @@
     @apply py-(--density-8);
   }
 
+  /* Caption mono, as on the website. */
+  .cn-tool-approval-code-text {
+    @apply text-(length:--density-text-12) leading-normal;
+  }
+
   .cn-tool-approval-actions {
     @apply gap-(--density-8);
   }

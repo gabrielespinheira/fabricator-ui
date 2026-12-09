@@ -174,11 +174,11 @@ function FileDiff({
       ) : null}
       <FileDiffPath path={path} isDeleted={change === "deleted"} />
       {change === "added" ? (
-        <Badge variant="success" className="cn-file-diff-badge">
+        <Badge variant="success" className="cn-file-diff-badge self-center">
           New
         </Badge>
       ) : change === "deleted" ? (
-        <Badge variant="error" className="cn-file-diff-badge">
+        <Badge variant="error" className="cn-file-diff-badge self-center">
           Deleted
         </Badge>
       ) : null}
@@ -300,21 +300,31 @@ function FileDiffPath({
   isDeleted?: boolean
 }) {
   const { directory, name } = splitFilePath(path)
+  // The folder and the name are Texts of their own: the context gives both
+  // the caption mono.
   return (
-    <Text
-      data-slot="file-diff-path"
-      numberOfLines={1}
-      ellipsizeMode="head"
-      className="cn-file-diff-path shrink"
-      style={ANDROID_MONO}
-    >
-      {directory ? (
-        <Text className="cn-file-diff-directory">{directory}</Text>
-      ) : null}
-      <Text data-deleted={isDeleted} className="cn-file-diff-name">
-        {name}
+    <TextStyle className="cn-file-diff-path">
+      <Text
+        data-slot="file-diff-path"
+        numberOfLines={1}
+        ellipsizeMode="head"
+        className="shrink"
+        style={ANDROID_MONO}
+      >
+        {directory ? (
+          <Text className="cn-file-diff-directory" style={ANDROID_MONO}>
+            {directory}
+          </Text>
+        ) : null}
+        <Text
+          data-deleted={isDeleted}
+          className="cn-file-diff-name"
+          style={ANDROID_MONO}
+        >
+          {name}
+        </Text>
       </Text>
-    </Text>
+    </TextStyle>
   )
 }
 
