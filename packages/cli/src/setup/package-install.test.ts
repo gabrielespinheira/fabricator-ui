@@ -9,7 +9,11 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
 
-import { findPackageStylesheet, wirePackageStyles } from "./package-install"
+import {
+  findPackageStylesheet,
+  hasSupportedNativeReact,
+  wirePackageStyles,
+} from "./package-install"
 
 let root = ""
 afterEach(() => {
@@ -51,5 +55,18 @@ describe("package CSS setup", () => {
     expect(wirePackageStyles(root, "next", "")).toEqual([
       'Add import "@fabricator-ui/react/styles.css" to your app entry or root layout.',
     ])
+  })
+})
+
+describe("hasSupportedNativeReact", () => {
+  it("accepts the tested versions and anything newer", () => {
+    expect(hasSupportedNativeReact("19.3.0", "0.88.2")).toBe(true)
+    expect(hasSupportedNativeReact("19.4.0", "0.89.0")).toBe(true)
+  })
+
+  it("rejects older or unresolved versions", () => {
+    expect(hasSupportedNativeReact("19.2.0", "0.88.2")).toBe(false)
+    expect(hasSupportedNativeReact("19.3.0", "0.87.0")).toBe(false)
+    expect(hasSupportedNativeReact(undefined, "0.88.2")).toBe(false)
   })
 })

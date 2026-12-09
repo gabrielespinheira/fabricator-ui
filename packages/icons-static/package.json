@@ -166,8 +166,8 @@
     "build": "bun run generate && bun ./scripts/build.ts",
     "typecheck": "bun run generate && tsc --noEmit",
     "test": "bun run generate && vitest run",
-    "format:write": "prettier --write \"{src,scripts}/**/*.ts\" \"!src/generated/**\" \"*.json\" \"README.md\" --cache",
-    "format:check": "prettier --check \"{src,scripts}/**/*.ts\" \"!src/generated/**\" \"*.json\" \"README.md\" --cache"
+    "format:write": "vp fmt \"{src,scripts}/**/*.ts\" \"!src/generated/**\" package.json tsconfig.json tsconfig.build.json tsconfig.cjs.json README.md",
+    "format:check": "vp fmt --check \"{src,scripts}/**/*.ts\" \"!src/generated/**\" package.json tsconfig.json tsconfig.build.json tsconfig.cjs.json README.md"
   },
   "peerDependencies": {
     "@resvg/resvg-js": "^2.6.2"
@@ -180,8 +180,8 @@
   "devDependencies": {
     "@fabricator-ui/icons-core": "workspace:*",
     "@resvg/resvg-js": "2.6.2",
-    "@types/node": "^20.19.0",
-    "typescript": "^6.0.3",
+    "@types/node": "^22.20.7",
+    "typescript": "^7.0.2",
     "vitest": "5.1.2"
   }
 }

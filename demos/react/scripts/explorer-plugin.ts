@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
-import ts from "typescript"
+import ts from "@typescript/typescript6"
 import { transformWithEsbuild, type Plugin } from "vite"
 import { z } from "zod"
 

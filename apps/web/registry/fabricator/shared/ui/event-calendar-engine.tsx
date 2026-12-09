@@ -33,7 +33,6 @@ import dayGridPlugin from "@fullcalendar/react/daygrid"
 import interactionPlugin from "@fullcalendar/react/interaction"
 import timeGridPlugin from "@fullcalendar/react/timegrid"
 import { cn } from "cn"
-
 import "@fullcalendar/react/skeleton.css"
 
 import { type EventCalendarController } from "@/registry/bases/__base__/hooks/use-event-calendar"

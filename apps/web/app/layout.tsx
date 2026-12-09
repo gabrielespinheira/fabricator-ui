@@ -15,7 +15,6 @@ import { TooltipProvider as BaseTooltipProvider } from "@/registry/bases/base/ui
 import { TooltipProvider as RadixTooltipProvider } from "@/registry/bases/radix/ui/tooltip"
 import { Toaster as BaseToaster } from "@/styles/base-fabricator/ui/toast"
 import { Toaster } from "@/styles/radix-fabricator/ui/sonner"
-
 import "@/app/globals.css"
 import "@/app/typeset.css"
 

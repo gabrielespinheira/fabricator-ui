@@ -15,9 +15,10 @@ function names(node: ProjectTreeNode | undefined) {
 function find(node: ProjectTreeNode, path: string) {
   return path
     .split("/")
-    .reduce<
-      ProjectTreeNode | undefined
-    >((parent, name) => parent?.children?.find((child) => child.name === name), node)
+    .reduce<ProjectTreeNode | undefined>(
+      (parent, name) => parent?.children?.find((child) => child.name === name),
+      node
+    )
 }
 
 function allIds(node: ProjectTreeNode): string[] {

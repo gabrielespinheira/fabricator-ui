@@ -26,7 +26,7 @@ function rulesFor(css: string, className: string) {
   const escaped = className.replace(/[[\]().%:]/g, (char) => `\\${char}`)
   const opener = `.${escaped} {`
   const rules: string[] = []
-  for (let start = css.indexOf(opener); start !== -1; ) {
+  for (let start = css.indexOf(opener); start !== -1;) {
     let depth = 0
     let end = start + opener.length - 1
     for (; end < css.length; end += 1) {

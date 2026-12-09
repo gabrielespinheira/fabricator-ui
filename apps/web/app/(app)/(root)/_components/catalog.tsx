@@ -563,9 +563,7 @@ const SOURCES: CatalogSource[] = [
     height: "md",
     // The numbered excerpt: short enough for a card, with every colour.
     load: () =>
-      import(
-        "@/examples/__styles__/base-fabricator/syntax-highlight-line-numbers"
-      ),
+      import("@/examples/__styles__/base-fabricator/syntax-highlight-line-numbers"),
   },
   {
     slug: "blueprint",

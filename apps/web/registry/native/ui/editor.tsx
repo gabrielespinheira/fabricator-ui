@@ -402,12 +402,10 @@ function toViewContent(document: EditorDocument): EditorNativeContent {
   const content = getNativeEditorContent(document, getContentVersion(document))
   return {
     ...content,
-    paragraphs: content.paragraphs.map(
-      (paragraph): EditorNativeParagraph => ({
-        ...paragraph,
-        kind: isParagraphKind(paragraph.kind) ? paragraph.kind : "paragraph",
-      })
-    ),
+    paragraphs: content.paragraphs.map((paragraph): EditorNativeParagraph => ({
+      ...paragraph,
+      kind: isParagraphKind(paragraph.kind) ? paragraph.kind : "paragraph",
+    })),
   }
 }
 

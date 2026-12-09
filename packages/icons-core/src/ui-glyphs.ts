@@ -60,17 +60,15 @@ function drawDotGrid(
 ): IconElement[] {
   // Keep the core large enough to cover the inner stroke in raster exports.
   return rows.flatMap((y) =>
-    columns.map(
-      (x): IconElement => [
-        "circle",
-        {
-          cx: String(x),
-          cy: String(y),
-          r: String(radius),
-          fill: "currentColor",
-        },
-      ]
-    )
+    columns.map((x): IconElement => [
+      "circle",
+      {
+        cx: String(x),
+        cy: String(y),
+        r: String(radius),
+        fill: "currentColor",
+      },
+    ])
   )
 }
 

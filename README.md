@@ -145,7 +145,7 @@ This monorepo holds the component registry, the CLI, Fabricator Icons, the websi
 
 ## Development
 
-Requires [Bun](https://bun.sh) 1.4 or later and Node.js 20.18.1 or later.
+Requires [Bun](https://bun.sh) 1.4 or later and Node.js 22.12 or later.
 
 ```bash
 git clone https://github.com/gabrielespinheira/fabricator-ui.git

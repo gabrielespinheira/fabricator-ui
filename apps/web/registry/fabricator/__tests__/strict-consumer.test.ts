@@ -1,15 +1,9 @@
 import { readdirSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import {
-  createProgram,
-  flattenDiagnosticMessageText,
-  getPreEmitDiagnostics,
-  parseJsonConfigFileContent,
-  readConfigFile,
-  sys,
-} from "typescript"
 import { expect, it } from "vitest"
+
+import { typecheckAsConsumer } from "./consumer-typecheck"
 
 const WEB = fileURLToPath(new URL("../../../", import.meta.url))
 
@@ -32,28 +26,19 @@ const SOURCES = ROOTS.flatMap((root) =>
 )
 
 it("typechecks installed sources with strict consumer index access", () => {
-  const { config } = readConfigFile(path.join(WEB, "tsconfig.json"), (file) =>
-    sys.readFile(file)
-  )
-  const { options } = parseJsonConfigFileContent(config, sys, WEB)
-  const roots = SOURCES.map((source) => path.join(WEB, source))
-  const program = createProgram(roots, {
-    ...options,
-    noUncheckedIndexedAccess: true,
-    // The monorepo's base.json emits declarations, so every export's type must
-    // be nameable from outside.
-    declaration: true,
-    // As the CLI configures packages/ui: no next-env.d.ts declares *.css there.
-    noUncheckedSideEffectImports: false,
-    noEmit: true,
-    incremental: false,
-  })
-  const problems = getPreEmitDiagnostics(program).flatMap((diagnostic) => {
-    const file = diagnostic.file
-    if (!file || !roots.includes(file.fileName)) return []
-    const { line } = file.getLineAndCharacterOfPosition(diagnostic.start ?? 0)
-    const message = flattenDiagnosticMessageText(diagnostic.messageText, " ")
-    return [`${path.relative(WEB, file.fileName)}:${line + 1} ${message}`]
+  const problems = typecheckAsConsumer({
+    extends: path.join(WEB, "tsconfig.json"),
+    files: SOURCES.map((source) => path.join(WEB, source)),
+    compilerOptions: {
+      noUncheckedIndexedAccess: true,
+      // The monorepo's base.json emits declarations, so every export's type must
+      // be nameable from outside.
+      declaration: true,
+      // As the CLI configures packages/ui: no next-env.d.ts declares *.css there.
+      noUncheckedSideEffectImports: false,
+      noEmit: true,
+      incremental: false,
+    },
   })
   expect(problems).toEqual([])
 }, 120_000)

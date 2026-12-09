@@ -46,7 +46,7 @@ jobs:
           bun run html:check
           bun run html:build
           bun run html:smoke
-      # The web typecheck peaks near 5.5 GB and ESLint near 1.6 GB; all tasks at
+      # The web typecheck peaks near 5.5 GB; all tasks at
       # once starved the 16 GB hosted runner until it lost contact.
       - name: Lint, typecheck, format
         run: bun run check -- --concurrency=2

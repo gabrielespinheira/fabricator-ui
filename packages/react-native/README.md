@@ -1,6 +1,6 @@
 # Fabricator UI for React Native
 
-In an Expo SDK 58 app, use `fabricator-ui init --distribution package` to install the package and its native peers, set up Uniwind and wire the router layout. For manual setup, load `@fabricator-ui/react-native/styles.css` in the app's Uniwind CSS entry, import that entry from the app root, and mount `FabricatorRoot` from `@fabricator-ui/react-native/fabricator-root` around the navigator.
+In an Expo SDK 58 or later app, use `fabricator-ui init --distribution package` to install the package and its native peers, set up Uniwind and wire the router layout. For manual setup, load `@fabricator-ui/react-native/styles.css` in the app's Uniwind CSS entry, import that entry from the app root, and mount `FabricatorRoot` from `@fabricator-ui/react-native/fabricator-root` around the navigator.
 
 ```tsx
 import { Button } from "@fabricator-ui/react-native/button"

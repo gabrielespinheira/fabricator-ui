@@ -12,7 +12,6 @@ import {
 import { getRawStyleClass } from "@/lib/site-style"
 import { absoluteUrl } from "@/lib/utils"
 import { getStyle, legacyStyles, type Style } from "@/registry/_legacy-styles"
-
 import "@/app/legacy-themes.css"
 import "@/app/style-registry.css"
 

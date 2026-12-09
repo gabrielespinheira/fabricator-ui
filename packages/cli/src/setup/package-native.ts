@@ -156,7 +156,8 @@ export async function configureNativePackage(
     {
       ...project,
       dependencies: {
-        ...manifest.peerDependencies,
+        // The tested versions: the peers are open ranges, and an app pins exact versions.
+        ...manifest.devDependencies,
         [REACT_NATIVE_PACKAGE]: cliPackage.version,
         ...project.dependencies,
       },

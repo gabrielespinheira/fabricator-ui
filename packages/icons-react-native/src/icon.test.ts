@@ -29,9 +29,8 @@ vi.mock("react-native-svg", () => ({
   Stop: "stop",
 }))
 
-const { HouseIcon, House, IconProvider, Icon, VaultIcon } = await import(
-  "./index"
-)
+const { HouseIcon, House, IconProvider, Icon, VaultIcon } =
+  await import("./index")
 const { GithubIcon, GoogleIcon, PinterestIcon } = await import("./brands")
 const { ArrowRightIcon: FilledArrowRightIcon } = await import("./fill")
 const { iconData: houseData } = await import("./generated/icons/house")

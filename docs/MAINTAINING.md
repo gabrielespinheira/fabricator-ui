@@ -13,9 +13,11 @@ Upstream syncs, pinned tools, releases and deploys. Most of this is the maintain
 ## Toolchain
 
 - `bunfig.toml` sets `linker = "hoisted"`. Isolated installs make one copy of a package per peer set (`fumadocs-core` with Zod 3 and Zod 4), which breaks type identity and caused a Fumadocs stack overflow.
-- Root `overrides` pin `prettier` 3.6.2 (the registry build formats generated source; another version breaks parity), `eslint-plugin-react-hooks` 7.0.1 and `mdast-util-to-markdown` 2.1.2 to upstream's versions. Bump them only with upstream, then rerun `test:parity`.
+- Vite+ lints and formats the repo from the root `vite.config.ts`: Oxlint with type-aware rules, Oxfmt in the old Prettier style (import order, Tailwind class order), and `vp staged` in the pre-commit hook. `bun install` runs `vp config`, which points `core.hooksPath` at `.vite-hooks/_`; `vp hooks disable` turns hooks off in one clone.
+- Prettier stays for the registry build alone. Root `overrides` pin `prettier` 3.6.2 (the build formats generated source with `apps/web/package.json`'s Prettier config; another version breaks parity) and `mdast-util-to-markdown` 2.1.2 to upstream's versions. Bump them only with upstream, then rerun `test:parity`. Oxfmt ignores everything that build writes.
 - `turbo.json` sets `"agentGuidance": false` so `AGENTS.md` stays the only agent guidance.
-- The web typecheck allows up to 8 GB of Node heap to check the generated registry and examples. The setting applies only to that command.
+- TypeScript 7 runs every typecheck, and `next build` calls its `tsc`. TypeScript 7.0 has no JavaScript API, so code that reads syntax trees imports `@typescript/typescript6` instead of `typescript`. Move it back to `typescript` once 7.1 ships the new API. Consumer typecheck tests (`registry/fabricator/__tests__/consumer-typecheck.ts`) run the installed `tsc`, so they check what a project on TypeScript 7 sees.
+- ts-morph stays on shadcn's major (`shadcn` 4.23 needs ts-morph 26); both move with an upstream sync.
 - Fabricator owns the UI icon catalog. The Lucide import and its compatibility fixtures stay at the recorded version. `icons:compare` reports differences against another tag. `icons:animated` refreshes the animation references and `icons:files` refreshes the Charmed files at a pinned ref. See [Icon contributions](../packages/icons-core/CONTRIBUTING.md).
 
 ## Releases

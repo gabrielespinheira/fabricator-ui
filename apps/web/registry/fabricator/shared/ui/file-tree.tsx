@@ -336,7 +336,7 @@ function FileTree({
       onBlurCapture={(event) => {
         hasFocus.current = Boolean(
           event.relatedTarget &&
-            event.currentTarget.contains(event.relatedTarget)
+          event.currentTarget.contains(event.relatedTarget)
         )
         onBlurCapture?.(event)
       }}

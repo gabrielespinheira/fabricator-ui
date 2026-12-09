@@ -2438,9 +2438,10 @@ function ChatInputCommands({
           options:
             remote?.status === "error"
               ? [{ type: "retry" }]
-              : remoteCommands.map(
-                  (command): CommandOption => ({ type: "command", command })
-                ),
+              : remoteCommands.map((command): CommandOption => ({
+                  type: "command",
+                  command,
+                })),
         }
   const listed =
     remoteSection && !opened.label

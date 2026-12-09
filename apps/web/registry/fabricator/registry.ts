@@ -108,7 +108,7 @@ export const fabricatorItems = [
     title: "Fluid Hover",
     description:
       "One highlight that glides to the item nearest the pointer, and a selection background that slides between selected items. Both stretch toward their target on springs.",
-    dependencies: ["@radix-ui/react-compose-refs@1.1.6"],
+    dependencies: ["@radix-ui/react-compose-refs@^1.1.6"],
     registryDependencies: ["spring-model"],
     files: [{ path: "lib/fluid-hover.tsx", type: "registry:lib" }],
   },
@@ -196,7 +196,7 @@ export const fabricatorItems = [
       "The message box of a chat: a pill that stacks once the draft wraps, or a large card, attachments with drop and paste, voice chat with a glow and a level-following mic, a context meter, and one send slot that starts voice, sends, queues and stops.",
     // voice-glow (MIT, no runtime dependencies, React 18+) draws the voice
     // chat glow; pinned like Relay, which uses the same version.
-    dependencies: ["voice-glow@0.5.0"],
+    dependencies: ["voice-glow@^0.5.0"],
     registryDependencies: ["button", "spinner", "density", "keyboard"],
     files: [
       { path: "ui/chat-input.tsx", type: "registry:ui" },
@@ -896,8 +896,8 @@ export const fabricatorItems = [
     // @internationalized/date is for the React Aria date filter's
     // RangeCalendar, as with Date Picker.
     dependencies: [
-      "@tanstack/react-table@9.3.1",
-      "@tanstack/react-virtual@3.14.32",
+      "@tanstack/react-table@^9.3.1",
+      "@tanstack/react-virtual@^3.14.32",
       "@internationalized/date",
     ],
     registryDependencies: [
@@ -1028,7 +1028,7 @@ export const fabricatorItems = [
     title: "Kanban",
     description:
       "A board of columns and cards: drag and drop, keyboard moves, swimlanes, typed properties, filters, grouping, selection, quick create, limits and cursor pagination.",
-    dependencies: ["@tanstack/react-virtual@3.14.32"],
+    dependencies: ["@tanstack/react-virtual@^3.14.32"],
     registryDependencies: [
       "palette-model",
       "record-properties-model",
@@ -1067,12 +1067,12 @@ export const fabricatorItems = [
     // is for the React Aria date and time fields in the event form, and
     // @tanstack/react-virtual draws the agenda's days in view.
     dependencies: [
-      "@fullcalendar/react@7.1.5",
-      "temporal-polyfill@1.0.9",
-      "@date-fns/tz@1.5.0",
+      "@fullcalendar/react@^7.1.5",
+      "temporal-polyfill@^1.0.9",
+      "@date-fns/tz@^1.5.0",
       "date-fns",
       "@internationalized/date",
-      "@tanstack/react-virtual@3.14.32",
+      "@tanstack/react-virtual@^3.14.32",
     ],
     registryDependencies: [
       "palette-model",
@@ -1129,7 +1129,7 @@ export const fabricatorItems = [
     // React Flow 13 draws the web canvas. Its structural stylesheet goes in
     // Tailwind's base layer, under the utilities, so the style map's classes
     // and the --xy-* variables it sets win without a layer order to set up.
-    dependencies: ["@xyflow/react@13.0.3"],
+    dependencies: ["@xyflow/react@^13.0.3"],
     registryDependencies: [
       "palette-model",
       "properties",
@@ -1181,7 +1181,7 @@ export const fabricatorItems = [
     title: "Canvas Layout",
     description:
       "Automatic layered layout for the Canvas on dagre: flows, trees and org charts arranged down or across, through the Canvas's layout port.",
-    dependencies: ["@dagrejs/dagre@3.1.4"],
+    dependencies: ["@dagrejs/dagre@^3.1.4"],
     registryDependencies: ["canvas"],
     files: [{ path: "lib/canvas-layout-dagre.ts", type: "registry:lib" }],
     categories: ["diagram"],
@@ -1195,8 +1195,8 @@ export const fabricatorItems = [
       "What every chart is drawn with: series colours from the chart palette, number formatting, value scales, the tooltip, the legend, axes, the keyboard inspector and the hidden data table. The same model lays charts out on React Native.",
     // d3-scale (ISC, no DOM) rounds value domains to clean ticks; tree-shaken
     // to the linear scale. Pinned: the model relies on its tick rules.
-    dependencies: ["d3-scale@4.0.3"],
-    devDependencies: ["@types/d3-scale@4.0.9"],
+    dependencies: ["d3-scale@^4.0.3"],
+    devDependencies: ["@types/d3-scale@^4.0.9"],
     files: [
       { path: "ui/chart-kit.tsx", type: "registry:ui" },
       { path: "lib/chart-model.ts", type: "registry:lib" },
@@ -1212,8 +1212,8 @@ export const fabricatorItems = [
     description:
       "Change over time as filled areas: one or several series, stacked or stretched to 100%, smooth, straight or stepped, with a gliding crosshair and tooltip, a legend that hides and spotlights series, a draw-in and morphing data.",
     // d3-shape (ISC, no DOM) draws the curves and areas.
-    dependencies: ["d3-shape@3.2.1"],
-    devDependencies: ["@types/d3-shape@3.2.0"],
+    dependencies: ["d3-shape@^3.2.1"],
+    devDependencies: ["@types/d3-shape@^3.2.0"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/area-chart.tsx", type: "registry:ui" },
@@ -1236,8 +1236,8 @@ export const fabricatorItems = [
     title: "Line Chart",
     description:
       "Change over time as lines for comparing series, with dashed series for targets and forecasts, a gliding crosshair and tooltip, a legend that hides and spotlights series, a draw-in and morphing data.",
-    dependencies: ["d3-shape@3.2.1"],
-    devDependencies: ["@types/d3-shape@3.2.0"],
+    dependencies: ["d3-shape@^3.2.1"],
+    devDependencies: ["@types/d3-shape@^3.2.0"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/line-chart.tsx", type: "registry:ui" },
@@ -1283,8 +1283,8 @@ export const fabricatorItems = [
     description:
       "Parts of one whole: slices clockwise from 12 o'clock as one unbroken disc, the smallest past seven folded into Other, shares printed inside on request, a slice that lifts under the pointer with a tooltip, a legend, a sweep-in and slices that turn with the data.",
     // d3-shape (ISC, no DOM) lays out the pie and draws its arcs.
-    dependencies: ["d3-shape@3.2.1"],
-    devDependencies: ["@types/d3-shape@3.2.0"],
+    dependencies: ["d3-shape@^3.2.1"],
+    devDependencies: ["@types/d3-shape@^3.2.0"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/pie-chart.tsx", type: "registry:ui" },
@@ -1307,8 +1307,8 @@ export const fabricatorItems = [
     title: "Donut Chart",
     description:
       "Parts of one whole as a ring with the total in the centre, which swaps to the slice under the pointer, and a value list with share bars beside or under it, a sweep-in and slices that turn with the data.",
-    dependencies: ["d3-shape@3.2.1"],
-    devDependencies: ["@types/d3-shape@3.2.0"],
+    dependencies: ["d3-shape@^3.2.1"],
+    devDependencies: ["@types/d3-shape@^3.2.0"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/donut-chart.tsx", type: "registry:ui" },
@@ -1376,8 +1376,8 @@ export const fabricatorItems = [
     description:
       "Rank over time, who overtook whom: a line per series through its rank at every index, ranks as given or scores ranked per index, rings holding each rank, names at the line ends, a tooltip with each move, a legend with the latest standing, a sweep-in and points that move to their new places.",
     // d3-shape (ISC, no DOM) draws the bump curves.
-    dependencies: ["d3-shape@3.2.1"],
-    devDependencies: ["@types/d3-shape@3.2.0"],
+    dependencies: ["d3-shape@^3.2.1"],
+    devDependencies: ["@types/d3-shape@^3.2.0"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/bump-chart.tsx", type: "registry:ui" },
@@ -1400,8 +1400,8 @@ export const fabricatorItems = [
     description:
       "Hierarchical parts of a whole: a cell per leaf sized by its value, washed in its top-level group's colour with its name and value inside when they fit, a deeper wash and tooltip under the pointer, a legend that hides and spotlights groups, cells that scale in and re-lay smoothly with the data.",
     // d3-hierarchy (ISC, no DOM) lays out the squarified treemap.
-    dependencies: ["d3-hierarchy@3.1.3"],
-    devDependencies: ["@types/d3-hierarchy@3.1.7"],
+    dependencies: ["d3-hierarchy@^3.1.3"],
+    devDependencies: ["@types/d3-hierarchy@^3.1.7"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/treemap.tsx", type: "registry:ui" },
@@ -1467,7 +1467,7 @@ export const fabricatorItems = [
       "A value per day over months, as a grid of weeks by weekdays in five levels of one hue: month and weekday labels, the range and a Less to More key, square cells sized to the width that scroll past their minimum, a lifted cell and tooltip that glide from day to day, a diagonal draw-in and levels that ease with the data.",
     // date-fns does the calendar maths and @date-fns/tz keeps it in UTC, so
     // a server and a browser put a value on the same day.
-    dependencies: ["date-fns", "@date-fns/tz@1.5.0"],
+    dependencies: ["date-fns", "@date-fns/tz@^1.5.0"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/heat-calendar.tsx", type: "registry:ui" },
@@ -1490,7 +1490,7 @@ export const fabricatorItems = [
     description:
       "Uptime as one tall pill per day or period, coloured by status with the status roles: the first and last day and the uptime share under it, a legend naming every status shown, a lifted pill and tooltip with the day's note, pills that rise in a wave and crossfade when a status changes.",
     // date-fns and @date-fns/tz read dates as UTC days, as Heat Calendar does.
-    dependencies: ["date-fns", "@date-fns/tz@1.5.0"],
+    dependencies: ["date-fns", "@date-fns/tz@^1.5.0"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/status-bar.tsx", type: "registry:ui" },
@@ -1513,8 +1513,8 @@ export const fabricatorItems = [
     description:
       "Progress of a few values against their target as concentric rings, round a full circle or a half gauge: a faint track and a round-capped arc per ring, the first ring's share in the centre, a tooltip, a legend, arcs that sweep in and turn with the data.",
     // d3-shape (ISC, no DOM) draws the round-capped arcs.
-    dependencies: ["d3-shape@3.2.1"],
-    devDependencies: ["@types/d3-shape@3.2.0"],
+    dependencies: ["d3-shape@^3.2.1"],
+    devDependencies: ["@types/d3-shape@^3.2.0"],
     registryDependencies: ["chart-kit"],
     files: [
       { path: "ui/radial-chart.tsx", type: "registry:ui" },
@@ -1654,7 +1654,7 @@ export const fabricatorItems = [
     // plain ESM, synchronous, so it renders on the server and on React
     // Native alike. Core plus the bundled languages is ~37 kB gzipped.
     // Pinned: the model maps its token names.
-    dependencies: ["refractor@5.0.0"],
+    dependencies: ["refractor@^5.0.0"],
     registryDependencies: ["button", "pointer-focus"],
     files: [
       { path: "ui/syntax-highlight.tsx", type: "registry:ui" },
@@ -1939,9 +1939,9 @@ export const fabricatorItems = [
     // Pinned exactly: @dnd-kit/react is pre-1.0 and changes its API between
     // minors. This file is the only one that imports it.
     dependencies: [
-      "@dnd-kit/react@0.5.3",
-      "@dnd-kit/dom@0.5.3",
-      "@dnd-kit/abstract@0.5.3",
+      "@dnd-kit/react@^0.5.3",
+      "@dnd-kit/dom@^0.5.3",
+      "@dnd-kit/abstract@^0.5.3",
     ],
     files: [{ path: "lib/sortable.tsx", type: "registry:lib" }],
   },

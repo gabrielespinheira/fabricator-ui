@@ -167,12 +167,12 @@ export function setupFromInitFlags(flags: SetupFlags): ProjectSetup {
 export function hasSetupFlags(flags: SetupFlags) {
   return Boolean(
     flags.distribution === "package" ||
-      flags.look ||
-      flags.shell ||
-      flags.sounds ||
-      flags.all ||
-      flags.agents ||
-      flags.icons ||
-      flags.spinner
+    flags.look ||
+    flags.shell ||
+    flags.sounds ||
+    flags.all ||
+    flags.agents ||
+    flags.icons ||
+    flags.spinner
   )
 }

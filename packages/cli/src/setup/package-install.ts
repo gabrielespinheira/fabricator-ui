@@ -17,6 +17,7 @@ import { z } from "zod"
 
 import nativePackage from "../../../react-native/package.json" with { type: "json" }
 import cliPackage from "../../package.json" with { type: "json" }
+import { compareVersions } from "../update/packages"
 import { detectFramework } from "../utils/frameworks"
 import {
   findCssEntry,
@@ -271,25 +272,48 @@ export function getPackageStatus(directory: string) {
     reactDom,
     reactNative,
     hasCompatibleReact: isNative
-      ? react === nativePackage.peerDependencies.react &&
-        reactNative === nativePackage.peerDependencies["react-native"]
+      ? hasSupportedNativeReact(react, reactNative)
       : Boolean(
           react?.startsWith("19.") &&
-            reactDom?.startsWith("19.") &&
-            react === reactDom
+          reactDom?.startsWith("19.") &&
+          react === reactDom
         ),
     hasStyles: isNative
       ? Boolean(
           nativeStylesheet &&
-            existsSync(nativeStylesheet) &&
-            readFileSync(nativeStylesheet, "utf8").includes(
-              REACT_NATIVE_PACKAGE_STYLES
-            )
+          existsSync(nativeStylesheet) &&
+          readFileSync(nativeStylesheet, "utf8").includes(
+            REACT_NATIVE_PACKAGE_STYLES
+          )
         )
       : hasPackageImport(entry?.source ?? "") ||
         Boolean(css && hasPackageImport(readFileSync(css, "utf8"))),
     hasRegistry: existsSync(path.join(directory, "components.json")),
   }
+}
+
+/** The lowest React and React Native the native package's peers accept. */
+export const NATIVE_REACT_MINIMUM = {
+  react: nativePackage.peerDependencies.react.replace(/^>=/, ""),
+  reactNative: nativePackage.peerDependencies["react-native"].replace(
+    /^>=/,
+    ""
+  ),
+}
+
+function meetsMinimum(version: string | undefined, minimum: string) {
+  return version !== undefined && compareVersions(version, minimum) >= 0
+}
+
+/** React and React Native at or above the native package's peer minimums. */
+export function hasSupportedNativeReact(
+  react: string | undefined,
+  reactNative: string | undefined
+) {
+  return (
+    meetsMinimum(react, NATIVE_REACT_MINIMUM.react) &&
+    meetsMinimum(reactNative, NATIVE_REACT_MINIMUM.reactNative)
+  )
 }
 
 export const REACT_PACKAGE_VERSION = cliPackage.version

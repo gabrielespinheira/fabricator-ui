@@ -122,15 +122,13 @@ export function useMessenger({ isReading }: { isReading: boolean }) {
       return { kind: "image", src, alt: file.name }
     })
     if (text) bodies.push({ kind: "text", text })
-    const sent = bodies.map(
-      (body): ChatMessage => ({
-        id: crypto.randomUUID(),
-        senderId: ME,
-        sentAt: clock(),
-        status: "sending",
-        body,
-      })
-    )
+    const sent = bodies.map((body): ChatMessage => ({
+      id: crypto.randomUUID(),
+      senderId: ME,
+      sentAt: clock(),
+      status: "sending",
+      body,
+    }))
     if (sent.length === 0) return
     for (const message of sent) dispatch({ type: "send", id, message })
     transmit(

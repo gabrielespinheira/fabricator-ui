@@ -128,9 +128,8 @@ function updateSteps(
   parts: AssistantPart[],
   update: (step: AssistantStep) => AssistantStep
 ) {
-  return parts.map(
-    (part): AssistantPart =>
-      part.type === "step" ? { type: "step", step: update(part.step) } : part
+  return parts.map((part): AssistantPart =>
+    part.type === "step" ? { type: "step", step: update(part.step) } : part
   )
 }
 

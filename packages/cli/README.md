@@ -13,7 +13,7 @@ yarn dlx fabricator-ui@latest create my-app
 bunx --bun fabricator-ui@latest create my-app
 ```
 
-Requires Node.js 20.18.1 or later (or Bun). Projects need React 19 and Tailwind CSS v4.
+Requires Node.js 22.12 or later (or Bun). Projects need React 19 and Tailwind CSS v4.
 
 ## Commands
 

@@ -1,7 +1,7 @@
 import { cp, mkdir, rename, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { REACT_PACKAGE_COMPONENTS } from "@fabricator-ui/setup"
-import ts from "typescript"
+import ts from "@typescript/typescript6"
 
 import manifest from "../../../packages/react/package.json" with { type: "json" }
 import { readPackageRegistryFiles } from "./package-registry-files"

@@ -33,7 +33,7 @@ export const contentItems: Registry["items"] = [
       "class-variance-authority",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/motion"],
     files: [
@@ -85,7 +85,7 @@ export const contentItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-reanimated",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/field-model", "@fabricator/motion"],
     files: [
@@ -105,7 +105,7 @@ export const contentItems: Registry["items"] = [
       "cn",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/feedback",
@@ -124,7 +124,7 @@ export const contentItems: Registry["items"] = [
       "@fabricator-ui/icons-react-native",
       "class-variance-authority",
       "cn",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/motion", "@fabricator/text"],
     files: [{ path: "ui/alert.tsx", type: "registry:ui" }],
@@ -151,7 +151,7 @@ export const contentItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-reanimated",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/button",
@@ -174,7 +174,7 @@ export const contentItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-reanimated",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/motion",
@@ -196,7 +196,7 @@ export const contentItems: Registry["items"] = [
       "@fabricator-ui/icons-react-native",
       "class-variance-authority",
       "cn",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/motion",
@@ -253,7 +253,7 @@ export const contentItems: Registry["items"] = [
       "@fabricator-ui/icons-react-native",
       "class-variance-authority",
       "cn",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/text"],
     files: [{ path: "ui/empty.tsx", type: "registry:ui" }],
@@ -270,7 +270,7 @@ export const contentItems: Registry["items"] = [
       "cn",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/feedback",
@@ -298,7 +298,7 @@ export const contentItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "react-native-svg",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/feedback", "@fabricator/text"],
     files: [
@@ -348,7 +348,7 @@ export const contentItems: Registry["items"] = [
       "class-variance-authority",
       "cn",
       "expo-clipboard",
-      "refractor@5.0.0",
+      "refractor@^5.0.0",
     ],
     registryDependencies: ["@fabricator/button", "@fabricator/text"],
     files: [
@@ -432,7 +432,7 @@ export const contentItems: Registry["items"] = [
       "react-native-keyboard-controller",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/button",
@@ -464,7 +464,7 @@ export const contentItems: Registry["items"] = [
       "cn",
       "react-native-gesture-handler",
       "react-native-reanimated",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/feedback",
@@ -501,7 +501,7 @@ export const contentItems: Registry["items"] = [
       "cn",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/motion", "@fabricator/text"],
     files: [
@@ -516,7 +516,7 @@ export const contentItems: Registry["items"] = [
     title: "Segmented Meter",
     description:
       "Parts of one total in a single bar, each in a chart series colour, with a legend. A changed part springs to its new size and the parts after it slide over.",
-    dependencies: ["cn", "react-native-reanimated", "uniwind@1.14.1"],
+    dependencies: ["cn", "react-native-reanimated", "uniwind@^1.14.1"],
     registryDependencies: ["@fabricator/motion", "@fabricator/text"],
     files: [
       { path: "ui/segmented-meter.tsx", type: "registry:ui" },
@@ -534,7 +534,7 @@ export const contentItems: Registry["items"] = [
       "@fabricator-ui/icons-react-native",
       "@rn-primitives/hooks",
       "cn",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/collapsible",
@@ -670,7 +670,7 @@ export const contentItems: Registry["items"] = [
       "@fabricator-ui/icons-react-native",
       "class-variance-authority",
       "cn",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/button",
@@ -793,7 +793,7 @@ export const contentItems: Registry["items"] = [
       "cn",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/motion",
@@ -813,7 +813,7 @@ export const contentItems: Registry["items"] = [
       "@rn-primitives/hooks",
       "cn",
       "react-native-reanimated",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/motion", "@fabricator/text"],
     files: [
@@ -835,7 +835,7 @@ export const contentItems: Registry["items"] = [
       "cn",
       "react-native-reanimated",
       "react-native-svg",
-      "uniwind@1.14.1",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: ["@fabricator/motion", "@fabricator/text"],
     files: [

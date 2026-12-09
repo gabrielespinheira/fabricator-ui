@@ -13,6 +13,7 @@
     "packages/*"
   ],
   "scripts": {
+    "prepare": "vp config --no-agent",
     "dev": "turbo run dev --filter=web",
     "demo": "bun run --cwd demos",
     "build": "turbo run build --filter=\"!./demos/*\"",
@@ -46,18 +47,16 @@
     "icons:files": "bun ./packages/icons-core/scripts/sync-files.ts"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
-    "@ianvs/prettier-plugin-sort-imports": "4.7.1",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@types/node": "^22.20.7",
     "prettier": "3.6.2",
-    "prettier-plugin-tailwindcss": "0.7.2",
-    "turbo": "2.11.13",
-    "typescript": "^6.0.3"
+    "turbo": "2.11.14",
+    "typescript": "^7.0.2",
+    "vite-plus": "1.9.0"
   },
   "overrides": {
     "prettier": "3.6.2",
-    "mdast-util-to-markdown": "2.1.2",
-    "eslint-plugin-react-hooks": "7.0.1"
+    "mdast-util-to-markdown": "2.1.2"
   }
 }

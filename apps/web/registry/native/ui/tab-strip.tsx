@@ -422,10 +422,10 @@ function hasMenuEntries(strip: TabStripContextValue, isTab: boolean) {
   if (isTab) {
     return Boolean(
       strip.onPin ||
-        strip.onRename ||
-        strip.onReorder ||
-        strip.onClose ||
-        strip.onReopen
+      strip.onRename ||
+      strip.onReorder ||
+      strip.onClose ||
+      strip.onReopen
     )
   }
   return Boolean(strip.onNew || strip.onReopen)

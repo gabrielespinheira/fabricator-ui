@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "bun ./scripts/dev.ts",
     "typecheck": "tsc --noEmit",
-    "format:check": "prettier --check \"**/*.{ts,mjs,cjs,json}\" \"../scripts/*.ts\" \"../*.{ts,json,md}\" --cache"
+    "format:check": "vp fmt --check \"**/*.{ts,mjs,cjs,json}\""
   },
   "devDependencies": {
     "electron": "45.6.1"

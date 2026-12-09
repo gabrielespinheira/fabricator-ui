@@ -12,9 +12,10 @@ import type {
   VariantCatalogEntry,
 } from "./generated/runtime/types.js"
 
-export const fillCatalog = outlineCatalog.map(
-  (entry): VariantCatalogEntry => ({ ...entry, set: "fill" })
-)
+export const fillCatalog = outlineCatalog.map((entry): VariantCatalogEntry => ({
+  ...entry,
+  set: "fill",
+}))
 export const duotoneCatalog = outlineCatalog.map(
   (entry): VariantCatalogEntry => ({ ...entry, set: "duotone" })
 )
