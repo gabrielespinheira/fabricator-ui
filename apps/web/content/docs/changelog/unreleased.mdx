@@ -33,6 +33,7 @@ updated:
   - collapsible
   - density
   - app-shell
+  - tab-strip
 newIcons:
   - ui:alarm-clock-snooze
   - ui:atm
@@ -340,6 +341,10 @@ Changes merged since the last release.
 
 **App Shell cards drop the dark hairline.** In dark mode the main card and the side panels had a faint inset line round their edge. A header with its own fill hid it, so the line showed beside the content and stopped at the header. The cards now rest on a soft drop shadow alone and read apart from the frame by their surface, so every row of a card meets the frame the same way. Light mode is unchanged.
 
+**App Shell glass takes the surface colour.** In a desktop window with a glass sidebar (`isTranslucent`, Electron `vibrancy` or Tauri `windowEffects`), the frame and the sidebar showed the plain grey macOS material whatever surface tint you picked. The glass now carries a see-through tint of the surface: a Plum or Ocean surface colours it, light and dark mode each tint it their own way, and the material and the desktop behind still show through. The shell paints it as one layer, so the sidebar, the status bar and the gaps around the cards match, and nothing darkens or seams as the sidebar collapses. Set `--app-shell-glass` to change the tint.
+
+**Tab Strip's tabs read cleaner.** The close cross and the new tab plus drop from 16px to 12px, about the height of a title's capitals, so they no longer outweigh the tabs. The active tab's raised pill stays raised under the pointer: the hover highlight used to paint over it and turn it into a grey hover state, so a lone tab looked unselected. In dark mode the pill is a step over the card, as in Tabs. The list now leaves room round its tabs, so the pill's ring and shadow are no longer cut off at the first and last tab and along the bottom.
+
 **Kanban columns line up with their cards.** A column's status mark and its options button now sit on the cards' edges, so the button's hover no longer reaches past them. An empty column shows its New card row where the first card would go, always visible, in place of "No cards yet". A column you can't add to, or one emptied by a search or filter, keeps its message.
 
 **Sidebar actions draw a smaller icon.** The icon in a row action (`SidebarMenuAction`) and a group header action (`SidebarGroupAction`) drops from 16px to the 14px step, the size of a trailing chevron, so a plus or a menu button reads as secondary to the row's 18px leading icon. App Nav's actions follow. On React Native too.
@@ -375,6 +380,8 @@ Changes merged since the last release.
 **The 2px density step.** `--density-2` is now part of the density scale. Data Table, Event Calendar, File Upload, Multi Select and Number Field already named it for their tightest gaps and insets, which came out as zero; they now get their 2px.
 
 **Time Wheel always comes to rest on a row.** On React Native, a column could stop between two rows and stay there: when a touch caught a turning wheel and let go without dragging, or a hard flick ran out of rows. Each column now turns on the UI thread with the website's model, so every drag, flick, tap and catch ends on a whole row, and a row brightens as it crosses the band's edge, as it does on the website. On the website, a touch cut short while it held a turning wheel now settles it on a row too. [Time Wheel](/docs/components/native/time-wheel).
+
+**Updated dependencies.** Components install the latest releases of the packages they pin. Data Table, Kanban and Event Calendar take TanStack Virtual 3.14.32, Event Calendar takes temporal-polyfill 1.0.9, and Fluid Hover takes `@radix-ui/react-compose-refs` 1.1.6. On React Native, every component takes Uniwind 1.14.1, and Kanban and Event Calendar take Legend List 3.9.3. The site now runs Radix UI 1.8.3, React Aria Components 1.23.0 and React Resizable Panels 4.27.1, the versions an unpinned install gets today. Recharts stays at 3.8.0 with upstream, and React Native's native modules stay on the versions Expo SDK 58 sets.
 
 **Smaller fixes.** The Editor's code block copy is announced, handles a refused clipboard and clears its timer. Skeletons are hidden from assistive tech, and the docs show the loading region pattern around them.
 
@@ -419,5 +426,7 @@ Changes merged since the last release.
 **`update` brings everything to the latest version.** The new `update` command checks each Fabricator UI package in a project against npm, including Fabricator Icons, and shows the installed and latest version side by side. It updates the outdated ones with the project's package manager, keeping exact pins exact and ranges as ranges, then reinstalls the copy-in components and the agent skill. Run from a monorepo's root, it covers every app and shared package at once. `--dry-run` only reports, and naming components updates just those. Package installs, which `upgrade` used to skip, now update too. `upgrade` keeps working as an alias.
 
 **The agent skill records layout shift.** The fabricator skill's review loop gains a step that loads every page on a slow connection with the cache off, at phone and desktop widths, then clicks through the main flows, recording video. A script installed before the page records each jump: content pushed down when fonts, images or data arrive, a button that moved just before it was pressed, a number that changes width as it updates. The skill traces each jump to its cause, fixes it there (a sized box, image dimensions, tabular figures, a skeleton the size of its content, data read with the first render), records the same steps again, and reports each fix with its before and after video.
+
+**The agent skill draws your own icons.** When Fabricator Icons has nothing for a meaning only your product has, or you ask for an icon of your own, the fabricator skill searches the set first, then draws the icon to the set's rules: a 24-unit grid, the 1.75 stroke, soft corners and the same state-mark slots. It starts from the shapes of the set icons it will sit beside, records the rules in an `ICONS.md` at your project's root, and works with the draw-icons skill when you have it installed. A script in the skill builds the drawings into `PalletIcon`-style components with `createIcon`, for the web and React Native, in Outline and, where you need them, Fill and Duotone, and writes a preview of each new icon beside its neighbours at every size, in light and dark. Your icons take the same props, sizes and density strokes as the set's.
 
 **Nothing moves in the design guide.** `DESIGN.md` adds the principle that nothing moves by itself, and a section on keeping the page still under the pointer: controls never appear or move once the page has drawn, a press changes only what it opens, changing values keep their width, and hover changes only colour. Fonts fit their fallback's metrics, the frame is decided before it draws, and scrollers keep their scrollbar's room. The review checklist checks it on a slow connection with the cache disabled.

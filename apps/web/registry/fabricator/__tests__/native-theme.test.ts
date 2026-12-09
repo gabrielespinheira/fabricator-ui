@@ -274,9 +274,21 @@ describe("the App Shell's tokens", () => {
     }
   })
 
-  it("leave a translucent window's frame to the native material", () => {
+  it("paint a translucent window's glass once, tinted with the surface", () => {
+    // Everything that paints the frame turns see-through; the root alone
+    // paints the glass, so the sidebar and the status bar never double it.
     expect(styleMap).toContain(
       "data-translucent:not-data-[size=phone]:[--app-shell-frame:transparent]"
+    )
+    expect(styleMap).toContain(
+      "data-translucent:not-data-[size=phone]:bg-(--app-shell-glass)"
+    )
+    // See-through, with the chroma raised so the tint survives the blend.
+    expect(styleMap).toContain(
+      "[--app-shell-glass:oklch(from_var(--app-shell-frame-fill)_l_calc(c*2.2)_h/0.45)]"
+    )
+    expect(styleMap).toContain(
+      "dark:[--app-shell-glass:oklch(from_var(--surface-1)_l_calc(c*2.2)_h/0.45)]"
     )
     // A theme variant writing the frame ties with the rule above on
     // specificity, wins on order, and paints over the glass.
