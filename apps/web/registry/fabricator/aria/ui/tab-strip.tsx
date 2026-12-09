@@ -501,7 +501,10 @@ function TabStripList({
           selection={fluid.selection}
           className="cn-tab-strip-selection"
         />
-        <FluidHoverHighlight hover={fluid.hover} />
+        <FluidHoverHighlight
+          hover={fluid.hover}
+          className="cn-tab-strip-highlight"
+        />
         {items}
       </div>
       <PopoverContext.Provider

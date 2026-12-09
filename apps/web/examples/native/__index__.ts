@@ -329,6 +329,7 @@ export const NATIVE_RELEASES: Record<string, "new" | "updated"> = {
   "sonner": "updated",
   "stepper": "new",
   "syntax-highlight": "updated",
+  "tab-strip": "updated",
   "table": "updated",
   "tabs": "updated",
   "test-results": "new",
