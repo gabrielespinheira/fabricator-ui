@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/html",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Fabricator UI components as HTML elements, for wireframes and prototypes in a static page.",
   "license": "MIT",
   "type": "module",
