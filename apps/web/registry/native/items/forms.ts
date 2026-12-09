@@ -24,7 +24,12 @@ export const formItems: Registry["items"] = [
     name: "time-wheel",
     type: "registry:ui",
     title: "Time Wheel",
-    dependencies: ["cn", "react-native-reanimated", "uniwind@^1.14.1"],
+    dependencies: [
+      "cn",
+      "react-native-gesture-handler",
+      "react-native-reanimated",
+      "uniwind@^1.14.1",
+    ],
     registryDependencies: ["@fabricator/text", "@fabricator/motion"],
     files: [
       { path: "ui/time-wheel.tsx", type: "registry:ui" },
