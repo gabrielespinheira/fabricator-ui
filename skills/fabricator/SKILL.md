@@ -1,6 +1,6 @@
 ---
 name: fabricator
-description: Design and build product interfaces with Fabricator UI. Use for any feature page, dashboard, list, detail, settings, setup or create flow, form, chat or sign-in screen; for choosing or composing its components, blocks and icons on web, phone, desktop and React Native; for wireframes and clickable prototypes in plain HTML; for reviewing, refining or improving how a screen looks; for layout shift (content that jumps); for a project DESIGN.md; for installing, theming or updating items; and whenever components.json lists @fabricator or the app imports @fabricator-ui.
+description: Design and build product interfaces with Fabricator UI. Use for any feature page, dashboard, list, detail, settings, setup or create flow, form, chat or sign-in screen; for choosing or composing its components, blocks and icons on web, phone, desktop and React Native; for drawing a product's own icons when the set lacks one; for wireframes and clickable prototypes in plain HTML; for reviewing, refining or improving how a screen looks; for layout shift (content that jumps); for a project DESIGN.md; for installing, theming or updating items; and whenever components.json lists @fabricator or the app imports @fabricator-ui.
 ---
 
 # Fabricator UI
@@ -51,7 +51,7 @@ Done when the layout reads as plain blocks of text and gaps, with no box drawn a
 
 ### 4. Choose components
 
-Map each region and each ask to a component from [components.md](components.md), installed ones first. The library covers nearly everything a product needs, so hand-built markup usually means a component was missed. Read the docs page or installed source of each one you use; verify exports and props instead of inventing them.
+Map each region and each ask to a component from [components.md](components.md), installed ones first, and each action and object to its icon; a meaning the icon set lacks gets one drawn with [custom-icons.md](custom-icons.md). The library covers nearly everything a product needs, so hand-built markup usually means a component was missed. Read the docs page or installed source of each one you use; verify exports and props instead of inventing them.
 
 Done when every region has a component name, and every text field left is one only the person can fill.
 
@@ -100,19 +100,20 @@ These hold on every screen. Each replaces a habit that makes generated UI look g
 
 Design references (the first six carry most of the quality):
 
-| Doing                                                                                      | Read                                                         |
-| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| Any screen: which page, regions, layout, or a SaaS feature blueprint                       | [patterns.md](patterns.md)                                   |
-| The app's frame: sidebar, navigation, header, panels, tabs, status bar, layouts and routes | [app-shell.md](app-shell.md)                                 |
-| Anything that collects values: forms, setup, create, filters                               | [asking.md](asking.md)                                       |
-| Picking a component for a need                                                             | [components.md](components.md)                               |
-| Errors, warnings, empty, loading, limits, permissions, undo                                | [states.md](states.md)                                       |
-| Phone, tablet, desktop window, React Native, several platforms                             | [platforms.md](platforms.md)                                 |
-| Surfaces, colour, type, space, density, shape, motion                                      | [foundations.md](foundations.md)                             |
-| Any visual change, when it is built; reviewing or improving a screen                       | [refine.md](refine.md); the judge reads [judge.md](judge.md) |
-| Content that jumps on load or after a press; finding and fixing layout shift               | [shift.md](shift.md), with [shift.js](shift.js)              |
-| Writing or improving a project's DESIGN.md                                                 | [design-md.md](design-md.md)                                 |
-| A wireframe, mockup or clickable prototype in HTML                                         | [wireframes.md](wireframes.md)                               |
+| Doing                                                                                      | Read                                                            |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| Any screen: which page, regions, layout, or a SaaS feature blueprint                       | [patterns.md](patterns.md)                                      |
+| The app's frame: sidebar, navigation, header, panels, tabs, status bar, layouts and routes | [app-shell.md](app-shell.md)                                    |
+| Anything that collects values: forms, setup, create, filters                               | [asking.md](asking.md)                                          |
+| Picking a component for a need                                                             | [components.md](components.md)                                  |
+| Errors, warnings, empty, loading, limits, permissions, undo                                | [states.md](states.md)                                          |
+| Phone, tablet, desktop window, React Native, several platforms                             | [platforms.md](platforms.md)                                    |
+| Surfaces, colour, type, space, density, shape, motion                                      | [foundations.md](foundations.md)                                |
+| Any visual change, when it is built; reviewing or improving a screen                       | [refine.md](refine.md); the judge reads [judge.md](judge.md)    |
+| Content that jumps on load or after a press; finding and fixing layout shift               | [shift.md](shift.md), with [shift.js](shift.js)                 |
+| Writing or improving a project's DESIGN.md                                                 | [design-md.md](design-md.md)                                    |
+| A wireframe, mockup or clickable prototype in HTML                                         | [wireframes.md](wireframes.md)                                  |
+| An icon the set lacks, or one only this product needs                                      | [custom-icons.md](custom-icons.md), with [icons.mjs](icons.mjs) |
 
 Recipes are working code, checked in a running app at phone and desktop widths in both themes. Change the content; keep the layout classes.
 

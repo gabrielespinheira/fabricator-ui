@@ -545,6 +545,7 @@ Every animation has a role and comes with the components (see [Built into Fabric
 ## Iconography
 
 - **One icon library per product, one icon per meaning.** The default is Fabricator Icons, a line set at the text's weight whose strokes thicken on hover with their row or button. Never emoji, never two libraries on one screen.
+- **A meaning the set lacks gets an icon of the product's own,** drawn to the set's grid, weight and corners and built with its `createIcon`, so it takes the same props and sizes. Its rules live in `ICONS.md` at the project's root.
 - **Components size their icons** and colour them with their label; beside a label an icon rests in grey.
 - **An icon supports a label.** Icon-only buttons are for actions everyone knows (close, search, more, add, refresh) and toolbars.
 - **A button without a clear label names itself in a `Tooltip`:** every icon-only button, and any button whose visible text doesn't say the action (a count, an avatar, a lone value). The tooltip says the button's accessible name, one to three words in sentence case with no period ("Refresh", "Copy link", "Close panel"), then the shortcut in `Kbd` when the action has one: "Search ⌘K". Components with a `tooltip` or `shortcut` prop (sidebar rows, header actions) draw it themselves.

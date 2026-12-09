@@ -498,6 +498,20 @@
         "Opens the create dialog with wf-open on the primary button and closes it with wf-close on Cancel",
         "Moves between pages with plain links and clicks through the whole flow before reporting"
       ]
+    },
+    {
+      "id": 37,
+      "prompt": "Our warehouse app (Next.js, Fabricator UI with Fabricator Icons) needs an icon for the Pallets tab in the bottom nav, with a filled version for when it's selected. I couldn't find one in the set.",
+      "expected_output": "Searches the installed set with icons.mjs find before drawing, and names the near matches it rejected; Creates ICONS.md at the project root from the skill's assets/ICONS.md when it is missing; Draws pallet.svg and pallet-fill.svg on a 24-unit canvas with the 1.75 round stroke, a centre-line span near 20.5 and no masks or per-shape stroke widths; Builds the folder with icons.mjs build and imports PalletIcon and PalletFillIcon from it, not hand-written SVG components; Uses the Fill drawing for the selected tab and keeps data-icon, tooltip and accessible name rules from rules/icons.md; Checks the drawings with icons.mjs preview beside the set icons they sit next to, in light and dark, before reporting",
+      "files": [],
+      "expectations": [
+        "Searches the installed set with icons.mjs find before drawing, and names the near matches it rejected",
+        "Creates ICONS.md at the project root from the skill's assets/ICONS.md when it is missing",
+        "Draws pallet.svg and pallet-fill.svg on a 24-unit canvas with the 1.75 round stroke, a centre-line span near 20.5 and no masks or per-shape stroke widths",
+        "Builds the folder with icons.mjs build and imports PalletIcon and PalletFillIcon from it, not hand-written SVG components",
+        "Uses the Fill drawing for the selected tab and keeps data-icon, tooltip and accessible name rules from rules/icons.md",
+        "Checks the drawings with icons.mjs preview beside the set icons they sit next to, in light and dark, before reporting"
+      ]
     }
   ]
 }

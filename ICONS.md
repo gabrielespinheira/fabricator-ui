@@ -11,3 +11,5 @@ Compare soft corners with `message-square` and `mail`, document folds with `file
 The AI drawings use the same grid and line weight. Connected nodes meet at their rims so the centres stay open. In a family, call and result arrows share a socket, and inference and training marks share a chip. Effort levels share the same three bar silhouettes. Solid bars show the selected effort in every weight, including Fill.
 
 The user, wrench and shield bots share a closed head with a centred antenna and short side tabs. Their badges sit clear of the lower-right corner, and Duotone tints the head.
+
+The fabricator skill carries these rules to projects that draw their own icons, in `skills/fabricator/assets/ICONS.md`. Change both together.
