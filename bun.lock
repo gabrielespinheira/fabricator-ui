@@ -33,6 +33,7 @@
         "@dnd-kit/sortable": "^10.0.0",
         "@dnd-kit/utilities": "^3.2.2",
         "@fabricator-ui/icons": "workspace:*",
+        "@fabricator-ui/icons-react-native": "workspace:*",
         "@fabricator-ui/icons-static": "workspace:*",
         "@fabricator-ui/setup": "workspace:*",
         "@faker-js/faker": "^10.6.0",
