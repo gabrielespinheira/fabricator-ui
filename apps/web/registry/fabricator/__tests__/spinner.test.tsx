@@ -8,7 +8,9 @@ import {
   getSpinnerDuration,
   getSpinnerFrame,
   getSpinnerMotion,
+  getSpinnerPatterns,
   getSpinnerVariables,
+  resolveSpinnerVariant,
   SPINNER_VALUES,
   SPINNERS,
 } from "@/registry/fabricator/shared/lib/spinner-model"
@@ -261,4 +263,27 @@ it("uses animation longhands so browser CSS normalization preserves hydration st
   )
   expect(markup).toContain("animation-duration:1100ms")
   expect(markup).not.toMatch(/(?:[;"])animation:/)
+})
+
+describe("the pattern a spinner draws", () => {
+  it("reads the look's stored index, and falls back to orbit", () => {
+    expect(resolveSpinnerVariant("3")).toBe("wave")
+    expect(resolveSpinnerVariant(" 6 ")).toBe("ring")
+    for (const value of ["", "  ", "-1", "22", "1.5", "wave", "NaN"]) {
+      expect(resolveSpinnerVariant(value)).toBe("orbit")
+    }
+    for (const variant of SPINNER_VALUES) {
+      expect(
+        resolveSpinnerVariant(getSpinnerVariables(variant)["--spinner-variant"])
+      ).toBe(variant)
+    }
+  })
+
+  it("draws one pattern once the look is known, and every pattern before", () => {
+    expect(getSpinnerPatterns("flip", null)).toEqual(["flip"])
+    expect(getSpinnerPatterns("flip", "wave")).toEqual(["flip"])
+    expect(getSpinnerPatterns(undefined, "wave")).toEqual(["wave"])
+    // The server can't read the look: CSS picks among all of them there.
+    expect(getSpinnerPatterns(undefined, null)).toEqual(SPINNER_VALUES)
+  })
 })
