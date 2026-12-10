@@ -59,6 +59,12 @@ function ToggleGroup({
     axis: orientation === "vertical" ? "y" : "x",
   })
   const mergedRef = useMergedRef(fluid.attach, ref)
+  // One value while the props hold: the highlight re-renders the group on
+  // every item the pointer crosses, and a new value would render every item.
+  const context = React.useMemo(
+    () => ({ variant, size, spacing, orientation }),
+    [variant, size, spacing, orientation]
+  )
 
   return (
     <ToggleGroupPrimitive
@@ -89,9 +95,7 @@ function ToggleGroup({
         hover={fluid.hover}
         className="cn-toggle-group-highlight"
       />
-      <ToggleGroupContext.Provider
-        value={{ variant, size, spacing, orientation }}
-      >
+      <ToggleGroupContext.Provider value={context}>
         {children}
       </ToggleGroupContext.Provider>
     </ToggleGroupPrimitive>

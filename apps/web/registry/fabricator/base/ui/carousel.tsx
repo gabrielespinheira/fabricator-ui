@@ -55,6 +55,23 @@ type CarouselContextProps = {
 
 const CarouselContext = React.createContext<CarouselContextProps | null>(null)
 
+// What the track and its slides read. It is its own context so a snap, which
+// changes the buttons' state, renders none of the slides.
+const CarouselLayoutContext = React.createContext<Pick<
+  CarouselContextProps,
+  "carouselRef" | "orientation"
+> | null>(null)
+
+function useCarouselLayout() {
+  const context = React.useContext(CarouselLayoutContext)
+
+  if (!context) {
+    throw new Error("useCarousel must be used within a <Carousel />")
+  }
+
+  return context
+}
+
 function useCarousel() {
   const context = React.useContext(CarouselContext)
 
@@ -206,38 +223,56 @@ function Carousel({
     }
   }, [api])
 
+  const context = React.useMemo(
+    () => ({
+      carouselRef,
+      api,
+      opts,
+      orientation: resolvedOrientation,
+      scrollPrev,
+      scrollNext,
+      canScrollPrev,
+      canScrollNext,
+    }),
+    [
+      carouselRef,
+      api,
+      opts,
+      resolvedOrientation,
+      scrollPrev,
+      scrollNext,
+      canScrollPrev,
+      canScrollNext,
+    ]
+  )
+  const layout = React.useMemo(
+    () => ({ carouselRef, orientation: resolvedOrientation }),
+    [carouselRef, resolvedOrientation]
+  )
+
   return (
-    <CarouselContext.Provider
-      value={{
-        carouselRef,
-        api: api,
-        opts,
-        orientation: resolvedOrientation,
-        scrollPrev,
-        scrollNext,
-        canScrollPrev,
-        canScrollNext,
-      }}
-    >
-      <div
-        className={cn("relative", className)}
-        role="region"
-        aria-roledescription="carousel"
-        data-slot="carousel"
-        {...props}
-        onKeyDown={handleKeyDown}
-      >
-        {children}
-        <div role="status" className="sr-only">
-          {status}
+    <CarouselContext.Provider value={context}>
+      <CarouselLayoutContext.Provider value={layout}>
+        <div
+          className={cn("relative", className)}
+          role="region"
+          aria-roledescription="carousel"
+          data-slot="carousel"
+          {...props}
+          onKeyDown={handleKeyDown}
+        >
+          {children}
+          <div role="status" className="sr-only">
+            {status}
+          </div>
         </div>
-      </div>
+      </CarouselLayoutContext.Provider>
     </CarouselContext.Provider>
   )
 }
 
 function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
-  const { carouselRef, orientation } = useCarousel()
+  const { carouselRef, orientation } = useCarouselLayout()
 
   return (
     <div
@@ -258,7 +293,7 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
-  const { orientation } = useCarousel()
+  const { orientation } = useCarouselLayout()
 
   return (
     <div

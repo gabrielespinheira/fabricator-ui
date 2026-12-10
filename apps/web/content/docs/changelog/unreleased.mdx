@@ -1,0 +1,25 @@
+---
+title: Unreleased
+description: Faster spinners, hover highlights and carousels, with nothing changed on screen.
+updated:
+  - spinner
+  - toggle-group
+  - carousel
+  - toolbar
+---
+
+The first changes from a performance pass over every component. Nothing looks or moves differently: each change was compared against the previous version pixel for pixel.
+
+## Components
+
+**Spinner mounts one pattern.** A spinner without a `variant` used to mount all 22 patterns and hide 21 of them, about 480 elements each. It now mounts the pattern your look picks and nothing else: 200 loading rows go from 96,402 elements to 2,002, and mount in about a fifteenth of the script time. It still follows a look set on a region of the page, and a look that changes while it is on screen. On the server it renders as before, so the first paint is the same.
+
+**Hover highlights stay out of the way.** The highlight that glides between the items of a menu, a tab list, a toggle group and every other list that has one kept its position in the list's own state, so the list rendered again each time the pointer crossed an item, and in a Toggle Group so did every item. The position now lives outside the list. Sweeping the pointer across a Toggle Group of 12 rendered its items 132 times; on Base UI and Radix it now renders none, and on React Aria only the item under the pointer.
+
+**Carousel slides sit still.** Paging a [Carousel](/docs/components/base/carousel) rendered every slide again on each snap. Slides now read only the track and the orientation, so a snap renders none of them.
+
+**Toolbar and Toggle Group** hand their items one context value for as long as the props hold.
+
+## Fabricator Icons
+
+**Icon defaults on React Native.** `IconProvider` built a new set of defaults every time it rendered, which rendered every icon below it again. It keeps one until a default changes, and icons under it read the resolved colour and scheme directly.

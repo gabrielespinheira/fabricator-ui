@@ -72,8 +72,9 @@ function Toolbar({
   orientation = "horizontal",
   ...props
 }: ToolbarPrimitive.Root.Props & VariantProps<typeof toolbarVariants>) {
+  const context = React.useMemo(() => ({ orientation }), [orientation])
   return (
-    <ToolbarContext.Provider value={{ orientation }}>
+    <ToolbarContext.Provider value={context}>
       <ToolbarPrimitive.Root
         data-slot="toolbar"
         data-variant={variant}
