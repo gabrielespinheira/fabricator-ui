@@ -1,0 +1,221 @@
+// The component performance bench: bundles real registry source for a fixture,
+// runs it in headless Chrome and reports what each scenario cost. Counts
+// (commits, renders inside <Counted>, style recalcs, layouts, nodes) are the
+// gates: they are the same on
+// a loaded machine. Milliseconds are printed to compare against HEAD in the
+// same session, never against a stored number.
+//
+// A baseline bundle loads every registry file as it is at HEAD, so one session
+// gives a before and an after.
+import { execFileSync } from "node:child_process"
+import { existsSync } from "node:fs"
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+import puppeteer from "puppeteer-core"
+
+const root = fileURLToPath(new URL("../../../../../../", import.meta.url))
+const web = path.join(root, "apps/web")
+const registry = path.join(web, "registry")
+
+const BASE_FOLDERS = {
+  base: ["fabricator/base", "fabricator/shared", "bases/base"],
+  radix: ["fabricator/radix", "fabricator/shared", "bases/radix"],
+  aria: ["fabricator/aria", "fabricator/shared", "bases/aria"],
+}
+
+const ICON_STUB =
+  'import * as React from "react"; export function IconPlaceholder(props) { return <svg data-icon-placeholder="" className={props.className} /> }'
+
+function readAtHead(file) {
+  try {
+    return execFileSync("git", ["show", `HEAD:${path.relative(root, file)}`], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      maxBuffer: 64 * 1024 * 1024,
+    })
+  } catch {
+    // New since HEAD: the baseline has no older version to load.
+    return null
+  }
+}
+
+function resolveIn(folders, suffix) {
+  for (const folder of folders) {
+    for (const extension of [".tsx", ".ts"]) {
+      const candidate = path.join(registry, folder, suffix + extension)
+      if (existsSync(candidate)) return candidate
+    }
+  }
+  return undefined
+}
+
+/** Bundles a fixture against one base's source, as it is now or at HEAD. */
+export async function bundleFixture(
+  fixture,
+  { base = "base", baseline = false } = {}
+) {
+  const folders = BASE_FOLDERS[base]
+  if (!folders) throw new Error(`Unknown base "${base}"`)
+  const result = await Bun.build({
+    entrypoints: [fixture],
+    target: "browser",
+    format: "iife",
+    minify: true,
+    define: { "process.env.NODE_ENV": '"production"' },
+    plugins: [
+      {
+        name: "registry",
+        setup(build) {
+          build.onResolve(
+            { filter: /^@\/registry\/bases\/[\w_]+\// },
+            ({ path: specifier }) => {
+              const file = resolveIn(
+                folders,
+                specifier.replace(/^@\/registry\/bases\/[\w_]+\//, "")
+              )
+              return file ? { path: file } : undefined
+            }
+          )
+          build.onResolve(
+            { filter: /^@\/registry\// },
+            ({ path: specifier }) => {
+              const file = resolveIn(
+                [""],
+                specifier.replace(/^@\/registry\//, "")
+              )
+              return file ? { path: file } : undefined
+            }
+          )
+          build.onResolve({ filter: /icon-placeholder$/ }, () => ({
+            path: "icons",
+            namespace: "stub",
+          }))
+          build.onLoad({ filter: /.*/, namespace: "stub" }, () => ({
+            contents: ICON_STUB,
+            loader: "tsx",
+          }))
+          // The profiling build reports commits to <Profiler> in production.
+          build.onResolve({ filter: /^react-dom\/client$/ }, () => ({
+            path: Bun.resolveSync("react-dom/profiling", web),
+          }))
+          if (baseline)
+            build.onLoad(
+              {
+                filter:
+                  /\/apps\/web\/registry\/(?!fabricator\/__tests__\/).*\.tsx?$/,
+              },
+              ({ path: file }) => {
+                const contents = readAtHead(file)
+                if (contents === null) return undefined
+                return {
+                  contents,
+                  loader: file.endsWith(".tsx") ? "tsx" : "ts",
+                }
+              }
+            )
+        },
+      },
+    ],
+  })
+  if (!result.success) throw new Error(result.logs.join("\n"))
+  return result.outputs[0].text()
+}
+
+function findBrowser() {
+  const executablePath = [
+    process.env.CHROME_PATH,
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+  ].find((candidate) => candidate && existsSync(candidate))
+  if (!executablePath)
+    throw new Error("Set CHROME_PATH to an installed Chromium browser.")
+  return executablePath
+}
+
+/** A headless browser for the bench. The caller closes it. */
+export function launchBrowser() {
+  return puppeteer.launch({ executablePath: findBrowser(), headless: true })
+}
+
+const COUNTERS = {
+  RecalcStyleCount: "styleRecalcs",
+  LayoutCount: "layouts",
+  ScriptDuration: "scriptMs",
+  RecalcStyleDuration: "styleMs",
+  LayoutDuration: "layoutMs",
+}
+
+async function readCounters(client, page) {
+  const { metrics } = await client.send("Performance.getMetrics")
+  const values = Object.fromEntries(
+    metrics.map(({ name, value }) => [name, value])
+  )
+  const inPage = await page.evaluate(() => ({
+    commits: window.__perf.commits,
+    renders: window.__perf.renders,
+    nodes: document.getElementsByTagName("*").length,
+  }))
+  return { ...values, ...inPage }
+}
+
+const round = (value) => Math.round(value * 100) / 100
+
+/**
+ * Opens a fixture page and returns `measure(name, action)`: it runs the action,
+ * waits two frames for its effects and paint, and records what changed.
+ */
+export async function openFixture(
+  browser,
+  script,
+  { css = "", throttle = 1, base = "base" } = {}
+) {
+  const page = await browser.newPage()
+  const errors = []
+  page.on("pageerror", (error) => errors.push(String(error.stack ?? error)))
+  await page.setViewport({ width: 1280, height: 1000 })
+  await page.setContent(
+    `<!doctype html><html><head><style>${css}</style></head><body><div id="root"></div></body></html>`
+  )
+  const client = await page.createCDPSession()
+  await client.send("Performance.enable")
+  if (throttle > 1)
+    await client.send("Emulation.setCPUThrottlingRate", { rate: throttle })
+  await page.evaluate((base) => {
+    window.__perf = { base, commits: 0, renders: 0 }
+  }, base)
+  await page.addScriptTag({ content: script })
+  const settle = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve))
+        )
+    )
+  await settle()
+  const results = {}
+  async function measure(name, action) {
+    await settle()
+    const before = await readCounters(client, page)
+    await action(page)
+    await settle()
+    const after = await readCounters(client, page)
+    results[name] = {
+      commits: after.commits - before.commits,
+      renders: after.renders - before.renders,
+      nodes: after.nodes,
+      nodesAdded: after.nodes - before.nodes,
+      ...Object.fromEntries(
+        Object.entries(COUNTERS).map(([metric, label]) => [
+          label,
+          label.endsWith("Ms")
+            ? round((after[metric] - before[metric]) * 1000)
+            : after[metric] - before[metric],
+        ])
+      ),
+    }
+    return results[name]
+  }
+  return { page, measure, results, errors, settle }
+}

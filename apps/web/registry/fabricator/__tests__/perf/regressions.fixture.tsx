@@ -1,14 +1,14 @@
 import * as React from "react"
 import { createRoot } from "react-dom/client"
 
-import { AppShell, useAppShell } from "../base/ui/app-shell"
-import { Calendar } from "../base/ui/calendar"
 import {
   getDomPointFromFlat,
   getFlatOffsetFromDom,
-} from "../shared/lib/editor-dom"
-import { createBlock } from "../shared/lib/editor-model"
-import { FileTree } from "../shared/ui/file-tree"
+} from "@/registry/bases/__base__/lib/editor-dom"
+import { createBlock } from "@/registry/bases/__base__/lib/editor-model"
+import { AppShell, useAppShell } from "@/registry/bases/__base__/ui/app-shell"
+import { Calendar } from "@/registry/bases/__base__/ui/calendar"
+import { FileTree } from "@/registry/bases/__base__/ui/file-tree"
 
 const nodes = Array.from({ length: 1000 }, (_, index) => ({
   id: String(index),

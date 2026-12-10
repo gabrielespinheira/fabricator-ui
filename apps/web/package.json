@@ -28,6 +28,7 @@
     "blocks:capture": "bun ./scripts/capture-blocks.mts",
     "registry:capture": "bun --conditions=react-server ./scripts/capture-registry.mts",
     "test": "vitest run",
+    "perf": "bun ./registry/fabricator/__tests__/perf/run.mjs",
     "postinstall": "fumadocs-mdx",
     "blocks:check": "bun ./scripts/check-blocks.mts",
     "pages:capture": "bun ./scripts/capture-pages.mts"
