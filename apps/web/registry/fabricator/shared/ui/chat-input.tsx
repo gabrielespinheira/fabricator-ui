@@ -96,28 +96,30 @@ function measureLineWidth(field: HTMLElement, text: string) {
   return lineMeasurer.measureText(text).width
 }
 
-/** The width a field's text can take: inside its padding and any scrollbar. */
-function measureTextRoom(field: HTMLElement) {
-  const style = getComputedStyle(field)
-  return (
-    field.clientWidth -
-    Number.parseFloat(style.paddingLeft) -
-    Number.parseFloat(style.paddingRight)
-  )
-}
-
-/** The field's height with one line of text. */
-function measureOneLineHeight(field: HTMLElement) {
+/**
+ * The width a field's text can take (inside its padding and any scrollbar) and
+ * its height with one line of text, from one read of its computed style.
+ */
+function measureField(field: HTMLElement) {
   const style = getComputedStyle(field)
   const lineHeight =
     Number.parseFloat(style.lineHeight) ||
     Number.parseFloat(style.fontSize) * 1.5
-  return (
-    lineHeight +
-    Number.parseFloat(style.paddingTop) +
-    Number.parseFloat(style.paddingBottom)
-  )
+  return {
+    textRoom:
+      field.clientWidth -
+      Number.parseFloat(style.paddingLeft) -
+      Number.parseFloat(style.paddingRight),
+    oneLineHeight:
+      lineHeight +
+      Number.parseFloat(style.paddingTop) +
+      Number.parseFloat(style.paddingBottom),
+  }
 }
+
+// A caret has no range, so it can never be a chip's: every caret shares this
+// one selection, and moving it re-renders nothing.
+const CARET_SELECTION = { start: 0, end: 0 }
 
 /**
  * A getter for the live level of a microphone stream, analysed on the page's
@@ -443,7 +445,15 @@ function ChatInput({
     null
   )
   const [card, setCard] = React.useState<HTMLFormElement | null>(null)
-  const [caret, setCaret] = React.useState(0)
+  const [caret, setCaretState] = React.useState(0)
+  // The field reports its caret from several places (change, select, focus,
+  // a draft set from outside): one already known schedules no render.
+  const knownCaret = React.useRef(0)
+  const setCaret = React.useCallback((next: number) => {
+    if (knownCaret.current === next) return
+    knownCaret.current = next
+    setCaretState(next)
+  }, [])
   const [isFocused, setFocused] = React.useState(false)
   const [pendingCaret, setPendingCaret] = React.useState<number | null>(null)
   const [combobox, setCombobox] = React.useState<ChatInputCombobox | null>(null)
@@ -500,7 +510,7 @@ function ChatInput({
       setCaret(nextCaret)
       setPendingCaret(nextCaret)
     },
-    [setValue]
+    [setValue, setCaret]
   )
   const clearPendingCaret = React.useCallback(() => setPendingCaret(null), [])
   const setRefs = React.useCallback(
@@ -1061,7 +1071,7 @@ function ChatInputTextarea({
   )
   const hasChips =
     chipParts !== null && chipParts.some((part) => part.type === "mention")
-  const [selection, setSelection] = React.useState({ start: 0, end: 0 })
+  const [selection, setSelection] = React.useState(CARET_SELECTION)
   const previousCaret = React.useRef(0)
 
   const setRefs = React.useCallback(
@@ -1109,14 +1119,25 @@ function ChatInputTextarea({
     const field = fieldRef.current
     if (!field) return
     field.style.height = "auto"
-    field.style.height = `${field.scrollHeight}px`
+    const contentHeight = field.scrollHeight
+    // Beside the controls, the field's room and one-line height are read
+    // while the layout that measured the draft is still clean: after the
+    // height is written they would cost a second layout on every keystroke.
+    const inline =
+      layout === "default" && !isStacked && value ? measureField(field) : null
+    field.style.height = `${contentHeight}px`
     if (layout !== "default") return
-    if (!isStacked) inlineWidth.current = measureTextRoom(field)
+    if (inline) inlineWidth.current = inline.textRoom
+    // Each side of the flip reads one measure: beside the controls, whether
+    // the draft wraps; stacked, whether it would fit on one line again.
     const next = nextChatInputStacked({
       stacked: isStacked,
       value,
-      wraps: field.scrollHeight > measureOneLineHeight(field) + 1,
-      lineWidth: measureLineWidth(field, value),
+      wraps: inline !== null && contentHeight > inline.oneLineHeight + 1,
+      lineWidth:
+        isStacked && value && !value.includes("\n")
+          ? measureLineWidth(field, value)
+          : 0,
       inlineWidth: inlineWidth.current,
     })
     if (next === isStacked) return
@@ -1251,7 +1272,11 @@ function ChatInputTextarea({
             }
           }
           previousCaret.current = start
-          setSelection({ start, end: field.selectionEnd })
+          setSelection(
+            start === field.selectionEnd
+              ? CARET_SELECTION
+              : { start, end: field.selectionEnd }
+          )
           setCaret(start)
         }}
         onFocus={(event) => {

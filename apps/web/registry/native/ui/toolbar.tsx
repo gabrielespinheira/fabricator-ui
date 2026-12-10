@@ -115,12 +115,15 @@ const ToolbarContext = React.createContext<{
   variant: ToolbarVariant
 }>({ orientation: "horizontal", variant: "default" })
 
-const ToolbarToggleGroupContext = React.createContext<{
+type ToolbarToggleGroupState = {
   value: string[]
   toggle: (item: string, pressed: boolean) => void
   isSingle: boolean
   isDisabled: boolean
-} | null>(null)
+}
+
+const ToolbarToggleGroupContext =
+  React.createContext<ToolbarToggleGroupState | null>(null)
 
 function getTone(
   variant: ToolbarVariant,
@@ -145,9 +148,13 @@ function Toolbar({
   }) {
   const resolvedVariant = variant ?? "default"
   const control = useControlSize(size === "default" ? undefined : size)
+  const context = React.useMemo(
+    () => ({ orientation, variant: resolvedVariant }),
+    [orientation, resolvedVariant]
+  )
   return (
     <DensityScope density={control.density}>
-      <ToolbarContext value={{ orientation, variant: resolvedVariant }}>
+      <ToolbarContext value={context}>
         <View
           data-slot="toolbar"
           data-variant={resolvedVariant}
@@ -401,6 +408,23 @@ function ToolbarToggleGroup({
     track: "drag",
   })
 
+  const toggleContext = React.useMemo<ToolbarToggleGroupState>(
+    () => ({
+      value: current,
+      isSingle,
+      isDisabled: disabled,
+      toggle: (item, pressed) =>
+        setCurrent(
+          getToolbarToggleValue({
+            value: current,
+            item,
+            pressed,
+            multiple,
+          })
+        ),
+    }),
+    [current, isSingle, disabled, setCurrent, multiple]
+  )
   return (
     <FluidHoverProvider fluid={fluid}>
       <FluidHoverArea fluid={fluid}>
@@ -429,22 +453,7 @@ function ToolbarToggleGroup({
             hover={fluid.hover}
             className="cn-toolbar-toggle-group-highlight"
           />
-          <ToolbarToggleGroupContext
-            value={{
-              value: current,
-              isSingle,
-              isDisabled: disabled,
-              toggle: (item, pressed) =>
-                setCurrent(
-                  getToolbarToggleValue({
-                    value: current,
-                    item,
-                    pressed,
-                    multiple,
-                  })
-                ),
-            }}
-          >
+          <ToolbarToggleGroupContext value={toggleContext}>
             {children}
           </ToolbarToggleGroupContext>
         </View>

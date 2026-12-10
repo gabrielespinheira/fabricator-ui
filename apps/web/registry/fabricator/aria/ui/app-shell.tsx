@@ -53,6 +53,12 @@ import {
   type ShortcutPlatform,
 } from "@/registry/bases/aria/lib/app-shell-model"
 import {
+  createTrackedStore,
+  useTracked,
+  useTrackedSelector,
+  type TrackedStore,
+} from "@/registry/bases/aria/lib/tracked-store"
+import {
   Breadcrumb,
   BreadcrumbEllipsis,
   BreadcrumbItem,
@@ -365,7 +371,15 @@ type AppShellContextValue = {
   updatePanel: (id: string, update: (panel: PanelState) => PanelState) => void
 }
 
-const AppShellContext = React.createContext<AppShellContextValue | null>(null)
+// The shell's value changes on every pixel of a resize (its widths), so it
+// travels as a store: a part renders again when a field it reads changes.
+const AppShellContext =
+  React.createContext<TrackedStore<AppShellContextValue> | null>(null)
+
+/** The shell's value, or null for a part used outside an AppShell. */
+function useOptionalAppShell() {
+  return useTracked(React.useContext(AppShellContext))
+}
 
 type AppShellScrollValue = {
   /** The id the content carries (its own, or the shell's). */
@@ -384,11 +398,19 @@ const AppShellScrollContext = React.createContext<AppShellScrollValue | null>(
 )
 
 function useAppShell() {
-  const context = React.useContext(AppShellContext)
+  const context = useOptionalAppShell()
   if (!context) {
     throw new Error("useAppShell must be used within an AppShell.")
   }
   return context
+}
+
+function useAppShellStore() {
+  const store = React.useContext(AppShellContext)
+  if (!store) {
+    throw new Error("useAppShell must be used within an AppShell.")
+  }
+  return store
 }
 
 function useAppShellScroll() {
@@ -401,7 +423,7 @@ function useAppShellScroll() {
 
 /** Attributes that make an element a window drag region on desktop. */
 function useDragRegionProps() {
-  const shell = React.useContext(AppShellContext)
+  const shell = useOptionalAppShell()
   return {
     "data-drag-region": "",
     // Tauri reads its own attribute, on the element itself only.
@@ -409,16 +431,133 @@ function useDragRegionProps() {
   }
 }
 
+// MARK: Window contents
+
+/**
+ * What the window rules ask about the shell's content. As `:has()` on the
+ * shell these questions cost every app a restyle of the whole page on every
+ * insert, because their rules end below the shell (at the first child of the
+ * main column, at everything portalled outside it). So a shell in a desktop
+ * window reads them from its DOM and says the answers in attributes; a shell
+ * in a browser tab asks nothing.
+ */
+type ShellContents = {
+  hasExpandedSidebar: boolean
+  hasRightPanelOpen: boolean
+  hasPinnedPanelTrigger: boolean
+}
+
+function readShellContents(root: Element): ShellContents {
+  return {
+    hasExpandedSidebar:
+      root.querySelector('[data-slot="sidebar"][data-state="expanded"]') !==
+      null,
+    hasRightPanelOpen:
+      root.querySelector(
+        '[data-slot="app-shell-panel"][data-side="right"][data-state="open"]'
+      ) !== null,
+    hasPinnedPanelTrigger:
+      root.querySelector(
+        '[data-slot="app-shell-panel-trigger-anchor"][data-pinned]'
+      ) !== null,
+  }
+}
+
+function hasElement(nodes: NodeList) {
+  return Array.from(nodes).some((node) => node instanceof Element)
+}
+
+/**
+ * Marks the page for the rule that takes what is portalled outside the shell
+ * (dialogs, menus, toasts) out of its drag regions: the body, and the child
+ * of the body that holds the shell.
+ */
+function markShellWindow(root: Element) {
+  const body = root.ownerDocument.body
+  let top = root
+  while (top.parentElement && top.parentElement !== body) {
+    top = top.parentElement
+  }
+  top.setAttribute("data-app-shell-root", "")
+  body.setAttribute("data-app-shell-window", "")
+  return () => {
+    const hasOtherShell = Array.from(
+      top.querySelectorAll('[data-slot="app-shell"][data-window-controls]')
+    ).some((shell) => shell !== root)
+    if (hasOtherShell) return
+    top.removeAttribute("data-app-shell-root")
+    if (!body.querySelector("[data-app-shell-root]")) {
+      body.removeAttribute("data-app-shell-window")
+    }
+  }
+}
+
+function useShellContents(
+  root: React.RefObject<HTMLDivElement | null>,
+  isWindow: boolean,
+  isSidebarOpenAtFirst: boolean
+) {
+  // Before the DOM can be read (on the server, on the first render): no
+  // panel, and the sidebar as the shell was told to start.
+  const [contents, setContents] = React.useState<ShellContents>({
+    hasExpandedSidebar: isSidebarOpenAtFirst,
+    hasRightPanelOpen: false,
+    hasPinnedPanelTrigger: false,
+  })
+  React.useLayoutEffect(() => {
+    const element = root.current
+    if (!isWindow || !element) return
+    const read = () => {
+      const next = readShellContents(element)
+      setContents((current) =>
+        current.hasExpandedSidebar === next.hasExpandedSidebar &&
+        current.hasRightPanelOpen === next.hasRightPanelOpen &&
+        current.hasPinnedPanelTrigger === next.hasPinnedPanelTrigger
+          ? current
+          : next
+      )
+    }
+    read()
+    // Text arriving (a streamed reply) changes none of the answers.
+    const observer = new MutationObserver((records) => {
+      const isRelevant = records.some(
+        (record) =>
+          record.type === "attributes" ||
+          hasElement(record.addedNodes) ||
+          hasElement(record.removedNodes)
+      )
+      if (isRelevant) read()
+    })
+    observer.observe(element, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ["data-state", "data-side", "data-pinned"],
+    })
+    const unmark = markShellWindow(element)
+    return () => {
+      observer.disconnect()
+      unmark()
+    }
+  }, [root, isWindow])
+  return isWindow ? contents : null
+}
+
 // MARK: Measuring
 
-/** The shell's width and the width the desktop sidebar takes beside it. */
-function useShellWidths(root: React.RefObject<HTMLDivElement | null>) {
-  const [widths, setWidths] = React.useState({ shell: 0, sidebar: 0 })
-
+/**
+ * Reports the shell's width and the width the desktop sidebar takes beside
+ * it, each time one changes. A callback and not state: a resize changes them
+ * on every pixel, and the shell itself has nothing to draw for that.
+ */
+function useShellWidths(
+  root: React.RefObject<HTMLDivElement | null>,
+  onMeasure: (shell: number, sidebar: number) => void
+) {
   React.useLayoutEffect(() => {
     const element = root.current
     if (!element) return
     let gap: Element | null = null
+    let last = { shell: 0, sidebar: 0 }
     const measure = () => {
       const nextGap = element.querySelector('[data-slot="sidebar-gap"]')
       if (nextGap !== gap) {
@@ -428,11 +567,9 @@ function useShellWidths(root: React.RefObject<HTMLDivElement | null>) {
       }
       const shell = element.getBoundingClientRect().width
       const sidebar = gap?.getBoundingClientRect().width ?? 0
-      setWidths((current) =>
-        current.shell === shell && current.sidebar === sidebar
-          ? current
-          : { shell, sidebar }
-      )
+      if (last.shell === shell && last.sidebar === sidebar) return
+      last = { shell, sidebar }
+      onMeasure(shell, sidebar)
     }
     const observer = new ResizeObserver(measure)
     observer.observe(element)
@@ -459,9 +596,7 @@ function useShellWidths(root: React.RefObject<HTMLDivElement | null>) {
       observer.disconnect()
       mutations.disconnect()
     }
-  }, [root])
-
-  return widths
+  }, [root, onMeasure])
 }
 
 function getWindowStyle(window: AppShellWindow | undefined) {
@@ -571,7 +706,9 @@ function AppShell({
   ...props
 }: AppShellProps) {
   const rootRef = React.useRef<HTMLDivElement>(null)
-  const widths = useShellWidths(rootRef)
+  // The size is state, for the root's attribute: it changes at a breakpoint.
+  // The widths behind it go to the store alone.
+  const [size, setSize] = React.useState<ShellSize | null>(null)
   const platform = useShortcutPlatform()
   const contentId = React.useId()
   const [shortcuts] = React.useState(createShortcutRegistry)
@@ -619,8 +756,6 @@ function AppShell({
     hasRestored.current = true
     setLayout(parseShellLayout(readStoredJson(storage, layoutKey)))
   }, [storage, layoutKey])
-
-  const size = widths.shell > 0 ? getShellSize(widths.shell, breakpoints) : null
 
   // Event handlers read the latest state through refs, so several updates in
   // one event build on each other and storage is written once per change.
@@ -695,11 +830,10 @@ function AppShell({
     [commitLayout]
   )
 
-  const contextValue = React.useMemo<AppShellContextValue>(
+  const unmeasured = React.useMemo<
+    Omit<AppShellContextValue, "size" | "width" | "sidebarWidth">
+  >(
     () => ({
-      size,
-      width: widths.shell,
-      sidebarWidth: size === "phone" ? 0 : widths.sidebar,
       breakpoints,
       minMainWidth,
       window: windowProp ?? null,
@@ -718,9 +852,6 @@ function AppShell({
       updatePanel,
     }),
     [
-      size,
-      widths.shell,
-      widths.sidebar,
       breakpoints,
       minMainWidth,
       windowProp,
@@ -738,6 +869,45 @@ function AppShell({
       registerPanel,
       updatePanel,
     ]
+  )
+
+  // Parts read the store. It takes the shell's state once that has
+  // committed, and the widths straight from the measure.
+  const [store] = React.useState(() =>
+    createTrackedStore<AppShellContextValue>({
+      ...unmeasured,
+      size: null,
+      width: 0,
+      sidebarWidth: 0,
+    })
+  )
+  const published = React.useRef({ unmeasured, shell: 0, sidebar: 0 })
+  const publish = React.useCallback(() => {
+    const { unmeasured, shell, sidebar } = published.current
+    const nextSize =
+      shell > 0 ? getShellSize(shell, unmeasured.breakpoints) : null
+    setSize(nextSize)
+    store.set({
+      ...unmeasured,
+      size: nextSize,
+      width: shell,
+      sidebarWidth: nextSize === "phone" ? 0 : sidebar,
+    })
+  }, [store])
+  React.useLayoutEffect(() => {
+    published.current.unmeasured = unmeasured
+    publish()
+  }, [unmeasured, publish])
+  useShellWidths(
+    rootRef,
+    React.useCallback(
+      (shell: number, sidebar: number) => {
+        published.current.shell = shell
+        published.current.sidebar = sidebar
+        publish()
+      },
+      [publish]
+    )
   )
 
   // One listener for every shortcut the shell's parts register.
@@ -784,9 +954,14 @@ function AppShell({
 
   const shellTitlebar =
     titlebar ?? (hasWindowTitlebar(windowProp) ? <AppShellTitlebar /> : null)
+  const windowContents = useShellContents(
+    rootRef,
+    windowProp != null && windowProp.controls !== "none",
+    open ?? defaultOpen ?? true
+  )
 
   return (
-    <AppShellContext.Provider value={contextValue}>
+    <AppShellContext.Provider value={store}>
       <AppShellScrollProvider>
         <div
           ref={rootRef}
@@ -800,6 +975,15 @@ function AppShell({
           data-fullscreen={windowProp?.isFullscreen ? "" : undefined}
           data-titlebar={shellTitlebar ? "" : undefined}
           data-translucent={windowProp?.isTranslucent ? "" : undefined}
+          data-sidebar-expanded={
+            windowContents?.hasExpandedSidebar ? "" : undefined
+          }
+          data-panel-right-open={
+            windowContents?.hasRightPanelOpen ? "" : undefined
+          }
+          data-panel-trigger-pinned={
+            windowContents?.hasPinnedPanelTrigger ? "" : undefined
+          }
           className={cn(
             "cn-app-shell group/app-shell @container/app-shell relative isolate flex h-svh w-full flex-col overflow-hidden",
             className
@@ -959,7 +1143,7 @@ function useShellShortcut(
   shortcut: ShellShortcut & { enabled?: boolean },
   handler: (event: KeyboardEvent) => void
 ) {
-  const shell = React.useContext(AppShellContext)
+  const shell = useOptionalAppShell()
   const registry = shell?.shortcuts
   const handlerRef = React.useRef(handler)
   React.useLayoutEffect(() => {
@@ -981,7 +1165,7 @@ function useShellShortcut(
 
 /** The label for a shortcut where the app runs ("⇧⌘T", "Ctrl+Shift+T"). */
 function useShortcutLabel(shortcut: Pick<ShellShortcut, "keys" | "webKeys">) {
-  const shell = React.useContext(AppShellContext)
+  const shell = useOptionalAppShell()
   const platform = useShortcutPlatform()
   const keys = resolveKeys(shortcut, shell?.isDesktop ?? false)
   return keys ? formatShortcut(parseShortcut(keys), platform) : null
@@ -1401,7 +1585,7 @@ function AppShellHeaderActions({
   /** The name of the page menu's ellipsis button. */
   menuLabel?: string
 }) {
-  const shell = React.useContext(AppShellContext)
+  const shell = useOptionalAppShell()
   const headerMenu = getHeaderMenu({
     size: shell?.size ?? null,
     actionCount: actions.length,
@@ -1675,6 +1859,16 @@ type AppShellPanelView = {
   shortcut?: string
 }
 
+/** The width beside the main column that a panel can't have: the sidebar's and the other open panels'. */
+function getOccupiedWidth(value: AppShellContextValue, panelId: string) {
+  return (
+    value.sidebarWidth +
+    Object.entries(value.panels)
+      .filter(([otherId, other]) => otherId !== panelId && other.open)
+      .reduce((total, [, other]) => total + other.width, 0)
+  )
+}
+
 type PanelContextValue = {
   id: string
   domId: string
@@ -1684,6 +1878,7 @@ type PanelContextValue = {
   placement: PanelPlacement
   panel: PanelState
   minWidth: number
+  /** The most the panel takes. Its handle stops sooner when the shell is narrow. */
   maxWidth: number
   defaultWidth: number
   setOpen: (open: boolean) => void
@@ -1845,21 +2040,22 @@ function AppShellPanel({
     control.toggle
   )
 
-  // Other open panels take room too.
-  const otherPanels = Object.entries(shell.panels)
-    .filter(([otherId, other]) => otherId !== id && other.open)
-    .reduce((total, [, other]) => total + other.width, 0)
-  const placement =
-    shell.size === null
+  // Where the panel sits and how wide it may grow follow the shell's width,
+  // which changes on every pixel of a resize: each is worked out from the
+  // store, and the panel renders when the answer changes.
+  const store = useAppShellStore()
+  const placement = useTrackedSelector(store, (value) =>
+    value.size === null
       ? "inline"
       : getPanelPlacement({
-          shellWidth: shell.width,
-          occupiedWidth: shell.sidebarWidth + otherPanels,
+          shellWidth: value.width,
+          occupiedWidth: getOccupiedWidth(value, id),
           panelWidth: panel.width,
-          minMainWidth: shell.minMainWidth,
+          minMainWidth: value.minMainWidth,
           mobile,
-          breakpoints: shell.breakpoints,
+          breakpoints: value.breakpoints,
         })
+  )
 
   const { setFloating, setCovering } = shell
   const isFloating = placement !== "inline"
@@ -1881,18 +2077,7 @@ function AppShellPanel({
     placement: placement ?? "drawer",
     panel,
     minWidth,
-    // The handle stops where the panel would stop fitting inline, so a drag
-    // never floats it.
-    maxWidth:
-      shell.size === null
-        ? maxWidth
-        : getInlinePanelMaxWidth({
-            shellWidth: shell.width,
-            occupiedWidth: shell.sidebarWidth + otherPanels,
-            minWidth,
-            maxWidth,
-            minMainWidth: shell.minMainWidth,
-          }),
+    maxWidth,
     defaultWidth,
     setOpen: control.setOpen,
     setWidth: (width) =>
@@ -2029,12 +2214,26 @@ function AppShellPanelResizeHandle() {
     side,
     panel,
     minWidth,
-    maxWidth,
+    maxWidth: panelMaxWidth,
     defaultWidth,
     setOpen,
     setWidth,
     elementRef,
   } = usePanel()
+  // The handle stops where the panel would stop fitting inline, so a drag
+  // never floats it. That follows the shell's width, so the handle reads it
+  // and the panel doesn't render for it.
+  const maxWidth = useTrackedSelector(useAppShellStore(), (value) =>
+    value.size === null
+      ? panelMaxWidth
+      : getInlinePanelMaxWidth({
+          shellWidth: value.width,
+          occupiedWidth: getOccupiedWidth(value, id),
+          minWidth,
+          maxWidth: panelMaxWidth,
+          minMainWidth: value.minMainWidth,
+        })
+  )
   const drag = React.useRef<{ startX: number; startWidth: number } | null>(null)
   const [isDragging, setIsDragging] = React.useState(false)
 

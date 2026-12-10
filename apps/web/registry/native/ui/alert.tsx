@@ -95,10 +95,12 @@ function Alert({
   const media = parts.filter(
     (part) => !actions.includes(part) && !body.includes(part)
   )
+  const context = React.useMemo(
+    () => ({ variant: resolvedVariant, contrast: contrast ?? "low" }),
+    [resolvedVariant, contrast]
+  )
   return (
-    <AlertContext
-      value={{ variant: resolvedVariant, contrast: contrast ?? "low" }}
-    >
+    <AlertContext value={context}>
       <TextStyle className="cn-alert-text">
         <View
           data-slot="alert"

@@ -371,6 +371,15 @@ const FolderFileContext = React.createContext<FolderFilePlace>({
   count: 1,
 })
 
+function FolderFilePlaceProvider({
+  index,
+  count,
+  children,
+}: FolderFilePlace & { children: React.ReactNode }) {
+  const place = React.useMemo(() => ({ index, count }), [index, count])
+  return <FolderFileContext value={place}>{children}</FolderFileContext>
+}
+
 /** The files that peek out, the first on top. Shows up to three. */
 function FolderFiles({
   className,
@@ -389,12 +398,13 @@ function FolderFiles({
       {...props}
     >
       {files.slice(0, count).map((file, index) => (
-        <FolderFileContext
+        <FolderFilePlaceProvider
           key={React.isValidElement(file) && file.key ? file.key : index}
-          value={{ index, count }}
+          index={index}
+          count={count}
         >
           {file}
-        </FolderFileContext>
+        </FolderFilePlaceProvider>
       ))}
     </View>
   )

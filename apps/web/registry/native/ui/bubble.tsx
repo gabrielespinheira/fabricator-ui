@@ -59,8 +59,12 @@ function Bubble({
   VariantProps<typeof bubbleVariants> & {
     align?: "start" | "end"
   }) {
+  const context = React.useMemo(
+    () => ({ variant: variant ?? "default", align }),
+    [variant, align]
+  )
   return (
-    <BubbleContext value={{ variant: variant ?? "default", align }}>
+    <BubbleContext value={context}>
       <View
         data-slot="bubble"
         data-variant={variant}

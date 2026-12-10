@@ -531,10 +531,12 @@ function ContextMenuRadioGroup({
     defaultProp: defaultValue,
     onChange: onValueChange,
   })
+  const context = React.useMemo(
+    () => ({ value: current, onValueChange: setCurrent }),
+    [current, setCurrent]
+  )
   return (
-    <ContextMenuRadioContext
-      value={{ value: current, onValueChange: setCurrent }}
-    >
+    <ContextMenuRadioContext value={context}>
       <ContextMenuPrimitive.RadioGroup
         data-slot="context-menu-radio-group"
         value={current}

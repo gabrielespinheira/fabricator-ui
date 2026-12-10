@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 import {
   createOverlayStore,
   isOwnRegion,
+  isUnderPoint,
   pickNearest,
 } from "@/registry/fabricator/shared/lib/fluid-hover"
 
@@ -155,5 +156,21 @@ describe("createOverlayStore", () => {
     unsubscribe()
     store.set((current) => ({ ...current, rect }))
     expect(listener).not.toHaveBeenCalled()
+  })
+})
+
+describe("isUnderPoint", () => {
+  const list = container(200, 120)
+
+  it("is true inside the item's box", () => {
+    expect(isUnderPoint(list, rows[1], { x: 10, y: 50 })).toBe(true)
+  })
+
+  it("is false in the gap after it", () => {
+    expect(isUnderPoint(list, rows[1], { x: 10, y: 78 })).toBe(false)
+  })
+
+  it("is false beside it", () => {
+    expect(isUnderPoint(list, rows[1], { x: 240, y: 50 })).toBe(false)
   })
 })

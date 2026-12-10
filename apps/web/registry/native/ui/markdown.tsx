@@ -11,17 +11,18 @@ import {
   type EditorInline,
   type EditorMark,
 } from "@/registry/fabricator/shared/lib/editor-model"
+import type { MarkdownSyntax } from "@/registry/fabricator/shared/lib/markdown-parse"
 import {
-  parseMarkdown,
-  type MarkdownSyntax,
-} from "@/registry/fabricator/shared/lib/markdown-parse"
-import { prepareStreamingMarkdown } from "@/registry/fabricator/shared/lib/markdown-stream"
+  createMarkdownBlockCache,
+  prepareStreamingMarkdown,
+} from "@/registry/fabricator/shared/lib/markdown-stream"
 import {
   getHeadingLevel,
   getMarkdownTree,
   getStringAttribute,
   getTableAlign,
   getTableRows,
+  isSameMarkdownNode,
   isTaskChecked,
   type MarkdownTableAlign,
   type MarkdownTreeNode,
@@ -634,32 +635,33 @@ function MarkdownListItemContent({
   )
 }
 
-function MarkdownNodes({
-  nodes,
-  components,
-  depth = 0,
-  isStreaming = false,
-}: {
-  nodes: readonly MarkdownTreeNode[]
+type MarkdownNodeProps = {
+  node: MarkdownTreeNode
   components?: MarkdownComponents
-  depth?: number
-  /** Marks the last node as the end of a streaming reply. */
-  isStreaming?: boolean
-}) {
-  const { size } = React.use(MarkdownTextContext)
-  // Keyed by position: block ids are new on every parse, and a streaming
-  // reply re-parses at every token.
-  return nodes.map((node, nodeIndex) => {
-    const isEnd = isStreaming && nodeIndex === nodes.length - 1
-    const key = `${nodeIndex}-${node.kind === "block" ? node.block.type : "list"}`
+  depth: number
+  isFirst: boolean
+  /** The end of a streaming reply: see `MarkdownInline`. */
+  isStreamingEnd: boolean
+}
+
+// A reply that streams in parses at every token and keeps the blocks that
+// read the same, so every node but the one being written skips its render.
+const MarkdownNode = React.memo(
+  function MarkdownNode({
+    node,
+    components,
+    depth,
+    isFirst,
+    isStreamingEnd,
+  }: MarkdownNodeProps) {
+    const { size } = React.use(MarkdownTextContext)
     if (node.kind === "block") {
       const block = (
         <MarkdownBlock
-          key={key}
           block={node.block}
           components={components}
-          isFirst={depth === 0 && nodeIndex === 0}
-          isStreamingEnd={isEnd}
+          isFirst={isFirst}
+          isStreamingEnd={isStreamingEnd}
         />
       )
       if (depth === 0) return block
@@ -667,7 +669,6 @@ function MarkdownNodes({
       // under the item's text, after it, as a nested list sits.
       return (
         <View
-          key={key}
           data-slot="markdown-list-item-block"
           data-size={size}
           className="cn-markdown-list-item-block"
@@ -678,7 +679,6 @@ function MarkdownNodes({
     }
     return (
       <View
-        key={key}
         data-slot="markdown-list"
         data-ordered={node.ordered}
         data-size={size}
@@ -687,7 +687,7 @@ function MarkdownNodes({
       >
         {node.items.map(({ block, children }, index) => {
           const isTask = block.type === "task"
-          const isLastItem = isEnd && index === node.items.length - 1
+          const isLastItem = isStreamingEnd && index === node.items.length - 1
           return (
             <View
               key={index}
@@ -732,7 +732,38 @@ function MarkdownNodes({
         })}
       </View>
     )
-  })
+  },
+  (previous, next) =>
+    previous.components === next.components &&
+    previous.depth === next.depth &&
+    previous.isFirst === next.isFirst &&
+    previous.isStreamingEnd === next.isStreamingEnd &&
+    isSameMarkdownNode(previous.node, next.node)
+)
+
+function MarkdownNodes({
+  nodes,
+  components,
+  depth = 0,
+  isStreaming = false,
+}: {
+  nodes: readonly MarkdownTreeNode[]
+  components?: MarkdownComponents
+  depth?: number
+  /** Marks the last node as the end of a streaming reply. */
+  isStreaming?: boolean
+}) {
+  // Keyed by position: a block's id is new whenever its text changes.
+  return nodes.map((node, nodeIndex) => (
+    <MarkdownNode
+      key={`${nodeIndex}-${node.kind === "block" ? node.block.type : "list"}`}
+      node={node}
+      components={components}
+      depth={depth}
+      isFirst={depth === 0 && nodeIndex === 0}
+      isStreamingEnd={isStreaming && nodeIndex === nodes.length - 1}
+    />
+  ))
 }
 
 function Markdown({
@@ -754,15 +785,15 @@ function Markdown({
   /** The text is still arriving: a caret follows the last word. */
   streaming?: boolean
 }) {
+  const [cache] = React.useState(createMarkdownBlockCache)
   const nodes = React.useMemo(
     () =>
       getMarkdownTree(
-        parseMarkdown(
-          streaming ? prepareStreamingMarkdown(children) : children,
-          { syntax }
-        ).blocks
+        cache.parse(streaming ? prepareStreamingMarkdown(children) : children, {
+          syntax,
+        })
       ),
-    [children, syntax, streaming]
+    [cache, children, syntax, streaming]
   )
   const text = React.useMemo(() => ({ size }), [size])
   return (

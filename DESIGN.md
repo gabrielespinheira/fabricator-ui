@@ -491,7 +491,7 @@ Every text field is a question the person must answer from memory. Replace it wh
 | One of two to four values on one line    | Single-select `ToggleGroup` with a shared track                      |
 | One of a few that need a sentence each   | Choice cards: a `RadioGroup` of horizontal `Field`s                  |
 | Five or more, or labels that do not fit  | `Select`                                                             |
-| One of many, or found by typing          | `Combobox`                                                           |
+| One of many, or found by typing          | `Combobox`; past 100 `items` it renders only what's in view          |
 | Several of many (tags, people, regions)  | `MultiSelect`, chips in the field                                    |
 | Several independent options              | `Checkbox`es in a `FieldSet`, or switch choice cards                 |
 | A level, an amount or a share in a range | `Slider`, value shown; `showSteps` for stops; two thumbs for a range |

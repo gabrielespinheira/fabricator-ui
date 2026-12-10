@@ -66,8 +66,12 @@ function Progress({
           percentage / 100
         )
   }
+  const context = React.useMemo(
+    () => ({ value, percentage, formattedValue, status }),
+    [value, percentage, formattedValue, status]
+  )
   return (
-    <ProgressContext value={{ value, percentage, formattedValue, status }}>
+    <ProgressContext value={context}>
       <View
         data-slot="progress"
         data-status={status}

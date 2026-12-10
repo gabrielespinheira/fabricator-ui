@@ -144,13 +144,16 @@ function Item({
     },
     render ? renderTextChildren(content) : children
   )
+  const hasDescription = containsDescription(content)
+  const context = React.useMemo(
+    () => ({
+      size: size ?? "default",
+      hasDescription,
+    }),
+    [size, hasDescription]
+  )
   return (
-    <ItemContext
-      value={{
-        size: size ?? "default",
-        hasDescription: containsDescription(content),
-      }}
-    >
+    <ItemContext value={context}>
       <TextStyle className="cn-item-text">
         {slotted ?? <View {...shared}>{renderTextChildren(content)}</View>}
       </TextStyle>

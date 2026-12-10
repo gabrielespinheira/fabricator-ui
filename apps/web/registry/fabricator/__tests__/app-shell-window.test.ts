@@ -62,16 +62,38 @@ describe.each(["base", "radix", "aria"])(
 // Dialogs, menus and toasts are portalled outside the shell and float over its
 // drag regions, which would swallow presses on them in a window.
 describe("what floats over the shell", () => {
-  // `&` as well as `:has(&)`: the shell can itself be a child of the body, and
-  // `:has` doesn't look at the element itself, so the whole shell would match
-  // and the window couldn't be dragged at all.
-  const outside = ":is(body>:not(&,:has(&)),body>:not(&,:has(&))_*)"
+  // The shell marks the body and the body's child that holds it. `&` as well
+  // as that child: the shell can itself be a child of the body, and the whole
+  // shell would match and the window couldn't be dragged at all.
+  const outside =
+    ":is(body[data-app-shell-window]>:not(&,[data-app-shell-root]),body[data-app-shell-window]>:not(&,[data-app-shell-root])_*)"
+  const shell = styleMap.slice(styleMap.indexOf(".cn-app-shell {"))
+  const rule = shell.slice(0, shell.indexOf("}"))
 
   it("stays out of the drag regions", () => {
-    const shell = styleMap.slice(styleMap.indexOf(".cn-app-shell {"))
-    const rule = shell.slice(0, shell.indexOf("}"))
     expect(rule).toContain(`[${outside}]:[-webkit-app-region:no-drag]`)
     expect(rule).toContain(`[${outside}]:[app-region:no-drag]`)
+  })
+
+  // `:has()` on the shell in a rule that ends below it restyles every element
+  // of the page on every insert, in every app, window or not.
+  it("asks the shell's attributes, never :has()", () => {
+    expect(rule).not.toContain(":has(")
+  })
+
+  it("is marked by the Base UI shell", () => {
+    const source = readFileSync(
+      path.join(__dirname, "../base/ui/app-shell.tsx"),
+      "utf8"
+    )
+    for (const attribute of [
+      "data-app-shell-window",
+      "data-app-shell-root",
+      "data-sidebar-expanded",
+      "data-panel-right-open",
+      "data-panel-trigger-pinned",
+    ])
+      expect(source).toContain(attribute)
   })
 })
 

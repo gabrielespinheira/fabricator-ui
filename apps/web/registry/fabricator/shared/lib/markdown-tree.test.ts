@@ -6,6 +6,7 @@ import {
   getMarkdownTree,
   getTableAlign,
   getTableRows,
+  isSameMarkdownNode,
   isTaskChecked,
 } from "./markdown-tree"
 
@@ -142,5 +143,54 @@ describe("block attributes", () => {
       [[{ text: "1" }], []],
     ])
     expect(getTableAlign(table)).toEqual(["left", null, "center", null])
+  })
+})
+
+describe("isSameMarkdownNode", () => {
+  const paragraph = item("p", "paragraph")
+  const first = item("a", "bulleted")
+  const nested = item("a1", "bulleted", 1)
+  const second = item("b", "bulleted")
+
+  function getNode(blocks: EditorBlock[], index = 0) {
+    const node = getMarkdownTree(blocks)[index]
+    if (!node) throw new Error("No node at that index.")
+    return node
+  }
+
+  it("matches trees built again from the same blocks", () => {
+    expect(isSameMarkdownNode(getNode([paragraph]), getNode([paragraph]))).toBe(
+      true
+    )
+    const list = [first, nested, second]
+    expect(isSameMarkdownNode(getNode(list), getNode(list))).toBe(true)
+  })
+
+  it("tells a block that was parsed again apart", () => {
+    expect(
+      isSameMarkdownNode(getNode([paragraph]), getNode([{ ...paragraph }]))
+    ).toBe(false)
+  })
+
+  it("tells a list apart when an item, a nested item or its length changed", () => {
+    const list = getNode([first, nested, second])
+    expect(
+      isSameMarkdownNode(list, getNode([first, nested, { ...second }]))
+    ).toBe(false)
+    expect(
+      isSameMarkdownNode(list, getNode([first, { ...nested }, second]))
+    ).toBe(false)
+    expect(isSameMarkdownNode(list, getNode([first, nested]))).toBe(false)
+    expect(isSameMarkdownNode(list, getNode([first, second]))).toBe(false)
+  })
+
+  it("tells a list from a block and a bulleted list from a numbered one", () => {
+    expect(isSameMarkdownNode(getNode([first]), getNode([paragraph]))).toBe(
+      false
+    )
+    const numbered = item("a", "numbered")
+    expect(isSameMarkdownNode(getNode([first]), getNode([numbered]))).toBe(
+      false
+    )
   })
 })

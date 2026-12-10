@@ -331,7 +331,11 @@
     position: relative;
     @apply -mx-1 md:-mx-1;
 
-    &:has([data-rehype-pretty-code-title]) [data-slot="copy-button"] {
+    /* The title comes before the code, so its siblings say what `:has()` on
+       the figure would: that form restyled every element with a data-slot on
+       each insert anywhere in the page. */
+    & [data-rehype-pretty-code-title] ~ [data-slot="copy-button"],
+    & [data-rehype-pretty-code-title] ~ * [data-slot="copy-button"] {
       top: calc(var(--spacing) * 1.5) !important;
     }
   }

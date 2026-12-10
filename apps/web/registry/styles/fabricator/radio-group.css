@@ -9,9 +9,12 @@
   /* 18px ring with the checkbox's outline. Checked, the ring turns primary
      (the foreground while neutral) and holds an 8px primary dot; the inside
      stays clear, so the dot can glide between radios. The border width is
-     important because the components carry an inline 1px `border`. */
+     important because the components carry an inline 1px `border`. Beside a field's content (a label over a
+     description) it sits a pixel lower, on the label's first line. The rule
+     is here, on the control's own class: on the field, ending at `[role]`
+     behind `:has()`, it restyled every element with a role on any insert. */
   .cn-radio-group-item {
-    @apply cursor-pointer flex size-[calc(var(--density-icon-16)+2px)] items-center justify-center border-[1.5px]! border-foreground/25 bg-transparent transition-[border-color,box-shadow,scale] duration-feedback ease-feedback motion-reduce:transition-none hover:border-foreground/45 active:scale-90 motion-reduce:active:scale-100 focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive group-has-[:focus-visible]/field-label:ring-0 rounded-full data-checked:border-primary data-checked:hover:border-primary aria-invalid:data-checked:border-destructive;
+    @apply cursor-pointer flex size-[calc(var(--density-icon-16)+2px)] items-center justify-center border-[1.5px]! border-foreground/25 bg-transparent transition-[border-color,box-shadow,scale] duration-feedback ease-feedback motion-reduce:transition-none hover:border-foreground/45 active:scale-90 motion-reduce:active:scale-100 focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive group-has-[:focus-visible]/field-label:ring-0 rounded-full data-checked:border-primary data-checked:hover:border-primary aria-invalid:data-checked:border-destructive [[data-slot=field][data-orientation=horizontal]:has(>[data-slot=field-content])>&[role=radio]]:mt-px @md/field-group:[[data-slot=field][data-orientation=responsive]:has(>[data-slot=field-content])>&[role=radio]]:mt-px;
   }
 
   .cn-radio-group-item-aria {

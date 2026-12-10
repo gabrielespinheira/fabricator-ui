@@ -333,14 +333,21 @@ function MultiSelectList<T extends object>({
       <ListBoxPrimitive
         data-slot="multi-select-list"
         className={cn(
-          "cn-multi-select-list relative isolate max-h-[inherit] overflow-y-auto overscroll-contain",
+          "cn-multi-select-list group/multi-select-list relative isolate max-h-[inherit] overflow-y-auto overscroll-contain",
           className
         )}
         ref={mergedRef}
         {...fluid.props}
         {...props}
       />
-      {list && createPortal(<FluidHoverHighlight hover={fluid.hover} />, list)}
+      {list &&
+        createPortal(
+          <FluidHoverHighlight
+            hover={fluid.hover}
+            className="cn-multi-select-highlight"
+          />,
+          list
+        )}
     </>
   )
 }

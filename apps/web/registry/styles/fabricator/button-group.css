@@ -1,7 +1,7 @@
 /* MARK: Button Group */
 
   .cn-button-group {
-    @apply has-[>[data-slot=button-group]]:gap-(--density-8) has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-(--radius-control);
+    @apply has-[>[data-slot=button-group]]:gap-(--density-8);
   }
 
   /* Joined cells share one hairline. Buttons drop the border they share;

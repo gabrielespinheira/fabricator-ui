@@ -61,6 +61,12 @@
       "@/registry/bases/*/lib/fluid-hover": [
         "./registry/fabricator/shared/lib/fluid-hover"
       ],
+      "@/registry/bases/*/lib/combobox-window": [
+        "./registry/fabricator/shared/lib/combobox-window"
+      ],
+      "@/registry/bases/*/lib/tracked-store": [
+        "./registry/fabricator/shared/lib/tracked-store"
+      ],
       "@/registry/bases/*/lib/avatar-group-parting": [
         "./registry/fabricator/shared/lib/avatar-group-parting"
       ],

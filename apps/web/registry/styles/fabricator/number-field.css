@@ -9,12 +9,13 @@
      read-only field doesn't tint on hover, and with a stepper at each end
      (− 1 +) the value is centred between them. */
   .cn-number-field-group {
-    @apply has-[input[readonly]]:hover:not-focus-within:bg-transparent has-[>[data-stepper=decrement][data-align=inline-start]]:[&_input]:text-center;
+    @apply has-[input[readonly]]:hover:not-focus-within:bg-transparent;
   }
 
-  /* Digits keep one width, so the value doesn't shift as it steps. */
+  /* Digits keep one width, so the value doesn't shift as it steps. Between
+     two steppers the value is centred. */
   .cn-number-field-input {
-    @apply tabular-nums;
+    @apply tabular-nums [[data-slot=number-field-group]:has(>[data-stepper=decrement][data-align=inline-start])_&]:text-center;
   }
 
   /* Each stepper sits in an Input Group addon. With both steppers at the end,

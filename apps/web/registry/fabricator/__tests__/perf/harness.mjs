@@ -52,7 +52,7 @@ function resolveIn(folders, suffix) {
 /** Bundles a fixture against one base's source, as it is now or at HEAD. */
 export async function bundleFixture(
   fixture,
-  { base = "base", baseline = false } = {}
+  { base = "base", baseline = false, minify = true } = {}
 ) {
   const folders = BASE_FOLDERS[base]
   if (!folders) throw new Error(`Unknown base "${base}"`)
@@ -60,22 +60,20 @@ export async function bundleFixture(
     entrypoints: [fixture],
     target: "browser",
     format: "iife",
-    minify: true,
+    minify,
     define: { "process.env.NODE_ENV": '"production"' },
     plugins: [
       {
         name: "registry",
         setup(build) {
-          build.onResolve(
-            { filter: /^@\/registry\/bases\/[\w_]+\// },
-            ({ path: specifier }) => {
-              const file = resolveIn(
-                folders,
-                specifier.replace(/^@\/registry\/bases\/[\w_]+\//, "")
-              )
-              return file ? { path: file } : undefined
-            }
-          )
+          // Source and the built styles trees (what the docs examples
+          // import, some through an upstream style's name) all resolve to
+          // this base's source.
+          const bases = /^@\/(?:registry\/bases\/[\w_]+|styles\/\w+-\w+)\//
+          build.onResolve({ filter: bases }, ({ path: specifier }) => {
+            const file = resolveIn(folders, specifier.replace(bases, ""))
+            return file ? { path: file } : undefined
+          })
           build.onResolve(
             { filter: /^@\/registry\// },
             ({ path: specifier }) => {
@@ -86,6 +84,18 @@ export async function bundleFixture(
               return file ? { path: file } : undefined
             }
           )
+          build.onResolve({ filter: /^@\// }, ({ path: specifier }) => {
+            // A docs example is written once per base: a fixture imports
+            // the Base UI one and gets the running base's.
+            const suffix = specifier
+              .slice(2)
+              .replace(/^examples\/base\//, `examples/${base}/`)
+            for (const extension of [".tsx", ".ts"]) {
+              const candidate = path.join(web, suffix + extension)
+              if (existsSync(candidate)) return { path: candidate }
+            }
+            return undefined
+          })
           build.onResolve({ filter: /icon-placeholder$/ }, () => ({
             path: "icons",
             namespace: "stub",
@@ -155,6 +165,7 @@ async function readCounters(client, page) {
   const inPage = await page.evaluate(() => ({
     commits: window.__perf.commits,
     renders: window.__perf.renders,
+    renderMs: window.__perf.renderMs,
     nodes: document.getElementsByTagName("*").length,
   }))
   return { ...values, ...inPage }
@@ -169,21 +180,30 @@ const round = (value) => Math.round(value * 100) / 100
 export async function openFixture(
   browser,
   script,
-  { css = "", throttle = 1, base = "base" } = {}
+  { css = "", isStyled = false, throttle = 1, base = "base" } = {}
 ) {
   const page = await browser.newPage()
   const errors = []
   page.on("pageerror", (error) => errors.push(String(error.stack ?? error)))
   await page.setViewport({ width: 1280, height: 1000 })
   await page.setContent(
-    `<!doctype html><html><head><style>${css}</style></head><body><div id="root"></div></body></html>`
+    `<!doctype html><html${isStyled ? ' class="style-fabricator"' : ""}><head><style>${css}</style></head><body><div id="root"></div></body></html>`
   )
   const client = await page.createCDPSession()
   await client.send("Performance.enable")
   if (throttle > 1)
     await client.send("Emulation.setCPUThrottlingRate", { rate: throttle })
   await page.evaluate((base) => {
-    window.__perf = { base, commits: 0, renders: 0 }
+    window.__perf = { base, commits: 0, renders: 0, renderMs: 0 }
+    // What a bundler gives the browser: some dependencies read it on load.
+    window.process ??= { env: {}, browser: true }
+    // The page has no origin, so it has no cookie jar: a sidebar that
+    // remembers its state would throw on every toggle.
+    Object.defineProperty(document, "cookie", {
+      configurable: true,
+      get: () => "",
+      set: () => {},
+    })
   }, base)
   await page.addScriptTag({ content: script })
   const settle = () =>
@@ -204,6 +224,7 @@ export async function openFixture(
     results[name] = {
       commits: after.commits - before.commits,
       renders: after.renders - before.renders,
+      renderMs: round(after.renderMs - before.renderMs),
       nodes: after.nodes,
       nodesAdded: after.nodes - before.nodes,
       ...Object.fromEntries(
@@ -217,5 +238,5 @@ export async function openFixture(
     }
     return results[name]
   }
-  return { page, measure, results, errors, settle }
+  return { page, client, measure, results, errors, settle }
 }

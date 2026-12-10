@@ -34,6 +34,11 @@ import {
   getRevealDragProgress,
   shouldRevealStayOpen,
 } from "@/registry/bases/radix/lib/sidebar-model"
+import {
+  createTrackedStore,
+  useTracked,
+  type TrackedStore,
+} from "@/registry/bases/radix/lib/tracked-store"
 import { Button } from "@/registry/bases/radix/ui/button"
 import { Input } from "@/registry/bases/radix/ui/input"
 import { Kbd } from "@/registry/bases/radix/ui/kbd"
@@ -118,12 +123,20 @@ type SidebarInternalContextProps = {
   cancelPeekTimer: () => void
 }
 
-const SidebarContext = React.createContext<SidebarContextProps | null>(null)
+// A store and not the value: a rail drag changes the width on every frame,
+// and a part renders again only when a field it reads changes.
+const SidebarContext =
+  React.createContext<TrackedStore<SidebarContextProps> | null>(null)
 const SidebarInternalContext =
   React.createContext<SidebarInternalContextProps | null>(null)
+// Rows read this and nothing else: a rail drag changes the width on every
+// frame, and a context that carries it would render every row with it.
+const SidebarCollapseContext = React.createContext<"icon" | undefined>(
+  undefined
+)
 
 function useSidebar() {
-  const context = React.useContext(SidebarContext)
+  const context = useTracked(React.useContext(SidebarContext))
   if (!context) {
     throw new Error("useSidebar must be used within a SidebarProvider.")
   }
@@ -413,6 +426,17 @@ function SidebarProvider({
     ]
   )
 
+  // Parts read the store; it takes each new value once it has committed.
+  const [store] = React.useState(() => createTrackedStore(contextValue))
+  React.useLayoutEffect(() => {
+    store.set(contextValue)
+  }, [store, contextValue])
+
+  const collapse =
+    !isMobile && !open && collapsible === "icon" && !isPeeking
+      ? ("icon" as const)
+      : undefined
+
   const internalValue = React.useMemo<SidebarInternalContextProps>(
     () => ({
       registerSide: setSide,
@@ -427,37 +451,39 @@ function SidebarProvider({
   )
 
   return (
-    <SidebarContext.Provider value={contextValue}>
+    <SidebarContext.Provider value={store}>
       <SidebarInternalContext.Provider value={internalValue}>
-        <div
-          ref={mergedRef}
-          data-slot="sidebar-wrapper"
-          data-reveal={
-            isMobile && mobileSidebar === "reveal"
-              ? openMobile
-                ? "open"
-                : "closed"
-              : undefined
-          }
-          data-reveal-side={
-            isMobile && mobileSidebar === "reveal" ? side : undefined
-          }
-          style={
-            {
-              "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
-              "--sidebar-width-mobile": widthMobile,
-              ...style,
-              "--sidebar-width": width,
-            } as React.CSSProperties
-          }
-          className={cn(
-            "cn-sidebar-wrapper group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar",
-            className
-          )}
-          {...props}
-        >
-          {children}
-        </div>
+        <SidebarCollapseContext.Provider value={collapse}>
+          <div
+            ref={mergedRef}
+            data-slot="sidebar-wrapper"
+            data-reveal={
+              isMobile && mobileSidebar === "reveal"
+                ? openMobile
+                  ? "open"
+                  : "closed"
+                : undefined
+            }
+            data-reveal-side={
+              isMobile && mobileSidebar === "reveal" ? side : undefined
+            }
+            style={
+              {
+                "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
+                "--sidebar-width-mobile": widthMobile,
+                ...style,
+                "--sidebar-width": width,
+              } as React.CSSProperties
+            }
+            className={cn(
+              "cn-sidebar-wrapper group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar",
+              className
+            )}
+            {...props}
+          >
+            {children}
+          </div>
+        </SidebarCollapseContext.Provider>
       </SidebarInternalContext.Provider>
     </SidebarContext.Provider>
   )
@@ -1141,7 +1167,7 @@ function SidebarRail({
 }
 
 function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
-  const sidebar = React.useContext(SidebarContext)
+  const sidebar = useTracked(React.useContext(SidebarContext))
   const isRevealOpen =
     sidebar !== null &&
     sidebar.isMobile &&
@@ -1570,7 +1596,10 @@ function SidebarMenu({
       {...fluid.props}
       {...props}
     >
-      <FluidHoverSelection selection={fluid.selection} />
+      <FluidHoverSelection
+        selection={fluid.selection}
+        className="cn-sidebar-menu-selection"
+      />
       <FluidHoverHighlight hover={fluid.hover} />
       {children}
     </ul>
@@ -1692,14 +1721,7 @@ function SidebarMenuDot({ dot }: { dot: "filled" | "ring" }) {
 
 /** "icon" while the docked sidebar is its rail of icons: parts hide what won't fit. */
 function useSidebarCollapse() {
-  const sidebar = React.useContext(SidebarContext)
-  const internal = React.useContext(SidebarInternalContext)
-  if (!sidebar || sidebar.isMobile || sidebar.state === "expanded") {
-    return undefined
-  }
-  return internal?.collapsible === "icon" && !sidebar.isPeeking
-    ? ("icon" as const)
-    : undefined
+  return React.useContext(SidebarCollapseContext)
 }
 
 function SidebarMenuButton({

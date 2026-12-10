@@ -3,6 +3,17 @@
 // row, and a marker that hasn't closed yet (`**`, a link's `](`) hides
 // instead of flashing as raw text. Only the unfinished end changes; what's
 // finished is left as it is, so blocks never reflow as the reply grows.
+//
+// And parsed at the cost of what changed: a reply keeps the blocks of the
+// text it already read and parses again only from the last block that is
+// still being written.
+import type { EditorBlock } from "./editor-model"
+import {
+  parseMarkdown,
+  parseMarkdownSections,
+  type MarkdownOptions,
+  type MarkdownSection,
+} from "./markdown-parse"
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})/
 const TABLE_ROW = /^\s*\|/
@@ -86,4 +97,109 @@ function prepareStreamingMarkdown(text: string) {
   return shown.join("\n").trimEnd()
 }
 
-export { prepareStreamingMarkdown }
+// MARK: Block cache
+
+type ParsedMarkdown = {
+  text: string
+  syntax: MarkdownOptions["syntax"]
+  blocks: readonly EditorBlock[]
+  sections: readonly MarkdownSection[]
+}
+
+type MarkdownBlockCache = {
+  /** The blocks of `text`, the same objects as last time where they match. */
+  parse: (text: string, options?: MarkdownOptions) => readonly EditorBlock[]
+}
+
+function getSharedLength(previous: string, text: string) {
+  if (text.startsWith(previous)) return previous.length
+  const limit = Math.min(previous.length, text.length)
+  let index = 0
+  while (index < limit && previous.charCodeAt(index) === text.charCodeAt(index))
+    index += 1
+  return index
+}
+
+/**
+ * The last section `text` left as `previousText` had it, first line and all:
+ * where a parse of `text` starts again. Undefined when it starts at the top.
+ */
+function findRestart(
+  sections: readonly MarkdownSection[],
+  previousText: string,
+  text: string
+) {
+  const shared = getSharedLength(previousText, text)
+  const restart = sections.findLast((section) => section.settledAt <= shared)
+  return restart && restart.offset > 0 ? restart : undefined
+}
+
+function parseWhole(text: string, syntax: MarkdownOptions["syntax"]) {
+  try {
+    return parseMarkdownSections(text, { syntax })
+  } catch {
+    // A parser fault keeps the reply: `parseMarkdown` shows it verbatim.
+    return { blocks: parseMarkdown(text, { syntax }).blocks, sections: [] }
+  }
+}
+
+function parseFrom(previous: ParsedMarkdown, text: string) {
+  if (previous.syntax?.length) return null
+  const restart = findRestart(previous.sections, previous.text, text)
+  if (!restart) return null
+  try {
+    const tail = parseMarkdownSections(text, { from: restart.offset })
+    if (tail.hasDefinitions) return null
+    return {
+      blocks: [...previous.blocks.slice(0, restart.blockCount), ...tail.blocks],
+      sections: [
+        ...previous.sections.filter(
+          (section) => section.offset < restart.offset
+        ),
+        ...tail.sections.map((section) => ({
+          ...section,
+          blockCount: section.blockCount + restart.blockCount,
+        })),
+      ],
+    }
+  } catch {
+    return null
+  }
+}
+
+function isSameBlock(previous: EditorBlock | undefined, block: EditorBlock) {
+  return (
+    previous?.source !== undefined &&
+    previous.source.fingerprint === block.source?.fingerprint &&
+    previous.source.text === block.source.text &&
+    previous.source.before === block.source.before
+  )
+}
+
+/** One reply's parse, kept between renders. */
+function createMarkdownBlockCache(): MarkdownBlockCache {
+  let previous: ParsedMarkdown | undefined
+  return {
+    parse(text, options = {}) {
+      const syntax = options.syntax
+      if (previous?.text === text && previous.syntax === syntax) {
+        return previous.blocks
+      }
+      const last = previous
+      const parsed =
+        (last && !syntax?.length ? parseFrom(last, text) : null) ??
+        parseWhole(text, syntax)
+      // A block that reads as it did keeps its object, so what draws it can
+      // skip it: a parse gives every block a new id.
+      const blocks = parsed.blocks.map((block, index) => {
+        const kept = last?.blocks[index]
+        return kept && isSameBlock(kept, block) ? kept : block
+      })
+      previous = { text, syntax, blocks, sections: parsed.sections }
+      return blocks
+    },
+  }
+}
+
+export { createMarkdownBlockCache, findRestart, prepareStreamingMarkdown }
+export type { MarkdownBlockCache }

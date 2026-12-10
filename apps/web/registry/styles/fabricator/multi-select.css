@@ -53,7 +53,14 @@
      bg-active and gives it the press scale, easing both ways on the glide
      timing. */
   .cn-multi-select-list {
-    @apply no-scrollbar max-h-[min(--spacing(72),var(--available-height,--spacing(72)))] scroll-py-1 p-1 data-empty:p-0 [&>[data-slot=fluid-hover-highlight]]:transition-[opacity,background-color,scale] [&:has([data-slot=multi-select-item]:active)>[data-slot=fluid-hover-highlight]]:bg-active [&:has([data-slot=multi-select-item]:active)>[data-slot=fluid-hover-highlight]]:scale-(--motion-press-scale) motion-reduce:[&:has([data-slot=multi-select-item]:active)>[data-slot=fluid-hover-highlight]]:scale-100;
+    @apply no-scrollbar max-h-[min(--spacing(72),var(--available-height,--spacing(72)))] scroll-py-1 p-1 data-empty:p-0 [&>[data-slot=fluid-hover-highlight]]:transition-[opacity,background-color,scale];
+  }
+
+  /* The press, on the highlight's own class: a rule on the list that ended
+     at the highlight's data-slot behind `:has()` restyled every element
+     with a data-slot on any insert. */
+  .cn-multi-select-highlight {
+    @apply group-has-[[data-slot=multi-select-item]:active]/multi-select-list:bg-active group-has-[[data-slot=multi-select-item]:active]/multi-select-list:scale-(--motion-press-scale) motion-reduce:group-has-[[data-slot=multi-select-item]:active]/multi-select-list:scale-100;
   }
 
   .cn-multi-select-label {

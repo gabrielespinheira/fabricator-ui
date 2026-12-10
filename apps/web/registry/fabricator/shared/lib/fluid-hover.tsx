@@ -77,6 +77,37 @@ function measure(element: HTMLElement, container: HTMLElement): Rect {
   return { top, left, width: element.offsetWidth, height: element.offsetHeight }
 }
 
+// How far a coordinate is outside a span; 0 inside it.
+function getGap(start: number, size: number, at: number) {
+  return Math.max(start - at, 0, at - (start + size))
+}
+
+/**
+ * Whether a point is inside an item's box, by the geometry `pickNearest`
+ * scores with.
+ */
+export function isUnderPoint(
+  container: HTMLElement,
+  element: HTMLElement,
+  point: { x: number; y: number }
+) {
+  const box = container.getBoundingClientRect()
+  const scaleX = container.offsetWidth ? box.width / container.offsetWidth : 1
+  const scaleY = container.offsetHeight
+    ? box.height / container.offsetHeight
+    : 1
+  const rect = measure(element, container)
+  const left =
+    box.left +
+    (container.clientLeft + rect.left - container.scrollLeft) * scaleX
+  const top =
+    box.top + (container.clientTop + rect.top - container.scrollTop) * scaleY
+  return (
+    getGap(left, rect.width * scaleX, point.x) === 0 &&
+    getGap(top, rect.height * scaleY, point.y) === 0
+  )
+}
+
 // The item to light for a pointer position. Grids (xy) take the item under
 // the pointer, else the nearest centre. Lists (y) and strips (x) measure along
 // their axis so the gaps between items stay lit; when a strip wraps onto
@@ -107,8 +138,8 @@ function pickNearest(
       box.top + (container.clientTop + rect.top - container.scrollTop) * scaleY
     const width = rect.width * scaleX
     const height = rect.height * scaleY
-    const gapX = Math.max(left - point.x, 0, point.x - (left + width))
-    const gapY = Math.max(top - point.y, 0, point.y - (top + height))
+    const gapX = getGap(left, width, point.x)
+    const gapY = getGap(top, height, point.y)
     const toCentreX = Math.abs(point.x - (left + width / 2))
     const toCentreY = Math.abs(point.y - (top + height / 2))
 
@@ -198,11 +229,16 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
   const litRef = React.useRef<HTMLElement | null>(null)
   const pointerInside = React.useRef(false)
   const frame = React.useRef<number | null>(null)
+  // The container's own items, kept between pointer frames: finding them is
+  // a query plus a `closest` per item. Any change the observer sees, and each
+  // new pointer session, drops the list.
+  const itemList = React.useRef<HTMLElement[] | null>(null)
   // The container often mounts later than the component (popups render in a
   // portal only while open), so observers attach when it actually mounts.
   const [container, setContainer] = React.useState<T | null>(null)
   const attach = React.useCallback((element: T | null) => {
     containerRef.current = element
+    itemList.current = null
     if (!element) {
       // The popup unmounted: a fresh open starts outside the pointer session.
       pointerInside.current = false
@@ -224,12 +260,40 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
   const [hover] = React.useState(createOverlayStore)
   const [selection] = React.useState(createOverlayStore)
 
-  const getItems = React.useCallback(
-    () =>
-      ownItems(items).filter(
-        (element) => !element.matches(disabled) && element.offsetParent !== null
-      ),
-    [items, disabled, ownItems]
+  const getItems = React.useCallback(() => {
+    itemList.current ??= ownItems(items)
+    return itemList.current.filter(
+      (element) => !element.matches(disabled) && element.offsetParent !== null
+    )
+  }, [items, disabled, ownItems])
+
+  // The item to light for a pointer position. One hit test gives the items
+  // under the pointer, whatever the length of the list, and when one of them
+  // holds the point it is the answer the full search would give. Every item
+  // is measured only in a gap, where the nearest one has to be found.
+  const findItem = React.useCallback(
+    (
+      container: HTMLElement,
+      point: { x: number; y: number },
+      along: "x" | "y" | "xy"
+    ) => {
+      const under = new Set<HTMLElement>()
+      for (const element of document.elementsFromPoint(point.x, point.y)) {
+        // A table row is never hit itself: its cells are.
+        const item = element.closest<HTMLElement>(items)
+        if (
+          item &&
+          item.closest("[data-fluid-hover]") === container &&
+          !item.matches(disabled) &&
+          item.offsetParent !== null
+        )
+          under.add(item)
+      }
+      const hit = pickNearest(container, [...under], point, along)
+      if (hit && isUnderPoint(container, hit, point)) return hit
+      return pickNearest(container, getItems(), point, along)
+    },
+    [items, disabled, getItems]
   )
 
   const light = React.useCallback(
@@ -284,6 +348,7 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
     syncSelection()
     syncHighlighted()
     const observer = new MutationObserver(() => {
+      itemList.current = null
       syncSelection()
       syncHighlighted()
       // A lit item that left, or turned disabled (an accordion item that
@@ -368,6 +433,7 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
     (event: React.PointerEvent) => {
       if (event.pointerType !== "mouse" || !isOwnEvent(event)) return
       pointerInside.current = true
+      itemList.current = null
       hover.set((current) => ({ ...current, session: current.session + 1 }))
     },
     [hover]
@@ -397,10 +463,10 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
               ? "y"
               : "x"
             : axis
-        light(pickNearest(container, getItems(), point, along))
+        light(findItem(container, point, along))
       })
     },
-    [axis, getItems, light]
+    [axis, findItem, light]
   )
 
   const onPointerLeave = React.useCallback(() => {

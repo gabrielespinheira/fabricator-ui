@@ -136,6 +136,7 @@ export { DialogContent }
 3. Sizes come from the density tokens; colour from the role tokens or the neutrals; durations, curves and zooms from the motion roles. `__tests__/density-usage.test.ts` and `__tests__/motion-usage.test.ts` fail on fixed values.
 4. Where upstream source hard-codes a duration or a size, the rule overrides it with an important class (`duration-sheet!`); class merging keeps the source's class otherwise.
 5. A rule reaches its component's parts by slot (`[&_[data-slot=rating-star-fill]]:`), never by a class name.
+6. **`:has()` stays on the subject, or the rule ends at a class.** In a rule whose `:has()` sits on an ancestor, the browser restyles, on every insert anywhere in the document, every element its last compound could match: `>:first-child` or `*` is the whole page, `[data-slot=…]` half of it, `input` every input. A `has-[…]:` on the element it styles is fine (`has-[>img]:pt-0`), and so is a single `group-has-[…]/name:` (it ends at the element's own class). To style a part from what its container holds, put the rule on the part with a variant ending in `&` (`[[data-slot=input-group]:has(>[data-align=inline-end])>&]:pe-…`), have the container set a custom property the part reads, or have the component set a `data-*` attribute. Stacked or negated forms (`not-has-`, `group-x:group-has-`) count as ancestor `:has()`. `bun run perf page` fails when an insert restyles more than a seventh of the page, and `bun run perf rules --compare` proves a rewritten rule computes the same styles as `HEAD`.
 
 ## Overrides
 
@@ -415,6 +416,7 @@ The site renders the Fabricator style, so it shows what `add` installs.
 - **Compiled loop** (overrides, docs pages): `scripts/build-fabricator.sh [base|radix|aria|all]` in `apps/web` rebuilds `styles/*-fabricator` under a lock, safe with parallel workers.
 - **Native:** `bun run registry:native --check <names>` compiles without writing; `bun run demo react-native:ios` runs the explorer.
 - If the dev server can't resolve a generated file that exists, stop it, delete `apps/web/.next/dev`, restart. Every style folder the site renders needs an `@source` line in `app/globals.css`.
+- **Cost:** `bun run perf [fixture…] --compare` mounts each fixture in headless Chrome with production React and prints commits, renders, restyled elements, script, style and layout time next to `HEAD`'s, then runs each fixture's budget. Fixtures live in `registry/fabricator/__tests__/perf/` (`<name>.fixture.tsx` with `<name>.perf.mjs`); `stylesheet = true` compiles the real Fabricator CSS for one. A change made for speed lands with a fixture that shows it, and a budget that fails if it regresses.
 - Check light and dark, each density and motion speed the change affects, keyboard only, a phone width and a wide desktop. Recapture visible changes: `bun run registry:capture --force && bun run pages:capture` in `apps/web`, dev server running.
 
 ## Known deviations

@@ -87,10 +87,12 @@ function Attachment({
   const resolvedSize = size ?? "default"
   const resolvedOrientation = orientation ?? "horizontal"
   const hasContent = parts.some((part) => isPart(part, AttachmentContent))
+  const context = React.useMemo(
+    () => ({ state, size: resolvedSize, orientation: resolvedOrientation }),
+    [state, resolvedSize, resolvedOrientation]
+  )
   return (
-    <AttachmentContext
-      value={{ state, size: resolvedSize, orientation: resolvedOrientation }}
-    >
+    <AttachmentContext value={context}>
       <TextStyle className={attachmentTextVariants({ size })}>
         <View
           data-slot="attachment"

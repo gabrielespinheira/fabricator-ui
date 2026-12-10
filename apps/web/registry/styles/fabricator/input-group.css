@@ -6,7 +6,7 @@
      :user-invalid) turn the ring red and tint the hover. Inset, so the group is exactly its height and joins a button group
      on one hairline. */
   .cn-input-group {
-    @apply ring-border hover:not-focus-within:bg-muted/50 focus-within:bg-card focus-within:ring-foreground/25 has-[[data-slot][aria-invalid=true]]:ring-destructive/50 has-[[data-slot][aria-invalid=true]]:hover:not-focus-within:bg-destructive/5 has-[[data-slot]:user-invalid]:ring-destructive/50 has-[[data-slot]:user-invalid]:hover:not-focus-within:bg-destructive/5 has-disabled:bg-transparent h-(--density-36) rounded-(--radius-control) border-0 bg-transparent ring-1 ring-inset transition-[color,background-color,box-shadow] duration-feedback ease-feedback in-data-[slot=combobox-content]:focus-within:ring-border has-disabled:opacity-50 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-(--density-12) has-[>[data-align=block-start]]:[&>input]:pb-(--density-12) has-[>[data-align=inline-end]]:[&>input]:pe-(--density-6) has-[>[data-align=inline-start]]:[&>input]:ps-(--density-6);
+    @apply ring-border hover:not-focus-within:bg-muted/50 focus-within:bg-card focus-within:ring-foreground/25 has-[[data-slot][aria-invalid=true]]:ring-destructive/50 has-[[data-slot][aria-invalid=true]]:hover:not-focus-within:bg-destructive/5 has-[[data-slot]:user-invalid]:ring-destructive/50 has-[[data-slot]:user-invalid]:hover:not-focus-within:bg-destructive/5 has-disabled:bg-transparent h-(--density-36) rounded-(--radius-control) border-0 bg-transparent ring-1 ring-inset transition-[color,background-color,box-shadow] duration-feedback ease-feedback in-data-[slot=combobox-content]:focus-within:ring-border has-disabled:opacity-50 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col;
   }
 
   /* Addons follow the action icon's density step. They wake to foreground
@@ -61,9 +61,14 @@
     @apply text-muted-foreground gap-(--density-8) text-(length:--density-text-13) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
   }
 
-  /* The control drops its own frame and fills; the group draws both. */
+  /* The control drops its own frame and fills; the group draws both. The
+     input steps away from an addon on its side. That rule sits on the input
+     and ends at its class: written on the group it ended at `input`, and a
+     rule with :has() restyles every element in the page that its last
+     compound could match, on every insert. It asks the input's parent, not
+     an Input Group by slot: Number Field renders one under its own slot. */
   .cn-input-group-input {
-    @apply rounded-none border-0 bg-transparent shadow-none ring-0 hover:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 aria-invalid:hover:bg-transparent aria-invalid:focus-visible:bg-transparent user-invalid:ring-0 user-invalid:hover:bg-transparent user-invalid:focus-visible:bg-transparent;
+    @apply [:has(>[data-align=block-end])>&]:pt-(--density-12) [:has(>[data-align=block-start])>&]:pb-(--density-12) [:has(>[data-align=inline-end])>&]:pe-(--density-6) [:has(>[data-align=inline-start])>&]:ps-(--density-6) rounded-none border-0 bg-transparent shadow-none ring-0 hover:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 aria-invalid:hover:bg-transparent aria-invalid:focus-visible:bg-transparent user-invalid:ring-0 user-invalid:hover:bg-transparent user-invalid:focus-visible:bg-transparent;
   }
 
   .cn-input-group-textarea {

@@ -12,6 +12,13 @@ import { cn } from "cn"
 
 import { useChipPresence } from "@/registry/bases/base/hooks/use-chip-presence"
 import {
+  ComboboxWindowContext,
+  ComboboxWindowedOptions,
+  useComboboxWindow,
+  useIsListWindowed,
+  useWindowedItemProps,
+} from "@/registry/bases/base/lib/combobox-window"
+import {
   FluidHoverHighlight,
   useFluidHover,
   useMergedRef,
@@ -34,8 +41,13 @@ function MultiSelect<Value, Item = Value>({
   defaultInputValue = "",
   onInputValueChange,
   onOpenChange,
+  items,
+  virtualized,
+  onItemHighlighted,
   ...props
 }: MultiSelectProps<Value, Item>) {
+  // A long list given as data renders only the options in view.
+  const listWindow = useComboboxWindow(items, virtualized)
   // The root owns the search text so a pick can clear it while the list stays
   // open; Base UI only clears it on close.
   const [uncontrolledQuery, setUncontrolledQuery] = React.useState(
@@ -44,29 +56,37 @@ function MultiSelect<Value, Item = Value>({
   const query = inputValue ?? uncontrolledQuery
 
   return (
-    <ComboboxPrimitive.Root<Value, true, Item>
-      multiple
-      autoHighlight={autoHighlight}
-      inputValue={query}
-      onInputValueChange={(next, eventDetails) => {
-        setUncontrolledQuery(next)
-        onInputValueChange?.(next, eventDetails)
-      }}
-      onOpenChange={(open, eventDetails) => {
-        // Picking one of several keeps the list open for the next, with the
-        // search cleared as a close would have.
-        if (!open && eventDetails.reason === "item-press") {
-          eventDetails.cancel()
-          if (query !== "") {
-            setUncontrolledQuery("")
-            onInputValueChange?.("", eventDetails)
+    <ComboboxWindowContext.Provider value={listWindow.context}>
+      <ComboboxPrimitive.Root<Value, true, Item>
+        multiple
+        items={items}
+        virtualized={listWindow.virtualized}
+        onItemHighlighted={(item, eventDetails) => {
+          onItemHighlighted?.(item, eventDetails)
+          listWindow.followHighlight(item !== undefined, eventDetails)
+        }}
+        autoHighlight={autoHighlight}
+        inputValue={query}
+        onInputValueChange={(next, eventDetails) => {
+          setUncontrolledQuery(next)
+          onInputValueChange?.(next, eventDetails)
+        }}
+        onOpenChange={(open, eventDetails) => {
+          // Picking one of several keeps the list open for the next, with the
+          // search cleared as a close would have.
+          if (!open && eventDetails.reason === "item-press") {
+            eventDetails.cancel()
+            if (query !== "") {
+              setUncontrolledQuery("")
+              onInputValueChange?.("", eventDetails)
+            }
+            return
           }
-          return
-        }
-        onOpenChange?.(open, eventDetails)
-      }}
-      {...props}
-    />
+          onOpenChange?.(open, eventDetails)
+        }}
+        {...props}
+      />
+    </ComboboxWindowContext.Provider>
   )
 }
 
@@ -277,30 +297,33 @@ function MultiSelectList({
     highlighted: "[data-highlighted]",
   })
   const mergedRef = useMergedRef(fluid.attach, ref)
+  const isWindowed = useIsListWindowed()
   // The list wraps a render function in a collection itself; with the
   // highlight beside it, that has to happen here.
-  const items = React.useMemo(
-    () =>
-      typeof children === "function" ? (
-        <ComboboxPrimitive.Collection>{children}</ComboboxPrimitive.Collection>
-      ) : (
-        children
-      ),
-    [children]
-  )
+  const items = React.useMemo(() => {
+    if (typeof children !== "function") return children
+    return isWindowed ? (
+      <ComboboxWindowedOptions>{children}</ComboboxWindowedOptions>
+    ) : (
+      <ComboboxPrimitive.Collection>{children}</ComboboxPrimitive.Collection>
+    )
+  }, [children, isWindowed])
 
   return (
     <ComboboxPrimitive.List
       data-slot="multi-select-list"
       className={cn(
-        "cn-multi-select-list relative isolate overflow-y-auto overscroll-contain",
+        "cn-multi-select-list group/multi-select-list relative isolate overflow-y-auto overscroll-contain",
         className
       )}
       ref={mergedRef}
       {...fluid.props}
       {...props}
     >
-      <FluidHoverHighlight hover={fluid.hover} />
+      <FluidHoverHighlight
+        hover={fluid.hover}
+        className="cn-multi-select-highlight"
+      />
       {items}
     </ComboboxPrimitive.List>
   )
@@ -311,9 +334,11 @@ function MultiSelectItem({
   children,
   ...props
 }: ComboboxPrimitive.Item.Props) {
+  const windowed = useWindowedItemProps()
   return (
     <ComboboxPrimitive.Item
       data-slot="multi-select-item"
+      {...windowed}
       className={cn(
         "cn-multi-select-item group/multi-select-item relative flex w-full items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className

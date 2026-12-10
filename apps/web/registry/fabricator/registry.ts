@@ -113,6 +113,16 @@ export const fabricatorItems = [
     files: [{ path: "lib/fluid-hover.tsx", type: "registry:lib" }],
   },
   {
+    name: "combobox-window",
+    type: "registry:lib",
+    title: "Combobox Window",
+    description:
+      "Renders only the options in view when a Combobox or Multi Select is given more than 100 options as data, through Base UI's virtualized mode.",
+    dependencies: ["@tanstack/react-virtual@^3.14.32"],
+    files: [{ path: "lib/combobox-window.tsx", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
     name: "avatar-group-parting",
     type: "registry:lib",
     title: "Avatar Group Parting",
@@ -850,7 +860,7 @@ export const fabricatorItems = [
     title: "Multi Select",
     description:
       "A searchable list for picking several options, shown as chips in the field that pop in, wipe out and glide into place. The list stays open between picks.",
-    registryDependencies: ["fluid-hover", "density"],
+    registryDependencies: ["fluid-hover", "density", "combobox-window"],
     files: [
       { path: "ui/multi-select.tsx", type: "registry:ui" },
       { path: "lib/multi-select-model.ts", type: "registry:lib" },
@@ -1760,6 +1770,15 @@ export const fabricatorItems = [
     },
   },
   {
+    name: "tracked-store",
+    type: "registry:lib",
+    title: "Tracked store",
+    description:
+      "A value many components read where each renders again only when a field it has read changes. A hook that returned a context value can return this one instead, with the same shape.",
+    files: [{ path: "lib/tracked-store.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
     name: "app-shell-model",
     type: "registry:lib",
     title: "App Shell model",
@@ -1953,6 +1972,7 @@ export const fabricatorItems = [
       "The frame an app lives in: sidebar, main column with header and breadcrumb, panels that dock or float by the room left, one shortcut registry, and native-window chrome for Electron and Tauri.",
     registryDependencies: [
       "app-shell-model",
+      "tracked-store",
       "sidebar",
       "breadcrumb",
       "button",
@@ -2195,14 +2215,21 @@ export const fabricatorOverrides: Record<
     registryDependencies: ["fluid-hover", "density", "submenu-aim"],
   },
   select: { registryDependencies: ["fluid-hover", "density"] },
-  combobox: { registryDependencies: ["fluid-hover", "density"] },
+  combobox: {
+    registryDependencies: ["fluid-hover", "density", "combobox-window"],
+  },
   command: { registryDependencies: ["fluid-hover"] },
   "navigation-menu": { registryDependencies: ["fluid-hover", "density"] },
   tabs: { registryDependencies: ["fluid-hover", "scroll-reveal"] },
   "toggle-group": { registryDependencies: ["fluid-hover"] },
   sidebar: {
     dependencies: ["@fabricator-ui/icons"],
-    registryDependencies: ["fluid-hover", "kbd", "sidebar-model"],
+    registryDependencies: [
+      "fluid-hover",
+      "kbd",
+      "sidebar-model",
+      "tracked-store",
+    ],
   },
   accordion: { registryDependencies: ["fluid-hover", "accordion-shape"] },
   table: { registryDependencies: ["fluid-hover", "scroll-region"] },

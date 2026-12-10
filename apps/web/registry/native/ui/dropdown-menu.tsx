@@ -567,10 +567,12 @@ function DropdownMenuRadioGroup({
     defaultProp: defaultValue,
     onChange: onValueChange,
   })
+  const context = React.useMemo(
+    () => ({ value: current, onValueChange: setCurrent }),
+    [current, setCurrent]
+  )
   return (
-    <DropdownMenuRadioContext
-      value={{ value: current, onValueChange: setCurrent }}
-    >
+    <DropdownMenuRadioContext value={context}>
       <DropdownMenuPrimitive.RadioGroup
         data-slot="dropdown-menu-radio-group"
         value={current}

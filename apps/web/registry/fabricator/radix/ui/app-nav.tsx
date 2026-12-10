@@ -280,6 +280,27 @@ function useAppNav() {
   return context
 }
 
+/**
+ * What a row does, apart from what it shows: these never change, so a row
+ * that calls them renders only when its own state does.
+ */
+type AppNavActions = {
+  navigate: (item: AppNavItem) => void
+  /** Opens or closes a row's children, from the preferences as they are now. */
+  setOpen: (id: string, open: boolean) => void
+  move: (id: string, toParentId: string, toIndex: number) => void
+}
+
+const AppNavActionsContext = React.createContext<AppNavActions | null>(null)
+
+function useAppNavActions() {
+  const context = React.useContext(AppNavActionsContext)
+  if (!context) {
+    throw new Error("App Nav parts must be used within an AppNav.")
+  }
+  return context
+}
+
 /** Controlled or uncontrolled preferences, reported on every change. */
 function usePreferences(
   preferences: NavPreferences | undefined,
@@ -339,9 +360,12 @@ function AppNav({
     activeIdProp === undefined
       ? getActiveNavItem(groups, pathname)
       : activeIdProp
+  // Opening a branch or pinning a row changes neither, so the rows keep the
+  // items they have.
+  const { order, hidden } = preferences
   const applied = React.useMemo(
-    () => applyNavPreferences(groups, preferences),
-    [groups, preferences]
+    () => applyNavPreferences(groups, { order, hidden }),
+    [groups, order, hidden]
   )
   const pinned = React.useMemo(
     () =>
@@ -366,64 +390,103 @@ function AppNav({
   )
 
   const hasPinnedIcons = hasIconColumn(pinned)
-  const contextValue: AppNavContextValue = {
-    groups,
-    applied,
-    preferences,
-    updatePreferences,
-    activeId,
-    renderLink,
-    onNavigate: (item) => {
+  const navigate = React.useCallback(
+    (item: AppNavItem) => {
       onNavigate?.(item)
       if (isMobile) setOpenMobile(false)
     },
-    customizable,
+    [onNavigate, isMobile, setOpenMobile]
+  )
+  const contextValue = React.useMemo<AppNavContextValue>(
+    () => ({
+      groups,
+      applied,
+      preferences,
+      updatePreferences,
+      activeId,
+      renderLink: renderLink,
+      onNavigate: navigate,
+      customizable,
+      move,
+    }),
+    [
+      groups,
+      applied,
+      preferences,
+      updatePreferences,
+      activeId,
+      renderLink,
+      navigate,
+      customizable,
+      move,
+    ]
+  )
+
+  // The rows' handlers run what the nav holds when they are called.
+  const latest = React.useRef({
+    preferences,
+    updatePreferences,
+    navigate,
     move,
-  }
+  })
+  React.useLayoutEffect(() => {
+    latest.current = { preferences, updatePreferences, navigate, move }
+  })
+  const [actions] = React.useState<AppNavActions>(() => ({
+    navigate: (item) => latest.current.navigate(item),
+    setOpen: (id, open) =>
+      latest.current.updatePreferences(
+        setNavOpen(latest.current.preferences, id, open)
+      ),
+    move: (id, toParentId, toIndex) =>
+      latest.current.move(id, toParentId, toIndex),
+  }))
 
   return (
-    <AppNavContext.Provider value={contextValue}>
-      <nav
-        data-slot="app-nav"
-        aria-label={ariaLabel}
-        className={cn("cn-app-nav flex min-w-0 flex-col", className)}
-        {...props}
-      >
-        <SortableProvider
-          axis="y"
-          onMove={(change) => move(change.id, change.toGroup, change.toIndex)}
+    <AppNavActionsContext.Provider value={actions}>
+      <AppNavContext.Provider value={contextValue}>
+        <nav
+          data-slot="app-nav"
+          aria-label={ariaLabel}
+          className={cn("cn-app-nav flex min-w-0 flex-col", className)}
+          {...props}
         >
-          {pinned.length > 0 && (
-            <SidebarGroup data-slot="app-nav-pinned">
-              <SidebarGroupLabel>{pinnedLabel}</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {pinned.map((item, index) => (
-                    <AppNavRow
-                      key={item.id}
-                      item={item}
-                      parentId={PINNED_GROUP}
-                      index={index}
-                      count={pinned.length}
-                      depth={0}
-                      reorderable={false}
-                      hasIconColumn={hasPinnedIcons}
-                      idPrefix={`${PINNED_GROUP}:`}
-                    />
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          )}
-          {applied.map((group) => (
-            <AppNavGroupSection key={group.id} group={group} />
-          ))}
-        </SortableProvider>
-        <div role="status" aria-live="polite" className="sr-only">
-          {announcement}
-        </div>
-      </nav>
-    </AppNavContext.Provider>
+          <SortableProvider
+            axis="y"
+            onMove={(change) => move(change.id, change.toGroup, change.toIndex)}
+          >
+            {pinned.length > 0 && (
+              <SidebarGroup data-slot="app-nav-pinned">
+                <SidebarGroupLabel>{pinnedLabel}</SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    {pinned.map((item, index) => (
+                      <AppNavRow
+                        key={item.id}
+                        item={item}
+                        parentId={PINNED_GROUP}
+                        index={index}
+                        count={pinned.length}
+                        depth={0}
+                        reorderable={false}
+                        hasIconColumn={hasPinnedIcons}
+                        idPrefix={`${PINNED_GROUP}:`}
+                      />
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            )}
+            {applied.map((group) => (
+              <AppNavGroupSection key={group.id} group={group} />
+            ))}
+          </SortableProvider>
+          <div role="status" aria-live="polite" className="sr-only">
+            {announcement}
+          </div>
+        </nav>
+      </AppNavContext.Provider>
+    </AppNavActionsContext.Provider>
   )
 }
 
@@ -507,24 +570,25 @@ function AppNavGroupSection({ group }: { group: AppNavGroup }) {
   )
 }
 
+type RowEntriesProps = {
+  item: AppNavItem
+  parentId: string
+  index: number
+  count: number
+  reorderable: boolean
+  /** Top-level rows can move to another reorderable group. */
+  canChangeGroup: boolean
+}
+
 /** Built-in entries (pin, hide, move) followed by the item's own actions. */
-function useRowEntries(
-  item: AppNavItem,
-  {
-    parentId,
-    index,
-    count,
-    reorderable,
-    canChangeGroup,
-  }: {
-    parentId: string
-    index: number
-    count: number
-    reorderable: boolean
-    /** Top-level rows can move to another reorderable group. */
-    canChangeGroup: boolean
-  }
-) {
+function useRowEntries({
+  item,
+  parentId,
+  index,
+  count,
+  reorderable,
+  canChangeGroup,
+}: RowEntriesProps) {
   const { applied, preferences, updatePreferences, customizable, move } =
     useAppNav()
   const entries: MenuEntry[] = []
@@ -629,6 +693,16 @@ function useRowEntries(
   return [...entries, ...own]
 }
 
+// A row's menus are built inside their popups, so they cost nothing until one
+// opens, and they read the nav's state there instead of in the row.
+function RowContextMenuEntries(props: RowEntriesProps) {
+  return <ContextMenuEntries entries={useRowEntries(props)} />
+}
+
+function RowDropdownMenuEntries(props: RowEntriesProps) {
+  return <DropdownMenuEntries entries={useRowEntries(props)} />
+}
+
 function RowChevron() {
   return (
     <IconPlaceholder
@@ -717,7 +791,27 @@ function AppNavRailItems({ item }: { item: AppNavItem }) {
   )
 }
 
-function AppNavRow({
+/**
+ * Reads the nav's state for one row and hands it on as plain values, so the
+ * row itself renders only when one of them changes: a page change draws the
+ * rows that lose or gain the selection, and a rail drag draws none.
+ */
+function AppNavRow(props: AppNavRowProps) {
+  const { activeId, preferences, renderLink, customizable } = useAppNav()
+  const isCurrent = props.item.id === activeId
+  return (
+    <AppNavRowView
+      {...props}
+      isCurrent={isCurrent}
+      holdsActive={!isCurrent && containsNavItem(props.item, activeId)}
+      openPreference={preferences.open[props.item.id]}
+      renderLink={renderLink}
+      customizable={customizable}
+    />
+  )
+}
+
+const AppNavRowView = React.memo(function AppNavRowView({
   item,
   parentId,
   index,
@@ -726,15 +820,21 @@ function AppNavRow({
   reorderable,
   hasIconColumn: keepsIconColumn,
   idPrefix = "",
-}: AppNavRowProps) {
-  const {
-    activeId,
-    renderLink,
-    onNavigate,
-    preferences,
-    updatePreferences,
-    move,
-  } = useAppNav()
+  isCurrent,
+  holdsActive,
+  openPreference,
+  renderLink,
+  customizable,
+}: AppNavRowProps & {
+  isCurrent: boolean
+  /** A row below this one is the page. */
+  holdsActive: boolean
+  /** The saved choice to show or hide its children, when one was made. */
+  openPreference: boolean | undefined
+  renderLink: AppNavRenderLink
+  customizable: boolean
+}) {
+  const { navigate, setOpen: setItemOpen, move } = useAppNavActions()
   const collapse = useSidebarCollapse()
   // On the rail a row's children have no room, so pressing it lists them instead.
   const hasRailMenu = collapse === "icon" && Boolean(item.children?.length)
@@ -746,27 +846,27 @@ function AppNavRow({
     hasVariableHeight: true,
   })
   const isTopLevel = depth === 0
-  const entries = useRowEntries(item, {
+  const hasEntries =
+    reorderable || customizable || (item.actions?.length ?? 0) > 0
+  const entryProps: RowEntriesProps = {
+    item,
     parentId,
     index,
     count,
     reorderable,
     canChangeGroup: isTopLevel,
-  })
+  }
   const children = item.children ?? []
   const hasChildIcons = hasIconColumn(children)
   const hasChildren = children.length > 0
-  const isCurrent = item.id === activeId
-  const holdsActive = !isCurrent && containsNavItem(item, activeId)
   // An explicit choice wins; otherwise open by default or to show the page.
   const isOpen =
     hasChildren &&
-    (preferences.open[item.id] ?? ((item.defaultOpen ?? false) || holdsActive))
-  const setOpen = (open: boolean) =>
-    updatePreferences(setNavOpen(preferences, item.id, open))
+    (openPreference ?? ((item.defaultOpen ?? false) || holdsActive))
+  const setOpen = (open: boolean) => setItemOpen(item.id, open)
   const toggle = () => setOpen(!isOpen)
   // A row without a page of its own toggles its children.
-  const select = item.href || !hasChildren ? () => onNavigate?.(item) : toggle
+  const select = item.href || !hasChildren ? () => navigate(item) : toggle
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     if (event.altKey && event.shiftKey) {
@@ -880,15 +980,15 @@ function AppNavRow({
             className="cn-app-nav-menu"
           >
             <AppNavRailItems item={item} />
-            {entries.length > 0 && <DropdownMenuSeparator />}
-            <DropdownMenuEntries entries={entries} />
+            {hasEntries && <DropdownMenuSeparator />}
+            <RowDropdownMenuEntries {...entryProps} />
           </DropdownMenuContent>
         </DropdownMenu>
-      ) : entries.length > 0 ? (
+      ) : hasEntries ? (
         <ContextMenu>
           <ContextMenuTrigger asChild>{button}</ContextMenuTrigger>
           <ContextMenuContent className="cn-app-nav-menu">
-            <ContextMenuEntries entries={entries} />
+            <RowContextMenuEntries {...entryProps} />
           </ContextMenuContent>
         </ContextMenu>
       ) : (
@@ -915,7 +1015,7 @@ function AppNavRow({
       {item.badge !== undefined && (
         <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
       )}
-      {entries.length > 0 && (
+      {hasEntries && (
         <SidebarMenuActions showOnHover data-sortable-ignore="">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -934,7 +1034,7 @@ function AppNavRow({
               align="start"
               className="cn-app-nav-menu"
             >
-              <DropdownMenuEntries entries={entries} />
+              <RowDropdownMenuEntries {...entryProps} />
             </DropdownMenuContent>
           </DropdownMenu>
         </SidebarMenuActions>
@@ -958,7 +1058,7 @@ function AppNavRow({
       )}
     </Item>
   )
-}
+})
 
 // MARK: Customize
 

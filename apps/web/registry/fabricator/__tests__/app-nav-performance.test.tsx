@@ -39,4 +39,34 @@ describe.each(BASES)("%s navigation", (_, AppNav, SidebarProvider) => {
     expect(html).toContain("Page 39")
     expect(reads).toBeLessThan(items.length * 20)
   })
+
+  it("builds a row's menu when it opens, not with the row", () => {
+    let reads = 0
+    const actions = [
+      {
+        id: "rename",
+        get label() {
+          reads += 1
+          return "Rename"
+        },
+        onSelect: () => {},
+      },
+    ]
+    const items = Array.from({ length: 40 }, (_, index) => ({
+      id: String(index),
+      label: `Page ${index}`,
+      href: `/page-${index}`,
+      actions,
+    }))
+    const html = renderToStaticMarkup(
+      <SidebarProvider persist={false} shortcut={null}>
+        <AppNav
+          groups={[{ id: "pages", reorderable: true, items }]}
+          customizable
+        />
+      </SidebarProvider>
+    )
+    expect(html).toContain("Page 39 actions")
+    expect(reads).toBe(0)
+  })
 })

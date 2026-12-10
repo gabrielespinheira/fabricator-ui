@@ -68,20 +68,22 @@ function NumberField({
     onChange: onValueChange,
   })
   const value = currentValue ?? null
+  const context = React.useMemo(
+    () => ({
+      value,
+      setValue,
+      disabled,
+      readOnly,
+      min,
+      max,
+      step,
+      locale,
+      format,
+    }),
+    [value, setValue, disabled, readOnly, min, max, step, locale, format]
+  )
   return (
-    <NumberFieldContext
-      value={{
-        value,
-        setValue,
-        disabled,
-        readOnly,
-        min,
-        max,
-        step,
-        locale,
-        format,
-      }}
-    >
+    <NumberFieldContext value={context}>
       <View
         data-slot="number-field"
         className={cn("cn-number-field w-full min-w-0 gap-2", className)}

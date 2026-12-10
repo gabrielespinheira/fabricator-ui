@@ -8,6 +8,8 @@ declare global {
       base: "base" | "radix" | "aria"
       commits: number
       renders: number
+      /** Time React spent rendering under the fixture, from its Profiler. */
+      renderMs: number
       show: (name: string | null) => Promise<void>
       [key: string]: unknown
     }
@@ -45,8 +47,9 @@ export function mountFixture(scenes: Record<string, Scene>) {
     return (
       <React.Profiler
         id="fixture"
-        onRender={() => {
+        onRender={(_id, _phase, actualDuration) => {
           window.__perf.commits += 1
+          window.__perf.renderMs += actualDuration
         }}
       >
         {scene ? React.createElement(scene) : null}

@@ -234,7 +234,7 @@ export function getNavList<TIcon>(
 /** The groups with the saved order applied and hidden items left out. */
 export function applyNavPreferences<TIcon>(
   groups: NavGroup<TIcon>[],
-  preferences: NavPreferences
+  preferences: Pick<NavPreferences, "order" | "hidden">
 ): NavGroup<TIcon>[] {
   const pool = new Map(
     groups.flatMap((group) => group.items.map((item) => [item.id, item]))

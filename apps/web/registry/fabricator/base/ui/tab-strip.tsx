@@ -141,6 +141,10 @@ function useTabStrip() {
 
 const TabIndexContext = React.createContext(0)
 
+// One list for every tab without actions: a new one per render would
+// register the tab again each time it renders.
+const NO_TAB_ACTIONS: TabStripAction[] = []
+
 /** Tab values in the order they show. */
 function getTabOrder(list: HTMLElement | null) {
   if (!list) return []
@@ -709,7 +713,7 @@ function TabStripTab({
   status,
   icon,
   closable: closableProp,
-  actions = [],
+  actions = NO_TAB_ACTIONS,
   className,
   children,
   ...props
@@ -1060,17 +1064,23 @@ function useTabStripState({
     if (stored !== null) setState(parseTabStripState(stored))
   }, [storage, key])
 
+  // Saved after the change commits: an updater runs while React renders
+  // (twice in Strict Mode), which is no place to write to storage.
+  const hasUnsaved = React.useRef(false)
   const update = React.useCallback(
     (change: (current: TabStripState) => TabStripState) =>
       setState((current) => {
         const next = change(current)
-        if (storage && key && next !== current) {
-          storage.set(key, JSON.stringify(next))
-        }
+        if (next !== current) hasUnsaved.current = true
         return next
       }),
-    [storage, key]
+    []
   )
+  React.useEffect(() => {
+    if (!hasUnsaved.current) return
+    hasUnsaved.current = false
+    if (storage && key) storage.set(key, JSON.stringify(state))
+  }, [state, storage, key])
 
   const actions = React.useMemo(
     () => ({

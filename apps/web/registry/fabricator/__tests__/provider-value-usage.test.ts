@@ -23,24 +23,13 @@ const ALLOWED: Record<string, string> = {
   // A folder shows a handful of files; open in docs/plans/component-performance.md (W3.7).
   "fabricator/shared/ui/folder.tsx FolderFileContext": "W3.7",
   // The native tree's turn is N8 in docs/plans/component-performance.md.
-  "native/ui/alert.tsx AlertContext": "N8",
-  "native/ui/attachment.tsx AttachmentContext": "N8",
-  "native/ui/bubble.tsx BubbleContext": "N8",
-  "native/ui/context-menu.tsx ContextMenuRadioContext": "N8",
-  "native/ui/dropdown-menu.tsx DropdownMenuRadioContext": "N8",
   "native/ui/file-upload.tsx FileUploadContext": "N8",
-  "native/ui/folder.tsx FolderFileContext": "N8",
-  "native/ui/item.tsx ItemContext": "N8",
-  "native/ui/message.tsx MessageContext": "N8",
-  "native/ui/number-field.tsx NumberFieldContext": "N8",
-  "native/ui/progress.tsx ProgressContext": "N8",
-  "native/ui/toolbar.tsx ToolbarContext": "N8",
-  "native/ui/toolbar.tsx ToolbarToggleGroupContext": "N8",
 }
 
 function listComponentFiles(directory: string): string[] {
   return readdirSync(directory).flatMap((name) => {
-    if (name === "__tests__") return []
+    // The native typecheck links the demo's node_modules into the tree.
+    if (name === "__tests__" || name === "node_modules") return []
     const file = path.join(directory, name)
     if (statSync(file).isDirectory()) return listComponentFiles(file)
     return file.endsWith(".tsx") ? [file] : []

@@ -50,14 +50,18 @@ function Message({
   children,
   ...props
 }: React.ComponentProps<typeof View> & { align?: "start" | "end" }) {
+  const hasFooter = hasPart(children, (part) => part.type === MessageFooter)
+  const hasGhost = hasPart(children, (part) => part.props.variant === "ghost")
+  const context = React.useMemo(
+    () => ({
+      align,
+      hasFooter,
+      hasGhost,
+    }),
+    [align, hasFooter, hasGhost]
+  )
   return (
-    <MessageContext
-      value={{
-        align,
-        hasFooter: hasPart(children, (part) => part.type === MessageFooter),
-        hasGhost: hasPart(children, (part) => part.props.variant === "ghost"),
-      }}
-    >
+    <MessageContext value={context}>
       <TextStyle className="cn-message-text">
         <View
           data-slot="message"

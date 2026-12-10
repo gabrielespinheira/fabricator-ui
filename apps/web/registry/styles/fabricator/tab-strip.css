@@ -49,14 +49,17 @@
 
   /* The close button's slot is always there, so titles never reflow. The
      button shows on hover, on the active tab and on touch; a dirty tab
-     shows its dot until the tab is hovered or keyboard-focused. Its 24px
+     shows its dot until the tab is hovered or keyboard-focused. Keyboard
+     focus is a rule of its own that shows the button, in one `group-[…]`:
+     a `:not(:has())` on the tab, or `group-has-*` stacked on another group
+     variant, made every insert on the page restyle the page. Its 24px
      target holds a 12px cross, about the title's cap height. */
   .cn-tab-strip-close-slot {
     @apply relative me-(--density-4) flex size-[max(1.5rem,var(--density-24))] shrink-0 items-center justify-center;
   }
 
   .cn-tab-strip-close {
-    @apply flex size-[max(1.5rem,var(--density-24))] cursor-pointer items-center justify-center rounded-(--radius-inner) text-muted-foreground opacity-0 transition-opacity duration-feedback ease-feedback group-hover/tab-strip-tab:opacity-100 group-data-active/tab-strip-tab:opacity-100 pointer-coarse:opacity-100 hover:bg-hover hover:text-foreground [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-12) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-12)] group-has-[:focus-visible]/tab-strip-tab:opacity-100 group-data-[status=dirty]/tab-strip-tab:not-group-hover/tab-strip-tab:not-group-has-[:focus-visible]/tab-strip-tab:opacity-0;
+    @apply flex size-[max(1.5rem,var(--density-24))] cursor-pointer items-center justify-center rounded-(--radius-inner) text-muted-foreground opacity-0 transition-opacity duration-feedback ease-feedback group-hover/tab-strip-tab:opacity-100 group-data-active/tab-strip-tab:opacity-100 pointer-coarse:opacity-100 hover:bg-hover hover:text-foreground [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-12) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-12)] group-has-[:focus-visible]/tab-strip-tab:opacity-100 group-[[data-status=dirty]:not(:hover)]/tab-strip-tab:opacity-0 group-[[data-status=dirty]:not(:hover):has(:focus-visible)]/tab-strip-tab:opacity-100;
   }
 
   .cn-tab-strip-dirty {

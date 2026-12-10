@@ -3,9 +3,13 @@
   /* Trigger: the input recipe. A 1px ring-border frame (no border), a light
      fill on hover, 36px and 13px at the default density; size sm pins it to
      compact (28px, 12px). Keyboard focus turns the ring
-     blue; invalid turns it destructive. The chevron brightens on hover. */
+     blue; invalid turns it destructive. The chevron brightens on hover. In a
+     button group whose last child is the hidden native select, the trigger
+     is the last thing seen and keeps its end corners: the rule ends here, at
+     the trigger's own class, because one that ends at an attribute behind
+     `:has()` restyles every element with that attribute on any insert. */
   .cn-select-trigger {
-    @apply cursor-pointer ring-border data-placeholder:text-muted-foreground hover:bg-muted/50 focus-visible:ring-ring aria-invalid:ring-destructive/50 aria-invalid:hover:bg-destructive/5 h-(--density-36) gap-(--density-8) rounded-(--radius-control) bg-transparent py-0 pr-(--density-8) pl-(--density-10) text-(length:--density-text-13) ring-1 ring-inset transition-[color,background-color,box-shadow] duration-feedback select-none data-[size=sm]:density-compact *:data-[slot=select-value]:flex *:data-[slot=select-value]:gap-(--density-8) [&_svg:not([class^='size-'],[class*='_size-'])]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)] hover:[&>svg]:text-foreground;
+    @apply cursor-pointer ring-border data-placeholder:text-muted-foreground hover:bg-muted/50 focus-visible:ring-ring aria-invalid:ring-destructive/50 aria-invalid:hover:bg-destructive/5 h-(--density-36) gap-(--density-8) rounded-(--radius-control) bg-transparent py-0 pr-(--density-8) pl-(--density-10) text-(length:--density-text-13) ring-1 ring-inset transition-[color,background-color,box-shadow] duration-feedback select-none data-[size=sm]:density-compact *:data-[slot=select-value]:flex *:data-[slot=select-value]:gap-(--density-8) [&_svg:not([class^='size-'],[class*='_size-'])]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)] hover:[&>svg]:text-foreground [[data-slot=button-group]:has(select[aria-hidden=true]:last-child)>&:last-of-type]:rounded-r-(--radius-control);
   }
 
   .cn-select-value {

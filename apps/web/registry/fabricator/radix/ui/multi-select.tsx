@@ -293,14 +293,17 @@ function MultiSelectList({
     <ComboboxPrimitive.List
       data-slot="multi-select-list"
       className={cn(
-        "cn-multi-select-list relative isolate overflow-y-auto overscroll-contain",
+        "cn-multi-select-list group/multi-select-list relative isolate overflow-y-auto overscroll-contain",
         className
       )}
       ref={mergedRef}
       {...fluid.props}
       {...props}
     >
-      <FluidHoverHighlight hover={fluid.hover} />
+      <FluidHoverHighlight
+        hover={fluid.hover}
+        className="cn-multi-select-highlight"
+      />
       {items}
     </ComboboxPrimitive.List>
   )

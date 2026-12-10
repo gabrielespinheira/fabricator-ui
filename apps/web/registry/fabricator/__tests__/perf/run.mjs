@@ -6,6 +6,7 @@
 //   bun run perf --base radix       another base's source (base, radix, aria)
 //   bun run perf --throttle 4       CPU throttling, for the millisecond columns
 //   bun run perf --json             machine-readable results
+//   bun run perf table --profile    where the script time goes, by function
 //
 // A fixture is two files beside this one: `<name>.fixture.tsx` (the page) and
 // `<name>.perf.mjs` (what to do on it and what it may cost).
@@ -13,6 +14,7 @@ import { readdirSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
 import { bundleFixture, launchBrowser, openFixture } from "./harness.mjs"
+import { buildStylesheet } from "./stylesheet.mjs"
 
 const here = fileURLToPath(new URL(".", import.meta.url))
 const args = process.argv.slice(2)
@@ -29,6 +31,59 @@ const names = args.filter(
 const base = option("--base") ?? "base"
 const throttle = Number(option("--throttle") ?? 1)
 const isComparing = flags.has("--compare")
+const isProfiling = flags.has("--profile")
+
+// Self time by function over a whole fixture run, from an unminified bundle.
+function printProfile({ nodes, timeDeltas, samples }) {
+  const byId = new Map(nodes.map((node) => [node.id, node]))
+  const selfTime = new Map()
+  samples.forEach((id, index) => {
+    const { functionName, lineNumber } = byId.get(id).callFrame
+    const name = `${functionName || "(anonymous)"}:${lineNumber + 1}`
+    selfTime.set(name, (selfTime.get(name) ?? 0) + timeDeltas[index] / 1000)
+  })
+  console.table(
+    [...selfTime]
+      .filter(([name]) => !/^\((idle|program|garbage collector)\)/.test(name))
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 20)
+      .map(([name, ms]) => ({
+        function: name,
+        selfMs: Math.round(ms * 10) / 10,
+      }))
+  )
+}
+
+/**
+ * `measure`, also counting the elements each scenario restyles: the number
+ * that tells a rule that restyles the page from one that restyles a row. A
+ * light trace, for the fixtures that ask for it with `countsRestyles`.
+ */
+function countRestyles(session) {
+  return async (name, action) => {
+    const events = []
+    const collect = ({ value }) => events.push(...value)
+    session.client.on("Tracing.dataCollected", collect)
+    await session.client.send("Tracing.start", {
+      transferMode: "ReportEvents",
+      traceConfig: { includedCategories: ["devtools.timeline"] },
+    })
+    await session.measure(name, action)
+    const done = new Promise((resolve) =>
+      session.client.once("Tracing.tracingComplete", resolve)
+    )
+    await session.client.send("Tracing.end")
+    await done
+    session.client.off("Tracing.dataCollected", collect)
+    session.results[name].restyled = events
+      .filter(
+        (event) =>
+          (event.name === "UpdateLayoutTree" || event.name === "RecalcStyle") &&
+          event.ph === "X"
+      )
+      .reduce((sum, event) => sum + (event.args?.elementCount ?? 0), 0)
+  }
+}
 
 const available = readdirSync(here)
   .filter((file) => file.endsWith(".perf.mjs"))
@@ -44,9 +99,11 @@ if (unknown.length > 0)
 const COLUMNS = [
   "commits",
   "renders",
+  "renderMs",
   "nodes",
   "nodesAdded",
   "styleRecalcs",
+  "restyled",
   "layouts",
   "scriptMs",
   "styleMs",
@@ -55,10 +112,13 @@ const COLUMNS = [
 
 function printTable(name, current, before) {
   console.info(`\n${name} (${base})`)
+  const columns = COLUMNS.filter((column) =>
+    Object.values(current).some((values) => values[column] !== undefined)
+  )
   const rows = Object.entries(current).map(([scenario, values]) => ({
     scenario,
     ...Object.fromEntries(
-      COLUMNS.map((column) => [
+      columns.map((column) => [
         column,
         before?.[scenario]
           ? `${before[scenario][column]} → ${values[column]}`
@@ -79,14 +139,35 @@ try {
       new URL(`./${name}.fixture.tsx`, import.meta.url)
     )
     const runOnce = async (baseline) => {
-      const script = await bundleFixture(fixture, { base, baseline })
+      const isProfiled = isProfiling && !baseline
+      const script = await bundleFixture(fixture, {
+        base,
+        baseline,
+        minify: !isProfiled,
+      })
+      const stylesheet = perf.stylesheet
+        ? await buildStylesheet(script, { baseline })
+        : ""
       const session = await openFixture(browser, script, {
-        css: perf.css ?? "",
+        css: `${stylesheet}\n${perf.css ?? ""}`,
+        isStyled: Boolean(perf.stylesheet),
         throttle,
         base,
       })
       try {
-        await perf.run(session)
+        if (isProfiled) {
+          await session.client.send("Profiler.enable")
+          await session.client.send("Profiler.start")
+        }
+        await perf.run(
+          perf.countsRestyles
+            ? { ...session, measure: countRestyles(session) }
+            : session
+        )
+        if (isProfiled) {
+          const { profile } = await session.client.send("Profiler.stop")
+          printProfile(profile)
+        }
         return { results: session.results, errors: session.errors }
       } catch (error) {
         // A scenario that can't find its elements usually follows a crash.
@@ -110,7 +191,7 @@ try {
     if (!flags.has("--json")) printTable(name, current.results, before?.results)
     for (const error of current.errors)
       failures.push(`${name}: page error: ${error}`)
-    for (const failure of perf.check?.(current.results) ?? [])
+    for (const failure of perf.check?.(current.results, before?.results) ?? [])
       failures.push(`${name}: ${failure}`)
   }
 } finally {
