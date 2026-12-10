@@ -1,4 +1,10 @@
-import { createContext, createElement, useContext, type ReactNode } from "react"
+import {
+  createContext,
+  createElement,
+  useContext,
+  useMemo,
+  type ReactNode,
+} from "react"
 import { useColorScheme } from "react-native"
 
 /** Fabricator's `--foreground` in each scheme: React Native has no colour inheritance. */
@@ -15,27 +21,17 @@ export type IconDefaults = {
   colorScheme?: ColorScheme
 }
 
-const IconContext = createContext<IconDefaults>({})
-
-/** Sets default props for every icon below it. */
-export function IconProvider({
-  children,
-  ...defaults
-}: IconDefaults & { children?: ReactNode }) {
-  const parent = useContext(IconContext)
-  return createElement(
-    IconContext.Provider,
-    { value: { ...parent, ...defaults } },
-    children
-  )
+export type ResolvedIconDefaults = IconDefaults & {
+  colorScheme: ColorScheme
+  foreground: string
 }
 
-/** The provider's defaults, with the colour scheme resolved. */
-export function useIconDefaults() {
-  const defaults = useContext(IconContext)
-  const deviceScheme = useColorScheme()
-  const colorScheme: ColorScheme =
-    defaults.colorScheme ?? (deviceScheme === "dark" ? "dark" : "light")
+/** The defaults an icon draws with: the scheme settled, and the colour for it. */
+export function resolveIconDefaults(
+  defaults: IconDefaults,
+  deviceScheme: ColorScheme
+): ResolvedIconDefaults {
+  const colorScheme = defaults.colorScheme ?? deviceScheme
   return {
     ...defaults,
     colorScheme,
@@ -43,4 +39,51 @@ export function useIconDefaults() {
   }
 }
 
-export type ResolvedIconDefaults = ReturnType<typeof useIconDefaults>
+// What an icon outside every provider draws with, built once.
+const DEVICE_DEFAULTS = {
+  light: resolveIconDefaults({}, "light"),
+  dark: resolveIconDefaults({}, "dark"),
+}
+
+const IconContext = createContext<ResolvedIconDefaults | null>(null)
+
+function useDeviceScheme(): ColorScheme {
+  return useColorScheme() === "dark" ? "dark" : "light"
+}
+
+/** Sets default props for every icon below it. */
+export function IconProvider({
+  children,
+  ...defaults
+}: IconDefaults & { children?: ReactNode }) {
+  const parent = useContext(IconContext)
+  const deviceScheme = useDeviceScheme()
+  // A prop passed as undefined resets the parent's default, so which props
+  // were passed counts as much as their values.
+  const passed = Object.keys(defaults).join(" ")
+  // One value until a default changes: a new object here re-renders every icon
+  // below, each time the control around them renders.
+  const value = useMemo(
+    // The parent's scheme is already the device's when it set none, and its
+    // foreground is worked out again here.
+    () => resolveIconDefaults({ ...parent, ...defaults }, deviceScheme),
+    [
+      parent,
+      deviceScheme,
+      passed,
+      defaults.color,
+      defaults.size,
+      defaults.strokeWidth,
+      defaults.absoluteStrokeWidth,
+      defaults.colorScheme,
+    ]
+  )
+  return createElement(IconContext.Provider, { value }, children)
+}
+
+/** The provider's defaults, with the colour scheme resolved. */
+export function useIconDefaults(): ResolvedIconDefaults {
+  const provided = useContext(IconContext)
+  const deviceScheme = useDeviceScheme()
+  return provided ?? DEVICE_DEFAULTS[deviceScheme]
+}
