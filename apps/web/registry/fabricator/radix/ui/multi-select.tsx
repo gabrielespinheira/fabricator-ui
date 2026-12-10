@@ -7,7 +7,7 @@
 // ARIA. Chips pop in, wipe out and glide into place (hooks/use-chip-presence);
 // one highlight glides between options (lib/fluid-hover).
 import * as React from "react"
-import { Combobox as ComboboxPrimitive } from "@base-ui/react"
+import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox"
 import { cn } from "cn"
 
 import { useChipPresence } from "@/registry/bases/radix/hooks/use-chip-presence"
