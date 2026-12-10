@@ -138,6 +138,42 @@ function pickNearest(
 
 type Overlay = { rect: Rect | null; session: number; animate: boolean }
 
+/**
+ * Where an overlay is, held outside React. The container that owns it hands
+ * the store to its highlight and never renders when the highlight moves: a
+ * pointer crossing a list would otherwise render the list, and every item
+ * that reads a context of it, once per item crossed.
+ */
+export type OverlayStore = {
+  get: () => Overlay
+  set: (update: (current: Overlay) => Overlay) => void
+  subscribe: (listener: () => void) => () => void
+}
+
+export function createOverlayStore(): OverlayStore {
+  let overlay: Overlay = { rect: null, session: 0, animate: false }
+  const listeners = new Set<() => void>()
+  return {
+    get: () => overlay,
+    set(update) {
+      const next = update(overlay)
+      if (next === overlay) return
+      overlay = next
+      for (const listener of listeners) listener()
+    },
+    subscribe(listener) {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    },
+  }
+}
+
+function useOverlay(store: OverlayStore) {
+  return React.useSyncExternalStore(store.subscribe, store.get, store.get)
+}
+
 // React events bubble through portals, so a submenu's events reach its parent
 // menu. Only events from inside the container's own DOM count.
 function isOwnEvent(event: React.SyntheticEvent) {
@@ -185,16 +221,8 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
       (element) => element.closest("[data-fluid-hover]") === container
     )
   }, [])
-  const [hover, setHover] = React.useState<Overlay>({
-    rect: null,
-    session: 0,
-    animate: false,
-  })
-  const [selection, setSelection] = React.useState<Overlay>({
-    rect: null,
-    session: 0,
-    animate: false,
-  })
+  const [hover] = React.useState(createOverlayStore)
+  const [selection] = React.useState(createOverlayStore)
 
   const getItems = React.useCallback(
     () =>
@@ -204,20 +232,27 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
     [items, disabled, ownItems]
   )
 
-  const light = React.useCallback((element: HTMLElement | null) => {
-    const container = containerRef.current
-    if (litRef.current !== element) {
-      litRef.current?.removeAttribute(ACTIVE_ATTR)
-      element?.setAttribute(ACTIVE_ATTR, "")
-      litRef.current = element
-    }
-    const rect = element && container ? measure(element, container) : null
-    setHover((current) => {
-      if (sameRect(current.rect, rect)) return current
-      // Appearing (from nothing) fades in place; moving glides.
-      return { rect, session: current.session, animate: current.rect !== null }
-    })
-  }, [])
+  const light = React.useCallback(
+    (element: HTMLElement | null) => {
+      const container = containerRef.current
+      if (litRef.current !== element) {
+        litRef.current?.removeAttribute(ACTIVE_ATTR)
+        element?.setAttribute(ACTIVE_ATTR, "")
+        litRef.current = element
+      }
+      const rect = element && container ? measure(element, container) : null
+      hover.set((current) => {
+        if (sameRect(current.rect, rect)) return current
+        // Appearing (from nothing) fades in place; moving glides.
+        return {
+          rect,
+          session: current.session,
+          animate: current.rect !== null,
+        }
+      })
+    },
+    [hover]
+  )
 
   const syncSelection = React.useCallback(() => {
     const container = containerRef.current
@@ -227,7 +262,7 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
       element && element.offsetParent !== null
         ? measure(element, container)
         : null
-    setSelection((current) => {
+    selection.set((current) => {
       if (sameRect(current.rect, rect)) return current
       return {
         rect,
@@ -236,7 +271,7 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
         animate: current.rect !== null && rect !== null,
       }
     })
-  }, [selected, ownItems])
+  }, [selected, ownItems, selection])
 
   const syncHighlighted = React.useCallback(() => {
     if (!containerRef.current || !highlighted || pointerInside.current) return
@@ -329,11 +364,14 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
     []
   )
 
-  const onPointerEnter = React.useCallback((event: React.PointerEvent) => {
-    if (event.pointerType !== "mouse" || !isOwnEvent(event)) return
-    pointerInside.current = true
-    setHover((current) => ({ ...current, session: current.session + 1 }))
-  }, [])
+  const onPointerEnter = React.useCallback(
+    (event: React.PointerEvent) => {
+      if (event.pointerType !== "mouse" || !isOwnEvent(event)) return
+      pointerInside.current = true
+      hover.set((current) => ({ ...current, session: current.session + 1 }))
+    },
+    [hover]
+  )
 
   const onPointerMove = React.useCallback(
     (event: React.PointerEvent) => {
@@ -543,11 +581,12 @@ function FluidHoverHighlight({
   hover,
   className,
   ...props
-}: { hover: Overlay } & Omit<OverlayProps, "overlay">) {
+}: { hover: OverlayStore } & Omit<OverlayProps, "overlay">) {
+  const overlay = useOverlay(hover)
   return (
     <FluidHoverOverlay
-      key={hover.session}
-      overlay={hover}
+      key={overlay.session}
+      overlay={overlay}
       data-slot="fluid-hover-highlight"
       className={cn("cn-fluid-hover-highlight", className)}
       {...props}
@@ -560,10 +599,11 @@ function FluidHoverSelection({
   selection,
   className,
   ...props
-}: { selection: Overlay } & Omit<OverlayProps, "overlay">) {
+}: { selection: OverlayStore } & Omit<OverlayProps, "overlay">) {
+  const overlay = useOverlay(selection)
   return (
     <FluidHoverOverlay
-      overlay={selection}
+      overlay={overlay}
       data-slot="fluid-hover-selection"
       className={cn("cn-fluid-hover-selection", className)}
       {...props}

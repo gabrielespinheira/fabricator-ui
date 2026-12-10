@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import {
+  createOverlayStore,
   isOwnRegion,
   pickNearest,
 } from "@/registry/fabricator/shared/lib/fluid-hover"
@@ -114,5 +115,45 @@ describe("isOwnRegion", () => {
 
   it("leaves a nested container's gaps alone", () => {
     expect(isOwnRegion(region, target({} as unknown as Element))).toBe(false)
+  })
+})
+
+describe("createOverlayStore", () => {
+  const rect = { top: 0, left: 0, width: 80, height: 32 }
+
+  it("starts with nothing to draw", () => {
+    expect(createOverlayStore().get()).toEqual({
+      rect: null,
+      session: 0,
+      animate: false,
+    })
+  })
+
+  it("tells its listeners when the overlay changes", () => {
+    const store = createOverlayStore()
+    const listener = vi.fn()
+    store.subscribe(listener)
+    store.set((current) => ({ ...current, rect }))
+    expect(listener).toHaveBeenCalledTimes(1)
+    expect(store.get().rect).toBe(rect)
+  })
+
+  it("stays quiet when an update keeps the overlay", () => {
+    const store = createOverlayStore()
+    const listener = vi.fn()
+    store.subscribe(listener)
+    const before = store.get()
+    store.set((current) => current)
+    expect(listener).not.toHaveBeenCalled()
+    expect(store.get()).toBe(before)
+  })
+
+  it("stops telling a listener that left", () => {
+    const store = createOverlayStore()
+    const listener = vi.fn()
+    const unsubscribe = store.subscribe(listener)
+    unsubscribe()
+    store.set((current) => ({ ...current, rect }))
+    expect(listener).not.toHaveBeenCalled()
   })
 })
