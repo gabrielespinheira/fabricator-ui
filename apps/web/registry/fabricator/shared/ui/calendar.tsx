@@ -277,9 +277,10 @@ function CalendarDropdown({
   disabled,
   "aria-label": ariaLabel,
 }: DropdownProps) {
-  // DayPicker navigates from a <select>'s change event, so a hidden one keeps
-  // its handler: picking an item sets its value and dispatches the change.
+  // DayPicker's handler reads the event's target value. A single hidden
+  // option carries the selected value without duplicating the popup's list.
   const nativeSelectRef = React.useRef<HTMLSelectElement>(null)
+  const nativeOptionRef = React.useRef<HTMLOptionElement>(null)
   const items = React.useMemo(
     () =>
       options.map((option) => ({
@@ -297,8 +298,10 @@ function CalendarDropdown({
         disabled={disabled}
         onValueChange={(nextValue) => {
           const nativeSelect = nativeSelectRef.current
-          if (nextValue === null || !nativeSelect) return
-          nativeSelect.value = nextValue
+          const nativeOption = nativeOptionRef.current
+          if (nextValue === null || !nativeSelect || !nativeOption) return
+          nativeOption.value = nextValue
+          nativeSelect.selectedIndex = 0
           nativeSelect.dispatchEvent(new Event("change", { bubbles: true }))
         }}
       >
@@ -332,11 +335,7 @@ function CalendarDropdown({
         value={value}
         onChange={onChange}
       >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
+        <option ref={nativeOptionRef} value={value} />
       </select>
     </span>
   )

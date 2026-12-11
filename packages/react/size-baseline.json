@@ -1,0 +1,53 @@
+{
+  "tolerance": 0.05,
+  "exports": {
+    "./badge": {
+      "minifiedBytes": 34840,
+      "gzipBytes": 13976
+    },
+    "./button": {
+      "minifiedBytes": 40106,
+      "gzipBytes": 15586
+    },
+    "./card": {
+      "minifiedBytes": 39916,
+      "gzipBytes": 14946
+    },
+    "./checkbox": {
+      "minifiedBytes": 51360,
+      "gzipBytes": 19968
+    },
+    "./dialog": {
+      "minifiedBytes": 104584,
+      "gzipBytes": 37284
+    },
+    "./dropdown-menu": {
+      "minifiedBytes": 203537,
+      "gzipBytes": 69985
+    },
+    "./input": {
+      "minifiedBytes": 40560,
+      "gzipBytes": 16261
+    },
+    "./label": {
+      "minifiedBytes": 27633,
+      "gzipBytes": 11379
+    },
+    "./select": {
+      "minifiedBytes": 171949,
+      "gzipBytes": 62216
+    },
+    "./switch": {
+      "minifiedBytes": 42698,
+      "gzipBytes": 17450
+    },
+    "./tabs": {
+      "minifiedBytes": 73552,
+      "gzipBytes": 27280
+    },
+    "./textarea": {
+      "minifiedBytes": 28313,
+      "gzipBytes": 11725
+    }
+  }
+}

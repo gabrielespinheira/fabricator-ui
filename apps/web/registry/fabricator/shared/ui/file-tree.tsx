@@ -2,6 +2,11 @@
 
 import * as React from "react"
 import { FileTypeIcon } from "@fabricator-ui/icons/files"
+import {
+  defaultRangeExtractor,
+  useVirtualizer,
+  type Range,
+} from "@tanstack/react-virtual"
 import { cn } from "cn"
 
 import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
@@ -48,6 +53,85 @@ type FileTreeProps = Omit<
   renderIcon?: (node: FileTreeNode, expanded: boolean) => React.ReactNode
   emptyContent?: React.ReactNode
   disabled?: boolean
+}
+
+const WINDOW_THRESHOLD = 200
+const INITIAL_VIEWPORT = { width: 0, height: 480 }
+
+function useFileTreeWindow(
+  rows: readonly FileTreeRow[],
+  scroller: React.RefObject<HTMLDivElement | null>,
+  tabId: string | undefined,
+  selectedIndex: number
+) {
+  const isWindowed = rows.length >= WINDOW_THRESHOLD
+  const spacer = React.useRef<HTMLDivElement>(null)
+  const probe = React.useRef<HTMLDivElement>(null)
+  const [dimensions, setDimensions] = React.useState({
+    rowHeight: 28,
+    offset: 0,
+  })
+  const indexById = React.useMemo(
+    () => new Map(rows.map(({ node }, index) => [node.id, index])),
+    [rows]
+  )
+  const tabIndex = tabId === undefined ? -1 : (indexById.get(tabId) ?? -1)
+  const rangeExtractor = React.useCallback(
+    (range: Range) => {
+      const indices = new Set(defaultRangeExtractor(range))
+      if (tabIndex >= 0) indices.add(tabIndex)
+      if (selectedIndex >= 0) indices.add(selectedIndex)
+      return [...indices].sort((left, right) => left - right)
+    },
+    [selectedIndex, tabIndex]
+  )
+  const window = useVirtualizer({
+    count: rows.length,
+    enabled: isWindowed,
+    getScrollElement: () => scroller.current,
+    estimateSize: () => dimensions.rowHeight,
+    scrollMargin: dimensions.offset,
+    initialRect: INITIAL_VIEWPORT,
+    overscan: 8,
+    rangeExtractor,
+  })
+
+  React.useLayoutEffect(() => {
+    const rowProbe = probe.current
+    const viewport = scroller.current
+    const list = spacer.current
+    if (!isWindowed || !rowProbe || !viewport || !list) return
+    const updateDimensions = () => {
+      // Virtual offsets are in layout pixels, even as a popup scales its tree.
+      const rowHeight = Number.parseFloat(getComputedStyle(rowProbe).height)
+      const offset = list.offsetTop
+      if (rowHeight > 0) {
+        setDimensions((current) =>
+          current.rowHeight === rowHeight && current.offset === offset
+            ? current
+            : { rowHeight, offset }
+        )
+      }
+    }
+    updateDimensions()
+    const observer = new ResizeObserver(updateDimensions)
+    observer.observe(rowProbe)
+    observer.observe(viewport)
+    return () => observer.disconnect()
+  }, [isWindowed, scroller])
+
+  React.useLayoutEffect(() => {
+    if (isWindowed) window.measure()
+  }, [dimensions.rowHeight, isWindowed, window])
+
+  return {
+    isWindowed,
+    spacer,
+    probe,
+    window,
+    offset: dimensions.offset,
+    indexById,
+  }
 }
 
 // Hover owns only the two overlays. Moving the pointer must not render every
@@ -137,6 +221,8 @@ function FileTree({
   const elements = React.useRef(new Map<string, HTMLDivElement>())
   const lastFocusedElement = React.useRef<HTMLDivElement | null>(null)
   const treeElement = React.useRef<HTMLDivElement | null>(null)
+  const treeRef = useMergedRef(ref, treeElement)
+  const pendingFocus = React.useRef<string | null>(null)
   const hasFocus = React.useRef(false)
   const search = React.useRef({ text: "", time: 0 })
   const selectedIds = controlledSelectedIds ?? localSelectedIds
@@ -155,18 +241,14 @@ function FileTree({
     enabledRows.find(({ node }) => node.id === focusedId)?.node.id ??
     enabledRows.find(({ node }) => selected.has(node.id))?.node.id ??
     enabledRows[0]?.node.id
-
-  // Removing a focused file must not strand keyboard focus on the document.
-  React.useLayoutEffect(() => {
-    if (
-      hasFocus.current &&
-      lastFocusedElement.current &&
-      !lastFocusedElement.current.isConnected
-    ) {
-      if (tabId) elements.current.get(tabId)?.focus()
-      else treeElement.current?.focus()
-    }
-  })
+  const selectedIndex = React.useMemo(
+    () =>
+      selectionMode === "single"
+        ? rows.findIndex(({ node }) => selected.has(node.id))
+        : -1,
+    [rows, selected, selectionMode]
+  )
+  const rowWindow = useFileTreeWindow(rows, treeElement, tabId, selectedIndex)
 
   function changeSelection(ids: string[]) {
     if (controlledSelectedIds === undefined) setLocalSelectedIds(ids)
@@ -208,7 +290,17 @@ function FileTree({
     } else if (selectionMode === "single" && !event.ctrlKey && !event.metaKey) {
       selectNode(row.node.id)
     }
-    elements.current.get(row.node.id)?.focus()
+    const id = row.node.id
+    const element = elements.current.get(id)
+    if (element) {
+      element.focus()
+    } else if (rowWindow.isWindowed) {
+      const index = rowWindow.indexById.get(id)
+      if (index === undefined) return
+      pendingFocus.current = id
+      setFocusedId(id)
+      rowWindow.window.scrollToIndex(index)
+    }
   }
 
   function handleKeyDown(
@@ -308,6 +400,64 @@ function FileTree({
     moveFocus(getFileTreeTypeaheadTarget(rows, node.id, text), event)
   }
 
+  const nextActions: FileTreeActions = {
+    focus(id, element) {
+      setFocusedId(id)
+      lastFocusedElement.current = element
+    },
+    handleKeyDown,
+    toggleFolder,
+    selectNode,
+    onOpen,
+    onNodeContextMenu,
+  }
+  const actions = React.useRef(nextActions)
+  // Row events use the latest committed selection and callbacks without
+  // making every row render again when one file is selected.
+  React.useLayoutEffect(() => {
+    actions.current = nextActions
+  })
+
+  // Removing a focused file must not strand keyboard focus on the document.
+  React.useLayoutEffect(() => {
+    if (pendingFocus.current !== null) {
+      const id = pendingFocus.current
+      const target = elements.current.get(id)
+      if (target) {
+        pendingFocus.current = null
+        target.focus({ preventScroll: true })
+        return
+      }
+      if (rowWindow.indexById.has(id)) return
+      pendingFocus.current = null
+    }
+    if (
+      hasFocus.current &&
+      lastFocusedElement.current &&
+      !lastFocusedElement.current.isConnected
+    ) {
+      if (tabId) elements.current.get(tabId)?.focus()
+      else treeElement.current?.focus()
+    }
+  })
+
+  const renderRow = (row: FileTreeRow, offset?: number) => (
+    <FileTreeEntry
+      key={row.node.id}
+      row={row}
+      offset={offset}
+      isExpanded={expanded.has(row.node.id)}
+      isDisabled={disabled || row.isDisabled}
+      isSelected={
+        selectionMode === "none" ? undefined : selected.has(row.node.id)
+      }
+      isTabStop={!disabled && tabId === row.node.id}
+      actions={actions}
+      elements={elements}
+      renderIcon={renderIcon}
+    />
+  )
+
   return (
     <FileTreeSurface
       selectionMode={selectionMode}
@@ -317,7 +467,7 @@ function FileTree({
       aria-multiselectable={selectionMode === "multiple" ? true : undefined}
       aria-disabled={disabled || undefined}
       tabIndex={!disabled && !tabId ? 0 : undefined}
-      ref={ref}
+      ref={treeRef}
       data-slot="file-tree"
       data-selection-mode={selectionMode}
       data-disabled={disabled ? "" : undefined}
@@ -329,7 +479,6 @@ function FileTree({
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
       onFocusCapture={(event) => {
-        treeElement.current = event.currentTarget
         hasFocus.current = true
         onFocusCapture?.(event)
       }}
@@ -342,121 +491,178 @@ function FileTree({
       }}
     >
       {rows.length === 0 && emptyContent}
-      {rows.map((row) => {
-        const { node } = row
-        const isExpanded = expanded.has(node.id)
-        const isDisabled = disabled || row.isDisabled
-        return (
+      {rowWindow.isWindowed ? (
+        <div
+          ref={rowWindow.spacer}
+          role="presentation"
+          className="relative shrink-0"
+          style={{ height: rowWindow.window.getTotalSize() }}
+        >
           <div
-            key={node.id}
-            ref={(element) => {
-              if (element) elements.current.set(node.id, element)
-              else elements.current.delete(node.id)
-            }}
-            role="treeitem"
-            aria-label={node.name}
-            aria-level={row.level}
-            aria-posinset={row.position}
-            aria-setsize={row.count}
-            aria-selected={
-              selectionMode === "none" ? undefined : selected.has(node.id)
-            }
-            aria-expanded={node.children ? isExpanded : undefined}
-            aria-disabled={isDisabled || undefined}
-            tabIndex={!isDisabled && tabId === node.id ? 0 : -1}
-            data-slot="file-tree-item"
-            data-selected={
-              selectionMode !== "none" && selected.has(node.id) ? "" : undefined
-            }
-            data-disabled={isDisabled ? "" : undefined}
-            data-muted={node.muted ? "" : undefined}
-            className="cn-file-tree-item relative flex shrink-0 items-center outline-none"
-            onFocus={(event) => {
-              setFocusedId(node.id)
-              lastFocusedElement.current = event.currentTarget
-            }}
-            onKeyDown={(event) => handleKeyDown(event, row)}
-            onClick={(event) => {
-              if (isDisabled) return
-              event.currentTarget.focus()
-              const isDisclosure =
-                event.target instanceof Element &&
-                Boolean(event.target.closest('[data-slot="file-tree-chevron"]'))
-              if (isDisclosure) {
-                toggleFolder(node)
-                return
-              }
-              selectNode(
-                node.id,
-                event.shiftKey,
-                event.metaKey || event.ctrlKey
-              )
-              if (
-                !event.shiftKey &&
-                !event.metaKey &&
-                !event.ctrlKey &&
-                event.detail < 2
-              )
-                toggleFolder(node)
-            }}
-            onDoubleClick={() => {
-              if (!isDisabled && !node.children) onOpen?.(node)
-            }}
-            onContextMenu={(event) => {
-              if (isDisabled) return
-              event.currentTarget.focus()
-              if (!selected.has(node.id)) selectNode(node.id)
-              onNodeContextMenu?.(node, event)
-            }}
-          >
-            {Array.from({ length: row.level - 1 }, (_, index) => (
-              <span
-                key={index}
-                aria-hidden
-                data-slot="file-tree-guide"
-                className="cn-file-tree-guide relative shrink-0 self-stretch"
-              />
-            ))}
-            <span
-              aria-hidden
-              data-slot="file-tree-chevron"
-              data-expanded={isExpanded ? "" : undefined}
-              data-folder={node.children ? "" : undefined}
-              className="cn-file-tree-chevron flex shrink-0 items-center justify-center"
-            >
-              {node.children && (
-                <IconPlaceholder
-                  lucide="ChevronRightIcon"
-                  tabler="IconChevronRight"
-                  hugeicons="ArrowRight01Icon"
-                  phosphor="CaretRightIcon"
-                  remixicon="RiArrowRightSLine"
-                />
-              )}
-            </span>
-            {renderIcon ? (
-              <span
-                aria-hidden
-                data-slot="file-tree-icon"
-                className="cn-file-tree-icon flex shrink-0 items-center justify-center"
-              >
-                {renderIcon(node, isExpanded)}
-              </span>
-            ) : (
-              <FileTreeIcon node={node} expanded={isExpanded} />
-            )}
-            <span
-              data-slot="file-tree-name"
-              className="cn-file-tree-name min-w-0 truncate"
-            >
-              {node.name}
-            </span>
-          </div>
-        )
-      })}
+            ref={rowWindow.probe}
+            aria-hidden
+            className="pointer-events-none absolute h-(--density-28) w-0"
+          />
+          {rowWindow.window.getVirtualItems().map(({ index, start }) => {
+            const row = rows[index]
+            return row ? renderRow(row, start - rowWindow.offset) : null
+          })}
+        </div>
+      ) : (
+        rows.map((row) => renderRow(row))
+      )}
     </FileTreeSurface>
   )
 }
+
+type FileTreeActions = {
+  focus: (id: string, element: HTMLDivElement) => void
+  handleKeyDown: (
+    event: React.KeyboardEvent<HTMLDivElement>,
+    row: FileTreeRow
+  ) => void
+  toggleFolder: (node: FileTreeNode) => void
+  selectNode: (id: string, range?: boolean, toggle?: boolean) => void
+  onOpen: FileTreeProps["onOpen"]
+  onNodeContextMenu: FileTreeProps["onNodeContextMenu"]
+}
+
+const FileTreeEntry = React.memo(function FileTreeEntry({
+  row,
+  offset,
+  isExpanded,
+  isDisabled,
+  isSelected,
+  isTabStop,
+  actions,
+  elements,
+  renderIcon,
+}: {
+  row: FileTreeRow
+  offset?: number
+  isExpanded: boolean
+  isDisabled: boolean
+  isSelected: boolean | undefined
+  isTabStop: boolean
+  actions: React.RefObject<FileTreeActions>
+  elements: React.RefObject<Map<string, HTMLDivElement>>
+  renderIcon: FileTreeProps["renderIcon"]
+}) {
+  const { node } = row
+  const attach = React.useCallback(
+    (element: HTMLDivElement | null) => {
+      if (element) elements.current.set(node.id, element)
+      else elements.current.delete(node.id)
+    },
+    [elements, node.id]
+  )
+  const icon = React.useMemo(
+    () =>
+      renderIcon ? (
+        <span
+          aria-hidden
+          data-slot="file-tree-icon"
+          className="cn-file-tree-icon flex shrink-0 items-center justify-center"
+        >
+          {renderIcon(node, isExpanded)}
+        </span>
+      ) : (
+        <FileTreeIcon node={node} expanded={isExpanded} />
+      ),
+    [isExpanded, node, renderIcon]
+  )
+  return (
+    <div
+      ref={attach}
+      role="treeitem"
+      aria-label={node.name}
+      aria-level={row.level}
+      aria-posinset={row.position}
+      aria-setsize={row.count}
+      aria-selected={isSelected}
+      aria-expanded={node.children ? isExpanded : undefined}
+      aria-disabled={isDisabled || undefined}
+      tabIndex={isTabStop ? 0 : -1}
+      data-slot="file-tree-item"
+      data-selected={isSelected ? "" : undefined}
+      data-disabled={isDisabled ? "" : undefined}
+      data-muted={node.muted ? "" : undefined}
+      style={
+        offset === undefined
+          ? undefined
+          : { position: "absolute", insetInline: 0, top: offset }
+      }
+      className="cn-file-tree-item relative flex shrink-0 items-center outline-none"
+      onFocus={(event) => actions.current.focus(node.id, event.currentTarget)}
+      onKeyDown={(event) => actions.current.handleKeyDown(event, row)}
+      onClick={(event) => {
+        if (isDisabled) return
+        event.currentTarget.focus()
+        const isDisclosure =
+          event.target instanceof Element &&
+          Boolean(event.target.closest('[data-slot="file-tree-chevron"]'))
+        if (isDisclosure) {
+          actions.current.toggleFolder(node)
+          return
+        }
+        actions.current.selectNode(
+          node.id,
+          event.shiftKey,
+          event.metaKey || event.ctrlKey
+        )
+        if (
+          !event.shiftKey &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          event.detail < 2
+        )
+          actions.current.toggleFolder(node)
+      }}
+      onDoubleClick={() => {
+        if (!isDisabled && !node.children) actions.current.onOpen?.(node)
+      }}
+      onContextMenu={(event) => {
+        if (isDisabled) return
+        event.currentTarget.focus()
+        if (!isSelected) actions.current.selectNode(node.id)
+        actions.current.onNodeContextMenu?.(node, event)
+      }}
+    >
+      {Array.from({ length: row.level - 1 }, (_, index) => (
+        <span
+          key={index}
+          aria-hidden
+          data-slot="file-tree-guide"
+          className="cn-file-tree-guide relative shrink-0 self-stretch"
+        />
+      ))}
+      <span
+        aria-hidden
+        data-slot="file-tree-chevron"
+        data-expanded={isExpanded ? "" : undefined}
+        data-folder={node.children ? "" : undefined}
+        className="cn-file-tree-chevron flex shrink-0 items-center justify-center"
+      >
+        {node.children && (
+          <IconPlaceholder
+            lucide="ChevronRightIcon"
+            tabler="IconChevronRight"
+            hugeicons="ArrowRight01Icon"
+            phosphor="CaretRightIcon"
+            remixicon="RiArrowRightSLine"
+          />
+        )}
+      </span>
+      {icon}
+      <span
+        data-slot="file-tree-name"
+        className="cn-file-tree-name min-w-0 truncate"
+      >
+        {node.name}
+      </span>
+    </div>
+  )
+})
 
 function FileTreeIcon({
   node,

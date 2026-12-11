@@ -11,6 +11,7 @@ import {
   getKanbanPlacement,
   getKanbanRange,
   groupKanbanItems,
+  groupKanbanLanes,
   insertKanbanItems,
   isKanbanFieldShown,
   mergeKanbanPage,
@@ -76,6 +77,27 @@ describe("Kanban moves", () => {
 })
 
 describe("Kanban data", () => {
+  it("keeps empty columns and the original card order when grouping lanes in one pass", () => {
+    const groups = groupKanbanItems(items, columns, (item) => item.status)
+    const inspected: string[] = []
+    const lanes = groupKanbanLanes(
+      groups,
+      ["urgent", "routine", null],
+      (item) => {
+        inspected.push(item.id)
+        return item.id === "a" || item.id === "c" ? "urgent" : null
+      }
+    )
+
+    expect(inspected).toEqual(["a", "b", "c"])
+    expect(lanes.get("urgent")).toEqual([
+      { column: columns[0], items: [items[0]] },
+      { column: columns[1], items: [items[2]] },
+    ])
+    expect(lanes.get("routine")?.map(({ items }) => items)).toEqual([[], []])
+    expect(lanes.get(null)?.map(({ items }) => items)).toEqual([[], [items[1]]])
+  })
+
   it("preserves unassigned and stale values", () => {
     const rows = [...items, { id: "d", status: "old" }, { id: "e", status: "" }]
     const groups = groupKanbanItems(rows, columns, (row) => row.status || null)

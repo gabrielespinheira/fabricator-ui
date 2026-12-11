@@ -77,4 +77,17 @@ describe.each(BASES)("%s calendar", (_, { Calendar }) => {
     expect(html).not.toContain('data-slot="select-trigger"')
     expect(html).toContain("November 2026")
   })
+
+  it("keeps one hidden option per dropdown even for a century of years", () => {
+    const html = renderToStaticMarkup(
+      <Calendar
+        captionLayout="dropdown"
+        defaultMonth={month}
+        startMonth={new Date(1927, 0)}
+        endMonth={new Date(2026, 11)}
+      />
+    )
+
+    expect(html.match(/<option\b/g)).toHaveLength(2)
+  })
 })

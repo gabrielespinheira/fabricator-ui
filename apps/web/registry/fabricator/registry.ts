@@ -218,7 +218,7 @@ export const fabricatorItems = [
     title: "File Tree",
     description:
       "A desktop file explorer with folder guides, file-type icons, keyboard navigation, single and range selection, and open and delete callbacks.",
-    dependencies: ["@fabricator-ui/icons"],
+    dependencies: ["@fabricator-ui/icons", "@tanstack/react-virtual@3.14.32"],
     registryDependencies: ["fluid-hover", "pointer-focus", "keyboard"],
     files: [
       { path: "ui/file-tree.tsx", type: "registry:ui" },

@@ -327,11 +327,14 @@ export function highlightFileDiff(
       sideLines.map((line, index) => [line, highlighted[index]?.tokens ?? []])
     )
   }
-  const oldTokens = highlightSide("old")
+  // Context is drawn from the new side, so an additions-only diff has no old tokens to read.
+  const oldTokens = lines.some(({ kind }) => kind === "removed")
+    ? highlightSide("old")
+    : undefined
   const newTokens = highlightSide("new")
   return lines.map((line) => {
     if (line.kind === "hunk") return [plain(line.content)]
-    return (line.kind === "removed" ? oldTokens : newTokens).get(line) ?? []
+    return (line.kind === "removed" ? oldTokens : newTokens)?.get(line) ?? []
   })
 }
 

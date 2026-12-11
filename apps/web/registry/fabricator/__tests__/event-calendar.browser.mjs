@@ -29,6 +29,7 @@ const browser = await puppeteer.launch({ executablePath, headless: true })
 
 const ROOT = '[data-slot="event-calendar"]'
 const CHIP = '[data-slot="event-calendar-event"]'
+const TODAY = '::-p-aria([name="Today"][role="button"])'
 const results = { base, axe: {}, timings: {} }
 
 async function open(name, { width, height, dark = false }) {
@@ -90,14 +91,35 @@ async function center(handle) {
 for (const dark of [false, true]) {
   for (const [label, width, height] of [
     ["desktop", 1280, 800],
-    ["phone", 390, 844],
+    ["phone", 308, 844],
   ]) {
     const page = await open("event-calendar-demo", { width, height, dark })
     const key = `${dark ? "dark" : "light"}-${label}`
+    const blurredChips = await page.$$eval(
+      CHIP,
+      (chips) =>
+        chips.filter((chip) => getComputedStyle(chip).backdropFilter !== "none")
+          .length
+    )
+    if (blurredChips > 0) await browser.close()
+    assert.equal(
+      blurredChips,
+      0,
+      `${key}: chips composite without backdrop blur`
+    )
     results.axe[key] = await runAxe(page)
     if (label === "phone") {
       const view = await page.$eval(ROOT, (root) => root.dataset.view)
       assert.equal(view, "days", "a phone opens on the N-day view")
+      const title = await page.$('[data-slot="event-calendar-title"] button')
+      const today = await page.$(TODAY)
+      const titleBox = await title?.boundingBox()
+      const todayBox = await today?.boundingBox()
+      assert.ok(titleBox && todayBox, "the calendar toolbar is visible")
+      assert.ok(
+        titleBox.x + titleBox.width <= todayBox.x,
+        "the date picker and Today button fit side by side"
+      )
     }
     await page.close()
   }
@@ -209,31 +231,38 @@ const firstVisibleDay = () =>
   page.evaluate(() => {
     const engine = document.querySelector('[data-slot="event-calendar-engine"]')
     const edge = engine.getBoundingClientRect().left + 40
-    const heads = [...engine.querySelectorAll('[role="columnheader"]')]
+    const heads = [
+      ...engine.querySelectorAll('[data-columns="header"] > [data-date]'),
+    ]
     const first = heads.find(
       (head) => head.getBoundingClientRect().left >= edge
     )
-    return first?.querySelector("[aria-label]")?.getAttribute("aria-label")
+    return first?.getAttribute("data-date")
   })
-await page.click('[data-slot="event-calendar-today"]')
+await page.click(TODAY)
 const weekStart = await firstVisibleDay()
+assert.ok(weekStart, "the calendar has a visible day")
 await page.mouse.move(700, 450)
 for (let step = 0; step < 20; step += 1) {
   await page.mouse.wheel({ deltaX: 18 })
 }
-// Settled: the scroll's offset is handed back to the grid's new start.
+// Settled: the buffered columns at rest line up with the new visible range.
 await page.waitForFunction(
-  () =>
-    document
-      .querySelector('[data-slot="event-calendar-engine"]')
-      ?.style.getPropertyValue("--event-calendar-offset") === "0px",
-  { timeout: 5_000 }
+  (previous) => {
+    const row = document.querySelector('[data-columns="header"]')
+    const first = row?.querySelector("[data-date]:not([inert])")
+    const date = first?.getAttribute("data-date")
+    return (
+      date && date !== previous && getComputedStyle(row).translate === "none"
+    )
+  },
+  { timeout: 5_000 },
+  weekStart
 )
-await new Promise((resolve) => setTimeout(resolve, 400))
 const scrolledTo = await firstVisibleDay()
 results.continuity = { from: weekStart, to: scrolledTo }
 assert.notEqual(scrolledTo, weekStart, "a sideways scroll moves the days")
-await page.click('[data-slot="event-calendar-today"]')
+await page.click(TODAY)
 await page.waitForFunction(
   (start) => {
     const engine = document.querySelector('[data-slot="event-calendar-engine"]')
@@ -241,9 +270,7 @@ await page.waitForFunction(
     const first = [...engine.querySelectorAll('[role="columnheader"]')].find(
       (head) => head.getBoundingClientRect().left >= edge
     )
-    return (
-      first?.querySelector("[aria-label]")?.getAttribute("aria-label") === start
-    )
+    return first?.getAttribute("data-date") === start
   },
   { timeout: 5_000 },
   weekStart

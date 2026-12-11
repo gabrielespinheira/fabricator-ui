@@ -33,14 +33,20 @@ function getTodoId(item: TodoItem) {
 
 /** "2 of 5": cancelled tasks leave the total, the running one is current. */
 function getTodoProgress(items: readonly TodoItem[]) {
-  const counted = items.filter((item) => item.status !== "cancelled")
-  const completed = counted.filter((item) => item.status === "completed").length
-  const current = items.find((item) => item.status === "in_progress")
+  let total = 0
+  let completed = 0
+  let currentId: string | undefined
+  for (const item of items) {
+    if (item.status === "cancelled") continue
+    total++
+    if (item.status === "completed") completed++
+    else if (item.status === "in_progress") currentId ??= getTodoId(item)
+  }
   return {
     completed,
-    total: counted.length,
-    currentId: current ? getTodoId(current) : undefined,
-    isDone: counted.length > 0 && completed === counted.length,
+    total,
+    currentId,
+    isDone: total > 0 && completed === total,
   }
 }
 

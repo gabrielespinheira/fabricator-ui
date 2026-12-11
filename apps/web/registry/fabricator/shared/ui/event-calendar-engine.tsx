@@ -93,6 +93,7 @@ type EventCalendarEngineProps<TData = unknown> = {
 }
 
 const plugins = [dayGridPlugin, timeGridPlugin, interactionPlugin]
+const CalendarGrid = React.memo(FullCalendar)
 
 // --- Classes -----------------------------------------------------------------
 // FullCalendar takes classes as strings or functions, not JSX. The build
@@ -457,18 +458,13 @@ const eventInputs = new WeakMap<object, EventInput>()
 
 const DAY = 24 * 60 * 60 * 1000
 
-// Each frosted chip is its own compositing layer. Past a few dozen in view
-// they cost more than they show, and a busy week of a hundred and more can
-// run the GPU out of tiles, so a dense time grid draws its chips opaque.
-const DENSE_EVENTS = 60
-
 // --- Continuity ----------------------------------------------------------------
 //
 // FullCalendar's own sideways scrolling (dayMinWidth) needs its paid
 // scrollgrid plugin, so a continuous grid slides its columns itself. The
 // grid draws a buffer of days either side; the three rows of columns (day
 // headers, the all-day row, the lanes) are widened to one column per day and
-// moved by CSS variables on the engine, while the time gutter, opaque and
+// translated together, while the time gutter, opaque and
 // above them, stays put. FullCalendar finds hits from the elements' real
 // rectangles, so dragging and selecting still land on the right day.
 
@@ -484,21 +480,19 @@ const COLUMN_ROW_STYLE = [
   ["width", "calc(var(--event-calendar-column) * var(--event-calendar-total))"],
   [
     "transform",
-    "translateX(calc(var(--event-calendar-column) * var(--event-calendar-first) * -1 + var(--event-calendar-offset, 0px)))",
+    "translateX(calc(var(--event-calendar-column) * var(--event-calendar-first) * -1))",
   ],
-  ["will-change", "transform"],
   // A moved row is a stacking context of its own: lifted, so the events in
   // it stay above the hour lines and take the pointer.
   ["position", "relative"],
   ["z-index", "1"],
 ] as const
 
+type ColumnRow = "header" | "all-day" | "lanes"
+
 /** Widens and moves a row of columns; once per row element. */
-function holdColumns(
-  row: HTMLElement | null,
-  kind: "header" | "all-day" | "lanes"
-) {
-  if (!row || row.dataset.columns) return
+function holdColumns(row: HTMLElement, kind: ColumnRow) {
+  if (row.dataset.columns) return
   row.dataset.columns = kind
   for (const [property, value] of COLUMN_ROW_STYLE) {
     row.style.setProperty(property, value, "important")
@@ -552,7 +546,7 @@ type ContinuityOptions = {
 /**
  * Sideways scrolling for a continuous grid: a trackpad, Shift and the wheel,
  * or a touch drag move the columns live, and on release they glide to the
- * nearest day. Every frame writes one CSS variable; the grid re-renders only
+ * nearest day. Only the three rows get a transform update; the grid re-renders only
  * when it settles on a new start, or when a long scroll nears the buffer's
  * edge.
  */
@@ -571,21 +565,33 @@ function useContinuity({
     // The offset to show once the grid redraws on its new start.
     pending: number | undefined
   }>({ offset: 0, column: 0, frame: 0, idle: 0, pending: undefined })
+  const rows = React.useRef<Partial<Record<ColumnRow, HTMLElement>>>({})
 
   const onMoveRef = React.useRef(onMove)
   React.useLayoutEffect(() => {
     onMoveRef.current = onMove
   })
 
-  const setOffset = React.useCallback(
-    (offset: number) => {
-      state.current.offset = offset
-      engineRef.current?.style.setProperty(
-        "--event-calendar-offset",
-        `${offset}px`
-      )
+  const setOffset = React.useCallback((offset: number) => {
+    if (state.current.offset === offset) return
+    state.current.offset = offset
+    // An inherited variable invalidates the style of every event on every
+    // frame, even though only the three column rows need the new offset.
+    const translate = offset === 0 ? "" : `${offset}px`
+    for (const row of Object.values(rows.current)) {
+      row.style.translate = translate
+    }
+  }, [])
+
+  const registerColumns = React.useCallback(
+    (row: HTMLElement | null, kind: ColumnRow) => {
+      if (!row || rows.current[kind] === row) return
+      rows.current[kind] = row
+      holdColumns(row, kind)
+      if (state.current.offset !== 0)
+        row.style.translate = `${state.current.offset}px`
     },
-    [engineRef]
+    []
   )
 
   /** Columns moved by an offset: positive is later days. */
@@ -662,10 +668,11 @@ function useContinuity({
   // The column width follows the grid's.
   const measure = React.useCallback(() => {
     const engine = engineRef.current
-    const lanes = engine?.querySelector<HTMLElement>('[data-columns="lanes"]')
+    const lanes = rows.current.lanes
     const row = lanes?.parentElement
     if (!engine || !lanes || !row) return
     const column = (row.clientWidth - lanes.offsetLeft) / columns
+    if (column <= 0 || column === state.current.column) return
     state.current.column = column
     engine.style.setProperty("--event-calendar-column", `${column}px`)
   }, [columns, engineRef])
@@ -781,9 +788,10 @@ function useContinuity({
     if (isEnabled) return
     state.current.pending = undefined
     setOffset(0)
+    rows.current = {}
   }, [isEnabled, setOffset])
 
-  return { handleColumnsMount, measure }
+  return { handleColumnsMount, registerColumns }
 }
 
 // --- Drag to create ------------------------------------------------------------
@@ -1232,7 +1240,7 @@ function EventCalendarEngine<TData>({
       if (start) latest.current.calendar.setStartDate(start)
     },
   })
-  const handleColumnsMount = continuity.handleColumnsMount
+  const { handleColumnsMount, registerColumns } = continuity
   const usesCalendarHeader = fullCalendar?.dayHeaderContent === undefined
   React.useLayoutEffect(() => {
     if (!isContinuous || !engineRef.current) return
@@ -1250,28 +1258,28 @@ function EventCalendarEngine<TData>({
         info.el.querySelector('[role="link"]')?.removeAttribute("aria-label")
       }
       if (info.view.type !== CONTINUOUS_VIEW || info.inPopover) return
-      holdColumns(info.el.parentElement, "header")
+      registerColumns(info.el.parentElement, "header")
       const { range, timeZone } = latest.current.calendar
       setHeaderInert(info.el, range, timeZone)
     },
-    [usesCalendarHeader]
+    [registerColumns, usesCalendarHeader]
   )
   const handleDayCellMount = React.useCallback(
     (info: MountInfo<DayCellInfo>) => {
-      if (info.view.type !== CONTINUOUS_VIEW) return
-      holdColumns(info.el.parentElement, "all-day")
+      if (info.view.type !== CONTINUOUS_VIEW || info.inPopover) return
+      registerColumns(info.el.parentElement, "all-day")
     },
-    []
+    [registerColumns]
   )
   const handleDayLaneMount = React.useCallback(
     (info: MountInfo<DayLaneInfo>) => {
       // FullCalendar hands over the day as UTC wall time.
       info.el.dataset.eventCalendarDay = info.date.toISOString().slice(0, 10)
       if (info.view.type !== CONTINUOUS_VIEW) return
-      holdColumns(info.el.parentElement, "lanes")
+      registerColumns(info.el.parentElement, "lanes")
       handleColumnsMount()
     },
-    [handleColumnsMount]
+    [handleColumnsMount, registerColumns]
   )
 
   React.useEffect(() => {
@@ -1428,17 +1436,6 @@ function EventCalendarEngine<TData>({
     current.setView("day")
     current.goTo(navDate)
   }, [])
-
-  const isDense = React.useMemo(() => {
-    if (!isTimeGridView(view)) return false
-    let count = 0
-    for (const event of visibleEvents) {
-      if (!overlapsRange(event, calendar.range, timeZone)) continue
-      count += 1
-      if (count > DENSE_EVENTS) return true
-    }
-    return false
-  }, [calendar.range, timeZone, view, visibleEvents])
 
   const weekdayFormats = React.useMemo(
     () => ({
@@ -1661,13 +1658,12 @@ function EventCalendarEngine<TData>({
         data-continuous={isContinuous || undefined}
         data-view={view}
         data-time-grid={isTimeGridView(view) || undefined}
-        data-dense={isDense || undefined}
         className={cn(
           "cn-event-calendar-engine relative min-h-0 flex-1",
           className
         )}
       >
-        <FullCalendar ref={ref} {...options} events={events} />
+        <CalendarGrid ref={ref} {...options} events={events} />
         <CreatePreview handleRef={previewRef} />
       </div>
     </ChipContext.Provider>

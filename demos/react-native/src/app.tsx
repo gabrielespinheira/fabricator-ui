@@ -1,5 +1,4 @@
 import "./global.css"
-
 import * as React from "react"
 import {
   EMPTY_NAV_PREFERENCES,
@@ -105,6 +104,11 @@ import { ThemeProvider, useTheme, useThemeSettings } from "./theme"
 const NativeIconsPage = React.lazy(() =>
   import("./icons/icons-page").then((module) => ({
     default: module.NativeIconsPage,
+  }))
+)
+const PerformanceScreen = React.lazy(() =>
+  import("./performance/performance-screen").then((module) => ({
+    default: module.PerformanceScreen,
   }))
 )
 
@@ -538,7 +542,13 @@ export function App() {
           <ThemeProvider>
             <ThemedStatusBar />
             <SoundEffectsFromSettings />
-            <Shell />
+            {process.env.EXPO_PUBLIC_COMPONENT_PERF === "1" ? (
+              <React.Suspense fallback={null}>
+                <PerformanceScreen />
+              </React.Suspense>
+            ) : (
+              <Shell />
+            )}
           </ThemeProvider>
         </FabricatorRoot>
       </KeyboardProvider>

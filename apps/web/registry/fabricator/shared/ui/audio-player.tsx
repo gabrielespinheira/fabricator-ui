@@ -128,18 +128,14 @@ const AUDIO_PLAYER_STYLES = `
 `
 
 function readAudioState(audio: HTMLAudioElement) {
-  const ranges = Array.from(
-    { length: audio.buffered.length },
-    (_, index) =>
-      [audio.buffered.start(index), audio.buffered.end(index)] as const
-  )
+  const time = audio.currentTime
   return {
     isPaused: audio.paused,
     isEnded: audio.ended,
     hasError: audio.error !== null,
-    time: audio.currentTime,
+    time,
     duration: audio.duration,
-    bufferedEnd: getVideoBufferedEnd(ranges, audio.currentTime),
+    bufferedEnd: getVideoBufferedEnd(audio.buffered, time),
     volume: audio.volume,
     isMuted: audio.muted,
     rate: audio.playbackRate,
@@ -248,12 +244,14 @@ function AudioPlayer({
     const audio = audioRef.current
     const seek = seekRef.current
     if (!audio || !seek || !isPlaying || isSeeking) return
+    let lastProgress: number | undefined
     let frame = requestAnimationFrame(function tick() {
       if (Number.isFinite(audio.duration) && audio.duration > 0) {
-        seek.style.setProperty(
-          "--audio-player-progress",
-          String(audio.currentTime / audio.duration)
-        )
+        const progress = audio.currentTime / audio.duration
+        if (progress !== lastProgress) {
+          lastProgress = progress
+          seek.style.setProperty("--audio-player-progress", String(progress))
+        }
       }
       frame = requestAnimationFrame(tick)
     })

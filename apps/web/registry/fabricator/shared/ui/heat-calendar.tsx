@@ -84,61 +84,106 @@ const KEY_CELL = 10
 /** How far cells grow from as they fade in, as a share of their size. */
 const REVEAL_SCALE = 0.4
 
-/** Every day's cell. Memoized: the pointer moving across the grid
- * re-renders the lift and tooltip, not hundreds of cells. */
+/** Every day's cell. The reveal updates SVG marks without rendering the chart. */
 const HeatCalendarCells = React.memo(function HeatCalendarCells({
   cells,
-  reveal,
+  progress,
+  draw,
   columns,
   radius,
   paint,
 }: {
   cells: readonly HeatCell[]
-  reveal: number
+  progress: React.RefObject<number>
+  draw: React.RefObject<(value: number) => void>
   columns: number
   radius: number
   paint: string
 }) {
-  return cells.map((cell) => {
-    const amount = getStaggeredProgress(
-      reveal,
-      cell.week + cell.day,
-      columns + 6,
-      0.5
+  const marksRef = React.useRef<SVGGElement>(null)
+
+  React.useLayoutEffect(() => {
+    if (progress.current === 1 || !marksRef.current) return
+    const marks = marksRef.current.querySelectorAll(
+      '[data-slot="heat-calendar-cell"]'
     )
-    const scale = REVEAL_SCALE + (1 - REVEAL_SCALE) * amount
-    const side = cell.size * scale
-    const inset = (cell.size - side) / 2
-    const shown = amount * cell.presence
-    const cornerRadius = radius * scale
-    return (
-      <React.Fragment key={cell.id}>
-        <rect
-          data-slot="heat-calendar-cell"
-          data-level={cell.level}
-          className="cn-heat-calendar-cell"
-          x={cell.x + inset}
-          y={cell.y + inset}
-          width={side}
-          height={side}
-          rx={cornerRadius}
-          opacity={shown}
-        />
-        {cell.opacity > 0 && (
+    const painters = cells.map((cell, index) => {
+      const base = marks.item(index)
+      const fill = cell.opacity > 0 ? base.nextElementSibling : null
+      let previous: number | undefined
+      return (value: number) => {
+        const amount = getStaggeredProgress(
+          value,
+          cell.week + cell.day,
+          columns + 6,
+          0.5
+        )
+        if (amount === previous) return
+        previous = amount
+        const scale = REVEAL_SCALE + (1 - REVEAL_SCALE) * amount
+        const side = cell.size * scale
+        const inset = (cell.size - side) / 2
+        const shown = amount * cell.presence
+        const x = String(cell.x + inset)
+        const y = String(cell.y + inset)
+        const size = String(side)
+        const rx = String(radius * scale)
+        base.setAttribute("x", x)
+        base.setAttribute("y", y)
+        base.setAttribute("width", size)
+        base.setAttribute("height", size)
+        base.setAttribute("rx", rx)
+        base.setAttribute("opacity", String(shown))
+        if (fill) {
+          fill.setAttribute("x", x)
+          fill.setAttribute("y", y)
+          fill.setAttribute("width", size)
+          fill.setAttribute("height", size)
+          fill.setAttribute("rx", rx)
+          fill.setAttribute("fill-opacity", String(cell.opacity * shown))
+        }
+      }
+    })
+    draw.current = (value) => {
+      for (const paintCell of painters) paintCell(value)
+    }
+    draw.current(progress.current)
+    return () => {
+      draw.current = () => {}
+    }
+  }, [cells, columns, draw, progress, radius])
+
+  return (
+    <g ref={marksRef}>
+      {cells.map((cell) => (
+        <React.Fragment key={cell.id}>
           <rect
-            data-slot="heat-calendar-level"
-            x={cell.x + inset}
-            y={cell.y + inset}
-            width={side}
-            height={side}
-            rx={cornerRadius}
-            fill={paint}
-            fillOpacity={cell.opacity * shown}
+            data-slot="heat-calendar-cell"
+            data-level={cell.level}
+            className="cn-heat-calendar-cell"
+            x={cell.x}
+            y={cell.y}
+            width={cell.size}
+            height={cell.size}
+            rx={radius}
+            opacity={cell.presence}
           />
-        )}
-      </React.Fragment>
-    )
-  })
+          {cell.opacity > 0 && (
+            <rect
+              data-slot="heat-calendar-level"
+              x={cell.x}
+              y={cell.y}
+              width={cell.size}
+              height={cell.size}
+              rx={radius}
+              fill={paint}
+              fillOpacity={cell.opacity * cell.presence}
+            />
+          )}
+        </React.Fragment>
+      ))}
+    </g>
+  )
 })
 
 /** A stable key for a range written inline, so it doesn't redraw each render. */
@@ -180,6 +225,13 @@ function HeatCalendar<TDatum extends ChartDatum>({
 }: HeatCalendarProps<TDatum>) {
   const { ref: plotRef, size, fontSize } = useChartSize<HTMLDivElement>()
   const scrollRef = React.useRef<HTMLDivElement>(null)
+  const revealProgress = React.useRef(animate ? 0 : 1)
+  const drawReveal = React.useRef<(value: number) => void>(() => {})
+  const reveal = React.useCallback((value: number) => {
+    revealProgress.current = value
+    drawReveal.current(value)
+  }, [])
+  useChartReveal(plotRef, animate, reveal)
   const [active, setActive] = React.useState<{
     index: number
     offset: number
@@ -232,7 +284,6 @@ function HeatCalendar<TDatum extends ChartDatum>({
       color,
     ]
   )
-  const reveal = useChartReveal(plotRef, animate)
   const cells = useChartTween(
     plotRef,
     size ? model.cells : NO_CELLS,
@@ -390,7 +441,8 @@ function HeatCalendar<TDatum extends ChartDatum>({
                   </g>
                   <HeatCalendarCells
                     cells={cells}
-                    reveal={reveal}
+                    progress={revealProgress}
+                    draw={drawReveal}
                     columns={model.columns}
                     radius={model.radius}
                     paint={paint}

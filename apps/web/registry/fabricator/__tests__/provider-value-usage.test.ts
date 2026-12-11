@@ -17,8 +17,6 @@ const PROVIDER_WITH_INLINE_VALUE =
 const ALLOWED: Record<string, string> = {
   // A folder shows a handful of files; open in docs/plans/component-performance.md (W3.7).
   "fabricator/shared/ui/folder.tsx FolderFileContext": "W3.7",
-  // The native tree's turn is N8 in docs/plans/component-performance.md.
-  "native/ui/file-upload.tsx FileUploadContext": "N8",
 }
 
 function listComponentFiles(directory: string): string[] {

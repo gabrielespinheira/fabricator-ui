@@ -9,6 +9,7 @@ import { cn } from "cn"
 
 import {
   useKanban,
+  useKanbanBoardGroups,
   type KanbanController,
   type KanbanOptions,
 } from "@/registry/bases/__base__/hooks/use-kanban"
@@ -129,8 +130,6 @@ function Kanban<Item>({
   )
 }
 
-const onlyLane = [{ id: null, name: "" }]
-
 function KanbanBoard<Item>({
   board,
   className,
@@ -159,20 +158,7 @@ function KanbanBoard<Item>({
     laneId: string | null
     end: "start" | "end"
   } | null>(null)
-  const isHidden = (id: string) => board.view.hiddenColumns?.includes(id)
-  const hidden = board.groups.filter(({ column }) => isHidden(column.id))
-  const visible = board.groups.filter(
-    ({ column, items }) =>
-      !isHidden(column.id) &&
-      (!board.view.hideEmpty ||
-        items.length ||
-        (board.isPaged && board.pages?.get(column.id)?.total !== 0))
-  )
-  const lanes: readonly (KanbanLane | { id: null; name: string })[] =
-    board.lanes?.length && board.getLaneId
-      ? [...board.lanes, { id: null, name: "No lane" }]
-      : onlyLane
-  const hasLanes = lanes !== onlyLane
+  const { hidden, visible, laneGroups, hasLanes } = useKanbanBoardGroups(board)
   const tabStopId =
     focusedId !== null && board.byId.has(focusedId)
       ? focusedId
@@ -269,19 +255,8 @@ function KanbanBoard<Item>({
         >
           {children ?? (
             <>
-              {lanes.map((lane) => {
-                const groups = hasLanes
-                  ? visible.map(({ column, items }) => ({
-                      column,
-                      items: items.filter(
-                        (item) => board.getLaneId?.(item) === lane.id
-                      ),
-                    }))
-                  : visible
-                const count = groups.reduce(
-                  (sum, { items }) => sum + items.length,
-                  0
-                )
+              {laneGroups.map((lane) => {
+                const { groups, count } = lane
                 if (hasLanes && lane.id === null && count === 0) return null
                 const key = lane.id ?? ""
                 const isCollapsed =

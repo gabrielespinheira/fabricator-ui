@@ -479,16 +479,17 @@ function Canvas({
   )
 
   // Selection changes reach the owner once per change.
-  const selectionKey = `${controller.selection.nodeIds.join(",")}|${controller.selection.edgeIds.join(",")}`
+  const { selection } = controller
   React.useEffect(() => {
-    const [nodeKey = "", edgeKey = ""] = selectionKey.split("|")
-    const nodeIds = new Set(nodeKey.split(",").filter(Boolean))
-    const edgeIds = new Set(edgeKey.split(",").filter(Boolean))
-    latest.current.onSelectionChange?.({
+    const onSelectionChange = latest.current.onSelectionChange
+    if (!onSelectionChange) return
+    const nodeIds = new Set(selection.nodeIds)
+    const edgeIds = new Set(selection.edgeIds)
+    onSelectionChange({
       nodes: api.getNodes().filter(({ id }) => nodeIds.has(id)),
       edges: api.getEdges().filter(({ id }) => edgeIds.has(id)),
     })
-  }, [api, selectionKey])
+  }, [api, selection])
 
   const noticeMessage = React.useMemo(
     () =>

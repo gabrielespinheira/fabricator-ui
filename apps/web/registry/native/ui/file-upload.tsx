@@ -17,6 +17,9 @@ import { Button } from "@/registry/native/ui/button"
 import { Text } from "@/registry/native/ui/text"
 
 type FileUploadFile = UploadFile & { uri: string; lastModified?: number }
+const emptyFiles: FileUploadFile[] = []
+const ignoreDrag = () => {}
+
 type FileRejection = SharedFileRejection<FileUploadFile>
 type FileUploadProps = Omit<
   React.ComponentProps<typeof View>,
@@ -85,7 +88,7 @@ function useFileUrl(file: FileUploadFile | null | undefined) {
 }
 function FileUpload({
   value: prop,
-  defaultValue = [],
+  defaultValue = emptyFiles,
   onValueChange,
   onFileReject,
   accept,
@@ -106,42 +109,57 @@ function FileUpload({
     onChange: onValueChange,
   })
   const files = current ?? defaultValue
-  const addFiles = (incoming: readonly FileUploadFile[]) => {
-    if (disabled || !incoming.length) return
-    const result = checkFiles(incoming, {
+  const addFiles = React.useCallback(
+    (incoming: readonly FileUploadFile[]) => {
+      if (disabled || !incoming.length) return
+      const result = checkFiles(incoming, {
+        accept,
+        maxSize,
+        maxFiles: multiple ? maxFiles : 1,
+        existingCount: multiple ? files.length : 0,
+      })
+      if (result.accepted.length)
+        setFiles(multiple ? [...files, ...result.accepted] : result.accepted)
+      if (result.rejected.length) onFileReject?.(result.rejected)
+    },
+    [
       accept,
+      disabled,
+      files,
+      maxFiles,
       maxSize,
-      maxFiles: multiple ? maxFiles : 1,
-      existingCount: multiple ? files.length : 0,
-    })
-    if (result.accepted.length)
-      setFiles(multiple ? [...files, ...result.accepted] : result.accepted)
-    if (result.rejected.length) onFileReject?.(result.rejected)
-  }
-  const openPicker = async () => {
+      multiple,
+      onFileReject,
+      setFiles,
+    ]
+  )
+  const openPicker = React.useCallback(async () => {
     if (disabled) return
     if (onPick) addFiles(await onPick())
     else if (pickFiles) addFiles(await pickFiles({ accept, multiple }))
-  }
+  }, [accept, addFiles, disabled, multiple, onPick, pickFiles])
+  const canPick = Boolean(onPick || pickFiles)
+  const context = React.useMemo(
+    () => ({
+      files,
+      addFiles,
+      removeFile: (file: FileUploadFile) => {
+        if (!disabled) setFiles(files.filter((entry) => entry !== file))
+      },
+      clearFiles: () => {
+        if (!disabled) setFiles([])
+      },
+      openPicker,
+      isDisabled: disabled,
+      canPick,
+      isDragging: false,
+      setDragging: ignoreDrag,
+      multiple,
+    }),
+    [addFiles, canPick, disabled, files, multiple, openPicker, setFiles]
+  )
   return (
-    <FileUploadContext
-      value={{
-        files,
-        addFiles,
-        removeFile: (file) => {
-          if (!disabled) setFiles(files.filter((entry) => entry !== file))
-        },
-        clearFiles: () => {
-          if (!disabled) setFiles([])
-        },
-        openPicker,
-        isDisabled: disabled,
-        canPick: Boolean(onPick || pickFiles),
-        isDragging: false,
-        setDragging: () => {},
-        multiple,
-      }}
-    >
+    <FileUploadContext value={context}>
       <View
         data-slot="file-upload"
         nativeID={inputId}

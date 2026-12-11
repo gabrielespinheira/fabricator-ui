@@ -37,6 +37,7 @@ jobs:
       - name: Build the component packages
         run: |
           bun run --cwd apps/web react:build
+          bun run --cwd apps/web react:size
           bun run --cwd apps/web react-native:build
       # Fails when the wireframe reference in skills/ is stale or an item lacks an HTML example
       # without an exception; then renders every snippet in Chrome (the runner ships it).

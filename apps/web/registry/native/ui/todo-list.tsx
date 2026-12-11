@@ -61,8 +61,11 @@ function TodoList({
   className,
   ...props
 }: TodoListProps) {
-  const progress = getTodoProgress(items)
-  const status = planning ? "pending" : getTodoListStatus(items, stopped)
+  const progress = React.useMemo(() => getTodoProgress(items), [items])
+  const status = React.useMemo(
+    () => (planning ? "pending" : getTodoListStatus(items, stopped)),
+    [items, planning, stopped]
+  )
   const duration = useAgentDuration(startedAt, endedAt)
   const pulseStyle = usePulse(planning)
   const scrollRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null)

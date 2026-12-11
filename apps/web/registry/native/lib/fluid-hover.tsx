@@ -158,6 +158,7 @@ export function useFluidHover({
   const rects = React.useRef(new Map<string, Rect>())
   const hosts = React.useRef(new Map<string, MeasurableView>())
   const remeasureFrame = React.useRef<number | null>(null)
+  const publishFrame = React.useRef<number | null>(null)
   const rowOptions = React.useRef(new Map<string, RowOptions>())
   const selectionRect = React.useRef<Rect | null>(null)
   const pressedAt = React.useRef(0)
@@ -205,13 +206,18 @@ export function useFluidHover({
   )
 
   const syncRows = React.useCallback(() => {
-    rows.set(
-      Array.from(rects.current, ([key, rect]) => ({
-        key,
-        rect,
-        disabled: rowOptions.current.get(key)?.disabled,
-      }))
-    )
+    if (publishFrame.current !== null) return
+    // A layout pass can report every row. Send one snapshot to the UI thread.
+    publishFrame.current = requestAnimationFrame(() => {
+      publishFrame.current = null
+      rows.set(
+        Array.from(rects.current, ([key, rect]) => ({
+          key,
+          rect,
+          disabled: rowOptions.current.get(key)?.disabled,
+        }))
+      )
+    })
   }, [rows])
 
   // The selection appears at once, so a page never opens with its pill fading in,
@@ -257,7 +263,9 @@ export function useFluidHover({
       host.measureLayout(
         root,
         (left, top, width, height) => {
-          storeRect(key, { top, left, width, height })
+          if (hosts.current.get(key) === host) {
+            storeRect(key, { top, left, width, height })
+          }
           onDone?.()
         },
         () => onDone?.()
@@ -280,6 +288,11 @@ export function useFluidHover({
     () => () => {
       if (remeasureFrame.current !== null) {
         cancelAnimationFrame(remeasureFrame.current)
+        remeasureFrame.current = null
+      }
+      if (publishFrame.current !== null) {
+        cancelAnimationFrame(publishFrame.current)
+        publishFrame.current = null
       }
     },
     []
@@ -369,7 +382,8 @@ export function useFluidHover({
   )
 
   const activate = useLatestCallback((key: string) => {
-    rowOptions.current.get(key)?.onActivate?.()
+    const row = rowOptions.current.get(key)
+    if (row && !row.disabled) row.onActivate?.()
   })
 
   const handleTrackChange = useLatestCallback((key: string | null) => {

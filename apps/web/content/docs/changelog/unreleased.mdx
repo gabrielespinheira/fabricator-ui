@@ -25,15 +25,19 @@ updated:
   - button-group
   - number-field
   - avatar
+  - file-tree
+  - event-calendar
 ---
 
-The first changes from a performance pass over every component. Nothing looks or moves differently: each change was compared against the previous version pixel for pixel.
+The first changes from a performance pass over every component, including a web Event Calendar rendering fix.
 
 ## Breaking
 
 **Radix UI and React Aria are removed.** Every web component is now built on Base UI. Keeping three bases in step made every change three changes, and Base UI covers every component on its own. A project on a `radix-*` or `aria-*` style, or on `new-york`, `new-york-v4` or `default`, stops at its first CLI command with a message that names the base and links to [Migrate to Base UI](/docs/installation/migrate-to-base-ui), before anything is written. An older CLI gets the same message from the registry. React Native projects are not affected.
 
 ## Components
+
+**Event Calendar keeps the grid visible while scrolling.** [Event Calendar](/docs/components/event-calendar) uses the same event colors and tints without a backdrop filter on every chip. This avoids partially painted grids in Chromium. Sideways scrolling moves the day headers, all-day row, and time lanes together without restyling every event on each frame. In narrow layouts, the date picker fits beside Today and the toolbar can wrap.
 
 **UI SDK, a second base, in beta.** Every component and Fabricator block now also builds on [UI SDK](/docs/installation/ui-sdk), with the same names, props and variants as on Base UI. Start a project with `-b ui-sdk`, or pick UI SDK in the [setup page](/create). Its popups open in place, in the browser's top layer, with no portals or `z-index`. UI SDK is before its 1.0, so the registry pins one exact release and the base carries a Beta label. A few props work differently there, and long Combobox and Multi Select lists aren't windowed yet: the [guide](/docs/installation/ui-sdk) lists each difference. Toasts stack the same way on both: the stack's offset variable is now `--toast-stack-offset`, since UI SDK sets `--toast-offset` itself.
 
@@ -51,6 +55,12 @@ A few edge cases follow the component's own parts more strictly now:
 - In a Card with a `CardLink`, a control that sets its own `position` or `z-index` keeps it. Controls without one are lifted above the link as before.
 
 **Long Combobox and Multi Select lists render what is in view.** Given more than 100 options as `items`, a Base UI [Combobox](/docs/components/combobox) or [Multi Select](/docs/components/multi-select) now renders only the options in view, through Base UI's `virtualized` mode. With 5,000 options, opening a Multi Select took 294 ms of script and 1.7 s of style work; it takes 8 ms and 9 ms. Clearing a search took 598 ms; it takes 15 ms. Typing, the arrow keys, wrapping past the ends, picking, the list's height and scroll length, and the options at any scroll position are the same as before, and each option still says its place in the full list to assistive tech. Grouped items, a `createItems()` collection, and a list you virtualize yourself (any `virtualized` value) render as before. Combobox and Multi Select now install `@tanstack/react-virtual`.
+
+**Large File Trees render a window of rows.** From 200 visible entries, a scrolling [File Tree](/docs/components/file-tree) mounts the rows near the viewport and keeps the focused row available during scroll. Keyboard navigation still reaches the whole tree, and rows retain their level and position among siblings. A 5,000-file tree in a 360px pane went from about 25,000 DOM elements to 116 in the benchmark.
+
+**Heat Calendar and Status Bar reveal without per-frame React updates.** The draw-in uses the same stagger and motion timing and updates the SVG marks directly. Both demos dropped to two commits during mount and reveal in the performance benchmark.
+
+**Less work on large reports and boards.** Kanban partitions swimlanes in one pass on web and React Native. Canvas keeps its selection stable when nodes move and preserves IDs with punctuation. Test Results and Todo List reuse their summaries while their data holds. Event Calendar keeps grid options and event menu handlers stable, and Calendar uses one hidden option per dropdown to forward the selection. Multi Select batches chip layout updates. The web media players read buffered ranges directly and skip identical progress writes.
 
 **Spinner mounts one pattern.** A spinner without a `variant` used to mount all 22 patterns and hide 21 of them, about 480 elements each. It now mounts the pattern your look picks and nothing else: 200 loading rows go from 96,402 elements to 2,002, and mount in about a fifteenth of the script time. It still follows a look set on a region of the page, and a look that changes while it is on screen. On the server it renders as before, so the first paint is the same.
 
@@ -81,6 +91,10 @@ A few edge cases follow the component's own parts more strictly now:
 ## React Native
 
 **Parts stop rendering with their parent.** Alert, Attachment, Bubble, Folder, Item, Message, Number Field, Progress, Toolbar and the radio groups of Context Menu and Dropdown Menu built a new context value each time they rendered, which rendered every part under them again. Each keeps its value until something in it changes.
+
+**File Upload and press feedback.** File Upload keeps its context value while its files and handlers hold. Press feedback reads its motion tokens together and prepares a release spring only when the control requests one.
+
+**Fluid Hover and code viewers.** Native Fluid Hover publishes one measurement snapshot to the UI thread per frame. Syntax Highlight reuses token classes on web and React Native. File Diff skips tokenizing the old side of an additions-only patch.
 
 ## Fabricator Icons
 

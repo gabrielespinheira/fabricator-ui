@@ -980,6 +980,9 @@ function EventCalendarContent({
   // right-click on empty time opens nothing.
   const menuTarget = React.useRef<CalendarEvent>(undefined)
   const [menuEvent, setMenuEvent] = React.useState<CalendarEvent>()
+  const rememberMenuTarget = React.useCallback((event: CalendarEvent) => {
+    menuTarget.current = event
+  }, [])
   const draft =
     calendar.panel?.kind === "create" ? calendar.panel.event : undefined
 
@@ -1042,9 +1045,7 @@ function EventCalendarContent({
               draft={draft}
               preview={grabbed?.preview}
               onAnchor={ui.setAnchor}
-              onEventMenu={(event) => {
-                menuTarget.current = event
-              }}
+              onEventMenu={rememberMenuTarget}
             />
           </ContextMenuTrigger>
           {menuEvent ? <EventCalendarEventMenu event={menuEvent} /> : null}

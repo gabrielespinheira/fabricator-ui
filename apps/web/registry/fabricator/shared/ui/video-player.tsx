@@ -109,18 +109,14 @@ const INITIAL_STATE: VideoPlayerState = {
 }
 
 function readVideoState(video: HTMLVideoElement) {
-  const ranges = Array.from(
-    { length: video.buffered.length },
-    (_, index) =>
-      [video.buffered.start(index), video.buffered.end(index)] as const
-  )
+  const time = video.currentTime
   return {
     isPaused: video.paused,
     isEnded: video.ended,
     hasError: video.error !== null,
-    time: video.currentTime,
+    time,
     duration: video.duration,
-    bufferedEnd: getVideoBufferedEnd(ranges, video.currentTime),
+    bufferedEnd: getVideoBufferedEnd(video.buffered, time),
     volume: video.volume,
     isMuted: video.muted,
     rate: video.playbackRate,
@@ -270,12 +266,14 @@ function VideoPlayer({
     const video = videoRef.current
     const seek = seekRef.current
     if (!video || !seek || !isPlaying || isSeeking) return
+    let lastProgress: number | undefined
     let frame = requestAnimationFrame(function tick() {
       if (Number.isFinite(video.duration) && video.duration > 0) {
-        seek.style.setProperty(
-          "--video-player-progress",
-          String(video.currentTime / video.duration)
-        )
+        const progress = video.currentTime / video.duration
+        if (progress !== lastProgress) {
+          lastProgress = progress
+          seek.style.setProperty("--video-player-progress", String(progress))
+        }
       }
       frame = requestAnimationFrame(tick)
     })

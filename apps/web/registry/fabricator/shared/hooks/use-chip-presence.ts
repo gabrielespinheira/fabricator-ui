@@ -19,8 +19,7 @@ const EXITING = "data-exiting"
 // Inline styles that pop a leaving chip out of the row.
 const POPPED = ["position", "left", "top", "width"] as const
 
-function getTime(element: Element) {
-  const style = getComputedStyle(element)
+function getTime(style: CSSStyleDeclaration) {
   return getTransitionTime(
     style.transitionProperty,
     style.transitionDuration,
@@ -30,9 +29,9 @@ function getTime(element: Element) {
 
 // Where each chip is laid out in the container, ignoring glides in flight.
 // The container is the chips' offset parent.
-function measure(container: HTMLElement) {
+function measure(chips: Iterable<HTMLElement>) {
   const points = new Map<string, ChipPoint>()
-  for (const chip of container.querySelectorAll<HTMLElement>(`[${KEY}]`)) {
+  for (const chip of chips) {
     const key = chip.getAttribute(KEY)
     if (key !== null) points.set(key, { x: chip.offsetLeft, y: chip.offsetTop })
   }
@@ -43,8 +42,7 @@ function measure(container: HTMLElement) {
 // chips after it move up now rather than once it has gone. Pins every leaving
 // chip before moving any, since each pin shifts the rest. A chip picked again
 // before it left goes back into the row.
-function popLeavingChips(container: HTMLElement) {
-  const chips = Array.from(container.querySelectorAll<HTMLElement>(`[${KEY}]`))
+function popLeavingChips(chips: readonly HTMLElement[]) {
   const pins = chips
     .filter((chip) => chip.hasAttribute(EXITING) && !chip.style.position)
     .map((chip) => ({
@@ -93,27 +91,35 @@ export function useChipPresence<TItem>(
   // Glide every chip that moved since the last layout from where it was.
   React.useLayoutEffect(() => {
     if (!container) return
-    popLeavingChips(container)
-    const after = measure(container)
-    for (const [key, point] of after) {
-      const chip = container.querySelector<HTMLElement>(
-        `[${KEY}="${CSS.escape(key)}"]`
-      )
+    const chips = [...container.querySelectorAll<HTMLElement>(`[${KEY}]`)]
+    popLeavingChips(chips)
+    const after = measure(chips)
+    const moves: { chip: HTMLElement; shift: ChipPoint }[] = []
+    for (const chip of chips) {
+      const key = chip.getAttribute(KEY)
+      if (key === null) continue
       const before = points.current.get(key)
+      const point = after.get(key)
       // Only a chip whose place changed glides; one still gliding to the
       // same place keeps its glide.
-      if (!chip || !before || !getChipShift(before, point)) continue
-      if (getTime(chip) === 0) continue
+      if (!before || !point || !getChipShift(before, point)) continue
+      const style = getComputedStyle(chip)
+      if (getTime(style) === 0) continue
       // A glide still in flight turns around from where the chip is drawn.
-      const flight = parseTranslate(getComputedStyle(chip).translate)
+      const flight = parseTranslate(style.translate)
       const shift = getChipShift(
         { x: before.x + flight.x, y: before.y + flight.y },
         point
       )
-      if (!shift) continue
+      if (shift) moves.push({ chip, shift })
+    }
+    for (const { chip, shift } of moves) {
       chip.style.transition = "none"
       chip.style.translate = `${shift.x}px ${shift.y}px`
-      void chip.offsetWidth
+    }
+    // Commit the starting transforms before enabling all their transitions.
+    if (moves.length > 0) container.offsetWidth
+    for (const { chip } of moves) {
       chip.style.transition = ""
       chip.style.translate = ""
     }
@@ -124,7 +130,9 @@ export function useChipPresence<TItem>(
   React.useEffect(() => {
     if (!container) return
     const observer = new ResizeObserver(() => {
-      points.current = measure(container)
+      points.current = measure(
+        container.querySelectorAll<HTMLElement>(`[${KEY}]`)
+      )
     })
     observer.observe(container)
     return () => observer.disconnect()
@@ -138,7 +146,7 @@ export function useChipPresence<TItem>(
       const element = container.querySelector(
         `[${KEY}="${CSS.escape(chip.key)}"]`
       )
-      const time = element ? getTime(element) : 0
+      const time = element ? getTime(getComputedStyle(element)) : 0
       leaving.current.set(
         chip.key,
         window.setTimeout(() => {

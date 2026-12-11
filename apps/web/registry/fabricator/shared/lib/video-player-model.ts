@@ -246,9 +246,23 @@ function getVideoFractionAtPoint({
 
 /** How far the video has loaded past the playhead. */
 function getVideoBufferedEnd(
-  ranges: ReadonlyArray<readonly [number, number]>,
+  ranges:
+    | ReadonlyArray<readonly [number, number]>
+    | {
+        readonly length: number
+        start: (index: number) => number
+        end: (index: number) => number
+      },
   time: number
 ) {
+  if ("start" in ranges) {
+    for (let index = 0; index < ranges.length; index++) {
+      if (ranges.start(index) > time) continue
+      const end = ranges.end(index)
+      if (end >= time) return end
+    }
+    return time
+  }
   const range = ranges.find(([start, end]) => start <= time && time <= end)
   return range ? range[1] : time
 }

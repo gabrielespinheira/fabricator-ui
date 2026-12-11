@@ -278,28 +278,28 @@ function SyntaxHighlightCopy({
 
 // One class per kind. Each is a cva() of its own, where the build reaches
 // the placeholder; a token is not a variant anyone picks.
-const TOKEN_CLASS_NAMES: Record<SyntaxTokenKind, () => string> = {
-  plain: cva(""),
-  comment: cva("cn-syntax-highlight-token-comment"),
-  keyword: cva("cn-syntax-highlight-token-keyword"),
-  string: cva("cn-syntax-highlight-token-string"),
-  constant: cva("cn-syntax-highlight-token-constant"),
-  function: cva("cn-syntax-highlight-token-function"),
-  type: cva("cn-syntax-highlight-token-type"),
-  tag: cva("cn-syntax-highlight-token-tag"),
-  attribute: cva("cn-syntax-highlight-token-attribute"),
-  property: cva("cn-syntax-highlight-token-property"),
-  variable: cva("cn-syntax-highlight-token-variable"),
-  regex: cva("cn-syntax-highlight-token-regex"),
-  operator: cva("cn-syntax-highlight-token-operator"),
-  punctuation: cva("cn-syntax-highlight-token-punctuation"),
-  inserted: cva("cn-syntax-highlight-token-inserted"),
-  deleted: cva("cn-syntax-highlight-token-deleted"),
-  heading: cva("cn-syntax-highlight-token-heading"),
-  link: cva("cn-syntax-highlight-token-link"),
+const TOKEN_CLASS_NAMES: Record<SyntaxTokenKind, string> = {
+  plain: "",
+  comment: cva("cn-syntax-highlight-token-comment")(),
+  keyword: cva("cn-syntax-highlight-token-keyword")(),
+  string: cva("cn-syntax-highlight-token-string")(),
+  constant: cva("cn-syntax-highlight-token-constant")(),
+  function: cva("cn-syntax-highlight-token-function")(),
+  type: cva("cn-syntax-highlight-token-type")(),
+  tag: cva("cn-syntax-highlight-token-tag")(),
+  attribute: cva("cn-syntax-highlight-token-attribute")(),
+  property: cva("cn-syntax-highlight-token-property")(),
+  variable: cva("cn-syntax-highlight-token-variable")(),
+  regex: cva("cn-syntax-highlight-token-regex")(),
+  operator: cva("cn-syntax-highlight-token-operator")(),
+  punctuation: cva("cn-syntax-highlight-token-punctuation")(),
+  inserted: cva("cn-syntax-highlight-token-inserted")(),
+  deleted: cva("cn-syntax-highlight-token-deleted")(),
+  heading: cva("cn-syntax-highlight-token-heading")(),
+  link: cva("cn-syntax-highlight-token-link")(),
 }
-const strongClassName = cva("cn-syntax-highlight-token-strong")
-const emphasisClassName = cva("cn-syntax-highlight-token-emphasis")
+const strongClassName = cva("cn-syntax-highlight-token-strong")()
+const emphasisClassName = cva("cn-syntax-highlight-token-emphasis")()
 
 function renderToken(token: SyntaxToken, index: number) {
   if (token.kind === "plain" && !token.isStrong && !token.isEmphasis) {
@@ -312,9 +312,9 @@ function renderToken(token: SyntaxToken, index: number) {
       // A plain join: token classes never clash, and a long file has
       // thousands of tokens to skip class merging for.
       className={[
-        TOKEN_CLASS_NAMES[token.kind](),
-        token.isStrong ? strongClassName() : "",
-        token.isEmphasis ? emphasisClassName() : "",
+        TOKEN_CLASS_NAMES[token.kind],
+        token.isStrong ? strongClassName : "",
+        token.isEmphasis ? emphasisClassName : "",
       ].join(" ")}
     >
       {token.content}

@@ -23,3 +23,9 @@ Run them from the repository root with `bun run demo <command>`, or from this fo
 `bun run demo check` typechecks, formats and tests every demo, and checks the React Native sources with React Native's own types. Run it after changing a demo.
 
 Run `bun install` and `bun run registry:build` at the root once first. `react-native` has its own install because React Native pins its own React; its launch commands run it. Prerequisites and what each check covers are in [`docs/PLATFORMS.md`](../docs/PLATFORMS.md) and the demos' READMEs.
+
+## React Native performance
+
+Run `EXPO_PUBLIC_COMPONENT_PERF=1 bun run --cwd demos/react-native start --dev-client` from the repository root, then open the installed development app. Set the same variable when bundling a release build for a device. The benchmark opens in place of the component explorer.
+
+The screen mounts 200 buttons, 1,000 Kanban cards, or 1,000 files in a File Tree. It also has a slider to drag. It reports the first layout callback and five seconds of JS animation-frame gaps. React commit counts appear in builds with profiling enabled. Measure UI frames separately with Instruments on iOS or `adb shell dumpsys gfxinfo` on Android.

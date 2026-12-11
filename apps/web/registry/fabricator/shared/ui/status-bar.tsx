@@ -67,13 +67,9 @@ const RISE = 0.4
  * restyles and lays out the whole page on every pointer step. */
 const StatusBarPill = React.memo(function StatusBarPill({
   pill,
-  amount,
 }: {
   pill: StatusPill
-  amount: number
 }) {
-  const shown = amount * pill.presence
-  const y = pill.y + (1 - amount) * pill.height * RISE
   return (
     <g
       data-slot="status-bar-pill"
@@ -82,22 +78,22 @@ const StatusBarPill = React.memo(function StatusBarPill({
     >
       <rect
         x={pill.x}
-        y={y}
+        y={pill.y}
         width={pill.width}
         height={pill.height}
         rx={pill.radius}
         fill={getChartColor(pill.paint)}
-        fillOpacity={pill.opacity * shown}
+        fillOpacity={pill.opacity * pill.presence}
       />
       {pill.previous && (
         <rect
           x={pill.x}
-          y={y}
+          y={pill.y}
           width={pill.width}
           height={pill.height}
           rx={pill.radius}
           fill={getChartColor(pill.previous.paint)}
-          fillOpacity={pill.previous.opacity * shown}
+          fillOpacity={pill.previous.opacity * pill.presence}
         />
       )}
     </g>
@@ -122,6 +118,14 @@ function StatusBar<TDatum extends ChartDatum>({
   ...props
 }: StatusBarProps<TDatum>) {
   const { ref: plotRef, size } = useChartSize<HTMLDivElement>()
+  const marksRef = React.useRef<SVGGElement>(null)
+  const revealProgress = React.useRef(animate ? 0 : 1)
+  const drawReveal = React.useRef<(value: number) => void>(() => {})
+  const reveal = React.useCallback((value: number) => {
+    revealProgress.current = value
+    drawReveal.current(value)
+  }, [])
+  useChartReveal(plotRef, animate, reveal)
   const [active, setActive] = React.useState<number | null>(null)
 
   const model = React.useMemo(
@@ -141,13 +145,54 @@ function StatusBar<TDatum extends ChartDatum>({
     () => ({ data, index, statusKey, statuses }),
     [data, index, statusKey, statuses]
   )
-  const reveal = useChartReveal(plotRef, animate)
   const pills = useChartTween(
     plotRef,
     size ? model.pills : NO_PILLS,
     interpolateStatusPills,
     animate ? dataVersion : null
   )
+
+  const { first, pills: targetPills } = model
+  React.useLayoutEffect(() => {
+    if (revealProgress.current === 1 || !marksRef.current) return
+    const groups = marksRef.current.children
+    const painters = pills.flatMap((pill, index) => {
+      const mark = groups.item(index)?.firstElementChild
+      if (!mark) return []
+      const previousMark = mark.nextElementSibling
+      let previous: number | undefined
+      return [
+        (value: number) => {
+          const amount = getStaggeredProgress(
+            value,
+            pill.index - first,
+            targetPills.length,
+            0.5
+          )
+          if (amount === previous) return
+          previous = amount
+          const y = String(pill.y + (1 - amount) * pill.height * RISE)
+          const shown = amount * pill.presence
+          mark.setAttribute("y", y)
+          mark.setAttribute("fill-opacity", String(pill.opacity * shown))
+          if (pill.previous && previousMark) {
+            previousMark.setAttribute("y", y)
+            previousMark.setAttribute(
+              "fill-opacity",
+              String(pill.previous.opacity * shown)
+            )
+          }
+        },
+      ]
+    })
+    drawReveal.current = (value) => {
+      for (const paintPill of painters) paintPill(value)
+    }
+    drawReveal.current(revealProgress.current)
+    return () => {
+      drawReveal.current = () => {}
+    }
+  }, [first, pills, targetPills.length])
 
   const activeIndex =
     active !== null && active < model.pills.length ? active : null
@@ -207,20 +252,12 @@ function StatusBar<TDatum extends ChartDatum>({
             {/* One attribute on the group dims every pill, so hovering
                 never touches the pills themselves. */}
             <g
+              ref={marksRef}
               data-slot="status-bar-pills"
               data-inspecting={activePill !== null || undefined}
             >
               {pills.map((pill) => (
-                <StatusBarPill
-                  key={pill.id}
-                  pill={pill}
-                  amount={getStaggeredProgress(
-                    reveal,
-                    pill.index - model.first,
-                    model.pills.length,
-                    0.5
-                  )}
-                />
+                <StatusBarPill key={pill.id} pill={pill} />
               ))}
             </g>
             {shownPill && (

@@ -82,6 +82,31 @@ function groupKanbanItems<Item>(
   return unknown ? [...groups.values(), unknown] : [...groups.values()]
 }
 
+type KanbanGroup<Item> = { column: KanbanColumn; items: readonly Item[] }
+
+function groupKanbanLanes<Item>(
+  groups: readonly KanbanGroup<Item>[],
+  laneIds: readonly (string | null)[],
+  getLaneId: (item: Item) => string | null
+) {
+  const lanes = new Map<string | null, KanbanGroup<Item>[]>()
+  for (const id of laneIds) lanes.set(id, [])
+  const empty: readonly Item[] = []
+  for (const { column, items } of groups) {
+    const itemsByLane = new Map<string | null, Item[]>()
+    for (const item of items) {
+      const id = getLaneId(item)
+      const bucket = itemsByLane.get(id)
+      if (bucket) bucket.push(item)
+      else itemsByLane.set(id, [item])
+    }
+    for (const [id, lane] of lanes) {
+      lane.push({ column, items: itemsByLane.get(id) ?? empty })
+    }
+  }
+  return lanes
+}
+
 function getKanbanPlacement(
   columnId: string,
   laneId: string | null,
@@ -436,6 +461,7 @@ export {
   getKanbanScrollSpeed,
   getKanbanTitle,
   groupKanbanItems,
+  groupKanbanLanes,
   insertKanbanItems,
   isKanbanFieldShown,
   mergeKanbanPage,

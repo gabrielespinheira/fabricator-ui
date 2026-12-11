@@ -121,7 +121,7 @@ function TestResults({
   ...props
 }: TestResultsProps) {
   const iconSize = useIconSize()
-  const counts = getTestRunCounts(suites)
+  const counts = React.useMemo(() => getTestRunCounts(suites), [suites])
   const finished = counts.passed + counts.failed + counts.skipped
   const [chosenFilter, setChosenFilter] = useControllable<
     TestResultsFilter | undefined
