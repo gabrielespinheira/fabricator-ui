@@ -78,7 +78,7 @@ The native tree (`apps/web/registry/native/`) holds the React Native version of 
 | iPad, Android                                | `bun run demo react-native:ipad`, `bun run demo react-native:android`            |
 | Every demo on an iPhone and iPad, for errors | `bun run demo react-native:check` (`--device`, `--scope components`, `--strict`) |
 | Compile items without writing                | `bun run registry:native --check <names>` (in `apps/web`)                        |
-| Types (local; CI uses the CLI's Expo test)   | `bun run typecheck` (in `demos/react-native`)                                    |
+| Types (local Expo project)   | `bun run typecheck` (in `demos/react-native`)                                    |
 | React Native halves of the docs pages        | `bun run native:docs` (in `apps/web`)                                            |
 
 ## Fabricator Icons

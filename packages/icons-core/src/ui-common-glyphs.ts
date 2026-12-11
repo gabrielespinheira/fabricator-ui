@@ -13,8 +13,6 @@ const chartAxes = "M3 3.25v14.5c0 2.15 1.1 3.25 3.25 3.25h14.5"
 const lockBody = drawRoundedBox([3.75, 10.75, 20.25, 21.75], 3.5)
 const listBars = "M8.75 5.5H21m-12.25 6.5H21m-12.25 6.5H21"
 const textLines = "M3 5.5h18M3 12h13.5M3 18.5h17"
-const linkHalf =
-  "M9 16.5l-1.25 1.25a3.25 3.25 0 0 1-4.6-4.6l4.1-4.1a3.25 3.25 0 0 1 4.6 0"
 
 /** The recurring silhouettes and marks used beside Fabricator controls. */
 const drawings = {
@@ -141,11 +139,6 @@ const drawings = {
   layers: [
     "m10.8 2.85-8.29 4.5a.75.75 0 0 0 0 1.3l8.29 4.5a2.5 2.5 0 0 0 2.4 0l8.29-4.5a.75.75 0 0 0 0-1.3l-8.29-4.5a2.5 2.5 0 0 0-2.4 0Z",
     "m2.5 12.25 8.3 4.5a2.5 2.5 0 0 0 2.4 0l8.3-4.5m-19 4.25 8.3 4.5a2.5 2.5 0 0 0 2.4 0l8.3-4.5",
-  ],
-  link: [
-    linkHalf,
-    svgpath(linkHalf).rotate(180, 12, 12).rel().round(3).toString(),
-    "m8.85 15.15 6.3-6.3",
   ],
   list: [listBars, "M3.25 5.5h1m-1 6.5h1m-1 6.5h1"],
   "list-filter": ["M2.75 5.75h18.5M5.75 12h12.5m-9.75 6.25h7"],

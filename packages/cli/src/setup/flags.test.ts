@@ -5,7 +5,7 @@ import {
   toCliArgs,
   type ProjectSetup,
 } from "@fabricator-ui/setup"
-import { Command } from "commander"
+import type { Command } from "commander"
 import { describe, expect, it } from "vitest"
 
 import { createCreateCommand } from "../commands/create"

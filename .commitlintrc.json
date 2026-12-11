@@ -1,3 +1,31 @@
 {
-  "extends": ["@commitlint/config-conventional"]
+  "extends": ["@commitlint/config-conventional"],
+  "rules": {
+    "scope-empty": [2, "never"],
+    "scope-enum": [
+      2,
+      "always",
+      [
+        "registry",
+        "styles",
+        "tokens",
+        "native",
+        "icons",
+        "web",
+        "docs",
+        "cli",
+        "setup",
+        "desktop",
+        "mobile",
+        "tests",
+        "release",
+        "deps"
+      ]
+    ],
+    "type-enum": [
+      2,
+      "always",
+      ["feat", "fix", "refactor", "docs", "build", "test", "ci", "chore"]
+    ]
+  }
 }

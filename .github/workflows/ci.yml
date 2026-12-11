@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -18,12 +21,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
       - run: bun install --frozen-lockfile
       # A release/v* pull request must carry its version in every version file (/release's cut).
       - name: Versions are in step
@@ -32,8 +37,20 @@ jobs:
           RELEASE_BRANCH: ${{ github.head_ref }}
       - name: Demo content is rebranded
         run: bun run rebrand --check
+      - name: Check changed component style maps
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: bash scripts/check-style-format.sh "$BASE_SHA"
       - name: Build registry
-        run: bun run registry:build
+        run: |
+          bun run registry:build
+          bash scripts/check-generated-output.sh registry:build
+      - name: Rebuild icon maps and native docs
+        run: |
+          bun run --cwd apps/web icons:build
+          bash scripts/check-generated-output.sh icons:build
+          bun run --cwd apps/web native:docs
+          bash scripts/check-generated-output.sh native:docs
       - name: Build the component packages
         run: |
           bun run --cwd apps/web react:build
@@ -46,11 +63,12 @@ jobs:
         run: |
           bun run html:check
           bun run html:build
+          bash ../../scripts/check-generated-output.sh html:build
           bun run html:smoke
       # The web typecheck peaks near 5.5 GB; all tasks at
       # once starved the 16 GB hosted runner until it lost contact.
       - name: Lint, typecheck, format
-        run: bun run check -- --concurrency=2
+        run: bun run check --concurrency=2
       - name: Unit tests
         run: bun run test
       - name: React Native parity with the web components

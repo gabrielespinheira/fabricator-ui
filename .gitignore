@@ -6,7 +6,7 @@ dist/
 .dist-*/
 .next/
 out/
-build
+build/
 output/
 
 # misc
@@ -19,6 +19,7 @@ output/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+.pnpm-debug.log*
 
 # env
 .env*
@@ -34,7 +35,8 @@ __screenshots__
 .tmp*
 
 # personal experiments (Three.js hero prototype, references)
-tmp/
+/tmp/
+/.worktrees/
 
 # Session evidence is uploaded to GitHub attachments and linked from plans.
 /docs/plans/**/*.png

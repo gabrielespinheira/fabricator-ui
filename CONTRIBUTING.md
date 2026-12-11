@@ -4,13 +4,15 @@ Thanks for helping build Fabricator UI. The rules every change follows (human or
 
 ## Setup
 
-Requires [Bun](https://bun.sh) 1.4 or later and Node.js 20.18.1 or later.
+Use [Bun](https://bun.sh) 1.4.4 and the Node.js version in `.nvmrc` (`nvm use`). CI reads the same Node pin.
 
 ```bash
 bun install
-bun run registry:build   # once on a fresh clone; generated output is gitignored
+bun run registry:build   # generate the local registry on a fresh clone
 bun run dev              # website + registry on http://localhost:4000
 ```
+
+See [registry output ownership](docs/REGISTRY.md#authored-and-generated) for the tracked indexes and ignored build products.
 
 ## Common tasks
 

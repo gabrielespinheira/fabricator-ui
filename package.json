@@ -23,11 +23,11 @@
     "html:build": "bun run --cwd apps/web registry:build --registry base-fabricator && bun run --cwd apps/web html:build",
     "cli": "bun ./packages/cli/src/index.ts",
     "cli:build": "bun run --filter fabricator-ui build",
-    "lint": "turbo run lint --filter=\"!./demos/*\"",
+    "lint": "bun run lint:root && turbo run lint --filter=\"!./demos/*\"",
     "typecheck": "turbo run typecheck --filter=\"!./demos/*\"",
     "format:write": "turbo run format:write --filter=\"!./demos/*\"",
-    "format:check": "turbo run format:check --filter=\"!./demos/*\"",
-    "check": "turbo run lint typecheck format:check --filter=\"!./demos/*\"",
+    "format:check": "bun run format:root && turbo run format:check --filter=\"!./demos/*\"",
+    "check": "bun run lint:root && bun run format:root && turbo run lint typecheck format:check --filter=\"!./demos/*\"",
     "test": "turbo run test --filter=\"!./demos/*\"",
     "perf": "bun run --cwd apps/web perf",
     "test:scripts": "vitest run --dir scripts",
@@ -43,15 +43,17 @@
     "icons:brands": "bun ./packages/icons-core/scripts/import-brands.ts",
     "icons:check": "bun ./packages/icons-core/scripts/check.ts",
     "icons:sheet": "bun ./packages/icons-core/scripts/sheet.ts",
-    "icons:files": "bun ./packages/icons-core/scripts/sync-files.ts"
+    "icons:files": "bun ./packages/icons-core/scripts/sync-files.ts",
+    "lint:root": "vp lint scripts vite.config.ts",
+    "format:root": "vp fmt --check scripts vite.config.ts package.json turbo.json .commitlintrc.json .github/workflows && bash scripts/check-style-format.sh"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.3.0",
-    "@commitlint/config-conventional": "^21.3.0",
-    "@types/node": "^22.20.7",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@types/node": "22.20.7",
     "prettier": "3.6.2",
     "turbo": "2.11.14",
-    "typescript": "^7.0.2",
+    "typescript": "7.0.2",
     "vite-plus": "1.9.0"
   },
   "overrides": {

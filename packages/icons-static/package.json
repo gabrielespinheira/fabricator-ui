@@ -162,6 +162,7 @@
     "access": "public"
   },
   "scripts": {
+    "lint": "vp lint",
     "generate": "bun ./scripts/generate.ts",
     "build": "bun run generate && bun ./scripts/build.ts",
     "typecheck": "bun run generate && tsc --noEmit",
@@ -180,8 +181,8 @@
   "devDependencies": {
     "@fabricator-ui/icons-core": "workspace:*",
     "@resvg/resvg-js": "2.6.2",
-    "@types/node": "^22.20.7",
-    "typescript": "^7.0.2",
+    "@types/node": "22.20.7",
+    "typescript": "7.0.2",
     "vitest": "5.1.2"
   }
 }

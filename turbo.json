@@ -5,20 +5,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": [
-        "NEXT_PUBLIC_APP_URL",
-        "NEXT_PUBLIC_V0_URL",
-        "FABRICATOR_REGISTRY_URL"
-      ],
-      "outputs": [
-        "dist/**",
-        ".next/**",
-        "!.next/cache/**",
-        "public/r/**",
-        "styles/**",
-        "examples/__styles__/**",
-        "generated/explorer/**"
-      ]
+      "outputs": ["dist/**"]
     },
     "@fabricator-ui/demo-react#build": {
       "dependsOn": ["^build", "web#build"],
@@ -47,7 +34,8 @@
       "outputs": []
     },
     "format:write": {
-      "outputs": []
+      "outputs": [],
+      "cache": false
     },
     "test": {
       "dependsOn": ["^build"],
@@ -55,7 +43,29 @@
       "outputs": []
     },
     "registry:build": {
-      "outputs": []
+      "outputs": [],
+      "cache": false
+    },
+    "web#build": {
+      "dependsOn": ["^build"],
+      "env": [
+        "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_V0_URL",
+        "FABRICATOR_REGISTRY_URL",
+        "FABRICATOR_PACKAGE_SETUP",
+        "FABRICATOR_TAURI_MOBILE_SETUP",
+        "NEXT_PUBLIC_POSTHOG_HOST",
+        "NEXT_PUBLIC_POSTHOG_KEY"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "public/r/**",
+        "styles/**",
+        "examples/__styles__/**",
+        "generated/explorer/**",
+        "!styles/README.md"
+      ]
     }
   }
 }

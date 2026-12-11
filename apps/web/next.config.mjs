@@ -3,9 +3,9 @@ import path from "path"
 import { createMDX } from "fumadocs-mdx/next"
 
 import screenshotAttachments from "../../docs/screenshot-attachments.json" with { type: "json" }
+import htmlPackage from "../../packages/html/package.json" with { type: "json" }
 import { changelogRedirects } from "./lib/changelog-redirects.mjs"
 import { getComponentDocsRedirects } from "./lib/component-docs-redirects.mjs"
-import htmlPackage from "../../packages/html/package.json" with { type: "json" }
 
 const GITHUB_RAW_URL =
   "https://raw.githubusercontent.com/gabrielespinheira/fabricator-ui/refs/heads/main"

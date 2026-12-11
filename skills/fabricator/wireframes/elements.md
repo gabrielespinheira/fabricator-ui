@@ -2657,7 +2657,7 @@ import { Markdown } from "@/components/ui/markdown"
 
 ### audio-player
 
-- `<fab-audio-player>` `src` string (required), `title` string, `artist` string, `artwork` string, `variant` "compact" | "cover" | "default", `peaks` json, `playback-rates` json, `auto-play` boolean, `muted` boolean, `loop` boolean. No children.
+- `<fab-audio-player>` `src` string (required), `title` string, `artist` string, `artwork` string, `variant` "compact" | "cover" | "default", `peaks` json, `playback-rates` json, `preload` "metadata" | "none", `auto-play` boolean, `muted` boolean, `loop` boolean. No children.
 
 ```html
 <fab-audio-player src="https://fabricator.sharphaw.com/media/sintel-trailer.m4a" artwork="https://fabricator.sharphaw.com/media/sintel-trailer-cover.jpg" title="Sintel, trailer" artist="Blender Foundation" peaks="[0,0.01,0.12,0.14,0.1,0.12,0.68,1,0.62,0.44,0.27,1,1,0.67,0.21,0.94,0.81,0.48,0.26,0.28,1,1,0.75,0.55,0.3,0.36,0.31,0.62,0.61,0.59,0.52,0.95,1,1,1,1,1,1,1,1,1,0.54,0.36,0.22,0.33,0.72,0.55,0.49,0.23,1,0.75,0.47,0.44,0.36,0.18,0.19,0.33,0.85,1,1,0.61,0.19,0.04,0]" class="w-full max-w-md"></fab-audio-player>
@@ -2826,7 +2826,7 @@ export function Notes() {
 
 ### file-tree
 
-- `<fab-file-tree>` `nodes` json (required), `selection-mode` "multiple" | "none" | "single", `selected-ids` json, `default-selected-ids` json, `expanded-ids` json, `default-expanded-ids` json, `empty-content` slot, `disabled` boolean.
+- `<fab-file-tree>` `viewport-height` number, `nodes` json (required), `selection-mode` "multiple" | "none" | "single", `selected-ids` json, `default-selected-ids` json, `expanded-ids` json, `default-expanded-ids` json, `empty-content` slot, `disabled` boolean.
 - `<fab-file-tree-icon>` `node` json (required), `expanded` boolean.
 
 ### image-compare
@@ -2862,8 +2862,8 @@ export function Notes() {
 
 ### syntax-highlight
 
-- `<fab-syntax-highlight>` `code` string (required), `language` string, `filename` string.
-- `<fab-syntax-highlight-content>` `show-line-numbers` boolean, `start-line` number, `highlight-lines` json, `inserted-lines` json, `deleted-lines` json, `wrap` boolean. No children.
+- `<fab-syntax-highlight>` `code` string (required), `tokenized-lines` json, `language` string, `filename` string.
+- `<fab-syntax-highlight-content>` `viewport` json, `show-line-numbers` boolean, `start-line` number, `highlight-lines` json, `inserted-lines` json, `deleted-lines` json, `wrap` boolean. No children.
 - `<fab-syntax-highlight-copy>` `value` string. No children.
 - `<fab-syntax-highlight-header>`
 - `<fab-syntax-highlight-icon>` No children.
@@ -2900,7 +2900,7 @@ export function Badge({
 
 ### video-player
 
-- `<fab-video-player>` `src` string (required), `poster` string, `title` string, `variant` "compact" | "default", `tracks` json, `chapters` json, `playback-rates` json, `auto-play` boolean, `muted` boolean, `loop` boolean. No children.
+- `<fab-video-player>` `src` string (required), `poster` string, `title` string, `variant` "compact" | "default", `tracks` json, `chapters` json, `playback-rates` json, `preload` "metadata" | "none", `auto-play` boolean, `muted` boolean, `loop` boolean. No children.
 
 ```html
 <fab-video-player src="https://fabricator.sharphaw.com/media/sintel-trailer.mp4" poster="https://fabricator.sharphaw.com/media/sintel-trailer.jpg" title="Sintel, trailer" chapters='[{"start":0,"title":"The mountains"},{"start":10,"title":"The gatekeeper"},{"start":24,"title":"The dragon"},{"start":35,"title":"The quest"},{"start":46,"title":"Credits"}]' tracks='[{"src":"https://fabricator.sharphaw.com/media/sintel-trailer.en.vtt","srcLang":"en","label":"English"},{"src":"https://fabricator.sharphaw.com/media/sintel-trailer.pt.vtt","srcLang":"pt-BR","label":"Português"}]' class="w-full max-w-2xl"></fab-video-player>

@@ -8,7 +8,7 @@ Paths under `apps/web/`. Edit only the authored sources; rebuild the rest (contr
 
 | Authored                                                               | What                                                         |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `registry/bases/base/`                                                 | Per-base components, blocks, hooks, libs, `_registry.ts`     |
+| `registry/bases/{base,ui-sdk}/`                                        | Per-base components, blocks, hooks, libs, `_registry.ts`     |
 | `registry/fabricator/shared/`                                          | Base-agnostic source; wins over a base file at the same path |
 | `registry/styles/fabricator/*.css`                                     | The style map                                                |
 | `registry/fabricator/`                                                 | Foundations, tokens, extra items, design spec                |
@@ -21,8 +21,12 @@ Paths under `apps/web/`. Edit only the authored sources; rebuild the rest (contr
 | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | `registry/styles/style-fabricator.css`, `style-native.css`                                                                  | `styles/<base>-<style>/`, `styles/native/`     |
 | `registry/**/__index__.tsx`, `__components__/`, `__blocks__.json`, `examples/__index__.tsx`, `examples/native/__index__.ts` | `public/r/**` (except small committed indexes) |
-| `app/fabricator.css`, `lib/site-icons*.ts(x)`                                                                               | `examples/__styles__/`                         |
-| `skills/fabricator/wireframes/elements.md` (repo root)                                                                      | `packages/html/dist/` (repo root)              |
+| `app/fabricator.css`, `lib/site-icons.tsx`, `lib/site-icons.<library>.ts`                                                                               | `examples/__styles__/`                         |
+| `registry/icons/__*__.ts`, `skills/fabricator/wireframes/elements.md` (repo root)                                                                      | `packages/html/dist/` (repo root)              |
+
+The builder writes scratch source to `registry/base-<style>/` and `registry/ui-sdk-<style>/` and temporary manifests to `registry-*.json`. Git ignores these paths throughout a build, including an interrupted one. The explorer catalog in `generated/explorer/` and the lock and transform cache in `node_modules/.cache/` are local. Keep `styles/README.md`, the per-component CSS inputs in both style directories, and the handwritten `lib/site-icons-runtime.tsx` and `lib/site-icons-display.ts` tracked.
+
+The icon builder also writes the committed icon index. The native docs generator owns `content/native-docs/`, component pages marked as native-only and `content/docs/installation/react-native-differences.mdx`. CI checks the checkout after running each producer.
 
 ## Declaring an item
 
@@ -75,7 +79,7 @@ Items are objects in each folder's `_registry.ts`, typed `Registry["items"]` fro
 | Published items                | `public/r/styles/<base>-fabricator/<name>.json`       | `/r/fabricator/<base>-<style>/<name>.json` |
 | The same with Fabricator Icons | `public/r/styles/icons-fabricator/<base>/<name>.json` | the same URL with `?icons=fabricator`      |
 | Native items                   | `public/r/native/`                                    | `/r/fabricator/native/<name>.json`         |
-| Catalogs                       | `public/r/registry.json`, `index.json`, `config.json` |                                            |
+| Catalogs | `public/r/index.json`, `public/r/config.json`, `public/r/icons/index.json` | `/r/index.json`, `/r/config.json`, `/r/icons/index.json` |
 
 Rewrites are in `next.config.mjs`; the retired blend-mode URLs redirect to the Fabricator one. Endpoints under `/r/**` return `application/json` with permissive CORS and long CDN caching.
 

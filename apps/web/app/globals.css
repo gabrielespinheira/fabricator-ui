@@ -11,14 +11,6 @@
 @import "./fabricator-site.css";
 
 @source "../node_modules/streamdown/dist/*.js";
-@source "../styles/base-luma/**/*.tsx";
-@source "../styles/base-lyra/**/*.tsx";
-@source "../styles/base-maia/**/*.tsx";
-@source "../styles/base-mira/**/*.tsx";
-@source "../styles/base-nova/**/*.tsx";
-@source "../styles/base-rhea/**/*.tsx";
-@source "../styles/base-sera/**/*.tsx";
-@source "../styles/base-vega/**/*.tsx";
 /* Fabricator styles (registry/styles/style-fabricator.css). */
 @source "../styles/base-fabricator/**/*.tsx";
 @source "../styles/ui-sdk-fabricator/**/*.tsx";

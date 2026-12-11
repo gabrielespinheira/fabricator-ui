@@ -187,6 +187,7 @@
     "access": "public"
   },
   "scripts": {
+    "lint": "vp lint",
     "generate": "bun ./scripts/generate.ts",
     "build": "bun run generate && bun ./scripts/build.ts",
     "typecheck": "bun run generate && tsc --noEmit",
@@ -207,7 +208,7 @@
   "devDependencies": {
     "@fabricator-ui/icons-core": "workspace:*",
     "@lucide/icons": "1.73.0",
-    "@types/node": "^22.20.7",
+    "@types/node": "22.20.7",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "lucide-react-parity": "npm:lucide-react@1.73.0",
@@ -216,7 +217,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "0.35.6",
-    "typescript": "^7.0.2",
+    "typescript": "7.0.2",
     "vitest": "5.1.2"
   }
 }

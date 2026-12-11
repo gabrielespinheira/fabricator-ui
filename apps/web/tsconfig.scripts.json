@@ -2,13 +2,9 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "target": "ES2017",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "esModuleInterop": true,
-    "isolatedModules": false,
-    "allowImportingTsExtensions": true
+    "types": ["node", "bun"],
+    "allowImportingTsExtensions": true,
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.scripts.tsbuildinfo"
   },
-  "include": ["scripts/**/*.{ts,mts}"],
-  "exclude": ["node_modules"]
+  "include": ["scripts/**/*.ts", "scripts/**/*.mts"]
 }

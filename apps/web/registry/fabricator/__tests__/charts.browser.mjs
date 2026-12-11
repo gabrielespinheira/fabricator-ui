@@ -52,10 +52,10 @@ const failures = []
 async function open(item, { width, dark }) {
   const page = await browser.newPage()
   await page.setViewport({ width, height: 900, deviceScaleFactor: 2 })
-  const response = await page.goto(
-    `${baseUrl}/docs/components/${item}`,
-    { waitUntil: "networkidle2", timeout: 180_000 }
-  )
+  const response = await page.goto(`${baseUrl}/docs/components/${item}`, {
+    waitUntil: "networkidle2",
+    timeout: 180_000,
+  })
   assert.equal(response?.status(), 200, `${item}: page status`)
   if (dark) {
     await page.evaluate(() => document.documentElement.classList.add("dark"))
