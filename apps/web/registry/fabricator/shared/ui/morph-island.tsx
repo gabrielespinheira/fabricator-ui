@@ -82,10 +82,15 @@ function MorphIsland({
       },
       maxRadius.current
     )
-    element.style.width = `${box.width}px`
-    element.style.height = `${box.height}px`
-    element.style.borderRadius = `${box.radius}px`
-    element.style.scale = String(Math.round(current.press.value * 1000) / 1000)
+    const width = `${box.width}px`
+    const height = `${box.height}px`
+    const radius = `${box.radius}px`
+    const scale = String(Math.round(current.press.value * 1000) / 1000)
+    if (element.style.width !== width) element.style.width = width
+    if (element.style.height !== height) element.style.height = height
+    if (element.style.borderRadius !== radius)
+      element.style.borderRadius = radius
+    if (element.style.scale !== scale) element.style.scale = scale
   }, [])
 
   const run = React.useCallback(() => {

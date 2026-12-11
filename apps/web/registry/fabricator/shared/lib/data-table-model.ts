@@ -1303,17 +1303,36 @@ export function indexWindows<T>(
   }
 }
 
+/** TanStack consumes a dense array. A value edit keeps both position lookups. */
+export function replaceIndexedRow<T>(
+  index: ReturnType<typeof indexWindows<T>>,
+  position: number,
+  next: T
+) {
+  const offset = index.rowIndexAt(position)
+  if (offset === undefined) return index
+  const rows = index.rows.slice()
+  rows[offset] = next
+  return { ...index, rows }
+}
+
 /** Copy the edited page. Sparse positions remain stable as other pages arrive. */
 export function replaceDataTableWindowRow<T>(
   windows: ReadonlyMap<number, T[]>,
   position: number,
   size: number,
-  next: T
+  next: T,
+  expected: T | undefined
 ) {
   const page = Math.floor(position / size)
   const rows = windows.get(page)
   const offset = position % size
-  if (!rows || offset >= rows.length || Object.is(rows[offset], next))
+  if (
+    !rows ||
+    offset >= rows.length ||
+    !Object.is(rows[offset], expected) ||
+    Object.is(rows[offset], next)
+  )
     return windows
   const edited = rows.slice()
   edited[offset] = next

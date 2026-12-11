@@ -546,13 +546,15 @@ function CanvasEngine({
             y: origin.y + dy,
             ...getNodeSize(primary),
           }
-          const others = all
-            .filter((node) => !moved.has(node.id) && !node.hidden)
-            .map((node) => ({
-              ...getAbsolutePosition(node, index),
-              ...getNodeSize(node),
-            }))
-          const snap = getSnap(rect, hasGuides ? others : [], {
+          const others = hasGuides
+            ? all
+                .filter((node) => !moved.has(node.id) && !node.hidden)
+                .map((node) => ({
+                  ...getAbsolutePosition(node, index),
+                  ...getNodeSize(node),
+                }))
+            : []
+          const snap = getSnap(rect, others, {
             grid: snapToGrid ? gridSize : 0,
           })
           delta = {
@@ -950,20 +952,32 @@ function CanvasEngine({
         targetSide
       )
       if (!from || !to) continue
-      const moveSource = dragOffset?.ids.has(edge.source) ?? false
-      const moveTarget = dragOffset?.ids.has(edge.target) ?? false
       ends.set(edge.id, {
-        sourceX: from.x + (moveSource && dragOffset ? dragOffset.dx : 0),
-        sourceY: from.y + (moveSource && dragOffset ? dragOffset.dy : 0),
+        sourceX: from.x,
+        sourceY: from.y,
         sourceSide,
-        targetX: to.x + (moveTarget && dragOffset ? dragOffset.dx : 0),
-        targetY: to.y + (moveTarget && dragOffset ? dragOffset.dy : 0),
+        targetX: to.x,
+        targetY: to.y,
         targetSide,
       })
     }
     return ends
-    // Handle positions change with layout, which bumps the version.
-  }, [api, edges, getHandlePosition, visible, handleVersion, dragOffset])
+  }, [api, edges, getHandlePosition, visible, handleVersion])
+
+  function getEdgeEnds(edge: CanvasEdgeRecord) {
+    const ends = edgeEnds.get(edge.id)
+    if (!ends || !dragOffset) return ends
+    const sourceMoves = dragOffset.ids.has(edge.source)
+    const targetMoves = dragOffset.ids.has(edge.target)
+    if (!sourceMoves && !targetMoves) return ends
+    return {
+      ...ends,
+      sourceX: ends.sourceX + (sourceMoves ? dragOffset.dx : 0),
+      sourceY: ends.sourceY + (sourceMoves ? dragOffset.dy : 0),
+      targetX: ends.targetX + (targetMoves ? dragOffset.dx : 0),
+      targetY: ends.targetY + (targetMoves ? dragOffset.dy : 0),
+    }
+  }
 
   const selectEdge = React.useCallback(
     (id: string) => api.select({ edgeIds: [id] }),
@@ -1060,7 +1074,7 @@ function CanvasEngine({
                         )}
                         <CanvasEdgeMarkers canvasId={canvasId} />
                         {edges.map((edge) => {
-                          const ends = edgeEnds.get(edge.id)
+                          const ends = getEdgeEnds(edge)
                           return ends ? (
                             <CanvasEdge
                               key={edge.id}
@@ -1077,7 +1091,7 @@ function CanvasEngine({
                     </View>
                   )}
                   {edges.map((edge) => {
-                    const ends = edgeEnds.get(edge.id)
+                    const ends = getEdgeEnds(edge)
                     return ends ? (
                       <CanvasEdgeLabelAnchor
                         key={edge.id}

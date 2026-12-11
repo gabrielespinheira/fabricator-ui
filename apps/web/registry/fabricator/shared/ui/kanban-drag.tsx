@@ -74,7 +74,8 @@ function locateDrop(
   column: HTMLElement | null,
   point: BoardPointer,
   drag: KanbanDragState,
-  grab: Grab
+  grab: Grab,
+  boxes?: KanbanCardBox[]
 ): Omit<KanbanDropTarget, "blocked"> | null {
   const columnId = column?.dataset.kanbanColumn
   if (!column || columnId === undefined) return null
@@ -83,7 +84,7 @@ function locateDrop(
   if (!list) return { columnId, laneId, index: 0, top: 0 }
   const isSource = columnId === drag.columnId && laneId === drag.laneId
   const slot = getKanbanDropSlot({
-    boxes: readBoxes(column),
+    boxes: boxes ?? readBoxes(column),
     sourceIndex: isSource ? drag.index : null,
     height: grab.height,
     center:
@@ -138,6 +139,7 @@ function KanbanDrag({
     height: 0,
   })
   const pointer = React.useRef<BoardPointer | null>(null)
+  const wakeDrag = React.useRef<(() => void) | null>(null)
   const blocked = React.useRef(getBlocked)
   React.useEffect(() => {
     blocked.current = getBlocked
@@ -150,13 +152,21 @@ function KanbanDrag({
 
   const isDragging = drag?.phase === "dragging"
   React.useEffect(() => {
-    if (!isDragging) return
+    const viewport = root.current
+    if (!isDragging || !viewport) return
     let frame = 0
+    let targetColumn: HTMLElement | null = null
+    let boxes: KanbanCardBox[] | undefined
+    const isRtl = getComputedStyle(viewport).direction === "rtl"
     let lastX = pointer.current?.x ?? 0
     let tilt = 0
     let held = 0
     const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(step)
+    }
     function step() {
+      frame = 0
       const viewport = root.current
       const point = pointer.current
       const state = current.current
@@ -176,14 +186,24 @@ function KanbanDrag({
         if (across) viewport.scrollLeft += across * held
         if (list && down) list.scrollTop += down * held
 
-        const drop = locateDrop(
+        const target =
           viewport.scrollLeft === previousLeft
             ? column
-            : findColumn(viewport, point),
-          point,
-          state,
-          grab.current
-        )
+            : findColumn(viewport, point)
+        if (target !== targetColumn) {
+          resize.disconnect()
+          resize.observe(viewport)
+          for (const lane of viewport.querySelectorAll(COLUMN))
+            resize.observe(lane)
+          if (target) {
+            for (const element of target.querySelectorAll(CARD + ", " + LIST))
+              resize.observe(element)
+          }
+          targetColumn = target
+          boxes = undefined
+        }
+        boxes ??= target ? readBoxes(target) : []
+        const drop = locateDrop(target, point, state, grab.current, boxes)
         const old = state.target
         if (
           old?.columnId !== drop?.columnId ||
@@ -212,12 +232,57 @@ function KanbanDrag({
         const card = viewport.ownerDocument.querySelector<HTMLElement>(
           "[data-slot=kanban-drag-overlay]"
         )
-        if (card && !isStill) card.style.rotate = `${tilt.toFixed(2)}deg`
+        if (Math.abs(tilt) < 0.005) tilt = 0
+        const rotation = `${Number(tilt.toFixed(2))}deg`
+        if (card && !isStill && card.style.rotate !== rotation)
+          card.style.rotate = rotation
+        const extent = viewport.scrollWidth - viewport.clientWidth
+        const canScrollX =
+          across < 0
+            ? viewport.scrollLeft > (isRtl ? -extent : 0) + 0.5
+            : across > 0 && viewport.scrollLeft < (isRtl ? 0 : extent) - 0.5
+        const canScrollY =
+          list &&
+          (down < 0
+            ? list.scrollTop > 0
+            : down > 0 &&
+              list.scrollTop < list.scrollHeight - list.clientHeight - 0.5)
+        if ((!isStill && tilt !== 0) || canScrollX || canScrollY) schedule()
       }
-      frame = requestAnimationFrame(step)
     }
-    frame = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(frame)
+    function invalidate() {
+      boxes = undefined
+      schedule()
+    }
+    const resize = new ResizeObserver((entries) => {
+      // observe() delivers an initial notification. Keep subscriptions when
+      // rereading offsets so that initial delivery does not start a frame loop.
+      if (entries.length) invalidate()
+    })
+    const mutations = new MutationObserver((changes) => {
+      if (changes.some((change) => change.type === "childList"))
+        targetColumn = null
+      invalidate()
+    })
+    resize.observe(viewport)
+    mutations.observe(viewport, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-kanban-index", "style", "class"],
+    })
+    document.addEventListener("scroll", schedule, true)
+    window.addEventListener("resize", schedule)
+    wakeDrag.current = schedule
+    schedule()
+    return () => {
+      wakeDrag.current = null
+      cancelAnimationFrame(frame)
+      resize.disconnect()
+      mutations.disconnect()
+      document.removeEventListener("scroll", schedule, true)
+      window.removeEventListener("resize", schedule)
+    }
   }, [root, isDragging])
 
   function handleStart(
@@ -319,6 +384,7 @@ function KanbanDrag({
       onStart={handleStart}
       onMove={(point) => {
         pointer.current = point
+        wakeDrag.current?.()
       }}
       onEnd={handleEnd}
       onLand={land}

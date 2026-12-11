@@ -59,6 +59,8 @@ type ImageCompareGesture = {
   pointerId: number
   startX: number
   isDragging: boolean
+  bounds?: DOMRect
+  measuredAt?: number | null | CSSNumericValue
   samples: ImageComparePointerSample[]
 }
 
@@ -281,7 +283,18 @@ function ImageCompare({
   }
 
   const readValue = (event: React.PointerEvent<HTMLDivElement>) => {
-    const bounds = event.currentTarget.getBoundingClientRect()
+    const current = gesture.current
+    const timestamp = event.currentTarget.ownerDocument.timeline.currentTime
+    // Reuse a sample within one presentation frame. A parent transform can move
+    // the slider between frames without firing a resize or scroll event.
+    const bounds =
+      current?.bounds && current.measuredAt === timestamp && timestamp != null
+        ? current.bounds
+        : event.currentTarget.getBoundingClientRect()
+    if (current) {
+      current.bounds = bounds
+      current.measuredAt = timestamp
+    }
     return getImageCompareValueAtPoint(
       event.clientX - bounds.left,
       bounds.width

@@ -515,24 +515,101 @@ function DataTableOptionList<TData extends RowData>({
 }) {
   const meta = column.columnDef.meta
   const manual = table.options.manualFiltering
-  const facetRows = column.getFacetedRowModel().rows
+  const facetRows = manual ? undefined : column.getFacetedRowModel().rows
   const counts = React.useMemo(
     () =>
-      manual
-        ? new Map<string, number>()
-        : countOptionValues(facetRows.map((row) => row.getValue(column.id))),
-    [facetRows, column.id, manual]
+      facetRows
+        ? countOptionValues(facetRows.map((row) => row.getValue(column.id)))
+        : new Map<string, number>(),
+    [facetRows, column.id]
   )
-  const options =
-    meta?.options ??
-    [...counts.keys()]
-      .sort((a, b) => a.localeCompare(b))
-      .map((value) => ({ value, label: value }))
+  const options = React.useMemo(
+    () =>
+      meta?.options ??
+      [...counts.keys()]
+        .sort((a, b) => a.localeCompare(b))
+        .map((value) => ({ value, label: value })),
+    [meta?.options, counts]
+  )
+  const pickedValues = React.useMemo(() => new Set(picked), [picked])
   const [query, setQuery] = React.useState("")
   const needle = query.trim().toLowerCase()
-  const visible = options.filter((option) =>
-    option.label.toLowerCase().includes(needle)
+  const visible = React.useMemo(
+    () =>
+      needle
+        ? options.filter((option) =>
+            option.label.toLowerCase().includes(needle)
+          )
+        : options,
+    [needle, options]
   )
+  const viewport = React.useRef<HTMLDivElement>(null)
+  const [focused, setFocused] = React.useState(-1)
+  const isWindowed = visible.length > 100
+  const getRange = React.useCallback(
+    (range: Range) => {
+      const indices = new Set(defaultRangeExtractor(range))
+      // Native Tab/Shift+Tab can always reach the next checkbox, including
+      // entry from the first or last control outside this group.
+      for (const index of [
+        0,
+        range.count - 1,
+        focused - 1,
+        focused,
+        focused + 1,
+      ]) {
+        if (index >= 0 && index < range.count) indices.add(index)
+      }
+      return [...indices].sort((a, b) => a - b)
+    },
+    [focused]
+  )
+  const getKey = React.useCallback(
+    (index: number) => visible[index]?.value ?? index,
+    [visible]
+  )
+  const virtual = useVirtualizer({
+    enabled: isWindowed,
+    count: visible.length,
+    getScrollElement: () => viewport.current,
+    estimateSize: () => 36,
+    getItemKey: getKey,
+    gap: 1,
+    overscan: 5,
+    initialRect: { height: 256, width: 240 },
+    rangeExtractor: getRange,
+  })
+  React.useLayoutEffect(() => {
+    if (viewport.current) viewport.current.scrollTop = 0
+  }, [needle])
+
+  function renderOption(option: (typeof visible)[number]) {
+    return (
+      <label
+        key={option.value}
+        data-slot="data-table-filter-option"
+        className="cn-data-table-option flex items-center"
+      >
+        <Checkbox
+          checked={pickedValues.has(option.value)}
+          onCheckedChange={(checked) => onToggle(option.value, checked)}
+        />
+        <span className="flex min-w-0 flex-1">
+          <DataTableValue
+            type={meta?.type}
+            value={meta?.type === "tags" ? [option.value] : option.value}
+            meta={meta}
+            locale={table.options.meta?.locale}
+          />
+        </span>
+        {!manual && (
+          <span className="cn-data-table-option-count">
+            {formatCount(table, counts.get(option.value) ?? 0)}
+          </span>
+        )}
+      </label>
+    )
+  }
   const label = getColumnLabel(column)
 
   return (
@@ -550,35 +627,41 @@ function DataTableOptionList<TData extends RowData>({
         />
       )}
       <div
+        ref={viewport}
         role="group"
         aria-label={label}
         className="cn-data-table-option-items flex flex-col overflow-y-auto"
       >
-        {visible.map((option) => (
-          <label
-            key={option.value}
-            data-slot="data-table-filter-option"
-            className="cn-data-table-option flex items-center"
+        {isWindowed ? (
+          <div
+            role="list"
+            className="relative shrink-0"
+            style={{ height: virtual.getTotalSize() }}
           >
-            <Checkbox
-              checked={picked.includes(option.value)}
-              onCheckedChange={(checked) => onToggle(option.value, checked)}
-            />
-            <span className="flex min-w-0 flex-1">
-              <DataTableValue
-                type={meta?.type}
-                value={meta?.type === "tags" ? [option.value] : option.value}
-                meta={meta}
-                locale={table.options.meta?.locale}
-              />
-            </span>
-            {!manual && (
-              <span className="cn-data-table-option-count">
-                {formatCount(table, counts.get(option.value) ?? 0)}
-              </span>
-            )}
-          </label>
-        ))}
+            {virtual.getVirtualItems().map((item) => {
+              const option = visible[item.index]
+              return (
+                option && (
+                  <div
+                    key={item.key}
+                    ref={virtual.measureElement}
+                    data-index={item.index}
+                    role="listitem"
+                    aria-posinset={item.index + 1}
+                    aria-setsize={visible.length}
+                    className="absolute inset-x-0"
+                    style={{ top: item.start }}
+                    onFocusCapture={() => setFocused(item.index)}
+                  >
+                    {renderOption(option)}
+                  </div>
+                )
+              )
+            })}
+          </div>
+        ) : (
+          visible.map(renderOption)
+        )}
         {visible.length === 0 && (
           <p className="cn-data-table-hint">No matches.</p>
         )}
@@ -2259,8 +2342,14 @@ function DataTableOptionEditor<TData extends RowData>({
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState("")
   const needle = query.trim().toLowerCase()
-  const visible = options.filter((option) =>
-    option.label.toLowerCase().includes(needle)
+  const visible = React.useMemo(
+    () =>
+      needle
+        ? options.filter((option) =>
+            option.label.toLowerCase().includes(needle)
+          )
+        : options,
+    [needle, options]
   )
 
   return (
@@ -2686,11 +2775,7 @@ function DataTableAggregateCell<TData extends RowData>({
       <DropdownMenuTrigger
         data-slot="data-table-aggregate"
         data-empty={aggregate ? undefined : ""}
-        aria-label={
-          aggregate
-            ? `${label}: ${DATA_TABLE_AGGREGATE_LABELS[aggregate]}${value ? ` ${value.full}` : ""}`
-            : `Calculate ${label}`
-        }
+        aria-label={aggregate ? undefined : `Calculate ${label}`}
         title={value?.full}
         className="cn-data-table-aggregate flex w-full min-w-0 items-center outline-none"
       >
@@ -2701,6 +2786,11 @@ function DataTableAggregateCell<TData extends RowData>({
             </span>
             <span className="cn-data-table-aggregate-value truncate">
               {value?.short}
+            </span>
+            <span className="sr-only">
+              {" "}
+              {label}
+              {value && value.full !== value.short ? `, ${value.full}` : ""}
             </span>
           </>
         ) : (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { getSnap, snapToGrid } from "./canvas-guides"
+import { indexCanvasGuides, getSnap, snapToGrid } from "./canvas-guides"
 
 describe("snapToGrid", () => {
   it("rounds to the nearest grid point", () => {
@@ -12,6 +12,19 @@ describe("snapToGrid", () => {
 describe("getSnap", () => {
   const other = { x: 200, y: 0, width: 100, height: 40 }
 
+  it("returns identical guides from an index for overlapping, tied and nested-world coordinates", () => {
+    const rects = Array.from({ length: 600 }, (_, n) => ({
+      x: (n * 17) % 93,
+      y: (n * 23) % 117,
+      width: 14,
+      height: 11,
+    }))
+    const index = indexCanvasGuides(rects)
+    for (let n = -7; n < 128; n++) {
+      const moving = { x: n + 0.5, y: n * 2, width: 8, height: 12 }
+      expect(getSnap(moving, index)).toEqual(getSnap(moving, rects))
+    }
+  })
   it("aligns left edges within the threshold and draws the guide", () => {
     const snap = getSnap({ x: 204, y: 120, width: 80, height: 40 }, [other])
     expect(snap.position).toEqual({ x: 200, y: 120 })

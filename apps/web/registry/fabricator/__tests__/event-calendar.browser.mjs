@@ -30,18 +30,18 @@ const browser = await puppeteer.launch({ executablePath, headless: true })
 const ROOT = '[data-slot="event-calendar"]'
 const CHIP = '[data-slot="event-calendar-event"]'
 const TODAY = '::-p-aria([name="Today"][role="button"])'
-const results = { base, axe: {}, timings: {} }
+const results = { base, axe: {}, selectedEventContrast: {}, timings: {} }
 
 async function open(name, { width, height, dark = false }) {
   const page = await browser.newPage()
   await page.setViewport({ width, height, deviceScaleFactor: 1 })
+  await page.emulateMediaFeatures([
+    { name: "prefers-color-scheme", value: dark ? "dark" : "light" },
+  ])
   await page.goto(`${baseUrl}/view/${base}-fabricator/${name}`, {
     waitUntil: "networkidle2",
     timeout: 180_000,
   })
-  if (dark) {
-    await page.evaluate(() => document.documentElement.classList.add("dark"))
-  }
   await page.waitForSelector(CHIP, { timeout: 60_000 })
   return page
 }
@@ -80,6 +80,24 @@ async function eventHandle(page, title) {
   return element
 }
 
+async function measureSelectedEventContrast(page) {
+  return page.$eval(`${CHIP}[data-selected]`, async (chip) => {
+    await Promise.all(
+      chip.getAnimations().map((animation) => animation.finished)
+    )
+    const { Color, getContrast } = globalThis.axe.commons.color
+    const background = new Color().parseString(
+      getComputedStyle(chip).backgroundColor
+    )
+    return [
+      ...chip.querySelectorAll('[data-slot$="-title"], [data-slot$="-time"]'),
+    ].map((label) => {
+      const foreground = new Color().parseString(getComputedStyle(label).color)
+      return getContrast(background, foreground)
+    })
+  })
+}
+
 async function center(handle) {
   const box = await handle.boundingBox()
   assert.ok(box)
@@ -108,6 +126,22 @@ for (const dark of [false, true]) {
       `${key}: chips composite without backdrop blur`
     )
     results.axe[key] = await runAxe(page)
+    if (label === "desktop") {
+      const retro = await eventHandle(page, "Retro")
+      await retro.focus()
+      await page.keyboard.press("Enter")
+      await page.waitForSelector(
+        `${CHIP}[data-selected][data-status="tentative"]`
+      )
+      const contrast = await measureSelectedEventContrast(page)
+      results.selectedEventContrast[key] = contrast
+      if (contrast.length !== 2 || contrast.some((ratio) => ratio < 4.5)) {
+        await browser.close()
+        assert.fail(
+          `${key}: selected Retro title and time contrast ${contrast.join(", ")}`
+        )
+      }
+    }
     if (label === "phone") {
       const view = await page.$eval(ROOT, (root) => root.dataset.view)
       assert.equal(view, "days", "a phone opens on the N-day view")

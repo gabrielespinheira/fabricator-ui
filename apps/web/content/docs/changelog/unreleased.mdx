@@ -27,6 +27,15 @@ updated:
   - avatar
   - file-tree
   - event-calendar
+  - audio-player
+  - canvas
+  - data-table
+  - editor
+  - image-compare
+  - kanban
+  - morph-island
+  - syntax-highlight
+  - video-player
 ---
 
 The first changes from a performance pass over every component, including a web Event Calendar rendering fix.
@@ -36,6 +45,12 @@ The first changes from a performance pass over every component, including a web 
 **Radix UI and React Aria are removed.** Every web component is now built on Base UI. Keeping three bases in step made every change three changes, and Base UI covers every component on its own. A project on a `radix-*` or `aria-*` style, or on `new-york`, `new-york-v4` or `default`, stops at its first CLI command with a message that names the base and links to [Migrate to Base UI](/docs/installation/migrate-to-base-ui), before anything is written. An older CLI gets the same message from the registry. React Native projects are not affected.
 
 ## Components
+
+**Large code viewers, remote tables and file trees.** Syntax Highlight accepts precomputed tokens and an optional fixed-height viewport on web and React Native. A 5,000-line TypeScript fixture mounts 309 DOM elements in a 320px viewer. Data Table edits copy one remote page and can cap the number of resident pages. A filter with 2,000 options went from 22,016 DOM elements to 173 while keeping each checkbox reachable by keyboard. File Tree accepts a viewport height on both platforms and windows bounded native trees.
+
+**Editing, dragging and playback.** Canvas reuses snap guides during large single-node drags. Kanban reuses searchable field text and lets its web drag loop sleep when the pointer settles. Editor skips Markdown serialization for unobserved, uncontrolled input. On iOS, small edits in large documents send a revisioned text and formatting patch. A missing revision triggers a full snapshot. Event Calendar reuses grid inputs and unaffected month caches. Image Compare keeps uncontrolled pointer movement out of React state. Morph Island reduces active spring work and stops its native frame callback at rest. Audio Player and Video Player suspend offscreen web progress painting and update the clock when its displayed value changes. Pass `preload="none"` to defer media loading until play. A browser feed with 50 audio players and 20 video players made zero idle media requests with this setting. Native Video Player also cancels obsolete caption downloads.
+
+**Selected events stay readable in Event Calendar.** Tentative events use the event’s solid fill and its matching text color while selected, so the title and time stay readable in light and dark mode.
 
 **Event Calendar keeps the grid visible while scrolling.** [Event Calendar](/docs/components/event-calendar) uses the same event colors and tints without a backdrop filter on every chip. This avoids partially painted grids in Chromium. Sideways scrolling moves the day headers, all-day row, and time lanes together without restyling every event on each frame. In narrow layouts, the date picker fits beside Today and the toolbar can wrap.
 

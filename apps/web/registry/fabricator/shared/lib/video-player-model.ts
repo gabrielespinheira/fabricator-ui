@@ -286,15 +286,37 @@ function sortChapters(chapters: ReadonlyArray<VideoPlayerChapter>) {
   return [...chapters].sort((a, b) => a.start - b.start)
 }
 
-/** The index, in the given list, of the chapter the time falls in, or -1. */
+const chapterIndexes = new WeakMap<
+  ReadonlyArray<VideoPlayerChapter>,
+  { start: number; index: number }[]
+>()
+
+/** The index in the caller's order. Equal start times pick the last chapter. */
 function getVideoChapterIndex(
   chapters: ReadonlyArray<VideoPlayerChapter>,
   time: number
 ) {
-  const current = sortChapters(chapters).findLast(
-    (chapter) => chapter.start <= time
-  )
-  return current ? chapters.indexOf(current) : -1
+  if (!chapters.length) return -1
+  let sorted = chapterIndexes.get(chapters)
+  if (!sorted) {
+    const first = new Map<VideoPlayerChapter, number>()
+    sorted = chapters
+      .map((chapter, index) => {
+        if (!first.has(chapter)) first.set(chapter, index)
+        return { start: chapter.start, index: first.get(chapter) ?? index }
+      })
+      .filter((chapter) => !Number.isNaN(chapter.start))
+      .sort((a, b) => a.start - b.start)
+    chapterIndexes.set(chapters, sorted)
+  }
+  let low = 0,
+    high = sorted.length
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2)
+    if ((sorted[middle]?.start ?? Infinity) <= time) low = middle + 1
+    else high = middle
+  }
+  return sorted[low - 1]?.index ?? -1
 }
 
 function getVideoChapterSegments(

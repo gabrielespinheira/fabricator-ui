@@ -78,6 +78,10 @@ Supply `renderIcon` to use your own icon pack. Return an icon element; the compo
 
 Import `FileTreeIcon` from `@/components/ui/file-tree`. Give the icon its own semantic colour if needed. Use `emptyContent` to compose an `Empty` state when there are no nodes.
 
+## Large trees
+
+Give a scrolling tree its own height with `viewportHeight={360}`. Web windows large expanded trees. React Native mounts rows near the viewport using LegendList when the tree has a positive numeric height. Omit the height for an inline native tree inside a parent scroll view. Keep node IDs stable across edits so selection follows the same files.
+
 ## API Reference
 
 ### FileTree
@@ -86,6 +90,7 @@ Extends the props of a `<div>`, excluding `children` and `onSelect`.
 
 | Prop                 | Type                               | Default      |
 | -------------------- | ---------------------------------- | ------------ |
+| `viewportHeight`     | `number`                           | -            |
 | `nodes`              | `readonly FileTreeNode[]`          | Required     |
 | `selectionMode`      | `"single" \| "multiple" \| "none"` | `"single"`   |
 | `selectedIds`        | `readonly string[]`                | Uncontrolled |

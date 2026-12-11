@@ -47,6 +47,7 @@ import {
   getWindowsToLoad,
   indexWindows,
   replaceDataTableWindowRow,
+  replaceIndexedRow,
   retainDataTableWindows,
   isFilterActive,
   isSearchable,
@@ -384,9 +385,11 @@ function useDebounced<T>(value: T, delay: number) {
 }
 
 type Remote<TData> = {
+  request: AbortSignal | null
   key: string | null
   /** Rows by window, so a scroll can jump ahead and load what's in view. */
   windows: ReadonlyMap<number, TData[]>
+  index: ReturnType<typeof indexWindows<TData>>
   total: number
   aggregates?: DataTableAggregates
   error: unknown
@@ -485,13 +488,15 @@ export function useDataTable<TData extends RowData>({
   const globalFilter = String(state?.globalFilter ?? globalFilterState)
   const pagination = state?.pagination ?? paginationState
   const search = useDebounced(globalFilter, SEARCH_DELAY)
-  const [remote, setRemote] = React.useState<Remote<TData>>({
+  const [remote, setRemote] = React.useState<Remote<TData>>(() => ({
     key: null,
+    request: null,
     windows: new Map(),
+    index: indexWindows(new Map<number, TData[]>(), pageSize),
     total: 0,
     error: undefined,
     failed: false,
-  })
+  }))
   const [failedWindows, setFailedWindows] =
     React.useState<ReadonlySet<number>>(NO_WINDOWS)
   const [attempt, setAttempt] = React.useState(0)
@@ -501,13 +506,17 @@ export function useDataTable<TData extends RowData>({
   })
 
   const page = paginate ? pagination : null
-  const key = JSON.stringify([sorting, columnFilters, search, page, attempt])
+  const key = JSON.stringify([
+    sorting,
+    columnFilters,
+    search,
+    page,
+    pageSize,
+    attempt,
+  ])
   const hasLoader = load !== undefined
   const windowSize = paginate ? pagination.pageSize : pageSize
-  const windowIndex = React.useMemo(
-    () => indexWindows(remote.windows, windowSize),
-    [remote.windows, windowSize]
-  )
+  const windowIndex = remote.index
 
   // Requests out, by window. The view's first window counts as one.
   const pendingRef = React.useRef(new Map<number, AbortController>())
@@ -558,9 +567,12 @@ export function useDataTable<TData extends RowData>({
       (next) => {
         if (pending.get(0) === controller) pending.delete(0)
         if (controller.signal.aborted) return
+        const windows = new Map([[0, next.rows]])
         setRemote({
           key,
-          windows: new Map([[0, next.rows]]),
+          request: controller.signal,
+          windows,
+          index: indexWindows(windows, page?.pageSize ?? pageSize),
           total: next.total,
           aggregates: next.aggregates,
           error: undefined,
@@ -598,21 +610,22 @@ export function useDataTable<TData extends RowData>({
       (next) => {
         if (pending.get(window) === controller) pending.delete(window)
         if (controller.signal.aborted) return
-        setRemote((current) =>
-          current.key === view.key
-            ? {
-                ...current,
-                windows: retainDataTableWindows(
-                  new Map(current.windows).set(window, next.rows),
-                  visibleWindows.current.first,
-                  visibleWindows.current.last,
-                  viewRef.current.maxCachedWindows
-                ),
-                total: next.total,
-                aggregates: next.aggregates ?? current.aggregates,
-              }
-            : current
-        )
+        setRemote((current) => {
+          if (current.key !== view.key) return current
+          const windows = retainDataTableWindows(
+            new Map(current.windows).set(window, next.rows),
+            visibleWindows.current.first,
+            visibleWindows.current.last,
+            viewRef.current.maxCachedWindows
+          )
+          return {
+            ...current,
+            windows,
+            index: indexWindows(windows, view.windowSize),
+            total: next.total,
+            aggregates: next.aggregates ?? current.aggregates,
+          }
+        })
       },
       () => {
         if (pending.get(window) === controller) pending.delete(window)
@@ -645,7 +658,13 @@ export function useDataTable<TData extends RowData>({
             last,
             view.maxCachedWindows
           )
-          return windows === current.windows ? current : { ...current, windows }
+          return windows === current.windows
+            ? current
+            : {
+                ...current,
+                windows,
+                index: indexWindows(windows, view.windowSize),
+              }
         })
       }
       for (const window of getWindowsToCancel(pending.keys(), first, last)) {
@@ -752,7 +771,7 @@ export function useDataTable<TData extends RowData>({
     hasLoader,
     windowSize,
     windowIndex,
-    resultKey: remote.key,
+    request: remote.request,
   })
   React.useLayoutEffect(() => {
     latestRef.current = {
@@ -760,36 +779,46 @@ export function useDataTable<TData extends RowData>({
       hasLoader,
       windowSize,
       windowIndex,
-      resultKey: remote.key,
+      request: remote.request,
     }
   })
   const editCell = React.useCallback(
     (rowId: string, columnId: string, value: unknown) => {
       const current = tableRef.current
-      const { onCellChange, hasLoader, windowSize, windowIndex, resultKey } =
+      const { onCellChange, hasLoader, windowSize, windowIndex, request } =
         latestRef.current
       if (!current || !onCellChange) return
       const row = current.getRow(rowId, true)
       const position = windowIndex.positionOf(row.index)
+      let expectedRow = row.original
       onCellChange({
         row: row.original,
         rowId,
         columnId,
         value,
         replaceRow: hasLoader
-          ? (next) =>
+          ? (next) => {
+              const expected = expectedRow
+              expectedRow = next
               setRemote((previous) => {
-                if (previous.key !== resultKey) return previous
+                if (!request || request.aborted || previous.request !== request)
+                  return previous
                 const windows = replaceDataTableWindowRow(
                   previous.windows,
                   position,
                   windowSize,
-                  next
+                  next,
+                  expected
                 )
                 return windows === previous.windows
                   ? previous
-                  : { ...previous, windows }
+                  : {
+                      ...previous,
+                      windows,
+                      index: replaceIndexedRow(previous.index, position, next),
+                    }
               })
+            }
           : undefined,
       })
     },

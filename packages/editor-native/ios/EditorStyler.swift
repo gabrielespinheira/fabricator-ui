@@ -233,11 +233,14 @@ struct EditorStyler {
   }
 
   /// Rewrites every attribute of the storage from the document, leaving its characters alone.
-  func apply(_ document: EditorDocument, to storage: NSMutableAttributedString) {
+  func apply(_ document: EditorDocument, to storage: NSMutableAttributedString, only dirty: IndexSet? = nil) {
     let length = storage.length
-    let spans = document.spans.sorted { $0.start < $1.start }
+    let spans = document.spans.enumerated().sorted { $0.element.start < $1.element.start }
+    var nextSpan = 0
+    var paragraphSpans: [(offset: Int, element: EditorSpan)] = []
     storage.beginEditing()
     for (index, paragraph) in document.paragraphs.enumerated() {
+      if let dirty, !dirty.contains(index) { continue }
       let next = document.paragraph(after: index)
       let start = index == 0 ? 0 : min(paragraph.start, length)
       // The paragraph's "\n" takes its style, so its caret and empty line look right.
@@ -247,15 +250,33 @@ struct EditorStyler {
       let style = paragraphStyle(
         for: paragraph, metrics: metrics, next: next, isFirst: index == 0)
 
+      // Carry overlapping marks across paragraph boundaries in their original order.
+      paragraphSpans.removeAll { $0.element.end <= start }
+      while nextSpan < spans.count, spans[nextSpan].element.start < end {
+        let span = spans[nextSpan]
+        if span.element.end > start { paragraphSpans.append(span) }
+        nextSpan += 1
+      }
       var boundaries: Set<Int> = [start, end]
-      for span in spans where span.end > start && span.start < end {
+      for (_, span) in paragraphSpans {
         boundaries.insert(max(span.start, start))
         boundaries.insert(min(span.end, end))
       }
       let points = boundaries.sorted()
+      var nextMark = 0
+      var active: [(offset: Int, element: EditorSpan)] = []
       for (from, to) in zip(points, points.dropFirst()) where to > from {
+        active.removeAll { $0.element.end <= from }
+        while nextMark < paragraphSpans.count, paragraphSpans[nextMark].element.start <= from {
+          let span = paragraphSpans[nextMark]
+          if span.element.end >= to {
+            let at = active.firstIndex { $0.offset > span.offset } ?? active.endIndex
+            active.insert(span, at: at)
+          }
+          nextMark += 1
+        }
         var marks = EditorMarks()
-        for span in spans where span.start <= from && span.end >= to {
+        for (_, span) in active {
           marks.add(span)
         }
         storage.setAttributes(
@@ -263,7 +284,7 @@ struct EditorStyler {
           range: NSRange(location: from, length: to - from))
       }
       if paragraph.kind != .code && paragraph.kind != .raw {
-        padInlineCode(in: storage, spans: spans, from: start, to: end, metrics: metrics)
+        padInlineCode(in: storage, spans: paragraphSpans.map(\.element), from: start, to: end, metrics: metrics)
       }
     }
     storage.endEditing()

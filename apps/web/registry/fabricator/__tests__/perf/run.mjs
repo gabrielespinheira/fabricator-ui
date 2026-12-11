@@ -5,6 +5,7 @@
 //   bun run perf --compare          also at HEAD, printed side by side
 //   bun run perf --base base        a base's source (default: base)
 //   bun run perf --throttle 4       CPU throttling, for the millisecond columns
+//   bun run perf syntax-highlight --installed  built copy-in item with Fabricator icons
 //   bun run perf --json             machine-readable results
 //   bun run perf table --profile    where the script time goes, by function
 //
@@ -31,6 +32,9 @@ const names = args.filter(
 const base = option("--base") ?? "base"
 const throttle = Number(option("--throttle") ?? 1)
 const isComparing = flags.has("--compare")
+const installed = flags.has("--installed")
+if (installed && isComparing)
+  throw new Error("Rebuild each revision to compare installed registry items.")
 const isProfiling = flags.has("--profile")
 
 // Self time by function over a whole fixture run, from an unminified bundle.
@@ -143,6 +147,7 @@ try {
       const script = await bundleFixture(fixture, {
         base,
         baseline,
+        installed,
         minify: !isProfiled,
       })
       const stylesheet = perf.stylesheet

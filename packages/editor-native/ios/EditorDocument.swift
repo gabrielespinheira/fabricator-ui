@@ -1,7 +1,7 @@
 import UIKit
 
 /// A formatted range of the flat text, in UTF-16 offsets.
-struct EditorSpan {
+struct EditorSpan: Equatable {
   var start: Int
   var end: Int
   var isBold: Bool
@@ -39,7 +39,7 @@ struct EditorTable: Equatable {
 }
 
 /// One paragraph of the flat text, without its trailing "\n".
-struct EditorParagraph {
+struct EditorParagraph: Equatable {
   var start: Int
   var end: Int
   var kind: EditorParagraphKind
@@ -109,6 +109,39 @@ struct EditorDocument {
           marker: $0.marker, isChecked: $0.checked,
           table: $0.table.map(EditorTable.init(record:)), label: $0.label)
       })
+  }
+
+  /// Rebuild JS's snapshot separately from the mirror that includes in-flight UIKit edits.
+  func applying(_ patch: EditorContentPatchRecord, record: EditorContentRecord) -> EditorDocument? {
+    func fits(_ start: Int, _ removed: Int, _ count: Int) -> Bool {
+      start >= 0 && start <= count && removed >= 0 && removed <= count - start
+    }
+    let old = text as NSString
+    guard fits(patch.start, patch.removed, old.length),
+      fits(patch.spanIndex, patch.removedSpans, spans.count),
+      fits(patch.paragraphIndex, patch.removedParagraphs, paragraphs.count) else { return nil }
+
+    let replacement = EditorDocument(record: record)
+    let change = (record.text as NSString).length - patch.removed
+    var next = self
+    if patch.removed > 0 || !record.text.isEmpty {
+      next.text = old.replacingCharacters(in: NSRange(location: patch.start, length: patch.removed), with: record.text)
+    }
+    next.spans.replaceSubrange(patch.spanIndex..<(patch.spanIndex + patch.removedSpans), with: replacement.spans)
+    let inserted = record.paragraphs.isEmpty ? [] : replacement.paragraphs
+    next.paragraphs.replaceSubrange(patch.paragraphIndex..<(patch.paragraphIndex + patch.removedParagraphs), with: inserted)
+    guard !next.paragraphs.isEmpty else { return nil }
+    if change != 0 {
+      for index in (patch.spanIndex + replacement.spans.count)..<next.spans.count {
+        next.spans[index].start += change
+        next.spans[index].end += change
+      }
+      for index in (patch.paragraphIndex + inserted.count)..<next.paragraphs.count {
+        next.paragraphs[index].start += change
+        next.paragraphs[index].end += change
+      }
+    }
+    return next
   }
 
   /// The paragraph holding an offset; an offset on a "\n" belongs to the paragraph it ends.

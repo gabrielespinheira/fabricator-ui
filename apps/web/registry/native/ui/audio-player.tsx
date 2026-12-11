@@ -85,6 +85,8 @@ type AudioPlayerProps = Omit<React.ComponentProps<typeof View>, "children"> & {
   peaks?: ReadonlyArray<number>
   /** The speeds the speed button steps through. */
   playbackRates?: ReadonlyArray<number>
+  /** Load the source at mount, or wait for play in a feed. */
+  preload?: "none" | "metadata"
   autoPlay?: boolean
   muted?: boolean
   loop?: boolean
@@ -108,8 +110,56 @@ function toKnownDuration(duration: number) {
   return Number.isFinite(duration) && duration > 0 ? duration : Number.NaN
 }
 
-function AudioPlayer({
-  src,
+function AudioPlayer(props: AudioPlayerProps) {
+  return (
+    <AudioPlayerAdapter
+      key={props.preload === "none" ? props.src : undefined}
+      {...props}
+    />
+  )
+}
+
+function AudioPlayerAdapter({ src, preload, ...props }: AudioPlayerProps) {
+  const deferred = preload === "none" && !props.autoPlay
+  const player = useAudioPlayer(deferred ? null : src, {
+    updateInterval: TIME_UPDATE_MS,
+  })
+  const attached = React.useRef(false)
+  const preparePlayback = React.useCallback(() => {
+    if (deferred && !attached.current) {
+      player.replace(src)
+      attached.current = true
+    }
+  }, [deferred, player, src])
+  const playback = useAudioPlayerStatus(player)
+  return (
+    <AudioPlayerSurface
+      {...props}
+      player={player}
+      preparePlayback={preparePlayback}
+      isPlaying={playback.playing}
+      duration={
+        playback.isLoaded ? toKnownDuration(playback.duration) : Number.NaN
+      }
+      hasError={playback.error != null || playback.playbackState === "failed"}
+      isBuffering={playback.isBuffering}
+      didJustFinish={playback.didJustFinish}
+      rate={playback.playbackRate > 0 ? playback.playbackRate : 1}
+      volumeLevel={getVideoVolumeLevel(player.volume, playback.mute)}
+    />
+  )
+}
+
+const AudioPlayerSurface = React.memo(function AudioPlayerSurface({
+  player,
+  preparePlayback,
+  isPlaying,
+  duration,
+  hasError,
+  isBuffering,
+  didJustFinish,
+  rate,
+  volumeLevel,
   title,
   artist,
   artwork,
@@ -123,14 +173,21 @@ function AudioPlayer({
   onEnded,
   className,
   ...props
-}: AudioPlayerProps) {
+}: Omit<AudioPlayerProps, "src" | "preload"> & {
+  preparePlayback: () => void
+  player: ReturnType<typeof useAudioPlayer>
+  isPlaying: boolean
+  duration: number
+  hasError: boolean
+  isBuffering: boolean
+  didJustFinish: boolean
+  rate: number
+  volumeLevel: ReturnType<typeof getVideoVolumeLevel>
+}) {
   const isCompact = variant === "compact"
   const feedback = useFeedback()
-  const player = useAudioPlayer(src, { updateInterval: TIME_UPDATE_MS })
-  const playback = useAudioPlayerStatus(player)
   const [hasStarted, setHasStarted] = React.useState(false)
   const [isEnded, setIsEnded] = React.useState(false)
-  const [seekTime, setSeekTime] = React.useState<number | null>(null)
 
   // Set once for each player the source makes, as the website's attributes.
   const initial = React.useRef({ loop, muted, autoPlay })
@@ -145,7 +202,6 @@ function AudioPlayer({
     latest.current = { onPlayingChange, onEnded }
   })
 
-  const isPlaying = playback.playing
   React.useEffect(() => {
     if (isPlaying) {
       setHasStarted(true)
@@ -156,27 +212,18 @@ function AudioPlayer({
 
   React.useEffect(() => {
     // A looping file passes its end without stopping.
-    if (!playback.didJustFinish || player.loop) return
+    if (!didJustFinish || player.loop) return
     setIsEnded(true)
     latest.current.onEnded?.()
-  }, [playback.didJustFinish, player])
+  }, [didJustFinish, player])
 
-  const duration = playback.isLoaded
-    ? toKnownDuration(playback.duration)
-    : Number.NaN
-  const time = seekTime ?? playback.currentTime
-  const hasError = playback.error != null || playback.playbackState === "failed"
   const status = getVideoPlayerStatus({
     isPaused: !isPlaying,
-    isWaiting: playback.isBuffering,
+    isWaiting: isBuffering,
     isEnded,
     hasError,
     hasStarted,
   })
-  const rate = playback.playbackRate > 0 ? playback.playbackRate : 1
-  const times = getAudioTimeLabels({ status, time, duration })
-  const volumeLevel = getVideoVolumeLevel(player.volume, playback.mute)
-
   const seekTo = React.useCallback(
     (next: number) => {
       void player.seekTo(clampVideoTime(next, duration))
@@ -187,6 +234,7 @@ function AudioPlayer({
 
   const togglePlay = () => {
     feedback("tap")
+    preparePlayback()
     if (player.playing) {
       player.pause()
       return
@@ -205,7 +253,7 @@ function AudioPlayer({
   }
 
   const toggleMute = () => {
-    feedback(playback.mute ? "toggle-on" : "toggle-off")
+    feedback(player.muted ? "toggle-on" : "toggle-off")
     player.muted = !player.muted
   }
 
@@ -214,48 +262,19 @@ function AudioPlayer({
     player.setPlaybackRate(getNextAudioRate(playbackRates, rate))
   }
 
-  const seek = hasError ? (
-    <View
-      data-slot="audio-player-error"
-      data-variant={variant}
-      role="alert"
-      accessible
-      className="cn-audio-player-error min-w-0 flex-1 flex-row items-center"
-    >
-      <TextStyle className="cn-audio-player-error-icon">
-        <AlertCircleIcon />
-      </TextStyle>
-      <Text numberOfLines={1} className="cn-audio-player-error-text shrink">
-        This audio can&apos;t be played.
-      </Text>
-    </View>
-  ) : (
-    <AudioPlayerSeek
-      time={time}
+  const timeline = (
+    <AudioPlayerTimeline
+      player={player}
       duration={duration}
+      status={status}
+      variant={variant}
       isPlaying={isPlaying}
       peaks={peaks}
-      variant={variant}
-      onSeekStart={() => {
-        feedback("grab")
-        const wasPlaying = player.playing
-        player.pause()
-        return wasPlaying
-      }}
-      onSeekMove={setSeekTime}
-      onSeekEnd={(next, wasPlaying) => {
-        feedback("drop")
-        setSeekTime(null)
-        // The seek lands before playing resumes, so it starts from there.
-        void player.seekTo(clampVideoTime(next, duration)).then(() => {
-          if (wasPlaying) player.play()
-        })
-        setIsEnded(false)
-      }}
+      hasError={hasError}
       onStep={seekTo}
+      onSeek={() => setIsEnded(false)}
     />
   )
-
   const play = (
     <AudioPlayerPlay
       variant={variant}
@@ -291,20 +310,7 @@ function AudioPlayer({
       {isCompact ? (
         <>
           {play}
-          {seek}
-          <View
-            data-slot="audio-player-time"
-            data-variant={variant}
-            data-status={status}
-            className="cn-audio-player-time flex-row"
-          >
-            <Text
-              numberOfLines={1}
-              className="cn-audio-player-time-text tabular-nums"
-            >
-              {times.compact}
-            </Text>
-          </View>
+          {timeline}
           {speed}
         </>
       ) : (
@@ -347,32 +353,7 @@ function AudioPlayer({
             </View>
             <AudioPlayerEqualizer variant={variant} isPlaying={isPlaying} />
           </View>
-          <View
-            data-slot="audio-player-timeline"
-            className="cn-audio-player-timeline"
-          >
-            {seek}
-            <View
-              data-slot="audio-player-time"
-              data-variant={variant}
-              data-status={status}
-              className="cn-audio-player-time flex-row justify-between"
-            >
-              <Text
-                data-slot="audio-player-time-current"
-                className="cn-audio-player-time-text tabular-nums"
-              >
-                {times.current}
-              </Text>
-              <Text
-                data-slot="audio-player-time-remaining"
-                accessibilityLabel={`Remaining ${times.remaining}`}
-                className="cn-audio-player-time-text tabular-nums"
-              >
-                {times.remaining}
-              </Text>
-            </View>
-          </View>
+          {timeline}
           <View
             data-slot="audio-player-bar"
             className="cn-audio-player-bar flex-row items-center"
@@ -416,6 +397,121 @@ function AudioPlayer({
           </View>
         </>
       )}
+    </View>
+  )
+})
+
+function AudioPlayerTimeline({
+  player,
+  duration,
+  status,
+  variant,
+  isPlaying,
+  peaks,
+  hasError,
+  onStep,
+  onSeek,
+}: {
+  player: ReturnType<typeof useAudioPlayer>
+  duration: number
+  status: ReturnType<typeof getVideoPlayerStatus>
+  variant: AudioPlayerVariant
+  isPlaying: boolean
+  peaks?: readonly number[]
+  hasError: boolean
+  onStep: (seconds: number) => void
+  onSeek: () => void
+}) {
+  const feedback = useFeedback()
+  const playback = useAudioPlayerStatus(player)
+  const [seekTime, setSeekTime] = React.useState<number | null>(null)
+  const time = seekTime ?? playback.currentTime
+  const times = getAudioTimeLabels({ status, time, duration })
+  const seek = hasError ? (
+    <View
+      data-slot="audio-player-error"
+      data-variant={variant}
+      role="alert"
+      accessible
+      className="cn-audio-player-error min-w-0 flex-1 flex-row items-center"
+    >
+      <TextStyle className="cn-audio-player-error-icon">
+        <AlertCircleIcon />
+      </TextStyle>
+      <Text numberOfLines={1} className="cn-audio-player-error-text shrink">
+        This audio can&apos;t be played.
+      </Text>
+    </View>
+  ) : (
+    <AudioPlayerSeek
+      time={time}
+      duration={duration}
+      isPlaying={isPlaying}
+      peaks={peaks}
+      variant={variant}
+      onSeekStart={() => {
+        feedback("grab")
+        const wasPlaying = player.playing
+        player.pause()
+        return wasPlaying
+      }}
+      onSeekMove={setSeekTime}
+      onSeekEnd={(next, wasPlaying) => {
+        feedback("drop")
+        setSeekTime(null)
+        // The seek lands before playing resumes, so it starts from there.
+        void player.seekTo(clampVideoTime(next, duration)).then(() => {
+          if (wasPlaying) player.play()
+        })
+        onSeek()
+      }}
+      onStep={onStep}
+    />
+  )
+
+  return variant === "compact" ? (
+    <>
+      {seek}
+      <View
+        data-slot="audio-player-time"
+        data-variant={variant}
+        data-status={status}
+        className="cn-audio-player-time flex-row"
+      >
+        <Text
+          numberOfLines={1}
+          className="cn-audio-player-time-text tabular-nums"
+        >
+          {times.compact}
+        </Text>
+      </View>
+    </>
+  ) : (
+    <View
+      data-slot="audio-player-timeline"
+      className="cn-audio-player-timeline"
+    >
+      {seek}
+      <View
+        data-slot="audio-player-time"
+        data-variant={variant}
+        data-status={status}
+        className="cn-audio-player-time flex-row justify-between"
+      >
+        <Text
+          data-slot="audio-player-time-current"
+          className="cn-audio-player-time-text tabular-nums"
+        >
+          {times.current}
+        </Text>
+        <Text
+          data-slot="audio-player-time-remaining"
+          accessibilityLabel={`Remaining ${times.remaining}`}
+          className="cn-audio-player-time-text tabular-nums"
+        >
+          {times.remaining}
+        </Text>
+      </View>
     </View>
   )
 }

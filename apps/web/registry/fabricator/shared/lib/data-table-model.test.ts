@@ -24,6 +24,7 @@ import {
   getWindowsToLoad,
   indexWindows,
   replaceDataTableWindowRow,
+  replaceIndexedRow,
   retainDataTableWindows,
   isFilterActive,
   matchesFilter,
@@ -648,11 +649,37 @@ describe("windowed rows", () => {
       [0, ["a", "b"]],
       [5, ["x", "y"]],
     ])
-    const next = replaceDataTableWindowRow(original, 11, 2, "edited")
+    const next = replaceDataTableWindowRow(
+      original,
+      11,
+      2,
+      "edited",
+      original.get(5)?.[1]
+    )
     expect(next.get(5)).toEqual(["x", "edited"])
     expect(next.get(0)).toBe(original.get(0))
     expect(original.get(5)).toEqual(["x", "y"])
-    expect(replaceDataTableWindowRow(original, 4, 2, "missing")).toBe(original)
+    expect(
+      replaceDataTableWindowRow(original, 4, 2, "missing", undefined)
+    ).toBe(original)
+    expect(
+      replaceDataTableWindowRow(original, 11, 2, "late edit", "evicted row")
+    ).toBe(original)
+  })
+
+  it("keeps sparse locators when only a resident row changes", () => {
+    const index = indexWindows(
+      new Map([
+        [0, ["a"]],
+        [1000, ["b"]],
+      ]),
+      100
+    )
+    const edited = replaceIndexedRow(index, 100000, "new")
+    expect(edited.rows).toEqual(["a", "new"])
+    expect(index.rows).toEqual(["a", "b"])
+    expect(edited.positionOf).toBe(index.positionOf)
+    expect(edited.rowIndexAt).toBe(index.rowIndexAt)
   })
 
   it("retains the complete viewport and evicts the most distant pages first", () => {

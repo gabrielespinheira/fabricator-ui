@@ -275,17 +275,30 @@ function getKanbanDropSlot({
   gap: number
 }): { index: number; top: number } {
   const distance = height + gap
-  let end = { index: 0, top: 0 }
-  for (const box of boxes) {
-    if (box.index === sourceIndex) continue
-    const top =
-      sourceIndex !== null && box.index > sourceIndex
-        ? box.top - distance
-        : box.top
-    if (center < top + box.height / 2) return { index: box.index, top }
-    end = { index: box.index + 1, top: top + box.height + gap }
+  const topOf = (box: KanbanCardBox) =>
+    sourceIndex !== null && box.index > sourceIndex
+      ? box.top - distance
+      : box.top
+  // The removed card and its successor have the same insertion boundary.
+  const at = (position: number) => {
+    const box = boxes[position]
+    return box?.index === sourceIndex ? boxes[position + 1] : box
   }
+  let low = 0
+  let high = boxes.length
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2)
+    const box = at(middle)
+    if (box && center >= topOf(box) + box.height / 2) low = middle + 1
+    else high = middle
+  }
+  const next = at(low)
+  if (next) return { index: next.index, top: topOf(next) }
+  const last = boxes.at(-1)
+  const end = last?.index === sourceIndex ? boxes.at(-2) : last
   return end
+    ? { index: end.index + 1, top: topOf(end) + end.height + gap }
+    : { index: 0, top: 0 }
 }
 
 /** How far a card slides while another is dragged: up into the place it left, down for its slot. */

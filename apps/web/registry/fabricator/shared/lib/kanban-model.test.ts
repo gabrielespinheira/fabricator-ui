@@ -199,6 +199,28 @@ describe("Kanban drop slots", () => {
     ).toEqual({ index: 0, top: 0 })
   })
 
+  it("looks up the insertion point without scanning a large ordered lane", () => {
+    let reads = 0
+    const boxes = Array.from({ length: 10000 }, (_, index) => ({
+      index,
+      get top() {
+        reads++
+        return index * 45
+      },
+      height: 40,
+    }))
+    expect(
+      getKanbanDropSlot({
+        boxes,
+        sourceIndex: 5,
+        height: 40,
+        center: 8999 * 45,
+        gap: 5,
+      })
+    ).toEqual({ index: 9000, top: 8999 * 45 })
+    expect(reads).toBeLessThan(30)
+  })
+
   it("measures the list without the dragged card, so cards of unequal height settle", () => {
     const drop = getKanbanDropSlot({
       boxes,

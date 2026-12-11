@@ -240,10 +240,12 @@ function FileTree({
     enabledIndex,
     indexById,
   } = getFileTreeIndex(rows)
-  const selectedTab = React.useMemo(
-    () => enabledRows.find(({ node }) => selected.has(node.id)),
-    [enabledRows, selected]
-  )
+  const selectedTab = React.useMemo(() => {
+    let first = Infinity
+    for (const id of selected)
+      first = Math.min(first, enabledIndex.get(id) ?? Infinity)
+    return enabledRows[first]
+  }, [enabledRows, enabledIndex, selected])
   const tabId =
     focusedId !== null && enabledIndex.has(focusedId)
       ? focusedId

@@ -13,11 +13,14 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import puppeteer from "puppeteer-core"
 
+import { openInstalledRegistry } from "./installed-registry.mjs"
+
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url))
 const web = path.join(root, "apps/web")
 const registry = path.join(web, "registry")
 
 const BASE_FOLDERS = {
+  "ui-sdk": ["fabricator/shared", "bases/ui-sdk"],
   base: ["fabricator/base", "fabricator/shared", "bases/base"],
 }
 
@@ -50,83 +53,89 @@ function resolveIn(folders, suffix) {
 /** Bundles a fixture against one base's source, as it is now or at HEAD. */
 export async function bundleFixture(
   fixture,
-  { base = "base", baseline = false, minify = true } = {}
+  { base = "base", baseline = false, minify = true, installed = false } = {}
 ) {
   const folders = BASE_FOLDERS[base]
   if (!folders) throw new Error(`Unknown base "${base}"`)
-  const result = await Bun.build({
-    entrypoints: [fixture],
-    target: "browser",
-    format: "iife",
-    minify,
-    define: { "process.env.NODE_ENV": '"production"' },
-    plugins: [
-      {
-        name: "registry",
-        setup(build) {
-          // Source and the built styles trees (what the docs examples
-          // import, some through an upstream style's name) all resolve to
-          // this base's source.
-          const bases = /^@\/(?:registry\/bases\/[\w_]+|styles\/\w+-\w+)\//
-          build.onResolve({ filter: bases }, ({ path: specifier }) => {
-            const file = resolveIn(folders, specifier.replace(bases, ""))
-            return file ? { path: file } : undefined
-          })
-          build.onResolve(
-            { filter: /^@\/registry\// },
-            ({ path: specifier }) => {
-              const file = resolveIn(
-                [""],
-                specifier.replace(/^@\/registry\//, "")
-              )
+  const registryFiles = installed ? openInstalledRegistry(base) : undefined
+  try {
+    const result = await Bun.build({
+      entrypoints: [fixture],
+      target: "browser",
+      format: "iife",
+      minify,
+      define: { "process.env.NODE_ENV": '"production"' },
+      plugins: [
+        ...(registryFiles ? [registryFiles.plugin] : []),
+        {
+          name: "registry",
+          setup(build) {
+            // Source and the built styles trees (what the docs examples
+            // import, some through an upstream style's name) all resolve to
+            // this base's source.
+            const bases = /^@\/(?:registry\/bases\/[\w-]+|styles\/[\w-]+)\//
+            build.onResolve({ filter: bases }, ({ path: specifier }) => {
+              const file = resolveIn(folders, specifier.replace(bases, ""))
               return file ? { path: file } : undefined
-            }
-          )
-          build.onResolve({ filter: /^@\// }, ({ path: specifier }) => {
-            // A docs example is written once per base: a fixture imports
-            // the Base UI one and gets the running base's.
-            const suffix = specifier
-              .slice(2)
-              .replace(/^examples\/base\//, `examples/${base}/`)
-            for (const extension of [".tsx", ".ts"]) {
-              const candidate = path.join(web, suffix + extension)
-              if (existsSync(candidate)) return { path: candidate }
-            }
-            return undefined
-          })
-          build.onResolve({ filter: /icon-placeholder$/ }, () => ({
-            path: "icons",
-            namespace: "stub",
-          }))
-          build.onLoad({ filter: /.*/, namespace: "stub" }, () => ({
-            contents: ICON_STUB,
-            loader: "tsx",
-          }))
-          // The profiling build reports commits to <Profiler> in production.
-          build.onResolve({ filter: /^react-dom\/client$/ }, () => ({
-            path: Bun.resolveSync("react-dom/profiling", web),
-          }))
-          if (baseline)
-            build.onLoad(
-              {
-                filter:
-                  /\/apps\/web\/registry\/(?!fabricator\/__tests__\/).*\.tsx?$/,
-              },
-              ({ path: file }) => {
-                const contents = readAtHead(file)
-                if (contents === null) return undefined
-                return {
-                  contents,
-                  loader: file.endsWith(".tsx") ? "tsx" : "ts",
-                }
+            })
+            build.onResolve(
+              { filter: /^@\/registry\// },
+              ({ path: specifier }) => {
+                const file = resolveIn(
+                  [""],
+                  specifier.replace(/^@\/registry\//, "")
+                )
+                return file ? { path: file } : undefined
               }
             )
+            build.onResolve({ filter: /^@\// }, ({ path: specifier }) => {
+              // A docs example is written once per base: a fixture imports
+              // the Base UI one and gets the running base's.
+              const suffix = specifier
+                .slice(2)
+                .replace(/^examples\/base\//, `examples/${base}/`)
+              for (const extension of [".tsx", ".ts"]) {
+                const candidate = path.join(web, suffix + extension)
+                if (existsSync(candidate)) return { path: candidate }
+              }
+              return undefined
+            })
+            build.onResolve({ filter: /icon-placeholder$/ }, () => ({
+              path: "icons",
+              namespace: "stub",
+            }))
+            build.onLoad({ filter: /.*/, namespace: "stub" }, () => ({
+              contents: ICON_STUB,
+              loader: "tsx",
+            }))
+            // The profiling build reports commits to <Profiler> in production.
+            build.onResolve({ filter: /^react-dom\/client$/ }, () => ({
+              path: Bun.resolveSync("react-dom/profiling", web),
+            }))
+            if (baseline)
+              build.onLoad(
+                {
+                  filter:
+                    /\/apps\/web\/registry\/(?!fabricator\/__tests__\/).*\.tsx?$/,
+                },
+                ({ path: file }) => {
+                  const contents = readAtHead(file)
+                  if (contents === null) return undefined
+                  return {
+                    contents,
+                    loader: file.endsWith(".tsx") ? "tsx" : "ts",
+                  }
+                }
+              )
+          },
         },
-      },
-    ],
-  })
-  if (!result.success) throw new Error(result.logs.join("\n"))
-  return result.outputs[0].text()
+      ],
+    })
+    if (!result.success) throw new Error(result.logs.join("\n"))
+    return await result.outputs[0].text()
+  } finally {
+    registryFiles?.close()
+  }
 }
 
 function findBrowser() {

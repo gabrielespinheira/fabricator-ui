@@ -196,6 +196,8 @@ type DataTablePage<Row> = {
 - **The scroll covers every match.** The first window loads with skeleton rows, and from then on the scroll is as long as `total`: every row not loaded yet is a skeleton row in its place. The windows in view load as the scroll reaches them, with a quarter of a window either side, so dragging the scrollbar to row 8,000 asks for that window alone. A slow scroll asks at once; a fast one asks when it settles and drops requests it has passed. If a window fails, its first row in view says so with a "Try again".
 - **A new view starts over.** A new sort, filter or search asks for the first window again; the rows dim under a bar until it arrives. The search waits 250ms after the last keystroke, and a request the table no longer needs is aborted through `signal`.
 - **Pages instead of a scroll.** Pass `paginate` and add `DataTablePagination`; each page is one request.
+- **Large option filters.** A checklist with over 100 matching values mounts the visible options and keeps the focused checkbox and its neighbours available for Tab and Shift+Tab. Search still covers all values.
+- **Bound the remote cache on long scrolls.** Pass `maxCachedWindows: 8` to `useDataTable` to evict the most distant pages first. The visible range and lookahead always stay resident, even if they exceed the limit. Evicted rows load again when revisited. Persist optimistic edits in your data source and supply stable record IDs for selection. The default retains every visited page for the current query.
 - **The footer covers every match.** Send `aggregates` with the first window, and the footer shows them instead of figures over the loaded rows.
 
 The model answers a query the way the table would, so a server written in TypeScript can use it as is:
@@ -425,18 +427,19 @@ Without a loader, `DataTableContent` takes the states as props. `loading` withou
 
 Every TanStack `useTable` option except `features`, plus:
 
-| Option         | Type                                                    | Default         |                                                               |
-| -------------- | ------------------------------------------------------- | --------------- | ------------------------------------------------------------- |
-| `load`         | `(query, signal) => Promise<Page>`                      | -               | Rows a window at a time; the recommended source               |
-| `data`         | `TData[]`                                               | -               | Rows in memory, instead of `load`                             |
-| `columns`      | `ColumnDef[]`                                           | -               | Keep them stable: outside the component or memoized           |
-| `getRowId`     | `(row) => string`                                       | the index       | Keeps selection, edits and scroll stable                      |
-| `pageSize`     | `number`                                                | `100`           | Rows `load` asks for at a time while scrolling                |
-| `paginate`     | `boolean`                                               | `false`         | Pages instead of one scroll                                   |
-| `onCellChange` | `({ row, rowId, columnId, value, replaceRow }) => void` | -               | An edited cell's new value                                    |
-| `manual`       | `boolean`                                               | `false`         | `data` is already sorted, filtered and paged; pass `rowCount` |
-| `locale`       | `string`                                                | `"en-US"`       | Numbers and dates                                             |
-| `now`          | `number`                                                | when it mounted | What relative dates count from                                |
+| Option             | Type                                                    | Default         |                                                               |
+| ------------------ | ------------------------------------------------------- | --------------- | ------------------------------------------------------------- |
+| `load`             | `(query, signal) => Promise<Page>`                      | -               | Rows a window at a time; the recommended source               |
+| `data`             | `TData[]`                                               | -               | Rows in memory, instead of `load`                             |
+| `columns`          | `ColumnDef[]`                                           | -               | Keep them stable: outside the component or memoized           |
+| `getRowId`         | `(row) => string`                                       | the index       | Keeps selection, edits and scroll stable                      |
+| `maxCachedWindows` | `number`                                                | unlimited       | Target number of resident windows while scrolling             |
+| `pageSize`         | `number`                                                | `100`           | Rows `load` asks for at a time while scrolling                |
+| `paginate`         | `boolean`                                               | `false`         | Pages instead of one scroll                                   |
+| `onCellChange`     | `({ row, rowId, columnId, value, replaceRow }) => void` | -               | An edited cell's new value                                    |
+| `manual`           | `boolean`                                               | `false`         | `data` is already sorted, filtered and paged; pass `rowCount` |
+| `locale`           | `string`                                                | `"en-US"`       | Numbers and dates                                             |
+| `now`              | `number`                                                | when it mounted | What relative dates count from                                |
 
 It returns the TanStack table. The sort, filters, search and page live in the hook so a change can reload and go back to the first page; pass them in `state` with `on…Change` to control them.
 

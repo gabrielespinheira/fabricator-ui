@@ -386,14 +386,16 @@
      in month). The wash (--event-calendar-wash) is 22% in light and 32% in
      dark, a step more hovered and lighter when past, each keeping the text
      at 4.5:1 (EVENT_CHIP_WASH in the shared model; a test holds the two
-     together). Selected, dragged and draft chips take the solid fill. A block with room for two lines keeps its text as far from the top
+     together). Selected, dragged and draft chips always pair the solid fill
+     with its foreground, including tentative events and month dots. A block
+     with room for two lines keeps its text as far from the top
      as from the side (the 3px bar and 6); a shorter one centres one line,
      the same distance from the side. The selected event, open in details or
      the form, also lifts (shadow-surface-3) behind a ring of the surface,
      so it stands apart from the events it overlaps. The six inline colour
      variables become one set per mode here. */
   .cn-event-calendar-event {
-    @apply [--event-calendar-fill:var(--event-calendar-fill-light)] [--event-calendar-text:var(--event-calendar-text-light)] [--event-calendar-foreground:var(--event-calendar-foreground-light)] dark:[--event-calendar-fill:var(--event-calendar-fill-dark)] dark:[--event-calendar-text:var(--event-calendar-text-dark)] dark:[--event-calendar-foreground:var(--event-calendar-foreground-dark)] [--event-calendar-wash:22%] hover:[--event-calendar-wash:26%] data-past:[--event-calendar-wash:12%] dark:[--event-calendar-wash:32%] dark:hover:[--event-calendar-wash:36%] dark:data-past:[--event-calendar-wash:18%] cursor-pointer gap-x-(--density-4) rounded-(--radius-mark) bg-[color-mix(in_srgb,var(--event-calendar-fill)_var(--event-calendar-wash),var(--event-calendar-surface,var(--background)))] text-(length:--density-text-12) leading-snug text-(--event-calendar-text) select-none transition-[background-color,opacity,box-shadow] duration-feedback ease-feedback data-[variant=block]:flex-col data-[variant=block]:border-s-[3px] data-[variant=block]:border-(--event-calendar-fill) data-[variant=block]:px-(--density-6) data-[variant=block]:pt-(--density-6) data-[variant=block]:pb-(--density-4) data-short:data-[variant=block]:flex-row data-short:data-[variant=block]:items-center data-short:data-[variant=block]:py-0 data-[variant=row]:items-center data-[variant=row]:px-(--density-6) data-[variant=row]:py-px data-[variant=dot]:items-center data-[variant=dot]:bg-transparent data-[variant=dot]:px-(--density-4) data-[variant=dot]:py-px data-[variant=dot]:text-foreground data-[variant=dot]:hover:bg-hover data-[variant=dot]:data-past:text-muted-foreground data-pending:cursor-progress data-pending:opacity-60 data-selected:bg-(--event-calendar-fill) data-selected:text-(--event-calendar-foreground) data-selected:shadow-surface-3 data-selected:ring-2 data-selected:ring-(--event-calendar-surface) data-dragging:bg-(--event-calendar-fill) data-dragging:text-(--event-calendar-foreground) data-dragging:shadow-surface-4 data-draft:bg-(--event-calendar-fill) data-draft:text-(--event-calendar-foreground) data-draft:shadow-surface-3 data-[status=tentative]:bg-(--event-calendar-surface) data-[status=tentative]:ring-1 data-[status=tentative]:ring-(--event-calendar-fill)/50 data-[status=tentative]:ring-inset;
+    @apply [--event-calendar-fill:var(--event-calendar-fill-light)] [--event-calendar-text:var(--event-calendar-text-light)] [--event-calendar-foreground:var(--event-calendar-foreground-light)] dark:[--event-calendar-fill:var(--event-calendar-fill-dark)] dark:[--event-calendar-text:var(--event-calendar-text-dark)] dark:[--event-calendar-foreground:var(--event-calendar-foreground-dark)] [--event-calendar-wash:22%] hover:[--event-calendar-wash:26%] data-past:[--event-calendar-wash:12%] dark:[--event-calendar-wash:32%] dark:hover:[--event-calendar-wash:36%] dark:data-past:[--event-calendar-wash:18%] cursor-pointer gap-x-(--density-4) rounded-(--radius-mark) bg-[color-mix(in_srgb,var(--event-calendar-fill)_var(--event-calendar-wash),var(--event-calendar-surface,var(--background)))] text-(length:--density-text-12) leading-snug text-(--event-calendar-text) select-none transition-[background-color,opacity,box-shadow] duration-feedback ease-feedback data-[variant=block]:flex-col data-[variant=block]:border-s-[3px] data-[variant=block]:border-(--event-calendar-fill) data-[variant=block]:px-(--density-6) data-[variant=block]:pt-(--density-6) data-[variant=block]:pb-(--density-4) data-short:data-[variant=block]:flex-row data-short:data-[variant=block]:items-center data-short:data-[variant=block]:py-0 data-[variant=row]:items-center data-[variant=row]:px-(--density-6) data-[variant=row]:py-px data-[variant=dot]:items-center data-[variant=dot]:not-data-solid:bg-transparent data-[variant=dot]:px-(--density-4) data-[variant=dot]:py-px data-[variant=dot]:not-data-solid:text-foreground data-[variant=dot]:not-data-solid:hover:bg-hover data-[variant=dot]:not-data-solid:data-past:text-muted-foreground data-pending:cursor-progress data-pending:opacity-60 data-solid:bg-(--event-calendar-fill) data-solid:text-(--event-calendar-foreground) data-selected:shadow-surface-3 data-selected:ring-2 data-selected:ring-(--event-calendar-surface) data-dragging:shadow-surface-4 data-draft:shadow-surface-3 data-[status=tentative]:not-data-solid:bg-(--event-calendar-surface) data-[status=tentative]:not-data-solid:ring-1 data-[status=tentative]:not-data-solid:ring-(--event-calendar-fill)/50 data-[status=tentative]:not-data-solid:ring-inset;
   }
 
   .cn-event-calendar-event-title {
@@ -401,10 +403,10 @@
   }
 
   /* Time and place keep the chip's text colour (a fade would drop them
-     under 4.5:1) and step back by weight; in a month's dot rows the time
-     is muted. */
+     under 4.5:1) and step back by weight. A month's dot rows mute the
+     time at rest. */
   .cn-event-calendar-event-time {
-    @apply font-normal tabular-nums in-data-[variant=dot]:text-muted-foreground;
+    @apply font-normal tabular-nums in-[[data-variant=dot]:not([data-solid])]:text-muted-foreground;
   }
 
   .cn-event-calendar-event-location {
@@ -412,7 +414,7 @@
   }
 
   .cn-event-calendar-event-dot {
-    @apply size-2 rounded-full bg-(--event-calendar-fill);
+    @apply size-2 rounded-full bg-(--event-calendar-fill) in-data-solid:bg-current;
   }
 
   /* MARK: Panels */
