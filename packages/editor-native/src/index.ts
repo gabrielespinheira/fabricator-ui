@@ -1,9 +1,12 @@
 // The native text view behind the editor: one UITextView (TextKit 2) holding
 // the whole document as one flat string. JS owns the model; the view shows it,
 // reports edits as ranges of that string and reports the caret.
+import * as React from "react"
 import type { Ref } from "react"
-import { requireNativeView } from "expo"
+import { requireNativeView, requireOptionalNativeModule } from "expo"
 import type { ViewProps } from "react-native"
+
+import { getContentUpdate, type ContentUpdate } from "./content-update"
 
 type EditorNativeSpan = {
   /** UTF-16 offsets in `text`. */
@@ -228,10 +231,51 @@ type EditorNativeTextViewProps = ViewProps & {
   onEditorBlur?: () => void
 }
 
-const EditorNativeTextView = requireNativeView<EditorNativeTextViewProps>(
-  "EditorNative",
-  "EditorNativeTextView"
-)
+const NativeView = requireNativeView<
+  EditorNativeTextViewProps & {
+    content: ContentUpdate
+    onContentSnapshotNeeded?: () => void
+  }
+>("EditorNative", "EditorNativeTextView")
+
+// An app can update its JS before rebuilding its Expo dev client.
+const supportsContentPatches =
+  requireOptionalNativeModule<{ supportsContentPatches?: boolean }>(
+    "EditorNative"
+  )?.supportsContentPatches === true
+
+const EditorNativeTextView = React.forwardRef<
+  EditorNativeTextViewRef,
+  EditorNativeTextViewProps
+>(function EditorNativeTextView({ content, ...props }, ref) {
+  const [reset, requestSnapshot] = React.useReducer(
+    (count: number) => count + 1,
+    0
+  )
+  const last = React.useRef<{
+    content: EditorNativeContent
+    reset: number
+  } | null>(null)
+  const update = React.useMemo(
+    () =>
+      supportsContentPatches
+        ? getContentUpdate(
+            last.current?.reset === reset ? last.current.content : null,
+            content
+          )
+        : content,
+    [content, reset]
+  )
+  React.useLayoutEffect(() => {
+    last.current = { content, reset }
+  }, [content, reset])
+  return React.createElement(NativeView, {
+    ...props,
+    ref,
+    content: update,
+    ...(supportsContentPatches && { onContentSnapshotNeeded: requestSnapshot }),
+  })
+})
 
 export {
   EditorNativeTextView,

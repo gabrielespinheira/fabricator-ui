@@ -6,6 +6,7 @@ import {
   getLanguageFromFilename,
   getLanguageLabel,
   getLineNumbers,
+  getSyntaxWindow,
   highlightCode,
   registerLanguage,
   resolveLanguage,
@@ -297,6 +298,13 @@ describe("getLanguageLabel", () => {
     expect(getLanguageLabel("zig")).toBe("Zig")
     expect(getLanguageLabel(undefined)).toBe("Plain text")
   })
+})
+
+it("keeps the first page of code visible during native scroll bounce", () => {
+  const viewport = { height: 320, lineHeight: 16 }
+  expect(getSyntaxWindow(5000, -50, viewport)).toEqual(
+    getSyntaxWindow(5000, 0, viewport)
+  )
 })
 
 describe("getLineNumbers", () => {

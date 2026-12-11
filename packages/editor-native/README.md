@@ -34,6 +34,8 @@ const editor = (
 
 `src/index.ts` documents every prop and event. The flat text joins paragraphs with `\n`, writes a line break inside a paragraph as U+2028 and each divider, image or table as U+FFFC. Offsets are UTF-16. A table paragraph carries its cells as plain text in `table` (`{ rows, align }`, row 0 the header).
 
+Rebuild the development client to enable incremental updates for large documents. The JS wrapper detects support in the installed module and sends full snapshots to older clients. A missing revision also triggers a snapshot.
+
 ## How it behaves
 
 - **Content from JS:** when its text equals the view's, only attributes are rewritten, so the caret and marked text stay. When it differs, the text is replaced in one edit (deferred while marked text is active) and the caret keeps its offset unless `selection` has a new version. Content whose text is one the view already reported and moved past (JS is a few keystrokes behind) is skipped: the content for the newer edits follows.

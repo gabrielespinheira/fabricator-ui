@@ -44,11 +44,33 @@ function parseVideoCaptions(source: string): VideoCaptionCue[] {
   })
 }
 
+const sequentialTracks = new WeakMap<ReadonlyArray<VideoCaptionCue>, boolean>()
+
 /** The text of every cue showing at the time, one per line. */
 function getVideoCaptionText(
   cues: ReadonlyArray<VideoCaptionCue>,
   time: number
 ) {
+  if (!cues.length) return ""
+  let sequential = sequentialTracks.get(cues)
+  if (sequential === undefined) {
+    sequential = cues.every(
+      (cue, index) =>
+        cue.end >= cue.start && (cues[index - 1]?.end ?? -Infinity) <= cue.start
+    )
+    sequentialTracks.set(cues, sequential)
+  }
+  if (sequential) {
+    let low = 0
+    let high = cues.length
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2)
+      if ((cues[middle]?.end ?? Infinity) <= time) low = middle + 1
+      else high = middle
+    }
+    const cue = cues[low]
+    return cue && cue.start <= time && time < cue.end ? cue.text : ""
+  }
   return cues
     .filter((cue) => cue.start <= time && time < cue.end)
     .map((cue) => cue.text)

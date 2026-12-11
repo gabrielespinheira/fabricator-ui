@@ -15,7 +15,10 @@ import {
   type AudioPlayerAction,
   type AudioPlayerVariant,
 } from "@/registry/bases/__base__/lib/audio-player-model"
-import { watchMediaProgress } from "@/registry/bases/__base__/lib/media-progress"
+import {
+  updateMediaClock,
+  watchMediaProgress,
+} from "@/registry/bases/__base__/lib/media-progress"
 import {
   clampVideoTime,
   formatVideoTime,
@@ -57,6 +60,8 @@ type AudioPlayerProps = Omit<React.ComponentProps<"div">, "title"> & {
   peaks?: ReadonlyArray<number>
   /** The speeds the speed button steps through. */
   playbackRates?: ReadonlyArray<number>
+  /** Load metadata at mount, or wait for play in a feed. */
+  preload?: "none" | "metadata"
   autoPlay?: boolean
   muted?: boolean
   loop?: boolean
@@ -151,6 +156,7 @@ function AudioPlayer({
   variant = "default",
   peaks,
   playbackRates = AUDIO_PLAYER_RATES,
+  preload = "metadata",
   autoPlay = false,
   muted = false,
   loop = false,
@@ -184,7 +190,7 @@ function AudioPlayer({
     onEndedRef.current = onEnded
   })
 
-  // The media element is the source of truth: every event re-reads it.
+  // Transport and buffering events read the media element. A clock tick only updates the displayed time.
   React.useEffect(() => {
     const audio = audioRef.current
     if (!audio) return
@@ -217,7 +223,16 @@ function AudioPlayer({
     const events: [string, () => void][] = [
       ["loadedmetadata", sync],
       ["durationchange", sync],
-      ["timeupdate", sync],
+      [
+        "timeupdate",
+        () => {
+          const time = audio.currentTime
+          const paused = audio.paused
+          setState((current) =>
+            updateMediaClock(current, time, paused, undefined, audio)
+          )
+        },
+      ],
       ["progress", sync],
       ["seeked", sync],
       ["volumechange", sync],
@@ -454,7 +469,7 @@ function AudioPlayer({
         autoPlay={autoPlay}
         muted={muted}
         loop={loop}
-        preload="metadata"
+        preload={preload}
       />
 
       {isCompact ? (

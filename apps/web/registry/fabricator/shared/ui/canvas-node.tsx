@@ -359,6 +359,7 @@ function CanvasHandle({
       data-connected={
         node.connectedPorts.has(getPortKey(kind, handleId)) || undefined
       }
+      role="group"
       aria-label={label ? `${label}, ${labels.handle}` : labels.handle}
       className={cn("cn-canvas-handle", className)}
       {...props}

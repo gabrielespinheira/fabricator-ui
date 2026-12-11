@@ -50,7 +50,18 @@ struct EditorParagraphRecord: Record {
   @Field var label: String?
 }
 
+struct EditorContentPatchRecord: Record {
+  @Field var baseVersion: Int = 0
+  @Field var start: Int = 0
+  @Field var removed: Int = 0
+  @Field var spanIndex: Int = 0
+  @Field var removedSpans: Int = 0
+  @Field var paragraphIndex: Int = 0
+  @Field var removedParagraphs: Int = 0
+}
+
 struct EditorContentRecord: Record {
+  @Field var patch: EditorContentPatchRecord? = nil
   @Field var version: Int = 0
   @Field var text: String = ""
   @Field var spans: [EditorSpanRecord] = []

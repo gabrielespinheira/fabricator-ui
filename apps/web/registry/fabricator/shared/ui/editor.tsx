@@ -839,7 +839,7 @@ function EditorCodeBlock({
           {isCopied ? "Copied to clipboard" : ""}
         </span>
       </div>
-      <pre className="cn-editor-code-pre [contain:inline-size]">
+      <pre tabIndex={0} className="cn-editor-code-pre [contain:inline-size]">
         <code
           data-block-id={block.id}
           data-placeholder={placeholder}
@@ -2250,6 +2250,7 @@ function EditorToolbar({
         <div className="[contain:inline-size]">
           <div
             ref={listRef}
+            tabIndex={0}
             data-slot="editor-toolbar-list"
             className="cn-editor-toolbar-list relative flex items-center overflow-x-auto"
           >

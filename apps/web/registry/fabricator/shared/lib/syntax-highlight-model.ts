@@ -626,7 +626,7 @@ export function getSyntaxWindow(
   if (!viewport || !(viewport.lineHeight > 0) || !(viewport.height > 0))
     return { start: 0, end: count }
   const visible = Math.ceil(viewport.height / viewport.lineHeight)
-  const first = Math.min(topLine, Math.max(0, count - visible))
+  const first = Math.max(0, Math.min(topLine, count - visible))
   return {
     start: Math.max(0, first - 8),
     end: Math.min(count, first + visible + 9),

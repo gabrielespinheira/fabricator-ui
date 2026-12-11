@@ -505,6 +505,7 @@ export const fabricatorItems = [
     registryDependencies: ["spinner", "pointer-focus"],
     files: [
       { path: "ui/video-player.tsx", type: "registry:ui" },
+      { path: "lib/media-progress.ts", type: "registry:lib" },
       { path: "lib/video-player-model.ts", type: "registry:lib" },
     ],
     meta: {
@@ -525,6 +526,7 @@ export const fabricatorItems = [
     registryDependencies: ["spinner", "pointer-focus"],
     files: [
       { path: "ui/audio-player.tsx", type: "registry:ui" },
+      { path: "lib/media-progress.ts", type: "registry:lib" },
       { path: "lib/audio-player-model.ts", type: "registry:lib" },
       { path: "lib/video-player-model.ts", type: "registry:lib" },
     ],

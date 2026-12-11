@@ -2,11 +2,14 @@ import * as React from "react"
 import { ScrollView, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 
+import { AudioPlayer } from "@/registry/native/ui/audio-player"
 import { Button } from "@/registry/native/ui/button"
+import { Editor, EditorContent } from "@/registry/native/ui/editor"
 import { FileTree } from "@/registry/native/ui/file-tree"
 import { Kanban } from "@/registry/native/ui/kanban"
 import { Slider } from "@/registry/native/ui/slider"
 import { Text } from "@/registry/native/ui/text"
+import { VideoPlayer } from "@/registry/native/ui/video-player"
 
 import { summarizeFrameSamples } from "./frame-samples"
 
@@ -25,10 +28,16 @@ const files = Array.from({ length: 1_000 }, (_, index) => ({
   id: `file-${index + 1}`,
   name: `File ${index + 1}.tsx`,
 }))
+const manuscript = Array.from(
+  { length: 2000 },
+  (_, index) => "Paragraph " + (index + 1) + " with **formatted text**."
+).join("\n\n")
 const scenarios = [
   "200 buttons",
   "1,000 Kanban cards",
   "1,000 files",
+  "2,000 editor blocks",
+  "Deferred media",
   "Slider drag",
 ] as const
 type Scenario = (typeof scenarios)[number]
@@ -118,6 +127,23 @@ function BenchmarkRun({ run }: { run: Run }) {
             />
           ) : run.scenario === "1,000 files" ? (
             <FileTree nodes={files} viewportHeight={360} />
+          ) : run.scenario === "2,000 editor blocks" ? (
+            <Editor defaultValue={manuscript} className="flex-1">
+              <EditorContent scrollEnabled className="flex-1" />
+            </Editor>
+          ) : run.scenario === "Deferred media" ? (
+            <View className="gap-3">
+              <AudioPlayer
+                preload="none"
+                title="Audio trailer"
+                src="https://fabricator.sharphaw.com/media/sintel-trailer.m4a"
+              />
+              <VideoPlayer
+                preload="none"
+                title="Video trailer"
+                src="https://fabricator.sharphaw.com/media/sintel-trailer.mp4"
+              />
+            </View>
           ) : (
             <Slider
               defaultValue={50}

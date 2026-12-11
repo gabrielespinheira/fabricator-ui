@@ -133,7 +133,7 @@ They work while focus is anywhere in the player. Click the picture to focus it.
 
 ### VideoPlayer
 
-All other props go to the root `<div>`.
+All other props go to the root `<div>`. In a feed, pass `preload="none"` to defer the media source until playback. Duration and seeking become available after metadata loads. `autoPlay` takes precedence.
 
 | Prop              | Type                           | Default                                    |
 | ----------------- | ------------------------------ | ------------------------------------------ |
@@ -144,6 +144,7 @@ All other props go to the root `<div>`.
 | `tracks`          | `VideoPlayerTrack[]`           | `[]`                                       |
 | `chapters`        | `VideoPlayerChapter[]`         | `[]`                                       |
 | `playbackRates`   | `number[]`                     | `[0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]` |
+| `preload`         | `"metadata" \| "none"`         | `"metadata"`                               |
 | `autoPlay`        | `boolean`                      | `false`                                    |
 | `muted`           | `boolean`                      | `false`                                    |
 | `loop`            | `boolean`                      | `false`                                    |
