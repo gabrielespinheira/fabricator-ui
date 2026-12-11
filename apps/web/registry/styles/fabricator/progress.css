@@ -1,28 +1,28 @@
 /* MARK: Progress */
 
-  /* 6px hover-tinted track; the indicator, in the primary role's fill,
+/* 6px hover-tinted track; the indicator, in the primary role's fill,
      moves on the move timing. The track is an inline-size container so an
      indeterminate sweep can travel its whole width. */
-  .cn-progress {
-    @apply @container bg-hover h-1.5 rounded-full;
-  }
+.cn-progress {
+  @apply @container h-1.5 rounded-full bg-hover;
+}
 
-  .cn-progress-track {
-    @apply @container bg-hover h-1.5 rounded-full;
-  }
+.cn-progress-track {
+  @apply @container h-1.5 rounded-full bg-hover;
+}
 
-  /* Indeterminate (Base UI and React Aria data-indeterminate, Radix
+/* Indeterminate (Base UI and React Aria data-indeterminate, Radix
      data-state=indeterminate): a 35% segment sweeps along the track and
      never stops, since it is the only sign of work going on. Reduced motion
      halves its speed instead. Five move durations make one pass. */
-  .cn-progress-indicator {
-    @apply bg-primary rounded-full duration-move ease-move rtl:[--progress-sweep:-1] data-indeterminate:w-[35%] data-indeterminate:flex-none data-indeterminate:animate-[fabricator-progress-sweep_calc(var(--motion-move)*5)_ease-in-out_infinite] motion-reduce:data-indeterminate:[animation-duration:calc(var(--motion-move)*10)] data-[state=indeterminate]:w-[35%] data-[state=indeterminate]:flex-none data-[state=indeterminate]:animate-[fabricator-progress-sweep_calc(var(--motion-move)*5)_ease-in-out_infinite] motion-reduce:data-[state=indeterminate]:[animation-duration:calc(var(--motion-move)*10)];
-  }
+.cn-progress-indicator {
+  @apply rounded-full bg-primary duration-move ease-move data-indeterminate:w-[35%] data-indeterminate:flex-none data-indeterminate:animate-[fabricator-progress-sweep_calc(var(--motion-move)*5)_ease-in-out_infinite] data-[state=indeterminate]:w-[35%] data-[state=indeterminate]:flex-none data-[state=indeterminate]:animate-[fabricator-progress-sweep_calc(var(--motion-move)*5)_ease-in-out_infinite] motion-reduce:data-indeterminate:[animation-duration:calc(var(--motion-move)*10)] motion-reduce:data-[state=indeterminate]:[animation-duration:calc(var(--motion-move)*10)] rtl:[--progress-sweep:-1];
+}
 
-  .cn-progress-label {
-    @apply text-(length:--density-text-13) font-medium;
-  }
+.cn-progress-label {
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-[500];
+}
 
-  .cn-progress-value {
-    @apply text-muted-foreground ml-auto text-(length:--density-text-13) tabular-nums;
-  }
+.cn-progress-value {
+  @apply ml-auto text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+}

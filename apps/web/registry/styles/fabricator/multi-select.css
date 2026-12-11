@@ -1,83 +1,83 @@
 /* MARK: Multi Select */
 
-  /* Field: the input recipe (1px ring-border frame, light fill on hover,
+/* Field: the input recipe (1px ring-border frame, light fill on hover,
      card fill and a stronger ring while focused). It grows a row for each
      line of chips. Its start padding holds chips snug, and the search adds
      its own so the text starts 10px in either way: the placeholder never
      moves as the last chip leaves. */
-  .cn-multi-select-trigger {
-    @apply cursor-text ring-border hover:not-focus-within:bg-muted/50 focus-within:bg-card focus-within:ring-foreground/25 has-[[aria-invalid=true]]:ring-destructive/50 has-[[aria-invalid=true]]:hover:not-focus-within:bg-destructive/5 data-disabled:cursor-not-allowed data-disabled:opacity-50 has-disabled:cursor-not-allowed has-disabled:opacity-50 min-h-(--density-36) gap-(--density-6) rounded-(--radius-control) bg-transparent py-(--density-4) ps-(--density-4) pe-(--density-10) text-(length:--density-text-13) ring-1 ring-inset transition-[color,background-color,box-shadow] duration-feedback ease-feedback;
-  }
+.cn-multi-select-trigger {
+  @apply min-h-(--density-36) cursor-text gap-(--density-6) rounded-(--radius-control) bg-transparent py-(--density-4) ps-(--density-4) pe-(--density-10) text-(length:--type-label-size) leading-(--type-label-leading) ring-1 ring-border transition-[color,background-color,box-shadow] duration-feedback ease-feedback ring-inset focus-within:bg-card focus-within:ring-foreground/25 hover:not-focus-within:bg-muted/50 has-disabled:cursor-not-allowed has-disabled:opacity-50 has-[[aria-invalid=true]]:ring-destructive/50 has-[[aria-invalid=true]]:hover:not-focus-within:bg-destructive/5 data-disabled:cursor-not-allowed data-disabled:opacity-50;
+}
 
-  .cn-multi-select-chips {
-    @apply gap-(--density-4);
-  }
+.cn-multi-select-chips {
+  @apply gap-(--density-4);
+}
 
-  .cn-multi-select-icon {
-    @apply text-muted-foreground [&_svg:not([class*='size-'])]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)]!;
-  }
+.cn-multi-select-icon {
+  @apply text-muted-foreground [&_svg]:[stroke-width:var(--density-icon-stroke-14)]! [&_svg:not([class*='size-'])]:size-(--density-icon-14);
+}
 
-  /* Chips pop in (fade, a 6px rise from 0.92) and glide to a new place on the
+/* Chips pop in (fade, a 6px rise from 0.92) and glide to a new place on the
      move timing. A leaving chip comes out of the row where it stood and fades
      as it wipes out from its start on the exit timing, while the chips after
      it glide over. A leaving chip can be a new element (Base UI's chips are
      a different one), so it starts its exit from fully shown. */
-  .cn-multi-select-chip {
-    @apply bg-active text-foreground h-(--density-28) max-w-full gap-(--density-2) rounded-(--radius-inner) ps-(--density-8) pe-(--density-4) text-(length:--density-text-12) font-medium whitespace-nowrap [clip-path:inset(-4px)] transition-[opacity,scale,translate,clip-path,box-shadow] duration-move ease-enter starting:not-data-exiting:translate-y-1.5 starting:not-data-exiting:scale-92 starting:not-data-exiting:opacity-0 starting:data-exiting:opacity-100 starting:data-exiting:[clip-path:inset(-4px)] focus-visible:ring-1 focus-visible:ring-ring data-exiting:[clip-path:inset(-4px_-4px_-4px_100%)] data-exiting:opacity-0 data-exiting:duration-move-exit data-exiting:ease-exit motion-reduce:transition-none;
-  }
+.cn-multi-select-chip {
+  @apply h-(--density-28) max-w-full gap-(--density-2) rounded-(--radius-inner) bg-active ps-(--density-8) pe-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium whitespace-nowrap text-foreground transition-[opacity,scale,translate,clip-path,box-shadow] duration-move ease-enter [clip-path:inset(-4px)] focus-visible:ring-1 focus-visible:ring-ring data-exiting:opacity-0 data-exiting:duration-move-exit data-exiting:ease-exit data-exiting:[clip-path:inset(-4px_-4px_-4px_100%)] motion-reduce:transition-none starting:not-data-exiting:translate-y-1.5 starting:not-data-exiting:scale-92 starting:not-data-exiting:opacity-0 starting:data-exiting:opacity-100 starting:data-exiting:[clip-path:inset(-4px)];
+}
 
-  .cn-multi-select-chip-label {
-    @apply min-w-0;
-  }
+.cn-multi-select-chip-label {
+  @apply min-w-0;
+}
 
-  .cn-multi-select-chip-remove {
-    @apply text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring size-(--density-20) rounded-(--radius-mark) transition-colors duration-feedback ease-feedback [&_svg:not([class*='size-'])]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
-  }
+.cn-multi-select-chip-remove {
+  @apply size-(--density-20) rounded-(--radius-mark) text-muted-foreground transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+}
 
-  .cn-multi-select-input {
-    @apply text-foreground placeholder:text-muted-foreground h-(--density-28) ps-(--density-6) pe-(--density-2) text-base md:text-(length:--density-text-13) disabled:cursor-not-allowed;
-  }
+.cn-multi-select-input {
+  @apply h-(--density-28) ps-(--density-6) pe-(--density-2) text-base text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-(length:--type-body-size) md:leading-(--type-body-leading);
+}
 
-  /* Popup: surface 3 with its shadow ring (no border), the surface corner, on the
+/* Popup: surface 3 with its shadow ring (no border), the surface corner, on the
      popup motion. */
-  .cn-multi-select-content {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground max-h-72 min-w-36 overflow-hidden rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] motion-popup data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
-  }
+.cn-multi-select-content {
+  @apply max-h-72 min-w-36 overflow-hidden rounded-(--radius-surface) bg-surface-3 text-popover-foreground shadow-surface-3 motion-popup [--fluid-hover-radius:var(--radius-nested)] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
+}
 
-  /* The list scrolls and is the fluid hover container (relative isolate).
+/* The list scrolls and is the fluid hover container (relative isolate).
      One shared highlight glides to the lit row; pressing a row fills it to
      bg-active and gives it the press scale, easing both ways on the glide
      timing. */
-  .cn-multi-select-list {
-    @apply no-scrollbar max-h-[min(--spacing(72),var(--available-height,--spacing(72)))] scroll-py-1 p-1 data-empty:p-0 [&>[data-slot=fluid-hover-highlight]]:transition-[opacity,background-color,scale];
-  }
+.cn-multi-select-list {
+  @apply no-scrollbar max-h-[min(--spacing(72),var(--available-height,--spacing(72)))] scroll-py-1 p-1 data-empty:p-0 [&>[data-slot=fluid-hover-highlight]]:transition-[opacity,background-color,scale];
+}
 
-  /* The press, on the highlight's own class: a rule on the list that ended
+/* The press, on the highlight's own class: a rule on the list that ended
      at the highlight's data-slot behind `:has()` restyled every element
      with a data-slot on any insert. */
-  .cn-multi-select-highlight {
-    @apply group-has-[[data-slot=multi-select-item]:active]/multi-select-list:bg-active group-has-[[data-slot=multi-select-item]:active]/multi-select-list:scale-(--motion-press-scale) motion-reduce:group-has-[[data-slot=multi-select-item]:active]/multi-select-list:scale-100;
-  }
+.cn-multi-select-highlight {
+  @apply group-has-[[data-slot=multi-select-item]:active]/multi-select-list:scale-(--motion-press-scale) group-has-[[data-slot=multi-select-item]:active]/multi-select-list:bg-active motion-reduce:group-has-[[data-slot=multi-select-item]:active]/multi-select-list:scale-100;
+}
 
-  .cn-multi-select-label {
-    @apply text-muted-foreground px-(--density-8) py-(--density-6) text-(length:--density-text-12);
-  }
+.cn-multi-select-label {
+  @apply px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  /* Rows: 36px, 13px, muted at rest; the lit row turns foreground and a
+/* Rows: 36px, 13px, muted at rest; the lit row turns foreground and a
      picked row turns foreground and semibold. The check scales in from 0.9
      on the move timing and stays mounted to scale out. */
-  .cn-multi-select-item {
-    @apply cursor-pointer text-muted-foreground h-(--density-36) gap-(--density-8) rounded-(--radius-nested) py-0 pe-[calc(var(--density-8)*2+var(--density-icon-16))] ps-(--density-8) text-(length:--density-text-13) transition-colors duration-feedback [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-fluid-hover-active:text-foreground data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-[selected]:text-foreground data-[selected]:font-semibold;
-  }
+.cn-multi-select-item {
+  @apply h-(--density-36) cursor-pointer gap-(--density-8) rounded-(--radius-nested) py-0 ps-(--density-8) pe-[calc(var(--density-8)*2+var(--density-icon-16))] text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground transition-colors duration-feedback data-fluid-hover-active:text-foreground data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-[selected]:font-semibold data-[selected]:text-foreground [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+}
 
-  .cn-multi-select-item-indicator {
-    @apply text-foreground end-(--density-8) size-(--density-icon-16) [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)] scale-90 opacity-0 transition-[opacity,scale] duration-move-exit ease-exit group-data-[selected]/multi-select-item:scale-100 group-data-[selected]/multi-select-item:opacity-100 group-data-[selected]/multi-select-item:duration-move group-data-[selected]/multi-select-item:ease-enter motion-reduce:transition-none;
-  }
+.cn-multi-select-item-indicator {
+  @apply end-(--density-8) size-(--density-icon-16) scale-90 text-foreground opacity-0 transition-[opacity,scale] duration-move-exit ease-exit group-data-[selected]/multi-select-item:scale-100 group-data-[selected]/multi-select-item:opacity-100 group-data-[selected]/multi-select-item:duration-move group-data-[selected]/multi-select-item:ease-enter motion-reduce:transition-none [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+}
 
-  .cn-multi-select-empty {
-    @apply text-muted-foreground hidden w-full justify-center py-(--density-16) text-center text-(length:--density-text-13) group-data-empty/multi-select-content:flex;
-  }
+.cn-multi-select-empty {
+  @apply hidden w-full justify-center py-(--density-16) text-center text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground group-data-empty/multi-select-content:flex;
+}
 
-  .cn-multi-select-separator {
-    @apply bg-border/60 -mx-1 my-1 h-px;
-  }
+.cn-multi-select-separator {
+  @apply -mx-1 my-1 h-px bg-border/60;
+}

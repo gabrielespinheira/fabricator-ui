@@ -79,7 +79,7 @@ function StepRoutes({ routes }: { routes: readonly AutomationRoute[] }) {
       {routes.map((route) => (
         <li
           key={route.id}
-          className="relative flex items-center justify-end px-(--density-12) py-(--density-4) text-(length:--density-text-12) text-muted-foreground"
+          className="relative flex items-center justify-end px-(--density-12) py-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground"
         >
           {route.label}
           <CanvasHandle
@@ -105,7 +105,7 @@ function AgentPorts() {
       {PORTS.map((port) => (
         <div
           key={port.id}
-          className="relative flex justify-center pt-(--density-6) pb-(--density-10) text-(length:--density-text-11) text-muted-foreground"
+          className="relative flex justify-center pt-(--density-6) pb-(--density-10) text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground"
         >
           {port.label}
           <CanvasHandle
@@ -132,7 +132,7 @@ function ResourceNode({ data }: CanvasNodeProps) {
         <CanvasNodeIcon className="rounded-full">
           {automationIcons[data.icon]}
         </CanvasNodeIcon>
-        <CanvasNodeTitle className="text-(length:--density-text-13)">
+        <CanvasNodeTitle className="text-(length:--type-body-size) leading-(--type-body-leading)">
           {data.title}
         </CanvasNodeTitle>
       </CanvasNodeHeader>

@@ -98,7 +98,7 @@ export function BillingInvoiceLines({
                 )}
               </span>
               {step.detail && (
-                <span className="text-(length:--density-text-12) text-muted-foreground tabular-nums">
+                <span className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums">
                   {step.detail}
                 </span>
               )}
@@ -126,7 +126,7 @@ export function BillingInvoiceLines({
               className={cn(
                 "text-end tabular-nums",
                 step.isTotal &&
-                  "text-(length:--density-text-16) weight-semibold"
+                  "text-(length:--type-title-size) leading-(--type-title-leading) weight-semibold"
               )}
             >
               {formatMoney(step.amount)}

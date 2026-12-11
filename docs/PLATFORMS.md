@@ -52,6 +52,12 @@ The native tree (`apps/web/registry/native/`) holds the React Native version of 
 - `demos/react-native` is a private demo with its own install (React Native pins its own React). It runs every demo from the compiled registry (`apps/web/styles/native`, gitignored) through `metro.config.js`, and its shell is the library's `AppShell`. Nothing in the library imports it.
 - The compiled registry follows its sources on its own: `metro.config.js` starts `apps/web/scripts/watch-registry.mts --native`, which builds before the first bundle and rebuilds when the native tree, its style maps, the shared models and tokens, the examples or the component docs change ([REGISTRY.md](REGISTRY.md#build)). Every launch command, a bare `expo start` and the screen check get it. A Metro started with `CI=1` doesn't reload, so restart it.
 
+### Typography
+
+A native density maps to a shared type rung independently of the control height. Set size and leading on the Text or TextInput. Native Text handles system font scaling. SVG chart geometry and the iOS editor receive scaled sizes explicitly because they draw their own text. Use the resolved sans family for SVG labels. The mono default is Menlo on Apple devices and monospace on Android.
+
+The iOS editor reads the heading family separately from the body family. Its bold paragraphs keep the body face when headings use a custom font.
+
 ### Theme
 
 `registry/fabricator/native-theme.ts` resolves a look to what React Native can draw (no OKLCH, CSS variables or `calc()`), from the same modules as the website's stylesheet. Never write a colour or size by hand in `demos/react-native`.

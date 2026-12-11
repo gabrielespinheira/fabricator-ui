@@ -1,6 +1,6 @@
 /* MARK: Stepper */
 
-  /* Steps share the row; each takes the room up to the next, where its line
+/* Steps share the row; each takes the room up to the next, where its line
      runs. The last one takes only its own width.
      Under 36rem (576pt, nearly every phone) four labelled steps would each
      truncate to a letter, so only the current step keeps its words, and it
@@ -9,65 +9,65 @@
      fill. Yoga sizes an auto-width step from its grown line, so the website's
      flex-auto would overflow here, and flex-none (flex: 0) draws the last
      step at no width. */
-  .cn-stepper {
-    @apply gap-(--density-8);
-  }
+.cn-stepper {
+  @apply gap-(--density-8);
+}
 
-  .cn-stepper-item {
-    @apply gap-(--density-8) data-[layout=fill]:flex-1 data-[layout=current]:flex-2 data-[layout=last]:shrink-0;
-  }
+.cn-stepper-item {
+  @apply gap-(--density-8) data-[layout=current]:flex-2 data-[layout=fill]:flex-1 data-[layout=last]:shrink-0;
+}
 
-  /* A round mark the height of a small control. Upcoming: a hairline ring
+/* A round mark the height of a small control. Upcoming: a hairline ring
      and the muted step number, a little smaller. Current: the primary ring
      around the number, popping up to size on the pop spring. Complete: the
      primary fill, the number giving way to a check that draws itself just
      after the fill lands. The scale, the fill and the number's fade run on
      Reanimated in source; the ring snaps. */
-  .cn-stepper-indicator {
-    @apply size-(--density-28) rounded-full border border-border data-[state=current]:border-2 data-[state=current]:border-primary data-[state=complete]:border-0;
-  }
+.cn-stepper-indicator {
+  @apply size-(--density-28) rounded-full border border-border data-[state=complete]:border-0 data-[state=current]:border-2 data-[state=current]:border-primary;
+}
 
-  /* The complete step's fill, eased in on the feedback timing. */
-  .cn-stepper-indicator-fill {
-    @apply rounded-full bg-primary;
-  }
+/* The complete step's fill, eased in on the feedback timing. */
+.cn-stepper-indicator-fill {
+  @apply rounded-full bg-primary;
+}
 
-  .cn-stepper-number {
-    @apply text-(length:--density-text-12) font-medium text-muted-foreground;
-  }
+.cn-stepper-number {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+}
 
-  .cn-stepper-number-text {
-    @apply data-[state=current]:text-foreground data-[state=complete]:text-primary-foreground;
-  }
+.cn-stepper-number-text {
+  @apply data-[state=complete]:text-primary-foreground data-[state=current]:text-foreground;
+}
 
-  /* The check's stroke takes its colour from here: an SVG part takes no
+/* The check's stroke takes its colour from here: an SVG part takes no
      class. It draws along its length on the move timing, after the fill. */
-  .cn-stepper-check {
-    @apply text-primary-foreground;
-  }
+.cn-stepper-check {
+  @apply text-primary-foreground;
+}
 
-  .cn-stepper-check-frame {
-    @apply bg-transparent;
-  }
+.cn-stepper-check-frame {
+  @apply bg-transparent;
+}
 
-  .cn-stepper-content {
-    @apply gap-0.5;
-  }
+.cn-stepper-content {
+  @apply gap-0.5;
+}
 
-  .cn-stepper-title {
-    @apply text-(length:--density-text-13) font-medium text-muted-foreground data-[state=current]:text-foreground data-[state=complete]:text-foreground;
-  }
+.cn-stepper-title {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-muted-foreground data-[state=complete]:text-foreground data-[state=current]:text-foreground;
+}
 
-  .cn-stepper-description {
-    @apply text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-stepper-description {
+  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+}
 
-  /* The line to the next step: a hairline track that fills with the primary
+/* The line to the next step: a hairline track that fills with the primary
      colour from its start on the soft spring once the step is complete. */
-  .cn-stepper-separator {
-    @apply h-0.5 min-w-(--density-16) flex-1 rounded-full bg-border;
-  }
+.cn-stepper-separator {
+  @apply h-0.5 min-w-(--density-16) flex-1 rounded-full bg-border;
+}
 
-  .cn-stepper-separator-fill {
-    @apply rounded-full bg-primary;
-  }
+.cn-stepper-separator-fill {
+  @apply rounded-full bg-primary;
+}

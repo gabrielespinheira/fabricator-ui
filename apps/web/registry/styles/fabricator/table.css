@@ -1,54 +1,54 @@
 /* MARK: Table */
 
-  /* The container is the fluid hover container (relative isolate): a square
+/* The container is the fluid hover container (relative isolate): a square
      bg-hover highlight glides between body rows under the table.
      A table wider than its container scrolls on its own axis, with eased
      fades only at the edges that hide columns. While it overflows the
      container is a focusable region: its ring shows for Tab and F6, not
      for a click inside it. */
-  .cn-table-container {
-    @apply relative isolate w-full overflow-x-auto overscroll-x-contain scroll-fade-x outline-none focus-visible:not-data-pointer-focus:ring-1 focus-visible:ring-ring focus-visible:ring-inset;
-  }
+.cn-table-container {
+  @apply relative isolate w-full scroll-fade-x overflow-x-auto overscroll-x-contain outline-none focus-visible:ring-ring focus-visible:ring-inset focus-visible:not-data-pointer-focus:ring-1;
+}
 
-  .cn-table {
-    @apply w-full caption-bottom text-(length:--density-text-13);
-  }
+.cn-table {
+  @apply w-full caption-bottom text-(length:--type-body-size) leading-(--type-body-leading);
+}
 
-  .cn-table-header {
-    @apply [&_tr]:border-b;
-  }
+.cn-table-header {
+  @apply [&_tr]:border-b;
+}
 
-  .cn-table-body {
-    @apply [&_tr:last-child]:border-0;
-  }
+.cn-table-body {
+  @apply [&_tr:last-child]:border-0;
+}
 
-  .cn-table-footer {
-    @apply border-border/60 text-foreground border-t font-medium [&>tr]:last:border-b-0;
-  }
+.cn-table-footer {
+  @apply border-t border-border/60 font-medium text-foreground [&>tr]:last:border-b-0;
+}
 
-  /* Rows: soft dividers; body rows light on hover (bg-hover where there is
+/* Rows: soft dividers; body rows light on hover (bg-hover where there is
      no fluid container), and the lit row hides the dividers around it so the
      highlight reads as one block. Selected rows keep bg-active. */
-  .cn-table-row {
-    @apply border-border/60 border-b transition-colors duration-feedback in-data-[slot=table-body]:hover:bg-hover in-data-[fluid-hover]:in-data-[slot=table-body]:hover:bg-transparent data-fluid-hover-active:border-transparent has-[+[data-fluid-hover-active]]:border-transparent data-[state=selected]:bg-active;
-  }
+.cn-table-row {
+  @apply border-b border-border/60 transition-colors duration-feedback in-data-[slot=table-body]:hover:bg-hover in-data-[fluid-hover]:in-data-[slot=table-body]:hover:bg-transparent has-[+[data-fluid-hover-active]]:border-transparent data-fluid-hover-active:border-transparent data-[state=selected]:bg-active;
+}
 
-  /* Head: 36px, px-3, foreground semibold. */
-  .cn-table-head {
-    @apply text-foreground h-(--density-36) px-(--density-12) text-start align-middle font-semibold whitespace-nowrap [&:has([role=checkbox])]:pe-0;
-  }
+/* Head: 36px, px-3, foreground semibold. */
+.cn-table-head {
+  @apply h-(--density-36) px-(--density-12) text-start align-middle font-semibold whitespace-nowrap text-foreground [&:has([role=checkbox])]:pe-0;
+}
 
-  /* Cells: muted; the lit (or hovered) row turns foreground, footer cells
+/* Cells: muted; the lit (or hovered) row turns foreground, footer cells
      stay foreground. */
-  .cn-table-cell {
-    @apply text-muted-foreground px-(--density-12) py-(--density-8) align-middle whitespace-nowrap transition-colors duration-feedback in-[tr:hover]:text-foreground in-data-fluid-hover-active:text-foreground in-data-[slot=table-footer]:text-foreground [&:has([role=checkbox])]:pe-0;
-  }
+.cn-table-cell {
+  @apply px-(--density-12) py-(--density-8) align-middle whitespace-nowrap text-muted-foreground transition-colors duration-feedback in-data-fluid-hover-active:text-foreground in-data-[slot=table-footer]:text-foreground in-[tr:hover]:text-foreground [&:has([role=checkbox])]:pe-0;
+}
 
-  .cn-table-caption {
-    @apply text-muted-foreground mt-4 text-(length:--density-text-12);
-  }
+.cn-table-caption {
+  @apply mt-4 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  /* The fluid row highlight is square: rows span the table edge to edge. */
-  .cn-table-highlight {
-    @apply rounded-none;
-  }
+/* The fluid row highlight is square: rows span the table edge to edge. */
+.cn-table-highlight {
+  @apply rounded-none;
+}

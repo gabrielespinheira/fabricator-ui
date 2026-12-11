@@ -50,6 +50,7 @@ import { cn } from "cn"
 import * as Clipboard from "expo-clipboard"
 import {
   Platform,
+  useWindowDimensions,
   Pressable,
   ScrollView,
   TextInput,
@@ -62,7 +63,7 @@ import {
 } from "react-native-keyboard-controller"
 import Animated, { useAnimatedStyle } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { useCSSVariable, useResolveClassNames } from "uniwind"
+import { useResolveClassNames } from "uniwind"
 
 import {
   getEditorSnapshot,
@@ -550,7 +551,10 @@ function getSyntaxColors(json: string): Record<string, string> {
  * edit looks like what the preview shows.
  */
 function useEditorTheme(size: MarkdownSize) {
-  const [sans, mono] = useCSSVariable(["--font-sans", "--font-mono"])
+  const { fontScale } = useWindowDimensions()
+  const { fontFamily: sans } = useResolveClassNames("font-sans")
+  const { fontFamily: heading } = useResolveClassNames("font-heading")
+  const { fontFamily: mono } = useResolveClassNames("font-mono")
   const foreground =
     useResolvedColor(editorTextVariants(), "color") ?? "#000000FF"
   const caret = useResolvedColor(editorCaretVariants(), "color") ?? foreground
@@ -599,25 +603,33 @@ function useEditorTheme(size: MarkdownSize) {
   // One object while nothing changes, so the view doesn't restyle.
   return React.useMemo(
     () =>
-      getEditorTheme(size, getEditorFonts(sans, mono), syntax, {
-        foreground,
-        muted,
-        link,
-        codeBackground,
-        quoteBar,
-        border,
-        caret,
-        selection,
-        placeholder,
-        checkbox,
-        tableHeader,
-        inlineCode,
-        checkboxForeground,
-        checkboxBorder,
-      }),
+      getEditorTheme(
+        size,
+        getEditorFonts(sans, mono, heading),
+        syntax,
+        {
+          foreground,
+          muted,
+          link,
+          codeBackground,
+          quoteBar,
+          border,
+          caret,
+          selection,
+          placeholder,
+          checkbox,
+          tableHeader,
+          inlineCode,
+          checkboxForeground,
+          checkboxBorder,
+        },
+        fontScale
+      ),
     [
       size,
+      fontScale,
       sans,
+      heading,
       mono,
       foreground,
       muted,

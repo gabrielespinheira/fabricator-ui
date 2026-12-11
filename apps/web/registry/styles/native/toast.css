@@ -1,79 +1,79 @@
 /* MARK: Toast */
 
-  /* Surface 5 with its shadow ring (no border), the surface corner, 13pt. Applies to the
+/* Surface 5 with its shadow ring (no border), the surface corner, 13pt. Applies to the
      toast root of both `toast` and `sonner`. As on the website, every toast
      has the same width, and its place, size and opacity follow the toast
      timing (ui/toast). */
-  .cn-toast {
-    @apply bg-surface-5 shadow-surface-5 rounded-(--radius-surface) corner-curve;
-  }
+.cn-toast {
+  @apply corner-curve rounded-(--radius-surface) bg-surface-5 shadow-surface-5;
+}
 
-  .cn-toast-text {
-    @apply text-popover-foreground text-(length:--density-text-13);
-  }
+.cn-toast-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+}
 
-  .cn-toast-clip {
-    @apply rounded-(--radius-surface) corner-curve;
-  }
+.cn-toast-clip {
+  @apply corner-curve rounded-(--radius-surface);
+}
 
-  /* The website's 10px above a line of text, in two steps: the text keeps the
+/* The website's 10px above a line of text, in two steps: the text keeps the
      second (cn-toast-message), so a line is as tall as the action beside it. */
-  .cn-toast-content {
-    @apply gap-(--density-8) px-(--density-12) py-(--density-6);
-  }
+.cn-toast-content {
+  @apply gap-(--density-8) px-(--density-12) py-(--density-6);
+}
 
-  .cn-toast-body {
-    @apply gap-x-(--density-12);
-  }
+.cn-toast-body {
+  @apply gap-x-(--density-12);
+}
 
-  .cn-toast-message {
-    @apply min-h-(--density-28) justify-center py-(--density-4);
-  }
+.cn-toast-message {
+  @apply min-h-(--density-28) justify-center py-(--density-4);
+}
 
-  /* Two lines, and all of it once the stack is open. */
-  .cn-toast-title {
-    @apply text-(length:--density-text-13) leading-(--density-20) font-medium;
-  }
+/* Two lines, and all of it once the stack is open. */
+.cn-toast-title {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium;
+}
 
-  /* Three lines, and all of it once open. On its own it is the message, so it
+/* Three lines, and all of it once open. On its own it is the message, so it
      takes the foreground. */
-  .cn-toast-description {
-    @apply text-muted-foreground text-(length:--density-text-13) leading-(--density-20) data-[alone=true]:text-popover-foreground;
-  }
+.cn-toast-description {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[alone=true]:text-popover-foreground;
+}
 
-  /* A quiet fill rather than a second edge. */
-  .cn-toast-action {
-    @apply bg-foreground/8 my-(--density-4) h-(--density-28) rounded-(--radius-inner) px-(--density-10) corner-curve;
-  }
+/* A quiet fill rather than a second edge. */
+.cn-toast-action {
+  @apply corner-curve my-(--density-4) h-(--density-28) rounded-(--radius-inner) bg-foreground/8 px-(--density-10);
+}
 
-  /* On the corner, as on the website, where touch always shows it. */
-  .cn-toast-close-corner {
-    @apply -top-1.5 -left-1.5;
-  }
+/* On the corner, as on the website, where touch always shows it. */
+.cn-toast-close-corner {
+  @apply -top-1.5 -left-1.5;
+}
 
-  .cn-toast-close {
-    @apply bg-surface-5 shadow-surface-3 size-(--density-20) rounded-full;
-  }
+.cn-toast-close {
+  @apply size-(--density-20) rounded-full bg-surface-5 shadow-surface-3;
+}
 
-  /* As tall as a line of text, at the first line. Status toasts colour only
+/* As tall as a line of text, at the first line. Status toasts colour only
      their icon, with the role's fill (error is the destructive role), on the
      neutral surface. */
-  .cn-toast-icon {
-    @apply min-h-(--density-28) justify-center self-start;
-  }
+.cn-toast-icon {
+  @apply min-h-(--density-28) justify-center self-start;
+}
 
-  .cn-toast-icon-info {
-    @apply text-info;
-  }
+.cn-toast-icon-info {
+  @apply text-info;
+}
 
-  .cn-toast-icon-success {
-    @apply text-success;
-  }
+.cn-toast-icon-success {
+  @apply text-success;
+}
 
-  .cn-toast-icon-warning {
-    @apply text-warning;
-  }
+.cn-toast-icon-warning {
+  @apply text-warning;
+}
 
-  .cn-toast-icon-error {
-    @apply text-destructive;
-  }
+.cn-toast-icon-error {
+  @apply text-destructive;
+}

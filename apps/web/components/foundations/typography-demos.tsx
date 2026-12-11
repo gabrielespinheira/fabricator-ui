@@ -51,18 +51,24 @@ export function TypographyWeights() {
 }
 
 const ROLES = [
+  { role: "Action", size: "14/18", className: "type-action font-[500]" },
+  { role: "Label", size: "14/20", className: "type-label font-[500]" },
+  { role: "Input", size: "14/20", className: "type-input" },
+  { role: "Body", size: "14/20", className: "type-body" },
+  { role: "Helper", size: "13/19", className: "type-helper" },
+  { role: "Caption", size: "12/16", className: "type-caption" },
+  { role: "Mark", size: "12/16", className: "type-mark" },
+  { role: "Subtitle", size: "15/20", className: "type-subtitle font-medium" },
   {
-    role: "Display",
-    size: "28px",
-    className: "text-[28px] font-semibold tracking-tight",
+    role: "Title",
+    size: "18/24",
+    className: "type-title font-heading font-semibold",
   },
-  { role: "Title", size: "16px", className: "text-[16px] font-bold" },
-  { role: "Subtitle", size: "14px", className: "text-[14px] font-medium" },
-  { role: "Body", size: "13px", className: "text-[13px]" },
+  { role: "Lead", size: "15/22", className: "type-lead" },
   {
-    role: "Caption",
-    size: "12px",
-    className: "text-[12px] text-muted-foreground",
+    role: "Metric",
+    size: "32/36",
+    className: "type-metric font-semibold tabular-nums",
   },
 ]
 

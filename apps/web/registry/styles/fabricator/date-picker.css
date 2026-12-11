@@ -1,67 +1,67 @@
 /* MARK: Date Picker */
 
-  /* Editable: an Input Group, so the frame, focus, invalid and disabled states
+/* Editable: an Input Group, so the frame, focus, invalid and disabled states
      are the group's. Dates line up in tabular figures. */
-  .cn-date-picker {
-    @apply [&_[data-slot=input-group-control]]:tabular-nums;
-  }
+.cn-date-picker {
+  @apply [&_[data-slot=input-group-control]]:tabular-nums;
+}
 
-  /* The default field is a button framed like every other field, as the
+/* The default field is a button framed like every other field, as the
      Select trigger is: muted while it asks for a date, lit while open. */
-  .cn-date-picker-field {
-    @apply text-foreground cursor-pointer ring-border data-placeholder:text-muted-foreground hover:bg-muted/50 aria-expanded:bg-card focus-visible:ring-ring aria-invalid:ring-destructive/50 aria-invalid:hover:bg-destructive/5 data-invalid:ring-destructive/50 data-invalid:hover:bg-destructive/5 h-(--density-36) gap-(--density-8) rounded-(--radius-control) bg-transparent px-(--density-10) text-(length:--density-text-13) tabular-nums ring-1 ring-inset transition-[color,background-color,box-shadow] duration-feedback ease-feedback select-none;
-  }
+.cn-date-picker-field {
+  @apply h-(--density-36) cursor-pointer gap-(--density-8) rounded-(--radius-control) bg-transparent px-(--density-10) text-(length:--type-input-size) leading-(--type-input-leading) text-foreground tabular-nums ring-1 ring-border transition-[color,background-color,box-shadow] duration-feedback ease-feedback select-none ring-inset hover:bg-muted/50 focus-visible:ring-ring aria-expanded:bg-card aria-invalid:ring-destructive/50 aria-invalid:hover:bg-destructive/5 data-invalid:ring-destructive/50 data-invalid:hover:bg-destructive/5 data-placeholder:text-muted-foreground;
+}
 
-  .cn-date-picker-field-icon {
-    @apply text-muted-foreground size-(--density-icon-16);
-  }
+.cn-date-picker-field-icon {
+  @apply size-(--density-icon-16) text-muted-foreground;
+}
 
-  /* The calendar button stays lit while its calendar is open. */
-  .cn-date-picker-trigger {
-    @apply aria-expanded:bg-active aria-expanded:text-foreground;
-  }
+/* The calendar button stays lit while its calendar is open. */
+.cn-date-picker-trigger {
+  @apply aria-expanded:bg-active aria-expanded:text-foreground;
+}
 
-  /* The calendar brings its own padding. */
-  .cn-date-picker-content {
-    @apply p-0;
-  }
+/* The calendar brings its own padding. */
+.cn-date-picker-content {
+  @apply p-0;
+}
 
-  /* The calendar and the time column side by side, the column as tall as
+/* The calendar and the time column side by side, the column as tall as
      the calendar. */
-  .cn-date-picker-panel {
-    @apply items-stretch;
-  }
+.cn-date-picker-panel {
+  @apply items-stretch;
+}
 
-  /* The time column: a hairline from the calendar, the wheel inside as tall
+/* The time column: a hairline from the calendar, the wheel inside as tall
      as it. */
-  .cn-date-picker-time {
-    @apply border-border border-s px-(--density-4) py-(--density-8);
-  }
+.cn-date-picker-time {
+  @apply border-s border-border px-(--density-4) py-(--density-8);
+}
 
-  /* With a month or year granularity: a grid of twelve under its heading,
+/* With a month or year granularity: a grid of twelve under its heading,
      padded as a menu is, since there's no calendar to bring its own. */
-  .cn-date-picker-grid-panel {
-    @apply gap-(--density-8) p-(--density-8);
-  }
+.cn-date-picker-grid-panel {
+  @apply gap-(--density-8) p-(--density-8);
+}
 
-  /* The year (or span of years) between its arrows, on one row with them. */
-  .cn-date-picker-grid-header {
-    @apply gap-(--density-8);
-  }
+/* The year (or span of years) between its arrows, on one row with them. */
+.cn-date-picker-grid-header {
+  @apply gap-(--density-8);
+}
 
-  .cn-date-picker-grid-title {
-    @apply text-(length:--density-text-13) font-medium tabular-nums;
-  }
+.cn-date-picker-grid-title {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium tabular-nums;
+}
 
-  /* Twelve cells in four rows. A new page slides in from the side it came
+/* Twelve cells in four rows. A new page slides in from the side it came
      from, on the move timing. */
-  .cn-date-picker-grid {
-    @apply gap-1 animate-in fade-in-0 duration-move ease-move motion-reduce:animate-none data-[direction=next]:slide-in-from-right-2 data-[direction=previous]:slide-in-from-left-2;
-  }
+.cn-date-picker-grid {
+  @apply animate-in gap-1 duration-move ease-move fade-in-0 data-[direction=next]:slide-in-from-right-2 data-[direction=previous]:slide-in-from-left-2 motion-reduce:animate-none;
+}
 
-  /* Menu cells: muted at rest, lit by the gliding highlight; the chosen cell
+/* Menu cells: muted at rest, lit by the gliding highlight; the chosen cell
      on the sliding selection in semibold, this month or year in the
      foreground. */
-  .cn-date-picker-cell {
-    @apply cursor-pointer text-muted-foreground h-(--density-36) min-w-16 rounded-(--radius-control) px-(--density-12) text-(length:--density-text-13) tabular-nums transition-colors duration-feedback data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-fluid-hover-active:text-foreground data-current:text-foreground data-current:font-medium aria-selected:bg-active aria-selected:text-foreground aria-selected:font-semibold in-data-[fluid-hover]:aria-selected:bg-transparent focus-visible:text-foreground disabled:pointer-events-none disabled:opacity-50;
-  }
+.cn-date-picker-cell {
+  @apply h-(--density-36) min-w-16 cursor-pointer rounded-(--radius-control) px-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums transition-colors duration-feedback focus-visible:text-foreground disabled:pointer-events-none disabled:opacity-50 aria-selected:bg-active aria-selected:font-semibold aria-selected:text-foreground in-data-[fluid-hover]:aria-selected:bg-transparent data-current:font-medium data-current:text-foreground data-fluid-hover-active:text-foreground data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent;
+}

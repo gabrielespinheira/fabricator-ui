@@ -122,11 +122,13 @@ function FunnelChart<TDatum extends ChartDatum>({
   className,
   ...props
 }: FunnelChartProps<TDatum>) {
+  const { fontFamily } = useResolveClassNames("font-sans")
   const nameField: string = nameKey ?? "name"
   const valueField: string = valueKey ?? "value"
-  const { onLayout, size } = useChartSize()
+  const { onLayout, size, fontScale } = useChartSize()
   const fontSize =
-    readText(useResolveClassNames(funnelPlotStyle())).fontSize ?? 12
+    (readText(useResolveClassNames(funnelPlotStyle())).fontSize ?? 12) *
+    fontScale
   const stageStyle = useResolveClassNames(funnelStageStyle())
   const dimmedOpacity =
     typeof stageStyle.opacity === "number" ? stageStyle.opacity : 0.25
@@ -295,7 +297,7 @@ function FunnelChart<TDatum extends ChartDatum>({
                           fill={nameText.color}
                           fontSize={fontSize}
                           fontWeight={nameText.fontWeight}
-                          fontFamily="Inter"
+                          fontFamily={fontFamily}
                         >
                           {name.text}
                         </SvgText>
@@ -308,7 +310,7 @@ function FunnelChart<TDatum extends ChartDatum>({
                           textAnchor={conversion.anchor}
                           fill={conversionText.color}
                           fontSize={fontSize}
-                          fontFamily="Inter"
+                          fontFamily={fontFamily}
                         >
                           {conversion.text}
                         </SvgText>
@@ -332,7 +334,7 @@ function FunnelChart<TDatum extends ChartDatum>({
                             fill={valueText.color}
                             fontSize={fontSize}
                             fontWeight={valueText.fontWeight}
-                            fontFamily="Inter"
+                            fontFamily={fontFamily}
                           >
                             {pill.text.text}
                           </SvgText>

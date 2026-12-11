@@ -1,6 +1,6 @@
 ---
 title: Unreleased
-description: Radix UI and React Aria are removed, so every web component is built on Base UI, and UI SDK joins as a second base, in beta. Also faster streaming Markdown, long Combobox and Multi Select lists, pages that restyle only what changes, and a faster App Shell, Sidebar, App Nav, Chat Input, spinners and hover highlights, with nothing changed on screen.
+description: Radix UI and React Aria are removed, so every web component is built on Base UI, and UI SDK joins as a second base, in beta. Also faster streaming Markdown, long Combobox and Multi Select lists, pages that restyle only what changes, and a faster App Shell, Sidebar, App Nav, Chat Input, spinners and hover highlights. A new typography scale pairs size and leading across platforms.
 updated:
   - rating
   - spinner
@@ -36,9 +36,92 @@ updated:
   - morph-island
   - syntax-highlight
   - video-player
+  - accordion
+  - alert
+  - alert-dialog
+  - attachment
+  - badge
+  - blueprint
+  - bottom-nav
+  - breadcrumb
+  - bubble
+  - bump-chart
+  - button
+  - calendar
+  - candlestick-chart
+  - citation
+  - color-picker
+  - command
+  - composition-chart
+  - context-menu
+  - context-window
+  - date-picker
+  - delta
+  - dialog
+  - donut-chart
+  - drawer
+  - dropdown-menu
+  - empty
+  - file-diff
+  - file-upload
+  - folder
+  - funnel-chart
+  - heat-calendar
+  - hold-button
+  - hover-card
+  - image-generation
+  - input
+  - input-otp
+  - instrument-dial
+  - item
+  - kbd
+  - label
+  - marker
+  - message
+  - message-actions
+  - model-picker
+  - navigation-menu
+  - pagination
+  - particle-chart
+  - password-strength
+  - pie-chart
+  - popover
+  - preview-rail
+  - progress
+  - properties
+  - questionnaire
+  - radar-chart
+  - record-view
+  - sankey-chart
+  - segmented-meter
+  - sheet
+  - signal-map
+  - slide-to-confirm
+  - status-bar
+  - stepper
+  - tabs
+  - test-results
+  - text
+  - text-motion
+  - textarea
+  - time-input
+  - toast
+  - todo-list
+  - toggle
+  - tool-approval
+  - tool-call
+  - tooltip
+  - treemap
+  - typography
+  - user-menu
+  - workspace-switcher
 ---
 
 The first changes from a performance pass over every component, including a web Event Calendar rendering fix.
+
+## Typography
+
+Actions, field labels, values, descriptions and captions now have independent size and line-height pairs at every density. Desktop button labels use 14/18 at weight 500. Text buttons can grow for longer labels. Page headings, paragraphs, lists and tables share a reading hierarchy across the examples. Text Motion preserves joined scripts and shows the complete phrase with reduced motion. React Native chart labels follow the configured font family and system text size.
 
 ## Breaking
 

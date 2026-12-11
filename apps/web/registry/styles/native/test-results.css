@@ -1,184 +1,184 @@
 /* MARK: Test Results */
 
-  /* A lifted card at the second surface level, like Todo List and File Diff. */
-  .cn-test-results {
-    @apply gap-(--density-8) rounded-(--radius-card) bg-card px-(--density-12) py-(--density-8) shadow-surface-2 corner-curve;
-  }
+/* A lifted card at the second surface level, like Todo List and File Diff. */
+.cn-test-results {
+  @apply corner-curve gap-(--density-8) rounded-(--radius-card) bg-card px-(--density-12) py-(--density-8) shadow-surface-2;
+}
 
-  .cn-test-results-header {
-    @apply min-h-(--density-32);
-  }
+.cn-test-results-header {
+  @apply min-h-(--density-32);
+}
 
-  .cn-test-results-title {
-    @apply text-(length:--density-text-13) font-medium text-foreground;
-  }
+.cn-test-results-title {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+}
 
-  .cn-test-results-summary {
-    @apply gap-x-(--density-8) gap-y-(--density-2);
-  }
+.cn-test-results-summary {
+  @apply gap-x-(--density-8) gap-y-(--density-2);
+}
 
-  /* A count with its dot and its word, so colour is never alone. */
-  .cn-test-results-count {
-    @apply gap-(--density-4);
-  }
+/* A count with its dot and its word, so colour is never alone. */
+.cn-test-results-count {
+  @apply gap-(--density-4);
+}
 
-  .cn-test-results-count-text {
-    @apply text-(length:--density-text-13) text-muted-foreground;
-  }
+.cn-test-results-count-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  .cn-test-results-count-value {
-    @apply font-medium text-foreground;
-  }
+.cn-test-results-count-value {
+  @apply font-medium text-foreground;
+}
 
-  .cn-test-results-dot {
-    @apply size-1.5 rounded-full data-[test=passed]:bg-success data-[test=failed]:bg-destructive data-[test=skipped]:bg-warning;
-  }
+.cn-test-results-dot {
+  @apply size-1.5 rounded-full data-[test=failed]:bg-destructive data-[test=passed]:bg-success data-[test=skipped]:bg-warning;
+}
 
-  .cn-test-results-meta {
-    @apply gap-(--density-6) ps-(--density-8);
-  }
+.cn-test-results-meta {
+  @apply gap-(--density-6) ps-(--density-8);
+}
 
-  .cn-test-results-meta-text {
-    @apply text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-test-results-meta-text {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  .cn-test-results-body {
-    @apply gap-(--density-8) pt-(--density-4) pb-(--density-4);
-  }
+.cn-test-results-body {
+  @apply gap-(--density-8) pt-(--density-4) pb-(--density-4);
+}
 
-  /* A 6pt track; passed, failed and skipped sit end to end in status colours. */
-  .cn-test-results-bar {
-    @apply h-1.5 w-full gap-0.5 rounded-full bg-foreground/8;
-  }
+/* A 6pt track; passed, failed and skipped sit end to end in status colours. */
+.cn-test-results-bar {
+  @apply h-1.5 w-full gap-0.5 rounded-full bg-foreground/8;
+}
 
-  .cn-test-results-segment {
-    @apply data-[test=passed]:bg-success data-[test=failed]:bg-destructive data-[test=skipped]:bg-warning;
-  }
+.cn-test-results-segment {
+  @apply data-[test=failed]:bg-destructive data-[test=passed]:bg-success data-[test=skipped]:bg-warning;
+}
 
-  .cn-test-results-current {
-    @apply gap-(--density-8);
-  }
+.cn-test-results-current {
+  @apply gap-(--density-8);
+}
 
-  .cn-test-results-current-text {
-    @apply text-(length:--density-text-13) text-muted-foreground;
-  }
+.cn-test-results-current-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  .cn-test-results-toolbar {
-    @apply gap-(--density-8);
-  }
+.cn-test-results-toolbar {
+  @apply gap-(--density-8);
+}
 
-  .cn-test-results-filter {
-    @apply gap-(--density-2);
-  }
+.cn-test-results-filter {
+  @apply gap-(--density-2);
+}
 
-  /* Quiet until pressed, like a small toggle group. */
-  .cn-test-results-filter-item {
-    @apply h-(--density-28) rounded-(--radius-control) px-(--density-8) active:bg-hover data-[pressed=true]:bg-active;
-  }
+/* Quiet until pressed, like a small toggle group. */
+.cn-test-results-filter-item {
+  @apply h-(--density-28) rounded-(--radius-control) px-(--density-8) active:bg-hover data-[pressed=true]:bg-active;
+}
 
-  .cn-test-results-filter-text {
-    @apply text-(length:--density-text-12) font-medium text-muted-foreground data-[pressed=true]:text-foreground;
-  }
+.cn-test-results-filter-text {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground data-[pressed=true]:text-foreground;
+}
 
-  .cn-test-results-filter-count {
-    @apply text-muted-foreground;
-  }
+.cn-test-results-filter-count {
+  @apply text-muted-foreground;
+}
 
-  .cn-test-results-suites {
-    @apply gap-(--density-2);
-  }
+.cn-test-results-suites {
+  @apply gap-(--density-2);
+}
 
-  .cn-test-suite {
-    @apply min-w-0;
-  }
+.cn-test-suite {
+  @apply min-w-0;
+}
 
-  .cn-test-suite-header {
-    @apply min-h-(--density-32);
-  }
+.cn-test-suite-header {
+  @apply min-h-(--density-32);
+}
 
-  .cn-test-suite-name {
-    @apply text-(length:--density-text-13) font-medium text-foreground;
-  }
+.cn-test-suite-name {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+}
 
-  .cn-test-suite-summary {
-    @apply text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-test-suite-summary {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  /* Tests sit under the suite's name: the icon and the gap after it. */
-  .cn-test-suite-tests {
-    @apply ps-[calc(var(--density-icon-16)+var(--density-8))] pb-(--density-4);
-  }
+/* Tests sit under the suite's name: the icon and the gap after it. */
+.cn-test-suite-tests {
+  @apply ps-[calc(var(--density-icon-16)+var(--density-8))] pb-(--density-4);
+}
 
-  .cn-test {
-    @apply gap-(--density-4) py-(--density-4);
-  }
+.cn-test {
+  @apply gap-(--density-4) py-(--density-4);
+}
 
-  .cn-test-row {
-    @apply gap-(--density-8);
-  }
+.cn-test-row {
+  @apply gap-(--density-8);
+}
 
-  .cn-test-name {
-    @apply text-(length:--density-text-13) text-foreground data-[test=skipped]:text-muted-foreground;
-  }
+.cn-test-name {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground data-[test=skipped]:text-muted-foreground;
+}
 
-  .cn-test-duration {
-    @apply text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-test-duration {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  .cn-test-error {
-    @apply gap-(--density-6) ps-[calc(var(--density-icon-16)+var(--density-8))];
-  }
+.cn-test-error {
+  @apply gap-(--density-6) ps-[calc(var(--density-icon-16)+var(--density-8))];
+}
 
-  .cn-test-error-message {
-    @apply text-(length:--density-text-12) text-destructive-text;
-  }
+.cn-test-error-message {
+  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-destructive-text;
+}
 
-  /* The stack in a quiet well, like Tool Call's output. */
-  .cn-test-error-stack {
-    @apply border-0 bg-muted;
-  }
+/* The stack in a quiet well, like Tool Call's output. */
+.cn-test-error-stack {
+  @apply border-0 bg-muted;
+}
 
-  .cn-test-error-stack-content {
-    @apply py-(--density-8);
-  }
+.cn-test-error-stack-content {
+  @apply py-(--density-8);
+}
 
-  /* Caption mono, as on the website. */
-  .cn-test-error-stack-text {
-    @apply text-(length:--density-text-12) leading-normal;
-  }
+/* Caption mono, as on the website. */
+.cn-test-error-stack-text {
+  @apply text-(length:--type-helper-size) leading-(--type-helper-leading);
+}
 
-  .cn-test-error-copy {
-    @apply end-(--density-4) top-(--density-4);
-  }
+.cn-test-error-copy {
+  @apply end-(--density-4) top-(--density-4);
+}
 
-  .cn-test-error-open {
-    @apply -ms-(--density-8);
-  }
+.cn-test-error-open {
+  @apply -ms-(--density-8);
+}
 
-  .cn-test-results-crash-title {
-    @apply gap-(--density-8);
-  }
+.cn-test-results-crash-title {
+  @apply gap-(--density-8);
+}
 
-  .cn-test-results-crash-title-text {
-    @apply text-(length:--density-text-13) font-medium text-destructive-text;
-  }
+.cn-test-results-crash-title-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-destructive-text;
+}
 
-  .cn-test-results-crash {
-    @apply rounded-(--radius-control) bg-muted px-(--density-12) py-(--density-8) font-mono text-(length:--density-text-12) text-foreground;
-  }
+.cn-test-results-crash {
+  @apply rounded-(--radius-control) bg-muted px-(--density-12) py-(--density-8) font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground;
+}
 
-  .cn-test-results-empty {
-    @apply gap-(--density-4) py-(--density-24);
-  }
+.cn-test-results-empty {
+  @apply gap-(--density-4) py-(--density-24);
+}
 
-  .cn-test-results-empty-icon {
-    @apply mb-(--density-4) text-muted-foreground;
-  }
+.cn-test-results-empty-icon {
+  @apply mb-(--density-4) text-muted-foreground;
+}
 
-  .cn-test-results-empty-title {
-    @apply text-(length:--density-text-13) font-medium text-foreground;
-  }
+.cn-test-results-empty-title {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+}
 
-  .cn-test-results-empty-message {
-    @apply text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-test-results-empty-message {
+  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+}

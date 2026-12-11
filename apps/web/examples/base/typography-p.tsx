@@ -1,6 +1,6 @@
 export function TypographyP() {
   return (
-    <p className="leading-7 [&:not(:first-child)]:mt-6">
+    <p className="max-w-[65ch] text-base leading-[1.65] text-pretty not-first:mt-3">
       The king, seeing how much happier his subjects were, realized the error of
       his ways and repealed the joke tax.
     </p>

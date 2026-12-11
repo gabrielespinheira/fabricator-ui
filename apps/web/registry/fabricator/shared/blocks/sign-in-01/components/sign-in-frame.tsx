@@ -19,11 +19,11 @@ const footerLinkClassName =
 export function SignInFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col bg-surface-0 max-sm:density-spacious">
-      <header className="flex items-center justify-between gap-(--density-16) p-(--density-16) text-(length:--density-text-13) leading-(--density-32) sm:px-(--density-24)">
+      <header className="flex items-center justify-between gap-(--density-16) p-(--density-16) text-(length:--type-body-size) leading-(--density-32) sm:px-(--density-24)">
         <a
           href="/"
           aria-label="Acme home"
-          className="flex items-center gap-(--density-8) rounded-(--radius-control) text-(length:--density-text-14) leading-(--density-32) outline-none weight-semibold focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex items-center gap-(--density-8) rounded-(--radius-control) text-(length:--type-lead-size) leading-(--density-32) outline-none weight-semibold focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="flex size-(--density-32) items-center justify-center rounded-(--radius-control) bg-primary text-primary-foreground">
             <IconPlaceholder
@@ -50,7 +50,7 @@ export function SignInFrame({ children }: { children: React.ReactNode }) {
       <main className="mx-auto flex w-full max-w-104 flex-1 flex-col gap-(--density-24) px-(--density-16) pt-(--density-20) pb-(--density-24) sm:pt-[clamp(var(--density-24),14svh,12rem)]">
         {children}
       </main>
-      <footer className="flex items-center justify-between gap-(--density-16) px-(--density-16) py-(--density-8) text-(length:--density-text-12) text-muted-foreground sm:px-(--density-24)">
+      <footer className="flex items-center justify-between gap-(--density-16) px-(--density-16) py-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground sm:px-(--density-24)">
         <p>© 2026 Acme Inc</p>
         <nav aria-label="Support" className="flex gap-(--density-20)">
           <a href="/help" className={footerLinkClassName}>

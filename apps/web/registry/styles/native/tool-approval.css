@@ -1,141 +1,141 @@
 /* MARK: Tool Approval */
 
-  /* A lifted card at the second surface level, like Card: the shadow is the
+/* A lifted card at the second surface level, like Card: the shadow is the
      edge, no border. In the composer's place it takes the panel corner. */
-  .cn-tool-approval {
-    @apply w-full gap-(--density-12) rounded-(--radius-card) bg-card p-(--density-16) shadow-surface-2 corner-curve data-[placement=composer]:rounded-(--radius-panel);
-  }
+.cn-tool-approval {
+  @apply corner-curve w-full gap-(--density-12) rounded-(--radius-card) bg-card p-(--density-16) shadow-surface-2 data-[placement=composer]:rounded-(--radius-panel);
+}
 
-  .cn-tool-approval-header {
-    @apply gap-(--density-12);
-  }
+.cn-tool-approval-header {
+  @apply gap-(--density-12);
+}
 
-  /* The tool's mark on a quiet tile; a risky tool's tile takes the soft
+/* The tool's mark on a quiet tile; a risky tool's tile takes the soft
      destructive wash so the risk reads before the words. */
-  .cn-tool-approval-icon {
-    @apply size-(--density-32) rounded-(--radius-control) bg-muted data-[risk=high]:bg-destructive/12;
-  }
+.cn-tool-approval-icon {
+  @apply size-(--density-32) rounded-(--radius-control) bg-muted data-[risk=high]:bg-destructive/12;
+}
 
-  .cn-tool-approval-icon-text {
-    @apply text-muted-foreground data-[risk=high]:text-destructive-text;
-  }
+.cn-tool-approval-icon-text {
+  @apply text-muted-foreground data-[risk=high]:text-destructive-text;
+}
 
-  .cn-tool-approval-heading {
-    @apply gap-(--density-2);
-  }
+.cn-tool-approval-heading {
+  @apply gap-(--density-2);
+}
 
-  .cn-tool-approval-title {
-    @apply text-(length:--density-text-14) leading-tight font-medium text-foreground;
-  }
+.cn-tool-approval-title {
+  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground;
+}
 
-  .cn-tool-approval-tool {
-    @apply font-mono text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-tool-approval-tool {
+  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  .cn-tool-approval-badge {
-    @apply self-start;
-  }
+.cn-tool-approval-badge {
+  @apply self-start;
+}
 
-  .cn-tool-approval-queue {
-    @apply text-(length:--density-text-12) text-muted-foreground tabular-nums;
-  }
+.cn-tool-approval-queue {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+}
 
-  /* What it will do and its details sit under the header at full width:
+/* What it will do and its details sit under the header at full width:
      a phone has no room for the website's indent. */
-  .cn-tool-approval-body {
-    @apply gap-(--density-8);
-  }
+.cn-tool-approval-body {
+  @apply gap-(--density-8);
+}
 
-  .cn-tool-approval-description {
-    @apply text-(length:--density-text-13) text-muted-foreground;
-  }
+.cn-tool-approval-description {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  .cn-tool-approval-details {
-    @apply gap-(--density-4);
-  }
+.cn-tool-approval-details {
+  @apply gap-(--density-4);
+}
 
-  .cn-tool-approval-details-trigger {
-    @apply min-h-(--density-28) gap-(--density-4) active:opacity-70;
-  }
+.cn-tool-approval-details-trigger {
+  @apply min-h-(--density-28) gap-(--density-4) active:opacity-70;
+}
 
-  .cn-tool-approval-details-label {
-    @apply text-(length:--density-text-12) font-medium text-muted-foreground;
-  }
+.cn-tool-approval-details-label {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+}
 
-  .cn-tool-approval-details-chevron {
-    @apply data-[state=open]:rotate-180;
-  }
+.cn-tool-approval-details-chevron {
+  @apply data-[state=open]:rotate-180;
+}
 
-  /* Each value under its label, on a faint well. */
-  .cn-tool-approval-parameters {
-    @apply gap-(--density-8) rounded-(--radius-surface) bg-muted p-(--density-12);
-  }
+/* Each value under its label, on a faint well. */
+.cn-tool-approval-parameters {
+  @apply gap-(--density-8) rounded-(--radius-surface) bg-muted p-(--density-12);
+}
 
-  .cn-tool-approval-parameter {
-    @apply gap-(--density-2);
-  }
+.cn-tool-approval-parameter {
+  @apply gap-(--density-2);
+}
 
-  .cn-tool-approval-parameter-label {
-    @apply text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-tool-approval-parameter-label {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  .cn-tool-approval-parameter-value {
-    @apply font-mono text-(length:--density-text-12) text-foreground;
-  }
+.cn-tool-approval-parameter-value {
+  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground;
+}
 
-  /* A command sits in a quiet well, wrapped rather than scrolled. */
-  .cn-tool-approval-code {
-    @apply bg-muted border-0;
-  }
+/* A command sits in a quiet well, wrapped rather than scrolled. */
+.cn-tool-approval-code {
+  @apply border-0 bg-muted;
+}
 
-  .cn-tool-approval-code-content {
-    @apply py-(--density-8);
-  }
+.cn-tool-approval-code-content {
+  @apply py-(--density-8);
+}
 
-  /* Caption mono, as on the website. */
-  .cn-tool-approval-code-text {
-    @apply text-(length:--density-text-12) leading-normal;
-  }
+/* Caption mono, as on the website. */
+.cn-tool-approval-code-text {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+}
 
-  .cn-tool-approval-actions {
-    @apply gap-(--density-8);
-  }
+.cn-tool-approval-actions {
+  @apply gap-(--density-8);
+}
 
-  /* The split button: the action and its scope menu joined, with a hairline
+/* The split button: the action and its scope menu joined, with a hairline
      cut between them. */
-  .cn-tool-approval-split {
-    @apply gap-px;
-  }
+.cn-tool-approval-split {
+  @apply gap-px;
+}
 
-  .cn-tool-approval-split-main {
-    @apply rounded-e-none;
-  }
+.cn-tool-approval-split-main {
+  @apply rounded-e-none;
+}
 
-  .cn-tool-approval-split-menu {
-    @apply rounded-s-none;
-  }
+.cn-tool-approval-split-menu {
+  @apply rounded-s-none;
+}
 
-  .cn-tool-approval-deny {
-    @apply opacity-80;
-  }
+.cn-tool-approval-deny {
+  @apply opacity-80;
+}
 
-  /* Once answered it folds into one muted line in the transcript. */
-  .cn-tool-approval-decided {
-    @apply w-full min-h-(--density-28) gap-(--density-8);
-  }
+/* Once answered it folds into one muted line in the transcript. */
+.cn-tool-approval-decided {
+  @apply min-h-(--density-28) w-full gap-(--density-8);
+}
 
-  .cn-tool-approval-decided-icon {
-    @apply text-muted-foreground;
-  }
+.cn-tool-approval-decided-icon {
+  @apply text-muted-foreground;
+}
 
-  .cn-tool-approval-decided-label {
-    @apply text-(length:--density-text-13) font-medium text-foreground;
-  }
+.cn-tool-approval-decided-label {
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+}
 
-  .cn-tool-approval-decided-tool {
-    @apply font-mono text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-tool-approval-decided-tool {
+  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  .cn-tool-approval-undo {
-    @apply opacity-80;
-  }
+.cn-tool-approval-undo {
+  @apply opacity-80;
+}

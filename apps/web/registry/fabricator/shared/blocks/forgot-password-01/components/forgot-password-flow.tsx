@@ -80,7 +80,7 @@ export function ForgotPasswordFlow({
           position ? (
             <p
               role="status"
-              className="shrink-0 text-(length:--density-text-12) text-muted-foreground tabular-nums"
+              className="shrink-0 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums"
             >
               Step {position.step} of {position.total}
               <span className="sr-only">: {title}</span>
@@ -138,7 +138,7 @@ export function ForgotPasswordFlow({
         <FieldGroup>
           <Field>
             <FieldTitle>Account</FieldTitle>
-            <p className="min-h-(--density-36) rounded-(--radius-control) bg-hover px-(--density-10) py-(--density-8) text-(length:--density-text-13) wrap-anywhere">
+            <p className="min-h-(--density-36) rounded-(--radius-control) bg-hover px-(--density-10) py-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) wrap-anywhere">
               {email}
             </p>
           </Field>

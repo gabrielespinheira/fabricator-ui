@@ -22,6 +22,7 @@ export const TABLET_MIN_WIDTH = 768
  * `hitSlop` keeps them at 44pt for a finger. Rows are as tall as controls (`30`).
  */
 export const TABLET_DENSITY: DensityTokens = {
+  typeRung: 2,
   space: {
     2: 2,
     4: 4,
@@ -46,6 +47,7 @@ export const TABLET_DENSITY: DensityTokens = {
 
 /** A tablet's `size="sm"`: 34pt and 14pt text, for toolbars and dense rows. */
 export const TABLET_SMALL_DENSITY: DensityTokens = {
+  typeRung: 1,
   space: {
     2: 2,
     4: 4,
@@ -70,6 +72,7 @@ export const TABLET_SMALL_DENSITY: DensityTokens = {
 
 /** A tablet's `size="lg"`: 48pt and 16pt text, for a screen's main action. */
 export const TABLET_LARGE_DENSITY: DensityTokens = {
+  typeRung: 3,
   space: {
     2: 2,
     4: 4,
@@ -97,6 +100,7 @@ export const TABLET_LARGE_DENSITY: DensityTokens = {
  * the size of a screen's main action. Native only: a website's largest is spacious.
  */
 export const LARGE_DENSITY: DensityTokens = {
+  typeRung: 4,
   space: {
     2: 2,
     4: 4,

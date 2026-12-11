@@ -150,14 +150,14 @@ function LookPreview({
           className="flex w-full max-w-72 flex-col items-start gap-(--density-16) rounded-(--radius-surface) bg-surface-3 p-(--density-20) shadow-surface-3"
           style={brand}
         >
-          <span className="size-(--density-36) rounded-(--radius-control) text-(length:--density-text-14)">
+          <span className="size-(--density-36) rounded-(--radius-control) text-(length:--type-lead-size) leading-(--type-lead-leading)">
             <SettingsLogo name={name} logo={logo} color={color} />
           </span>
           <span className="flex flex-col gap-(--density-4)">
-            <span className="text-(length:--density-text-16) text-balance text-foreground weight-semibold">
+            <span className="text-(length:--type-title-size) leading-(--type-title-leading) text-balance text-foreground weight-semibold">
               Join {name}
             </span>
-            <span className="text-(length:--density-text-13) text-pretty text-muted-foreground">
+            <span className="text-(length:--type-body-size) leading-(--type-body-leading) text-pretty text-muted-foreground">
               Ada Lovelace invited you to 4 projects.
             </span>
           </span>
@@ -167,7 +167,7 @@ function LookPreview({
           >
             Accept invitation
           </Button>
-          <span className="self-center text-(length:--density-text-13) font-medium text-(--brand-link) dark:text-(--brand-link-dark)">
+          <span className="self-center text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-(--brand-link) dark:text-(--brand-link-dark)">
             Use a different account
           </span>
         </div>
@@ -182,7 +182,7 @@ function ContrastNote({ color }: { color: string }) {
   return (
     <p
       aria-live="polite"
-      className="flex gap-(--density-6) text-(length:--density-text-12) text-pretty text-muted-foreground @md/field-group:mt-auto [&_svg]:mt-0.5 [&_svg]:size-(--density-icon-14) [&_svg]:shrink-0"
+      className="flex gap-(--density-6) text-(length:--type-helper-size) leading-(--type-helper-leading) text-pretty text-muted-foreground @md/field-group:mt-auto [&_svg]:mt-0.5 [&_svg]:size-(--density-icon-14) [&_svg]:shrink-0"
     >
       <IconPlaceholder
         lucide="CircleCheckIcon"

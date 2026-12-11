@@ -1,4 +1,5 @@
 import { Example, ExampleWrapper } from "@/examples/native/example"
+import { View } from "react-native"
 
 import { Text } from "@/registry/native/ui/text"
 
@@ -6,22 +7,55 @@ function TypographyExample() {
   return (
     <ExampleWrapper>
       <Example title="Headings">
-        <Text role="heading" className="text-3xl font-semibold tracking-tight">
+        <Text
+          role="heading"
+          aria-level={1}
+          className="font-heading text-3xl leading-[1.267] font-semibold tracking-[-0.02em]"
+        >
           The Joke Tax Chronicles
         </Text>
-        <Text role="heading" className="text-2xl font-semibold">
+        <Text
+          role="heading"
+          aria-level={2}
+          className="font-heading text-2xl leading-[1.25] font-semibold"
+        >
           {"The king's plan"}
         </Text>
-        <Text role="heading" className="text-xl font-medium">
+        <Text
+          role="heading"
+          aria-level={3}
+          className="font-heading text-xl leading-[1.25] font-semibold"
+        >
           A new tax
+        </Text>
+        <Text
+          role="heading"
+          aria-level={4}
+          className="font-heading text-lg leading-[1.28] font-semibold"
+        >
+          Rates by category
+        </Text>
+        <Text
+          role="heading"
+          aria-level={5}
+          className="font-heading text-base leading-[1.31] font-semibold"
+        >
+          Puns and one-liners
+        </Text>
+        <Text
+          role="heading"
+          aria-level={6}
+          className="font-heading text-sm leading-[1.36] font-semibold"
+        >
+          Exceptions
         </Text>
       </Example>
       <Example title="Body and lead">
-        <Text className="text-lg text-muted-foreground">
+        <Text className="text-[17px] leading-[25px] text-muted-foreground">
           Once upon a time, in a far-off land, there was a very lazy king who
           spent all day lounging on his throne.
         </Text>
-        <Text>
+        <Text className="text-base leading-[1.65]">
           The king thought long and hard, and finally came up with a brilliant
           plan: he would tax the jokes in the kingdom.
         </Text>
@@ -30,14 +64,29 @@ function TypographyExample() {
         <Text className="rounded bg-muted px-2 py-1 font-mono">
           @fabricator-ui/icons-react-native
         </Text>
-        <Text className="text-xs text-muted-foreground">
+        <Text className="text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground">
           Every size follows the density of its region.
         </Text>
       </Example>
       <Example title="List">
-        <Text>• Accessible components</Text>
-        <Text>• Shared tokens and variants</Text>
-        <Text>• Native platform behavior</Text>
+        <View role="list" className="gap-1">
+          {[
+            "Accessible components",
+            "Shared tokens and variants",
+            "Native platform behavior",
+          ].map((item) => (
+            <View
+              key={item}
+              role="listitem"
+              className="flex-row items-start gap-2"
+            >
+              <Text aria-hidden className="text-base leading-[1.65]">
+                •
+              </Text>
+              <Text className="flex-1 text-base leading-[1.65]">{item}</Text>
+            </View>
+          ))}
+        </View>
       </Example>
     </ExampleWrapper>
   )

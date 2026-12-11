@@ -1,35 +1,35 @@
 /* MARK: Empty */
 
-  .cn-empty {
-    @apply border-border gap-(--density-16) rounded-(--radius-surface) border-dashed p-(--density-24);
-  }
+.cn-empty {
+  @apply gap-(--density-16) rounded-(--radius-surface) border-dashed border-border p-(--density-24);
+}
 
-  .cn-empty-header {
-    @apply gap-(--density-6);
-  }
+.cn-empty-header {
+  @apply gap-(--density-6);
+}
 
-  .cn-empty-media {
-    @apply mb-2;
-  }
+.cn-empty-media {
+  @apply mb-2;
+}
 
-  .cn-empty-media-default {
-    @apply bg-transparent;
-  }
+.cn-empty-media-default {
+  @apply bg-transparent;
+}
 
-  /* A raised tile: surface 4 with its shadow ring (one step above the card
+/* A raised tile: surface 4 with its shadow ring (one step above the card
      it usually sits on), no border. */
-  .cn-empty-media-icon {
-    @apply bg-surface-4 shadow-surface-4 text-foreground flex size-(--density-40) shrink-0 items-center justify-center rounded-(--radius-surface) [&_svg]:stroke-[1.75] [&_svg:not([class*='size-'])]:size-(--density-20);
-  }
+.cn-empty-media-icon {
+  @apply flex size-(--density-40) shrink-0 items-center justify-center rounded-(--radius-surface) bg-surface-4 text-foreground shadow-surface-4 [&_svg]:stroke-[1.75] [&_svg:not([class*='size-'])]:size-(--density-20);
+}
 
-  .cn-empty-title {
-    @apply text-(length:--density-text-14) font-semibold tracking-normal;
-  }
+.cn-empty-title {
+  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-normal;
+}
 
-  .cn-empty-description {
-    @apply text-[13px]/relaxed;
-  }
+.cn-empty-description {
+  @apply text-[13px]/relaxed;
+}
 
-  .cn-empty-content {
-    @apply gap-(--density-10) text-(length:--density-text-13);
-  }
+.cn-empty-content {
+  @apply gap-(--density-10) text-(length:--type-body-size) leading-(--type-body-leading);
+}

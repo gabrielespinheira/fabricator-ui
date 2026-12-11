@@ -132,7 +132,7 @@ export function OnboardingPreview({
       {/* The App Shell's frame color, which only exists inside a shell. */}
       <DensityProvider
         density={isCompact ? "compact" : "default"}
-        className="absolute start-(--density-32) top-(--density-32) bottom-0 flex w-[calc(100%-var(--density-32))] flex-col overflow-hidden rounded-tl-(--radius-surface) bg-(--app-shell-frame) text-(length:--density-text-13) text-foreground shadow-surface-3 [--app-shell-frame:color-mix(in_oklab,var(--surface-1),black_4%)] dark:[--app-shell-frame:color-mix(in_oklab,var(--surface-1),black_30%)]"
+        className="absolute start-(--density-32) top-(--density-32) bottom-0 flex w-[calc(100%-var(--density-32))] flex-col overflow-hidden rounded-tl-(--radius-surface) bg-(--app-shell-frame) text-(length:--type-body-size) leading-(--type-body-leading) text-foreground shadow-surface-3 [--app-shell-frame:color-mix(in_oklab,var(--surface-1),black_4%)] dark:[--app-shell-frame:color-mix(in_oklab,var(--surface-1),black_30%)]"
       >
         <span className="flex h-(--density-40) shrink-0 items-center gap-(--density-6) px-(--density-16) text-muted-foreground">
           <IconPlaceholder
@@ -167,7 +167,7 @@ export function OnboardingPreview({
             </span>
             {preview.teams.length > 0 && (
               <span className={cn("flex flex-col", ARRIVES)}>
-                <span className="px-(--density-8) pb-(--density-4) text-(length:--density-text-12) text-muted-foreground">
+                <span className="px-(--density-8) pb-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
                   Teams
                 </span>
                 {preview.teams.map((team, index) => (
@@ -185,7 +185,7 @@ export function OnboardingPreview({
             )}
             {preview.sources.length > 0 && (
               <span className={cn("flex flex-col", ARRIVES)}>
-                <span className="px-(--density-8) pb-(--density-4) text-(length:--density-text-12) text-muted-foreground">
+                <span className="px-(--density-8) pb-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
                   In sync
                 </span>
                 {preview.sources.map((source) => {

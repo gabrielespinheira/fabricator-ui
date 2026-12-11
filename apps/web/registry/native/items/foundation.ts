@@ -125,6 +125,7 @@ export const foundationItems: Registry["items"] = [
       { path: "lib/motion-tokens.ts", type: "registry:lib" },
       tokenFile("css-object"),
       tokenFile("density"),
+      tokenFile("type-scale"),
       tokenFile("density-variables"),
       tokenFile("radius"),
     ],

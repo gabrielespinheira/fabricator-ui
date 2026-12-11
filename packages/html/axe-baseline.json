@@ -1,10 +1,8 @@
 {
   "bubble-tooltip": ["button-name"],
-  "button-group-dropdown": ["button-name"],
   "button-group-nested": ["button-name"],
   "button-group-orientation": ["button-name"],
   "button-group-size": ["button-name"],
-  "button-group-split": ["button-name"],
   "button-rounded": ["button-name"],
   "calendar-basic": ["label-content-name-mismatch"],
   "calendar-caption": ["label-content-name-mismatch"],

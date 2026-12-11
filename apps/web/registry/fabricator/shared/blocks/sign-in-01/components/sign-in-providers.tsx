@@ -58,7 +58,7 @@ export function SignInProviders({
     <div className="flex flex-col gap-(--density-12)">
       <p
         id="sign-in-providers"
-        className="text-(length:--density-text-12) text-muted-foreground"
+        className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground"
       >
         Or continue with
       </p>
@@ -98,7 +98,7 @@ export function SignInProviders({
                 ? `Opening ${PROVIDER_NAMES[id]}…`
                 : PROVIDER_NAMES[id]}
               {lastUsed === id && pending !== id && (
-                <span className="text-(length:--density-text-12) font-normal text-muted-foreground">
+                <span className="text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground">
                   Last used
                 </span>
               )}

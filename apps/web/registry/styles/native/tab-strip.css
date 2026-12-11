@@ -1,162 +1,162 @@
 /* MARK: Tab Strip */
 
-  /* A row of document tabs on the surface it sits on: 48pt at a phone's density,
+/* A row of document tabs on the surface it sits on: 48pt at a phone's density,
      40pt at `sm`, a step down the scale. A press takes the row's whole height. */
-  .cn-tab-strip {
-    @apply h-(--density-40) gap-(--density-4) px-(--density-6) data-[compact=true]:gap-0;
-  }
+.cn-tab-strip {
+  @apply h-(--density-40) gap-(--density-4) px-(--density-6) data-[compact=true]:gap-0;
+}
 
-  /* The list is as wide as its tabs, so the new tab button follows the last one,
+/* The list is as wide as its tabs, so the new tab button follows the last one,
      and shrinks and then scrolls sideways, with no scrollbar. A scroll view clips
      at its bounds, so the list reaches 4pt past the row's start and end and its
      content pads back in: the pill's ring and shadow stay whole. */
-  .cn-tab-strip-list {
-    @apply -mx-(--density-4) h-full;
-  }
+.cn-tab-strip-list {
+  @apply -mx-(--density-4) h-full;
+}
 
-  /* The active tab's raised pill slides between tabs over this row. It keeps a
+/* The active tab's raised pill slides between tabs over this row. It keeps a
      little width with no tabs, so a long press can still reach the menu. */
-  .cn-tab-strip-list-content {
-    @apply h-full min-w-(--density-48) gap-(--density-4) px-(--density-4) py-(--density-4);
-  }
+.cn-tab-strip-list-content {
+  @apply h-full min-w-(--density-48) gap-(--density-4) px-(--density-4) py-(--density-4);
+}
 
-  /* In dark surface 4 is barely lighter than the card under the strip, so the
+/* In dark surface 4 is barely lighter than the card under the strip, so the
      pill is a step over it, foreground/14, as in Tabs. */
-  .cn-tab-strip-selection {
-    @apply bg-surface-4 dark:bg-foreground/14 shadow-surface-4 rounded-(--radius-control) corner-curve;
-  }
+.cn-tab-strip-selection {
+  @apply corner-curve rounded-(--radius-control) bg-surface-4 shadow-surface-4 dark:bg-foreground/14;
+}
 
-  .cn-tab-strip-highlight {
-    @apply bg-hover rounded-(--radius-control) corner-curve;
-  }
+.cn-tab-strip-highlight {
+  @apply corner-curve rounded-(--radius-control) bg-hover;
+}
 
-  /* Tabs: 176pt on a phone (the website shrinks to 144 before it scrolls; a
+/* Tabs: 176pt on a phone (the website shrinks to 144 before it scrolls; a
      phone's strip is always there), 192pt from the sm breakpoint. Pinned tabs are
      their icon. */
-  .cn-tab-strip-tab {
-    @apply h-full w-44 rounded-(--radius-control) data-[pinned=true]:w-auto sm:w-48 corner-curve;
-  }
+.cn-tab-strip-tab {
+  @apply corner-curve h-full w-44 rounded-(--radius-control) data-[pinned=true]:w-auto sm:w-48;
+}
 
-  /* 13pt, muted at rest; the active tab is foreground and semibold. */
-  .cn-tab-strip-tab-text {
-    @apply text-muted-foreground text-(length:--density-text-13);
-  }
+/* 13pt, muted at rest; the active tab is foreground and semibold. */
+.cn-tab-strip-tab-text {
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+}
 
-  .cn-tab-strip-tab-text-lit {
-    @apply text-foreground;
-  }
+.cn-tab-strip-tab-text-lit {
+  @apply text-foreground;
+}
 
-  .cn-tab-strip-tab-text-active {
-    @apply text-foreground;
-  }
+.cn-tab-strip-tab-text-active {
+  @apply text-foreground;
+}
 
-  .cn-tab-strip-trigger {
-    @apply h-full gap-(--density-6) rounded-(--radius-control) ps-(--density-10) pe-(--density-4) data-[pinned=true]:justify-center data-[pinned=true]:px-(--density-10) corner-curve;
-  }
+.cn-tab-strip-trigger {
+  @apply corner-curve h-full gap-(--density-6) rounded-(--radius-control) ps-(--density-10) pe-(--density-4) data-[pinned=true]:justify-center data-[pinned=true]:px-(--density-10);
+}
 
-  /* A preview tab is italic. */
-  .cn-tab-strip-title {
-    @apply font-normal data-[preview=true]:italic;
-  }
+/* A preview tab is italic. */
+.cn-tab-strip-title {
+  @apply font-normal data-[preview=true]:italic;
+}
 
-  /* The close button's slot is always there, so titles never reflow. A touch
+/* The close button's slot is always there, so titles never reflow. A touch
      screen has no hover to hide the button behind, so it always shows, except that
      a dirty tab shows its dot there instead. */
-  .cn-tab-strip-close-slot {
-    @apply me-(--density-4) size-(--density-24);
-  }
+.cn-tab-strip-close-slot {
+  @apply me-(--density-4) size-(--density-24);
+}
 
-  .cn-tab-strip-close {
-    @apply active:bg-hover size-(--density-24) rounded-(--radius-inner) corner-curve;
-  }
+.cn-tab-strip-close {
+  @apply corner-curve size-(--density-24) rounded-(--radius-inner) active:bg-hover;
+}
 
-  .cn-tab-strip-dirty {
-    @apply bg-foreground/60 size-2 rounded-full;
-  }
+.cn-tab-strip-dirty {
+  @apply size-2 rounded-full bg-foreground/60;
+}
 
-  .cn-tab-strip-waiting {
-    @apply bg-primary size-1.5 shrink-0 rounded-full;
-  }
+.cn-tab-strip-waiting {
+  @apply size-1.5 shrink-0 rounded-full bg-primary;
+}
 
-  .cn-tab-strip-error {
-    @apply flex-row;
-  }
+.cn-tab-strip-error {
+  @apply flex-row;
+}
 
-  .cn-tab-strip-error-text {
-    @apply text-destructive;
-  }
+.cn-tab-strip-error-text {
+  @apply text-destructive;
+}
 
-  .cn-tab-strip-rename {
-    @apply font-sans bg-card border-ring text-foreground h-(--density-24) rounded-(--radius-inner) border px-(--density-6) text-(length:--density-text-13) corner-curve;
-  }
+.cn-tab-strip-rename {
+  @apply corner-curve h-(--density-24) rounded-(--radius-inner) border border-ring bg-card px-(--density-6) font-sans text-(length:--type-input-size) leading-(--type-input-leading) text-foreground;
+}
 
-  .cn-tab-strip-new {
-    @apply shrink-0;
-  }
+.cn-tab-strip-new {
+  @apply shrink-0;
+}
 
-  /* The menu of every tab ends the row. */
-  .cn-tab-strip-overflow {
-    @apply ms-auto shrink-0;
-  }
+/* The menu of every tab ends the row. */
+.cn-tab-strip-overflow {
+  @apply ms-auto shrink-0;
+}
 
-  .cn-tab-strip-overflow-menu {
-    @apply min-w-56;
-  }
+.cn-tab-strip-overflow-menu {
+  @apply min-w-56;
+}
 
-  .cn-tab-strip-menu {
-    @apply min-w-48;
-  }
+.cn-tab-strip-menu {
+  @apply min-w-48;
+}
 
-  /* MARK: Compact strip (phones) */
+/* MARK: Compact strip (phones) */
 
-  /* The active tab on the selection's raised pill, filling the row, with the
+/* The active tab on the selection's raised pill, filling the row, with the
      count of open tabs at its end: a press shows them all. The chip's own box
      is the end's inset, so the end takes less padding to look even. */
-  .cn-tab-strip-compact-tab {
-    @apply bg-surface-4 shadow-surface-4 my-(--density-4) gap-(--density-6) rounded-(--radius-control) ps-(--density-10) pe-(--density-8) corner-curve;
-  }
+.cn-tab-strip-compact-tab {
+  @apply corner-curve my-(--density-4) gap-(--density-6) rounded-(--radius-control) bg-surface-4 ps-(--density-10) pe-(--density-8) shadow-surface-4;
+}
 
-  .cn-tab-strip-compact-text {
-    @apply text-foreground text-(length:--density-text-13);
-  }
+.cn-tab-strip-compact-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+}
 
-  /* The count, a soft chip as wide as its digits. */
-  .cn-tab-strip-count {
-    @apply bg-muted h-(--density-20) min-w-(--density-20) rounded-(--radius-inner) px-(--density-6) corner-curve;
-  }
+/* The count, a soft chip as wide as its digits. */
+.cn-tab-strip-count {
+  @apply corner-curve min-h-(--density-20) min-w-(--density-20) rounded-(--radius-inner) bg-muted px-(--density-6);
+}
 
-  .cn-tab-strip-count-text {
-    @apply text-muted-foreground text-(length:--density-text-12) leading-none font-semibold tabular-nums;
-  }
+.cn-tab-strip-count-text {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-semibold text-muted-foreground tabular-nums;
+}
 
-  /* The switcher: two columns of cards in a sheet, the sheet's inset around them.
+/* The switcher: two columns of cards in a sheet, the sheet's inset around them.
      The cards' width comes from these tokens (TabSwitcher). */
-  .cn-tab-strip-switcher-scroll {
-    @apply shrink;
-  }
+.cn-tab-strip-switcher-scroll {
+  @apply shrink;
+}
 
-  .cn-tab-strip-switcher-grid {
-    @apply gap-(--density-12) p-(--density-16);
-  }
+.cn-tab-strip-switcher-grid {
+  @apply gap-(--density-12) p-(--density-16);
+}
 
-  /* A card one step above the sheet. The active tab's is ringed in primary. */
-  .cn-tab-strip-card {
-    @apply bg-surface-4 shadow-surface-2 data-[active=true]:border-primary min-h-24 gap-(--density-12) rounded-(--radius-surface) border-2 border-transparent p-(--density-12) corner-curve;
-  }
+/* A card one step above the sheet. The active tab's is ringed in primary. */
+.cn-tab-strip-card {
+  @apply corner-curve min-h-24 gap-(--density-12) rounded-(--radius-surface) border-2 border-transparent bg-surface-4 p-(--density-12) shadow-surface-2 data-[active=true]:border-primary;
+}
 
-  .cn-tab-strip-card-text {
-    @apply text-muted-foreground text-(length:--density-text-13);
-  }
+.cn-tab-strip-card-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  .cn-tab-strip-card-text-active {
-    @apply text-foreground text-(length:--density-text-13);
-  }
+.cn-tab-strip-card-text-active {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+}
 
-  /* Clear of the close button, two lines at most. */
-  .cn-tab-strip-card-title {
-    @apply text-foreground pe-(--density-16);
-  }
+/* Clear of the close button, two lines at most. */
+.cn-tab-strip-card-title {
+  @apply pe-(--density-16) text-foreground;
+}
 
-  .cn-tab-strip-card-close {
-    @apply active:bg-hover top-(--density-8) right-(--density-8) size-(--density-24) rounded-full;
-  }
+.cn-tab-strip-card-close {
+  @apply top-(--density-8) right-(--density-8) size-(--density-24) rounded-full active:bg-hover;
+}

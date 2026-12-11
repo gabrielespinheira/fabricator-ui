@@ -225,7 +225,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col bg-surface-0 text-(length:--density-text-13) md:h-svh">
+    <div className="flex min-h-svh flex-col bg-surface-0 text-(length:--type-body-size) leading-(--type-body-leading) md:h-svh">
       <OnboardingTopBar
         step={step}
         position={getStepPosition(step, answers)}

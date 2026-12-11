@@ -1,119 +1,119 @@
 /* MARK: Tool Call */
 
-  /* A line in the reply, not a card: body text size, no surface. */
-  .cn-tool-call {
-    @apply text-(length:--density-text-13);
-  }
+/* A line in the reply, not a card: body text size, no surface. */
+.cn-tool-call {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+}
 
-  .cn-tool-call-header {
-    @apply gap-(--density-4);
-  }
+.cn-tool-call-header {
+  @apply gap-(--density-4);
+}
 
-  /* The header row: muted, lighting up to foreground on hover like a
+/* The header row: muted, lighting up to foreground on hover like a
      Marker. It reaches out by its padding so the icon lines up with the
      reply's text while the focus ring has room. */
-  .cn-tool-call-trigger {
-    @apply -mx-(--density-4) min-h-(--density-28) gap-(--density-8) px-(--density-4) text-muted-foreground transition-colors duration-feedback ease-feedback [button]:hover:text-foreground;
-  }
+.cn-tool-call-trigger {
+  @apply -mx-(--density-4) min-h-(--density-28) gap-(--density-8) px-(--density-4) text-muted-foreground transition-colors duration-feedback ease-feedback [button]:hover:text-foreground;
+}
 
-  .cn-tool-call-icon {
-    @apply [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
-  }
+.cn-tool-call-icon {
+  @apply [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+}
 
-  /* The work in words. It shimmers while running and is struck through
+/* The work in words. It shimmers while running and is struck through
      once cancelled, so the state reads without the icon. */
-  .cn-tool-call-title {
-    @apply font-medium text-foreground data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:line-through data-[status=cancelled]:decoration-foreground/30;
-  }
+.cn-tool-call-title {
+  @apply font-medium text-foreground data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:line-through data-[status=cancelled]:decoration-foreground/30;
+}
 
-  /* In a narrow container the tool name and meta give way to the title. */
-  .cn-tool-call-tool {
-    @apply font-mono text-(length:--density-text-12) @max-md/tool-call:hidden;
-  }
+/* In a narrow container the tool name and meta give way to the title. */
+.cn-tool-call-tool {
+  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) @max-md/tool-call:hidden;
+}
 
-  .cn-tool-call-meta {
-    @apply gap-(--density-6) text-(length:--density-text-12) @max-md/tool-call:hidden;
-  }
+.cn-tool-call-meta {
+  @apply gap-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) @max-md/tool-call:hidden;
+}
 
-  .cn-tool-call-method-row {
-    @apply gap-(--density-6);
-  }
+.cn-tool-call-method-row {
+  @apply gap-(--density-6);
+}
 
-  /* The HTTP method as a small mono chip on the mark corner. */
-  .cn-tool-call-method {
-    @apply rounded-(--radius-mark) bg-muted px-(--density-4) font-mono text-(length:--density-text-11) font-medium text-foreground;
-  }
+/* The HTTP method as a small mono chip on the mark corner. */
+.cn-tool-call-method {
+  @apply rounded-(--radius-mark) bg-muted px-(--density-4) font-mono text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-foreground;
+}
 
-  .cn-tool-call-path {
-    @apply font-mono;
-  }
+.cn-tool-call-path {
+  @apply font-mono;
+}
 
-  /* Status, result and duration at the end, in caption size; a failure
+/* Status, result and duration at the end, in caption size; a failure
      colours its text, never the row. */
-  .cn-tool-call-status {
-    @apply gap-(--density-4) ps-(--density-8) text-(length:--density-text-12) data-[status=error]:text-destructive-text;
-  }
+.cn-tool-call-status {
+  @apply gap-(--density-4) ps-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) data-[status=error]:text-destructive-text;
+}
 
-  .cn-tool-call-duration {
-    @apply whitespace-nowrap;
-  }
+.cn-tool-call-duration {
+  @apply whitespace-nowrap;
+}
 
-  .cn-tool-call-action {
-    @apply text-muted-foreground hover:text-foreground;
-  }
+.cn-tool-call-action {
+  @apply text-muted-foreground hover:text-foreground;
+}
 
-  /* The body lines up under the title: the trigger's padding, the icon and
+/* The body lines up under the title: the trigger's padding, the icon and
      the gap after it. */
-  .cn-tool-call-body {
-    @apply gap-(--density-8) ps-[calc(var(--density-icon-16)+var(--density-8))] pt-(--density-4) pb-(--density-8);
-  }
+.cn-tool-call-body {
+  @apply gap-(--density-8) ps-[calc(var(--density-icon-16)+var(--density-8))] pt-(--density-4) pb-(--density-8);
+}
 
-  .cn-tool-call-output {
-    @apply gap-(--density-4);
-  }
+.cn-tool-call-output {
+  @apply gap-(--density-4);
+}
 
-  /* Output sits in a quiet well rather than a raised panel, in caption mono,
+/* Output sits in a quiet well rather than a raised panel, in caption mono,
      so a running command reads as part of the reply. */
-  .cn-tool-call-output-code {
-    @apply bg-muted ring-0;
-  }
+.cn-tool-call-output-code {
+  @apply bg-muted ring-0;
+}
 
-  /* Capped at 168px; it scrolls and fades at its edges beyond that. */
-  .cn-tool-call-output-content {
-    @apply max-h-42 py-(--density-10) text-(length:--density-text-12) leading-normal;
-  }
+/* Capped at 168px; it scrolls and fades at its edges beyond that. */
+.cn-tool-call-output-content {
+  @apply max-h-42 py-(--density-10) text-(length:--type-caption-size) leading-(--type-caption-leading);
+}
 
-  /* Copy waits in the corner, shown on hover with a fine pointer and always
+/* Copy waits in the corner, shown on hover with a fine pointer and always
      on touch and focus. */
-  .cn-tool-call-copy {
-    @apply end-(--density-4) top-(--density-4) bg-muted transition-opacity duration-feedback ease-feedback pointer-fine:opacity-0 pointer-fine:in-[[data-slot=tool-call-output]:hover]:opacity-100 focus-visible:opacity-100 data-copied:opacity-100;
-  }
+.cn-tool-call-copy {
+  @apply end-(--density-4) top-(--density-4) bg-muted transition-opacity duration-feedback ease-feedback focus-visible:opacity-100 data-copied:opacity-100 pointer-fine:opacity-0 pointer-fine:in-[[data-slot=tool-call-output]:hover]:opacity-100;
+}
 
-  .cn-tool-call-show-all {
-    @apply text-muted-foreground;
-  }
+.cn-tool-call-show-all {
+  @apply text-muted-foreground;
+}
 
-  .cn-tool-call-actions {
-    @apply gap-(--density-8);
-  }
+.cn-tool-call-actions {
+  @apply gap-(--density-8);
+}
 
-  .cn-tool-call-section {
-    @apply gap-(--density-6);
-  }
+.cn-tool-call-section {
+  @apply gap-(--density-6);
+}
 
-  .cn-tool-call-section-label {
-    @apply text-(length:--density-text-12) font-medium text-muted-foreground;
-  }
+.cn-tool-call-section-label {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+}
 
-  .cn-tool-call-switch {
-    @apply gap-(--density-4);
-  }
+.cn-tool-call-switch {
+  @apply gap-(--density-4);
+}
 
-  .cn-tool-call-summary {
-    @apply text-(length:--density-text-12);
-  }
+.cn-tool-call-summary {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+}
 
-  /* Calls inside a group sit under its title, close together. */
-  .cn-tool-call-group-body {
-    @apply ps-[calc(var(--density-icon-16)+var(--density-8))] pb-(--density-4);
-  }
+/* Calls inside a group sit under its title, close together. */
+.cn-tool-call-group-body {
+  @apply ps-[calc(var(--density-icon-16)+var(--density-8))] pb-(--density-4);
+}

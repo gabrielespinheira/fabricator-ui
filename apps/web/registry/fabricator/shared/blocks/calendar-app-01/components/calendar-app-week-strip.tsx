@@ -83,7 +83,7 @@ export function CalendarAppWeekStrip({
             tabIndex={isSelected ? 0 : -1}
             aria-current={isSelected ? "date" : undefined}
             onClick={() => onDateChange(day)}
-            className="group/day flex cursor-pointer flex-col items-center gap-(--density-4) py-(--density-4) text-(length:--density-text-11) text-muted-foreground outline-none"
+            className="group/day flex cursor-pointer flex-col items-center gap-(--density-4) py-(--density-4) text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground outline-none"
           >
             <span className="sr-only">
               {formats.full.format(day)}
@@ -93,7 +93,7 @@ export function CalendarAppWeekStrip({
             <span
               aria-hidden
               className={cn(
-                "flex size-(--density-36) items-center justify-center rounded-full text-(length:--density-text-16) text-foreground tabular-nums transition-colors duration-feedback ease-feedback group-hover/day:bg-hover group-focus-visible/day:ring-1 group-focus-visible/day:ring-ring",
+                "flex size-(--density-36) items-center justify-center rounded-full text-(length:--type-title-size) leading-(--type-title-leading) text-foreground tabular-nums transition-colors duration-feedback ease-feedback group-hover/day:bg-hover group-focus-visible/day:ring-1 group-focus-visible/day:ring-ring",
                 isToday && "text-primary-text weight-semibold",
                 isSelected &&
                   "bg-primary text-primary-foreground weight-semibold group-hover/day:bg-primary"

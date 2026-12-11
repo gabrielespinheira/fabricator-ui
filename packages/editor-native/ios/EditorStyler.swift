@@ -66,7 +66,7 @@ struct EditorStyler {
     case .heading:
       let headingSize = theme.headingSize(level: paragraph.level)
       return makeMetrics(
-        font: theme.semiboldFont(size: headingSize),
+        font: theme.headingFont(size: headingSize),
         lineHeight: headingSize * EditorTheme.headingLineHeight, nestedIndent: nested)
     case .code, .raw:
       let codeSize = paragraph.kind == .code ? theme.codeStyle.fontSize : size * 0.8125
@@ -213,7 +213,10 @@ struct EditorStyler {
         size: metrics.font.pointSize * EditorTheme.codeScale,
         isBold: marks.isBold || paragraph.kind == .heading, isItalic: marks.isItalic)
     }
-    if paragraph.kind == .heading || marks.isBold {
+    if paragraph.kind == .heading {
+      return theme.headingFont(size: metrics.font.pointSize, isItalic: marks.isItalic)
+    }
+    if marks.isBold {
       return theme.semiboldFont(size: metrics.font.pointSize, isItalic: marks.isItalic)
     }
     return theme.regularFont(size: metrics.font.pointSize, isItalic: marks.isItalic)

@@ -87,11 +87,11 @@ export function MembersDetail({
       <div className="flex items-center gap-(--density-12)">
         <MembersAvatar row={row} size="lg" />
         <div className="flex min-w-0 flex-col items-start gap-(--density-2)">
-          <h2 className="max-w-full text-(length:--density-text-14) font-medium text-pretty wrap-anywhere text-foreground">
+          <h2 className="max-w-full text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-pretty wrap-anywhere text-foreground">
             {getRowName(row)}
           </h2>
           {row.name && (
-            <span className="max-w-full truncate text-(length:--density-text-12) text-muted-foreground">
+            <span className="max-w-full truncate text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
               {row.email}
             </span>
           )}
@@ -127,7 +127,7 @@ function RoleValue({
       trigger={{
         variant: "ghost",
         className:
-          "-me-3 -my-(--density-6) text-(length:--density-text-13) font-normal text-foreground",
+          "-me-3 -my-(--density-6) text-(length:--type-body-size) leading-(--type-body-leading) font-normal text-foreground",
         content: (
           <>
             {getRoleLabel(row.role)}
@@ -148,7 +148,7 @@ function RoleValue({
 
 function Facts({ children }: { children: React.ReactNode }) {
   return (
-    <dl className="grid grid-cols-[auto_1fr] items-center gap-x-(--density-16) gap-y-(--density-12) text-(length:--density-text-13) [&>dd]:text-end [&>dd]:text-foreground [&>dt]:text-muted-foreground">
+    <dl className="grid grid-cols-[auto_1fr] items-center gap-x-(--density-16) gap-y-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) [&>dd]:text-end [&>dd]:text-foreground [&>dt]:text-muted-foreground">
       {children}
     </dl>
   )
@@ -166,7 +166,7 @@ function Section({
   return (
     <section className="flex flex-col gap-(--density-8)">
       <div className="flex min-h-(--density-28) items-center justify-between gap-(--density-8)">
-        <h3 className="text-(length:--density-text-13) font-medium text-foreground">
+        <h3 className="text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground">
           {title}
         </h3>
         {action}
@@ -178,7 +178,7 @@ function Section({
 
 function Nothing({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-(length:--density-text-13) text-pretty text-muted-foreground">
+    <p className="text-(length:--type-body-size) leading-(--type-body-leading) text-pretty text-muted-foreground">
       {children}
     </p>
   )
@@ -269,7 +269,7 @@ function PersonDetail({
       </Section>
       <Section title="Activity">
         {person.activity.length > 0 ? (
-          <ul className="flex flex-col gap-(--density-10) text-(length:--density-text-13)">
+          <ul className="flex flex-col gap-(--density-10) text-(length:--type-body-size) leading-(--type-body-leading)">
             {person.activity.map((entry) => (
               <li
                 key={entry.id}
@@ -278,7 +278,7 @@ function PersonDetail({
                 <span className="text-pretty text-foreground">
                   {entry.text}
                 </span>
-                <span className="shrink-0 text-(length:--density-text-12) text-muted-foreground tabular-nums">
+                <span className="shrink-0 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums">
                   {formatAgo(entry.at, now)}
                 </span>
               </li>

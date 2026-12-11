@@ -53,7 +53,6 @@ import {
   parseEditText,
   readFilter,
   shouldLoadMore,
-  toPixels,
   toTimestamp,
   type DataTableAggregate,
   type DataTableAlign,
@@ -2959,15 +2958,19 @@ function DataTableContent<TData extends RowData>({
   }
 
   const [rowHeight, setRowHeight] = React.useState(48)
+  const rowMeasureRef = React.useRef<HTMLSpanElement>(null)
   React.useLayoutEffect(() => {
-    const viewport = viewportRef.current
-    if (!viewport) return
-    const height = toPixels(
-      getComputedStyle(viewport).getPropertyValue("--data-table-row-height"),
-      Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
-    )
-    if (height) setRowHeight(height)
-  }, [view.size])
+    const probe = rowMeasureRef.current
+    if (!probe) return
+    const measure = () => {
+      const height = probe.getBoundingClientRect().height
+      if (height > 0) setRowHeight(height)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(probe)
+    return () => observer.disconnect()
+  }, [])
 
   // Stable callbacks: a new one makes the virtualizer measure every row
   // again, which is O(rows) on each render.
@@ -3344,6 +3347,11 @@ function DataTableContent<TData extends RowData>({
           data-empty={showEmpty || error ? "" : undefined}
           className="cn-data-table-viewport relative min-h-0 flex-1 overflow-auto overscroll-none"
         >
+          <span
+            ref={rowMeasureRef}
+            aria-hidden
+            className="pointer-events-none invisible absolute h-(--data-table-row-height) w-px"
+          />
           <table
             data-slot="data-table-table"
             aria-rowcount={rowCount + 1}

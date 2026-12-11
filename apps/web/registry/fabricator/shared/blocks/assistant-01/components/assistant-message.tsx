@@ -89,7 +89,7 @@ function AssistantReplyMessage({
         {reply.status === "thinking" && (
           <span
             role="status"
-            className="h-(--density-28) shimmer text-(length:--density-text-13) leading-(--density-28)"
+            className="h-(--density-28) shimmer text-(length:--type-body-size) leading-(--density-28)"
           >
             Thinking…
           </span>

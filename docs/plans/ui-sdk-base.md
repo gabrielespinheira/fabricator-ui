@@ -29,6 +29,8 @@ Reviewed `release/v0.12.0` at `2f7afdee`, Relay card 1695 including Claude Code'
 
 ## Implementation plan for real applications
 
+The companion [composable primitives plan](composable-primitives.md) builds on the settings pilot. It specifies how a feature can add ordering, motion and loading to existing parts on React and React Native, and how a coding agent can discover and test those compositions.
+
 ### 1. Make a clean install the first release gate
 
 1. In the existing registry tests, start from each generated block's JSON, resolve its namespaced dependency closure and check that every rewritten internal import resolves to an installed file. Capture the failure on `assistant-01`, then move shared Toast requirements into the shared declarations and rebuild. Run the same check across all published items on both bases with their actual distribution rules.

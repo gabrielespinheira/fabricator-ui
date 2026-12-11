@@ -7486,6 +7486,26 @@ export const Components: Record<string, any> = {
       ) || "typography-h4"
     return { default: mod.default || mod[exportName] }
   }),
+  "typography-h5": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/typography-h5"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "typography-h5"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "typography-h6": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/typography-h6"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "typography-h6"
+    return { default: mod.default || mod[exportName] }
+  }),
   "typography-inline-code": React.lazy(async () => {
     const mod = await import(
       "@/examples/__styles__/base-fabricator/typography-inline-code"

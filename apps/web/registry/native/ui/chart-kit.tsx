@@ -4,6 +4,7 @@ import { cn } from "cn"
 import {
   Pressable,
   StyleSheet,
+  useWindowDimensions,
   View,
   type LayoutChangeEvent,
   type ViewProps,
@@ -62,6 +63,7 @@ const chartAxisStyle = cva("cn-chart-axis")
  */
 function useChartSize() {
   const [size, setSize] = React.useState<ChartSize | null>(null)
+  const { fontScale } = useWindowDimensions()
   const plot = useResolveClassNames(chartPlotStyle())
   const fontSize = typeof plot.fontSize === "number" ? plot.fontSize : 11
   const onLayout = React.useCallback((event: LayoutChangeEvent) => {
@@ -72,7 +74,7 @@ function useChartSize() {
         : { width, height }
     )
   }, [])
-  return { onLayout, size, fontSize }
+  return { onLayout, size, fontSize: fontSize * fontScale, fontScale }
 }
 
 // --- Motion --------------------------------------------------------------------
@@ -477,9 +479,12 @@ function ChartAxis({
   offset: number
   className?: string
 }) {
+  const { fontScale } = useWindowDimensions()
+  const { fontFamily } = useResolveClassNames("font-sans")
   const style = useResolveClassNames(cn(chartAxisStyle(), className))
   const fill = readColor(style, "color")
-  const fontSize = typeof style.fontSize === "number" ? style.fontSize : 11
+  const fontSize =
+    (typeof style.fontSize === "number" ? style.fontSize : 11) * fontScale
   return (
     <ChartFrame data-slot="chart-axis">
       {ticks.map((tick, index) =>
@@ -490,7 +495,7 @@ function ChartAxis({
             y={tick.position + fontSize * 0.35}
             fill={fill}
             fontSize={fontSize}
-            fontFamily="Inter"
+            fontFamily={fontFamily}
             textAnchor="end"
           >
             {tick.label}
@@ -502,7 +507,7 @@ function ChartAxis({
             y={offset + fontSize * 0.9}
             fill={fill}
             fontSize={fontSize}
-            fontFamily="Inter"
+            fontFamily={fontFamily}
             textAnchor="middle"
           >
             {tick.label}

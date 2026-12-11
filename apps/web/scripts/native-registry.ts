@@ -14,6 +14,7 @@ const TOKEN_MODULES: Record<string, string> = {
   "syntax-colors": "syntax-colors",
   "chart-colors": "chart-colors",
   density: "density-scale",
+  "type-scale": "type-scale",
   "density-variables": "density-variables",
   motion: "motion-speeds",
   loader: "loaders",

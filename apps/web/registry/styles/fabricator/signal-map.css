@@ -1,55 +1,55 @@
 /* MARK: Signal Map */
 
-  /* The map fills its container's width; its height follows the
+/* The map fills its container's width; its height follows the
      projection. */
-  .cn-signal-map {
-    @apply w-full;
-  }
+.cn-signal-map {
+  @apply w-full;
+}
 
-  /* A pointer over the map points at places; one over a point can press
+/* A pointer over the map points at places; one over a point can press
      it. */
-  .cn-signal-map-plot {
-    @apply data-interactive:[&_[data-slot=chart-inspector]]:cursor-pointer;
-  }
+.cn-signal-map-plot {
+  @apply data-interactive:[&_[data-slot=chart-inspector]]:cursor-pointer;
+}
 
-  /* Land: dots one step off the surface, quiet enough that the signals
+/* Land: dots one step off the surface, quiet enough that the signals
      are the loudest thing on the map. */
-  .cn-signal-map-land {
-    @apply fill-foreground/22;
-  }
+.cn-signal-map-land {
+  @apply fill-foreground/22;
+}
 
-  /* The sea, when drawn: fainter than land, just enough to show the
+/* The sea, when drawn: fainter than land, just enough to show the
      projection's outline. */
-  .cn-signal-map-ocean {
-    @apply fill-foreground/5;
-  }
+.cn-signal-map-ocean {
+  @apply fill-foreground/5;
+}
 
-  /* A route's trace: a hairline in the signal's colour, its opacity set
+/* A route's trace: a hairline in the signal's colour, its opacity set
      per frame as it lights and fades. */
-  .cn-signal-map-trace {
-    @apply fill-none [stroke-width:1];
-  }
+.cn-signal-map-trace {
+  @apply fill-none [stroke-width:1];
+}
 
-  /* The trail: thicker than the trace, round at both ends, fading from the
+/* The trail: thicker than the trace, round at both ends, fading from the
      head back along the route. */
-  .cn-signal-map-trail {
-    @apply fill-none [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:2];
-  }
+.cn-signal-map-trail {
+  @apply fill-none [stroke-width:2] [stroke-linecap:round] [stroke-linejoin:round];
+}
 
-  /* A soft halo round the head, so the signal reads at a glance on dense
+/* A soft halo round the head, so the signal reads at a glance on dense
      land. */
-  .cn-signal-map-glow {
-    @apply opacity-20;
-  }
+.cn-signal-map-glow {
+  @apply opacity-20;
+}
 
-  /* Markers: the signal's colour ringed by the surface, so they stay
+/* Markers: the signal's colour ringed by the surface, so they stay
      legible on land dots. The inspected one grows a little. */
-  .cn-signal-map-marker {
-    @apply stroke-card [stroke-width:2] origin-center [transform-box:fill-box] transition-transform duration-feedback ease-feedback data-active:scale-125 motion-reduce:transition-none;
-  }
+.cn-signal-map-marker {
+  @apply origin-center stroke-card [stroke-width:2] transition-transform duration-feedback ease-feedback [transform-box:fill-box] motion-reduce:transition-none data-active:scale-125;
+}
 
-  /* Names beside the points when `labels="always"`: captions in the text
+/* Names beside the points when `labels="always"`: captions in the text
      colour, ringed by the surface so they read over land. */
-  .cn-signal-map-label {
-    @apply text-foreground text-(length:--density-text-11) font-medium [text-shadow:0_0_2px_var(--card),0_0_4px_var(--card)] select-none;
-  }
+.cn-signal-map-label {
+  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-foreground select-none [text-shadow:0_0_2px_var(--card),0_0_4px_var(--card)];
+}

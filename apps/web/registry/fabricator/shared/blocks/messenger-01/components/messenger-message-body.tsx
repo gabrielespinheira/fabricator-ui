@@ -106,7 +106,7 @@ function Quote({
 }) {
   if (!original) {
     return (
-      <p className="-mx-(--density-6) mb-(--density-6) rounded-(--radius-control) bg-hover px-(--density-8) py-(--density-6) text-(length:--density-text-12) text-foreground/70">
+      <p className="-mx-(--density-6) mb-(--density-6) rounded-(--radius-control) bg-hover px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground/70">
         This message was deleted
       </p>
     )
@@ -116,7 +116,7 @@ function Quote({
     <button
       type="button"
       onClick={() => onShow(original.id)}
-      className="-mx-(--density-6) mb-(--density-6) flex w-[calc(100%+var(--density-12))] cursor-pointer flex-col rounded-(--radius-control) bg-hover px-(--density-8) py-(--density-6) text-start text-(length:--density-text-12) outline-none hover:bg-active focus-visible:ring-1 focus-visible:ring-ring"
+      className="-mx-(--density-6) mb-(--density-6) flex w-[calc(100%+var(--density-12))] cursor-pointer flex-col rounded-(--radius-control) bg-hover px-(--density-8) py-(--density-6) text-start text-(length:--type-caption-size) leading-(--type-caption-leading) outline-none hover:bg-active focus-visible:ring-1 focus-visible:ring-ring"
     >
       <span className="sr-only">Show the message this answers:</span>
       <span className="font-medium">

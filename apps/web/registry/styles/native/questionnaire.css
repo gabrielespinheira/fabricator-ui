@@ -1,144 +1,144 @@
 /* MARK: Questionnaire */
 
-  /* registry/native/ui/questionnaire.tsx follows the website's Fabricator
+/* registry/native/ui/questionnaire.tsx follows the website's Fabricator
      questionnaire, drawn after Relay's agent questions: rows with a chip at the
      end, and a single pick that can move on. The free-text answer takes the
      Input's look. */
 
-  .cn-questionnaire {
-    @apply gap-(--density-12);
-  }
+.cn-questionnaire {
+  @apply gap-(--density-12);
+}
 
-  /* The progress at the start, actions such as Stop at the end, pulled in so a
+/* The progress at the start, actions such as Stop at the end, pulled in so a
      ghost button's padding doesn't grow the row. */
-  .cn-questionnaire-header {
-    @apply -my-(--density-4) gap-(--density-8);
-  }
+.cn-questionnaire-header {
+  @apply -my-(--density-4) gap-(--density-8);
+}
 
-  /* "Question 1 of 3": a quiet 12pt caption. */
-  .cn-questionnaire-progress {
-    @apply text-(length:--density-text-12) font-normal;
-  }
+/* "Question 1 of 3": a quiet 12pt caption. */
+.cn-questionnaire-progress {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal;
+}
 
-  /* Only the active item shows. The rest stay mounted, so they keep their
+/* Only the active item shows. The rest stay mounted, so they keep their
      answers. */
-  .cn-questionnaire-item {
-    @apply gap-(--density-8) data-[active=false]:hidden;
-  }
+.cn-questionnaire-item {
+  @apply gap-(--density-8) data-[active=false]:hidden;
+}
 
-  .cn-questionnaire-title {
-    @apply text-foreground text-(length:--density-text-16) leading-snug font-semibold;
-  }
+.cn-questionnaire-title {
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold text-foreground;
+}
 
-  /* Tucked under the title, as on the website. */
-  .cn-questionnaire-description {
-    @apply -mt-(--density-4) text-(length:--density-text-13);
-  }
+/* Tucked under the title, as on the website. */
+.cn-questionnaire-description {
+  @apply -mt-(--density-4) text-(length:--type-body-size) leading-(--type-body-leading);
+}
 
-  /* Choices bleed 12pt each side so the labels line up with the title. */
-  .cn-questionnaire-choices {
-    @apply -mx-(--density-12) mt-(--density-4) gap-0.5;
-  }
+/* Choices bleed 12pt each side so the labels line up with the title. */
+.cn-questionnaire-choices {
+  @apply -mx-(--density-12) mt-(--density-4) gap-0.5;
+}
 
-  /* A row: the label and the chip at the end, the website's coarse-pointer
+/* A row: the label and the chip at the end, the website's coarse-pointer
      48pt (40pt from the density's step up). A chosen row holds the active
      fill. */
-  .cn-questionnaire-choice {
-    @apply min-h-(--density-40) gap-(--density-12) rounded-(--radius-control) bg-transparent py-(--density-8) ps-(--density-12) pe-(--density-8) data-[checked=true]:bg-active corner-curve;
-  }
+.cn-questionnaire-choice {
+  @apply corner-curve min-h-(--density-40) gap-(--density-12) rounded-(--radius-control) bg-transparent py-(--density-8) ps-(--density-12) pe-(--density-8) data-[checked=true]:bg-active;
+}
 
-  /* 14pt medium, as the website's row. */
-  .cn-questionnaire-choice-text {
-    @apply text-foreground text-(length:--density-text-14) leading-snug font-medium;
-  }
+/* 14pt medium, as the website's row. */
+.cn-questionnaire-choice-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+}
 
-  /* Pressed is a tint, easing in and out under the row's content. */
-  .cn-questionnaire-choice-wash {
-    @apply bg-hover rounded-(--radius-control) corner-curve;
-  }
+/* Pressed is a tint, easing in and out under the row's content. */
+.cn-questionnaire-choice-wash {
+  @apply corner-curve rounded-(--radius-control) bg-hover;
+}
 
-  /* The chip: 20pt. A multiple choice's is a square with a hairline that fills
+/* The chip: 20pt. A multiple choice's is a square with a hairline that fills
      with the foreground once chosen; the row's press gives it the control's
      scale. */
-  .cn-questionnaire-choice-indicator {
-    @apply size-(--density-20) rounded-(--radius-inner) data-[boxed=true]:border data-[boxed=true]:border-border data-[filled=true]:border-foreground data-[filled=true]:bg-foreground corner-curve;
-  }
+.cn-questionnaire-choice-indicator {
+  @apply corner-curve size-(--density-20) rounded-(--radius-inner) data-[boxed=true]:border data-[boxed=true]:border-border data-[filled=true]:border-foreground data-[filled=true]:bg-foreground;
+}
 
-  /* The chip sits in its row as an input does on the website. */
-  .cn-questionnaire-choice-input {
-    @apply shrink-0;
-  }
+/* The chip sits in its row as an input does on the website. */
+.cn-questionnaire-choice-input {
+  @apply shrink-0;
+}
 
-  /* A multiple choice's check, in the filled chip's background colour. */
-  .cn-questionnaire-choice-check {
-    @apply size-(--density-icon-14);
-  }
+/* A multiple choice's check, in the filled chip's background colour. */
+.cn-questionnaire-choice-check {
+  @apply size-(--density-icon-14);
+}
 
-  .cn-questionnaire-choice-check-text {
-    @apply text-background;
-  }
+.cn-questionnaire-choice-check-text {
+  @apply text-background;
+}
 
-  /* The label takes what the chip leaves. */
-  .cn-questionnaire-choice-label {
-    @apply flex-1;
-  }
+/* The label takes what the chip leaves. */
+.cn-questionnaire-choice-label {
+  @apply flex-1;
+}
 
-  /* A second line is a caption. */
-  .cn-questionnaire-choice-content {
-    @apply gap-0.5;
-  }
+/* A second line is a caption. */
+.cn-questionnaire-choice-content {
+  @apply gap-0.5;
+}
 
-  /* Captions: 12pt muted. */
-  .cn-questionnaire-choice-description {
-    @apply text-muted-foreground text-(length:--density-text-12) font-normal;
-  }
+/* Captions: 12pt muted. */
+.cn-questionnaire-choice-description {
+  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) font-normal text-muted-foreground;
+}
 
-  /* The shortcut fills the chip. */
-  .cn-questionnaire-choice-shortcut {
-    @apply size-full;
-  }
+/* The shortcut fills the chip. */
+.cn-questionnaire-choice-shortcut {
+  @apply size-full;
+}
 
-  .cn-questionnaire-shortcut {
-    @apply rounded-(--radius-inner) corner-curve;
-  }
+.cn-questionnaire-shortcut {
+  @apply corner-curve rounded-(--radius-inner);
+}
 
-  /* 11pt muted figures; the chosen row's turns foreground, and a filled chip's
+/* 11pt muted figures; the chosen row's turns foreground, and a filled chip's
      takes the background's colour. */
-  .cn-questionnaire-shortcut-text {
-    @apply text-muted-foreground text-(length:--density-text-11) tabular-nums data-[checked=true]:text-foreground data-[checked=true]:font-semibold data-[filled=true]:text-background;
-  }
+.cn-questionnaire-shortcut-text {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums data-[checked=true]:font-semibold data-[checked=true]:text-foreground data-[filled=true]:text-background;
+}
 
-  /* Inside the choices, back out of their bleed so the field lines up with the
+/* Inside the choices, back out of their bleed so the field lines up with the
      text. */
-  .cn-questionnaire-input-wrapper {
-    @apply data-[nested=true]:mx-(--density-12) data-[nested=true]:mt-1;
-  }
+.cn-questionnaire-input-wrapper {
+  @apply data-[nested=true]:mx-(--density-12) data-[nested=true]:mt-1;
+}
 
-  .cn-questionnaire-input {
-    @apply w-full;
-  }
+.cn-questionnaire-input {
+  @apply w-full;
+}
 
-  .cn-questionnaire-error {
-    @apply text-(length:--density-text-12);
-  }
+.cn-questionnaire-error {
+  @apply text-(length:--type-helper-size) leading-(--type-helper-leading);
+}
 
-  .cn-questionnaire-actions {
-    @apply mt-1 gap-(--density-8) sm:min-h-(--density-36);
-  }
+.cn-questionnaire-actions {
+  @apply mt-1 gap-(--density-8) sm:min-h-(--density-36);
+}
 
-  /* Previous sits at the start; the rest hold the end. */
-  .cn-questionnaire-previous {
-    @apply me-auto;
-  }
+/* Previous sits at the start; the rest hold the end. */
+.cn-questionnaire-previous {
+  @apply me-auto;
+}
 
-  .cn-questionnaire-skip {
-    @apply ms-auto;
-  }
+.cn-questionnaire-skip {
+  @apply ms-auto;
+}
 
-  .cn-questionnaire-next {
-    @apply ms-auto;
-  }
+.cn-questionnaire-next {
+  @apply ms-auto;
+}
 
-  .cn-questionnaire-submit {
-    @apply ms-auto;
-  }
+.cn-questionnaire-submit {
+  @apply ms-auto;
+}

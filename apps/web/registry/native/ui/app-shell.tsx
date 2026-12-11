@@ -1923,13 +1923,7 @@ function AppShellBottomNavItem({
           <IconSlot icon={icon} />
         </IconProvider>
       </View>
-      <Text
-        numberOfLines={1}
-        // A long label in a narrow tab shrinks a little instead of truncating.
-        adjustsFontSizeToFit
-        minimumFontScale={0.85}
-        className="cn-app-shell-bottom-nav-label"
-      >
+      <Text numberOfLines={2} className="cn-app-shell-bottom-nav-label">
         {label}
       </Text>
     </>
@@ -1937,6 +1931,7 @@ function AppShellBottomNavItem({
   const shared = {
     "data-slot": "app-shell-bottom-nav-item",
     "data-variant": nav?.variant ?? "flat",
+    accessibilityLabel: label,
     role: "tab" as const,
     "aria-selected": isActive,
     accessibilityState: { selected: isActive },

@@ -30,7 +30,7 @@ export function OnboardingStepReady({
             />
             <span className="flex min-w-0 flex-col">
               {row.label}
-              <span className="text-(length:--density-text-12) break-words text-muted-foreground">
+              <span className="text-(length:--type-caption-size) leading-(--type-caption-leading) break-words text-muted-foreground">
                 {row.value}
               </span>
             </span>
@@ -49,7 +49,7 @@ export function OnboardingStepReady({
             data-icon="inline-end"
           />
         </Button>
-        <p className="text-center text-(length:--density-text-12) text-pretty text-muted-foreground">
+        <p className="text-center text-(length:--type-helper-size) leading-(--type-helper-leading) text-pretty text-muted-foreground">
           {action.detail}
         </p>
       </div>

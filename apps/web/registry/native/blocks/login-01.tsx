@@ -103,7 +103,7 @@ function Login01({
                       className="active:opacity-70"
                       onPress={onForgotPasswordPress}
                     >
-                      <Text className="text-(length:--density-text-13)">
+                      <Text className="text-(length:--type-body-size) leading-(--type-body-leading)">
                         Forgot your password?
                       </Text>
                     </Pressable>

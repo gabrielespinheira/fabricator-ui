@@ -181,7 +181,7 @@ export function AssistantSidebar({
               height: "var(--density-20)",
             }}
           />
-          <span className="truncate text-(length:--density-text-14) weight-semibold">
+          <span className="truncate text-(length:--type-lead-size) leading-(--type-lead-leading) weight-semibold">
             Acme AI
           </span>
         </header>

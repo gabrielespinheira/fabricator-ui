@@ -121,7 +121,7 @@ export function MailReplyBox({
               align="block-start"
               className="flex-wrap gap-x-(--density-8) gap-y-(--density-4)"
             >
-              <span className="min-w-0 flex-1 truncate text-(length:--density-text-12)">
+              <span className="min-w-0 flex-1 truncate text-(length:--type-caption-size) leading-(--type-caption-leading)">
                 To {recipients}
               </span>
               {canReplyAll && (

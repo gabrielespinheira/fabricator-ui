@@ -1,133 +1,133 @@
 /* MARK: Tool Approval */
 
-  /* A lifted card at the second surface level, like Card: the shadow is the
+/* A lifted card at the second surface level, like Card: the shadow is the
      edge, no border. In the composer's place it takes the composer's large
      corner so it reads as the box it replaces. */
-  .cn-tool-approval {
-    @apply gap-(--density-12) rounded-(--radius-card) bg-card p-(--density-16) text-(length:--density-text-13) text-card-foreground shadow-surface-2 data-[placement=composer]:rounded-(--radius-panel);
-  }
+.cn-tool-approval {
+  @apply gap-(--density-12) rounded-(--radius-card) bg-card p-(--density-16) text-(length:--type-body-size) leading-(--type-body-leading) text-card-foreground shadow-surface-2 data-[placement=composer]:rounded-(--radius-panel);
+}
 
-  .cn-tool-approval-header {
-    @apply gap-(--density-12);
-  }
+.cn-tool-approval-header {
+  @apply gap-(--density-12);
+}
 
-  /* The tool's mark on a quiet tile; a risky tool's tile takes the soft
+/* The tool's mark on a quiet tile; a risky tool's tile takes the soft
      destructive wash so the risk reads before the words. */
-  .cn-tool-approval-icon {
-    @apply size-(--density-32) rounded-(--radius-control) bg-muted text-muted-foreground data-[risk=high]:bg-destructive/12 data-[risk=high]:text-destructive-text [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
-  }
+.cn-tool-approval-icon {
+  @apply size-(--density-32) rounded-(--radius-control) bg-muted text-muted-foreground data-[risk=high]:bg-destructive/12 data-[risk=high]:text-destructive-text [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+}
 
-  .cn-tool-approval-heading {
-    @apply gap-(--density-2);
-  }
+.cn-tool-approval-heading {
+  @apply gap-(--density-2);
+}
 
-  .cn-tool-approval-title {
-    @apply text-(length:--density-text-14) leading-tight font-medium text-pretty text-foreground;
-  }
+.cn-tool-approval-title {
+  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-pretty text-foreground;
+}
 
-  .cn-tool-approval-tool {
-    @apply font-mono text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-tool-approval-tool {
+  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  .cn-tool-approval-badge {
-    @apply self-start;
-  }
+.cn-tool-approval-badge {
+  @apply self-start;
+}
 
-  .cn-tool-approval-queue {
-    @apply text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-tool-approval-queue {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  /* What it will do and its details line up under the title: the icon tile
+/* What it will do and its details line up under the title: the icon tile
      and the gap after it. A narrow card spends that indent on content. */
-  .cn-tool-approval-body {
-    @apply gap-(--density-8) ps-[calc(var(--density-32)+var(--density-12))] @max-sm/tool-approval:ps-0;
-  }
+.cn-tool-approval-body {
+  @apply gap-(--density-8) ps-[calc(var(--density-32)+var(--density-12))] @max-sm/tool-approval:ps-0;
+}
 
-  .cn-tool-approval-description {
-    @apply text-pretty text-muted-foreground;
-  }
+.cn-tool-approval-description {
+  @apply text-pretty text-muted-foreground;
+}
 
-  .cn-tool-approval-details {
-    @apply gap-(--density-4);
-  }
+.cn-tool-approval-details {
+  @apply gap-(--density-4);
+}
 
-  /* Show details is a quiet text button that reaches out by its padding, so
+/* Show details is a quiet text button that reaches out by its padding, so
      its words line up with the description. */
-  .cn-tool-approval-details-trigger {
-    @apply -ms-(--density-8) text-muted-foreground;
-  }
+.cn-tool-approval-details-trigger {
+  @apply -ms-(--density-8) text-muted-foreground;
+}
 
-  .cn-tool-approval-details-chevron {
-    @apply transition-transform duration-move ease-move in-aria-expanded:rotate-180 motion-reduce:transition-none;
-  }
+.cn-tool-approval-details-chevron {
+  @apply transition-transform duration-move ease-move in-aria-expanded:rotate-180 motion-reduce:transition-none;
+}
 
-  /* Labels in a column as wide as the longest, values beside them, on a
+/* Labels in a column as wide as the longest, values beside them, on a
      faint well. Under the container's small width each value drops under
      its label. */
-  .cn-tool-approval-parameters {
-    @apply grid-cols-[auto_minmax(0,1fr)] gap-x-(--density-16) gap-y-(--density-8) rounded-(--radius-surface) bg-muted p-(--density-12) @max-sm/tool-approval:grid-cols-1;
-  }
+.cn-tool-approval-parameters {
+  @apply grid-cols-[auto_minmax(0,1fr)] gap-x-(--density-16) gap-y-(--density-8) rounded-(--radius-surface) bg-muted p-(--density-12) @max-sm/tool-approval:grid-cols-1;
+}
 
-  .cn-tool-approval-parameter {
-    @apply col-span-full grid-cols-subgrid items-baseline gap-y-(--density-4);
-  }
+.cn-tool-approval-parameter {
+  @apply col-span-full grid-cols-subgrid items-baseline gap-y-(--density-4);
+}
 
-  .cn-tool-approval-parameter-label {
-    @apply text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-tool-approval-parameter-label {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  .cn-tool-approval-parameter-value {
-    @apply font-mono text-(length:--density-text-12) break-all text-foreground;
-  }
+.cn-tool-approval-parameter-value {
+  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) break-all text-foreground;
+}
 
-  /* A command sits in a quiet well, wrapped rather than scrolled. Among the
+/* A command sits in a quiet well, wrapped rather than scrolled. Among the
      details it's already on the details' well, so it sits flush there. */
-  .cn-tool-approval-code {
-    @apply bg-muted ring-0 in-data-[slot=tool-approval-parameter]:bg-transparent;
-  }
+.cn-tool-approval-code {
+  @apply bg-muted ring-0 in-data-[slot=tool-approval-parameter]:bg-transparent;
+}
 
-  .cn-tool-approval-code-content {
-    @apply py-(--density-8) text-(length:--density-text-12) leading-normal in-data-[slot=tool-approval-parameter]:py-0 in-data-[slot=tool-approval-parameter]:[&_[data-slot=syntax-highlight-line]]:border-s-0 in-data-[slot=tool-approval-parameter]:[&_[data-slot=syntax-highlight-line]]:ps-0;
-  }
+.cn-tool-approval-code-content {
+  @apply py-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) in-data-[slot=tool-approval-parameter]:py-0 in-data-[slot=tool-approval-parameter]:[&_[data-slot=syntax-highlight-line]]:border-s-0 in-data-[slot=tool-approval-parameter]:[&_[data-slot=syntax-highlight-line]]:ps-0;
+}
 
-  /* One primary, the split Always allow, then Deny pushed to the end. In a
+/* One primary, the split Always allow, then Deny pushed to the end. In a
      narrow card every action takes a full row. */
-  .cn-tool-approval-actions {
-    @apply gap-(--density-8) @max-sm/tool-approval:flex-col @max-sm/tool-approval:items-stretch @max-sm/tool-approval:*:w-full @max-sm/tool-approval:*:ms-0;
-  }
+.cn-tool-approval-actions {
+  @apply gap-(--density-8) @max-sm/tool-approval:flex-col @max-sm/tool-approval:items-stretch @max-sm/tool-approval:*:ms-0 @max-sm/tool-approval:*:w-full;
+}
 
-  /* The split button: the action and its scope menu joined, with a hairline
+/* The split button: the action and its scope menu joined, with a hairline
      cut between them and the control corner only on the outside. */
-  .cn-tool-approval-split {
-    @apply gap-px *:first:rounded-e-none *:last:rounded-s-none;
-  }
+.cn-tool-approval-split {
+  @apply gap-px *:first:rounded-e-none *:last:rounded-s-none;
+}
 
-  .cn-tool-approval-split-main {
-    @apply @max-sm/tool-approval:flex-1;
-  }
+.cn-tool-approval-split-main {
+  @apply @max-sm/tool-approval:flex-1;
+}
 
-  .cn-tool-approval-deny {
-    @apply text-muted-foreground;
-  }
+.cn-tool-approval-deny {
+  @apply text-muted-foreground;
+}
 
-  /* Shortcuts ride inside the buttons in their text colour, a step quieter. */
-  .cn-tool-approval-kbd {
-    @apply bg-current/12 text-current;
-  }
+/* Shortcuts ride inside the buttons in their text colour, a step quieter. */
+.cn-tool-approval-kbd {
+  @apply bg-current/12 text-current;
+}
 
-  /* Once answered it folds into one muted line in the transcript. */
-  .cn-tool-approval-decided {
-    @apply min-h-(--density-28) gap-(--density-8) text-(length:--density-text-13) text-muted-foreground;
-  }
+/* Once answered it folds into one muted line in the transcript. */
+.cn-tool-approval-decided {
+  @apply min-h-(--density-28) gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  .cn-tool-approval-decided-icon {
-    @apply [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
-  }
+.cn-tool-approval-decided-icon {
+  @apply [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+}
 
-  .cn-tool-approval-decided-label {
-    @apply font-medium text-foreground;
-  }
+.cn-tool-approval-decided-label {
+  @apply font-medium text-foreground;
+}
 
-  .cn-tool-approval-undo {
-    @apply text-muted-foreground;
-  }
+.cn-tool-approval-undo {
+  @apply text-muted-foreground;
+}

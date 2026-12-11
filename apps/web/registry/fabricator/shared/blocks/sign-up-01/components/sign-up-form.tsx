@@ -131,7 +131,7 @@ export function SignUpForm({
               onChange={(event) => update("name", event.target.value)}
               onBlur={() => checkOnBlur("name")}
             />
-            <div className="min-h-lh text-(length:--density-text-12)">
+            <div className="min-h-lh text-(length:--type-caption-size) leading-(--type-caption-leading)">
               <FieldError id="sign-up-name-error">{errors.name}</FieldError>
             </div>
           </Field>
@@ -155,7 +155,7 @@ export function SignUpForm({
               onChange={(event) => update("email", event.target.value)}
               onBlur={() => checkOnBlur("email")}
             />
-            <div className="min-h-lh text-(length:--density-text-12)">
+            <div className="min-h-lh text-(length:--type-caption-size) leading-(--type-caption-leading)">
               {isEmailInvalid && (
                 <FieldError id="sign-up-email-error">
                   {errors.email}

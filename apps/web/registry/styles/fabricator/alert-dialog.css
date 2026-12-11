@@ -1,39 +1,38 @@
 /* MARK: Alert Dialog */
 
-  /* Same scrim and panel recipe as Dialog: surface 5, the surface corner, p-6,
+/* Same scrim and panel recipe as Dialog: surface 5, the surface corner, p-6,
      on the dialog motion. */
-  .cn-alert-dialog-overlay {
-    @apply bg-black/40 motion-scrim data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 dark:bg-black/80;
-  }
+.cn-alert-dialog-overlay {
+  @apply bg-black/40 motion-scrim dark:bg-black/80 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
+}
 
-  /* Centered with inset-0 + m-auto, not top/left 50% + translate(-50%):
+/* Centered with inset-0 + m-auto, not top/left 50% + translate(-50%):
      a translate lands on half pixels for odd sizes and blurs the text.
      The ! beats the inline centering classes in the source.
      Never taller than the viewport less a gutter: long content scrolls
      inside the panel (the title and actions would otherwise sit off screen
      with the page locked), and a fling at either end stays in the dialog. */
-  .cn-alert-dialog-content {
-    @apply inset-0! m-auto! h-fit! translate-x-0! translate-y-0! bg-surface-5 shadow-surface-5 text-popover-foreground max-h-[calc(100dvh-2*var(--density-16))] overflow-y-auto overscroll-contain gap-(--density-16) rounded-(--radius-surface) p-(--density-24) text-(length:--density-text-13) motion-dialog data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 data-[size=default]:max-w-[calc(100%-2rem)] data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-[400px];
-  }
+.cn-alert-dialog-content {
+  @apply inset-0! m-auto! h-fit! max-h-[calc(100dvh-2*var(--density-16))] translate-x-0! translate-y-0! gap-(--density-16) overflow-y-auto overscroll-contain rounded-(--radius-surface) bg-surface-5 p-(--density-24) text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground shadow-surface-5 motion-dialog data-[size=default]:max-w-[calc(100%-2rem)] data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-[400px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
+}
 
-  .cn-alert-dialog-header {
-    @apply grid grid-rows-[auto_1fr] place-items-center gap-(--density-6) text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-(--density-16) sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-start sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr];
-  }
+.cn-alert-dialog-header {
+  @apply grid grid-rows-[auto_1fr] place-items-center gap-(--density-6) text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-(--density-16) sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-start sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr];
+}
 
-  .cn-alert-dialog-media {
-    @apply bg-hover text-foreground mb-2 inline-flex size-(--density-40) items-center justify-center rounded-(--radius-control) sm:group-data-[size=default]/alert-dialog-content:row-span-2 *:[svg:not([class*='size-'])]:size-(--density-20);
-  }
+.cn-alert-dialog-media {
+  @apply mb-2 inline-flex size-(--density-40) items-center justify-center rounded-(--radius-control) bg-hover text-foreground sm:group-data-[size=default]/alert-dialog-content:row-span-2 *:[svg:not([class*='size-'])]:size-(--density-20);
+}
 
-  .cn-alert-dialog-title {
-    @apply text-foreground text-(length:--density-text-16) leading-tight font-bold sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2;
-  }
+.cn-alert-dialog-title {
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.01em] text-foreground sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2;
+}
 
-  .cn-alert-dialog-description {
-    @apply text-muted-foreground *:[a]:hover:text-foreground text-(length:--density-text-13) text-balance md:text-pretty *:[a]:underline *:[a]:underline-offset-3;
-  }
+.cn-alert-dialog-description {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-balance text-muted-foreground md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground;
+}
 
-  /* Right-aligned actions without the upstream muted footer bar. */
-  .cn-alert-dialog-footer {
-    @apply mt-2 gap-(--density-8);
-  }
-
+/* Right-aligned actions without the upstream muted footer bar. */
+.cn-alert-dialog-footer {
+  @apply mt-2 gap-(--density-8);
+}

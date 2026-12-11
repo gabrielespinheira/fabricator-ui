@@ -1,60 +1,60 @@
 /* MARK: Instrument Dial */
 
-  /* Dials sit side by side and wrap: each column at least 9rem, so a phone
+/* Dials sit side by side and wrap: each column at least 9rem, so a phone
      shows two and a card three or four, all the same size. */
-  .cn-instrument-dial {
-    @apply grid w-full grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] justify-items-center gap-(--density-16);
-  }
+.cn-instrument-dial {
+  @apply grid w-full grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] justify-items-center gap-(--density-16);
+}
 
-  /* One dial: its scale over its name. */
-  .cn-instrument-dial-item {
-    @apply w-full gap-(--density-6);
-  }
+/* One dial: its scale over its name. */
+.cn-instrument-dial-item {
+  @apply w-full gap-(--density-6);
+}
 
-  /* Up to 15rem wide. A circle is square; an arc is cut just under its
+/* Up to 15rem wide. A circle is square; an arc is cut just under its
      open foot, where the readout sits; a half dial is wider than tall, with
      a floor under its baseline for the readout. */
-  .cn-instrument-dial-plot {
-    @apply aspect-square w-full max-w-60 data-[shape=arc]:aspect-[20/17] data-[shape=half]:aspect-[20/14];
-  }
+.cn-instrument-dial-plot {
+  @apply aspect-square w-full max-w-60 data-[shape=arc]:aspect-[20/17] data-[shape=half]:aspect-[20/14];
+}
 
-  /* Unlit ticks: hairlines one step off the surface, so the lit ones carry
+/* Unlit ticks: hairlines one step off the surface, so the lit ones carry
      the reading. */
-  .cn-instrument-dial-track {
-    @apply fill-none stroke-foreground/15 [stroke-linecap:round] [stroke-width:1.5];
-  }
+.cn-instrument-dial-track {
+  @apply fill-none stroke-foreground/15 [stroke-width:1.5] [stroke-linecap:round];
+}
 
-  /* Lit ticks: the dial's colour, set on the element, at the same weight as
+/* Lit ticks: the dial's colour, set on the element, at the same weight as
      the track so lighting changes colour and nothing else. */
-  .cn-instrument-dial-tick {
-    @apply fill-none [stroke-linecap:round] [stroke-width:1.5];
-  }
+.cn-instrument-dial-tick {
+  @apply fill-none [stroke-width:1.5] [stroke-linecap:round];
+}
 
-  /* The scale's values outside the long ticks: small and grey, tabular so a
+/* The scale's values outside the long ticks: small and grey, tabular so a
      scale of round numbers lines up. */
-  .cn-instrument-dial-numeral {
-    @apply fill-muted-foreground text-(length:--density-text-11) tabular-nums select-none;
-  }
+.cn-instrument-dial-numeral {
+  @apply fill-muted-foreground text-(length:--type-mark-size) leading-(--type-mark-leading) tabular-nums select-none;
+}
 
-  /* The needle and its hub in the text colour: a pointer reads as ink, not
+/* The needle and its hub in the text colour: a pointer reads as ink, not
      as data, whatever the dial's colour. */
-  .cn-instrument-dial-needle {
-    @apply [&_circle]:fill-foreground [&_line]:stroke-foreground [&_line]:[stroke-linecap:round] [&_line]:[stroke-width:1.5];
-  }
+.cn-instrument-dial-needle {
+  @apply [&_circle]:fill-foreground [&_line]:stroke-foreground [&_line]:[stroke-width:1.5] [&_line]:[stroke-linecap:round];
+}
 
-  /* The reading leads, large and tabular so it doesn't jitter as it counts;
+/* The reading leads, large and tabular so it doesn't jitter as it counts;
      its size comes from the dial. */
-  .cn-instrument-dial-value {
-    @apply text-foreground leading-none font-semibold tracking-tight tabular-nums select-none;
-  }
+.cn-instrument-dial-value {
+  @apply leading-none font-semibold tracking-tight text-foreground tabular-nums select-none;
+}
 
-  /* The dial's name under it, a caption. */
-  .cn-instrument-dial-label {
-    @apply text-muted-foreground text-(length:--density-text-12);
-  }
+/* The dial's name under it, a caption. */
+.cn-instrument-dial-label {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  /* With nothing to show, the empty line takes a dial's height across the
+/* With nothing to show, the empty line takes a dial's height across the
      whole row. */
-  .cn-instrument-dial-empty {
-    @apply col-span-full h-40 w-full;
-  }
+.cn-instrument-dial-empty {
+  @apply col-span-full h-40 w-full;
+}

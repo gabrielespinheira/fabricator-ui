@@ -1,109 +1,109 @@
 /* MARK: Attachment */
 
-  /* A soft tile: the surface shadow ring is the edge (the border is made
+/* A soft tile: the surface shadow ring is the edge (the border is made
      transparent). Idle drafts keep a dashed hairline instead; errors a destructive
      one. */
-  .cn-attachment {
-    @apply bg-surface-2 shadow-surface-2 dark:shadow-surface-3 rounded-(--radius-control) border-transparent data-[state=idle]:border-border data-[state=idle]:border-dashed data-[state=idle]:shadow-none data-[state=error]:border-destructive/30 data-[state=error]:shadow-none corner-curve;
-  }
+.cn-attachment {
+  @apply corner-curve rounded-(--radius-control) border-transparent bg-surface-2 shadow-surface-2 data-[state=error]:border-destructive/30 data-[state=error]:shadow-none data-[state=idle]:border-dashed data-[state=idle]:border-border data-[state=idle]:shadow-none dark:shadow-surface-3;
+}
 
-  .cn-attachment-text {
-    @apply text-card-foreground;
-  }
+.cn-attachment-text {
+  @apply text-card-foreground;
+}
 
-  .cn-attachment-text-size-default {
-    @apply text-(length:--density-text-13);
-  }
+.cn-attachment-text-size-default {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+}
 
-  .cn-attachment-text-size-sm {
-    @apply text-(length:--density-text-12);
-  }
+.cn-attachment-text-size-sm {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+}
 
-  .cn-attachment-text-size-xs {
-    @apply text-(length:--density-text-12);
-  }
+.cn-attachment-text-size-xs {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+}
 
-  .cn-attachment-orientation-horizontal {
-    @apply min-w-40;
-  }
+.cn-attachment-orientation-horizontal {
+  @apply min-w-40;
+}
 
-  .cn-attachment-orientation-vertical {
-    @apply w-24 rounded-(--radius-surface) data-[content=true]:w-30 corner-curve;
-  }
+.cn-attachment-orientation-vertical {
+  @apply corner-curve w-24 rounded-(--radius-surface) data-[content=true]:w-30;
+}
 
-  /* Padding: a media tile is inset evenly (concentric with its well); a
+/* Padding: a media tile is inset evenly (concentric with its well); a
      horizontal tile with text gets a wider end, a text-only chip a wider inline
      inset. */
-  .cn-attachment-size-default {
-    @apply gap-(--density-10) p-(--density-6) data-[end-inset=true]:pe-(--density-10) data-[media=false]:px-(--density-10) data-[media=false]:py-(--density-8);
-  }
+.cn-attachment-size-default {
+  @apply gap-(--density-10) p-(--density-6) data-[end-inset=true]:pe-(--density-10) data-[media=false]:px-(--density-10) data-[media=false]:py-(--density-8);
+}
 
-  .cn-attachment-size-sm {
-    @apply gap-(--density-8) p-1 data-[end-inset=true]:pe-(--density-8) data-[media=false]:px-(--density-8) data-[media=false]:py-(--density-6);
-  }
+.cn-attachment-size-sm {
+  @apply gap-(--density-8) p-1 data-[end-inset=true]:pe-(--density-8) data-[media=false]:px-(--density-8) data-[media=false]:py-(--density-6);
+}
 
-  .cn-attachment-size-xs {
-    @apply gap-(--density-6) rounded-(--radius-control) p-1 data-[end-inset=true]:pe-(--density-6) data-[media=false]:px-(--density-6) corner-curve;
-  }
+.cn-attachment-size-xs {
+  @apply corner-curve gap-(--density-6) rounded-(--radius-control) p-1 data-[end-inset=true]:pe-(--density-6) data-[media=false]:px-(--density-6);
+}
 
-  /* Media well: the hover fill with an inset hairline painted over the preview. */
-  .cn-attachment-media {
-    @apply bg-hover w-9 rounded-(--radius-inner) outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 data-[layout=sm]:w-7 data-[layout=xs]:w-6 data-[layout=xs]:rounded-(--radius-mark) data-[layout=vertical]:w-full data-[layout=vertical]:rounded-(--radius-control) data-[state=error]:bg-destructive/10 corner-curve;
-  }
+/* Media well: the hover fill with an inset hairline painted over the preview. */
+.cn-attachment-media {
+  @apply corner-curve w-9 rounded-(--radius-inner) bg-hover outline-1 -outline-offset-1 outline-black/10 data-[layout=sm]:w-7 data-[layout=vertical]:w-full data-[layout=vertical]:rounded-(--radius-control) data-[layout=xs]:w-6 data-[layout=xs]:rounded-(--radius-mark) data-[state=error]:bg-destructive/10 dark:outline-white/10;
+}
 
-  .cn-attachment-media-text {
-    @apply text-muted-foreground;
-  }
+.cn-attachment-media-text {
+  @apply text-muted-foreground;
+}
 
-  .cn-attachment-media-text-state-error {
-    @apply text-destructive;
-  }
+.cn-attachment-media-text-state-error {
+  @apply text-destructive;
+}
 
-  .cn-attachment-media-variant-icon {
-    @apply opacity-100;
-  }
+.cn-attachment-media-variant-icon {
+  @apply opacity-100;
+}
 
-  /* Dimmed until it's up, clearing on the move timing: the opacity is in the
+/* Dimmed until it's up, clearing on the move timing: the opacity is in the
      source, since a class could only snap. */
-  .cn-attachment-media-variant-image {
-    @apply opacity-100;
-  }
+.cn-attachment-media-variant-image {
+  @apply opacity-100;
+}
 
-  .cn-attachment-content {
-    @apply data-[orientation=vertical]:px-1 data-[orientation=vertical]:pb-0.5;
-  }
+.cn-attachment-content {
+  @apply data-[orientation=vertical]:px-1 data-[orientation=vertical]:pb-0.5;
+}
 
-  .cn-attachment-title {
-    @apply text-foreground leading-tight font-medium;
-  }
+.cn-attachment-title {
+  @apply leading-tight font-medium text-foreground;
+}
 
-  .cn-attachment-description {
-    @apply text-muted-foreground data-[state=error]:text-destructive/80 mt-0.5 text-(length:--density-text-12) leading-tight tabular-nums;
-  }
+.cn-attachment-description {
+  @apply mt-0.5 text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground tabular-nums data-[state=error]:text-destructive/80;
+}
 
-  .cn-attachment-actions {
-    @apply relative z-20 gap-0.5 data-[orientation=vertical]:absolute data-[orientation=vertical]:end-2.5 data-[orientation=vertical]:top-2.5 data-[orientation=vertical]:gap-1;
-  }
+.cn-attachment-actions {
+  @apply relative z-20 gap-0.5 data-[orientation=vertical]:absolute data-[orientation=vertical]:end-2.5 data-[orientation=vertical]:top-2.5 data-[orientation=vertical]:gap-1;
+}
 
-  .cn-attachment-action {
-    @apply shrink-0;
-  }
+.cn-attachment-action {
+  @apply shrink-0;
+}
 
-  /* The padding leaves room for the tiles' shadows, which the scroller clips. */
-  .cn-attachment-group {
-    @apply gap-(--density-8) p-1;
-  }
+/* The padding leaves room for the tiles' shadows, which the scroller clips. */
+.cn-attachment-group {
+  @apply gap-(--density-8) p-1;
+}
 
-  /* Covers the tile. */
-  .cn-attachment-trigger {
-    @apply rounded-(--radius-control) corner-curve;
-  }
+/* Covers the tile. */
+.cn-attachment-trigger {
+  @apply corner-curve rounded-(--radius-control);
+}
 
-  /* Pressed lights it up, easing in and out. */
-  .cn-attachment-trigger-wash {
-    @apply bg-hover rounded-(--radius-control) corner-curve;
-  }
+/* Pressed lights it up, easing in and out. */
+.cn-attachment-trigger-wash {
+  @apply corner-curve rounded-(--radius-control) bg-hover;
+}
 
-  .cn-attachment-trigger-wash-vertical {
-    @apply rounded-(--radius-surface) corner-curve;
-  }
+.cn-attachment-trigger-wash-vertical {
+  @apply corner-curve rounded-(--radius-surface);
+}

@@ -8,7 +8,7 @@ import {
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import * as Clipboard from "expo-clipboard"
-import { AccessibilityInfo, Platform, ScrollView, View } from "react-native"
+import { AccessibilityInfo, ScrollView, View } from "react-native"
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -332,10 +332,6 @@ function SyntaxHighlightTokens({ tokens }: { tokens: readonly SyntaxToken[] }) {
   return <>{tokens.map(renderToken)}</>
 }
 
-// Uniwind's font-mono is Menlo, which Android doesn't have.
-const ANDROID_MONO =
-  Platform.OS === "android" ? { fontFamily: "monospace" } : undefined
-
 type SyntaxHighlightContentProps = React.ComponentProps<typeof ScrollView> & {
   /** Fixed viewport and row height for large, unwrapped files. */
   viewport?: SyntaxViewport
@@ -442,7 +438,6 @@ function SyntaxHighlightContent({
                   aria-hidden
                   importantForAccessibility="no"
                   selectable={false}
-                  style={ANDROID_MONO}
                   className="cn-syntax-highlight-line-number shrink-0"
                 >
                   {/* Padded to the last number's width: every digit and space
@@ -454,7 +449,6 @@ function SyntaxHighlightContent({
                 data-slot="syntax-highlight-line-content"
                 selectable
                 numberOfLines={wrap ? undefined : 1}
-                style={ANDROID_MONO}
                 className={cn(
                   "cn-syntax-highlight-line-content",
                   wrap ? "min-w-0 flex-1" : "shrink-0"

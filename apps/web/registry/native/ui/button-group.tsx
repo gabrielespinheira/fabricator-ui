@@ -1,10 +1,10 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { View } from "react-native"
+import { useWindowDimensions, View } from "react-native"
 
 import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
-import { ButtonJoinedContext } from "@/registry/native/ui/button"
+import { Button, ButtonJoinedContext } from "@/registry/native/ui/button"
 import { Separator } from "@/registry/native/ui/separator"
 import { renderTextChildren, TextStyle } from "@/registry/native/ui/text"
 
@@ -32,12 +32,26 @@ function getItemPosition(index: number, count: number) {
 
 function ButtonGroup({
   className,
-  orientation = "horizontal",
+  orientation: requestedOrientation = "horizontal",
   children,
   ...props
 }: React.ComponentProps<typeof View> &
   VariantProps<typeof buttonGroupVariants>) {
   const items = React.Children.toArray(children)
+  const { width, fontScale } = useWindowDimensions()
+  // Keep short commands intact when enlarged type leaves less than a phone
+  // width of reading space. Split actions and input addons keep their layout.
+  const shouldStack =
+    fontScale > 1 &&
+    width / fontScale < 320 &&
+    items.length >= 3 &&
+    items.every(
+      (item) =>
+        React.isValidElement<React.ComponentProps<typeof Button>>(item) &&
+        item.type === Button &&
+        !item.props.size?.startsWith("icon")
+    )
+  const orientation = shouldStack ? "vertical" : requestedOrientation
   const isNested = items.some(
     (item) => React.isValidElement(item) && item.type === ButtonGroup
   )

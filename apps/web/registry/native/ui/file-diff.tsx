@@ -9,7 +9,6 @@ import { FileTypeIcon } from "@fabricator-ui/icons-react-native/files"
 import { cn } from "cn"
 import {
   AccessibilityInfo,
-  Platform,
   Pressable,
   ScrollView,
   View,
@@ -73,10 +72,6 @@ const AGENT_STATUS: Record<FileDiffStatus, AgentStatus> = {
   complete: "success",
   error: "error",
 }
-
-// Uniwind's font-mono is Menlo, which Android doesn't have.
-const ANDROID_MONO =
-  Platform.OS === "android" ? { fontFamily: "monospace" } : undefined
 
 const FileDiffGroupContext = React.createContext(false)
 
@@ -309,18 +304,11 @@ function FileDiffPath({
         numberOfLines={1}
         ellipsizeMode="head"
         className="shrink"
-        style={ANDROID_MONO}
       >
         {directory ? (
-          <Text className="cn-file-diff-directory" style={ANDROID_MONO}>
-            {directory}
-          </Text>
+          <Text className="cn-file-diff-directory">{directory}</Text>
         ) : null}
-        <Text
-          data-deleted={isDeleted}
-          className="cn-file-diff-name"
-          style={ANDROID_MONO}
-        >
+        <Text data-deleted={isDeleted} className="cn-file-diff-name">
           {name}
         </Text>
       </Text>
@@ -613,23 +601,13 @@ function FileDiffRow({
       }
       className="cn-file-diff-line flex-row"
     >
-      <Text
-        aria-hidden
-        data-kind={line.kind}
-        className="cn-file-diff-number"
-        style={ANDROID_MONO}
-      >
+      <Text aria-hidden data-kind={line.kind} className="cn-file-diff-number">
         {number(line.oldNumber)} {number(line.newNumber)}
       </Text>
-      <Text
-        aria-hidden
-        data-kind={line.kind}
-        className="cn-file-diff-sign"
-        style={ANDROID_MONO}
-      >
+      <Text aria-hidden data-kind={line.kind} className="cn-file-diff-sign">
         {SIGNS[line.kind]}
       </Text>
-      <Text className="cn-file-diff-code min-w-0 flex-1" style={ANDROID_MONO}>
+      <Text className="cn-file-diff-code min-w-0 flex-1">
         {tokens.length > 0 ? <SyntaxHighlightTokens tokens={tokens} /> : " "}
       </Text>
     </Animated.View>

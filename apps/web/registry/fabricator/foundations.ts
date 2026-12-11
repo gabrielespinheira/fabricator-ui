@@ -34,6 +34,7 @@ import {
   toChangedShapeVars,
 } from "@/registry/fabricator/radius"
 import { SCROLL_FADE_CSS } from "@/registry/fabricator/scroll-fade"
+import { TYPE_SCALE } from "@/registry/fabricator/type-scale"
 
 export type { CssObject }
 export { FABRICATOR_PALETTE, PALETTE_LINKS, SURFACE_PALETTE_LINKS }
@@ -182,6 +183,15 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
     ...MOTION_CSS,
     // Densities (data-density) and the density-* utilities.
     ...DENSITY_CSS,
+    ...Object.fromEntries(
+      Object.keys(TYPE_SCALE).map((role) => [
+        `@utility type-${role}`,
+        {
+          "font-size": `var(--type-${role}-size)`,
+          "line-height": `var(--type-${role}-leading)`,
+        },
+      ])
+    ),
     // Loaders (data-loader), the loader-* utilities and the blueprint sweep.
     ...LOADER_CSS,
     // Eased scroll fades (scroll-fade-*, scroll-fade-inset-*, sticky-fade-*).

@@ -126,8 +126,9 @@ function CandlestickChart<TDatum extends ChartDatum>({
   className,
   ...props
 }: CandlestickChartProps<TDatum>) {
+  const { fontFamily } = useResolveClassNames("font-sans")
   const id = toSvgId(React.useId())
-  const { onLayout, size, fontSize } = useChartSize()
+  const { onLayout, size, fontSize, fontScale } = useChartSize()
   const [active, setActive] = React.useState<number | null>(null)
   const dimmed = readStyle(useResolveClassNames(candleStyle()))
   const faint = readStyle(useResolveClassNames(volumeStyle()))
@@ -328,12 +329,12 @@ function CandlestickChart<TDatum extends ChartDatum>({
                     y={
                       mark.pill.y +
                       mark.pill.height / 2 +
-                      lastLabel.fontSize * 0.35
+                      lastLabel.fontSize * fontScale * 0.35
                     }
                     fill={lastLabel.color}
-                    fontSize={lastLabel.fontSize}
+                    fontSize={lastLabel.fontSize * fontScale}
                     fontWeight={lastLabel.fontWeight}
-                    fontFamily="Inter"
+                    fontFamily={fontFamily}
                     textAnchor="middle"
                   >
                     {mark.label}

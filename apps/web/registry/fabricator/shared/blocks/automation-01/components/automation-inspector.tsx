@@ -75,7 +75,7 @@ function Section({
 }) {
   return (
     <section className="flex flex-col gap-(--density-8)">
-      <h3 className="text-(length:--density-text-12) text-muted-foreground">
+      <h3 className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
         {title}
       </h3>
       {children}
@@ -244,10 +244,10 @@ function StepDetails({
       {node.status === "success" && step.sample && (
         <Section title="Last test run">
           <div className="flex flex-col gap-(--density-4) rounded-(--radius-control) bg-muted px-(--density-12) py-(--density-8)">
-            <span className="font-mono text-(length:--density-text-12) wrap-break-word">
+            <span className="font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) wrap-break-word">
               {step.sample.output}
             </span>
-            <span className="text-(length:--density-text-12) text-muted-foreground tabular-nums">
+            <span className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums">
               {formatDuration(step.sample.durationMs)}
             </span>
           </div>

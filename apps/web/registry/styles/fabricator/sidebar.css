@@ -1,24 +1,24 @@
 /* MARK: Sidebar */
 
-  /* The gap and the container move together on the move timing, with the
+/* The gap and the container move together on the move timing, with the
      quicker exit to close. A peeking sidebar lays out as expanded
      (data-collapsible=""), so its card slides in on the same timing. */
-  .cn-sidebar-gap {
-    @apply transition-[width] duration-move ease-move group-data-[collapsible=icon]:duration-move-exit group-data-[collapsible=icon]:ease-exit group-data-[collapsible=offcanvas]:duration-move-exit group-data-[collapsible=offcanvas]:ease-exit motion-reduce:transition-none;
-  }
+.cn-sidebar-gap {
+  @apply transition-[width] duration-move ease-move group-data-[collapsible=icon]:duration-move-exit group-data-[collapsible=icon]:ease-exit group-data-[collapsible=offcanvas]:duration-move-exit group-data-[collapsible=offcanvas]:ease-exit motion-reduce:transition-none;
+}
 
-  .cn-sidebar-container {
-    @apply transition-[left,right,width,padding] duration-move ease-move group-data-[collapsible=icon]:duration-move-exit group-data-[collapsible=icon]:ease-exit group-data-[collapsible=offcanvas]:duration-move-exit group-data-[collapsible=offcanvas]:ease-exit motion-reduce:transition-none;
-  }
+.cn-sidebar-container {
+  @apply transition-[left,right,width,padding] duration-move ease-move group-data-[collapsible=icon]:duration-move-exit group-data-[collapsible=icon]:ease-exit group-data-[collapsible=offcanvas]:duration-move-exit group-data-[collapsible=offcanvas]:ease-exit motion-reduce:transition-none;
+}
 
-  /* The panel is surface 2 (bg-sidebar). Floating: a the surface corner surface
+/* The panel is surface 2 (bg-sidebar). Floating: a the surface corner surface
      whose shadow ring is its edge (no ring/border). Peeking: a floating card
      one surface up (surface 3, the sheet level). */
-  .cn-sidebar-inner {
-    @apply bg-sidebar transition-[border-radius,box-shadow,background-color] duration-move ease-move group-data-[variant=floating]:shadow-surface-2 group-data-[variant=floating]:rounded-(--radius-surface) group-data-peeking:bg-surface-3 group-data-peeking:shadow-surface-3 group-data-peeking:rounded-(--radius-surface);
-  }
+.cn-sidebar-inner {
+  @apply bg-sidebar transition-[border-radius,box-shadow,background-color] duration-move ease-move group-data-peeking:rounded-(--radius-surface) group-data-peeking:bg-surface-3 group-data-peeking:shadow-surface-3 group-data-[variant=floating]:rounded-(--radius-surface) group-data-[variant=floating]:shadow-surface-2;
+}
 
-  /* The edge handle: drag to resize, click to collapse. A hairline on the
+/* The edge handle: drag to resize, click to collapse. A hairline on the
      sidebar's edge brightens on hover and while dragging. Collapsed, it only
      expands. Beside a card it traces the card's edge instead, corners and all:
      the inset main column's side facing the sidebar, or the floating
@@ -28,146 +28,146 @@
      radius, or CSS shrinks the curve to fit and it misses the card's corner.
      That strip runs into the card, so the line takes no pointer: the handle's
      hit area stays its own 16px around the edge. */
-  .cn-sidebar-rail {
-    @apply cursor-col-resize group-data-[state=collapsed]:cursor-pointer [--sidebar-rail-color:transparent] hover:[--sidebar-rail-color:color-mix(in_oklab,var(--foreground)_25%,transparent)] data-dragging:[--sidebar-rail-color:color-mix(in_oklab,var(--foreground)_25%,transparent)] group-data-[collapsible=offcanvas]:hover:[--sidebar-rail-color:var(--border)] after:pointer-events-none after:bg-(--sidebar-rail-color) after:border-(--sidebar-rail-color) after:transition-colors after:duration-feedback group-data-[variant=inset]:after:inset-y-2 group-data-[variant=inset]:after:w-(--radius-panel) group-data-[variant=inset]:after:bg-transparent group-data-[variant=inset]:group-data-[side=left]:after:rounded-l-(--radius-panel) group-data-[variant=inset]:group-data-[side=left]:after:border-l group-data-[variant=inset]:group-data-[side=right]:after:rounded-r-(--radius-panel) group-data-[variant=inset]:group-data-[side=right]:after:border-r ltr:group-data-[variant=inset]:group-data-[side=right]:after:start-auto ltr:group-data-[variant=inset]:group-data-[side=right]:after:end-full rtl:group-data-[variant=inset]:group-data-[side=left]:after:start-auto rtl:group-data-[variant=inset]:group-data-[side=left]:after:end-full group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:after:inset-y-2 group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:after:w-(--radius-surface) group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:after:bg-transparent group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:group-data-[side=left]:after:left-auto group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:group-data-[side=left]:after:right-full group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:group-data-[side=left]:after:rounded-r-(--radius-surface) group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:group-data-[side=left]:after:border-r group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:group-data-[side=right]:after:right-auto group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:group-data-[side=right]:after:left-full group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:group-data-[side=right]:after:rounded-l-(--radius-surface) group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:group-data-[side=right]:after:border-l;
-  }
+.cn-sidebar-rail {
+  @apply cursor-col-resize [--sidebar-rail-color:transparent] group-data-[state=collapsed]:cursor-pointer after:pointer-events-none after:border-(--sidebar-rail-color) after:bg-(--sidebar-rail-color) after:transition-colors after:duration-feedback group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:after:inset-y-2 group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:after:w-(--radius-surface) group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:after:bg-transparent group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:group-data-[side=left]:after:right-full group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:group-data-[side=left]:after:left-auto group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:group-data-[side=left]:after:rounded-r-(--radius-surface) group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:group-data-[side=left]:after:border-r group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:group-data-[side=right]:after:right-auto group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:group-data-[side=right]:after:left-full group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:group-data-[side=right]:after:rounded-l-(--radius-surface) group-data-[variant=floating]:group-not-data-[collapsible=offcanvas]:group-data-[side=right]:after:border-l group-data-[variant=inset]:after:inset-y-2 group-data-[variant=inset]:after:w-(--radius-panel) group-data-[variant=inset]:after:bg-transparent group-data-[variant=inset]:group-data-[side=left]:after:rounded-l-(--radius-panel) group-data-[variant=inset]:group-data-[side=left]:after:border-l group-data-[variant=inset]:group-data-[side=right]:after:rounded-r-(--radius-panel) group-data-[variant=inset]:group-data-[side=right]:after:border-r hover:[--sidebar-rail-color:color-mix(in_oklab,var(--foreground)_25%,transparent)] group-data-[collapsible=offcanvas]:hover:[--sidebar-rail-color:var(--border)] data-dragging:[--sidebar-rail-color:color-mix(in_oklab,var(--foreground)_25%,transparent)] ltr:group-data-[variant=inset]:group-data-[side=right]:after:start-auto ltr:group-data-[variant=inset]:group-data-[side=right]:after:end-full rtl:group-data-[variant=inset]:group-data-[side=left]:after:start-auto rtl:group-data-[variant=inset]:group-data-[side=left]:after:end-full;
+}
 
-  .cn-sidebar-rail-tooltip {
-    @apply py-(--density-6);
-  }
+.cn-sidebar-rail-tooltip {
+  @apply py-(--density-6);
+}
 
-  .cn-sidebar-rail-tooltip-verb {
-    @apply weight-semibold;
-  }
+.cn-sidebar-rail-tooltip-verb {
+  @apply weight-semibold;
+}
 
-  /* The collapsed sidebar's reveal strip: a hairline on its edge that shows
+/* The collapsed sidebar's reveal strip: a hairline on its edge that shows
      on hover and focus. */
-  .cn-sidebar-peek-strip {
-    @apply cursor-pointer after:absolute after:inset-y-0 after:w-px after:bg-border after:opacity-0 after:transition-opacity after:duration-feedback hover:after:opacity-100 focus-visible:after:bg-ring focus-visible:after:opacity-100 data-[side=left]:after:left-0 data-[side=right]:after:right-0;
-  }
+.cn-sidebar-peek-strip {
+  @apply cursor-pointer after:absolute after:inset-y-0 after:w-px after:bg-border after:opacity-0 after:transition-opacity after:duration-feedback hover:after:opacity-100 focus-visible:after:bg-ring focus-visible:after:opacity-100 data-[side=left]:after:left-0 data-[side=right]:after:right-0;
+}
 
-  /* The sidebar toggle icon is the button's icon: the small icon button's
+/* The sidebar toggle icon is the button's icon: the small icon button's
      16px floor already sizes it as a step above its compact neighbours. */
-  .cn-sidebar-toggle-icon {
-    @apply size-(--density-icon-16);
-  }
+.cn-sidebar-toggle-icon {
+  @apply size-(--density-icon-16);
+}
 
-  .cn-sidebar-shortcut {
-    @apply -my-1;
-  }
+.cn-sidebar-shortcut {
+  @apply -my-1;
+}
 
-  /* Inset main area: surface 2 with its shadow ring, the surface corner. */
-  /* The page while the phone sidebar is revealed: it moves aside and shrinks
+/* Inset main area: surface 2 with its shadow ring, the surface corner. */
+/* The page while the phone sidebar is revealed: it moves aside and shrinks
      towards the sidebar's edge, on the sheet's timing. Closed it has no
      transform at all, so it stays a plain containing block. A drag writes
      --sidebar-reveal-progress and turns the transition off. */
-  .cn-sidebar-inset {
-    @apply bg-background md:peer-data-[variant=inset]:bg-surface-2 md:peer-data-[variant=inset]:shadow-surface-2 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-(--radius-panel) md:peer-data-[variant=inset]:peer-data-[state=collapsed]:peer-not-data-[collapsible=icon]:ms-2 group-data-reveal/sidebar-wrapper:z-10 group-data-reveal/sidebar-wrapper:origin-left group-data-[reveal-side=right]/sidebar-wrapper:origin-right group-data-reveal/sidebar-wrapper:overflow-hidden group-data-reveal/sidebar-wrapper:transition-[transform,border-radius,box-shadow] group-data-reveal/sidebar-wrapper:duration-sheet-exit group-data-reveal/sidebar-wrapper:ease-drawer group-data-[reveal=open]/sidebar-wrapper:duration-sheet group-data-[reveal=open]/sidebar-wrapper:rounded-[48px] group-data-[reveal=open]/sidebar-wrapper:shadow-surface-6 group-data-[reveal=open]/sidebar-wrapper:[transform:translateX(calc(var(--sidebar-reveal-width)*var(--sidebar-reveal-direction)*var(--sidebar-reveal-progress,1)))_scale(calc(1-(1-var(--sidebar-reveal-scale))*var(--sidebar-reveal-progress,1)))] group-data-reveal-dragging/sidebar-wrapper:transition-none motion-reduce:transition-none;
-  }
+.cn-sidebar-inset {
+  @apply bg-background group-data-reveal/sidebar-wrapper:z-10 group-data-reveal/sidebar-wrapper:origin-left group-data-reveal/sidebar-wrapper:overflow-hidden group-data-reveal/sidebar-wrapper:transition-[transform,border-radius,box-shadow] group-data-reveal/sidebar-wrapper:duration-sheet-exit group-data-reveal/sidebar-wrapper:ease-drawer group-data-reveal-dragging/sidebar-wrapper:transition-none group-data-[reveal-side=right]/sidebar-wrapper:origin-right group-data-[reveal=open]/sidebar-wrapper:[transform:translateX(calc(var(--sidebar-reveal-width)*var(--sidebar-reveal-direction)*var(--sidebar-reveal-progress,1)))_scale(calc(1-(1-var(--sidebar-reveal-scale))*var(--sidebar-reveal-progress,1)))] group-data-[reveal=open]/sidebar-wrapper:rounded-[48px] group-data-[reveal=open]/sidebar-wrapper:shadow-surface-6 group-data-[reveal=open]/sidebar-wrapper:duration-sheet motion-reduce:transition-none md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-(--radius-panel) md:peer-data-[variant=inset]:bg-surface-2 md:peer-data-[variant=inset]:shadow-surface-2 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:peer-not-data-[collapsible=icon]:ms-2;
+}
 
-  /* The room a revealed sidebar takes, and how small the page gets beside it.
+/* The room a revealed sidebar takes, and how small the page gets beside it.
      lib/sidebar-model holds the same numbers for React Native. */
-  .cn-sidebar-wrapper {
-    @apply [--sidebar-reveal-scale:0.88] [--sidebar-reveal-width:calc(100%-72px)] [--sidebar-reveal-direction:1] data-[reveal-side=right]:[--sidebar-reveal-direction:-1] data-reveal:relative data-reveal:overflow-hidden data-reveal:bg-sidebar;
-  }
+.cn-sidebar-wrapper {
+  @apply [--sidebar-reveal-direction:1] [--sidebar-reveal-scale:0.88] [--sidebar-reveal-width:calc(100%-72px)] data-reveal:relative data-reveal:overflow-hidden data-reveal:bg-sidebar data-[reveal-side=right]:[--sidebar-reveal-direction:-1];
+}
 
-  /* The revealed sidebar: behind the page, drifting a little as it uncovers. */
-  .cn-sidebar-reveal {
-    @apply z-0 w-(--sidebar-reveal-width) opacity-(--sidebar-reveal-opacity) [--sidebar-reveal-amount:0] data-open:[--sidebar-reveal-amount:var(--sidebar-reveal-progress,1)] [--sidebar-reveal-opacity:calc(0.5+0.5*var(--sidebar-reveal-amount))] [transform:translateX(calc(var(--sidebar-reveal-width)*var(--sidebar-reveal-direction)*-0.12*(1-var(--sidebar-reveal-amount))))] transition-[transform,opacity] duration-sheet-exit ease-drawer data-open:duration-sheet data-[side=left]:start-0 data-[side=right]:end-0 group-data-reveal-dragging/sidebar-wrapper:transition-none motion-reduce:transition-none;
-  }
+/* The revealed sidebar: behind the page, drifting a little as it uncovers. */
+.cn-sidebar-reveal {
+  @apply z-0 w-(--sidebar-reveal-width) [transform:translateX(calc(var(--sidebar-reveal-width)*var(--sidebar-reveal-direction)*-0.12*(1-var(--sidebar-reveal-amount))))] opacity-(--sidebar-reveal-opacity) transition-[transform,opacity] duration-sheet-exit ease-drawer [--sidebar-reveal-amount:0] [--sidebar-reveal-opacity:calc(0.5+0.5*var(--sidebar-reveal-amount))] group-data-reveal-dragging/sidebar-wrapper:transition-none data-[side=left]:start-0 data-[side=right]:end-0 motion-reduce:transition-none data-open:duration-sheet data-open:[--sidebar-reveal-amount:var(--sidebar-reveal-progress,1)];
+}
 
-  /* The page in view beside the revealed sidebar: a tap closes, a drag follows. */
-  .cn-sidebar-reveal-close {
-    @apply cursor-pointer focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset data-[side=left]:start-(--sidebar-reveal-width) data-[side=left]:end-0 data-[side=right]:start-0 data-[side=right]:end-(--sidebar-reveal-width);
-  }
+/* The page in view beside the revealed sidebar: a tap closes, a drag follows. */
+.cn-sidebar-reveal-close {
+  @apply cursor-pointer focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset data-[side=left]:start-(--sidebar-reveal-width) data-[side=left]:end-0 data-[side=right]:start-0 data-[side=right]:end-(--sidebar-reveal-width);
+}
 
-  /* The field ladder: transparent at rest, a hover fill with a hairline,
+/* The field ladder: transparent at rest, a hover fill with a hairline,
      the card fill while focused. */
-  .cn-sidebar-input {
-    @apply h-(--density-32) w-full bg-transparent text-(length:--density-text-13) shadow-[0_0_0_1px_transparent] hover:bg-hover hover:shadow-[0_0_0_1px_var(--border)] focus-visible:bg-card;
-  }
+.cn-sidebar-input {
+  @apply h-(--density-32) w-full bg-transparent text-(length:--type-input-size) leading-(--type-input-leading) shadow-[0_0_0_1px_transparent] hover:bg-hover hover:shadow-[0_0_0_1px_var(--border)] focus-visible:bg-card;
+}
 
-  /* The trigger's centre sits on the axis of the rows' actions and badges. */
-  .cn-sidebar-header {
-    @apply gap-(--density-8) p-(--density-8) [--sidebar-row-axis:calc(var(--density-8)+var(--density-20)/2)] [&>[data-slot=sidebar-trigger]]:me-[calc(var(--sidebar-row-axis)-var(--density-36)/2)];
-  }
+/* The trigger's centre sits on the axis of the rows' actions and badges. */
+.cn-sidebar-header {
+  @apply gap-(--density-8) p-(--density-8) [--sidebar-row-axis:calc(var(--density-8)+var(--density-20)/2)] [&>[data-slot=sidebar-trigger]]:me-[calc(var(--sidebar-row-axis)-var(--density-36)/2)];
+}
 
-  /* The rows fade out under the header and footer while there is more to
+/* The rows fade out under the header and footer while there is more to
      scroll. */
-  .cn-sidebar-content {
-    @apply no-scrollbar scroll-fade gap-0;
-  }
+.cn-sidebar-content {
+  @apply no-scrollbar scroll-fade gap-0;
+}
 
-  .cn-sidebar-footer {
-    @apply gap-(--density-8) p-(--density-8);
-  }
+.cn-sidebar-footer {
+  @apply gap-(--density-8) p-(--density-8);
+}
 
-  .cn-sidebar-separator {
-    @apply bg-border/60 mx-2;
-  }
+.cn-sidebar-separator {
+  @apply mx-2 bg-border/60;
+}
 
-  /* Groups sit 16px apart, and rows 8px from the sidebar's edges. */
-  .cn-sidebar-group {
-    @apply p-(--density-8);
-  }
+/* Groups sit 16px apart, and rows 8px from the sidebar's edges. */
+.cn-sidebar-group {
+  @apply p-(--density-8);
+}
 
-  /* Each menu is a fluid hover container (relative isolate): a bg-hover
+/* Each menu is a fluid hover container (relative isolate): a bg-hover
      highlight glides between its buttons, and the active button's raised
      bg-active background slides between active buttons on the move timing.
      Rows keep a 2px gap, so neighbouring highlights never touch; a press in
      the gap goes to the nearest row. */
-  .cn-sidebar-menu {
-    /* The selection can't follow a lifted row: it's out of the list's layout, so offsets from it mean nothing. */
-    @apply relative isolate gap-0.5 group-data-[collapsible=icon]:items-center [&>[data-slot=fluid-hover-selection]]:shadow-surface-2;
-  }
+.cn-sidebar-menu {
+  /* The selection can't follow a lifted row: it's out of the list's layout, so offsets from it mean nothing. */
+  @apply relative isolate gap-0.5 group-data-[collapsible=icon]:items-center [&>[data-slot=fluid-hover-selection]]:shadow-surface-2;
+}
 
-  /* The selection hides while its own row is dragged. The rule sits on the
+/* The selection hides while its own row is dragged. The rule sits on the
      selection and ends at its class: written on the menu it ended at
      [data-slot], and a rule with :has() restyles every element in the page
      that its last compound could match, on every insert. */
-  .cn-sidebar-menu-selection {
-    @apply [[data-slot=sidebar-menu]:has(>[data-dragging]>[data-active]:not([data-active=false]))>&]:opacity-0;
-  }
+.cn-sidebar-menu-selection {
+  @apply [[data-slot=sidebar-menu]:has(>[data-dragging]>[data-active]:not([data-active=false]))>&]:opacity-0;
+}
 
-  .cn-sidebar-group-content {
-    @apply text-(length:--density-text-13);
-  }
+.cn-sidebar-group-content {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+}
 
-  /* Group labels: a 24px header 4px above the rows, 12px medium, muted
+/* Group labels: a 24px header 4px above the rows, 12px medium, muted
      (full muted-foreground, not /70, to keep 4.5:1 on surface 2). A
      collapsible group's label is its toggle, with the chevron right after
      the text; it pads past the header's action cluster. */
-  .cn-sidebar-group-label {
-    @apply text-muted-foreground ring-ring mb-(--density-4) h-(--density-24) rounded-(--radius-inner) px-(--density-8) text-(length:--density-text-12) weight-medium transition-[margin,opacity,color] duration-move ease-move group-data-[collapsible=icon]:-mt-[calc(var(--density-24)+var(--density-4))] group-data-[collapsible=icon]:opacity-0 focus-visible:ring-1 [&>svg]:size-(--density-icon-16) has-data-[slot=sidebar-group-label-chevron]:cursor-pointer has-data-[slot=sidebar-group-label-chevron]:gap-0.5 has-data-[slot=sidebar-group-label-chevron]:text-start has-data-[slot=sidebar-group-label-chevron]:pe-[var(--sidebar-group-actions-pad,var(--density-8))] has-data-[slot=sidebar-group-label-chevron]:hover:text-foreground;
-  }
+.cn-sidebar-group-label {
+  @apply mb-(--density-4) h-(--density-24) rounded-(--radius-inner) px-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground ring-ring transition-[margin,opacity,color] duration-move ease-move weight-medium group-data-[collapsible=icon]:-mt-[calc(var(--density-24)+var(--density-4))] group-data-[collapsible=icon]:opacity-0 focus-visible:ring-1 has-data-[slot=sidebar-group-label-chevron]:cursor-pointer has-data-[slot=sidebar-group-label-chevron]:gap-0.5 has-data-[slot=sidebar-group-label-chevron]:pe-[var(--sidebar-group-actions-pad,var(--density-8))] has-data-[slot=sidebar-group-label-chevron]:text-start has-data-[slot=sidebar-group-label-chevron]:hover:text-foreground [&>svg]:size-(--density-icon-16);
+}
 
-  /* The 14px chevron right after the label. Open, it hides until the
+/* The 14px chevron right after the label. Open, it hides until the
      header is hovered or focused (touch keeps it); closed, it stays as the
      reopen cue. It points down while open. */
-  .cn-sidebar-group-label-chevron {
-    @apply size-(--density-icon-14) transition-opacity duration-feedback in-aria-[expanded=true]:opacity-0 group-hover/group-header:opacity-100 group-focus-within/group-header:opacity-100 pointer-coarse:opacity-100 [&>svg]:size-(--density-icon-14) [&>svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg]:transition-transform [&>svg]:duration-feedback [&>svg]:ease-feedback in-aria-[expanded=true]:[&>svg]:rotate-90;
-  }
+.cn-sidebar-group-label-chevron {
+  @apply size-(--density-icon-14) transition-opacity duration-feedback group-focus-within/group-header:opacity-100 group-hover/group-header:opacity-100 in-aria-[expanded=true]:opacity-0 pointer-coarse:opacity-100 [&>svg]:size-(--density-icon-14) [&>svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg]:transition-transform [&>svg]:duration-feedback [&>svg]:ease-feedback in-aria-[expanded=true]:[&>svg]:rotate-90;
+}
 
-  /* Header actions: 24px boxes on the axis of the rows' actions and badges.
+/* Header actions: 24px boxes on the axis of the rows' actions and badges.
      Their icon takes the 14px step, so it never matches the 18px leading icon.
      A closed group folds them away with its rows. */
-  .cn-sidebar-group-action {
-    @apply cursor-pointer text-muted-foreground ring-ring hover:bg-hover hover:text-foreground absolute top-(--density-8) end-[calc(var(--density-8)+var(--density-6))] in-[[data-sidebar=group][data-state=closed]]:hidden size-(--density-24) rounded-(--radius-inner) p-0 transition-colors duration-feedback focus-visible:ring-1 [&>svg]:size-(--density-icon-14) [&>svg]:[stroke-width:var(--density-icon-stroke-14)] hover:[&>svg]:[stroke-width:calc(var(--density-icon-stroke-14)+0.25)];
-  }
+.cn-sidebar-group-action {
+  @apply absolute end-[calc(var(--density-8)+var(--density-6))] top-(--density-8) size-(--density-24) cursor-pointer rounded-(--radius-inner) p-0 text-muted-foreground ring-ring transition-colors duration-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 in-[[data-sidebar=group][data-state=closed]]:hidden [&>svg]:size-(--density-icon-14) [&>svg]:[stroke-width:var(--density-icon-stroke-14)] hover:[&>svg]:[stroke-width:calc(var(--density-icon-stroke-14)+0.25)];
+}
 
-  /* With showOnHover they wait for the label row: hovered, focused, or with
+/* With showOnHover they wait for the label row: hovered, focused, or with
      a menu open. Touch has no hover, so they stay. */
-  .cn-sidebar-group-actions {
-    @apply top-(--density-8) end-[calc(var(--density-8)+var(--density-6))] gap-1 in-[[data-sidebar=group][data-state=closed]]:hidden transition-opacity duration-feedback data-show-on-hover:opacity-0 data-show-on-hover:hover:opacity-100 data-show-on-hover:focus-within:opacity-100 data-show-on-hover:has-aria-expanded:opacity-100 data-show-on-hover:pointer-coarse:opacity-100 data-show-on-hover:[[data-sidebar=group-label]:is(:hover,:focus-visible)~&]:opacity-100;
-  }
+.cn-sidebar-group-actions {
+  @apply end-[calc(var(--density-8)+var(--density-6))] top-(--density-8) gap-1 transition-opacity duration-feedback in-[[data-sidebar=group][data-state=closed]]:hidden data-show-on-hover:opacity-0 data-show-on-hover:focus-within:opacity-100 data-show-on-hover:hover:opacity-100 data-show-on-hover:has-aria-expanded:opacity-100 data-show-on-hover:pointer-coarse:opacity-100 data-show-on-hover:[[data-sidebar=group-label]:is(:hover,:focus-visible)~&]:opacity-100;
+}
 
-  /* Collapsible groups and sub-trees: height and opacity on the move
+/* Collapsible groups and sub-trees: height and opacity on the move
      timing. Reduced motion keeps the fade. */
-  .cn-sidebar-collapse {
-    @apply transition-[grid-template-rows,opacity] duration-move ease-move data-[state=closed]:opacity-0 data-[state=closed]:duration-move-exit data-[state=closed]:ease-exit motion-reduce:transition-opacity;
-  }
+.cn-sidebar-collapse {
+  @apply transition-[grid-template-rows,opacity] duration-move ease-move data-[state=closed]:opacity-0 data-[state=closed]:duration-move-exit data-[state=closed]:ease-exit motion-reduce:transition-opacity;
+}
 
-  /* Rows: 30px, px-2, gap-2, the control corner, 13px: the label at foreground/80
+/* Rows: 30px, px-2, gap-2, the control corner, 13px: the label at foreground/80
      and an 18px leading icon, muted at rest; other icons, such as a trailing
      chevron, take the 14px step. Hover and the lit row turn
      both foreground; the active row is foreground on a raised bg-active.
@@ -178,80 +178,80 @@
      nothing (the upstream markup) clears one action. The label is trimmed
      to its cap height so it centres on the icon (Inter's line box sits it
      1px high); the padding keeps descenders clear of truncate's clip. */
-  .cn-sidebar-menu-button {
-    @apply cursor-pointer text-foreground/80 ring-ring gap-(--density-8) rounded-(--radius-control) px-(--density-8) pe-[var(--sidebar-menu-gutter,var(--density-8))] text-start text-(length:--density-text-13) weight-normal transition-[width,height,padding,color,background-color,box-shadow] duration-feedback hover:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-fluid-hover-active:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter,var(--density-32))] hover:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] data-fluid-hover-active:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] focus-visible:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] group-data-[collapsible=icon]:size-(--density-32)! group-data-[collapsible=icon]:p-[calc((var(--density-32)-var(--density-icon-18))/2)]! focus-visible:ring-1 [&_svg:not([class*='size-'])]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg:first-child:not([class*='size-'])]:size-(--density-icon-18) [&>svg:first-child]:[stroke-width:var(--density-icon-stroke-18)] [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg]:transition-colors hover:bg-hover hover:text-foreground hover:[&_svg:not([class*='text-'])]:text-foreground active:bg-active active:text-foreground data-fluid-hover-active:text-foreground data-fluid-hover-active:[&_svg:not([class*='text-'])]:text-foreground data-active:bg-active data-active:text-foreground data-active:shadow-surface-2 data-active:[&_svg:not([class*='text-'])]:text-foreground data-open:text-foreground data-open:[&_svg:not([class*='text-'])]:text-foreground in-data-[fluid-hover]:hover:bg-transparent in-data-[fluid-hover]:data-active:bg-transparent in-data-[fluid-hover]:data-active:shadow-none [&>span:last-child]:text-box-trim [&>span:last-child]:py-(--density-4);
-  }
+.cn-sidebar-menu-button {
+  @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) px-(--density-8) pe-[var(--sidebar-menu-gutter,var(--density-8))] text-start text-(length:--type-label-size) leading-(--type-label-leading) text-foreground/80 ring-ring transition-[width,height,padding,color,background-color,box-shadow] duration-feedback weight-normal group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter,var(--density-32))] group-data-[collapsible=icon]:size-(--density-32)! group-data-[collapsible=icon]:p-[calc((var(--density-32)-var(--density-icon-18))/2)]! hover:bg-hover hover:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] hover:text-foreground hover:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] focus-visible:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:ring-1 focus-visible:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] active:bg-active active:text-foreground in-data-[fluid-hover]:hover:bg-transparent data-fluid-hover-active:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-fluid-hover-active:text-foreground data-fluid-hover-active:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] data-open:text-foreground data-active:bg-active data-active:text-foreground data-active:shadow-surface-2 in-data-[fluid-hover]:data-active:bg-transparent in-data-[fluid-hover]:data-active:shadow-none [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg]:transition-colors [&_svg:not([class*='size-'])]:size-(--density-icon-14) [&_svg:not([class*='text-'])]:text-muted-foreground hover:[&_svg:not([class*='text-'])]:text-foreground data-fluid-hover-active:[&_svg:not([class*='text-'])]:text-foreground data-open:[&_svg:not([class*='text-'])]:text-foreground data-active:[&_svg:not([class*='text-'])]:text-foreground [&>span:last-child]:py-(--density-4) [&>span:last-child]:text-box-trim [&>svg:first-child]:[stroke-width:var(--density-icon-stroke-18)] [&>svg:first-child:not([class*='size-'])]:size-(--density-icon-18);
+}
 
-  .cn-sidebar-menu-button-variant-default {
-    @apply hover:bg-hover hover:text-foreground in-data-[fluid-hover]:hover:bg-transparent;
-  }
+.cn-sidebar-menu-button-variant-default {
+  @apply hover:bg-hover hover:text-foreground in-data-[fluid-hover]:hover:bg-transparent;
+}
 
-  .cn-sidebar-menu-button-variant-outline {
-    @apply bg-transparent hover:bg-hover hover:text-foreground shadow-[0_0_0_1px_var(--border)] in-data-[fluid-hover]:hover:bg-transparent;
-  }
+.cn-sidebar-menu-button-variant-outline {
+  @apply bg-transparent shadow-[0_0_0_1px_var(--border)] hover:bg-hover hover:text-foreground in-data-[fluid-hover]:hover:bg-transparent;
+}
 
-  .cn-sidebar-menu-button-size-default {
-    @apply h-(--density-30) text-(length:--density-text-13);
-  }
+.cn-sidebar-menu-button-size-default {
+  @apply h-(--density-30) text-(length:--type-label-size) leading-(--type-label-leading);
+}
 
-  .cn-sidebar-menu-button-size-sm {
-    @apply h-(--density-28) text-(length:--density-text-12);
-  }
+.cn-sidebar-menu-button-size-sm {
+  @apply h-(--density-28) text-(length:--type-caption-size) leading-(--type-caption-leading);
+}
 
-  .cn-sidebar-menu-button-size-lg {
-    @apply h-(--density-48) text-(length:--density-text-13) group-data-[collapsible=icon]:p-0!;
-  }
+.cn-sidebar-menu-button-size-lg {
+  @apply h-(--density-48) text-(length:--type-label-size) leading-(--type-label-leading) group-data-[collapsible=icon]:p-0!;
+}
 
-  /* Status dots sit in the icon column: filled or ring, muted at rest and
+/* Status dots sit in the icon column: filled or ring, muted at rest and
      foreground/60 when the row is lit or active. */
-  .cn-sidebar-menu-dot {
-    @apply size-2 text-muted-foreground/50 transition-colors duration-feedback data-[dot=filled]:bg-current data-[dot=ring]:shadow-[inset_0_0_0_1px_currentColor] group-hover/menu-button:text-foreground/60 group-data-active/menu-button:text-foreground/60 group-data-fluid-hover-active/menu-button:text-foreground/60;
-  }
+.cn-sidebar-menu-dot {
+  @apply size-2 text-muted-foreground/50 transition-colors duration-feedback group-hover/menu-button:text-foreground/60 group-data-fluid-hover-active/menu-button:text-foreground/60 group-data-active/menu-button:text-foreground/60 data-[dot=filled]:bg-current data-[dot=ring]:shadow-[inset_0_0_0_1px_currentColor];
+}
 
-  /* Row actions: 24px boxes centred on the badge's axis; with a badge on
+/* Row actions: 24px boxes centred on the badge's axis; with a badge on
      the row, the action sits left of it. The icon takes the 14px step, like
      a trailing chevron: secondary to the row's 18px leading icon. */
-  .cn-sidebar-menu-action {
-    @apply cursor-pointer text-muted-foreground ring-ring hover:bg-hover hover:text-foreground peer-hover/menu-button:text-foreground peer-data-fluid-hover-active/menu-button:text-foreground absolute top-[calc((var(--density-30)-var(--density-24))/2)] end-(--density-6) size-(--density-24) rounded-(--radius-inner) p-0 transition-[color,background-color,opacity] duration-feedback [:has(>[data-sidebar=menu-badge])>&]:end-[calc(var(--density-8)+var(--density-20)+var(--density-6))] peer-data-[size=lg]/menu-button:top-[calc((var(--density-48)-var(--density-24))/2)] peer-data-[size=sm]/menu-button:top-[calc((var(--density-28)-var(--density-24))/2)] in-data-[sidebar=menu-sub-item]:not-in-data-[slot=sidebar-menu-actions]:top-[calc((var(--density-30)-var(--density-24))/2)] focus-visible:ring-1 [&>svg]:size-(--density-icon-14) [&>svg]:[stroke-width:var(--density-icon-stroke-14)] hover:[&>svg]:[stroke-width:calc(var(--density-icon-stroke-14)+0.25)];
-  }
+.cn-sidebar-menu-action {
+  @apply absolute end-(--density-6) top-[calc((var(--density-30)-var(--density-24))/2)] size-(--density-24) cursor-pointer rounded-(--radius-inner) p-0 text-muted-foreground ring-ring transition-[color,background-color,opacity] duration-feedback peer-hover/menu-button:text-foreground peer-data-fluid-hover-active/menu-button:text-foreground peer-data-[size=lg]/menu-button:top-[calc((var(--density-48)-var(--density-24))/2)] peer-data-[size=sm]/menu-button:top-[calc((var(--density-28)-var(--density-24))/2)] hover:bg-hover hover:text-foreground focus-visible:ring-1 in-data-[sidebar=menu-sub-item]:not-in-data-[slot=sidebar-menu-actions]:top-[calc((var(--density-30)-var(--density-24))/2)] [&>svg]:size-(--density-icon-14) [&>svg]:[stroke-width:var(--density-icon-stroke-14)] hover:[&>svg]:[stroke-width:calc(var(--density-icon-stroke-14)+0.25)] [:has(>[data-sidebar=menu-badge])>&]:end-[calc(var(--density-8)+var(--density-20)+var(--density-6))];
+}
 
-  .cn-sidebar-menu-actions {
-    @apply top-[calc((var(--density-30)-var(--density-24))/2)] end-(--density-6) gap-1 transition-opacity duration-feedback [:has(>[data-sidebar=menu-badge])>&]:end-[calc(var(--density-8)+var(--density-20)+var(--density-6))] peer-data-[size=lg]/menu-button:top-[calc((var(--density-48)-var(--density-24))/2)] peer-data-[size=sm]/menu-button:top-[calc((var(--density-28)-var(--density-24))/2)] in-data-[sidebar=menu-sub-item]:top-[calc((var(--density-30)-var(--density-24))/2)];
-  }
+.cn-sidebar-menu-actions {
+  @apply end-(--density-6) top-[calc((var(--density-30)-var(--density-24))/2)] gap-1 transition-opacity duration-feedback peer-data-[size=lg]/menu-button:top-[calc((var(--density-48)-var(--density-24))/2)] peer-data-[size=sm]/menu-button:top-[calc((var(--density-28)-var(--density-24))/2)] in-data-[sidebar=menu-sub-item]:top-[calc((var(--density-30)-var(--density-24))/2)] [:has(>[data-sidebar=menu-badge])>&]:end-[calc(var(--density-8)+var(--density-20)+var(--density-6))];
+}
 
-  /* Counts end-aligned, so a column of them lines up by the last digit, and
+/* Counts end-aligned, so a column of them lines up by the last digit, and
      on the label's baseline: the trimmed digits drop by half the difference
      between the label's cap height and theirs (Inter's is 0.727em). */
-  .cn-sidebar-menu-badge {
-    @apply text-muted-foreground weight-normal peer-hover/menu-button:text-foreground peer-data-fluid-hover-active/menu-button:text-foreground peer-data-active/menu-button:text-foreground pointer-events-none absolute end-(--density-8) top-[calc((var(--density-30)-var(--density-20))/2)] flex h-(--density-20) min-w-(--density-20) rounded-(--radius-inner) px-1 text-(length:--density-text-12) tabular-nums transition-[color,font-variation-settings] duration-feedback peer-data-[size=lg]/menu-button:top-[calc((var(--density-48)-var(--density-20))/2)] peer-data-[size=sm]/menu-button:top-[calc((var(--density-28)-var(--density-20))/2)] in-data-[sidebar=menu-sub-item]:top-[calc((var(--density-30)-var(--density-20))/2)] text-end text-box-trim pt-[calc((var(--density-text-13)-var(--density-text-12))*0.727)] peer-data-[size=sm]/menu-button:pt-0;
-  }
+.cn-sidebar-menu-badge {
+  @apply pointer-events-none absolute end-(--density-8) top-[calc((var(--density-30)-var(--density-20))/2)] flex h-(--density-20) min-w-(--density-20) rounded-(--radius-inner) px-1 pt-[calc((var(--density-text-13)-var(--density-text-12))*0.727)] text-end text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums transition-[color,font-variation-settings] duration-feedback text-box-trim weight-normal peer-hover/menu-button:text-foreground peer-data-fluid-hover-active/menu-button:text-foreground peer-data-[size=lg]/menu-button:top-[calc((var(--density-48)-var(--density-20))/2)] peer-data-[size=sm]/menu-button:top-[calc((var(--density-28)-var(--density-20))/2)] peer-data-[size=sm]/menu-button:pt-0 peer-data-active/menu-button:text-foreground in-data-[sidebar=menu-sub-item]:top-[calc((var(--density-30)-var(--density-20))/2)];
+}
 
-  .cn-sidebar-menu-skeleton {
-    @apply h-(--density-30) gap-(--density-8) rounded-(--radius-control) px-(--density-8);
-  }
+.cn-sidebar-menu-skeleton {
+  @apply h-(--density-30) gap-(--density-8) rounded-(--radius-control) px-(--density-8);
+}
 
-  .cn-sidebar-menu-skeleton-icon {
-    @apply size-(--density-icon-18) rounded-(--radius-inner);
-  }
+.cn-sidebar-menu-skeleton-icon {
+  @apply size-(--density-icon-18) rounded-(--radius-inner);
+}
 
-  .cn-sidebar-menu-skeleton-text {
-    @apply h-4;
-  }
+.cn-sidebar-menu-skeleton-text {
+  @apply h-4;
+}
 
-  /* Sub-menus nest to any depth (--sidebar-menu-depth, 1 under a
+/* Sub-menus nest to any depth (--sidebar-menu-depth, 1 under a
      top-level row) and stay full width, so the hover and the current row's
      background span the column. Each level moves in by one icon and its gap,
      so a row's icon starts under its parent's label. A hairline under the
      parent's icon shows while the list is hovered or holds focus. */
-  .cn-sidebar-menu-sub {
-    @apply relative ms-0 me-0 gap-0.5 border-0 ps-0 pe-0 pt-0.5 pb-0 group-data-[collapsible=icon]:hidden before:pointer-events-none before:absolute before:inset-y-1 before:start-[calc(var(--density-8)+var(--density-icon-18)/2+(var(--density-icon-18)+var(--density-8))*(var(--sidebar-menu-depth,1)-1))] before:w-px before:bg-border before:opacity-0 before:transition-opacity before:duration-feedback hover:before:opacity-100 has-focus-visible:before:opacity-100 has-[>[data-dragging]]:before:opacity-100;
-  }
+.cn-sidebar-menu-sub {
+  @apply relative ms-0 me-0 gap-0.5 border-0 ps-0 pe-0 pt-0.5 pb-0 group-data-[collapsible=icon]:hidden before:pointer-events-none before:absolute before:inset-y-1 before:start-[calc(var(--density-8)+var(--density-icon-18)/2+(var(--density-icon-18)+var(--density-8))*(var(--sidebar-menu-depth,1)-1))] before:w-px before:bg-border before:opacity-0 before:transition-opacity before:duration-feedback hover:before:opacity-100 has-focus-visible:before:opacity-100 has-[>[data-dragging]]:before:opacity-100;
+}
 
-  /* Nested rows: 30px (24px small), 2px apart, on the top-level rows' grid: the
+/* Nested rows: 30px (24px small), 2px apart, on the top-level rows' grid: the
      same 18px icons, and whatever comes first (the icon, or the label without
      one) starts under the parent's label. Muted at rest, foreground when
      hovered or lit; the current one sits on a quiet wash (half the hover fill)
      instead of the raised selection, which marks its top-level row. */
-  .cn-sidebar-menu-sub-button {
-    @apply cursor-pointer text-muted-foreground ring-ring h-(--density-30) gap-(--density-8) rounded-(--radius-control) ps-[calc(var(--density-8)+(var(--density-icon-18)+var(--density-8))*var(--sidebar-menu-depth,1))] pe-[var(--sidebar-menu-gutter,var(--density-8))] text-(length:--density-text-13) weight-normal transition-[color,background-color,padding] duration-feedback in-data-[slot=sidebar-menu-sub]:translate-x-0 hover:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-fluid-hover-active:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:ring-1 data-[size=sm]:h-(--density-24) data-[size=sm]:text-(length:--density-text-12) [&>svg]:size-(--density-icon-14) [&>svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg:first-child]:size-(--density-icon-18) [&>svg:first-child]:[stroke-width:var(--density-icon-stroke-18)] [&>svg:not([class*='text-'])]:text-muted-foreground [&>svg]:transition-colors hover:bg-hover hover:text-foreground hover:[&>svg:not([class*='text-'])]:text-foreground active:bg-active active:text-foreground data-fluid-hover-active:text-foreground data-fluid-hover-active:[&>svg:not([class*='text-'])]:text-foreground data-active:bg-hover/50 data-active:text-foreground data-active:[&>svg:not([class*='text-'])]:text-foreground in-data-[fluid-hover]:not-data-active:hover:bg-transparent [&>span:last-child]:text-box-trim [&>span:last-child]:py-(--density-4);
-  }
+.cn-sidebar-menu-sub-button {
+  @apply h-(--density-30) cursor-pointer gap-(--density-8) rounded-(--radius-control) ps-[calc(var(--density-8)+(var(--density-icon-18)+var(--density-8))*var(--sidebar-menu-depth,1))] pe-[var(--sidebar-menu-gutter,var(--density-8))] text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground ring-ring transition-[color,background-color,padding] duration-feedback weight-normal hover:bg-hover hover:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] hover:text-foreground focus-visible:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:ring-1 active:bg-active active:text-foreground in-data-[fluid-hover]:not-data-active:hover:bg-transparent in-data-[slot=sidebar-menu-sub]:translate-x-0 data-fluid-hover-active:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-fluid-hover-active:text-foreground data-[size=sm]:h-(--density-24) data-[size=sm]:text-(length:--type-caption-size) data-[size=sm]:leading-(--type-caption-leading) data-active:bg-hover/50 data-active:text-foreground [&>span:last-child]:py-(--density-4) [&>span:last-child]:text-box-trim [&>svg]:size-(--density-icon-14) [&>svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg]:transition-colors [&>svg:first-child]:size-(--density-icon-18) [&>svg:first-child]:[stroke-width:var(--density-icon-stroke-18)] [&>svg:not([class*='text-'])]:text-muted-foreground hover:[&>svg:not([class*='text-'])]:text-foreground data-fluid-hover-active:[&>svg:not([class*='text-'])]:text-foreground data-active:[&>svg:not([class*='text-'])]:text-foreground;
+}

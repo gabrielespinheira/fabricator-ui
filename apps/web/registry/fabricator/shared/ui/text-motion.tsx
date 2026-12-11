@@ -4,7 +4,7 @@
 // one after another. Effects are layers (fade, blur, rise, mask, scramble,
 // …), each on its own property, so any set combines. Every time is a
 // multiple of the reveal motion role: a project's speed, `data-motion` and
-// `--motion-scale` retime it, and Reduce Motion keeps only the fades.
+// `--motion-scale` retime it, and Reduce Motion shows the full text.
 //
 // The moving pieces are hidden from assistive technology; a visually hidden
 // copy carries the text, so a screen reader reads it once, whole.
@@ -15,6 +15,7 @@ import {
   getTextMotionDuration,
   getTextMotionEffects,
   getTextMotionOrder,
+  getTextMotionUnit,
   getTextMotionProgress,
   getTextMotionScramble,
   getTextMotionSpan,
@@ -103,7 +104,9 @@ ${PIECE} {
 }
 [data-by="line"] > ${PIECE},
 [data-by="text"] > ${PIECE} {
-  white-space: pre-line;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 ${PIECE} {
   animation: fabricator-text-motion-enter var(--text-motion-duration) var(--motion-ease-enter) both paused;
@@ -187,19 +190,10 @@ ${PIECE} {
 [data-slot="text-motion-rotate"] > [data-slot="text-motion-rotate-items"] > * {
   grid-area: 1 / 1;
 }
-/* Reduce Motion keeps the fades and the typing, and drops every move,
-   blur, mask and loop. */
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="text-motion-pieces"]:is([data-state="idle"], [data-state="playing"]):not([data-effect="type"]) ${PIECE} {
-    animation-name: fabricator-text-motion-fade-in;
-  }
-  [data-slot="text-motion-pieces"][data-state="exit"] ${PIECE} {
-    animation-name: fabricator-text-motion-fade-out;
-  }
-  [data-state="done"] > ${PIECE},
-  [data-state="done"] > [data-slot="text-motion-word"] > ${PIECE} {
-    animation: none;
-  }
+  [data-slot="text-motion"] [data-slot="text-motion-pieces"] { display: none; }
+  [data-slot="text-motion"] > .sr-only { position: static; clip-path: none; width: auto; height: auto; white-space: pre-wrap; }
+  [data-slot="text-motion"]:has(> [data-state="exit"]) { visibility: hidden; }
 }
 @media (scripting: none) {
   ${PIECE}, ${PIECE}::before { animation: none; }
@@ -213,6 +207,42 @@ const LOOP_ANIMATIONS: Record<TextMotionLoop, string> = {
 
 function isMotionReduced() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+}
+
+/** Motion can be disabled on a nested Look or by the operating system. */
+function useStaticText(ref: React.RefObject<HTMLElement | null>) {
+  const [isStatic, setStatic] = React.useState(false)
+  React.useLayoutEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const update = () => {
+      const style = getComputedStyle(node)
+      setStatic(
+        media.matches ||
+          style.getPropertyValue("--motion-scale").trim() === "0" ||
+          style.getPropertyValue("--motion-reveal").trim() === "0ms"
+      )
+    }
+    const observer = new MutationObserver(update)
+    for (
+      let parent: HTMLElement | null = node;
+      parent;
+      parent = parent.parentElement
+    ) {
+      observer.observe(parent, {
+        attributes: true,
+        attributeFilter: ["style", "class", "data-motion"],
+      })
+    }
+    update()
+    media.addEventListener("change", update)
+    return () => {
+      media.removeEventListener("change", update)
+      observer.disconnect()
+    }
+  }, [ref])
+  return isStatic
 }
 
 function isCancelled(error: unknown) {
@@ -314,6 +344,7 @@ type TextMotionBaseProps = Omit<React.ComponentProps<"span">, "children"> & {
 }
 
 type TextMotionPiecesProps = TextMotionBaseProps & {
+  isStatic: boolean
   state: TextMotionState
   /** Plays as one step of a TextMotionGroup's sequence. */
   isGrouped?: boolean
@@ -327,6 +358,7 @@ function TextMotionPieces({
   from = "start",
   state,
   isGrouped = false,
+  isStatic,
   className,
   style,
   ref,
@@ -334,7 +366,10 @@ function TextMotionPieces({
 }: TextMotionPiecesProps) {
   const isTyping = effect === "type"
   const layers: TextMotionLayer[] = isTyping ? [] : getTextMotionEffects(effect)
-  const unit = by ?? (isTyping ? "character" : "word")
+  const unit = getTextMotionUnit(
+    children,
+    by ?? (isTyping ? "character" : "word")
+  )
   const loops = loop === undefined ? [] : [loop].flat()
   const split = React.useMemo(
     () => splitTextMotion(children, unit),
@@ -349,7 +384,10 @@ function TextMotionPieces({
   const lastIndex = order.lastIndexOf(steps - 1)
   const innerRef = React.useRef<HTMLSpanElement>(null)
 
-  useScramble(innerRef, state === "playing" && layers.includes("scramble"))
+  useScramble(
+    innerRef,
+    !isStatic && state === "playing" && layers.includes("scramble")
+  )
 
   const renderPiece = (text: string, index: number) => (
     <span
@@ -419,14 +457,22 @@ function TextMotionPieces({
           } as React.CSSProperties
         }
       >
-        {unit === "text"
-          ? split.count > 0 && renderPiece(children, 0)
-          : lines.map((line, index) => (
-              <React.Fragment key={index}>
-                {index > 0 && <br />}
-                {line}
-              </React.Fragment>
-            ))}
+        {isStatic ? (
+          state === "exit" ? null : (
+            <span className="[overflow-wrap:anywhere] whitespace-pre-wrap">
+              {children}
+            </span>
+          )
+        ) : unit === "text" ? (
+          split.count > 0 && renderPiece(children, 0)
+        ) : (
+          lines.map((line, index) => (
+            <React.Fragment key={index}>
+              {index > 0 && <br />}
+              {line}
+            </React.Fragment>
+          ))
+        )}
       </span>
     </span>
   )
@@ -449,6 +495,7 @@ function TextMotion({
   const [state, setState] = React.useState<TextMotionState>(
     trigger === "mount" && !group ? "playing" : "idle"
   )
+  const isStatic = useStaticText(ref)
   const play = React.useCallback(() => setState("playing"), [])
   const onCompleteRef = React.useRef(onComplete)
   React.useEffect(() => {
@@ -466,7 +513,7 @@ function TextMotion({
   React.useEffect(() => {
     if (state !== "playing") return
     const last = ref.current?.querySelector(`${PIECE}[data-last]`)
-    const animations = last?.getAnimations() ?? []
+    const animations = isStatic ? [] : (last?.getAnimations() ?? [])
     let isCurrent = true
     Promise.all(animations.map((animation) => animation.finished)).then(
       () => {
@@ -481,12 +528,13 @@ function TextMotion({
     return () => {
       isCurrent = false
     }
-  }, [state])
+  }, [state, isStatic])
 
   return (
     <TextMotionPieces
       ref={ref}
       state={state}
+      isStatic={isStatic}
       isGrouped={group !== null}
       {...props}
     />
@@ -584,6 +632,8 @@ function TextMotionRotate({
   onPointerLeave,
   ...props
 }: TextMotionRotateProps) {
+  const itemsRef = React.useRef<HTMLSpanElement>(null)
+  const isStatic = useStaticText(itemsRef)
   const [turn, setTurn] = React.useState(0)
   const [isPaused, setIsPaused] = React.useState(false)
   // The first text has to land, in view or in its group's turn, before the
@@ -592,13 +642,13 @@ function TextMotionRotate({
   const land = React.useCallback(() => setHasLanded(true), [])
 
   React.useEffect(() => {
-    if (!hasLanded || isPaused || texts.length < 2) return
+    if (isStatic || !hasLanded || isPaused || texts.length < 2) return
     const timer = window.setTimeout(
       () => setTurn((value) => value + 1),
       interval
     )
     return () => window.clearTimeout(timer)
-  }, [turn, hasLanded, isPaused, interval, texts.length])
+  }, [turn, hasLanded, isPaused, isStatic, interval, texts.length])
 
   // No texts leave nothing to show.
   const textAt = (index: number) => texts[index % texts.length] ?? ""
@@ -622,7 +672,8 @@ function TextMotionRotate({
       <span
         aria-hidden
         data-slot="text-motion-rotate-items"
-        className="inline-grid"
+        ref={itemsRef}
+        className="inline-grid max-w-full grid-cols-[minmax(0,1fr)] [overflow-wrap:anywhere] whitespace-pre-wrap"
       >
         {texts.map((text) => (
           <span
@@ -634,7 +685,12 @@ function TextMotionRotate({
           </span>
         ))}
         {turn > 0 && (
-          <TextMotionPieces key={`exit-${turn - 1}`} state="exit" {...shared}>
+          <TextMotionPieces
+            key={`exit-${turn - 1}`}
+            state="exit"
+            isStatic={isStatic}
+            {...shared}
+          >
             {textAt(turn - 1)}
           </TextMotionPieces>
         )}

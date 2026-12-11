@@ -17,7 +17,7 @@ import { renderTextChildren, TextStyle } from "@/registry/native/ui/text"
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
 const buttonVariants = cva(
-  "cn-button shrink-0 flex-row items-center justify-center disabled:opacity-50",
+  "cn-button flex-row items-center justify-center disabled:opacity-50",
   {
     variants: {
       variant: {

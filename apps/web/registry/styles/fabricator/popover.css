@@ -1,25 +1,24 @@
 /* MARK: Popover */
 
-  /* Popup recipe: surface 3 with its shadow ring (no border), the surface corner,
+/* Popup recipe: surface 3 with its shadow ring (no border), the surface corner,
      p-3, 13px. Grows from its trigger on the popup motion and closes quicker
      than it opened. */
-  .cn-popover-content {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground flex flex-col gap-(--density-12) rounded-(--radius-surface) p-(--density-12) text-(length:--density-text-13) motion-popup data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
-  }
+.cn-popover-content {
+  @apply flex flex-col gap-(--density-12) rounded-(--radius-surface) bg-surface-3 p-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground shadow-surface-3 motion-popup data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
+}
 
-  .cn-popover-content-logical {
-    @apply motion-popup;
-  }
+.cn-popover-content-logical {
+  @apply motion-popup;
+}
 
-  .cn-popover-header {
-    @apply flex flex-col gap-1 text-(length:--density-text-13);
-  }
+.cn-popover-header {
+  @apply flex flex-col gap-1 text-(length:--type-body-size) leading-(--type-body-leading);
+}
 
-  .cn-popover-title {
-    @apply text-foreground text-(length:--density-text-14) leading-snug font-medium;
-  }
+.cn-popover-title {
+  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground;
+}
 
-  .cn-popover-description {
-    @apply text-muted-foreground text-(length:--density-text-13);
-  }
-
+.cn-popover-description {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}

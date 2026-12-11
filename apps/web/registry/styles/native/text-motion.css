@@ -1,6 +1,6 @@
 /* MARK: TextMotion */
 
-  /* Text Motion takes the type around it: a TextStyle, or its textClassName,
+/* Text Motion takes the type around it: a TextStyle, or its textClassName,
      since React Native has no inheritance. Its distances are in em on the
      website, so a headline travels further than a caption; React Native has
      no em, so text-motion-native-model keeps the same proportions times the
@@ -10,25 +10,23 @@
      Flip turns pieces over a drum 10em away, a gentle perspective. There is no
      per-view blur, so blur starts a piece faint instead. The root is a column
      of wrapping rows of pieces and keeps within its parent, so lines wrap. */
-  .cn-text-motion {
-    @apply max-w-full;
-  }
+.cn-text-motion {
+  @apply max-w-full;
+}
 
-  /* The shimmer's light is the foreground, so it reads on muted text in both
+/* The shimmer's light is the foreground, so it reads on muted text in both
      themes: a copy of the piece in it fades up and back over the piece. */
-  .cn-text-motion-highlight-text {
-    @apply text-foreground;
-  }
+.cn-text-motion-highlight-text {
+  @apply text-foreground;
+}
 
-  /* The typing caret is the foreground too, as thin as a text field's
+/* The typing caret is the foreground too, as thin as a text field's
      (0.06em, at least a point, set in source). */
-  .cn-text-motion-caret {
-    @apply bg-foreground;
-  }
+.cn-text-motion-caret {
+  @apply bg-foreground;
+}
 
-  /* The rotating text holds the widest text's width, so the sentence never
-     jumps as the words change, and keeps a text of a few words on one line,
-     so the box never grows a second line mid-turn. */
-  .cn-text-motion-rotate {
-    @apply flex-row flex-nowrap self-start;
-  }
+/* Reserve the largest wrapped alternative within the available width. */
+.cn-text-motion-rotate {
+  @apply max-w-full self-start;
+}

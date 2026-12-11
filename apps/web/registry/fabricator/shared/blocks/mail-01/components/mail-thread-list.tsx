@@ -173,7 +173,7 @@ function ThreadRow({
         tabIndex={isTabStop ? 0 : -1}
         aria-current={isOpen ? "true" : undefined}
         onClick={() => onOpen(thread.id)}
-        className="flex min-w-0 flex-1 cursor-pointer flex-col gap-(--density-2) text-start text-(length:--density-text-13) outline-none after:absolute after:inset-0 after:rounded-(--radius-control) focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+        className="flex min-w-0 flex-1 cursor-pointer flex-col gap-(--density-2) text-start text-(length:--type-body-size) leading-(--type-body-leading) outline-none after:absolute after:inset-0 after:rounded-(--radius-control) focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
       >
         <span className="flex w-full min-w-0 items-center gap-(--density-6)">
           {thread.isUnread && <span className="sr-only">Unread, </span>}
@@ -181,13 +181,13 @@ function ThreadRow({
             {sender}
           </span>
           {participants.count > 1 && (
-            <span className="shrink-0 text-(length:--density-text-12) text-muted-foreground tabular-nums group-data-[open=true]/row:text-foreground/70">
+            <span className="shrink-0 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums group-data-[open=true]/row:text-foreground/70">
               <span className="sr-only">, </span>
               {participants.count}
               <span className="sr-only"> messages</span>
             </span>
           )}
-          <span className="ms-auto flex shrink-0 items-center justify-end gap-(--density-6) ps-(--density-8) text-(length:--density-text-12) text-muted-foreground group-hover/row:invisible group-hover/row:min-w-28 group-data-selecting/list:visible group-data-unread/row:text-foreground group-data-[open=true]/row:text-foreground/70 [&_svg]:size-3.5">
+          <span className="ms-auto flex shrink-0 items-center justify-end gap-(--density-6) ps-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground group-hover/row:invisible group-hover/row:min-w-28 group-data-selecting/list:visible group-data-unread/row:text-foreground group-data-[open=true]/row:text-foreground/70 [&_svg]:size-3.5">
             {hasAttachments && (
               <span className="flex text-muted-foreground">
                 {mailIcons.attach}

@@ -225,7 +225,7 @@ export function MailCompose({
                     </Markdown>
                   </section>
                   {draft.attachments && draft.attachments.length > 0 && (
-                    <p className="flex items-start gap-(--density-6) text-(length:--density-text-12) text-muted-foreground [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0">
+                    <p className="flex items-start gap-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0">
                       {mailIcons.attach}
                       With{" "}
                       {draft.attachments.map(({ name }) => name).join(", ")}

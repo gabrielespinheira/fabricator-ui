@@ -1,45 +1,44 @@
 /* MARK: Dialog */
 
-  /* Scrim: 40% black (80% in dark), no blur. Fades on the dialog timing so
+/* Scrim: 40% black (80% in dark), no blur. Fades on the dialog timing so
      it lands with the panel; next to the command palette (data-motion=off
      on the panel) it appears at once. */
-  .cn-dialog-overlay {
-    @apply bg-black/40 motion-scrim data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 dark:bg-black/80 has-[+[data-motion=off]]:[--motion-scale:0];
-  }
+.cn-dialog-overlay {
+  @apply bg-black/40 motion-scrim has-[+[data-motion=off]]:[--motion-scale:0] dark:bg-black/80 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
+}
 
-  /* Panel: surface 5 with its shadow ring (no border), the surface corner, p-6.
+/* Panel: surface 5 with its shadow ring (no border), the surface corner, p-6.
      Grows from the centre on the dialog motion and closes quicker than it
      opened. */
-  /* Centered with inset-0 + m-auto, not top/left 50% + translate(-50%):
+/* Centered with inset-0 + m-auto, not top/left 50% + translate(-50%):
      a translate lands on half pixels for odd sizes and blurs the text.
      The ! beats the inline centering classes in the source.
      Never taller than the viewport less a gutter: long content scrolls
      inside the panel (the title and actions would otherwise sit off screen
      with the page locked), and a fling at either end stays in the dialog. */
-  .cn-dialog-content {
-    @apply inset-0! m-auto! h-fit! translate-x-0! translate-y-0! bg-surface-5 shadow-surface-5 text-popover-foreground grid max-w-[calc(100%-2rem)] max-h-[calc(100dvh-2*var(--density-16))] overflow-y-auto overscroll-contain gap-(--density-16) rounded-(--radius-surface) p-(--density-24) text-(length:--density-text-13) motion-dialog data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 sm:max-w-[400px];
-  }
+.cn-dialog-content {
+  @apply inset-0! m-auto! grid h-fit! max-h-[calc(100dvh-2*var(--density-16))] max-w-[calc(100%-2rem)] translate-x-0! translate-y-0! gap-(--density-16) overflow-y-auto overscroll-contain rounded-(--radius-surface) bg-surface-5 p-(--density-24) text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground shadow-surface-5 motion-dialog sm:max-w-[400px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
+}
 
-  /* The close button is a small ghost icon button in the corner. */
-  .cn-dialog-close {
-    @apply cursor-pointer absolute end-3 top-3;
-  }
+/* The close button is a small ghost icon button in the corner. */
+.cn-dialog-close {
+  @apply absolute end-3 top-3 cursor-pointer;
+}
 
-  .cn-dialog-header {
-    @apply gap-(--density-6);
-  }
+.cn-dialog-header {
+  @apply gap-(--density-6);
+}
 
-  /* Right-aligned actions without the upstream muted footer bar; the extra
+/* Right-aligned actions without the upstream muted footer bar; the extra
      margin gives 24px between the body and the actions. */
-  .cn-dialog-footer {
-    @apply mt-2 gap-(--density-8);
-  }
+.cn-dialog-footer {
+  @apply mt-2 gap-(--density-8);
+}
 
-  .cn-dialog-title {
-    @apply text-foreground text-(length:--density-text-16) leading-tight font-bold;
-  }
+.cn-dialog-title {
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.01em] text-foreground;
+}
 
-  .cn-dialog-description {
-    @apply text-muted-foreground *:[a]:hover:text-foreground text-(length:--density-text-13) *:[a]:underline *:[a]:underline-offset-3;
-  }
-
+.cn-dialog-description {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground;
+}

@@ -151,7 +151,7 @@ function ChartsView({ records }: { records: OnboardingRecord[] }) {
                 <SourceMark source={record.source} />
                 <span className="truncate">{record.title}</span>
               </span>
-              <span className="text-(length:--density-text-16) tracking-tight tabular-nums weight-semibold">
+              <span className="text-(length:--type-title-size) leading-(--type-title-leading) tracking-tight tabular-nums weight-semibold">
                 {record.detail}
               </span>
             </CardContent>

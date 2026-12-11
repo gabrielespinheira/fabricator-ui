@@ -1,28 +1,28 @@
 /* MARK: Breadcrumb */
 
-  /* Muted trail; links turn foreground on hover, the current page is
+/* Muted trail; links turn foreground on hover, the current page is
      foreground. A whole-pixel line keeps the text's baseline on a pixel, so its
      capitals centre on the separators instead of rounding up above them. */
-  .cn-breadcrumb-list {
-    @apply text-muted-foreground gap-(--density-6) text-(length:--density-text-13) leading-(--density-20);
-  }
+.cn-breadcrumb-list {
+  @apply gap-(--density-6) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  .cn-breadcrumb-item {
-    @apply gap-1;
-  }
+.cn-breadcrumb-item {
+  @apply gap-1;
+}
 
-  .cn-breadcrumb-link {
-    @apply cursor-pointer hover:text-foreground focus-visible:ring-ring rounded-(--radius-mark) transition-colors duration-feedback ease-feedback outline-none focus-visible:ring-1;
-  }
+.cn-breadcrumb-link {
+  @apply cursor-pointer rounded-(--radius-mark) transition-colors duration-feedback ease-feedback outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring;
+}
 
-  .cn-breadcrumb-page {
-    @apply text-foreground font-normal;
-  }
+.cn-breadcrumb-page {
+  @apply font-normal text-foreground;
+}
 
-  .cn-breadcrumb-separator {
-    @apply text-muted-foreground/60 [&>svg]:size-(--density-icon-14) [&>svg]:[stroke-width:var(--density-icon-stroke-14)];
-  }
+.cn-breadcrumb-separator {
+  @apply text-muted-foreground/60 [&>svg]:size-(--density-icon-14) [&>svg]:[stroke-width:var(--density-icon-stroke-14)];
+}
 
-  .cn-breadcrumb-ellipsis {
-    @apply size-(--density-20) [&>svg]:size-(--density-icon-16) [&>svg]:[stroke-width:var(--density-icon-stroke-16)];
-  }
+.cn-breadcrumb-ellipsis {
+  @apply size-(--density-20) [&>svg]:size-(--density-icon-16) [&>svg]:[stroke-width:var(--density-icon-stroke-16)];
+}

@@ -2,7 +2,7 @@ import * as React from "react"
 import { CheckIcon } from "@fabricator-ui/icons-react-native"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { Image, Linking, Platform, ScrollView, View } from "react-native"
+import { Image, Linking, ScrollView, View } from "react-native"
 
 import { splitCitations } from "@/registry/fabricator/shared/lib/citation-model"
 import {
@@ -162,10 +162,6 @@ function MarkdownTextScope({
   return <MarkdownTextContext value={value}>{children}</MarkdownTextContext>
 }
 
-// Uniwind's font-mono is Menlo, which Android doesn't have.
-const ANDROID_MONO =
-  Platform.OS === "android" ? { fontFamily: "monospace" } : undefined
-
 function openLink(href: string) {
   if (href === "") return
   Linking.openURL(href).catch(() => undefined)
@@ -229,9 +225,7 @@ function wrapInMark(
             "cn-markdown-code"
           )}
         >
-          <MarkdownText data-slot="markdown-code" style={ANDROID_MONO}>
-            {content}
-          </MarkdownText>
+          <MarkdownText data-slot="markdown-code">{content}</MarkdownText>
         </TextStyle>
       )
     case "link": {
@@ -270,9 +264,7 @@ function MarkdownInline({
           key={index}
           className={cn(markdownSmallTextVariants({ size }), "cn-markdown-raw")}
         >
-          <MarkdownText data-slot="markdown-raw" style={ANDROID_MONO}>
-            {run.text}
-          </MarkdownText>
+          <MarkdownText data-slot="markdown-raw">{run.text}</MarkdownText>
         </TextStyle>
       )
     }
@@ -531,9 +523,7 @@ function MarkdownBlock({
               "cn-markdown-raw-block-text"
             )}
           >
-            <MarkdownText selectable style={ANDROID_MONO}>
-              {getRunsText(block.content)}
-            </MarkdownText>
+            <MarkdownText selectable>{getRunsText(block.content)}</MarkdownText>
           </TextStyle>
         </View>
       )

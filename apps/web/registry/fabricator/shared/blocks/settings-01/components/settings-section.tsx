@@ -53,7 +53,7 @@ export function SettingsSaveMark({ status }: { status?: SaveStatus }) {
   return (
     <span
       aria-live="polite"
-      className="inline-flex items-center gap-(--density-4) text-(length:--density-text-12) font-normal text-muted-foreground [&_svg]:size-(--density-icon-14)"
+      className="inline-flex items-center gap-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground [&_svg]:size-(--density-icon-14)"
     >
       {status === "saving" && (
         <>

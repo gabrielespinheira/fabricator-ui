@@ -7,7 +7,7 @@ import {
 } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import { AccessibilityInfo, Platform, Pressable, View } from "react-native"
+import { AccessibilityInfo, Pressable, View } from "react-native"
 import Animated from "react-native-reanimated"
 
 import {
@@ -64,10 +64,6 @@ const RUN_STATUS: Record<TestResultsStatus, AgentStatus> = {
   complete: "success",
   error: "error",
 }
-
-// Uniwind's font-mono is Menlo, which Android doesn't have.
-const ANDROID_MONO =
-  Platform.OS === "android" ? { fontFamily: "monospace" } : undefined
 
 type TestResultsProps = Omit<React.ComponentProps<typeof View>, "children"> & {
   suites: readonly TestSuiteData[]
@@ -166,11 +162,7 @@ function TestResults({
             The test run crashed
           </Text>
         </View>
-        {error ? (
-          <Text className="cn-test-results-crash" style={ANDROID_MONO}>
-            {error}
-          </Text>
-        ) : null}
+        {error ? <Text className="cn-test-results-crash">{error}</Text> : null}
         {onRunAgain ? (
           <Button
             data-slot="test-results-run-again"

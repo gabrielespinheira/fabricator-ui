@@ -254,10 +254,10 @@ export function MessengerConversationHeader({
           members={members}
         />
         <div className="flex min-w-0 flex-col">
-          <h1 className="truncate text-(length:--density-text-13) weight-semibold">
+          <h1 className="truncate text-(length:--type-body-size) leading-(--type-body-leading) weight-semibold">
             {conversation.title}
           </h1>
-          <p className="flex min-w-0 items-center gap-(--density-6) text-(length:--density-text-12) text-muted-foreground">
+          <p className="flex min-w-0 items-center gap-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
             <Subtitle
               conversation={conversation}
               members={members}

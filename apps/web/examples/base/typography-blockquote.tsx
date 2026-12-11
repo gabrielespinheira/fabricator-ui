@@ -1,6 +1,6 @@
 export function TypographyBlockquote() {
   return (
-    <blockquote className="mt-6 border-l-2 pl-6 italic">
+    <blockquote className="my-3 border-s-2 ps-[1em] text-base leading-[1.65] italic">
       &quot;After all,&quot; he said, &quot;everyone enjoys a good joke, so
       it&apos;s only fair that they should pay for the privilege.&quot;
     </blockquote>

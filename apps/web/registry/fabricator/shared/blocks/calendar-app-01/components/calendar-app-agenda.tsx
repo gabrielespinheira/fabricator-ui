@@ -89,10 +89,10 @@ export function CalendarAppAgenda({
               aria-label={label}
               className="flex flex-col gap-(--density-4) @2xl:flex-row @2xl:gap-(--density-16)"
             >
-              <h2 className="flex shrink-0 items-baseline gap-(--density-8) text-(length:--density-text-13) tabular-nums weight-semibold @2xl:w-24 @2xl:flex-col @2xl:gap-0 @2xl:pt-(--density-8)">
+              <h2 className="flex shrink-0 items-baseline gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) tabular-nums weight-semibold @2xl:w-24 @2xl:flex-col @2xl:gap-0 @2xl:pt-(--density-8)">
                 {formats.day.format(day.date)}
                 {isToday ? (
-                  <span className="text-(length:--density-text-12) font-normal text-muted-foreground">
+                  <span className="text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground">
                     Today
                   </span>
                 ) : null}
@@ -148,7 +148,7 @@ function AgendaRow({
       aria-current={isSelected || undefined}
       onClick={onOpen}
       className={cn(
-        "flex min-h-(--density-40) w-full min-w-0 cursor-pointer items-center gap-(--density-12) rounded-(--radius-control) px-(--density-8) py-(--density-8) text-start text-(length:--density-text-13) transition-colors duration-feedback ease-feedback outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset @max-2xl:-mx-(--density-8) @max-2xl:w-[calc(100%+2*var(--density-8))]",
+        "flex min-h-(--density-40) w-full min-w-0 cursor-pointer items-center gap-(--density-12) rounded-(--radius-control) px-(--density-8) py-(--density-8) text-start text-(length:--type-body-size) leading-(--type-body-leading) transition-colors duration-feedback ease-feedback outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset @max-2xl:-mx-(--density-8) @max-2xl:w-[calc(100%+2*var(--density-8))]",
         isSelected && "bg-active"
       )}
     >
@@ -180,7 +180,7 @@ function AgendaRow({
       {response === "yes" ? null : (
         <span
           className={cn(
-            "shrink-0 text-(length:--density-text-12) text-muted-foreground",
+            "shrink-0 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground",
             response === "awaiting" && !isOver && "text-warning-text"
           )}
         >

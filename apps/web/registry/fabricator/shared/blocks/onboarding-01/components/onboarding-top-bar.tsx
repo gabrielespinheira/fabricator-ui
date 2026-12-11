@@ -37,7 +37,7 @@ export function OnboardingTopBar({
       />
       <span
         aria-live="polite"
-        className="shrink-0 text-(length:--density-text-12) text-muted-foreground tabular-nums"
+        className="shrink-0 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums"
       >
         {isDone ? "Done" : `${position.index} of ${position.count}`}
       </span>

@@ -248,7 +248,7 @@ function RoleText({
   return (
     <span className="flex min-w-0 flex-col gap-(--density-2)">
       <span>{label}</span>
-      <span className="text-(length:--density-text-12) font-normal text-pretty whitespace-normal text-muted-foreground">
+      <span className="text-(length:--type-helper-size) leading-(--type-helper-leading) font-normal text-pretty whitespace-normal text-muted-foreground">
         {description}
       </span>
     </span>

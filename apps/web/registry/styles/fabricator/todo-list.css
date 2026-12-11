@@ -1,58 +1,58 @@
 /* MARK: Todo List */
 
-  /* A lifted card at the second surface level, like Card, in body text. */
-  .cn-todo-list {
-    @apply gap-(--density-8) rounded-(--radius-card) bg-card px-(--density-12) py-(--density-8) text-(length:--density-text-13) text-card-foreground shadow-surface-2;
-  }
+/* A lifted card at the second surface level, like Card, in body text. */
+.cn-todo-list {
+  @apply gap-(--density-8) rounded-(--radius-card) bg-card px-(--density-12) py-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) text-card-foreground shadow-surface-2;
+}
 
-  /* The header row: the plan's name, then "2 of 5" at the end. It reaches
+/* The header row: the plan's name, then "2 of 5" at the end. It reaches
      out by its padding so the focus ring has room. */
-  .cn-todo-list-header {
-    @apply -mx-(--density-4) min-h-(--density-32) px-(--density-4);
-  }
+.cn-todo-list-header {
+  @apply -mx-(--density-4) min-h-(--density-32) px-(--density-4);
+}
 
-  .cn-todo-list-title {
-    @apply font-medium text-foreground;
-  }
+.cn-todo-list-title {
+  @apply font-medium text-foreground;
+}
 
-  .cn-todo-list-summary {
-    @apply text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-todo-list-summary {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  /* A 2px track in the faint foreground; the fill grows on the move timing. */
-  .cn-todo-list-progress {
-    @apply h-0.5 rounded-full bg-foreground/8;
-  }
+/* A 2px track in the faint foreground; the fill grows on the move timing. */
+.cn-todo-list-progress {
+  @apply h-0.5 rounded-full bg-foreground/8;
+}
 
-  .cn-todo-list-progress-fill {
-    @apply rounded-full bg-primary transition-[width] duration-move ease-move motion-reduce:transition-none;
-  }
+.cn-todo-list-progress-fill {
+  @apply rounded-full bg-primary transition-[width] duration-move ease-move motion-reduce:transition-none;
+}
 
-  /* Past eight rows the list scrolls inside and fades at its edges. */
-  .cn-todo-list-items {
-    @apply scroll-fade-y max-h-[calc(8*var(--density-32))] overflow-y-auto py-(--density-4);
-  }
+/* Past eight rows the list scrolls inside and fades at its edges. */
+.cn-todo-list-items {
+  @apply max-h-[calc(8*var(--density-32))] scroll-fade-y overflow-y-auto py-(--density-4);
+}
 
-  .cn-todo-list-item {
-    @apply min-h-(--density-32) gap-(--density-8) py-(--density-6);
-  }
+.cn-todo-list-item {
+  @apply min-h-(--density-32) gap-(--density-8) py-(--density-6);
+}
 
-  /* Each new mark pops in on the move timing as the task changes, so the
+/* Each new mark pops in on the move timing as the task changes, so the
      ring, spinner and check read as one mark changing. */
-  .cn-todo-list-mark {
-    @apply mt-px animate-in fade-in-0 zoom-in-75 duration-move ease-move motion-reduce:zoom-in-100;
-  }
+.cn-todo-list-mark {
+  @apply mt-px animate-in duration-move ease-move fade-in-0 zoom-in-75 motion-reduce:zoom-in-100;
+}
 
-  /* Done tasks step back to grey without a line through them; a line means
+/* Done tasks step back to grey without a line through them; a line means
      cancelled. Names wrap, never truncate. */
-  .cn-todo-list-content {
-    @apply text-pretty text-foreground in-data-[task=completed]:text-muted-foreground in-data-[task=cancelled]:text-muted-foreground in-data-[task=cancelled]:line-through in-data-[task=cancelled]:decoration-foreground/30;
-  }
+.cn-todo-list-content {
+  @apply text-pretty text-foreground in-data-[task=cancelled]:text-muted-foreground in-data-[task=cancelled]:line-through in-data-[task=cancelled]:decoration-foreground/30 in-data-[task=completed]:text-muted-foreground;
+}
 
-  .cn-todo-list-detail {
-    @apply text-(length:--density-text-12) text-muted-foreground in-data-[task=failed]:text-destructive-text;
-  }
+.cn-todo-list-detail {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground in-data-[task=failed]:text-destructive-text;
+}
 
-  .cn-todo-list-skeleton {
-    @apply h-2.5;
-  }
+.cn-todo-list-skeleton {
+  @apply h-2.5;
+}

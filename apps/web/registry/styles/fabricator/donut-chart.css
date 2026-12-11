@@ -1,76 +1,76 @@
 /* MARK: Donut Chart */
 
-  /* The chart fills its container's width and is its own size container,
+/* The chart fills its container's width and is its own size container,
      so the list moves beside the ring wherever the chart is wide enough. */
-  .cn-donut-chart {
-    @apply @container w-full gap-(--density-12);
-  }
+.cn-donut-chart {
+  @apply @container w-full gap-(--density-12);
+}
 
-  /* The centre never takes the pointer: the slices under it do. */
-  .cn-donut-chart-center {
-    @apply select-none;
-  }
+/* The centre never takes the pointer: the slices under it do. */
+.cn-donut-chart-center {
+  @apply select-none;
+}
 
-  /* The total and each slice's value share one spot; the one shown fades
+/* The total and each slice's value share one spot; the one shown fades
      in as the last fades out, each through a 2px blur so the two never
      read as one smeared number. Reduced motion keeps the fade and drops
      the blur. */
-  .cn-donut-chart-center-layer {
-    @apply opacity-0 blur-[2px] transition-[opacity,filter] duration-feedback ease-feedback data-active:opacity-100 data-active:blur-none motion-reduce:blur-none;
-  }
+.cn-donut-chart-center-layer {
+  @apply opacity-0 blur-[2px] transition-[opacity,filter] duration-feedback ease-feedback motion-reduce:blur-none data-active:opacity-100 data-active:blur-none;
+}
 
-  /* The value leads, large and tabular; its size comes from the hole. */
-  .cn-donut-chart-center-value {
-    @apply text-foreground leading-tight font-semibold tracking-tight tabular-nums;
-  }
+/* The value leads, large and tabular; its size comes from the hole. */
+.cn-donut-chart-center-value {
+  @apply leading-tight font-semibold tracking-tight text-foreground tabular-nums;
+}
 
-  .cn-donut-chart-center-label {
-    @apply text-muted-foreground text-(length:--density-text-12);
-  }
+.cn-donut-chart-center-label {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  /* The value list: a row per slice, as wide as the room beside or under
+/* The value list: a row per slice, as wide as the room beside or under
      the ring. */
-  .cn-donut-chart-list {
-    @apply w-full min-w-0 gap-0.5;
-  }
+.cn-donut-chart-list {
+  @apply w-full min-w-0 gap-0.5;
+}
 
-  /* Rows light up with their slice, on the pointer, on focus or from the
+/* Rows light up with their slice, on the pointer, on focus or from the
      slice itself. */
-  .cn-donut-chart-list-item {
-    @apply gap-(--density-6) rounded-(--radius-inner) px-(--density-8) py-(--density-6) text-(length:--density-text-13) transition-colors duration-feedback ease-feedback data-active:bg-hover focus-visible:ring-1 focus-visible:ring-ring;
-  }
+.cn-donut-chart-list-item {
+  @apply gap-(--density-6) rounded-(--radius-inner) px-(--density-8) py-(--density-6) text-(length:--type-body-size) leading-(--type-body-leading) transition-colors duration-feedback ease-feedback focus-visible:ring-1 focus-visible:ring-ring data-active:bg-hover;
+}
 
-  .cn-donut-chart-list-row {
-    @apply gap-(--density-8);
-  }
+.cn-donut-chart-list-row {
+  @apply gap-(--density-8);
+}
 
-  /* The slice's colour as a small square, like the legend's key. */
-  .cn-donut-chart-list-key {
-    @apply size-2 rounded-[2px] bg-current;
-  }
+/* The slice's colour as a small square, like the legend's key. */
+.cn-donut-chart-list-key {
+  @apply size-2 rounded-[2px] bg-current;
+}
 
-  .cn-donut-chart-list-label {
-    @apply text-foreground;
-  }
+.cn-donut-chart-list-label {
+  @apply text-foreground;
+}
 
-  .cn-donut-chart-list-share {
-    @apply text-muted-foreground tabular-nums;
-  }
+.cn-donut-chart-list-share {
+  @apply text-muted-foreground tabular-nums;
+}
 
-  /* Values line up at the end, tabular, a step heavier than the share. */
-  .cn-donut-chart-list-value {
-    @apply text-foreground min-w-(--density-48) text-end font-medium tabular-nums;
-  }
+/* Values line up at the end, tabular, a step heavier than the share. */
+.cn-donut-chart-list-value {
+  @apply min-w-(--density-48) text-end font-medium text-foreground tabular-nums;
+}
 
-  /* A thin share bar under each row: a faint track and the slice's colour,
+/* A thin share bar under each row: a faint track and the slice's colour,
      which grows in with the ring and moves when the data changes. */
-  .cn-donut-chart-list-bar {
-    @apply bg-muted h-1 rounded-full;
-  }
+.cn-donut-chart-list-bar {
+  @apply h-1 rounded-full bg-muted;
+}
 
-  /* The share bar is always full width and clipped to its share: it opens
+/* The share bar is always full width and clipped to its share: it opens
      with the ring on the reveal role, then moves on the move role when the
      data changes. Reduced motion drops the travel. */
-  .cn-donut-chart-list-bar-fill {
-    @apply rounded-full transition-[clip-path] duration-reveal ease-enter data-settled:duration-move data-settled:ease-move motion-reduce:transition-none;
-  }
+.cn-donut-chart-list-bar-fill {
+  @apply rounded-full transition-[clip-path] duration-reveal ease-enter data-settled:duration-move data-settled:ease-move motion-reduce:transition-none;
+}

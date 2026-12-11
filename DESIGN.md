@@ -29,7 +29,7 @@ Fabricator interfaces are calm and exact, and they feel alive under the hand. Ne
 
 - **Neutral first.** A product starts black, white and grey. The main action is the darkest thing on the screen; the only hues are statuses, charts, avatars and logos, until the brand adds one of its own.
 - **Lifted surfaces.** Cards, menus and dialogs sit above the page on a soft shadow with a hairline edge. That shadow is the edge, so surfaces carry no border.
-- **Small and precise.** Interface text is 13px and controls are 36px tall. Nothing is oversized to look friendly.
+- **Small and precise.** Default interface text is 14px and controls start at 36px tall. Nothing is oversized to look friendly.
 - **Aligned to the pixel.** A page has one start edge and one grid; a card has one inset. The title, the toolbar, the cards and the first word in every card sit on those lines.
 - **Soft geometry.** Controls have 8px corners, menus and popovers slightly rounder ones so a row sits evenly inside them, and cards the roundest of all.
 - **Quiet chrome.** Navigation, labels and metadata rest in grey and come forward only when pointed at or selected.
@@ -142,24 +142,24 @@ Series take the chart palette (blue, orange, aqua, amber, magenta, green, violet
 
 ## Typography
 
-Inter throughout, with a monospace face for code, keys and IDs. Interface text is 13px and titles only a little larger. Medium and semibold are drawn lighter than usual, because Inter reads heavy at interface sizes.
+Inter is the default sans family. Use the configured heading family for hierarchy and the monospace family for code, keys and IDs. Keep normal tracking on interface labels. The app page title is 24/30 with slightly tighter tracking. Reserve larger display type for editorial and marketing surfaces.
 
-Components set their own type; the roles are for the text you write around them. A browser's default is 16px, so text you write takes its role's size and weight, never the default.
+| Role | Default size / line | Use |
+| --- | --- | --- |
+| `type-action` | 14/18 | Button labels and commands |
+| `type-label` | 14/20 | Form labels and menu choices |
+| `type-input` | 14/20 | Entered values and placeholders |
+| `type-body` | 14/20 | Interface sentences and table cells |
+| `type-helper` | 13/19 | Instructions, validation and descriptions |
+| `type-caption` | 12/16 | Metadata and timestamps |
+| `type-mark` | 12/16 | Short, supplementary marks |
+| `type-subtitle` | 15/20 | Card and group titles |
+| `type-title` | 18/24 | Dialog and section headings |
+| `type-lead` | 15/22 | Supporting introductions |
+| `type-metric` | 32/36 | Headline numbers |
 
-| Role       | Size       | Weight   | Use                                                      |
-| ---------- | ---------- | -------- | -------------------------------------------------------- |
-| Hero       | 48 or 60px | Medium   | The one headline of a website page                       |
-| Display    | 28px       | Semibold | Website section headings, prices, proof numbers          |
-| Page title | 24px       | Semibold | The title of an app page: `AppShellPageTitle`            |
-| Metric     | 32px       | Semibold | A stat's value or a chart's headline: `CardValue`        |
-| Title      | 16px       | Semibold | Section headings inside an app page                      |
-| Card title | 16px       | Medium   | `CardTitle`; 14px on `size="sm"` cards                   |
-| Subtitle   | 14px       | Medium   | Group headings, feature titles, alert and popover titles |
-| Lead       | 15px       | Regular  | The sentence under a page title or a hero, in grey       |
-| Body       | 13px       | Regular  | Body text, a stat's label                                |
-| Caption    | 12px       | Regular  | Descriptions, group labels, errors, metadata, in grey    |
+Size and leading follow the regional density together. Compact actions use 13/16, default actions 14/18 and spacious actions 15/20. Use the same label metrics in a standalone label and a composed field. Validation needs enough leading for a second line.
 
-- **Every role but hero, display and page title follows the density:** body is 12px compact and 15px spacious, a metric 28px and 36px.
 - **Two weights per view:** regular for text, medium or semibold for titles and values.
 - **Weight is state.** Hover changes colour; weight changes only for state that lasts (checked, selected, open).
 - **Sentence case everywhere,** with no all-caps labels or wide letter-spacing.
@@ -177,7 +177,7 @@ Density sizes every component at once. It is the main way a Fabricator product c
 | -------------------------------- | ------------------------ | ------- | ----------------------------- |
 | For                              | Dense dashboards, tables | Apps    | Websites, touch-first screens |
 | Controls, menu rows, table heads | 28px                     | 36px    | 44px                          |
-| Body text                        | 12px                     | 13px    | 15px                          |
+| Body text                        | 13px                     | 14px    | 15px                          |
 | Icons                            | 16px                     | 16px    | 18px                          |
 | A card's inset                   | 12px                     | 16px    | 20px                          |
 

@@ -1,153 +1,153 @@
 /* MARK: File Diff */
 
-  /* A lifted card at the second surface level, like Todo List, so an edit
+/* A lifted card at the second surface level, like Todo List, so an edit
      reads as a thing the agent made rather than text in the reply. Inside a
      group it drops the card and sits as a row. */
-  .cn-file-diff {
-    @apply overflow-hidden rounded-(--radius-card) bg-card text-(length:--density-text-13) text-card-foreground shadow-surface-2 data-in-group:rounded-none data-in-group:bg-transparent data-in-group:shadow-none;
-  }
+.cn-file-diff {
+  @apply overflow-hidden rounded-(--radius-card) bg-card text-(length:--type-body-size) leading-(--type-body-leading) text-card-foreground shadow-surface-2 data-in-group:rounded-none data-in-group:bg-transparent data-in-group:shadow-none;
+}
 
-  .cn-file-diff-header {
-    @apply gap-(--density-4) pe-(--density-8);
-  }
+.cn-file-diff-header {
+  @apply gap-(--density-4) pe-(--density-8);
+}
 
-  /* The header row is the fold's button; it reaches the card's edge so the
+/* The header row is the fold's button; it reaches the card's edge so the
      whole row answers. */
-  .cn-file-diff-trigger {
-    @apply min-h-(--density-40) gap-(--density-8) ps-(--density-12) pe-(--density-4) focus-visible:ring-inset;
-  }
+.cn-file-diff-trigger {
+  @apply min-h-(--density-40) gap-(--density-8) ps-(--density-12) pe-(--density-4) focus-visible:ring-inset;
+}
 
-  .cn-file-diff-icon {
-    @apply size-(--density-icon-16);
-  }
+.cn-file-diff-icon {
+  @apply size-(--density-icon-16);
+}
 
-  .cn-file-diff-arrow {
-    @apply size-(--density-icon-14) text-muted-foreground;
-  }
+.cn-file-diff-arrow {
+  @apply size-(--density-icon-14) text-muted-foreground;
+}
 
-  /* Mono path in caption size: the folder in grey gives way from its start,
+/* Mono path in caption size: the folder in grey gives way from its start,
      the name in the text colour never truncates. */
-  .cn-file-diff-path {
-    @apply font-mono text-(length:--density-text-12);
-  }
+.cn-file-diff-path {
+  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading);
+}
 
-  .cn-file-diff-directory {
-    @apply text-muted-foreground in-data-in-group:hidden;
-  }
+.cn-file-diff-directory {
+  @apply text-muted-foreground in-data-in-group:hidden;
+}
 
-  .cn-file-diff-name {
-    @apply font-medium text-foreground in-data-deleted:text-muted-foreground in-data-deleted:line-through in-data-deleted:decoration-foreground/30;
-  }
+.cn-file-diff-name {
+  @apply font-medium text-foreground in-data-deleted:text-muted-foreground in-data-deleted:line-through in-data-deleted:decoration-foreground/30;
+}
 
-  .cn-file-diff-badge {
-    @apply shrink-0;
-  }
+.cn-file-diff-badge {
+  @apply shrink-0;
+}
 
-  /* Counts, status and notes at the end, in caption size. A failure colours
+/* Counts, status and notes at the end, in caption size. A failure colours
      its text, never the card. */
-  .cn-file-diff-status {
-    @apply gap-(--density-6) ps-(--density-8) text-(length:--density-text-12) text-muted-foreground data-[status=error]:text-destructive-text;
-  }
+.cn-file-diff-status {
+  @apply gap-(--density-6) ps-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground data-[status=error]:text-destructive-text;
+}
 
-  /* On a phone the note keeps to "Too large to show" without the count. */
-  .cn-file-diff-note {
-    @apply min-w-0;
-  }
+/* On a phone the note keeps to "Too large to show" without the count. */
+.cn-file-diff-note {
+  @apply min-w-0;
+}
 
-  .cn-file-diff-note-count {
-    @apply @max-md/file-diff:hidden;
-  }
+.cn-file-diff-note-count {
+  @apply @max-md/file-diff:hidden;
+}
 
-  .cn-file-diff-stats {
-    @apply gap-(--density-6) font-medium;
-  }
+.cn-file-diff-stats {
+  @apply gap-(--density-6) font-medium;
+}
 
-  .cn-file-diff-added {
-    @apply text-success-text;
-  }
+.cn-file-diff-added {
+  @apply text-success-text;
+}
 
-  .cn-file-diff-removed {
-    @apply text-destructive-text;
-  }
+.cn-file-diff-removed {
+  @apply text-destructive-text;
+}
 
-  /* Five 8px squares; the share hides on a phone, where the counts say it. */
-  .cn-file-diff-share {
-    @apply gap-px @max-md/file-diff:hidden;
-  }
+/* Five 8px squares; the share hides on a phone, where the counts say it. */
+.cn-file-diff-share {
+  @apply gap-px @max-md/file-diff:hidden;
+}
 
-  .cn-file-diff-square {
-    @apply size-2 rounded-[2px] bg-foreground/10 data-[square=added]:bg-success data-[square=removed]:bg-destructive;
-  }
+.cn-file-diff-square {
+  @apply size-2 rounded-[2px] bg-foreground/10 data-[square=added]:bg-success data-[square=removed]:bg-destructive;
+}
 
-  /* Open sits in the caption-size header beside the chevron, at its step. */
-  .cn-file-diff-action {
-    @apply text-muted-foreground hover:text-foreground [&_svg]:size-(--density-icon-12)! [&_svg]:[stroke-width:var(--density-icon-stroke-12)]! hover:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-12)+0.25)]!;
-  }
+/* Open sits in the caption-size header beside the chevron, at its step. */
+.cn-file-diff-action {
+  @apply text-muted-foreground hover:text-foreground [&_svg]:size-(--density-icon-12)! [&_svg]:[stroke-width:var(--density-icon-stroke-12)]! hover:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-12)+0.25)]!;
+}
 
-  .cn-file-diff-error {
-    @apply px-(--density-12) pb-(--density-12) ps-[calc(var(--density-12)+var(--density-icon-16)+var(--density-8))] text-muted-foreground;
-  }
+.cn-file-diff-error {
+  @apply px-(--density-12) ps-[calc(var(--density-12)+var(--density-icon-16)+var(--density-8))] pb-(--density-12) text-muted-foreground;
+}
 
-  /* The rows in caption mono, on the card with a hairline above that the
+/* The rows in caption mono, on the card with a hairline above that the
      first row meets, so a changed line's fill doesn't float under the header.
      Capped at 260px; it scrolls and fades at its edges beyond that. */
-  .cn-file-diff-content {
-    @apply scroll-fade-y max-h-65 border-t border-border/60 pb-(--density-4) font-mono text-(length:--density-text-12) leading-relaxed outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset;
-  }
+.cn-file-diff-content {
+  @apply max-h-65 scroll-fade-y border-t border-border/60 pb-(--density-4) font-mono text-(length:--density-text-12) leading-relaxed outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset;
+}
 
-  /* Unified rows scroll sideways; split halves wrap, so neither side hides
+/* Unified rows scroll sideways; split halves wrap, so neither side hides
      behind a scroll. */
-  .cn-file-diff-rows {
-    @apply w-max min-w-full in-data-[view=split]:w-full;
-  }
+.cn-file-diff-rows {
+  @apply w-max min-w-full in-data-[view=split]:w-full;
+}
 
-  /* Added and removed lines take their status's soft fill; the sign and the
+/* Added and removed lines take their status's soft fill; the sign and the
      numbers carry the meaning, so colour is never alone. A row that arrives
      after the first paint (streamed, or out of an opened fold) rises 4px and
      fades in on the move timing; Reduce Motion keeps the fade. */
-  .cn-file-diff-line {
-    @apply in-data-[animate=true]:animate-in in-data-[animate=true]:fade-in-0 in-data-[animate=true]:slide-in-from-bottom-1 in-data-[animate=true]:duration-move in-data-[animate=true]:ease-enter motion-reduce:slide-in-from-bottom-0 pe-(--density-12) whitespace-pre in-data-[view=split]:whitespace-pre-wrap in-data-[view=split]:wrap-anywhere data-[kind=added]:bg-success/12 data-[kind=removed]:bg-destructive/12 data-[kind=empty]:bg-muted/60;
-  }
+.cn-file-diff-line {
+  @apply pe-(--density-12) whitespace-pre in-data-[animate=true]:animate-in in-data-[animate=true]:duration-move in-data-[animate=true]:ease-enter in-data-[animate=true]:fade-in-0 in-data-[animate=true]:slide-in-from-bottom-1 in-data-[view=split]:wrap-anywhere in-data-[view=split]:whitespace-pre-wrap data-[kind=added]:bg-success/12 data-[kind=empty]:bg-muted/60 data-[kind=removed]:bg-destructive/12 motion-reduce:slide-in-from-bottom-0;
+}
 
-  .cn-file-diff-number {
-    @apply w-[calc(var(--file-diff-gutter)+var(--density-12))] pe-(--density-4) text-syntax-comment tabular-nums select-none in-data-[kind=added]:text-success-text in-data-[kind=removed]:text-destructive-text;
-  }
+.cn-file-diff-number {
+  @apply w-[calc(var(--file-diff-gutter)+var(--density-12))] pe-(--density-4) text-syntax-comment tabular-nums select-none in-data-[kind=added]:text-success-text in-data-[kind=removed]:text-destructive-text;
+}
 
-  .cn-file-diff-sign {
-    @apply w-(--density-20) text-center select-none in-data-[kind=added]:text-success-text in-data-[kind=removed]:text-destructive-text;
-  }
+.cn-file-diff-sign {
+  @apply w-(--density-20) text-center select-none in-data-[kind=added]:text-success-text in-data-[kind=removed]:text-destructive-text;
+}
 
-  /* ins and del keep their meaning for screen readers, without the browser's
+/* ins and del keep their meaning for screen readers, without the browser's
      underline and strike. */
-  .cn-file-diff-code {
-    @apply no-underline;
-  }
+.cn-file-diff-code {
+  @apply no-underline;
+}
 
-  /* Hunk headers never show; where the line numbers jump between two hunks,
+/* Hunk headers never show; where the line numbers jump between two hunks,
      a short band on the fold's fill marks the gap. */
-  .cn-file-diff-gap {
-    @apply my-(--density-2) h-(--density-8) bg-muted/50;
-  }
+.cn-file-diff-gap {
+  @apply my-(--density-2) h-(--density-8) bg-muted/50;
+}
 
-  /* An unchanged run folded to one row; it opens in place. */
-  .cn-file-diff-fold {
-    @apply in-data-[animate=true]:animate-in in-data-[animate=true]:fade-in-0 in-data-[animate=true]:duration-move in-data-[animate=true]:ease-enter cursor-pointer gap-(--density-8) bg-muted/50 px-(--density-12) font-sans text-muted-foreground outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-(--density-icon-14);
-  }
+/* An unchanged run folded to one row; it opens in place. */
+.cn-file-diff-fold {
+  @apply cursor-pointer gap-(--density-8) bg-muted/50 px-(--density-12) font-sans text-muted-foreground outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset in-data-[animate=true]:animate-in in-data-[animate=true]:duration-move in-data-[animate=true]:ease-enter in-data-[animate=true]:fade-in-0 [&_svg]:size-(--density-icon-14);
+}
 
-  /* Old beside new with a hairline between the halves. */
-  .cn-file-diff-split-row {
-    @apply in-data-[animate=true]:animate-in in-data-[animate=true]:fade-in-0 in-data-[animate=true]:slide-in-from-bottom-1 in-data-[animate=true]:duration-move in-data-[animate=true]:ease-enter motion-reduce:slide-in-from-bottom-0 divide-x divide-border/60;
-  }
+/* Old beside new with a hairline between the halves. */
+.cn-file-diff-split-row {
+  @apply divide-x divide-border/60 in-data-[animate=true]:animate-in in-data-[animate=true]:duration-move in-data-[animate=true]:ease-enter in-data-[animate=true]:fade-in-0 in-data-[animate=true]:slide-in-from-bottom-1 motion-reduce:slide-in-from-bottom-0;
+}
 
-  .cn-file-diff-group-icon {
-    @apply size-(--density-icon-16) text-muted-foreground;
-  }
+.cn-file-diff-group-icon {
+  @apply size-(--density-icon-16) text-muted-foreground;
+}
 
-  .cn-file-diff-title {
-    @apply font-medium text-foreground;
-  }
+.cn-file-diff-title {
+  @apply font-medium text-foreground;
+}
 
-  /* A group's files sit under its header as rows, a hairline apart. */
-  .cn-file-diff-group-body {
-    @apply divide-y divide-border/60 border-t border-border/60;
-  }
+/* A group's files sit under its header as rows, a hairline apart. */
+.cn-file-diff-group-body {
+  @apply divide-y divide-border/60 border-t border-border/60;
+}

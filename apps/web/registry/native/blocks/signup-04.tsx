@@ -94,7 +94,7 @@ function Signup04({
                     >
                       Create your account
                     </Text>
-                    <Text className="text-center text-(length:--density-text-14) text-muted-foreground">
+                    <Text className="text-center text-(length:--type-lead-size) leading-(--type-lead-leading) text-muted-foreground">
                       Enter your email below to create your account
                     </Text>
                   </View>

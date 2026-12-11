@@ -127,6 +127,20 @@ function toCharacters(text: string) {
   return Array.from(graphemes.segment(text), (part) => part.segment)
 }
 
+// A separate rendered box interrupts shaping, bidi ordering and natural line
+// breaks. Let the platform lay out these runs as one piece.
+export function getTextMotionUnit(
+  text: string,
+  requested: TextMotionBy
+): TextMotionBy {
+  const hasSignificantSpaces = /^\s|\s$|[^\S \n]|\s{2,}/u.test(text)
+  const hasContextualText =
+    /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(text)
+  if (hasSignificantSpaces || hasContextualText) return "text"
+  if (requested === "character" && /f[fil]/.test(text)) return "word"
+  return requested
+}
+
 /** Splits text into lines (at `\n`), words (at whitespace) and graphemes. */
 export function splitTextMotion(
   text: string,

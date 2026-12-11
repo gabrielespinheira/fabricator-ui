@@ -11,6 +11,7 @@ export function getPageBase(): CssObject {
     ":root": {
       "--font-sans":
         "'Inter Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji'",
+      "--font-heading": "var(--font-sans)",
       "--font-mono":
         "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
     },
@@ -23,8 +24,8 @@ export function getPageBase(): CssObject {
       "background-color": "var(--background)",
       color: "var(--foreground)",
       "font-family": "var(--font-sans)",
-      "font-size": "var(--density-text-13, 13px)",
-      "line-height": "1.5",
+      "font-size": "var(--type-body-size, 0.875rem)",
+      "line-height": "var(--type-body-leading, 1.42857)",
     },
   }
 }

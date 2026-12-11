@@ -1,17 +1,17 @@
 /* MARK: Hover Card */
 
-  /* Popup recipe: surface 3 with its shadow ring (no border), the surface corner, p-3,
+/* Popup recipe: surface 3 with its shadow ring (no border), the surface corner, p-3,
      13pt. Grows from its trigger on the popup motion (useSurfaceAnimation). */
-  .cn-hover-card-content {
-    @apply bg-surface-3 shadow-surface-3 rounded-(--radius-surface) p-(--density-12) corner-curve;
-  }
+.cn-hover-card-content {
+  @apply corner-curve rounded-(--radius-surface) bg-surface-3 p-(--density-12) shadow-surface-3;
+}
 
-  /* On the website this holds the motion, which is useSurfaceAnimation here. It
+/* On the website this holds the motion, which is useSurfaceAnimation here. It
      keeps the width instead. */
-  .cn-hover-card-content-logical {
-    @apply w-64;
-  }
+.cn-hover-card-content-logical {
+  @apply w-64;
+}
 
-  .cn-hover-card-text {
-    @apply text-popover-foreground text-(length:--density-text-13);
-  }
+.cn-hover-card-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+}

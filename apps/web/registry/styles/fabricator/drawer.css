@@ -1,54 +1,54 @@
 /* MARK: Drawer */
 
-  /* Scrim: 40% black (80% in dark), no blur. The Base UI drawer runs on the
+/* Scrim: 40% black (80% in dark), no blur. The Base UI drawer runs on the
      sheet timing and drawer curve; a release after a swipe keeps the swipe
      strength as a multiplier, and dragging tracks the finger with no
      transition. The classes are important to beat the source's own
      durations. Vaul (Radix) keeps its 500ms, which its JavaScript relies on. */
-  .cn-drawer-overlay {
-    @apply bg-black/40 dark:bg-black/80 duration-sheet! ease-drawer! data-ending-style:duration-[calc(var(--drawer-swipe-strength)*var(--motion-sheet-exit)*var(--motion-scale,1))]! data-swiping:duration-0!;
-  }
+.cn-drawer-overlay {
+  @apply bg-black/40 duration-sheet! ease-drawer! data-ending-style:duration-[calc(var(--drawer-swipe-strength)*var(--motion-sheet-exit)*var(--motion-scale,1))]! data-swiping:duration-0! dark:bg-black/80;
+}
 
-  /* Panel: surface 3 whose shadow ring is the edge (no border); the edge
+/* Panel: surface 3 whose shadow ring is the edge (no border); the edge
      that meets the screen is square, the free edge the surface corner. */
-  .cn-drawer-content {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground flex h-auto flex-col text-(length:--density-text-13) data-[vaul-drawer-direction=bottom]:rounded-t-(--radius-surface) data-[vaul-drawer-direction=left]:rounded-r-(--radius-surface) data-[vaul-drawer-direction=right]:rounded-l-(--radius-surface) data-[vaul-drawer-direction=top]:rounded-b-(--radius-surface) md:data-[vaul-drawer-direction=bottom]:mx-auto md:data-[vaul-drawer-direction=bottom]:max-w-xl md:data-[vaul-drawer-direction=top]:mx-auto md:data-[vaul-drawer-direction=top]:max-w-xl;
-  }
+.cn-drawer-content {
+  @apply flex h-auto flex-col bg-surface-3 text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground shadow-surface-3 data-[vaul-drawer-direction=bottom]:rounded-t-(--radius-surface) data-[vaul-drawer-direction=left]:rounded-r-(--radius-surface) data-[vaul-drawer-direction=right]:rounded-l-(--radius-surface) data-[vaul-drawer-direction=top]:rounded-b-(--radius-surface) md:data-[vaul-drawer-direction=bottom]:mx-auto md:data-[vaul-drawer-direction=bottom]:max-w-xl md:data-[vaul-drawer-direction=top]:mx-auto md:data-[vaul-drawer-direction=top]:max-w-xl;
+}
 
-  .cn-drawer-popup {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground text-(length:--density-text-13) data-[swipe-direction=down]:rounded-t-(--radius-surface) data-[swipe-direction=left]:rounded-r-(--radius-surface) data-[swipe-direction=right]:rounded-l-(--radius-surface) data-[swipe-direction=up]:rounded-b-(--radius-surface) duration-sheet! ease-drawer! data-ending-style:duration-[calc(var(--drawer-swipe-strength)*var(--motion-sheet-exit)*var(--motion-scale,1))]! data-swiping:duration-0! data-nested-drawer-swiping:duration-0! data-ending-style:data-swiping:duration-[calc(var(--drawer-swipe-strength)*var(--motion-sheet-exit)*var(--motion-scale,1))]! data-ending-style:data-nested-drawer-swiping:duration-[calc(var(--drawer-swipe-strength)*var(--motion-sheet-exit)*var(--motion-scale,1))]! md:data-[swipe-axis=y]:inset-x-(--drawer-inset,0px) md:data-[swipe-axis=y]:mx-auto md:data-[swipe-axis=y]:max-w-xl;
-  }
+.cn-drawer-popup {
+  @apply bg-surface-3 text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground shadow-surface-3 duration-sheet! ease-drawer! data-ending-style:duration-[calc(var(--drawer-swipe-strength)*var(--motion-sheet-exit)*var(--motion-scale,1))]! data-nested-drawer-swiping:duration-0! data-ending-style:data-nested-drawer-swiping:duration-[calc(var(--drawer-swipe-strength)*var(--motion-sheet-exit)*var(--motion-scale,1))]! data-swiping:duration-0! data-ending-style:data-swiping:duration-[calc(var(--drawer-swipe-strength)*var(--motion-sheet-exit)*var(--motion-scale,1))]! data-[swipe-direction=down]:rounded-t-(--radius-surface) data-[swipe-direction=left]:rounded-r-(--radius-surface) data-[swipe-direction=right]:rounded-l-(--radius-surface) data-[swipe-direction=up]:rounded-b-(--radius-surface) md:data-[swipe-axis=y]:inset-x-(--drawer-inset,0px) md:data-[swipe-axis=y]:mx-auto md:data-[swipe-axis=y]:max-w-xl;
+}
 
-  /* The panel's content fades while a nested drawer covers it, on the
+/* The panel's content fades while a nested drawer covers it, on the
      sheet timing instead of the source's 300ms. */
-  .cn-drawer-content-base {
-    @apply duration-sheet! ease-drawer!;
-  }
+.cn-drawer-content-base {
+  @apply duration-sheet! ease-drawer!;
+}
 
-  .cn-drawer-swipe-handle {
-    @apply after:block after:shrink-0 after:rounded-full after:bg-active group-data-[swipe-axis=y]/drawer-popup:h-3 group-data-[swipe-axis=y]/drawer-popup:w-full group-data-[swipe-axis=y]/drawer-popup:justify-center group-data-[swipe-axis=y]/drawer-popup:after:h-1 group-data-[swipe-axis=y]/drawer-popup:after:w-12 group-data-[swipe-direction=down]/drawer-popup:items-end group-data-[swipe-direction=up]/drawer-popup:items-start group-data-[swipe-axis=x]/drawer-popup:h-full group-data-[swipe-axis=x]/drawer-popup:w-3 group-data-[swipe-axis=x]/drawer-popup:items-center group-data-[swipe-axis=x]/drawer-popup:after:h-12 group-data-[swipe-axis=x]/drawer-popup:after:w-1 group-data-[swipe-direction=left]/drawer-popup:justify-start group-data-[swipe-direction=right]/drawer-popup:justify-end duration-feedback!;
-  }
+.cn-drawer-swipe-handle {
+  @apply duration-feedback! group-data-[swipe-axis=x]/drawer-popup:h-full group-data-[swipe-axis=x]/drawer-popup:w-3 group-data-[swipe-axis=x]/drawer-popup:items-center group-data-[swipe-axis=y]/drawer-popup:h-3 group-data-[swipe-axis=y]/drawer-popup:w-full group-data-[swipe-axis=y]/drawer-popup:justify-center group-data-[swipe-direction=down]/drawer-popup:items-end group-data-[swipe-direction=left]/drawer-popup:justify-start group-data-[swipe-direction=right]/drawer-popup:justify-end group-data-[swipe-direction=up]/drawer-popup:items-start after:block after:shrink-0 after:rounded-full after:bg-active group-data-[swipe-axis=x]/drawer-popup:after:h-12 group-data-[swipe-axis=x]/drawer-popup:after:w-1 group-data-[swipe-axis=y]/drawer-popup:after:h-1 group-data-[swipe-axis=y]/drawer-popup:after:w-12;
+}
 
-  .cn-drawer-header {
-    @apply gap-(--density-6) p-(--density-16) md:gap-(--density-6) md:text-start;
-  }
+.cn-drawer-header {
+  @apply gap-(--density-6) p-(--density-16) md:gap-(--density-6) md:text-start;
+}
 
-  .cn-drawer-header-base {
-    @apply gap-(--density-6) p-(--density-16) pb-0 md:gap-(--density-6) md:text-start;
-  }
+.cn-drawer-header-base {
+  @apply gap-(--density-6) p-(--density-16) pb-0 md:gap-(--density-6) md:text-start;
+}
 
-  .cn-drawer-title {
-    @apply text-foreground text-(length:--density-text-16) leading-tight font-bold;
-  }
+.cn-drawer-title {
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.01em] text-foreground;
+}
 
-  .cn-drawer-description {
-    @apply text-muted-foreground text-(length:--density-text-13);
-  }
+.cn-drawer-description {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  .cn-drawer-footer {
-    @apply gap-(--density-8) p-(--density-16);
-  }
+.cn-drawer-footer {
+  @apply gap-(--density-8) p-(--density-16);
+}
 
-  .cn-drawer-footer-base {
-    @apply gap-(--density-8) p-(--density-16) pt-0;
-  }
+.cn-drawer-footer-base {
+  @apply gap-(--density-8) p-(--density-16) pt-0;
+}

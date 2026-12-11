@@ -87,6 +87,10 @@ How components use the roles is in [COMPONENTS.md](../COMPONENTS.md#shape).
 - shadcn's `--radius` and its `--radius-sm` … `--radius-4xl` keep their names and meaning (contract 4) for a project's own classes: 0.5rem, 0.625rem and 0.75rem per shape.
 - `__tests__/radius.test.ts` pins the values and the concentric rows; `__tests__/radius-usage.test.ts` fails on Tailwind's rungs and literal radii in the style maps.
 
+## Typography
+
+Set both `--type-<role>-size` and `--type-<role>-leading` from the density's type rung. Web uses rem and unitless leading. Native serializes logical sizes and absolute line heights. The legacy `--density-text-*` tokens retain their values for installed code and specialized geometry. Update the foundations when copying updated components into an existing installation. Both web bases use the same style map.
+
 ## The look
 
 A project installs with a look (`look.ts`): the settings on `/create`, carried in the init URL and turned into cssVars by `/init` on top of the palette. Only values that differ from the defaults are written, and `config.style` stays an id the shadcn CLI engine accepts (contract 2).

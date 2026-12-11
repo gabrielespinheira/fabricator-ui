@@ -1,59 +1,59 @@
 /* MARK: Heat Calendar */
 
-  /* The chart fills its container's width; its height follows the cells.
+/* The chart fills its container's width; its height follows the cells.
      The range and the key sit under the grid. */
-  .cn-heat-calendar {
-    @apply w-full gap-(--density-8);
-  }
+.cn-heat-calendar {
+  @apply w-full gap-(--density-8);
+}
 
-  /* With nothing to draw, the plot keeps room for the empty message. */
-  .cn-heat-calendar-plot {
-    @apply data-empty:h-32;
-  }
+/* With nothing to draw, the plot keeps room for the empty message. */
+.cn-heat-calendar-plot {
+  @apply data-empty:h-32;
+}
 
-  /* Past the smallest cell the grid scrolls sideways; its edges fade so
+/* Past the smallest cell the grid scrolls sideways; its edges fade so
      the cut-off weeks read as more, with no scrollbar under the grid. */
-  .cn-heat-calendar-scroll {
-    @apply overscroll-x-contain scroll-fade-x [--scroll-fade-size:var(--density-24)] [scrollbar-width:none];
-  }
+.cn-heat-calendar-scroll {
+  @apply scroll-fade-x [scrollbar-width:none] overscroll-x-contain [--scroll-fade-size:var(--density-24)];
+}
 
-  /* An empty day: the faintest step of the text colour, so it reads as a
+/* An empty day: the faintest step of the text colour, so it reads as a
      place in the grid on any surface. Coloured levels paint over it. */
-  .cn-heat-calendar-cell {
-    @apply fill-foreground/8;
-  }
+.cn-heat-calendar-cell {
+  @apply fill-foreground/8;
+}
 
-  /* The lifted copy of the inspected day glides from cell to cell on the
+/* The lifted copy of the inspected day glides from cell to cell on the
      glide role, Fluid Hover's highlight for a grid. Reduced motion keeps
      the fade and drops the glide. */
-  .cn-heat-calendar-lift {
-    @apply pointer-events-none transition-transform duration-glide ease-enter motion-reduce:transition-none;
-  }
+.cn-heat-calendar-lift {
+  @apply pointer-events-none transition-transform duration-glide ease-enter motion-reduce:transition-none;
+}
 
-  /* A quarter larger than the cell, with a soft shadow. Where it first
+/* A quarter larger than the cell, with a soft shadow. Where it first
      lands it grows out of the cell (from its size, scale 1) as it fades
      in, on one clock, and it fades out with the tooltip when inspection
      ends. Reduced motion keeps the fades and drops the growth. */
-  .cn-heat-calendar-lift-mark {
-    @apply scale-125 drop-shadow-sm [transform-box:fill-box] origin-center motion-safe:starting:scale-100 animate-in fade-in-0 duration-tooltip ease-enter [transition:opacity_calc(var(--motion-tooltip)*var(--motion-scale,1))_var(--motion-ease-enter),scale_calc(var(--motion-tooltip)*var(--motion-scale,1))_var(--motion-ease-enter)] in-data-leaving:opacity-0 in-data-leaving:[transition:opacity_calc(var(--motion-tooltip-exit)*var(--motion-scale,1))_var(--motion-ease-exit)];
-  }
+.cn-heat-calendar-lift-mark {
+  @apply origin-center scale-125 animate-in drop-shadow-sm duration-tooltip ease-enter fade-in-0 [transform-box:fill-box] [transition:opacity_calc(var(--motion-tooltip)*var(--motion-scale,1))_var(--motion-ease-enter),scale_calc(var(--motion-tooltip)*var(--motion-scale,1))_var(--motion-ease-enter)] in-data-leaving:opacity-0 in-data-leaving:[transition:opacity_calc(var(--motion-tooltip-exit)*var(--motion-scale,1))_var(--motion-ease-exit)] motion-safe:starting:scale-100;
+}
 
-  /* The 2px surface ring every mark keeps where it overlaps others. */
-  .cn-heat-calendar-lift-ring {
-    @apply fill-card;
-  }
+/* The 2px surface ring every mark keeps where it overlaps others. */
+.cn-heat-calendar-lift-ring {
+  @apply fill-card;
+}
 
-  /* The lifted cell's level eases between days as it glides, Reduce Motion
+/* The lifted cell's level eases between days as it glides, Reduce Motion
      included: it changes colour, not place. */
-  .cn-heat-calendar-lift-level {
-    @apply transition-[fill-opacity] duration-glide ease-enter;
-  }
+.cn-heat-calendar-lift-level {
+  @apply transition-[fill-opacity] duration-glide ease-enter;
+}
 
-  /* The range and the key: small and grey, under the grid. */
-  .cn-heat-calendar-footer {
-    @apply text-muted-foreground gap-x-(--density-12) gap-y-(--density-4) text-(length:--density-text-12) tabular-nums;
-  }
+/* The range and the key: small and grey, under the grid. */
+.cn-heat-calendar-footer {
+  @apply gap-x-(--density-12) gap-y-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+}
 
-  .cn-heat-calendar-key {
-    @apply gap-(--density-6);
-  }
+.cn-heat-calendar-key {
+  @apply gap-(--density-6);
+}

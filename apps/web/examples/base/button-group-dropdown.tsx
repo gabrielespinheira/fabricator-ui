@@ -28,9 +28,10 @@ export default function ButtonGroupDropdown() {
       <Button variant="outline">Follow</Button>
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<Button variant="outline" className="pl-2!" />}
+          aria-label="More follow options"
+          render={<Button variant="outline" size="icon" />}
         >
-          <ChevronDownIcon />
+          <ChevronDownIcon data-icon="inline-end" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44">
           <DropdownMenuGroup>

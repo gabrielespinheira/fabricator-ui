@@ -122,7 +122,10 @@ type EditorNativeTheme = {
   /** PostScript names; the system font stands in for one that's missing. */
   fontFamily: string
   fontFamilyMedium: string
+  fontScale?: number
   fontFamilySemibold: string
+  /** Headings can use a separate family from body emphasis. */
+  fontFamilyHeading?: string
   fontFamilyMono: string
   /** The body size, in points. */
   fontSize: number

@@ -1,59 +1,59 @@
 /* MARK: Date Picker */
 
-  /* An Input Group: the frame, focus, invalid and disabled states are the
+/* An Input Group: the frame, focus, invalid and disabled states are the
      group's. */
-  .cn-date-picker {
-    @apply w-full;
-  }
+.cn-date-picker {
+  @apply w-full;
+}
 
-  /* Dates line up in tabular figures. */
-  .cn-date-picker-text {
-    @apply tabular-nums;
-  }
+/* Dates line up in tabular figures. */
+.cn-date-picker-text {
+  @apply tabular-nums;
+}
 
-  /* The calendar button stays lit while its calendar is open (the website's
+/* The calendar button stays lit while its calendar is open (the website's
      aria-expanded). */
-  .cn-date-picker-trigger {
-    @apply data-[open=true]:bg-active;
-  }
+.cn-date-picker-trigger {
+  @apply data-[open=true]:bg-active;
+}
 
-  /* The calendar brings its own padding, and sets the popup's width. */
-  .cn-date-picker-content {
-    @apply w-auto p-0;
-  }
+/* The calendar brings its own padding, and sets the popup's width. */
+.cn-date-picker-content {
+  @apply w-auto p-0;
+}
 
-  /* With a month or year granularity: a grid of twelve under its heading,
+/* With a month or year granularity: a grid of twelve under its heading,
      padded as a menu is, since there's no calendar to bring its own. */
-  .cn-date-picker-grid-panel {
-    @apply gap-(--density-8) p-(--density-8);
-  }
+.cn-date-picker-grid-panel {
+  @apply gap-(--density-8) p-(--density-8);
+}
 
-  /* The year (or span of years) between its arrows, on one row with them. */
-  .cn-date-picker-grid-header {
-    @apply gap-(--density-8);
-  }
+/* The year (or span of years) between its arrows, on one row with them. */
+.cn-date-picker-grid-header {
+  @apply gap-(--density-8);
+}
 
-  .cn-date-picker-grid-title {
-    @apply text-foreground text-(length:--density-text-13) font-medium tabular-nums;
-  }
+.cn-date-picker-grid-title {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground tabular-nums;
+}
 
-  /* Twelve cells in four rows of three. The page's slide is drawn in the
+/* Twelve cells in four rows of three. The page's slide is drawn in the
      source. */
-  .cn-date-picker-grid {
-    @apply gap-1;
-  }
+.cn-date-picker-grid {
+  @apply gap-1;
+}
 
-  .cn-date-picker-grid-row {
-    @apply gap-1;
-  }
+.cn-date-picker-grid-row {
+  @apply gap-1;
+}
 
-  /* Ghost cells; the chosen one on bg-active, out of range at 50%. */
-  .cn-date-picker-cell {
-    @apply h-(--density-36) min-w-16 rounded-(--radius-control) px-(--density-12) data-[selected=true]:bg-active disabled:opacity-50 corner-curve;
-  }
+/* Ghost cells; the chosen one on bg-active, out of range at 50%. */
+.cn-date-picker-cell {
+  @apply corner-curve h-(--density-36) min-w-16 rounded-(--radius-control) px-(--density-12) disabled:opacity-50 data-[selected=true]:bg-active;
+}
 
-  /* Muted at rest; this month or year in the foreground, the chosen one
+/* Muted at rest; this month or year in the foreground, the chosen one
      semibold. */
-  .cn-date-picker-cell-text {
-    @apply text-muted-foreground text-(length:--density-text-13) tabular-nums data-[current=true]:text-foreground data-[current=true]:font-medium data-[selected=true]:text-foreground data-[selected=true]:font-semibold;
-  }
+.cn-date-picker-cell-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums data-[current=true]:font-medium data-[current=true]:text-foreground data-[selected=true]:font-semibold data-[selected=true]:text-foreground;
+}

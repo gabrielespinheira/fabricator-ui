@@ -1,348 +1,348 @@
 /* MARK: Kanban */
 
-  /* Quiet tracks that group work, raised cards that are the work. */
-  .cn-kanban {
-    @apply gap-(--density-12) data-[fit=fill]:flex-1;
-  }
+/* Quiet tracks that group work, raised cards that are the work. */
+.cn-kanban {
+  @apply gap-(--density-12) data-[fit=fill]:flex-1;
+}
 
-  /* One compact line: the board is the screen, and this only arranges it. */
-  .cn-kanban-toolbar {
-    @apply min-h-(--density-36) gap-(--density-8);
-  }
+/* One compact line: the board is the screen, and this only arranges it. */
+.cn-kanban-toolbar {
+  @apply min-h-(--density-36) gap-(--density-8);
+}
 
-  .cn-kanban-toolbar-start {
-    @apply gap-(--density-8);
-  }
+.cn-kanban-toolbar-start {
+  @apply gap-(--density-8);
+}
 
-  .cn-kanban-toolbar-title {
-    @apply text-(length:--density-text-16) font-semibold text-foreground;
-  }
+.cn-kanban-toolbar-title {
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold text-foreground;
+}
 
-  .cn-kanban-toolbar-end {
-    @apply gap-(--density-4);
-  }
+.cn-kanban-toolbar-end {
+  @apply gap-(--density-4);
+}
 
-  .cn-kanban-toolbar-controls {
-    @apply gap-px;
-  }
+.cn-kanban-toolbar-controls {
+  @apply gap-px;
+}
 
-  .cn-kanban-toolbar-actions {
-    @apply ms-(--density-4) gap-(--density-8);
-  }
+.cn-kanban-toolbar-actions {
+  @apply ms-(--density-4) gap-(--density-8);
+}
 
-  /* Closed it is one of the toolbar's quiet buttons. */
-  /* An input like any other; where there is no room, a button opens it. */
-  .cn-kanban-search {
-    @apply min-w-0;
-  }
+/* Closed it is one of the toolbar's quiet buttons. */
+/* An input like any other; where there is no room, a button opens it. */
+.cn-kanban-search {
+  @apply min-w-0;
+}
 
-  .cn-kanban-control {
-    @apply gap-(--density-6);
-  }
+.cn-kanban-control {
+  @apply gap-(--density-6);
+}
 
-  /* MARK: Kanban filter */
+/* MARK: Kanban filter */
 
-  /* One object: a quiet button until it filters, then a pill that says what it
+/* One object: a quiet button until it filters, then a pill that says what it
      is on. */
-  .cn-kanban-filter {
-    @apply rounded-(--radius-control) data-[active=true]:bg-hover corner-curve;
-  }
+.cn-kanban-filter {
+  @apply corner-curve rounded-(--radius-control) data-[active=true]:bg-hover;
+}
 
-  .cn-kanban-filter-trigger {
-    @apply gap-(--density-6) px-(--density-8);
-  }
+.cn-kanban-filter-trigger {
+  @apply gap-(--density-6) px-(--density-8);
+}
 
-  .cn-kanban-filter-parts {
-    @apply grow-0;
-  }
+.cn-kanban-filter-parts {
+  @apply grow-0;
+}
 
-  .cn-kanban-filter-part {
-    @apply gap-(--density-6) px-(--density-8);
-  }
+.cn-kanban-filter-part {
+  @apply gap-(--density-6) px-(--density-8);
+}
 
-  .cn-kanban-filter-name {
-    @apply text-(length:--density-text-13) text-muted-foreground;
-  }
+.cn-kanban-filter-name {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  .cn-kanban-filter-value {
-    @apply max-w-40 gap-(--density-6);
-  }
+.cn-kanban-filter-value {
+  @apply max-w-40 gap-(--density-6);
+}
 
-  .cn-kanban-filter-marks {
-    @apply gap-(--density-4);
-  }
+.cn-kanban-filter-marks {
+  @apply gap-(--density-4);
+}
 
-  .cn-kanban-filter-count {
-    @apply h-5 min-w-5 rounded-full bg-primary px-1;
-  }
+.cn-kanban-filter-count {
+  @apply h-5 min-w-5 rounded-full bg-primary px-1;
+}
 
-  .cn-kanban-filter-count-text {
-    @apply text-[11px] font-medium text-primary-foreground;
-  }
+.cn-kanban-filter-count-text {
+  @apply text-[11px] font-medium text-primary-foreground;
+}
 
-  .cn-kanban-filter-clear {
-    @apply me-(--density-4);
-  }
+.cn-kanban-filter-clear {
+  @apply me-(--density-4);
+}
 
-  .cn-kanban-filter-panel {
-    @apply gap-(--density-4) p-(--density-16) pt-(--density-12);
-  }
+.cn-kanban-filter-panel {
+  @apply gap-(--density-4) p-(--density-16) pt-(--density-12);
+}
 
-  .cn-kanban-filter-header {
-    @apply min-h-(--density-36) gap-(--density-4);
-  }
+.cn-kanban-filter-header {
+  @apply min-h-(--density-36) gap-(--density-4);
+}
 
-  .cn-kanban-filter-title {
-    @apply text-(length:--density-text-16);
-  }
+.cn-kanban-filter-title {
+  @apply text-(length:--type-title-size) leading-(--type-title-leading);
+}
 
-  .cn-kanban-filter-reset {
-    @apply px-(--density-8);
-  }
+.cn-kanban-filter-reset {
+  @apply px-(--density-8);
+}
 
-  .cn-kanban-filter-list {
-    @apply -mx-(--density-8);
-  }
+.cn-kanban-filter-list {
+  @apply -mx-(--density-8);
+}
 
-  .cn-kanban-filter-row {
-    @apply gap-(--density-8) px-(--density-8);
-  }
+.cn-kanban-filter-row {
+  @apply gap-(--density-8) px-(--density-8);
+}
 
-  .cn-kanban-view-groups {
-    @apply gap-(--density-12) p-(--density-16);
-  }
+.cn-kanban-view-groups {
+  @apply gap-(--density-12) p-(--density-16);
+}
 
-  .cn-kanban-view-group {
-    @apply pb-(--density-12);
-  }
+.cn-kanban-view-group {
+  @apply pb-(--density-12);
+}
 
-  .cn-kanban-view-label {
-    @apply pb-(--density-4) text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-kanban-view-label {
+  @apply pb-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  .cn-kanban-view-option {
-    @apply min-h-(--density-40) gap-(--density-8);
-  }
+.cn-kanban-view-option {
+  @apply min-h-(--density-40) gap-(--density-8);
+}
 
-  .cn-kanban-view-choice {
-    @apply px-(--density-8);
-  }
+.cn-kanban-view-choice {
+  @apply px-(--density-8);
+}
 
-  .cn-kanban-view-text {
-    @apply text-(length:--density-text-13) text-foreground;
-  }
+.cn-kanban-view-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+}
 
-  /* MARK: Kanban board */
+/* MARK: Kanban board */
 
-  .cn-kanban-board {
-    @apply data-[fit=fill]:flex-1;
-  }
+.cn-kanban-board {
+  @apply data-[fit=fill]:flex-1;
+}
 
-  .cn-kanban-lanes {
-    @apply min-h-full gap-(--density-16);
-  }
+.cn-kanban-lanes {
+  @apply min-h-full gap-(--density-16);
+}
 
-  .cn-kanban-lane {
-    @apply gap-(--density-8);
-  }
+.cn-kanban-lane {
+  @apply gap-(--density-8);
+}
 
-  .cn-kanban-lane-title {
-    @apply min-h-(--density-36) gap-(--density-6) rounded-(--radius-control) px-(--density-8) active:bg-hover corner-curve;
-  }
+.cn-kanban-lane-title {
+  @apply corner-curve min-h-(--density-36) gap-(--density-6) rounded-(--radius-control) px-(--density-8) active:bg-hover;
+}
 
-  .cn-kanban-lane-text {
-    @apply text-(length:--density-text-13) font-medium text-foreground;
-  }
+.cn-kanban-lane-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+}
 
-  .cn-kanban-track {
-    @apply min-h-0;
-  }
+.cn-kanban-track {
+  @apply min-h-0;
+}
 
-  /* A track is a wash, not a surface: cards are the only raised thing on the
+/* A track is a wash, not a surface: cards are the only raised thing on the
      board. Over a column it deepens a step. A coloured
      column is tinted whole. */
-  .cn-kanban-column {
-    @apply rounded-(--radius-surface) bg-foreground/3 data-[drop-target=true]:bg-foreground/5 corner-curve;
-  }
+.cn-kanban-column {
+  @apply corner-curve rounded-(--radius-surface) bg-foreground/3 data-[drop-target=true]:bg-foreground/5;
+}
 
-  /* The header spans the cards: its glyph starts on their edge and the menu's
+/* The header spans the cards: its glyph starts on their edge and the menu's
      dots end on the other. */
-  .cn-kanban-column-header {
-    @apply mb-(--density-6) h-(--density-40) gap-(--density-8) px-(--density-10);
-  }
+.cn-kanban-column-header {
+  @apply mb-(--density-6) h-(--density-40) gap-(--density-8) px-(--density-10);
+}
 
-  .cn-kanban-column-title {
-    @apply text-(length:--density-text-13) font-medium text-foreground;
-  }
+.cn-kanban-column-title {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+}
 
-  .cn-kanban-header-field {
-    @apply h-full min-w-0 flex-1 p-0 font-sans text-(length:--density-text-13) font-medium text-foreground;
-  }
+.cn-kanban-header-field {
+  @apply h-full min-w-0 flex-1 p-0 font-sans text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+}
 
-  .cn-kanban-column-count {
-    @apply text-(length:--density-text-13) text-muted-foreground data-[limit=at]:text-foreground data-[limit=over]:text-warning-text;
-  }
+.cn-kanban-column-count {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[limit=at]:text-foreground data-[limit=over]:text-warning-text;
+}
 
-  /* Its box ends on the cards' edge, like the mark's starts on the other. */
-  .cn-kanban-column-actions {
-    @apply gap-px;
-  }
+/* Its box ends on the cards' edge, like the mark's starts on the other. */
+.cn-kanban-column-actions {
+  @apply gap-px;
+}
 
-  .cn-kanban-column-body {
-    @apply h-[28rem] px-(--density-10) data-[fit=fill]:h-auto data-[fit=fill]:flex-1;
-  }
+.cn-kanban-column-body {
+  @apply h-[28rem] px-(--density-10) data-[fit=fill]:h-auto data-[fit=fill]:flex-1;
+}
 
-  /* MARK: Kanban card */
+/* MARK: Kanban card */
 
-  .cn-kanban-card-slot {
-    @apply pb-(--density-8);
-  }
+.cn-kanban-card-slot {
+  @apply pb-(--density-8);
+}
 
-  .cn-kanban-card {
-    @apply rounded-(--radius-control) bg-card shadow-surface-2 data-[dragging=true]:opacity-30 data-[open=true]:bg-surface-4 data-[pending=true]:opacity-70 data-[selected=true]:bg-surface-5 corner-curve;
-  }
+.cn-kanban-card {
+  @apply corner-curve rounded-(--radius-control) bg-card shadow-surface-2 data-[dragging=true]:opacity-30 data-[open=true]:bg-surface-4 data-[pending=true]:opacity-70 data-[selected=true]:bg-surface-5;
+}
 
-  .cn-kanban-card-press {
-    @apply active:bg-hover;
-  }
+.cn-kanban-card-press {
+  @apply active:bg-hover;
+}
 
-  .cn-kanban-card-lifted {
-    @apply overflow-visible rounded-(--radius-control) border border-foreground/20 bg-surface-4/75 shadow-surface-5 corner-curve;
-  }
+.cn-kanban-card-lifted {
+  @apply corner-curve overflow-visible rounded-(--radius-control) border border-foreground/20 bg-surface-4/75 shadow-surface-5;
+}
 
-  .cn-kanban-card-cover {
-    @apply aspect-video bg-hover;
-  }
+.cn-kanban-card-cover {
+  @apply aspect-video bg-hover;
+}
 
-  .cn-kanban-card-content {
-    @apply gap-(--density-6) p-(--density-12);
-  }
+.cn-kanban-card-content {
+  @apply gap-(--density-6) p-(--density-12);
+}
 
-  .cn-kanban-card-head {
-    @apply min-h-(--density-24) gap-(--density-6);
-  }
+.cn-kanban-card-head {
+  @apply min-h-(--density-24) gap-(--density-6);
+}
 
-  .cn-kanban-card-key {
-    @apply gap-(--density-6);
-  }
+.cn-kanban-card-key {
+  @apply gap-(--density-6);
+}
 
-  .cn-kanban-card-title {
-    @apply text-(length:--density-text-14) font-medium leading-snug text-foreground;
-  }
+.cn-kanban-card-title {
+  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground;
+}
 
-  .cn-kanban-card-more {
-    @apply px-0;
-  }
+.cn-kanban-card-more {
+  @apply px-0;
+}
 
-  .cn-kanban-card-properties {
-    @apply gap-x-(--density-8) gap-y-(--density-6) pt-(--density-4);
-  }
+.cn-kanban-card-properties {
+  @apply gap-x-(--density-8) gap-y-(--density-6) pt-(--density-4);
+}
 
-  .cn-kanban-card-meta {
-    @apply gap-(--density-10);
-  }
+.cn-kanban-card-meta {
+  @apply gap-(--density-10);
+}
 
-  /* A card at rest: its rows are the card's own, so the cards take its place
+/* A card at rest: its rows are the card's own, so the cards take its place
      without moving anything. The hidden text makes the title row one line of
      title text. */
-  .cn-kanban-card-skeleton {
-    @apply mb-(--density-8) rounded-(--radius-control) bg-card corner-curve;
-  }
+.cn-kanban-card-skeleton {
+  @apply corner-curve mb-(--density-8) rounded-(--radius-control) bg-card;
+}
 
-  .cn-kanban-skeleton-title {
-    @apply text-(length:--density-text-14) leading-snug opacity-0;
-  }
+.cn-kanban-skeleton-title {
+  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) opacity-0;
+}
 
-  .cn-kanban-skeleton-line {
-    @apply h-(--density-12) rounded-(--radius-inner) corner-curve;
-  }
+.cn-kanban-skeleton-line {
+  @apply corner-curve h-(--density-12) rounded-(--radius-inner);
+}
 
-  /* Holds the count's place until the total is known. */
-  .cn-kanban-count-skeleton {
-    @apply h-(--density-12) w-(--density-24) rounded-(--radius-inner) corner-curve;
-  }
+/* Holds the count's place until the total is known. */
+.cn-kanban-count-skeleton {
+  @apply corner-curve h-(--density-12) w-(--density-24) rounded-(--radius-inner);
+}
 
-  .cn-kanban-skeleton-chip {
-    @apply h-(--density-24) rounded-(--radius-inner) corner-curve;
-  }
+.cn-kanban-skeleton-chip {
+  @apply corner-curve h-(--density-24) rounded-(--radius-inner);
+}
 
-  .cn-kanban-add {
-    @apply px-(--density-12);
-  }
+.cn-kanban-add {
+  @apply px-(--density-12);
+}
 
-  .cn-kanban-composer {
-    @apply pb-(--density-8);
-  }
+.cn-kanban-composer {
+  @apply pb-(--density-8);
+}
 
-  .cn-kanban-column-message {
-    @apply px-(--density-12) py-(--density-16) text-center text-(length:--density-text-13) text-muted-foreground;
-  }
+.cn-kanban-column-message {
+  @apply px-(--density-12) py-(--density-16) text-center text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  .cn-kanban-column-error {
-    @apply pb-(--density-12);
-  }
+.cn-kanban-column-error {
+  @apply pb-(--density-12);
+}
 
-  /* MARK: Kanban drag */
+/* MARK: Kanban drag */
 
-  /* Where the card will land. */
-  .cn-kanban-drop-slot {
-    @apply mb-(--density-8) h-(--density-48) rounded-(--radius-control) border border-foreground/10 bg-foreground/4 corner-curve;
-  }
+/* Where the card will land. */
+.cn-kanban-drop-slot {
+  @apply corner-curve mb-(--density-8) h-(--density-48) rounded-(--radius-control) border border-foreground/10 bg-foreground/4;
+}
 
-  .cn-kanban-drag-overlay {
-    @apply z-50;
-  }
+.cn-kanban-drag-overlay {
+  @apply z-50;
+}
 
-  .cn-kanban-drag-count {
-    @apply -end-2 -top-2 h-(--density-24) min-w-(--density-24) rounded-full bg-primary px-(--density-6);
-  }
+.cn-kanban-drag-count {
+  @apply -end-2 -top-2 h-(--density-24) min-w-(--density-24) rounded-full bg-primary px-(--density-6);
+}
 
-  .cn-kanban-drag-count-text {
-    @apply text-(length:--density-text-12) font-medium text-primary-foreground;
-  }
+.cn-kanban-drag-count-text {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-primary-foreground;
+}
 
-  /* One narrow column after the last. */
-  .cn-kanban-end {
-    @apply w-52 gap-(--density-8);
-  }
+/* One narrow column after the last. */
+.cn-kanban-end {
+  @apply w-52 gap-(--density-8);
+}
 
-  .cn-kanban-hidden {
-    @apply gap-px;
-  }
+.cn-kanban-hidden {
+  @apply gap-px;
+}
 
-  .cn-kanban-hidden-label {
-    @apply px-(--density-8) py-(--density-6) text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-kanban-hidden-label {
+  @apply px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  .cn-kanban-hidden-item {
-    @apply gap-(--density-8) px-(--density-8);
-  }
+.cn-kanban-hidden-item {
+  @apply gap-(--density-8) px-(--density-8);
+}
 
-  /* Floats over the foot of the board, so cards never move to make room. */
-  .cn-kanban-floats {
-    @apply gap-(--density-8) p-(--density-12);
-  }
+/* Floats over the foot of the board, so cards never move to make room. */
+.cn-kanban-floats {
+  @apply gap-(--density-8) p-(--density-12);
+}
 
-  .cn-kanban-float {
-    @apply max-w-full gap-px rounded-(--radius-surface) bg-surface-5 p-(--density-4) shadow-surface-5 corner-curve;
-  }
+.cn-kanban-float {
+  @apply corner-curve max-w-full gap-px rounded-(--radius-surface) bg-surface-5 p-(--density-4) shadow-surface-5;
+}
 
-  .cn-kanban-selection-count {
-    @apply px-(--density-10) text-(length:--density-text-13) text-muted-foreground;
-  }
+.cn-kanban-selection-count {
+  @apply px-(--density-10) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  .cn-kanban-notice {
-    @apply max-w-full gap-(--density-8) rounded-(--radius-surface) bg-surface-5 py-(--density-6) ps-(--density-12) pe-(--density-6) shadow-surface-5 corner-curve;
-  }
+.cn-kanban-notice {
+  @apply corner-curve max-w-full gap-(--density-8) rounded-(--radius-surface) bg-surface-5 py-(--density-6) ps-(--density-12) pe-(--density-6) shadow-surface-5;
+}
 
-  .cn-kanban-notice-text {
-    @apply text-(length:--density-text-13) text-popover-foreground;
-  }
+.cn-kanban-notice-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+}
 
-  .cn-kanban-column-create {
-    @apply py-0.5;
-  }
+.cn-kanban-column-create {
+  @apply py-0.5;
+}
 
-  .cn-kanban-column-add {
-    @apply gap-(--density-8) px-(--density-8);
-  }
+.cn-kanban-column-add {
+  @apply gap-(--density-8) px-(--density-8);
+}

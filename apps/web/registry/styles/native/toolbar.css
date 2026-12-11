@@ -1,130 +1,130 @@
 /* MARK: Toolbar */
 
-  /* A row or column of commands. */
-  .cn-toolbar {
-    @apply corner-curve;
-  }
+/* A row or column of commands. */
+.cn-toolbar {
+  @apply corner-curve;
+}
 
-  /* Floats over the page or a canvas as a raised surface (level 3, a menu's
+/* Floats over the page or a canvas as a raised surface (level 3, a menu's
      height): the shadow's ring is its edge. It hugs its items with the track
      gap, so its corner is the item corner plus that gap and the two stay
      concentric. */
-  .cn-toolbar-variant-default {
-    @apply bg-surface-3 shadow-surface-3 rounded-(--radius-wrap) p-(--density-4);
-  }
+.cn-toolbar-variant-default {
+  @apply rounded-(--radius-wrap) bg-surface-3 p-(--density-4) shadow-surface-3;
+}
 
-  /* No surface: the items sit straight on a header, a card or a panel. */
-  .cn-toolbar-variant-ghost {
-    @apply bg-transparent;
-  }
+/* No surface: the items sit straight on a header, a card or a panel. */
+.cn-toolbar-variant-ghost {
+  @apply bg-transparent;
+}
 
-  /* The tooltip's inverted fill, for a bar that must stand out from what's
+/* The tooltip's inverted fill, for a bar that must stand out from what's
      under it. Its washes are the background colour at low opacity. */
-  .cn-toolbar-variant-inverted {
-    @apply bg-foreground shadow-surface-3 rounded-(--radius-wrap) p-(--density-4);
-  }
+.cn-toolbar-variant-inverted {
+  @apply rounded-(--radius-wrap) bg-foreground p-(--density-4) shadow-surface-3;
+}
 
-  /* Sizes pin a density in the source (sm compact, lg spacious); items sit a
+/* Sizes pin a density in the source (sm compact, lg spacious); items sit a
      small step apart. */
-  .cn-toolbar-size-sm {
-    @apply gap-(--density-4);
-  }
+.cn-toolbar-size-sm {
+  @apply gap-(--density-4);
+}
 
-  .cn-toolbar-size-default {
-    @apply gap-(--density-4);
-  }
+.cn-toolbar-size-default {
+  @apply gap-(--density-4);
+}
 
-  .cn-toolbar-size-lg {
-    @apply gap-(--density-4);
-  }
+.cn-toolbar-size-lg {
+  @apply gap-(--density-4);
+}
 
-  .cn-toolbar-group {
-    @apply gap-(--density-4);
-  }
+.cn-toolbar-group {
+  @apply gap-(--density-4);
+}
 
-  /* A hairline across the toolbar between groups: half an item tall in a
+/* A hairline across the toolbar between groups: half an item tall in a
      row, the items' width inset a step in a column. */
-  .cn-toolbar-separator {
-    @apply bg-border data-[orientation=vertical]:mx-(--density-4) data-[orientation=vertical]:h-(--density-20) data-[orientation=vertical]:w-px data-[orientation=vertical]:self-center data-[orientation=horizontal]:mx-(--density-6) data-[orientation=horizontal]:my-(--density-4) data-[orientation=horizontal]:h-px data-[orientation=horizontal]:self-stretch data-[variant=inverted]:bg-background/20;
-  }
+.cn-toolbar-separator {
+  @apply bg-border data-[orientation=horizontal]:mx-(--density-6) data-[orientation=horizontal]:my-(--density-4) data-[orientation=horizontal]:h-px data-[orientation=horizontal]:self-stretch data-[orientation=vertical]:mx-(--density-4) data-[orientation=vertical]:h-(--density-20) data-[orientation=vertical]:w-px data-[orientation=vertical]:self-center data-[variant=inverted]:bg-background/20;
+}
 
-  /* Ghost controls: 36pt at the default density with the control corner.
+/* Ghost controls: 36pt at the default density with the control corner.
      Pressed is a wash under the content plus the press scale; on is the same
      fill, held. In a vertical toolbar labels start at the edge. */
-  .cn-toolbar-button {
-    @apply h-(--density-36) gap-(--density-6) rounded-(--radius-control) corner-curve data-[orientation=vertical]:data-[size=default]:justify-start;
-  }
+.cn-toolbar-button {
+  @apply corner-curve h-(--density-36) gap-(--density-6) rounded-(--radius-control) data-[orientation=vertical]:data-[size=default]:justify-start;
+}
 
-  .cn-toolbar-button-size-default {
-    @apply min-w-(--density-36) px-(--density-10);
-  }
+.cn-toolbar-button-size-default {
+  @apply min-w-(--density-36) px-(--density-10);
+}
 
-  .cn-toolbar-button-size-icon {
-    @apply w-(--density-36);
-  }
+.cn-toolbar-button-size-icon {
+  @apply w-(--density-36);
+}
 
-  .cn-toolbar-button-wash {
-    @apply rounded-(--radius-control) corner-curve;
-  }
+.cn-toolbar-button-wash {
+  @apply corner-curve rounded-(--radius-control);
+}
 
-  .cn-toolbar-button-wash-variant-default {
-    @apply bg-active;
-  }
+.cn-toolbar-button-wash-variant-default {
+  @apply bg-active;
+}
 
-  .cn-toolbar-button-wash-variant-ghost {
-    @apply bg-active;
-  }
+.cn-toolbar-button-wash-variant-ghost {
+  @apply bg-active;
+}
 
-  .cn-toolbar-button-wash-variant-inverted {
-    @apply bg-background/18;
-  }
+.cn-toolbar-button-wash-variant-inverted {
+  @apply bg-background/18;
+}
 
-  /* 13pt medium, muted at rest and foreground when held, on or lit; on the
+/* 13pt medium, muted at rest and foreground when held, on or lit; on the
      inverted fill, the background colour's two steps. The icon's stroke
      follows in the source. */
-  .cn-toolbar-button-text-rest {
-    @apply text-(length:--density-text-13) font-medium text-muted-foreground;
-  }
+.cn-toolbar-button-text-rest {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-muted-foreground;
+}
 
-  .cn-toolbar-button-text-lit {
-    @apply text-(length:--density-text-13) font-medium text-foreground;
-  }
+.cn-toolbar-button-text-lit {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+}
 
-  .cn-toolbar-button-text-inverted-rest {
-    @apply text-(length:--density-text-13) font-medium text-background/70;
-  }
+.cn-toolbar-button-text-inverted-rest {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-background/70;
+}
 
-  .cn-toolbar-button-text-inverted-lit {
-    @apply text-(length:--density-text-13) font-medium text-background;
-  }
+.cn-toolbar-button-text-inverted-lit {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-background;
+}
 
-  /* A link looks like the commands beside it. */
-  .cn-toolbar-link {
-    @apply bg-transparent;
-  }
+/* A link looks like the commands beside it. */
+.cn-toolbar-link {
+  @apply bg-transparent;
+}
 
-  /* A toggle item is a button that holds its on fill; the group's overlays
+/* A toggle item is a button that holds its on fill; the group's overlays
      paint the press and, in single mode, the on fill. */
-  .cn-toolbar-toggle-item {
-    @apply bg-transparent;
-  }
+.cn-toolbar-toggle-item {
+  @apply bg-transparent;
+}
 
-  /* A borderless field for find or a short message. */
-  .cn-toolbar-input {
-    @apply h-(--density-36) rounded-(--radius-control) bg-transparent px-(--density-10) font-sans text-(length:--density-text-13) text-foreground corner-curve data-[variant=inverted]:text-background;
-  }
+/* A borderless field for find or a short message. */
+.cn-toolbar-input {
+  @apply corner-curve h-(--density-36) rounded-(--radius-control) bg-transparent px-(--density-10) font-sans text-(length:--type-body-size) leading-(--type-body-leading) text-foreground data-[variant=inverted]:text-background;
+}
 
-  .cn-toolbar-toggle-group {
-    @apply gap-(--density-4);
-  }
+.cn-toolbar-toggle-group {
+  @apply gap-(--density-4);
+}
 
-  /* A press lights one highlight, and in a single-select group the on item's
+/* A press lights one highlight, and in a single-select group the on item's
      fill slides between items. On the inverted fill both are the background
      colour's washes. */
-  .cn-toolbar-toggle-group-highlight {
-    @apply bg-hover rounded-(--radius-control) corner-curve data-[variant=inverted]:bg-background/12;
-  }
+.cn-toolbar-toggle-group-highlight {
+  @apply corner-curve rounded-(--radius-control) bg-hover data-[variant=inverted]:bg-background/12;
+}
 
-  .cn-toolbar-toggle-group-selection {
-    @apply bg-active rounded-(--radius-control) corner-curve data-[variant=inverted]:bg-background/18;
-  }
+.cn-toolbar-toggle-group-selection {
+  @apply corner-curve rounded-(--radius-control) bg-active data-[variant=inverted]:bg-background/18;
+}

@@ -228,7 +228,7 @@ export function CalendarAppEventPanel(props: EventPanelProps) {
       </AppShellPanelContent>
       {event && isInvited ? (
         <div className="flex shrink-0 items-center justify-between gap-(--density-12) px-(--density-16) pt-(--density-12) pb-[calc(var(--density-16)+env(safe-area-inset-bottom))]">
-          <span className="text-(length:--density-text-13) font-medium">
+          <span className="text-(length:--type-label-size) leading-(--type-label-leading) font-medium">
             Going?
           </span>
           <CalendarAppChoice
@@ -280,7 +280,7 @@ function CalendarAppEventDetails({
   return (
     <div className="flex flex-col gap-(--density-20) px-(--density-16) pt-(--density-8) pb-(--density-16)">
       <div className="flex flex-col gap-(--density-4)">
-        <h3 className="text-(length:--density-text-16) text-balance weight-semibold">
+        <h3 className="text-(length:--type-title-size) leading-(--type-title-leading) text-balance weight-semibold">
           {event.title || "(No title)"}
         </h3>
         <p className="text-muted-foreground tabular-nums">{when.day}</p>
@@ -363,7 +363,7 @@ function CalendarAppEventDetails({
             <h4 className="font-medium">{guests.length} guests</h4>
             <p
               aria-live="polite"
-              className="text-(length:--density-text-12) text-muted-foreground tabular-nums"
+              className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums"
             >
               {describeResponses(summarizeResponses(guests))}
             </p>
@@ -405,7 +405,7 @@ function GuestRow({ guest }: { guest: CalendarAppGuest }) {
       </span>
       <span
         className={cn(
-          "shrink-0 text-(length:--density-text-12) text-muted-foreground",
+          "shrink-0 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground",
           guest.isYou && response === "awaiting" && "text-warning-text"
         )}
       >

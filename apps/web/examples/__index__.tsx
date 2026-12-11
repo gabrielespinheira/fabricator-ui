@@ -3029,6 +3029,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "typography-h4",
       filePath: "examples/base/typography-h4.tsx",
     },
+    "typography-h5": {
+      name: "typography-h5",
+      filePath: "examples/base/typography-h5.tsx",
+    },
+    "typography-h6": {
+      name: "typography-h6",
+      filePath: "examples/base/typography-h6.tsx",
+    },
     "typography-inline-code": {
       name: "typography-inline-code",
       filePath: "examples/base/typography-inline-code.tsx",
@@ -6236,6 +6244,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "typography-h4": {
       name: "typography-h4",
       filePath: "examples/__styles__/base-fabricator/typography-h4.tsx",
+    },
+    "typography-h5": {
+      name: "typography-h5",
+      filePath: "examples/__styles__/base-fabricator/typography-h5.tsx",
+    },
+    "typography-h6": {
+      name: "typography-h6",
+      filePath: "examples/__styles__/base-fabricator/typography-h6.tsx",
     },
     "typography-inline-code": {
       name: "typography-inline-code",
@@ -9532,6 +9548,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "typography-h4": {
       name: "typography-h4",
       filePath: "examples/__styles__/ui-sdk-fabricator/typography-h4.tsx",
+    },
+    "typography-h5": {
+      name: "typography-h5",
+      filePath: "examples/__styles__/ui-sdk-fabricator/typography-h5.tsx",
+    },
+    "typography-h6": {
+      name: "typography-h6",
+      filePath: "examples/__styles__/ui-sdk-fabricator/typography-h6.tsx",
     },
     "typography-large": {
       name: "typography-large",

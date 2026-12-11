@@ -269,21 +269,12 @@ Every corner comes from a radius role (`registry/fabricator/radius.ts`), never `
 
 ### Typography and weight
 
-Inter with its optical-size axis; `font-medium` is 450 and `font-semibold` 550.
+Use the semantic pairs in `registry/fabricator/type-scale.ts`. On web apply `type-action`, `type-label`, `type-input`, `type-body`, `type-helper`, `type-caption`, `type-mark`, `type-subtitle`, `type-title`, `type-lead` or `type-metric`. Component style maps use the underlying size and leading utilities so a consumer can replace either with `className`. Apply native text classes to the text leaf or its TextStyle context.
 
-| Role     | Size                                       | Where                                                     |
-| -------- | ------------------------------------------ | --------------------------------------------------------- |
-| Title    | `--density-text-16`, bold, `leading-tight` | Dialog titles                                             |
-| Card     | `--density-text-16`, medium                | `CardTitle` (the 14 step on `size="sm"`)                  |
-| Metric   | `--density-text-32`, semibold, tabular     | `CardValue` (the 24 step on `size="sm"`)                  |
-| Subtitle | `--density-text-14`, medium                | Alert and popover titles; the command input               |
-| Body     | `--density-text-13`                        | Controls, labels, menus, cells, descriptions              |
-| Caption  | `--density-text-12`, muted                 | Group labels, badges, tooltips, field help and errors     |
-| Shortcut | `--density-text-11`                        | Kbd, menu shortcuts                                       |
-| Document | 14, 16 or 18, fixed                        | Markdown, Editor, chat bubbles; never follows the density |
+A default action is 14/18 at 500. A field label is 14/20, a helper 13/19 and a caption 12/16. Reserve the mark role for supplementary information. Use 18/24 for a dialog heading and 24/30 for an app page title. Document sizes stay independent of density. See [DESIGN.md](DESIGN.md#typography) for the full table.
 
 - **Hover changes colour (muted → foreground) and icon stroke (the size's `--density-icon-stroke-<step>` → a quarter unit heavier); weight changes only for persistent state** (checked, selected, open). For a weight change that must not shift layout, use `weight-normal|medium|semibold|bold` with `transition-[font-variation-settings]` (`weight-normal data-checked:weight-semibold`).
-- Text inputs are `text-base md:text-(length:--density-text-13)` so iOS doesn't zoom into them.
+- Text inputs are `text-base md:text-(length:--type-input-size) md:leading-(--type-input-leading)` so iOS doesn't zoom into them.
 - Figures that update or sit in columns use `tabular-nums`. `text-box-trim` centres text optically in fixed-height controls. Sentence case, no tracking on labels.
 
 ### Motion

@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { View } from "react-native"
+import { useWindowDimensions, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
@@ -78,12 +78,13 @@ function Alert({
   ...props
 }: React.ComponentProps<typeof View> & VariantProps<typeof alertVariants>) {
   const resolvedVariant = variant ?? "default"
+  const { fontScale } = useWindowDimensions()
   const [lineHeight, mediaSize] = useCSSVariable([
-    "--density-20",
+    "--type-body-leading",
     "--density-icon-16",
   ])
   const mediaInset =
-    (parseNumber(lineHeight, 20) - parseNumber(mediaSize, 16)) / 2
+    (parseNumber(lineHeight, 20) * fontScale - parseNumber(mediaSize, 16)) / 2
   // No grid here: the title and description get a column of their own, and
   // anything else, an icon on the website, sits beside it.
   const parts = React.Children.toArray(children)

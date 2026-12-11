@@ -100,8 +100,8 @@ One setting sizes every control, row, icon, text and gap:
 
 | Density    | For                                   | Controls | Text | Card inset |
 | ---------- | ------------------------------------- | -------- | ---- | ---------- |
-| `compact`  | Toolbars, dense tables, editors, ops  | 28px     | 12px | 12px       |
-| `default`  | Apps                                  | 36px     | 13px | 16px       |
+| `compact`  | Toolbars, dense tables, editors, ops  | 28px     | 13px | 12px       |
+| `default`  | Apps                                  | 36px     | 14px | 16px       |
 | `spacious` | Websites, kiosks, touch-first screens | 44px     | 15px | 20px       |
 
 Set it on the widest region it is true for with `DensityProvider`, which also reaches the menus and dialogs opened inside. `data-density` or `density-*` classes do the same without the portals, and take breakpoints. `size="sm"` and `size="lg"` pin one control apart from its neighbours. If a region feels too big, its density is wrong.

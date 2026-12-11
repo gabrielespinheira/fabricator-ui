@@ -153,7 +153,7 @@ export function MailThreadHeader({
       <div className="ms-auto flex shrink-0 items-center">
         {position && !isPhone && (
           <>
-            <span className="pe-(--density-8) text-(length:--density-text-12) text-muted-foreground tabular-nums">
+            <span className="pe-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums">
               {position.place} of {position.total}
             </span>
             <MailIconButton

@@ -1,65 +1,65 @@
 /* MARK: Avatar */
 
-  /* Opaque, as on the website: the fallback's tint sits on the background. */
-  .cn-avatar {
-    @apply bg-background size-(--density-32) rounded-full data-[size=lg]:size-(--density-40) data-[size=sm]:size-(--density-24);
-  }
+/* Opaque, as on the website: the fallback's tint sits on the background. */
+.cn-avatar {
+  @apply size-(--density-32) rounded-full bg-background data-[size=lg]:size-(--density-40) data-[size=sm]:size-(--density-24);
+}
 
-  /* A hairline over the image, the website's ::after. */
-  .cn-avatar-edge {
-    @apply border-border rounded-full border;
-  }
+/* A hairline over the image, the website's ::after. */
+.cn-avatar-edge {
+  @apply rounded-full border border-border;
+}
 
-  /* Initials on the active fill, muted. */
-  .cn-avatar-fallback {
-    @apply bg-active rounded-full;
-  }
+/* Initials keep enough contrast on the active fill. */
+.cn-avatar-fallback {
+  @apply rounded-full bg-active;
+}
 
-  .cn-avatar-fallback-text {
-    @apply text-muted-foreground font-medium;
-  }
+.cn-avatar-fallback-text {
+  @apply font-medium text-foreground/80;
+}
 
-  .cn-avatar-fallback-text-size-default {
-    @apply text-(length:--density-text-14);
-  }
+.cn-avatar-fallback-text-size-default {
+  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading);
+}
 
-  .cn-avatar-fallback-text-size-sm {
-    @apply text-(length:--density-text-12);
-  }
+.cn-avatar-fallback-text-size-sm {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+}
 
-  .cn-avatar-fallback-text-size-lg {
-    @apply text-(length:--density-text-14);
-  }
+.cn-avatar-fallback-text-size-lg {
+  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading);
+}
 
-  .cn-avatar-image {
-    @apply rounded-full;
-  }
+.cn-avatar-image {
+  @apply rounded-full;
+}
 
-  /* A border takes room where the website's ring doesn't: 4pt larger than the
+/* A border takes room where the website's ring doesn't: 4pt larger than the
      website's dot, and pushed out by the ring's width. */
-  .cn-avatar-badge {
-    @apply bg-primary border-background -end-0.5 -bottom-0.5 rounded-full border-2 data-[size=default]:size-3.5 data-[size=lg]:size-4 data-[size=sm]:size-3;
-  }
+.cn-avatar-badge {
+  @apply -end-0.5 -bottom-0.5 rounded-full border-2 border-background bg-primary data-[size=default]:size-3.5 data-[size=lg]:size-4 data-[size=sm]:size-3;
+}
 
-  .cn-avatar-badge-text {
-    @apply text-primary-foreground;
-  }
+.cn-avatar-badge-text {
+  @apply text-primary-foreground;
+}
 
-  .cn-avatar-group {
-    @apply gap-0;
-  }
+.cn-avatar-group {
+  @apply gap-0;
+}
 
-  /* The website's ring-2 as a border. The item takes it into its overlap, a
+/* The website's ring-2 as a border. The item takes it into its overlap, a
      third of the avatar's size (ui/avatar.tsx). Its background keeps the
      count's tint opaque. */
-  .cn-avatar-group-item {
-    @apply border-background bg-background rounded-full border-2;
-  }
+.cn-avatar-group-item {
+  @apply rounded-full border-2 border-background bg-background;
+}
 
-  .cn-avatar-group-count {
-    @apply bg-active size-(--density-32) rounded-full data-[size=lg]:size-(--density-40) data-[size=sm]:size-(--density-24);
-  }
+.cn-avatar-group-count {
+  @apply size-(--density-32) rounded-full bg-active data-[size=lg]:size-(--density-40) data-[size=sm]:size-(--density-24);
+}
 
-  .cn-avatar-group-count-text {
-    @apply text-muted-foreground text-(length:--density-text-12) font-medium;
-  }
+.cn-avatar-group-count-text {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground/80;
+}

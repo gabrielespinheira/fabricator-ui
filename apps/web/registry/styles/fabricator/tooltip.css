@@ -1,23 +1,22 @@
 /* MARK: Tooltip */
 
-  /* Inverted chip (the component sets bg-foreground text-background):
+/* Inverted chip (the component sets bg-foreground text-background):
      12px medium, px-2 py-1, the control corner. Grows from its trigger on the
      tooltip motion; no animation once another tooltip was just open. */
-  .cn-tooltip-content {
-    @apply inline-flex items-center gap-(--density-6) rounded-(--radius-control) px-(--density-8) py-1 text-(length:--density-text-12) leading-4 font-medium motion-tooltip data-open:animate-in data-open:fade-in-0 data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-closed:animate-out data-closed:fade-out-0 has-data-[slot=kbd]:pe-1 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-(--radius-mark);
-  }
+.cn-tooltip-content {
+  @apply inline-flex items-center gap-(--density-6) rounded-(--radius-control) px-(--density-8) py-1 text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium motion-tooltip has-data-[slot=kbd]:pe-1 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-(--radius-mark) data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
+}
 
-  .cn-tooltip-content-logical {
-    @apply motion-tooltip;
-  }
+.cn-tooltip-content-logical {
+  @apply motion-tooltip;
+}
 
-  /* No arrow. It stays in the layout (invisible, 4px) because Radix adds
+/* No arrow. It stays in the layout (invisible, 4px) because Radix adds
      the arrow's size to the side offset: that is the tooltip's 4px gap. */
-  .cn-tooltip-arrow {
-    @apply invisible size-1;
-  }
+.cn-tooltip-arrow {
+  @apply invisible size-1;
+}
 
-  .cn-tooltip-arrow-logical {
-    @apply invisible;
-  }
-
+.cn-tooltip-arrow-logical {
+  @apply invisible;
+}

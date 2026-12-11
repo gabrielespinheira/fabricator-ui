@@ -91,7 +91,7 @@ function Login02({
                   >
                     Login to your account
                   </Text>
-                  <Text className="text-center text-(length:--density-text-14) text-muted-foreground">
+                  <Text className="text-center text-(length:--type-lead-size) leading-(--type-lead-leading) text-muted-foreground">
                     Enter your email below to login to your account
                   </Text>
                 </View>
@@ -121,7 +121,7 @@ function Login02({
                       className="active:opacity-70"
                       onPress={onForgotPasswordPress}
                     >
-                      <Text className="text-(length:--density-text-13)">
+                      <Text className="text-(length:--type-body-size) leading-(--type-body-leading)">
                         Forgot your password?
                       </Text>
                     </Pressable>

@@ -1,40 +1,40 @@
 /* MARK: Sheet */
 
-  /* Scrim: 40% black (80% in dark), no blur. It fades with the panel on the sheet
+/* Scrim: 40% black (80% in dark), no blur. It fades with the panel on the sheet
      timing (lib/sheet-surface). */
-  .cn-sheet-overlay {
-    @apply bg-black/40 dark:bg-black/80;
-  }
+.cn-sheet-overlay {
+  @apply bg-black/40 dark:bg-black/80;
+}
 
-  /* Panel: surface 3 whose shadow ring is the edge (no border). Slides on the
+/* Panel: surface 3 whose shadow ring is the edge (no border). Slides on the
      sheet motion (the drawer curve); closes quicker. Side panels take 3/4 of the
      width, at most 384pt from sm up. */
-  .cn-sheet-content {
-    @apply md:data-[side=bottom]:rounded-t-(--radius-surface) md:data-[side=top]:rounded-b-(--radius-surface) bg-surface-3 shadow-surface-3 gap-(--density-16) data-[side=left]:w-3/4 data-[side=left]:sm:max-w-sm data-[side=right]:w-3/4 data-[side=right]:sm:max-w-sm corner-curve;
-  }
+.cn-sheet-content {
+  @apply corner-curve gap-(--density-16) bg-surface-3 shadow-surface-3 data-[side=left]:w-3/4 data-[side=right]:w-3/4 data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm md:data-[side=bottom]:rounded-t-(--radius-surface) md:data-[side=top]:rounded-b-(--radius-surface);
+}
 
-  .cn-sheet-text {
-    @apply text-popover-foreground text-(length:--density-text-13);
-  }
+.cn-sheet-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+}
 
-  /* A small ghost icon button in the corner, below the status bar where the panel
+/* A small ghost icon button in the corner, below the status bar where the panel
      reaches it. */
-  .cn-sheet-close {
-    @apply end-3 top-safe-offset-3 data-[side=bottom]:top-3;
-  }
+.cn-sheet-close {
+  @apply top-safe-offset-3 end-3 data-[side=bottom]:top-3;
+}
 
-  .cn-sheet-header {
-    @apply gap-(--density-6) p-(--density-16);
-  }
+.cn-sheet-header {
+  @apply gap-(--density-6) p-(--density-16);
+}
 
-  .cn-sheet-footer {
-    @apply gap-(--density-8) p-(--density-16);
-  }
+.cn-sheet-footer {
+  @apply gap-(--density-8) p-(--density-16);
+}
 
-  .cn-sheet-title {
-    @apply text-foreground text-(length:--density-text-16) leading-tight font-bold;
-  }
+.cn-sheet-title {
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold text-foreground;
+}
 
-  .cn-sheet-description {
-    @apply text-muted-foreground text-(length:--density-text-13);
-  }
+.cn-sheet-description {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}

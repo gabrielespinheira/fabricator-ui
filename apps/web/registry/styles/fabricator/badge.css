@@ -1,54 +1,54 @@
 /* MARK: Badge */
 
-  /* 24px, 12px medium text, the control corner like the other items. Focus is the
+/* 24px, 12px medium text, the control corner like the other items. Focus is the
      1px blue edge: the inline focus border turns blue and the 3px halo is
      switched off. */
-  .cn-badge {
-    @apply h-(--density-24) gap-(--density-6) rounded-(--radius-control) border border-transparent px-(--density-10) text-(length:--density-text-12) font-medium transition-colors duration-feedback ease-feedback focus-visible:ring-0! aria-invalid:border-destructive/50 has-data-[icon=inline-end]:pe-(--density-8) has-data-[icon=inline-start]:ps-(--density-8) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-14) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-14)] [&>svg]:shrink-0;
-  }
+.cn-badge {
+  @apply min-h-(--density-24) gap-(--density-6) rounded-(--radius-control) border border-transparent px-(--density-10) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium transition-colors duration-feedback ease-feedback focus-visible:ring-0! has-data-[icon=inline-end]:pe-(--density-8) has-data-[icon=inline-start]:ps-(--density-8) aria-invalid:border-destructive/50 [&>svg]:shrink-0 [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-14) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-14)];
+}
 
-  .cn-badge-variant-default {
-    @apply bg-active text-foreground [a]:hover:bg-foreground/10;
-  }
+.cn-badge-variant-default {
+  @apply bg-active text-foreground [a]:hover:bg-foreground/10;
+}
 
-  .cn-badge-variant-secondary {
-    @apply bg-hover text-foreground [a]:hover:bg-active;
-  }
+.cn-badge-variant-secondary {
+  @apply bg-hover text-foreground [a]:hover:bg-active;
+}
 
-  .cn-badge-variant-outline {
-    @apply border-border text-foreground [a]:hover:bg-hover;
-  }
+.cn-badge-variant-outline {
+  @apply border-border text-foreground [a]:hover:bg-hover;
+}
 
-  /* The destructive role in the status recipe below; error is another name
+/* The destructive role in the status recipe below; error is another name
      for it. */
-  .cn-badge-variant-destructive {
-    @apply bg-destructive-surface-1 dark:bg-destructive-surface-3 border-destructive-border text-destructive-text [&>svg]:text-destructive [a]:hover:bg-destructive-surface-2 dark:[a]:hover:bg-destructive-surface-4;
-  }
+.cn-badge-variant-destructive {
+  @apply border-destructive-border bg-destructive-surface-1 text-destructive-text dark:bg-destructive-surface-3 [a]:hover:bg-destructive-surface-2 dark:[a]:hover:bg-destructive-surface-4 [&>svg]:text-destructive;
+}
 
-  .cn-badge-variant-ghost {
-    @apply text-muted-foreground hover:bg-hover hover:text-foreground;
-  }
+.cn-badge-variant-ghost {
+  @apply text-muted-foreground hover:bg-hover hover:text-foreground;
+}
 
-  .cn-badge-variant-link {
-    @apply text-primary-text underline-offset-4 hover:underline;
-  }
+.cn-badge-variant-link {
+  @apply text-primary-text underline-offset-4 hover:underline;
+}
 
-  /* Statuses: a tinted pill (the most tinted surface in light, level 3 in
+/* Statuses: a tinted pill (the most tinted surface in light, level 3 in
      dark) with a status hairline and the status text colour; icons take the
      role's fill. AA in both themes (color-roles.test.ts). */
 
-  .cn-badge-variant-info {
-    @apply bg-info-surface-1 dark:bg-info-surface-3 border-info-border text-info-text [&>svg]:text-info [a]:hover:bg-info-surface-2 dark:[a]:hover:bg-info-surface-4;
-  }
+.cn-badge-variant-info {
+  @apply border-info-border bg-info-surface-1 text-info-text dark:bg-info-surface-3 [a]:hover:bg-info-surface-2 dark:[a]:hover:bg-info-surface-4 [&>svg]:text-info;
+}
 
-  .cn-badge-variant-success {
-    @apply bg-success-surface-1 dark:bg-success-surface-3 border-success-border text-success-text [&>svg]:text-success [a]:hover:bg-success-surface-2 dark:[a]:hover:bg-success-surface-4;
-  }
+.cn-badge-variant-success {
+  @apply border-success-border bg-success-surface-1 text-success-text dark:bg-success-surface-3 [a]:hover:bg-success-surface-2 dark:[a]:hover:bg-success-surface-4 [&>svg]:text-success;
+}
 
-  .cn-badge-variant-warning {
-    @apply bg-warning-surface-1 dark:bg-warning-surface-3 border-warning-border text-warning-text [&>svg]:text-warning [a]:hover:bg-warning-surface-2 dark:[a]:hover:bg-warning-surface-4;
-  }
+.cn-badge-variant-warning {
+  @apply border-warning-border bg-warning-surface-1 text-warning-text dark:bg-warning-surface-3 [a]:hover:bg-warning-surface-2 dark:[a]:hover:bg-warning-surface-4 [&>svg]:text-warning;
+}
 
-  .cn-badge-variant-error {
-    @apply bg-destructive-surface-1 dark:bg-destructive-surface-3 border-destructive-border text-destructive-text [&>svg]:text-destructive [a]:hover:bg-destructive-surface-2 dark:[a]:hover:bg-destructive-surface-4;
-  }
+.cn-badge-variant-error {
+  @apply border-destructive-border bg-destructive-surface-1 text-destructive-text dark:bg-destructive-surface-3 [a]:hover:bg-destructive-surface-2 dark:[a]:hover:bg-destructive-surface-4 [&>svg]:text-destructive;
+}

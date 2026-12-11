@@ -1,63 +1,62 @@
 /* MARK: Combobox */
 
-  /* Popup: surface 3 with its shadow ring (no border), the surface corner, on the
+/* Popup: surface 3 with its shadow ring (no border), the surface corner, on the
      popup motion. A search field inside the popup sits in its own row above
      the list. */
-  .cn-combobox-content {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground max-h-72 min-w-36 overflow-hidden rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] motion-popup data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-(--density-36) *:data-[slot=input-group]:shadow-none;
-  }
+.cn-combobox-content {
+  @apply max-h-72 min-w-36 overflow-hidden rounded-(--radius-surface) bg-surface-3 text-popover-foreground shadow-surface-3 motion-popup [--fluid-hover-radius:var(--radius-nested)] *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-(--density-36) *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
+}
 
-  .cn-combobox-content-logical {
-    @apply motion-popup;
-  }
+.cn-combobox-content-logical {
+  @apply motion-popup;
+}
 
-  .cn-combobox-label {
-    @apply text-muted-foreground px-(--density-8) py-(--density-6) text-(length:--density-text-12);
-  }
+.cn-combobox-label {
+  @apply px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  /* Rows: 36px, 13px, muted at rest; the lit row turns foreground. Selected
+/* Rows: 36px, 13px, muted at rest; the lit row turns foreground. Selected
      rows are foreground and semibold with a check; in single selection
      their bg-active fill slides between rows inside the fluid list. */
-  .cn-combobox-item {
-    @apply cursor-pointer text-muted-foreground h-(--density-36) gap-(--density-8) rounded-(--radius-nested) py-0 pe-[calc(var(--density-8)*2+var(--density-icon-16))] ps-(--density-8) text-(length:--density-text-13) transition-colors duration-feedback [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-fluid-hover-active:text-foreground data-fluid-hover-active:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-[selected]:bg-active data-[selected]:text-foreground data-[selected]:font-semibold in-data-[fluid-hover]:data-[selected]:bg-transparent;
-  }
+.cn-combobox-item {
+  @apply h-(--density-36) cursor-pointer gap-(--density-8) rounded-(--radius-nested) py-0 ps-(--density-8) pe-[calc(var(--density-8)*2+var(--density-icon-16))] text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground transition-colors duration-feedback data-fluid-hover-active:text-foreground data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-[selected]:bg-active data-[selected]:font-semibold data-[selected]:text-foreground in-data-[fluid-hover]:data-[selected]:bg-transparent [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-fluid-hover-active:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+}
 
-  .cn-combobox-item-indicator {
-    @apply text-foreground pointer-events-none absolute end-(--density-8) flex size-(--density-icon-16) items-center justify-center [&_svg]:size-(--density-icon-14)! [&_svg]:[stroke-width:var(--density-icon-stroke-14)]!;
-  }
+.cn-combobox-item-indicator {
+  @apply pointer-events-none absolute end-(--density-8) flex size-(--density-icon-16) items-center justify-center text-foreground [&_svg]:size-(--density-icon-14)! [&_svg]:[stroke-width:var(--density-icon-stroke-14)]!;
+}
 
-  .cn-combobox-empty {
-    @apply text-muted-foreground hidden w-full justify-center py-(--density-16) text-center text-(length:--density-text-13) group-data-empty/combobox-content:flex;
-  }
+.cn-combobox-empty {
+  @apply hidden w-full justify-center py-(--density-16) text-center text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground group-data-empty/combobox-content:flex;
+}
 
-  /* The list scrolls and is the fluid hover container (relative isolate). */
-  .cn-combobox-list {
-    @apply no-scrollbar relative isolate max-h-[min(calc(--spacing(72)---spacing(10)),calc(var(--available-height)---spacing(10)))] scroll-py-1 overflow-y-auto p-1 data-empty:p-0;
-  }
+/* The list scrolls and is the fluid hover container (relative isolate). */
+.cn-combobox-list {
+  @apply relative isolate no-scrollbar max-h-[min(calc(--spacing(72)---spacing(10)),calc(var(--available-height)---spacing(10)))] scroll-py-1 overflow-y-auto p-1 data-empty:p-0;
+}
 
-  .cn-combobox-separator {
-    @apply bg-border/60 -mx-1 my-1 h-px;
-  }
+.cn-combobox-separator {
+  @apply -mx-1 my-1 h-px bg-border/60;
+}
 
-  .cn-combobox-trigger {
-    @apply cursor-pointer [&_svg:not([class^='size-'],[class*='_size-'])]:size-(--density-icon-16);
-  }
+.cn-combobox-trigger {
+  @apply cursor-pointer [&_svg:not([class^='size-'],[class*='_size-'])]:size-(--density-icon-16);
+}
 
-  .cn-combobox-trigger-icon {
-    @apply text-muted-foreground size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)]! transition-colors duration-feedback;
-  }
+.cn-combobox-trigger-icon {
+  @apply size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)]! text-muted-foreground transition-colors duration-feedback;
+}
 
-  /* Chips field: the input recipe (1px ring-border frame, light fill on
+/* Chips field: the input recipe (1px ring-border frame, light fill on
      hover, card fill while focused). */
-  .cn-combobox-chips {
-    @apply cursor-text ring-border hover:bg-muted/50 focus-within:bg-card has-aria-invalid:ring-destructive/50 has-aria-invalid:hover:bg-destructive/5 flex min-h-(--density-36) flex-wrap items-center gap-1 rounded-(--radius-control) bg-transparent px-(--density-10) py-1 text-(length:--density-text-13) ring-1 ring-inset transition-[color,background-color,box-shadow] duration-feedback has-data-[slot=combobox-chip]:px-1;
-  }
+.cn-combobox-chips {
+  @apply flex min-h-(--density-36) cursor-text flex-wrap items-center gap-1 rounded-(--radius-control) bg-transparent px-(--density-10) py-1 text-(length:--type-body-size) leading-(--type-body-leading) ring-1 ring-border transition-[color,background-color,box-shadow] duration-feedback ring-inset focus-within:bg-card hover:bg-muted/50 has-aria-invalid:ring-destructive/50 has-aria-invalid:hover:bg-destructive/5 has-data-[slot=combobox-chip]:px-1;
+}
 
-  .cn-combobox-chip {
-    @apply bg-active text-foreground flex h-(--density-24) w-fit items-center justify-center gap-1 rounded-(--radius-inner) px-(--density-8) text-(length:--density-text-12) font-medium whitespace-nowrap has-data-[slot=combobox-chip-remove]:pr-0;
-  }
+.cn-combobox-chip {
+  @apply flex h-(--density-24) w-fit items-center justify-center gap-1 rounded-(--radius-inner) bg-active px-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium whitespace-nowrap text-foreground has-data-[slot=combobox-chip-remove]:pr-0;
+}
 
-  .cn-combobox-chip-remove {
-    @apply cursor-pointer -ml-1 opacity-50 hover:opacity-100;
-  }
-
+.cn-combobox-chip-remove {
+  @apply -ml-1 cursor-pointer opacity-50 hover:opacity-100;
+}

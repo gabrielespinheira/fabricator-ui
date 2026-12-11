@@ -1,30 +1,30 @@
 /* MARK: Popover */
 
-  /* Popup recipe: surface 3 with its shadow ring (no border), the surface corner, p-3,
+/* Popup recipe: surface 3 with its shadow ring (no border), the surface corner, p-3,
      13pt. Grows from its trigger on the popup motion and closes quicker than it
      opened (useSurfaceAnimation). */
-  .cn-popover-content {
-    @apply bg-surface-3 shadow-surface-3 rounded-(--radius-surface) p-(--density-12) corner-curve;
-  }
+.cn-popover-content {
+  @apply corner-curve rounded-(--radius-surface) bg-surface-3 p-(--density-12) shadow-surface-3;
+}
 
-  /* On the website this holds the motion, which is useSurfaceAnimation here. It
+/* On the website this holds the motion, which is useSurfaceAnimation here. It
      keeps the spacing instead. */
-  .cn-popover-content-logical {
-    @apply gap-(--density-12);
-  }
+.cn-popover-content-logical {
+  @apply gap-(--density-12);
+}
 
-  .cn-popover-text {
-    @apply text-popover-foreground text-(length:--density-text-13);
-  }
+.cn-popover-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+}
 
-  .cn-popover-header {
-    @apply gap-1;
-  }
+.cn-popover-header {
+  @apply gap-1;
+}
 
-  .cn-popover-title {
-    @apply text-foreground text-(length:--density-text-14) leading-snug font-medium;
-  }
+.cn-popover-title {
+  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground;
+}
 
-  .cn-popover-description {
-    @apply text-muted-foreground text-(length:--density-text-13);
-  }
+.cn-popover-description {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}

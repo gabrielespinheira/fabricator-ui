@@ -102,11 +102,11 @@ export function CalendarAppSidebar({
       >
         <span
           aria-hidden
-          className="flex size-(--density-24) shrink-0 items-center justify-center rounded-(--radius-control) bg-primary text-(length:--density-text-12) text-primary-foreground weight-semibold"
+          className="flex size-(--density-24) shrink-0 items-center justify-center rounded-(--radius-control) bg-primary text-(length:--type-caption-size) leading-(--type-caption-leading) text-primary-foreground weight-semibold"
         >
           A
         </span>
-        <span className="truncate text-(length:--density-text-14) weight-semibold">
+        <span className="truncate text-(length:--type-lead-size) leading-(--type-lead-leading) weight-semibold">
           Acme Inc
         </span>
         <SidebarTrigger className="ms-auto" />
@@ -169,7 +169,7 @@ export function CalendarAppSidebar({
                   <span className="truncate font-medium text-foreground">
                     {upNext.title}
                   </span>
-                  <span className="truncate text-(length:--density-text-12) text-muted-foreground tabular-nums">
+                  <span className="truncate text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums">
                     Up next, {upNext.startsIn}
                   </span>
                 </span>

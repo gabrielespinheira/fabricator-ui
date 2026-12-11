@@ -1,40 +1,40 @@
 /* MARK: Sankey Chart */
 
-  /* The diagram fills its container's width; 18rem tall until the page
+/* The diagram fills its container's width; 18rem tall until the page
      gives it a height. */
-  .cn-sankey-chart {
-    @apply h-72 w-full gap-(--density-12);
-  }
+.cn-sankey-chart {
+  @apply h-72 w-full gap-(--density-12);
+}
 
-  /* Node labels are the chart's reading, a step larger than axis labels.
+/* Node labels are the chart's reading, a step larger than axis labels.
      The layout measures against this size. */
-  .cn-sankey-chart-plot {
-    @apply text-(length:--density-text-12);
-  }
+.cn-sankey-chart-plot {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+}
 
-  /* Links dim on the feedback role while another mark is inspected, and
+/* Links dim on the feedback role while another mark is inspected, and
      their wash deepens on the glide role while they are lit, so the
      highlight follows the pointer. A link or node leaving the data fades
      out on the move role as it narrows. */
-  .cn-sankey-chart-link {
-    @apply transition-[opacity,fill-opacity] [transition-duration:calc(var(--motion-feedback)*var(--motion-scale,1)),calc(var(--motion-glide)*var(--motion-scale,1))] [transition-timing-function:var(--motion-ease-feedback),var(--motion-ease-enter)] data-dimmed:opacity-40 data-leaving:opacity-0 data-leaving:duration-move data-leaving:ease-move;
-  }
+.cn-sankey-chart-link {
+  @apply transition-[opacity,fill-opacity] [transition-duration:calc(var(--motion-feedback)*var(--motion-scale,1)),calc(var(--motion-glide)*var(--motion-scale,1))] [transition-timing-function:var(--motion-ease-feedback),var(--motion-ease-enter)] data-dimmed:opacity-40 data-leaving:opacity-0 data-leaving:duration-move data-leaving:ease-move;
+}
 
-  /* Nodes and their labels dim with the links they don't touch. */
-  .cn-sankey-chart-node {
-    @apply transition-opacity duration-feedback ease-feedback data-dimmed:opacity-40 data-leaving:opacity-0 data-leaving:duration-move data-leaving:ease-move;
-  }
+/* Nodes and their labels dim with the links they don't touch. */
+.cn-sankey-chart-node {
+  @apply transition-opacity duration-feedback ease-feedback data-dimmed:opacity-40 data-leaving:opacity-0 data-leaving:duration-move data-leaving:ease-move;
+}
 
-  .cn-sankey-chart-label {
-    @apply transition-opacity duration-feedback ease-feedback data-dimmed:opacity-40;
-  }
+.cn-sankey-chart-label {
+  @apply transition-opacity duration-feedback ease-feedback data-dimmed:opacity-40;
+}
 
-  /* Names lead in the text colour, never the node's. */
-  .cn-sankey-chart-name {
-    @apply fill-foreground font-medium select-none;
-  }
+/* Names lead in the text colour, never the node's. */
+.cn-sankey-chart-name {
+  @apply fill-foreground font-medium select-none;
+}
 
-  /* Values sit under the name, quieter, tabular. */
-  .cn-sankey-chart-value {
-    @apply fill-muted-foreground tabular-nums select-none;
-  }
+/* Values sit under the name, quieter, tabular. */
+.cn-sankey-chart-value {
+  @apply fill-muted-foreground tabular-nums select-none;
+}

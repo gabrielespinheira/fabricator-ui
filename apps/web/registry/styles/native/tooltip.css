@@ -1,18 +1,18 @@
 /* MARK: Tooltip */
 
-  /* Inverted chip (the component sets bg-foreground): 12pt medium, px-2 py-1,
+/* Inverted chip (the component sets bg-foreground): 12pt medium, px-2 py-1,
      the control corner. Grows from its trigger on the tooltip motion
      (useSurfaceAnimation). */
-  .cn-tooltip-content {
-    @apply rounded-(--radius-control) px-(--density-8) py-1 corner-curve;
-  }
+.cn-tooltip-content {
+  @apply corner-curve rounded-(--radius-control) px-(--density-8) py-1;
+}
 
-  /* On the website this holds the motion, which is useSurfaceAnimation here. It
+/* On the website this holds the motion, which is useSurfaceAnimation here. It
      keeps the spacing instead. */
-  .cn-tooltip-content-logical {
-    @apply gap-(--density-6);
-  }
+.cn-tooltip-content-logical {
+  @apply gap-(--density-6);
+}
 
-  .cn-tooltip-text {
-    @apply text-background text-(length:--density-text-12) leading-4 font-medium;
-  }
+.cn-tooltip-text {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-background;
+}

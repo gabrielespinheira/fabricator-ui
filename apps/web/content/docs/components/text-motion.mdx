@@ -8,7 +8,7 @@ component: true
 
 Text Motion splits a string into pieces and plays each one in after the last. Effects are layers: `fade`, `blur`, `rise`, `mask` and the rest each change one thing, so any set of them combines. A group plays several texts in order, and Rotate cycles a word in place.
 
-Every time comes from the reveal motion role, so the project's speed and a `data-motion` region retime it, `off` and `instant` show the text at once, and Reduce Motion keeps only the fades.
+Every time comes from the reveal motion role, so the project's speed and a `data-motion` region retime it, `off` and `instant` show the text at once, and Reduce Motion shows the full text immediately.
 
 Text Motion is part of the Fabricator style. It's built on HTML and CSS keyframes, so the same component ships for every base.
 
@@ -122,7 +122,7 @@ Pass a list and the layers play together. Each one changes its own property: `fa
 
 ### Rotate
 
-`TextMotionRotate` cycles `texts` in place: the leaving text plays the effects out while the next plays in. It keeps the width of the widest text, so the sentence never jumps, and holds still while the pointer is on it. `interval` is how long each text stays, 2500ms by default.
+`TextMotionRotate` cycles `texts` in place: the leaving text plays the effects out while the next plays in. It reserves space for the largest wrapped alternative within the available width, and holds still while the pointer is on it. `interval` is how long each text stays, 2500ms by default.
 
 <ComponentPreview name="text-motion-rotate" />
 
@@ -144,7 +144,7 @@ Pass a list and the layers play together. Each one changes its own property: `fa
 
 Each piece plays on the reveal role (700ms at the default speed, 1000ms smooth, 480ms snappy) with the entrance curve, and Rotate's leaving text on the reveal exit timing with the exit curve. The stagger is a share of the same duration: 5% between characters, 12% between words and 30% between lines, so a speed retimes the whole sequence. `instant` and `off` show the text at once, and `--motion-scale` stretches it.
 
-Reduce Motion keeps `fade` and `type` and drops every move, blur, mask, scramble and loop. Without JavaScript the text shows as it is.
+Reduce Motion displays the complete string and pauses rotation, typing and loops. Joining scripts, bidirectional runs and significant whitespace stay together during a reveal. Without JavaScript the text shows as it is.
 
 Distances are in em, so a headline travels further than a caption. To tune the look, set the variables on the component or any element around it:
 

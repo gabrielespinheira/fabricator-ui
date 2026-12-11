@@ -1,80 +1,80 @@
 /* MARK: Item */
 
-  /* 13px rows, the control corner. Linked items get the hover fill. Focus is the
+/* 13px rows, the control corner. Linked items get the hover fill. Focus is the
      1px blue edge: the inline focus border turns blue and its 3px halo is
      switched off. */
-  .cn-item {
-    @apply [a&]:cursor-pointer [button&]:cursor-pointer [a]:hover:bg-hover rounded-(--radius-control) border text-(length:--density-text-13) focus-visible:ring-0! duration-feedback! ease-feedback!;
-  }
+.cn-item {
+  @apply rounded-(--radius-control) border text-(length:--type-body-size) leading-(--type-body-leading) duration-feedback! ease-feedback! focus-visible:ring-0! [a]:hover:bg-hover [a&]:cursor-pointer [button&]:cursor-pointer;
+}
 
-  .cn-item-variant-default {
-    @apply border-transparent;
-  }
+.cn-item-variant-default {
+  @apply border-transparent;
+}
 
-  .cn-item-variant-outline {
-    @apply border-border;
-  }
+.cn-item-variant-outline {
+  @apply border-border;
+}
 
-  .cn-item-variant-muted {
-    @apply bg-hover [a]:hover:bg-active border-transparent;
-  }
+.cn-item-variant-muted {
+  @apply border-transparent bg-hover [a]:hover:bg-active;
+}
 
-  .cn-item-size-default {
-    @apply gap-(--density-12) p-(--density-12);
-  }
+.cn-item-size-default {
+  @apply gap-(--density-12) p-(--density-12);
+}
 
-  .cn-item-size-sm {
-    @apply gap-(--density-10) px-(--density-12) py-(--density-8);
-  }
+.cn-item-size-sm {
+  @apply gap-(--density-10) px-(--density-12) py-(--density-8);
+}
 
-  .cn-item-size-xs {
-    @apply gap-(--density-8) px-(--density-8) py-(--density-6) in-data-[slot=dropdown-menu-content]:p-0;
-  }
+.cn-item-size-xs {
+  @apply gap-(--density-8) px-(--density-8) py-(--density-6) in-data-[slot=dropdown-menu-content]:p-0;
+}
 
-  .cn-item-media {
-    @apply gap-(--density-8) group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start;
-  }
+.cn-item-media {
+  @apply gap-(--density-8) group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start;
+}
 
-  .cn-item-media-variant-default {
-    @apply bg-transparent;
-  }
+.cn-item-media-variant-default {
+  @apply bg-transparent;
+}
 
-  .cn-item-media-variant-icon {
-    @apply [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
-  }
+.cn-item-media-variant-icon {
+  @apply [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+}
 
-  .cn-item-media-variant-image {
-    @apply size-(--density-40) overflow-hidden rounded-(--radius-control) group-data-[size=sm]/item:size-(--density-32) group-data-[size=xs]/item:size-(--density-24) group-data-[size=xs]/item:rounded-(--radius-inner) [&_img]:size-full [&_img]:object-cover;
-  }
+.cn-item-media-variant-image {
+  @apply size-(--density-40) overflow-hidden rounded-(--radius-control) group-data-[size=sm]/item:size-(--density-32) group-data-[size=xs]/item:size-(--density-24) group-data-[size=xs]/item:rounded-(--radius-inner) [&_img]:size-full [&_img]:object-cover;
+}
 
-  .cn-item-content {
-    @apply gap-0.5 group-data-[size=xs]/item:gap-0;
-  }
+.cn-item-content {
+  @apply gap-0.5 group-data-[size=xs]/item:gap-0;
+}
 
-  .cn-item-title {
-    @apply gap-(--density-8) text-(length:--density-text-13) leading-snug font-medium underline-offset-4;
-  }
+.cn-item-title {
+  @apply gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) font-medium underline-offset-4;
+}
 
-  .cn-item-description {
-    @apply text-muted-foreground text-left text-(length:--density-text-13) leading-normal group-data-[size=xs]/item:text-(length:--density-text-12);
-  }
+.cn-item-description {
+  @apply text-left text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground group-data-[size=xs]/item:text-(length:--type-helper-size) group-data-[size=xs]/item:leading-(--type-helper-leading);
+}
 
-  .cn-item-actions {
-    @apply gap-(--density-8);
-  }
+.cn-item-actions {
+  @apply gap-(--density-8);
+}
 
-  .cn-item-header {
-    @apply gap-(--density-8);
-  }
+.cn-item-header {
+  @apply gap-(--density-8);
+}
 
-  .cn-item-footer {
-    @apply gap-(--density-8);
-  }
+.cn-item-footer {
+  @apply gap-(--density-8);
+}
 
-  .cn-item-group {
-    @apply gap-(--density-12) has-data-[size=sm]:gap-(--density-8) has-data-[size=xs]:gap-1;
-  }
+.cn-item-group {
+  @apply gap-(--density-12) has-data-[size=sm]:gap-(--density-8) has-data-[size=xs]:gap-1;
+}
 
-  .cn-item-separator {
-    @apply my-2;
-  }
+.cn-item-separator {
+  @apply my-2;
+}

@@ -44,7 +44,7 @@ function Section({
 }) {
   return (
     <section className="flex flex-col gap-(--density-8)">
-      <h3 className="text-(length:--density-text-12) text-muted-foreground">
+      <h3 className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
         {title}
       </h3>
       {children}

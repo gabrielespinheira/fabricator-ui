@@ -92,7 +92,9 @@ struct EditorColorsRecord: Record {
 struct EditorThemeRecord: Record {
   @Field var fontFamily: String = ""
   @Field var fontFamilyMedium: String = ""
+  @Field var fontScale: Double = 1
   @Field var fontFamilySemibold: String = ""
+  @Field var fontFamilyHeading: String?
   @Field var fontFamilyMono: String = ""
   @Field var fontSize: Double = 16
   @Field var lineHeight: Double = 1.65

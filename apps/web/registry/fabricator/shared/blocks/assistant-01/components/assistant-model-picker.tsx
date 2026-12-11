@@ -66,7 +66,7 @@ export function AssistantModelPicker({
           {model.short}
         </span>
         {effort && (
-          <span className="text-(length:--density-text-12) text-muted-foreground @max-md/chat-input:hidden">
+          <span className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground @max-md/chat-input:hidden">
             {effort}
           </span>
         )}

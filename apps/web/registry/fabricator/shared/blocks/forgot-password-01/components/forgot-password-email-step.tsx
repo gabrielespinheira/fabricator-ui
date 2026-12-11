@@ -103,7 +103,7 @@ export function ForgotPasswordEmailStep({
                 if (email) setError(getEmailError(email))
               }}
             />
-            <div className="min-h-lh text-(length:--density-text-12)">
+            <div className="min-h-lh text-(length:--type-caption-size) leading-(--type-caption-leading)">
               <FieldError id="reset-email-error">{error}</FieldError>
             </div>
           </Field>

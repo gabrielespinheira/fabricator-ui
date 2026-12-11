@@ -1,76 +1,76 @@
 /* MARK: Card */
 
-  /* The card corner (rounder than popups, the panel's at the default density;
+/* The card corner (rounder than popups, the panel's at the default density;
      size="sm" steps down with its inset). 16px rhythm (12px for size="sm").
      A card with a CardLink lifts one level under the pointer, gives a third of
      a button's press and draws the focus ring on its own corner. */
-  .cn-card {
-    @apply text-card-foreground gap-(--card-spacing) overflow-hidden rounded-(--radius-card) py-(--card-spacing) text-(length:--density-text-13) [--card-spacing:var(--density-16)] has-[>img:first-child]:pt-0 data-[size=sm]:rounded-(--radius-card-sm) data-[size=sm]:[--card-spacing:var(--density-12)] *:[img:first-child]:rounded-t-[inherit] *:[img:last-child]:rounded-b-[inherit] has-data-[slot=card-link]:[--card-control-position:relative] has-data-[slot=card-link]:[--card-control-z:1] has-data-[slot=card-link]:transition-[background-color,box-shadow,scale] has-data-[slot=card-link]:duration-feedback has-data-[slot=card-link]:ease-feedback has-[[data-slot=card-link]:active]:scale-[calc(1-(1-var(--motion-press-scale))/3)] has-[[data-slot=card-link]:focus-visible]:ring-2 has-[[data-slot=card-link]:focus-visible]:ring-ring forced-colors:outline forced-colors:outline-1;
-  }
+.cn-card {
+  @apply gap-(--card-spacing) overflow-hidden rounded-(--radius-card) py-(--card-spacing) text-(length:--type-body-size) leading-(--type-body-leading) text-card-foreground [--card-spacing:var(--density-16)] has-data-[slot=card-link]:transition-[background-color,box-shadow,scale] has-data-[slot=card-link]:duration-feedback has-data-[slot=card-link]:ease-feedback has-data-[slot=card-link]:[--card-control-position:relative] has-data-[slot=card-link]:[--card-control-z:1] has-[[data-slot=card-link]:active]:scale-[calc(1-(1-var(--motion-press-scale))/3)] has-[[data-slot=card-link]:focus-visible]:ring-2 has-[[data-slot=card-link]:focus-visible]:ring-ring has-[>img:first-child]:pt-0 data-[size=sm]:rounded-(--radius-card-sm) data-[size=sm]:[--card-spacing:var(--density-12)] forced-colors:outline forced-colors:outline-1 *:[img:first-child]:rounded-t-[inherit] *:[img:last-child]:rounded-b-[inherit];
+}
 
-  /* Lifted on surface 2's shadow ring, with no border. */
-  .cn-card-variant-default {
-    @apply bg-card shadow-surface-2 has-[[data-slot=card-link]:hover]:bg-surface-4 has-[[data-slot=card-link]:hover]:shadow-surface-3;
-  }
+/* Lifted on surface 2's shadow ring, with no border. */
+.cn-card-variant-default {
+  @apply bg-card shadow-surface-2 has-[[data-slot=card-link]:hover]:bg-surface-4 has-[[data-slot=card-link]:hover]:shadow-surface-3;
+}
 
-  /* A wash with no shadow: secondary cards, an "Add" slot, a card inside a
+/* A wash with no shadow: secondary cards, an "Add" slot, a card inside a
      raised surface. A linked one lifts into a default card. */
-  .cn-card-variant-muted {
-    @apply bg-muted has-[[data-slot=card-link]:hover]:bg-card has-[[data-slot=card-link]:hover]:shadow-surface-2;
-  }
+.cn-card-variant-muted {
+  @apply bg-muted has-[[data-slot=card-link]:hover]:bg-card has-[[data-slot=card-link]:hover]:shadow-surface-2;
+}
 
-  /* A muted shell around a lifted panel: the header and footer sit on the
+/* A muted shell around a lifted panel: the header and footer sit on the
      shell, each CardContent is a panel on the inner corner. Every text edge
      stays on the card's inset (shell + panel padding). */
-  .cn-card-variant-tray {
-    @apply bg-muted gap-(--density-4) p-(--density-4) has-[>img:first-child]:pt-(--density-4) has-[[data-slot=card-link]:hover]:bg-active;
-  }
+.cn-card-variant-tray {
+  @apply gap-(--density-4) bg-muted p-(--density-4) has-[[data-slot=card-link]:hover]:bg-active has-[>img:first-child]:pt-(--density-4);
+}
 
-  /* Media, title and action on one grid. With no description the title
+/* Media, title and action on one grid. With no description the title
      centres on the action's row. */
-  .cn-card-header {
-    @apply gap-x-(--density-12) gap-y-(--density-4) rounded-t-(--radius-card) px-(--card-spacing) not-has-data-[slot=card-description]:items-center [.border-b]:border-border/60 [.border-b]:pb-(--card-spacing) group-data-[variant=tray]/card:px-[calc(var(--card-spacing)-var(--density-4))] group-data-[variant=tray]/card:pt-[calc(var(--card-spacing)-var(--density-4))] group-data-[variant=tray]/card:pb-[calc(var(--card-spacing)-var(--density-8))];
-  }
+.cn-card-header {
+  @apply gap-x-(--density-12) gap-y-(--density-4) rounded-t-(--radius-card) px-(--card-spacing) not-has-data-[slot=card-description]:items-center group-data-[variant=tray]/card:px-[calc(var(--card-spacing)-var(--density-4))] group-data-[variant=tray]/card:pt-[calc(var(--card-spacing)-var(--density-4))] group-data-[variant=tray]/card:pb-[calc(var(--card-spacing)-var(--density-8))] [.border-b]:border-border/60 [.border-b]:pb-(--card-spacing);
+}
 
-  /* An identity: a tile on the control corner (media far from the card's
+/* An identity: a tile on the control corner (media far from the card's
      corner takes the control's), a logo or an avatar. It centres on a lone
      title and tops out with the title above a description. */
-  .cn-card-media {
-    @apply self-center group-has-data-[slot=card-description]/card-header:self-start;
-  }
+.cn-card-media {
+  @apply self-center group-has-data-[slot=card-description]/card-header:self-start;
+}
 
-  .cn-card-media-variant-default {
-    @apply bg-transparent;
-  }
+.cn-card-media-variant-default {
+  @apply bg-transparent;
+}
 
-  .cn-card-media-variant-icon {
-    @apply bg-hover text-foreground size-(--density-32) rounded-(--radius-control) group-data-[size=sm]/card:size-(--density-28) [&_svg]:stroke-[1.5] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
-  }
+.cn-card-media-variant-icon {
+  @apply size-(--density-32) rounded-(--radius-control) bg-hover text-foreground group-data-[size=sm]/card:size-(--density-28) [&_svg]:stroke-[1.5] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+}
 
-  .cn-card-media-variant-image {
-    @apply size-(--density-32) overflow-hidden rounded-(--radius-control) group-data-[size=sm]/card:size-(--density-28) [&_img]:size-full [&_img]:object-cover;
-  }
+.cn-card-media-variant-image {
+  @apply size-(--density-32) overflow-hidden rounded-(--radius-control) group-data-[size=sm]/card:size-(--density-28) [&_img]:size-full [&_img]:object-cover;
+}
 
-  .cn-card-title {
-    @apply text-foreground text-(length:--density-text-16) leading-snug font-medium text-pretty group-data-[size=sm]/card:text-(length:--density-text-14);
-  }
+.cn-card-title {
+  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-pretty text-foreground group-data-[size=sm]/card:text-(length:--type-label-size) group-data-[size=sm]/card:leading-(--type-label-leading);
+}
 
-  .cn-card-description {
-    @apply text-muted-foreground text-(length:--density-text-13) group-data-[size=sm]/card:text-(length:--density-text-12);
-  }
+.cn-card-description {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground group-data-[size=sm]/card:text-(length:--type-helper-size) group-data-[size=sm]/card:leading-(--type-helper-leading);
+}
 
-  /* Centred on the title's row; under a description it keeps to the top. Above
+/* Centred on the title's row; under a description it keeps to the top. Above
      a CardLink's cover so its control still works. */
-  .cn-card-action {
-    @apply self-center group-has-data-[slot=card-description]/card-header:self-start group-has-data-[slot=card-link]/card:relative group-has-data-[slot=card-link]/card:z-1;
-  }
+.cn-card-action {
+  @apply self-center group-has-data-[slot=card-description]/card-header:self-start group-has-data-[slot=card-link]/card:relative group-has-data-[slot=card-link]/card:z-1;
+}
 
-  /* The title's link; the card draws its focus and hover. */
-  .cn-card-link {
-    @apply text-inherit;
-  }
+/* The title's link; the card draws its focus and hover. */
+.cn-card-link {
+  @apply text-inherit;
+}
 
-  /* A table reaches the card's edges with its text on the inset, so its hover
+/* A table reaches the card's edges with its text on the inset, so its hover
      wash spans the card, and a table that ends the card meets its bottom
      corner. An item list's rows sit 8px from the card's edges on the card
      corner minus that gap, so their wash nests in the card, while each icon
@@ -82,23 +82,23 @@
      written with :has() ended at button, a, input and label, and a rule with
      :has() restyles every element in the page that its last compound could
      match, on every insert. */
-  .cn-card-content {
-    @apply px-(--card-spacing) has-[>[data-slot=table-container]]:px-0 [&>[data-slot=table-container]_tr>*:first-child]:ps-(--card-spacing) [&>[data-slot=table-container]_tr>*:last-child]:pe-(--card-spacing) last:has-[>[data-slot=table-container]]:-mb-(--card-spacing) has-[>[data-slot=item-group]]:px-(--density-8) [&>[data-slot=item-group]_[data-slot=item]]:px-[calc(var(--card-spacing)-var(--density-8))] [&>[data-slot=item-group]_[data-slot=item]]:rounded-[max(var(--radius-mark),calc(var(--radius-card)-var(--density-8)))] [&>[data-slot=item-group]_[data-slot=item-media][data-variant=icon]_svg:not([class*='size-'])]:size-(--density-icon-18) [&>[data-slot=card-value]~[data-slot=segmented-meter]_[data-slot=segmented-meter-header]]:sr-only [:where(&_:is(button,a,input,label,[role=switch],[tabindex]):not([data-slot=card-link]))]:[position:var(--card-control-position,revert-layer)] [:where(&_:is(button,a,input,label,[role=switch],[tabindex]):not([data-slot=card-link]))]:[z-index:var(--card-control-z,revert-layer)] group-data-[variant=tray]/card:bg-card group-data-[variant=tray]/card:shadow-surface-2 group-data-[variant=tray]/card:rounded-(--radius-card-inner) group-data-[variant=tray]/card:p-[calc(var(--card-spacing)-var(--density-4))] group-data-[variant=tray]/card:last:mb-0;
-  }
+.cn-card-content {
+  @apply px-(--card-spacing) group-data-[variant=tray]/card:rounded-(--radius-card-inner) group-data-[variant=tray]/card:bg-card group-data-[variant=tray]/card:p-[calc(var(--card-spacing)-var(--density-4))] group-data-[variant=tray]/card:shadow-surface-2 group-data-[variant=tray]/card:last:mb-0 has-[>[data-slot=item-group]]:px-(--density-8) has-[>[data-slot=table-container]]:px-0 last:has-[>[data-slot=table-container]]:-mb-(--card-spacing) [&>[data-slot=card-value]~[data-slot=segmented-meter]_[data-slot=segmented-meter-header]]:sr-only [&>[data-slot=item-group]_[data-slot=item-media][data-variant=icon]_svg:not([class*='size-'])]:size-(--density-icon-18) [&>[data-slot=item-group]_[data-slot=item]]:rounded-[max(var(--radius-mark),calc(var(--radius-card)-var(--density-8)))] [&>[data-slot=item-group]_[data-slot=item]]:px-[calc(var(--card-spacing)-var(--density-8))] [&>[data-slot=table-container]_tr>*:first-child]:ps-(--card-spacing) [&>[data-slot=table-container]_tr>*:last-child]:pe-(--card-spacing) [:where(&_:is(button,a,input,label,[role=switch],[tabindex]):not([data-slot=card-link]))]:[position:var(--card-control-position,revert-layer)] [:where(&_:is(button,a,input,label,[role=switch],[tabindex]):not([data-slot=card-link]))]:[z-index:var(--card-control-z,revert-layer)];
+}
 
-  /* The metric role: the largest text on the card, semibold, tabular. A
+/* The metric role: the largest text on the card, semibold, tabular. A
      caption sits on its baseline; in a stat card the Delta goes in the
      header's action and the previous value on a line of its own. */
-  .cn-card-value {
-    @apply text-foreground gap-x-(--density-8) gap-y-(--density-4) text-(length:--density-text-32) leading-none font-semibold tracking-tight tabular-nums group-data-[size=sm]/card:text-(length:--density-text-24) *:data-[slot=badge]:self-center *:data-[slot=badge]:tracking-normal;
-  }
+.cn-card-value {
+  @apply gap-x-(--density-8) gap-y-(--density-4) text-(length:--type-metric-size) leading-(--type-metric-leading) font-semibold tracking-tight text-foreground tabular-nums group-data-[size=sm]/card:text-(length:--density-text-24) *:data-[slot=badge]:self-center *:data-[slot=badge]:tracking-normal;
+}
 
-  .cn-card-value-caption {
-    @apply text-muted-foreground text-(length:--density-text-14) font-normal tracking-normal group-data-[size=sm]/card:text-(length:--density-text-13);
-  }
+.cn-card-value-caption {
+  @apply text-(length:--type-lead-size) leading-(--type-lead-leading) font-normal tracking-normal text-muted-foreground group-data-[size=sm]/card:text-(length:--type-body-size) group-data-[size=sm]/card:leading-(--type-body-leading);
+}
 
-  /* Pinned to the bottom so the footers of a row line up; metadata in grey,
+/* Pinned to the bottom so the footers of a row line up; metadata in grey,
      buttons keep their own colours. */
-  .cn-card-footer {
-    @apply text-muted-foreground mt-auto gap-(--density-8) rounded-b-(--radius-card) px-(--card-spacing) [.border-t]:border-border/60 [.border-t]:pt-(--card-spacing) [:where(&_:is(button,a,[tabindex]):not([data-slot=card-link]))]:[position:var(--card-control-position,revert-layer)] [:where(&_:is(button,a,[tabindex]):not([data-slot=card-link]))]:[z-index:var(--card-control-z,revert-layer)] group-data-[variant=tray]/card:px-[calc(var(--card-spacing)-var(--density-4))] group-data-[variant=tray]/card:pt-[calc(var(--card-spacing)-var(--density-8))] group-data-[variant=tray]/card:pb-[calc(var(--card-spacing)-var(--density-4))];
-  }
+.cn-card-footer {
+  @apply mt-auto gap-(--density-8) rounded-b-(--radius-card) px-(--card-spacing) text-muted-foreground group-data-[variant=tray]/card:px-[calc(var(--card-spacing)-var(--density-4))] group-data-[variant=tray]/card:pt-[calc(var(--card-spacing)-var(--density-8))] group-data-[variant=tray]/card:pb-[calc(var(--card-spacing)-var(--density-4))] [.border-t]:border-border/60 [.border-t]:pt-(--card-spacing) [:where(&_:is(button,a,[tabindex]):not([data-slot=card-link]))]:[position:var(--card-control-position,revert-layer)] [:where(&_:is(button,a,[tabindex]):not([data-slot=card-link]))]:[z-index:var(--card-control-z,revert-layer)];
+}

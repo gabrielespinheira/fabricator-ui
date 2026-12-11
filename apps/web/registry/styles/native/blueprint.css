@@ -1,12 +1,12 @@
 /* MARK: Blueprint */
 
-  /* The drawing reaches past the element (the field and the guides, 44pt
+/* The drawing reaches past the element (the field and the guides, 44pt
      each side), so the root never clips it. */
-  .cn-blueprint {
-    @apply overflow-visible;
-  }
+.cn-blueprint {
+  @apply overflow-visible;
+}
 
-  /* The drawing is one faint ink, a third of the muted foreground, so it
+/* The drawing is one faint ink, a third of the muted foreground, so it
      reads as pencil under the content rather than as content, on any surface
      in both themes; the pen and lit dots are a third of the foreground, the
      brightest marks on the sheet but still well below the text. React Native
@@ -15,35 +15,35 @@
      to a colour for react-native-svg. Strokes are round-capped dots, so the
      stroke width is the dot size; the field is a few paths in the same two
      colours, one per shade. */
-  .cn-blueprint-ink {
-    @apply text-muted-foreground/38;
-  }
+.cn-blueprint-ink {
+  @apply text-muted-foreground/38;
+}
 
-  .cn-blueprint-pen {
-    @apply text-foreground/34;
-  }
+.cn-blueprint-pen {
+  @apply text-foreground/34;
+}
 
-  /* The corner handles are hollow: the page's background inside the pen. */
-  .cn-blueprint-handle {
-    @apply text-background;
-  }
+/* The corner handles are hollow: the page's background inside the pen. */
+.cn-blueprint-handle {
+  @apply text-background;
+}
 
-  /* Hidden until it plays and while the sketch takes over its opacity, so it
+/* Hidden until it plays and while the sketch takes over its opacity, so it
      never flashes. The sketch sets the opacity from the drawing's timeline;
      once done, it fades to full on the reveal timing, which is all Reduce
      Motion and a speed of off see. React Native has no per-view blur, so the
      website's 3px blur on the way in is left out: the fade carries it. */
-  .cn-blueprint-content {
-    @apply data-[state=idle]:opacity-0 data-[state=playing]:opacity-0;
-  }
+.cn-blueprint-content {
+  @apply data-[state=idle]:opacity-0 data-[state=playing]:opacity-0;
+}
 
-  .cn-blueprint-overlay {
-    @apply overflow-visible;
-  }
+.cn-blueprint-overlay {
+  @apply overflow-visible;
+}
 
-  /* Labels are mono, smaller than any text (dimensions on a plan, not
+/* Labels are mono, smaller than any text (dimensions on a plan, not
      copy): 0.85 of the 11pt step, and the small ones 0.85 of that, scaled in
      source since React Native has no calc(). */
-  .cn-blueprint-label-text {
-    @apply font-mono text-(length:--density-text-11) text-muted-foreground/38;
-  }
+.cn-blueprint-label-text {
+  @apply font-mono text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground/38;
+}

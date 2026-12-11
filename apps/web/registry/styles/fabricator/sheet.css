@@ -1,35 +1,35 @@
 /* MARK: Sheet */
 
-  /* Scrim: 40% black (80% in dark), no blur, on the sheet timing (important:
+/* Scrim: 40% black (80% in dark), no blur, on the sheet timing (important:
      the source sets its own duration). */
-  .cn-sheet-overlay {
-    @apply bg-black/40 motion-sheet dark:bg-black/80 duration-sheet! data-closed:duration-sheet-exit! data-ending-style:duration-sheet-exit!;
-  }
+.cn-sheet-overlay {
+  @apply bg-black/40 duration-sheet! motion-sheet data-ending-style:duration-sheet-exit! dark:bg-black/80 data-closed:duration-sheet-exit!;
+}
 
-  /* Panel: surface 3 whose shadow ring is the edge (no border). Slides
+/* Panel: surface 3 whose shadow ring is the edge (no border). Slides
      and fades on the sheet motion (the drawer curve); closes quicker.
      Content longer than the viewport scrolls inside the panel, and a fling
      at either end stays in the sheet. */
-  .cn-sheet-content {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground fixed z-50 flex max-h-dvh flex-col overflow-y-auto overscroll-contain gap-(--density-16) text-(length:--density-text-13) transition motion-sheet data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm md:data-[side=bottom]:mx-auto md:data-[side=bottom]:max-w-xl md:data-[side=top]:mx-auto md:data-[side=top]:max-w-xl;
-  }
+.cn-sheet-content {
+  @apply fixed z-50 flex max-h-dvh flex-col gap-(--density-16) overflow-y-auto overscroll-contain bg-surface-3 text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground shadow-surface-3 transition motion-sheet data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm md:data-[side=bottom]:mx-auto md:data-[side=bottom]:max-w-xl md:data-[side=top]:mx-auto md:data-[side=top]:max-w-xl;
+}
 
-  .cn-sheet-close {
-    @apply cursor-pointer absolute end-3 top-3;
-  }
+.cn-sheet-close {
+  @apply absolute end-3 top-3 cursor-pointer;
+}
 
-  .cn-sheet-header {
-    @apply gap-(--density-6) p-(--density-16);
-  }
+.cn-sheet-header {
+  @apply gap-(--density-6) p-(--density-16);
+}
 
-  .cn-sheet-footer {
-    @apply gap-(--density-8) p-(--density-16);
-  }
+.cn-sheet-footer {
+  @apply gap-(--density-8) p-(--density-16);
+}
 
-  .cn-sheet-title {
-    @apply text-foreground text-(length:--density-text-16) leading-tight font-bold;
-  }
+.cn-sheet-title {
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.01em] text-foreground;
+}
 
-  .cn-sheet-description {
-    @apply text-muted-foreground text-(length:--density-text-13);
-  }
+.cn-sheet-description {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}

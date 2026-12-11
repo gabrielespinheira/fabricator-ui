@@ -36,7 +36,7 @@ const RULES: [string, RegExp][] = [
 // grip keep their shape, and Native Select is left out of the Fabricator
 // library.
 const ALLOWED = new Set([
-  "cn-button-size-xs h-6",
+  "cn-button-size-xs min-h-6",
   "cn-button-size-xs text-[12px]",
   "cn-button-size-icon-xs size-6",
   "cn-drawer-swipe-handle group-data-[swipe-axis=x]/drawer-popup:after:h-12",

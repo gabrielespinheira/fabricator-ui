@@ -276,9 +276,9 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 <fab-button-group>
   <fab-button variant="outline">Follow</fab-button>
   <fab-dropdown-menu>
-    <fab-dropdown-menu-trigger>
-      <fab-button slot="render" variant="outline" class="pl-2!"></fab-button>
-      <fab-icon name="chevron-down"></fab-icon>
+    <fab-dropdown-menu-trigger aria-label="More follow options">
+      <fab-button slot="render" variant="outline" size="icon"></fab-button>
+      <fab-icon name="chevron-down" data-icon="inline-end"></fab-icon>
     </fab-dropdown-menu-trigger>
     <fab-dropdown-menu-content align="end" class="w-44">
       <fab-dropdown-menu-group>

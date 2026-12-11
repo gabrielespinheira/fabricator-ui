@@ -1,38 +1,38 @@
 /* MARK: Breadcrumb */
 
-  .cn-breadcrumb {
-    @apply w-full;
-  }
+.cn-breadcrumb {
+  @apply w-full;
+}
 
-  /* Muted trail; a pressed link dims, the current page is foreground. */
-  .cn-breadcrumb-list {
-    @apply gap-(--density-6);
-  }
+/* Muted trail; a pressed link dims, the current page is foreground. */
+.cn-breadcrumb-list {
+  @apply gap-(--density-6);
+}
 
-  .cn-breadcrumb-list-text {
-    @apply text-muted-foreground text-(length:--density-text-13);
-  }
+.cn-breadcrumb-list-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  .cn-breadcrumb-item {
-    @apply gap-1;
-  }
+.cn-breadcrumb-item {
+  @apply gap-1;
+}
 
-  .cn-breadcrumb-link {
-    @apply active:opacity-70 rounded-(--radius-mark) corner-curve;
-  }
+.cn-breadcrumb-link {
+  @apply corner-curve rounded-(--radius-mark) active:opacity-70;
+}
 
-  .cn-breadcrumb-page {
-    @apply text-foreground font-normal;
-  }
+.cn-breadcrumb-page {
+  @apply font-normal text-foreground;
+}
 
-  .cn-breadcrumb-separator {
-    @apply items-center justify-center;
-  }
+.cn-breadcrumb-separator {
+  @apply items-center justify-center;
+}
 
-  .cn-breadcrumb-separator-text {
-    @apply text-muted-foreground/60;
-  }
+.cn-breadcrumb-separator-text {
+  @apply text-muted-foreground/60;
+}
 
-  .cn-breadcrumb-ellipsis {
-    @apply size-(--density-20);
-  }
+.cn-breadcrumb-ellipsis {
+  @apply size-(--density-20);
+}

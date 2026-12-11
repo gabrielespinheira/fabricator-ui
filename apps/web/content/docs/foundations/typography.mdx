@@ -1,6 +1,6 @@
 ---
 title: Typography
-description: Inter at five sizes, with weights paired to optical size.
+description: Choose a type role for commands, fields, reading and data.
 ---
 
 ## Installation
@@ -11,21 +11,29 @@ The weight utilities ship with the foundations:
 npx fabricator-ui@latest add foundations
 ```
 
-## Sizes
+## Interface roles
 
-Interfaces are set at 13px. Five roles cover every component.
+Choose the role by what the reader is doing. Each web utility sets font size and line height together. Weight, family and colour remain independent. An action uses medium emphasis and neutral tracking. Use the heading family for titles and tabular digits for changing numbers.
 
 <TypographyRoles />
 
-| Role     | Size | Use                                |
-| -------- | ---- | ---------------------------------- |
-| Display  | 28px | Page titles                        |
-| Title    | 16px | Dialog titles                      |
-| Subtitle | 14px | Card titles                        |
-| Body     | 13px | Controls, menus, body text         |
-| Caption  | 12px | Descriptions, group labels, errors |
+| Role            | Default size / line | Use                                       |
+| --------------- | ------------------- | ----------------------------------------- |
+| `type-action`   | 14/18               | Button labels and commands                |
+| `type-label`    | 14/20               | Form labels and menu choices              |
+| `type-input`    | 14/20               | Entered values and placeholders           |
+| `type-body`     | 14/20               | Interface sentences and table cells       |
+| `type-helper`   | 13/19               | Instructions, validation and descriptions |
+| `type-caption`  | 12/16               | Metadata and timestamps                   |
+| `type-mark`     | 12/16               | Short, supplementary marks                |
+| `type-subtitle` | 15/20               | Card and group titles                     |
+| `type-title`    | 18/24               | Dialog and section headings               |
+| `type-lead`     | 15/22               | Supporting introductions                  |
+| `type-metric`   | 32/36               | Headline numbers                          |
 
-Descriptions use `text-muted-foreground`.
+The table shows CSS pixels at the default desktop density and a 16px root. Sizes use rem and scale with the browser's text settings. A compact, default or spacious action resolves to 13/16, 14/18 or 15/20. On React Native the same two tokens resolve to logical units. The default phone and tablet both use 15/20 for actions.
+
+Long-form content has its own rhythm. Markdown and Editor use their document size. The Typography example uses 16px paragraphs, 1.65 line height and a 65-character measure. Use a semantic heading level for its position in the document.
 
 ## Weights
 

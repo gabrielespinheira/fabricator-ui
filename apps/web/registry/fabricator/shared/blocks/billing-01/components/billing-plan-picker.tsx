@@ -112,7 +112,7 @@ function PlanOption({
   return (
     <span className="flex h-full flex-col gap-(--density-16)">
       <span className="flex flex-col gap-0.5">
-        <span className="flex min-h-(--density-24) items-center gap-(--density-8) text-(length:--density-text-14) font-medium">
+        <span className="flex min-h-(--density-24) items-center gap-(--density-8) text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium">
           {plan.name}
           {isCurrent && <Badge variant="secondary">Current</Badge>}
         </span>
@@ -122,7 +122,7 @@ function PlanOption({
         <span className="text-2xl tracking-tight tabular-nums weight-semibold">
           {price === 0 ? "Free" : formatMoney(price, { isWhole: true })}
         </span>
-        <span className="text-(length:--density-text-12) text-foreground/70 tabular-nums">
+        <span className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground/70 tabular-nums">
           {price === 0
             ? "For up to 3 people"
             : `a seat each ${selection.interval}, ${formatMoney(getCharge({ ...selection, planId: plan.id }), { isWhole: true })} for ${selection.seats}`}
@@ -272,7 +272,7 @@ export function BillingPlanPicker({
         />
         <span
           aria-live="polite"
-          className="text-(length:--density-text-12) text-muted-foreground tabular-nums"
+          className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums"
         >
           {saving === 0
             ? "Starter is free either way"
@@ -453,20 +453,20 @@ export function BillingPlanPicker({
                   >
                     <span className="flex min-w-0 flex-col">
                       {line.label}
-                      <span className="text-(length:--density-text-12) text-muted-foreground">
+                      <span className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
                         {line.detail}
                       </span>
                     </span>
                     {formatMoney(line.amount)}
                   </div>
                 ))}
-                <div className="flex items-baseline justify-between gap-(--density-12) pt-(--density-8) text-(length:--density-text-16) weight-semibold">
+                <div className="flex items-baseline justify-between gap-(--density-12) pt-(--density-8) text-(length:--type-title-size) leading-(--type-title-leading) weight-semibold">
                   Total today
                   <span>{formatMoney(change.today.total)}</span>
                 </div>
               </>
             )}
-            <p className="text-(length:--density-text-12) text-pretty text-muted-foreground">
+            <p className="text-(length:--type-helper-size) leading-(--type-helper-leading) text-pretty text-muted-foreground">
               {change.kind === "none"
                 ? `You stay on ${plan.name} at ${formatMoney(change.recurring.total)} a ${selection.interval}, VAT included.`
                 : isCharged

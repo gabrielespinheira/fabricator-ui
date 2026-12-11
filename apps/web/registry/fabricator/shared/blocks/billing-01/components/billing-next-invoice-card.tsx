@@ -180,7 +180,7 @@ export function BillingNextInvoiceCard({
         <CardFooter className="min-h-(--density-36) flex-wrap justify-between gap-y-(--density-12)">
           <span
             aria-live="polite"
-            className="min-w-0 flex-1 basis-60 text-(length:--density-text-12) text-pretty text-muted-foreground tabular-nums"
+            className="min-w-0 flex-1 basis-60 text-(length:--type-helper-size) leading-(--type-helper-leading) text-pretty text-muted-foreground tabular-nums"
           >
             {!diff.hasChanged &&
               "Try a change to see its price. Nothing is charged until you apply it."}

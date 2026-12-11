@@ -2,6 +2,24 @@
 
 [Open the illustrated plan](cross-platform-typography.html)
 
+## Implementation and measured results
+
+The registry now ships eleven density-aware roles. A default desktop action in both web bases measures 14px with an 18px line, weight 500 and a 36px control. At a 200% root text size the same action measures 28/36. The phone explorer uses the spacious action at 15/20. The example reading title changed from 36/40 at 800 to 30/38 at 550. Paragraphs use 16px with 1.65 leading and a 65-character measure.
+
+The illustrated plan includes before and after captures from the running explorer. The component register below records the original audit. After migration, the explorer mounted a representative example from each of its 128 available families and all 46 blocks. The iPhone and iPad screen sweep mounted all 134 public component pages on each device. These checks cover initial rendering. The fixtures below remain the reference for interaction and localization testing.
+
+At the iPhone's Accessibility Large setting, the three-action Button Group originally ran past the right edge and the Updated badge clipped its label. The group now stacks the commands and the badge grows with its text. The illustrated plan includes both captures at the same system setting.
+
+The HTML smoke suite exercised 404 snippets in light and dark with zero new accessibility violations against the repository baseline. The focused browser checks covered both web bases, keyboard menu navigation, reduced motion and a 200% root text size. The desktop action was also measured in Electron on macOS and in WKWebView. Android and the packaged Tauri desktop window still need a live pass.
+
+Verification limits on this checkout:
+
+- The Android emulator's installed development build uses a different Worklets version. Rebuilding offline requires an uncached Gradle plugin. The Tauri desktop build requires an uncached Rust crate. Windows and Linux hosts were unavailable.
+- The iOS accessibility tree was inspected. Spoken VoiceOver and TalkBack reading order still needs a listening pass.
+- The registry gallery capture completed. The legacy page capture stopped at the retired `/examples/dashboard` route. The before and after images in the illustrated plan come from live component routes.
+
+The implementation and installation details are in [the style guide](../STYLES.md#typography) and [the platform guide](../PLATFORMS.md#typography). Use updated foundations when copying the new components into an existing installation.
+
 ## Start with the Push control
 
 Give an action label its own type role. At default desktop density, try Inter 14/18 at 500, with normal tracking, in the existing 36px control. The current Button example resolves to 13/19.5 at 450. The proposal gives the word more ink and a shorter line box while keeping adjacent tools aligned. Put that relationship in the foundations so a Button keeps its proportions in a toolbar, a dialog or a table.

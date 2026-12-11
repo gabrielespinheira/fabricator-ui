@@ -1,100 +1,100 @@
 /* MARK: Input Group */
 
-  /* The group is the frame (same recipe as the input): a hairline, transparent at
+/* The group is the frame (same recipe as the input): a hairline, transparent at
      rest, lifted to the card surface while anything inside has focus. Invalid
      controls turn the frame red. It stacks when an addon is block-aligned, and
      grows when it holds a textarea. */
-  .cn-input-group {
-    @apply border-border data-[focused=true]:bg-card data-[focused=true]:border-foreground/25 data-[invalid=true]:border-destructive/50 h-(--density-36) rounded-(--radius-control) border bg-transparent data-[disabled=true]:opacity-50 data-[stacked=true]:h-auto data-[stacked=true]:flex-col data-[stacked=true]:items-stretch data-[tall=true]:h-auto corner-curve;
-  }
+.cn-input-group {
+  @apply corner-curve h-(--density-36) rounded-(--radius-control) border border-border bg-transparent data-[disabled=true]:opacity-50 data-[focused=true]:border-foreground/25 data-[focused=true]:bg-card data-[invalid=true]:border-destructive/50 data-[stacked=true]:h-auto data-[stacked=true]:flex-col data-[stacked=true]:items-stretch data-[tall=true]:h-auto;
+}
 
-  .cn-input-group-addon {
-    @apply h-auto gap-(--density-8) py-(--density-6);
-  }
+.cn-input-group-addon {
+  @apply h-auto gap-(--density-8) py-(--density-6);
+}
 
-  /* Addons take their size from the density. They wake to foreground
+/* Addons take their size from the density. They wake to foreground
      and gain a quarter unit of stroke while the group has focus. */
-  .cn-input-group-addon-text {
-    @apply text-muted-foreground text-(length:--density-text-13) font-normal;
-  }
+.cn-input-group-addon-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-normal text-muted-foreground;
+}
 
-  .cn-input-group-addon-text-focused {
-    @apply text-foreground;
-  }
+.cn-input-group-addon-text-focused {
+  @apply text-foreground;
+}
 
-  .cn-input-group-addon-align-inline-start {
-    @apply ps-(--density-10);
-  }
+.cn-input-group-addon-align-inline-start {
+  @apply ps-(--density-10);
+}
 
-  .cn-input-group-addon-align-inline-end {
-    @apply pe-(--density-10);
-  }
+.cn-input-group-addon-align-inline-end {
+  @apply pe-(--density-10);
+}
 
-  .cn-input-group-addon-align-block-start {
-    @apply px-(--density-10) pt-(--density-8);
-  }
+.cn-input-group-addon-align-block-start {
+  @apply px-(--density-10) pt-(--density-8);
+}
 
-  .cn-input-group-addon-align-block-end {
-    @apply px-(--density-10) pb-(--density-8);
-  }
+.cn-input-group-addon-align-block-end {
+  @apply px-(--density-10) pb-(--density-8);
+}
 
-  .cn-input-group-button {
-    @apply gap-(--density-6);
-  }
+.cn-input-group-button {
+  @apply gap-(--density-6);
+}
 
-  .cn-input-group-button-text {
-    @apply text-(length:--density-text-12);
-  }
+.cn-input-group-button-text {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+}
 
-  /* The pressed wash follows the inline button's smaller corners. */
-  .cn-input-group-button-wash {
-    @apply rounded-(--radius-inner) corner-curve;
-  }
+/* The pressed wash follows the inline button's smaller corners. */
+.cn-input-group-button-wash {
+  @apply corner-curve rounded-(--radius-inner);
+}
 
-  .cn-input-group-button-size-xs {
-    @apply h-(--density-24) gap-1 rounded-(--radius-inner) px-(--density-8) corner-curve;
-  }
+.cn-input-group-button-size-xs {
+  @apply corner-curve h-(--density-24) gap-1 rounded-(--radius-inner) px-(--density-8);
+}
 
-  .cn-input-group-button-size-sm {
-    @apply h-(--density-28) gap-1 rounded-(--radius-inner) px-(--density-10) corner-curve;
-  }
+.cn-input-group-button-size-sm {
+  @apply corner-curve h-(--density-28) gap-1 rounded-(--radius-inner) px-(--density-10);
+}
 
-  .cn-input-group-button-size-icon-xs {
-    @apply size-(--density-24) rounded-(--radius-inner) p-0 corner-curve;
-  }
+.cn-input-group-button-size-icon-xs {
+  @apply corner-curve size-(--density-24) rounded-(--radius-inner) p-0;
+}
 
-  .cn-input-group-button-size-icon-sm {
-    @apply size-(--density-28) rounded-(--radius-inner) p-0 corner-curve;
-  }
+.cn-input-group-button-size-icon-sm {
+  @apply corner-curve size-(--density-28) rounded-(--radius-inner) p-0;
+}
 
-  .cn-input-group-text {
-    @apply gap-(--density-8);
-  }
+.cn-input-group-text {
+  @apply gap-(--density-8);
+}
 
-  .cn-input-group-text-text {
-    @apply text-muted-foreground text-(length:--density-text-13);
-  }
+.cn-input-group-text-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  /* The control drops its own frame and fills; the group draws both. It fits
+/* The control drops its own frame and fills; the group draws both. It fits
      inside the frame: an input's own minimum height would overflow it. */
-  .cn-input-group-input {
-    @apply focus:border-0 focus:bg-transparent h-full min-h-0 rounded-none border-0 bg-transparent data-[stacked=true]:h-(--density-36) data-[stacked=true]:flex-none;
-  }
+.cn-input-group-input {
+  @apply h-full min-h-0 rounded-none border-0 bg-transparent focus:border-0 focus:bg-transparent data-[stacked=true]:h-(--density-36) data-[stacked=true]:flex-none;
+}
 
-  .cn-input-group-textarea {
-    @apply focus:border-0 focus:bg-transparent rounded-none border-0 bg-transparent py-(--density-8) data-[stacked=true]:flex-none;
-  }
+.cn-input-group-textarea {
+  @apply rounded-none border-0 bg-transparent py-(--density-8) focus:border-0 focus:bg-transparent data-[stacked=true]:flex-none;
+}
 
 /* MARK: Input Search */
 
-  /* A search field is an input group like any other: the same frame, height
+/* A search field is an input group like any other: the same frame, height
      and focus, with the search icon at the start and a clear button once
      there is text. */
-  .cn-input-search {
-    @apply min-w-0;
-  }
+.cn-input-search {
+  @apply min-w-0;
+}
 
-  /* The clear icon is quiet, as on the website; it has no scale-in. */
-  .cn-input-search-clear {
-    @apply text-muted-foreground;
-  }
+/* The clear icon is quiet, as on the website; it has no scale-in. */
+.cn-input-search-clear {
+  @apply text-muted-foreground;
+}

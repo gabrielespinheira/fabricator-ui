@@ -89,7 +89,7 @@ export default async function ExamplePage({
   }
 
   return (
-    <main className="flex min-h-svh items-center justify-center p-8">
+    <main className="flex min-h-svh items-center justify-center bg-background p-8 text-foreground">
       <StageThemeKey />
       <div className="max-w-full" style={{ width: stage.width }}>
         <Component />

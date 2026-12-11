@@ -1,116 +1,116 @@
 /* MARK: Record View */
 
-  /* The phone drawer holds the record. Page mode fills the screen. */
-  .cn-record-view {
-    @apply h-[82%];
-  }
+/* The phone drawer holds the record. Page mode fills the screen. */
+.cn-record-view {
+  @apply h-[82%];
+}
 
-  .cn-record-view-layout {
-    @apply flex-col data-[mode=page]:h-full;
-  }
+.cn-record-view-layout {
+  @apply flex-col data-[mode=page]:h-full;
+}
 
-  /* One quiet bar: where the record lives at the start, the ways out of it at
+/* One quiet bar: where the record lives at the start, the ways out of it at
      the end. On a phone it clears the sheet's 38pt corner: a 12pt drop from
      the top edge and the end, so the close button sits inside the curve. A
      tablet's side panel has square corners and keeps the website's bar. */
-  .cn-record-view-header {
-    @apply min-h-(--density-48) gap-(--density-8) ps-(--density-16) pe-(--density-12) pt-(--density-12) pb-(--density-4) md:pt-0 md:pb-0 md:pe-(--density-8);
-  }
+.cn-record-view-header {
+  @apply min-h-(--density-48) gap-(--density-8) ps-(--density-16) pe-(--density-12) pt-(--density-12) pb-(--density-4) md:pe-(--density-8) md:pt-0 md:pb-0;
+}
 
-  .cn-record-view-context {
-    @apply gap-(--density-6);
-  }
+.cn-record-view-context {
+  @apply gap-(--density-6);
+}
 
-  .cn-record-view-context-text {
-    @apply text-(length:--density-text-13) text-muted-foreground;
-  }
+.cn-record-view-context-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  .cn-record-view-badge {
-    @apply rounded-(--radius-inner) bg-hover px-(--density-6) text-(length:--density-text-12) text-muted-foreground corner-curve;
-  }
+.cn-record-view-badge {
+  @apply corner-curve rounded-(--radius-inner) bg-hover px-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  /* Full-size icon buttons on a phone, a hair apart. */
-  .cn-record-view-actions {
-    @apply gap-(--density-4) md:gap-px;
-  }
+/* Full-size icon buttons on a phone, a hair apart. */
+.cn-record-view-actions {
+  @apply gap-(--density-4) md:gap-px;
+}
 
-  .cn-record-view-body {
-    @apply flex-1;
-  }
+.cn-record-view-body {
+  @apply flex-1;
+}
 
-  .cn-record-view-cover {
-    @apply mb-(--density-12) h-40 bg-hover;
-  }
+.cn-record-view-cover {
+  @apply mb-(--density-12) h-40 bg-hover;
+}
 
-  .cn-record-view-cover-actions {
-    @apply end-(--density-8) bottom-(--density-8) gap-(--density-4);
-  }
+.cn-record-view-cover-actions {
+  @apply end-(--density-8) bottom-(--density-8) gap-(--density-4);
+}
 
-  .cn-record-view-content {
-    @apply mx-auto w-full max-w-5xl gap-(--density-16) px-(--density-16) pt-(--density-4) pb-(--density-24);
-  }
+.cn-record-view-content {
+  @apply mx-auto w-full max-w-5xl gap-(--density-16) px-(--density-16) pt-(--density-4) pb-(--density-24);
+}
 
-  /* The focal point, at the start edge of the rows below. */
-  .cn-record-view-title {
-    @apply text-xl font-semibold text-foreground;
-  }
+/* The focal point, at the start edge of the rows below. */
+.cn-record-view-title {
+  @apply text-xl font-semibold text-foreground;
+}
 
-  .cn-record-view-title-field {
-    @apply p-0 font-sans text-xl font-semibold text-foreground;
-  }
+.cn-record-view-title-field {
+  @apply p-0 font-sans text-xl font-semibold text-foreground;
+}
 
-  .cn-record-view-columns {
-    @apply gap-(--density-24) data-[columns=true]:gap-(--density-48);
-  }
+.cn-record-view-columns {
+  @apply gap-(--density-24) data-[columns=true]:gap-(--density-48);
+}
 
-  .cn-record-view-aside {
-    @apply data-[columns=true]:w-80;
-  }
+.cn-record-view-aside {
+  @apply data-[columns=true]:w-80;
+}
 
-  .cn-record-view-main {
-    @apply gap-(--density-24);
-  }
+.cn-record-view-main {
+  @apply gap-(--density-24);
+}
 
-  .cn-record-view-section {
-    @apply gap-(--density-8);
-  }
+.cn-record-view-section {
+  @apply gap-(--density-8);
+}
 
-  .cn-record-view-section-title {
-    @apply text-(length:--density-text-13) font-medium text-foreground;
-  }
+.cn-record-view-section-title {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+}
 
-  .cn-record-view-footer {
-    @apply gap-(--density-8) px-(--density-16) pt-(--density-8) pb-(--density-16);
-  }
+.cn-record-view-footer {
+  @apply gap-(--density-8) px-(--density-16) pt-(--density-8) pb-(--density-16);
+}
 
-  .cn-record-view-state {
-    @apply gap-(--density-12) pt-(--density-4);
-  }
+.cn-record-view-state {
+  @apply gap-(--density-12) pt-(--density-4);
+}
 
-  .cn-record-view-skeleton {
-    @apply gap-(--density-24);
-  }
+.cn-record-view-skeleton {
+  @apply gap-(--density-24);
+}
 
-  .cn-record-view-skeleton-label {
-    @apply h-(--density-12) w-24 rounded-(--radius-inner) corner-curve;
-  }
+.cn-record-view-skeleton-label {
+  @apply corner-curve h-(--density-12) w-24 rounded-(--radius-inner);
+}
 
-  .cn-record-view-skeleton-value {
-    @apply h-(--density-12) w-40 rounded-(--radius-inner) corner-curve;
-  }
+.cn-record-view-skeleton-value {
+  @apply corner-curve h-(--density-12) w-40 rounded-(--radius-inner);
+}
 
-  .cn-record-view-skeleton-block {
-    @apply mt-(--density-12) h-28 rounded-(--radius-surface) corner-curve;
-  }
+.cn-record-view-skeleton-block {
+  @apply corner-curve mt-(--density-12) h-28 rounded-(--radius-surface);
+}
 
-  .cn-record-view-message {
-    @apply gap-(--density-8) py-(--density-48);
-  }
+.cn-record-view-message {
+  @apply gap-(--density-8) py-(--density-48);
+}
 
-  .cn-record-view-message-title {
-    @apply text-center text-(length:--density-text-14) font-medium text-foreground;
-  }
+.cn-record-view-message-title {
+  @apply text-center text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground;
+}
 
-  .cn-record-view-message-text {
-    @apply text-center text-(length:--density-text-13) text-muted-foreground;
-  }
+.cn-record-view-message-text {
+  @apply text-center text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}

@@ -33,6 +33,7 @@ struct EditorTheme {
   let regularName: String
   let mediumName: String
   let semiboldName: String
+  let headingFamily: String?
   let monoName: String
   let fontResolver: EditorFontResolver?
   let codeStyle: EditorCodeStyle
@@ -77,7 +78,7 @@ struct EditorTheme {
     self.fontResolver = fontResolver
     fontSize = CGFloat(record.fontSize)
     lineHeight = CGFloat(record.lineHeight)
-    let defaults: [CGFloat] = [1.875, 1.5, 1.25, 1.125, 1, 1].map { $0 * CGFloat(record.fontSize) }
+    let defaults: [CGFloat] = [1.875, 1.5, 1.25, 1.125, 1, 0.875].map { $0 * CGFloat(record.fontSize) }
     headingSizes = (0..<6).map { index in
       index < record.headingSizes.count ? CGFloat(record.headingSizes[index]) : defaults[index]
     }
@@ -86,6 +87,7 @@ struct EditorTheme {
     regularName = record.fontFamily
     mediumName = record.fontFamilyMedium
     semiboldName = record.fontFamilySemibold
+    headingFamily = record.fontFamilyHeading
     monoName = record.fontFamilyMono
     let colors = record.colors
     foreground = UIColor(editorHex: colors.foreground) ?? .label
@@ -107,8 +109,9 @@ struct EditorTheme {
     checkboxBorder =
       colors.checkboxBorder.flatMap { UIColor(editorHex: $0) }
       ?? foreground.editorScalingAlpha(0.25)
+    let scale = CGFloat(record.fontScale)
     self.codeStyle = codeStyle ?? EditorCodeStyle(
-      fontSize: 14, labelSize: 12, headerHeight: 36, paddingX: 16, paddingY: 12,
+      fontSize: 14 * scale, labelSize: 12 * scale, headerHeight: max(36, 16 * scale + 12), paddingX: 16, paddingY: 12,
       headerInset: 12, iconSize: 14, chevronGap: 4, radius: 12)
   }
 
@@ -131,6 +134,20 @@ struct EditorTheme {
 
   func semiboldFont(size: CGFloat, isItalic: Bool = false) -> UIFont {
     resolveFont(size: size, weight: .semibold, isMonospace: false, isItalic: isItalic)
+  }
+
+  func headingFont(size: CGFloat, isItalic: Bool = false) -> UIFont {
+    guard let headingFamily, fontResolver == nil else {
+      return semiboldFont(size: size, isItalic: isItalic)
+    }
+    let descriptor = UIFontDescriptor(fontAttributes: [
+      .family: headingFamily, .traits: [UIFontDescriptor.TraitKey.weight: UIFont.Weight.semibold]
+    ])
+    let candidate = UIFont(descriptor: descriptor, size: size)
+    guard let font = candidate.familyName == headingFamily ? candidate : UIFont(name: headingFamily, size: size) else {
+      return semiboldFont(size: size, isItalic: isItalic)
+    }
+    return isItalic ? EditorStyler.italic(of: font) : font
   }
 
   func monoFont(size: CGFloat, isBold: Bool, isItalic: Bool = false) -> UIFont {

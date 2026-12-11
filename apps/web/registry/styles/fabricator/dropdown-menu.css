@@ -1,55 +1,54 @@
 /* MARK: Dropdown Menu */
 
-  /* Popup: surface 3 with its shadow ring (no border), the surface corner, p-1.
+/* Popup: surface 3 with its shadow ring (no border), the surface corner, p-1.
      Enters on the popup motion, growing from its trigger. The
      content is a fluid hover container (relative isolate). */
-  .cn-dropdown-menu-content {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground relative isolate min-w-32 rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] p-1 motion-popup data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
-  }
+.cn-dropdown-menu-content {
+  @apply relative isolate min-w-32 rounded-(--radius-surface) bg-surface-3 p-1 text-popover-foreground shadow-surface-3 motion-popup [--fluid-hover-radius:var(--radius-nested)] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
+}
 
-  .cn-dropdown-menu-content-logical {
-    @apply motion-popup;
-  }
+.cn-dropdown-menu-content-logical {
+  @apply motion-popup;
+}
 
-  /* Rows: 36px, 13px, muted at rest; the lit row (fluid highlight, or the
+/* Rows: 36px, 13px, muted at rest; the lit row (fluid highlight, or the
      primitive's highlight where there is no fluid container; React Aria
      marks it data-focused) turns foreground and thickens its icon.
      Destructive rows stay destructive when lit. Rows fall in one
      after another as the menu opens (motion-stagger). */
-  .cn-dropdown-menu-item {
-    @apply motion-stagger cursor-pointer text-muted-foreground relative h-(--density-36) gap-(--density-8) rounded-(--radius-nested) px-(--density-8) text-(length:--density-text-13) transition-colors duration-feedback data-inset:ps-[calc(var(--density-8)*2+var(--density-icon-16))] [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] [&_svg]:transition-[stroke-width] data-highlighted:bg-hover data-highlighted:text-foreground data-highlighted:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] in-data-[fluid-hover]:data-highlighted:bg-transparent data-focused:bg-hover in-data-[fluid-hover]:data-focused:bg-transparent data-focused:text-foreground data-focused:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-fluid-hover-active:text-foreground data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-[variant=destructive]:text-destructive-text! data-[variant=destructive]:*:[svg]:text-destructive;
-  }
+.cn-dropdown-menu-item {
+  @apply relative h-(--density-36) motion-stagger cursor-pointer gap-(--density-8) rounded-(--radius-nested) px-(--density-8) text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground transition-colors duration-feedback data-fluid-hover-active:text-foreground data-focused:bg-hover data-focused:text-foreground in-data-[fluid-hover]:data-focused:bg-transparent data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-inset:ps-[calc(var(--density-8)*2+var(--density-icon-16))] data-[variant=destructive]:text-destructive-text! [&_svg]:transition-[stroke-width] data-[variant=destructive]:*:[svg]:text-destructive [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-focused:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-highlighted:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+}
 
-  .cn-dropdown-menu-checkbox-item {
-    @apply motion-stagger cursor-pointer text-muted-foreground relative h-(--density-36) gap-(--density-8) rounded-(--radius-nested) py-0 pe-[calc(var(--density-8)*2+var(--density-icon-16))] ps-(--density-8) text-(length:--density-text-13) transition-[color,background-color] duration-feedback data-inset:ps-[calc(var(--density-8)*2+var(--density-icon-16))] [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-focused:bg-hover in-data-[fluid-hover]:data-focused:bg-transparent data-focused:text-foreground data-fluid-hover-active:text-foreground data-checked:text-foreground data-checked:font-semibold data-selected:text-foreground data-selected:font-semibold data-highlighted:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-focused:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
-  }
+.cn-dropdown-menu-checkbox-item {
+  @apply relative h-(--density-36) motion-stagger cursor-pointer gap-(--density-8) rounded-(--radius-nested) py-0 ps-(--density-8) pe-[calc(var(--density-8)*2+var(--density-icon-16))] text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground transition-[color,background-color] duration-feedback data-fluid-hover-active:text-foreground data-focused:bg-hover data-focused:text-foreground in-data-[fluid-hover]:data-focused:bg-transparent data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-inset:ps-[calc(var(--density-8)*2+var(--density-icon-16))] data-checked:font-semibold data-checked:text-foreground data-selected:font-semibold data-selected:text-foreground [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-focused:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-highlighted:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+}
 
-  .cn-dropdown-menu-radio-item {
-    @apply motion-stagger cursor-pointer text-muted-foreground relative h-(--density-36) gap-(--density-8) rounded-(--radius-nested) py-0 pe-[calc(var(--density-8)*2+var(--density-icon-16))] ps-(--density-8) text-(length:--density-text-13) transition-[color,background-color] duration-feedback data-inset:ps-[calc(var(--density-8)*2+var(--density-icon-16))] [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-focused:bg-hover in-data-[fluid-hover]:data-focused:bg-transparent data-focused:text-foreground data-fluid-hover-active:text-foreground data-checked:text-foreground data-checked:font-semibold data-selected:text-foreground data-selected:font-semibold data-highlighted:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-focused:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
-  }
+.cn-dropdown-menu-radio-item {
+  @apply relative h-(--density-36) motion-stagger cursor-pointer gap-(--density-8) rounded-(--radius-nested) py-0 ps-(--density-8) pe-[calc(var(--density-8)*2+var(--density-icon-16))] text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground transition-[color,background-color] duration-feedback data-fluid-hover-active:text-foreground data-focused:bg-hover data-focused:text-foreground in-data-[fluid-hover]:data-focused:bg-transparent data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-inset:ps-[calc(var(--density-8)*2+var(--density-icon-16))] data-checked:font-semibold data-checked:text-foreground data-selected:font-semibold data-selected:text-foreground [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-focused:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-highlighted:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+}
 
-  .cn-dropdown-menu-item-indicator {
-    @apply text-foreground absolute end-(--density-8) size-(--density-icon-16) flex items-center justify-center [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
-  }
+.cn-dropdown-menu-item-indicator {
+  @apply absolute end-(--density-8) flex size-(--density-icon-16) items-center justify-center text-foreground [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+}
 
-  .cn-dropdown-menu-label {
-    @apply motion-stagger text-muted-foreground px-(--density-8) py-(--density-6) text-(length:--density-text-12) font-normal data-inset:ps-[calc(var(--density-8)*2+var(--density-icon-16))];
-  }
+.cn-dropdown-menu-label {
+  @apply motion-stagger px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground data-inset:ps-[calc(var(--density-8)*2+var(--density-icon-16))];
+}
 
-  .cn-dropdown-menu-separator {
-    @apply bg-border/60 -mx-1 my-1 h-px;
-  }
+.cn-dropdown-menu-separator {
+  @apply -mx-1 my-1 h-px bg-border/60;
+}
 
-  .cn-dropdown-menu-shortcut {
-    @apply text-muted-foreground ms-auto text-(length:--density-text-11) tracking-normal;
-  }
+.cn-dropdown-menu-shortcut {
+  @apply ms-auto text-(length:--type-caption-size) leading-(--type-caption-leading) tracking-normal text-muted-foreground;
+}
 
-  /* An open sub-trigger stays lit while the pointer is in its submenu. */
-  .cn-dropdown-menu-sub-trigger {
-    @apply motion-stagger cursor-pointer text-muted-foreground relative h-(--density-36) gap-(--density-8) rounded-(--radius-nested) px-(--density-8) text-(length:--density-text-13) transition-colors duration-feedback data-inset:ps-[calc(var(--density-8)*2+var(--density-icon-16))] [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-focused:bg-hover in-data-[fluid-hover]:data-focused:bg-transparent data-focused:text-foreground data-fluid-hover-active:text-foreground data-open:text-foreground data-popup-open:text-foreground not-data-fluid-hover-active:data-open:bg-hover not-data-fluid-hover-active:data-popup-open:bg-hover [&>svg:last-child]:size-(--density-icon-14)! [&>svg:last-child]:[stroke-width:var(--density-icon-stroke-14)]!;
-  }
+/* An open sub-trigger stays lit while the pointer is in its submenu. */
+.cn-dropdown-menu-sub-trigger {
+  @apply relative h-(--density-36) motion-stagger cursor-pointer gap-(--density-8) rounded-(--radius-nested) px-(--density-8) text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground transition-colors duration-feedback data-fluid-hover-active:text-foreground data-focused:bg-hover data-focused:text-foreground in-data-[fluid-hover]:data-focused:bg-transparent data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-inset:ps-[calc(var(--density-8)*2+var(--density-icon-16))] data-popup-open:text-foreground not-data-fluid-hover-active:data-popup-open:bg-hover data-open:text-foreground not-data-fluid-hover-active:data-open:bg-hover [&>svg:last-child]:size-(--density-icon-14)! [&>svg:last-child]:[stroke-width:var(--density-icon-stroke-14)]! [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
+}
 
-  .cn-dropdown-menu-sub-content {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground relative isolate min-w-[96px] rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] p-1 motion-popup data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
-  }
-
+.cn-dropdown-menu-sub-content {
+  @apply relative isolate min-w-[96px] rounded-(--radius-surface) bg-surface-3 p-1 text-popover-foreground shadow-surface-3 motion-popup [--fluid-hover-radius:var(--radius-nested)] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
+}

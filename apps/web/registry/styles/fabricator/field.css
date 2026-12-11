@@ -1,31 +1,31 @@
 /* MARK: Field */
 
-  .cn-field-set {
-    @apply gap-(--density-16) has-[>[data-slot=checkbox-group]]:gap-(--density-12) has-[>[data-slot=radio-group]]:gap-(--density-12);
-  }
+.cn-field-set {
+  @apply gap-(--density-16) has-[>[data-slot=checkbox-group]]:gap-(--density-12) has-[>[data-slot=radio-group]]:gap-(--density-12);
+}
 
-  .cn-field-legend {
-    @apply text-foreground mb-1.5 font-medium data-[variant=label]:text-(length:--density-text-13) data-[variant=legend]:text-(length:--density-text-14);
-  }
+.cn-field-legend {
+  @apply mb-1.5 font-medium text-foreground data-[variant=label]:text-(length:--type-body-size) data-[variant=label]:leading-(--type-body-leading) data-[variant=legend]:text-(length:--type-subtitle-size) data-[variant=legend]:leading-(--type-subtitle-leading);
+}
 
-  .cn-field-group {
-    @apply gap-(--density-20) data-[slot=checkbox-group]:gap-(--density-16) *:data-[slot=field-group]:gap-(--density-16);
-  }
+.cn-field-group {
+  @apply gap-(--density-20) data-[slot=checkbox-group]:gap-(--density-16) *:data-[slot=field-group]:gap-(--density-16);
+}
 
-  /* Label, control and caption sit close; an invalid field turns its label
+/* Label, control and caption sit close; an invalid field turns its label
      red, from data-invalid or from a native constraint (required, type,
      pattern) the person has broken. A checkbox, radio or switch leaves its
      label 10 of room. */
-  .cn-field {
-    @apply data-[invalid=true]:text-destructive-text has-[>:is([data-slot=input],[data-slot=textarea]):user-invalid]:text-destructive-text gap-(--density-6) has-[>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch])]:gap-(--density-10);
-  }
+.cn-field {
+  @apply gap-(--density-6) has-[>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch])]:gap-(--density-10) has-[>:is([data-slot=input],[data-slot=textarea]):user-invalid]:text-destructive-text data-[invalid=true]:text-destructive-text;
+}
 
-  /* Beside a checkbox, radio or switch it anchors the label's hit area. */
-  .cn-field-content {
-    @apply gap-0.5 [[data-slot=field]:has(>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]))>&]:relative;
-  }
+/* Beside a checkbox, radio or switch it anchors the label's hit area. */
+.cn-field-content {
+  @apply gap-0.5 [[data-slot=field]:has(>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]))>&]:relative;
+}
 
-  /* 13px labels (red inside an invalid field). A label that wraps a whole field is a choice card: framed
+/* 13px labels (red inside an invalid field). A label that wraps a whole field is a choice card: framed
      by a ring (no border), hover tint, the active step when checked, and the
      1px blue focus ring while its control has keyboard focus. A label in the
      same Field as a checkbox, radio or switch, on either side, grows its hit
@@ -33,27 +33,27 @@
      filling the gap between rows. With a description (inside FieldContent),
      an ::after covers the title, the description and the same 10 above and
      below. */
-  .cn-field-label {
-    @apply [[data-slot=field]:has(>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]))>&]:-my-(--density-10) [[data-slot=field]:has(>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]))>&]:py-(--density-10) in-[[data-slot=field]:has(>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]))>[data-slot=field-content]]:after:absolute in-[[data-slot=field]:has(>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]))>[data-slot=field-content]]:after:inset-x-0 in-[[data-slot=field]:has(>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]))>[data-slot=field-content]]:after:-inset-y-(--density-10) has-[[data-slot=checkbox],[data-slot=switch],[data-slot=radio-group-item]]:cursor-pointer [[data-slot=checkbox]~&]:cursor-pointer [[data-slot=switch]~&]:cursor-pointer [[data-slot=radio-group-item]~&]:cursor-pointer in-[[data-slot=field]:has([data-slot=checkbox],[data-slot=switch],[data-slot=radio-group-item])]:cursor-pointer has-[>[data-slot=field]]:ring-border has-data-checked:bg-active dark:has-data-checked:bg-active has-[>[data-slot=field]]:has-data-checked:ring-foreground/20 group-data-[invalid=true]/field:text-destructive-text gap-(--density-8) text-(length:--density-text-13) leading-snug group-data-[disabled=true]/field:opacity-50 has-[>[data-slot=field]]:rounded-(--radius-control) has-[>[data-slot=field]]:ring-1 has-[>[data-slot=field]]:transition-[background-color,box-shadow] has-[>[data-slot=field]]:duration-feedback has-[>[data-slot=field]]:ease-feedback has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-hover has-[>[data-slot=field]]:has-data-checked:hover:bg-active has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring *:data-[slot=field]:p-(--density-12);
-  }
+.cn-field-label {
+  @apply gap-(--density-8) text-(length:--type-label-size) leading-(--type-label-leading) group-data-[disabled=true]/field:opacity-50 group-data-[invalid=true]/field:text-destructive-text in-[[data-slot=field]:has(>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]))>[data-slot=field-content]]:after:absolute in-[[data-slot=field]:has(>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]))>[data-slot=field-content]]:after:inset-x-0 in-[[data-slot=field]:has(>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]))>[data-slot=field-content]]:after:-inset-y-(--density-10) in-[[data-slot=field]:has([data-slot=checkbox],[data-slot=switch],[data-slot=radio-group-item])]:cursor-pointer has-data-checked:bg-active has-[[data-slot=checkbox],[data-slot=switch],[data-slot=radio-group-item]]:cursor-pointer has-[>[data-slot=field]]:rounded-(--radius-control) has-[>[data-slot=field]]:ring-1 has-[>[data-slot=field]]:ring-border has-[>[data-slot=field]]:transition-[background-color,box-shadow] has-[>[data-slot=field]]:duration-feedback has-[>[data-slot=field]]:ease-feedback has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-hover has-[>[data-slot=field]]:has-data-checked:ring-foreground/20 has-[>[data-slot=field]]:has-data-checked:hover:bg-active has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring *:data-[slot=field]:p-(--density-12) dark:has-data-checked:bg-active [[data-slot=checkbox]~&]:cursor-pointer [[data-slot=field]:has(>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]))>&]:-my-(--density-10) [[data-slot=field]:has(>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]))>&]:py-(--density-10) [[data-slot=radio-group-item]~&]:cursor-pointer [[data-slot=switch]~&]:cursor-pointer;
+}
 
-  .cn-field-title {
-    @apply text-foreground group-data-[invalid=true]/field:text-destructive-text gap-(--density-8) text-(length:--density-text-13) leading-snug font-medium group-data-[disabled=true]/field:opacity-50;
-  }
+.cn-field-title {
+  @apply gap-(--density-8) text-(length:--type-label-size) leading-(--type-label-leading) font-[500] text-foreground group-data-[disabled=true]/field:opacity-50 group-data-[invalid=true]/field:text-destructive-text;
+}
 
-  /* Captions: 12px muted. Links stay above a label's hit area. */
-  .cn-field-description {
-    @apply [&_a]:relative text-muted-foreground text-left text-(length:--density-text-12) [[data-variant=legend]+&]:-mt-1.5;
-  }
+/* Captions: 12px muted. Links stay above a label's hit area. */
+.cn-field-description {
+  @apply text-start text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground [&_a]:relative [[data-variant=legend]+&]:-mt-1.5;
+}
 
-  .cn-field-separator {
-    @apply -my-2 h-(--density-20) text-(length:--density-text-12) group-data-[variant=outline]/field-group:-mb-2;
-  }
+.cn-field-separator {
+  @apply -my-2 h-(--density-20) text-(length:--type-caption-size) leading-(--type-caption-leading) group-data-[variant=outline]/field-group:-mb-2;
+}
 
-  .cn-field-separator-content {
-    @apply text-muted-foreground px-(--density-8);
-  }
+.cn-field-separator-content {
+  @apply px-(--density-8) text-muted-foreground;
+}
 
-  .cn-field-error {
-    @apply text-destructive-text text-(length:--density-text-12);
-  }
+.cn-field-error {
+  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-destructive-text;
+}

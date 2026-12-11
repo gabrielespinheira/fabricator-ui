@@ -68,7 +68,7 @@ export function SignUpCheckEmail({
         <Field>
           <div className="flex items-center justify-between gap-(--density-8)">
             <FieldTitle>Sent to</FieldTitle>
-            <span className="text-(length:--density-text-12) leading-none text-muted-foreground tabular-nums">
+            <span className="text-(length:--type-caption-size) leading-none text-muted-foreground tabular-nums">
               {isSending && "Sending…"}
               {!isSending &&
                 secondsLeft > 0 &&
@@ -84,7 +84,7 @@ export function SignUpCheckEmail({
               )}
             </span>
           </div>
-          <div className="flex min-h-(--density-36) items-center justify-between gap-(--density-12) rounded-(--radius-control) bg-hover px-(--density-10) py-(--density-6) text-(length:--density-text-13)">
+          <div className="flex min-h-(--density-36) items-center justify-between gap-(--density-12) rounded-(--radius-control) bg-hover px-(--density-10) py-(--density-6) text-(length:--type-body-size) leading-(--type-body-leading)">
             <span className="wrap-anywhere">{email}</span>
             <button
               type="button"
@@ -94,7 +94,7 @@ export function SignUpCheckEmail({
               Change
             </button>
           </div>
-          <div className="min-h-lh text-(length:--density-text-12)">
+          <div className="min-h-lh text-(length:--type-caption-size) leading-(--type-caption-leading)">
             {isUnconfirmed ? (
               <FieldError>Not confirmed yet. Open the link first.</FieldError>
             ) : (

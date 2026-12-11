@@ -5,10 +5,12 @@ import {
   getIconStroke,
   type Density,
 } from "@/registry/fabricator/density"
+import { getNativeTypeVariables } from "@/registry/fabricator/type-scale"
 
 /** A density's size tokens as numbers, the form React Native reads. */
 export function getDensityVariables(density: Density) {
   return {
+    ...getNativeTypeVariables(density.typeRung),
     ...Object.fromEntries(
       DENSITY_SPACE_STEPS.map((step) => [
         `--density-${step}`,
