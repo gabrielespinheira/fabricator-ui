@@ -1,0 +1,83 @@
+---
+title: Aspect Ratio
+---
+
+<NativePreview src="/images/native/aspect-ratio.jpg" alt="Aspect Ratio on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add aspect-ratio
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="aspect-ratio" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { AspectRatio } from "@/components/ui/aspect-ratio"
+import { Text } from "@/components/ui/text"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+```
+
+```tsx
+<AspectRatio
+  ratio={selected.ratio}
+  className="w-56 overflow-hidden rounded-xl bg-muted"
+>
+  <Image
+    src={LAKE}
+    alt="A rowing boat on a turquoise mountain lake"
+    className="size-full"
+  />
+</AspectRatio>
+<ToggleGroup
+  variant="outline"
+  size="sm"
+  value={[selected.label]}
+  onValueChange={(next) => {
+    const match = RATIOS.find((item) => item.label === next[0])
+    if (match) setSelected(match)
+  }}
+>
+  {RATIOS.map((item) => (
+    <ToggleGroupItem key={item.label} value={item.label}>
+      {item.label}
+    </ToggleGroupItem>
+  ))}
+</ToggleGroup>
+```
+
+## Examples
+
+<NativeExampleSource name="aspect-ratio" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `ratio`.
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

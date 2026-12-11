@@ -1,24 +1,38 @@
 import { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { mdxComponents } from "@/mdx-components"
+import { mdxComponents, nativeMdxComponents } from "@/mdx-components"
 import { ArrowLeftIcon, ArrowRightIcon } from "@fabricator-ui/icons"
 import { cn } from "cn"
 
 import { getDateFromFile, isChangelogEntry } from "@/lib/changelog"
 import { formatChangelogDate } from "@/lib/changelog-order"
+import {
+  DOCS_VARIANTS_ID,
+  getComponentPageName,
+  getPagePlatforms,
+  isReactNativeOnlyPage,
+  toComponentMarkdown,
+} from "@/lib/component-page"
 import { getDocsNeighbours } from "@/lib/docs-explorer"
 import { getDocsExplorerPages } from "@/lib/docs-explorer-pages"
 import { getDocsOverview } from "@/lib/docs-overview"
 import { isWideDocsPage } from "@/lib/docs-wide-pages"
 import { replaceComponentsList } from "@/lib/llm"
+import { getNativeDoc } from "@/lib/native-docs"
 import { source } from "@/lib/source"
 import { absoluteUrl } from "@/lib/utils"
+import { BaseToaster } from "@/components/base-preview"
 import { DocsCopyPage } from "@/components/fabricator/docs-copy-page"
 import {
   DocsOverview,
   DocsOverviewWithSearch,
 } from "@/components/fabricator/docs-overview"
+import {
+  DocsPlatformOptions,
+  DocsPlatformOptionsFallback,
+  DocsVariantsScript,
+} from "@/components/fabricator/docs-platform-options"
 import { AppShellPageTitle } from "@/styles/base-fabricator/ui/app-shell"
 
 export const revalidate = false
@@ -102,7 +116,22 @@ export default async function Page(props: {
           .map((page) => ({ url: page.url, title: page.data.title })),
         page.url
       )
-  const raw = replaceComponentsList(await page.data.getText("raw"))
+  const pageRaw = await page.data.getText("raw")
+  const componentName = getComponentPageName(params.slug)
+  const nativeDoc = componentName ? getNativeDoc(componentName) : undefined
+  const platforms = componentName
+    ? getPagePlatforms({
+        hasReact: !isReactNativeOnlyPage(pageRaw),
+        hasReactNative: nativeDoc !== undefined,
+      })
+    : []
+  const NativeMDX = nativeDoc?.body
+  const raw = replaceComponentsList(
+    toComponentMarkdown({
+      page: pageRaw,
+      reactNative: nativeDoc ? await nativeDoc.getText("raw") : null,
+    })
+  )
   // On /docs the overview above holds the page title and lead, so the
   // introduction reads as one more section of the page.
   const isOverview = page.url === "/docs"
@@ -182,10 +211,53 @@ export default async function Page(props: {
                   {doc.description}
                 </p>
               )}
+              {platforms.length > 0 && (
+                <div className="pt-2">
+                  <Suspense
+                    fallback={
+                      <DocsPlatformOptionsFallback platforms={platforms} />
+                    }
+                  >
+                    <DocsPlatformOptions platforms={platforms} />
+                  </Suspense>
+                  {platforms.includes("react") && <BaseToaster />}
+                </div>
+              )}
             </header>
-            <div className="typeset w-full flex-1 *:data-[slot=alert]:first:mt-0">
-              <MDX components={mdxComponents} />
-            </div>
+            {platforms.length > 0 ? (
+              // Both halves are in the HTML; data-docs-platform shows one.
+              // DocsVariantsScript sets it from ?platform= before paint, then
+              // DocsPlatformOptions keeps it in step with the URL.
+              <div
+                id={DOCS_VARIANTS_ID}
+                data-platforms={platforms.join(" ")}
+                data-docs-platform={platforms[0]}
+                suppressHydrationWarning
+                className="flex w-full flex-1 flex-col"
+              >
+                <DocsVariantsScript />
+                {platforms.includes("react") && (
+                  <div
+                    data-platform-block="react"
+                    className="typeset w-full flex-1 in-data-[docs-platform=react-native]:hidden *:data-[slot=alert]:first:mt-0"
+                  >
+                    <MDX components={mdxComponents} />
+                  </div>
+                )}
+                {NativeMDX && (
+                  <div
+                    data-platform-block="react-native"
+                    className="typeset hidden w-full flex-1 in-data-[docs-platform=react-native]:block *:data-[slot=alert]:first:mt-0"
+                  >
+                    <NativeMDX components={nativeMdxComponents} />
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="typeset w-full flex-1 *:data-[slot=alert]:first:mt-0">
+                <MDX components={mdxComponents} />
+              </div>
+            )}
             <nav className="hidden items-center gap-2 sm:flex">
               {neighbours.previous && (
                 <Link href={neighbours.previous.url} className={NAV_LINK_CLASS}>

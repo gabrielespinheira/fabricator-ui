@@ -1,0 +1,72 @@
+[
+  {
+    "item": "combobox-window",
+    "kind": "item",
+    "name": "combobox-window",
+    "reason": "UI SDK's combobox list has no windowing hook. Combobox and Multi Select render every item on UI SDK; the item installs on Base UI only (meta.bases).",
+    "date": "2026-12-11"
+  },
+  {
+    "item": "combobox",
+    "kind": "type",
+    "name": "ComboboxList children, ComboboxCollection children, ComboboxValue children",
+    "reason": "A render function's parameter is unknown unless the caller annotates it. Base UI types it any; the UI SDK wrappers use no any, so callers annotate the parameter, as the demos do.",
+    "date": "2026-12-11"
+  },
+  {
+    "item": "combobox",
+    "kind": "prop",
+    "name": "ComboboxChip value",
+    "reason": "UI SDK needs each chip's value. Without one, a chip takes its text as its value.",
+    "date": "2026-12-11"
+  },
+  {
+    "item": "popup-dialect",
+    "kind": "prop",
+    "name": "initialFocus, finalFocus",
+    "reason": "A focus function that returns true or false instead of an element leaves focus to UI SDK: the popup itself on open, the trigger on close.",
+    "date": "2026-12-11"
+  },
+  {
+    "item": "popup-dialect",
+    "kind": "prop",
+    "name": "sideOffset, alignOffset",
+    "reason": "UI SDK takes numbers. An offset function is called once when the popup renders, with no arguments, not on every position update with the side and sizes.",
+    "date": "2026-12-11"
+  },
+  {
+    "item": "tooltip",
+    "kind": "prop",
+    "name": "trackCursorAxis",
+    "reason": "UI SDK sets cursor tracking on the trigger. Tooltip accepts the prop and drops it.",
+    "date": "2026-12-11"
+  },
+  {
+    "item": "direction",
+    "kind": "behaviour",
+    "name": "DirectionProvider",
+    "reason": "UI SDK parts read direction from the dir attribute and CSS. The provider only answers useDirection.",
+    "date": "2026-12-11"
+  },
+  {
+    "item": "dialog, alert-dialog, sheet, drawer, dropdown-menu, context-menu, toast",
+    "kind": "prop",
+    "name": "*Portal container, keepMounted",
+    "reason": "UI SDK renders popups in place, in the top layer. A Portal part renders its children and takes no other props.",
+    "date": "2026-12-11"
+  },
+  {
+    "item": "popover, dropdown-menu, context-menu, menubar, select, combobox, tooltip, hover-card",
+    "kind": "look",
+    "name": "collisionPadding default",
+    "reason": "UI SDK keeps a popup 8px from the viewport edge, Base UI 5px, so a list that fills the viewport is up to 3px shorter on UI SDK. Pass collisionPadding to match.",
+    "date": "2026-12-11"
+  },
+  {
+    "item": "every popup",
+    "kind": "look",
+    "name": "Inherited CSS variables",
+    "reason": "A popup opens in place, so it inherits the custom properties of the element it opens from. The base CSS resets type, colour and --radius; any other variable a parent sets, such as a density or a chart colour, reaches the popup.",
+    "date": "2026-12-11"
+  }
+]

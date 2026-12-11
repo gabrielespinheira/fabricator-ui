@@ -5,8 +5,8 @@ import { RotateCwIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { createChat, getMessageText } from "@/lib/ai"
-import { Bubble, BubbleContent } from "@/styles/base-rhea/ui/bubble"
-import { Button } from "@/styles/base-rhea/ui/button"
+import { Bubble, BubbleContent } from "@/styles/base-fabricator/ui/bubble"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
   CardAction,
@@ -15,9 +15,9 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/styles/base-rhea/ui/card"
-import { Marker, MarkerContent } from "@/styles/base-rhea/ui/marker"
-import { Message, MessageContent } from "@/styles/base-rhea/ui/message"
+} from "@/styles/base-fabricator/ui/card"
+import { Marker, MarkerContent } from "@/styles/base-fabricator/ui/marker"
+import { Message, MessageContent } from "@/styles/base-fabricator/ui/message"
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -25,12 +25,12 @@ import {
   MessageScrollerItem,
   MessageScrollerProvider,
   MessageScrollerViewport,
-} from "@/styles/base-rhea/ui/message-scroller"
+} from "@/styles/base-fabricator/ui/message-scroller"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/styles/base-rhea/ui/tooltip"
+} from "@/styles/base-fabricator/ui/tooltip"
 
 const chat = createChat()
   .user("Can you summarize the incident channel?")

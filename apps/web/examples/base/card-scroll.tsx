@@ -1,4 +1,4 @@
-import { Button } from "@/styles/base-nova/ui/button"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
   CardContent,
@@ -6,7 +6,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/styles/base-nova/ui/card"
+} from "@/styles/base-fabricator/ui/card"
 
 // Long text in a card scrolls in a region that reaches the card's sides while
 // its lines stay on the inset. It fades out at the top and bottom as it

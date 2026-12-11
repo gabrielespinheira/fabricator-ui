@@ -25,20 +25,12 @@ function findFiles(dir: string, fileName: string): string[] {
 }
 
 describe("calendar registry items", () => {
-  // React Aria's calendar is built on react-aria-components and the native one
-  // on date-fns, not react-day-picker, so they are out of scope.
+  // The native calendar is built on date-fns, not react-day-picker, so it is
+  // out of scope.
   const sourceFiles = [
     ...findFiles(resolve(appDir, "registry/bases"), "calendar.tsx"),
-    ...findFiles(resolve(appDir, "registry/new-york-v4"), "calendar.tsx"),
     ...findFiles(resolve(appDir, "styles"), "calendar.tsx"),
-  ].filter((file) => !/[\\/](aria|aria-[a-z]+|native)[\\/]/.test(file))
-  // Only the frozen legacy styles are checked here: they have no .tsx source
-  // and are maintained by editing the published JSON directly in git. All
-  // other styles are generated from the sources checked above.
-  const publicFiles = [
-    ...findFiles(resolve(appDir, "public/r/styles/default"), "calendar.json"),
-    ...findFiles(resolve(appDir, "public/r/styles/new-york"), "calendar.json"),
-  ]
+  ].filter((file) => !/[\\/]native[\\/]/.test(file))
 
   it.each(sourceFiles.map((file) => [relative(appDir, file), file]))(
     "%s uses the react-day-picker v10 month_grid class key",
@@ -48,18 +40,6 @@ describe("calendar registry items", () => {
       expect(source).not.toContain('table: "w-full border-collapse"')
       expect(source).toContain(
         'month_grid: cn("w-full border-collapse", defaultClassNames.month_grid)'
-      )
-    }
-  )
-
-  it.each(publicFiles.map((file) => [relative(appDir, file), file]))(
-    "%s publishes the react-day-picker v10 month_grid class key",
-    (_, file) => {
-      const source = readFileSync(file, "utf-8")
-
-      expect(source).not.toContain('table: \\"w-full border-collapse\\"')
-      expect(source).toContain(
-        'month_grid: cn(\\"w-full border-collapse\\", defaultClassNames.month_grid)'
       )
     }
   )

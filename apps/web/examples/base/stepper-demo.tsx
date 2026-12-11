@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Stepper,
   StepperContent,
@@ -11,7 +12,6 @@ import {
   StepperSeparator,
   StepperTitle,
 } from "@/styles/base-fabricator/ui/stepper"
-import { Button } from "@/styles/base-nova/ui/button"
 
 const STEPS = [
   { title: "Cart", description: "3 items" },

@@ -59,10 +59,7 @@ describe("desktop documentation navigation", () => {
 
   it("keeps component cross-links and anchors inside the desktop app", () => {
     expect(
-      getDesktopLink(
-        "/docs/components/base/button-group#usage",
-        "tabs=titlebar"
-      )
+      getDesktopLink("/docs/components/button-group#usage", "tabs=titlebar")
     ).toBe("/desktop/components/button-group?tabs=titlebar#usage")
     expect(getDesktopLink("#api-reference", "tabs=titlebar")).toBe(
       "#api-reference"
@@ -73,7 +70,7 @@ describe("desktop documentation navigation", () => {
     for (const href of [
       "/docs/installation",
       "https://base-ui.com",
-      "/docs/components/aria/button",
+      "/docs/components/button?platform=react-native",
       "/example",
       "mailto:hello@example.com",
     ]) {

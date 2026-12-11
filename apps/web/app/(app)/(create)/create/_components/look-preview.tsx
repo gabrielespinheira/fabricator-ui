@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { type Base } from "@fabricator-ui/setup"
 import { cn } from "cn"
 import { parseAsStringLiteral, useQueryState } from "nuqs"
 
@@ -40,7 +41,7 @@ export function LookPreview({
   base,
   isPhone,
 }: {
-  base: "base" | "radix" | "aria"
+  base: Base
   /** Draws the blocks at a phone's width, with their phone layouts. */
   isPhone: boolean
 }) {

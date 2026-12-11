@@ -6,8 +6,8 @@ import {
   InputGroupButton,
   InputGroupInput,
   InputGroupText,
-} from "@/styles/base-nova/ui/input-group"
-import { Kbd } from "@/styles/base-nova/ui/kbd"
+} from "@/styles/base-fabricator/ui/input-group"
+import { Kbd } from "@/styles/base-fabricator/ui/kbd"
 
 const densities = [
   { name: "compact", className: "density-compact" },

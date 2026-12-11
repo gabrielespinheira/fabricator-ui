@@ -46,9 +46,6 @@
 
   /* React Aria marks the selected tab with data-selected. Inside a fluid list
      the sliding overlay paints the pill. */
-  .cn-tabs-trigger-aria {
-    @apply cursor-pointer data-selected:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] group-data-[variant=default]/tabs-list:data-selected:bg-surface-4 group-data-[variant=default]/tabs-list:data-selected:shadow-surface-4 dark:group-data-[variant=default]/tabs-list:data-selected:bg-foreground/14 in-data-[fluid-hover]:group-data-[variant=default]/tabs-list:data-selected:bg-transparent in-data-[fluid-hover]:group-data-[variant=default]/tabs-list:data-selected:shadow-none dark:in-data-[fluid-hover]:group-data-[variant=default]/tabs-list:data-selected:bg-transparent;
-  }
 
   /* The selected tab's pill: a raised surface (surface 4 + its shadow) that
      slides on the move timing. It dims while another tab is lit, so the

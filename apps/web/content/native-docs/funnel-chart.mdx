@@ -1,0 +1,59 @@
+---
+title: Funnel Chart
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add funnel-chart
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="funnel-chart" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { type ChartConfig } from "@/components/ui/chart-kit"
+import { FunnelChart } from "@/components/ui/funnel-chart"
+```
+
+```tsx
+<FunnelChart
+  data={COHORTS[0].stages}
+  nameKey="stage"
+  valueKey="people"
+  config={config}
+  label="Sign-up funnel"
+  className="h-72 w-full"
+/>
+```
+
+## Composition
+
+- `FunnelChart`
+- `FunnelChartProps`
+
+## Examples
+
+<NativeExampleSource name="funnel-chart" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

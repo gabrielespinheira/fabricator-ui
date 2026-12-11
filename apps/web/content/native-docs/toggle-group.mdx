@@ -1,0 +1,73 @@
+---
+title: Toggle Group
+---
+
+<NativePreview src="/images/native/toggle-group.jpg" alt="Toggle Group on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add toggle-group
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="toggle-group" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Text } from "@/components/ui/text"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+```
+
+```tsx
+<ToggleGroup defaultValue={["left"]}>
+  <ToggleGroupItem value="left" accessibilityLabel="Align left">
+    <AlignLeftIcon />
+  </ToggleGroupItem>
+  <ToggleGroupItem value="center" accessibilityLabel="Align center">
+    <AlignCenterIcon />
+  </ToggleGroupItem>
+  <ToggleGroupItem value="right" accessibilityLabel="Align right">
+    <AlignRightIcon />
+  </ToggleGroupItem>
+</ToggleGroup>
+```
+
+## Composition
+
+- `ToggleGroup`
+- `ToggleGroupItem`
+
+## Examples
+
+<NativeExampleSource name="toggle-group" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `defaultValue`, `disabled`, `multiple`, `onValueChange`, `orientation`, `spacing`, `value`.
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Parts set `role="group"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

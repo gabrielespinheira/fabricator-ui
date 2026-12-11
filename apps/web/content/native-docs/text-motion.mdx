@@ -1,0 +1,89 @@
+---
+title: Text Motion
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add text-motion
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="text-motion" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Text, TextStyle } from "@/components/ui/text"
+import {
+  TextMotion,
+  TextMotionGroup,
+  TextMotionRotate,
+  type TextMotionBy,
+  type TextMotionEffect,
+  type TextMotionFrom,
+} from "@/components/ui/text-motion"
+```
+
+```tsx
+<Replayable>
+  {(run) => (
+    <TextMotionGroup key={run} className="gap-(--density-12)">
+      <TextMotion
+        by="character"
+        textClassName="text-3xl font-semibold text-foreground"
+      >
+        Interfaces that move with intent
+      </TextMotion>
+      <TextMotion
+        effect={["fade", "rise"]}
+        textClassName="text-muted-foreground"
+      >
+        Every effect is a layer. Combine them, and the motion roles time
+        the rest.
+      </TextMotion>
+    </TextMotionGroup>
+  )}
+</Replayable>
+```
+
+## Composition
+
+- `TextMotion`
+- `TextMotionBy`
+- `TextMotionEffect`
+- `TextMotionFrom`
+- `TextMotionGroup`
+- `TextMotionGroupProps`
+- `TextMotionLoop`
+- `TextMotionProps`
+- `TextMotionRotate`
+- `TextMotionRotateProps`
+
+## Examples
+
+<NativeExampleSource name="text-motion" />
+
+## Differences from web
+
+**New engine.** Each piece is its own animated view in a wrapping row, since nested text can't move piece by piece. `blur` starts a piece faint instead of blurred, `mask` slides each piece inside its own clip, and `shimmer` fades a foreground copy over the text. `trigger="view"` checks the position on screen every 200ms. `textClassName` sets the pieces' type, as there is no text inheritance.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

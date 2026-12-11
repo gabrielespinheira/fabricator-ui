@@ -16,10 +16,6 @@
     @apply flex flex-1 text-left;
   }
 
-  .cn-select-value-aria {
-    @apply data-placeholder:text-muted-foreground;
-  }
-
   .cn-select-trigger-icon {
     @apply text-muted-foreground size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)]! transition-colors duration-feedback;
   }
@@ -35,10 +31,6 @@
     @apply motion-popup;
   }
 
-  .cn-select-viewport {
-    @apply relative isolate;
-  }
-
   .cn-select-label {
     @apply motion-stagger text-muted-foreground px-(--density-8) py-(--density-6) text-(length:--density-text-12);
   }
@@ -49,10 +41,6 @@
      after another as the menu opens (motion-stagger). */
   .cn-select-item {
     @apply motion-stagger cursor-pointer text-muted-foreground h-(--density-36) gap-(--density-8) rounded-(--radius-nested) py-0 pe-[calc(var(--density-8)*2+var(--density-icon-16))] ps-(--density-8) text-(length:--density-text-13) transition-colors duration-feedback [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-fluid-hover-active:text-foreground data-fluid-hover-active:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-[selected]:bg-active data-[selected]:text-foreground data-[selected]:font-semibold in-data-[fluid-hover]:data-[selected]:bg-transparent data-checked:bg-active data-checked:text-foreground data-checked:font-semibold in-data-[fluid-hover]:data-checked:bg-transparent *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-(--density-8);
-  }
-
-  .cn-select-item-aria {
-    @apply cursor-pointer data-focused:bg-hover in-data-[fluid-hover]:data-focused:bg-transparent data-focused:text-foreground data-[selected]:data-focused:bg-active in-data-[fluid-hover]:data-[selected]:data-focused:bg-transparent;
   }
 
   .cn-select-item-indicator {
@@ -79,11 +67,3 @@
     @apply bg-surface-3 text-muted-foreground z-10 flex cursor-default items-center justify-center py-1 [&_svg:not([class^='size-'],[class*='_size-'])]:size-(--density-icon-16);
   }
 
-  .cn-select-empty-aria {
-    @apply text-muted-foreground hidden w-full justify-center py-(--density-16) text-center text-(length:--density-text-13) group-data-empty/select-list:flex;
-  }
-
-  /* React Aria */
-  .cn-select-content-aria {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground min-w-36 rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] p-1 motion-popup data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0;
-  }

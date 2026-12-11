@@ -7,6 +7,8 @@ import {
   ensureRegistry,
   getBaseFromStyle,
   getCatalogStyle,
+  getRemovedBase,
+  getRemovedBaseMessage,
   readComponentsJson,
   withTemporaryRegistry,
 } from "./config"
@@ -107,17 +109,55 @@ describe("withTemporaryRegistry", () => {
   })
 })
 
+describe("removed bases", () => {
+  it.each([
+    ["radix-nova", "radix"],
+    ["aria-luma", "aria"],
+    ["new-york", "radix"],
+    ["new-york-v4", "radix"],
+    ["default", "radix"],
+  ])("finds the removed base in a web project on %s", (style, base) => {
+    expect(getRemovedBase({ style })).toBe(base)
+  })
+
+  it("leaves Base UI projects alone", () => {
+    expect(getRemovedBase({ style: "base-nova" })).toBeUndefined()
+    expect(getRemovedBase(undefined)).toBeUndefined()
+  })
+
+  it("leaves a React Native project's engine style alone", () => {
+    expect(
+      getRemovedBase({
+        style: "radix-nova",
+        registries: {
+          "@fabricator":
+            "https://fabricator.sharphaw.com/r/fabricator/native/{name}.json",
+        },
+      })
+    ).toBeUndefined()
+  })
+
+  it("names the base, the release and the guide", () => {
+    const message = getRemovedBaseMessage("aria", "aria-nova")
+    expect(message).toContain("React Aria")
+    expect(message).toContain('"style": "aria-nova"')
+    expect(message).toContain("0.12.0")
+    expect(message).toContain("/docs/installation/migrate-to-base-ui")
+  })
+})
+
 describe("style helpers", () => {
   it("derives the base from a style id", () => {
     expect(getBaseFromStyle("base-nova")).toBe("base")
-    expect(getBaseFromStyle("aria-luma")).toBe("aria")
-    expect(getBaseFromStyle("new-york")).toBe("radix")
+    expect(getBaseFromStyle("aria-luma")).toBeUndefined()
+    expect(getBaseFromStyle("new-york")).toBeUndefined()
     expect(getBaseFromStyle("fabricator")).toBeUndefined()
     expect(getBaseFromStyle(undefined)).toBeUndefined()
   })
 
   it("falls back to base-nova for catalog lookups", () => {
-    expect(getCatalogStyle({ style: "radix-vega" })).toBe("radix-vega")
+    expect(getCatalogStyle({ style: "base-vega" })).toBe("base-vega")
+    expect(getCatalogStyle({ style: "radix-vega" })).toBe("base-nova")
     expect(getCatalogStyle({ style: "new-york" })).toBe("base-nova")
     expect(getCatalogStyle(undefined)).toBe("base-nova")
   })

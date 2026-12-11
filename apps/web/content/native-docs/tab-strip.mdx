@@ -1,0 +1,122 @@
+---
+title: Tab Strip
+---
+
+<NativePreview src="/images/native/tab-strip.jpg" alt="Tab Strip on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add tab-strip
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="tab-strip" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  TabStrip,
+  TabStripList,
+  TabStripNew,
+  TabStripOverflow,
+  TabStripTab,
+  useTabStripState,
+  type TabStripStatus,
+} from "@/components/ui/tab-strip"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<TabStrip
+  {...tabs.stripProps}
+  onNew={openNew}
+  onRename={(id, title) =>
+    setDocs((current) => {
+      const doc = current[id]
+      return doc ? { ...current, [id]: { ...doc, title } } : current
+    })
+  }
+  className="w-full"
+>
+  <TabStripList aria-label="Open files">
+    {tabs.state.tabs.map((id) => {
+      const doc = docs[id]
+      if (!doc) return null
+      return (
+        <TabStripTab
+          key={id}
+          value={id}
+          icon={doc.icon}
+          status={doc.status}
+          pinned={tabs.state.pinned.includes(id)}
+          preview={tabs.state.preview === id}
+          actions={[
+            {
+              id: "delete",
+              label: "Delete file",
+              icon: TrashIcon,
+              destructive: true,
+              separatorBefore: true,
+              onSelect: () => tabs.close([id]),
+            },
+          ]}
+        >
+          {doc.title}
+        </TabStripTab>
+      )
+    })}
+  </TabStripList>
+  <TabStripNew />
+  <TabStripOverflow />
+</TabStrip>
+<View className="min-h-24 w-full border-t border-border p-4">
+  <Text className="text-muted-foreground">
+    {tabs.activeId ? docs[tabs.activeId]?.title : "No open tabs"}
+  </Text>
+</View>
+```
+
+## Composition
+
+- `TabStrip`
+- `TabStripAction`
+- `TabStripList`
+- `TabStripNew`
+- `TabStripOverflow`
+- `TabStripStatus`
+- `TabStripTab`
+
+## Examples
+
+<NativeExampleSource name="tab-strip" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `actions`, `closable`, `icon`, `onClose`, `onNew`, `onPin`, `onRename`, `onReopen`, `onReorder`, `onValueChange`, `panelId`, `pinned`, `preview`, `shortcuts`, `size`, `status`, `title`, `value`.
+
+## Differences from web
+
+**Touch input.** On a phone the strip shows the active tab on a pill with a count of the tabs; a press opens a sheet of every tab as a card, with the new tab button, so `TabStripNew` and `TabStripOverflow` draw nothing there. From a tablet up the strip scrolls sideways. Tabs reorder from their menu instead of by dragging.
+
+## Accessibility
+
+Parts set `role="button"`, `role="presentation"`, `role="tab"`, `role="tablist"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

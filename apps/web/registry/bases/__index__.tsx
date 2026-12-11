@@ -10,7 +10,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["fluid-hover", "accordion-shape"],
       files: [
         {
           path: "registry/bases/base/ui/accordion.tsx",
@@ -21,7 +21,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/accordion",
+          docs: "https://fabricator.sharphaw.com/docs/components/accordion",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/accordion-example.tsx",
           api: "https://base-ui.com/react/components/accordion.md",
@@ -44,7 +44,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/alert",
+          docs: "https://fabricator.sharphaw.com/docs/components/alert",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/alert-example.tsx",
         },
@@ -55,7 +55,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button"],
+      registryDependencies: ["button", "density"],
       files: [
         {
           path: "registry/bases/base/ui/alert-dialog.tsx",
@@ -66,7 +66,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/alert-dialog",
+          docs: "https://fabricator.sharphaw.com/docs/components/alert-dialog",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/alert-dialog-example.tsx",
           api: "https://base-ui.com/react/components/alert-dialog.md",
@@ -89,7 +89,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/aspect-ratio",
+          docs: "https://fabricator.sharphaw.com/docs/components/aspect-ratio",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/aspect-ratio-example.tsx",
         },
@@ -100,7 +100,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["tooltip", "avatar-group-parting"],
       files: [
         {
           path: "registry/bases/base/ui/avatar.tsx",
@@ -111,7 +111,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/avatar",
+          docs: "https://fabricator.sharphaw.com/docs/components/avatar",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/avatar-example.tsx",
           api: "https://base-ui.com/react/components/avatar.md",
@@ -123,7 +123,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["use-render"],
       files: [
         {
           path: "registry/bases/base/ui/badge.tsx",
@@ -134,7 +134,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/badge",
+          docs: "https://fabricator.sharphaw.com/docs/components/badge",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/badge-example.tsx",
         },
@@ -145,7 +145,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["use-render"],
       files: [
         {
           path: "registry/bases/base/ui/breadcrumb.tsx",
@@ -156,7 +156,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/breadcrumb",
+          docs: "https://fabricator.sharphaw.com/docs/components/breadcrumb",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/breadcrumb-example.tsx",
         },
@@ -178,7 +178,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/button",
+          docs: "https://fabricator.sharphaw.com/docs/components/button",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/button-example.tsx",
         },
@@ -189,7 +189,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["separator"],
+      registryDependencies: ["separator", "use-render"],
       files: [
         {
           path: "registry/bases/base/ui/button-group.tsx",
@@ -200,7 +200,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/button-group",
+          docs: "https://fabricator.sharphaw.com/docs/components/button-group",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/button-group-example.tsx",
         },
@@ -211,7 +211,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button"],
+      registryDependencies: ["button", "select"],
       files: [
         {
           path: "registry/bases/base/ui/calendar.tsx",
@@ -222,7 +222,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/calendar",
+          docs: "https://fabricator.sharphaw.com/docs/components/calendar",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/calendar-example.tsx",
           api: "https://react-day-picker.js.org",
@@ -234,7 +234,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["use-render"],
       files: [
         {
           path: "registry/bases/base/ui/card.tsx",
@@ -245,7 +245,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/card",
+          docs: "https://fabricator.sharphaw.com/docs/components/card",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/card-example.tsx",
         },
@@ -256,7 +256,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button"],
+      registryDependencies: ["button", "carousel-model"],
       files: [
         {
           path: "registry/bases/base/ui/carousel.tsx",
@@ -267,7 +267,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/carousel",
+          docs: "https://fabricator.sharphaw.com/docs/components/carousel",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/carousel-example.tsx",
           api: "https://www.embla-carousel.com/get-started/react",
@@ -290,7 +290,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/chart",
+          docs: "https://fabricator.sharphaw.com/docs/components/chart",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/chart-example.tsx",
         },
@@ -312,7 +312,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/checkbox",
+          docs: "https://fabricator.sharphaw.com/docs/components/checkbox",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/checkbox-example.tsx",
           api: "https://base-ui.com/react/components/checkbox.md",
@@ -335,7 +335,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/collapsible",
+          docs: "https://fabricator.sharphaw.com/docs/components/collapsible",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/collapsible-example.tsx",
           api: "https://base-ui.com/react/components/collapsible.md",
@@ -347,7 +347,13 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "input-group"],
+      registryDependencies: [
+        "button",
+        "input-group",
+        "fluid-hover",
+        "density",
+        "combobox-window",
+      ],
       files: [
         {
           path: "registry/bases/base/ui/combobox.tsx",
@@ -358,7 +364,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/combobox",
+          docs: "https://fabricator.sharphaw.com/docs/components/combobox",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/combobox-example.tsx",
           api: "https://base-ui.com/react/components/combobox.md",
@@ -370,7 +376,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["dialog", "input-group"],
+      registryDependencies: ["dialog", "input-group", "fluid-hover"],
       files: [
         {
           path: "registry/bases/base/ui/command.tsx",
@@ -381,7 +387,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/command",
+          docs: "https://fabricator.sharphaw.com/docs/components/command",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/command-example.tsx",
           api: "https://github.com/dip/cmdk",
@@ -393,7 +399,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["fluid-hover", "density", "submenu-aim"],
       files: [
         {
           path: "registry/bases/base/ui/context-menu.tsx",
@@ -404,7 +410,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/context-menu",
+          docs: "https://fabricator.sharphaw.com/docs/components/context-menu",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/context-menu-example.tsx",
           api: "https://base-ui.com/react/components/context-menu.md",
@@ -416,7 +422,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button"],
+      registryDependencies: ["button", "density"],
       files: [
         {
           path: "registry/bases/base/ui/dialog.tsx",
@@ -427,7 +433,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/dialog",
+          docs: "https://fabricator.sharphaw.com/docs/components/dialog",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/dialog-example.tsx",
           api: "https://base-ui.com/react/components/dialog.md",
@@ -439,7 +445,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["density"],
       files: [
         {
           path: "registry/bases/base/ui/drawer.tsx",
@@ -450,7 +456,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/drawer",
+          docs: "https://fabricator.sharphaw.com/docs/components/drawer",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/drawer-example.tsx",
           api: "https://base-ui.com/react/components/drawer.md",
@@ -462,7 +468,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["fluid-hover", "density", "submenu-aim"],
       files: [
         {
           path: "registry/bases/base/ui/dropdown-menu.tsx",
@@ -473,7 +479,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/dropdown-menu",
+          docs: "https://fabricator.sharphaw.com/docs/components/dropdown-menu",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/dropdown-menu-example.tsx",
           api: "https://base-ui.com/react/components/menu.md",
@@ -496,7 +502,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/empty",
+          docs: "https://fabricator.sharphaw.com/docs/components/empty",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/empty-example.tsx",
         },
@@ -507,7 +513,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["label", "separator"],
+      registryDependencies: ["label", "separator", "field-control"],
       files: [
         {
           path: "registry/bases/base/ui/field.tsx",
@@ -518,7 +524,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/field",
+          docs: "https://fabricator.sharphaw.com/docs/components/field",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/field-example.tsx",
         },
@@ -529,7 +535,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["density"],
       files: [
         {
           path: "registry/bases/base/ui/hover-card.tsx",
@@ -540,7 +546,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/hover-card",
+          docs: "https://fabricator.sharphaw.com/docs/components/hover-card",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/hover-card-example.tsx",
           api: "https://base-ui.com/react/components/hover-card.md",
@@ -552,7 +558,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["field-control"],
       files: [
         {
           path: "registry/bases/base/ui/input.tsx",
@@ -563,7 +569,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/input",
+          docs: "https://fabricator.sharphaw.com/docs/components/input",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-example.tsx",
         },
@@ -574,7 +580,12 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "input", "textarea"],
+      registryDependencies: [
+        "button",
+        "input",
+        "textarea",
+        "input-search-model",
+      ],
       files: [
         {
           path: "registry/bases/base/ui/input-group.tsx",
@@ -585,7 +596,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/input-group",
+          docs: "https://fabricator.sharphaw.com/docs/components/input-group",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-group-example.tsx",
         },
@@ -607,7 +618,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/input-otp",
+          docs: "https://fabricator.sharphaw.com/docs/components/input-otp",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-otp-example.tsx",
           api: "https://input-otp.rodz.dev",
@@ -619,7 +630,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["separator"],
+      registryDependencies: ["separator", "use-render"],
       files: [
         {
           path: "registry/bases/base/ui/item.tsx",
@@ -630,7 +641,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/item",
+          docs: "https://fabricator.sharphaw.com/docs/components/item",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/item-example.tsx",
         },
@@ -652,7 +663,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/label",
+          docs: "https://fabricator.sharphaw.com/docs/components/label",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/label-example.tsx",
           api: "https://base-ui.com/react/components/label.md",
@@ -675,7 +686,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/menubar",
+          docs: "https://fabricator.sharphaw.com/docs/components/menubar",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/menubar-example.tsx",
           api: "https://base-ui.com/react/components/menubar.md",
@@ -687,7 +698,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["fluid-hover", "density"],
       files: [
         {
           path: "registry/bases/base/ui/navigation-menu.tsx",
@@ -698,7 +709,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/navigation-menu",
+          docs: "https://fabricator.sharphaw.com/docs/components/navigation-menu",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/navigation-menu-example.tsx",
           api: "https://base-ui.com/react/components/navigation-menu.md",
@@ -721,7 +732,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/pagination",
+          docs: "https://fabricator.sharphaw.com/docs/components/pagination",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/pagination-example.tsx",
         },
@@ -732,7 +743,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["density"],
       files: [
         {
           path: "registry/bases/base/ui/popover.tsx",
@@ -743,7 +754,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/popover",
+          docs: "https://fabricator.sharphaw.com/docs/components/popover",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/popover-example.tsx",
           api: "https://base-ui.com/react/components/popover.md",
@@ -766,7 +777,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/progress",
+          docs: "https://fabricator.sharphaw.com/docs/components/progress",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/progress-example.tsx",
           api: "https://base-ui.com/react/components/progress.md",
@@ -778,7 +789,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["radio-glide"],
       files: [
         {
           path: "registry/bases/base/ui/radio-group.tsx",
@@ -789,7 +800,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/radio-group",
+          docs: "https://fabricator.sharphaw.com/docs/components/radio-group",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/radio-group-example.tsx",
           api: "https://base-ui.com/react/components/radio-group.md",
@@ -812,7 +823,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/resizable",
+          docs: "https://fabricator.sharphaw.com/docs/components/resizable",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/resizable-example.tsx",
           api: "https://github.com/bvaughn/react-resizable-panels",
@@ -835,7 +846,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/scroll-area",
+          docs: "https://fabricator.sharphaw.com/docs/components/scroll-area",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/scroll-area-example.tsx",
           api: "https://base-ui.com/react/components/scroll-area.md",
@@ -847,7 +858,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["fluid-hover", "density"],
       files: [
         {
           path: "registry/bases/base/ui/select.tsx",
@@ -858,7 +869,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/select",
+          docs: "https://fabricator.sharphaw.com/docs/components/select",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/select-example.tsx",
           api: "https://base-ui.com/react/components/select.md",
@@ -881,7 +892,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/separator",
+          docs: "https://fabricator.sharphaw.com/docs/components/separator",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/separator-example.tsx",
           api: "https://base-ui.com/react/components/separator.md",
@@ -893,7 +904,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button"],
+      registryDependencies: ["button", "density"],
       files: [
         {
           path: "registry/bases/base/ui/sheet.tsx",
@@ -904,7 +915,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/sheet",
+          docs: "https://fabricator.sharphaw.com/docs/components/sheet",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sheet-example.tsx",
           api: "https://base-ui.com/react/components/dialog.md",
@@ -924,6 +935,11 @@ export const Index: Record<string, Record<string, any>> = {
         "skeleton",
         "tooltip",
         "use-mobile",
+        "fluid-hover",
+        "kbd",
+        "sidebar-model",
+        "tracked-store",
+        "use-render",
       ],
       files: [
         {
@@ -935,7 +951,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/sidebar",
+          docs: "https://fabricator.sharphaw.com/docs/components/sidebar",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sidebar-example.tsx",
         },
@@ -957,7 +973,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/skeleton",
+          docs: "https://fabricator.sharphaw.com/docs/components/skeleton",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/skeleton-example.tsx",
         },
@@ -968,7 +984,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["slider-model"],
       files: [
         {
           path: "registry/bases/base/ui/slider.tsx",
@@ -979,7 +995,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/slider",
+          docs: "https://fabricator.sharphaw.com/docs/components/slider",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/slider-example.tsx",
           api: "https://base-ui.com/react/components/slider.md",
@@ -991,7 +1007,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["toast-stack"],
       files: [
         {
           path: "registry/bases/base/ui/sonner.tsx",
@@ -1002,7 +1018,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/sonner",
+          docs: "https://fabricator.sharphaw.com/docs/components/sonner",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sonner-example.tsx",
           api: "https://sonner.emilkowal.ski",
@@ -1014,7 +1030,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["spinner-model"],
       files: [
         {
           path: "registry/bases/base/ui/spinner.tsx",
@@ -1025,7 +1041,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/spinner",
+          docs: "https://fabricator.sharphaw.com/docs/components/spinner",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/spinner-example.tsx",
         },
@@ -1047,7 +1063,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/switch",
+          docs: "https://fabricator.sharphaw.com/docs/components/switch",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/switch-example.tsx",
           api: "https://base-ui.com/react/components/switch.md",
@@ -1059,7 +1075,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["fluid-hover", "scroll-region"],
       files: [
         {
           path: "registry/bases/base/ui/table.tsx",
@@ -1070,7 +1086,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/table",
+          docs: "https://fabricator.sharphaw.com/docs/components/table",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/table-example.tsx",
         },
@@ -1081,7 +1097,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["fluid-hover", "scroll-reveal"],
       files: [
         {
           path: "registry/bases/base/ui/tabs.tsx",
@@ -1092,7 +1108,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/tabs",
+          docs: "https://fabricator.sharphaw.com/docs/components/tabs",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/tabs-example.tsx",
           api: "https://base-ui.com/react/components/tabs.md",
@@ -1104,7 +1120,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["field-control"],
       files: [
         {
           path: "registry/bases/base/ui/textarea.tsx",
@@ -1115,7 +1131,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/textarea",
+          docs: "https://fabricator.sharphaw.com/docs/components/textarea",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/textarea-example.tsx",
         },
@@ -1126,7 +1142,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button"],
+      registryDependencies: ["button", "toast-stack", "fluid-hover"],
       files: [
         {
           path: "registry/bases/base/ui/toast.tsx",
@@ -1137,7 +1153,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/toast",
+          docs: "https://fabricator.sharphaw.com/docs/components/toast",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toast-example.tsx",
           api: "https://base-ui.com/react/components/toast.md",
@@ -1160,7 +1176,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/toggle",
+          docs: "https://fabricator.sharphaw.com/docs/components/toggle",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toggle-example.tsx",
           api: "https://base-ui.com/react/components/toggle.md",
@@ -1172,7 +1188,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["toggle"],
+      registryDependencies: ["toggle", "fluid-hover"],
       files: [
         {
           path: "registry/bases/base/ui/toggle-group.tsx",
@@ -1183,7 +1199,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/toggle-group",
+          docs: "https://fabricator.sharphaw.com/docs/components/toggle-group",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toggle-group-example.tsx",
           api: "https://base-ui.com/react/components/toggle-group.md",
@@ -1195,7 +1211,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["density", "tooltip-travel"],
       files: [
         {
           path: "registry/bases/base/ui/tooltip.tsx",
@@ -1206,7 +1222,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/tooltip",
+          docs: "https://fabricator.sharphaw.com/docs/components/tooltip",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/tooltip-example.tsx",
           api: "https://base-ui.com/react/components/tooltip.md",
@@ -1229,7 +1245,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/kbd",
+          docs: "https://fabricator.sharphaw.com/docs/components/kbd",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/kbd-example.tsx",
         },
@@ -1251,7 +1267,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/native-select",
+          docs: "https://fabricator.sharphaw.com/docs/components/native-select",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/native-select-example.tsx",
         },
@@ -1273,7 +1289,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/direction",
+          docs: "https://fabricator.sharphaw.com/docs/components/direction",
           api: "https://base-ui.com/react/utils/direction-provider.md",
         },
       },
@@ -1283,7 +1299,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button"],
+      registryDependencies: ["button", "use-render"],
       files: [
         {
           path: "registry/bases/base/ui/attachment.tsx",
@@ -1299,7 +1315,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["use-render"],
       files: [
         {
           path: "registry/bases/base/ui/bubble.tsx",
@@ -1331,7 +1347,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button"],
+      registryDependencies: ["button", "fluid-hover"],
       files: [
         {
           path: "registry/bases/base/ui/questionnaire.tsx",
@@ -1342,7 +1358,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/base/questionnaire",
+          docs: "https://fabricator.sharphaw.com/docs/components/questionnaire",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/questionnaire-example.tsx",
         },
@@ -1353,7 +1369,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["use-render"],
       files: [
         {
           path: "registry/bases/base/ui/marker.tsx",
@@ -3749,16 +3765,16 @@ export const Index: Record<string, Record<string, any>> = {
       meta: undefined,
     },
   },
-  aria: {
+  "ui-sdk": {
     accordion: {
       name: "accordion",
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["fluid-hover", "accordion-shape"],
       files: [
         {
-          path: "registry/bases/aria/ui/accordion.tsx",
+          path: "registry/bases/ui-sdk/ui/accordion.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -3766,10 +3782,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/accordion",
+          docs: "https://fabricator.sharphaw.com/docs/components/accordion",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/accordion-example.tsx",
-          api: "https://react-aria.adobe.com/DisclosureGroup#api",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/accordion-example.tsx",
+          api: "https://base-ui.com/react/components/accordion.md",
         },
       },
     },
@@ -3778,10 +3794,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/aria/ui/alert.tsx",
+          path: "registry/bases/ui-sdk/ui/alert.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -3789,9 +3805,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/alert",
+          docs: "https://fabricator.sharphaw.com/docs/components/alert",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/alert-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/alert-example.tsx",
         },
       },
     },
@@ -3800,10 +3816,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button"],
+      registryDependencies: ["button", "density", "popup-dialect"],
       files: [
         {
-          path: "registry/bases/aria/ui/alert-dialog.tsx",
+          path: "registry/bases/ui-sdk/ui/alert-dialog.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -3811,10 +3827,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/alert-dialog",
+          docs: "https://fabricator.sharphaw.com/docs/components/alert-dialog",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/alert-dialog-example.tsx",
-          api: "https://react-aria.adobe.com/Modal#api",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/alert-dialog-example.tsx",
+          api: "https://base-ui.com/react/components/alert-dialog.md",
         },
       },
     },
@@ -3823,10 +3839,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/aria/ui/aspect-ratio.tsx",
+          path: "registry/bases/ui-sdk/ui/aspect-ratio.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -3834,9 +3850,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/aspect-ratio",
+          docs: "https://fabricator.sharphaw.com/docs/components/aspect-ratio",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/aspect-ratio-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/aspect-ratio-example.tsx",
         },
       },
     },
@@ -3845,10 +3861,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["tooltip", "avatar-group-parting"],
       files: [
         {
-          path: "registry/bases/aria/ui/avatar.tsx",
+          path: "registry/bases/ui-sdk/ui/avatar.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -3856,9 +3872,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/avatar",
+          docs: "https://fabricator.sharphaw.com/docs/components/avatar",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/avatar-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/avatar-example.tsx",
+          api: "https://base-ui.com/react/components/avatar.md",
         },
       },
     },
@@ -3867,10 +3884,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["use-render"],
       files: [
         {
-          path: "registry/bases/aria/ui/badge.tsx",
+          path: "registry/bases/ui-sdk/ui/badge.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -3878,9 +3895,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/badge",
+          docs: "https://fabricator.sharphaw.com/docs/components/badge",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/badge-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/badge-example.tsx",
         },
       },
     },
@@ -3889,10 +3906,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["use-render"],
       files: [
         {
-          path: "registry/bases/aria/ui/breadcrumb.tsx",
+          path: "registry/bases/ui-sdk/ui/breadcrumb.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -3900,10 +3917,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/breadcrumb",
+          docs: "https://fabricator.sharphaw.com/docs/components/breadcrumb",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/breadcrumb-example.tsx",
-          api: "https://react-aria.adobe.com/Breadcrumbs#api",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/breadcrumb-example.tsx",
         },
       },
     },
@@ -3912,10 +3928,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/aria/ui/button.tsx",
+          path: "registry/bases/ui-sdk/ui/button.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -3923,10 +3939,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/button",
+          docs: "https://fabricator.sharphaw.com/docs/components/button",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/button-example.tsx",
-          api: "https://react-aria.adobe.com/Button#api",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/button-example.tsx",
         },
       },
     },
@@ -3935,10 +3950,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["separator"],
+      registryDependencies: ["separator", "use-render"],
       files: [
         {
-          path: "registry/bases/aria/ui/button-group.tsx",
+          path: "registry/bases/ui-sdk/ui/button-group.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -3946,9 +3961,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/button-group",
+          docs: "https://fabricator.sharphaw.com/docs/components/button-group",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/button-group-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/button-group-example.tsx",
         },
       },
     },
@@ -3960,7 +3975,7 @@ export const Index: Record<string, Record<string, any>> = {
       registryDependencies: ["button", "select"],
       files: [
         {
-          path: "registry/bases/aria/ui/calendar.tsx",
+          path: "registry/bases/ui-sdk/ui/calendar.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -3968,3672 +3983,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/calendar",
+          docs: "https://fabricator.sharphaw.com/docs/components/calendar",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/calendar-example.tsx",
-          api: "https://react-aria.adobe.com/Calendar#api",
-        },
-      },
-    },
-    card: {
-      name: "card",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/card.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/card",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/card-example.tsx",
-        },
-      },
-    },
-    carousel: {
-      name: "carousel",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["button"],
-      files: [
-        {
-          path: "registry/bases/aria/ui/carousel.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/carousel",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/carousel-example.tsx",
-          api: "https://www.embla-carousel.com/docs/api",
-        },
-      },
-    },
-    chart: {
-      name: "chart",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["card"],
-      files: [
-        {
-          path: "registry/bases/aria/ui/chart.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/chart",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/chart-example.tsx",
-        },
-      },
-    },
-    checkbox: {
-      name: "checkbox",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/checkbox.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/checkbox",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/checkbox-example.tsx",
-          api: "https://react-aria.adobe.com/Checkbox#api",
-        },
-      },
-    },
-    collapsible: {
-      name: "collapsible",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/collapsible.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/collapsible",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/collapsible-example.tsx",
-          api: "https://react-aria.adobe.com/Disclosure#api",
-        },
-      },
-    },
-    combobox: {
-      name: "combobox",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["button", "input-group"],
-      files: [
-        {
-          path: "registry/bases/aria/ui/combobox.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/combobox",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/combobox-example.tsx",
-          api: "https://react-aria.adobe.com/ComboBox#api",
-        },
-      },
-    },
-    command: {
-      name: "command",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["dialog", "input-group"],
-      files: [
-        {
-          path: "registry/bases/aria/ui/command.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/command",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/command-example.tsx",
-          api: "https://react-aria.adobe.com/Autocomplete#api",
-        },
-      },
-    },
-    "context-menu": {
-      name: "context-menu",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/context-menu.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/context-menu",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/context-menu-example.tsx",
-          api: "https://react-aria.adobe.com/Menu#api",
-        },
-      },
-    },
-    dialog: {
-      name: "dialog",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["button"],
-      files: [
-        {
-          path: "registry/bases/aria/ui/dialog.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/dialog",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/dialog-example.tsx",
-          api: "https://react-aria.adobe.com/Modal#api",
-        },
-      },
-    },
-    drawer: {
-      name: "drawer",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/drawer.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/drawer",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/drawer-example.tsx",
-          api: "https://base-ui.com/react/components/drawer.md",
-        },
-      },
-    },
-    "dropdown-menu": {
-      name: "dropdown-menu",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/dropdown-menu.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/dropdown-menu",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/dropdown-menu-example.tsx",
-          api: "https://react-aria.adobe.com/Menu#api",
-        },
-      },
-    },
-    empty: {
-      name: "empty",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/empty.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/empty",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/empty-example.tsx",
-        },
-      },
-    },
-    field: {
-      name: "field",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["label", "separator"],
-      files: [
-        {
-          path: "registry/bases/aria/ui/field.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/field",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/field-example.tsx",
-        },
-      },
-    },
-    "hover-card": {
-      name: "hover-card",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/hover-card.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/hover-card",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/hover-card-example.tsx",
-          api: "https://react-aria.adobe.com/PreviewTrigger#api",
-        },
-      },
-    },
-    input: {
-      name: "input",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/input.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/input",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/input-example.tsx",
-          api: "https://react-aria.adobe.com/TextField#api",
-        },
-      },
-    },
-    "input-group": {
-      name: "input-group",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["button", "input", "textarea"],
-      files: [
-        {
-          path: "registry/bases/aria/ui/input-group.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/input-group",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/input-group-example.tsx",
-          api: "https://react-aria.adobe.com/Group#api",
-        },
-      },
-    },
-    "input-otp": {
-      name: "input-otp",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/input-otp.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/input-otp",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/input-otp-example.tsx",
-          api: "https://input-otp.rodz.dev",
-        },
-      },
-    },
-    item: {
-      name: "item",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["separator"],
-      files: [
-        {
-          path: "registry/bases/aria/ui/item.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/item",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/item-example.tsx",
-          api: "https://react-aria.adobe.com/Link#api",
-        },
-      },
-    },
-    label: {
-      name: "label",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/label.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/label",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/label-example.tsx",
-          api: "https://react-aria.adobe.com/TextField#api",
-        },
-      },
-    },
-    pagination: {
-      name: "pagination",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["button"],
-      files: [
-        {
-          path: "registry/bases/aria/ui/pagination.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/pagination",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/pagination-example.tsx",
-        },
-      },
-    },
-    popover: {
-      name: "popover",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/popover.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/popover",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/popover-example.tsx",
-          api: "https://react-aria.adobe.com/Popover#api",
-        },
-      },
-    },
-    progress: {
-      name: "progress",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/progress.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/progress",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/progress-example.tsx",
-          api: "https://react-aria.adobe.com/ProgressBar#api",
-        },
-      },
-    },
-    "radio-group": {
-      name: "radio-group",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/radio-group.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/radio-group",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/radio-group-example.tsx",
-          api: "https://react-aria.adobe.com/RadioGroup#api",
-        },
-      },
-    },
-    resizable: {
-      name: "resizable",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/resizable.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/resizable",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/resizable-example.tsx",
-          api: "https://github.com/bvaughn/react-resizable-panels",
-        },
-      },
-    },
-    "scroll-area": {
-      name: "scroll-area",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/scroll-area.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/scroll-area",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/scroll-area-example.tsx",
-        },
-      },
-    },
-    select: {
-      name: "select",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["input-group"],
-      files: [
-        {
-          path: "registry/bases/aria/ui/select.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/select",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/select-example.tsx",
-          api: "https://react-aria.adobe.com/Select#api",
-        },
-      },
-    },
-    separator: {
-      name: "separator",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/separator.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/separator",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/separator-example.tsx",
-          api: "https://react-aria.adobe.com/Separator#api",
-        },
-      },
-    },
-    sheet: {
-      name: "sheet",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["button"],
-      files: [
-        {
-          path: "registry/bases/aria/ui/sheet.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/sheet",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/sheet-example.tsx",
-          api: "https://react-aria.adobe.com/Modal#api",
-        },
-      },
-    },
-    sidebar: {
-      name: "sidebar",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: [
-        "button",
-        "input",
-        "separator",
-        "sheet",
-        "skeleton",
-        "tooltip",
-        "use-mobile",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/ui/sidebar.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/sidebar",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/sidebar-example.tsx",
-        },
-      },
-    },
-    skeleton: {
-      name: "skeleton",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/skeleton.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/skeleton",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/skeleton-example.tsx",
-        },
-      },
-    },
-    slider: {
-      name: "slider",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/slider.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/slider",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/slider-example.tsx",
-          api: "https://react-aria.adobe.com/Slider#api",
-        },
-      },
-    },
-    sonner: {
-      name: "sonner",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/sonner.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/sonner",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/sonner-example.tsx",
-          api: "https://sonner.emilkowal.ski",
-        },
-      },
-    },
-    spinner: {
-      name: "spinner",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/spinner.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/spinner",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/spinner-example.tsx",
-        },
-      },
-    },
-    switch: {
-      name: "switch",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/switch.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/switch",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/switch-example.tsx",
-          api: "https://react-aria.adobe.com/Switch#api",
-        },
-      },
-    },
-    table: {
-      name: "table",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/table.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/table",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/table-example.tsx",
-          api: "https://react-aria.adobe.com/Table#api",
-        },
-      },
-    },
-    tabs: {
-      name: "tabs",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/tabs.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/tabs",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/tabs-example.tsx",
-          api: "https://react-aria.adobe.com/Tabs#api",
-        },
-      },
-    },
-    textarea: {
-      name: "textarea",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/textarea.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/textarea",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/textarea-example.tsx",
-          api: "https://react-aria.adobe.com/TextField#api",
-        },
-      },
-    },
-    toggle: {
-      name: "toggle",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/toggle.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/toggle",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/toggle-example.tsx",
-          api: "https://react-aria.adobe.com/ToggleButton#api",
-        },
-      },
-    },
-    "toggle-group": {
-      name: "toggle-group",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["toggle"],
-      files: [
-        {
-          path: "registry/bases/aria/ui/toggle-group.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/toggle-group",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/toggle-group-example.tsx",
-          api: "https://react-aria.adobe.com/ToggleButtonGroup#api",
-        },
-      },
-    },
-    tooltip: {
-      name: "tooltip",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/tooltip.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/tooltip",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/tooltip-example.tsx",
-          api: "https://react-aria.adobe.com/Tooltip#api",
-        },
-      },
-    },
-    kbd: {
-      name: "kbd",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/kbd.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/kbd",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/kbd-example.tsx",
-        },
-      },
-    },
-    "native-select": {
-      name: "native-select",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/native-select.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/native-select",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/native-select-example.tsx",
-        },
-      },
-    },
-    direction: {
-      name: "direction",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/direction.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/direction",
-          api: "https://react-aria.adobe.com/I18nProvider#api",
-        },
-      },
-    },
-    attachment: {
-      name: "attachment",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["button"],
-      files: [
-        {
-          path: "registry/bases/aria/ui/attachment.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/attachment",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/attachment-example.tsx",
-        },
-      },
-    },
-    bubble: {
-      name: "bubble",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/bubble.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/bubble",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/bubble-example.tsx",
-        },
-      },
-    },
-    "message-scroller": {
-      name: "message-scroller",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["button"],
-      files: [
-        {
-          path: "registry/bases/aria/ui/message-scroller.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/message-scroller",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/message-scroller-example.tsx",
-        },
-      },
-    },
-    questionnaire: {
-      name: "questionnaire",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["button"],
-      files: [
-        {
-          path: "registry/bases/aria/ui/questionnaire.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/questionnaire",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/questionnaire-example.tsx",
-        },
-      },
-    },
-    marker: {
-      name: "marker",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/marker.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/marker",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/marker-example.tsx",
-        },
-      },
-    },
-    message: {
-      name: "message",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/ui/message.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/aria/message",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/message-example.tsx",
-        },
-      },
-    },
-    "accordion-example": {
-      name: "accordion-example",
-      title: "Accordion",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["accordion", "button", "card", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/accordion-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "alert-example": {
-      name: "alert-example",
-      title: "Alert",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["alert", "badge", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/alert-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "alert-dialog-example": {
-      name: "alert-dialog-example",
-      title: "Alert Dialog",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["alert-dialog", "button", "dialog", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/alert-dialog-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "aspect-ratio-example": {
-      name: "aspect-ratio-example",
-      title: "Aspect Ratio",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["aspect-ratio", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/aspect-ratio-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "avatar-example": {
-      name: "avatar-example",
-      title: "Avatar",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["avatar", "button", "empty", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/avatar-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "badge-example": {
-      name: "badge-example",
-      title: "Badge",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["badge", "spinner", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/badge-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "breadcrumb-example": {
-      name: "breadcrumb-example",
-      title: "Breadcrumb",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["breadcrumb", "dropdown-menu", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/breadcrumb-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "button-example": {
-      name: "button-example",
-      title: "Button",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/button-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "button-group-example": {
-      name: "button-group-example",
-      title: "Button Group",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "button-group",
-        "dropdown-menu",
-        "field",
-        "input",
-        "input-group",
-        "label",
-        "popover",
-        "select",
-        "tooltip",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/button-group-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "calendar-example": {
-      name: "calendar-example",
-      title: "Calendar",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "calendar",
-        "card",
-        "field",
-        "input",
-        "label",
-        "popover",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/calendar-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "card-example": {
-      name: "card-example",
-      title: "Card",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "avatar",
-        "button",
-        "card",
-        "field",
-        "input",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/card-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "carousel-example": {
-      name: "carousel-example",
-      title: "Carousel",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["card", "carousel", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/carousel-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "chart-example": {
-      name: "chart-example",
-      title: "Chart",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["chart", "card", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/chart-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "checkbox-example": {
-      name: "checkbox-example",
-      title: "Checkbox",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["checkbox", "field", "table", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/checkbox-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "collapsible-example": {
-      name: "collapsible-example",
-      title: "Collapsible",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "card",
-        "collapsible",
-        "field",
-        "input",
-        "tabs",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/collapsible-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "combobox-example": {
-      name: "combobox-example",
-      title: "Combobox",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "card",
-        "combobox",
-        "dialog",
-        "field",
-        "input",
-        "input-group",
-        "item",
-        "select",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/combobox-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "command-example": {
-      name: "command-example",
-      title: "Command",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "command", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/command-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "context-menu-example": {
-      name: "context-menu-example",
-      title: "Context Menu",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "context-menu", "dialog", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/context-menu-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "dialog-example": {
-      name: "dialog-example",
-      title: "Dialog",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "checkbox",
-        "dialog",
-        "field",
-        "input",
-        "input-group",
-        "kbd",
-        "native-select",
-        "select",
-        "switch",
-        "tabs",
-        "textarea",
-        "tooltip",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/dialog-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "drawer-example": {
-      name: "drawer-example",
-      title: "Drawer",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["drawer", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/drawer-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "dropdown-menu-example": {
-      name: "dropdown-menu-example",
-      title: "Dropdown Menu",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "avatar",
-        "button",
-        "dialog",
-        "dropdown-menu",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/dropdown-menu-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "empty-example": {
-      name: "empty-example",
-      title: "Empty",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "empty",
-        "input-group",
-        "kbd",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/empty-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "field-example": {
-      name: "field-example",
-      title: "Field",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "badge",
-        "checkbox",
-        "field",
-        "input",
-        "input-otp",
-        "native-select",
-        "radio-group",
-        "select",
-        "slider",
-        "switch",
-        "textarea",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/field-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "hover-card-example": {
-      name: "hover-card-example",
-      title: "Hover Card",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "dialog", "hover-card", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/hover-card-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "input-example": {
-      name: "input-example",
-      title: "Input",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "field",
-        "input",
-        "native-select",
-        "select",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/input-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "input-group-example": {
-      name: "input-group-example",
-      title: "Input Group",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "button-group",
-        "card",
-        "dropdown-menu",
-        "field",
-        "input",
-        "input-group",
-        "kbd",
-        "popover",
-        "spinner",
-        "textarea",
-        "tooltip",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/input-group-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "input-otp-example": {
-      name: "input-otp-example",
-      title: "Input OTP",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "card", "field", "input-otp", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/input-otp-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "item-example": {
-      name: "item-example",
-      title: "Item",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "item", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/item-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "kbd-example": {
-      name: "kbd-example",
-      title: "Kbd",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "input-group",
-        "kbd",
-        "tooltip",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/kbd-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "label-example": {
-      name: "label-example",
-      title: "Label",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "checkbox",
-        "field",
-        "input",
-        "label",
-        "textarea",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/label-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "native-select-example": {
-      name: "native-select-example",
-      title: "Native Select",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["field", "native-select", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/native-select-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "pagination-example": {
-      name: "pagination-example",
-      title: "Pagination",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["field", "pagination", "select", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/pagination-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "popover-example": {
-      name: "popover-example",
-      title: "Popover",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "dialog",
-        "field",
-        "input",
-        "popover",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/popover-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "progress-example": {
-      name: "progress-example",
-      title: "Progress",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["field", "item", "progress", "slider", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/progress-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "radio-group-example": {
-      name: "radio-group-example",
-      title: "Radio Group",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["field", "radio-group", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/radio-group-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "resizable-example": {
-      name: "resizable-example",
-      title: "Resizable",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["resizable", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/resizable-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "scroll-area-example": {
-      name: "scroll-area-example",
-      title: "Scroll Area",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["scroll-area", "separator", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/scroll-area-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "select-example": {
-      name: "select-example",
-      title: "Select",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "dialog",
-        "field",
-        "input",
-        "item",
-        "native-select",
-        "select",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/select-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "separator-example": {
-      name: "separator-example",
-      title: "Separator",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["separator", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/separator-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "sheet-example": {
-      name: "sheet-example",
-      title: "Sheet",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "field", "input", "sheet", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/sheet-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "sidebar-example": {
-      name: "sidebar-example",
-      title: "Sidebar",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "dropdown-menu",
-        "item",
-        "label",
-        "sidebar",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/sidebar-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "sidebar-icon-example": {
-      name: "sidebar-icon-example",
-      title: "Sidebar (Icon)",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "avatar",
-        "button",
-        "collapsible",
-        "dropdown-menu",
-        "item",
-        "sidebar",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/sidebar-icon-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "sidebar-inset-example": {
-      name: "sidebar-inset-example",
-      title: "Sidebar (Inset)",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["collapsible", "sidebar", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/sidebar-inset-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "sidebar-floating-example": {
-      name: "sidebar-floating-example",
-      title: "Sidebar (Floating)",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "card",
-        "dropdown-menu",
-        "field",
-        "item",
-        "sidebar",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/sidebar-floating-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "skeleton-example": {
-      name: "skeleton-example",
-      title: "Skeleton",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["skeleton", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/skeleton-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "slider-example": {
-      name: "slider-example",
-      title: "Slider",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["label", "slider", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/slider-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "sonner-example": {
-      name: "sonner-example",
-      title: "Sonner",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["sonner", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/sonner-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "spinner-example": {
-      name: "spinner-example",
-      title: "Spinner",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "badge",
-        "button",
-        "empty",
-        "field",
-        "input-group",
-        "spinner",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/spinner-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "switch-example": {
-      name: "switch-example",
-      title: "Switch",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["field", "label", "switch", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/switch-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "table-example": {
-      name: "table-example",
-      title: "Table",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "dropdown-menu",
-        "input",
-        "select",
-        "table",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/table-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "tabs-example": {
-      name: "tabs-example",
-      title: "Tabs",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "dropdown-menu", "tabs", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/tabs-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "textarea-example": {
-      name: "textarea-example",
-      title: "Textarea",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["field", "textarea", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/textarea-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "toggle-example": {
-      name: "toggle-example",
-      title: "Toggle",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["toggle", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/toggle-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "toggle-group-example": {
-      name: "toggle-group-example",
-      title: "Toggle Group",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["input", "select", "toggle-group", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/toggle-group-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "tooltip-example": {
-      name: "tooltip-example",
-      title: "Tooltip",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "kbd", "tooltip", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/tooltip-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    demo: {
-      name: "demo",
-      title: "Demo",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "alert-dialog",
-        "badge",
-        "button",
-        "button-group",
-        "card",
-        "checkbox",
-        "dropdown-menu",
-        "field",
-        "input-group",
-        "item",
-        "radio-group",
-        "slider",
-        "switch",
-        "textarea",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/demo.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "component-example": {
-      name: "component-example",
-      title: "Example",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "alert-dialog",
-        "badge",
-        "button",
-        "card",
-        "combobox",
-        "dropdown-menu",
-        "field",
-        "input",
-        "select",
-        "textarea",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/component-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "attachment-example": {
-      name: "attachment-example",
-      title: "Attachment",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "attachment",
-        "button",
-        "dialog",
-        "example",
-        "spinner",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/attachment-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "bubble-example": {
-      name: "bubble-example",
-      title: "Bubble",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "bubble",
-        "button",
-        "collapsible",
-        "example",
-        "marker",
-        "sonner",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/bubble-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "message-scroller-example": {
-      name: "message-scroller-example",
-      title: "Message Scroller",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "attachment",
-        "bubble",
-        "button",
-        "card",
-        "example",
-        "input-group",
-        "marker",
-        "message",
-        "message-scroller",
-        "spinner",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/message-scroller-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "questionnaire-example": {
-      name: "questionnaire-example",
-      title: "Questionnaire",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "card",
-        "dialog",
-        "example",
-        "questionnaire",
-        "sonner",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/questionnaire-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "marker-example": {
-      name: "marker-example",
-      title: "Marker",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "marker",
-        "button",
-        "accordion",
-        "drawer",
-        "spinner",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/examples/marker-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "message-example": {
-      name: "message-example",
-      title: "Message",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["bubble", "message", "button", "example"],
-      files: [
-        {
-          path: "registry/bases/aria/examples/message-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    utils: {
-      name: "utils",
-      title: "undefined",
-      description: "",
-      type: "registry:lib",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/lib/utils.ts",
-          type: "registry:lib",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    example: {
-      name: "example",
-      title: "Example",
-      description: "",
-      type: "registry:component",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/components/example.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    preview: {
-      name: "preview",
-      title: "Preview",
-      description: "",
-      type: "registry:block",
-      registryDependencies: [
-        "alert-dialog",
-        "avatar",
-        "badge",
-        "button",
-        "button-group",
-        "card",
-        "chart",
-        "checkbox",
-        "combobox",
-        "dropdown-menu",
-        "empty",
-        "field",
-        "input",
-        "input-group",
-        "item",
-        "label",
-        "popover",
-        "radio-group",
-        "select",
-        "separator",
-        "sheet",
-        "slider",
-        "spinner",
-        "switch",
-        "textarea",
-        "tooltip",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/preview/index.tsx",
-          type: "registry:block",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "preview-02": {
-      name: "preview-02",
-      title: "Preview 02",
-      description: "",
-      type: "registry:block",
-      registryDependencies: [
-        "accordion",
-        "badge",
-        "breadcrumb",
-        "button",
-        "calendar",
-        "card",
-        "chart",
-        "checkbox",
-        "combobox",
-        "dropdown-menu",
-        "empty",
-        "field",
-        "input",
-        "input-group",
-        "item",
-        "label",
-        "native-select",
-        "progress",
-        "radio-group",
-        "select",
-        "separator",
-        "sidebar",
-        "skeleton",
-        "slider",
-        "spinner",
-        "switch",
-        "table",
-        "tabs",
-        "textarea",
-        "toggle-group",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/preview-02/index.tsx",
-          type: "registry:block",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "preview-03": {
-      name: "preview-03",
-      title: "Preview 03",
-      description: "",
-      type: "registry:block",
-      registryDependencies: [],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/preview-03/index.tsx",
-          type: "registry:block",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "login-01": {
-      name: "login-01",
-      title: "Login 01",
-      description: "A simple login form.",
-      type: "registry:block",
-      registryDependencies: ["button", "card", "input", "label", "field"],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/login-01/page.tsx",
-          type: "registry:page",
-          target: "app/login/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/login-01/components/login-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "login"],
-      meta: undefined,
-    },
-    "login-02": {
-      name: "login-02",
-      title: "Login 02",
-      description: "A two column login page with a cover image.",
-      type: "registry:block",
-      registryDependencies: ["button", "input", "label", "field"],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/login-02/page.tsx",
-          type: "registry:page",
-          target: "app/login/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/login-02/components/login-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "login"],
-      meta: undefined,
-    },
-    "login-03": {
-      name: "login-03",
-      title: "Login 03",
-      description: "A login page with a muted background color.",
-      type: "registry:block",
-      registryDependencies: ["button", "card", "input", "label", "field"],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/login-03/page.tsx",
-          type: "registry:page",
-          target: "app/login/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/login-03/components/login-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "login"],
-      meta: undefined,
-    },
-    "login-04": {
-      name: "login-04",
-      title: "Login 04",
-      description: "A login page with form and image.",
-      type: "registry:block",
-      registryDependencies: ["button", "card", "input", "label", "field"],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/login-04/page.tsx",
-          type: "registry:page",
-          target: "app/login/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/login-04/components/login-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "login"],
-      meta: undefined,
-    },
-    "login-05": {
-      name: "login-05",
-      title: "Login 05",
-      description: "A simple email-only login page.",
-      type: "registry:block",
-      registryDependencies: ["button", "input", "label", "field"],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/login-05/page.tsx",
-          type: "registry:page",
-          target: "app/login/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/login-05/components/login-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "login"],
-      meta: undefined,
-    },
-    "signup-01": {
-      name: "signup-01",
-      title: "Signup 01",
-      description: "A simple signup form.",
-      type: "registry:block",
-      registryDependencies: ["button", "card", "input", "label"],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/signup-01/page.tsx",
-          type: "registry:page",
-          target: "app/signup/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/signup-01/components/signup-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "signup"],
-      meta: undefined,
-    },
-    "signup-02": {
-      name: "signup-02",
-      title: "Signup 02",
-      description: "A two column signup page with a cover image.",
-      type: "registry:block",
-      registryDependencies: ["button", "input", "label", "field"],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/signup-02/page.tsx",
-          type: "registry:page",
-          target: "app/signup/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/signup-02/components/signup-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "signup"],
-      meta: undefined,
-    },
-    "signup-03": {
-      name: "signup-03",
-      title: "Signup 03",
-      description: "A signup page with a muted background color.",
-      type: "registry:block",
-      registryDependencies: ["button", "card", "input", "label", "field"],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/signup-03/page.tsx",
-          type: "registry:page",
-          target: "app/signup/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/signup-03/components/signup-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "signup"],
-      meta: undefined,
-    },
-    "signup-04": {
-      name: "signup-04",
-      title: "Signup 04",
-      description: "A signup page with form and image.",
-      type: "registry:block",
-      registryDependencies: ["button", "card", "input", "label", "field"],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/signup-04/page.tsx",
-          type: "registry:page",
-          target: "app/signup/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/signup-04/components/signup-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "signup"],
-      meta: undefined,
-    },
-    "signup-05": {
-      name: "signup-05",
-      title: "Signup 05",
-      description: "A simple signup form with social providers.",
-      type: "registry:block",
-      registryDependencies: ["button", "input", "label"],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/signup-05/page.tsx",
-          type: "registry:page",
-          target: "app/signup/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/signup-05/components/signup-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "signup"],
-      meta: undefined,
-    },
-    "dashboard-01": {
-      name: "dashboard-01",
-      title: "Dashboard 01",
-      description: "A dashboard with sidebar, charts and data table.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "label",
-        "chart",
-        "card",
-        "select",
-        "tabs",
-        "table",
-        "toggle-group",
-        "badge",
-        "button",
-        "checkbox",
-        "dropdown-menu",
-        "drawer",
-        "input",
-        "avatar",
-        "sheet",
-        "sonner",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/dashboard-01/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/dashboard-01/data.json",
-          type: "registry:file",
-          target: "app/dashboard/data.json",
-        },
-        {
-          path: "registry/bases/aria/blocks/dashboard-01/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/dashboard-01/components/chart-area-interactive.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/dashboard-01/components/data-table.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/dashboard-01/components/nav-documents.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/dashboard-01/components/nav-main.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/dashboard-01/components/nav-secondary.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/dashboard-01/components/nav-user.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/dashboard-01/components/section-cards.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/dashboard-01/components/site-header.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["dashboard"],
-      meta: { iframeHeight: "1000px" },
-    },
-    "sidebar-01": {
-      name: "sidebar-01",
-      title: "Sidebar 01",
-      description: "A simple sidebar with navigation grouped by section.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "label",
-        "dropdown-menu",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/sidebar-01/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-01/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-01/components/search-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-01/components/version-switcher.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-02": {
-      name: "sidebar-02",
-      title: "Sidebar 02",
-      description: "A sidebar with collapsible sections.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "label",
-        "dropdown-menu",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/sidebar-02/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-02/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-02/components/search-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-02/components/version-switcher.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-03": {
-      name: "sidebar-03",
-      title: "Sidebar 03",
-      description: "A sidebar with submenus.",
-      type: "registry:block",
-      registryDependencies: ["sidebar", "breadcrumb"],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/sidebar-03/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-03/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-04": {
-      name: "sidebar-04",
-      title: "Sidebar 04",
-      description: "A floating sidebar with submenus.",
-      type: "registry:block",
-      registryDependencies: ["sidebar", "breadcrumb", "separator"],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/sidebar-04/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-04/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-05": {
-      name: "sidebar-05",
-      title: "Sidebar 05",
-      description: "A sidebar with collapsible submenus.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "label",
-        "collapsible",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/sidebar-05/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-05/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-05/components/search-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-06": {
-      name: "sidebar-06",
-      title: "Sidebar 06",
-      description: "A sidebar with submenus as dropdowns.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "card",
-        "dropdown-menu",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/sidebar-06/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-06/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-06/components/nav-main.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-06/components/sidebar-opt-in-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-07": {
-      name: "sidebar-07",
-      title: "Sidebar 07",
-      description: "A sidebar that collapses to icons.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "collapsible",
-        "dropdown-menu",
-        "avatar",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/sidebar-07/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-07/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-07/components/nav-main.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-07/components/nav-projects.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-07/components/nav-user.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-07/components/team-switcher.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-08": {
-      name: "sidebar-08",
-      title: "Sidebar 08",
-      description: "An inset sidebar with secondary navigation.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "collapsible",
-        "dropdown-menu",
-        "avatar",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/sidebar-08/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-08/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-08/components/nav-main.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-08/components/nav-projects.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-08/components/nav-secondary.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-08/components/nav-user.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-09": {
-      name: "sidebar-09",
-      title: "Sidebar 09",
-      description: "Collapsible nested sidebars.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "collapsible",
-        "dropdown-menu",
-        "avatar",
-        "switch",
-        "label",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/sidebar-09/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-09/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-09/components/nav-user.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-10": {
-      name: "sidebar-10",
-      title: "Sidebar 10",
-      description: "A sidebar in a popover.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "popover",
-        "collapsible",
-        "dropdown-menu",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/sidebar-10/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-10/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-10/components/nav-actions.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-10/components/nav-favorites.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-10/components/nav-main.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-10/components/nav-secondary.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-10/components/nav-workspaces.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-10/components/team-switcher.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-11": {
-      name: "sidebar-11",
-      title: "Sidebar 11",
-      description: "A sidebar with a collapsible file tree.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "collapsible",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/sidebar-11/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-11/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-12": {
-      name: "sidebar-12",
-      title: "Sidebar 12",
-      description: "A sidebar with a calendar.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "collapsible",
-        "calendar",
-        "dropdown-menu",
-        "avatar",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/sidebar-12/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-12/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-12/components/calendars.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-12/components/date-picker.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-12/components/nav-user.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-13": {
-      name: "sidebar-13",
-      title: "Sidebar 13",
-      description: "A sidebar in a dialog.",
-      type: "registry:block",
-      registryDependencies: ["sidebar", "breadcrumb", "button", "dialog"],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/sidebar-13/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-13/components/settings-dialog.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-14": {
-      name: "sidebar-14",
-      title: "Sidebar 14",
-      description: "A sidebar on the right.",
-      type: "registry:block",
-      registryDependencies: ["sidebar", "breadcrumb"],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/sidebar-14/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-14/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-15": {
-      name: "sidebar-15",
-      title: "Sidebar 15",
-      description: "A left and right sidebar.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "popover",
-        "collapsible",
-        "dropdown-menu",
-        "calendar",
-        "avatar",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/sidebar-15/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-15/components/calendars.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-15/components/date-picker.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-15/components/nav-favorites.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-15/components/nav-main.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-15/components/nav-secondary.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-15/components/nav-user.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-15/components/nav-workspaces.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-15/components/sidebar-left.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-15/components/sidebar-right.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-15/components/team-switcher.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-16": {
-      name: "sidebar-16",
-      title: "Sidebar 16",
-      description: "A sidebar with a sticky site header.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "collapsible",
-        "dropdown-menu",
-        "avatar",
-        "button",
-        "label",
-      ],
-      files: [
-        {
-          path: "registry/bases/aria/blocks/sidebar-16/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-16/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-16/components/nav-main.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-16/components/nav-projects.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-16/components/nav-secondary.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-16/components/nav-user.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-16/components/search-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/aria/blocks/sidebar-16/components/site-header.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "use-mobile": {
-      name: "use-mobile",
-      title: "undefined",
-      description: "",
-      type: "registry:hook",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/aria/hooks/use-mobile.ts",
-          type: "registry:hook",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-  },
-  radix: {
-    accordion: {
-      name: "accordion",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/radix/ui/accordion.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/accordion",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/accordion-example.tsx",
-          api: "https://www.radix-ui.com/primitives/docs/components/accordion.md",
-        },
-      },
-    },
-    alert: {
-      name: "alert",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/radix/ui/alert.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/alert",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/alert-example.tsx",
-        },
-      },
-    },
-    "alert-dialog": {
-      name: "alert-dialog",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["button"],
-      files: [
-        {
-          path: "registry/bases/radix/ui/alert-dialog.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/alert-dialog",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/alert-dialog-example.tsx",
-          api: "https://www.radix-ui.com/primitives/docs/components/alert-dialog.md",
-        },
-      },
-    },
-    "aspect-ratio": {
-      name: "aspect-ratio",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/radix/ui/aspect-ratio.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/aspect-ratio",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/aspect-ratio-example.tsx",
-          api: "https://www.radix-ui.com/primitives/docs/components/aspect-ratio.md",
-        },
-      },
-    },
-    avatar: {
-      name: "avatar",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/radix/ui/avatar.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/avatar",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/avatar-example.tsx",
-          api: "https://www.radix-ui.com/primitives/docs/components/avatar.md",
-        },
-      },
-    },
-    badge: {
-      name: "badge",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/radix/ui/badge.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/badge",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/badge-example.tsx",
-        },
-      },
-    },
-    breadcrumb: {
-      name: "breadcrumb",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/radix/ui/breadcrumb.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/breadcrumb",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/breadcrumb-example.tsx",
-        },
-      },
-    },
-    button: {
-      name: "button",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/radix/ui/button.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/button",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/button-example.tsx",
-        },
-      },
-    },
-    "button-group": {
-      name: "button-group",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["separator"],
-      files: [
-        {
-          path: "registry/bases/radix/ui/button-group.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/button-group",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/button-group-example.tsx",
-        },
-      },
-    },
-    calendar: {
-      name: "calendar",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["button"],
-      files: [
-        {
-          path: "registry/bases/radix/ui/calendar.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/calendar",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/calendar-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/calendar-example.tsx",
           api: "https://react-day-picker.js.org",
         },
       },
@@ -7643,10 +3995,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["use-render"],
       files: [
         {
-          path: "registry/bases/radix/ui/card.tsx",
+          path: "registry/bases/ui-sdk/ui/card.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -7654,9 +4006,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/card",
+          docs: "https://fabricator.sharphaw.com/docs/components/card",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/card-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/card-example.tsx",
         },
       },
     },
@@ -7665,10 +4017,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button"],
+      registryDependencies: ["button", "carousel-model"],
       files: [
         {
-          path: "registry/bases/radix/ui/carousel.tsx",
+          path: "registry/bases/ui-sdk/ui/carousel.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -7676,32 +4028,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/carousel",
+          docs: "https://fabricator.sharphaw.com/docs/components/carousel",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/carousel-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/carousel-example.tsx",
           api: "https://www.embla-carousel.com/get-started/react",
-        },
-      },
-    },
-    chart: {
-      name: "chart",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/radix/ui/chart.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/chart",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/chart-example.tsx",
         },
       },
     },
@@ -7710,10 +4040,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/radix/ui/checkbox.tsx",
+          path: "registry/bases/ui-sdk/ui/checkbox.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -7721,10 +4051,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/checkbox",
+          docs: "https://fabricator.sharphaw.com/docs/components/checkbox",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/checkbox-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/checkbox.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/checkbox-example.tsx",
+          api: "https://base-ui.com/react/components/checkbox.md",
         },
       },
     },
@@ -7733,10 +4063,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/radix/ui/collapsible.tsx",
+          path: "registry/bases/ui-sdk/ui/collapsible.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -7744,10 +4074,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/collapsible",
+          docs: "https://fabricator.sharphaw.com/docs/components/collapsible",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/collapsible-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/collapsible.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/collapsible-example.tsx",
+          api: "https://base-ui.com/react/components/collapsible.md",
         },
       },
     },
@@ -7756,10 +4086,17 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "input-group"],
+      registryDependencies: [
+        "button",
+        "input-group",
+        "fluid-hover",
+        "density",
+        "combobox-dialect",
+        "popup-dialect",
+      ],
       files: [
         {
-          path: "registry/bases/radix/ui/combobox.tsx",
+          path: "registry/bases/ui-sdk/ui/combobox.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -7767,10 +4104,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/combobox",
+          docs: "https://fabricator.sharphaw.com/docs/components/combobox",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/combobox-example.tsx",
-          api: "https://base-ui.com/react/components/combobox",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/combobox-example.tsx",
+          api: "https://base-ui.com/react/components/combobox.md",
         },
       },
     },
@@ -7779,10 +4116,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["dialog", "input-group"],
+      registryDependencies: ["dialog", "input-group", "fluid-hover"],
       files: [
         {
-          path: "registry/bases/radix/ui/command.tsx",
+          path: "registry/bases/ui-sdk/ui/command.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -7790,9 +4127,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/command",
+          docs: "https://fabricator.sharphaw.com/docs/components/command",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/command-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/command-example.tsx",
           api: "https://github.com/dip/cmdk",
         },
       },
@@ -7802,10 +4139,15 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [
+        "fluid-hover",
+        "density",
+        "submenu-aim",
+        "popup-dialect",
+      ],
       files: [
         {
-          path: "registry/bases/radix/ui/context-menu.tsx",
+          path: "registry/bases/ui-sdk/ui/context-menu.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -7813,10 +4155,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/context-menu",
+          docs: "https://fabricator.sharphaw.com/docs/components/context-menu",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/context-menu-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/context-menu.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/context-menu-example.tsx",
+          api: "https://base-ui.com/react/components/context-menu.md",
         },
       },
     },
@@ -7825,10 +4167,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button"],
+      registryDependencies: ["button", "density", "popup-dialect"],
       files: [
         {
-          path: "registry/bases/radix/ui/dialog.tsx",
+          path: "registry/bases/ui-sdk/ui/dialog.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -7836,10 +4178,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/dialog",
+          docs: "https://fabricator.sharphaw.com/docs/components/dialog",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/dialog-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/dialog.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/dialog-example.tsx",
+          api: "https://base-ui.com/react/components/dialog.md",
         },
       },
     },
@@ -7848,10 +4190,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["density"],
       files: [
         {
-          path: "registry/bases/radix/ui/drawer.tsx",
+          path: "registry/bases/ui-sdk/ui/drawer.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -7859,10 +4201,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/drawer",
+          docs: "https://fabricator.sharphaw.com/docs/components/drawer",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/drawer-example.tsx",
-          api: "https://vaul.emilkowal.ski/getting-started",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/drawer-example.tsx",
+          api: "https://base-ui.com/react/components/drawer.md",
         },
       },
     },
@@ -7871,10 +4213,15 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [
+        "fluid-hover",
+        "density",
+        "submenu-aim",
+        "popup-dialect",
+      ],
       files: [
         {
-          path: "registry/bases/radix/ui/dropdown-menu.tsx",
+          path: "registry/bases/ui-sdk/ui/dropdown-menu.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -7882,10 +4229,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/dropdown-menu",
+          docs: "https://fabricator.sharphaw.com/docs/components/dropdown-menu",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/dropdown-menu-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/dropdown-menu.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/dropdown-menu-example.tsx",
+          api: "https://base-ui.com/react/components/menu.md",
         },
       },
     },
@@ -7894,10 +4241,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/radix/ui/empty.tsx",
+          path: "registry/bases/ui-sdk/ui/empty.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -7905,9 +4252,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/empty",
+          docs: "https://fabricator.sharphaw.com/docs/components/empty",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/empty-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/empty-example.tsx",
         },
       },
     },
@@ -7916,10 +4263,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["label", "separator"],
+      registryDependencies: ["label", "separator", "field-control"],
       files: [
         {
-          path: "registry/bases/radix/ui/field.tsx",
+          path: "registry/bases/ui-sdk/ui/field.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -7927,9 +4274,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/field",
+          docs: "https://fabricator.sharphaw.com/docs/components/field",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/field-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/field-example.tsx",
         },
       },
     },
@@ -7938,10 +4285,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["density"],
       files: [
         {
-          path: "registry/bases/radix/ui/hover-card.tsx",
+          path: "registry/bases/ui-sdk/ui/hover-card.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -7949,10 +4296,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/hover-card",
+          docs: "https://fabricator.sharphaw.com/docs/components/hover-card",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/hover-card-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/hover-card.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/hover-card-example.tsx",
+          api: "https://base-ui.com/react/components/hover-card.md",
         },
       },
     },
@@ -7961,10 +4308,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["field-control"],
       files: [
         {
-          path: "registry/bases/radix/ui/input.tsx",
+          path: "registry/bases/ui-sdk/ui/input.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -7972,9 +4319,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/input",
+          docs: "https://fabricator.sharphaw.com/docs/components/input",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/input-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-example.tsx",
         },
       },
     },
@@ -7983,10 +4330,15 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "input", "textarea"],
+      registryDependencies: [
+        "button",
+        "input",
+        "textarea",
+        "input-search-model",
+      ],
       files: [
         {
-          path: "registry/bases/radix/ui/input-group.tsx",
+          path: "registry/bases/ui-sdk/ui/input-group.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -7994,9 +4346,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/input-group",
+          docs: "https://fabricator.sharphaw.com/docs/components/input-group",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/input-group-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-group-example.tsx",
         },
       },
     },
@@ -8005,10 +4357,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/radix/ui/input-otp.tsx",
+          path: "registry/bases/ui-sdk/ui/input-otp.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8016,9 +4368,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/input-otp",
+          docs: "https://fabricator.sharphaw.com/docs/components/input-otp",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/input-otp-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-otp-example.tsx",
           api: "https://input-otp.rodz.dev",
         },
       },
@@ -8028,10 +4380,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["separator"],
+      registryDependencies: ["separator", "use-render"],
       files: [
         {
-          path: "registry/bases/radix/ui/item.tsx",
+          path: "registry/bases/ui-sdk/ui/item.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8039,9 +4391,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/item",
+          docs: "https://fabricator.sharphaw.com/docs/components/item",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/item-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/item-example.tsx",
         },
       },
     },
@@ -8050,10 +4402,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/radix/ui/label.tsx",
+          path: "registry/bases/ui-sdk/ui/label.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8061,33 +4413,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/label",
+          docs: "https://fabricator.sharphaw.com/docs/components/label",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/label-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/label.md",
-        },
-      },
-    },
-    menubar: {
-      name: "menubar",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/radix/ui/menubar.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/menubar",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/menubar-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/menubar.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/label-example.tsx",
+          api: "https://base-ui.com/react/components/label.md",
         },
       },
     },
@@ -8096,10 +4425,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["fluid-hover", "density"],
       files: [
         {
-          path: "registry/bases/radix/ui/navigation-menu.tsx",
+          path: "registry/bases/ui-sdk/ui/navigation-menu.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8107,10 +4436,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/navigation-menu",
+          docs: "https://fabricator.sharphaw.com/docs/components/navigation-menu",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/navigation-menu-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/navigation-menu.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/navigation-menu-example.tsx",
+          api: "https://base-ui.com/react/components/navigation-menu.md",
         },
       },
     },
@@ -8122,7 +4451,7 @@ export const Index: Record<string, Record<string, any>> = {
       registryDependencies: ["button"],
       files: [
         {
-          path: "registry/bases/radix/ui/pagination.tsx",
+          path: "registry/bases/ui-sdk/ui/pagination.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8130,9 +4459,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/pagination",
+          docs: "https://fabricator.sharphaw.com/docs/components/pagination",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/pagination-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/pagination-example.tsx",
         },
       },
     },
@@ -8141,10 +4470,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["density", "popup-dialect"],
       files: [
         {
-          path: "registry/bases/radix/ui/popover.tsx",
+          path: "registry/bases/ui-sdk/ui/popover.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8152,10 +4481,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/popover",
+          docs: "https://fabricator.sharphaw.com/docs/components/popover",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/popover-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/popover.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/popover-example.tsx",
+          api: "https://base-ui.com/react/components/popover.md",
         },
       },
     },
@@ -8164,10 +4493,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/radix/ui/progress.tsx",
+          path: "registry/bases/ui-sdk/ui/progress.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8175,10 +4504,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/progress",
+          docs: "https://fabricator.sharphaw.com/docs/components/progress",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/progress-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/progress.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/progress-example.tsx",
+          api: "https://base-ui.com/react/components/progress.md",
         },
       },
     },
@@ -8187,10 +4516,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["radio-glide"],
       files: [
         {
-          path: "registry/bases/radix/ui/radio-group.tsx",
+          path: "registry/bases/ui-sdk/ui/radio-group.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8198,10 +4527,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/radio-group",
+          docs: "https://fabricator.sharphaw.com/docs/components/radio-group",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/radio-group-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/radio-group.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/radio-group-example.tsx",
+          api: "https://base-ui.com/react/components/radio-group.md",
         },
       },
     },
@@ -8210,10 +4539,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/radix/ui/resizable.tsx",
+          path: "registry/bases/ui-sdk/ui/resizable.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8221,9 +4550,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/resizable",
+          docs: "https://fabricator.sharphaw.com/docs/components/resizable",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/resizable-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/resizable-example.tsx",
           api: "https://github.com/bvaughn/react-resizable-panels",
         },
       },
@@ -8233,10 +4562,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/radix/ui/scroll-area.tsx",
+          path: "registry/bases/ui-sdk/ui/scroll-area.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8244,10 +4573,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/scroll-area",
+          docs: "https://fabricator.sharphaw.com/docs/components/scroll-area",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/scroll-area-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/scroll-area.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/scroll-area-example.tsx",
+          api: "https://base-ui.com/react/components/scroll-area.md",
         },
       },
     },
@@ -8256,10 +4585,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["fluid-hover", "density"],
       files: [
         {
-          path: "registry/bases/radix/ui/select.tsx",
+          path: "registry/bases/ui-sdk/ui/select.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8267,10 +4596,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/select",
+          docs: "https://fabricator.sharphaw.com/docs/components/select",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/select-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/select.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/select-example.tsx",
+          api: "https://base-ui.com/react/components/select.md",
         },
       },
     },
@@ -8279,10 +4608,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/radix/ui/separator.tsx",
+          path: "registry/bases/ui-sdk/ui/separator.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8290,10 +4619,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/separator",
+          docs: "https://fabricator.sharphaw.com/docs/components/separator",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/separator-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/separator.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/separator-example.tsx",
+          api: "https://base-ui.com/react/components/separator.md",
         },
       },
     },
@@ -8302,10 +4631,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button"],
+      registryDependencies: ["button", "density", "popup-dialect"],
       files: [
         {
-          path: "registry/bases/radix/ui/sheet.tsx",
+          path: "registry/bases/ui-sdk/ui/sheet.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8313,10 +4642,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/sheet",
+          docs: "https://fabricator.sharphaw.com/docs/components/sheet",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/sheet-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/dialog.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sheet-example.tsx",
+          api: "https://base-ui.com/react/components/dialog.md",
         },
       },
     },
@@ -8327,16 +4656,21 @@ export const Index: Record<string, Record<string, any>> = {
       type: "registry:ui",
       registryDependencies: [
         "button",
+        "input",
         "separator",
         "sheet",
-        "tooltip",
-        "input",
-        "use-mobile",
         "skeleton",
+        "tooltip",
+        "use-mobile",
+        "fluid-hover",
+        "kbd",
+        "sidebar-model",
+        "tracked-store",
+        "use-render",
       ],
       files: [
         {
-          path: "registry/bases/radix/ui/sidebar.tsx",
+          path: "registry/bases/ui-sdk/ui/sidebar.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8344,9 +4678,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/sidebar",
+          docs: "https://fabricator.sharphaw.com/docs/components/sidebar",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/sidebar-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sidebar-example.tsx",
         },
       },
     },
@@ -8355,10 +4689,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/radix/ui/skeleton.tsx",
+          path: "registry/bases/ui-sdk/ui/skeleton.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8366,9 +4700,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/skeleton",
+          docs: "https://fabricator.sharphaw.com/docs/components/skeleton",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/skeleton-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/skeleton-example.tsx",
         },
       },
     },
@@ -8377,10 +4711,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["slider-model"],
       files: [
         {
-          path: "registry/bases/radix/ui/slider.tsx",
+          path: "registry/bases/ui-sdk/ui/slider.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8388,10 +4722,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/slider",
+          docs: "https://fabricator.sharphaw.com/docs/components/slider",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/slider-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/slider.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/slider-example.tsx",
+          api: "https://base-ui.com/react/components/slider.md",
         },
       },
     },
@@ -8400,10 +4734,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["toast-stack"],
       files: [
         {
-          path: "registry/bases/radix/ui/sonner.tsx",
+          path: "registry/bases/ui-sdk/ui/sonner.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8411,9 +4745,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/sonner",
+          docs: "https://fabricator.sharphaw.com/docs/components/sonner",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/sonner-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sonner-example.tsx",
           api: "https://sonner.emilkowal.ski",
         },
       },
@@ -8423,10 +4757,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["spinner-model"],
       files: [
         {
-          path: "registry/bases/radix/ui/spinner.tsx",
+          path: "registry/bases/ui-sdk/ui/spinner.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8434,9 +4768,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/spinner",
+          docs: "https://fabricator.sharphaw.com/docs/components/spinner",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/spinner-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/spinner-example.tsx",
         },
       },
     },
@@ -8445,10 +4779,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/radix/ui/switch.tsx",
+          path: "registry/bases/ui-sdk/ui/switch.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8456,10 +4790,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/switch",
+          docs: "https://fabricator.sharphaw.com/docs/components/switch",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/switch-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/switch.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/switch-example.tsx",
+          api: "https://base-ui.com/react/components/switch.md",
         },
       },
     },
@@ -8468,10 +4802,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["fluid-hover", "scroll-region"],
       files: [
         {
-          path: "registry/bases/radix/ui/table.tsx",
+          path: "registry/bases/ui-sdk/ui/table.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8479,9 +4813,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/table",
+          docs: "https://fabricator.sharphaw.com/docs/components/table",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/table-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/table-example.tsx",
         },
       },
     },
@@ -8490,10 +4824,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["fluid-hover", "scroll-reveal"],
       files: [
         {
-          path: "registry/bases/radix/ui/tabs.tsx",
+          path: "registry/bases/ui-sdk/ui/tabs.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8501,10 +4835,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/tabs",
+          docs: "https://fabricator.sharphaw.com/docs/components/tabs",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/tabs-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/tabs.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/tabs-example.tsx",
+          api: "https://base-ui.com/react/components/tabs.md",
         },
       },
     },
@@ -8513,10 +4847,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["field-control"],
       files: [
         {
-          path: "registry/bases/radix/ui/textarea.tsx",
+          path: "registry/bases/ui-sdk/ui/textarea.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8524,9 +4858,32 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/textarea",
+          docs: "https://fabricator.sharphaw.com/docs/components/textarea",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/textarea-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/textarea-example.tsx",
+        },
+      },
+    },
+    toast: {
+      name: "toast",
+      title: "undefined",
+      description: "",
+      type: "registry:ui",
+      registryDependencies: ["button", "toast-stack", "fluid-hover"],
+      files: [
+        {
+          path: "registry/bases/ui-sdk/ui/toast.tsx",
+          type: "registry:ui",
+          target: "",
+        },
+      ],
+      categories: undefined,
+      meta: {
+        links: {
+          docs: "https://fabricator.sharphaw.com/docs/components/toast",
+          examples:
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toast-example.tsx",
+          api: "https://base-ui.com/react/components/toast.md",
         },
       },
     },
@@ -8535,10 +4892,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/radix/ui/toggle.tsx",
+          path: "registry/bases/ui-sdk/ui/toggle.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8546,10 +4903,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/toggle",
+          docs: "https://fabricator.sharphaw.com/docs/components/toggle",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/toggle-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/toggle.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toggle-example.tsx",
+          api: "https://base-ui.com/react/components/toggle.md",
         },
       },
     },
@@ -8558,10 +4915,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["toggle"],
+      registryDependencies: ["toggle", "fluid-hover"],
       files: [
         {
-          path: "registry/bases/radix/ui/toggle-group.tsx",
+          path: "registry/bases/ui-sdk/ui/toggle-group.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8569,10 +4926,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/toggle-group",
+          docs: "https://fabricator.sharphaw.com/docs/components/toggle-group",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/toggle-group-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/toggle-group.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toggle-group-example.tsx",
+          api: "https://base-ui.com/react/components/toggle-group.md",
         },
       },
     },
@@ -8581,10 +4938,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["density", "tooltip-travel"],
       files: [
         {
-          path: "registry/bases/radix/ui/tooltip.tsx",
+          path: "registry/bases/ui-sdk/ui/tooltip.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8592,10 +4949,10 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/tooltip",
+          docs: "https://fabricator.sharphaw.com/docs/components/tooltip",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/tooltip-example.tsx",
-          api: "https://www.radix-ui.com/docs/primitives/components/tooltip.md",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/tooltip-example.tsx",
+          api: "https://base-ui.com/react/components/tooltip.md",
         },
       },
     },
@@ -8604,10 +4961,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/radix/ui/kbd.tsx",
+          path: "registry/bases/ui-sdk/ui/kbd.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8615,31 +4972,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/kbd",
+          docs: "https://fabricator.sharphaw.com/docs/components/kbd",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/kbd-example.tsx",
-        },
-      },
-    },
-    "native-select": {
-      name: "native-select",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/radix/ui/native-select.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: {
-        links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/native-select",
-          examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/native-select-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/kbd-example.tsx",
         },
       },
     },
@@ -8648,10 +4983,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/radix/ui/direction.tsx",
+          path: "registry/bases/ui-sdk/ui/direction.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8659,8 +4994,8 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/direction",
-          api: "https://www.radix-ui.com/primitives/docs/utilities/direction-provider.md",
+          docs: "https://fabricator.sharphaw.com/docs/components/direction",
+          api: "https://base-ui.com/react/utils/direction-provider.md",
         },
       },
     },
@@ -8669,10 +5004,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button"],
+      registryDependencies: ["button", "use-render"],
       files: [
         {
-          path: "registry/bases/radix/ui/attachment.tsx",
+          path: "registry/bases/ui-sdk/ui/attachment.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8685,10 +5020,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["use-render"],
       files: [
         {
-          path: "registry/bases/radix/ui/bubble.tsx",
+          path: "registry/bases/ui-sdk/ui/bubble.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8704,7 +5039,7 @@ export const Index: Record<string, Record<string, any>> = {
       registryDependencies: ["button"],
       files: [
         {
-          path: "registry/bases/radix/ui/message-scroller.tsx",
+          path: "registry/bases/ui-sdk/ui/message-scroller.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8717,10 +5052,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button"],
+      registryDependencies: ["button", "fluid-hover"],
       files: [
         {
-          path: "registry/bases/radix/ui/questionnaire.tsx",
+          path: "registry/bases/ui-sdk/ui/questionnaire.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8728,9 +5063,9 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/radix/questionnaire",
+          docs: "https://fabricator.sharphaw.com/docs/components/questionnaire",
           examples:
-            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/questionnaire-example.tsx",
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/questionnaire-example.tsx",
         },
       },
     },
@@ -8739,10 +5074,10 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["use-render"],
       files: [
         {
-          path: "registry/bases/radix/ui/marker.tsx",
+          path: "registry/bases/ui-sdk/ui/marker.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -8755,1291 +5090,11 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: [],
       files: [
         {
-          path: "registry/bases/radix/ui/message.tsx",
+          path: "registry/bases/ui-sdk/ui/message.tsx",
           type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "accordion-example": {
-      name: "accordion-example",
-      title: "Accordion",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["accordion", "button", "card", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/accordion-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "alert-example": {
-      name: "alert-example",
-      title: "Alert",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["alert", "badge", "button", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/alert-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "alert-dialog-example": {
-      name: "alert-dialog-example",
-      title: "Alert Dialog",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["alert-dialog", "button", "dialog", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/alert-dialog-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "aspect-ratio-example": {
-      name: "aspect-ratio-example",
-      title: "Aspect Ratio",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["aspect-ratio", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/aspect-ratio-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "avatar-example": {
-      name: "avatar-example",
-      title: "Avatar",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["avatar", "button", "empty", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/avatar-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "badge-example": {
-      name: "badge-example",
-      title: "Badge",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["badge", "spinner", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/badge-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "breadcrumb-example": {
-      name: "breadcrumb-example",
-      title: "Breadcrumb",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["breadcrumb", "dropdown-menu", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/breadcrumb-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "button-example": {
-      name: "button-example",
-      title: "Button",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/button-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "button-group-example": {
-      name: "button-group-example",
-      title: "Button Group",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "button-group",
-        "dropdown-menu",
-        "field",
-        "input",
-        "input-group",
-        "label",
-        "popover",
-        "select",
-        "tooltip",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/button-group-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "calendar-example": {
-      name: "calendar-example",
-      title: "Calendar",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "calendar",
-        "card",
-        "field",
-        "input",
-        "label",
-        "popover",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/calendar-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "card-example": {
-      name: "card-example",
-      title: "Card",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "avatar",
-        "button",
-        "card",
-        "field",
-        "input",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/card-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "carousel-example": {
-      name: "carousel-example",
-      title: "Carousel",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["card", "carousel", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/carousel-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "chart-example": {
-      name: "chart-example",
-      title: "Chart",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["chart", "card", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/chart-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "checkbox-example": {
-      name: "checkbox-example",
-      title: "Checkbox",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["checkbox", "field", "table", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/checkbox-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "collapsible-example": {
-      name: "collapsible-example",
-      title: "Collapsible",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "card",
-        "collapsible",
-        "field",
-        "input",
-        "tabs",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/collapsible-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "combobox-example": {
-      name: "combobox-example",
-      title: "Combobox",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "card",
-        "combobox",
-        "dialog",
-        "field",
-        "input",
-        "input-group",
-        "item",
-        "select",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/combobox-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "command-example": {
-      name: "command-example",
-      title: "Command",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "command", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/command-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "context-menu-example": {
-      name: "context-menu-example",
-      title: "Context Menu",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "context-menu", "dialog", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/context-menu-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "dialog-example": {
-      name: "dialog-example",
-      title: "Dialog",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "checkbox",
-        "dialog",
-        "field",
-        "input",
-        "input-group",
-        "kbd",
-        "native-select",
-        "select",
-        "switch",
-        "tabs",
-        "textarea",
-        "tooltip",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/dialog-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "drawer-example": {
-      name: "drawer-example",
-      title: "Drawer",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["drawer", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/drawer-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "dropdown-menu-example": {
-      name: "dropdown-menu-example",
-      title: "Dropdown Menu",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "avatar",
-        "button",
-        "dialog",
-        "dropdown-menu",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/dropdown-menu-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "empty-example": {
-      name: "empty-example",
-      title: "Empty",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "empty",
-        "input-group",
-        "kbd",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/empty-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "field-example": {
-      name: "field-example",
-      title: "Field",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "badge",
-        "checkbox",
-        "field",
-        "input",
-        "input-otp",
-        "native-select",
-        "radio-group",
-        "select",
-        "slider",
-        "switch",
-        "textarea",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/field-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "hover-card-example": {
-      name: "hover-card-example",
-      title: "Hover Card",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "dialog", "hover-card", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/hover-card-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "input-example": {
-      name: "input-example",
-      title: "Input",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "field",
-        "input",
-        "native-select",
-        "select",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/input-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "input-group-example": {
-      name: "input-group-example",
-      title: "Input Group",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "button-group",
-        "card",
-        "dropdown-menu",
-        "field",
-        "input",
-        "input-group",
-        "kbd",
-        "popover",
-        "spinner",
-        "textarea",
-        "tooltip",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/input-group-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "input-otp-example": {
-      name: "input-otp-example",
-      title: "Input OTP",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "card", "field", "input-otp", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/input-otp-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "item-example": {
-      name: "item-example",
-      title: "Item",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "drawer", "item", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/item-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "kbd-example": {
-      name: "kbd-example",
-      title: "Kbd",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "input-group",
-        "kbd",
-        "tooltip",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/kbd-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "label-example": {
-      name: "label-example",
-      title: "Label",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "checkbox",
-        "field",
-        "input",
-        "label",
-        "textarea",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/label-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "menubar-example": {
-      name: "menubar-example",
-      title: "Menubar",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "dialog", "menubar", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/menubar-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "native-select-example": {
-      name: "native-select-example",
-      title: "Native Select",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["field", "native-select", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/native-select-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "navigation-menu-example": {
-      name: "navigation-menu-example",
-      title: "Navigation Menu",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "dialog", "navigation-menu", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/navigation-menu-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "pagination-example": {
-      name: "pagination-example",
-      title: "Pagination",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["field", "pagination", "select", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/pagination-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "popover-example": {
-      name: "popover-example",
-      title: "Popover",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "dialog",
-        "field",
-        "input",
-        "popover",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/popover-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "progress-example": {
-      name: "progress-example",
-      title: "Progress",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["field", "item", "progress", "slider", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/progress-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "radio-group-example": {
-      name: "radio-group-example",
-      title: "Radio Group",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["field", "radio-group", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/radio-group-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "resizable-example": {
-      name: "resizable-example",
-      title: "Resizable",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["resizable", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/resizable-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "scroll-area-example": {
-      name: "scroll-area-example",
-      title: "Scroll Area",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["scroll-area", "separator", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/scroll-area-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "select-example": {
-      name: "select-example",
-      title: "Select",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "dialog",
-        "field",
-        "input",
-        "item",
-        "native-select",
-        "select",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/select-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "separator-example": {
-      name: "separator-example",
-      title: "Separator",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["separator", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/separator-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "sheet-example": {
-      name: "sheet-example",
-      title: "Sheet",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "field", "input", "sheet", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/sheet-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "sidebar-example": {
-      name: "sidebar-example",
-      title: "Sidebar",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "dropdown-menu",
-        "item",
-        "label",
-        "sidebar",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/sidebar-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "sidebar-icon-example": {
-      name: "sidebar-icon-example",
-      title: "Sidebar (Icon)",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "avatar",
-        "button",
-        "collapsible",
-        "dropdown-menu",
-        "item",
-        "sidebar",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/sidebar-icon-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "sidebar-inset-example": {
-      name: "sidebar-inset-example",
-      title: "Sidebar (Inset)",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["collapsible", "sidebar", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/sidebar-inset-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "sidebar-floating-example": {
-      name: "sidebar-floating-example",
-      title: "Sidebar (Floating)",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "card",
-        "dropdown-menu",
-        "field",
-        "item",
-        "sidebar",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/sidebar-floating-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "skeleton-example": {
-      name: "skeleton-example",
-      title: "Skeleton",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["skeleton", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/skeleton-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "slider-example": {
-      name: "slider-example",
-      title: "Slider",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["label", "slider", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/slider-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "sonner-example": {
-      name: "sonner-example",
-      title: "Sonner",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["sonner", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/sonner-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "spinner-example": {
-      name: "spinner-example",
-      title: "Spinner",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "badge",
-        "button",
-        "empty",
-        "field",
-        "input-group",
-        "spinner",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/spinner-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "switch-example": {
-      name: "switch-example",
-      title: "Switch",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["field", "label", "switch", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/switch-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "table-example": {
-      name: "table-example",
-      title: "Table",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "dropdown-menu",
-        "input",
-        "select",
-        "table",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/table-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "tabs-example": {
-      name: "tabs-example",
-      title: "Tabs",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "dropdown-menu", "tabs", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/tabs-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "textarea-example": {
-      name: "textarea-example",
-      title: "Textarea",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["field", "textarea", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/textarea-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "toggle-example": {
-      name: "toggle-example",
-      title: "Toggle",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["toggle", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/toggle-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "toggle-group-example": {
-      name: "toggle-group-example",
-      title: "Toggle Group",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["input", "select", "toggle-group", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/toggle-group-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "tooltip-example": {
-      name: "tooltip-example",
-      title: "Tooltip",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["button", "kbd", "tooltip", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/tooltip-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    demo: {
-      name: "demo",
-      title: "Demo",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "alert-dialog",
-        "badge",
-        "button",
-        "button-group",
-        "card",
-        "checkbox",
-        "dropdown-menu",
-        "field",
-        "input-group",
-        "item",
-        "radio-group",
-        "slider",
-        "switch",
-        "textarea",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/demo.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "component-example": {
-      name: "component-example",
-      title: "Example",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "alert-dialog",
-        "badge",
-        "button",
-        "card",
-        "combobox",
-        "dropdown-menu",
-        "field",
-        "input",
-        "select",
-        "textarea",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/component-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "attachment-example": {
-      name: "attachment-example",
-      title: "Attachment",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "attachment",
-        "button",
-        "dialog",
-        "example",
-        "spinner",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/attachment-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "bubble-example": {
-      name: "bubble-example",
-      title: "Bubble",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "bubble",
-        "button",
-        "collapsible",
-        "example",
-        "marker",
-        "sonner",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/bubble-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "message-scroller-example": {
-      name: "message-scroller-example",
-      title: "Message Scroller",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "attachment",
-        "bubble",
-        "button",
-        "card",
-        "example",
-        "input-group",
-        "marker",
-        "message",
-        "message-scroller",
-        "spinner",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/message-scroller-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "questionnaire-example": {
-      name: "questionnaire-example",
-      title: "Questionnaire",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "button",
-        "card",
-        "dialog",
-        "example",
-        "questionnaire",
-        "sonner",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/questionnaire-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "marker-example": {
-      name: "marker-example",
-      title: "Marker",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "marker",
-        "button",
-        "collapsible",
-        "drawer",
-        "spinner",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/examples/marker-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "message-example": {
-      name: "message-example",
-      title: "Message",
-      description: "",
-      type: "registry:example",
-      registryDependencies: ["bubble", "message", "button", "example"],
-      files: [
-        {
-          path: "registry/bases/radix/examples/message-example.tsx",
-          type: "registry:example",
           target: "",
         },
       ],
@@ -10054,1051 +5109,12 @@ export const Index: Record<string, Record<string, any>> = {
       registryDependencies: undefined,
       files: [
         {
-          path: "registry/bases/radix/lib/utils.ts",
+          path: "registry/bases/ui-sdk/lib/utils.ts",
           type: "registry:lib",
           target: "",
         },
       ],
       categories: undefined,
-      meta: undefined,
-    },
-    example: {
-      name: "example",
-      title: "Example",
-      description: "",
-      type: "registry:component",
-      registryDependencies: undefined,
-      files: [
-        {
-          path: "registry/bases/radix/components/example.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    preview: {
-      name: "preview",
-      title: "Preview",
-      description: "",
-      type: "registry:block",
-      registryDependencies: [
-        "alert-dialog",
-        "avatar",
-        "badge",
-        "button",
-        "button-group",
-        "card",
-        "checkbox",
-        "combobox",
-        "dropdown-menu",
-        "empty",
-        "field",
-        "input",
-        "input-group",
-        "item",
-        "label",
-        "popover",
-        "radio-group",
-        "select",
-        "separator",
-        "sheet",
-        "slider",
-        "spinner",
-        "switch",
-        "textarea",
-        "tooltip",
-        "example",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/preview/index.tsx",
-          type: "registry:block",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "preview-02": {
-      name: "preview-02",
-      title: "Preview 02",
-      description: "",
-      type: "registry:block",
-      registryDependencies: [
-        "accordion",
-        "badge",
-        "breadcrumb",
-        "button",
-        "calendar",
-        "card",
-        "chart",
-        "checkbox",
-        "combobox",
-        "dropdown-menu",
-        "empty",
-        "field",
-        "input",
-        "input-group",
-        "item",
-        "label",
-        "native-select",
-        "progress",
-        "radio-group",
-        "select",
-        "separator",
-        "sidebar",
-        "skeleton",
-        "slider",
-        "spinner",
-        "switch",
-        "table",
-        "tabs",
-        "textarea",
-        "toggle-group",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/preview-02/index.tsx",
-          type: "registry:block",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "preview-03": {
-      name: "preview-03",
-      title: "Preview 03",
-      description: "",
-      type: "registry:block",
-      registryDependencies: [],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/preview-03/index.tsx",
-          type: "registry:block",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    "login-01": {
-      name: "login-01",
-      title: "Login 01",
-      description: "A simple login form.",
-      type: "registry:block",
-      registryDependencies: ["button", "card", "input", "label", "field"],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/login-01/page.tsx",
-          type: "registry:page",
-          target: "app/login/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/login-01/components/login-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "login"],
-      meta: undefined,
-    },
-    "login-02": {
-      name: "login-02",
-      title: "Login 02",
-      description: "A two column login page with a cover image.",
-      type: "registry:block",
-      registryDependencies: ["button", "input", "label", "field"],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/login-02/page.tsx",
-          type: "registry:page",
-          target: "app/login/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/login-02/components/login-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "login"],
-      meta: undefined,
-    },
-    "login-03": {
-      name: "login-03",
-      title: "Login 03",
-      description: "A login page with a muted background color.",
-      type: "registry:block",
-      registryDependencies: ["button", "card", "input", "label", "field"],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/login-03/page.tsx",
-          type: "registry:page",
-          target: "app/login/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/login-03/components/login-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "login"],
-      meta: undefined,
-    },
-    "login-04": {
-      name: "login-04",
-      title: "Login 04",
-      description: "A login page with form and image.",
-      type: "registry:block",
-      registryDependencies: ["button", "card", "input", "label", "field"],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/login-04/page.tsx",
-          type: "registry:page",
-          target: "app/login/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/login-04/components/login-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "login"],
-      meta: undefined,
-    },
-    "login-05": {
-      name: "login-05",
-      title: "Login 05",
-      description: "A simple email-only login page.",
-      type: "registry:block",
-      registryDependencies: ["button", "input", "label", "field"],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/login-05/page.tsx",
-          type: "registry:page",
-          target: "app/login/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/login-05/components/login-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "login"],
-      meta: undefined,
-    },
-    "signup-01": {
-      name: "signup-01",
-      title: "Signup 01",
-      description: "A simple signup form.",
-      type: "registry:block",
-      registryDependencies: ["button", "card", "input", "label"],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/signup-01/page.tsx",
-          type: "registry:page",
-          target: "app/signup/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/signup-01/components/signup-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "signup"],
-      meta: undefined,
-    },
-    "signup-02": {
-      name: "signup-02",
-      title: "Signup 02",
-      description: "A two column signup page with a cover image.",
-      type: "registry:block",
-      registryDependencies: ["button", "input", "label", "field"],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/signup-02/page.tsx",
-          type: "registry:page",
-          target: "app/signup/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/signup-02/components/signup-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "signup"],
-      meta: undefined,
-    },
-    "signup-03": {
-      name: "signup-03",
-      title: "Signup 03",
-      description: "A signup page with a muted background color.",
-      type: "registry:block",
-      registryDependencies: ["button", "card", "input", "label", "field"],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/signup-03/page.tsx",
-          type: "registry:page",
-          target: "app/signup/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/signup-03/components/signup-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "signup"],
-      meta: undefined,
-    },
-    "signup-04": {
-      name: "signup-04",
-      title: "Signup 04",
-      description: "A signup page with form and image.",
-      type: "registry:block",
-      registryDependencies: ["button", "card", "input", "label", "field"],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/signup-04/page.tsx",
-          type: "registry:page",
-          target: "app/signup/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/signup-04/components/signup-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "signup"],
-      meta: undefined,
-    },
-    "signup-05": {
-      name: "signup-05",
-      title: "Signup 05",
-      description: "A simple signup form with social providers.",
-      type: "registry:block",
-      registryDependencies: ["button", "input", "label"],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/signup-05/page.tsx",
-          type: "registry:page",
-          target: "app/signup/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/signup-05/components/signup-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["authentication", "signup"],
-      meta: undefined,
-    },
-    "dashboard-01": {
-      name: "dashboard-01",
-      title: "Dashboard 01",
-      description: "A dashboard with sidebar, charts and data table.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "label",
-        "chart",
-        "card",
-        "select",
-        "tabs",
-        "table",
-        "toggle-group",
-        "badge",
-        "button",
-        "checkbox",
-        "dropdown-menu",
-        "drawer",
-        "input",
-        "avatar",
-        "sheet",
-        "sonner",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/dashboard-01/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/dashboard-01/data.json",
-          type: "registry:file",
-          target: "app/dashboard/data.json",
-        },
-        {
-          path: "registry/bases/radix/blocks/dashboard-01/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/dashboard-01/components/chart-area-interactive.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/dashboard-01/components/data-table.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/dashboard-01/components/nav-documents.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/dashboard-01/components/nav-main.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/dashboard-01/components/nav-secondary.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/dashboard-01/components/nav-user.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/dashboard-01/components/section-cards.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/dashboard-01/components/site-header.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["dashboard"],
-      meta: { iframeHeight: "1000px" },
-    },
-    "sidebar-01": {
-      name: "sidebar-01",
-      title: "Sidebar 01",
-      description: "A simple sidebar with navigation grouped by section.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "label",
-        "dropdown-menu",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/sidebar-01/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-01/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-01/components/search-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-01/components/version-switcher.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-02": {
-      name: "sidebar-02",
-      title: "Sidebar 02",
-      description: "A sidebar with collapsible sections.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "label",
-        "dropdown-menu",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/sidebar-02/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-02/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-02/components/search-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-02/components/version-switcher.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-03": {
-      name: "sidebar-03",
-      title: "Sidebar 03",
-      description: "A sidebar with submenus.",
-      type: "registry:block",
-      registryDependencies: ["sidebar", "breadcrumb"],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/sidebar-03/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-03/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-04": {
-      name: "sidebar-04",
-      title: "Sidebar 04",
-      description: "A floating sidebar with submenus.",
-      type: "registry:block",
-      registryDependencies: ["sidebar", "breadcrumb", "separator"],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/sidebar-04/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-04/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-05": {
-      name: "sidebar-05",
-      title: "Sidebar 05",
-      description: "A sidebar with collapsible submenus.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "label",
-        "collapsible",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/sidebar-05/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-05/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-05/components/search-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-06": {
-      name: "sidebar-06",
-      title: "Sidebar 06",
-      description: "A sidebar with submenus as dropdowns.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "card",
-        "dropdown-menu",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/sidebar-06/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-06/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-06/components/nav-main.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-06/components/sidebar-opt-in-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-07": {
-      name: "sidebar-07",
-      title: "Sidebar 07",
-      description: "A sidebar that collapses to icons.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "collapsible",
-        "dropdown-menu",
-        "avatar",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/sidebar-07/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-07/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-07/components/nav-main.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-07/components/nav-projects.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-07/components/nav-user.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-07/components/team-switcher.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-08": {
-      name: "sidebar-08",
-      title: "Sidebar 08",
-      description: "An inset sidebar with secondary navigation.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "collapsible",
-        "dropdown-menu",
-        "avatar",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/sidebar-08/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-08/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-08/components/nav-main.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-08/components/nav-projects.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-08/components/nav-secondary.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-08/components/nav-user.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-09": {
-      name: "sidebar-09",
-      title: "Sidebar 09",
-      description: "Collapsible nested sidebars.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "collapsible",
-        "dropdown-menu",
-        "avatar",
-        "switch",
-        "label",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/sidebar-09/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-09/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-09/components/nav-user.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-10": {
-      name: "sidebar-10",
-      title: "Sidebar 10",
-      description: "A sidebar in a popover.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "popover",
-        "collapsible",
-        "dropdown-menu",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/sidebar-10/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-10/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-10/components/nav-actions.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-10/components/nav-favorites.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-10/components/nav-main.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-10/components/nav-secondary.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-10/components/nav-workspaces.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-10/components/team-switcher.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-11": {
-      name: "sidebar-11",
-      title: "Sidebar 11",
-      description: "A sidebar with a collapsible file tree.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "collapsible",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/sidebar-11/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-11/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-12": {
-      name: "sidebar-12",
-      title: "Sidebar 12",
-      description: "A sidebar with a calendar.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "collapsible",
-        "calendar",
-        "dropdown-menu",
-        "avatar",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/sidebar-12/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-12/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-12/components/calendars.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-12/components/date-picker.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-12/components/nav-user.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-13": {
-      name: "sidebar-13",
-      title: "Sidebar 13",
-      description: "A sidebar in a dialog.",
-      type: "registry:block",
-      registryDependencies: ["sidebar", "breadcrumb", "button", "dialog"],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/sidebar-13/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-13/components/settings-dialog.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-14": {
-      name: "sidebar-14",
-      title: "Sidebar 14",
-      description: "A sidebar on the right.",
-      type: "registry:block",
-      registryDependencies: ["sidebar", "breadcrumb"],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/sidebar-14/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-14/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-15": {
-      name: "sidebar-15",
-      title: "Sidebar 15",
-      description: "A left and right sidebar.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "popover",
-        "collapsible",
-        "dropdown-menu",
-        "calendar",
-        "avatar",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/sidebar-15/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-15/components/calendars.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-15/components/date-picker.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-15/components/nav-favorites.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-15/components/nav-main.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-15/components/nav-secondary.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-15/components/nav-user.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-15/components/nav-workspaces.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-15/components/sidebar-left.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-15/components/sidebar-right.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-15/components/team-switcher.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
-      meta: undefined,
-    },
-    "sidebar-16": {
-      name: "sidebar-16",
-      title: "Sidebar 16",
-      description: "A sidebar with a sticky site header.",
-      type: "registry:block",
-      registryDependencies: [
-        "sidebar",
-        "breadcrumb",
-        "separator",
-        "collapsible",
-        "dropdown-menu",
-        "avatar",
-        "button",
-        "label",
-      ],
-      files: [
-        {
-          path: "registry/bases/radix/blocks/sidebar-16/page.tsx",
-          type: "registry:page",
-          target: "app/dashboard/page.tsx",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-16/components/app-sidebar.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-16/components/nav-main.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-16/components/nav-projects.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-16/components/nav-secondary.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-16/components/nav-user.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-16/components/search-form.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "registry/bases/radix/blocks/sidebar-16/components/site-header.tsx",
-          type: "registry:component",
-          target: "",
-        },
-      ],
-      categories: ["sidebar", "dashboard"],
       meta: undefined,
     },
     "use-mobile": {
@@ -11109,7 +5125,7 @@ export const Index: Record<string, Record<string, any>> = {
       registryDependencies: undefined,
       files: [
         {
-          path: "registry/bases/radix/hooks/use-mobile.ts",
+          path: "registry/bases/ui-sdk/hooks/use-mobile.ts",
           type: "registry:hook",
           target: "",
         },

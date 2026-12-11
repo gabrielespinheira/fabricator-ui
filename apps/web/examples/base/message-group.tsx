@@ -2,14 +2,14 @@ import {
   Avatar,
   AvatarFallback,
   AvatarImage,
-} from "@/styles/base-rhea/ui/avatar"
-import { Bubble, BubbleContent } from "@/styles/base-rhea/ui/bubble"
+} from "@/styles/base-fabricator/ui/avatar"
+import { Bubble, BubbleContent } from "@/styles/base-fabricator/ui/bubble"
 import {
   Message,
   MessageAvatar,
   MessageContent,
   MessageGroup,
-} from "@/styles/base-rhea/ui/message"
+} from "@/styles/base-fabricator/ui/message"
 
 export function MessageGroupDemo() {
   return (

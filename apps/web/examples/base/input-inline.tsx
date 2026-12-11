@@ -1,6 +1,6 @@
-import { Button } from "@/styles/base-nova/ui/button"
-import { Field } from "@/styles/base-nova/ui/field"
-import { Input } from "@/styles/base-nova/ui/input"
+import { Button } from "@/styles/base-fabricator/ui/button"
+import { Field } from "@/styles/base-fabricator/ui/field"
+import { Input } from "@/styles/base-fabricator/ui/input"
 
 export function InputInline() {
   return (

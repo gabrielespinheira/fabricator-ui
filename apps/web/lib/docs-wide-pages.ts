@@ -6,7 +6,7 @@ const WIDE_COMPONENTS: ReadonlySet<string> = new Set([
   "kanban",
 ])
 
-const COMPONENT_PAGE = /^\/docs\/components\/[a-z]+\/([a-z0-9-]+)$/
+const COMPONENT_PAGE = /^\/docs\/components\/([a-z0-9-]+)$/
 
 export function isWideDocsPage(url: string) {
   const name = COMPONENT_PAGE.exec(url)?.[1]

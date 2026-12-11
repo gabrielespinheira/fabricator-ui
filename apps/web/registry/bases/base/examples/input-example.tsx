@@ -1,8 +1,14 @@
+// Fabricator: uses Select instead of NativeSelect, which isn't part of the
+// Fabricator library, and the library's own fields for number, date, time and
+// month instead of the browser's pickers. Everything else matches the upstream
+// file.
+
 import {
   Example,
   ExampleWrapper,
 } from "@/registry/bases/base/components/example"
 import { Button } from "@/registry/bases/base/ui/button"
+import { DatePicker } from "@/registry/bases/base/ui/date-picker"
 import {
   Field,
   FieldDescription,
@@ -11,9 +17,12 @@ import {
 } from "@/registry/bases/base/ui/field"
 import { Input } from "@/registry/bases/base/ui/input"
 import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/registry/bases/base/ui/native-select"
+  NumberField,
+  NumberFieldDecrement,
+  NumberFieldGroup,
+  NumberFieldIncrement,
+  NumberFieldInput,
+} from "@/registry/bases/base/ui/number-field"
 import {
   Select,
   SelectContent,
@@ -34,7 +43,6 @@ export default function InputExample() {
       <InputTypes />
       <InputWithSelect />
       <InputWithButton />
-      <InputWithNativeSelect />
       <InputForm />
     </ExampleWrapper>
   )
@@ -139,19 +147,21 @@ function InputTypes() {
         </Field>
         <Field>
           <FieldLabel htmlFor="input-demo-number">Number</FieldLabel>
-          <Input id="input-demo-number" type="number" placeholder="123" />
+          <NumberField id="input-demo-number" defaultValue={12}>
+            <NumberFieldGroup>
+              <NumberFieldDecrement />
+              <NumberFieldInput />
+              <NumberFieldIncrement />
+            </NumberFieldGroup>
+          </NumberField>
         </Field>
         <Field>
           <FieldLabel htmlFor="input-demo-date">Date</FieldLabel>
-          <Input id="input-demo-date" type="date" />
+          <DatePicker id="input-demo-date" placeholder="Nov 12, 2026" />
         </Field>
         <Field>
-          <FieldLabel htmlFor="input-demo-time">Time</FieldLabel>
-          <Input id="input-demo-time" type="time" />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="input-demo-file">File</FieldLabel>
-          <Input id="input-demo-file" type="file" />
+          <FieldLabel htmlFor="input-demo-month">Month</FieldLabel>
+          <DatePicker id="input-demo-month" granularity="month" />
         </Field>
       </div>
     </Example>
@@ -186,21 +196,6 @@ function InputWithButton() {
       <div className="flex w-full gap-2">
         <Input type="search" placeholder="Search..." className="flex-1" />
         <Button>Search</Button>
-      </div>
-    </Example>
-  )
-}
-
-function InputWithNativeSelect() {
-  return (
-    <Example title="With Native Select">
-      <div className="flex w-full gap-2">
-        <Input type="tel" placeholder="(555) 123-4567" className="flex-1" />
-        <NativeSelect defaultValue="+1">
-          <NativeSelectOption value="+1">+1</NativeSelectOption>
-          <NativeSelectOption value="+44">+44</NativeSelectOption>
-          <NativeSelectOption value="+46">+46</NativeSelectOption>
-        </NativeSelect>
       </div>
     </Example>
   )

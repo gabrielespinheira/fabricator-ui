@@ -2,16 +2,16 @@
 
 import * as React from "react"
 
-import {
-  PasswordStrength,
-  PasswordToggle,
-} from "@/styles/base-fabricator/ui/password-strength"
-import { Field, FieldLabel } from "@/styles/base-nova/ui/field"
+import { Field, FieldLabel } from "@/styles/base-fabricator/ui/field"
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@/styles/base-nova/ui/input-group"
+} from "@/styles/base-fabricator/ui/input-group"
+import {
+  PasswordStrength,
+  PasswordToggle,
+} from "@/styles/base-fabricator/ui/password-strength"
 
 export function PasswordStrengthDemo() {
   const [password, setPassword] = React.useState("")

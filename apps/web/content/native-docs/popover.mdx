@@ -1,0 +1,92 @@
+---
+title: Popover
+---
+
+<NativePreview src="/images/native/popover.jpg" alt="Popover on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add popover
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="popover" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<Popover>
+  <PopoverTrigger render={<Button variant="outline" />}>
+    Open popover
+  </PopoverTrigger>
+  <PopoverContent>
+    <PopoverHeader>
+      <PopoverTitle>Dimensions</PopoverTitle>
+      <PopoverDescription>
+        Set the dimensions for the layer.
+      </PopoverDescription>
+    </PopoverHeader>
+    <View className="gap-2">
+      <Input placeholder="Width" defaultValue="100%" />
+      <Input placeholder="Height" defaultValue="25px" />
+    </View>
+  </PopoverContent>
+</Popover>
+```
+
+## Composition
+
+- `Popover`
+- `PopoverContent`
+- `PopoverDescription`
+- `PopoverHeader`
+- `PopoverTitle`
+- `PopoverTrigger`
+
+## Examples
+
+<NativeExampleSource name="popover" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `defaultOpen`, `onOpenChange`, `open`, `side`.
+
+## Differences from web
+
+**Same.** `side` takes `top` and `bottom`; `left` and `right` fall back to `bottom`.
+
+## Accessibility
+
+Parts set `role="heading"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

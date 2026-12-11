@@ -47,7 +47,6 @@ const CREATE_SETUPS: Partial<ProjectSetup>[] = [
   { project: "new" },
   { project: "new", framework: "vite" },
   { project: "new", framework: "laravel" },
-  { base: "radix" },
   { mobile: true },
   { framework: "vite", web: false, mobile: true, mobileRuntime: "tauri" },
   {
@@ -104,7 +103,6 @@ describe("the command the site writes", () => {
     { components: "all" },
     { iconLibrary: "lucide" },
     { spinner: "ripple" },
-    { base: "aria" },
   ]
 
   it.each(INIT_SETUPS)("parses back for an existing project: %j", (changes) => {
@@ -170,6 +168,10 @@ describe("setupFromCreateFlags", () => {
     expect(() =>
       setupFromInitFlags({ distribution: "package", shell: true })
     ).toThrow("--shell")
+    // The package is built on Base UI.
+    expect(() =>
+      setupFromInitFlags({ distribution: "package", base: "ui-sdk" })
+    ).toThrow("--base requires --distribution source.")
     expect(hasSetupFlags({ distribution: "package" })).toBe(true)
     expect(hasSetupFlags({ distribution: "source" })).toBe(false)
   })

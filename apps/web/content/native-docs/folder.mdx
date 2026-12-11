@@ -1,0 +1,109 @@
+---
+title: Folder
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add folder
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="folder" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Badge } from "@/components/ui/badge"
+import {
+  Folder,
+  FolderCover,
+  FolderDescription,
+  FolderFile,
+  FolderFiles,
+  FolderPreview,
+  FolderTitle,
+} from "@/components/ui/folder"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<View className="flex-row flex-wrap justify-center">
+  <Folder
+    variant="glass"
+    className="w-1/2"
+    onPress={() => setOpened("Onboarding")}
+  >
+    <FolderPreview>
+      <Sheets count={2} />
+      <FolderCover>
+        <Text>MA</Text>
+        <Badge variant="secondary">Updated 2h</Badge>
+      </FolderCover>
+    </FolderPreview>
+    <FolderTitle>Onboarding</FolderTitle>
+    <FolderDescription>15 files · 3 folders</FolderDescription>
+  </Folder>
+  <Folder
+    color="blue"
+    className="w-1/2"
+    onPress={() => setOpened("Contracts")}
+  >
+    <FolderPreview>
+      <Sheets count={3} />
+      <FolderCover className="justify-end">
+        <LockIcon accessibilityLabel="Private" />
+      </FolderCover>
+    </FolderPreview>
+    <FolderTitle>Contracts</FolderTitle>
+    <FolderDescription>12 files</FolderDescription>
+  </Folder>
+</View>
+<Text className="text-center text-(length:--density-text-13) text-muted-foreground">
+  {opened ? `Opened ${opened}` : "Nothing opened yet"}
+</Text>
+```
+
+## Composition
+
+- `Folder`
+- `FolderCover`
+- `FolderDescription`
+- `FolderFile`
+- `FolderFiles`
+- `FolderPreview`
+- `FolderTitle`
+
+## Examples
+
+<NativeExampleSource name="folder" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `default`, `glass` |
+| `size` | `default`, `lg`, `sm` |
+
+## Differences from web
+
+**Touch input.** A press, or an iPad pointer resting on it, lifts the files out and tips the front open; `open` holds it, as hover and focus do on the website. `onPress` makes the tile a button. `color` takes a palette name, a role, hex, rgb(), hsl() or oklch(); the website also reads named CSS colours. Glass has no blur behind it, so its front is denser to frost the files. Text on the cover is the text colour rather than the folder colour's text token, and badges on it keep their own look instead of turning frosted pills. `size` sets the tile's width; its text follows the device's density.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

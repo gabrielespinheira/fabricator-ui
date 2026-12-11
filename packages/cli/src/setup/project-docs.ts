@@ -244,13 +244,13 @@ function renderComponentDocs(
       `- [CLI reference](${DOCS_URL}/cli)`,
       ...(hasWebApp(setup) && !needsLaravelSetup
         ? [
-            `- [Button for ${getBaseLabel(setup.base)}](${DOCS_URL}/components/${setup.base}/button)`,
+            `- [Button for ${getBaseLabel(setup.base)}](${DOCS_URL}/components/button)`,
           ]
         : []),
       ...(hasExpoApp(setup)
         ? [
             `- [Fabricator UI for React Native](${DOCS_URL}/installation/react-native)`,
-            `- [Button for React Native](${DOCS_URL}/components/native/button)`,
+            `- [Button for React Native](${DOCS_URL}/components/button?platform=react-native)`,
           ]
         : []),
     ].join("\n"),

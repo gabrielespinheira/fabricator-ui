@@ -120,7 +120,8 @@ export function AccordionDemo() {
       <AccordionItem value="bases">
         <AccordionTrigger>Which primitives are supported?</AccordionTrigger>
         <AccordionContent>
-          Base UI, Radix and React Aria, with the same API in all three.
+          Base UI, under every web component. React Native components use their
+          own, with the same API.
         </AccordionContent>
       </AccordionItem>
     </Accordion>

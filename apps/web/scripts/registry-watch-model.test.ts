@@ -42,9 +42,8 @@ describe("the registry's generated paths", () => {
   it.each([
     "registry/styles/style-fabricator.css",
     "registry/styles/style-native.css",
-    "registry/styles/style-nova.css",
     "registry/base-fabricator/ui/button.tsx",
-    "registry/radix-nova/registry.ts",
+    "registry/base-fabricator/registry.ts",
     "examples/__styles__/base-fabricator/button-demo.tsx",
     "styles/base-fabricator/ui/button.tsx",
     "styles/native/ui/button.tsx",
@@ -69,8 +68,8 @@ describe("the registry's generated paths", () => {
 describe("what a change rebuilds", () => {
   it.each([
     "registry/bases/base/ui/button.tsx",
-    "registry/bases/radix/_registry.ts",
-    "registry/fabricator/base/ui/hold-button.tsx",
+    "registry/bases/base/_registry.ts",
+    "registry/bases/base/ui/hold-button.tsx",
     "registry/fabricator/registry.ts",
     "registry/styles/fabricator/button.css",
   ])("compiles the styles and their indexes for %s", (file) => {
@@ -81,13 +80,12 @@ describe("what a change rebuilds", () => {
     })
   })
 
-  it.each([
-    "examples/base/button-demo.tsx",
-    "examples/radix/button-demo.tsx",
-    "registry/fabricator/site-examples/base/button-demo.tsx",
-  ])("rebuilds the examples for %s", (file) => {
-    expect(getRegistryBuildPlan([file], WEB).examples).toBe(true)
-  })
+  it.each(["examples/base/button-demo.tsx"])(
+    "rebuilds the examples for %s",
+    (file) => {
+      expect(getRegistryBuildPlan([file], WEB).examples).toBe(true)
+    }
+  )
 
   it.each([
     "registry/native/ui/button.tsx",
@@ -96,7 +94,7 @@ describe("what a change rebuilds", () => {
     "examples/native/button-example.tsx",
     "registry/fabricator/native-theme.ts",
     "registry/fabricator/shared/lib/slide-to-confirm-model.ts",
-    "content/docs/components/base/stepper.mdx",
+    "content/docs/components/stepper.mdx",
   ])("rebuilds the native registry for %s", (file) => {
     expect(getRegistryBuildPlan([file], NATIVE)).toEqual({
       ...NOTHING,

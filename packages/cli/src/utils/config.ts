@@ -2,13 +2,34 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 import { NAMESPACE } from "./names"
-import { DEFAULT_STYLE, isBase, type Base } from "./urls"
+import {
+  BASES,
+  DEFAULT_STYLE,
+  MIGRATION_GUIDE_URL,
+  REMOVED_BASES,
+  REMOVED_BASES_VERSION,
+  type Base,
+  type RemovedBase,
+} from "./urls"
 
 export const COMPONENTS_JSON = "components.json"
 
-export const STYLE_PATTERN =
-  /^(base|radix|aria)-(nova|vega|maia|lyra|mira|luma|sera|rhea)$/
-export const LEGACY_STYLES = ["new-york", "default"]
+// The style names the shadcn engine accepts after `<base>-`.
+const ENGINE_STYLES = [
+  "nova",
+  "vega",
+  "maia",
+  "lyra",
+  "mira",
+  "luma",
+  "sera",
+  "rhea",
+] as const
+export const STYLE_PATTERN = new RegExp(
+  `^(${BASES.join("|")})-(${ENGINE_STYLES.join("|")})$`
+)
+/** Style ids from before bases; they meant Radix. */
+export const LEGACY_STYLES = ["new-york", "new-york-v4", "default"]
 
 export type ComponentsJson = Record<string, unknown> & {
   style?: unknown
@@ -68,22 +89,58 @@ export function hasRegistry(
   return config?.registries?.[namespace] !== undefined
 }
 
+function isNativeRegistry(config: ComponentsJson | undefined) {
+  return Boolean(getRegistryUrl(config)?.includes("/r/fabricator/native/"))
+}
+
 /** The catalog a project reads: `native`, its `<base>-<style>` id, or the default. */
 export function getCatalogStyle(config: ComponentsJson | undefined): string {
-  if (getRegistryUrl(config)?.includes("/r/fabricator/native/")) return "native"
+  if (isNativeRegistry(config)) return "native"
   const style = config?.style
   return typeof style === "string" && STYLE_PATTERN.test(style)
     ? style
     : DEFAULT_STYLE
 }
 
-/** `base-nova` → `base`; legacy `new-york`/`default` → `radix`. */
+/**
+ * `base-nova` → `base`. Matched against the known bases, since a base id can
+ * hold a hyphen (`ui-sdk-nova`).
+ */
 export function getBaseFromStyle(style: unknown): Base | undefined {
   if (typeof style !== "string") return undefined
-  const prefix = style.split("-")[0]
-  if (isBase(prefix)) return prefix
+  return BASES.find((base) => style.startsWith(`${base}-`))
+}
+
+/**
+ * The removed base a web project is on: `radix-*`, `aria-*`, or a legacy
+ * `new-york`/`default` id (Radix). A React Native project names `radix-nova`
+ * for the engine only (NATIVE_ENGINE_STYLE), so it never counts.
+ */
+export function getRemovedBase(
+  config: ComponentsJson | undefined
+): RemovedBase | undefined {
+  const style = config?.style
+  if (typeof style !== "string" || isNativeRegistry(config)) return undefined
   if (LEGACY_STYLES.includes(style)) return "radix"
-  return undefined
+  return Object.keys(REMOVED_BASES)
+    .filter(isRemovedBase)
+    .find((base) => style.startsWith(`${base}-`))
+}
+
+function isRemovedBase(value: string): value is RemovedBase {
+  return Object.hasOwn(REMOVED_BASES, value)
+}
+
+/** Why a project on a removed base stops, and where the way out is. */
+export function getRemovedBaseMessage(
+  base: RemovedBase,
+  style: unknown
+): string {
+  return [
+    `This project uses ${REMOVED_BASES[base]} ("style": "${String(style)}" in components.json).`,
+    `Fabricator UI ${REMOVED_BASES_VERSION} removed ${REMOVED_BASES[base]}: web components are built on Base UI.`,
+    `Move the project to Base UI first: ${MIGRATION_GUIDE_URL}`,
+  ].join("\n")
 }
 
 /** Returns a copy of `config` with the registry added, unless it already exists. */

@@ -630,7 +630,7 @@ The cursor says what a press will do, on the web and in desktop windows. Compone
 
 ### Platforms
 
-- Base UI, Radix and React Aria look and behave the same; read the docs for the project's base (React Aria has no `NavigationMenu`). React Native shares the components and rules; not there yet: `DataTable`, `TextMotion` (its text shows at rest), and the time in `DatePicker`. Touch turns hover and right-click into a long press.
+- Every web base looks and behaves the same; read the docs for the project's base. React Native shares the components and rules; not there yet: `DataTable`, `TextMotion` (its text shows at rest), and the time in `DatePicker`. Touch turns hover and right-click into a long press.
 
 ## Patterns
 

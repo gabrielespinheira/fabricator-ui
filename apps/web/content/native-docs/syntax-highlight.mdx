@@ -1,0 +1,81 @@
+---
+title: Syntax Highlight
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add syntax-highlight
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="syntax-highlight" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  SyntaxHighlight,
+  SyntaxHighlightContent,
+  SyntaxHighlightCopy,
+  SyntaxHighlightHeader,
+  SyntaxHighlightIcon,
+  SyntaxHighlightLanguage,
+  SyntaxHighlightTitle,
+} from "@/components/ui/syntax-highlight"
+```
+
+```tsx
+<SyntaxHighlight code={badge} filename="components/ui/badge.tsx">
+  <SyntaxHighlightHeader>
+    <SyntaxHighlightIcon />
+    <SyntaxHighlightTitle />
+    <SyntaxHighlightCopy />
+  </SyntaxHighlightHeader>
+  <SyntaxHighlightContent showLineNumbers highlightLines={[[6, 7]]} />
+</SyntaxHighlight>
+```
+
+## Composition
+
+- `SyntaxHighlight`
+- `SyntaxHighlightContent`
+- `SyntaxHighlightCopy`
+- `SyntaxHighlightHeader`
+- `SyntaxHighlightIcon`
+- `SyntaxHighlightLanguage`
+- `SyntaxHighlightTitle`
+- `SyntaxHighlightTokens`
+
+## Examples
+
+<NativeExampleSource name="syntax-highlight" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `tokens`.
+
+## Differences from web
+
+**Same.** The same tokenizer and colours. Lines scroll sideways in their own `ScrollView`, and Copy writes through `expo-clipboard` and announces the copy to VoiceOver and TalkBack. Android draws the code in its `monospace` font, as it has no Menlo. React Native text doesn't inherit from a view, so `SyntaxHighlightContent` takes `textClassName` for a caption-size block where the website sets the size on `className`.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

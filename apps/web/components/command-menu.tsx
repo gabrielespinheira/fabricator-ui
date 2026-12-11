@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { usePathname, useRouter } from "next/navigation"
+import { useRouter } from "next/navigation"
 import {
   ArrowRightIcon,
   CircleDashedIcon,
@@ -14,7 +14,7 @@ import { useDocsSearch } from "fumadocs-core/search/client"
 
 import { trackEvent } from "@/lib/events"
 import { showMcpDocs } from "@/lib/flags"
-import { getCurrentBase, getPagesFromFolder } from "@/lib/page-tree"
+import { getPagesFromFolder } from "@/lib/page-tree"
 import { SearchIcon } from "@/lib/site-icons"
 import { type source } from "@/lib/source"
 import { useConfig } from "@/hooks/use-config"
@@ -67,9 +67,7 @@ export function CommandMenu({
   trigger?: "default" | "pill" | "sidebar" | "icon"
 }) {
   const router = useRouter()
-  const pathname = usePathname()
   const [config] = useConfig()
-  const currentBase = getCurrentBase(pathname)
   const [open, setOpen] = React.useState(false)
   const triggerRef = React.useRef<HTMLButtonElement>(null)
   const [inputValue, setInputValue] = React.useState("")
@@ -164,13 +162,13 @@ export function CommandMenu({
           return []
         }
 
-        const pages = getPagesFromFolder(group, currentBase).filter(
+        const pages = getPagesFromFolder(group).filter(
           (item) => showMcpDocs || !item.url.includes("/mcp")
         )
 
         return pages.length > 0 ? [{ group, pages }] : []
       }),
-    [tree.children, currentBase]
+    [tree.children]
   )
 
   // cmdk reports the highlighted item by its value; this maps each value to

@@ -58,11 +58,3 @@
     @apply shadow-surface-3;
   }
 
-  /* React Aria */
-  .cn-context-menu-content-aria {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground relative isolate min-w-36 rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] p-1 motion-popup data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0;
-  }
-
-  .cn-context-menu-sub-content-aria {
-    @apply motion-popup bg-surface-3 shadow-surface-3 text-popover-foreground relative isolate min-w-32 rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] p-1;
-  }

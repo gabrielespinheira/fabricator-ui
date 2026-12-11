@@ -1,0 +1,68 @@
+---
+title: Hold Button
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add hold-button
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="hold-button" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { HoldButton } from "@/components/ui/hold-button"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<View className="items-start gap-3">
+  <HoldButton
+    variant="destructive"
+    onHoldComplete={() => setDeleted((count) => count + 1)}
+  >
+    <TrashIcon />
+    Delete project
+  </HoldButton>
+  <Text className="text-sm text-muted-foreground">
+    {deleted === 0 ? "Press and hold to delete" : "Project deleted"}
+  </Text>
+</View>
+```
+
+## Examples
+
+<NativeExampleSource name="hold-button" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `default`, `destructive` |
+| `size` | `default`, `lg`, `sm` |
+
+## Differences from web
+
+**Touch input.** A press and hold fills it, with a haptic at the start, a success haptic at the end and a refusal one when let go early. There is no keyboard hold: a screen reader's long press action confirms at once, and the hint says to press and hold.
+
+## Accessibility
+
+Parts set `role="button"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

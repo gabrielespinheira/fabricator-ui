@@ -1,0 +1,77 @@
+---
+title: Alert
+---
+
+<NativePreview src="/images/native/alert.jpg" alt="Alert on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add alert
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="alert" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+```
+
+```tsx
+<Alert>
+  <InfoIcon />
+  <AlertTitle>Heads up</AlertTitle>
+  <AlertDescription>
+    Acme Inc changed its billing address.
+  </AlertDescription>
+</Alert>
+```
+
+## Composition
+
+- `Alert`
+- `AlertAction`
+- `AlertDescription`
+- `AlertTitle`
+
+## Examples
+
+<NativeExampleSource name="alert" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `default`, `destructive`, `error`, `info`, `success`, `warning` |
+| `contrast` | `high`, `low` |
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Parts set `role="alert"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

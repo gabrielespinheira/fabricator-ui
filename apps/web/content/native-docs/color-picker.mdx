@@ -1,0 +1,70 @@
+---
+title: Color Picker
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add color-picker
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="color-picker" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  ColorPicker,
+  ColorPickerPopover,
+  ColorSwatch,
+  ColorTile,
+} from "@/components/ui/color-picker"
+```
+
+```tsx
+<ColorPicker defaultValue="#3b82f6" swatches={SWATCHES} />
+```
+
+## Composition
+
+- `ColorPicker`
+- `ColorPickerPopover`
+- `ColorPickerPopoverProps`
+- `ColorPickerProps`
+- `ColorSwatch`
+- `ColorSwatchItem`
+- `ColorTile`
+
+## Examples
+
+<NativeExampleSource name="color-picker" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `color`, `selected`.
+
+## Differences from web
+
+**Touch input.** The color area follows touch and the sliders expose hue and opacity. HEX, RGB, HSL, OKLCH, swatches and popover triggers share the web model. There is no screen eyedropper or hover cursor.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

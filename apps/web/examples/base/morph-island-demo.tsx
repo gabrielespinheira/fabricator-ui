@@ -3,12 +3,12 @@
 import * as React from "react"
 import { PhoneIcon, TimerIcon, XIcon } from "lucide-react"
 
+import { Avatar, AvatarFallback } from "@/styles/base-fabricator/ui/avatar"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   MorphIsland,
   MorphIslandContent,
 } from "@/styles/base-fabricator/ui/morph-island"
-import { Avatar, AvatarFallback } from "@/styles/base-nova/ui/avatar"
-import { Button } from "@/styles/base-nova/ui/button"
 
 const STATES = ["idle", "timer", "upload", "call"] as const
 type IslandState = (typeof STATES)[number]

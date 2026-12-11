@@ -265,15 +265,13 @@ const SITE_ICON_LIBRARIES = [
 // Sources whose Lucide icons end up in the site's Fabricator previews.
 const SITE_ICON_SOURCES = [
   "examples/base",
-  "examples/radix",
-  "examples/aria",
   "registry/bases/base/ui",
-  "registry/bases/radix/ui",
-  "registry/bases/aria/ui",
+  "registry/bases/ui-sdk/ui",
   "registry/fabricator",
   "app/(app)/(root)/_components",
   "app/(app)/blocks",
   "app/(view)/app-shell",
+  "app/(view)/create",
   "app/(view)/desktop",
   "components/fabricator",
   "components/foundations",

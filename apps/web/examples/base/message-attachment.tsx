@@ -10,9 +10,9 @@ import {
   AttachmentDescription,
   AttachmentMedia,
   AttachmentTitle,
-} from "@/styles/base-rhea/ui/attachment"
-import { Bubble, BubbleContent } from "@/styles/base-rhea/ui/bubble"
-import { Message, MessageContent } from "@/styles/base-rhea/ui/message"
+} from "@/styles/base-fabricator/ui/attachment"
+import { Bubble, BubbleContent } from "@/styles/base-fabricator/ui/bubble"
+import { Message, MessageContent } from "@/styles/base-fabricator/ui/message"
 
 export function MessageAttachmentDemo() {
   return (

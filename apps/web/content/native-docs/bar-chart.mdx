@@ -1,0 +1,58 @@
+---
+title: Bar Chart
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add bar-chart
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="bar-chart" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { BarChart } from "@/components/ui/bar-chart"
+import { Button } from "@/components/ui/button"
+import { type ChartConfig } from "@/components/ui/chart-kit"
+```
+
+```tsx
+<BarChart
+  data={regions}
+  index="region"
+  config={regionsConfig}
+  label="Revenue by region"
+  className="h-60 w-full"
+/>
+```
+
+## Composition
+
+- `BarChart`
+- `BarChartProps`
+
+## Examples
+
+<NativeExampleSource name="bar-chart" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

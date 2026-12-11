@@ -52,7 +52,7 @@ export const FEATURES = [
   </AppShellPanel>
 </AppShell>`,
     language: "tsx",
-    docs: { href: "/docs/components/base/app-shell", label: "App Shell" },
+    docs: { href: "/docs/components/app-shell", label: "App Shell" },
     isWide: true,
   },
   {
@@ -155,7 +155,7 @@ export const FEATURES = [
   <Card>…</Card>
 </Blueprint>`,
     language: "tsx",
-    docs: { href: "/docs/components/base/blueprint", label: "Blueprint" },
+    docs: { href: "/docs/components/blueprint", label: "Blueprint" },
   },
   {
     id: "text-motion",
@@ -173,7 +173,7 @@ export const FEATURES = [
   </TextMotion>
 </h1>`,
     language: "tsx",
-    docs: { href: "/docs/components/base/text-motion", label: "Text Motion" },
+    docs: { href: "/docs/components/text-motion", label: "Text Motion" },
   },
   {
     id: "icons",
@@ -201,7 +201,7 @@ export const FEATURES = [
     reasons: [
       "Every move is checked against the triangle between the pointer and the submenu's near edge.",
       "Two moves away from it, a press or a 300ms rest hand the rows back, so a change of mind is never ignored.",
-      "Dropdown Menu and Context Menu do it on Base UI, Radix and React Aria, with nothing to configure.",
+      "Dropdown Menu and Context Menu do it with nothing to configure.",
     ],
     code: `<DropdownMenuSub>
   <DropdownMenuSubTrigger>Share</DropdownMenuSubTrigger>
@@ -211,7 +211,7 @@ export const FEATURES = [
 </DropdownMenuSub>`,
     language: "tsx",
     docs: {
-      href: "/docs/components/base/dropdown-menu",
+      href: "/docs/components/dropdown-menu",
       label: "Dropdown Menu",
     },
   },

@@ -54,14 +54,6 @@ export const Components: Record<string, any> = {
       ) || "accordion-multiple"
     return { default: mod.default || mod[exportName] }
   }),
-  "accordion-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/accordion-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "accordion-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "ai-sdk-helper-demo": React.lazy(async () => {
     const mod = await import("@/examples/base/ai-sdk-helper-demo")
     const exportName =
@@ -142,14 +134,6 @@ export const Components: Record<string, any> = {
       ) || "alert-dialog-media"
     return { default: mod.default || mod[exportName] }
   }),
-  "alert-dialog-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/alert-dialog-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "alert-dialog-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "alert-dialog-small-media": React.lazy(async () => {
     const mod = await import("@/examples/base/alert-dialog-small-media")
     const exportName =
@@ -164,14 +148,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "alert-dialog-small"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "alert-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/alert-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "alert-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "alert-status": React.lazy(async () => {
@@ -424,14 +400,6 @@ export const Components: Record<string, any> = {
       ) || "aspect-ratio-portrait"
     return { default: mod.default || mod[exportName] }
   }),
-  "aspect-ratio-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/aspect-ratio-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "aspect-ratio-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "aspect-ratio-square": React.lazy(async () => {
     const mod = await import("@/examples/base/aspect-ratio-square")
     const exportName =
@@ -608,14 +576,6 @@ export const Components: Record<string, any> = {
       ) || "avatar-group"
     return { default: mod.default || mod[exportName] }
   }),
-  "avatar-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/avatar-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "avatar-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "avatar-size": React.lazy(async () => {
     const mod = await import("@/examples/base/avatar-size")
     const exportName =
@@ -654,14 +614,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "badge-link"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "badge-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/badge-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "badge-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "badge-spinner": React.lazy(async () => {
@@ -822,14 +774,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "breadcrumb-link"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "breadcrumb-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/breadcrumb-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "breadcrumb-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "breadcrumb-separator": React.lazy(async () => {
@@ -1024,14 +968,6 @@ export const Components: Record<string, any> = {
       ) || "button-group-popover"
     return { default: mod.default || mod[exportName] }
   }),
-  "button-group-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/button-group-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "button-group-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "button-group-select": React.lazy(async () => {
     const mod = await import("@/examples/base/button-group-select")
     const exportName =
@@ -1102,14 +1038,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "button-rounded"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "button-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/button-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "button-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "button-secondary": React.lazy(async () => {
@@ -1184,14 +1112,6 @@ export const Components: Record<string, any> = {
       ) || "calendar-demo"
     return { default: mod.default || mod[exportName] }
   }),
-  "calendar-hijri": React.lazy(async () => {
-    const mod = await import("@/examples/base/calendar-hijri")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "calendar-hijri"
-    return { default: mod.default || mod[exportName] }
-  }),
   "calendar-multiple": React.lazy(async () => {
     const mod = await import("@/examples/base/calendar-multiple")
     const exportName =
@@ -1214,14 +1134,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "calendar-range"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "calendar-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/calendar-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "calendar-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "calendar-time": React.lazy(async () => {
@@ -1424,14 +1336,6 @@ export const Components: Record<string, any> = {
       ) || "card-plan"
     return { default: mod.default || mod[exportName] }
   }),
-  "card-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/card-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "card-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "card-scroll": React.lazy(async () => {
     const mod = await import("@/examples/base/card-scroll")
     const exportName =
@@ -1528,14 +1432,6 @@ export const Components: Record<string, any> = {
       ) || "carousel-plugin"
     return { default: mod.default || mod[exportName] }
   }),
-  "carousel-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/carousel-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "carousel-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "carousel-size": React.lazy(async () => {
     const mod = await import("@/examples/base/carousel-size")
     const exportName =
@@ -1550,70 +1446,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "carousel-spacing"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "chart-demo": React.lazy(async () => {
-    const mod = await import("@/examples/base/chart-demo")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "chart-demo"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "chart-example-axis": React.lazy(async () => {
-    const mod = await import("@/examples/base/chart-example-axis")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "chart-example-axis"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "chart-example-grid": React.lazy(async () => {
-    const mod = await import("@/examples/base/chart-example-grid")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "chart-example-grid"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "chart-example-legend": React.lazy(async () => {
-    const mod = await import("@/examples/base/chart-example-legend")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "chart-example-legend"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "chart-example-tooltip": React.lazy(async () => {
-    const mod = await import("@/examples/base/chart-example-tooltip")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "chart-example-tooltip"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "chart-example": React.lazy(async () => {
-    const mod = await import("@/examples/base/chart-example")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "chart-example"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "chart-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/chart-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "chart-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "chart-tooltip": React.lazy(async () => {
-    const mod = await import("@/examples/base/chart-tooltip")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "chart-tooltip"
     return { default: mod.default || mod[exportName] }
   }),
   "chat-input-agent": React.lazy(async () => {
@@ -1760,14 +1592,6 @@ export const Components: Record<string, any> = {
       ) || "checkbox-invalid"
     return { default: mod.default || mod[exportName] }
   }),
-  "checkbox-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/checkbox-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "checkbox-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "checkbox-table": React.lazy(async () => {
     const mod = await import("@/examples/base/checkbox-table")
     const exportName =
@@ -1814,14 +1638,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "collapsible-file-tree"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "collapsible-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/collapsible-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "collapsible-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "collapsible-settings": React.lazy(async () => {
@@ -1984,14 +1800,6 @@ export const Components: Record<string, any> = {
       ) || "combobox-popup"
     return { default: mod.default || mod[exportName] }
   }),
-  "combobox-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/combobox-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "combobox-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "command-basic": React.lazy(async () => {
     const mod = await import("@/examples/base/command-basic")
     const exportName =
@@ -2022,14 +1830,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "command-groups"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "command-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/command-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "command-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "command-scrollable": React.lazy(async () => {
@@ -2120,14 +1920,6 @@ export const Components: Record<string, any> = {
       ) || "context-menu-radio"
     return { default: mod.default || mod[exportName] }
   }),
-  "context-menu-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/context-menu-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "context-menu-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "context-menu-shortcuts": React.lazy(async () => {
     const mod = await import("@/examples/base/context-menu-shortcuts")
     const exportName =
@@ -2206,14 +1998,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "data-table-pagination"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "data-table-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/data-table-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "data-table-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "data-table-server": React.lazy(async () => {
@@ -2376,14 +2160,6 @@ export const Components: Record<string, any> = {
       ) || "date-picker-range"
     return { default: mod.default || mod[exportName] }
   }),
-  "date-picker-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/date-picker-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "date-picker-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "date-picker-sizes": React.lazy(async () => {
     const mod = await import("@/examples/base/date-picker-sizes")
     const exportName =
@@ -2496,14 +2272,6 @@ export const Components: Record<string, any> = {
       ) || "dialog-no-close-button"
     return { default: mod.default || mod[exportName] }
   }),
-  "dialog-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/dialog-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "dialog-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "dialog-scrollable-content": React.lazy(async () => {
     const mod = await import("@/examples/base/dialog-scrollable-content")
     const exportName =
@@ -2566,14 +2334,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "drawer-non-modal"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "drawer-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/drawer-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "drawer-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "drawer-sides": React.lazy(async () => {
@@ -2680,14 +2440,6 @@ export const Components: Record<string, any> = {
       ) || "dropdown-menu-radio-icons"
     return { default: mod.default || mod[exportName] }
   }),
-  "dropdown-menu-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/dropdown-menu-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "dropdown-menu-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "dropdown-menu-shortcuts": React.lazy(async () => {
     const mod = await import("@/examples/base/dropdown-menu-shortcuts")
     const exportName =
@@ -2792,14 +2544,6 @@ export const Components: Record<string, any> = {
       ) || "empty-outline"
     return { default: mod.default || mod[exportName] }
   }),
-  "empty-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/empty-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "empty-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "event-calendar-app": React.lazy(async () => {
     const mod = await import("@/examples/base/event-calendar-app")
     const exportName =
@@ -2886,14 +2630,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "field-responsive"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "field-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/field-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "field-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "field-select": React.lazy(async () => {
@@ -3184,14 +2920,6 @@ export const Components: Record<string, any> = {
       ) || "hover-card-demo"
     return { default: mod.default || mod[exportName] }
   }),
-  "hover-card-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/hover-card-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "hover-card-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "hover-card-sides": React.lazy(async () => {
     const mod = await import("@/examples/base/hover-card-sides")
     const exportName =
@@ -3456,14 +3184,6 @@ export const Components: Record<string, any> = {
       ) || "input-group-label"
     return { default: mod.default || mod[exportName] }
   }),
-  "input-group-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/input-group-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "input-group-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "input-group-sizes": React.lazy(async () => {
     const mod = await import("@/examples/base/input-group-sizes")
     const exportName =
@@ -3640,14 +3360,6 @@ export const Components: Record<string, any> = {
       ) || "input-otp-placeholder"
     return { default: mod.default || mod[exportName] }
   }),
-  "input-otp-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/input-otp-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "input-otp-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "input-otp-separator": React.lazy(async () => {
     const mod = await import("@/examples/base/input-otp-separator")
     const exportName =
@@ -3670,14 +3382,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "input-required"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "input-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/input-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "input-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "input-search": React.lazy(async () => {
@@ -3800,14 +3504,6 @@ export const Components: Record<string, any> = {
       ) || "item-link"
     return { default: mod.default || mod[exportName] }
   }),
-  "item-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/item-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "item-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "item-size": React.lazy(async () => {
     const mod = await import("@/examples/base/item-size")
     const exportName =
@@ -3872,14 +3568,6 @@ export const Components: Record<string, any> = {
       ) || "kbd-input-group"
     return { default: mod.default || mod[exportName] }
   }),
-  "kbd-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/kbd-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "kbd-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "kbd-tooltip": React.lazy(async () => {
     const mod = await import("@/examples/base/kbd-tooltip")
     const exportName =
@@ -3894,14 +3582,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "label-demo"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "label-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/label-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "label-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "line-chart-demo": React.lazy(async () => {
@@ -4284,60 +3964,12 @@ export const Components: Record<string, any> = {
       ) || "muted-item-group"
     return { default: mod.default || mod[exportName] }
   }),
-  "native-select-demo": React.lazy(async () => {
-    const mod = await import("@/examples/base/native-select-demo")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "native-select-demo"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "native-select-disabled": React.lazy(async () => {
-    const mod = await import("@/examples/base/native-select-disabled")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "native-select-disabled"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "native-select-groups": React.lazy(async () => {
-    const mod = await import("@/examples/base/native-select-groups")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "native-select-groups"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "native-select-invalid": React.lazy(async () => {
-    const mod = await import("@/examples/base/native-select-invalid")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "native-select-invalid"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "native-select-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/native-select-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "native-select-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "navigation-menu-demo": React.lazy(async () => {
     const mod = await import("@/examples/base/navigation-menu-demo")
     const exportName =
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "navigation-menu-demo"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "navigation-menu-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/navigation-menu-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "navigation-menu-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "number-field-basic": React.lazy(async () => {
@@ -4444,14 +4076,6 @@ export const Components: Record<string, any> = {
       ) || "pagination-icons-only"
     return { default: mod.default || mod[exportName] }
   }),
-  "pagination-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/pagination-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "pagination-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "pagination-simple": React.lazy(async () => {
     const mod = await import("@/examples/base/pagination-simple")
     const exportName =
@@ -4540,14 +4164,6 @@ export const Components: Record<string, any> = {
       ) || "popover-form"
     return { default: mod.default || mod[exportName] }
   }),
-  "popover-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/popover-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "popover-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "preview-rail-chapters": React.lazy(async () => {
     const mod = await import("@/examples/base/preview-rail-chapters")
     const exportName =
@@ -4610,14 +4226,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "progress-label"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "progress-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/progress-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "progress-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "properties-example": React.lazy(async () => {
@@ -4860,14 +4468,6 @@ export const Components: Record<string, any> = {
       ) || "radio-group-invalid"
     return { default: mod.default || mod[exportName] }
   }),
-  "radio-group-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/radio-group-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "radio-group-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "rating-controlled": React.lazy(async () => {
     const mod = await import("@/examples/base/rating-controlled")
     const exportName =
@@ -4948,14 +4548,6 @@ export const Components: Record<string, any> = {
       ) || "resizable-handle"
     return { default: mod.default || mod[exportName] }
   }),
-  "resizable-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/resizable-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "resizable-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "resizable-vertical": React.lazy(async () => {
     const mod = await import("@/examples/base/resizable-vertical")
     const exportName =
@@ -4996,14 +4588,6 @@ export const Components: Record<string, any> = {
       ) || "scroll-area-horizontal-demo"
     return { default: mod.default || mod[exportName] }
   }),
-  "scroll-area-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/scroll-area-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "scroll-area-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "scroll-fade-demo": React.lazy(async () => {
     const mod = await import("@/examples/base/scroll-fade-demo")
     const exportName =
@@ -5042,14 +4626,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "scroll-fade-overflow"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "scroll-fade-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/scroll-fade-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "scroll-fade-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "scroll-fade-size": React.lazy(async () => {
@@ -5116,14 +4692,6 @@ export const Components: Record<string, any> = {
       ) || "select-invalid"
     return { default: mod.default || mod[exportName] }
   }),
-  "select-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/select-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "select-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "select-scrollable": React.lazy(async () => {
     const mod = await import("@/examples/base/select-scrollable")
     const exportName =
@@ -5156,14 +4724,6 @@ export const Components: Record<string, any> = {
       ) || "separator-menu"
     return { default: mod.default || mod[exportName] }
   }),
-  "separator-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/separator-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "separator-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "separator-vertical": React.lazy(async () => {
     const mod = await import("@/examples/base/separator-vertical")
     const exportName =
@@ -5186,14 +4746,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "sheet-no-close-button"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "sheet-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/sheet-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "sheet-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "sheet-side": React.lazy(async () => {
@@ -5258,14 +4810,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "shimmer-once"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "shimmer-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/shimmer-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "shimmer-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "shimmer-spread": React.lazy(async () => {
@@ -5428,14 +4972,6 @@ export const Components: Record<string, any> = {
       ) || "sidebar-rsc"
     return { default: mod.default || mod[exportName] }
   }),
-  "sidebar-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/sidebar-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "sidebar-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "sidebar-sections": React.lazy(async () => {
     const mod = await import("@/examples/base/sidebar-sections")
     const exportName =
@@ -5524,14 +5060,6 @@ export const Components: Record<string, any> = {
       ) || "skeleton-loading-region"
     return { default: mod.default || mod[exportName] }
   }),
-  "skeleton-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/skeleton-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "skeleton-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "skeleton-table": React.lazy(async () => {
     const mod = await import("@/examples/base/skeleton-table")
     const exportName =
@@ -5604,14 +5132,6 @@ export const Components: Record<string, any> = {
       ) || "slider-range"
     return { default: mod.default || mod[exportName] }
   }),
-  "slider-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/slider-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "slider-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "slider-sizes": React.lazy(async () => {
     const mod = await import("@/examples/base/slider-sizes")
     const exportName =
@@ -5682,14 +5202,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "spinner-input-group"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "spinner-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/spinner-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "spinner-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "spinner-size": React.lazy(async () => {
@@ -5770,14 +5282,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "switch-invalid"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "switch-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/switch-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "switch-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "switch-sizes": React.lazy(async () => {
@@ -5884,14 +5388,6 @@ export const Components: Record<string, any> = {
       ) || "table-footer"
     return { default: mod.default || mod[exportName] }
   }),
-  "table-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/table-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "table-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "tabs-demo": React.lazy(async () => {
     const mod = await import("@/examples/base/tabs-demo")
     const exportName =
@@ -5922,14 +5418,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "tabs-line"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "tabs-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/tabs-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "tabs-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "tabs-subtle": React.lazy(async () => {
@@ -6098,14 +5586,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "textarea-invalid"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "textarea-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/textarea-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "textarea-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "theme-toggle-buttons": React.lazy(async () => {
@@ -6318,14 +5798,6 @@ export const Components: Record<string, any> = {
       ) || "toggle-group-outline"
     return { default: mod.default || mod[exportName] }
   }),
-  "toggle-group-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/toggle-group-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "toggle-group-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "toggle-group-sizes": React.lazy(async () => {
     const mod = await import("@/examples/base/toggle-group-sizes")
     const exportName =
@@ -6356,14 +5828,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "toggle-outline"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "toggle-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/toggle-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "toggle-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "toggle-sizes": React.lazy(async () => {
@@ -6526,14 +5990,6 @@ export const Components: Record<string, any> = {
       ) || "tooltip-keyboard"
     return { default: mod.default || mod[exportName] }
   }),
-  "tooltip-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/tooltip-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "tooltip-rtl"
-    return { default: mod.default || mod[exportName] }
-  }),
   "tooltip-sides": React.lazy(async () => {
     const mod = await import("@/examples/base/tooltip-sides")
     const exportName =
@@ -6652,14 +6108,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "typography-p"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "typography-rtl": React.lazy(async () => {
-    const mod = await import("@/examples/base/typography-rtl")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "typography-rtl"
     return { default: mod.default || mod[exportName] }
   }),
   "typography-small": React.lazy(async () => {

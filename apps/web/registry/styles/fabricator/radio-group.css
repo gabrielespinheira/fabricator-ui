@@ -17,10 +17,6 @@
     @apply cursor-pointer flex size-[calc(var(--density-icon-16)+2px)] items-center justify-center border-[1.5px]! border-foreground/25 bg-transparent transition-[border-color,box-shadow,scale] duration-feedback ease-feedback motion-reduce:transition-none hover:border-foreground/45 active:scale-90 motion-reduce:active:scale-100 focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive group-has-[:focus-visible]/field-label:ring-0 rounded-full data-checked:border-primary data-checked:hover:border-primary aria-invalid:data-checked:border-destructive [[data-slot=field][data-orientation=horizontal]:has(>[data-slot=field-content])>&[role=radio]]:mt-px @md/field-group:[[data-slot=field][data-orientation=responsive]:has(>[data-slot=field-content])>&[role=radio]]:mt-px;
   }
 
-  .cn-radio-group-item-aria {
-    @apply cursor-pointer data-hovered:border-foreground/45 data-pressed:scale-90 motion-reduce:data-pressed:scale-100 data-selected:border-primary data-selected:data-hovered:border-primary data-focus-visible:ring-1 data-focus-visible:ring-focus-ring data-focus-visible:ring-offset-2 data-focus-visible:ring-offset-background data-invalid:border-destructive data-invalid:data-selected:border-destructive;
-  }
-
   /* Stays mounted. Picking another radio glides the dot over from the one it
      leaves (lib/radio-glide sets the start offset under data-gliding, which
      skips the transitions) on the move timing with the entrance curve. A first

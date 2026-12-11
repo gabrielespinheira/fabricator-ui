@@ -34,9 +34,14 @@ import { runLogged } from "../utils/process"
 import { assertSupportedRenderer } from "../utils/retired-renderers"
 import { exitLike, formatShadcnCommand, runShadcn } from "../utils/shadcn"
 import {
+  findUnmetUiSdkRequirements,
+  getUiSdkRequirementsMessage,
+} from "../utils/ui-sdk-requirements"
+import {
   buildInitUrl,
   buildNativeInitUrl,
   fabricatorRegistryTemplate,
+  formatBases,
   getBaseUrl,
   isBase,
   type Base,
@@ -47,7 +52,7 @@ import {
   syncWorkspaceAfterAdd,
 } from "../utils/workspace"
 import { initNative } from "./init-native"
-import { fail, promptSelect, resolveCwd } from "./shared"
+import { exitIfRemovedBase, fail, promptSelect, resolveCwd } from "./shared"
 
 export interface InitOptions extends SetupFlags {
   template?: string
@@ -255,6 +260,12 @@ async function initExistingProject(
   return exitLike(result)
 }
 
+/** Stops before any write when the project's React is older than UI SDK needs. */
+function exitIfUiSdkUnmet(pkg: ProjectPackageJson | undefined) {
+  const unmet = findUnmetUiSdkRequirements(pkg)
+  if (unmet.length > 0) fail(getUiSdkRequirementsMessage(unmet))
+}
+
 /** Which platform to set up: the flag, or what the project already is. */
 export function resolvePlatform(
   platform: string | undefined,
@@ -302,6 +313,9 @@ export async function init(
       )
     }
   }
+  if (rawOptions.base === "ui-sdk" && !rawOptions.template) {
+    exitIfUiSdkUnmet(readPackageJson(cwd))
+  }
   if (hasSetupFlags(rawOptions) && !rawOptions.template) {
     return runSetup(setupFromInitFlags(rawOptions), {
       cwd,
@@ -332,10 +346,13 @@ export async function init(
   const existing = readComponentsJson(cwd)
   const existingStyle =
     existing.exists && "config" in existing ? existing.config.style : undefined
+  if (existing.exists && "config" in existing) {
+    exitIfRemovedBase(existing.config)
+  }
 
   const base = rawOptions.base ?? getBaseFromStyle(existingStyle) ?? "base"
   if (!isBase(base))
-    fail(`Invalid base: ${base}. Use one of: base, radix, aria.`)
+    fail(`Invalid base: ${base}. Use one of: ${formatBases()}.`)
   const options = { ...rawOptions, cwd, base }
 
   if (existing.exists && !options.force && !options.template) {
@@ -466,7 +483,7 @@ export function createInitCommand(): Command {
     )
     .option(
       "-b, --base <base>",
-      "component library: base, radix or aria (default: base, or the project's base)"
+      `component library: ${formatBases()} (default: base, or the project's base)`
     )
     .option(
       "-p, --preset <preset>",

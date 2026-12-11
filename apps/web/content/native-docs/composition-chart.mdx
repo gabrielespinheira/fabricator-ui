@@ -1,0 +1,58 @@
+---
+title: Composition Chart
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add composition-chart
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="composition-chart" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { type ChartConfig } from "@/components/ui/chart-kit"
+import { CompositionChart } from "@/components/ui/composition-chart"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<CompositionChart
+  data={traffic}
+  index="date"
+  config={trafficConfig}
+  label="Share of visits by source"
+  className="h-64 w-full"
+/>
+```
+
+## Composition
+
+- `CompositionChart`
+- `CompositionChartProps`
+
+## Examples
+
+<NativeExampleSource name="composition-chart" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

@@ -1,0 +1,58 @@
+---
+title: Line Chart
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add line-chart
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="line-chart" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { type ChartConfig } from "@/components/ui/chart-kit"
+import { LineChart } from "@/components/ui/line-chart"
+```
+
+```tsx
+<LineChart
+  data={revenue}
+  index="month"
+  config={revenueConfig}
+  label="Revenue against target"
+  formatValue={(value) => `$${(value / 1000).toFixed(1)}K`}
+  className="h-60 w-full"
+/>
+```
+
+## Composition
+
+- `LineChart`
+- `LineChartProps`
+
+## Examples
+
+<NativeExampleSource name="line-chart" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

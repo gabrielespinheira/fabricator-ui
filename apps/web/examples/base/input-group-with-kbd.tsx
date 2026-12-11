@@ -5,15 +5,15 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
-} from "@/styles/base-nova/ui/field"
-import { Input } from "@/styles/base-nova/ui/input"
+} from "@/styles/base-fabricator/ui/field"
+import { Input } from "@/styles/base-fabricator/ui/input"
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@/styles/base-nova/ui/input-group"
-import { Kbd, KbdGroup } from "@/styles/base-nova/ui/kbd"
-import { Spinner } from "@/styles/base-nova/ui/spinner"
+} from "@/styles/base-fabricator/ui/input-group"
+import { Kbd, KbdGroup } from "@/styles/base-fabricator/ui/kbd"
+import { Spinner } from "@/styles/base-fabricator/ui/spinner"
 
 export function InputGroupWithKbd() {
   return (

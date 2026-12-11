@@ -1,0 +1,65 @@
+---
+title: Time Input
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add time-input
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="time-input" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { TimeInput, TimeRangeInput } from "@/components/ui/time-input"
+```
+
+```tsx
+<TimeInput
+  defaultValue="09:30"
+  hourCycle={12}
+  accessibilityLabel="12 hour time"
+/>
+```
+
+## Composition
+
+- `TimeInput`
+- `TimeRangeInput`
+- `TimeRangeValue`
+
+## Examples
+
+<NativeExampleSource name="time-input" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `"aria-invalid"`, `defaultValue`, `disabled`, `endLabel`, `hasSeconds`, `hourCycle`, `maxTime`, `minTime`, `name`, `onValueChange`, `startId`, `startLabel`, `startTime`, `step`, `value`, `wheelLabel`.
+
+## Differences from web
+
+**Touch input.** Typing commits on blur or return; the clock opens snapping native wheels. The shared model preserves 12/24-hour time, seconds, minute steps, bounds and range duration. name is accepted without HTML form submission.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

@@ -3,8 +3,27 @@ export const REGISTRY_URL_ENV = "FABRICATOR_REGISTRY_URL"
 export const DEFAULT_PRESET = "fabricator"
 export const DEFAULT_STYLE = "base-nova"
 
-export const BASES = ["base", "radix", "aria"] as const
+export const BASES = ["base", "ui-sdk"] as const
 export type Base = (typeof BASES)[number]
+
+/** Bases a release removed, by id, with their names. */
+export const REMOVED_BASES = { radix: "Radix UI", aria: "React Aria" } as const
+export type RemovedBase = keyof typeof REMOVED_BASES
+export const REMOVED_BASES_VERSION = "0.12.0"
+export const MIGRATION_GUIDE_URL = `${DEFAULT_BASE_URL}/docs/installation/migrate-to-base-ui`
+
+/**
+ * The style id a React Native project's components.json names. Its source
+ * comes from the native registry URL, never from this field. Not base-*: for
+ * those, shadcn rewrites `asChild` to Base UI's `render` at install, and the
+ * native primitives only know `asChild`.
+ */
+export const NATIVE_ENGINE_STYLE = "radix-nova"
+
+/** "base" or "base, ui-sdk": the valid values, for messages. */
+export function formatBases(): string {
+  return BASES.join(", ")
+}
 
 export function isBase(value: unknown): value is Base {
   return (

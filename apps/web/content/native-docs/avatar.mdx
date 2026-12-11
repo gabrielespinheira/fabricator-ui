@@ -1,0 +1,82 @@
+---
+title: Avatar
+---
+
+<NativePreview src="/images/native/avatar.jpg" alt="Avatar on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add avatar
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="avatar" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+} from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+{SIZES.map((size) => (
+  <Avatar key={size} size={size}>
+    <AvatarImage src={GABS} alt="@gabrielespinheira" />
+    <AvatarFallback>GE</AvatarFallback>
+  </Avatar>
+))}
+```
+
+## Composition
+
+- `Avatar`
+- `AvatarBadge`
+- `AvatarFallback`
+- `AvatarGroup`
+- `AvatarGroupCount`
+- `AvatarImage`
+
+## Examples
+
+<NativeExampleSource name="avatar" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `size` | `default`, `lg`, `sm` |
+
+Props it adds to what it wraps: `delay`, `onLoadingStatusChange`, `size`, `tooltip`.
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

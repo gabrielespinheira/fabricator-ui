@@ -1,0 +1,62 @@
+---
+title: Image Compare
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add image-compare
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="image-compare" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { ImageCompare } from "@/components/ui/image-compare"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<ImageCompare
+  beforeSrc="https://fabricator.sharphaw.com/media/image-compare-before.webp"
+  afterSrc="https://fabricator.sharphaw.com/media/image-compare-after.webp"
+  beforeAlt="A fishing village on a rocky coast at sunset, straight from the camera"
+  afterAlt="The same village after a warm colour grade"
+  className="w-full"
+/>
+```
+
+## Composition
+
+- `ImageCompare`
+- `ImageCompareProps`
+
+## Examples
+
+<NativeExampleSource name="image-compare" />
+
+## Differences from web
+
+**Touch input.** A horizontal drag moves the line and a vertical one scrolls the page; a tap glides it there and a flick sends it to the edge, with a notch every step. One SVG draws both pictures with the same cover crop and clips the "before" one along the curve. Screen readers adjust it by `step` with swipes up and down. There's no hover or keyboard, and the labels have no backdrop blur.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

@@ -52,20 +52,23 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
   <fab-avatar>
     <fab-avatar-image src="https://github.com/evilrabbit.png" alt="@evilrabbit"></fab-avatar-image>
     <fab-avatar-fallback>ER</fab-avatar-fallback>
-    <fab-avatar-badge class="bg-green-600 dark:bg-green-800"></fab-avatar-badge>
+    <fab-avatar-badge class="bg-success"></fab-avatar-badge>
   </fab-avatar>
   <fab-avatar-group>
-    <fab-avatar>
-      <fab-avatar-image src="https://github.com/gabrielespinheira.png" alt="@gabrielespinheira"></fab-avatar-image>
-      <fab-avatar-fallback>CN</fab-avatar-fallback>
+    <fab-avatar tooltip="Gabriel Espinheira">
+      <fab-avatar-image src="https://github.com/gabrielespinheira.png" alt=""></fab-avatar-image>
+      <fab-avatar-fallback>GE</fab-avatar-fallback>
     </fab-avatar>
-    <fab-avatar>
-      <fab-avatar-image src="https://github.com/maxleiter.png" alt="@maxleiter"></fab-avatar-image>
-      <fab-avatar-fallback>LR</fab-avatar-fallback>
+    <fab-avatar tooltip="Max Leiter">
+      <fab-avatar-image src="https://github.com/maxleiter.png" alt=""></fab-avatar-image>
+      <fab-avatar-fallback>ML</fab-avatar-fallback>
     </fab-avatar>
-    <fab-avatar>
-      <fab-avatar-image src="https://github.com/evilrabbit.png" alt="@evilrabbit"></fab-avatar-image>
+    <fab-avatar tooltip="Evil Rabbit">
+      <fab-avatar-image src="https://github.com/evilrabbit.png" alt=""></fab-avatar-image>
       <fab-avatar-fallback>ER</fab-avatar-fallback>
+    </fab-avatar>
+    <fab-avatar tooltip="Ana Costa">
+      <fab-avatar-fallback>AC</fab-avatar-fallback>
     </fab-avatar>
     <fab-avatar-group-count>+3</fab-avatar-group-count>
   </fab-avatar-group>
@@ -591,11 +594,14 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-input-otp-slot>` `index` number (required). No children.
 
 ```html
-<fab-input-otp max-length="6" default-value="123456">
+<fab-input-otp id="disabled" max-length="6" disabled value="123456">
   <fab-input-otp-group>
     <fab-input-otp-slot index="0"></fab-input-otp-slot>
     <fab-input-otp-slot index="1"></fab-input-otp-slot>
     <fab-input-otp-slot index="2"></fab-input-otp-slot>
+  </fab-input-otp-group>
+  <fab-input-otp-separator></fab-input-otp-separator>
+  <fab-input-otp-group>
     <fab-input-otp-slot index="3"></fab-input-otp-slot>
     <fab-input-otp-slot index="4"></fab-input-otp-slot>
     <fab-input-otp-slot index="5"></fab-input-otp-slot>
@@ -1653,7 +1659,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
               Username
               <fab-icon name="chevron-up" class="ml-auto"></fab-icon>
             </fab-dropdown-menu-trigger>
-            <fab-dropdown-menu-content side="top" class="w-(--radix-popper-anchor-width)">
+            <fab-dropdown-menu-content side="top" class="w-(--anchor-width)">
               <fab-dropdown-menu-item>
                 <span>Account</span>
               </fab-dropdown-menu-item>
@@ -2611,7 +2617,7 @@ import { Markdown } from "@/components/ui/markdown"
   <fab-todo-list items='[{"content":"Find where streaming text is split","status":"pending"},{"content":"Fade in words as they arrive","status":"pending"},{"content":"Check reduced motion","status":"pending"}]'></fab-todo-list>
   <fab-todo-list items='[{"content":"Generate the migration","status":"completed"},{"content":"Apply it to staging","status":"failed","detail":"lock timeout"},{"content":"Backfill the new column","status":"pending"}]'></fab-todo-list>
   <fab-todo-list stopped items='[{"content":"Draft the release notes","status":"completed"},{"content":"Bump the version","status":"completed"},{"content":"Publish to npm","status":"cancelled"},{"content":"Announce the release","status":"pending"}]'></fab-todo-list>
-  <fab-todo-list items='[{"content":"Compare the Base UI, Radix and React Aria menus for focus return","status":"in_progress"},{"content":"Write it up","status":"pending"}]'></fab-todo-list>
+  <fab-todo-list items='[{"content":"Compare the web and native menus for focus return","status":"in_progress"},{"content":"Write it up","status":"pending"}]'></fab-todo-list>
   <fab-todo-list started-at="0" ended-at="192000" items='[{"content":"Read the model","status":"completed"},{"content":"Add groups","status":"completed"},{"content":"Write tests","status":"completed"},{"content":"Port the change","status":"completed"},{"content":"Run the build","status":"completed"}]'></fab-todo-list>
 </div>
 ```

@@ -1,0 +1,78 @@
+---
+title: Bubble
+---
+
+<NativePreview src="/images/native/bubble.jpg" alt="Bubble on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add bubble
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="bubble" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Bubble,
+  BubbleContent,
+  BubbleGroup,
+  BubbleReactions,
+} from "@/components/ui/bubble"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+{VARIANTS.map((variant) => (
+  <Bubble key={variant} variant={variant}>
+    <BubbleContent>A {variant} bubble, in the chat.</BubbleContent>
+  </Bubble>
+))}
+```
+
+## Composition
+
+- `Bubble`
+- `BubbleContent`
+- `BubbleGroup`
+- `BubbleReactions`
+
+## Examples
+
+<NativeExampleSource name="bubble" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `default`, `destructive`, `ghost`, `muted`, `outline`, `secondary`, `tinted` |
+| `side` | `bottom`, `top` |
+| `align` | `end`, `start` |
+
+Props it adds to what it wraps: `align`, `side`.
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

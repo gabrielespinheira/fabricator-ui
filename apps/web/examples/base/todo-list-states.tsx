@@ -36,8 +36,7 @@ export function TodoListStates() {
       <TodoList
         items={[
           {
-            content:
-              "Compare the Base UI, Radix and React Aria menus for focus return",
+            content: "Compare the web and native menus for focus return",
             status: "in_progress",
           },
           { content: "Write it up", status: "pending" },

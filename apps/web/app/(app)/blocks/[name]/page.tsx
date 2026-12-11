@@ -4,7 +4,7 @@ import { notFound } from "next/navigation"
 
 import { getBlockPageRoute } from "@/lib/block-page"
 import { ArrowLeftIcon, ArrowRightIcon } from "@/lib/site-icons"
-import { SITE_BLOCK_STYLE } from "@/lib/site-style"
+import { SITE_STYLE_NAME } from "@/lib/site-style"
 import { source } from "@/lib/source"
 import { FluidNav, FluidNavLink } from "@/components/fabricator/fluid-nav"
 import {
@@ -45,7 +45,7 @@ function getBlock(name: string) {
 }
 
 function getComponentTitle(slug: string) {
-  return source.getPage(["components", "base", slug])?.data.title
+  return source.getPage(["components", slug])?.data.title
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -133,7 +133,7 @@ export default async function BlockPage({ params }: Props) {
         route={getBlockPageRoute(block.files)}
         categories={block.categories}
         files={await getBlockFiles(name)}
-        previewSrc={`/view/${SITE_BLOCK_STYLE}/${name}`}
+        previewSrc={`/view/${SITE_STYLE_NAME}/${name}`}
       />
       {components.length > 0 && (
         <section

@@ -23,9 +23,9 @@ function convert(source: string) {
 describe("convertExample", () => {
   it("converts a dialog with render props, fragments of text and host elements", () => {
     const result = convert(`
-import { Button } from "@/styles/base-nova/ui/button"
-import { Dialog, DialogTrigger, DialogContent } from "@/styles/base-nova/ui/dialog"
-import { Input } from "@/styles/base-nova/ui/input"
+import { Button } from "@/styles/base-fabricator/ui/button"
+import { Dialog, DialogTrigger, DialogContent } from "@/styles/base-fabricator/ui/dialog"
+import { Input } from "@/styles/base-fabricator/ui/input"
 
 export function DialogDemo() {
   return (
@@ -73,8 +73,8 @@ export function DialogDemo() {
 
   it("unrolls .map over literal data and writes JSON props", () => {
     const result = convert(`
-import { Badge } from "@/styles/base-nova/ui/badge"
-import { BarChart } from "@/styles/base-nova/ui/bar-chart"
+import { Badge } from "@/styles/base-fabricator/ui/badge"
+import { BarChart } from "@/styles/base-fabricator/ui/bar-chart"
 import { StarIcon } from "lucide-react"
 
 const items = [
@@ -120,7 +120,7 @@ export function Demo() { const [open] = useState(false); return <div /> }`,
     ],
     [
       "handlers",
-      `import { Button } from "@/styles/base-nova/ui/button"
+      `import { Button } from "@/styles/base-fabricator/ui/button"
 export function Demo() { return <Button onClick={() => {}}>Go</Button> }`,
       "has an event handler",
     ],

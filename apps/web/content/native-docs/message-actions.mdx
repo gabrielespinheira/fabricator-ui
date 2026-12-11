@@ -1,0 +1,74 @@
+---
+title: Message Actions
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add message-actions
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="message-actions" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Markdown } from "@/components/ui/markdown"
+import {
+  MessageActionCopy,
+  MessageActionFeedback,
+  MessageActionRetry,
+  MessageActions,
+  MessageBranch,
+  MessageFeedbackReasons,
+  MessageStopped,
+  type MessageFeedback,
+} from "@/components/ui/message-actions"
+```
+
+```tsx
+<MessageActionsDemo />
+```
+
+## Composition
+
+- `MessageAction`
+- `MessageActionCopy`
+- `MessageActionFeedback`
+- `MessageActionRetry`
+- `MessageActions`
+- `MessageActionsReveal`
+- `MessageBranch`
+- `MessageFeedback`
+- `MessageFeedbackReasons`
+- `MessageStopped`
+
+## Examples
+
+<NativeExampleSource name="message-actions" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `count`, `disabled`, `index`, `onContinue`, `onCopied`, `onIndexChange`, `onRetry`, `onSelect`, `onValueChange`, `reasons`, `reveal`, `text`, `value`.
+
+## Accessibility
+
+Parts set `role="group"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

@@ -10,7 +10,6 @@ import {
   LaravelIcon,
   LinuxIcon,
   NextJsIcon,
-  RadixUiIcon,
   ReactIcon,
   TailwindCssIcon,
   TauriIcon,
@@ -72,7 +71,6 @@ const FOUNDATIONS: Mark[] = [
   { name: "TypeScript", icon: TypescriptIcon },
   { name: "Tailwind CSS v4", icon: TailwindCssIcon },
   { name: "Base UI", icon: BaseUiIcon },
-  { name: "Radix", icon: RadixUiIcon },
 ]
 
 function MarkTile({ name, icon: Icon }: Mark) {
@@ -119,9 +117,7 @@ export function PlatformSupport() {
         ))}
       </div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <span className="text-[13px] text-muted-foreground">
-          Built with, on the base you choose
-        </span>
+        <span className="text-[13px] text-muted-foreground">Built with</span>
         <ul aria-label="Built with" className="flex flex-wrap gap-x-6 gap-y-3">
           {FOUNDATIONS.map(({ name, icon: Icon }) => (
             <li
@@ -132,9 +128,6 @@ export function PlatformSupport() {
               {name}
             </li>
           ))}
-          <li className="flex items-center text-[14px] font-medium">
-            React Aria
-          </li>
         </ul>
       </div>
     </div>

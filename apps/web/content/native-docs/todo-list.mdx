@@ -1,0 +1,75 @@
+---
+title: Todo List
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add todo-list
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="todo-list" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { TodoList, type TodoItem } from "@/components/ui/todo-list"
+```
+
+```tsx
+<View className="gap-3 self-stretch">
+  <TodoList
+    key={run}
+    items={getPlanAt(step)}
+    startedAt={startedAt}
+    endedAt={endedAt}
+  />
+  <Button
+    variant="outline"
+    size="sm"
+    className="self-start"
+    disabled={step < PLAN.length}
+    onPress={() => setRun((value) => value + 1)}
+  >
+    Run again
+  </Button>
+</View>
+```
+
+## Composition
+
+- `TodoItem`
+- `TodoList`
+- `TodoListItem`
+- `TodoListProgress`
+
+## Examples
+
+<NativeExampleSource name="todo-list" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `completed`, `isCurrent`, `item`, `total`.
+
+## Accessibility
+
+Parts set `role="progressbar"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

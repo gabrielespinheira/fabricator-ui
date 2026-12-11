@@ -15,7 +15,6 @@
         ".next/**",
         "!.next/cache/**",
         "public/r/**",
-        ".upstream-registry/**",
         "styles/**",
         "examples/__styles__/**",
         "generated/explorer/**"

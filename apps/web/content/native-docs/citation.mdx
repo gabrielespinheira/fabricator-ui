@@ -1,0 +1,78 @@
+---
+title: Citation
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add citation
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="citation" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  CitationGroup,
+  CitationList,
+  CitationProvider,
+  Citations,
+  type CitationSource,
+} from "@/components/ui/citation"
+import { Markdown } from "@/components/ui/markdown"
+```
+
+```tsx
+<CitationProvider sources={sources} defaultListOpen>
+  <View className="gap-2 self-stretch">
+    <Markdown size="sm" components={components}>
+      {reply}
+    </Markdown>
+    <Citations />
+    <CitationList />
+  </View>
+</CitationProvider>
+```
+
+## Composition
+
+- `Citation`
+- `CitationContextError`
+- `CitationFavicon`
+- `CitationGroup`
+- `CitationList`
+- `CitationPreview`
+- `CitationProvider`
+- `CitationSource`
+- `Citations`
+
+## Examples
+
+<NativeExampleSource name="citation" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `defaultListOpen`, `index`, `indexes`, `isLoading`, `loading`, `source`, `sources`.
+
+## Accessibility
+
+Parts set `role="link"`, `role="list"`, `role="status"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

@@ -1,0 +1,60 @@
+---
+title: Separator
+---
+
+<NativePreview src="/images/native/separator.jpg" alt="Separator on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add separator
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="separator" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Separator } from "@/components/ui/separator"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<Text>Acme Inc</Text>
+<Separator orientation="horizontal" />
+<Text className="text-muted-foreground">gabs@fabricator.dev</Text>
+```
+
+## Examples
+
+<NativeExampleSource name="separator" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `orientation`.
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Parts set `role="separator"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

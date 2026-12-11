@@ -1,0 +1,154 @@
+---
+title: Chat Input
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add chat-input
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="chat-input" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import {
+  ChatInput,
+  ChatInputActions,
+  ChatInputAttachment,
+  ChatInputAttachments,
+  ChatInputButton,
+  ChatInputCommands,
+  ChatInputContextMeter,
+  ChatInputFooter,
+  ChatInputMic,
+  ChatInputOption,
+  ChatInputOptions,
+  ChatInputSubmit,
+  ChatInputTextarea,
+  ChatInputTools,
+  ChatInputTray,
+  ChatInputTrayContent,
+  ChatInputTrayEntry,
+  ChatInputTrayItem,
+  ChatInputTrayMeta,
+  ChatInputTrays,
+  ChatInputTrayTrigger,
+  formatChatInputDuration,
+  formatTokenCount,
+  useChatInput,
+  useChatInputAttachments,
+  type ChatInputAttached,
+  type ChatInputCommand,
+  type ChatInputFile,
+  type ChatInputMicActivity,
+  type ChatInputPart,
+  type ChatInputStatus,
+} from "@/components/ui/chat-input"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import {
+  ModelPicker,
+  ModelPickerEffort,
+  ModelPickerGroup,
+  ModelPickerGroupLabel,
+  ModelPickerHeader,
+  ModelPickerItem,
+  ModelPickerItemMeta,
+  ModelPickerItemName,
+  ModelPickerRoute,
+  ModelPickerRoutes,
+  ModelPickerSetting,
+} from "@/components/ui/model-picker"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<PillDemo />
+```
+
+## Composition
+
+- `ChatInput`
+- `ChatInputActions`
+- `ChatInputAttached`
+- `ChatInputAttachment`
+- `ChatInputAttachments`
+- `ChatInputButton`
+- `ChatInputCommand`
+- `ChatInputCommandArgument`
+- `ChatInputCommandChoice`
+- `ChatInputCommands`
+- `ChatInputContextMeter`
+- `ChatInputFile`
+- `ChatInputFooter`
+- `ChatInputHeader`
+- `ChatInputLayout`
+- `ChatInputMention`
+- `ChatInputMic`
+- `ChatInputMicActivity`
+- `ChatInputOption`
+- `ChatInputOptions`
+- `ChatInputPart`
+- `ChatInputPickedMention`
+- `ChatInputSendAction`
+- `ChatInputStatus`
+- `ChatInputSubmit`
+- `ChatInputSubmitKey`
+- `ChatInputTextarea`
+- `ChatInputTools`
+- `ChatInputTray`
+- `ChatInputTrayContent`
+- `ChatInputTrayEntry`
+- `ChatInputTrayItem`
+- `ChatInputTrayMeta`
+- `ChatInputTrayTrigger`
+- `ChatInputTrays`
+- `ChatInputTrigger`
+
+## Examples
+
+<NativeExampleSource name="chat-input" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `"data-pressed"`, `activity`, `browseLabel`, `commands`, `defaultExpanded`, `defaultOpen`, `defaultValue`, `description`, `emptyText`, `expanded`, `groupFilter`, `icon`, `isUploading`, `label`, `level`, `name`, `onBrowse`, `onConnect`, `onExpandedChange`, `onOpenChange`, `onRemove`, `onRun`, `onSearch`, `onValueChange`, `open`, `recent`, `searchLabel`, `sigil`, `src`, `title`, `value`.
+
+## Differences from web
+
+**Touch input.** The on-screen keyboard's return key sends, and adds a line with `submitOn="mod-enter"`, where only the send slot sends; Shift+Enter and Cmd+Enter have no equivalent. While a `/` menu is open, the return key picks its first row, a tap picks any, and a close button stands in for Escape. A streaming reply shows the stop square, where the website spins and shows it on hover. Escape and ↑ work only where a hardware keyboard reports them, so `recall` and `attach` are on `useChatInput()` for buttons of your own. There's no drag and drop or pasted files: `onAttach` and `useChatInputAttachments` take picked files (`ChatInputFile`: Expo's picker assets fit), and images preview from their URI. Attachments' remove buttons always show. Mentions are tinted inside the text field, skills in the syntax keyword's violet. With `mentionChips`, a picked mention is its tinted name with no icon, since a text field holds only text, and Backspace takes it whole at once. A command's argument hint sits in a strip over the card rather than after the text. A tap opens a folder in the mention menu and a back button in its header leaves it, where the website uses Tab and Backspace; the group filter is a row of taps. There's no `voiceStream`: pass the level as `voiceLevel`. The voice glow is our own, three lobes in the colour roles along the card's bottom edge for each of voice-glow's palette names, rising with the level. `sticky` rides the keyboard for a composer pinned to the bottom of a screen, and needs `KeyboardProvider` from `react-native-keyboard-controller` at the app's root.
+
+## Accessibility
+
+Parts set `role="button"`, `role="dialog"`, `role="heading"`, `role="list"`, `role="listitem"`, `role="option"`, `role="radio"`, `role="radiogroup"`, `role="tab"`, `role="tablist"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

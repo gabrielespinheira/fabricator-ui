@@ -15,7 +15,6 @@ import {
 import { countComponentPages } from "@/lib/docs-overview"
 import { isWideDocsPage } from "@/lib/docs-wide-pages"
 import { getDocsNavIcon } from "@/lib/explorer-icons"
-import { getCurrentBase } from "@/lib/page-tree"
 import { getReleaseBadgeFromLabel } from "@/lib/release-badges"
 import type { source } from "@/lib/source"
 import { CommandMenu } from "@/components/command-menu"
@@ -37,9 +36,7 @@ export function DocsAppShell({
   children: React.ReactNode
 }) {
   const pathname = usePathname()
-  const currentBase = getCurrentBase(pathname)
-  const isAppShellOverview =
-    pathname === `/docs/components/${currentBase}/app-shell`
+  const isAppShellOverview = pathname === "/docs/components/app-shell"
   const searchParams = useSearchParams()
   const getHref = (href: string) =>
     searchParams.size ? `${href}?${searchParams}` : href
@@ -47,7 +44,7 @@ export function DocsAppShell({
   const options = getDocsExplorerOptions(urlOptions)
   const groups = React.useMemo(
     () =>
-      getDocsExplorerGroups(pages, currentBase).map((group) => ({
+      getDocsExplorerGroups(pages).map((group) => ({
         ...group,
         items: group.items.map((item) => ({
           ...item,
@@ -55,7 +52,7 @@ export function DocsAppShell({
           defaultOpen: item.id === APP_SHELL_NAV_ID && isAppShellOverview,
         })),
       })),
-    [pages, currentBase, isAppShellOverview]
+    [pages, isAppShellOverview]
   )
   const componentPageCount = countComponentPages(
     groups.find((group) => group.id === "components")?.items ?? []

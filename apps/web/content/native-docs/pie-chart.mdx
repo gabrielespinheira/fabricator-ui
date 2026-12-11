@@ -1,0 +1,58 @@
+---
+title: Pie Chart
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add pie-chart
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="pie-chart" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { type ChartConfig } from "@/components/ui/chart-kit"
+import { PieChart } from "@/components/ui/pie-chart"
+```
+
+```tsx
+<PieChart
+  data={traffic}
+  nameKey="source"
+  valueKey="visits"
+  label="Traffic by source"
+  formatValue={compact}
+/>
+```
+
+## Composition
+
+- `PieChart`
+- `PieChartProps`
+
+## Examples
+
+<NativeExampleSource name="pie-chart" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

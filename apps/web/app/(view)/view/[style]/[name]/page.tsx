@@ -9,12 +9,14 @@ import {
   getRegistryComponent,
   getRegistryItem,
 } from "@/lib/registry"
-import { getRawStyleClass } from "@/lib/site-style"
+import { getRawStyleClass, UI_SDK_STYLE_NAME } from "@/lib/site-style"
 import { absoluteUrl } from "@/lib/utils"
-import { getStyle, legacyStyles, type Style } from "@/registry/_legacy-styles"
+import { BASES } from "@/registry/bases"
+import { getStyle, siteStyles, type Style } from "@/registry/site-styles"
 import "@/app/legacy-themes.css"
 import "@/app/style-registry.css"
 
+import { AgentConsole } from "./agent-console"
 import { ComponentPreview } from "./component-preview"
 import { RawStyleScope } from "./raw-style-scope"
 
@@ -34,8 +36,15 @@ const FRAME_EXAMPLE_PREFIXES = [
 ]
 export const dynamicParams = false
 
+// On UI SDK, only the docs' framed demos and the Fabricator blocks render
+// here (the Base option, /create's Look step).
+function getViewStyle(styleName: string) {
+  if (styleName === UI_SDK_STYLE_NAME) return { name: UI_SDK_STYLE_NAME }
+  return getStyle(styleName)
+}
+
 const getCachedRegistryItem = React.cache(
-  async (name: string, styleName: Style["name"]) => {
+  async (name: string, styleName: Style["name"] | typeof UI_SDK_STYLE_NAME) => {
     // Try registry item first, then fallback to demo item (for examples).
     const item = await getRegistryItem(name, styleName)
     if (item) {
@@ -54,7 +63,7 @@ export async function generateMetadata({
   }>
 }): Promise<Metadata> {
   const { style: styleName, name } = await params
-  const style = getStyle(styleName)
+  const style = getViewStyle(styleName)
 
   if (!style) {
     return {}
@@ -97,15 +106,14 @@ export async function generateMetadata({
 
 export async function generateStaticParams() {
   const { Index } = await import("@/registry/__index__")
-  // const { Index: BasesIndex } = await import("@/registry/bases/__index__")
   const { ExamplesIndex } = await import("@/examples/__index__")
   const params: Array<{ style: string; name: string }> = []
 
-  for (const style of legacyStyles) {
-    // Check if this is a base-prefixed style (e.g., base-nova, radix-nova).
-    const baseMatch = style.name.match(/^(base|radix|aria)-/)
-    if (baseMatch) {
-      const baseName = baseMatch[1]
+  for (const style of siteStyles) {
+    // Every rendered style is base-prefixed (e.g., base-nova).
+    const base = BASES.find(({ name }) => style.name.startsWith(`${name}-`))
+    if (base) {
+      const baseName = base.name
 
       // Add examples from ExamplesIndex.
       const examples = ExamplesIndex[baseName]
@@ -123,27 +131,6 @@ export async function generateStaticParams() {
           }
         }
       }
-
-      // // Add UI components from BasesIndex.
-      // const baseIndex = BasesIndex[baseName]
-      // if (baseIndex) {
-      //   for (const itemName in baseIndex) {
-      //     const item = baseIndex[itemName]
-      //     if (
-      //       [
-      //         "registry:block",
-      //         "registry:component",
-      //         "registry:example",
-      //         "registry:internal",
-      //       ].includes(item.type)
-      //     ) {
-      //       params.push({
-      //         style: style.name,
-      //         name: item.name,
-      //       })
-      //     }
-      //   }
-      // }
 
       // Fabricator styles also render the base's blocks (from raw sources).
       if (getRawStyleClass(style.name)) {
@@ -165,31 +152,25 @@ export async function generateStaticParams() {
           }
         }
       }
-
-      continue
     }
+  }
 
-    // Handle legacy styles (e.g., new-york-v4).
-    if (!Index[style.name]) {
-      continue
+  // UI SDK: the docs' framed demos and /create's Look blocks.
+  for (const exampleName of Object.keys(
+    ExamplesIndex[UI_SDK_STYLE_NAME] ?? {}
+  )) {
+    if (
+      FRAME_EXAMPLE_PREFIXES.some((prefix) => exampleName.startsWith(prefix))
+    ) {
+      params.push({ style: UI_SDK_STYLE_NAME, name: exampleName })
     }
-
-    const styleIndex = Index[style.name]
-    for (const itemName in styleIndex) {
-      const item = styleIndex[itemName]
-      if (
-        [
-          "registry:block",
-          "registry:component",
-          "registry:example",
-          "registry:internal",
-        ].includes(item.type)
-      ) {
-        params.push({
-          style: style.name,
-          name: item.name,
-        })
-      }
+  }
+  for (const item of Object.values(Index[UI_SDK_STYLE_NAME] ?? {})) {
+    if (
+      item.type === "registry:block" &&
+      item.files?.[0]?.path.startsWith("styles/")
+    ) {
+      params.push({ style: UI_SDK_STYLE_NAME, name: item.name })
     }
   }
 
@@ -205,7 +186,7 @@ export default async function BlockPage({
   }>
 }) {
   const { style: styleName, name } = await params
-  const style = getStyle(styleName)
+  const style = getViewStyle(styleName)
 
   if (!style) {
     return notFound()
@@ -231,6 +212,8 @@ export default async function BlockPage({
       ) : (
         <Component />
       )}
+      {process.env.NODE_ENV === "development" &&
+        style.name === UI_SDK_STYLE_NAME && <AgentConsole />}
     </ComponentPreview>
   )
 }

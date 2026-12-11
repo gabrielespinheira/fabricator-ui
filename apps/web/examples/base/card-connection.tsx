@@ -1,5 +1,6 @@
 import { GithubIcon, LinearIcon, NotionIcon } from "@fabricator-ui/icons/brands"
 
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
   CardAction,
@@ -8,8 +9,7 @@ import {
   CardMedia,
   CardTitle,
 } from "@/styles/base-fabricator/ui/card"
-import { Button } from "@/styles/base-nova/ui/button"
-import { Switch } from "@/styles/base-nova/ui/switch"
+import { Switch } from "@/styles/base-fabricator/ui/switch"
 
 const connections = [
   {

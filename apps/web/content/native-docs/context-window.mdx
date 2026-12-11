@@ -1,0 +1,54 @@
+---
+title: Context Window
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add context-window
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="context-window" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  ContextWindow,
+  type ContextCategory,
+} from "@/components/ui/context-window"
+```
+
+```tsx
+<ContextWindowDemo />
+```
+
+## Composition
+
+- `ContextCategory`
+- `ContextItem`
+- `ContextWindow`
+
+## Examples
+
+<NativeExampleSource name="context-window" />
+
+## Accessibility
+
+Parts set `role="heading"`, `role="list"`, `role="listitem"`, `role="progressbar"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

@@ -1,3 +1,6 @@
+// Fabricator: uses Select instead of NativeSelect, which isn't part of the
+// Fabricator library. Everything else matches the upstream file.
+
 import { Button } from "@/registry/bases/base/ui/button"
 import {
   Card,
@@ -27,11 +30,15 @@ import {
   ItemFooter,
   ItemGroup,
 } from "@/registry/bases/base/ui/item"
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/registry/bases/base/ui/native-select"
 import { Progress } from "@/registry/bases/base/ui/progress"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/registry/bases/base/ui/select"
 
 export function SavingsTargets() {
   return (
@@ -111,15 +118,25 @@ export function SavingsTargets() {
             </Field>
             <Field>
               <FieldLabel htmlFor="invest-type">Order Type</FieldLabel>
-              <NativeSelect id="invest-type" defaultValue="market">
-                <NativeSelectOption value="market">
-                  Market Order
-                </NativeSelectOption>
-                <NativeSelectOption value="limit">
-                  Limit Order
-                </NativeSelectOption>
-                <NativeSelectOption value="stop">Stop Order</NativeSelectOption>
-              </NativeSelect>
+              <Select
+                items={[
+                  { label: "Market Order", value: "market" },
+                  { label: "Limit Order", value: "limit" },
+                  { label: "Stop Order", value: "stop" },
+                ]}
+                defaultValue="market"
+              >
+                <SelectTrigger id="invest-type" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="market">Market Order</SelectItem>
+                    <SelectItem value="limit">Limit Order</SelectItem>
+                    <SelectItem value="stop">Stop Order</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
               <FieldDescription>
                 Market orders execute at the current price.
               </FieldDescription>

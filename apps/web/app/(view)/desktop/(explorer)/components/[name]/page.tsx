@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation"
 import { mdxComponents } from "@/mdx-components"
 
+import { getReactComponentPages } from "@/lib/component-pages"
 import { source } from "@/lib/source"
 import { AppShellPageTitle } from "@/styles/base-fabricator/ui/app-shell"
 
@@ -9,11 +10,9 @@ import { DesktopDocsLink } from "../../../_components/docs-link"
 export const dynamic = "force-static"
 export const dynamicParams = false
 
-export function generateStaticParams() {
-  return source
-    .getPages()
-    .filter((page) => page.url.startsWith("/docs/components/base/"))
-    .map((page) => ({ name: page.slugs.at(-1) }))
+export async function generateStaticParams() {
+  const pages = await getReactComponentPages()
+  return pages.map((page) => ({ name: page.slugs.at(-1) }))
 }
 
 export default async function DesktopComponentPage({
@@ -22,7 +21,7 @@ export default async function DesktopComponentPage({
   params: Promise<{ name: string }>
 }) {
   const { name } = await params
-  const page = source.getPage(["components", "base", name])
+  const page = source.getPage(["components", name])
   if (!page) notFound()
   const MDX = page.data.body
 

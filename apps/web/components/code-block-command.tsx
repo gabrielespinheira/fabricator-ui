@@ -5,18 +5,20 @@ import { CheckIcon, CopyIcon, TerminalIcon } from "@fabricator-ui/icons"
 
 import { useConfig } from "@/hooks/use-config"
 import { copyToClipboardWithMeta } from "@/components/copy-button"
-import { Button } from "@/registry/new-york-v4/ui/button"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@/registry/new-york-v4/ui/tabs"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/registry/new-york-v4/ui/tooltip"
+} from "@/styles/base-fabricator/ui/tabs"
+
+const PACKAGE_MANAGERS = ["pnpm", "npm", "yarn", "bun"] as const
+type PackageManager = (typeof PACKAGE_MANAGERS)[number]
+
+function isPackageManager(value: unknown): value is PackageManager {
+  return PACKAGE_MANAGERS.some((manager) => manager === value)
+}
 
 export function CodeBlockCommand({
   __npm__,
@@ -72,10 +74,8 @@ export function CodeBlockCommand({
         value={packageManager}
         className="gap-0"
         onValueChange={(value) => {
-          setConfig({
-            ...config,
-            packageManager: value as "pnpm" | "npm" | "yarn" | "bun",
-          })
+          if (!isPackageManager(value)) return
+          setConfig({ ...config, packageManager: value })
         }}
       >
         <div className="flex items-center gap-2 border-b border-border/50 px-3 py-1">
@@ -88,7 +88,7 @@ export function CodeBlockCommand({
                 <TabsTrigger
                   key={key}
                   value={key}
-                  className="h-7 rounded-md border-0 pt-0.5 shadow-none! transition-colors duration-feedback ease-feedback hover:bg-hover data-[state=active]:bg-active! dark:data-[state=active]:border-transparent"
+                  className="h-7 rounded-md border-0 pt-0.5 shadow-none! transition-colors duration-feedback ease-feedback hover:bg-hover data-active:bg-active! dark:data-active:border-transparent"
                 >
                   {key}
                 </TabsTrigger>

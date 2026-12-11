@@ -15,7 +15,7 @@ const description =
 
 const ogImage = `/og?title=${encodeURIComponent(title)}&description=${encodeURIComponent(description)}`
 
-const DOCS_PREFIX = "/docs/components/base/"
+const DOCS_PREFIX = "/docs/components/"
 
 // The docs page's description for each component, shown in its dialog.
 function getDescriptions(): Record<string, string> {

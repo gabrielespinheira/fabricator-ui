@@ -1,46 +1,44 @@
 "use client"
 
 import * as React from "react"
-import { ChevronsUpDown } from "lucide-react"
+import { ChevronDownIcon } from "lucide-react"
 
-import { Button } from "@/styles/base-nova/ui/button"
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/styles/base-nova/ui/collapsible"
+} from "@/styles/base-fabricator/ui/collapsible"
+
+// Fabricator demo: the collapsible reads like an Accordion item. The title
+// row lights on hover and turns its chevron down on the spring; the details
+// open with the content's height animation.
+const DETAILS = [
+  { label: "Estimated delivery", value: "Thursday, October 8" },
+  { label: "Shipping address", value: "100 Market St, San Francisco" },
+  { label: "Items", value: "2x Studio Headphones" },
+]
 
 export default function CollapsibleDemo() {
   const [isOpen, setIsOpen] = React.useState(false)
 
   return (
-    <Collapsible
-      open={isOpen}
-      onOpenChange={setIsOpen}
-      className="flex w-[350px] flex-col gap-2"
-    >
-      <div className="flex items-center justify-between gap-4 px-4">
-        <h4 className="text-sm font-semibold">Order #4189</h4>
-        <CollapsibleTrigger
-          render={<Button variant="ghost" size="icon" className="size-8" />}
-        >
-          <ChevronsUpDown />
-          <span className="sr-only">Toggle details</span>
-        </CollapsibleTrigger>
-      </div>
-      <div className="flex items-center justify-between rounded-md border px-4 py-2 text-sm">
-        <span className="text-muted-foreground">Status</span>
-        <span className="font-medium">Shipped</span>
-      </div>
-      <CollapsibleContent className="flex flex-col gap-2">
-        <div className="rounded-md border px-4 py-2 text-sm">
-          <p className="font-medium">Shipping address</p>
-          <p className="text-muted-foreground">100 Market St, San Francisco</p>
-        </div>
-        <div className="rounded-md border px-4 py-2 text-sm">
-          <p className="font-medium">Items</p>
-          <p className="text-muted-foreground">2x Studio Headphones</p>
-        </div>
+    <Collapsible open={isOpen} onOpenChange={setIsOpen} className="w-[350px]">
+      <CollapsibleTrigger className="group/trigger flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-[13px] leading-5 text-muted-foreground transition-colors duration-fast outline-none hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring aria-expanded:font-semibold aria-expanded:text-foreground">
+        Order #4189
+        <span className="ms-auto text-xs font-normal text-muted-foreground">
+          Shipped
+        </span>
+        <ChevronDownIcon className="size-4 -rotate-90 stroke-[1.5] transition-[rotate,stroke-width] duration-moderate ease-spring group-hover/trigger:stroke-2 group-aria-expanded/trigger:rotate-0 group-aria-expanded/trigger:stroke-2 motion-reduce:transition-none" />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <dl className="flex flex-col gap-2 px-3 pt-1 pb-3 text-[13px]">
+          {DETAILS.map((detail) => (
+            <div key={detail.label} className="flex justify-between gap-4">
+              <dt className="text-muted-foreground">{detail.label}</dt>
+              <dd className="text-end text-foreground">{detail.value}</dd>
+            </div>
+          ))}
+        </dl>
       </CollapsibleContent>
     </Collapsible>
   )

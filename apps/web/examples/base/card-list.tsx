@@ -5,6 +5,7 @@ import {
   ShieldIcon,
 } from "@fabricator-ui/icons"
 
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
   CardAction,
@@ -13,7 +14,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/styles/base-fabricator/ui/card"
-import { Button } from "@/styles/base-nova/ui/button"
 import {
   Item,
   ItemActions,
@@ -22,7 +22,7 @@ import {
   ItemGroup,
   ItemMedia,
   ItemTitle,
-} from "@/styles/base-nova/ui/item"
+} from "@/styles/base-fabricator/ui/item"
 
 const tasks = [
   {

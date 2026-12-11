@@ -1,0 +1,52 @@
+---
+title: Delta
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add delta
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="delta" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Delta } from "@/components/ui/delta"
+```
+
+```tsx
+<Delta change={12.4} />
+<Delta change={-3.1} />
+```
+
+## Examples
+
+<NativeExampleSource name="delta" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `change`, `emptyLabel`, `isGoodWhenUp`, `locale`, `unit`.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

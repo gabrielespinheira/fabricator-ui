@@ -8,6 +8,3 @@
     @apply bg-surface-3/80 relative before:pointer-events-none before:absolute before:inset-0 before:-z-20 before:rounded-[inherit] before:backdrop-blur-xl before:backdrop-saturate-150;
   }
 
-  .cn-menu-translucent-aria {
-    @apply **:data-[slot$=-item]:data-focused:not-in-data-[fluid-hover]:bg-hover;
-  }

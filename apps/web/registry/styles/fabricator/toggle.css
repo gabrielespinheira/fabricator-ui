@@ -9,9 +9,6 @@
   }
 
   /* React Aria: data-selected is "on", data-pressed is the press itself. */
-  .cn-toggle-aria {
-    @apply cursor-pointer data-pressed:bg-active! data-selected:bg-active! data-selected:text-foreground data-selected:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
-  }
 
   .cn-toggle-variant-default {
     @apply bg-transparent;

@@ -1,0 +1,100 @@
+---
+title: Dialog
+---
+
+<NativePreview src="/images/native/dialog.jpg" alt="Dialog on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add dialog
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="dialog" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+```
+
+```tsx
+<Dialog>
+  <DialogTrigger render={<Button variant="outline" />}>
+    Edit profile
+  </DialogTrigger>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Edit profile</DialogTitle>
+      <DialogDescription>
+        Make changes here, then save when you are done.
+      </DialogDescription>
+    </DialogHeader>
+    <View className="gap-3">
+      <Input placeholder="Name" defaultValue="Gabs" />
+      <Input placeholder="Handle" defaultValue="@gabs" />
+    </View>
+    <DialogFooter showCloseButton>
+      <DialogClose render={<Button />}>Save changes</DialogClose>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
+```
+
+## Composition
+
+- `Dialog`
+- `DialogClose`
+- `DialogContent`
+- `DialogDescription`
+- `DialogFooter`
+- `DialogHeader`
+- `DialogOverlay`
+- `DialogPortal`
+- `DialogTitle`
+- `DialogTrigger`
+
+## Examples
+
+<NativeExampleSource name="dialog" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `showCloseButton`.
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Parts set `role="heading"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

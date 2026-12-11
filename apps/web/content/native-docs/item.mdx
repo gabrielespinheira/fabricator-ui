@@ -1,0 +1,103 @@
+---
+title: Item
+---
+
+<NativePreview src="/images/native/item.jpg" alt="Item on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add item
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="item" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemFooter,
+  ItemGroup,
+  ItemHeader,
+  ItemMedia,
+  ItemSeparator,
+  ItemTitle,
+} from "@/components/ui/item"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+{VARIANTS.map((variant) => (
+  <Item key={variant} variant={variant}>
+    <ItemContent>
+      <ItemTitle>{variant}</ItemTitle>
+      <ItemDescription>
+        A title and a description, with room for an action.
+      </ItemDescription>
+    </ItemContent>
+    <ItemActions>
+      <Button variant="outline" size="sm">
+        Action
+      </Button>
+    </ItemActions>
+  </Item>
+))}
+```
+
+## Composition
+
+- `Item`
+- `ItemActions`
+- `ItemContent`
+- `ItemDescription`
+- `ItemFooter`
+- `ItemGroup`
+- `ItemHeader`
+- `ItemMedia`
+- `ItemSeparator`
+- `ItemTitle`
+
+## Examples
+
+<NativeExampleSource name="item" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `default`, `icon`, `image`, `muted`, `outline` |
+| `size` | `default`, `sm`, `xs` |
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Parts set `role="list"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

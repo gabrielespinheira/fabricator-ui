@@ -381,7 +381,7 @@ export function DesktopExplorer({
                   </nav>
                 )}
                 <a
-                  href={`/docs/components/base/${activeItem.slug}`}
+                  href={`/docs/components/${activeItem.slug}`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline"

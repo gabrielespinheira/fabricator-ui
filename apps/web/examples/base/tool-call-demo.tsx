@@ -2,13 +2,13 @@
 
 import * as React from "react"
 
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   ToolCall,
   ToolCallMethod,
   ToolCallOutput,
   ToolCallRequest,
 } from "@/styles/base-fabricator/ui/tool-call"
-import { Button } from "@/styles/base-nova/ui/button"
 
 const OUTPUT = [
   "$ bun test tests/a11y.test.tsx",

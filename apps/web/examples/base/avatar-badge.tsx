@@ -3,7 +3,7 @@ import {
   AvatarBadge,
   AvatarFallback,
   AvatarImage,
-} from "@/styles/base-nova/ui/avatar"
+} from "@/styles/base-fabricator/ui/avatar"
 
 export function AvatarWithBadge() {
   return (
@@ -13,7 +13,7 @@ export function AvatarWithBadge() {
         alt="@gabrielespinheira"
       />
       <AvatarFallback>CN</AvatarFallback>
-      <AvatarBadge className="bg-green-600 dark:bg-green-800" />
+      <AvatarBadge className="bg-success" />
     </Avatar>
   )
 }

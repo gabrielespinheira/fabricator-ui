@@ -1,5 +1,5 @@
+import { Avatar, AvatarFallback } from "@/styles/base-fabricator/ui/avatar"
 import { Device } from "@/styles/base-fabricator/ui/device"
-import { Avatar, AvatarFallback } from "@/styles/base-nova/ui/avatar"
 
 const PAYMENTS = [
   { name: "Cloudflare", initials: "CF", amount: "−$412.20", time: "9:38" },

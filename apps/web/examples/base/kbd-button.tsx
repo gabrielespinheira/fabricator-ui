@@ -1,5 +1,5 @@
-import { Button } from "@/styles/base-nova/ui/button"
-import { Kbd } from "@/styles/base-nova/ui/kbd"
+import { Button } from "@/styles/base-fabricator/ui/button"
+import { Kbd } from "@/styles/base-fabricator/ui/kbd"
 
 export default function KbdButton() {
   return (

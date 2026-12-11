@@ -1072,14 +1072,6 @@ export const Components: Record<string, any> = {
       ) || "message-example"
     return { default: mod.default || mod[exportName] }
   }),
-  utils: React.lazy(async () => {
-    const mod = await import("@/registry/bases/base/lib/utils")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "utils"
-    return { default: mod.default || mod[exportName] }
-  }),
   example: React.lazy(async () => {
     const mod = await import("@/registry/bases/base/components/example")
     const exportName =
@@ -1326,14 +1318,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "sidebar-16"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "use-mobile": React.lazy(async () => {
-    const mod = await import("@/registry/bases/base/hooks/use-mobile")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "use-mobile"
     return { default: mod.default || mod[exportName] }
   }),
 }

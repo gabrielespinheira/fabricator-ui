@@ -2,9 +2,7 @@ import * as React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 
-import * as AriaMultiSelect from "@/registry/fabricator/aria/ui/multi-select"
-import * as BaseMultiSelect from "@/registry/fabricator/base/ui/multi-select"
-import * as RadixMultiSelect from "@/registry/fabricator/radix/ui/multi-select"
+import * as BaseMultiSelect from "@/registry/bases/base/ui/multi-select"
 
 // The site's icon placeholder reads its settings from the URL (nuqs); the CLI
 // replaces it with the project's icon library at install time.
@@ -51,68 +49,25 @@ function renderWebField(
   )
 }
 
-function renderAriaField(props: {
-  defaultValue?: string[]
-  isDisabled?: boolean
-}) {
-  const {
-    MultiSelect,
-    MultiSelectTrigger,
-    MultiSelectValue,
-    MultiSelectInput,
-    MultiSelectContent,
-    MultiSelectList,
-    MultiSelectItem,
-  } = AriaMultiSelect
-  return renderToStaticMarkup(
-    <MultiSelect aria-label="Teams" {...props}>
-      <MultiSelectTrigger>
-        <MultiSelectValue />
-        <MultiSelectInput placeholder="Choose teams" />
-      </MultiSelectTrigger>
-      <MultiSelectContent>
-        <MultiSelectList items={teams}>
-          {(team) => (
-            <MultiSelectItem id={team.value} value={team}>
-              {team.label}
-            </MultiSelectItem>
-          )}
-        </MultiSelectList>
-      </MultiSelectContent>
-    </MultiSelect>
-  )
-}
-
 const FIELDS = [
   [
     "base",
     (value?: typeof teams) =>
       renderWebField(BaseMultiSelect, { defaultValue: value }),
   ],
-  [
-    "radix",
-    (value?: typeof teams) =>
-      renderWebField(RadixMultiSelect, { defaultValue: value }),
-  ],
-  [
-    "aria",
-    (value?: typeof teams) =>
-      renderAriaField({ defaultValue: value?.map((team) => team.value) }),
-  ],
 ] as const
 
 const getChips = (html: string) =>
   html.match(/data-slot="multi-select-chip"/g) ?? []
 
-describe.each([
-  ["base", BaseMultiSelect],
-  ["radix", RadixMultiSelect],
-  ["aria", AriaMultiSelect],
-] as const)("%s multi select exports", (_, parts) => {
-  it("has every part", () => {
-    for (const name of EXPORTS) expect(parts).toHaveProperty(name)
-  })
-})
+describe.each([["base", BaseMultiSelect]] as const)(
+  "%s multi select exports",
+  (_, parts) => {
+    it("has every part", () => {
+      for (const name of EXPORTS) expect(parts).toHaveProperty(name)
+    })
+  }
+)
 
 describe.each(FIELDS)("%s multi select", (_, render) => {
   it("draws a chip with a remove button for each selected option", () => {

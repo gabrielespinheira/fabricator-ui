@@ -1,5 +1,9 @@
-import { Field, FieldGroup, FieldLabel } from "@/styles/base-nova/ui/field"
-import { Switch } from "@/styles/base-nova/ui/switch"
+import {
+  Field,
+  FieldGroup,
+  FieldLabel,
+} from "@/styles/base-fabricator/ui/field"
+import { Switch } from "@/styles/base-fabricator/ui/switch"
 
 export function SwitchSizes() {
   return (

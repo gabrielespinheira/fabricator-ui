@@ -2,10 +2,8 @@
 
 import * as React from "react"
 import { cn } from "cn"
-import { I18nProvider } from "react-aria-components"
 
-import { DirectionProvider as BaseDirectionProvider } from "@/registry/bases/base/ui/direction"
-import { DirectionProvider as RadixDirectionProvider } from "@/registry/bases/radix/ui/direction"
+import { DirectionProvider } from "@/registry/bases/base/ui/direction"
 
 export function ComponentPreviewTabs({
   className,
@@ -17,7 +15,6 @@ export function ComponentPreviewTabs({
   source,
   // Kept for callers; the code view shows the full source instead.
   sourcePreview: _sourcePreview,
-  styleName,
   ...props
 }: React.ComponentProps<"div"> & {
   previewClassName?: string
@@ -27,10 +24,8 @@ export function ComponentPreviewTabs({
   component: React.ReactNode
   source: React.ReactNode
   sourcePreview?: React.ReactNode
-  styleName?: string
 }) {
   const [view, setView] = React.useState<"preview" | "code">("preview")
-  const base = styleName?.match(/^(base|radix|aria)-/)?.[1] || "radix"
   const showCode = !hideCode && view === "code"
 
   return (
@@ -73,7 +68,7 @@ export function ComponentPreviewTabs({
           {source}
         </div>
       ) : (
-        <LtrProviders base={base}>
+        <LtrProviders>
           <div data-slot="preview" dir="ltr">
             <div
               data-align={align}
@@ -92,21 +87,7 @@ export function ComponentPreviewTabs({
   )
 }
 
-/** Each base's direction/locale provider, fixed to left-to-right. */
-function LtrProviders({
-  base,
-  children,
-}: {
-  base?: string
-  children: React.ReactNode
-}) {
-  if (base === "base") {
-    return (
-      <BaseDirectionProvider direction="ltr">{children}</BaseDirectionProvider>
-    )
-  }
-  if (base === "aria") {
-    return <I18nProvider locale="en">{children}</I18nProvider>
-  }
-  return <RadixDirectionProvider dir="ltr">{children}</RadixDirectionProvider>
+/** The preview's direction provider, fixed to left-to-right. */
+function LtrProviders({ children }: { children: React.ReactNode }) {
+  return <DirectionProvider direction="ltr">{children}</DirectionProvider>
 }

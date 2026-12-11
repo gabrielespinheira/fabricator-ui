@@ -1,0 +1,55 @@
+---
+title: Skeleton
+---
+
+<NativePreview src="/images/native/skeleton.jpg" alt="Skeleton on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add skeleton
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="skeleton" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Skeleton } from "@/components/ui/skeleton"
+```
+
+```tsx
+<Skeleton className="size-12 rounded-full" />
+<View className="flex-1 gap-2">
+  <Skeleton className="h-4 w-3/4" />
+  <Skeleton className="h-4 w-1/2" />
+</View>
+```
+
+## Examples
+
+<NativeExampleSource name="skeleton" />
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

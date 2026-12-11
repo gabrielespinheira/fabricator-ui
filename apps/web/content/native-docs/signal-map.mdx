@@ -1,0 +1,59 @@
+---
+title: Signal Map
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add signal-map
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="signal-map" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  SignalMap,
+  type SignalMapActions,
+} from "@/components/ui/signal-map"
+```
+
+```tsx
+<SignalMap
+  points={points}
+  label="Edge network latency"
+  formatValue={latency}
+/>
+```
+
+## Composition
+
+- `SignalMap`
+- `SignalMapActions`
+- `SignalMapProps`
+
+## Examples
+
+<NativeExampleSource name="signal-map" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

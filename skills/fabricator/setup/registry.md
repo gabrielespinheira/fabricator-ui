@@ -52,22 +52,29 @@ With this config, `npx fabricator-ui@latest add button` installs
 
 Rules:
 
-- **`style` is always `<base>-<style>`**, with base `base`, `radix`, or `aria`
-  and style `vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `sera`, or `rhea`.
-  Never write a custom style id such as `fabricator`: bare names and
-  third-party items resolve with the same field and would 404.
+- **`style` is always `<base>-<style>`**, with base `base` (Base UI, the
+  default) or `ui-sdk` (UI SDK, beta) and style `vega`, `nova`, `maia`,
+  `lyra`, `mira`, `luma`, `sera`, or `rhea`. Never write a custom style id
+  such as `fabricator`: bare names and third-party items resolve with the same
+  field and would 404.
+- **Another base in a web project's `style`** means it was set up before
+  0.12.0. The CLI stops on it and `doctor` names it. Move the project to Base
+  UI with `/docs/installation/migrate-to-base-ui` before adding items; changing
+  `style` alone leaves the installed components on the old base. A React
+  Native project's `style` names the engine only: leave it as `init` wrote it.
 - **The registry URL decides the look**, not `style` (see the next section).
 - **Fabricator items depend on each other as `@fabricator/<name>`.** Installing
   one never pulls in an unrelated item by accident.
-- Fabricator UI also works in existing shadcn/ui projects: add the `@fabricator`
-  registry with `npx fabricator-ui@latest init` and keep everything else.
+- Fabricator UI also works in an existing project whose `style` starts with
+  `base-`: add the `@fabricator` registry with `npx fabricator-ui@latest init`
+  and keep everything else.
 
 ## The Registry URL
 
 `components.json` points `@fabricator` at one URL template:
 `https://fabricator.sharphaw.com/r/fabricator/{style}/{name}.json`. Components
-are compiled in the Fabricator design for the base in `style` (`base`, `radix`
-or `aria`); colours, radius and fonts come from the project's theme.
+are compiled in the Fabricator design for the base in `style` (`base` or
+`ui-sdk`); colours, radius and fonts come from the project's theme.
 
 Projects set up with the retired blend-mode URL
 (`https://fabricator.sharphaw.com/r/{style}/{name}.json`) are redirected to the

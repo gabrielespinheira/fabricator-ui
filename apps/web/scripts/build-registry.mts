@@ -9,26 +9,25 @@ import { parseArgs } from "util"
 import prettier from "prettier"
 import { rimraf } from "rimraf"
 import { registrySchema, type RegistryItem } from "shadcn/schema"
-import {
-  createStyleMap,
-  transformDirection,
-  transformIcons,
-  transformStyle,
-} from "shadcn/utils"
+import { createStyleMap, transformIcons, transformStyle } from "shadcn/utils"
 import { Project, ScriptKind } from "ts-morph"
 
-import { legacyStyles } from "@/registry/_legacy-styles"
+import { SITE_STYLE_NAME, UI_SDK_STYLE_NAME } from "@/lib/site-style"
 import { BASE_COLORS } from "@/registry/base-colors"
 import { BASES, type Base } from "@/registry/bases"
 import { registry as baseRegistry } from "@/registry/bases/base/registry"
+import {
+  rewriteCssForUiSdk,
+  rewriteForUiSdk,
+} from "@/registry/bases/ui-sdk/slot-dialect"
 import { PRESETS } from "@/registry/config"
 import {
   FABRICATOR_NAMESPACE,
   FABRICATOR_REGISTRY,
   FABRICATOR_STYLES,
   getFabricatorSiteUrl,
-  isFabricatorStyleName,
 } from "@/registry/fabricator"
+import type { CssObject } from "@/registry/fabricator/css-object"
 import { collectExplorerItems } from "@/registry/fabricator/explorer-catalog"
 import { toFabricatorIconsDocument } from "@/registry/fabricator/fabricator-icons"
 import { toFabricatorStylesheet } from "@/registry/fabricator/foundations"
@@ -36,12 +35,10 @@ import {
   FABRICATOR_EXCLUDED_ITEMS,
   FABRICATOR_REQUIRED_ITEMS,
   fabricatorItems,
-  fabricatorOverrides,
   isFabricatorExcludedDemo,
 } from "@/registry/fabricator/registry"
-import { fonts } from "@/registry/fonts"
 import { nativeItems } from "@/registry/native/_registry"
-import { STYLES } from "@/registry/styles"
+import { siteStyles } from "@/registry/site-styles"
 
 import { buildNativeRegistry } from "./build-native-registry.mjs"
 import { withRegistryLock } from "./registry-lock"
@@ -52,19 +49,17 @@ import { isCommittedRegistryOutput } from "./registry-watch-model"
  *
  * Source of truth:
  * - Authored raw component/registry source lives in registry/bases/base and
- *   registry/bases/radix.
- * - Authored demo source lives in examples/base and examples/radix.
- * - Style tokens live in registry/styles/style-*.css.
+ *   registry/bases/<base> for each base in registry/bases.ts.
+ * - Authored demo source lives in examples/<base>.
+ * - The style map lives in registry/styles/fabricator/*.css, assembled into
+ *   registry/styles/style-fabricator.css.
  *
  * Persistent outputs:
  * - registry/bases/__index__.tsx
  * - registry/__index__.tsx
  * - examples/__index__.tsx
  * - styles/<base-style>/ui/*
- * - styles/<base-style>/ui-rtl/* for base-nova and radix-nova only
  * - public/r/* (Fabricator styles and catalogs)
- * - .upstream-registry/<base-style>/* (upstream styles, read by test:parity;
- *   never published)
  *
  * Temporary outputs:
  * - registry/<base-style>/*
@@ -73,20 +68,19 @@ import { isCommittedRegistryOutput } from "./registry-watch-model"
  * Execution order:
  * 1. Build registry/bases/__index__.tsx from the authored base registries.
  * 2. Build temporary styled registries under registry/<base-style>.
- * 3. Build registry/__index__.tsx for runtime lookup across legacy styles and
- *    generated base-style combinations.
+ * 3. Build registry/__index__.tsx for runtime lookup across the generated
+ *    base-style combinations.
  * 4. Build examples/__index__.tsx from authored demos.
- * 5. Export registry JSON for every style through the shadcn CLI: Fabricator
- *    styles to public/r/styles, upstream styles to .upstream-registry.
+ * 5. Export registry JSON for every style through the shadcn CLI into
+ *    public/r/styles.
  * 6. Copy compiled ui/* from the temporary registries into styles/<style>/ui.
- * 7. Build styles/<style>/ui-rtl for base-nova and radix-nova only.
- * 8. Format the generated persistent outputs.
- * 9. Clean up the temporary registry/<base-style> trees and registry-*.json.
+ * 7. Format the generated persistent outputs.
+ * 8. Clean up the temporary registry/<base-style> trees and registry-*.json.
  *
  * Targeted modes (see parseBuildOptions):
  * - --examples rebuilds examples/__index__.tsx only.
  * - --indexes rebuilds the runtime registry indexes only.
- * - --style <style|all> rebuilds local styles/<style>/ui (+ ui-rtl).
+ * - --style <style|all> rebuilds local styles/<style>/ui.
  * - --registry <style|all> rebuilds the registry JSON for <style>.
  * Running with no options performs the full build described above.
  */
@@ -95,12 +89,24 @@ const UPSTREAM_ITEM_SCHEMA_URL =
   "https://ui.shadcn.com/schema/registry-item.json"
 const FABRICATOR_ITEM_SCHEMA_URL = `${FABRICATOR_REGISTRY.homepage}/schema/registry-item.json`
 
+// A Fabricator item whose meta.bases names bases exists only on those: the
+// Combobox's list window is Base UI's, its item dialect UI SDK's.
+function isFabricatorItemOnBase(item: RegistryItem, baseName: string) {
+  const bases: unknown = item.meta?.bases
+  return !Array.isArray(bases) || bases.includes(baseName)
+}
+
 // Fabricator-only files that compiled components import (lib/fluid-hover…),
 // copied next to the compiled ui for the website (see copyUIToStyles).
-const FABRICATOR_SITE_FILES = (fabricatorItems as RegistryItem[])
-  .flatMap((item) => item.files ?? [])
-  .map((file) => file.path)
-  .filter((filePath) => !filePath.startsWith("ui/"))
+function getFabricatorSiteFiles(baseName?: string) {
+  return (fabricatorItems as RegistryItem[])
+    .filter((item) => !baseName || isFabricatorItemOnBase(item, baseName))
+    .flatMap((item) => item.files ?? [])
+    .map((file) => file.path)
+    .filter((filePath) => !filePath.startsWith("ui/"))
+}
+
+const FABRICATOR_SITE_FILES = getFabricatorSiteFiles()
 
 // Fabricator's own blocks (App Shell, auth, apps) exist only compiled, in
 // styles/<style>/blocks/, so the site previews them from there.
@@ -108,22 +114,24 @@ const FABRICATOR_BLOCKS = (fabricatorItems as RegistryItem[]).filter(
   (item) => item.type === "registry:block"
 )
 
-// Only Fabricator styles are published. Upstream styles are still compiled so
-// test:parity can compare them with ui.shadcn.com, but into a private folder.
 function getRegistryOutputPath(styleName: string) {
-  return isFabricatorStyleName(styleName)
-    ? `public/r/styles/${styleName}`
-    : `.upstream-registry/${styleName}`
+  return `public/r/styles/${styleName}`
 }
 
 // Fabricator-style copies of the demos (see buildStyledExamples).
 const STYLED_EXAMPLES_DIR = "examples/__styles__"
 
-// Upstream styles plus Fabricator styles, compiled by the same pipeline.
-const REGISTRY_STYLES: ReadonlyArray<{ name: string; title: string }> = [
-  ...STYLES,
-  ...FABRICATOR_STYLES,
-]
+// `@/styles/<base>-<style>/` imports in a demo, for any known base.
+const STYLE_IMPORT_PATTERN = new RegExp(
+  `@/styles/(${BASES.map((base) => base.name).join("|")})-[a-z0-9]+/`,
+  "g"
+)
+
+// Only the Fabricator styles compile: Fabricator UI is a hard fork and no
+// longer builds upstream's styles. Their names stay valid `components.json`
+// ids (registry/styles.tsx), with Fabricator's look behind them.
+const REGISTRY_STYLES: ReadonlyArray<{ name: string; title: string }> =
+  FABRICATOR_STYLES
 
 const STYLE_COMBINATIONS = Array.from(BASES).flatMap((base) =>
   REGISTRY_STYLES.map((style) => ({
@@ -193,20 +201,10 @@ const iconProject = new Project({
 })
 
 function getStylesToBuild() {
-  const stylesToBuild = new Map<string, { name: string; title: string }>()
-
-  for (const style of legacyStyles) {
-    stylesToBuild.set(style.name, style)
-  }
-
-  for (const style of STYLE_COMBINATIONS) {
-    stylesToBuild.set(style.name, {
-      name: style.name,
-      title: style.title,
-    })
-  }
-
-  return Array.from(stylesToBuild.values())
+  return STYLE_COMBINATIONS.map((style) => ({
+    name: style.name,
+    title: style.title,
+  }))
 }
 
 function getStyleCombination(styleName: string) {
@@ -227,11 +225,10 @@ Run with no options for a full registry build, or target a single artifact:
   --examples              Rebuild examples/__index__.tsx only.
   --indexes               Rebuild the runtime registry indexes only.
   --style <style|all>     Rebuild local generated style files under styles/<style>/ui.
-  --registry <style|all>  Rebuild registry JSON (public/r/styles/<style> for Fabricator
-                          styles, .upstream-registry/<style> for upstream styles).
+  --registry <style|all>  Rebuild registry JSON in public/r/styles/<style>.
 
-<style> must be "all" or a known final style id (e.g. base-nova, radix-nova, base-sera, new-york-v4).
-Flags can be combined, e.g. --style base-nova --registry base-nova.`
+<style> must be "all" or a known final style id (base-fabricator).
+Flags can be combined, e.g. --style base-fabricator --registry base-fabricator.`
 
 function getKnownStyleNames() {
   return new Set(getStylesToBuild().map((style) => style.name))
@@ -326,10 +323,15 @@ function lazyComponentExpression(componentPath: string, name: string) {
       })`
 }
 
-// Styles the site renders at runtime (see registry/_legacy-styles.ts).
+// Styles the site renders at runtime (see registry/site-styles.ts).
 const SITE_RENDERED_STYLES: ReadonlySet<string> = new Set(
-  legacyStyles.map((style) => style.name)
+  siteStyles.map((style) => style.name)
 )
+
+const NON_RENDERING_TYPES: ReadonlySet<string> = new Set([
+  "registry:hook",
+  "registry:lib",
+])
 
 type ComponentShard = {
   key: string
@@ -344,7 +346,8 @@ type ComponentShard = {
 // dev server compile the whole registry universe per route.
 async function writeComponentShards(
   outputDir: string,
-  shards: ComponentShard[]
+  shards: ComponentShard[],
+  clientShards: ComponentShard[] = []
 ) {
   const header = `// @ts-nocheck
 // This file is autogenerated by scripts/build-registry.mts
@@ -412,6 +415,24 @@ export function getComponent(styleName: string, name: string) {
 }
 `
 
+  for (const shard of clientShards) {
+    const source = `// @ts-nocheck
+// This file is autogenerated by scripts/build-registry.mts
+// Do not edit this file directly.
+"use client"
+
+import * as React from "react"
+
+export const Components: Record<string, any> = {${shard.entries}
+}
+`
+    const shardPath = path.join(outputDir, `${shard.key}.client.tsx`)
+    await writeIfChanged(
+      shardPath,
+      await formatGeneratedSource(source, shardPath)
+    )
+  }
+
   const indexPath = path.join(outputDir, "index.tsx")
   await writeIfChanged(
     indexPath,
@@ -421,6 +442,7 @@ export function getComponent(styleName: string, name: string) {
   // Drop shards for styles that no longer exist.
   const expectedFiles = new Set([
     ...shards.map((shard) => `${shard.key}.tsx`),
+    ...clientShards.map((shard) => `${shard.key}.client.tsx`),
     "index.tsx",
   ])
   for (const entry of await fs.readdir(outputDir)) {
@@ -441,16 +463,6 @@ function normalizeRegistryFiles(item: RegistryItem): Array<{
       type: typeof file === "string" ? item.type : file.type,
       target: typeof file === "string" ? undefined : file.target,
     })) ?? []
-  )
-}
-
-// Fabricator UI is left-to-right only, so the Fabricator styles need no
-// ui-rtl copies; the upstream nova styles keep theirs.
-function shouldGenerateRtlStyles(styleName: string) {
-  return (
-    styleName === "base-nova" ||
-    styleName === "radix-nova" ||
-    styleName === "aria-nova"
   )
 }
 
@@ -674,6 +686,29 @@ async function saveTransformCache() {
   transformCacheDirty = false
 }
 
+// A base whose primitives name their parts and states differently gets its
+// compiled source rewritten to those names (registry/bases/ui-sdk/slot-dialect).
+const BASE_REWRITES: Record<
+  string,
+  ((source: string, filePath: string) => string) | undefined
+> = {
+  "ui-sdk": rewriteForUiSdk,
+}
+
+// The same, for the selectors in an item's `css`.
+const BASE_CSS_REWRITES: Record<
+  string,
+  ((css: CssObject) => CssObject) | undefined
+> = {
+  "ui-sdk": rewriteCssForUiSdk,
+}
+
+function withBaseCss(item: RegistryItem, baseName: string): RegistryItem {
+  const rewrite = BASE_CSS_REWRITES[baseName]
+  if (!rewrite || !item.css) return item
+  return { ...item, css: rewrite(item.css) }
+}
+
 async function getCachedStyledContent({
   styleName,
   baseName,
@@ -719,6 +754,9 @@ async function getCachedStyledContent({
     new RegExp(`@/registry/bases/${baseName}/`, "g"),
     `@/registry/${styleName}/`
   )
+  transformedContent =
+    BASE_REWRITES[baseName]?.(transformedContent, filePath) ??
+    transformedContent
   // Always format cached content so a later full build never reads an
   // unformatted entry produced by a targeted dev build.
   transformedContent = await formatSource(
@@ -834,9 +872,6 @@ async function runFullBuild() {
   console.log("\n📋 Copying compiled ui to styles...")
   await copyUIToStyles()
 
-  console.log("\n🔄 Building RTL styles...")
-  await buildRtlStyles()
-
   console.log("\n🧹 Cleaning up...")
   await cleanUpTemporaryFiles(stylesToBuild.map((style) => style.name))
   await saveTransformCache()
@@ -921,23 +956,9 @@ async function runExamplesBuild() {
 }
 
 async function runTargetedStyleBuild(target: "all" | string) {
-  if (target !== "all" && !getStyleCombination(target)) {
-    throw new Error(
-      `--style ${target} is not supported because it is a legacy source registry. Use --registry ${target}.`
-    )
-  }
-
-  // styles/<style>/ui only exists for generated base/style combinations, so we
-  // skip legacy source styles (e.g. new-york-v4) when targeting "all".
-  const targetStyles = getTargetStyles(target).filter((style) =>
-    getStyleCombination(style.name)
+  const targetStyleNames = new Set(
+    getTargetStyles(target).map((style) => style.name)
   )
-  const targetStyleNames = new Set(targetStyles.map((style) => style.name))
-
-  if (targetStyleNames.size === 0) {
-    console.log("   No generated styles to build.")
-    return
-  }
 
   console.log("💅 Building styles...")
   await buildBases(Array.from(BASES), targetStyleNames)
@@ -945,27 +966,18 @@ async function runTargetedStyleBuild(target: "all" | string) {
   console.log("\n📋 Copying compiled ui to styles...")
   await copyUIToStyles(targetStyleNames)
 
-  console.log("\n🔄 Building RTL styles...")
-  await buildRtlStyles(targetStyleNames)
-
   console.log("\n🧹 Cleaning up...")
   await cleanUpTemporaryFiles(Array.from(targetStyleNames))
 }
 
 async function runTargetedRegistryBuild(target: "all" | string) {
   const targetStyles = getTargetStyles(target)
-  const comboStyleNames = new Set(
-    targetStyles
-      .filter((style) => getStyleCombination(style.name))
-      .map((style) => style.name)
-  )
 
-  // Only generated base/style combinations need a temporary registry/<style>
-  // tree. Legacy source styles (e.g. new-york-v4) already ship registry.ts.
-  if (comboStyleNames.size > 0) {
-    console.log("🏗️ Building bases...")
-    await buildBases(Array.from(BASES), comboStyleNames)
-  }
+  console.log("🏗️ Building bases...")
+  await buildBases(
+    Array.from(BASES),
+    new Set(targetStyles.map((style) => style.name))
+  )
 
   console.log("\n💅 Building registry...")
   await runWithConcurrency(
@@ -1027,9 +1039,12 @@ export const Index: Record<string, Record<string, any>> = {`
         continue
       }
 
-      const componentPath = files[0]?.path
-        ? `@/registry/bases/${base.name}/${stripFileExtension(files[0].path)}`
-        : ""
+      // Hooks and libs never render, and a hook with a named React import
+      // can't sit in this server-only module graph.
+      const componentPath =
+        files[0]?.path && !NON_RENDERING_TYPES.has(item.type)
+          ? `@/registry/bases/${base.name}/${stripFileExtension(files[0].path)}`
+          : ""
 
       index += `
     "${item.name}": {
@@ -1106,13 +1121,32 @@ async function buildBases(bases: Base[], targetStyleNames?: Set<string>) {
           (item) => item.type !== "registry:internal"
         )
 
-        const sourceFilePaths = Array.from(
-          new Set(
-            registryItems.flatMap((item) =>
-              normalizeRegistryFiles(item).map((file) => file.path)
-            )
-          )
+        // The base's own items, plus the Fabricator items' files written per
+        // base (the rest of theirs are in registry/fabricator/shared).
+        const declaredPaths = [
+          ...registryItems,
+          ...(fabricatorItems as RegistryItem[]),
+        ].flatMap((item) =>
+          normalizeRegistryFiles(item).map((file) => file.path)
         )
+        const sourceFilePaths = (
+          await Promise.all(
+            Array.from(new Set(declaredPaths)).map(async (filePath) => {
+              const isInBase = await fs
+                .access(
+                  path.join(
+                    process.cwd(),
+                    `registry/bases/${base.name}/${filePath}`
+                  )
+                )
+                .then(
+                  () => true,
+                  () => false
+                )
+              return isInBase ? [filePath] : []
+            })
+          )
+        ).flat()
 
         const sourceFiles = new Map(
           await Promise.all(
@@ -1120,12 +1154,18 @@ async function buildBases(bases: Base[], targetStyleNames?: Set<string>) {
               async (filePath): Promise<readonly [string, string]> =>
                 [
                   filePath,
-                  await fs.readFile(
-                    path.join(
-                      process.cwd(),
-                      `registry/bases/${base.name}/${filePath}`
-                    ),
-                    "utf8"
+                  // A per-base file can reach shared files through __base__.
+                  (
+                    await fs.readFile(
+                      path.join(
+                        process.cwd(),
+                        `registry/bases/${base.name}/${filePath}`
+                      ),
+                      "utf8"
+                    )
+                  ).replaceAll(
+                    "@/registry/bases/__base__/",
+                    `@/registry/bases/${base.name}/`
                   ),
                 ] as const
             )
@@ -1181,20 +1221,13 @@ async function buildBases(bases: Base[], targetStyleNames?: Set<string>) {
         continue
       }
 
-      // Fabricator styles compile the base sources plus the Fabricator
-      // overlay; upstream styles compile the base sources unchanged.
-      const isFabricator = isFabricatorStyleName(styleName)
-
+      // The base sources plus the Fabricator overlay.
       combinations.push({
         base,
         style,
         baseRegistry,
-        registryItems: isFabricator
-          ? withFabricatorItems(registryItems, fabricatorOverlay, base.name)
-          : registryItems,
-        sourceFiles: isFabricator
-          ? new Map([...sourceFiles, ...fabricatorOverlay])
-          : sourceFiles,
+        registryItems: withFabricatorItems(registryItems, base.name),
+        sourceFiles: new Map([...sourceFiles, ...fabricatorOverlay]),
         styleHash,
         transformCacheHash,
         styleMap,
@@ -1269,8 +1302,7 @@ async function buildBases(bases: Base[], targetStyleNames?: Set<string>) {
 
 // The Fabricator style map is authored as one file per component in
 // registry/styles/fabricator/ and assembled into style-fabricator.css (the
-// file the style-map compiler and the website read). Fails when a placeholder
-// that the upstream components use has no Fabricator rule.
+// file the style-map compiler and the website read).
 async function buildFabricatorStyleMap() {
   const partsDir = path.join(process.cwd(), "registry/styles/fabricator")
   const files = (await fs.readdir(partsDir))
@@ -1288,28 +1320,6 @@ async function buildFabricatorStyleMap() {
     path.join(process.cwd(), "registry/styles/style-fabricator.css"),
     content
   )
-
-  const reference = createStyleMap(
-    await fs.readFile(
-      path.join(process.cwd(), "registry/styles/style-nova.css"),
-      "utf8"
-    )
-  )
-  const fabricator = createStyleMap(content)
-  // Items the library leaves out ship no Fabricator look, so their
-  // placeholders need no rule.
-  const isExcludedPlaceholder = (key: string) =>
-    Object.keys(FABRICATOR_EXCLUDED_ITEMS).some(
-      (name) => key === `cn-${name}` || key.startsWith(`cn-${name}-`)
-    )
-  const missing = Object.keys(reference).filter(
-    (key) => !(key in fabricator) && !isExcludedPlaceholder(key)
-  )
-  if (missing.length > 0) {
-    throw new Error(
-      `style-fabricator is missing rules for ${missing.length} placeholders (add them under registry/styles/fabricator/): ${missing.join(", ")}`
-    )
-  }
 }
 
 async function buildFabricatorStylesheet() {
@@ -1317,36 +1327,28 @@ async function buildFabricatorStylesheet() {
   await writeIfChanged(outputPath, toFabricatorStylesheet())
 }
 
-// Overlay files for Fabricator styles: shared first, then per-base, keyed by
-// their path relative to the base root (e.g. "ui/dropdown-menu.tsx").
+// The shared Fabricator files, keyed by their path relative to a base root
+// (e.g. "lib/fluid-hover.tsx"). They replace a base file at the same path.
 async function loadFabricatorOverlay(baseName: string) {
+  const root = path.join(process.cwd(), "registry/fabricator/shared")
+  const entries = (await fs.readdir(root, { recursive: true })) as string[]
   const files = new Map<string, string>()
-  for (const dir of ["shared", baseName]) {
-    const root = path.join(process.cwd(), "registry/fabricator", dir)
-    let entries: string[]
-    try {
-      entries = (await fs.readdir(root, { recursive: true })) as string[]
-    } catch {
-      continue
-    }
-    for (const entry of entries) {
-      if (!/\.(ts|tsx)$/.test(entry)) continue
-      const content = await fs.readFile(path.join(root, entry), "utf8")
-      files.set(
-        toPosixPath(entry),
-        content.replaceAll(
-          "@/registry/bases/__base__/",
-          `@/registry/bases/${baseName}/`
-        )
+  for (const entry of entries) {
+    if (!/\.(ts|tsx)$/.test(entry)) continue
+    const content = await fs.readFile(path.join(root, entry), "utf8")
+    files.set(
+      toPosixPath(entry),
+      content.replaceAll(
+        "@/registry/bases/__base__/",
+        `@/registry/bases/${baseName}/`
       )
-    }
+    )
   }
   return files
 }
 
 function withFabricatorItems(
   items: RegistryItem[],
-  overlay: Map<string, string>,
   baseName: string
 ): RegistryItem[] {
   const unique = (values: string[]) => Array.from(new Set(values))
@@ -1371,38 +1373,20 @@ function withFabricatorItems(
           }
         : item
     )
-  const overridden = included.map((item) => {
-    const override = fabricatorOverrides[item.name]
-    // Extra dependencies only apply where this base has an override file.
-    const hasOverrideFile = normalizeRegistryFiles(item).some((file) =>
-      overlay.has(file.path)
-    )
-    if (!override || !hasOverrideFile) return item
-    return {
-      ...item,
-      dependencies: unique([
-        ...(item.dependencies ?? []),
-        ...(override.dependencies ?? []),
-      ]),
-      registryDependencies: unique([
-        ...(item.registryDependencies ?? []),
-        ...(override.registryDependencies ?? []),
-      ]),
-    }
-  })
   const names = new Set(items.map((item) => item.name))
   return [
-    ...overridden,
+    ...included,
     ...(fabricatorItems as RegistryItem[])
       .filter((item) => !names.has(item.name))
+      .filter((item) => isFabricatorItemOnBase(item, baseName))
       .map((item) => withImplementationDependencies(item, baseName))
       .map((item) => withBaseRegistryDependencies(item, baseName)),
-  ]
+  ].map((item) => withBaseCss(item, baseName))
 }
 
 // A Fabricator item whose meta.baseRegistryDependencies lists items for this
-// base installs them too: the Event Calendar reports changes with Toast on
-// Base UI and with Sonner on Radix and Aria (COMPONENTS.md).
+// base installs them too: Multi Select windows long lists with Combobox
+// Window on Base UI and reads items through Combobox Dialect on UI SDK.
 function withBaseRegistryDependencies(
   item: RegistryItem,
   baseName: string
@@ -1459,7 +1443,6 @@ async function buildExamplesIndex() {
       try {
         await fs.access(baseDir)
       } catch {
-        console.log(`   Skipping ${base.name} - directory does not exist`)
         return null
       }
 
@@ -1470,6 +1453,7 @@ async function buildExamplesIndex() {
       return { baseName: base.name, files, dir: `examples/${base.name}` }
     })
   )
+  const ownResults = baseResults.filter((result) => result !== null)
 
   let index = `// @ts-nocheck
 // This file is autogenerated by scripts/build-registry.mts
@@ -1483,11 +1467,12 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {`
   // Fabricator styles get their own copy of every demo, rewritten to import
   // the compiled <base>-<fabricator style> components, so the docs can render
   // the Fabricator look. Lookups fall back to the base set (lib/registry.ts).
-  const styledResults = await buildStyledExamples(
-    baseResults.filter((result) => result !== null)
-  )
+  const styledResults = await buildStyledExamples([
+    ...ownResults.map((result) => ({ ...result, sourceBase: result.baseName })),
+    ...(await getSharedDemoResults(ownResults)),
+  ])
 
-  for (const result of [...baseResults, ...styledResults]) {
+  for (const result of [...ownResults, ...styledResults]) {
     if (!result) continue
 
     const { baseName, files } = result
@@ -1525,59 +1510,76 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {`
     await formatGeneratedSource(index, outputPath)
   )
 
+  // The other bases' styled demos also get a client map, so a docs page loads
+  // them only when a reader picks that base (components/base-preview.tsx).
+  const styledKeys = new Set(styledResults.map((result) => result.baseName))
   await writeComponentShards(
     path.join(examplesDir, "__components__"),
-    componentShards
+    componentShards,
+    componentShards.filter(
+      (shard) => styledKeys.has(shard.key) && shard.key !== SITE_STYLE_NAME
+    )
   )
 }
 
+// A base without demos of its own (UI SDK) shows Base UI's, which use the same
+// API (contract 1), except the ones that import Base UI itself.
+async function getSharedDemoResults(
+  ownResults: ReadonlyArray<{ baseName: string; files: string[] }>
+) {
+  const source = ownResults.find((result) => result.baseName === "base")
+  if (!source) return []
+  const examplesDir = path.join(process.cwd(), "examples")
+  const sharedFiles = (
+    await Promise.all(
+      source.files.map(async (file) => {
+        const content = await fs.readFile(
+          path.join(examplesDir, source.baseName, file),
+          "utf8"
+        )
+        return content.includes("@base-ui/react") ? [] : [file]
+      })
+    )
+  ).flat()
+  return BASES.filter(
+    (base) => !ownResults.some((result) => result.baseName === base.name)
+  ).map((base) => ({
+    baseName: base.name,
+    files: sharedFiles,
+    sourceBase: source.baseName,
+  }))
+}
+
 async function buildStyledExamples(
-  baseResults: Array<{ baseName: string; files: string[] }>
+  baseResults: Array<{ baseName: string; files: string[]; sourceBase: string }>
 ) {
   const examplesDir = path.join(process.cwd(), "examples")
   const results: Array<{ baseName: string; files: string[]; dir: string }> = []
 
-  for (const { baseName, files } of baseResults) {
+  for (const { baseName, files, sourceBase } of baseResults) {
     for (const style of FABRICATOR_STYLES) {
       const key = `${baseName}-${style.name}`
       const dir = `${STYLED_EXAMPLES_DIR}/${key}`
       const outputDir = path.join(process.cwd(), dir)
       await fs.mkdir(outputDir, { recursive: true })
 
-      // Demos of items the Fabricator styles leave out aren't copied, and a demo in
-      // registry/fabricator/site-examples/<base>/ replaces the upstream one.
-      // RTL demos aren't part of Fabricator UI either: the site renders
-      // left-to-right only, so `*-rtl` demos (and the right-to-left Persian
-      // calendar) stay upstream-only.
+      // Demos of items the Fabricator styles leave out aren't copied.
       const styledFiles = files.filter(
-        (file) =>
-          !file.endsWith("-rtl.tsx") &&
-          file !== "calendar-hijri.tsx" &&
-          !isFabricatorExcludedDemo(file)
+        (file) => !isFabricatorExcludedDemo(file)
       )
       await runWithConcurrency(
         styledFiles,
         FILE_BUILD_CONCURRENCY,
         async (file) => {
-          const overridePath = path.join(
-            process.cwd(),
-            "registry/fabricator/site-examples",
-            baseName,
-            file
+          const source = await fs.readFile(
+            path.join(examplesDir, sourceBase, file),
+            "utf8"
           )
-          const source = await fs
-            .readFile(overridePath, "utf8")
-            .catch(() =>
-              fs.readFile(path.join(examplesDir, baseName, file), "utf8")
-            )
           await writeIfChanged(
             path.join(outputDir, file),
             // No header comment: the docs show this file's source to readers.
             rewriteLucideToSiteIcons(
-              source.replace(
-                /@\/styles\/(base|radix|aria)-[a-z0-9]+\//g,
-                `@/styles/$1-${style.name}/`
-              )
+              source.replace(STYLE_IMPORT_PATTERN, `@/styles/${key}/`)
             )
           )
         }
@@ -1635,11 +1637,10 @@ export const Index: Record<string, Record<string, any>> = {`
 
   for (const style of styles) {
     const styleCombination = getStyleCombination(style.name)
-    const { registry: importedRegistry } = styleCombination
-      ? await import(
-          `../registry/bases/${styleCombination.base.name}/registry.ts`
-        )
-      : await import(`../registry/${style.name}/registry.ts`)
+    if (!styleCombination) throw new Error(`Unknown style ${style.name}`)
+    const { registry: importedRegistry } = await import(
+      `../registry/bases/${styleCombination.base.name}/registry.ts`
+    )
 
     const parseResult = registrySchema.safeParse(importedRegistry)
     if (!parseResult.success) {
@@ -1653,10 +1654,13 @@ export const Index: Record<string, Record<string, any>> = {`
     index += `
   "${style.name}": {`
     const shard: ComponentShard = { key: style.name, entries: "", names: [] }
+    const blockShard: ComponentShard = {
+      key: style.name,
+      entries: "",
+      names: [],
+    }
 
-    const styleItems = isFabricatorStyleName(style.name)
-      ? [...registry.items, ...FABRICATOR_BLOCKS]
-      : registry.items
+    const styleItems = [...registry.items, ...FABRICATOR_BLOCKS]
 
     for (const item of styleItems) {
       if (item.type === "registry:internal") {
@@ -1666,10 +1670,7 @@ export const Index: Record<string, Record<string, any>> = {`
       const isStyledFile = (filePath: string) =>
         isFabricatorBlock || isStyledOutputFile(filePath)
       // Fabricator styles don't compile the items they leave out.
-      if (
-        isFabricatorStyleName(style.name) &&
-        item.name in FABRICATOR_EXCLUDED_ITEMS
-      ) {
+      if (item.name in FABRICATOR_EXCLUDED_ITEMS) {
         continue
       }
 
@@ -1729,6 +1730,11 @@ export const Index: Record<string, Record<string, any>> = {`
         shard.entries += `
   "${item.name}": ${lazyComponentExpression(componentPath, item.name)},`
         shard.names.push(item.name)
+        if (isFabricatorBlock) {
+          blockShard.entries += `
+  "${item.name}": ${lazyComponentExpression(componentPath, item.name)},`
+          blockShard.names.push(item.name)
+        }
       }
     }
 
@@ -1740,6 +1746,9 @@ export const Index: Record<string, Record<string, any>> = {`
     // up, which pushed `next build` past the 8 GB of a standard Vercel build.
     if (SITE_RENDERED_STYLES.has(style.name)) {
       componentShards.push(shard)
+    } else if (style.name === UI_SDK_STYLE_NAME) {
+      // Its Fabricator blocks only, for /create's Look step on UI SDK.
+      componentShards.push(blockShard)
     }
   }
 
@@ -1772,25 +1781,11 @@ async function buildRegistryJsonFile(styleName: string) {
 
   const registry = parseResult.data
 
-  // Legacy source styles (e.g. new-york-v4) don't author font items. Inject
-  // the shared registry fonts so the shadcn CLI emits font-*.json for them,
-  // matching the generated base/style combinations (which spread the same
-  // fonts in their base registries). Font items have no files, so they pass
-  // through every transform stage untouched.
-  const registryItems = getStyleCombination(styleName)
-    ? registry.items
-    : [
-        ...registry.items,
-        ...fonts.filter(
-          (font) => !registry.items.some((item) => item.name === font.name)
-        ),
-      ]
-
   const fixedRegistry = {
     ...registry,
     ...FABRICATOR_REGISTRY,
     items: await Promise.all(
-      registryItems.map(async (item) => {
+      registry.items.map(async (item) => {
         const files = normalizeRegistryFiles(item).map((file) => ({
           ...file,
           path: `registry/${styleName}/${file.path}`,
@@ -1829,7 +1824,6 @@ async function buildRegistryJsonFile(styleName: string) {
 // icons (registry/fabricator/fabricator-icons.ts). Every item is copied, icons or
 // not, so serving it never depends on a rewrite falling through to the first.
 async function buildFabricatorIconsCopy(styleName: string) {
-  if (!isFabricatorStyleName(styleName)) return
   const from = path.join(process.cwd(), getRegistryOutputPath(styleName))
   const to = path.join(
     process.cwd(),
@@ -1874,10 +1868,6 @@ function toFabricatorItem(item: RegistryItem, styleName: string): RegistryItem {
           ),
         }
       : item.meta
-
-  if (!isFabricatorStyleName(styleName)) {
-    return { ...item, ...(meta && { meta }) }
-  }
 
   const needsFoundations =
     ["registry:ui", "registry:component", "registry:block"].includes(
@@ -2017,13 +2007,8 @@ async function cleanUpTemporaryFiles(styleNames: string[]) {
       rimraf(path.join(process.cwd(), `registry-${styleName}.json`))
     )
 
-    // Only generated combinations have a temporary registry/<style> tree.
-    // Legacy source styles (e.g. new-york-v4) own registry/<style> and must
-    // never be removed.
-    if (getStyleCombination(styleName)) {
-      console.log(`   🗑️ registry/${styleName}`)
-      cleanupTasks.push(rimraf(getTemporaryRegistryRoot(styleName)))
-    }
+    console.log(`   🗑️ registry/${styleName}`)
+    cleanupTasks.push(rimraf(getTemporaryRegistryRoot(styleName)))
   }
 
   await Promise.all(cleanupTasks)
@@ -2086,7 +2071,7 @@ async function copyUIToStyles(targetStyleNames?: Set<string>) {
   await runWithConcurrency(
     styleCombinations,
     COPY_CONCURRENCY,
-    async ({ name: styleName }) => {
+    async ({ name: styleName, base }) => {
       const sourceDir = path.join(getTemporaryRegistryRoot(styleName), "ui")
       const styleRoot = getPersistentStyleRoot(styleName)
       const targetDir = path.join(styleRoot, "ui")
@@ -2109,9 +2094,7 @@ async function copyUIToStyles(targetStyleNames?: Set<string>) {
               nextContent,
               path.basename(filePath)
             )
-            if (isFabricatorStyleName(styleName)) {
-              nextContent = rewriteLucideToSiteIcons(nextContent)
-            }
+            nextContent = rewriteLucideToSiteIcons(nextContent)
           }
 
           if (targetPath.endsWith(".ts") || targetPath.endsWith(".tsx")) {
@@ -2122,96 +2105,42 @@ async function copyUIToStyles(targetStyleNames?: Set<string>) {
         },
       })
 
-      if (isFabricatorStyleName(styleName)) {
-        const blockRoot = path.join(
-          getTemporaryRegistryRoot(styleName),
-          "blocks"
-        )
-        for (const { name } of FABRICATOR_BLOCKS) {
-          await syncDirectory({
-            fromDir: path.join(blockRoot, name),
-            toDir: path.join(styleRoot, "blocks", name),
-            transformContent: (content, _, targetPath) =>
-              formatGeneratedSource(
-                rewriteRegistryImportsToStyle(content, styleName),
-                targetPath
-              ),
-          })
-        }
-
-        for (const filePath of FABRICATOR_SITE_FILES.filter(
-          (file) => !file.startsWith("blocks/")
-        )) {
-          const source = path.join(
-            getTemporaryRegistryRoot(styleName),
-            filePath
-          )
-          const target = path.join(styleRoot, filePath)
-          await fs.mkdir(path.dirname(target), { recursive: true })
-          let content = rewriteRegistryImportsToStyle(
-            await fs.readFile(source, "utf8"),
-            styleName
-          )
-          // Parts outside ui/ draw icons too, in the pack the site is set to.
-          if (filePath.endsWith(".tsx")) {
-            content = rewriteLucideToSiteIcons(
-              await applyIconTransform(content, path.basename(filePath))
-            )
-          }
-          await writeIfChanged(
-            target,
-            await formatGeneratedSource(content, target)
-          )
-        }
+      const blockRoot = path.join(getTemporaryRegistryRoot(styleName), "blocks")
+      for (const { name } of FABRICATOR_BLOCKS) {
+        await syncDirectory({
+          fromDir: path.join(blockRoot, name),
+          toDir: path.join(styleRoot, "blocks", name),
+          transformContent: (content, _, targetPath) =>
+            formatGeneratedSource(
+              rewriteRegistryImportsToStyle(content, styleName),
+              targetPath
+            ),
+        })
       }
 
-      if (!shouldGenerateRtlStyles(styleName)) {
-        await rimraf(path.join(styleRoot, "ui-rtl"))
+      for (const filePath of getFabricatorSiteFiles(base.name).filter(
+        (file) => !file.startsWith("blocks/")
+      )) {
+        const source = path.join(getTemporaryRegistryRoot(styleName), filePath)
+        const target = path.join(styleRoot, filePath)
+        await fs.mkdir(path.dirname(target), { recursive: true })
+        let content = rewriteRegistryImportsToStyle(
+          await fs.readFile(source, "utf8"),
+          styleName
+        )
+        // Parts outside ui/ draw icons too, in the pack the site is set to.
+        if (filePath.endsWith(".tsx")) {
+          content = rewriteLucideToSiteIcons(
+            await applyIconTransform(content, path.basename(filePath))
+          )
+        }
+        await writeIfChanged(
+          target,
+          await formatGeneratedSource(content, target)
+        )
       }
 
       console.log(`   ✅ registry/${styleName}/ui → styles/${styleName}/ui`)
-    }
-  )
-}
-
-async function buildRtlStyles(targetStyleNames?: Set<string>) {
-  await runWithConcurrency(
-    STYLE_COMBINATIONS.filter(
-      (style) =>
-        shouldGenerateRtlStyles(style.name) &&
-        (!targetStyleNames || targetStyleNames.has(style.name))
-    ),
-    COPY_CONCURRENCY,
-    async ({ name: styleName }) => {
-      const sourceDir = path.join(getPersistentStyleRoot(styleName), "ui")
-      const targetDir = path.join(getPersistentStyleRoot(styleName), "ui-rtl")
-
-      try {
-        await fs.access(sourceDir)
-      } catch {
-        console.log(`   ⚠️ styles/${styleName}/ui not found, skipping`)
-        return
-      }
-
-      await syncDirectory({
-        fromDir: sourceDir,
-        toDir: targetDir,
-        transformContent: async (content, filePath, targetPath) => {
-          if (!filePath.endsWith(".ts") && !filePath.endsWith(".tsx")) {
-            return content
-          }
-
-          return formatGeneratedSource(
-            rewriteStyleDirectionImports(
-              await transformDirection(content, true),
-              styleName
-            ),
-            targetPath
-          )
-        },
-      })
-
-      console.log(`   ✅ styles/${styleName}/ui-rtl`)
     }
   )
 }
@@ -2350,7 +2279,6 @@ function rewriteRegistryUiImportsToStyle(content: string, styleName: string) {
 // (FABRICATOR_SITE_FILES is defined with the other constants at the top.)
 
 function rewriteFabricatorImportsToStyle(content: string, styleName: string) {
-  if (!isFabricatorStyleName(styleName)) return content
   return FABRICATOR_SITE_FILES.reduce((result, filePath) => {
     const specifier = stripFileExtension(filePath)
     return result.replaceAll(
@@ -2370,13 +2298,6 @@ function rewriteRegistryImportsToStyle(content: string, styleName: string) {
     )
     .replaceAll(`@/registry/${styleName}/lib/`, `@/lib/`)
     .replaceAll(`@/registry/${styleName}/hooks/`, `@/hooks/`)
-}
-
-function rewriteStyleDirectionImports(content: string, styleName: string) {
-  return content.replaceAll(
-    `@/styles/${styleName}/ui/`,
-    `@/styles/${styleName}/ui-rtl/`
-  )
 }
 
 async function buildColors() {

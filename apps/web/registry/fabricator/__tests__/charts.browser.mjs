@@ -5,7 +5,6 @@
 //
 // Run with the dev server up:
 //   node registry/fabricator/__tests__/charts.browser.mjs [item…]
-// BASE=radix or BASE=aria checks another base's pages.
 import assert from "node:assert/strict"
 import { existsSync, mkdirSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
@@ -42,7 +41,6 @@ if (!executablePath)
   throw new Error("Set CHROME_PATH to an installed Chromium browser.")
 
 const baseUrl = process.env.CAPTURE_URL ?? "http://localhost:4000"
-const base = process.env.BASE ?? "base"
 const requested = process.argv.slice(2)
 const items = requested.length ? requested : CHARTS
 const shots = new URL("../../../../../tmp/charts/browser/", import.meta.url)
@@ -55,7 +53,7 @@ async function open(item, { width, dark }) {
   const page = await browser.newPage()
   await page.setViewport({ width, height: 900, deviceScaleFactor: 2 })
   const response = await page.goto(
-    `${baseUrl}/docs/components/${base}/${item}`,
+    `${baseUrl}/docs/components/${item}`,
     { waitUntil: "networkidle2", timeout: 180_000 }
   )
   assert.equal(response?.status(), 200, `${item}: page status`)
@@ -175,7 +173,7 @@ async function check(item, { width, dark }) {
 
     if (!dark && width < 600) {
       await page.screenshot({
-        path: new URL(`${item}-${base}-phone.png`, shots).pathname,
+        path: new URL(`${item}-phone.png`, shots).pathname,
         clip: await page.$eval(root, (element) => {
           const rect = element.getBoundingClientRect()
           return {

@@ -16,7 +16,7 @@ import path from "path"
 import puppeteer from "puppeteer-core"
 
 import { getAllBlockIds } from "../lib/blocks"
-import { SITE_BLOCK_STYLE } from "../lib/site-style"
+import { SITE_STYLE_NAME } from "../lib/site-style"
 
 const OUTPUT_DIR = path.resolve(process.cwd(), "../../tmp/screenshots/blocks")
 const BASE_URL = process.env.CAPTURE_URL ?? "http://localhost:4000"
@@ -63,7 +63,7 @@ async function captureScreenshots() {
   try {
     for (const block of blocks) {
       const page = await browser.newPage()
-      const url = `${BASE_URL}/view/${SITE_BLOCK_STYLE}/${block}`
+      const url = `${BASE_URL}/view/${SITE_STYLE_NAME}/${block}`
       const response = await page.goto(url, { waitUntil: "networkidle2" })
       if (!response?.ok()) {
         console.warn(

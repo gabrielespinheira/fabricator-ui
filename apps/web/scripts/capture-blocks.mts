@@ -15,7 +15,7 @@ import fs from "fs/promises"
 import path from "path"
 import puppeteer, { type Page } from "puppeteer-core"
 
-import { SITE_BLOCK_STYLE } from "../lib/site-style"
+import { SITE_STYLE_NAME } from "../lib/site-style"
 import { fabricatorBlocks } from "../registry/fabricator/blocks"
 
 const OUTPUT_DIR = path.resolve(import.meta.dirname, "../public/blocks")
@@ -100,7 +100,7 @@ async function captureBlock(page: Page, name: string) {
       localStorage.setItem("theme", current)
     }, theme)
     const response = await page.goto(
-      `${BASE_URL}/view/${SITE_BLOCK_STYLE}/${name}`,
+      `${BASE_URL}/view/${SITE_STYLE_NAME}/${name}`,
       { waitUntil: "domcontentloaded", timeout: NAVIGATION_TIMEOUT_MS }
     )
     await page.removeScriptToEvaluateOnNewDocument(identifier)

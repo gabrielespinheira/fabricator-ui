@@ -80,9 +80,9 @@ describe("normalizeProjectSetup", () => {
   })
 
   it("leaves no primitives choice on Expo", () => {
-    expect(
-      normalizeProjectSetup(setup({ framework: "expo", base: "radix" })).base
-    ).toBe("base")
+    expect(normalizeProjectSetup(setup({ framework: "expo" })).base).toBe(
+      "base"
+    )
   })
 
   it("lists each assistant once, in the page's order", () => {
@@ -197,7 +197,6 @@ describe("the apps a setup chooses", () => {
       web: false,
       mobile: true,
       framework: "vite",
-      base: "radix",
     })
     expect(setup.framework).toBe("next")
     expect(setup.base).toBe("base")

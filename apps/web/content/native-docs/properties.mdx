@@ -1,0 +1,105 @@
+---
+title: Properties
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add properties
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="properties" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  definePropertyType,
+  PropertyAdd,
+  PropertyList,
+  PropertyManager,
+  PropertyTypesProvider,
+  type PropertyDefinition,
+} from "@/components/ui/properties"
+```
+
+```tsx
+<PropertyList
+  properties={properties}
+  onPropertiesChange={setProperties}
+  getValue={(id) => values[id]}
+  onValueChange={(id, value) =>
+    setValues((previous) => ({ ...previous, [id]: value }))
+  }
+/>
+<PropertyAdd
+  onPropertyAdd={(property) =>
+    setProperties((list) => [...list, property])
+  }
+/>
+```
+
+## Composition
+
+- `PropertyAdd`
+- `PropertyAvatar`
+- `PropertyConversion`
+- `PropertyConversionControls`
+- `PropertyDefinition`
+- `PropertyEditor`
+- `PropertyEditorProps`
+- `PropertyEditorRenderProps`
+- `PropertyFile`
+- `PropertyFilesAdd`
+- `PropertyFilter`
+- `PropertyFilterGroup`
+- `PropertyIcon`
+- `PropertyIconMap`
+- `PropertyIconProvider`
+- `PropertyList`
+- `PropertyListProps`
+- `PropertyManager`
+- `PropertyManagerProps`
+- `PropertyMark`
+- `PropertyOption`
+- `PropertyRenderProps`
+- `PropertyRow`
+- `PropertySettingField`
+- `PropertySettings`
+- `PropertySettingsProps`
+- `PropertySort`
+- `PropertyTypeDefinition`
+- `PropertyTypesProvider`
+- `PropertyValue`
+- `PropertyValueProps`
+
+## Examples
+
+<NativeExampleSource name="properties" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `label`, `onPropertyAdd`, `onSettings`, `property`.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

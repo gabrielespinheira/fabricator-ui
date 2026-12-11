@@ -1,0 +1,70 @@
+---
+title: Toggle
+---
+
+<NativePreview src="/images/native/toggle.jpg" alt="Toggle on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add toggle
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="toggle" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Text } from "@/components/ui/text"
+import { Toggle } from "@/components/ui/toggle"
+```
+
+```tsx
+<Toggle accessibilityLabel="Bold">
+  <BoldIcon />
+</Toggle>
+<Toggle accessibilityLabel="Italic" variant="outline">
+  <ItalicIcon />
+</Toggle>
+<Toggle defaultPressed>On</Toggle>
+<Toggle variant="outline" defaultPressed>
+  On
+</Toggle>
+```
+
+## Examples
+
+<NativeExampleSource name="toggle" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `default`, `outline` |
+| `size` | `default`, `lg`, `sm` |
+
+Props it adds to what it wraps: `defaultPressed`, `isLit`, `onPressedChange`, `paintsOwnFill`, `pressed`.
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

@@ -19,8 +19,6 @@ const registry = path.join(web, "registry")
 
 const BASE_FOLDERS = {
   base: ["fabricator/base", "fabricator/shared", "bases/base"],
-  radix: ["fabricator/radix", "fabricator/shared", "bases/radix"],
-  aria: ["fabricator/aria", "fabricator/shared", "bases/aria"],
 }
 
 const ICON_STUB =

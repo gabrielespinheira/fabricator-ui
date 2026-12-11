@@ -23,7 +23,3 @@
     @apply text-muted-foreground text-(length:--density-text-13);
   }
 
-  /* React Aria */
-  .cn-popover-content-aria {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground flex flex-col gap-(--density-12) rounded-(--radius-surface) p-(--density-12) text-(length:--density-text-13) motion-popup data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0;
-  }

@@ -1,0 +1,57 @@
+---
+title: Donut Chart
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add donut-chart
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="donut-chart" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { DonutChart } from "@/components/ui/donut-chart"
+```
+
+```tsx
+<DonutChart
+  data={revenue}
+  nameKey="plan"
+  valueKey="revenue"
+  label="Revenue by plan"
+  centerLabel="MRR"
+  formatValue={dollars}
+/>
+```
+
+## Composition
+
+- `DonutChart`
+- `DonutChartProps`
+
+## Examples
+
+<NativeExampleSource name="donut-chart" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

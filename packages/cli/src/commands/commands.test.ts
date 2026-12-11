@@ -140,11 +140,11 @@ describe("buildInitArgs", () => {
   })
 
   it("omits flags the user did not set", () => {
-    expect(buildInitArgs(INIT_URL, [], { cwd: "/w", base: "radix" })).toEqual([
+    expect(buildInitArgs(INIT_URL, [], { cwd: "/w", base: "base" })).toEqual([
       "init",
       INIT_URL,
       "--base",
-      "radix",
+      "base",
       "--cwd",
       "/w",
     ])
@@ -338,11 +338,11 @@ describe("docs helpers", () => {
     ).toEqual({ docs: "d", examples: "e" })
     expect(
       extractDocLinks(
-        { meta: { links: { radix: { docs: "r" }, base: { docs: "b" } } } },
-        "radix"
+        { meta: { links: { other: { docs: "o" }, base: { docs: "b" } } } },
+        "base"
       )
     ).toEqual({
-      docs: "r",
+      docs: "b",
     })
     expect(extractDocLinks({}, "base")).toEqual({})
   })
@@ -389,6 +389,77 @@ describe("doctor", () => {
     expect(checks.filter((c) => c.status !== "pass")).toEqual([])
   })
 
+  describe("on UI SDK", () => {
+    const uiSdk = {
+      baseUrl,
+      componentsJson: {
+        exists: true as const,
+        path: "/w/components.json",
+        raw: "",
+        config: { ...healthy, style: "ui-sdk-nova" },
+      },
+      info: { project: { tailwindVersion: "v4" } },
+      cssPath: "app/globals.css",
+    }
+    const dependencies = {
+      react: "19.2.0",
+      cn: "^1.0.0",
+      "@types/react": "19.2.10",
+      "@ui-sdk/react": "0.1.0-beta.24",
+      "@ui-sdk/core": "0.1.0-beta.24",
+    }
+    const css =
+      '@layer ui-sdk;\n@import "tailwindcss";\n@import "@ui-sdk/core/layer.css";\n@import "shadcn/tailwind.css";\n'
+
+    it("passes a healthy project", () => {
+      const checks = collectChecks({
+        ...uiSdk,
+        packageJson: { dependencies },
+        css,
+      })
+      expect(checks.filter((c) => c.status !== "pass")).toEqual([])
+    })
+
+    it("needs UI SDK's layer before anything else", () => {
+      const checks = collectChecks({
+        ...uiSdk,
+        packageJson: { dependencies },
+        css: '@import "tailwindcss";\n@layer ui-sdk;\n@import "shadcn/tailwind.css";\n',
+      })
+      expect(checks).toContainEqual(
+        expect.objectContaining({
+          status: "fail",
+          label: "app/globals.css doesn't start with @layer ui-sdk;",
+        })
+      )
+    })
+
+    it("needs one UI SDK version, React 19 and new enough React types", () => {
+      const checks = collectChecks({
+        ...uiSdk,
+        packageJson: {
+          dependencies: {
+            ...dependencies,
+            react: "^18.3.1",
+            "@ui-sdk/core": "0.1.0-beta.25",
+            "@types/react": "19.1.0",
+          },
+        },
+        css,
+      })
+      expect(checks.filter((c) => c.status === "fail")).toEqual([
+        expect.objectContaining({ label: "React 18 detected" }),
+        expect.objectContaining({
+          label:
+            "@ui-sdk/react (0.1.0-beta.24) and @ui-sdk/core (0.1.0-beta.25) differ",
+        }),
+        expect.objectContaining({
+          label: "@types/react 19.1.0 is older than UI SDK needs (19.2.10)",
+        }),
+      ])
+    })
+  })
+
   it("flags the usual problems", () => {
     const checks = collectChecks({
       baseUrl,
@@ -409,12 +480,10 @@ describe("doctor", () => {
     const byStatus = (status: string) =>
       checks.filter((c) => c.status === status).map((c) => c.label)
     expect(byStatus("warn")).toEqual(
-      expect.arrayContaining([
-        expect.stringContaining("legacy"),
-        expect.stringContaining("cn"),
-      ])
+      expect.arrayContaining([expect.stringContaining("cn")])
     )
     expect(byStatus("fail")).toEqual([
+      'style "new-york" names Radix UI, which Fabricator UI removed',
       "@fabricator registry not configured",
       "Tailwind CSS v3 detected (tailwind.config is set)",
       "React 18 detected",

@@ -1,4 +1,11 @@
 import {
+  Avatar,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarImage,
+} from "@/styles/base-fabricator/ui/avatar"
+import { Badge } from "@/styles/base-fabricator/ui/badge"
+import {
   Folder,
   FolderCover,
   FolderDescription,
@@ -7,13 +14,6 @@ import {
   FolderPreview,
   FolderTitle,
 } from "@/styles/base-fabricator/ui/folder"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarGroup,
-  AvatarImage,
-} from "@/styles/base-nova/ui/avatar"
-import { Badge } from "@/styles/base-nova/ui/badge"
 
 export function FolderDemo() {
   return (

@@ -1,6 +1,6 @@
 import { BookmarkIcon } from "lucide-react"
 
-import { Toggle } from "@/styles/base-nova/ui/toggle"
+import { Toggle } from "@/styles/base-fabricator/ui/toggle"
 
 export function ToggleDemo() {
   return (

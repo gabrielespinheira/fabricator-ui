@@ -173,13 +173,30 @@ describe("GET /init", () => {
 
   it("fills missing params from the default Fabricator preset", async () => {
     const response = await GET({
-      nextUrl: new URL("http://localhost:4000/init?base=radix&template=vite"),
+      nextUrl: new URL("http://localhost:4000/init?base=base&template=vite"),
     } as Parameters<typeof GET>[0])
     const json = await response.json()
 
     expect(response.status).toBe(200)
-    expect(json.config.style).toBe("radix-nova")
+    expect(json.config.style).toBe("base-nova")
   })
+
+  it.each([
+    ["radix", "Radix UI"],
+    ["aria", "React Aria"],
+  ])(
+    "answers 410 for the removed %s base, so an older CLI says why",
+    async (base, name) => {
+      const response = await GET({
+        nextUrl: new URL(`http://localhost:4000/init?base=${base}`),
+      } as Parameters<typeof GET>[0])
+      const json = await response.json()
+
+      expect(response.status).toBe(410)
+      expect(json.message).toContain(name)
+      expect(json.message).toContain("/docs/installation/migrate-to-base-ui")
+    }
+  )
 
   it("installs the foundations", async () => {
     const response = await GET(createRequest())

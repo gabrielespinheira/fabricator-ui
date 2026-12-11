@@ -6,9 +6,9 @@ import {
   Avatar,
   AvatarFallback,
   AvatarImage,
-} from "@/styles/base-nova/ui/avatar"
-import { Button } from "@/styles/base-nova/ui/button"
-import { toast } from "@/styles/base-nova/ui/toast"
+} from "@/styles/base-fabricator/ui/avatar"
+import { Button } from "@/styles/base-fabricator/ui/button"
+import { toast } from "@/styles/base-fabricator/ui/toast"
 
 export function ToastIcon() {
   return (

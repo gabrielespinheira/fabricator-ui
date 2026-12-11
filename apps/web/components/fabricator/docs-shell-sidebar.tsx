@@ -10,11 +10,7 @@ import { groupComponentPages } from "@/lib/component-groups"
 import { siteConfig } from "@/lib/config"
 import { PAGES_NEW } from "@/lib/docs"
 import { showMcpDocs } from "@/lib/flags"
-import {
-  getCurrentBase,
-  getPagesFromFolder,
-  type PageTreeFolder,
-} from "@/lib/page-tree"
+import { getPagesFromFolder, type PageTreeFolder } from "@/lib/page-tree"
 import type { source } from "@/lib/source"
 import { CommandMenu } from "@/components/command-menu"
 import { FluidNav, FluidNavLink } from "@/components/fabricator/fluid-nav"
@@ -64,7 +60,6 @@ export function DocsShellSidebar({
   className?: string
 }) {
   const pathname = usePathname()
-  const currentBase = getCurrentBase(pathname)
   const scrollRef = React.useRef<HTMLDivElement>(null)
 
   const groups = React.useMemo(() => {
@@ -81,7 +76,7 @@ export function DocsShellSidebar({
       .flatMap((folder) => {
         const id = folder.$id ?? String(folder.name)
         const name = String(folder.name)
-        const pages = getPagesFromFolder(folder, currentBase).filter(
+        const pages = getPagesFromFolder(folder).filter(
           (page) =>
             !EXCLUDED_PAGES.includes(page.url) &&
             (showMcpDocs || !page.url.includes("/mcp"))
@@ -98,7 +93,7 @@ export function DocsShellSidebar({
         return [{ id, name, pages, isCounted: COUNTED_GROUPS.includes(name) }]
       })
       .filter((group) => group.pages.length > 0)
-  }, [tree, currentBase])
+  }, [tree])
 
   // Only the current page's group starts open. Navigating into a closed group
   // opens it too; groups the reader opened stay open.

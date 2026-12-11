@@ -15,11 +15,6 @@ const PROVIDER_WITH_INLINE_VALUE =
   /<([A-Z][\w.]*(?:Context|Provider))\b[^<>]*?\bvalue=\{\s*[{[]/g
 
 const ALLOWED: Record<string, string> = {
-  // One consumer, the strip's menu, which renders with the menu state anyway.
-  "fabricator/aria/ui/tab-strip.tsx PopoverContext.Provider":
-    "one consumer that renders with it",
-  "fabricator/aria/ui/tab-strip.tsx MenuContext.Provider":
-    "one consumer that renders with it",
   // A folder shows a handful of files; open in docs/plans/component-performance.md (W3.7).
   "fabricator/shared/ui/folder.tsx FolderFileContext": "W3.7",
   // The native tree's turn is N8 in docs/plans/component-performance.md.

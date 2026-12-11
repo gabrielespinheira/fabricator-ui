@@ -5,6 +5,7 @@ import {
   buildFixCommand,
   buildRootToolingScripts,
   buildViteConfig,
+  getRegistryPaths,
   stripEslintAndPrettier,
   toViteTaskScripts,
   withoutTurboTasks,
@@ -123,7 +124,7 @@ describe("buildRootToolingScripts", () => {
 
 describe("the toolchain configs", () => {
   it("keeps the template's Prettier style in Biome, and reads Tailwind's CSS", () => {
-    const config = JSON.parse(buildBiomeConfig())
+    const config = JSON.parse(buildBiomeConfig({ registryPaths: [] }))
     expect(config.javascript.formatter).toMatchObject({
       semicolons: "asNeeded",
       quoteStyle: "double",
@@ -136,11 +137,60 @@ describe("the toolchain configs", () => {
   })
 
   it("sorts Tailwind classes against packages/ui's stylesheet in Vite+", () => {
-    const config = buildViteConfig({ hasWebApp: true })
+    const config = buildViteConfig({ hasWebApp: true, registryPaths: [] })
     expect(config).toContain('from "vite-plus"')
     expect(config).toContain("packages/ui/src/styles/globals.css")
-    expect(buildViteConfig({ hasWebApp: false })).not.toContain(
-      "sortTailwindcss"
+    expect(
+      buildViteConfig({ hasWebApp: false, registryPaths: [] })
+    ).not.toContain("sortTailwindcss")
+  })
+
+  it("keeps Vite+'s formatter and linter off installed registry code", () => {
+    const config = buildViteConfig({
+      hasWebApp: true,
+      registryPaths: ["packages/ui/src", "apps/mobile/src/global.css"],
+    })
+    expect(config).toContain(
+      'const registryPatterns = ["packages/ui/src/**","apps/mobile/src/global.css"]'
     )
+    expect(config).toContain(
+      "fmt: {\n    ignorePatterns: [...ignorePatterns, ...registryPatterns],"
+    )
+    expect(config).toContain(
+      "lint: {\n    ignorePatterns: [...ignorePatterns, ...registryPatterns],"
+    )
+  })
+
+  it("keeps Biome off installed registry code", () => {
+    const config = JSON.parse(
+      buildBiomeConfig({ registryPaths: ["packages/ui/src"] })
+    )
+    expect(config.files.includes).toContain("!packages/ui/src")
+    expect(config.files.includes).toContain("!**/dist")
+  })
+})
+
+describe("getRegistryPaths", () => {
+  it("is packages/ui's source for a web app", () => {
+    expect(
+      getRegistryPaths({ hasWebSource: true, hasExpoSource: false })
+    ).toEqual(["packages/ui/src"])
+  })
+
+  it("is the mobile app's ui, lib, hooks and merged stylesheet for Expo", () => {
+    expect(
+      getRegistryPaths({ hasWebSource: false, hasExpoSource: true })
+    ).toEqual([
+      "apps/mobile/src/components/ui",
+      "apps/mobile/src/lib",
+      "apps/mobile/src/hooks",
+      "apps/mobile/src/global.css",
+    ])
+  })
+
+  it("is nothing when the components come from npm packages", () => {
+    expect(
+      getRegistryPaths({ hasWebSource: false, hasExpoSource: false })
+    ).toEqual([])
   })
 })

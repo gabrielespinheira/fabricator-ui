@@ -3,7 +3,7 @@
 //   bun run perf                    every fixture, against its budgets
 //   bun run perf spinner table      only those
 //   bun run perf --compare          also at HEAD, printed side by side
-//   bun run perf --base radix       another base's source (base, radix, aria)
+//   bun run perf --base base        a base's source (default: base)
 //   bun run perf --throttle 4       CPU throttling, for the millisecond columns
 //   bun run perf --json             machine-readable results
 //   bun run perf table --profile    where the script time goes, by function

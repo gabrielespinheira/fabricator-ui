@@ -1,0 +1,87 @@
+---
+title: Resizable
+---
+
+<NativePreview src="/images/native/resizable.jpg" alt="Resizable on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add resizable
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="resizable" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "@/components/ui/resizable"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<ResizablePanelGroup
+  orientation="horizontal"
+  className="h-52 rounded-lg border border-border"
+>
+  <ResizablePanel defaultSize="50%">
+    <Pane>One</Pane>
+  </ResizablePanel>
+  <ResizableHandle withHandle />
+  <ResizablePanel defaultSize="50%">
+    <ResizablePanelGroup orientation="vertical">
+      <ResizablePanel defaultSize="25%">
+        <Pane>Two</Pane>
+      </ResizablePanel>
+      <ResizableHandle withHandle />
+      <ResizablePanel defaultSize="75%">
+        <Pane>Three</Pane>
+      </ResizablePanel>
+    </ResizablePanelGroup>
+  </ResizablePanel>
+</ResizablePanelGroup>
+```
+
+## Composition
+
+- `ResizableHandle`
+- `ResizablePanel`
+- `ResizablePanelGroup`
+
+## Examples
+
+<NativeExampleSource name="resizable" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `defaultLayout`, `direction`, `disabled`, `onLayoutChange`, `onLayoutChanged`, `orientation`, `withHandle`.
+
+## Differences from web
+
+**New engine.** `react-resizable-panels` is DOM-only. A drag handle, with increment and decrement actions for screen readers. Panels don't collapse.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

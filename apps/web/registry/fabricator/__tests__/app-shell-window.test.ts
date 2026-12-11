@@ -9,55 +9,49 @@ const styleMap = readFileSync(
   "utf8"
 )
 
-describe.each(["base", "radix", "aria"])(
-  "the inset frame in a %s window",
-  (base) => {
-    it("places the drag region before the shell controls", () => {
-      const source = readFileSync(
-        path.join(__dirname, `../${base}/ui/app-shell.tsx`),
-        "utf8"
-      )
-      const body = source.slice(
-        source.indexOf("<SidebarProvider"),
-        source.indexOf("</SidebarProvider>")
-      )
-      expect(body).toMatch(/<AppShellFrameDragRegion \/>[\s\S]*\{children\}/)
-    })
-  }
-)
+describe.each(["base"])("the inset frame in a %s window", (base) => {
+  it("places the drag region before the shell controls", () => {
+    const source = readFileSync(
+      path.join(__dirname, "../shared/ui/app-shell.tsx"),
+      "utf8"
+    )
+    const body = source.slice(
+      source.indexOf("<SidebarProvider"),
+      source.indexOf("</SidebarProvider>")
+    )
+    expect(body).toMatch(/<AppShellFrameDragRegion \/>[\s\S]*\{children\}/)
+  })
+})
 
 // A real press in a window goes through the native hit test, which a browser
 // test never reaches: Electron applies app-region rects in document order, later
 // ones winning, and a press inside a drag rect moves the window and never reaches
 // the page. The pinned toggle lives in the main column, ahead of the panel's
 // header, so the panel has to give the toggle's spot back after that header.
-describe.each(["base", "radix", "aria"])(
-  "the pinned panel toggle in a %s window",
-  (base) => {
-    const source = readFileSync(
-      path.join(__dirname, `../${base}/ui/app-shell.tsx`),
-      "utf8"
-    )
-    const panel = source.slice(
-      source.indexOf("function AppShellPanel("),
-      source.indexOf("function AppShellPanelResizeHandle(")
-    )
-    // The docked branch: sheets and drawers come first and have no pinned toggle.
-    const dockedContent = panel.lastIndexOf("{content}")
-    const inner = panel.indexOf('data-slot="app-shell-panel-inner"')
+describe.each(["base"])("the pinned panel toggle in a %s window", (base) => {
+  const source = readFileSync(
+    path.join(__dirname, "../shared/ui/app-shell.tsx"),
+    "utf8"
+  )
+  const panel = source.slice(
+    source.indexOf("function AppShellPanel("),
+    source.indexOf("function AppShellPanelResizeHandle(")
+  )
+  // The docked branch: sheets and drawers come first and have no pinned toggle.
+  const dockedContent = panel.lastIndexOf("{content}")
+  const inner = panel.indexOf('data-slot="app-shell-panel-inner"')
 
-    it("has a guard after the docked panel's content", () => {
-      expect(inner).toBeGreaterThan(-1)
-      expect(inner).toBeLessThan(dockedContent)
-      expect(panel.indexOf(GUARD)).toBeGreaterThan(dockedContent)
-    })
+  it("has a guard after the docked panel's content", () => {
+    expect(inner).toBeGreaterThan(-1)
+    expect(inner).toBeLessThan(dockedContent)
+    expect(panel.indexOf(GUARD)).toBeGreaterThan(dockedContent)
+  })
 
-    it("keeps the guard on the panel itself, which doesn't slide", () => {
-      const closesInner = panel.indexOf("</div>", dockedContent)
-      expect(panel.indexOf(GUARD)).toBeGreaterThan(closesInner)
-    })
-  }
-)
+  it("keeps the guard on the panel itself, which doesn't slide", () => {
+    const closesInner = panel.indexOf("</div>", dockedContent)
+    expect(panel.indexOf(GUARD)).toBeGreaterThan(closesInner)
+  })
+})
 
 // Dialogs, menus and toasts are portalled outside the shell and float over its
 // drag regions, which would swallow presses on them in a window.
@@ -83,7 +77,7 @@ describe("what floats over the shell", () => {
 
   it("is marked by the Base UI shell", () => {
     const source = readFileSync(
-      path.join(__dirname, "../base/ui/app-shell.tsx"),
+      path.join(__dirname, "../shared/ui/app-shell.tsx"),
       "utf8"
     )
     for (const attribute of [

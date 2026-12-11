@@ -12,7 +12,7 @@ import {
 import {
   getBaseFromStyle,
   getRegistryUrl,
-  LEGACY_STYLES,
+  getRemovedBase,
   readComponentsJson,
   STYLE_PATTERN,
   type ComponentsJson,
@@ -29,7 +29,14 @@ import {
 import { hasCommand } from "../utils/process"
 import { assertSupportedRenderer } from "../utils/retired-renderers"
 import { captureShadcn } from "../utils/shadcn"
-import { fabricatorRegistryTemplate, getBaseUrl } from "../utils/urls"
+import { findUnmetUiSdkRequirements } from "../utils/ui-sdk-requirements"
+import {
+  fabricatorRegistryTemplate,
+  getBaseUrl,
+  MIGRATION_GUIDE_URL,
+  NATIVE_ENGINE_STYLE,
+  REMOVED_BASES,
+} from "../utils/urls"
 import {
   findWorkspaceRoot,
   isWorkspaceAliasStale,
@@ -146,6 +153,52 @@ function getNativeChecks(
   return checks
 }
 
+// UI SDK's peer range for React's types.
+/** What UI SDK needs on top: its layer first, one version of it, React 19. */
+function getUiSdkChecks(input: DoctorInput): Check[] {
+  const checks: Check[] = []
+  if (typeof input.css === "string") {
+    const start = input.css.replace(/^(?:\s|\/\*[\s\S]*?\*\/)*/, "")
+    checks.push(
+      start.startsWith("@layer ui-sdk;")
+        ? {
+            status: "pass",
+            label: `${input.cssPath} starts with @layer ui-sdk;`,
+          }
+        : {
+            status: "fail",
+            label: `${input.cssPath} doesn't start with @layer ui-sdk;`,
+            fix: `Move ${highlight.info("@layer ui-sdk;")} to the first line, above every @import, so your styles win over UI SDK's.`,
+          }
+    )
+  }
+  const react = dependencyVersion(input.packageJson, "@ui-sdk/react")
+  const core = dependencyVersion(input.packageJson, "@ui-sdk/core")
+  if (react && core) {
+    checks.push(
+      react === core
+        ? { status: "pass", label: `@ui-sdk/react and @ui-sdk/core ${react}` }
+        : {
+            status: "fail",
+            label: `@ui-sdk/react (${react}) and @ui-sdk/core (${core}) differ`,
+            fix: "Install both at the same version, or run fabricator-ui update. Two versions load two cores.",
+          }
+    )
+  }
+  // React itself has its own check above, for every project.
+  const unmet = findUnmetUiSdkRequirements(input.packageJson).filter(
+    ({ name }) => name !== "react"
+  )
+  for (const { name, declared, minimum } of unmet) {
+    checks.push({
+      status: "fail",
+      label: `${name} ${declared} is older than UI SDK needs (${minimum})`,
+      fix: `Install ${name}@^${minimum}.`,
+    })
+  }
+  return checks
+}
+
 export function collectChecks(input: DoctorInput): Check[] {
   const checks: Check[] = []
   const read = input.componentsJson
@@ -178,16 +231,20 @@ export function collectChecks(input: DoctorInput): Check[] {
 
   if (config) {
     const style = config.style
-    if (typeof style === "string" && STYLE_PATTERN.test(style)) {
+    const removedBase = getRemovedBase(config)
+    if (removedBase) {
+      checks.push({
+        status: "fail",
+        label: `style "${String(style)}" names ${REMOVED_BASES[removedBase]}, which Fabricator UI removed`,
+        fix: `Move the project to Base UI: ${MIGRATION_GUIDE_URL}`,
+      })
+    } else if (
+      (typeof style === "string" && STYLE_PATTERN.test(style)) ||
+      (usesNativeRegistry(config) && style === NATIVE_ENGINE_STYLE)
+    ) {
       checks.push({
         status: "pass",
-        label: `style is a valid style id (${style})`,
-      })
-    } else if (typeof style === "string" && LEGACY_STYLES.includes(style)) {
-      checks.push({
-        status: "warn",
-        label: `style "${style}" is a legacy style id`,
-        fix: `Fabricator items are published for ${STYLE_IDS}. Migrate with ${highlight.info("fabricator-ui init --force")}.`,
+        label: `style is a valid style id (${String(style)})`,
       })
     } else {
       checks.push({
@@ -303,6 +360,10 @@ export function collectChecks(input: DoctorInput): Check[] {
         fix: `Add ${highlight.info('@import "shadcn/tailwind.css";')} and install the ${highlight.info("shadcn")} package, or run ${highlight.info("fabricator-ui apply")}.`,
       })
     }
+  }
+
+  if (config && getBaseFromStyle(config.style) === "ui-sdk") {
+    checks.push(...getUiSdkChecks(input))
   }
 
   if (input.packageJson) {

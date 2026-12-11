@@ -2,7 +2,7 @@ import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-} from "@/styles/base-nova/ui/resizable"
+} from "@/styles/base-fabricator/ui/resizable"
 
 export default function ResizableHandleDemo() {
   return (

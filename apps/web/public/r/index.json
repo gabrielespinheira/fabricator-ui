@@ -2,6 +2,7 @@
   {
     "name": "accordion",
     "type": "registry:ui",
+    "registryDependencies": ["fluid-hover", "accordion-shape"],
     "files": [
       {
         "path": "ui/accordion.tsx",
@@ -11,19 +12,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/accordion",
+          "docs": "https://fabricator.sharphaw.com/docs/components/accordion",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/accordion-example.tsx",
           "api": "https://base-ui.com/react/components/accordion.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/accordion",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/accordion-example.tsx",
-          "api": "https://react-aria.adobe.com/DisclosureGroup#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/accordion",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/accordion-example.tsx",
-          "api": "https://www.radix-ui.com/primitives/docs/components/accordion.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/accordion",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/accordion-example.tsx",
+          "api": "https://base-ui.com/react/components/accordion.md"
         }
       }
     }
@@ -40,16 +36,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/alert",
+          "docs": "https://fabricator.sharphaw.com/docs/components/alert",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/alert-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/alert",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/alert-example.tsx"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/alert",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/alert-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/alert",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/alert-example.tsx"
         }
       }
     }
@@ -57,7 +49,7 @@
   {
     "name": "alert-dialog",
     "type": "registry:ui",
-    "registryDependencies": ["button"],
+    "registryDependencies": ["button", "density"],
     "files": [
       {
         "path": "ui/alert-dialog.tsx",
@@ -67,19 +59,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/alert-dialog",
+          "docs": "https://fabricator.sharphaw.com/docs/components/alert-dialog",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/alert-dialog-example.tsx",
           "api": "https://base-ui.com/react/components/alert-dialog.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/alert-dialog",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/alert-dialog-example.tsx",
-          "api": "https://react-aria.adobe.com/Modal#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/alert-dialog",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/alert-dialog-example.tsx",
-          "api": "https://www.radix-ui.com/primitives/docs/components/alert-dialog.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/alert-dialog",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/alert-dialog-example.tsx",
+          "api": "https://base-ui.com/react/components/alert-dialog.md"
         }
       }
     }
@@ -96,17 +83,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/aspect-ratio",
+          "docs": "https://fabricator.sharphaw.com/docs/components/aspect-ratio",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/aspect-ratio-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/aspect-ratio",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/aspect-ratio-example.tsx"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/aspect-ratio",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/aspect-ratio-example.tsx",
-          "api": "https://www.radix-ui.com/primitives/docs/components/aspect-ratio.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/aspect-ratio",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/aspect-ratio-example.tsx"
         }
       }
     }
@@ -114,25 +96,18 @@
   {
     "name": "attachment",
     "type": "registry:ui",
-    "registryDependencies": ["button"],
+    "registryDependencies": ["button", "use-render"],
     "files": [
       {
         "path": "ui/attachment.tsx",
         "type": "registry:ui"
       }
-    ],
-    "meta": {
-      "links": {
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/attachment",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/attachment-example.tsx"
-        }
-      }
-    }
+    ]
   },
   {
     "name": "avatar",
     "type": "registry:ui",
+    "registryDependencies": ["tooltip", "avatar-group-parting"],
     "files": [
       {
         "path": "ui/avatar.tsx",
@@ -142,18 +117,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/avatar",
+          "docs": "https://fabricator.sharphaw.com/docs/components/avatar",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/avatar-example.tsx",
           "api": "https://base-ui.com/react/components/avatar.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/avatar",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/avatar-example.tsx"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/avatar",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/avatar-example.tsx",
-          "api": "https://www.radix-ui.com/primitives/docs/components/avatar.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/avatar",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/avatar-example.tsx",
+          "api": "https://base-ui.com/react/components/avatar.md"
         }
       }
     }
@@ -161,6 +132,7 @@
   {
     "name": "badge",
     "type": "registry:ui",
+    "registryDependencies": ["use-render"],
     "files": [
       {
         "path": "ui/badge.tsx",
@@ -170,16 +142,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/badge",
+          "docs": "https://fabricator.sharphaw.com/docs/components/badge",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/badge-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/badge",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/badge-example.tsx"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/badge",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/badge-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/badge",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/badge-example.tsx"
         }
       }
     }
@@ -187,6 +155,7 @@
   {
     "name": "breadcrumb",
     "type": "registry:ui",
+    "registryDependencies": ["use-render"],
     "files": [
       {
         "path": "ui/breadcrumb.tsx",
@@ -196,17 +165,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/breadcrumb",
+          "docs": "https://fabricator.sharphaw.com/docs/components/breadcrumb",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/breadcrumb-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/breadcrumb",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/breadcrumb-example.tsx",
-          "api": "https://react-aria.adobe.com/Breadcrumbs#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/breadcrumb",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/breadcrumb-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/breadcrumb",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/breadcrumb-example.tsx"
         }
       }
     }
@@ -214,20 +178,13 @@
   {
     "name": "bubble",
     "type": "registry:ui",
+    "registryDependencies": ["use-render"],
     "files": [
       {
         "path": "ui/bubble.tsx",
         "type": "registry:ui"
       }
-    ],
-    "meta": {
-      "links": {
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/bubble",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/bubble-example.tsx"
-        }
-      }
-    }
+    ]
   },
   {
     "name": "button",
@@ -241,17 +198,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/button",
+          "docs": "https://fabricator.sharphaw.com/docs/components/button",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/button-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/button",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/button-example.tsx",
-          "api": "https://react-aria.adobe.com/Button#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/button",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/button-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/button",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/button-example.tsx"
         }
       }
     }
@@ -259,7 +211,7 @@
   {
     "name": "button-group",
     "type": "registry:ui",
-    "registryDependencies": ["separator"],
+    "registryDependencies": ["separator", "use-render"],
     "files": [
       {
         "path": "ui/button-group.tsx",
@@ -269,16 +221,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/button-group",
+          "docs": "https://fabricator.sharphaw.com/docs/components/button-group",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/button-group-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/button-group",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/button-group-example.tsx"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/button-group",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/button-group-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/button-group",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/button-group-example.tsx"
         }
       }
     }
@@ -287,7 +235,7 @@
     "name": "calendar",
     "type": "registry:ui",
     "dependencies": ["react-day-picker@latest", "date-fns"],
-    "registryDependencies": ["button"],
+    "registryDependencies": ["button", "select"],
     "files": [
       {
         "path": "ui/calendar.tsx",
@@ -297,18 +245,13 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/calendar",
+          "docs": "https://fabricator.sharphaw.com/docs/components/calendar",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/calendar-example.tsx",
           "api": "https://react-day-picker.js.org"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/calendar",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/calendar-example.tsx",
-          "api": "https://react-aria.adobe.com/Calendar#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/calendar",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/calendar-example.tsx",
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/calendar",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/calendar-example.tsx",
           "api": "https://react-day-picker.js.org"
         }
       }
@@ -317,6 +260,7 @@
   {
     "name": "card",
     "type": "registry:ui",
+    "registryDependencies": ["use-render"],
     "files": [
       {
         "path": "ui/card.tsx",
@@ -326,16 +270,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/card",
+          "docs": "https://fabricator.sharphaw.com/docs/components/card",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/card-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/card",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/card-example.tsx"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/card",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/card-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/card",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/card-example.tsx"
         }
       }
     }
@@ -349,23 +289,18 @@
         "type": "registry:ui"
       }
     ],
-    "registryDependencies": ["button"],
+    "registryDependencies": ["button", "carousel-model"],
     "dependencies": ["embla-carousel-react"],
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/carousel",
+          "docs": "https://fabricator.sharphaw.com/docs/components/carousel",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/carousel-example.tsx",
           "api": "https://www.embla-carousel.com/get-started/react"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/carousel",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/carousel-example.tsx",
-          "api": "https://www.embla-carousel.com/docs/api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/carousel",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/carousel-example.tsx",
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/carousel",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/carousel-example.tsx",
           "api": "https://www.embla-carousel.com/get-started/react"
         }
       }
@@ -385,16 +320,8 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/chart",
+          "docs": "https://fabricator.sharphaw.com/docs/components/chart",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/chart-example.tsx"
-        },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/chart",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/chart-example.tsx"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/chart",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/chart-example.tsx"
         }
       }
     }
@@ -411,19 +338,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/checkbox",
+          "docs": "https://fabricator.sharphaw.com/docs/components/checkbox",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/checkbox-example.tsx",
           "api": "https://base-ui.com/react/components/checkbox.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/checkbox",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/checkbox-example.tsx",
-          "api": "https://react-aria.adobe.com/Checkbox#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/checkbox",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/checkbox-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/checkbox.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/checkbox",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/checkbox-example.tsx",
+          "api": "https://base-ui.com/react/components/checkbox.md"
         }
       }
     }
@@ -440,19 +362,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/collapsible",
+          "docs": "https://fabricator.sharphaw.com/docs/components/collapsible",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/collapsible-example.tsx",
           "api": "https://base-ui.com/react/components/collapsible.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/collapsible",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/collapsible-example.tsx",
-          "api": "https://react-aria.adobe.com/Disclosure#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/collapsible",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/collapsible-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/collapsible.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/collapsible",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/collapsible-example.tsx",
+          "api": "https://base-ui.com/react/components/collapsible.md"
         }
       }
     }
@@ -460,7 +377,13 @@
   {
     "name": "combobox",
     "type": "registry:ui",
-    "registryDependencies": ["button", "input-group"],
+    "registryDependencies": [
+      "button",
+      "input-group",
+      "fluid-hover",
+      "density",
+      "combobox-window"
+    ],
     "dependencies": ["@base-ui/react"],
     "files": [
       {
@@ -471,19 +394,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/combobox",
+          "docs": "https://fabricator.sharphaw.com/docs/components/combobox",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/combobox-example.tsx",
           "api": "https://base-ui.com/react/components/combobox.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/combobox",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/combobox-example.tsx",
-          "api": "https://react-aria.adobe.com/ComboBox#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/combobox",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/combobox-example.tsx",
-          "api": "https://base-ui.com/react/components/combobox"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/combobox",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/combobox-example.tsx",
+          "api": "https://base-ui.com/react/components/combobox.md"
         }
       }
     }
@@ -492,7 +410,7 @@
     "name": "command",
     "type": "registry:ui",
     "dependencies": ["cmdk"],
-    "registryDependencies": ["dialog", "input-group"],
+    "registryDependencies": ["dialog", "input-group", "fluid-hover"],
     "files": [
       {
         "path": "ui/command.tsx",
@@ -502,18 +420,13 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/command",
+          "docs": "https://fabricator.sharphaw.com/docs/components/command",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/command-example.tsx",
           "api": "https://github.com/dip/cmdk"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/command",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/command-example.tsx",
-          "api": "https://react-aria.adobe.com/Autocomplete#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/command",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/command-example.tsx",
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/command",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/command-example.tsx",
           "api": "https://github.com/dip/cmdk"
         }
       }
@@ -522,6 +435,7 @@
   {
     "name": "context-menu",
     "type": "registry:ui",
+    "registryDependencies": ["fluid-hover", "density", "submenu-aim"],
     "files": [
       {
         "path": "ui/context-menu.tsx",
@@ -531,19 +445,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/context-menu",
+          "docs": "https://fabricator.sharphaw.com/docs/components/context-menu",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/context-menu-example.tsx",
           "api": "https://base-ui.com/react/components/context-menu.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/context-menu",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/context-menu-example.tsx",
-          "api": "https://react-aria.adobe.com/Menu#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/context-menu",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/context-menu-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/context-menu.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/context-menu",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/context-menu-example.tsx",
+          "api": "https://base-ui.com/react/components/context-menu.md"
         }
       }
     }
@@ -551,7 +460,7 @@
   {
     "name": "dialog",
     "type": "registry:ui",
-    "registryDependencies": ["button"],
+    "registryDependencies": ["button", "density"],
     "files": [
       {
         "path": "ui/dialog.tsx",
@@ -561,19 +470,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/dialog",
+          "docs": "https://fabricator.sharphaw.com/docs/components/dialog",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/dialog-example.tsx",
           "api": "https://base-ui.com/react/components/dialog.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/dialog",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/dialog-example.tsx",
-          "api": "https://react-aria.adobe.com/Modal#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/dialog",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/dialog-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/dialog.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/dialog",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/dialog-example.tsx",
+          "api": "https://base-ui.com/react/components/dialog.md"
         }
       }
     }
@@ -591,16 +495,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/direction",
+          "docs": "https://fabricator.sharphaw.com/docs/components/direction",
           "api": "https://base-ui.com/react/utils/direction-provider.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/direction",
-          "api": "https://react-aria.adobe.com/I18nProvider#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/direction",
-          "api": "https://www.radix-ui.com/primitives/docs/utilities/direction-provider.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/direction",
+          "api": "https://base-ui.com/react/utils/direction-provider.md"
         }
       }
     }
@@ -609,6 +509,7 @@
     "name": "drawer",
     "type": "registry:ui",
     "dependencies": ["@base-ui/react"],
+    "registryDependencies": ["density"],
     "files": [
       {
         "path": "ui/drawer.tsx",
@@ -618,19 +519,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/drawer",
+          "docs": "https://fabricator.sharphaw.com/docs/components/drawer",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/drawer-example.tsx",
           "api": "https://base-ui.com/react/components/drawer.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/drawer",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/drawer-example.tsx",
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/drawer",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/drawer-example.tsx",
           "api": "https://base-ui.com/react/components/drawer.md"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/drawer",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/drawer-example.tsx",
-          "api": "https://vaul.emilkowal.ski/getting-started"
         }
       }
     }
@@ -638,6 +534,7 @@
   {
     "name": "dropdown-menu",
     "type": "registry:ui",
+    "registryDependencies": ["fluid-hover", "density", "submenu-aim"],
     "files": [
       {
         "path": "ui/dropdown-menu.tsx",
@@ -647,19 +544,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/dropdown-menu",
+          "docs": "https://fabricator.sharphaw.com/docs/components/dropdown-menu",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/dropdown-menu-example.tsx",
           "api": "https://base-ui.com/react/components/menu.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/dropdown-menu",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/dropdown-menu-example.tsx",
-          "api": "https://react-aria.adobe.com/Menu#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/dropdown-menu",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/dropdown-menu-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/dropdown-menu.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/dropdown-menu",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/dropdown-menu-example.tsx",
+          "api": "https://base-ui.com/react/components/menu.md"
         }
       }
     }
@@ -676,16 +568,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/empty",
+          "docs": "https://fabricator.sharphaw.com/docs/components/empty",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/empty-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/empty",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/empty-example.tsx"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/empty",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/empty-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/empty",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/empty-example.tsx"
         }
       }
     }
@@ -693,7 +581,7 @@
   {
     "name": "field",
     "type": "registry:ui",
-    "registryDependencies": ["label", "separator"],
+    "registryDependencies": ["label", "separator", "field-control"],
     "files": [
       {
         "path": "ui/field.tsx",
@@ -703,16 +591,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/field",
+          "docs": "https://fabricator.sharphaw.com/docs/components/field",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/field-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/field",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/field-example.tsx"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/field",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/field-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/field",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/field-example.tsx"
         }
       }
     }
@@ -724,6 +608,7 @@
   {
     "name": "hover-card",
     "type": "registry:ui",
+    "registryDependencies": ["density"],
     "files": [
       {
         "path": "ui/hover-card.tsx",
@@ -733,19 +618,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/hover-card",
+          "docs": "https://fabricator.sharphaw.com/docs/components/hover-card",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/hover-card-example.tsx",
           "api": "https://base-ui.com/react/components/hover-card.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/hover-card",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/hover-card-example.tsx",
-          "api": "https://react-aria.adobe.com/PreviewTrigger#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/hover-card",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/hover-card-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/hover-card.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/hover-card",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/hover-card-example.tsx",
+          "api": "https://base-ui.com/react/components/hover-card.md"
         }
       }
     }
@@ -753,6 +633,7 @@
   {
     "name": "input",
     "type": "registry:ui",
+    "registryDependencies": ["field-control"],
     "files": [
       {
         "path": "ui/input.tsx",
@@ -762,17 +643,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/input",
+          "docs": "https://fabricator.sharphaw.com/docs/components/input",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/input",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/input-example.tsx",
-          "api": "https://react-aria.adobe.com/TextField#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/input",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/input-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/input",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-example.tsx"
         }
       }
     }
@@ -780,7 +656,12 @@
   {
     "name": "input-group",
     "type": "registry:ui",
-    "registryDependencies": ["button", "input", "textarea"],
+    "registryDependencies": [
+      "button",
+      "input",
+      "textarea",
+      "input-search-model"
+    ],
     "files": [
       {
         "path": "ui/input-group.tsx",
@@ -790,17 +671,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/input-group",
+          "docs": "https://fabricator.sharphaw.com/docs/components/input-group",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-group-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/input-group",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/input-group-example.tsx",
-          "api": "https://react-aria.adobe.com/Group#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/input-group",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/input-group-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/input-group",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-group-example.tsx"
         }
       }
     }
@@ -818,18 +694,13 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/input-otp",
+          "docs": "https://fabricator.sharphaw.com/docs/components/input-otp",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-otp-example.tsx",
           "api": "https://input-otp.rodz.dev"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/input-otp",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/input-otp-example.tsx",
-          "api": "https://input-otp.rodz.dev"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/input-otp",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/input-otp-example.tsx",
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/input-otp",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-otp-example.tsx",
           "api": "https://input-otp.rodz.dev"
         }
       }
@@ -838,7 +709,7 @@
   {
     "name": "item",
     "type": "registry:ui",
-    "registryDependencies": ["separator"],
+    "registryDependencies": ["separator", "use-render"],
     "files": [
       {
         "path": "ui/item.tsx",
@@ -848,17 +719,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/item",
+          "docs": "https://fabricator.sharphaw.com/docs/components/item",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/item-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/item",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/item-example.tsx",
-          "api": "https://react-aria.adobe.com/Link#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/item",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/item-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/item",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/item-example.tsx"
         }
       }
     }
@@ -875,16 +741,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/kbd",
+          "docs": "https://fabricator.sharphaw.com/docs/components/kbd",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/kbd-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/kbd",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/kbd-example.tsx"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/kbd",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/kbd-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/kbd",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/kbd-example.tsx"
         }
       }
     }
@@ -901,19 +763,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/label",
+          "docs": "https://fabricator.sharphaw.com/docs/components/label",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/label-example.tsx",
           "api": "https://base-ui.com/react/components/label.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/label",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/label-example.tsx",
-          "api": "https://react-aria.adobe.com/TextField#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/label",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/label-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/label.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/label",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/label-example.tsx",
+          "api": "https://base-ui.com/react/components/label.md"
         }
       }
     }
@@ -921,20 +778,13 @@
   {
     "name": "marker",
     "type": "registry:ui",
+    "registryDependencies": ["use-render"],
     "files": [
       {
         "path": "ui/marker.tsx",
         "type": "registry:ui"
       }
-    ],
-    "meta": {
-      "links": {
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/marker",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/marker-example.tsx"
-        }
-      }
-    }
+    ]
   },
   {
     "name": "menubar",
@@ -949,14 +799,9 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/menubar",
+          "docs": "https://fabricator.sharphaw.com/docs/components/menubar",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/menubar-example.tsx",
           "api": "https://base-ui.com/react/components/menubar.md"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/menubar",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/menubar-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/menubar.md"
         }
       }
     }
@@ -969,15 +814,7 @@
         "path": "ui/message.tsx",
         "type": "registry:ui"
       }
-    ],
-    "meta": {
-      "links": {
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/message",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/message-example.tsx"
-        }
-      }
-    }
+    ]
   },
   {
     "name": "message-scroller",
@@ -989,15 +826,7 @@
         "path": "ui/message-scroller.tsx",
         "type": "registry:ui"
       }
-    ],
-    "meta": {
-      "links": {
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/message-scroller",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/message-scroller-example.tsx"
-        }
-      }
-    }
+    ]
   },
   {
     "name": "native-select",
@@ -1011,16 +840,8 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/native-select",
+          "docs": "https://fabricator.sharphaw.com/docs/components/native-select",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/native-select-example.tsx"
-        },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/native-select",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/native-select-example.tsx"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/native-select",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/native-select-example.tsx"
         }
       }
     }
@@ -1028,6 +849,7 @@
   {
     "name": "navigation-menu",
     "type": "registry:ui",
+    "registryDependencies": ["fluid-hover", "density"],
     "files": [
       {
         "path": "ui/navigation-menu.tsx",
@@ -1037,14 +859,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/navigation-menu",
+          "docs": "https://fabricator.sharphaw.com/docs/components/navigation-menu",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/navigation-menu-example.tsx",
           "api": "https://base-ui.com/react/components/navigation-menu.md"
         },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/navigation-menu",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/navigation-menu-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/navigation-menu.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/navigation-menu",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/navigation-menu-example.tsx",
+          "api": "https://base-ui.com/react/components/navigation-menu.md"
         }
       }
     }
@@ -1062,16 +884,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/pagination",
+          "docs": "https://fabricator.sharphaw.com/docs/components/pagination",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/pagination-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/pagination",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/pagination-example.tsx"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/pagination",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/pagination-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/pagination",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/pagination-example.tsx"
         }
       }
     }
@@ -1079,6 +897,7 @@
   {
     "name": "popover",
     "type": "registry:ui",
+    "registryDependencies": ["density"],
     "files": [
       {
         "path": "ui/popover.tsx",
@@ -1088,19 +907,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/popover",
+          "docs": "https://fabricator.sharphaw.com/docs/components/popover",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/popover-example.tsx",
           "api": "https://base-ui.com/react/components/popover.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/popover",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/popover-example.tsx",
-          "api": "https://react-aria.adobe.com/Popover#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/popover",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/popover-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/popover.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/popover",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/popover-example.tsx",
+          "api": "https://base-ui.com/react/components/popover.md"
         }
       }
     }
@@ -1117,19 +931,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/progress",
+          "docs": "https://fabricator.sharphaw.com/docs/components/progress",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/progress-example.tsx",
           "api": "https://base-ui.com/react/components/progress.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/progress",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/progress-example.tsx",
-          "api": "https://react-aria.adobe.com/ProgressBar#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/progress",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/progress-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/progress.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/progress",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/progress-example.tsx",
+          "api": "https://base-ui.com/react/components/progress.md"
         }
       }
     }
@@ -1138,7 +947,7 @@
     "name": "questionnaire",
     "type": "registry:ui",
     "dependencies": ["@shadcn/react"],
-    "registryDependencies": ["button"],
+    "registryDependencies": ["button", "fluid-hover"],
     "files": [
       {
         "path": "ui/questionnaire.tsx",
@@ -1148,16 +957,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/questionnaire",
+          "docs": "https://fabricator.sharphaw.com/docs/components/questionnaire",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/questionnaire-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/questionnaire",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/questionnaire-example.tsx"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/questionnaire",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/questionnaire-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/questionnaire",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/questionnaire-example.tsx"
         }
       }
     }
@@ -1165,6 +970,7 @@
   {
     "name": "radio-group",
     "type": "registry:ui",
+    "registryDependencies": ["radio-glide"],
     "files": [
       {
         "path": "ui/radio-group.tsx",
@@ -1174,19 +980,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/radio-group",
+          "docs": "https://fabricator.sharphaw.com/docs/components/radio-group",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/radio-group-example.tsx",
           "api": "https://base-ui.com/react/components/radio-group.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/radio-group",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/radio-group-example.tsx",
-          "api": "https://react-aria.adobe.com/RadioGroup#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/radio-group",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/radio-group-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/radio-group.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/radio-group",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/radio-group-example.tsx",
+          "api": "https://base-ui.com/react/components/radio-group.md"
         }
       }
     }
@@ -1204,18 +1005,13 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/resizable",
+          "docs": "https://fabricator.sharphaw.com/docs/components/resizable",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/resizable-example.tsx",
           "api": "https://github.com/bvaughn/react-resizable-panels"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/resizable",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/resizable-example.tsx",
-          "api": "https://github.com/bvaughn/react-resizable-panels"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/resizable",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/resizable-example.tsx",
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/resizable",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/resizable-example.tsx",
           "api": "https://github.com/bvaughn/react-resizable-panels"
         }
       }
@@ -1233,18 +1029,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/scroll-area",
+          "docs": "https://fabricator.sharphaw.com/docs/components/scroll-area",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/scroll-area-example.tsx",
           "api": "https://base-ui.com/react/components/scroll-area.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/scroll-area",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/scroll-area-example.tsx"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/scroll-area",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/scroll-area-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/scroll-area.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/scroll-area",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/scroll-area-example.tsx",
+          "api": "https://base-ui.com/react/components/scroll-area.md"
         }
       }
     }
@@ -1252,6 +1044,7 @@
   {
     "name": "select",
     "type": "registry:ui",
+    "registryDependencies": ["fluid-hover", "density"],
     "files": [
       {
         "path": "ui/select.tsx",
@@ -1261,19 +1054,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/select",
+          "docs": "https://fabricator.sharphaw.com/docs/components/select",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/select-example.tsx",
           "api": "https://base-ui.com/react/components/select.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/select",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/select-example.tsx",
-          "api": "https://react-aria.adobe.com/Select#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/select",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/select-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/select.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/select",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/select-example.tsx",
+          "api": "https://base-ui.com/react/components/select.md"
         }
       }
     }
@@ -1290,19 +1078,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/separator",
+          "docs": "https://fabricator.sharphaw.com/docs/components/separator",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/separator-example.tsx",
           "api": "https://base-ui.com/react/components/separator.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/separator",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/separator-example.tsx",
-          "api": "https://react-aria.adobe.com/Separator#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/separator",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/separator-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/separator.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/separator",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/separator-example.tsx",
+          "api": "https://base-ui.com/react/components/separator.md"
         }
       }
     }
@@ -1310,7 +1093,7 @@
   {
     "name": "sheet",
     "type": "registry:ui",
-    "registryDependencies": ["button"],
+    "registryDependencies": ["button", "density"],
     "files": [
       {
         "path": "ui/sheet.tsx",
@@ -1320,19 +1103,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/sheet",
+          "docs": "https://fabricator.sharphaw.com/docs/components/sheet",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sheet-example.tsx",
           "api": "https://base-ui.com/react/components/dialog.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/sheet",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/sheet-example.tsx",
-          "api": "https://react-aria.adobe.com/Modal#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/sheet",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/sheet-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/dialog.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/sheet",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sheet-example.tsx",
+          "api": "https://base-ui.com/react/components/dialog.md"
         }
       }
     }
@@ -1340,6 +1118,7 @@
   {
     "name": "sidebar",
     "type": "registry:ui",
+    "dependencies": ["@fabricator-ui/icons"],
     "registryDependencies": [
       "button",
       "input",
@@ -1347,7 +1126,12 @@
       "sheet",
       "skeleton",
       "tooltip",
-      "use-mobile"
+      "use-mobile",
+      "fluid-hover",
+      "kbd",
+      "sidebar-model",
+      "tracked-store",
+      "use-render"
     ],
     "files": [
       {
@@ -1358,16 +1142,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/sidebar",
+          "docs": "https://fabricator.sharphaw.com/docs/components/sidebar",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sidebar-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/sidebar",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/sidebar-example.tsx"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/sidebar",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/sidebar-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/sidebar",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sidebar-example.tsx"
         }
       }
     }
@@ -1384,16 +1164,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/skeleton",
+          "docs": "https://fabricator.sharphaw.com/docs/components/skeleton",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/skeleton-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/skeleton",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/skeleton-example.tsx"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/skeleton",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/skeleton-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/skeleton",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/skeleton-example.tsx"
         }
       }
     }
@@ -1401,6 +1177,7 @@
   {
     "name": "slider",
     "type": "registry:ui",
+    "registryDependencies": ["slider-model"],
     "files": [
       {
         "path": "ui/slider.tsx",
@@ -1410,19 +1187,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/slider",
+          "docs": "https://fabricator.sharphaw.com/docs/components/slider",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/slider-example.tsx",
           "api": "https://base-ui.com/react/components/slider.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/slider",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/slider-example.tsx",
-          "api": "https://react-aria.adobe.com/Slider#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/slider",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/slider-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/slider.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/slider",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/slider-example.tsx",
+          "api": "https://base-ui.com/react/components/slider.md"
         }
       }
     }
@@ -1430,7 +1202,8 @@
   {
     "name": "sonner",
     "type": "registry:ui",
-    "dependencies": ["sonner", "next-themes"],
+    "dependencies": ["sonner", "next-themes", "cn"],
+    "registryDependencies": ["toast-stack"],
     "files": [
       {
         "path": "ui/sonner.tsx",
@@ -1440,18 +1213,13 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/sonner",
+          "docs": "https://fabricator.sharphaw.com/docs/components/sonner",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sonner-example.tsx",
           "api": "https://sonner.emilkowal.ski"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/sonner",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/sonner-example.tsx",
-          "api": "https://sonner.emilkowal.ski"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/sonner",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/sonner-example.tsx",
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/sonner",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sonner-example.tsx",
           "api": "https://sonner.emilkowal.ski"
         }
       }
@@ -1460,6 +1228,7 @@
   {
     "name": "spinner",
     "type": "registry:ui",
+    "registryDependencies": ["spinner-model"],
     "files": [
       {
         "path": "ui/spinner.tsx",
@@ -1469,16 +1238,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/spinner",
+          "docs": "https://fabricator.sharphaw.com/docs/components/spinner",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/spinner-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/spinner",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/spinner-example.tsx"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/spinner",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/spinner-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/spinner",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/spinner-example.tsx"
         }
       }
     }
@@ -1495,19 +1260,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/switch",
+          "docs": "https://fabricator.sharphaw.com/docs/components/switch",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/switch-example.tsx",
           "api": "https://base-ui.com/react/components/switch.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/switch",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/switch-example.tsx",
-          "api": "https://react-aria.adobe.com/Switch#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/switch",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/switch-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/switch.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/switch",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/switch-example.tsx",
+          "api": "https://base-ui.com/react/components/switch.md"
         }
       }
     }
@@ -1515,6 +1275,7 @@
   {
     "name": "table",
     "type": "registry:ui",
+    "registryDependencies": ["fluid-hover", "scroll-region"],
     "files": [
       {
         "path": "ui/table.tsx",
@@ -1524,17 +1285,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/table",
+          "docs": "https://fabricator.sharphaw.com/docs/components/table",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/table-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/table",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/table-example.tsx",
-          "api": "https://react-aria.adobe.com/Table#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/table",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/table-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/table",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/table-example.tsx"
         }
       }
     }
@@ -1542,6 +1298,7 @@
   {
     "name": "tabs",
     "type": "registry:ui",
+    "registryDependencies": ["fluid-hover", "scroll-reveal"],
     "files": [
       {
         "path": "ui/tabs.tsx",
@@ -1551,19 +1308,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/tabs",
+          "docs": "https://fabricator.sharphaw.com/docs/components/tabs",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/tabs-example.tsx",
           "api": "https://base-ui.com/react/components/tabs.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/tabs",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/tabs-example.tsx",
-          "api": "https://react-aria.adobe.com/Tabs#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/tabs",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/tabs-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/tabs.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/tabs",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/tabs-example.tsx",
+          "api": "https://base-ui.com/react/components/tabs.md"
         }
       }
     }
@@ -1571,6 +1323,7 @@
   {
     "name": "textarea",
     "type": "registry:ui",
+    "registryDependencies": ["field-control"],
     "files": [
       {
         "path": "ui/textarea.tsx",
@@ -1580,17 +1333,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/textarea",
+          "docs": "https://fabricator.sharphaw.com/docs/components/textarea",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/textarea-example.tsx"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/textarea",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/textarea-example.tsx",
-          "api": "https://react-aria.adobe.com/TextField#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/textarea",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/textarea-example.tsx"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/textarea",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/textarea-example.tsx"
         }
       }
     }
@@ -1599,7 +1347,7 @@
     "name": "toast",
     "type": "registry:ui",
     "dependencies": ["@base-ui/react"],
-    "registryDependencies": ["button"],
+    "registryDependencies": ["button", "toast-stack", "fluid-hover"],
     "files": [
       {
         "path": "ui/toast.tsx",
@@ -1609,7 +1357,12 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/toast",
+          "docs": "https://fabricator.sharphaw.com/docs/components/toast",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toast-example.tsx",
+          "api": "https://base-ui.com/react/components/toast.md"
+        },
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/toast",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toast-example.tsx",
           "api": "https://base-ui.com/react/components/toast.md"
         }
@@ -1628,19 +1381,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/toggle",
+          "docs": "https://fabricator.sharphaw.com/docs/components/toggle",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toggle-example.tsx",
           "api": "https://base-ui.com/react/components/toggle.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/toggle",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/toggle-example.tsx",
-          "api": "https://react-aria.adobe.com/ToggleButton#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/toggle",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/toggle-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/toggle.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/toggle",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toggle-example.tsx",
+          "api": "https://base-ui.com/react/components/toggle.md"
         }
       }
     }
@@ -1648,7 +1396,7 @@
   {
     "name": "toggle-group",
     "type": "registry:ui",
-    "registryDependencies": ["toggle"],
+    "registryDependencies": ["toggle", "fluid-hover"],
     "files": [
       {
         "path": "ui/toggle-group.tsx",
@@ -1658,19 +1406,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/toggle-group",
+          "docs": "https://fabricator.sharphaw.com/docs/components/toggle-group",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toggle-group-example.tsx",
           "api": "https://base-ui.com/react/components/toggle-group.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/toggle-group",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/toggle-group-example.tsx",
-          "api": "https://react-aria.adobe.com/ToggleButtonGroup#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/toggle-group",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/toggle-group-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/toggle-group.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/toggle-group",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toggle-group-example.tsx",
+          "api": "https://base-ui.com/react/components/toggle-group.md"
         }
       }
     }
@@ -1678,6 +1421,7 @@
   {
     "name": "tooltip",
     "type": "registry:ui",
+    "registryDependencies": ["density", "tooltip-travel"],
     "docs": "The `tooltip` component has been added. Remember to wrap your app with the `TooltipProvider` component.\n\n```tsx title=\"app/layout.tsx\"\nimport { TooltipProvider } from \"@/components/ui/tooltip\"\n\nexport default function RootLayout({ children }: { children: React.ReactNode }) {\n  return (\n    <html lang=\"en\">\n      <body>\n        <TooltipProvider>{children}</TooltipProvider>\n      </body>\n    </html>\n  )\n}\n```\n",
     "files": [
       {
@@ -1688,19 +1432,14 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/base/tooltip",
+          "docs": "https://fabricator.sharphaw.com/docs/components/tooltip",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/tooltip-example.tsx",
           "api": "https://base-ui.com/react/components/tooltip.md"
         },
-        "aria": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aria/tooltip",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/aria/examples/tooltip-example.tsx",
-          "api": "https://react-aria.adobe.com/Tooltip#api"
-        },
-        "radix": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radix/tooltip",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/radix/examples/tooltip-example.tsx",
-          "api": "https://www.radix-ui.com/docs/primitives/components/tooltip.md"
+        "ui-sdk": {
+          "docs": "https://fabricator.sharphaw.com/docs/components/tooltip",
+          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/tooltip-example.tsx",
+          "api": "https://base-ui.com/react/components/tooltip.md"
         }
       }
     }

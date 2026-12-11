@@ -1,0 +1,81 @@
+---
+title: Tooltip
+---
+
+<NativePreview src="/images/native/tooltip.jpg" alt="Tooltip on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add tooltip
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="tooltip" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Text } from "@/components/ui/text"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+```
+
+```tsx
+<Tooltip>
+  <TooltipTrigger
+    render={<Button variant="outline" />}
+    onPress={() => setTaps(taps + 1)}
+  >
+    Tapped {taps} times
+  </TooltipTrigger>
+  <TooltipContent>
+    <Text>Add to library</Text>
+  </TooltipContent>
+</Tooltip>
+```
+
+## Composition
+
+- `Tooltip`
+- `TooltipContent`
+- `TooltipProvider`
+- `TooltipTrigger`
+
+## Examples
+
+<NativeExampleSource name="tooltip" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `closeDelay`, `defaultOpen`, `delay`, `onOpenChange`, `open`.
+
+## Differences from web
+
+**Touch input.** A long press shows it, and screen readers read it as the trigger's hint. One shows at a time, so it never travels from one trigger to the next as the website's does.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

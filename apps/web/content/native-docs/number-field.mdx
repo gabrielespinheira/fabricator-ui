@@ -1,0 +1,69 @@
+---
+title: Number Field
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add number-field
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="number-field" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  NumberField,
+  NumberFieldDecrement,
+  NumberFieldGroup,
+  NumberFieldIncrement,
+  NumberFieldInput,
+} from "@/components/ui/number-field"
+```
+
+```tsx
+<NumberField defaultValue={3} min={0} max={10}>
+  <NumberFieldGroup>
+    <NumberFieldDecrement />
+    <NumberFieldInput accessibilityLabel="Quantity" />
+    <NumberFieldIncrement />
+  </NumberFieldGroup>
+</NumberField>
+```
+
+## Composition
+
+- `NumberField`
+- `NumberFieldDecrement`
+- `NumberFieldGroup`
+- `NumberFieldIncrement`
+- `NumberFieldInput`
+
+## Examples
+
+<NativeExampleSource name="number-field" />
+
+## Differences from web
+
+**Touch input.** A decimal keyboard and touch steppers use the same clamping, locale parsing, formatting, fractional steps and bounds. Browser keyboard shortcuts and pointer scrubbing have no native equivalent. A stepped value changes in place: the website rolls its input's text, and a native text input can't move inside its frame.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

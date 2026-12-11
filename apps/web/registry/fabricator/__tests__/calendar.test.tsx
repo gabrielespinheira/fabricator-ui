@@ -3,8 +3,7 @@ import type * as DayPickerModule from "react-day-picker"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 
-import * as BaseCalendar from "@/registry/fabricator/base/ui/calendar"
-import * as RadixCalendar from "@/registry/fabricator/radix/ui/calendar"
+import * as BaseCalendar from "@/registry/bases/base/ui/calendar"
 
 // The site's icon placeholder reads its settings from the URL (nuqs); the CLI
 // replaces it with the project's icon library at install time.
@@ -12,10 +11,7 @@ vi.mock("@/app/(create)/components/icon-placeholder", () => ({
   IconPlaceholder: () => <svg />,
 }))
 
-const BASES = [
-  ["base", BaseCalendar],
-  ["radix", RadixCalendar],
-] as const
+const BASES = [["base", BaseCalendar]] as const
 
 const month = new Date(2026, 10, 1)
 

@@ -12,6 +12,8 @@
 // only applied by the `fabricator` preset. The colour roles (primary,
 // secondary, info, success, warning, destructive) come from color-roles.ts.
 
+import { withUiSdkSelectors } from "@/registry/bases/ui-sdk/slot-dialect"
+import { UI_SDK_TOP_LAYER_CSS } from "@/registry/bases/ui-sdk/top-layer-css"
 import type { CssObject } from "@/registry/fabricator/css-object"
 import { DENSITY_CSS } from "@/registry/fabricator/density"
 import {
@@ -257,7 +259,9 @@ export function toFabricatorStylesheet({
       (shape) =>
         `html[data-radius="${shape}"]:root {\n${vars({ ...toChangedShapeVars(shape), radius: SHAPE_ROOT_RADIUS[shape] })}\n}`
     ),
-    serializeCss(FABRICATOR_FOUNDATIONS.css),
+    // The docs render UI SDK previews beside Base UI ones.
+    serializeCss(withUiSdkSelectors(FABRICATOR_FOUNDATIONS.css)),
+    serializeCss(UI_SDK_TOP_LAYER_CSS),
     "",
   ].join("\n\n")
 }

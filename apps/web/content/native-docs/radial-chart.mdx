@@ -1,0 +1,57 @@
+---
+title: Radial Chart
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add radial-chart
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="radial-chart" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { RadialChart } from "@/components/ui/radial-chart"
+```
+
+```tsx
+<RadialChart
+  data={goals}
+  nameKey="goal"
+  maxKey="target"
+  label="Quarterly goals"
+  formatValue={compact}
+/>
+```
+
+## Composition
+
+- `RadialChart`
+- `RadialChartProps`
+
+## Examples
+
+<NativeExampleSource name="radial-chart" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

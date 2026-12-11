@@ -165,11 +165,11 @@ describe("getExplorerNavGroups", () => {
     const groups = getExplorerNavGroups(
       [{ slug: "button", title: "Button", group: "Basics" }],
       icons,
-      { overviewHref: "/docs", componentPath: "/docs/components/aria/" }
+      { overviewHref: "/docs", componentPath: "/docs/components/" }
     )
     expect(groups[0]?.items[0]?.href).toBe("/docs")
     expect(groups[1]?.items[0]?.children?.[0]?.href).toBe(
-      "/docs/components/aria/button"
+      "/docs/components/button"
     )
   })
 

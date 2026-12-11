@@ -291,10 +291,6 @@
     @apply text-(length:--density-text-12) text-muted-foreground;
   }
 
-  .cn-properties-empty {
-    @apply py-(--density-24) text-center text-(length:--density-text-13) text-muted-foreground;
-  }
-
   .cn-properties-option-count {
     @apply tabular-nums;
   }

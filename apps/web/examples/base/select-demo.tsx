@@ -6,7 +6,7 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "@/styles/base-nova/ui/select"
+} from "@/styles/base-fabricator/ui/select"
 
 const items = [
   { label: "Select a fruit", value: null },

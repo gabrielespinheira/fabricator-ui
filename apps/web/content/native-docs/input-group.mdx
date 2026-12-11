@@ -1,0 +1,85 @@
+---
+title: Input Group
+---
+
+<NativePreview src="/images/native/input-group.jpg" alt="Input Group on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add input-group
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="input-group" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+  InputGroupTextarea,
+  InputSearch,
+} from "@/components/ui/input-group"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<InputGroup>
+  <InputGroupInput placeholder="Search" />
+  <InputGroupAddon align="inline-start">
+    <SearchIcon />
+  </InputGroupAddon>
+  <InputGroupAddon align="inline-end">12 results</InputGroupAddon>
+</InputGroup>
+```
+
+## Composition
+
+- `InputGroup`
+- `InputGroupAddon`
+- `InputGroupButton`
+- `InputGroupInput`
+- `InputGroupText`
+- `InputGroupTextarea`
+- `InputSearch`
+
+## Examples
+
+<NativeExampleSource name="input-group" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `align` | `block-end`, `block-start`, `inline-end`, `inline-start` |
+| `size` | `icon-sm`, `icon-xs`, `sm`, `xs` |
+
+Props it adds to what it wraps: `clearLabel`, `defaultValue`, `groupProps`, `onValueChange`, `type`, `value`.
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Parts set `role="group"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

@@ -4,6 +4,7 @@ import Link from "next/link"
 import { cn } from "cn"
 
 import { source } from "@/lib/source"
+import { AgentBridgeDemo } from "@/components/agent-bridge-demo"
 import { Callout } from "@/components/callout"
 import { CodeBlockCommand } from "@/components/code-block-command"
 import { CodeCollapsibleWrapper } from "@/components/code-collapsible-wrapper"
@@ -15,27 +16,31 @@ import { CopyButton } from "@/components/copy-button"
 import { foundationsMdxComponents } from "@/components/foundations"
 import { iconsMdxComponents } from "@/components/icon-demos"
 import { getIconForLanguageExtension } from "@/components/icons"
+import {
+  NativeComponentSource,
+  NativeExampleSource,
+} from "@/components/native-component-source"
 import { NativePreview } from "@/components/native-preview"
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/registry/new-york-v4/ui/accordion"
+} from "@/styles/base-fabricator/ui/accordion"
 import {
   Alert,
   AlertDescription,
   AlertTitle,
-} from "@/registry/new-york-v4/ui/alert"
-import { AspectRatio } from "@/registry/new-york-v4/ui/aspect-ratio"
-import { Button } from "@/registry/new-york-v4/ui/button"
-import { Kbd } from "@/registry/new-york-v4/ui/kbd"
+} from "@/styles/base-fabricator/ui/alert"
+import { AspectRatio } from "@/styles/base-fabricator/ui/aspect-ratio"
+import { Button } from "@/styles/base-fabricator/ui/button"
+import { Kbd } from "@/styles/base-fabricator/ui/kbd"
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@/registry/new-york-v4/ui/tabs"
+} from "@/styles/base-fabricator/ui/tabs"
 
 function getComponentsFolder() {
   const componentsFolder = source.pageTree.children.find(
@@ -58,11 +63,7 @@ function ComponentsListWrapper({ variant }: { variant?: "all" | "new" }) {
   }
 
   return (
-    <ComponentsList
-      componentsFolder={componentsFolder}
-      currentBase="base"
-      variant={variant}
-    />
+    <ComponentsList componentsFolder={componentsFolder} variant={variant} />
   )
 }
 
@@ -119,61 +120,34 @@ function HeadingAnchor({
   )
 }
 
+type HeadingTag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
+
+// `prefix` keeps a page's two halves (React and React Native) from sharing ids.
+function createHeading(Tag: HeadingTag, prefix = "") {
+  function Heading({
+    children,
+    id,
+    ...props
+  }: React.ComponentProps<HeadingTag>) {
+    const baseId = id ?? getHeadingId(children)
+    const headingId = baseId && `${prefix}${baseId}`
+
+    return (
+      <Tag id={headingId} {...props}>
+        <HeadingAnchor id={headingId}>{children}</HeadingAnchor>
+      </Tag>
+    )
+  }
+  return Heading
+}
+
 export const mdxComponents = {
-  h1: ({ children, id, ...props }: React.ComponentProps<"h1">) => {
-    const headingId = id ?? getHeadingId(children)
-
-    return (
-      <h1 id={headingId} {...props}>
-        <HeadingAnchor id={headingId}>{children}</HeadingAnchor>
-      </h1>
-    )
-  },
-  h2: ({ children, id, ...props }: React.ComponentProps<"h2">) => {
-    const headingId = id ?? getHeadingId(children)
-
-    return (
-      <h2 id={headingId} {...props}>
-        <HeadingAnchor id={headingId}>{children}</HeadingAnchor>
-      </h2>
-    )
-  },
-  h3: ({ children, id, ...props }: React.ComponentProps<"h3">) => {
-    const headingId = id ?? getHeadingId(children)
-
-    return (
-      <h3 id={headingId} {...props}>
-        <HeadingAnchor id={headingId}>{children}</HeadingAnchor>
-      </h3>
-    )
-  },
-  h4: ({ children, id, ...props }: React.ComponentProps<"h4">) => {
-    const headingId = id ?? getHeadingId(children)
-
-    return (
-      <h4 id={headingId} {...props}>
-        <HeadingAnchor id={headingId}>{children}</HeadingAnchor>
-      </h4>
-    )
-  },
-  h5: ({ children, id, ...props }: React.ComponentProps<"h5">) => {
-    const headingId = id ?? getHeadingId(children)
-
-    return (
-      <h5 id={headingId} {...props}>
-        <HeadingAnchor id={headingId}>{children}</HeadingAnchor>
-      </h5>
-    )
-  },
-  h6: ({ children, id, ...props }: React.ComponentProps<"h6">) => {
-    const headingId = id ?? getHeadingId(children)
-
-    return (
-      <h6 id={headingId} {...props}>
-        <HeadingAnchor id={headingId}>{children}</HeadingAnchor>
-      </h6>
-    )
-  },
+  h1: createHeading("h1"),
+  h2: createHeading("h2"),
+  h3: createHeading("h3"),
+  h4: createHeading("h4"),
+  h5: createHeading("h5"),
+  h6: createHeading("h6"),
   // Typeset tables stay real tables and wrap to fit; wrap them to scroll
   // wide ones horizontally instead.
   table: (props: React.ComponentProps<"table">) => (
@@ -309,7 +283,7 @@ export const mdxComponents = {
   }: React.ComponentProps<typeof TabsTrigger>) => (
     <TabsTrigger
       className={cn(
-        "not-typset h-8 flex-none rounded-lg border-0 bg-transparent px-3 text-[13px] font-medium text-muted-foreground transition-colors duration-fast ease-spring hover:bg-hover hover:text-foreground data-[state=active]:bg-active data-[state=active]:text-foreground data-[state=active]:shadow-none! dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-active",
+        "not-typset h-8 flex-none rounded-lg border-0 bg-transparent px-3 text-[13px] font-medium text-muted-foreground transition-colors duration-fast ease-spring hover:bg-hover hover:text-foreground data-active:bg-active data-active:text-foreground data-active:shadow-none! dark:data-active:border-transparent dark:data-active:bg-active",
         className
       )}
       {...props}
@@ -348,6 +322,9 @@ export const mdxComponents = {
   CodeTabs,
   ComponentPreview,
   NativePreview,
+  AgentBridgeDemo,
+  NativeComponentSource,
+  NativeExampleSource,
   ComponentSource,
   CodeCollapsibleWrapper,
   ComponentsList: ComponentsListWrapper,
@@ -365,4 +342,15 @@ export const mdxComponents = {
   Kbd,
   ...foundationsMdxComponents,
   ...iconsMdxComponents,
+}
+
+/** The React Native half of a component page: its headings get their own ids. */
+export const nativeMdxComponents = {
+  ...mdxComponents,
+  h1: createHeading("h1", "react-native-"),
+  h2: createHeading("h2", "react-native-"),
+  h3: createHeading("h3", "react-native-"),
+  h4: createHeading("h4", "react-native-"),
+  h5: createHeading("h5", "react-native-"),
+  h6: createHeading("h6", "react-native-"),
 }

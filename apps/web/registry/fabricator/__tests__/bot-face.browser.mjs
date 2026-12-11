@@ -30,7 +30,7 @@ try {
   await page.evaluateOnNewDocument(() => localStorage.setItem("theme", "light"))
   const errors = []
   page.on("pageerror", (error) => errors.push(error.message))
-  for (const base of ["base", "radix", "aria"]) {
+  for (const base of ["base"]) {
     await page.setViewport({ width: 1280, height: 1000 })
     await page.goto(`http://localhost:4000/examples/${base}/bot-face-states`, {
       waitUntil: "domcontentloaded",
@@ -396,7 +396,7 @@ try {
       { name: "prefers-reduced-motion", value: "no-preference" },
     ])
     await page.setViewport({ width: 1280, height: 1000 })
-    await page.goto(`http://localhost:4000/docs/components/${base}/bot-face`, {
+    await page.goto(`http://localhost:4000/docs/components/bot-face`, {
       waitUntil: "networkidle2",
       timeout: 60000,
     })

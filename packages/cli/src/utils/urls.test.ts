@@ -58,7 +58,7 @@ describe("buildInitUrl", () => {
   it("writes overrides in a stable order", () => {
     const url = buildInitUrl(
       {
-        base: "radix",
+        base: "base",
         preset: "fabricator",
         style: "vega",
         theme: "zinc",
@@ -73,7 +73,7 @@ describe("buildInitUrl", () => {
       BASE
     )
     expect(url).toBe(
-      "https://fabricator.sharphaw.com/init?base=radix&preset=fabricator&style=vega&theme=zinc&iconLibrary=tabler&font=inter&radius=large&rtl=true&pointer=true&template=next&only=theme%2Cfont"
+      "https://fabricator.sharphaw.com/init?base=base&preset=fabricator&style=vega&theme=zinc&iconLibrary=tabler&font=inter&radius=large&rtl=true&pointer=true&template=next&only=theme%2Cfont"
     )
   })
 
@@ -89,8 +89,8 @@ describe("buildInitUrl", () => {
   })
 
   it("returns a preset URL untouched", () => {
-    const url = "https://example.com/init?base=aria&preset=custom"
-    expect(buildInitUrl({ preset: url, base: "radix", rtl: true }, BASE)).toBe(
+    const url = "https://example.com/init?base=base&preset=custom"
+    expect(buildInitUrl({ preset: url, base: "base", rtl: true }, BASE)).toBe(
       url
     )
   })

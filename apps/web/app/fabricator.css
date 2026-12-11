@@ -705,14 +705,14 @@ html[data-radius="pill"]:root {
     }
   }
   @media (forced-colors: active) {
-    [data-slot=dialog-content], [data-slot=alert-dialog-content], [data-slot=sheet-content], [data-slot=drawer-content], [data-slot=popover-content], [data-slot=dropdown-menu-content], [data-slot=dropdown-menu-sub-content], [data-slot=context-menu-content], [data-slot=context-menu-sub-content], [data-slot=menubar-content], [data-slot=select-content], [data-slot=combobox-content], [data-slot=hover-card-content], [data-slot=tooltip-content], [data-slot=toast], [data-slot=toolbar] {
+    [data-slot=dialog-content], [data-slot=alert-dialog-content], [data-slot=sheet-content], [data-slot=drawer-content], [data-slot=popover-content], [data-slot=dropdown-menu-content], [data-slot=dropdown-menu-sub-content], [data-slot=context-menu-content], [data-slot=context-menu-sub-content], [data-slot=menubar-content], [data-slot=select-content], [data-slot=combobox-content], [data-slot=hover-card-content], [data-slot=tooltip-content], [data-slot=toast], [data-slot=toolbar], [data-slot=dialog-content], [data-slot=alert-dialog-content], [data-slot=sheet-content], [data-slot=drawer-content], [data-slot=popover-content], [data-slot=menu-content], [data-slot=menu-content], [data-slot=menu-content], [data-slot=menu-content], [data-slot=menubar-content], [data-slot=select-content], [data-slot=combobox-content], [data-slot=hover-card-content], [data-slot=tooltip-content], [data-slot=toast], [data-slot=toolbar] {
       outline: 1px solid CanvasText !important;
     }
-    [data-slot=button], [data-slot=toggle], [data-slot=tabs-trigger] {
+    [data-slot=button], [data-slot=toggle], [data-slot=tabs-trigger], [data-slot=button], [data-slot=toggle], [data-slot=tabs-tab] {
       outline: 1px solid ButtonText !important;
       outline-offset: -1px !important;
     }
-    [data-slot=tabs-trigger]:is([data-active], [data-state=active], [data-selected]), [data-slot=toggle]:is([data-pressed], [data-state=on], [data-selected]), :is([role=option], [role^=menuitem]):is([data-highlighted], [data-focused]) {
+    [data-slot=tabs-trigger]:is([data-active], [data-state=active], [data-selected]), [data-slot=toggle]:is([data-pressed], [data-state=on], [data-selected]), :is([role=option], [role^=menuitem]):is([data-highlighted], [data-focused]), [data-slot=tabs-tab]:is([data-active], [data-state=active], [data-selected]), [data-slot=toggle]:is([data-pressed], [data-state=on], [data-selected]), :is([role=option], [role^=menuitem]):is([data-highlighted], [data-focused]) {
       forced-color-adjust: none !important;
       background-color: SelectedItem !important;
       color: SelectedItemText !important;
@@ -722,7 +722,7 @@ html[data-radius="pill"]:root {
       background-color: Canvas !important;
       outline: 1px solid CanvasText !important;
     }
-    [data-slot=switch]:is([data-checked], [data-state=checked], [data-selected]), [data-slot=slider-range], [data-slot=progress-indicator] {
+    [data-slot=switch]:is([data-checked], [data-state=checked], [data-selected]), [data-slot=slider-range], [data-slot=progress-indicator], [data-slot=switch]:is([data-checked], [data-state=checked], [data-selected]), [data-slot=slider-indicator], [data-slot=progress-indicator] {
       forced-color-adjust: none !important;
       background-color: Highlight !important;
     }
@@ -1887,5 +1887,24 @@ html[data-radius="pill"]:root {
 }
 @utility weight-bold {
   font-variation-settings: 'wght' 700, 'opsz' 25;
+}
+
+@layer base {
+  :root {
+    --ui-sdk-root-radius: var(--radius);
+  }
+  :where([data-slot][popover], dialog[data-slot]) {
+    --radius: var(--ui-sdk-root-radius);
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 400;
+    font-style: normal;
+    letter-spacing: normal;
+    text-align: start;
+    text-indent: 0;
+    text-transform: none;
+    white-space: normal;
+    color: var(--foreground);
+  }
 }
 

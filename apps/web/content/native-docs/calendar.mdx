@@ -1,0 +1,73 @@
+---
+title: Calendar
+---
+
+<NativePreview src="/images/native/calendar.jpg" alt="Calendar on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add calendar
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="calendar" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Calendar,
+  CalendarDayButton,
+  type DateRange,
+} from "@/components/ui/calendar"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<Calendar
+  mode="single"
+  selected={date}
+  onSelect={setDate}
+  className="w-full"
+/>
+```
+
+## Composition
+
+- `Calendar`
+- `CalendarDayButton`
+- `DateRange`
+
+## Examples
+
+<NativeExampleSource name="calendar" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `buttonVariant`, `day`, `locale`, `modifiers`.
+
+## Differences from web
+
+**New engine.** `react-day-picker` is DOM-only, so the grid is its own on `date-fns`, with the same props where they aren't DOM.
+
+## Accessibility
+
+Parts set `role="button"`, `role="columnheader"`, `role="grid"`, `role="row"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

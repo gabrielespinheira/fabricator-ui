@@ -66,10 +66,10 @@ describe("toAbsoluteAddresses", () => {
       toAbsoluteAddresses(
         ["@fabricator/button", "@shadcn/card"],
         "http://localhost:4000",
-        "radix-vega"
+        "base-vega"
       )
     ).toEqual([
-      "http://localhost:4000/r/fabricator/radix-vega/button.json",
+      "http://localhost:4000/r/fabricator/base-vega/button.json",
       "@shadcn/card",
     ])
   })

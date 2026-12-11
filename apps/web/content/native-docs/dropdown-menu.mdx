@@ -1,0 +1,122 @@
+---
+title: Dropdown Menu
+---
+
+<NativePreview src="/images/native/dropdown-menu.jpg" alt="Dropdown Menu on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add dropdown-menu
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="dropdown-menu" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+```
+
+```tsx
+<DropdownMenu>
+  <DropdownMenuTrigger render={<Button variant="outline" />}>
+    Open
+  </DropdownMenuTrigger>
+  <DropdownMenuContent>
+    <DropdownMenuGroup>
+      <DropdownMenuLabel>gabs@fabricator.dev</DropdownMenuLabel>
+      <DropdownMenuItem>
+        <UserIcon />
+        Profile
+        <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuItem>
+        <CreditCardIcon />
+        Billing
+      </DropdownMenuItem>
+      <DropdownMenuItem disabled>
+        <SettingsIcon />
+        Settings
+      </DropdownMenuItem>
+    </DropdownMenuGroup>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem inset>Support</DropdownMenuItem>
+    <DropdownMenuItem variant="destructive">
+      <LogOutIcon />
+      Log out
+    </DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+
+## Composition
+
+- `DropdownMenu`
+- `DropdownMenuCheckboxItem`
+- `DropdownMenuContent`
+- `DropdownMenuGroup`
+- `DropdownMenuItem`
+- `DropdownMenuLabel`
+- `DropdownMenuPortal`
+- `DropdownMenuRadioGroup`
+- `DropdownMenuRadioItem`
+- `DropdownMenuSeparator`
+- `DropdownMenuShortcut`
+- `DropdownMenuSub`
+- `DropdownMenuSubContent`
+- `DropdownMenuSubTrigger`
+- `DropdownMenuTrigger`
+
+## Examples
+
+<NativeExampleSource name="dropdown-menu" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `default`, `destructive` |
+
+Props it adds to what it wraps: `checked`, `closeOnClick`, `defaultChecked`, `defaultOpen`, `defaultValue`, `inset`, `onCheckedChange`, `onOpenChange`, `onPress`, `onValueChange`, `open`, `side`, `value`, `variant`.
+
+## Differences from web
+
+**Same.** `side` takes `top` and `bottom`; `left` and `right` fall back to `bottom`. Shortcuts show from the `sm` breakpoint, since a phone has no keyboard. Rows appear together; on the website they fall in one after another. A tap opens a submenu, so there is no pointer to aim at it; on the website the submenu stays open while the pointer crosses other rows on its way there.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

@@ -1,0 +1,58 @@
+---
+title: Status Bar
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add status-bar
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="status-bar" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { StatusBar } from "@/components/ui/status-bar"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<StatusBar
+  data={api}
+  index="date"
+  noteKey="note"
+  label="API status, the last 60 days"
+/>
+```
+
+## Composition
+
+- `StatusBar`
+- `StatusBarProps`
+- `StatusConfig`
+
+## Examples
+
+<NativeExampleSource name="status-bar" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

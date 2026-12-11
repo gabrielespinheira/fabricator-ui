@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { useConfig } from "@/hooks/use-config"
-import { Tabs } from "@/registry/new-york-v4/ui/tabs"
+import { Tabs } from "@/styles/base-fabricator/ui/tabs"
 
 export function CodeTabs({ children }: React.ComponentProps<typeof Tabs>) {
   const [config, setConfig] = useConfig()
@@ -16,7 +16,10 @@ export function CodeTabs({ children }: React.ComponentProps<typeof Tabs>) {
     <Tabs
       value={installationType}
       onValueChange={(value) =>
-        setConfig({ ...config, installationType: value as "cli" | "manual" })
+        setConfig({
+          ...config,
+          installationType: value === "manual" ? "manual" : "cli",
+        })
       }
       className="relative mt-6 w-full *:data-[slot=tabs-list]:gap-1"
     >

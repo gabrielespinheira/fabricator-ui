@@ -52,7 +52,7 @@ export const explorerConfig = {
         replacement: `${webDirectory}/styles/base-fabricator/$1/`,
       },
       {
-        find: /^@\/styles\/(?:base|radix|aria)-[^/]+\//,
+        find: /^@\/styles\/base-[^/]+\//,
         replacement: `${webDirectory}/styles/base-fabricator/`,
       },
       { find: "@", replacement: webDirectory },

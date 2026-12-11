@@ -2,7 +2,7 @@
 
 Working code for the cards that are not on a dashboard's main path: a meter, an object, a connection and a plan. The KPI row, chart, list and table cards are in [dashboard.md](dashboard.md); a card's states are in [states.md](states.md). Every card in a grid has the same parts in the same order, and a row shares one height (the footer sits on the bottom edge by itself).
 
-Import paths follow `components.json`; icons come from the project's icon package (`@fabricator-ui/icons` by default). Base UI shown: in Radix, `CardLink asChild` wraps the router's link; in React Aria, `CardLink` takes `href` and routes through the `RouterProvider`.
+Import paths follow `components.json`; icons come from the project's icon package (`@fabricator-ui/icons` by default). `CardLink` takes the router's link through `render`.
 
 ## Contents
 

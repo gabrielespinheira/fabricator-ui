@@ -2,6 +2,7 @@ import * as React from "react"
 import { cn } from "cn"
 
 import { ArrowLeftIcon, ArrowRightIcon } from "@/lib/site-icons"
+import { Badge } from "@/styles/base-fabricator/ui/badge"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import { Checkbox } from "@/styles/base-fabricator/ui/checkbox"
 import {
@@ -59,12 +60,15 @@ export function ChoiceCard({
   description,
   icon,
   disabled,
+  isBeta = false,
 }: {
   value: string
   title: string
   description?: string
   icon?: React.ReactNode
   disabled?: boolean
+  /** Marks an answer whose API may still change. */
+  isBeta?: boolean
 }) {
   const id = React.useId()
 
@@ -77,7 +81,10 @@ export function ChoiceCard({
       >
         {icon ? <CardIcon>{icon}</CardIcon> : null}
         <FieldContent>
-          <FieldTitle>{title}</FieldTitle>
+          <FieldTitle>
+            {title}
+            {isBeta ? <Badge variant="outline">Beta</Badge> : null}
+          </FieldTitle>
           {description ? <CardHint>{description}</CardHint> : null}
         </FieldContent>
         <RadioGroupItem value={value} id={id} disabled={disabled} />

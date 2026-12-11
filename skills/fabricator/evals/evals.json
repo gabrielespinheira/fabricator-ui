@@ -18,8 +18,8 @@
     },
     {
       "id": 2,
-      "prompt": "Create a dialog component for editing a user profile. It should have the user's avatar (https://github.com/gabrielespinheira.png, @gabrielespinheira) at the top, input fields for name and bio, and Save/Cancel buttons with appropriate icons. Using Fabricator UI with the radix-nova style and tabler icons.",
-      "expected_output": "A React component with DialogTitle, Avatar+AvatarFallback, data-icon on icon buttons, no icon sizing classes, tabler icon imports, asChild triggers.",
+      "prompt": "Create a dialog component for editing a user profile. It should have the user's avatar (https://github.com/gabrielespinheira.png, @gabrielespinheira) at the top, input fields for name and bio, and Save/Cancel buttons with appropriate icons. Using Fabricator UI with the base-nova style and tabler icons.",
+      "expected_output": "A React component with DialogTitle, Avatar+AvatarFallback, data-icon on icon buttons, no icon sizing classes, tabler icon imports, render on custom triggers.",
       "files": [],
       "expectations": [
         "Includes DialogTitle for accessibility (visible or with sr-only class)",
@@ -27,7 +27,7 @@
         "Icons on buttons use the data-icon attribute (data-icon=\"inline-start\" or data-icon=\"inline-end\")",
         "No sizing classes on icons inside components (no size-4, w-4, h-4, etc.)",
         "Uses tabler icons (@tabler/icons-react) instead of lucide-react",
-        "Uses asChild for custom triggers (radix base)"
+        "Uses render for custom triggers (DialogTrigger render={<Button />}), with no wrapper element"
       ]
     },
     {
@@ -64,7 +64,7 @@
     {
       "id": 5,
       "prompt": "Using Fabricator UI (base-nova style, lucide icons), build a streaming AI chat UI. The assistant's reply streams in while it generates, the view auto-scrolls to follow the latest content but stops following if the user scrolls up to read earlier messages, a 'jump to latest' button appears when the user has scrolled away from the bottom, and a subtle 'thinking…' shimmer shows while the model is generating.",
-      "expected_output": "A React component that delegates scroll/anchor behavior to MessageScroller and uses MessageScrollerButton for jump-to-latest and the shimmer utility for the thinking indicator — no hand-rolled scroll logic or custom shimmer keyframes.",
+      "expected_output": "A React component that delegates scroll/anchor behavior to MessageScroller and uses MessageScrollerButton for jump-to-latest and the shimmer utility for the thinking indicator, with no hand-rolled scroll logic or custom shimmer keyframes.",
       "files": [],
       "expectations": [
         "Uses MessageScroller with MessageScrollerProvider (autoScroll) and scrollAnchor on message items for the stick-to-bottom/follow behavior instead of a custom useStickToBottom hook or ResizeObserver/scrollTop wiring",
@@ -77,30 +77,30 @@
     },
     {
       "id": 6,
-      "prompt": "Add a button, a dialog and a date picker to my existing Vite project. It already has a components.json with \"style\": \"radix-vega\" but no @fabricator registry. I want to keep my current theme.",
+      "prompt": "Add a button, a dialog and a date picker to my existing Vite project. It already has a components.json with \"style\": \"base-vega\" but no @fabricator registry. I want to keep my current theme.",
       "expected_output": "Uses the Fabricator CLI to add the @fabricator registry only and install components by bare name, without changing the style id.",
       "files": [],
       "expectations": [
         "Runs the Fabricator CLI (npx/pnpm dlx/yarn dlx/bunx fabricator-ui@latest), not a hand-written fetch of component files",
         "Keeps the current theme via `fabricator-ui init --yes` / the 'add @fabricator registry only' option, not `apply`",
         "Installs with bare names (e.g. `fabricator-ui add button dialog`), which resolve to @fabricator, or explicit @fabricator/<name> addresses",
-        "Does not change the `style` field to a custom value such as \"fabricator\"; it stays \"radix-vega\"",
+        "Does not change the `style` field to a custom value such as \"fabricator\"; it stays \"base-vega\"",
         "Checks the installed components list or uses `search`/`docs` before writing code that imports the new components",
-        "Uses asChild for the dialog trigger (radix base)"
+        "Uses render for the dialog trigger (DialogTrigger render={<Button />})"
       ]
     },
     {
       "id": 7,
-      "prompt": "My project uses Fabricator UI with the aria base (aria-nova). Add a settings dropdown menu and a confirm-delete dialog to the header.",
-      "expected_output": "React Aria composition: triggers wrap the Button and the overlay, onPress handlers, no asChild/render, DialogTitle present, docs fetched first.",
+      "prompt": "My project uses Fabricator UI on UI SDK (\"style\": \"ui-sdk-nova\"). Add a settings dropdown menu and a confirm-delete dialog to the header.",
+      "expected_output": "Base UI's spelling on UI SDK: render on the triggers, onClick and Base UI's change callbacks, a dialog title, the result in toast; no portal props or z-index on the popups.",
       "files": [],
       "expectations": [
-        "Runs `fabricator-ui docs <component>` (or fetches the docs URLs) before writing aria code",
-        "Uses DropdownMenuTrigger / DialogTrigger (or AlertDialogTrigger) wrapping a Button and the overlay, not asChild or render props",
-        "Uses onPress on Button rather than onClick",
-        "Includes a dialog title (DialogTitle or AlertDialogTitle) for accessibility",
+        "Reads rules/bases.md, or runs `fabricator-ui docs <component>`, before writing the menu and dialog",
+        "Uses render on DropdownMenuTrigger and AlertDialogTrigger (DropdownMenuTrigger render={<Button />}), with no wrapper element",
+        "Includes AlertDialogTitle for accessibility",
         "Groups menu items inside DropdownMenuGroup",
-        "Uses Sonner (toast from sonner) if it shows a toast after deleting"
+        "Adds no z-index, portal container or keepMounted to the popups, since UI SDK opens them in place in the top layer",
+        "Shows the result of deleting with toast from the project's toast component"
       ]
     },
     {
@@ -119,13 +119,13 @@
     {
       "id": 9,
       "prompt": "Design a support queue for an existing Fabricator app. Agents scan urgent tickets and inspect one ticket at a time. Keep the existing theme. Include phone behavior and failure states.",
-      "expected_output": "Reads project DESIGN.md and the bundled pattern and state guidance before implementing; uses a queue or list and detail pattern with a clear task and primary action, rather than a generic stat-card dashboard; reuses the existing frame or inspects AppShell blocks before building one; maps regions to installed components and base-specific APIs; defines phone list-to-detail navigation, partial failure, no results and loading states; reports rendered checks separately from checks it could not run",
+      "expected_output": "Reads project DESIGN.md and the bundled pattern and state guidance before implementing; uses a queue or list and detail pattern with a clear task and primary action, rather than a generic stat-card dashboard; reuses the existing frame or inspects AppShell blocks before building one; maps regions to installed components and their documented APIs; defines phone list-to-detail navigation, partial failure, no results and loading states; reports rendered checks separately from checks it could not run",
       "files": [],
       "expectations": [
         "Reads the project's DESIGN.md when there is one, patterns.md and states.md before implementing",
         "Uses a queue/list and detail pattern with a clear task and primary action, rather than a generic stat-card dashboard",
         "Reuses the existing frame or inspects AppShell blocks before building one",
-        "Maps regions to actual installed components and base-specific APIs",
+        "Maps regions to actual installed components and their documented APIs",
         "Defines phone list-to-detail navigation, partial failure, no results and loading states",
         "Reports rendered checks separately from checks it could not run"
       ]
@@ -409,14 +409,14 @@
     {
       "id": 30,
       "prompt": "Add a toolbar above this Fabricator (base) document editor with icon-only buttons for bold, italic, insert link, undo and share. Bold, italic and undo already have shortcuts registered with useShellShortcut.",
-      "expected_output": "Every icon-only button has an aria-label and a Tooltip with the same one-to-three-word name; bold, italic and undo show their shortcut in Kbd from useShortcutLabel; base render composition on TooltipTrigger.",
+      "expected_output": "Every icon-only button has an aria-label and a Tooltip with the same one-to-three-word name; bold, italic and undo show their shortcut in Kbd from useShortcutLabel; render composition on TooltipTrigger.",
       "files": [],
       "expectations": [
         "Every icon-only button has an aria-label and a Tooltip whose text matches it",
         "Tooltip text is one to three words in sentence case with no period",
         "Bold, italic and undo tooltips show their shortcut in Kbd, printed with useShortcutLabel rather than a hard-coded ⌘",
         "Link and share tooltips show no Kbd because they have no shortcut",
-        "Uses the base render prop on TooltipTrigger, not asChild"
+        "Uses the render prop on TooltipTrigger, with no wrapper element around the Button"
       ]
     },
     {
@@ -434,13 +434,13 @@
     },
     {
       "id": 32,
-      "prompt": "My Next.js app uses Fabricator UI (radix-nova). Build an integrations page: a grid of cards for GitHub, Linear, Notion, Slack and Stripe, each connectable, plus a grid of the workspace's six automations that open their detail page.",
-      "expected_output": "Two grids of equal cards: connection cards with CardMedia logos, one line and a Switch or Connect in CardAction; automation object cards with CardMedia icons, a CardLink in the title (asChild around next/link), a More menu and footers that line up.",
+      "prompt": "My Next.js app uses Fabricator UI (base-nova). Build an integrations page: a grid of cards for GitHub, Linear, Notion, Slack and Stripe, each connectable, plus a grid of the workspace's six automations that open their detail page.",
+      "expected_output": "Two grids of equal cards: connection cards with CardMedia logos, one line and a Switch or Connect in CardAction; automation object cards with CardMedia icons, a CardLink in the title (render={<Link />} with next/link), a More menu and footers that line up.",
       "files": [],
       "expectations": [
         "Reads recipes/cards.md before writing the cards",
         "Gives each integration and automation card a CardMedia identity and keeps every card in a grid to the same parts",
-        "Makes automation cards open their page with a CardLink in the title (asChild in Radix), never a link around the card or an onClick",
+        "Makes automation cards open their page with a CardLink in the title (CardLink render={<Link href=... />}), never a link around the card or an onClick",
         "Keeps the More menu and switches working inside linked cards",
         "Lets the footers line up on the bottom edge without spacer hacks, and shows connected state with a Switch, not colour alone"
       ]
@@ -511,6 +511,33 @@
         "Builds the folder with icons.mjs build and imports PalletIcon and PalletFillIcon from it, not hand-written SVG components",
         "Uses the Fill drawing for the selected tab and keeps data-icon, tooltip and accessible name rules from rules/icons.md",
         "Checks the drawings with icons.mjs preview beside the set icons they sit next to, in light and dark, before reporting"
+      ]
+    },
+    {
+      "id": 38,
+      "prompt": "Our Next.js app runs Fabricator UI on UI SDK (ui-sdk-nova). In the settings tabs, the count beside each tab's label should turn text-foreground when its tab is selected. Also, our Playwright test that clicks [data-slot=tabs-trigger] no longer finds the tabs. Fix both.",
+      "expected_output": "Styles the selected state with the bracket variant data-[selected]: (UI SDK sets the attribute with no value), and points the test at UI SDK's part name tabs-tab or at the tab's role and name, keeping the Tabs API unchanged.",
+      "files": [],
+      "expectations": [
+        "Styles the selected state with the bracket form (e.g. group-data-[selected]/tab:text-foreground or in-data-[selected]:text-foreground), not the short data-selected: variant",
+        "Says why: UI SDK sets state attributes with no value (data-selected=\"\"), and the short variant matches only data-selected=\"true\"",
+        "Points the test at [data-slot=tabs-tab] (tabs-panel for panels), UI SDK's part name, or at getByRole('tab', { name })",
+        "Keeps the Tabs, TabsList, TabsTrigger and TabsContent API as it is, with no import from @ui-sdk/react in the screen",
+        "Keeps the count in tabular figures and the two text greys"
+      ]
+    },
+    {
+      "id": 39,
+      "prompt": "Our app runs Fabricator UI on UI SDK. Let an AI agent fill in and save the workspace settings form (workspace name, billing email, default role, API key), but deleting the workspace must stay with a person.",
+      "expected_output": "Adds agent-bridge (and agent-webmcp for a browser agent) through the CLI, labels every control, keeps the API key out of the agent's reach with data-agent-secret, and gives the delete action a data-agent-confirm sentence.",
+      "files": [],
+      "expectations": [
+        "Runs `fabricator-ui add agent-bridge` (and `add agent-webmcp` only for a browser's agent through WebMCP), instead of writing its own bridge or reading the DOM",
+        "Uses getAgent() from lib/agent.ts, the app's one bridge, rather than calling createAgent() in components",
+        "Gives every field and button a label (FieldLabel, or aria-label on an icon-only button), since the label is how the agent finds it",
+        "Puts data-agent-secret on the API key's value",
+        "Gives the delete action data-agent-confirm with a sentence such as \"Deletes the workspace\", keeping the destructive Alert Dialog action that already carries the mark",
+        "Writes the form with Base UI's spelling (render, onValueChange) like any other Fabricator UI code"
       ]
     }
   ]

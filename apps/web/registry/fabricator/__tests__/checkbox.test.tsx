@@ -2,9 +2,7 @@ import * as React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
-import { Checkbox as AriaCheckbox } from "../aria/ui/checkbox"
-import { Checkbox as BaseCheckbox } from "../base/ui/checkbox"
-import { Checkbox as RadixCheckbox } from "../radix/ui/checkbox"
+import { Checkbox as BaseCheckbox } from "@/registry/bases/base/ui/checkbox"
 
 const render = (element: React.ReactElement) => renderToStaticMarkup(element)
 
@@ -16,16 +14,6 @@ const BASES = {
     off: <BaseCheckbox />,
     on: <BaseCheckbox defaultChecked />,
     mixed: <BaseCheckbox indeterminate />,
-  },
-  radix: {
-    off: <RadixCheckbox />,
-    on: <RadixCheckbox defaultChecked />,
-    mixed: <RadixCheckbox checked="indeterminate" />,
-  },
-  aria: {
-    off: <AriaCheckbox aria-label="Accept" />,
-    on: <AriaCheckbox aria-label="Accept" defaultSelected />,
-    mixed: <AriaCheckbox aria-label="Accept" isIndeterminate />,
   },
 }
 

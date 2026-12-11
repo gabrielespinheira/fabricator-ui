@@ -1,0 +1,63 @@
+---
+title: Checkbox
+---
+
+<NativePreview src="/images/native/checkbox.jpg" alt="Checkbox on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add checkbox
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="checkbox" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Checkbox } from "@/components/ui/checkbox"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<Checkbox accessibilityLabel="Off" />
+<Checkbox accessibilityLabel="On" defaultChecked />
+<Checkbox accessibilityLabel="Mixed" indeterminate />
+<Checkbox accessibilityLabel="Invalid" aria-invalid />
+<Checkbox accessibilityLabel="Disabled" disabled />
+<Checkbox accessibilityLabel="Disabled on" disabled defaultChecked />
+```
+
+## Examples
+
+<NativeExampleSource name="checkbox" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `"aria-invalid"`, `checked`, `defaultChecked`, `indeterminate`, `onCheckedChange`.
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Parts set `role="checkbox"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

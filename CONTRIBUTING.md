@@ -20,7 +20,6 @@ bun run dev              # website + registry on http://localhost:4000
 | Fast targeted builds while iterating                           | `cd apps/web && bun run registry:build --style base-fabricator` (also `--registry`, `--examples`, `--indexes`); `bun run dev` and the demos rebuild on save |
 | Lint, types, format                                            | `bun run check`                                                                                                                                             |
 | Unit tests                                                     | `bun run test`                                                                                                                                              |
-| Compare registry output with upstream                          | `bun run test:parity` (`--styles all` for every combination)                                                                                                |
 | CLI end-to-end tests (dev server running, `bun run cli:build`) | `bun run test:e2e`                                                                                                                                          |
 | Run the local CLI against a project                            | `FABRICATOR_REGISTRY_URL=http://localhost:4000 bun run cli add button -c ~/my-app`                                                                          |
 | Run a demo                                                     | `bun run demo <command>`, such as `react`, `electron` or `react-native:ios`                                                                                 |
@@ -48,7 +47,7 @@ the root lockfile changes.
 
 ## Commits and releases
 
-- Conventional Commits with a scope: `feat(registry): add stepper`, `fix(cli): …`, `chore(upstream): sync shadcn-ui/ui@<sha>`.
+- Conventional Commits with a scope: `feat(registry): add stepper`, `fix(cli): …`, `chore(deps): bump shadcn to 4.24.1`.
 - Every package shares one version. Don't change versions or `CHANGELOG.md` in a feature pull request; the maintainer cuts releases with `/release` ([`docs/MAINTAINING.md`](docs/MAINTAINING.md)).
 - Pull requests describe what changed, which bases and styles were touched, and include screenshots for visual changes.
 - Upload screenshots, recordings and visual review sheets to GitHub attachments (`gh pr comment <pr> --attach <file>`) and use their URLs in Markdown. Record the URL and original file's SHA-256 in [`docs/screenshot-attachments.json`](docs/screenshot-attachments.json). Keep session captures local and ignored; verify anonymous downloads before removing any tracked capture or changing its consumers. Product artwork, icons and diagrams remain source assets.

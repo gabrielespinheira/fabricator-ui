@@ -2,11 +2,11 @@ import * as React from "react"
 import Image from "next/image"
 import { cn } from "cn"
 
-import { getRegistryComponent } from "@/lib/registry"
-import { toSiteStyle } from "@/lib/site-style"
+import { getRegistryComponent, hasOwnDemo } from "@/lib/registry"
+import { SITE_STYLE_NAME, UI_SDK_STYLE_NAME } from "@/lib/site-style"
+import { BaseFramePreview, BasePreview } from "@/components/base-preview"
 import { ComponentPreviewTabs } from "@/components/component-preview-tabs"
 import { ComponentSource } from "@/components/component-source"
-import { FramePreview } from "@/components/fabricator/frame-preview"
 
 export function ComponentPreview({
   name,
@@ -16,14 +16,12 @@ export function ComponentPreview({
   align = "center",
   hideCode = false,
   chromeLessOnMobile = false,
-  styleName = "base-nova",
   caption,
   wide = false,
   fit = false,
   ...props
 }: React.ComponentProps<"div"> & {
   name: string
-  styleName?: string
   align?: "center" | "start" | "end"
   description?: string
   hideCode?: boolean
@@ -58,7 +56,7 @@ export function ComponentPreview({
         />
         <div className="absolute inset-0 hidden w-[1600px] bg-background md:block">
           <iframe
-            src={`/view/${toSiteStyle(styleName)}/${name}`}
+            src={`/view/${SITE_STYLE_NAME}/${name}`}
             className="size-full"
           />
         </div>
@@ -79,8 +77,6 @@ export function ComponentPreview({
     return content
   }
 
-  const siteStyleName = toSiteStyle(styleName)
-
   // Fabricator: a full-page demo (app shells like Sidebar) in an iframe laid
   // out at desktop width, with the usual Preview / Code tabs.
   if (type === "frame") {
@@ -95,26 +91,24 @@ export function ComponentPreview({
         )}
         hideCode={hideCode}
         component={
-          <FramePreview
-            src={`/view/${siteStyleName}/${name}`}
+          <BaseFramePreview
+            src={`/view/${SITE_STYLE_NAME}/${name}`}
+            uiSdkSrc={
+              hasOwnDemo(name, UI_SDK_STYLE_NAME)
+                ? `/view/${UI_SDK_STYLE_NAME}/${name}`
+                : undefined
+            }
             title={name}
             fit={fit}
           />
         }
-        source={
-          <ComponentSource
-            name={name}
-            collapsible={false}
-            styleName={siteStyleName}
-          />
-        }
-        styleName={siteStyleName}
+        source={<ComponentSource name={name} collapsible={false} />}
         {...props}
       />
     )
   }
 
-  const Component = getRegistryComponent(name, siteStyleName)
+  const Component = getRegistryComponent(name, SITE_STYLE_NAME)
 
   if (!Component) {
     return (
@@ -134,24 +128,14 @@ export function ComponentPreview({
       previewClassName={previewClassName}
       align={align}
       hideCode={hideCode}
-      component={React.createElement(Component)}
-      source={
-        <ComponentSource
-          name={name}
-          collapsible={false}
-          styleName={siteStyleName}
-        />
+      component={
+        <BasePreview name={name}>{React.createElement(Component)}</BasePreview>
       }
+      source={<ComponentSource name={name} collapsible={false} />}
       sourcePreview={
-        <ComponentSource
-          name={name}
-          collapsible={false}
-          styleName={siteStyleName}
-          maxLines={3}
-        />
+        <ComponentSource name={name} collapsible={false} maxLines={3} />
       }
       chromeLessOnMobile={chromeLessOnMobile}
-      styleName={siteStyleName}
       data-wide={wide ? "" : undefined}
       {...props}
     />

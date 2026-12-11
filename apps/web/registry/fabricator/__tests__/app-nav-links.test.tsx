@@ -3,33 +3,17 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 
 import {
-  AppNav as AriaAppNav,
-  AppNavBottomBar as AriaAppNavBottomBar,
-} from "@/registry/fabricator/aria/ui/app-nav"
-import { AppShell as AriaAppShell } from "@/registry/fabricator/aria/ui/app-shell"
-import { SidebarProvider as AriaSidebarProvider } from "@/registry/fabricator/aria/ui/sidebar"
-import {
   AppNav as BaseAppNav,
   AppNavBottomBar as BaseAppNavBottomBar,
-} from "@/registry/fabricator/base/ui/app-nav"
-import { AppShell as BaseAppShell } from "@/registry/fabricator/base/ui/app-shell"
-import { SidebarProvider as BaseSidebarProvider } from "@/registry/fabricator/base/ui/sidebar"
-import {
-  AppNav as RadixAppNav,
-  AppNavBottomBar as RadixAppNavBottomBar,
-} from "@/registry/fabricator/radix/ui/app-nav"
-import { AppShell as RadixAppShell } from "@/registry/fabricator/radix/ui/app-shell"
-import { SidebarProvider as RadixSidebarProvider } from "@/registry/fabricator/radix/ui/sidebar"
+} from "@/registry/bases/base/ui/app-nav"
+import { AppShell as BaseAppShell } from "@/registry/bases/base/ui/app-shell"
+import { SidebarProvider as BaseSidebarProvider } from "@/registry/bases/base/ui/sidebar"
 
 vi.mock("@/app/(create)/components/icon-placeholder", () => ({
   IconPlaceholder: () => <svg />,
 }))
 
-const BASES = [
-  ["base", BaseAppNav, BaseSidebarProvider],
-  ["radix", RadixAppNav, RadixSidebarProvider],
-  ["aria", AriaAppNav, AriaSidebarProvider],
-] as const
+const BASES = [["base", BaseAppNav, BaseSidebarProvider]] as const
 
 type LinkItem = { href?: string; label: string }
 
@@ -108,11 +92,7 @@ describe.each(BASES)("%s navigation rows", (_, AppNav, SidebarProvider) => {
   })
 })
 
-const BOTTOM_BARS = [
-  ["base", BaseAppNavBottomBar, BaseAppShell],
-  ["radix", RadixAppNavBottomBar, RadixAppShell],
-  ["aria", AriaAppNavBottomBar, AriaAppShell],
-] as const
+const BOTTOM_BARS = [["base", BaseAppNavBottomBar, BaseAppShell]] as const
 
 describe.each(BOTTOM_BARS)("%s bottom bar", (_, AppNavBottomBar, AppShell) => {
   it.each(LINKS)("keeps its icon and label inside %s", (_name, renderLink) => {

@@ -12,9 +12,11 @@ import { Project, ScriptKind, type SourceFile } from "ts-morph"
 import { restoreIconImports } from "@/lib/site-icons-display"
 import { BASES } from "@/registry/bases"
 
+// `base-nova` → `nova`. Matched against the known bases: a base id can hold a
+// hyphen (`ui-sdk-nova`), so the text before the first one is not the base.
 function getStyleFromStyleName(styleName: string) {
-  const parts = styleName.split("-")
-  return parts.length > 1 ? parts.slice(1).join("-") : styleName
+  const base = BASES.find(({ name }) => styleName.startsWith(`${name}-`))
+  return base ? styleName.slice(base.name.length + 1) : styleName
 }
 
 function buildDisplayConfig(styleName: string) {
@@ -90,31 +92,14 @@ export async function formatCode(
   code = restoreIconImports(code)
   code = code.replaceAll(`@/registry/${styleName}/`, "@/components/")
 
-  // Always rewrite the legacy tree so src-based sources render clean imports
-  // regardless of the styleName in play.
-  code = code.replaceAll("@/registry/new-york-v4/", "@/components/")
-
   for (const base of BASES) {
     code = code.replaceAll(`@/registry/bases/${base.name}/`, "@/components/")
-    code = code.replaceAll(
-      `@/examples/${base.name}/ui-rtl/`,
-      "@/components/ui/"
-    )
     code = code.replaceAll(`@/examples/${base.name}/ui/`, "@/components/ui/")
     code = code.replaceAll(`@/examples/${base.name}/lib/`, "@/lib/")
     code = code.replaceAll(`@/examples/${base.name}/hooks/`, "@/hooks/")
   }
 
-  code = code.replace(
-    /@\/styles\/([\w-]+)\/(ui-rtl|ui)\/([\w-]+)/g,
-    (match, _styleName, type, component) => {
-      if (type === "ui" || type === "ui-rtl") {
-        return `@/components/ui/${component}`
-      }
-
-      return match
-    }
-  )
+  code = code.replace(/@\/styles\/[\w-]+\/ui\/([\w-]+)/g, "@/components/ui/$1")
 
   if (!keepDefaultExport) code = code.replaceAll("export default", "export")
 

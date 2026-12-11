@@ -2,7 +2,7 @@
 
 One column of cards, one subject each, in the order people need them. Choices save at once with Undo; only text waits for a button; the danger comes last.
 
-Verified at 390 and 1440px in both themes. Base UI shown.
+Verified at 390 and 1440px in both themes.
 
 ## Page
 
@@ -108,7 +108,6 @@ function Setting({
 Saving shows the new value at once; if the server refuses, it goes back and an error toast says why. A change worth reversing offers Undo:
 
 ```tsx
-// Base UI. Radix and React Aria: toast.success(title, { action: { label: "Undo", onClick: undo } })
 const id = toast.add({
   title: "Week start saved",
   actionProps: {

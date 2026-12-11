@@ -486,7 +486,7 @@
   "BrainIcon": {
     "lucide": "BrainIcon",
     "tabler": "IconBrain",
-    "hugeicons": "AiBrainIcon",
+    "hugeicons": "AiBrain01Icon",
     "phosphor": "BrainIcon",
     "remixicon": "RiBrainLine"
   },
@@ -1410,9 +1410,9 @@
   "PaperclipIcon": {
     "lucide": "PaperclipIcon",
     "tabler": "IconPaperclip",
-    "hugeicons": "AttachmentIcon",
+    "hugeicons": "Attachment01Icon",
     "phosphor": "PaperclipIcon",
-    "remixicon": "RiAttachmentLine"
+    "remixicon": "RiAttachment2"
   },
   "PauseIcon": {
     "lucide": "PauseIcon",
@@ -1731,10 +1731,10 @@
   },
   "SquareIcon": {
     "lucide": "SquareIcon",
-    "tabler": "IconPlayerStop",
-    "hugeicons": "StopCircleIcon",
-    "phosphor": "StopCircleIcon",
-    "remixicon": "RiStopCircleLine"
+    "tabler": "IconPlayerStopFilled",
+    "hugeicons": "StopIcon",
+    "phosphor": "StopIcon",
+    "remixicon": "RiStopFill"
   },
   "SquarePenIcon": {
     "lucide": "SquarePenIcon",
@@ -1959,13 +1959,6 @@
     "hugeicons": "VolumeHighIcon",
     "phosphor": "SpeakerHighIcon",
     "remixicon": "RiVolumeUpLine"
-  },
-  "VolumeOffIcon": {
-    "lucide": "VolumeOffIcon",
-    "tabler": "IconVolume",
-    "hugeicons": "VolumeOffIcon",
-    "phosphor": "SpeakerSlashIcon",
-    "remixicon": "RiVolumeMuteLine"
   },
   "VolumeX": {
     "lucide": "VolumeX",

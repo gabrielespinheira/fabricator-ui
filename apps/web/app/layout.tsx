@@ -11,10 +11,9 @@ import { Analytics } from "@/components/analytics"
 import { SiteSettingsEffects } from "@/components/fabricator/site-settings-effects"
 import { TailwindIndicator } from "@/components/tailwind-indicator"
 import { ThemeProvider } from "@/components/theme-provider"
-import { TooltipProvider as BaseTooltipProvider } from "@/registry/bases/base/ui/tooltip"
-import { TooltipProvider as RadixTooltipProvider } from "@/registry/bases/radix/ui/tooltip"
+import { TooltipProvider } from "@/registry/bases/base/ui/tooltip"
+import { Toaster } from "@/styles/base-fabricator/ui/sonner"
 import { Toaster as BaseToaster } from "@/styles/base-fabricator/ui/toast"
-import { Toaster } from "@/styles/radix-fabricator/ui/sonner"
 import "@/app/globals.css"
 import "@/app/typeset.css"
 
@@ -33,8 +32,7 @@ export const metadata: Metadata = {
     "Components",
     "Design System",
     "Base UI",
-    "Radix UI",
-    "React Aria",
+    "React Native",
     "Component Registry",
   ],
   authors: [
@@ -124,14 +122,12 @@ export default function RootLayout({
         <ThemeProvider>
           <ActiveThemeProvider>
             <NuqsAdapter>
-              <BaseTooltipProvider delay={0}>
-                <RadixTooltipProvider delayDuration={0}>
-                  {children}
-                  <Toaster position="top-center" />
-                  <BaseToaster />
-                  <SiteSettingsEffects />
-                </RadixTooltipProvider>
-              </BaseTooltipProvider>
+              <TooltipProvider delay={0}>
+                {children}
+                <Toaster position="top-center" />
+                <BaseToaster />
+                <SiteSettingsEffects />
+              </TooltipProvider>
             </NuqsAdapter>
             <TailwindIndicator />
             <Analytics />

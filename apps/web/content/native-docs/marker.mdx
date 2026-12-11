@@ -1,0 +1,72 @@
+---
+title: Marker
+---
+
+<NativePreview src="/images/native/marker.jpg" alt="Marker on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add marker
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="marker" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker"
+import { Spinner } from "@/components/ui/spinner"
+```
+
+```tsx
+<Marker variant="default">
+  <MarkerContent>A default marker for inline notes.</MarkerContent>
+</Marker>
+<Marker variant="separator">
+  <MarkerContent>A separator marker</MarkerContent>
+</Marker>
+<Marker variant="border">
+  <MarkerContent>A border marker for row boundaries.</MarkerContent>
+</Marker>
+```
+
+## Composition
+
+- `Marker`
+- `MarkerContent`
+- `MarkerIcon`
+
+## Examples
+
+<NativeExampleSource name="marker" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `border`, `default`, `separator` |
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

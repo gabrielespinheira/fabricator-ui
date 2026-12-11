@@ -8,6 +8,7 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@/styles/base-fabricator/ui/alert"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import { Markdown } from "@/styles/base-fabricator/ui/markdown"
 import { Message, MessageContent } from "@/styles/base-fabricator/ui/message"
 import {
@@ -17,7 +18,6 @@ import {
   MessageActions,
   MessageStopped,
 } from "@/styles/base-fabricator/ui/message-actions"
-import { Button } from "@/styles/base-nova/ui/button"
 
 const PARTIAL = "Keep the card the full width of the reply and stack its"
 

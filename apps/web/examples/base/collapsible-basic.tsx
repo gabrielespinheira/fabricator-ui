@@ -1,11 +1,11 @@
 import { ChevronDownIcon } from "@/registry/icons/__lucide__"
-import { Button } from "@/styles/base-nova/ui/button"
-import { Card, CardContent } from "@/styles/base-nova/ui/card"
+import { Button } from "@/styles/base-fabricator/ui/button"
+import { Card, CardContent } from "@/styles/base-fabricator/ui/card"
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/styles/base-nova/ui/collapsible"
+} from "@/styles/base-fabricator/ui/collapsible"
 
 export function CollapsibleBasic() {
   return (

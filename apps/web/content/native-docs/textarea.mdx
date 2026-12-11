@@ -1,0 +1,58 @@
+---
+title: Textarea
+---
+
+<NativePreview src="/images/native/textarea.jpg" alt="Textarea on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add textarea
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="textarea" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Text } from "@/components/ui/text"
+import { Textarea } from "@/components/ui/textarea"
+```
+
+```tsx
+<Textarea placeholder="Type your message here." />
+```
+
+## Examples
+
+<NativeExampleSource name="textarea" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `"aria-invalid"`, `disabled`.
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

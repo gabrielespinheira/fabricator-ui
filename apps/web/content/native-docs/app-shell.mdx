@@ -1,0 +1,129 @@
+---
+title: App Shell
+---
+
+<NativePreview src="/images/native/app-shell.jpg" alt="App Shell on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add app-shell
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="app-shell" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Customize the shell
+
+Import frame parts from `@/components/ui/app-shell`. The references for [AppShellMain](/docs/app-shell/main), [AppShellHeader](/docs/app-shell/header), [AppShellPanel](/docs/app-shell/panel), and [AppShellBottomNav](/docs/app-shell/bottom-nav) describe their React Native behavior.
+
+Use [App Nav](/docs/components/app-nav?platform=react-native) for data-driven groups or compose [Sidebar](/docs/components/sidebar?platform=react-native) rows yourself. Place [Tab Strip](/docs/components/tab-strip?platform=react-native) in the main column or in [AppShellTitlebar](/docs/app-shell/titlebar) according to your app's layout. Install [Workspace Switcher](/docs/components/workspace-switcher?platform=react-native) and [User Menu](/docs/components/user-menu?platform=react-native) to compose the sidebar header and footer.
+
+## Usage
+
+```tsx
+import {
+  AppNav,
+  AppNavBottomBar,
+  type AppNavGroup,
+  type AppNavItem,
+} from "@/components/ui/app-nav"
+import {
+  AppShell,
+  AppShellBreadcrumb,
+  AppShellContent,
+  AppShellHeader,
+  AppShellHeaderActions,
+  AppShellMain,
+  AppShellPageTitle,
+  AppShellPanel,
+  AppShellPanelClose,
+  AppShellPanelContent,
+  AppShellPanelHeader,
+  AppShellPanelTabs,
+  AppShellPanelTitle,
+  AppShellPanelTrigger,
+  AppShellPanelView,
+  AppShellStatusBar,
+  AppShellTitlebar,
+} from "@/components/ui/app-shell"
+import { Button } from "@/components/ui/button"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarRail,
+} from "@/components/ui/sidebar"
+import { Text } from "@/components/ui/text"
+import { UserMenu } from "@/components/ui/user-menu"
+import { WorkspaceSwitcher } from "@/components/ui/workspace-switcher"
+```
+
+```tsx
+<Frame>
+  <Shell hasTabBar />
+</Frame>
+```
+
+## Composition
+
+- `AppShell`
+- `AppShellAction`
+- `AppShellBottomNav`
+- `AppShellBottomNavItem`
+- `AppShellBreadcrumb`
+- `AppShellBreadcrumbItem`
+- `AppShellContent`
+- `AppShellHeader`
+- `AppShellHeaderActions`
+- `AppShellMain`
+- `AppShellPageTitle`
+- `AppShellPanel`
+- `AppShellPanelClose`
+- `AppShellPanelContent`
+- `AppShellPanelHeader`
+- `AppShellPanelTabs`
+- `AppShellPanelTitle`
+- `AppShellPanelTrigger`
+- `AppShellPanelView`
+- `AppShellPanelViewOption`
+- `AppShellStatusBar`
+- `AppShellTitlebar`
+- `AppShellWindow`
+- `IconLike`
+- `IconSlot`
+- `ShellShortcut`
+
+## Examples
+
+<NativeExampleSource name="app-shell" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `actions`, `capsule`, `defaultOpen`, `defaultView`, `defaultWidth`, `icon`, `id`, `isActive`, `items`, `label`, `maxItems`, `maxWidth`, `menu`, `menuLabel`, `minWidth`, `mobile`, `nativeTabs`, `onPress`, `panel`, `primaryAction`, `renderLink`, `shortcut`, `side`, `size`, `trigger`, `variant`, `view`, `views`.
+
+## Differences from web
+
+**Touch input.** On tablets the sidebar's toggle stays in the header while the sidebar can collapse, the toggles have no tooltip, and the status bar is its row plus half the home indicator's space, with its ends the same distance inside the cards' edges. On phones the sidebar reveals behind the page, panels open as sheets with centred tabs and a grab handle in place of a close button, a panel's toggle draws a bottom panel, and the nav's mobile items become a bottom nav, flat or floating, on a surface of your own through `capsule` (a `GlassView` for Liquid Glass). The page scrolls under the header, which sits on a fade behind the status bar, instead of showing a hairline. The breadcrumb shows the way up, and the page's name only once its heading has scrolled away. `window`, `shortcut` and `shortcutScope` are accepted and do nothing, since React Native has no window controls or global key events. Panels don't drag to resize, and the layout is only saved if you pass `storage`.
+
+## Accessibility
+
+Parts set `role="heading"`, `role="link"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

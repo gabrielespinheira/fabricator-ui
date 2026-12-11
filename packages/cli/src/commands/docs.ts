@@ -6,7 +6,7 @@ import { getBaseFromStyle } from "../utils/config"
 import { getHtmlBaseUrl } from "../utils/html"
 import { highlight, logger } from "../utils/logger"
 import { captureShadcn, exitLike, runShadcn } from "../utils/shadcn"
-import { isBase, type Base } from "../utils/urls"
+import { formatBases, isBase, type Base } from "../utils/urls"
 import {
   fail,
   optionalComponentsJson,
@@ -73,7 +73,7 @@ export async function docs(
     getBaseFromStyle(optionalComponentsJson(cwd)?.style) ??
     "base"
   if (!isBase(base))
-    fail(`Invalid base: ${base}. Use one of: base, radix, aria.`)
+    fail(`Invalid base: ${base}. Use one of: ${formatBases()}.`)
 
   // Resolution stays in shadcn: `shadcn view` fetches the items, we only read their links.
   const addresses = resolveReadAddresses(cwd, components)
@@ -177,7 +177,7 @@ export function createDocsCommand(): Command {
     .argument("<components...>", "component names or addresses")
     .option(
       "-b, --base <base>",
-      "the base to use: base, radix or aria (default: the project's base)"
+      `the base to use: ${formatBases()} (default: the project's base)`
     )
     .option("--json", "output as JSON")
     .option(

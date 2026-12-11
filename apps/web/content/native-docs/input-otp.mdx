@@ -1,0 +1,76 @@
+---
+title: Input OTP
+---
+
+<NativePreview src="/images/native/input-otp.jpg" alt="Input OTP on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add input-otp
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="input-otp" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSeparator,
+  InputOTPSlot,
+  REGEXP_ONLY_DIGITS_AND_CHARS,
+} from "@/components/ui/input-otp"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<InputOTP maxLength={6}>
+  <Slots start={0} count={6} />
+</InputOTP>
+```
+
+## Composition
+
+- `InputOTP`
+- `InputOTPGroup`
+- `InputOTPSeparator`
+- `InputOTPSlot`
+- `REGEXP_ONLY_CHARS`
+- `REGEXP_ONLY_DIGITS`
+- `REGEXP_ONLY_DIGITS_AND_CHARS`
+
+## Examples
+
+<NativeExampleSource name="input-otp" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `"aria-invalid"`, `containerClassName`, `defaultValue`, `disabled`, `index`, `maxLength`, `onChange`, `onComplete`, `pasteTransformer`, `pattern`, `value`.
+
+## Differences from web
+
+**New engine.** `input-otp` is DOM-only. A hidden `TextInput` takes the code, with one-time-code autofill.
+
+## Accessibility
+
+Parts set `role="separator"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

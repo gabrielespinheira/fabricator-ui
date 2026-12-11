@@ -4,7 +4,7 @@ import { RssIcon } from "@fabricator-ui/icons"
 import { getChangelogPages, type ChangelogPageData } from "@/lib/changelog"
 import { formatChangelogDate } from "@/lib/changelog-order"
 import { absoluteUrl } from "@/lib/utils"
-import { Button } from "@/styles/radix-nova/ui/button"
+import { Button } from "@/styles/base-fabricator/ui/button"
 
 export const revalidate = false
 export const dynamic = "force-static"
@@ -48,11 +48,20 @@ export default function ChangelogPage() {
               <h1 className="scroll-m-24 text-4xl font-semibold tracking-tight sm:text-3xl">
                 Changelog
               </h1>
-              <Button variant="secondary" size="sm" asChild>
-                <a href="/rss.xml" target="_blank" rel="noopener noreferrer">
-                  <RssIcon />
-                  RSS
-                </a>
+              <Button
+                variant="secondary"
+                size="sm"
+                nativeButton={false}
+                render={
+                  <a
+                    href="/rss.xml"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+              >
+                <RssIcon />
+                RSS
               </Button>
             </div>
             <p className="text-[1.05rem] text-muted-foreground sm:text-base">

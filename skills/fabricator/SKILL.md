@@ -29,7 +29,7 @@ Read the project's agent instructions, `DESIGN.md`, `package.json`, lockfile, `c
 
 - **Changing a screen that exists? Capture it now** ([refine.md](refine.md#1-capture)): the "before" can't be taken later.
 
-Done when you know: every platform the product ships on, the base (`base`, `radix`, `aria`, or a native renderer), theme, density, motion, icon package, installed components, and how the neighbouring screen is laid out.
+Done when you know: every platform the product ships on, the base (`base`, `ui-sdk`, or a native renderer), theme, density, motion, icon package, installed components, and how the neighbouring screen is laid out.
 
 ### 2. Write the brief
 
@@ -128,18 +128,18 @@ Recipes are working code, checked in a running app at phone and desktop widths i
 | A small create or edit overlay                           | [recipes/create.md](recipes/create.md)       |
 | Card states, limits, offline, jobs, partial success      | [recipes/states.md](recipes/states.md)       |
 
-API rules settle how code is written. Installed source and base-specific docs (`docs <name>`, or the page's `.md` URL) settle any difference.
+API rules settle how code is written. Installed source and the docs page (`docs <name>`, or the page's `.md` URL) settle any difference.
 
-| Touching                                              | Read                                             |
-| ----------------------------------------------------- | ------------------------------------------------ |
-| Triggers, controlled values, collections across bases | [rules/base-vs-radix.md](rules/base-vs-radix.md) |
-| Groups, overlays, cards, menus, tabs, avatars         | [rules/composition.md](rules/composition.md)     |
-| Fields, validation, input groups                      | [rules/forms.md](rules/forms.md)                 |
-| Classes, variants, cursors, hover, scroll fades       | [rules/styling.md](rules/styling.md)             |
-| Icons                                                 | [rules/icons.md](rules/icons.md)                 |
-| Skeletons, refreshes, pending actions                 | [rules/loading.md](rules/loading.md)             |
-| Conversations                                         | [rules/chat.md](rules/chat.md)                   |
-| Expo and React Native                                 | [rules/react-native.md](rules/react-native.md)   |
+| Touching                                                  | Read                                           |
+| --------------------------------------------------------- | ---------------------------------------------- |
+| Triggers, controlled values, collections; UI SDK projects | [rules/bases.md](rules/bases.md)               |
+| Groups, overlays, cards, menus, tabs, avatars             | [rules/composition.md](rules/composition.md)   |
+| Fields, validation, input groups                          | [rules/forms.md](rules/forms.md)               |
+| Classes, variants, cursors, hover, scroll fades           | [rules/styling.md](rules/styling.md)           |
+| Icons                                                     | [rules/icons.md](rules/icons.md)               |
+| Skeletons, refreshes, pending actions                     | [rules/loading.md](rules/loading.md)           |
+| Conversations                                             | [rules/chat.md](rules/chat.md)                 |
+| Expo and React Native                                     | [rules/react-native.md](rules/react-native.md) |
 
 Setup is a separate concern, read only for that work:
 

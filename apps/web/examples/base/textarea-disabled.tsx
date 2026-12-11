@@ -1,5 +1,5 @@
-import { Field, FieldLabel } from "@/styles/base-nova/ui/field"
-import { Textarea } from "@/styles/base-nova/ui/textarea"
+import { Field, FieldLabel } from "@/styles/base-fabricator/ui/field"
+import { Textarea } from "@/styles/base-fabricator/ui/textarea"
 
 export function TextareaDisabled() {
   return (

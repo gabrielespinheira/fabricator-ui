@@ -1,30 +1,15 @@
 import { notFound } from "next/navigation"
 import { NextResponse, type NextRequest } from "next/server"
 
+import { getComponentPageName, toComponentMarkdown } from "@/lib/component-page"
 import { processMdxForLLMs } from "@/lib/llm"
-import { toSiteStyle } from "@/lib/site-style"
+import { getNativeDoc } from "@/lib/native-docs"
+import { SITE_STYLE_NAME } from "@/lib/site-style"
 import { source } from "@/lib/source"
-import { type Style } from "@/registry/_legacy-styles"
 
 export const revalidate = false
 export const dynamic = "force-static"
 export const dynamicParams = true
-
-function getStyleFromSlug(slug: string[] | undefined, fallbackStyle: string) {
-  // Detect base from URL: /docs/components/base, /radix, or /aria.
-  if (slug && slug[0] === "components" && slug[1]) {
-    if (slug[1] === "base") {
-      return "base-nova"
-    }
-    if (slug[1] === "aria") {
-      return "aria-nova"
-    }
-    if (slug[1] === "radix") {
-      return "new-york-v4"
-    }
-  }
-  return fallbackStyle
-}
 
 export async function GET(
   _req: NextRequest,
@@ -38,12 +23,14 @@ export async function GET(
     notFound()
   }
 
-  // Default to the base style. Legacy content pins new-york-v4 per tag.
-  const effectiveStyle = toSiteStyle(getStyleFromSlug(slug, "base-nova"))
-
+  const componentName = getComponentPageName(slug)
+  const nativeDoc = componentName ? getNativeDoc(componentName) : undefined
   const processedContent = processMdxForLLMs(
-    await page.data.getText("raw"),
-    effectiveStyle as Style["name"]
+    toComponentMarkdown({
+      page: await page.data.getText("raw"),
+      reactNative: nativeDoc ? await nativeDoc.getText("raw") : null,
+    }),
+    SITE_STYLE_NAME
   )
 
   return new NextResponse(processedContent, {

@@ -3,8 +3,8 @@ import type { Metadata } from "next"
 
 import { getChangelogReleases } from "@/lib/changelog-releases"
 import { getComponentGroup } from "@/lib/component-groups"
+import { getReactComponentPages } from "@/lib/component-pages"
 import { getNewIconKeys } from "@/lib/release-badges"
-import { source } from "@/lib/source"
 
 import { ExplorerLoader } from "../_components/explorer-loader"
 
@@ -15,24 +15,21 @@ export const metadata: Metadata = {
   robots: { index: false },
 }
 
-export default function DesktopLayout({
+export default async function DesktopLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
   const newIcons = getNewIconKeys(getChangelogReleases())
-  const components = source
-    .getPages()
-    .filter((page) => page.url.startsWith("/docs/components/base/"))
-    .map((page) => {
-      const slug = page.slugs.at(-1) ?? ""
-      return {
-        slug,
-        title: page.data.title,
-        group: getComponentGroup(slug),
-        toc: page.data.toc,
-      }
-    })
+  const components = (await getReactComponentPages()).map((page) => {
+    const slug = page.slugs.at(-1) ?? ""
+    return {
+      slug,
+      title: page.data.title,
+      group: getComponentGroup(slug),
+      toc: page.data.toc,
+    }
+  })
 
   return (
     <ExplorerLoader components={components} newIcons={newIcons}>

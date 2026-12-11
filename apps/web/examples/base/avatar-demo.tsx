@@ -5,7 +5,7 @@ import {
   AvatarGroup,
   AvatarGroupCount,
   AvatarImage,
-} from "@/styles/base-nova/ui/avatar"
+} from "@/styles/base-fabricator/ui/avatar"
 
 export default function AvatarDemo() {
   return (
@@ -23,29 +23,23 @@ export default function AvatarDemo() {
           alt="@evilrabbit"
         />
         <AvatarFallback>ER</AvatarFallback>
-        <AvatarBadge className="bg-green-600 dark:bg-green-800" />
+        <AvatarBadge className="bg-success" />
       </Avatar>
       <AvatarGroup>
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/gabrielespinheira.png"
-            alt="@gabrielespinheira"
-          />
-          <AvatarFallback>CN</AvatarFallback>
+        <Avatar tooltip="Gabriel Espinheira">
+          <AvatarImage src="https://github.com/gabrielespinheira.png" alt="" />
+          <AvatarFallback>GE</AvatarFallback>
         </Avatar>
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/maxleiter.png"
-            alt="@maxleiter"
-          />
-          <AvatarFallback>LR</AvatarFallback>
+        <Avatar tooltip="Max Leiter">
+          <AvatarImage src="https://github.com/maxleiter.png" alt="" />
+          <AvatarFallback>ML</AvatarFallback>
         </Avatar>
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/evilrabbit.png"
-            alt="@evilrabbit"
-          />
+        <Avatar tooltip="Evil Rabbit">
+          <AvatarImage src="https://github.com/evilrabbit.png" alt="" />
           <AvatarFallback>ER</AvatarFallback>
+        </Avatar>
+        <Avatar tooltip="Ana Costa">
+          <AvatarFallback>AC</AvatarFallback>
         </Avatar>
         <AvatarGroupCount>+3</AvatarGroupCount>
       </AvatarGroup>

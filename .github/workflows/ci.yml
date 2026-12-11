@@ -52,8 +52,6 @@ jobs:
         run: bun run check -- --concurrency=2
       - name: Unit tests
         run: bun run test
-      - name: Upstream parity (ui.shadcn.com)
-        run: bun run test:parity --styles all
       - name: React Native parity with the web components
         working-directory: apps/web
         run: bun run native:parity --strict

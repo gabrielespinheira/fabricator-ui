@@ -2,8 +2,8 @@
 
 import * as React from "react"
 
+import { Button } from "@/styles/base-fabricator/ui/button"
 import { Markdown } from "@/styles/base-fabricator/ui/markdown"
-import { Button } from "@/styles/base-nova/ui/button"
 
 const REPLY = `The timeout comes from \`tool.call\`, which never sees an abort signal. **Three changes** fix it:
 

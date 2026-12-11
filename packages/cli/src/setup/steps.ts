@@ -80,6 +80,7 @@ import {
   buildReactEslintConfig,
   buildRootToolingScripts,
   buildViteConfig,
+  getRegistryPaths,
   EXPO_ESLINT_CONFIG,
   EXPO_ESLINT_DEPENDENCIES,
   getRootToolingDevDependencies,
@@ -631,15 +632,21 @@ function switchToolchain(
       buildRootToolingScripts(tooling)
     )
   )
+  const hasWebSource = hasWebApp(setup) && setup.distribution === "source"
+  const registryPaths = getRegistryPaths({
+    hasWebSource,
+    hasExpoSource: hasExpoApp(setup) && setup.distribution === "source",
+  })
   if (tooling === "biome") {
-    writeFileSync(path.join(root, "biome.json"), buildBiomeConfig())
+    writeFileSync(
+      path.join(root, "biome.json"),
+      buildBiomeConfig({ registryPaths })
+    )
     return
   }
   writeFileSync(
     path.join(root, "vite.config.ts"),
-    buildViteConfig({
-      hasWebApp: hasWebApp(setup) && setup.distribution === "source",
-    })
+    buildViteConfig({ hasWebApp: hasWebSource, registryPaths })
   )
 }
 

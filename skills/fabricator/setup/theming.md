@@ -101,7 +101,6 @@ In order of preference:
 4. A wrapper that composes components into the product's own piece:
 
 ```tsx
-// Radix shown; Base UI uses render={children}
 export function ConfirmDialog({
   title,
   description,
@@ -111,7 +110,7 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <AlertDialog>
-      <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
+      <AlertDialogTrigger render={children} />
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>

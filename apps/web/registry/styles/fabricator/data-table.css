@@ -202,9 +202,6 @@
 
   /* React Aria's popover holds a dialog: the panel's stack moves into it,
      and it shrinks with the popover so the columns list can scroll. */
-  .cn-data-table-panel-aria {
-    @apply min-h-0 gap-(--density-10);
-  }
 
   .cn-data-table-panel-header {
     @apply gap-(--density-8) font-medium text-foreground [&_svg:not([class*='size-'])]:size-(--density-icon-14) [&_svg]:shrink-0 [&_svg]:text-muted-foreground;

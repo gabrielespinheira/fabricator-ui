@@ -205,7 +205,7 @@ const HEIGHTS = {
 const HEIGHT_PX = { sm: 300, md: 360, lg: 420 }
 
 export function GalleryCard({ item }: { item: GalleryItem }) {
-  const href = `/docs/components/base/${item.slug}`
+  const href = `/docs/components/${item.slug}`
 
   return (
     <article

@@ -1,0 +1,70 @@
+---
+title: Scroll Area
+---
+
+<NativePreview src="/images/native/scroll-area.jpg" alt="Scroll Area on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add scroll-area
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="scroll-area" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<ScrollArea className="h-72 rounded-md border border-border">
+  <View className="gap-2 p-4">
+    <Text className="font-medium">Tags</Text>
+    {TAGS.map((tag) => (
+      <Text key={tag}>{tag}</Text>
+    ))}
+  </View>
+</ScrollArea>
+```
+
+## Composition
+
+- `ScrollArea`
+- `ScrollBar`
+
+## Examples
+
+<NativeExampleSource name="scroll-area" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `fadeColor`, `orientation`.
+
+## Differences from web
+
+**Same.** Touch keeps native scrolling, so `ScrollBar` renders nothing, as it does on touch devices on the web.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

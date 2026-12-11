@@ -4,8 +4,11 @@ import {
   FieldLabel,
   FieldLegend,
   FieldSet,
-} from "@/styles/base-nova/ui/field"
-import { RadioGroup, RadioGroupItem } from "@/styles/base-nova/ui/radio-group"
+} from "@/styles/base-fabricator/ui/field"
+import {
+  RadioGroup,
+  RadioGroupItem,
+} from "@/styles/base-fabricator/ui/radio-group"
 
 export function FieldRadio() {
   return (

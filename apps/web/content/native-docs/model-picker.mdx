@@ -1,0 +1,90 @@
+---
+title: Model Picker
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add model-picker
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="model-picker" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  ModelPicker,
+  ModelPickerEffort,
+  ModelPickerGroup,
+  ModelPickerGroupLabel,
+  ModelPickerHeader,
+  ModelPickerItem,
+  ModelPickerItemMeta,
+  ModelPickerItemName,
+  ModelPickerRoute,
+  ModelPickerRoutes,
+  ModelPickerSetting,
+} from "@/components/ui/model-picker"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { Switch } from "@/components/ui/switch"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<ModelSwitcher />
+```
+
+## Composition
+
+- `ModelPicker`
+- `ModelPickerEffort`
+- `ModelPickerEffortLevel`
+- `ModelPickerGroup`
+- `ModelPickerGroupLabel`
+- `ModelPickerHeader`
+- `ModelPickerItem`
+- `ModelPickerItemMeta`
+- `ModelPickerItemName`
+- `ModelPickerRoute`
+- `ModelPickerRoutes`
+- `ModelPickerSetting`
+
+## Examples
+
+<NativeExampleSource name="model-picker" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `"aria-pressed"`, `caption`, `label`, `levels`, `onValueChange`, `selected`, `value`.
+
+## Differences from web
+
+**Touch input.** The effort slider takes a tap or a drag along its rail, previewing each level it crosses and taking the one under the finger when it lifts; a screen reader steps it with increment and decrement in place of the arrow keys. Model rows are 44pt tall on phones. A provider's label scrolls with its models instead of staying pinned, and `ModelPicker` is a scroll view that stops at 512pt or 60% of the screen. `onPress` replaces `onClick`, and a selected row or tile reports itself selected in place of `aria-current`.
+
+## Accessibility
+
+Parts set `role="button"`, `role="group"`, `role="heading"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

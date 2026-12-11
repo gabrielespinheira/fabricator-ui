@@ -1,0 +1,141 @@
+---
+title: Morph Island
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add morph-island
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="morph-island" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import {
+  MorphIsland,
+  MorphIslandContent,
+} from "@/components/ui/morph-island"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<View className="items-center gap-8 self-stretch py-4">
+  <View className="h-24 items-center justify-center">
+    <MorphIsland value={state}>
+      <MorphIslandContent value="idle" />
+      <MorphIslandContent
+        value="timer"
+        className="w-56 justify-between"
+      >
+        <View className="flex-row items-center gap-2">
+          <TimerIcon color={String(warning ?? "")} size={16} />
+          <Text className="font-medium text-warning-text">Focus</Text>
+        </View>
+        <Text className="font-semibold text-warning-text tabular-nums">
+          {formatTime(secondsLeft)}
+        </Text>
+      </MorphIslandContent>
+      <MorphIslandContent value="upload" className="w-72">
+        <UploadRing uploaded={uploaded} />
+        <View className="min-w-0 flex-1">
+          <Text className="font-medium">Uploading</Text>
+          <Text className="text-xs text-muted-foreground">
+            motion-kit.zip
+          </Text>
+        </View>
+        <Text className="font-semibold text-success-text tabular-nums">
+          {uploaded}%
+        </Text>
+      </MorphIslandContent>
+      <MorphIslandContent value="call" className="w-84 py-4">
+        <Avatar className="size-12">
+          <AvatarFallback>MC</AvatarFallback>
+        </Avatar>
+        <View className="min-w-0 flex-1">
+          <Text className="text-base font-semibold">Maya Collins</Text>
+          <Text className="text-xs text-muted-foreground">
+            Incoming call
+          </Text>
+        </View>
+        <Button
+          variant="secondary"
+          size="icon-lg"
+          className="rounded-full"
+          accessibilityLabel="Decline"
+          onPress={() => pick("idle")}
+        >
+          <XIcon />
+        </Button>
+        <Button
+          size="icon-lg"
+          className="rounded-full bg-success"
+          accessibilityLabel="Accept"
+          onPress={() => pick("idle")}
+        >
+          <PhoneIcon color="white" />
+        </Button>
+      </MorphIslandContent>
+    </MorphIsland>
+  </View>
+  <View
+    role="group"
+    accessibilityLabel="Island state"
+    className="flex-row gap-1"
+  >
+    {STATES.map((item) => (
+      <Button
+        key={item}
+        size="sm"
+        variant={state === item ? "secondary" : "ghost"}
+        aria-pressed={state === item}
+        onPress={() => pick(item)}
+      >
+        {item.charAt(0).toUpperCase() + item.slice(1)}
+      </Button>
+    ))}
+  </View>
+</View>
+```
+
+## Composition
+
+- `MorphIsland`
+- `MorphIslandContent`
+
+## Examples
+
+<NativeExampleSource name="morph-island" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `value`.
+
+## Differences from web
+
+**Same.** The springs step on the UI thread from the same model, and a touch anywhere on the island gives the squash the website's pointer press does. The states cross-fade without the website's blur. Screen readers reach only the state that shows; Android announces changes as a polite live region, iOS doesn't announce them.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

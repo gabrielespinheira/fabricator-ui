@@ -1,0 +1,77 @@
+---
+title: User Menu
+---
+
+<NativePreview src="/images/native/user-menu.jpg" alt="User Menu on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add user-menu
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="user-menu" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+} from "@/components/ui/dropdown-menu"
+import { SidebarProvider } from "@/components/ui/sidebar"
+import { UserMenu, UserMenuTheme } from "@/components/ui/user-menu"
+```
+
+```tsx
+<SidebarProvider className="w-full flex-none flex-col">
+  <View className="w-full">
+    <UserMenu user={USER}>
+      <Items />
+    </UserMenu>
+  </View>
+</SidebarProvider>
+```
+
+## Composition
+
+- `UserMenu`
+- `UserMenuTheme`
+- `UserMenuThemeProps`
+- `UserMenuUser`
+
+## Examples
+
+<NativeExampleSource name="user-menu" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `align`, `side`, `user`, `variant`.
+
+## Differences from web
+
+**Same.** Opens as a sheet on phones. UserMenuTheme's tabs are the native Tabs, and the app's theme changes at once: variant and start are accepted without a page reveal.
+
+## Accessibility
+
+Parts set `role="button"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

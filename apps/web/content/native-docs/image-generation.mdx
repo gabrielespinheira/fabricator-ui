@@ -1,0 +1,100 @@
+---
+title: Image Generation
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add image-generation
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="image-generation" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  ImageGeneration,
+  ImageGenerationAction,
+  ImageGenerationActions,
+  ImageGenerationExpand,
+  ImageGenerationGrid,
+  ImageGenerationMedia,
+  ImageGenerationStatus,
+  type ImageGenerationGridImage,
+  type ImageGenerationStage,
+} from "@/components/ui/image-generation"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<View className="gap-6">
+  <ImageGeneration
+    status="queued"
+    prompt="A quiet mountain landscape"
+    width={1024}
+    height={1024}
+  >
+    <ImageGenerationMedia />
+    <ImageGenerationStatus position={2} />
+  </ImageGeneration>
+  <ImageGeneration
+    status="error"
+    prompt="A quiet mountain landscape"
+    width={1024}
+    height={1024}
+  >
+    <ImageGenerationMedia
+      error="The prompt was flagged by the provider's safety filter."
+      onRetry={() => {}}
+    />
+    <ImageGenerationStatus />
+  </ImageGeneration>
+</View>
+```
+
+## Composition
+
+- `ImageGeneration`
+- `ImageGenerationAction`
+- `ImageGenerationActions`
+- `ImageGenerationExpand`
+- `ImageGenerationGrid`
+- `ImageGenerationGridImage`
+- `ImageGenerationMedia`
+- `ImageGenerationStage`
+- `ImageGenerationStatus`
+
+## Examples
+
+<NativeExampleSource name="image-generation" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `label`.
+
+## Differences from web
+
+**Touch input.** The actions over a finished image always show, since there's no hover to find them. A grid opens an image on tap and switches with its thumbnails; there are no arrow keys, D or Esc, and "All images" goes back. A failed slot's Retry is its own button. The dot field draws in SVG and breathes as Skeleton does, the partial image blurs with the image's own `blurRadius`, and the full-screen view is a Dialog. Each stage and the grid's summary are announced once.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

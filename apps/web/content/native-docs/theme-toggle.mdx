@@ -1,0 +1,72 @@
+---
+title: Theme Toggle
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add theme-toggle
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="theme-toggle" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Text } from "@/components/ui/text"
+import { ThemeToggle } from "@/components/ui/theme-toggle"
+```
+
+```tsx
+<View className="flex-row flex-wrap gap-6">
+  {THEME_TOGGLE_VARIANTS.map((variant) => (
+    <View key={variant} className="items-center gap-3">
+      <ThemeToggle
+        theme={resolvedTheme}
+        onThemeChange={setTheme}
+        accessibilityLabel={`Toggle theme: ${variant}`}
+        variant={variant}
+        buttonVariant="outline"
+      />
+      <Text className="text-muted-foreground">{variant}</Text>
+    </View>
+  ))}
+</View>
+```
+
+## Composition
+
+- `ThemeToggle`
+- `ThemeToggleOptions`
+- `ThemeToggleProps`
+- `ThemeToggleStart`
+- `ThemeToggleTheme`
+- `ThemeToggleVariant`
+
+## Examples
+
+<NativeExampleSource name="theme-toggle" />
+
+## Differences from web
+
+**New engine.** Button variants, sizes, labels and the animated sun/moon swap with a transient blur use native views. Theme ownership stays in the app. Full-screen snapshot reveals are not implemented yet: variant and start are accepted for API parity, while the app's theme changes immediately. Reduced motion disables icon motion.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

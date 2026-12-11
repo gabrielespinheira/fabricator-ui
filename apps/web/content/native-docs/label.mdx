@@ -1,0 +1,63 @@
+---
+title: Label
+---
+
+<NativePreview src="/images/native/label.jpg" alt="Label on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add label
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="label" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Checkbox } from "@/components/ui/checkbox"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+```
+
+```tsx
+<Pressable
+  className="flex-row items-center gap-2"
+  onPress={() => setIsChecked(!isChecked)}
+>
+  <Checkbox
+    accessibilityLabel="Accept terms and conditions"
+    checked={isChecked}
+    onCheckedChange={setIsChecked}
+  />
+  <Label>Accept terms and conditions</Label>
+</Pressable>
+```
+
+## Examples
+
+<NativeExampleSource name="label" />
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

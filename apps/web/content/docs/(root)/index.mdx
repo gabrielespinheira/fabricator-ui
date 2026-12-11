@@ -9,39 +9,28 @@ Fabricator UI is a registry of components, blocks and themes. The CLI copies eac
 
 Every component arrives as a plain TypeScript file styled with Tailwind. To change a button, you edit the button: there is no wrapper to override and no compiled package to work around.
 
-<Accordion type="single" collapsible>
+<Accordion>
   <AccordionItem value="faq-1" className="border-none">
     <AccordionTrigger>How do I get updates if I own the code?</AccordionTrigger>
     <AccordionContent className="flex flex-col gap-4">
-      <p>
-        Behaviour lives in the primitives your components are built on, such as
-        @base-ui/react, radix-ui or react-aria-components. You get their fixes
-        by updating your dependencies.
-      </p>
-      <p>
-        For the component layer itself, run{" "}
-        <code>npx fabricator-ui@latest diff</code> to compare your files with
-        the latest version in the registry.
-      </p>
+
+Behaviour lives in the primitives your components are built on,
+@base-ui/react. You get their fixes by updating your dependencies.
+
+For the component layer itself, run `npx fabricator-ui@latest diff` to compare your files with the latest version in the registry.
+
     </AccordionContent>
+
   </AccordionItem>
 </Accordion>
 
-## Three bases, one look
+## Built on Base UI
 
-Each web component is written against a primitive library, called a base. Pick one when you create a project and the CLI installs the matching source.
-
-| Base       | Built on                | Id      |
-| ---------- | ----------------------- | ------- |
-| Base UI    | `@base-ui/react`        | `base`  |
-| Radix UI   | `radix-ui`              | `radix` |
-| React Aria | `react-aria-components` | `aria`  |
-
-Base UI is the default. A component looks and behaves the same in every base, so the choice is about the primitives you already know.
+Each web component is written on [Base UI](https://base-ui.com) (`@base-ui/react`), which handles the keyboard, focus and screen readers. Version 0.12.0 removed the Radix UI and React Aria bases. To move a project that uses one, see [Migrate to Base UI](/docs/installation/migrate-to-base-ui).
 
 ## Web, mobile and desktop
 
-Every component has a [React Native](/docs/installation/react-native) version under the same name, with the same variants and tokens. On the desktop, Electron and Tauri load the same React app as the web, and the [App Shell](/docs/components/base/app-shell) lays out the window like a native app, with the sidebar beside the traffic lights. See [install methods](/docs/installation/install-methods) for each platform.
+Every component has a [React Native](/docs/installation/react-native) version under the same name, with the same variants and tokens. On the desktop, Electron and Tauri load the same React app as the web, and the [App Shell](/docs/components/app-shell) lays out the window like a native app, with the sidebar beside the traffic lights. See [install methods](/docs/installation/install-methods) for each platform.
 
 ## Works with shadcn/ui
 

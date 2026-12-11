@@ -1,0 +1,73 @@
+---
+title: Button Group
+---
+
+<NativePreview src="/images/native/button-group.jpg" alt="Button Group on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add button-group
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="button-group" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  ButtonGroup,
+  ButtonGroupSeparator,
+  ButtonGroupText,
+} from "@/components/ui/button-group"
+import { Input } from "@/components/ui/input"
+```
+
+```tsx
+<ButtonGroup orientation="horizontal">
+  <Button variant="outline">Archive</Button>
+  <Button variant="outline">Report</Button>
+  <Button variant="outline">Snooze</Button>
+</ButtonGroup>
+```
+
+## Composition
+
+- `ButtonGroup`
+- `ButtonGroupSeparator`
+- `ButtonGroupText`
+
+## Examples
+
+<NativeExampleSource name="button-group" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `orientation` | `horizontal`, `vertical` |
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Parts set `role="group"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

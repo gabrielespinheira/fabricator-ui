@@ -1,0 +1,84 @@
+---
+title: Hover Card
+---
+
+<NativePreview src="/images/native/hover-card.jpg" alt="Hover Card on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add hover-card
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="hover-card" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<HoverCard>
+  <HoverCardTrigger
+    render={<Button variant="link" />}
+    onPress={() => setTaps(taps + 1)}
+  >
+    @gabs ({taps})
+  </HoverCardTrigger>
+  <HoverCardContent>
+    <View className="gap-1">
+      <Text className="font-medium">Gabs</Text>
+      <Text className="text-muted-foreground">
+        Building Fabricator UI at Acme Inc.
+      </Text>
+    </View>
+  </HoverCardContent>
+</HoverCard>
+```
+
+## Composition
+
+- `HoverCard`
+- `HoverCardContent`
+- `HoverCardTrigger`
+
+## Examples
+
+<NativeExampleSource name="hover-card" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `closeDelay`, `defaultOpen`, `delay`, `onOpenChange`, `open`, `side`.
+
+## Differences from web
+
+**Touch input.** A long press opens it; a tap still goes through to the trigger.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

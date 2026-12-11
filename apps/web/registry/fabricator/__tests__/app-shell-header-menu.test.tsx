@@ -2,19 +2,13 @@ import * as React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 
-import { AppShellHeaderActions as AriaHeaderActions } from "@/registry/fabricator/aria/ui/app-shell"
-import { AppShellHeaderActions as BaseHeaderActions } from "@/registry/fabricator/base/ui/app-shell"
-import { AppShellHeaderActions as RadixHeaderActions } from "@/registry/fabricator/radix/ui/app-shell"
+import { AppShellHeaderActions as BaseHeaderActions } from "@/registry/bases/base/ui/app-shell"
 
 vi.mock("@/app/(create)/components/icon-placeholder", () => ({
   IconPlaceholder: () => <svg data-icon-placeholder="" />,
 }))
 
-const BASES = [
-  ["base", BaseHeaderActions],
-  ["radix", RadixHeaderActions],
-  ["aria", AriaHeaderActions],
-] as const
+const BASES = [["base", BaseHeaderActions]] as const
 
 const actions = [{ id: "export", label: "Export", onSelect: () => {} }]
 

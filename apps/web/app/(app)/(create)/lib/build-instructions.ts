@@ -271,7 +271,7 @@ function buildAvailableComponentsSection(config: DesignSystemConfig) {
     \`${siteConfig.url}/r/fabricator/${style}/<component>.json\`
 
     For documentation and examples, visit:
-    \`${siteConfig.url}/docs/components/${config.base}/<component>\`
+    \`${siteConfig.url}/docs/components/<component>\`
   `
 }
 

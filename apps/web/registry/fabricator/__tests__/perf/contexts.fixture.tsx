@@ -34,13 +34,9 @@ const slides = items.map((item) => (
   </Counted>
 ))
 
-// Radix names the same choice with `type`.
-const many =
-  window.__perf.base === "radix" ? { type: "multiple" } : { multiple: true }
-
 mountFixture({
   toggles: () => (
-    <ToggleGroup id="toggles" defaultValue={["3"]} {...many}>
+    <ToggleGroup id="toggles" defaultValue={["3"]} multiple>
       {toggles}
     </ToggleGroup>
   ),

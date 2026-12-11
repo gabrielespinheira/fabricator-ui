@@ -143,6 +143,7 @@ export function ExtrasControls({
                     value={base.value}
                     title={base.label}
                     description={base.description}
+                    isBeta={base.isBeta}
                   />
                 ))}
               </RadioGroup>

@@ -1,0 +1,105 @@
+---
+title: Questionnaire
+---
+
+<NativePreview src="/images/native/questionnaire.jpg" alt="Questionnaire on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add questionnaire
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="questionnaire" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  ChatInput,
+  ChatInputActions,
+  ChatInputFooter,
+  ChatInputSubmit,
+  ChatInputTextarea,
+} from "@/components/ui/chat-input"
+import {
+  Questionnaire,
+  QuestionnaireActions,
+  QuestionnaireChoice,
+  QuestionnaireChoiceDescription,
+  QuestionnaireChoices,
+  QuestionnaireDescription,
+  QuestionnaireError,
+  QuestionnaireHeader,
+  QuestionnaireInput,
+  QuestionnaireItem,
+  QuestionnaireNext,
+  QuestionnairePrevious,
+  QuestionnaireProgress,
+  QuestionnaireSkip,
+  QuestionnaireSubmit,
+  QuestionnaireTitle,
+  useQuestionnaire,
+  type QuestionnaireAnswers,
+} from "@/components/ui/questionnaire"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<QuestionnaireChat />
+```
+
+## Composition
+
+- `Questionnaire`
+- `QuestionnaireActions`
+- `QuestionnaireAnswers`
+- `QuestionnaireChoice`
+- `QuestionnaireChoiceDescription`
+- `QuestionnaireChoices`
+- `QuestionnaireDescription`
+- `QuestionnaireError`
+- `QuestionnaireHeader`
+- `QuestionnaireInput`
+- `QuestionnaireItem`
+- `QuestionnaireNext`
+- `QuestionnairePrevious`
+- `QuestionnaireProgress`
+- `QuestionnaireSkip`
+- `QuestionnaireSubmit`
+- `QuestionnaireTitle`
+
+## Examples
+
+<NativeExampleSource name="questionnaire" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `advanceOnSelect`, `checked`, `defaultChecked`, `defaultItem`, `disabled`, `invalid`, `item`, `items`, `multiple`, `name`, `onChange`, `onItemChange`, `onReset`, `onStatusChange`, `onSubmit`, `render`, `required`, `shortcuts`, `type`, `value`.
+
+## Differences from web
+
+**Same.** Each choice's chip shows its letter or number on every screen size, as a label rather than a key to press. With `advanceOnSelect`, a tap on a single choice moves on. The website's arrow over the chip, a pointer cue, isn't drawn.
+
+## Accessibility
+
+Parts set `role="alert"`, `role="group"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

@@ -1,0 +1,82 @@
+---
+title: Toast
+---
+
+<NativePreview src="/images/native/toast.jpg" alt="Toast on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add toast
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="toast" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import { createToastManager, toast, Toaster } from "@/components/ui/toast"
+```
+
+```tsx
+<Button variant="outline" onPress={showEvent}>
+  Beside the text
+</Button>
+<Button variant="outline" onPress={showFailure}>
+  Under the text
+</Button>
+```
+
+## Composition
+
+- `Toast`
+- `ToastAction`
+- `ToastBody`
+- `ToastClose`
+- `ToastContent`
+- `ToastDescription`
+- `ToastIcon`
+- `ToastItem`
+- `ToastManager`
+- `ToastMessage`
+- `ToastPortal`
+- `ToastProvider`
+- `ToastTitle`
+- `ToastViewport`
+- `Toaster`
+
+## Examples
+
+<NativeExampleSource name="toast" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `expanded`, `gap`, `icon`, `limit`, `peek`, `swipeDirection`, `timeout`, `toast`, `toastManager`, `type`.
+
+## Differences from web
+
+**New engine.** Swipe to dismiss. It shares one engine with `sonner`, and a dialog opened later covers it.
+
+## Accessibility
+
+Parts set `role="alert"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

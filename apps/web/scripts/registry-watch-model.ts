@@ -19,6 +19,11 @@ export type RegistryBuildPlan = {
   native: boolean
 }
 
+import { BASES } from "../registry/bases"
+
+// `base|ui-sdk`: every base id, for path patterns.
+const BASE_NAMES = BASES.map((base) => base.name).join("|")
+
 // Committed: the full build formats them, and a targeted build must too, or
 // it leaves a diff in every one it writes.
 const COMMITTED_OUTPUTS = [
@@ -35,7 +40,7 @@ const COMMITTED_OUTPUTS = [
 const OTHER_OUTPUTS = [
   /^registry\/styles\/style-[a-z0-9-]+\.css$/,
   // The temporary trees a style build compiles in, and their JSON.
-  /^registry\/(?:base|radix|aria)-[a-z0-9]+\//,
+  new RegExp(`^registry/(?:${BASE_NAMES})-[a-z0-9]+/`),
   /^registry-[a-z0-9-]+\.json$/,
   /^examples\/__styles__\//,
   /^styles\//,
@@ -70,15 +75,12 @@ function isNativeSource(path: string) {
     /^registry\/fabricator\/[^/]+\.ts$/.test(path) ||
     path.startsWith("registry/fabricator/shared/lib/") ||
     // Docs pages title the native demo's components.
-    /^content\/docs\/components\/[^/]+\/[^/]+\.mdx$/.test(path)
+    /^content\/docs\/components\/[^/]+\.mdx$/.test(path)
   )
 }
 
 function isExampleSource(path: string) {
-  return (
-    /^examples\/(?:base|radix|aria)\//.test(path) ||
-    path.startsWith("registry/fabricator/site-examples/")
-  )
+  return new RegExp(`^examples/(?:${BASE_NAMES})/`).test(path)
 }
 
 function isWebSource(path: string) {

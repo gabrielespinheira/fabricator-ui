@@ -4,15 +4,19 @@ import * as React from "react"
 import { format } from "date-fns"
 import { ChevronDownIcon } from "lucide-react"
 
-import { Button } from "@/styles/base-nova/ui/button"
-import { Calendar } from "@/styles/base-nova/ui/calendar"
-import { Field, FieldGroup, FieldLabel } from "@/styles/base-nova/ui/field"
-import { Input } from "@/styles/base-nova/ui/input"
+import { Button } from "@/styles/base-fabricator/ui/button"
+import { Calendar } from "@/styles/base-fabricator/ui/calendar"
+import {
+  Field,
+  FieldGroup,
+  FieldLabel,
+} from "@/styles/base-fabricator/ui/field"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/styles/base-nova/ui/popover"
+} from "@/styles/base-fabricator/ui/popover"
+import { TimeInput } from "@/styles/base-fabricator/ui/time-input"
 
 export function DatePickerTime() {
   const [open, setOpen] = React.useState(false)
@@ -49,15 +53,9 @@ export function DatePickerTime() {
           </PopoverContent>
         </Popover>
       </Field>
-      <Field className="w-32">
+      <Field className="w-fit">
         <FieldLabel htmlFor="time-picker-optional">Time</FieldLabel>
-        <Input
-          type="time"
-          id="time-picker-optional"
-          step="1"
-          defaultValue="10:30:00"
-          className="appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
-        />
+        <TimeInput id="time-picker-optional" defaultValue="10:30" />
       </Field>
     </FieldGroup>
   )

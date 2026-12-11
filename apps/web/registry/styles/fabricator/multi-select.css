@@ -44,10 +44,6 @@
     @apply bg-surface-3 shadow-surface-3 text-popover-foreground max-h-72 min-w-36 overflow-hidden rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] motion-popup data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
   }
 
-  .cn-multi-select-content-aria {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground max-h-72 min-w-36 overflow-hidden rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] motion-popup data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0;
-  }
-
   /* The list scrolls and is the fluid hover container (relative isolate).
      One shared highlight glides to the lit row; pressing a row fills it to
      bg-active and gives it the press scale, easing both ways on the glide
@@ -74,20 +70,12 @@
     @apply cursor-pointer text-muted-foreground h-(--density-36) gap-(--density-8) rounded-(--radius-nested) py-0 pe-[calc(var(--density-8)*2+var(--density-icon-16))] ps-(--density-8) text-(length:--density-text-13) transition-colors duration-feedback [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-fluid-hover-active:text-foreground data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-[selected]:text-foreground data-[selected]:font-semibold;
   }
 
-  .cn-multi-select-item-aria {
-    @apply data-focused:bg-hover data-focused:text-foreground in-data-[fluid-hover]:data-focused:bg-transparent;
-  }
-
   .cn-multi-select-item-indicator {
     @apply text-foreground end-(--density-8) size-(--density-icon-16) [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)] scale-90 opacity-0 transition-[opacity,scale] duration-move-exit ease-exit group-data-[selected]/multi-select-item:scale-100 group-data-[selected]/multi-select-item:opacity-100 group-data-[selected]/multi-select-item:duration-move group-data-[selected]/multi-select-item:ease-enter motion-reduce:transition-none;
   }
 
   .cn-multi-select-empty {
     @apply text-muted-foreground hidden w-full justify-center py-(--density-16) text-center text-(length:--density-text-13) group-data-empty/multi-select-content:flex;
-  }
-
-  .cn-multi-select-empty-aria {
-    @apply flex;
   }
 
   .cn-multi-select-separator {

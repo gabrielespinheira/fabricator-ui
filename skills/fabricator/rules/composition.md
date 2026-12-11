@@ -5,7 +5,7 @@
 - Items always inside their Group component
 - Callouts use Alert
 - Empty states use Empty component
-- Toast notifications follow the project base
+- Toast notifications use `toast`
 - Dialog, Sheet, and Drawer always need a Title
 - Card structure
 - Button has no isPending or isLoading prop
@@ -95,9 +95,9 @@ The icon is a direct child; the action sits at the end. `variant` is `default`, 
 
 ---
 
-## Toast notifications follow the project base
+## Toast notifications use `toast`
 
-For Base UI projects, use the `toast` component:
+Use the `toast` component on both bases:
 
 ```tsx
 import { toast } from "@/components/ui/toast"
@@ -117,17 +117,7 @@ const id = toast.add({
 })
 ```
 
-For Radix and React Aria projects, use Sonner:
-
-```tsx
-import { toast } from "sonner"
-
-toast.success("Changes saved")
-toast.error("Changes weren't saved", { description: "The server didn't answer." })
-toast("File deleted", {
-  action: { label: "Undo", onClick: () => undoDelete() },
-})
-```
+Code already written against Sonner's `toast()` can keep it with the `sonner` item, which runs on the same engine.
 
 ---
 
@@ -145,7 +135,7 @@ toast("File deleted", {
 </DialogContent>
 ```
 
-An overlay opened from a menu item, a toast or a header action has no trigger, so focus would fall to the page. Pass `finalFocus` on the content (Base UI) or `onCloseAutoFocus` (Radix) pointing at the button that led there, or at the neighbouring row after a delete.
+An overlay opened from a menu item, a toast or a header action has no trigger, so focus would fall to the page. Pass `finalFocus` on the content pointing at the button that led there, or at the neighbouring row after a delete.
 
 ---
 
@@ -198,7 +188,7 @@ Use `Tabs` to switch between views. Give each `TabsTrigger` a matching `TabsCont
 </Tabs>
 ```
 
-A short setting or filter can use the same list on its own. Set the value through the root's selection callback. Base UI and Radix use `value` and `onValueChange`. React Aria uses `selectedKey` and `onSelectionChange` on the root and `id` on each trigger.
+A short setting or filter can use the same list on its own. Set the value through the root's `value` and `onValueChange`.
 
 ```tsx
 <Tabs value={layout} onValueChange={setLayout}>

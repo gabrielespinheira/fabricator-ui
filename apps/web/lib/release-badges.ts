@@ -4,7 +4,7 @@
 import { sortNewestFirst } from "./changelog-order"
 
 const RECENT_VERSION_COUNT = 2
-const COMPONENT_PAGE = /^\/docs\/components\/[^/]+\/([^/]+)$/
+const COMPONENT_PAGE = /^\/docs\/components\/([^/?#]+)(?:\?[^#]*)?$/
 
 export const RELEASE_BADGE_LABELS = { new: "New", updated: "Updated" } as const
 

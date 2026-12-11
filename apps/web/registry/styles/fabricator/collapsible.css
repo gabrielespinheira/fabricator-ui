@@ -11,8 +11,3 @@
     @apply motion-disclosure data-open:animate-accordion-down data-closed:animate-accordion-up motion-reduce:data-open:animate-none motion-reduce:data-closed:animate-none;
   }
 
-  /* React Aria transitions the measured height instead, on the disclosure
-     timing, and closes on its exit (data-expanded is on the root). */
-  .cn-collapsible-content-aria {
-    @apply duration-disclosure-exit ease-exit in-data-expanded:duration-disclosure in-data-expanded:ease-enter motion-reduce:transition-none;
-  }

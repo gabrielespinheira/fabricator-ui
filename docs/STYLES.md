@@ -1,22 +1,22 @@
 # Styles
 
-How the Fabricator foundations are made: the token modules, the colour, motion and density systems behind them, the look a project installs with, and excluded items. The rules for using them in a component (which token, which state recipe, overrides, the preview loop) are in the root [`COMPONENTS.md`](../COMPONENTS.md); a component's look is specified by the comments in its style map. The root [`DESIGN.md`](../DESIGN.md) is the guide new projects receive: it changes only when a rule for designing products changes (which component a screen calls for, layout, what a colour means), never for a component's internal look, timings or platform details.
+How the Fabricator foundations are made: the token modules, the colour, motion and density systems behind them, the look a project installs with, and excluded items. The rules for using them in a component (which token, which state recipe, the source layout, the preview loop) are in the root [`COMPONENTS.md`](../COMPONENTS.md); a component's look is specified by the comments in its style map. The root [`DESIGN.md`](../DESIGN.md) is the guide new projects receive: it changes only when a rule for designing products changes (which component a screen calls for, layout, what a colour means), never for a component's internal look, timings or platform details.
 
 ## Where things live
 
-| What                                     | Where                                                                                          |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| A component's look                       | `registry/styles/fabricator/<component>.css`, under `/* MARK: <Component> */`, upstream order  |
-| Foundations and palette                  | `registry/fabricator/foundations.ts` (new token names; the palette writes the shadcn names)    |
-| Colour roles                             | `registry/fabricator/color-roles.ts`                                                           |
-| Motion                                   | `registry/fabricator/motion.ts`                                                                |
-| Density                                  | `registry/fabricator/density.ts`                                                               |
-| Radius and shapes                        | `registry/fabricator/radius.ts`                                                                |
-| Loader                                   | `registry/fabricator/loader.ts`                                                                |
-| Scroll fades                             | `registry/fabricator/scroll-fade.ts`                                                           |
-| Code colours                             | `registry/fabricator/syntax-colors.ts`                                                         |
-| Overrides (behaviour)                    | `registry/fabricator/<base>/ui/<component>.tsx`, shared files in `registry/fabricator/shared/` |
-| Extra items, overrides' deps, exclusions | `registry/fabricator/registry.ts`                                                              |
+| What                       | Where                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------- |
+| A component's look         | `registry/styles/fabricator/<component>.css`, under `/* MARK: <Component> */`               |
+| Foundations and palette    | `registry/fabricator/foundations.ts` (new token names; the palette writes the shadcn names) |
+| Colour roles               | `registry/fabricator/color-roles.ts`                                                        |
+| Motion                     | `registry/fabricator/motion.ts`                                                             |
+| Density                    | `registry/fabricator/density.ts`                                                            |
+| Radius and shapes          | `registry/fabricator/radius.ts`                                                             |
+| Loader                     | `registry/fabricator/loader.ts`                                                             |
+| Scroll fades               | `registry/fabricator/scroll-fade.ts`                                                        |
+| Code colours               | `registry/fabricator/syntax-colors.ts`                                                      |
+| Behaviour                  | `registry/bases/<base>/ui/<component>.tsx`, shared files in `registry/fabricator/shared/`   |
+| Extra items and exclusions | `registry/fabricator/registry.ts`                                                           |
 
 Paths are under `apps/web/`. `style-fabricator.css` and `app/fabricator.css` are generated.
 
@@ -89,7 +89,7 @@ How components use the roles is in [COMPONENTS.md](../COMPONENTS.md#shape).
 
 ## The look
 
-A project installs with a look (`look.ts`): the settings on `/create`, carried in the init URL and turned into cssVars by `/init` on top of the palette. Only values that differ from the defaults are written, and `config.style` stays a valid upstream id (contract 2).
+A project installs with a look (`look.ts`): the settings on `/create`, carried in the init URL and turned into cssVars by `/init` on top of the palette. Only values that differ from the defaults are written, and `config.style` stays an id the shadcn CLI engine accepts (contract 2).
 
 | Param                     | Values                                       | Writes                                                                       |
 | ------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -101,7 +101,7 @@ A project installs with a look (`look.ts`): the settings on `/create`, carried i
 
 ## Excluded items
 
-`FABRICATOR_EXCLUDED_ITEMS` lists upstream items the library leaves out: Native Select (Select replaces it) and, for now, Chart with the blocks built on it. The build drops them from the published registry and site indexes, rewrites dependencies to the replacement and skips their demos; items that used one get an override, docs demos one in `registry/fabricator/site-examples/<base>/`. Upstream styles keep every item. `/charts` and Chart docs URLs redirect to `/docs/components`.
+`FABRICATOR_EXCLUDED_ITEMS` lists upstream-derived items the library leaves out: Native Select (Select replaces it), Menubar and, for now, Chart with the blocks built on it (Dashboard 01 and the two preview blocks). Their source stays in `registry/bases/base/`; the build drops them from the published registry and site indexes and rewrites dependencies to the replacement. Docs demos never use them. `/charts` and Chart docs URLs redirect to `/docs/components`.
 
 ## Seeing a change
 
@@ -109,8 +109,7 @@ The preview loops (live CSS, compiled styles, native) are in [COMPONENTS.md](../
 
 ## Done when
 
-- [ ] The coverage lint, contrast check and the motion, density and radius usage tests pass.
+- [ ] The contrast check and the motion, density and radius usage tests pass.
 - [ ] The change was seen in the site in light and dark, at each density, motion speed and shape it affects.
 - [ ] `native-theme.ts` follows a token or radius change ([PLATFORMS.md](PLATFORMS.md#theme)).
 - [ ] Visible changes are recaptured: `bun run registry:capture --force && bun run pages:capture` in `apps/web`, dev server running.
-- [ ] `bun run test:parity` passes when an upstream style map changed.

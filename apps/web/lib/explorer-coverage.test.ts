@@ -17,7 +17,10 @@ const appShellDocs = new URL("../content/docs/app-shell/", import.meta.url)
 describe("cross-platform explorer coverage", () => {
   it("lists a reference for every App Shell component export", () => {
     const source = readFileSync(
-      new URL("../registry/fabricator/base/ui/app-shell.tsx", import.meta.url),
+      new URL(
+        "../registry/fabricator/shared/ui/app-shell.tsx",
+        import.meta.url
+      ),
       "utf8"
     )
     const shell = ts.createSourceFile(
@@ -45,13 +48,10 @@ describe("cross-platform explorer coverage", () => {
             readFileSync(new URL(file, appShellDocs), "utf8")
           )?.[1] ?? "",
       }))
-    const appShell = getDocsExplorerGroups(
-      [
-        { url: "/docs/components/base/app-shell", title: "App Shell" },
-        ...pages,
-      ],
-      "base"
-    )
+    const appShell = getDocsExplorerGroups([
+      { url: "/docs/components/app-shell", title: "App Shell" },
+      ...pages,
+    ])
       .find((group) => group.id === "components")
       ?.items.find((item) => item.id === "group-app-shell")
     expect(appShell?.children?.map((item) => item.label).sort()).toEqual(
@@ -62,89 +62,75 @@ describe("cross-platform explorer coverage", () => {
     )
   })
 
-  it.each(["base", "radix", "aria", "native"])(
-    "lists every %s component in the page tree used by the command menu",
-    (base) => {
-      const directory = new URL(
-        `../content/docs/components/${base}/`,
-        import.meta.url
-      )
-      const metadata = z
-        .object({ pages: z.array(z.string()) })
-        .parse(
-          JSON.parse(readFileSync(new URL("meta.json", directory), "utf8"))
-        )
-      const missing = readdirSync(directory)
-        .filter((name) => name.endsWith(".mdx"))
-        .map((name) => name.replace(/\.mdx$/, ""))
-        .filter((name) => !metadata.pages.includes(name))
-      expect(missing).toEqual([])
-    }
-  )
-  it.each(["base", "radix", "aria", "native"])(
-    "uses the same %s component groups in the docs and the demos",
-    (base) => {
-      const names = readdirSync(
-        new URL(`../content/docs/components/${base}/`, import.meta.url)
-      )
-        .filter((name) => name.endsWith(".mdx"))
-        .map((name) => name.replace(".mdx", ""))
-      const components = names.map((slug) => ({
-        slug,
-        title: slug,
-        group: getComponentGroup(slug),
+  it("lists every component page in the page tree used by the command menu", () => {
+    const directory = new URL("../content/docs/components/", import.meta.url)
+    const metadata = z
+      .object({ pages: z.array(z.string()) })
+      .parse(JSON.parse(readFileSync(new URL("meta.json", directory), "utf8")))
+    const missing = metadata.pages.includes("...")
+      ? []
+      : readdirSync(directory)
+          .filter((name) => name.endsWith(".mdx"))
+          .map((name) => name.replace(/\.mdx$/, ""))
+          .filter((name) => !metadata.pages.includes(name))
+    expect(missing).toEqual([])
+  })
+  it("uses the same component groups in the docs and the demos", () => {
+    const names = readdirSync(
+      new URL("../content/docs/components/", import.meta.url)
+    )
+      .filter((name) => name.endsWith(".mdx"))
+      .map((name) => name.replace(".mdx", ""))
+    const components = names.map((slug) => ({
+      slug,
+      title: slug,
+      group: getComponentGroup(slug),
+    }))
+    const docsGroups = getDocsExplorerGroups(
+      components.map((component) => ({
+        url: `/docs/components/${component.slug}`,
+        title: component.title,
       }))
-      const docsGroups = getDocsExplorerGroups(
-        components.map((component) => ({
-          url: `/docs/components/${base}/${component.slug}`,
-          title: component.title,
-        })),
-        base
-      )
-      const exampleGroups = getExplorerNavGroups(components, {
-        overview: undefined,
-        groups: {},
-      })
-      const groups = docsGroups.find(
-        (group) => group.id === "components"
-      )?.items
-      const appShell = groups?.find((item) => item.id === "group-app-shell")
-      expect(appShell?.href).toBe(`/docs/components/${base}/app-shell`)
-      expect(appShell?.children?.map((item) => item.href)).toEqual(
-        [
-          "sidebar",
-          "app-nav",
-          "tab-strip",
-          "workspace-switcher",
-          "user-menu",
-        ].map((name) => `/docs/components/${base}/${name}`)
-      )
-      const standardGroups = groups?.filter((item) => item !== appShell)
-      expect(standardGroups?.map((item) => item.label)).toEqual(
-        COMPONENT_GROUPS
-      )
+    )
+    const exampleGroups = getExplorerNavGroups(components, {
+      overview: undefined,
+      groups: {},
+    })
+    const groups = docsGroups.find((group) => group.id === "components")?.items
+    const appShell = groups?.find((item) => item.id === "group-app-shell")
+    expect(appShell?.href).toBe("/docs/components/app-shell")
+    expect(appShell?.children?.map((item) => item.href)).toEqual(
+      [
+        "sidebar",
+        "app-nav",
+        "tab-strip",
+        "workspace-switcher",
+        "user-menu",
+      ].map((name) => `/docs/components/${name}`)
+    )
+    const standardGroups = groups?.filter((item) => item !== appShell)
+    expect(standardGroups?.map((item) => item.label)).toEqual(COMPONENT_GROUPS)
+    expect(
+      groups?.map((group) => ({
+        id: group.id,
+        pages: group.children?.map((item) => item.id),
+      }))
+    ).toEqual(
+      exampleGroups[1]?.items.map((item) => ({
+        id: item.id,
+        pages: item.children?.map((child) => child.id),
+      }))
+    )
+    for (const name of names)
       expect(
-        groups?.map((group) => ({
-          id: group.id,
-          pages: group.children?.map((item) => item.id),
-        }))
-      ).toEqual(
-        exampleGroups[1]?.items.map((item) => ({
-          id: item.id,
-          pages: item.children?.map((child) => child.id),
-        }))
-      )
-      for (const name of names)
-        expect(
-          name in NATIVE_DEFERRED ||
-            existsSync(new URL(`${name}-example.tsx`, examples)),
-          name
-        ).toBe(true)
-    }
-  )
+        name in NATIVE_DEFERRED ||
+          existsSync(new URL(`${name}-example.tsx`, examples)),
+        name
+      ).toBe(true)
+  })
   it("has a native example or a recorded deferral for every documented web component", () => {
     const pages = readdirSync(
-      new URL("../content/docs/components/base/", import.meta.url)
+      new URL("../content/docs/components/", import.meta.url)
     )
       .filter((name) => name.endsWith(".mdx"))
       .map((name) => name.replace(/\.mdx$/, ""))

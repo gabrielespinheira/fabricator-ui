@@ -29,10 +29,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "accordion-multiple",
       filePath: "examples/base/accordion-multiple.tsx",
     },
-    "accordion-rtl": {
-      name: "accordion-rtl",
-      filePath: "examples/base/accordion-rtl.tsx",
-    },
     "ai-sdk-helper-demo": {
       name: "ai-sdk-helper-demo",
       filePath: "examples/base/ai-sdk-helper-demo.tsx",
@@ -73,10 +69,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "alert-dialog-media",
       filePath: "examples/base/alert-dialog-media.tsx",
     },
-    "alert-dialog-rtl": {
-      name: "alert-dialog-rtl",
-      filePath: "examples/base/alert-dialog-rtl.tsx",
-    },
     "alert-dialog-small-media": {
       name: "alert-dialog-small-media",
       filePath: "examples/base/alert-dialog-small-media.tsx",
@@ -84,10 +76,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "alert-dialog-small": {
       name: "alert-dialog-small",
       filePath: "examples/base/alert-dialog-small.tsx",
-    },
-    "alert-rtl": {
-      name: "alert-rtl",
-      filePath: "examples/base/alert-rtl.tsx",
     },
     "alert-status": {
       name: "alert-status",
@@ -213,10 +201,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "aspect-ratio-portrait",
       filePath: "examples/base/aspect-ratio-portrait.tsx",
     },
-    "aspect-ratio-rtl": {
-      name: "aspect-ratio-rtl",
-      filePath: "examples/base/aspect-ratio-rtl.tsx",
-    },
     "aspect-ratio-square": {
       name: "aspect-ratio-square",
       filePath: "examples/base/aspect-ratio-square.tsx",
@@ -305,10 +289,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "avatar-group",
       filePath: "examples/base/avatar-group.tsx",
     },
-    "avatar-rtl": {
-      name: "avatar-rtl",
-      filePath: "examples/base/avatar-rtl.tsx",
-    },
     "avatar-size": {
       name: "avatar-size",
       filePath: "examples/base/avatar-size.tsx",
@@ -328,10 +308,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "badge-link": {
       name: "badge-link",
       filePath: "examples/base/badge-link.tsx",
-    },
-    "badge-rtl": {
-      name: "badge-rtl",
-      filePath: "examples/base/badge-rtl.tsx",
     },
     "badge-spinner": {
       name: "badge-spinner",
@@ -412,10 +388,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "breadcrumb-link": {
       name: "breadcrumb-link",
       filePath: "examples/base/breadcrumb-link.tsx",
-    },
-    "breadcrumb-rtl": {
-      name: "breadcrumb-rtl",
-      filePath: "examples/base/breadcrumb-rtl.tsx",
     },
     "breadcrumb-separator": {
       name: "breadcrumb-separator",
@@ -513,10 +485,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "button-group-popover",
       filePath: "examples/base/button-group-popover.tsx",
     },
-    "button-group-rtl": {
-      name: "button-group-rtl",
-      filePath: "examples/base/button-group-rtl.tsx",
-    },
     "button-group-select": {
       name: "button-group-select",
       filePath: "examples/base/button-group-select.tsx",
@@ -552,10 +520,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "button-rounded": {
       name: "button-rounded",
       filePath: "examples/base/button-rounded.tsx",
-    },
-    "button-rtl": {
-      name: "button-rtl",
-      filePath: "examples/base/button-rtl.tsx",
     },
     "button-secondary": {
       name: "button-secondary",
@@ -593,10 +557,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "calendar-demo",
       filePath: "examples/base/calendar-demo.tsx",
     },
-    "calendar-hijri": {
-      name: "calendar-hijri",
-      filePath: "examples/base/calendar-hijri.tsx",
-    },
     "calendar-multiple": {
       name: "calendar-multiple",
       filePath: "examples/base/calendar-multiple.tsx",
@@ -608,10 +568,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "calendar-range": {
       name: "calendar-range",
       filePath: "examples/base/calendar-range.tsx",
-    },
-    "calendar-rtl": {
-      name: "calendar-rtl",
-      filePath: "examples/base/calendar-rtl.tsx",
     },
     "calendar-time": {
       name: "calendar-time",
@@ -713,10 +669,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "card-plan",
       filePath: "examples/base/card-plan.tsx",
     },
-    "card-rtl": {
-      name: "card-rtl",
-      filePath: "examples/base/card-rtl.tsx",
-    },
     "card-scroll": {
       name: "card-scroll",
       filePath: "examples/base/card-scroll.tsx",
@@ -765,10 +717,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "carousel-plugin",
       filePath: "examples/base/carousel-plugin.tsx",
     },
-    "carousel-rtl": {
-      name: "carousel-rtl",
-      filePath: "examples/base/carousel-rtl.tsx",
-    },
     "carousel-size": {
       name: "carousel-size",
       filePath: "examples/base/carousel-size.tsx",
@@ -776,38 +724,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "carousel-spacing": {
       name: "carousel-spacing",
       filePath: "examples/base/carousel-spacing.tsx",
-    },
-    "chart-demo": {
-      name: "chart-demo",
-      filePath: "examples/base/chart-demo.tsx",
-    },
-    "chart-example-axis": {
-      name: "chart-example-axis",
-      filePath: "examples/base/chart-example-axis.tsx",
-    },
-    "chart-example-grid": {
-      name: "chart-example-grid",
-      filePath: "examples/base/chart-example-grid.tsx",
-    },
-    "chart-example-legend": {
-      name: "chart-example-legend",
-      filePath: "examples/base/chart-example-legend.tsx",
-    },
-    "chart-example-tooltip": {
-      name: "chart-example-tooltip",
-      filePath: "examples/base/chart-example-tooltip.tsx",
-    },
-    "chart-example": {
-      name: "chart-example",
-      filePath: "examples/base/chart-example.tsx",
-    },
-    "chart-rtl": {
-      name: "chart-rtl",
-      filePath: "examples/base/chart-rtl.tsx",
-    },
-    "chart-tooltip": {
-      name: "chart-tooltip",
-      filePath: "examples/base/chart-tooltip.tsx",
     },
     "chat-input-agent": {
       name: "chat-input-agent",
@@ -881,10 +797,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "checkbox-invalid",
       filePath: "examples/base/checkbox-invalid.tsx",
     },
-    "checkbox-rtl": {
-      name: "checkbox-rtl",
-      filePath: "examples/base/checkbox-rtl.tsx",
-    },
     "checkbox-table": {
       name: "checkbox-table",
       filePath: "examples/base/checkbox-table.tsx",
@@ -908,10 +820,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "collapsible-file-tree": {
       name: "collapsible-file-tree",
       filePath: "examples/base/collapsible-file-tree.tsx",
-    },
-    "collapsible-rtl": {
-      name: "collapsible-rtl",
-      filePath: "examples/base/collapsible-rtl.tsx",
     },
     "collapsible-settings": {
       name: "collapsible-settings",
@@ -993,10 +901,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "combobox-popup",
       filePath: "examples/base/combobox-popup.tsx",
     },
-    "combobox-rtl": {
-      name: "combobox-rtl",
-      filePath: "examples/base/combobox-rtl.tsx",
-    },
     "command-basic": {
       name: "command-basic",
       filePath: "examples/base/command-basic.tsx",
@@ -1012,10 +916,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "command-groups": {
       name: "command-groups",
       filePath: "examples/base/command-groups.tsx",
-    },
-    "command-rtl": {
-      name: "command-rtl",
-      filePath: "examples/base/command-rtl.tsx",
     },
     "command-scrollable": {
       name: "command-scrollable",
@@ -1061,10 +961,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "context-menu-radio",
       filePath: "examples/base/context-menu-radio.tsx",
     },
-    "context-menu-rtl": {
-      name: "context-menu-rtl",
-      filePath: "examples/base/context-menu-rtl.tsx",
-    },
     "context-menu-shortcuts": {
       name: "context-menu-shortcuts",
       filePath: "examples/base/context-menu-shortcuts.tsx",
@@ -1104,10 +1000,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "data-table-pagination": {
       name: "data-table-pagination",
       filePath: "examples/base/data-table-pagination.tsx",
-    },
-    "data-table-rtl": {
-      name: "data-table-rtl",
-      filePath: "examples/base/data-table-rtl.tsx",
     },
     "data-table-server": {
       name: "data-table-server",
@@ -1189,10 +1081,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "date-picker-range",
       filePath: "examples/base/date-picker-range.tsx",
     },
-    "date-picker-rtl": {
-      name: "date-picker-rtl",
-      filePath: "examples/base/date-picker-rtl.tsx",
-    },
     "date-picker-sizes": {
       name: "date-picker-sizes",
       filePath: "examples/base/date-picker-sizes.tsx",
@@ -1249,10 +1137,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "dialog-no-close-button",
       filePath: "examples/base/dialog-no-close-button.tsx",
     },
-    "dialog-rtl": {
-      name: "dialog-rtl",
-      filePath: "examples/base/dialog-rtl.tsx",
-    },
     "dialog-scrollable-content": {
       name: "dialog-scrollable-content",
       filePath: "examples/base/dialog-scrollable-content.tsx",
@@ -1284,10 +1168,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "drawer-non-modal": {
       name: "drawer-non-modal",
       filePath: "examples/base/drawer-non-modal.tsx",
-    },
-    "drawer-rtl": {
-      name: "drawer-rtl",
-      filePath: "examples/base/drawer-rtl.tsx",
     },
     "drawer-sides": {
       name: "drawer-sides",
@@ -1341,10 +1221,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "dropdown-menu-radio-icons",
       filePath: "examples/base/dropdown-menu-radio-icons.tsx",
     },
-    "dropdown-menu-rtl": {
-      name: "dropdown-menu-rtl",
-      filePath: "examples/base/dropdown-menu-rtl.tsx",
-    },
     "dropdown-menu-shortcuts": {
       name: "dropdown-menu-shortcuts",
       filePath: "examples/base/dropdown-menu-shortcuts.tsx",
@@ -1397,10 +1273,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "empty-outline",
       filePath: "examples/base/empty-outline.tsx",
     },
-    "empty-rtl": {
-      name: "empty-rtl",
-      filePath: "examples/base/empty-rtl.tsx",
-    },
     "event-calendar-app": {
       name: "event-calendar-app",
       filePath: "examples/base/event-calendar-app.tsx",
@@ -1444,10 +1316,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "field-responsive": {
       name: "field-responsive",
       filePath: "examples/base/field-responsive.tsx",
-    },
-    "field-rtl": {
-      name: "field-rtl",
-      filePath: "examples/base/field-rtl.tsx",
     },
     "field-select": {
       name: "field-select",
@@ -1593,10 +1461,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "hover-card-demo",
       filePath: "examples/base/hover-card-demo.tsx",
     },
-    "hover-card-rtl": {
-      name: "hover-card-rtl",
-      filePath: "examples/base/hover-card-rtl.tsx",
-    },
     "hover-card-sides": {
       name: "hover-card-sides",
       filePath: "examples/base/hover-card-sides.tsx",
@@ -1729,10 +1593,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "input-group-label",
       filePath: "examples/base/input-group-label.tsx",
     },
-    "input-group-rtl": {
-      name: "input-group-rtl",
-      filePath: "examples/base/input-group-rtl.tsx",
-    },
     "input-group-sizes": {
       name: "input-group-sizes",
       filePath: "examples/base/input-group-sizes.tsx",
@@ -1821,10 +1681,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "input-otp-placeholder",
       filePath: "examples/base/input-otp-placeholder.tsx",
     },
-    "input-otp-rtl": {
-      name: "input-otp-rtl",
-      filePath: "examples/base/input-otp-rtl.tsx",
-    },
     "input-otp-separator": {
       name: "input-otp-separator",
       filePath: "examples/base/input-otp-separator.tsx",
@@ -1836,10 +1692,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "input-required": {
       name: "input-required",
       filePath: "examples/base/input-required.tsx",
-    },
-    "input-rtl": {
-      name: "input-rtl",
-      filePath: "examples/base/input-rtl.tsx",
     },
     "input-search": {
       name: "input-search",
@@ -1901,10 +1753,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "item-link",
       filePath: "examples/base/item-link.tsx",
     },
-    "item-rtl": {
-      name: "item-rtl",
-      filePath: "examples/base/item-rtl.tsx",
-    },
     "item-size": {
       name: "item-size",
       filePath: "examples/base/item-size.tsx",
@@ -1937,10 +1785,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "kbd-input-group",
       filePath: "examples/base/kbd-input-group.tsx",
     },
-    "kbd-rtl": {
-      name: "kbd-rtl",
-      filePath: "examples/base/kbd-rtl.tsx",
-    },
     "kbd-tooltip": {
       name: "kbd-tooltip",
       filePath: "examples/base/kbd-tooltip.tsx",
@@ -1948,10 +1792,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "label-demo": {
       name: "label-demo",
       filePath: "examples/base/label-demo.tsx",
-    },
-    "label-rtl": {
-      name: "label-rtl",
-      filePath: "examples/base/label-rtl.tsx",
     },
     "line-chart-demo": {
       name: "line-chart-demo",
@@ -2141,33 +1981,9 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "muted-item-group",
       filePath: "examples/base/muted-item-group.tsx",
     },
-    "native-select-demo": {
-      name: "native-select-demo",
-      filePath: "examples/base/native-select-demo.tsx",
-    },
-    "native-select-disabled": {
-      name: "native-select-disabled",
-      filePath: "examples/base/native-select-disabled.tsx",
-    },
-    "native-select-groups": {
-      name: "native-select-groups",
-      filePath: "examples/base/native-select-groups.tsx",
-    },
-    "native-select-invalid": {
-      name: "native-select-invalid",
-      filePath: "examples/base/native-select-invalid.tsx",
-    },
-    "native-select-rtl": {
-      name: "native-select-rtl",
-      filePath: "examples/base/native-select-rtl.tsx",
-    },
     "navigation-menu-demo": {
       name: "navigation-menu-demo",
       filePath: "examples/base/navigation-menu-demo.tsx",
-    },
-    "navigation-menu-rtl": {
-      name: "navigation-menu-rtl",
-      filePath: "examples/base/navigation-menu-rtl.tsx",
     },
     "number-field-basic": {
       name: "number-field-basic",
@@ -2221,10 +2037,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "pagination-icons-only",
       filePath: "examples/base/pagination-icons-only.tsx",
     },
-    "pagination-rtl": {
-      name: "pagination-rtl",
-      filePath: "examples/base/pagination-rtl.tsx",
-    },
     "pagination-simple": {
       name: "pagination-simple",
       filePath: "examples/base/pagination-simple.tsx",
@@ -2269,10 +2081,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "popover-form",
       filePath: "examples/base/popover-form.tsx",
     },
-    "popover-rtl": {
-      name: "popover-rtl",
-      filePath: "examples/base/popover-rtl.tsx",
-    },
     "preview-rail-chapters": {
       name: "preview-rail-chapters",
       filePath: "examples/base/preview-rail-chapters.tsx",
@@ -2304,10 +2112,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "progress-label": {
       name: "progress-label",
       filePath: "examples/base/progress-label.tsx",
-    },
-    "progress-rtl": {
-      name: "progress-rtl",
-      filePath: "examples/base/progress-rtl.tsx",
     },
     "properties-example": {
       name: "properties-example",
@@ -2429,10 +2233,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "radio-group-invalid",
       filePath: "examples/base/radio-group-invalid.tsx",
     },
-    "radio-group-rtl": {
-      name: "radio-group-rtl",
-      filePath: "examples/base/radio-group-rtl.tsx",
-    },
     "rating-controlled": {
       name: "rating-controlled",
       filePath: "examples/base/rating-controlled.tsx",
@@ -2473,10 +2273,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "resizable-handle",
       filePath: "examples/base/resizable-handle.tsx",
     },
-    "resizable-rtl": {
-      name: "resizable-rtl",
-      filePath: "examples/base/resizable-rtl.tsx",
-    },
     "resizable-vertical": {
       name: "resizable-vertical",
       filePath: "examples/base/resizable-vertical.tsx",
@@ -2497,10 +2293,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "scroll-area-horizontal-demo",
       filePath: "examples/base/scroll-area-horizontal-demo.tsx",
     },
-    "scroll-area-rtl": {
-      name: "scroll-area-rtl",
-      filePath: "examples/base/scroll-area-rtl.tsx",
-    },
     "scroll-fade-demo": {
       name: "scroll-fade-demo",
       filePath: "examples/base/scroll-fade-demo.tsx",
@@ -2520,10 +2312,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "scroll-fade-overflow": {
       name: "scroll-fade-overflow",
       filePath: "examples/base/scroll-fade-overflow.tsx",
-    },
-    "scroll-fade-rtl": {
-      name: "scroll-fade-rtl",
-      filePath: "examples/base/scroll-fade-rtl.tsx",
     },
     "scroll-fade-size": {
       name: "scroll-fade-size",
@@ -2557,10 +2345,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "select-invalid",
       filePath: "examples/base/select-invalid.tsx",
     },
-    "select-rtl": {
-      name: "select-rtl",
-      filePath: "examples/base/select-rtl.tsx",
-    },
     "select-scrollable": {
       name: "select-scrollable",
       filePath: "examples/base/select-scrollable.tsx",
@@ -2577,10 +2361,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "separator-menu",
       filePath: "examples/base/separator-menu.tsx",
     },
-    "separator-rtl": {
-      name: "separator-rtl",
-      filePath: "examples/base/separator-rtl.tsx",
-    },
     "separator-vertical": {
       name: "separator-vertical",
       filePath: "examples/base/separator-vertical.tsx",
@@ -2592,10 +2372,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "sheet-no-close-button": {
       name: "sheet-no-close-button",
       filePath: "examples/base/sheet-no-close-button.tsx",
-    },
-    "sheet-rtl": {
-      name: "sheet-rtl",
-      filePath: "examples/base/sheet-rtl.tsx",
     },
     "sheet-side": {
       name: "sheet-side",
@@ -2628,10 +2404,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "shimmer-once": {
       name: "shimmer-once",
       filePath: "examples/base/shimmer-once.tsx",
-    },
-    "shimmer-rtl": {
-      name: "shimmer-rtl",
-      filePath: "examples/base/shimmer-rtl.tsx",
     },
     "shimmer-spread": {
       name: "shimmer-spread",
@@ -2713,10 +2485,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "sidebar-rsc",
       filePath: "examples/base/sidebar-rsc.tsx",
     },
-    "sidebar-rtl": {
-      name: "sidebar-rtl",
-      filePath: "examples/base/sidebar-rtl.tsx",
-    },
     "sidebar-sections": {
       name: "sidebar-sections",
       filePath: "examples/base/sidebar-sections.tsx",
@@ -2761,10 +2529,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "skeleton-loading-region",
       filePath: "examples/base/skeleton-loading-region.tsx",
     },
-    "skeleton-rtl": {
-      name: "skeleton-rtl",
-      filePath: "examples/base/skeleton-rtl.tsx",
-    },
     "skeleton-table": {
       name: "skeleton-table",
       filePath: "examples/base/skeleton-table.tsx",
@@ -2801,10 +2565,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "slider-range",
       filePath: "examples/base/slider-range.tsx",
     },
-    "slider-rtl": {
-      name: "slider-rtl",
-      filePath: "examples/base/slider-rtl.tsx",
-    },
     "slider-sizes": {
       name: "slider-sizes",
       filePath: "examples/base/slider-sizes.tsx",
@@ -2840,10 +2600,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "spinner-input-group": {
       name: "spinner-input-group",
       filePath: "examples/base/spinner-input-group.tsx",
-    },
-    "spinner-rtl": {
-      name: "spinner-rtl",
-      filePath: "examples/base/spinner-rtl.tsx",
     },
     "spinner-size": {
       name: "spinner-size",
@@ -2884,10 +2640,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "switch-invalid": {
       name: "switch-invalid",
       filePath: "examples/base/switch-invalid.tsx",
-    },
-    "switch-rtl": {
-      name: "switch-rtl",
-      filePath: "examples/base/switch-rtl.tsx",
     },
     "switch-sizes": {
       name: "switch-sizes",
@@ -2941,10 +2693,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "table-footer",
       filePath: "examples/base/table-footer.tsx",
     },
-    "table-rtl": {
-      name: "table-rtl",
-      filePath: "examples/base/table-rtl.tsx",
-    },
     "tabs-demo": {
       name: "tabs-demo",
       filePath: "examples/base/tabs-demo.tsx",
@@ -2960,10 +2708,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "tabs-line": {
       name: "tabs-line",
       filePath: "examples/base/tabs-line.tsx",
-    },
-    "tabs-rtl": {
-      name: "tabs-rtl",
-      filePath: "examples/base/tabs-rtl.tsx",
     },
     "tabs-subtle": {
       name: "tabs-subtle",
@@ -3048,10 +2792,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "textarea-invalid": {
       name: "textarea-invalid",
       filePath: "examples/base/textarea-invalid.tsx",
-    },
-    "textarea-rtl": {
-      name: "textarea-rtl",
-      filePath: "examples/base/textarea-rtl.tsx",
     },
     "theme-toggle-buttons": {
       name: "theme-toggle-buttons",
@@ -3157,10 +2897,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "toggle-group-outline",
       filePath: "examples/base/toggle-group-outline.tsx",
     },
-    "toggle-group-rtl": {
-      name: "toggle-group-rtl",
-      filePath: "examples/base/toggle-group-rtl.tsx",
-    },
     "toggle-group-sizes": {
       name: "toggle-group-sizes",
       filePath: "examples/base/toggle-group-sizes.tsx",
@@ -3176,10 +2912,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "toggle-outline": {
       name: "toggle-outline",
       filePath: "examples/base/toggle-outline.tsx",
-    },
-    "toggle-rtl": {
-      name: "toggle-rtl",
-      filePath: "examples/base/toggle-rtl.tsx",
     },
     "toggle-sizes": {
       name: "toggle-sizes",
@@ -3261,10 +2993,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "tooltip-keyboard",
       filePath: "examples/base/tooltip-keyboard.tsx",
     },
-    "tooltip-rtl": {
-      name: "tooltip-rtl",
-      filePath: "examples/base/tooltip-rtl.tsx",
-    },
     "tooltip-sides": {
       name: "tooltip-sides",
       filePath: "examples/base/tooltip-sides.tsx",
@@ -3325,10 +3053,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "typography-p",
       filePath: "examples/base/typography-p.tsx",
     },
-    "typography-rtl": {
-      name: "typography-rtl",
-      filePath: "examples/base/typography-rtl.tsx",
-    },
     "typography-small": {
       name: "typography-small",
       filePath: "examples/base/typography-small.tsx",
@@ -3368,6550 +3092,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "workspace-switcher-demo": {
       name: "workspace-switcher-demo",
       filePath: "examples/base/workspace-switcher-demo.tsx",
-    },
-  },
-  aria: {
-    "accordion-basic": {
-      name: "accordion-basic",
-      filePath: "examples/aria/accordion-basic.tsx",
-    },
-    "accordion-borders": {
-      name: "accordion-borders",
-      filePath: "examples/aria/accordion-borders.tsx",
-    },
-    "accordion-card": {
-      name: "accordion-card",
-      filePath: "examples/aria/accordion-card.tsx",
-    },
-    "accordion-demo": {
-      name: "accordion-demo",
-      filePath: "examples/aria/accordion-demo.tsx",
-    },
-    "accordion-disabled": {
-      name: "accordion-disabled",
-      filePath: "examples/aria/accordion-disabled.tsx",
-    },
-    "accordion-multiple": {
-      name: "accordion-multiple",
-      filePath: "examples/aria/accordion-multiple.tsx",
-    },
-    "accordion-rtl": {
-      name: "accordion-rtl",
-      filePath: "examples/aria/accordion-rtl.tsx",
-    },
-    "alert-action": {
-      name: "alert-action",
-      filePath: "examples/aria/alert-action.tsx",
-    },
-    "alert-basic": {
-      name: "alert-basic",
-      filePath: "examples/aria/alert-basic.tsx",
-    },
-    "alert-colors": {
-      name: "alert-colors",
-      filePath: "examples/aria/alert-colors.tsx",
-    },
-    "alert-demo": {
-      name: "alert-demo",
-      filePath: "examples/aria/alert-demo.tsx",
-    },
-    "alert-destructive": {
-      name: "alert-destructive",
-      filePath: "examples/aria/alert-destructive.tsx",
-    },
-    "alert-dialog-basic": {
-      name: "alert-dialog-basic",
-      filePath: "examples/aria/alert-dialog-basic.tsx",
-    },
-    "alert-dialog-demo": {
-      name: "alert-dialog-demo",
-      filePath: "examples/aria/alert-dialog-demo.tsx",
-    },
-    "alert-dialog-destructive": {
-      name: "alert-dialog-destructive",
-      filePath: "examples/aria/alert-dialog-destructive.tsx",
-    },
-    "alert-dialog-media": {
-      name: "alert-dialog-media",
-      filePath: "examples/aria/alert-dialog-media.tsx",
-    },
-    "alert-dialog-rtl": {
-      name: "alert-dialog-rtl",
-      filePath: "examples/aria/alert-dialog-rtl.tsx",
-    },
-    "alert-dialog-small-media": {
-      name: "alert-dialog-small-media",
-      filePath: "examples/aria/alert-dialog-small-media.tsx",
-    },
-    "alert-dialog-small": {
-      name: "alert-dialog-small",
-      filePath: "examples/aria/alert-dialog-small.tsx",
-    },
-    "alert-rtl": {
-      name: "alert-rtl",
-      filePath: "examples/aria/alert-rtl.tsx",
-    },
-    "alert-status": {
-      name: "alert-status",
-      filePath: "examples/aria/alert-status.tsx",
-    },
-    "app-nav-demo": {
-      name: "app-nav-demo",
-      filePath: "examples/aria/app-nav-demo.tsx",
-    },
-    "app-shell-demo": {
-      name: "app-shell-demo",
-      filePath: "examples/aria/app-shell-demo.tsx",
-    },
-    "app-shell-desktop": {
-      name: "app-shell-desktop",
-      filePath: "examples/aria/app-shell-desktop.tsx",
-    },
-    "app-shell-page-menu": {
-      name: "app-shell-page-menu",
-      filePath: "examples/aria/app-shell-page-menu.tsx",
-    },
-    "app-shell-workbench": {
-      name: "app-shell-workbench",
-      filePath: "examples/aria/app-shell-workbench.tsx",
-    },
-    "area-chart-curves": {
-      name: "area-chart-curves",
-      filePath: "examples/aria/area-chart-curves.tsx",
-    },
-    "area-chart-demo": {
-      name: "area-chart-demo",
-      filePath: "examples/aria/area-chart-demo.tsx",
-    },
-    "area-chart-expand": {
-      name: "area-chart-expand",
-      filePath: "examples/aria/area-chart-expand.tsx",
-    },
-    "area-chart-interactive": {
-      name: "area-chart-interactive",
-      filePath: "examples/aria/area-chart-interactive.tsx",
-    },
-    "area-chart-stacked": {
-      name: "area-chart-stacked",
-      filePath: "examples/aria/area-chart-stacked.tsx",
-    },
-    "aspect-ratio-demo": {
-      name: "aspect-ratio-demo",
-      filePath: "examples/aria/aspect-ratio-demo.tsx",
-    },
-    "aspect-ratio-portrait": {
-      name: "aspect-ratio-portrait",
-      filePath: "examples/aria/aspect-ratio-portrait.tsx",
-    },
-    "aspect-ratio-rtl": {
-      name: "aspect-ratio-rtl",
-      filePath: "examples/aria/aspect-ratio-rtl.tsx",
-    },
-    "aspect-ratio-square": {
-      name: "aspect-ratio-square",
-      filePath: "examples/aria/aspect-ratio-square.tsx",
-    },
-    "attachment-demo": {
-      name: "attachment-demo",
-      filePath: "examples/aria/attachment-demo.tsx",
-    },
-    "attachment-group": {
-      name: "attachment-group",
-      filePath: "examples/aria/attachment-group.tsx",
-    },
-    "attachment-image": {
-      name: "attachment-image",
-      filePath: "examples/aria/attachment-image.tsx",
-    },
-    "attachment-sizes": {
-      name: "attachment-sizes",
-      filePath: "examples/aria/attachment-sizes.tsx",
-    },
-    "attachment-states": {
-      name: "attachment-states",
-      filePath: "examples/aria/attachment-states.tsx",
-    },
-    "attachment-trigger": {
-      name: "attachment-trigger",
-      filePath: "examples/aria/attachment-trigger.tsx",
-    },
-    "audio-player-compact": {
-      name: "audio-player-compact",
-      filePath: "examples/aria/audio-player-compact.tsx",
-    },
-    "audio-player-controlled": {
-      name: "audio-player-controlled",
-      filePath: "examples/aria/audio-player-controlled.tsx",
-    },
-    "audio-player-cover": {
-      name: "audio-player-cover",
-      filePath: "examples/aria/audio-player-cover.tsx",
-    },
-    "audio-player-demo": {
-      name: "audio-player-demo",
-      filePath: "examples/aria/audio-player-demo.tsx",
-    },
-    "audio-player-error": {
-      name: "audio-player-error",
-      filePath: "examples/aria/audio-player-error.tsx",
-    },
-    "audio-player-seek-bar": {
-      name: "audio-player-seek-bar",
-      filePath: "examples/aria/audio-player-seek-bar.tsx",
-    },
-    "avatar-badge-icon": {
-      name: "avatar-badge-icon",
-      filePath: "examples/aria/avatar-badge-icon.tsx",
-    },
-    "avatar-badge": {
-      name: "avatar-badge",
-      filePath: "examples/aria/avatar-badge.tsx",
-    },
-    "avatar-basic": {
-      name: "avatar-basic",
-      filePath: "examples/aria/avatar-basic.tsx",
-    },
-    "avatar-demo": {
-      name: "avatar-demo",
-      filePath: "examples/aria/avatar-demo.tsx",
-    },
-    "avatar-dropdown": {
-      name: "avatar-dropdown",
-      filePath: "examples/aria/avatar-dropdown.tsx",
-    },
-    "avatar-group-count-icon": {
-      name: "avatar-group-count-icon",
-      filePath: "examples/aria/avatar-group-count-icon.tsx",
-    },
-    "avatar-group-count": {
-      name: "avatar-group-count",
-      filePath: "examples/aria/avatar-group-count.tsx",
-    },
-    "avatar-group-tooltip": {
-      name: "avatar-group-tooltip",
-      filePath: "examples/aria/avatar-group-tooltip.tsx",
-    },
-    "avatar-group": {
-      name: "avatar-group",
-      filePath: "examples/aria/avatar-group.tsx",
-    },
-    "avatar-rtl": {
-      name: "avatar-rtl",
-      filePath: "examples/aria/avatar-rtl.tsx",
-    },
-    "avatar-size": {
-      name: "avatar-size",
-      filePath: "examples/aria/avatar-size.tsx",
-    },
-    "badge-colors": {
-      name: "badge-colors",
-      filePath: "examples/aria/badge-colors.tsx",
-    },
-    "badge-demo": {
-      name: "badge-demo",
-      filePath: "examples/aria/badge-demo.tsx",
-    },
-    "badge-icon": {
-      name: "badge-icon",
-      filePath: "examples/aria/badge-icon.tsx",
-    },
-    "badge-link": {
-      name: "badge-link",
-      filePath: "examples/aria/badge-link.tsx",
-    },
-    "badge-rtl": {
-      name: "badge-rtl",
-      filePath: "examples/aria/badge-rtl.tsx",
-    },
-    "badge-spinner": {
-      name: "badge-spinner",
-      filePath: "examples/aria/badge-spinner.tsx",
-    },
-    "badge-status": {
-      name: "badge-status",
-      filePath: "examples/aria/badge-status.tsx",
-    },
-    "badge-variants": {
-      name: "badge-variants",
-      filePath: "examples/aria/badge-variants.tsx",
-    },
-    "bar-chart-demo": {
-      name: "bar-chart-demo",
-      filePath: "examples/aria/bar-chart-demo.tsx",
-    },
-    "bar-chart-horizontal": {
-      name: "bar-chart-horizontal",
-      filePath: "examples/aria/bar-chart-horizontal.tsx",
-    },
-    "bar-chart-interactive": {
-      name: "bar-chart-interactive",
-      filePath: "examples/aria/bar-chart-interactive.tsx",
-    },
-    "bar-chart-stacked": {
-      name: "bar-chart-stacked",
-      filePath: "examples/aria/bar-chart-stacked.tsx",
-    },
-    "blueprint-demo": {
-      name: "blueprint-demo",
-      filePath: "examples/aria/blueprint-demo.tsx",
-    },
-    "blueprint-group": {
-      name: "blueprint-group",
-      filePath: "examples/aria/blueprint-group.tsx",
-    },
-    "blueprint-loading": {
-      name: "blueprint-loading",
-      filePath: "examples/aria/blueprint-loading.tsx",
-    },
-    "bot-face-demo": {
-      name: "bot-face-demo",
-      filePath: "examples/aria/bot-face-demo.tsx",
-    },
-    "bot-face-eyes": {
-      name: "bot-face-eyes",
-      filePath: "examples/aria/bot-face-eyes.tsx",
-    },
-    "bot-face-sizes": {
-      name: "bot-face-sizes",
-      filePath: "examples/aria/bot-face-sizes.tsx",
-    },
-    "bot-face-states": {
-      name: "bot-face-states",
-      filePath: "examples/aria/bot-face-states.tsx",
-    },
-    "bottom-nav-demo": {
-      name: "bottom-nav-demo",
-      filePath: "examples/aria/bottom-nav-demo.tsx",
-    },
-    "breadcrumb-basic": {
-      name: "breadcrumb-basic",
-      filePath: "examples/aria/breadcrumb-basic.tsx",
-    },
-    "breadcrumb-demo": {
-      name: "breadcrumb-demo",
-      filePath: "examples/aria/breadcrumb-demo.tsx",
-    },
-    "breadcrumb-dropdown": {
-      name: "breadcrumb-dropdown",
-      filePath: "examples/aria/breadcrumb-dropdown.tsx",
-    },
-    "breadcrumb-ellipsis": {
-      name: "breadcrumb-ellipsis",
-      filePath: "examples/aria/breadcrumb-ellipsis.tsx",
-    },
-    "breadcrumb-link": {
-      name: "breadcrumb-link",
-      filePath: "examples/aria/breadcrumb-link.tsx",
-    },
-    "breadcrumb-rtl": {
-      name: "breadcrumb-rtl",
-      filePath: "examples/aria/breadcrumb-rtl.tsx",
-    },
-    "breadcrumb-separator": {
-      name: "breadcrumb-separator",
-      filePath: "examples/aria/breadcrumb-separator.tsx",
-    },
-    "bubble-alignment": {
-      name: "bubble-alignment",
-      filePath: "examples/aria/bubble-alignment.tsx",
-    },
-    "bubble-collapsible": {
-      name: "bubble-collapsible",
-      filePath: "examples/aria/bubble-collapsible.tsx",
-    },
-    "bubble-demo": {
-      name: "bubble-demo",
-      filePath: "examples/aria/bubble-demo.tsx",
-    },
-    "bubble-group-demo": {
-      name: "bubble-group-demo",
-      filePath: "examples/aria/bubble-group-demo.tsx",
-    },
-    "bubble-link-button": {
-      name: "bubble-link-button",
-      filePath: "examples/aria/bubble-link-button.tsx",
-    },
-    "bubble-markdown": {
-      name: "bubble-markdown",
-      filePath: "examples/aria/bubble-markdown.tsx",
-    },
-    "bubble-popover": {
-      name: "bubble-popover",
-      filePath: "examples/aria/bubble-popover.tsx",
-    },
-    "bubble-reactions": {
-      name: "bubble-reactions",
-      filePath: "examples/aria/bubble-reactions.tsx",
-    },
-    "bubble-tooltip": {
-      name: "bubble-tooltip",
-      filePath: "examples/aria/bubble-tooltip.tsx",
-    },
-    "bubble-variants": {
-      name: "bubble-variants",
-      filePath: "examples/aria/bubble-variants.tsx",
-    },
-    "bump-chart-demo": {
-      name: "bump-chart-demo",
-      filePath: "examples/aria/bump-chart-demo.tsx",
-    },
-    "bump-chart-shuffle": {
-      name: "bump-chart-shuffle",
-      filePath: "examples/aria/bump-chart-shuffle.tsx",
-    },
-    "button-default": {
-      name: "button-default",
-      filePath: "examples/aria/button-default.tsx",
-    },
-    "button-demo": {
-      name: "button-demo",
-      filePath: "examples/aria/button-demo.tsx",
-    },
-    "button-destructive": {
-      name: "button-destructive",
-      filePath: "examples/aria/button-destructive.tsx",
-    },
-    "button-ghost": {
-      name: "button-ghost",
-      filePath: "examples/aria/button-ghost.tsx",
-    },
-    "button-group-demo": {
-      name: "button-group-demo",
-      filePath: "examples/aria/button-group-demo.tsx",
-    },
-    "button-group-dropdown": {
-      name: "button-group-dropdown",
-      filePath: "examples/aria/button-group-dropdown.tsx",
-    },
-    "button-group-input-group": {
-      name: "button-group-input-group",
-      filePath: "examples/aria/button-group-input-group.tsx",
-    },
-    "button-group-input": {
-      name: "button-group-input",
-      filePath: "examples/aria/button-group-input.tsx",
-    },
-    "button-group-nested": {
-      name: "button-group-nested",
-      filePath: "examples/aria/button-group-nested.tsx",
-    },
-    "button-group-orientation": {
-      name: "button-group-orientation",
-      filePath: "examples/aria/button-group-orientation.tsx",
-    },
-    "button-group-popover": {
-      name: "button-group-popover",
-      filePath: "examples/aria/button-group-popover.tsx",
-    },
-    "button-group-rtl": {
-      name: "button-group-rtl",
-      filePath: "examples/aria/button-group-rtl.tsx",
-    },
-    "button-group-select": {
-      name: "button-group-select",
-      filePath: "examples/aria/button-group-select.tsx",
-    },
-    "button-group-separator": {
-      name: "button-group-separator",
-      filePath: "examples/aria/button-group-separator.tsx",
-    },
-    "button-group-size": {
-      name: "button-group-size",
-      filePath: "examples/aria/button-group-size.tsx",
-    },
-    "button-group-split": {
-      name: "button-group-split",
-      filePath: "examples/aria/button-group-split.tsx",
-    },
-    "button-icon": {
-      name: "button-icon",
-      filePath: "examples/aria/button-icon.tsx",
-    },
-    "button-link": {
-      name: "button-link",
-      filePath: "examples/aria/button-link.tsx",
-    },
-    "button-outline": {
-      name: "button-outline",
-      filePath: "examples/aria/button-outline.tsx",
-    },
-    "button-render": {
-      name: "button-render",
-      filePath: "examples/aria/button-render.tsx",
-    },
-    "button-rounded": {
-      name: "button-rounded",
-      filePath: "examples/aria/button-rounded.tsx",
-    },
-    "button-rtl": {
-      name: "button-rtl",
-      filePath: "examples/aria/button-rtl.tsx",
-    },
-    "button-secondary": {
-      name: "button-secondary",
-      filePath: "examples/aria/button-secondary.tsx",
-    },
-    "button-size": {
-      name: "button-size",
-      filePath: "examples/aria/button-size.tsx",
-    },
-    "button-spinner": {
-      name: "button-spinner",
-      filePath: "examples/aria/button-spinner.tsx",
-    },
-    "button-with-icon": {
-      name: "button-with-icon",
-      filePath: "examples/aria/button-with-icon.tsx",
-    },
-    "calendar-basic": {
-      name: "calendar-basic",
-      filePath: "examples/aria/calendar-basic.tsx",
-    },
-    "calendar-booked-dates": {
-      name: "calendar-booked-dates",
-      filePath: "examples/aria/calendar-booked-dates.tsx",
-    },
-    "calendar-caption": {
-      name: "calendar-caption",
-      filePath: "examples/aria/calendar-caption.tsx",
-    },
-    "calendar-custom-days": {
-      name: "calendar-custom-days",
-      filePath: "examples/aria/calendar-custom-days.tsx",
-    },
-    "calendar-demo": {
-      name: "calendar-demo",
-      filePath: "examples/aria/calendar-demo.tsx",
-    },
-    "calendar-hijri": {
-      name: "calendar-hijri",
-      filePath: "examples/aria/calendar-hijri.tsx",
-    },
-    "calendar-multiple": {
-      name: "calendar-multiple",
-      filePath: "examples/aria/calendar-multiple.tsx",
-    },
-    "calendar-presets": {
-      name: "calendar-presets",
-      filePath: "examples/aria/calendar-presets.tsx",
-    },
-    "calendar-range": {
-      name: "calendar-range",
-      filePath: "examples/aria/calendar-range.tsx",
-    },
-    "calendar-rtl": {
-      name: "calendar-rtl",
-      filePath: "examples/aria/calendar-rtl.tsx",
-    },
-    "calendar-time": {
-      name: "calendar-time",
-      filePath: "examples/aria/calendar-time.tsx",
-    },
-    "candlestick-chart-demo": {
-      name: "candlestick-chart-demo",
-      filePath: "examples/aria/candlestick-chart-demo.tsx",
-    },
-    "candlestick-chart-live": {
-      name: "candlestick-chart-live",
-      filePath: "examples/aria/candlestick-chart-live.tsx",
-    },
-    "candlestick-chart-plain": {
-      name: "candlestick-chart-plain",
-      filePath: "examples/aria/candlestick-chart-plain.tsx",
-    },
-    "canvas-controlled": {
-      name: "canvas-controlled",
-      filePath: "examples/aria/canvas-controlled.tsx",
-    },
-    "canvas-demo": {
-      name: "canvas-demo",
-      filePath: "examples/aria/canvas-demo.tsx",
-    },
-    "canvas-flowchart": {
-      name: "canvas-flowchart",
-      filePath: "examples/aria/canvas-flowchart.tsx",
-    },
-    "canvas-large": {
-      name: "canvas-large",
-      filePath: "examples/aria/canvas-large.tsx",
-    },
-    "canvas-pipeline-status": {
-      name: "canvas-pipeline-status",
-      filePath: "examples/aria/canvas-pipeline-status.tsx",
-    },
-    "canvas-readonly": {
-      name: "canvas-readonly",
-      filePath: "examples/aria/canvas-readonly.tsx",
-    },
-    "canvas-schema": {
-      name: "canvas-schema",
-      filePath: "examples/aria/canvas-schema.tsx",
-    },
-    "canvas-states": {
-      name: "canvas-states",
-      filePath: "examples/aria/canvas-states.tsx",
-    },
-    "canvas-static": {
-      name: "canvas-static",
-      filePath: "examples/aria/canvas-static.tsx",
-    },
-    "canvas-subflows": {
-      name: "canvas-subflows",
-      filePath: "examples/aria/canvas-subflows.tsx",
-    },
-    "canvas-validation": {
-      name: "canvas-validation",
-      filePath: "examples/aria/canvas-validation.tsx",
-    },
-    "card-connection": {
-      name: "card-connection",
-      filePath: "examples/aria/card-connection.tsx",
-    },
-    "card-demo": {
-      name: "card-demo",
-      filePath: "examples/aria/card-demo.tsx",
-    },
-    "card-edge-to-edge": {
-      name: "card-edge-to-edge",
-      filePath: "examples/aria/card-edge-to-edge.tsx",
-    },
-    "card-image": {
-      name: "card-image",
-      filePath: "examples/aria/card-image.tsx",
-    },
-    "card-link": {
-      name: "card-link",
-      filePath: "examples/aria/card-link.tsx",
-    },
-    "card-list": {
-      name: "card-list",
-      filePath: "examples/aria/card-list.tsx",
-    },
-    "card-media": {
-      name: "card-media",
-      filePath: "examples/aria/card-media.tsx",
-    },
-    "card-overview": {
-      name: "card-overview",
-      filePath: "examples/aria/card-overview.tsx",
-    },
-    "card-plan": {
-      name: "card-plan",
-      filePath: "examples/aria/card-plan.tsx",
-    },
-    "card-rtl": {
-      name: "card-rtl",
-      filePath: "examples/aria/card-rtl.tsx",
-    },
-    "card-scroll": {
-      name: "card-scroll",
-      filePath: "examples/aria/card-scroll.tsx",
-    },
-    "card-small": {
-      name: "card-small",
-      filePath: "examples/aria/card-small.tsx",
-    },
-    "card-spacing": {
-      name: "card-spacing",
-      filePath: "examples/aria/card-spacing.tsx",
-    },
-    "card-stat": {
-      name: "card-stat",
-      filePath: "examples/aria/card-stat.tsx",
-    },
-    "card-states": {
-      name: "card-states",
-      filePath: "examples/aria/card-states.tsx",
-    },
-    "card-table": {
-      name: "card-table",
-      filePath: "examples/aria/card-table.tsx",
-    },
-    "card-variants": {
-      name: "card-variants",
-      filePath: "examples/aria/card-variants.tsx",
-    },
-    "carousel-api": {
-      name: "carousel-api",
-      filePath: "examples/aria/carousel-api.tsx",
-    },
-    "carousel-demo": {
-      name: "carousel-demo",
-      filePath: "examples/aria/carousel-demo.tsx",
-    },
-    "carousel-multiple": {
-      name: "carousel-multiple",
-      filePath: "examples/aria/carousel-multiple.tsx",
-    },
-    "carousel-orientation": {
-      name: "carousel-orientation",
-      filePath: "examples/aria/carousel-orientation.tsx",
-    },
-    "carousel-plugin": {
-      name: "carousel-plugin",
-      filePath: "examples/aria/carousel-plugin.tsx",
-    },
-    "carousel-rtl": {
-      name: "carousel-rtl",
-      filePath: "examples/aria/carousel-rtl.tsx",
-    },
-    "carousel-size": {
-      name: "carousel-size",
-      filePath: "examples/aria/carousel-size.tsx",
-    },
-    "carousel-spacing": {
-      name: "carousel-spacing",
-      filePath: "examples/aria/carousel-spacing.tsx",
-    },
-    "chart-demo": {
-      name: "chart-demo",
-      filePath: "examples/aria/chart-demo.tsx",
-    },
-    "chart-example-axis": {
-      name: "chart-example-axis",
-      filePath: "examples/aria/chart-example-axis.tsx",
-    },
-    "chart-example-grid": {
-      name: "chart-example-grid",
-      filePath: "examples/aria/chart-example-grid.tsx",
-    },
-    "chart-example-legend": {
-      name: "chart-example-legend",
-      filePath: "examples/aria/chart-example-legend.tsx",
-    },
-    "chart-example-tooltip": {
-      name: "chart-example-tooltip",
-      filePath: "examples/aria/chart-example-tooltip.tsx",
-    },
-    "chart-example": {
-      name: "chart-example",
-      filePath: "examples/aria/chart-example.tsx",
-    },
-    "chart-rtl": {
-      name: "chart-rtl",
-      filePath: "examples/aria/chart-rtl.tsx",
-    },
-    "chart-tooltip": {
-      name: "chart-tooltip",
-      filePath: "examples/aria/chart-tooltip.tsx",
-    },
-    "chat-input-agent": {
-      name: "chat-input-agent",
-      filePath: "examples/aria/chat-input-agent.tsx",
-    },
-    "chat-input-attachments": {
-      name: "chat-input-attachments",
-      filePath: "examples/aria/chat-input-attachments.tsx",
-    },
-    "chat-input-context-meter": {
-      name: "chat-input-context-meter",
-      filePath: "examples/aria/chat-input-context-meter.tsx",
-    },
-    "chat-input-demo": {
-      name: "chat-input-demo",
-      filePath: "examples/aria/chat-input-demo.tsx",
-    },
-    "chat-input-disabled": {
-      name: "chat-input-disabled",
-      filePath: "examples/aria/chat-input-disabled.tsx",
-    },
-    "chat-input-large": {
-      name: "chat-input-large",
-      filePath: "examples/aria/chat-input-large.tsx",
-    },
-    "chat-input-mention-menu": {
-      name: "chat-input-mention-menu",
-      filePath: "examples/aria/chat-input-mention-menu.tsx",
-    },
-    "chat-input-mentions": {
-      name: "chat-input-mentions",
-      filePath: "examples/aria/chat-input-mentions.tsx",
-    },
-    "chat-input-slash-commands": {
-      name: "chat-input-slash-commands",
-      filePath: "examples/aria/chat-input-slash-commands.tsx",
-    },
-    "chat-input-submit-on": {
-      name: "chat-input-submit-on",
-      filePath: "examples/aria/chat-input-submit-on.tsx",
-    },
-    "chat-input-voice": {
-      name: "chat-input-voice",
-      filePath: "examples/aria/chat-input-voice.tsx",
-    },
-    "checkbox-basic": {
-      name: "checkbox-basic",
-      filePath: "examples/aria/checkbox-basic.tsx",
-    },
-    "checkbox-demo": {
-      name: "checkbox-demo",
-      filePath: "examples/aria/checkbox-demo.tsx",
-    },
-    "checkbox-description": {
-      name: "checkbox-description",
-      filePath: "examples/aria/checkbox-description.tsx",
-    },
-    "checkbox-disabled": {
-      name: "checkbox-disabled",
-      filePath: "examples/aria/checkbox-disabled.tsx",
-    },
-    "checkbox-group": {
-      name: "checkbox-group",
-      filePath: "examples/aria/checkbox-group.tsx",
-    },
-    "checkbox-indeterminate": {
-      name: "checkbox-indeterminate",
-      filePath: "examples/aria/checkbox-indeterminate.tsx",
-    },
-    "checkbox-invalid": {
-      name: "checkbox-invalid",
-      filePath: "examples/aria/checkbox-invalid.tsx",
-    },
-    "checkbox-rtl": {
-      name: "checkbox-rtl",
-      filePath: "examples/aria/checkbox-rtl.tsx",
-    },
-    "checkbox-table": {
-      name: "checkbox-table",
-      filePath: "examples/aria/checkbox-table.tsx",
-    },
-    "citation-demo": {
-      name: "citation-demo",
-      filePath: "examples/aria/citation-demo.tsx",
-    },
-    "citation-states": {
-      name: "citation-states",
-      filePath: "examples/aria/citation-states.tsx",
-    },
-    "collapsible-basic": {
-      name: "collapsible-basic",
-      filePath: "examples/aria/collapsible-basic.tsx",
-    },
-    "collapsible-demo": {
-      name: "collapsible-demo",
-      filePath: "examples/aria/collapsible-demo.tsx",
-    },
-    "collapsible-file-tree": {
-      name: "collapsible-file-tree",
-      filePath: "examples/aria/collapsible-file-tree.tsx",
-    },
-    "collapsible-rtl": {
-      name: "collapsible-rtl",
-      filePath: "examples/aria/collapsible-rtl.tsx",
-    },
-    "collapsible-settings": {
-      name: "collapsible-settings",
-      filePath: "examples/aria/collapsible-settings.tsx",
-    },
-    "color-picker-controlled": {
-      name: "color-picker-controlled",
-      filePath: "examples/aria/color-picker-controlled.tsx",
-    },
-    "color-picker-demo": {
-      name: "color-picker-demo",
-      filePath: "examples/aria/color-picker-demo.tsx",
-    },
-    "color-picker-no-eyedropper": {
-      name: "color-picker-no-eyedropper",
-      filePath: "examples/aria/color-picker-no-eyedropper.tsx",
-    },
-    "color-picker-oklch": {
-      name: "color-picker-oklch",
-      filePath: "examples/aria/color-picker-oklch.tsx",
-    },
-    "color-picker-popover": {
-      name: "color-picker-popover",
-      filePath: "examples/aria/color-picker-popover.tsx",
-    },
-    "color-picker-removable": {
-      name: "color-picker-removable",
-      filePath: "examples/aria/color-picker-removable.tsx",
-    },
-    "color-picker-sizes": {
-      name: "color-picker-sizes",
-      filePath: "examples/aria/color-picker-sizes.tsx",
-    },
-    "color-picker-swatches": {
-      name: "color-picker-swatches",
-      filePath: "examples/aria/color-picker-swatches.tsx",
-    },
-    "combobox-basic": {
-      name: "combobox-basic",
-      filePath: "examples/aria/combobox-basic.tsx",
-    },
-    "combobox-clear": {
-      name: "combobox-clear",
-      filePath: "examples/aria/combobox-clear.tsx",
-    },
-    "combobox-custom": {
-      name: "combobox-custom",
-      filePath: "examples/aria/combobox-custom.tsx",
-    },
-    "combobox-demo": {
-      name: "combobox-demo",
-      filePath: "examples/aria/combobox-demo.tsx",
-    },
-    "combobox-disabled": {
-      name: "combobox-disabled",
-      filePath: "examples/aria/combobox-disabled.tsx",
-    },
-    "combobox-groups": {
-      name: "combobox-groups",
-      filePath: "examples/aria/combobox-groups.tsx",
-    },
-    "combobox-input-group": {
-      name: "combobox-input-group",
-      filePath: "examples/aria/combobox-input-group.tsx",
-    },
-    "combobox-invalid": {
-      name: "combobox-invalid",
-      filePath: "examples/aria/combobox-invalid.tsx",
-    },
-    "combobox-multiple": {
-      name: "combobox-multiple",
-      filePath: "examples/aria/combobox-multiple.tsx",
-    },
-    "combobox-rtl": {
-      name: "combobox-rtl",
-      filePath: "examples/aria/combobox-rtl.tsx",
-    },
-    "command-basic": {
-      name: "command-basic",
-      filePath: "examples/aria/command-basic.tsx",
-    },
-    "command-demo": {
-      name: "command-demo",
-      filePath: "examples/aria/command-demo.tsx",
-    },
-    "command-dialog": {
-      name: "command-dialog",
-      filePath: "examples/aria/command-dialog.tsx",
-    },
-    "command-groups": {
-      name: "command-groups",
-      filePath: "examples/aria/command-groups.tsx",
-    },
-    "command-rtl": {
-      name: "command-rtl",
-      filePath: "examples/aria/command-rtl.tsx",
-    },
-    "command-scrollable": {
-      name: "command-scrollable",
-      filePath: "examples/aria/command-scrollable.tsx",
-    },
-    "command-shortcuts": {
-      name: "command-shortcuts",
-      filePath: "examples/aria/command-shortcuts.tsx",
-    },
-    "composition-chart-demo": {
-      name: "composition-chart-demo",
-      filePath: "examples/aria/composition-chart-demo.tsx",
-    },
-    "composition-chart-plans": {
-      name: "composition-chart-plans",
-      filePath: "examples/aria/composition-chart-plans.tsx",
-    },
-    "context-menu-basic": {
-      name: "context-menu-basic",
-      filePath: "examples/aria/context-menu-basic.tsx",
-    },
-    "context-menu-checkboxes": {
-      name: "context-menu-checkboxes",
-      filePath: "examples/aria/context-menu-checkboxes.tsx",
-    },
-    "context-menu-demo": {
-      name: "context-menu-demo",
-      filePath: "examples/aria/context-menu-demo.tsx",
-    },
-    "context-menu-destructive": {
-      name: "context-menu-destructive",
-      filePath: "examples/aria/context-menu-destructive.tsx",
-    },
-    "context-menu-groups": {
-      name: "context-menu-groups",
-      filePath: "examples/aria/context-menu-groups.tsx",
-    },
-    "context-menu-icons": {
-      name: "context-menu-icons",
-      filePath: "examples/aria/context-menu-icons.tsx",
-    },
-    "context-menu-radio": {
-      name: "context-menu-radio",
-      filePath: "examples/aria/context-menu-radio.tsx",
-    },
-    "context-menu-rtl": {
-      name: "context-menu-rtl",
-      filePath: "examples/aria/context-menu-rtl.tsx",
-    },
-    "context-menu-shortcuts": {
-      name: "context-menu-shortcuts",
-      filePath: "examples/aria/context-menu-shortcuts.tsx",
-    },
-    "context-menu-sides": {
-      name: "context-menu-sides",
-      filePath: "examples/aria/context-menu-sides.tsx",
-    },
-    "context-menu-submenu": {
-      name: "context-menu-submenu",
-      filePath: "examples/aria/context-menu-submenu.tsx",
-    },
-    "context-menu-submenus": {
-      name: "context-menu-submenus",
-      filePath: "examples/aria/context-menu-submenus.tsx",
-    },
-    "context-window-demo": {
-      name: "context-window-demo",
-      filePath: "examples/aria/context-window-demo.tsx",
-    },
-    "context-window-meter": {
-      name: "context-window-meter",
-      filePath: "examples/aria/context-window-meter.tsx",
-    },
-    "context-window-states": {
-      name: "context-window-states",
-      filePath: "examples/aria/context-window-states.tsx",
-    },
-    "data-picker-with-dropdowns": {
-      name: "data-picker-with-dropdowns",
-      filePath: "examples/aria/data-picker-with-dropdowns.tsx",
-    },
-    "data-table-demo": {
-      name: "data-table-demo",
-      filePath: "examples/aria/data-table-demo.tsx",
-    },
-    "data-table-pagination": {
-      name: "data-table-pagination",
-      filePath: "examples/aria/data-table-pagination.tsx",
-    },
-    "data-table-rtl": {
-      name: "data-table-rtl",
-      filePath: "examples/aria/data-table-rtl.tsx",
-    },
-    "data-table-server": {
-      name: "data-table-server",
-      filePath: "examples/aria/data-table-server.tsx",
-    },
-    "data-table-states": {
-      name: "data-table-states",
-      filePath: "examples/aria/data-table-states.tsx",
-    },
-    "data-table-variants": {
-      name: "data-table-variants",
-      filePath: "examples/aria/data-table-variants.tsx",
-    },
-    "date-picker-basic": {
-      name: "date-picker-basic",
-      filePath: "examples/aria/date-picker-basic.tsx",
-    },
-    "date-picker-controlled": {
-      name: "date-picker-controlled",
-      filePath: "examples/aria/date-picker-controlled.tsx",
-    },
-    "date-picker-date-time-range": {
-      name: "date-picker-date-time-range",
-      filePath: "examples/aria/date-picker-date-time-range.tsx",
-    },
-    "date-picker-date-time": {
-      name: "date-picker-date-time",
-      filePath: "examples/aria/date-picker-date-time.tsx",
-    },
-    "date-picker-demo": {
-      name: "date-picker-demo",
-      filePath: "examples/aria/date-picker-demo.tsx",
-    },
-    "date-picker-disabled": {
-      name: "date-picker-disabled",
-      filePath: "examples/aria/date-picker-disabled.tsx",
-    },
-    "date-picker-dob": {
-      name: "date-picker-dob",
-      filePath: "examples/aria/date-picker-dob.tsx",
-    },
-    "date-picker-editable": {
-      name: "date-picker-editable",
-      filePath: "examples/aria/date-picker-editable.tsx",
-    },
-    "date-picker-field": {
-      name: "date-picker-field",
-      filePath: "examples/aria/date-picker-field.tsx",
-    },
-    "date-picker-form": {
-      name: "date-picker-form",
-      filePath: "examples/aria/date-picker-form.tsx",
-    },
-    "date-picker-format": {
-      name: "date-picker-format",
-      filePath: "examples/aria/date-picker-format.tsx",
-    },
-    "date-picker-input": {
-      name: "date-picker-input",
-      filePath: "examples/aria/date-picker-input.tsx",
-    },
-    "date-picker-invalid": {
-      name: "date-picker-invalid",
-      filePath: "examples/aria/date-picker-invalid.tsx",
-    },
-    "date-picker-min-max": {
-      name: "date-picker-min-max",
-      filePath: "examples/aria/date-picker-min-max.tsx",
-    },
-    "date-picker-month": {
-      name: "date-picker-month",
-      filePath: "examples/aria/date-picker-month.tsx",
-    },
-    "date-picker-natural-language": {
-      name: "date-picker-natural-language",
-      filePath: "examples/aria/date-picker-natural-language.tsx",
-    },
-    "date-picker-range": {
-      name: "date-picker-range",
-      filePath: "examples/aria/date-picker-range.tsx",
-    },
-    "date-picker-rtl": {
-      name: "date-picker-rtl",
-      filePath: "examples/aria/date-picker-rtl.tsx",
-    },
-    "date-picker-sizes": {
-      name: "date-picker-sizes",
-      filePath: "examples/aria/date-picker-sizes.tsx",
-    },
-    "date-picker-time": {
-      name: "date-picker-time",
-      filePath: "examples/aria/date-picker-time.tsx",
-    },
-    "date-picker-year": {
-      name: "date-picker-year",
-      filePath: "examples/aria/date-picker-year.tsx",
-    },
-    "delta-demo": {
-      name: "delta-demo",
-      filePath: "examples/aria/delta-demo.tsx",
-    },
-    "device-browsers": {
-      name: "device-browsers",
-      filePath: "examples/aria/device-browsers.tsx",
-    },
-    "device-demo": {
-      name: "device-demo",
-      filePath: "examples/aria/device-demo.tsx",
-    },
-    "device-phones": {
-      name: "device-phones",
-      filePath: "examples/aria/device-phones.tsx",
-    },
-    "device-status-bar": {
-      name: "device-status-bar",
-      filePath: "examples/aria/device-status-bar.tsx",
-    },
-    "device-tablet": {
-      name: "device-tablet",
-      filePath: "examples/aria/device-tablet.tsx",
-    },
-    "device-tabs": {
-      name: "device-tabs",
-      filePath: "examples/aria/device-tabs.tsx",
-    },
-    "device-video": {
-      name: "device-video",
-      filePath: "examples/aria/device-video.tsx",
-    },
-    "dialog-close-button": {
-      name: "dialog-close-button",
-      filePath: "examples/aria/dialog-close-button.tsx",
-    },
-    "dialog-demo": {
-      name: "dialog-demo",
-      filePath: "examples/aria/dialog-demo.tsx",
-    },
-    "dialog-no-close-button": {
-      name: "dialog-no-close-button",
-      filePath: "examples/aria/dialog-no-close-button.tsx",
-    },
-    "dialog-rtl": {
-      name: "dialog-rtl",
-      filePath: "examples/aria/dialog-rtl.tsx",
-    },
-    "dialog-scrollable-content": {
-      name: "dialog-scrollable-content",
-      filePath: "examples/aria/dialog-scrollable-content.tsx",
-    },
-    "dialog-sticky-footer": {
-      name: "dialog-sticky-footer",
-      filePath: "examples/aria/dialog-sticky-footer.tsx",
-    },
-    "donut-chart-demo": {
-      name: "donut-chart-demo",
-      filePath: "examples/aria/donut-chart-demo.tsx",
-    },
-    "donut-chart-ring": {
-      name: "donut-chart-ring",
-      filePath: "examples/aria/donut-chart-ring.tsx",
-    },
-    "drawer-demo": {
-      name: "drawer-demo",
-      filePath: "examples/aria/drawer-demo.tsx",
-    },
-    "drawer-dialog": {
-      name: "drawer-dialog",
-      filePath: "examples/aria/drawer-dialog.tsx",
-    },
-    "drawer-nested": {
-      name: "drawer-nested",
-      filePath: "examples/aria/drawer-nested.tsx",
-    },
-    "drawer-non-modal": {
-      name: "drawer-non-modal",
-      filePath: "examples/aria/drawer-non-modal.tsx",
-    },
-    "drawer-rtl": {
-      name: "drawer-rtl",
-      filePath: "examples/aria/drawer-rtl.tsx",
-    },
-    "drawer-sides": {
-      name: "drawer-sides",
-      filePath: "examples/aria/drawer-sides.tsx",
-    },
-    "drawer-snap-points": {
-      name: "drawer-snap-points",
-      filePath: "examples/aria/drawer-snap-points.tsx",
-    },
-    "drawer-swipe-handle": {
-      name: "drawer-swipe-handle",
-      filePath: "examples/aria/drawer-swipe-handle.tsx",
-    },
-    "dropdown-menu-avatar": {
-      name: "dropdown-menu-avatar",
-      filePath: "examples/aria/dropdown-menu-avatar.tsx",
-    },
-    "dropdown-menu-basic": {
-      name: "dropdown-menu-basic",
-      filePath: "examples/aria/dropdown-menu-basic.tsx",
-    },
-    "dropdown-menu-checkboxes-icons": {
-      name: "dropdown-menu-checkboxes-icons",
-      filePath: "examples/aria/dropdown-menu-checkboxes-icons.tsx",
-    },
-    "dropdown-menu-checkboxes": {
-      name: "dropdown-menu-checkboxes",
-      filePath: "examples/aria/dropdown-menu-checkboxes.tsx",
-    },
-    "dropdown-menu-complex": {
-      name: "dropdown-menu-complex",
-      filePath: "examples/aria/dropdown-menu-complex.tsx",
-    },
-    "dropdown-menu-demo": {
-      name: "dropdown-menu-demo",
-      filePath: "examples/aria/dropdown-menu-demo.tsx",
-    },
-    "dropdown-menu-destructive": {
-      name: "dropdown-menu-destructive",
-      filePath: "examples/aria/dropdown-menu-destructive.tsx",
-    },
-    "dropdown-menu-icons": {
-      name: "dropdown-menu-icons",
-      filePath: "examples/aria/dropdown-menu-icons.tsx",
-    },
-    "dropdown-menu-radio-group": {
-      name: "dropdown-menu-radio-group",
-      filePath: "examples/aria/dropdown-menu-radio-group.tsx",
-    },
-    "dropdown-menu-radio-icons": {
-      name: "dropdown-menu-radio-icons",
-      filePath: "examples/aria/dropdown-menu-radio-icons.tsx",
-    },
-    "dropdown-menu-rtl": {
-      name: "dropdown-menu-rtl",
-      filePath: "examples/aria/dropdown-menu-rtl.tsx",
-    },
-    "dropdown-menu-shortcuts": {
-      name: "dropdown-menu-shortcuts",
-      filePath: "examples/aria/dropdown-menu-shortcuts.tsx",
-    },
-    "dropdown-menu-submenu": {
-      name: "dropdown-menu-submenu",
-      filePath: "examples/aria/dropdown-menu-submenu.tsx",
-    },
-    "editor-comment": {
-      name: "editor-comment",
-      filePath: "examples/aria/editor-comment.tsx",
-    },
-    "editor-demo": {
-      name: "editor-demo",
-      filePath: "examples/aria/editor-demo.tsx",
-    },
-    "editor-markdown": {
-      name: "editor-markdown",
-      filePath: "examples/aria/editor-markdown.tsx",
-    },
-    "editor-read-only": {
-      name: "editor-read-only",
-      filePath: "examples/aria/editor-read-only.tsx",
-    },
-    "empty-avatar-group": {
-      name: "empty-avatar-group",
-      filePath: "examples/aria/empty-avatar-group.tsx",
-    },
-    "empty-avatar": {
-      name: "empty-avatar",
-      filePath: "examples/aria/empty-avatar.tsx",
-    },
-    "empty-background": {
-      name: "empty-background",
-      filePath: "examples/aria/empty-background.tsx",
-    },
-    "empty-card": {
-      name: "empty-card",
-      filePath: "examples/aria/empty-card.tsx",
-    },
-    "empty-demo": {
-      name: "empty-demo",
-      filePath: "examples/aria/empty-demo.tsx",
-    },
-    "empty-input-group": {
-      name: "empty-input-group",
-      filePath: "examples/aria/empty-input-group.tsx",
-    },
-    "empty-outline": {
-      name: "empty-outline",
-      filePath: "examples/aria/empty-outline.tsx",
-    },
-    "empty-rtl": {
-      name: "empty-rtl",
-      filePath: "examples/aria/empty-rtl.tsx",
-    },
-    "event-calendar-app": {
-      name: "event-calendar-app",
-      filePath: "examples/aria/event-calendar-app.tsx",
-    },
-    "event-calendar-demo": {
-      name: "event-calendar-demo",
-      filePath: "examples/aria/event-calendar-demo.tsx",
-    },
-    "event-calendar-loader": {
-      name: "event-calendar-loader",
-      filePath: "examples/aria/event-calendar-loader.tsx",
-    },
-    "field-checkbox": {
-      name: "field-checkbox",
-      filePath: "examples/aria/field-checkbox.tsx",
-    },
-    "field-choice-card": {
-      name: "field-choice-card",
-      filePath: "examples/aria/field-choice-card.tsx",
-    },
-    "field-demo": {
-      name: "field-demo",
-      filePath: "examples/aria/field-demo.tsx",
-    },
-    "field-fieldset": {
-      name: "field-fieldset",
-      filePath: "examples/aria/field-fieldset.tsx",
-    },
-    "field-group": {
-      name: "field-group",
-      filePath: "examples/aria/field-group.tsx",
-    },
-    "field-input": {
-      name: "field-input",
-      filePath: "examples/aria/field-input.tsx",
-    },
-    "field-radio": {
-      name: "field-radio",
-      filePath: "examples/aria/field-radio.tsx",
-    },
-    "field-responsive": {
-      name: "field-responsive",
-      filePath: "examples/aria/field-responsive.tsx",
-    },
-    "field-rtl": {
-      name: "field-rtl",
-      filePath: "examples/aria/field-rtl.tsx",
-    },
-    "field-select": {
-      name: "field-select",
-      filePath: "examples/aria/field-select.tsx",
-    },
-    "field-slider": {
-      name: "field-slider",
-      filePath: "examples/aria/field-slider.tsx",
-    },
-    "field-switch": {
-      name: "field-switch",
-      filePath: "examples/aria/field-switch.tsx",
-    },
-    "field-textarea": {
-      name: "field-textarea",
-      filePath: "examples/aria/field-textarea.tsx",
-    },
-    "file-diff-demo": {
-      name: "file-diff-demo",
-      filePath: "examples/aria/file-diff-demo.tsx",
-    },
-    "file-diff-group": {
-      name: "file-diff-group",
-      filePath: "examples/aria/file-diff-group.tsx",
-    },
-    "file-diff-split": {
-      name: "file-diff-split",
-      filePath: "examples/aria/file-diff-split.tsx",
-    },
-    "file-diff-states": {
-      name: "file-diff-states",
-      filePath: "examples/aria/file-diff-states.tsx",
-    },
-    "file-tree-demo": {
-      name: "file-tree-demo",
-      filePath: "examples/aria/file-tree-demo.tsx",
-    },
-    "file-tree-single": {
-      name: "file-tree-single",
-      filePath: "examples/aria/file-tree-single.tsx",
-    },
-    "file-upload-button": {
-      name: "file-upload-button",
-      filePath: "examples/aria/file-upload-button.tsx",
-    },
-    "file-upload-demo": {
-      name: "file-upload-demo",
-      filePath: "examples/aria/file-upload-demo.tsx",
-    },
-    "file-upload-disabled": {
-      name: "file-upload-disabled",
-      filePath: "examples/aria/file-upload-disabled.tsx",
-    },
-    "file-upload-field": {
-      name: "file-upload-field",
-      filePath: "examples/aria/file-upload-field.tsx",
-    },
-    "file-upload-form": {
-      name: "file-upload-form",
-      filePath: "examples/aria/file-upload-form.tsx",
-    },
-    "file-upload-image": {
-      name: "file-upload-image",
-      filePath: "examples/aria/file-upload-image.tsx",
-    },
-    "file-upload-list": {
-      name: "file-upload-list",
-      filePath: "examples/aria/file-upload-list.tsx",
-    },
-    "file-upload-multiple": {
-      name: "file-upload-multiple",
-      filePath: "examples/aria/file-upload-multiple.tsx",
-    },
-    "file-upload-progress": {
-      name: "file-upload-progress",
-      filePath: "examples/aria/file-upload-progress.tsx",
-    },
-    "file-upload-validation": {
-      name: "file-upload-validation",
-      filePath: "examples/aria/file-upload-validation.tsx",
-    },
-    "folder-colors": {
-      name: "folder-colors",
-      filePath: "examples/aria/folder-colors.tsx",
-    },
-    "folder-demo": {
-      name: "folder-demo",
-      filePath: "examples/aria/folder-demo.tsx",
-    },
-    "folder-drop-target": {
-      name: "folder-drop-target",
-      filePath: "examples/aria/folder-drop-target.tsx",
-    },
-    "folder-empty": {
-      name: "folder-empty",
-      filePath: "examples/aria/folder-empty.tsx",
-    },
-    "folder-glass": {
-      name: "folder-glass",
-      filePath: "examples/aria/folder-glass.tsx",
-    },
-    "folder-grid": {
-      name: "folder-grid",
-      filePath: "examples/aria/folder-grid.tsx",
-    },
-    "folder-previews": {
-      name: "folder-previews",
-      filePath: "examples/aria/folder-previews.tsx",
-    },
-    "folder-sizes": {
-      name: "folder-sizes",
-      filePath: "examples/aria/folder-sizes.tsx",
-    },
-    "funnel-chart-demo": {
-      name: "funnel-chart-demo",
-      filePath: "examples/aria/funnel-chart-demo.tsx",
-    },
-    "funnel-chart-horizontal": {
-      name: "funnel-chart-horizontal",
-      filePath: "examples/aria/funnel-chart-horizontal.tsx",
-    },
-    "heat-calendar-demo": {
-      name: "heat-calendar-demo",
-      filePath: "examples/aria/heat-calendar-demo.tsx",
-    },
-    "heat-calendar-interactive": {
-      name: "heat-calendar-interactive",
-      filePath: "examples/aria/heat-calendar-interactive.tsx",
-    },
-    "heat-calendar-weeks": {
-      name: "heat-calendar-weeks",
-      filePath: "examples/aria/heat-calendar-weeks.tsx",
-    },
-    "hold-button-demo": {
-      name: "hold-button-demo",
-      filePath: "examples/aria/hold-button-demo.tsx",
-    },
-    "hold-button-variants": {
-      name: "hold-button-variants",
-      filePath: "examples/aria/hold-button-variants.tsx",
-    },
-    "hover-card-demo": {
-      name: "hover-card-demo",
-      filePath: "examples/aria/hover-card-demo.tsx",
-    },
-    "hover-card-rtl": {
-      name: "hover-card-rtl",
-      filePath: "examples/aria/hover-card-rtl.tsx",
-    },
-    "hover-card-sides": {
-      name: "hover-card-sides",
-      filePath: "examples/aria/hover-card-sides.tsx",
-    },
-    "image-compare-controlled": {
-      name: "image-compare-controlled",
-      filePath: "examples/aria/image-compare-controlled.tsx",
-    },
-    "image-compare-demo": {
-      name: "image-compare-demo",
-      filePath: "examples/aria/image-compare-demo.tsx",
-    },
-    "image-compare-disabled": {
-      name: "image-compare-disabled",
-      filePath: "examples/aria/image-compare-disabled.tsx",
-    },
-    "image-compare-labels": {
-      name: "image-compare-labels",
-      filePath: "examples/aria/image-compare-labels.tsx",
-    },
-    "image-generation-demo": {
-      name: "image-generation-demo",
-      filePath: "examples/aria/image-generation-demo.tsx",
-    },
-    "image-generation-grid": {
-      name: "image-generation-grid",
-      filePath: "examples/aria/image-generation-grid.tsx",
-    },
-    "image-generation-states": {
-      name: "image-generation-states",
-      filePath: "examples/aria/image-generation-states.tsx",
-    },
-    "input-badge": {
-      name: "input-badge",
-      filePath: "examples/aria/input-badge.tsx",
-    },
-    "input-basic": {
-      name: "input-basic",
-      filePath: "examples/aria/input-basic.tsx",
-    },
-    "input-button-group": {
-      name: "input-button-group",
-      filePath: "examples/aria/input-button-group.tsx",
-    },
-    "input-demo": {
-      name: "input-demo",
-      filePath: "examples/aria/input-demo.tsx",
-    },
-    "input-disabled": {
-      name: "input-disabled",
-      filePath: "examples/aria/input-disabled.tsx",
-    },
-    "input-field": {
-      name: "input-field",
-      filePath: "examples/aria/input-field.tsx",
-    },
-    "input-fieldgroup": {
-      name: "input-fieldgroup",
-      filePath: "examples/aria/input-fieldgroup.tsx",
-    },
-    "input-file": {
-      name: "input-file",
-      filePath: "examples/aria/input-file.tsx",
-    },
-    "input-form": {
-      name: "input-form",
-      filePath: "examples/aria/input-form.tsx",
-    },
-    "input-grid": {
-      name: "input-grid",
-      filePath: "examples/aria/input-grid.tsx",
-    },
-    "input-group-basic": {
-      name: "input-group-basic",
-      filePath: "examples/aria/input-group-basic.tsx",
-    },
-    "input-group-block-end": {
-      name: "input-group-block-end",
-      filePath: "examples/aria/input-group-block-end.tsx",
-    },
-    "input-group-block-start": {
-      name: "input-group-block-start",
-      filePath: "examples/aria/input-group-block-start.tsx",
-    },
-    "input-group-button-group": {
-      name: "input-group-button-group",
-      filePath: "examples/aria/input-group-button-group.tsx",
-    },
-    "input-group-button": {
-      name: "input-group-button",
-      filePath: "examples/aria/input-group-button.tsx",
-    },
-    "input-group-custom": {
-      name: "input-group-custom",
-      filePath: "examples/aria/input-group-custom.tsx",
-    },
-    "input-group-demo": {
-      name: "input-group-demo",
-      filePath: "examples/aria/input-group-demo.tsx",
-    },
-    "input-group-dropdown": {
-      name: "input-group-dropdown",
-      filePath: "examples/aria/input-group-dropdown.tsx",
-    },
-    "input-group-icon": {
-      name: "input-group-icon",
-      filePath: "examples/aria/input-group-icon.tsx",
-    },
-    "input-group-in-card": {
-      name: "input-group-in-card",
-      filePath: "examples/aria/input-group-in-card.tsx",
-    },
-    "input-group-inline-end": {
-      name: "input-group-inline-end",
-      filePath: "examples/aria/input-group-inline-end.tsx",
-    },
-    "input-group-inline-start": {
-      name: "input-group-inline-start",
-      filePath: "examples/aria/input-group-inline-start.tsx",
-    },
-    "input-group-kbd": {
-      name: "input-group-kbd",
-      filePath: "examples/aria/input-group-kbd.tsx",
-    },
-    "input-group-label": {
-      name: "input-group-label",
-      filePath: "examples/aria/input-group-label.tsx",
-    },
-    "input-group-rtl": {
-      name: "input-group-rtl",
-      filePath: "examples/aria/input-group-rtl.tsx",
-    },
-    "input-group-sizes": {
-      name: "input-group-sizes",
-      filePath: "examples/aria/input-group-sizes.tsx",
-    },
-    "input-group-spinner": {
-      name: "input-group-spinner",
-      filePath: "examples/aria/input-group-spinner.tsx",
-    },
-    "input-group-text": {
-      name: "input-group-text",
-      filePath: "examples/aria/input-group-text.tsx",
-    },
-    "input-group-textarea-examples": {
-      name: "input-group-textarea-examples",
-      filePath: "examples/aria/input-group-textarea-examples.tsx",
-    },
-    "input-group-textarea": {
-      name: "input-group-textarea",
-      filePath: "examples/aria/input-group-textarea.tsx",
-    },
-    "input-group-tooltip": {
-      name: "input-group-tooltip",
-      filePath: "examples/aria/input-group-tooltip.tsx",
-    },
-    "input-group-with-addons": {
-      name: "input-group-with-addons",
-      filePath: "examples/aria/input-group-with-addons.tsx",
-    },
-    "input-group-with-buttons": {
-      name: "input-group-with-buttons",
-      filePath: "examples/aria/input-group-with-buttons.tsx",
-    },
-    "input-group-with-kbd": {
-      name: "input-group-with-kbd",
-      filePath: "examples/aria/input-group-with-kbd.tsx",
-    },
-    "input-group-with-tooltip": {
-      name: "input-group-with-tooltip",
-      filePath: "examples/aria/input-group-with-tooltip.tsx",
-    },
-    "input-inline": {
-      name: "input-inline",
-      filePath: "examples/aria/input-inline.tsx",
-    },
-    "input-input-group": {
-      name: "input-input-group",
-      filePath: "examples/aria/input-input-group.tsx",
-    },
-    "input-invalid": {
-      name: "input-invalid",
-      filePath: "examples/aria/input-invalid.tsx",
-    },
-    "input-otp-alphanumeric": {
-      name: "input-otp-alphanumeric",
-      filePath: "examples/aria/input-otp-alphanumeric.tsx",
-    },
-    "input-otp-controlled": {
-      name: "input-otp-controlled",
-      filePath: "examples/aria/input-otp-controlled.tsx",
-    },
-    "input-otp-demo": {
-      name: "input-otp-demo",
-      filePath: "examples/aria/input-otp-demo.tsx",
-    },
-    "input-otp-disabled": {
-      name: "input-otp-disabled",
-      filePath: "examples/aria/input-otp-disabled.tsx",
-    },
-    "input-otp-form": {
-      name: "input-otp-form",
-      filePath: "examples/aria/input-otp-form.tsx",
-    },
-    "input-otp-four-digits": {
-      name: "input-otp-four-digits",
-      filePath: "examples/aria/input-otp-four-digits.tsx",
-    },
-    "input-otp-invalid": {
-      name: "input-otp-invalid",
-      filePath: "examples/aria/input-otp-invalid.tsx",
-    },
-    "input-otp-pattern": {
-      name: "input-otp-pattern",
-      filePath: "examples/aria/input-otp-pattern.tsx",
-    },
-    "input-otp-placeholder": {
-      name: "input-otp-placeholder",
-      filePath: "examples/aria/input-otp-placeholder.tsx",
-    },
-    "input-otp-rtl": {
-      name: "input-otp-rtl",
-      filePath: "examples/aria/input-otp-rtl.tsx",
-    },
-    "input-otp-separator": {
-      name: "input-otp-separator",
-      filePath: "examples/aria/input-otp-separator.tsx",
-    },
-    "input-password": {
-      name: "input-password",
-      filePath: "examples/aria/input-password.tsx",
-    },
-    "input-required": {
-      name: "input-required",
-      filePath: "examples/aria/input-required.tsx",
-    },
-    "input-rtl": {
-      name: "input-rtl",
-      filePath: "examples/aria/input-rtl.tsx",
-    },
-    "input-search": {
-      name: "input-search",
-      filePath: "examples/aria/input-search.tsx",
-    },
-    "input-sizes": {
-      name: "input-sizes",
-      filePath: "examples/aria/input-sizes.tsx",
-    },
-    "input-types": {
-      name: "input-types",
-      filePath: "examples/aria/input-types.tsx",
-    },
-    "instrument-dial-demo": {
-      name: "instrument-dial-demo",
-      filePath: "examples/aria/instrument-dial-demo.tsx",
-    },
-    "instrument-dial-live": {
-      name: "instrument-dial-live",
-      filePath: "examples/aria/instrument-dial-live.tsx",
-    },
-    "instrument-dial-numerals": {
-      name: "instrument-dial-numerals",
-      filePath: "examples/aria/instrument-dial-numerals.tsx",
-    },
-    "instrument-dial-shapes": {
-      name: "instrument-dial-shapes",
-      filePath: "examples/aria/instrument-dial-shapes.tsx",
-    },
-    "item-avatar": {
-      name: "item-avatar",
-      filePath: "examples/aria/item-avatar.tsx",
-    },
-    "item-demo": {
-      name: "item-demo",
-      filePath: "examples/aria/item-demo.tsx",
-    },
-    "item-dropdown": {
-      name: "item-dropdown",
-      filePath: "examples/aria/item-dropdown.tsx",
-    },
-    "item-group": {
-      name: "item-group",
-      filePath: "examples/aria/item-group.tsx",
-    },
-    "item-header": {
-      name: "item-header",
-      filePath: "examples/aria/item-header.tsx",
-    },
-    "item-icon": {
-      name: "item-icon",
-      filePath: "examples/aria/item-icon.tsx",
-    },
-    "item-image": {
-      name: "item-image",
-      filePath: "examples/aria/item-image.tsx",
-    },
-    "item-link": {
-      name: "item-link",
-      filePath: "examples/aria/item-link.tsx",
-    },
-    "item-rtl": {
-      name: "item-rtl",
-      filePath: "examples/aria/item-rtl.tsx",
-    },
-    "item-size": {
-      name: "item-size",
-      filePath: "examples/aria/item-size.tsx",
-    },
-    "item-variant": {
-      name: "item-variant",
-      filePath: "examples/aria/item-variant.tsx",
-    },
-    "kanban-demo": {
-      name: "kanban-demo",
-      filePath: "examples/aria/kanban-demo.tsx",
-    },
-    "kanban-loader": {
-      name: "kanban-loader",
-      filePath: "examples/aria/kanban-loader.tsx",
-    },
-    "kbd-button": {
-      name: "kbd-button",
-      filePath: "examples/aria/kbd-button.tsx",
-    },
-    "kbd-demo": {
-      name: "kbd-demo",
-      filePath: "examples/aria/kbd-demo.tsx",
-    },
-    "kbd-group": {
-      name: "kbd-group",
-      filePath: "examples/aria/kbd-group.tsx",
-    },
-    "kbd-input-group": {
-      name: "kbd-input-group",
-      filePath: "examples/aria/kbd-input-group.tsx",
-    },
-    "kbd-rtl": {
-      name: "kbd-rtl",
-      filePath: "examples/aria/kbd-rtl.tsx",
-    },
-    "kbd-tooltip": {
-      name: "kbd-tooltip",
-      filePath: "examples/aria/kbd-tooltip.tsx",
-    },
-    "label-demo": {
-      name: "label-demo",
-      filePath: "examples/aria/label-demo.tsx",
-    },
-    "label-rtl": {
-      name: "label-rtl",
-      filePath: "examples/aria/label-rtl.tsx",
-    },
-    "line-chart-demo": {
-      name: "line-chart-demo",
-      filePath: "examples/aria/line-chart-demo.tsx",
-    },
-    "line-chart-series": {
-      name: "line-chart-series",
-      filePath: "examples/aria/line-chart-series.tsx",
-    },
-    "markdown-components": {
-      name: "markdown-components",
-      filePath: "examples/aria/markdown-components.tsx",
-    },
-    "markdown-demo": {
-      name: "markdown-demo",
-      filePath: "examples/aria/markdown-demo.tsx",
-    },
-    "markdown-document": {
-      name: "markdown-document",
-      filePath: "examples/aria/markdown-document.tsx",
-    },
-    "markdown-sizes": {
-      name: "markdown-sizes",
-      filePath: "examples/aria/markdown-sizes.tsx",
-    },
-    "markdown-source": {
-      name: "markdown-source",
-      filePath: "examples/aria/markdown-source.tsx",
-    },
-    "markdown-streaming": {
-      name: "markdown-streaming",
-      filePath: "examples/aria/markdown-streaming.tsx",
-    },
-    "markdown-table": {
-      name: "markdown-table",
-      filePath: "examples/aria/markdown-table.tsx",
-    },
-    "marker-border": {
-      name: "marker-border",
-      filePath: "examples/aria/marker-border.tsx",
-    },
-    "marker-demo": {
-      name: "marker-demo",
-      filePath: "examples/aria/marker-demo.tsx",
-    },
-    "marker-icon": {
-      name: "marker-icon",
-      filePath: "examples/aria/marker-icon.tsx",
-    },
-    "marker-link-button": {
-      name: "marker-link-button",
-      filePath: "examples/aria/marker-link-button.tsx",
-    },
-    "marker-separator": {
-      name: "marker-separator",
-      filePath: "examples/aria/marker-separator.tsx",
-    },
-    "marker-shimmer": {
-      name: "marker-shimmer",
-      filePath: "examples/aria/marker-shimmer.tsx",
-    },
-    "marker-status": {
-      name: "marker-status",
-      filePath: "examples/aria/marker-status.tsx",
-    },
-    "marker-variants": {
-      name: "marker-variants",
-      filePath: "examples/aria/marker-variants.tsx",
-    },
-    "message-actions-demo": {
-      name: "message-actions-demo",
-      filePath: "examples/aria/message-actions-demo.tsx",
-    },
-    "message-actions-states": {
-      name: "message-actions-states",
-      filePath: "examples/aria/message-actions-states.tsx",
-    },
-    "message-actions": {
-      name: "message-actions",
-      filePath: "examples/aria/message-actions.tsx",
-    },
-    "message-attachment": {
-      name: "message-attachment",
-      filePath: "examples/aria/message-attachment.tsx",
-    },
-    "message-avatar": {
-      name: "message-avatar",
-      filePath: "examples/aria/message-avatar.tsx",
-    },
-    "message-demo": {
-      name: "message-demo",
-      filePath: "examples/aria/message-demo.tsx",
-    },
-    "message-group": {
-      name: "message-group",
-      filePath: "examples/aria/message-group.tsx",
-    },
-    "message-header-footer": {
-      name: "message-header-footer",
-      filePath: "examples/aria/message-header-footer.tsx",
-    },
-    "message-markdown": {
-      name: "message-markdown",
-      filePath: "examples/aria/message-markdown.tsx",
-    },
-    "message-scroller-anchoring": {
-      name: "message-scroller-anchoring",
-      filePath: "examples/aria/message-scroller-anchoring.tsx",
-    },
-    "message-scroller-animation": {
-      name: "message-scroller-animation",
-      filePath: "examples/aria/message-scroller-animation.tsx",
-    },
-    "message-scroller-commands": {
-      name: "message-scroller-commands",
-      filePath: "examples/aria/message-scroller-commands.tsx",
-    },
-    "message-scroller-demo": {
-      name: "message-scroller-demo",
-      filePath: "examples/aria/message-scroller-demo.tsx",
-    },
-    "message-scroller-group-chat": {
-      name: "message-scroller-group-chat",
-      filePath: "examples/aria/message-scroller-group-chat.tsx",
-    },
-    "message-scroller-load-history": {
-      name: "message-scroller-load-history",
-      filePath: "examples/aria/message-scroller-load-history.tsx",
-    },
-    "message-scroller-opening-position": {
-      name: "message-scroller-opening-position",
-      filePath: "examples/aria/message-scroller-opening-position.tsx",
-    },
-    "message-scroller-previous-context": {
-      name: "message-scroller-previous-context",
-      filePath: "examples/aria/message-scroller-previous-context.tsx",
-    },
-    "message-scroller-scrollable": {
-      name: "message-scroller-scrollable",
-      filePath: "examples/aria/message-scroller-scrollable.tsx",
-    },
-    "message-scroller-state": {
-      name: "message-scroller-state",
-      filePath: "examples/aria/message-scroller-state.tsx",
-    },
-    "message-scroller-streaming": {
-      name: "message-scroller-streaming",
-      filePath: "examples/aria/message-scroller-streaming.tsx",
-    },
-    "message-scroller-visibility": {
-      name: "message-scroller-visibility",
-      filePath: "examples/aria/message-scroller-visibility.tsx",
-    },
-    "model-picker-demo": {
-      name: "model-picker-demo",
-      filePath: "examples/aria/model-picker-demo.tsx",
-    },
-    "model-picker-effort": {
-      name: "model-picker-effort",
-      filePath: "examples/aria/model-picker-effort.tsx",
-    },
-    "morph-island-demo": {
-      name: "morph-island-demo",
-      filePath: "examples/aria/morph-island-demo.tsx",
-    },
-    "multi-select-controlled": {
-      name: "multi-select-controlled",
-      filePath: "examples/aria/multi-select-controlled.tsx",
-    },
-    "multi-select-demo": {
-      name: "multi-select-demo",
-      filePath: "examples/aria/multi-select-demo.tsx",
-    },
-    "multi-select-disabled": {
-      name: "multi-select-disabled",
-      filePath: "examples/aria/multi-select-disabled.tsx",
-    },
-    "multi-select-field": {
-      name: "multi-select-field",
-      filePath: "examples/aria/multi-select-field.tsx",
-    },
-    "multi-select-invalid": {
-      name: "multi-select-invalid",
-      filePath: "examples/aria/multi-select-invalid.tsx",
-    },
-    "muted-item-group": {
-      name: "muted-item-group",
-      filePath: "examples/aria/muted-item-group.tsx",
-    },
-    "native-select-demo": {
-      name: "native-select-demo",
-      filePath: "examples/aria/native-select-demo.tsx",
-    },
-    "native-select-disabled": {
-      name: "native-select-disabled",
-      filePath: "examples/aria/native-select-disabled.tsx",
-    },
-    "native-select-groups": {
-      name: "native-select-groups",
-      filePath: "examples/aria/native-select-groups.tsx",
-    },
-    "native-select-invalid": {
-      name: "native-select-invalid",
-      filePath: "examples/aria/native-select-invalid.tsx",
-    },
-    "native-select-rtl": {
-      name: "native-select-rtl",
-      filePath: "examples/aria/native-select-rtl.tsx",
-    },
-    "number-field-basic": {
-      name: "number-field-basic",
-      filePath: "examples/aria/number-field-basic.tsx",
-    },
-    "number-field-controlled": {
-      name: "number-field-controlled",
-      filePath: "examples/aria/number-field-controlled.tsx",
-    },
-    "number-field-demo": {
-      name: "number-field-demo",
-      filePath: "examples/aria/number-field-demo.tsx",
-    },
-    "number-field-disabled": {
-      name: "number-field-disabled",
-      filePath: "examples/aria/number-field-disabled.tsx",
-    },
-    "number-field-field": {
-      name: "number-field-field",
-      filePath: "examples/aria/number-field-field.tsx",
-    },
-    "number-field-format": {
-      name: "number-field-format",
-      filePath: "examples/aria/number-field-format.tsx",
-    },
-    "number-field-invalid": {
-      name: "number-field-invalid",
-      filePath: "examples/aria/number-field-invalid.tsx",
-    },
-    "number-field-min-max": {
-      name: "number-field-min-max",
-      filePath: "examples/aria/number-field-min-max.tsx",
-    },
-    "number-field-sizes": {
-      name: "number-field-sizes",
-      filePath: "examples/aria/number-field-sizes.tsx",
-    },
-    "number-field-steppers-end": {
-      name: "number-field-steppers-end",
-      filePath: "examples/aria/number-field-steppers-end.tsx",
-    },
-    "outline-item-group": {
-      name: "outline-item-group",
-      filePath: "examples/aria/outline-item-group.tsx",
-    },
-    "pagination-demo": {
-      name: "pagination-demo",
-      filePath: "examples/aria/pagination-demo.tsx",
-    },
-    "pagination-icons-only": {
-      name: "pagination-icons-only",
-      filePath: "examples/aria/pagination-icons-only.tsx",
-    },
-    "pagination-rtl": {
-      name: "pagination-rtl",
-      filePath: "examples/aria/pagination-rtl.tsx",
-    },
-    "pagination-simple": {
-      name: "pagination-simple",
-      filePath: "examples/aria/pagination-simple.tsx",
-    },
-    "particle-chart-demo": {
-      name: "particle-chart-demo",
-      filePath: "examples/aria/particle-chart-demo.tsx",
-    },
-    "particle-chart-rain": {
-      name: "particle-chart-rain",
-      filePath: "examples/aria/particle-chart-rain.tsx",
-    },
-    "password-strength-demo": {
-      name: "password-strength-demo",
-      filePath: "examples/aria/password-strength-demo.tsx",
-    },
-    "pie-chart-demo": {
-      name: "pie-chart-demo",
-      filePath: "examples/aria/pie-chart-demo.tsx",
-    },
-    "pie-chart-labels": {
-      name: "pie-chart-labels",
-      filePath: "examples/aria/pie-chart-labels.tsx",
-    },
-    "pie-chart-other": {
-      name: "pie-chart-other",
-      filePath: "examples/aria/pie-chart-other.tsx",
-    },
-    "popover-alignments": {
-      name: "popover-alignments",
-      filePath: "examples/aria/popover-alignments.tsx",
-    },
-    "popover-basic": {
-      name: "popover-basic",
-      filePath: "examples/aria/popover-basic.tsx",
-    },
-    "popover-demo": {
-      name: "popover-demo",
-      filePath: "examples/aria/popover-demo.tsx",
-    },
-    "popover-form": {
-      name: "popover-form",
-      filePath: "examples/aria/popover-form.tsx",
-    },
-    "popover-rtl": {
-      name: "popover-rtl",
-      filePath: "examples/aria/popover-rtl.tsx",
-    },
-    "preview-rail-chapters": {
-      name: "preview-rail-chapters",
-      filePath: "examples/aria/preview-rail-chapters.tsx",
-    },
-    "preview-rail-controlled": {
-      name: "preview-rail-controlled",
-      filePath: "examples/aria/preview-rail-controlled.tsx",
-    },
-    "preview-rail-demo": {
-      name: "preview-rail-demo",
-      filePath: "examples/aria/preview-rail-demo.tsx",
-    },
-    "preview-rail-horizontal": {
-      name: "preview-rail-horizontal",
-      filePath: "examples/aria/preview-rail-horizontal.tsx",
-    },
-    "progress-controlled": {
-      name: "progress-controlled",
-      filePath: "examples/aria/progress-controlled.tsx",
-    },
-    "progress-demo": {
-      name: "progress-demo",
-      filePath: "examples/aria/progress-demo.tsx",
-    },
-    "progress-indeterminate": {
-      name: "progress-indeterminate",
-      filePath: "examples/aria/progress-indeterminate.tsx",
-    },
-    "progress-label": {
-      name: "progress-label",
-      filePath: "examples/aria/progress-label.tsx",
-    },
-    "progress-rtl": {
-      name: "progress-rtl",
-      filePath: "examples/aria/progress-rtl.tsx",
-    },
-    "properties-example": {
-      name: "properties-example",
-      filePath: "examples/aria/properties-example.tsx",
-    },
-    "properties-manager": {
-      name: "properties-manager",
-      filePath: "examples/aria/properties-manager.tsx",
-    },
-    "properties-types": {
-      name: "properties-types",
-      filePath: "examples/aria/properties-types.tsx",
-    },
-    "questionnaire-animated": {
-      name: "questionnaire-animated",
-      filePath: "examples/aria/questionnaire-animated.tsx",
-    },
-    "questionnaire-card": {
-      name: "questionnaire-card",
-      filePath: "examples/aria/questionnaire-card.tsx",
-    },
-    "questionnaire-chat": {
-      name: "questionnaire-chat",
-      filePath: "examples/aria/questionnaire-chat.tsx",
-    },
-    "questionnaire-conditional": {
-      name: "questionnaire-conditional",
-      filePath: "examples/aria/questionnaire-conditional.tsx",
-    },
-    "questionnaire-controlled": {
-      name: "questionnaire-controlled",
-      filePath: "examples/aria/questionnaire-controlled.tsx",
-    },
-    "questionnaire-demo": {
-      name: "questionnaire-demo",
-      filePath: "examples/aria/questionnaire-demo.tsx",
-    },
-    "questionnaire-dialog": {
-      name: "questionnaire-dialog",
-      filePath: "examples/aria/questionnaire-dialog.tsx",
-    },
-    "questionnaire-freeform": {
-      name: "questionnaire-freeform",
-      filePath: "examples/aria/questionnaire-freeform.tsx",
-    },
-    "questionnaire-multiple": {
-      name: "questionnaire-multiple",
-      filePath: "examples/aria/questionnaire-multiple.tsx",
-    },
-    "questionnaire-navigation-state": {
-      name: "questionnaire-navigation-state",
-      filePath: "examples/aria/questionnaire-navigation-state.tsx",
-    },
-    "questionnaire-progress": {
-      name: "questionnaire-progress",
-      filePath: "examples/aria/questionnaire-progress.tsx",
-    },
-    "questionnaire-resume": {
-      name: "questionnaire-resume",
-      filePath: "examples/aria/questionnaire-resume.tsx",
-    },
-    "questionnaire-shortcuts": {
-      name: "questionnaire-shortcuts",
-      filePath: "examples/aria/questionnaire-shortcuts.tsx",
-    },
-    "questionnaire-skip": {
-      name: "questionnaire-skip",
-      filePath: "examples/aria/questionnaire-skip.tsx",
-    },
-    "questionnaire-validation": {
-      name: "questionnaire-validation",
-      filePath: "examples/aria/questionnaire-validation.tsx",
-    },
-    "radar-chart-demo": {
-      name: "radar-chart-demo",
-      filePath: "examples/aria/radar-chart-demo.tsx",
-    },
-    "radar-chart-series": {
-      name: "radar-chart-series",
-      filePath: "examples/aria/radar-chart-series.tsx",
-    },
-    "radar-chart-single": {
-      name: "radar-chart-single",
-      filePath: "examples/aria/radar-chart-single.tsx",
-    },
-    "radial-chart-demo": {
-      name: "radial-chart-demo",
-      filePath: "examples/aria/radial-chart-demo.tsx",
-    },
-    "radial-chart-half": {
-      name: "radial-chart-half",
-      filePath: "examples/aria/radial-chart-half.tsx",
-    },
-    "radio-fields": {
-      name: "radio-fields",
-      filePath: "examples/aria/radio-fields.tsx",
-    },
-    "radio-group-choice-card": {
-      name: "radio-group-choice-card",
-      filePath: "examples/aria/radio-group-choice-card.tsx",
-    },
-    "radio-group-demo": {
-      name: "radio-group-demo",
-      filePath: "examples/aria/radio-group-demo.tsx",
-    },
-    "radio-group-description": {
-      name: "radio-group-description",
-      filePath: "examples/aria/radio-group-description.tsx",
-    },
-    "radio-group-disabled": {
-      name: "radio-group-disabled",
-      filePath: "examples/aria/radio-group-disabled.tsx",
-    },
-    "radio-group-fieldset": {
-      name: "radio-group-fieldset",
-      filePath: "examples/aria/radio-group-fieldset.tsx",
-    },
-    "radio-group-invalid": {
-      name: "radio-group-invalid",
-      filePath: "examples/aria/radio-group-invalid.tsx",
-    },
-    "radio-group-rtl": {
-      name: "radio-group-rtl",
-      filePath: "examples/aria/radio-group-rtl.tsx",
-    },
-    "rating-controlled": {
-      name: "rating-controlled",
-      filePath: "examples/aria/rating-controlled.tsx",
-    },
-    "rating-demo": {
-      name: "rating-demo",
-      filePath: "examples/aria/rating-demo.tsx",
-    },
-    "rating-disabled": {
-      name: "rating-disabled",
-      filePath: "examples/aria/rating-disabled.tsx",
-    },
-    "rating-field": {
-      name: "rating-field",
-      filePath: "examples/aria/rating-field.tsx",
-    },
-    "rating-read-only": {
-      name: "rating-read-only",
-      filePath: "examples/aria/rating-read-only.tsx",
-    },
-    "rating-sizes": {
-      name: "rating-sizes",
-      filePath: "examples/aria/rating-sizes.tsx",
-    },
-    "rating-variants": {
-      name: "rating-variants",
-      filePath: "examples/aria/rating-variants.tsx",
-    },
-    "record-view-example": {
-      name: "record-view-example",
-      filePath: "examples/aria/record-view-example.tsx",
-    },
-    "resizable-demo": {
-      name: "resizable-demo",
-      filePath: "examples/aria/resizable-demo.tsx",
-    },
-    "resizable-handle": {
-      name: "resizable-handle",
-      filePath: "examples/aria/resizable-handle.tsx",
-    },
-    "resizable-rtl": {
-      name: "resizable-rtl",
-      filePath: "examples/aria/resizable-rtl.tsx",
-    },
-    "resizable-vertical": {
-      name: "resizable-vertical",
-      filePath: "examples/aria/resizable-vertical.tsx",
-    },
-    "sankey-chart-budget": {
-      name: "sankey-chart-budget",
-      filePath: "examples/aria/sankey-chart-budget.tsx",
-    },
-    "sankey-chart-demo": {
-      name: "sankey-chart-demo",
-      filePath: "examples/aria/sankey-chart-demo.tsx",
-    },
-    "scroll-area-demo": {
-      name: "scroll-area-demo",
-      filePath: "examples/aria/scroll-area-demo.tsx",
-    },
-    "scroll-area-horizontal-demo": {
-      name: "scroll-area-horizontal-demo",
-      filePath: "examples/aria/scroll-area-horizontal-demo.tsx",
-    },
-    "scroll-area-rtl": {
-      name: "scroll-area-rtl",
-      filePath: "examples/aria/scroll-area-rtl.tsx",
-    },
-    "scroll-fade-demo": {
-      name: "scroll-fade-demo",
-      filePath: "examples/aria/scroll-fade-demo.tsx",
-    },
-    "scroll-fade-edge": {
-      name: "scroll-fade-edge",
-      filePath: "examples/aria/scroll-fade-edge.tsx",
-    },
-    "scroll-fade-horizontal": {
-      name: "scroll-fade-horizontal",
-      filePath: "examples/aria/scroll-fade-horizontal.tsx",
-    },
-    "scroll-fade-none": {
-      name: "scroll-fade-none",
-      filePath: "examples/aria/scroll-fade-none.tsx",
-    },
-    "scroll-fade-overflow": {
-      name: "scroll-fade-overflow",
-      filePath: "examples/aria/scroll-fade-overflow.tsx",
-    },
-    "scroll-fade-rtl": {
-      name: "scroll-fade-rtl",
-      filePath: "examples/aria/scroll-fade-rtl.tsx",
-    },
-    "scroll-fade-size": {
-      name: "scroll-fade-size",
-      filePath: "examples/aria/scroll-fade-size.tsx",
-    },
-    "scroll-fade-sticky": {
-      name: "scroll-fade-sticky",
-      filePath: "examples/aria/scroll-fade-sticky.tsx",
-    },
-    "segmented-meter-demo": {
-      name: "segmented-meter-demo",
-      filePath: "examples/aria/segmented-meter-demo.tsx",
-    },
-    "select-autocomplete": {
-      name: "select-autocomplete",
-      filePath: "examples/aria/select-autocomplete.tsx",
-    },
-    "select-demo": {
-      name: "select-demo",
-      filePath: "examples/aria/select-demo.tsx",
-    },
-    "select-disabled": {
-      name: "select-disabled",
-      filePath: "examples/aria/select-disabled.tsx",
-    },
-    "select-groups": {
-      name: "select-groups",
-      filePath: "examples/aria/select-groups.tsx",
-    },
-    "select-invalid": {
-      name: "select-invalid",
-      filePath: "examples/aria/select-invalid.tsx",
-    },
-    "select-rtl": {
-      name: "select-rtl",
-      filePath: "examples/aria/select-rtl.tsx",
-    },
-    "select-scrollable": {
-      name: "select-scrollable",
-      filePath: "examples/aria/select-scrollable.tsx",
-    },
-    "separator-demo": {
-      name: "separator-demo",
-      filePath: "examples/aria/separator-demo.tsx",
-    },
-    "separator-list": {
-      name: "separator-list",
-      filePath: "examples/aria/separator-list.tsx",
-    },
-    "separator-menu": {
-      name: "separator-menu",
-      filePath: "examples/aria/separator-menu.tsx",
-    },
-    "separator-rtl": {
-      name: "separator-rtl",
-      filePath: "examples/aria/separator-rtl.tsx",
-    },
-    "separator-vertical": {
-      name: "separator-vertical",
-      filePath: "examples/aria/separator-vertical.tsx",
-    },
-    "sheet-demo": {
-      name: "sheet-demo",
-      filePath: "examples/aria/sheet-demo.tsx",
-    },
-    "sheet-no-close-button": {
-      name: "sheet-no-close-button",
-      filePath: "examples/aria/sheet-no-close-button.tsx",
-    },
-    "sheet-rtl": {
-      name: "sheet-rtl",
-      filePath: "examples/aria/sheet-rtl.tsx",
-    },
-    "sheet-side": {
-      name: "sheet-side",
-      filePath: "examples/aria/sheet-side.tsx",
-    },
-    "shimmer-angle": {
-      name: "shimmer-angle",
-      filePath: "examples/aria/shimmer-angle.tsx",
-    },
-    "shimmer-color": {
-      name: "shimmer-color",
-      filePath: "examples/aria/shimmer-color.tsx",
-    },
-    "shimmer-demo": {
-      name: "shimmer-demo",
-      filePath: "examples/aria/shimmer-demo.tsx",
-    },
-    "shimmer-duration": {
-      name: "shimmer-duration",
-      filePath: "examples/aria/shimmer-duration.tsx",
-    },
-    "shimmer-marker": {
-      name: "shimmer-marker",
-      filePath: "examples/aria/shimmer-marker.tsx",
-    },
-    "shimmer-none": {
-      name: "shimmer-none",
-      filePath: "examples/aria/shimmer-none.tsx",
-    },
-    "shimmer-once": {
-      name: "shimmer-once",
-      filePath: "examples/aria/shimmer-once.tsx",
-    },
-    "shimmer-rtl": {
-      name: "shimmer-rtl",
-      filePath: "examples/aria/shimmer-rtl.tsx",
-    },
-    "shimmer-spread": {
-      name: "shimmer-spread",
-      filePath: "examples/aria/shimmer-spread.tsx",
-    },
-    "sidebar-actions": {
-      name: "sidebar-actions",
-      filePath: "examples/aria/sidebar-actions.tsx",
-    },
-    "sidebar-controlled": {
-      name: "sidebar-controlled",
-      filePath: "examples/aria/sidebar-controlled.tsx",
-    },
-    "sidebar-demo": {
-      name: "sidebar-demo",
-      filePath: "examples/aria/sidebar-demo.tsx",
-    },
-    "sidebar-floating": {
-      name: "sidebar-floating",
-      filePath: "examples/aria/sidebar-floating.tsx",
-    },
-    "sidebar-footer": {
-      name: "sidebar-footer",
-      filePath: "examples/aria/sidebar-footer.tsx",
-    },
-    "sidebar-group-action": {
-      name: "sidebar-group-action",
-      filePath: "examples/aria/sidebar-group-action.tsx",
-    },
-    "sidebar-group-collapsible": {
-      name: "sidebar-group-collapsible",
-      filePath: "examples/aria/sidebar-group-collapsible.tsx",
-    },
-    "sidebar-group": {
-      name: "sidebar-group",
-      filePath: "examples/aria/sidebar-group.tsx",
-    },
-    "sidebar-header": {
-      name: "sidebar-header",
-      filePath: "examples/aria/sidebar-header.tsx",
-    },
-    "sidebar-icon": {
-      name: "sidebar-icon",
-      filePath: "examples/aria/sidebar-icon.tsx",
-    },
-    "sidebar-menu-action": {
-      name: "sidebar-menu-action",
-      filePath: "examples/aria/sidebar-menu-action.tsx",
-    },
-    "sidebar-menu-badge": {
-      name: "sidebar-menu-badge",
-      filePath: "examples/aria/sidebar-menu-badge.tsx",
-    },
-    "sidebar-menu-collapsible": {
-      name: "sidebar-menu-collapsible",
-      filePath: "examples/aria/sidebar-menu-collapsible.tsx",
-    },
-    "sidebar-menu-sub": {
-      name: "sidebar-menu-sub",
-      filePath: "examples/aria/sidebar-menu-sub.tsx",
-    },
-    "sidebar-menu": {
-      name: "sidebar-menu",
-      filePath: "examples/aria/sidebar-menu.tsx",
-    },
-    "sidebar-nested": {
-      name: "sidebar-nested",
-      filePath: "examples/aria/sidebar-nested.tsx",
-    },
-    "sidebar-peek": {
-      name: "sidebar-peek",
-      filePath: "examples/aria/sidebar-peek.tsx",
-    },
-    "sidebar-right": {
-      name: "sidebar-right",
-      filePath: "examples/aria/sidebar-right.tsx",
-    },
-    "sidebar-rsc": {
-      name: "sidebar-rsc",
-      filePath: "examples/aria/sidebar-rsc.tsx",
-    },
-    "sidebar-rtl": {
-      name: "sidebar-rtl",
-      filePath: "examples/aria/sidebar-rtl.tsx",
-    },
-    "sidebar-sections": {
-      name: "sidebar-sections",
-      filePath: "examples/aria/sidebar-sections.tsx",
-    },
-    "sidebar-status": {
-      name: "sidebar-status",
-      filePath: "examples/aria/sidebar-status.tsx",
-    },
-    "signal-map-actions": {
-      name: "signal-map-actions",
-      filePath: "examples/aria/signal-map-actions.tsx",
-    },
-    "signal-map-demo": {
-      name: "signal-map-demo",
-      filePath: "examples/aria/signal-map-demo.tsx",
-    },
-    "signal-map-routes": {
-      name: "signal-map-routes",
-      filePath: "examples/aria/signal-map-routes.tsx",
-    },
-    "skeleton-avatar": {
-      name: "skeleton-avatar",
-      filePath: "examples/aria/skeleton-avatar.tsx",
-    },
-    "skeleton-card": {
-      name: "skeleton-card",
-      filePath: "examples/aria/skeleton-card.tsx",
-    },
-    "skeleton-demo": {
-      name: "skeleton-demo",
-      filePath: "examples/aria/skeleton-demo.tsx",
-    },
-    "skeleton-form": {
-      name: "skeleton-form",
-      filePath: "examples/aria/skeleton-form.tsx",
-    },
-    "skeleton-loader": {
-      name: "skeleton-loader",
-      filePath: "examples/aria/skeleton-loader.tsx",
-    },
-    "skeleton-loading-region": {
-      name: "skeleton-loading-region",
-      filePath: "examples/aria/skeleton-loading-region.tsx",
-    },
-    "skeleton-rtl": {
-      name: "skeleton-rtl",
-      filePath: "examples/aria/skeleton-rtl.tsx",
-    },
-    "skeleton-table": {
-      name: "skeleton-table",
-      filePath: "examples/aria/skeleton-table.tsx",
-    },
-    "skeleton-text": {
-      name: "skeleton-text",
-      filePath: "examples/aria/skeleton-text.tsx",
-    },
-    "slide-to-confirm-demo": {
-      name: "slide-to-confirm-demo",
-      filePath: "examples/aria/slide-to-confirm-demo.tsx",
-    },
-    "slide-to-confirm-disabled": {
-      name: "slide-to-confirm-disabled",
-      filePath: "examples/aria/slide-to-confirm-disabled.tsx",
-    },
-    "slider-controlled": {
-      name: "slider-controlled",
-      filePath: "examples/aria/slider-controlled.tsx",
-    },
-    "slider-demo": {
-      name: "slider-demo",
-      filePath: "examples/aria/slider-demo.tsx",
-    },
-    "slider-disabled": {
-      name: "slider-disabled",
-      filePath: "examples/aria/slider-disabled.tsx",
-    },
-    "slider-multiple": {
-      name: "slider-multiple",
-      filePath: "examples/aria/slider-multiple.tsx",
-    },
-    "slider-range": {
-      name: "slider-range",
-      filePath: "examples/aria/slider-range.tsx",
-    },
-    "slider-rtl": {
-      name: "slider-rtl",
-      filePath: "examples/aria/slider-rtl.tsx",
-    },
-    "slider-sizes": {
-      name: "slider-sizes",
-      filePath: "examples/aria/slider-sizes.tsx",
-    },
-    "slider-steps": {
-      name: "slider-steps",
-      filePath: "examples/aria/slider-steps.tsx",
-    },
-    "slider-vertical": {
-      name: "slider-vertical",
-      filePath: "examples/aria/slider-vertical.tsx",
-    },
-    "sonner-action": {
-      name: "sonner-action",
-      filePath: "examples/aria/sonner-action.tsx",
-    },
-    "sonner-demo": {
-      name: "sonner-demo",
-      filePath: "examples/aria/sonner-demo.tsx",
-    },
-    "sonner-description": {
-      name: "sonner-description",
-      filePath: "examples/aria/sonner-description.tsx",
-    },
-    "sonner-icon": {
-      name: "sonner-icon",
-      filePath: "examples/aria/sonner-icon.tsx",
-    },
-    "sonner-long": {
-      name: "sonner-long",
-      filePath: "examples/aria/sonner-long.tsx",
-    },
-    "sonner-position": {
-      name: "sonner-position",
-      filePath: "examples/aria/sonner-position.tsx",
-    },
-    "sonner-promise": {
-      name: "sonner-promise",
-      filePath: "examples/aria/sonner-promise.tsx",
-    },
-    "sonner-types": {
-      name: "sonner-types",
-      filePath: "examples/aria/sonner-types.tsx",
-    },
-    "spinner-badge": {
-      name: "spinner-badge",
-      filePath: "examples/aria/spinner-badge.tsx",
-    },
-    "spinner-button": {
-      name: "spinner-button",
-      filePath: "examples/aria/spinner-button.tsx",
-    },
-    "spinner-custom": {
-      name: "spinner-custom",
-      filePath: "examples/aria/spinner-custom.tsx",
-    },
-    "spinner-demo": {
-      name: "spinner-demo",
-      filePath: "examples/aria/spinner-demo.tsx",
-    },
-    "spinner-empty": {
-      name: "spinner-empty",
-      filePath: "examples/aria/spinner-empty.tsx",
-    },
-    "spinner-input-group": {
-      name: "spinner-input-group",
-      filePath: "examples/aria/spinner-input-group.tsx",
-    },
-    "spinner-rtl": {
-      name: "spinner-rtl",
-      filePath: "examples/aria/spinner-rtl.tsx",
-    },
-    "spinner-size": {
-      name: "spinner-size",
-      filePath: "examples/aria/spinner-size.tsx",
-    },
-    "status-bar-demo": {
-      name: "status-bar-demo",
-      filePath: "examples/aria/status-bar-demo.tsx",
-    },
-    "status-bar-incident": {
-      name: "status-bar-incident",
-      filePath: "examples/aria/status-bar-incident.tsx",
-    },
-    "status-bar-maintenance": {
-      name: "status-bar-maintenance",
-      filePath: "examples/aria/status-bar-maintenance.tsx",
-    },
-    "stepper-demo": {
-      name: "stepper-demo",
-      filePath: "examples/aria/stepper-demo.tsx",
-    },
-    "switch-choice-card": {
-      name: "switch-choice-card",
-      filePath: "examples/aria/switch-choice-card.tsx",
-    },
-    "switch-demo": {
-      name: "switch-demo",
-      filePath: "examples/aria/switch-demo.tsx",
-    },
-    "switch-description": {
-      name: "switch-description",
-      filePath: "examples/aria/switch-description.tsx",
-    },
-    "switch-disabled": {
-      name: "switch-disabled",
-      filePath: "examples/aria/switch-disabled.tsx",
-    },
-    "switch-invalid": {
-      name: "switch-invalid",
-      filePath: "examples/aria/switch-invalid.tsx",
-    },
-    "switch-rtl": {
-      name: "switch-rtl",
-      filePath: "examples/aria/switch-rtl.tsx",
-    },
-    "switch-sizes": {
-      name: "switch-sizes",
-      filePath: "examples/aria/switch-sizes.tsx",
-    },
-    "syntax-highlight-command": {
-      name: "syntax-highlight-command",
-      filePath: "examples/aria/syntax-highlight-command.tsx",
-    },
-    "syntax-highlight-demo": {
-      name: "syntax-highlight-demo",
-      filePath: "examples/aria/syntax-highlight-demo.tsx",
-    },
-    "syntax-highlight-diff": {
-      name: "syntax-highlight-diff",
-      filePath: "examples/aria/syntax-highlight-diff.tsx",
-    },
-    "syntax-highlight-highlight-lines": {
-      name: "syntax-highlight-highlight-lines",
-      filePath: "examples/aria/syntax-highlight-highlight-lines.tsx",
-    },
-    "syntax-highlight-languages": {
-      name: "syntax-highlight-languages",
-      filePath: "examples/aria/syntax-highlight-languages.tsx",
-    },
-    "syntax-highlight-line-numbers": {
-      name: "syntax-highlight-line-numbers",
-      filePath: "examples/aria/syntax-highlight-line-numbers.tsx",
-    },
-    "syntax-highlight-scroll": {
-      name: "syntax-highlight-scroll",
-      filePath: "examples/aria/syntax-highlight-scroll.tsx",
-    },
-    "syntax-highlight-wrap": {
-      name: "syntax-highlight-wrap",
-      filePath: "examples/aria/syntax-highlight-wrap.tsx",
-    },
-    "tab-strip-demo": {
-      name: "tab-strip-demo",
-      filePath: "examples/aria/tab-strip-demo.tsx",
-    },
-    "table-actions": {
-      name: "table-actions",
-      filePath: "examples/aria/table-actions.tsx",
-    },
-    "table-demo": {
-      name: "table-demo",
-      filePath: "examples/aria/table-demo.tsx",
-    },
-    "table-footer": {
-      name: "table-footer",
-      filePath: "examples/aria/table-footer.tsx",
-    },
-    "table-rtl": {
-      name: "table-rtl",
-      filePath: "examples/aria/table-rtl.tsx",
-    },
-    "tabs-demo": {
-      name: "tabs-demo",
-      filePath: "examples/aria/tabs-demo.tsx",
-    },
-    "tabs-disabled": {
-      name: "tabs-disabled",
-      filePath: "examples/aria/tabs-disabled.tsx",
-    },
-    "tabs-icons": {
-      name: "tabs-icons",
-      filePath: "examples/aria/tabs-icons.tsx",
-    },
-    "tabs-line": {
-      name: "tabs-line",
-      filePath: "examples/aria/tabs-line.tsx",
-    },
-    "tabs-rtl": {
-      name: "tabs-rtl",
-      filePath: "examples/aria/tabs-rtl.tsx",
-    },
-    "tabs-subtle": {
-      name: "tabs-subtle",
-      filePath: "examples/aria/tabs-subtle.tsx",
-    },
-    "tabs-vertical": {
-      name: "tabs-vertical",
-      filePath: "examples/aria/tabs-vertical.tsx",
-    },
-    "test-results-demo": {
-      name: "test-results-demo",
-      filePath: "examples/aria/test-results-demo.tsx",
-    },
-    "test-results-report": {
-      name: "test-results-report",
-      filePath: "examples/aria/test-results-report.tsx",
-    },
-    "test-results-states": {
-      name: "test-results-states",
-      filePath: "examples/aria/test-results-states.tsx",
-    },
-    "text-motion-combine": {
-      name: "text-motion-combine",
-      filePath: "examples/aria/text-motion-combine.tsx",
-    },
-    "text-motion-demo": {
-      name: "text-motion-demo",
-      filePath: "examples/aria/text-motion-demo.tsx",
-    },
-    "text-motion-effects": {
-      name: "text-motion-effects",
-      filePath: "examples/aria/text-motion-effects.tsx",
-    },
-    "text-motion-loops": {
-      name: "text-motion-loops",
-      filePath: "examples/aria/text-motion-loops.tsx",
-    },
-    "text-motion-order": {
-      name: "text-motion-order",
-      filePath: "examples/aria/text-motion-order.tsx",
-    },
-    "text-motion-rotate": {
-      name: "text-motion-rotate",
-      filePath: "examples/aria/text-motion-rotate.tsx",
-    },
-    "text-motion-scramble": {
-      name: "text-motion-scramble",
-      filePath: "examples/aria/text-motion-scramble.tsx",
-    },
-    "text-motion-sequence": {
-      name: "text-motion-sequence",
-      filePath: "examples/aria/text-motion-sequence.tsx",
-    },
-    "text-motion-type": {
-      name: "text-motion-type",
-      filePath: "examples/aria/text-motion-type.tsx",
-    },
-    "text-motion-units": {
-      name: "text-motion-units",
-      filePath: "examples/aria/text-motion-units.tsx",
-    },
-    "textarea-button": {
-      name: "textarea-button",
-      filePath: "examples/aria/textarea-button.tsx",
-    },
-    "textarea-demo": {
-      name: "textarea-demo",
-      filePath: "examples/aria/textarea-demo.tsx",
-    },
-    "textarea-disabled": {
-      name: "textarea-disabled",
-      filePath: "examples/aria/textarea-disabled.tsx",
-    },
-    "textarea-field": {
-      name: "textarea-field",
-      filePath: "examples/aria/textarea-field.tsx",
-    },
-    "textarea-invalid": {
-      name: "textarea-invalid",
-      filePath: "examples/aria/textarea-invalid.tsx",
-    },
-    "textarea-rtl": {
-      name: "textarea-rtl",
-      filePath: "examples/aria/textarea-rtl.tsx",
-    },
-    "theme-toggle-buttons": {
-      name: "theme-toggle-buttons",
-      filePath: "examples/aria/theme-toggle-buttons.tsx",
-    },
-    "theme-toggle-demo": {
-      name: "theme-toggle-demo",
-      filePath: "examples/aria/theme-toggle-demo.tsx",
-    },
-    "theme-toggle-origins": {
-      name: "theme-toggle-origins",
-      filePath: "examples/aria/theme-toggle-origins.tsx",
-    },
-    "theme-toggle-position": {
-      name: "theme-toggle-position",
-      filePath: "examples/aria/theme-toggle-position.tsx",
-    },
-    "time-input-24-hour": {
-      name: "time-input-24-hour",
-      filePath: "examples/aria/time-input-24-hour.tsx",
-    },
-    "time-input-controlled": {
-      name: "time-input-controlled",
-      filePath: "examples/aria/time-input-controlled.tsx",
-    },
-    "time-input-date-time": {
-      name: "time-input-date-time",
-      filePath: "examples/aria/time-input-date-time.tsx",
-    },
-    "time-input-demo": {
-      name: "time-input-demo",
-      filePath: "examples/aria/time-input-demo.tsx",
-    },
-    "time-input-duration": {
-      name: "time-input-duration",
-      filePath: "examples/aria/time-input-duration.tsx",
-    },
-    "time-input-field": {
-      name: "time-input-field",
-      filePath: "examples/aria/time-input-field.tsx",
-    },
-    "time-input-range": {
-      name: "time-input-range",
-      filePath: "examples/aria/time-input-range.tsx",
-    },
-    "time-input-seconds": {
-      name: "time-input-seconds",
-      filePath: "examples/aria/time-input-seconds.tsx",
-    },
-    "todo-list-demo": {
-      name: "todo-list-demo",
-      filePath: "examples/aria/todo-list-demo.tsx",
-    },
-    "todo-list-states": {
-      name: "todo-list-states",
-      filePath: "examples/aria/todo-list-states.tsx",
-    },
-    "toggle-demo": {
-      name: "toggle-demo",
-      filePath: "examples/aria/toggle-demo.tsx",
-    },
-    "toggle-disabled": {
-      name: "toggle-disabled",
-      filePath: "examples/aria/toggle-disabled.tsx",
-    },
-    "toggle-group-demo": {
-      name: "toggle-group-demo",
-      filePath: "examples/aria/toggle-group-demo.tsx",
-    },
-    "toggle-group-disabled": {
-      name: "toggle-group-disabled",
-      filePath: "examples/aria/toggle-group-disabled.tsx",
-    },
-    "toggle-group-font-weight-selector": {
-      name: "toggle-group-font-weight-selector",
-      filePath: "examples/aria/toggle-group-font-weight-selector.tsx",
-    },
-    "toggle-group-outline": {
-      name: "toggle-group-outline",
-      filePath: "examples/aria/toggle-group-outline.tsx",
-    },
-    "toggle-group-rtl": {
-      name: "toggle-group-rtl",
-      filePath: "examples/aria/toggle-group-rtl.tsx",
-    },
-    "toggle-group-sizes": {
-      name: "toggle-group-sizes",
-      filePath: "examples/aria/toggle-group-sizes.tsx",
-    },
-    "toggle-group-spacing": {
-      name: "toggle-group-spacing",
-      filePath: "examples/aria/toggle-group-spacing.tsx",
-    },
-    "toggle-group-vertical": {
-      name: "toggle-group-vertical",
-      filePath: "examples/aria/toggle-group-vertical.tsx",
-    },
-    "toggle-outline": {
-      name: "toggle-outline",
-      filePath: "examples/aria/toggle-outline.tsx",
-    },
-    "toggle-rtl": {
-      name: "toggle-rtl",
-      filePath: "examples/aria/toggle-rtl.tsx",
-    },
-    "toggle-sizes": {
-      name: "toggle-sizes",
-      filePath: "examples/aria/toggle-sizes.tsx",
-    },
-    "toggle-text": {
-      name: "toggle-text",
-      filePath: "examples/aria/toggle-text.tsx",
-    },
-    "tool-approval-composer": {
-      name: "tool-approval-composer",
-      filePath: "examples/aria/tool-approval-composer.tsx",
-    },
-    "tool-approval-demo": {
-      name: "tool-approval-demo",
-      filePath: "examples/aria/tool-approval-demo.tsx",
-    },
-    "tool-approval-states": {
-      name: "tool-approval-states",
-      filePath: "examples/aria/tool-approval-states.tsx",
-    },
-    "tool-call-demo": {
-      name: "tool-call-demo",
-      filePath: "examples/aria/tool-call-demo.tsx",
-    },
-    "tool-call-group": {
-      name: "tool-call-group",
-      filePath: "examples/aria/tool-call-group.tsx",
-    },
-    "tool-call-states": {
-      name: "tool-call-states",
-      filePath: "examples/aria/tool-call-states.tsx",
-    },
-    "toolbar-demo": {
-      name: "toolbar-demo",
-      filePath: "examples/aria/toolbar-demo.tsx",
-    },
-    "toolbar-disabled": {
-      name: "toolbar-disabled",
-      filePath: "examples/aria/toolbar-disabled.tsx",
-    },
-    "toolbar-find": {
-      name: "toolbar-find",
-      filePath: "examples/aria/toolbar-find.tsx",
-    },
-    "toolbar-labels": {
-      name: "toolbar-labels",
-      filePath: "examples/aria/toolbar-labels.tsx",
-    },
-    "toolbar-menu": {
-      name: "toolbar-menu",
-      filePath: "examples/aria/toolbar-menu.tsx",
-    },
-    "toolbar-sizes": {
-      name: "toolbar-sizes",
-      filePath: "examples/aria/toolbar-sizes.tsx",
-    },
-    "toolbar-toggle-groups": {
-      name: "toolbar-toggle-groups",
-      filePath: "examples/aria/toolbar-toggle-groups.tsx",
-    },
-    "toolbar-variants": {
-      name: "toolbar-variants",
-      filePath: "examples/aria/toolbar-variants.tsx",
-    },
-    "toolbar-vertical": {
-      name: "toolbar-vertical",
-      filePath: "examples/aria/toolbar-vertical.tsx",
-    },
-    "tooltip-demo": {
-      name: "tooltip-demo",
-      filePath: "examples/aria/tooltip-demo.tsx",
-    },
-    "tooltip-disabled": {
-      name: "tooltip-disabled",
-      filePath: "examples/aria/tooltip-disabled.tsx",
-    },
-    "tooltip-keyboard": {
-      name: "tooltip-keyboard",
-      filePath: "examples/aria/tooltip-keyboard.tsx",
-    },
-    "tooltip-rtl": {
-      name: "tooltip-rtl",
-      filePath: "examples/aria/tooltip-rtl.tsx",
-    },
-    "tooltip-sides": {
-      name: "tooltip-sides",
-      filePath: "examples/aria/tooltip-sides.tsx",
-    },
-    "treemap-demo": {
-      name: "treemap-demo",
-      filePath: "examples/aria/treemap-demo.tsx",
-    },
-    "treemap-flat": {
-      name: "treemap-flat",
-      filePath: "examples/aria/treemap-flat.tsx",
-    },
-    "typography-blockquote": {
-      name: "typography-blockquote",
-      filePath: "examples/aria/typography-blockquote.tsx",
-    },
-    "typography-demo": {
-      name: "typography-demo",
-      filePath: "examples/aria/typography-demo.tsx",
-    },
-    "typography-h1": {
-      name: "typography-h1",
-      filePath: "examples/aria/typography-h1.tsx",
-    },
-    "typography-h2": {
-      name: "typography-h2",
-      filePath: "examples/aria/typography-h2.tsx",
-    },
-    "typography-h3": {
-      name: "typography-h3",
-      filePath: "examples/aria/typography-h3.tsx",
-    },
-    "typography-h4": {
-      name: "typography-h4",
-      filePath: "examples/aria/typography-h4.tsx",
-    },
-    "typography-inline-code": {
-      name: "typography-inline-code",
-      filePath: "examples/aria/typography-inline-code.tsx",
-    },
-    "typography-large": {
-      name: "typography-large",
-      filePath: "examples/aria/typography-large.tsx",
-    },
-    "typography-lead": {
-      name: "typography-lead",
-      filePath: "examples/aria/typography-lead.tsx",
-    },
-    "typography-list": {
-      name: "typography-list",
-      filePath: "examples/aria/typography-list.tsx",
-    },
-    "typography-muted": {
-      name: "typography-muted",
-      filePath: "examples/aria/typography-muted.tsx",
-    },
-    "typography-p": {
-      name: "typography-p",
-      filePath: "examples/aria/typography-p.tsx",
-    },
-    "typography-rtl": {
-      name: "typography-rtl",
-      filePath: "examples/aria/typography-rtl.tsx",
-    },
-    "typography-small": {
-      name: "typography-small",
-      filePath: "examples/aria/typography-small.tsx",
-    },
-    "typography-table": {
-      name: "typography-table",
-      filePath: "examples/aria/typography-table.tsx",
-    },
-    "user-menu-demo": {
-      name: "user-menu-demo",
-      filePath: "examples/aria/user-menu-demo.tsx",
-    },
-    "video-player-autoplay": {
-      name: "video-player-autoplay",
-      filePath: "examples/aria/video-player-autoplay.tsx",
-    },
-    "video-player-captions": {
-      name: "video-player-captions",
-      filePath: "examples/aria/video-player-captions.tsx",
-    },
-    "video-player-chapters": {
-      name: "video-player-chapters",
-      filePath: "examples/aria/video-player-chapters.tsx",
-    },
-    "video-player-compact": {
-      name: "video-player-compact",
-      filePath: "examples/aria/video-player-compact.tsx",
-    },
-    "video-player-demo": {
-      name: "video-player-demo",
-      filePath: "examples/aria/video-player-demo.tsx",
-    },
-    "video-player-error": {
-      name: "video-player-error",
-      filePath: "examples/aria/video-player-error.tsx",
-    },
-    "workspace-switcher-demo": {
-      name: "workspace-switcher-demo",
-      filePath: "examples/aria/workspace-switcher-demo.tsx",
-    },
-  },
-  radix: {
-    "accordion-basic": {
-      name: "accordion-basic",
-      filePath: "examples/radix/accordion-basic.tsx",
-    },
-    "accordion-borders": {
-      name: "accordion-borders",
-      filePath: "examples/radix/accordion-borders.tsx",
-    },
-    "accordion-card": {
-      name: "accordion-card",
-      filePath: "examples/radix/accordion-card.tsx",
-    },
-    "accordion-demo": {
-      name: "accordion-demo",
-      filePath: "examples/radix/accordion-demo.tsx",
-    },
-    "accordion-disabled": {
-      name: "accordion-disabled",
-      filePath: "examples/radix/accordion-disabled.tsx",
-    },
-    "accordion-multiple": {
-      name: "accordion-multiple",
-      filePath: "examples/radix/accordion-multiple.tsx",
-    },
-    "accordion-rtl": {
-      name: "accordion-rtl",
-      filePath: "examples/radix/accordion-rtl.tsx",
-    },
-    "alert-action": {
-      name: "alert-action",
-      filePath: "examples/radix/alert-action.tsx",
-    },
-    "alert-basic": {
-      name: "alert-basic",
-      filePath: "examples/radix/alert-basic.tsx",
-    },
-    "alert-colors": {
-      name: "alert-colors",
-      filePath: "examples/radix/alert-colors.tsx",
-    },
-    "alert-demo": {
-      name: "alert-demo",
-      filePath: "examples/radix/alert-demo.tsx",
-    },
-    "alert-destructive": {
-      name: "alert-destructive",
-      filePath: "examples/radix/alert-destructive.tsx",
-    },
-    "alert-dialog-basic": {
-      name: "alert-dialog-basic",
-      filePath: "examples/radix/alert-dialog-basic.tsx",
-    },
-    "alert-dialog-demo": {
-      name: "alert-dialog-demo",
-      filePath: "examples/radix/alert-dialog-demo.tsx",
-    },
-    "alert-dialog-destructive": {
-      name: "alert-dialog-destructive",
-      filePath: "examples/radix/alert-dialog-destructive.tsx",
-    },
-    "alert-dialog-media": {
-      name: "alert-dialog-media",
-      filePath: "examples/radix/alert-dialog-media.tsx",
-    },
-    "alert-dialog-rtl": {
-      name: "alert-dialog-rtl",
-      filePath: "examples/radix/alert-dialog-rtl.tsx",
-    },
-    "alert-dialog-small-media": {
-      name: "alert-dialog-small-media",
-      filePath: "examples/radix/alert-dialog-small-media.tsx",
-    },
-    "alert-dialog-small": {
-      name: "alert-dialog-small",
-      filePath: "examples/radix/alert-dialog-small.tsx",
-    },
-    "alert-rtl": {
-      name: "alert-rtl",
-      filePath: "examples/radix/alert-rtl.tsx",
-    },
-    "alert-status": {
-      name: "alert-status",
-      filePath: "examples/radix/alert-status.tsx",
-    },
-    "app-nav-demo": {
-      name: "app-nav-demo",
-      filePath: "examples/radix/app-nav-demo.tsx",
-    },
-    "app-shell-demo": {
-      name: "app-shell-demo",
-      filePath: "examples/radix/app-shell-demo.tsx",
-    },
-    "app-shell-desktop": {
-      name: "app-shell-desktop",
-      filePath: "examples/radix/app-shell-desktop.tsx",
-    },
-    "app-shell-page-menu": {
-      name: "app-shell-page-menu",
-      filePath: "examples/radix/app-shell-page-menu.tsx",
-    },
-    "app-shell-workbench": {
-      name: "app-shell-workbench",
-      filePath: "examples/radix/app-shell-workbench.tsx",
-    },
-    "area-chart-curves": {
-      name: "area-chart-curves",
-      filePath: "examples/radix/area-chart-curves.tsx",
-    },
-    "area-chart-demo": {
-      name: "area-chart-demo",
-      filePath: "examples/radix/area-chart-demo.tsx",
-    },
-    "area-chart-expand": {
-      name: "area-chart-expand",
-      filePath: "examples/radix/area-chart-expand.tsx",
-    },
-    "area-chart-interactive": {
-      name: "area-chart-interactive",
-      filePath: "examples/radix/area-chart-interactive.tsx",
-    },
-    "area-chart-stacked": {
-      name: "area-chart-stacked",
-      filePath: "examples/radix/area-chart-stacked.tsx",
-    },
-    "aspect-ratio-demo": {
-      name: "aspect-ratio-demo",
-      filePath: "examples/radix/aspect-ratio-demo.tsx",
-    },
-    "aspect-ratio-portrait": {
-      name: "aspect-ratio-portrait",
-      filePath: "examples/radix/aspect-ratio-portrait.tsx",
-    },
-    "aspect-ratio-rtl": {
-      name: "aspect-ratio-rtl",
-      filePath: "examples/radix/aspect-ratio-rtl.tsx",
-    },
-    "aspect-ratio-square": {
-      name: "aspect-ratio-square",
-      filePath: "examples/radix/aspect-ratio-square.tsx",
-    },
-    "attachment-demo": {
-      name: "attachment-demo",
-      filePath: "examples/radix/attachment-demo.tsx",
-    },
-    "attachment-group": {
-      name: "attachment-group",
-      filePath: "examples/radix/attachment-group.tsx",
-    },
-    "attachment-image": {
-      name: "attachment-image",
-      filePath: "examples/radix/attachment-image.tsx",
-    },
-    "attachment-sizes": {
-      name: "attachment-sizes",
-      filePath: "examples/radix/attachment-sizes.tsx",
-    },
-    "attachment-states": {
-      name: "attachment-states",
-      filePath: "examples/radix/attachment-states.tsx",
-    },
-    "attachment-trigger": {
-      name: "attachment-trigger",
-      filePath: "examples/radix/attachment-trigger.tsx",
-    },
-    "audio-player-compact": {
-      name: "audio-player-compact",
-      filePath: "examples/radix/audio-player-compact.tsx",
-    },
-    "audio-player-controlled": {
-      name: "audio-player-controlled",
-      filePath: "examples/radix/audio-player-controlled.tsx",
-    },
-    "audio-player-cover": {
-      name: "audio-player-cover",
-      filePath: "examples/radix/audio-player-cover.tsx",
-    },
-    "audio-player-demo": {
-      name: "audio-player-demo",
-      filePath: "examples/radix/audio-player-demo.tsx",
-    },
-    "audio-player-error": {
-      name: "audio-player-error",
-      filePath: "examples/radix/audio-player-error.tsx",
-    },
-    "audio-player-seek-bar": {
-      name: "audio-player-seek-bar",
-      filePath: "examples/radix/audio-player-seek-bar.tsx",
-    },
-    "avatar-badge-icon": {
-      name: "avatar-badge-icon",
-      filePath: "examples/radix/avatar-badge-icon.tsx",
-    },
-    "avatar-badge": {
-      name: "avatar-badge",
-      filePath: "examples/radix/avatar-badge.tsx",
-    },
-    "avatar-basic": {
-      name: "avatar-basic",
-      filePath: "examples/radix/avatar-basic.tsx",
-    },
-    "avatar-demo": {
-      name: "avatar-demo",
-      filePath: "examples/radix/avatar-demo.tsx",
-    },
-    "avatar-dropdown": {
-      name: "avatar-dropdown",
-      filePath: "examples/radix/avatar-dropdown.tsx",
-    },
-    "avatar-group-count-icon": {
-      name: "avatar-group-count-icon",
-      filePath: "examples/radix/avatar-group-count-icon.tsx",
-    },
-    "avatar-group-count": {
-      name: "avatar-group-count",
-      filePath: "examples/radix/avatar-group-count.tsx",
-    },
-    "avatar-group-tooltip": {
-      name: "avatar-group-tooltip",
-      filePath: "examples/radix/avatar-group-tooltip.tsx",
-    },
-    "avatar-group": {
-      name: "avatar-group",
-      filePath: "examples/radix/avatar-group.tsx",
-    },
-    "avatar-rtl": {
-      name: "avatar-rtl",
-      filePath: "examples/radix/avatar-rtl.tsx",
-    },
-    "avatar-size": {
-      name: "avatar-size",
-      filePath: "examples/radix/avatar-size.tsx",
-    },
-    "badge-colors": {
-      name: "badge-colors",
-      filePath: "examples/radix/badge-colors.tsx",
-    },
-    "badge-demo": {
-      name: "badge-demo",
-      filePath: "examples/radix/badge-demo.tsx",
-    },
-    "badge-icon": {
-      name: "badge-icon",
-      filePath: "examples/radix/badge-icon.tsx",
-    },
-    "badge-link": {
-      name: "badge-link",
-      filePath: "examples/radix/badge-link.tsx",
-    },
-    "badge-rtl": {
-      name: "badge-rtl",
-      filePath: "examples/radix/badge-rtl.tsx",
-    },
-    "badge-spinner": {
-      name: "badge-spinner",
-      filePath: "examples/radix/badge-spinner.tsx",
-    },
-    "badge-status": {
-      name: "badge-status",
-      filePath: "examples/radix/badge-status.tsx",
-    },
-    "badge-variants": {
-      name: "badge-variants",
-      filePath: "examples/radix/badge-variants.tsx",
-    },
-    "bar-chart-demo": {
-      name: "bar-chart-demo",
-      filePath: "examples/radix/bar-chart-demo.tsx",
-    },
-    "bar-chart-horizontal": {
-      name: "bar-chart-horizontal",
-      filePath: "examples/radix/bar-chart-horizontal.tsx",
-    },
-    "bar-chart-interactive": {
-      name: "bar-chart-interactive",
-      filePath: "examples/radix/bar-chart-interactive.tsx",
-    },
-    "bar-chart-stacked": {
-      name: "bar-chart-stacked",
-      filePath: "examples/radix/bar-chart-stacked.tsx",
-    },
-    "blueprint-demo": {
-      name: "blueprint-demo",
-      filePath: "examples/radix/blueprint-demo.tsx",
-    },
-    "blueprint-group": {
-      name: "blueprint-group",
-      filePath: "examples/radix/blueprint-group.tsx",
-    },
-    "blueprint-loading": {
-      name: "blueprint-loading",
-      filePath: "examples/radix/blueprint-loading.tsx",
-    },
-    "bot-face-demo": {
-      name: "bot-face-demo",
-      filePath: "examples/radix/bot-face-demo.tsx",
-    },
-    "bot-face-eyes": {
-      name: "bot-face-eyes",
-      filePath: "examples/radix/bot-face-eyes.tsx",
-    },
-    "bot-face-sizes": {
-      name: "bot-face-sizes",
-      filePath: "examples/radix/bot-face-sizes.tsx",
-    },
-    "bot-face-states": {
-      name: "bot-face-states",
-      filePath: "examples/radix/bot-face-states.tsx",
-    },
-    "bottom-nav-demo": {
-      name: "bottom-nav-demo",
-      filePath: "examples/radix/bottom-nav-demo.tsx",
-    },
-    "breadcrumb-basic": {
-      name: "breadcrumb-basic",
-      filePath: "examples/radix/breadcrumb-basic.tsx",
-    },
-    "breadcrumb-demo": {
-      name: "breadcrumb-demo",
-      filePath: "examples/radix/breadcrumb-demo.tsx",
-    },
-    "breadcrumb-dropdown": {
-      name: "breadcrumb-dropdown",
-      filePath: "examples/radix/breadcrumb-dropdown.tsx",
-    },
-    "breadcrumb-ellipsis": {
-      name: "breadcrumb-ellipsis",
-      filePath: "examples/radix/breadcrumb-ellipsis.tsx",
-    },
-    "breadcrumb-link": {
-      name: "breadcrumb-link",
-      filePath: "examples/radix/breadcrumb-link.tsx",
-    },
-    "breadcrumb-rtl": {
-      name: "breadcrumb-rtl",
-      filePath: "examples/radix/breadcrumb-rtl.tsx",
-    },
-    "breadcrumb-separator": {
-      name: "breadcrumb-separator",
-      filePath: "examples/radix/breadcrumb-separator.tsx",
-    },
-    "bubble-alignment": {
-      name: "bubble-alignment",
-      filePath: "examples/radix/bubble-alignment.tsx",
-    },
-    "bubble-collapsible": {
-      name: "bubble-collapsible",
-      filePath: "examples/radix/bubble-collapsible.tsx",
-    },
-    "bubble-demo": {
-      name: "bubble-demo",
-      filePath: "examples/radix/bubble-demo.tsx",
-    },
-    "bubble-group-demo": {
-      name: "bubble-group-demo",
-      filePath: "examples/radix/bubble-group-demo.tsx",
-    },
-    "bubble-link-button": {
-      name: "bubble-link-button",
-      filePath: "examples/radix/bubble-link-button.tsx",
-    },
-    "bubble-markdown": {
-      name: "bubble-markdown",
-      filePath: "examples/radix/bubble-markdown.tsx",
-    },
-    "bubble-popover": {
-      name: "bubble-popover",
-      filePath: "examples/radix/bubble-popover.tsx",
-    },
-    "bubble-reactions": {
-      name: "bubble-reactions",
-      filePath: "examples/radix/bubble-reactions.tsx",
-    },
-    "bubble-tooltip": {
-      name: "bubble-tooltip",
-      filePath: "examples/radix/bubble-tooltip.tsx",
-    },
-    "bubble-variants": {
-      name: "bubble-variants",
-      filePath: "examples/radix/bubble-variants.tsx",
-    },
-    "bump-chart-demo": {
-      name: "bump-chart-demo",
-      filePath: "examples/radix/bump-chart-demo.tsx",
-    },
-    "bump-chart-shuffle": {
-      name: "bump-chart-shuffle",
-      filePath: "examples/radix/bump-chart-shuffle.tsx",
-    },
-    "button-aschild": {
-      name: "button-aschild",
-      filePath: "examples/radix/button-aschild.tsx",
-    },
-    "button-default": {
-      name: "button-default",
-      filePath: "examples/radix/button-default.tsx",
-    },
-    "button-demo": {
-      name: "button-demo",
-      filePath: "examples/radix/button-demo.tsx",
-    },
-    "button-destructive": {
-      name: "button-destructive",
-      filePath: "examples/radix/button-destructive.tsx",
-    },
-    "button-ghost": {
-      name: "button-ghost",
-      filePath: "examples/radix/button-ghost.tsx",
-    },
-    "button-group-demo": {
-      name: "button-group-demo",
-      filePath: "examples/radix/button-group-demo.tsx",
-    },
-    "button-group-dropdown": {
-      name: "button-group-dropdown",
-      filePath: "examples/radix/button-group-dropdown.tsx",
-    },
-    "button-group-input-group": {
-      name: "button-group-input-group",
-      filePath: "examples/radix/button-group-input-group.tsx",
-    },
-    "button-group-input": {
-      name: "button-group-input",
-      filePath: "examples/radix/button-group-input.tsx",
-    },
-    "button-group-nested": {
-      name: "button-group-nested",
-      filePath: "examples/radix/button-group-nested.tsx",
-    },
-    "button-group-orientation": {
-      name: "button-group-orientation",
-      filePath: "examples/radix/button-group-orientation.tsx",
-    },
-    "button-group-popover": {
-      name: "button-group-popover",
-      filePath: "examples/radix/button-group-popover.tsx",
-    },
-    "button-group-rtl": {
-      name: "button-group-rtl",
-      filePath: "examples/radix/button-group-rtl.tsx",
-    },
-    "button-group-select": {
-      name: "button-group-select",
-      filePath: "examples/radix/button-group-select.tsx",
-    },
-    "button-group-separator": {
-      name: "button-group-separator",
-      filePath: "examples/radix/button-group-separator.tsx",
-    },
-    "button-group-size": {
-      name: "button-group-size",
-      filePath: "examples/radix/button-group-size.tsx",
-    },
-    "button-group-split": {
-      name: "button-group-split",
-      filePath: "examples/radix/button-group-split.tsx",
-    },
-    "button-icon": {
-      name: "button-icon",
-      filePath: "examples/radix/button-icon.tsx",
-    },
-    "button-link": {
-      name: "button-link",
-      filePath: "examples/radix/button-link.tsx",
-    },
-    "button-outline": {
-      name: "button-outline",
-      filePath: "examples/radix/button-outline.tsx",
-    },
-    "button-rounded": {
-      name: "button-rounded",
-      filePath: "examples/radix/button-rounded.tsx",
-    },
-    "button-rtl": {
-      name: "button-rtl",
-      filePath: "examples/radix/button-rtl.tsx",
-    },
-    "button-secondary": {
-      name: "button-secondary",
-      filePath: "examples/radix/button-secondary.tsx",
-    },
-    "button-size": {
-      name: "button-size",
-      filePath: "examples/radix/button-size.tsx",
-    },
-    "button-spinner": {
-      name: "button-spinner",
-      filePath: "examples/radix/button-spinner.tsx",
-    },
-    "button-with-icon": {
-      name: "button-with-icon",
-      filePath: "examples/radix/button-with-icon.tsx",
-    },
-    "calendar-basic": {
-      name: "calendar-basic",
-      filePath: "examples/radix/calendar-basic.tsx",
-    },
-    "calendar-booked-dates": {
-      name: "calendar-booked-dates",
-      filePath: "examples/radix/calendar-booked-dates.tsx",
-    },
-    "calendar-caption": {
-      name: "calendar-caption",
-      filePath: "examples/radix/calendar-caption.tsx",
-    },
-    "calendar-custom-days": {
-      name: "calendar-custom-days",
-      filePath: "examples/radix/calendar-custom-days.tsx",
-    },
-    "calendar-demo": {
-      name: "calendar-demo",
-      filePath: "examples/radix/calendar-demo.tsx",
-    },
-    "calendar-hijri": {
-      name: "calendar-hijri",
-      filePath: "examples/radix/calendar-hijri.tsx",
-    },
-    "calendar-multiple": {
-      name: "calendar-multiple",
-      filePath: "examples/radix/calendar-multiple.tsx",
-    },
-    "calendar-presets": {
-      name: "calendar-presets",
-      filePath: "examples/radix/calendar-presets.tsx",
-    },
-    "calendar-range": {
-      name: "calendar-range",
-      filePath: "examples/radix/calendar-range.tsx",
-    },
-    "calendar-rtl": {
-      name: "calendar-rtl",
-      filePath: "examples/radix/calendar-rtl.tsx",
-    },
-    "calendar-time": {
-      name: "calendar-time",
-      filePath: "examples/radix/calendar-time.tsx",
-    },
-    "calendar-week-numbers": {
-      name: "calendar-week-numbers",
-      filePath: "examples/radix/calendar-week-numbers.tsx",
-    },
-    "candlestick-chart-demo": {
-      name: "candlestick-chart-demo",
-      filePath: "examples/radix/candlestick-chart-demo.tsx",
-    },
-    "candlestick-chart-live": {
-      name: "candlestick-chart-live",
-      filePath: "examples/radix/candlestick-chart-live.tsx",
-    },
-    "candlestick-chart-plain": {
-      name: "candlestick-chart-plain",
-      filePath: "examples/radix/candlestick-chart-plain.tsx",
-    },
-    "canvas-controlled": {
-      name: "canvas-controlled",
-      filePath: "examples/radix/canvas-controlled.tsx",
-    },
-    "canvas-demo": {
-      name: "canvas-demo",
-      filePath: "examples/radix/canvas-demo.tsx",
-    },
-    "canvas-flowchart": {
-      name: "canvas-flowchart",
-      filePath: "examples/radix/canvas-flowchart.tsx",
-    },
-    "canvas-large": {
-      name: "canvas-large",
-      filePath: "examples/radix/canvas-large.tsx",
-    },
-    "canvas-pipeline-status": {
-      name: "canvas-pipeline-status",
-      filePath: "examples/radix/canvas-pipeline-status.tsx",
-    },
-    "canvas-readonly": {
-      name: "canvas-readonly",
-      filePath: "examples/radix/canvas-readonly.tsx",
-    },
-    "canvas-schema": {
-      name: "canvas-schema",
-      filePath: "examples/radix/canvas-schema.tsx",
-    },
-    "canvas-states": {
-      name: "canvas-states",
-      filePath: "examples/radix/canvas-states.tsx",
-    },
-    "canvas-static": {
-      name: "canvas-static",
-      filePath: "examples/radix/canvas-static.tsx",
-    },
-    "canvas-subflows": {
-      name: "canvas-subflows",
-      filePath: "examples/radix/canvas-subflows.tsx",
-    },
-    "canvas-validation": {
-      name: "canvas-validation",
-      filePath: "examples/radix/canvas-validation.tsx",
-    },
-    "card-connection": {
-      name: "card-connection",
-      filePath: "examples/radix/card-connection.tsx",
-    },
-    "card-demo": {
-      name: "card-demo",
-      filePath: "examples/radix/card-demo.tsx",
-    },
-    "card-edge-to-edge": {
-      name: "card-edge-to-edge",
-      filePath: "examples/radix/card-edge-to-edge.tsx",
-    },
-    "card-image": {
-      name: "card-image",
-      filePath: "examples/radix/card-image.tsx",
-    },
-    "card-link": {
-      name: "card-link",
-      filePath: "examples/radix/card-link.tsx",
-    },
-    "card-list": {
-      name: "card-list",
-      filePath: "examples/radix/card-list.tsx",
-    },
-    "card-media": {
-      name: "card-media",
-      filePath: "examples/radix/card-media.tsx",
-    },
-    "card-overview": {
-      name: "card-overview",
-      filePath: "examples/radix/card-overview.tsx",
-    },
-    "card-plan": {
-      name: "card-plan",
-      filePath: "examples/radix/card-plan.tsx",
-    },
-    "card-rtl": {
-      name: "card-rtl",
-      filePath: "examples/radix/card-rtl.tsx",
-    },
-    "card-scroll": {
-      name: "card-scroll",
-      filePath: "examples/radix/card-scroll.tsx",
-    },
-    "card-small": {
-      name: "card-small",
-      filePath: "examples/radix/card-small.tsx",
-    },
-    "card-spacing": {
-      name: "card-spacing",
-      filePath: "examples/radix/card-spacing.tsx",
-    },
-    "card-stat": {
-      name: "card-stat",
-      filePath: "examples/radix/card-stat.tsx",
-    },
-    "card-states": {
-      name: "card-states",
-      filePath: "examples/radix/card-states.tsx",
-    },
-    "card-table": {
-      name: "card-table",
-      filePath: "examples/radix/card-table.tsx",
-    },
-    "card-variants": {
-      name: "card-variants",
-      filePath: "examples/radix/card-variants.tsx",
-    },
-    "carousel-api": {
-      name: "carousel-api",
-      filePath: "examples/radix/carousel-api.tsx",
-    },
-    "carousel-demo": {
-      name: "carousel-demo",
-      filePath: "examples/radix/carousel-demo.tsx",
-    },
-    "carousel-multiple": {
-      name: "carousel-multiple",
-      filePath: "examples/radix/carousel-multiple.tsx",
-    },
-    "carousel-orientation": {
-      name: "carousel-orientation",
-      filePath: "examples/radix/carousel-orientation.tsx",
-    },
-    "carousel-plugin": {
-      name: "carousel-plugin",
-      filePath: "examples/radix/carousel-plugin.tsx",
-    },
-    "carousel-rtl": {
-      name: "carousel-rtl",
-      filePath: "examples/radix/carousel-rtl.tsx",
-    },
-    "carousel-size": {
-      name: "carousel-size",
-      filePath: "examples/radix/carousel-size.tsx",
-    },
-    "carousel-spacing": {
-      name: "carousel-spacing",
-      filePath: "examples/radix/carousel-spacing.tsx",
-    },
-    "chart-demo": {
-      name: "chart-demo",
-      filePath: "examples/radix/chart-demo.tsx",
-    },
-    "chart-example-axis": {
-      name: "chart-example-axis",
-      filePath: "examples/radix/chart-example-axis.tsx",
-    },
-    "chart-example-grid": {
-      name: "chart-example-grid",
-      filePath: "examples/radix/chart-example-grid.tsx",
-    },
-    "chart-example-legend": {
-      name: "chart-example-legend",
-      filePath: "examples/radix/chart-example-legend.tsx",
-    },
-    "chart-example-tooltip": {
-      name: "chart-example-tooltip",
-      filePath: "examples/radix/chart-example-tooltip.tsx",
-    },
-    "chart-example": {
-      name: "chart-example",
-      filePath: "examples/radix/chart-example.tsx",
-    },
-    "chart-rtl": {
-      name: "chart-rtl",
-      filePath: "examples/radix/chart-rtl.tsx",
-    },
-    "chart-tooltip": {
-      name: "chart-tooltip",
-      filePath: "examples/radix/chart-tooltip.tsx",
-    },
-    "chat-input-agent": {
-      name: "chat-input-agent",
-      filePath: "examples/radix/chat-input-agent.tsx",
-    },
-    "chat-input-attachments": {
-      name: "chat-input-attachments",
-      filePath: "examples/radix/chat-input-attachments.tsx",
-    },
-    "chat-input-context-meter": {
-      name: "chat-input-context-meter",
-      filePath: "examples/radix/chat-input-context-meter.tsx",
-    },
-    "chat-input-demo": {
-      name: "chat-input-demo",
-      filePath: "examples/radix/chat-input-demo.tsx",
-    },
-    "chat-input-disabled": {
-      name: "chat-input-disabled",
-      filePath: "examples/radix/chat-input-disabled.tsx",
-    },
-    "chat-input-large": {
-      name: "chat-input-large",
-      filePath: "examples/radix/chat-input-large.tsx",
-    },
-    "chat-input-mention-menu": {
-      name: "chat-input-mention-menu",
-      filePath: "examples/radix/chat-input-mention-menu.tsx",
-    },
-    "chat-input-mentions": {
-      name: "chat-input-mentions",
-      filePath: "examples/radix/chat-input-mentions.tsx",
-    },
-    "chat-input-slash-commands": {
-      name: "chat-input-slash-commands",
-      filePath: "examples/radix/chat-input-slash-commands.tsx",
-    },
-    "chat-input-submit-on": {
-      name: "chat-input-submit-on",
-      filePath: "examples/radix/chat-input-submit-on.tsx",
-    },
-    "chat-input-voice": {
-      name: "chat-input-voice",
-      filePath: "examples/radix/chat-input-voice.tsx",
-    },
-    "checkbox-basic": {
-      name: "checkbox-basic",
-      filePath: "examples/radix/checkbox-basic.tsx",
-    },
-    "checkbox-demo": {
-      name: "checkbox-demo",
-      filePath: "examples/radix/checkbox-demo.tsx",
-    },
-    "checkbox-description": {
-      name: "checkbox-description",
-      filePath: "examples/radix/checkbox-description.tsx",
-    },
-    "checkbox-disabled": {
-      name: "checkbox-disabled",
-      filePath: "examples/radix/checkbox-disabled.tsx",
-    },
-    "checkbox-group": {
-      name: "checkbox-group",
-      filePath: "examples/radix/checkbox-group.tsx",
-    },
-    "checkbox-indeterminate": {
-      name: "checkbox-indeterminate",
-      filePath: "examples/radix/checkbox-indeterminate.tsx",
-    },
-    "checkbox-invalid": {
-      name: "checkbox-invalid",
-      filePath: "examples/radix/checkbox-invalid.tsx",
-    },
-    "checkbox-rtl": {
-      name: "checkbox-rtl",
-      filePath: "examples/radix/checkbox-rtl.tsx",
-    },
-    "checkbox-table": {
-      name: "checkbox-table",
-      filePath: "examples/radix/checkbox-table.tsx",
-    },
-    "citation-demo": {
-      name: "citation-demo",
-      filePath: "examples/radix/citation-demo.tsx",
-    },
-    "citation-states": {
-      name: "citation-states",
-      filePath: "examples/radix/citation-states.tsx",
-    },
-    "collapsible-basic": {
-      name: "collapsible-basic",
-      filePath: "examples/radix/collapsible-basic.tsx",
-    },
-    "collapsible-demo": {
-      name: "collapsible-demo",
-      filePath: "examples/radix/collapsible-demo.tsx",
-    },
-    "collapsible-file-tree": {
-      name: "collapsible-file-tree",
-      filePath: "examples/radix/collapsible-file-tree.tsx",
-    },
-    "collapsible-rtl": {
-      name: "collapsible-rtl",
-      filePath: "examples/radix/collapsible-rtl.tsx",
-    },
-    "collapsible-settings": {
-      name: "collapsible-settings",
-      filePath: "examples/radix/collapsible-settings.tsx",
-    },
-    "color-picker-controlled": {
-      name: "color-picker-controlled",
-      filePath: "examples/radix/color-picker-controlled.tsx",
-    },
-    "color-picker-demo": {
-      name: "color-picker-demo",
-      filePath: "examples/radix/color-picker-demo.tsx",
-    },
-    "color-picker-no-eyedropper": {
-      name: "color-picker-no-eyedropper",
-      filePath: "examples/radix/color-picker-no-eyedropper.tsx",
-    },
-    "color-picker-oklch": {
-      name: "color-picker-oklch",
-      filePath: "examples/radix/color-picker-oklch.tsx",
-    },
-    "color-picker-popover": {
-      name: "color-picker-popover",
-      filePath: "examples/radix/color-picker-popover.tsx",
-    },
-    "color-picker-removable": {
-      name: "color-picker-removable",
-      filePath: "examples/radix/color-picker-removable.tsx",
-    },
-    "color-picker-sizes": {
-      name: "color-picker-sizes",
-      filePath: "examples/radix/color-picker-sizes.tsx",
-    },
-    "color-picker-swatches": {
-      name: "color-picker-swatches",
-      filePath: "examples/radix/color-picker-swatches.tsx",
-    },
-    "combobox-auto-highlight": {
-      name: "combobox-auto-highlight",
-      filePath: "examples/radix/combobox-auto-highlight.tsx",
-    },
-    "combobox-basic": {
-      name: "combobox-basic",
-      filePath: "examples/radix/combobox-basic.tsx",
-    },
-    "combobox-clear": {
-      name: "combobox-clear",
-      filePath: "examples/radix/combobox-clear.tsx",
-    },
-    "combobox-custom": {
-      name: "combobox-custom",
-      filePath: "examples/radix/combobox-custom.tsx",
-    },
-    "combobox-demo": {
-      name: "combobox-demo",
-      filePath: "examples/radix/combobox-demo.tsx",
-    },
-    "combobox-disabled": {
-      name: "combobox-disabled",
-      filePath: "examples/radix/combobox-disabled.tsx",
-    },
-    "combobox-groups": {
-      name: "combobox-groups",
-      filePath: "examples/radix/combobox-groups.tsx",
-    },
-    "combobox-input-group": {
-      name: "combobox-input-group",
-      filePath: "examples/radix/combobox-input-group.tsx",
-    },
-    "combobox-invalid": {
-      name: "combobox-invalid",
-      filePath: "examples/radix/combobox-invalid.tsx",
-    },
-    "combobox-multiple": {
-      name: "combobox-multiple",
-      filePath: "examples/radix/combobox-multiple.tsx",
-    },
-    "combobox-popup": {
-      name: "combobox-popup",
-      filePath: "examples/radix/combobox-popup.tsx",
-    },
-    "combobox-rtl": {
-      name: "combobox-rtl",
-      filePath: "examples/radix/combobox-rtl.tsx",
-    },
-    "command-basic": {
-      name: "command-basic",
-      filePath: "examples/radix/command-basic.tsx",
-    },
-    "command-demo": {
-      name: "command-demo",
-      filePath: "examples/radix/command-demo.tsx",
-    },
-    "command-dialog": {
-      name: "command-dialog",
-      filePath: "examples/radix/command-dialog.tsx",
-    },
-    "command-groups": {
-      name: "command-groups",
-      filePath: "examples/radix/command-groups.tsx",
-    },
-    "command-rtl": {
-      name: "command-rtl",
-      filePath: "examples/radix/command-rtl.tsx",
-    },
-    "command-scrollable": {
-      name: "command-scrollable",
-      filePath: "examples/radix/command-scrollable.tsx",
-    },
-    "command-shortcuts": {
-      name: "command-shortcuts",
-      filePath: "examples/radix/command-shortcuts.tsx",
-    },
-    "composition-chart-demo": {
-      name: "composition-chart-demo",
-      filePath: "examples/radix/composition-chart-demo.tsx",
-    },
-    "composition-chart-plans": {
-      name: "composition-chart-plans",
-      filePath: "examples/radix/composition-chart-plans.tsx",
-    },
-    "context-menu-basic": {
-      name: "context-menu-basic",
-      filePath: "examples/radix/context-menu-basic.tsx",
-    },
-    "context-menu-checkboxes": {
-      name: "context-menu-checkboxes",
-      filePath: "examples/radix/context-menu-checkboxes.tsx",
-    },
-    "context-menu-demo": {
-      name: "context-menu-demo",
-      filePath: "examples/radix/context-menu-demo.tsx",
-    },
-    "context-menu-destructive": {
-      name: "context-menu-destructive",
-      filePath: "examples/radix/context-menu-destructive.tsx",
-    },
-    "context-menu-groups": {
-      name: "context-menu-groups",
-      filePath: "examples/radix/context-menu-groups.tsx",
-    },
-    "context-menu-icons": {
-      name: "context-menu-icons",
-      filePath: "examples/radix/context-menu-icons.tsx",
-    },
-    "context-menu-radio": {
-      name: "context-menu-radio",
-      filePath: "examples/radix/context-menu-radio.tsx",
-    },
-    "context-menu-rtl": {
-      name: "context-menu-rtl",
-      filePath: "examples/radix/context-menu-rtl.tsx",
-    },
-    "context-menu-shortcuts": {
-      name: "context-menu-shortcuts",
-      filePath: "examples/radix/context-menu-shortcuts.tsx",
-    },
-    "context-menu-sides": {
-      name: "context-menu-sides",
-      filePath: "examples/radix/context-menu-sides.tsx",
-    },
-    "context-menu-submenu": {
-      name: "context-menu-submenu",
-      filePath: "examples/radix/context-menu-submenu.tsx",
-    },
-    "context-menu-submenus": {
-      name: "context-menu-submenus",
-      filePath: "examples/radix/context-menu-submenus.tsx",
-    },
-    "context-window-demo": {
-      name: "context-window-demo",
-      filePath: "examples/radix/context-window-demo.tsx",
-    },
-    "context-window-meter": {
-      name: "context-window-meter",
-      filePath: "examples/radix/context-window-meter.tsx",
-    },
-    "context-window-states": {
-      name: "context-window-states",
-      filePath: "examples/radix/context-window-states.tsx",
-    },
-    "data-picker-with-dropdowns": {
-      name: "data-picker-with-dropdowns",
-      filePath: "examples/radix/data-picker-with-dropdowns.tsx",
-    },
-    "data-table-demo": {
-      name: "data-table-demo",
-      filePath: "examples/radix/data-table-demo.tsx",
-    },
-    "data-table-pagination": {
-      name: "data-table-pagination",
-      filePath: "examples/radix/data-table-pagination.tsx",
-    },
-    "data-table-rtl": {
-      name: "data-table-rtl",
-      filePath: "examples/radix/data-table-rtl.tsx",
-    },
-    "data-table-server": {
-      name: "data-table-server",
-      filePath: "examples/radix/data-table-server.tsx",
-    },
-    "data-table-states": {
-      name: "data-table-states",
-      filePath: "examples/radix/data-table-states.tsx",
-    },
-    "data-table-variants": {
-      name: "data-table-variants",
-      filePath: "examples/radix/data-table-variants.tsx",
-    },
-    "date-picker-basic": {
-      name: "date-picker-basic",
-      filePath: "examples/radix/date-picker-basic.tsx",
-    },
-    "date-picker-controlled": {
-      name: "date-picker-controlled",
-      filePath: "examples/radix/date-picker-controlled.tsx",
-    },
-    "date-picker-date-time-range": {
-      name: "date-picker-date-time-range",
-      filePath: "examples/radix/date-picker-date-time-range.tsx",
-    },
-    "date-picker-date-time": {
-      name: "date-picker-date-time",
-      filePath: "examples/radix/date-picker-date-time.tsx",
-    },
-    "date-picker-demo": {
-      name: "date-picker-demo",
-      filePath: "examples/radix/date-picker-demo.tsx",
-    },
-    "date-picker-disabled": {
-      name: "date-picker-disabled",
-      filePath: "examples/radix/date-picker-disabled.tsx",
-    },
-    "date-picker-dob": {
-      name: "date-picker-dob",
-      filePath: "examples/radix/date-picker-dob.tsx",
-    },
-    "date-picker-editable": {
-      name: "date-picker-editable",
-      filePath: "examples/radix/date-picker-editable.tsx",
-    },
-    "date-picker-field": {
-      name: "date-picker-field",
-      filePath: "examples/radix/date-picker-field.tsx",
-    },
-    "date-picker-form": {
-      name: "date-picker-form",
-      filePath: "examples/radix/date-picker-form.tsx",
-    },
-    "date-picker-format": {
-      name: "date-picker-format",
-      filePath: "examples/radix/date-picker-format.tsx",
-    },
-    "date-picker-input": {
-      name: "date-picker-input",
-      filePath: "examples/radix/date-picker-input.tsx",
-    },
-    "date-picker-invalid": {
-      name: "date-picker-invalid",
-      filePath: "examples/radix/date-picker-invalid.tsx",
-    },
-    "date-picker-min-max": {
-      name: "date-picker-min-max",
-      filePath: "examples/radix/date-picker-min-max.tsx",
-    },
-    "date-picker-month": {
-      name: "date-picker-month",
-      filePath: "examples/radix/date-picker-month.tsx",
-    },
-    "date-picker-natural-language": {
-      name: "date-picker-natural-language",
-      filePath: "examples/radix/date-picker-natural-language.tsx",
-    },
-    "date-picker-range": {
-      name: "date-picker-range",
-      filePath: "examples/radix/date-picker-range.tsx",
-    },
-    "date-picker-rtl": {
-      name: "date-picker-rtl",
-      filePath: "examples/radix/date-picker-rtl.tsx",
-    },
-    "date-picker-sizes": {
-      name: "date-picker-sizes",
-      filePath: "examples/radix/date-picker-sizes.tsx",
-    },
-    "date-picker-time": {
-      name: "date-picker-time",
-      filePath: "examples/radix/date-picker-time.tsx",
-    },
-    "date-picker-year": {
-      name: "date-picker-year",
-      filePath: "examples/radix/date-picker-year.tsx",
-    },
-    "delta-demo": {
-      name: "delta-demo",
-      filePath: "examples/radix/delta-demo.tsx",
-    },
-    "device-browsers": {
-      name: "device-browsers",
-      filePath: "examples/radix/device-browsers.tsx",
-    },
-    "device-demo": {
-      name: "device-demo",
-      filePath: "examples/radix/device-demo.tsx",
-    },
-    "device-phones": {
-      name: "device-phones",
-      filePath: "examples/radix/device-phones.tsx",
-    },
-    "device-status-bar": {
-      name: "device-status-bar",
-      filePath: "examples/radix/device-status-bar.tsx",
-    },
-    "device-tablet": {
-      name: "device-tablet",
-      filePath: "examples/radix/device-tablet.tsx",
-    },
-    "device-tabs": {
-      name: "device-tabs",
-      filePath: "examples/radix/device-tabs.tsx",
-    },
-    "device-video": {
-      name: "device-video",
-      filePath: "examples/radix/device-video.tsx",
-    },
-    "dialog-close-button": {
-      name: "dialog-close-button",
-      filePath: "examples/radix/dialog-close-button.tsx",
-    },
-    "dialog-demo": {
-      name: "dialog-demo",
-      filePath: "examples/radix/dialog-demo.tsx",
-    },
-    "dialog-no-close-button": {
-      name: "dialog-no-close-button",
-      filePath: "examples/radix/dialog-no-close-button.tsx",
-    },
-    "dialog-rtl": {
-      name: "dialog-rtl",
-      filePath: "examples/radix/dialog-rtl.tsx",
-    },
-    "dialog-scrollable-content": {
-      name: "dialog-scrollable-content",
-      filePath: "examples/radix/dialog-scrollable-content.tsx",
-    },
-    "dialog-sticky-footer": {
-      name: "dialog-sticky-footer",
-      filePath: "examples/radix/dialog-sticky-footer.tsx",
-    },
-    "donut-chart-demo": {
-      name: "donut-chart-demo",
-      filePath: "examples/radix/donut-chart-demo.tsx",
-    },
-    "donut-chart-ring": {
-      name: "donut-chart-ring",
-      filePath: "examples/radix/donut-chart-ring.tsx",
-    },
-    "drawer-demo": {
-      name: "drawer-demo",
-      filePath: "examples/radix/drawer-demo.tsx",
-    },
-    "drawer-dialog": {
-      name: "drawer-dialog",
-      filePath: "examples/radix/drawer-dialog.tsx",
-    },
-    "drawer-rtl": {
-      name: "drawer-rtl",
-      filePath: "examples/radix/drawer-rtl.tsx",
-    },
-    "drawer-scrollable-content": {
-      name: "drawer-scrollable-content",
-      filePath: "examples/radix/drawer-scrollable-content.tsx",
-    },
-    "drawer-sides": {
-      name: "drawer-sides",
-      filePath: "examples/radix/drawer-sides.tsx",
-    },
-    "dropdown-menu-avatar": {
-      name: "dropdown-menu-avatar",
-      filePath: "examples/radix/dropdown-menu-avatar.tsx",
-    },
-    "dropdown-menu-basic": {
-      name: "dropdown-menu-basic",
-      filePath: "examples/radix/dropdown-menu-basic.tsx",
-    },
-    "dropdown-menu-checkboxes-icons": {
-      name: "dropdown-menu-checkboxes-icons",
-      filePath: "examples/radix/dropdown-menu-checkboxes-icons.tsx",
-    },
-    "dropdown-menu-checkboxes": {
-      name: "dropdown-menu-checkboxes",
-      filePath: "examples/radix/dropdown-menu-checkboxes.tsx",
-    },
-    "dropdown-menu-complex": {
-      name: "dropdown-menu-complex",
-      filePath: "examples/radix/dropdown-menu-complex.tsx",
-    },
-    "dropdown-menu-demo": {
-      name: "dropdown-menu-demo",
-      filePath: "examples/radix/dropdown-menu-demo.tsx",
-    },
-    "dropdown-menu-destructive": {
-      name: "dropdown-menu-destructive",
-      filePath: "examples/radix/dropdown-menu-destructive.tsx",
-    },
-    "dropdown-menu-icons": {
-      name: "dropdown-menu-icons",
-      filePath: "examples/radix/dropdown-menu-icons.tsx",
-    },
-    "dropdown-menu-radio-group": {
-      name: "dropdown-menu-radio-group",
-      filePath: "examples/radix/dropdown-menu-radio-group.tsx",
-    },
-    "dropdown-menu-radio-icons": {
-      name: "dropdown-menu-radio-icons",
-      filePath: "examples/radix/dropdown-menu-radio-icons.tsx",
-    },
-    "dropdown-menu-rtl": {
-      name: "dropdown-menu-rtl",
-      filePath: "examples/radix/dropdown-menu-rtl.tsx",
-    },
-    "dropdown-menu-shortcuts": {
-      name: "dropdown-menu-shortcuts",
-      filePath: "examples/radix/dropdown-menu-shortcuts.tsx",
-    },
-    "dropdown-menu-submenu": {
-      name: "dropdown-menu-submenu",
-      filePath: "examples/radix/dropdown-menu-submenu.tsx",
-    },
-    "editor-comment": {
-      name: "editor-comment",
-      filePath: "examples/radix/editor-comment.tsx",
-    },
-    "editor-demo": {
-      name: "editor-demo",
-      filePath: "examples/radix/editor-demo.tsx",
-    },
-    "editor-markdown": {
-      name: "editor-markdown",
-      filePath: "examples/radix/editor-markdown.tsx",
-    },
-    "editor-read-only": {
-      name: "editor-read-only",
-      filePath: "examples/radix/editor-read-only.tsx",
-    },
-    "empty-avatar-group": {
-      name: "empty-avatar-group",
-      filePath: "examples/radix/empty-avatar-group.tsx",
-    },
-    "empty-avatar": {
-      name: "empty-avatar",
-      filePath: "examples/radix/empty-avatar.tsx",
-    },
-    "empty-background": {
-      name: "empty-background",
-      filePath: "examples/radix/empty-background.tsx",
-    },
-    "empty-card": {
-      name: "empty-card",
-      filePath: "examples/radix/empty-card.tsx",
-    },
-    "empty-demo": {
-      name: "empty-demo",
-      filePath: "examples/radix/empty-demo.tsx",
-    },
-    "empty-input-group": {
-      name: "empty-input-group",
-      filePath: "examples/radix/empty-input-group.tsx",
-    },
-    "empty-outline": {
-      name: "empty-outline",
-      filePath: "examples/radix/empty-outline.tsx",
-    },
-    "empty-rtl": {
-      name: "empty-rtl",
-      filePath: "examples/radix/empty-rtl.tsx",
-    },
-    "event-calendar-app": {
-      name: "event-calendar-app",
-      filePath: "examples/radix/event-calendar-app.tsx",
-    },
-    "event-calendar-demo": {
-      name: "event-calendar-demo",
-      filePath: "examples/radix/event-calendar-demo.tsx",
-    },
-    "event-calendar-loader": {
-      name: "event-calendar-loader",
-      filePath: "examples/radix/event-calendar-loader.tsx",
-    },
-    "field-checkbox": {
-      name: "field-checkbox",
-      filePath: "examples/radix/field-checkbox.tsx",
-    },
-    "field-choice-card": {
-      name: "field-choice-card",
-      filePath: "examples/radix/field-choice-card.tsx",
-    },
-    "field-demo": {
-      name: "field-demo",
-      filePath: "examples/radix/field-demo.tsx",
-    },
-    "field-fieldset": {
-      name: "field-fieldset",
-      filePath: "examples/radix/field-fieldset.tsx",
-    },
-    "field-group": {
-      name: "field-group",
-      filePath: "examples/radix/field-group.tsx",
-    },
-    "field-input": {
-      name: "field-input",
-      filePath: "examples/radix/field-input.tsx",
-    },
-    "field-radio": {
-      name: "field-radio",
-      filePath: "examples/radix/field-radio.tsx",
-    },
-    "field-responsive": {
-      name: "field-responsive",
-      filePath: "examples/radix/field-responsive.tsx",
-    },
-    "field-rtl": {
-      name: "field-rtl",
-      filePath: "examples/radix/field-rtl.tsx",
-    },
-    "field-select": {
-      name: "field-select",
-      filePath: "examples/radix/field-select.tsx",
-    },
-    "field-slider": {
-      name: "field-slider",
-      filePath: "examples/radix/field-slider.tsx",
-    },
-    "field-switch": {
-      name: "field-switch",
-      filePath: "examples/radix/field-switch.tsx",
-    },
-    "field-textarea": {
-      name: "field-textarea",
-      filePath: "examples/radix/field-textarea.tsx",
-    },
-    "file-diff-demo": {
-      name: "file-diff-demo",
-      filePath: "examples/radix/file-diff-demo.tsx",
-    },
-    "file-diff-group": {
-      name: "file-diff-group",
-      filePath: "examples/radix/file-diff-group.tsx",
-    },
-    "file-diff-split": {
-      name: "file-diff-split",
-      filePath: "examples/radix/file-diff-split.tsx",
-    },
-    "file-diff-states": {
-      name: "file-diff-states",
-      filePath: "examples/radix/file-diff-states.tsx",
-    },
-    "file-tree-demo": {
-      name: "file-tree-demo",
-      filePath: "examples/radix/file-tree-demo.tsx",
-    },
-    "file-tree-single": {
-      name: "file-tree-single",
-      filePath: "examples/radix/file-tree-single.tsx",
-    },
-    "file-upload-button": {
-      name: "file-upload-button",
-      filePath: "examples/radix/file-upload-button.tsx",
-    },
-    "file-upload-demo": {
-      name: "file-upload-demo",
-      filePath: "examples/radix/file-upload-demo.tsx",
-    },
-    "file-upload-disabled": {
-      name: "file-upload-disabled",
-      filePath: "examples/radix/file-upload-disabled.tsx",
-    },
-    "file-upload-field": {
-      name: "file-upload-field",
-      filePath: "examples/radix/file-upload-field.tsx",
-    },
-    "file-upload-form": {
-      name: "file-upload-form",
-      filePath: "examples/radix/file-upload-form.tsx",
-    },
-    "file-upload-image": {
-      name: "file-upload-image",
-      filePath: "examples/radix/file-upload-image.tsx",
-    },
-    "file-upload-list": {
-      name: "file-upload-list",
-      filePath: "examples/radix/file-upload-list.tsx",
-    },
-    "file-upload-multiple": {
-      name: "file-upload-multiple",
-      filePath: "examples/radix/file-upload-multiple.tsx",
-    },
-    "file-upload-progress": {
-      name: "file-upload-progress",
-      filePath: "examples/radix/file-upload-progress.tsx",
-    },
-    "file-upload-validation": {
-      name: "file-upload-validation",
-      filePath: "examples/radix/file-upload-validation.tsx",
-    },
-    "folder-colors": {
-      name: "folder-colors",
-      filePath: "examples/radix/folder-colors.tsx",
-    },
-    "folder-demo": {
-      name: "folder-demo",
-      filePath: "examples/radix/folder-demo.tsx",
-    },
-    "folder-drop-target": {
-      name: "folder-drop-target",
-      filePath: "examples/radix/folder-drop-target.tsx",
-    },
-    "folder-empty": {
-      name: "folder-empty",
-      filePath: "examples/radix/folder-empty.tsx",
-    },
-    "folder-glass": {
-      name: "folder-glass",
-      filePath: "examples/radix/folder-glass.tsx",
-    },
-    "folder-grid": {
-      name: "folder-grid",
-      filePath: "examples/radix/folder-grid.tsx",
-    },
-    "folder-previews": {
-      name: "folder-previews",
-      filePath: "examples/radix/folder-previews.tsx",
-    },
-    "folder-sizes": {
-      name: "folder-sizes",
-      filePath: "examples/radix/folder-sizes.tsx",
-    },
-    "funnel-chart-demo": {
-      name: "funnel-chart-demo",
-      filePath: "examples/radix/funnel-chart-demo.tsx",
-    },
-    "funnel-chart-horizontal": {
-      name: "funnel-chart-horizontal",
-      filePath: "examples/radix/funnel-chart-horizontal.tsx",
-    },
-    "heat-calendar-demo": {
-      name: "heat-calendar-demo",
-      filePath: "examples/radix/heat-calendar-demo.tsx",
-    },
-    "heat-calendar-interactive": {
-      name: "heat-calendar-interactive",
-      filePath: "examples/radix/heat-calendar-interactive.tsx",
-    },
-    "heat-calendar-weeks": {
-      name: "heat-calendar-weeks",
-      filePath: "examples/radix/heat-calendar-weeks.tsx",
-    },
-    "hold-button-demo": {
-      name: "hold-button-demo",
-      filePath: "examples/radix/hold-button-demo.tsx",
-    },
-    "hold-button-variants": {
-      name: "hold-button-variants",
-      filePath: "examples/radix/hold-button-variants.tsx",
-    },
-    "hover-card-demo": {
-      name: "hover-card-demo",
-      filePath: "examples/radix/hover-card-demo.tsx",
-    },
-    "hover-card-rtl": {
-      name: "hover-card-rtl",
-      filePath: "examples/radix/hover-card-rtl.tsx",
-    },
-    "hover-card-sides": {
-      name: "hover-card-sides",
-      filePath: "examples/radix/hover-card-sides.tsx",
-    },
-    "image-compare-controlled": {
-      name: "image-compare-controlled",
-      filePath: "examples/radix/image-compare-controlled.tsx",
-    },
-    "image-compare-demo": {
-      name: "image-compare-demo",
-      filePath: "examples/radix/image-compare-demo.tsx",
-    },
-    "image-compare-disabled": {
-      name: "image-compare-disabled",
-      filePath: "examples/radix/image-compare-disabled.tsx",
-    },
-    "image-compare-labels": {
-      name: "image-compare-labels",
-      filePath: "examples/radix/image-compare-labels.tsx",
-    },
-    "image-generation-demo": {
-      name: "image-generation-demo",
-      filePath: "examples/radix/image-generation-demo.tsx",
-    },
-    "image-generation-grid": {
-      name: "image-generation-grid",
-      filePath: "examples/radix/image-generation-grid.tsx",
-    },
-    "image-generation-states": {
-      name: "image-generation-states",
-      filePath: "examples/radix/image-generation-states.tsx",
-    },
-    "input-badge": {
-      name: "input-badge",
-      filePath: "examples/radix/input-badge.tsx",
-    },
-    "input-basic": {
-      name: "input-basic",
-      filePath: "examples/radix/input-basic.tsx",
-    },
-    "input-button-group": {
-      name: "input-button-group",
-      filePath: "examples/radix/input-button-group.tsx",
-    },
-    "input-demo": {
-      name: "input-demo",
-      filePath: "examples/radix/input-demo.tsx",
-    },
-    "input-disabled": {
-      name: "input-disabled",
-      filePath: "examples/radix/input-disabled.tsx",
-    },
-    "input-field": {
-      name: "input-field",
-      filePath: "examples/radix/input-field.tsx",
-    },
-    "input-fieldgroup": {
-      name: "input-fieldgroup",
-      filePath: "examples/radix/input-fieldgroup.tsx",
-    },
-    "input-file": {
-      name: "input-file",
-      filePath: "examples/radix/input-file.tsx",
-    },
-    "input-form": {
-      name: "input-form",
-      filePath: "examples/radix/input-form.tsx",
-    },
-    "input-grid": {
-      name: "input-grid",
-      filePath: "examples/radix/input-grid.tsx",
-    },
-    "input-group-basic": {
-      name: "input-group-basic",
-      filePath: "examples/radix/input-group-basic.tsx",
-    },
-    "input-group-block-end": {
-      name: "input-group-block-end",
-      filePath: "examples/radix/input-group-block-end.tsx",
-    },
-    "input-group-block-start": {
-      name: "input-group-block-start",
-      filePath: "examples/radix/input-group-block-start.tsx",
-    },
-    "input-group-button-group": {
-      name: "input-group-button-group",
-      filePath: "examples/radix/input-group-button-group.tsx",
-    },
-    "input-group-button": {
-      name: "input-group-button",
-      filePath: "examples/radix/input-group-button.tsx",
-    },
-    "input-group-custom": {
-      name: "input-group-custom",
-      filePath: "examples/radix/input-group-custom.tsx",
-    },
-    "input-group-demo": {
-      name: "input-group-demo",
-      filePath: "examples/radix/input-group-demo.tsx",
-    },
-    "input-group-dropdown": {
-      name: "input-group-dropdown",
-      filePath: "examples/radix/input-group-dropdown.tsx",
-    },
-    "input-group-icon": {
-      name: "input-group-icon",
-      filePath: "examples/radix/input-group-icon.tsx",
-    },
-    "input-group-in-card": {
-      name: "input-group-in-card",
-      filePath: "examples/radix/input-group-in-card.tsx",
-    },
-    "input-group-inline-end": {
-      name: "input-group-inline-end",
-      filePath: "examples/radix/input-group-inline-end.tsx",
-    },
-    "input-group-inline-start": {
-      name: "input-group-inline-start",
-      filePath: "examples/radix/input-group-inline-start.tsx",
-    },
-    "input-group-kbd": {
-      name: "input-group-kbd",
-      filePath: "examples/radix/input-group-kbd.tsx",
-    },
-    "input-group-label": {
-      name: "input-group-label",
-      filePath: "examples/radix/input-group-label.tsx",
-    },
-    "input-group-rtl": {
-      name: "input-group-rtl",
-      filePath: "examples/radix/input-group-rtl.tsx",
-    },
-    "input-group-sizes": {
-      name: "input-group-sizes",
-      filePath: "examples/radix/input-group-sizes.tsx",
-    },
-    "input-group-spinner": {
-      name: "input-group-spinner",
-      filePath: "examples/radix/input-group-spinner.tsx",
-    },
-    "input-group-text": {
-      name: "input-group-text",
-      filePath: "examples/radix/input-group-text.tsx",
-    },
-    "input-group-textarea-examples": {
-      name: "input-group-textarea-examples",
-      filePath: "examples/radix/input-group-textarea-examples.tsx",
-    },
-    "input-group-textarea": {
-      name: "input-group-textarea",
-      filePath: "examples/radix/input-group-textarea.tsx",
-    },
-    "input-group-tooltip": {
-      name: "input-group-tooltip",
-      filePath: "examples/radix/input-group-tooltip.tsx",
-    },
-    "input-group-with-addons": {
-      name: "input-group-with-addons",
-      filePath: "examples/radix/input-group-with-addons.tsx",
-    },
-    "input-group-with-buttons": {
-      name: "input-group-with-buttons",
-      filePath: "examples/radix/input-group-with-buttons.tsx",
-    },
-    "input-group-with-kbd": {
-      name: "input-group-with-kbd",
-      filePath: "examples/radix/input-group-with-kbd.tsx",
-    },
-    "input-group-with-tooltip": {
-      name: "input-group-with-tooltip",
-      filePath: "examples/radix/input-group-with-tooltip.tsx",
-    },
-    "input-inline": {
-      name: "input-inline",
-      filePath: "examples/radix/input-inline.tsx",
-    },
-    "input-input-group": {
-      name: "input-input-group",
-      filePath: "examples/radix/input-input-group.tsx",
-    },
-    "input-invalid": {
-      name: "input-invalid",
-      filePath: "examples/radix/input-invalid.tsx",
-    },
-    "input-otp-alphanumeric": {
-      name: "input-otp-alphanumeric",
-      filePath: "examples/radix/input-otp-alphanumeric.tsx",
-    },
-    "input-otp-controlled": {
-      name: "input-otp-controlled",
-      filePath: "examples/radix/input-otp-controlled.tsx",
-    },
-    "input-otp-demo": {
-      name: "input-otp-demo",
-      filePath: "examples/radix/input-otp-demo.tsx",
-    },
-    "input-otp-disabled": {
-      name: "input-otp-disabled",
-      filePath: "examples/radix/input-otp-disabled.tsx",
-    },
-    "input-otp-form": {
-      name: "input-otp-form",
-      filePath: "examples/radix/input-otp-form.tsx",
-    },
-    "input-otp-four-digits": {
-      name: "input-otp-four-digits",
-      filePath: "examples/radix/input-otp-four-digits.tsx",
-    },
-    "input-otp-invalid": {
-      name: "input-otp-invalid",
-      filePath: "examples/radix/input-otp-invalid.tsx",
-    },
-    "input-otp-pattern": {
-      name: "input-otp-pattern",
-      filePath: "examples/radix/input-otp-pattern.tsx",
-    },
-    "input-otp-placeholder": {
-      name: "input-otp-placeholder",
-      filePath: "examples/radix/input-otp-placeholder.tsx",
-    },
-    "input-otp-rtl": {
-      name: "input-otp-rtl",
-      filePath: "examples/radix/input-otp-rtl.tsx",
-    },
-    "input-otp-separator": {
-      name: "input-otp-separator",
-      filePath: "examples/radix/input-otp-separator.tsx",
-    },
-    "input-password": {
-      name: "input-password",
-      filePath: "examples/radix/input-password.tsx",
-    },
-    "input-required": {
-      name: "input-required",
-      filePath: "examples/radix/input-required.tsx",
-    },
-    "input-rtl": {
-      name: "input-rtl",
-      filePath: "examples/radix/input-rtl.tsx",
-    },
-    "input-search": {
-      name: "input-search",
-      filePath: "examples/radix/input-search.tsx",
-    },
-    "input-sizes": {
-      name: "input-sizes",
-      filePath: "examples/radix/input-sizes.tsx",
-    },
-    "input-types": {
-      name: "input-types",
-      filePath: "examples/radix/input-types.tsx",
-    },
-    "instrument-dial-demo": {
-      name: "instrument-dial-demo",
-      filePath: "examples/radix/instrument-dial-demo.tsx",
-    },
-    "instrument-dial-live": {
-      name: "instrument-dial-live",
-      filePath: "examples/radix/instrument-dial-live.tsx",
-    },
-    "instrument-dial-numerals": {
-      name: "instrument-dial-numerals",
-      filePath: "examples/radix/instrument-dial-numerals.tsx",
-    },
-    "instrument-dial-shapes": {
-      name: "instrument-dial-shapes",
-      filePath: "examples/radix/instrument-dial-shapes.tsx",
-    },
-    "item-avatar": {
-      name: "item-avatar",
-      filePath: "examples/radix/item-avatar.tsx",
-    },
-    "item-demo": {
-      name: "item-demo",
-      filePath: "examples/radix/item-demo.tsx",
-    },
-    "item-dropdown": {
-      name: "item-dropdown",
-      filePath: "examples/radix/item-dropdown.tsx",
-    },
-    "item-group": {
-      name: "item-group",
-      filePath: "examples/radix/item-group.tsx",
-    },
-    "item-header": {
-      name: "item-header",
-      filePath: "examples/radix/item-header.tsx",
-    },
-    "item-icon": {
-      name: "item-icon",
-      filePath: "examples/radix/item-icon.tsx",
-    },
-    "item-image": {
-      name: "item-image",
-      filePath: "examples/radix/item-image.tsx",
-    },
-    "item-link": {
-      name: "item-link",
-      filePath: "examples/radix/item-link.tsx",
-    },
-    "item-rtl": {
-      name: "item-rtl",
-      filePath: "examples/radix/item-rtl.tsx",
-    },
-    "item-size": {
-      name: "item-size",
-      filePath: "examples/radix/item-size.tsx",
-    },
-    "item-variant": {
-      name: "item-variant",
-      filePath: "examples/radix/item-variant.tsx",
-    },
-    "kanban-demo": {
-      name: "kanban-demo",
-      filePath: "examples/radix/kanban-demo.tsx",
-    },
-    "kanban-loader": {
-      name: "kanban-loader",
-      filePath: "examples/radix/kanban-loader.tsx",
-    },
-    "kbd-button": {
-      name: "kbd-button",
-      filePath: "examples/radix/kbd-button.tsx",
-    },
-    "kbd-demo": {
-      name: "kbd-demo",
-      filePath: "examples/radix/kbd-demo.tsx",
-    },
-    "kbd-group": {
-      name: "kbd-group",
-      filePath: "examples/radix/kbd-group.tsx",
-    },
-    "kbd-input-group": {
-      name: "kbd-input-group",
-      filePath: "examples/radix/kbd-input-group.tsx",
-    },
-    "kbd-rtl": {
-      name: "kbd-rtl",
-      filePath: "examples/radix/kbd-rtl.tsx",
-    },
-    "kbd-tooltip": {
-      name: "kbd-tooltip",
-      filePath: "examples/radix/kbd-tooltip.tsx",
-    },
-    "label-demo": {
-      name: "label-demo",
-      filePath: "examples/radix/label-demo.tsx",
-    },
-    "label-rtl": {
-      name: "label-rtl",
-      filePath: "examples/radix/label-rtl.tsx",
-    },
-    "line-chart-demo": {
-      name: "line-chart-demo",
-      filePath: "examples/radix/line-chart-demo.tsx",
-    },
-    "line-chart-series": {
-      name: "line-chart-series",
-      filePath: "examples/radix/line-chart-series.tsx",
-    },
-    "markdown-components": {
-      name: "markdown-components",
-      filePath: "examples/radix/markdown-components.tsx",
-    },
-    "markdown-demo": {
-      name: "markdown-demo",
-      filePath: "examples/radix/markdown-demo.tsx",
-    },
-    "markdown-document": {
-      name: "markdown-document",
-      filePath: "examples/radix/markdown-document.tsx",
-    },
-    "markdown-sizes": {
-      name: "markdown-sizes",
-      filePath: "examples/radix/markdown-sizes.tsx",
-    },
-    "markdown-source": {
-      name: "markdown-source",
-      filePath: "examples/radix/markdown-source.tsx",
-    },
-    "markdown-streaming": {
-      name: "markdown-streaming",
-      filePath: "examples/radix/markdown-streaming.tsx",
-    },
-    "markdown-table": {
-      name: "markdown-table",
-      filePath: "examples/radix/markdown-table.tsx",
-    },
-    "marker-border": {
-      name: "marker-border",
-      filePath: "examples/radix/marker-border.tsx",
-    },
-    "marker-demo": {
-      name: "marker-demo",
-      filePath: "examples/radix/marker-demo.tsx",
-    },
-    "marker-icon": {
-      name: "marker-icon",
-      filePath: "examples/radix/marker-icon.tsx",
-    },
-    "marker-link-button": {
-      name: "marker-link-button",
-      filePath: "examples/radix/marker-link-button.tsx",
-    },
-    "marker-separator": {
-      name: "marker-separator",
-      filePath: "examples/radix/marker-separator.tsx",
-    },
-    "marker-shimmer": {
-      name: "marker-shimmer",
-      filePath: "examples/radix/marker-shimmer.tsx",
-    },
-    "marker-status": {
-      name: "marker-status",
-      filePath: "examples/radix/marker-status.tsx",
-    },
-    "marker-variants": {
-      name: "marker-variants",
-      filePath: "examples/radix/marker-variants.tsx",
-    },
-    "message-actions-demo": {
-      name: "message-actions-demo",
-      filePath: "examples/radix/message-actions-demo.tsx",
-    },
-    "message-actions-states": {
-      name: "message-actions-states",
-      filePath: "examples/radix/message-actions-states.tsx",
-    },
-    "message-actions": {
-      name: "message-actions",
-      filePath: "examples/radix/message-actions.tsx",
-    },
-    "message-attachment": {
-      name: "message-attachment",
-      filePath: "examples/radix/message-attachment.tsx",
-    },
-    "message-avatar": {
-      name: "message-avatar",
-      filePath: "examples/radix/message-avatar.tsx",
-    },
-    "message-demo": {
-      name: "message-demo",
-      filePath: "examples/radix/message-demo.tsx",
-    },
-    "message-group": {
-      name: "message-group",
-      filePath: "examples/radix/message-group.tsx",
-    },
-    "message-header-footer": {
-      name: "message-header-footer",
-      filePath: "examples/radix/message-header-footer.tsx",
-    },
-    "message-markdown": {
-      name: "message-markdown",
-      filePath: "examples/radix/message-markdown.tsx",
-    },
-    "message-scroller-anchoring": {
-      name: "message-scroller-anchoring",
-      filePath: "examples/radix/message-scroller-anchoring.tsx",
-    },
-    "message-scroller-animation": {
-      name: "message-scroller-animation",
-      filePath: "examples/radix/message-scroller-animation.tsx",
-    },
-    "message-scroller-commands": {
-      name: "message-scroller-commands",
-      filePath: "examples/radix/message-scroller-commands.tsx",
-    },
-    "message-scroller-demo": {
-      name: "message-scroller-demo",
-      filePath: "examples/radix/message-scroller-demo.tsx",
-    },
-    "message-scroller-group-chat": {
-      name: "message-scroller-group-chat",
-      filePath: "examples/radix/message-scroller-group-chat.tsx",
-    },
-    "message-scroller-load-history": {
-      name: "message-scroller-load-history",
-      filePath: "examples/radix/message-scroller-load-history.tsx",
-    },
-    "message-scroller-opening-position": {
-      name: "message-scroller-opening-position",
-      filePath: "examples/radix/message-scroller-opening-position.tsx",
-    },
-    "message-scroller-previous-context": {
-      name: "message-scroller-previous-context",
-      filePath: "examples/radix/message-scroller-previous-context.tsx",
-    },
-    "message-scroller-scrollable": {
-      name: "message-scroller-scrollable",
-      filePath: "examples/radix/message-scroller-scrollable.tsx",
-    },
-    "message-scroller-streaming": {
-      name: "message-scroller-streaming",
-      filePath: "examples/radix/message-scroller-streaming.tsx",
-    },
-    "message-scroller-visibility": {
-      name: "message-scroller-visibility",
-      filePath: "examples/radix/message-scroller-visibility.tsx",
-    },
-    "model-picker-demo": {
-      name: "model-picker-demo",
-      filePath: "examples/radix/model-picker-demo.tsx",
-    },
-    "model-picker-effort": {
-      name: "model-picker-effort",
-      filePath: "examples/radix/model-picker-effort.tsx",
-    },
-    "morph-island-demo": {
-      name: "morph-island-demo",
-      filePath: "examples/radix/morph-island-demo.tsx",
-    },
-    "multi-select-controlled": {
-      name: "multi-select-controlled",
-      filePath: "examples/radix/multi-select-controlled.tsx",
-    },
-    "multi-select-demo": {
-      name: "multi-select-demo",
-      filePath: "examples/radix/multi-select-demo.tsx",
-    },
-    "multi-select-disabled": {
-      name: "multi-select-disabled",
-      filePath: "examples/radix/multi-select-disabled.tsx",
-    },
-    "multi-select-field": {
-      name: "multi-select-field",
-      filePath: "examples/radix/multi-select-field.tsx",
-    },
-    "multi-select-invalid": {
-      name: "multi-select-invalid",
-      filePath: "examples/radix/multi-select-invalid.tsx",
-    },
-    "muted-item-group": {
-      name: "muted-item-group",
-      filePath: "examples/radix/muted-item-group.tsx",
-    },
-    "native-select-demo": {
-      name: "native-select-demo",
-      filePath: "examples/radix/native-select-demo.tsx",
-    },
-    "native-select-disabled": {
-      name: "native-select-disabled",
-      filePath: "examples/radix/native-select-disabled.tsx",
-    },
-    "native-select-groups": {
-      name: "native-select-groups",
-      filePath: "examples/radix/native-select-groups.tsx",
-    },
-    "native-select-invalid": {
-      name: "native-select-invalid",
-      filePath: "examples/radix/native-select-invalid.tsx",
-    },
-    "native-select-rtl": {
-      name: "native-select-rtl",
-      filePath: "examples/radix/native-select-rtl.tsx",
-    },
-    "navigation-menu-demo": {
-      name: "navigation-menu-demo",
-      filePath: "examples/radix/navigation-menu-demo.tsx",
-    },
-    "navigation-menu-rtl": {
-      name: "navigation-menu-rtl",
-      filePath: "examples/radix/navigation-menu-rtl.tsx",
-    },
-    "number-field-basic": {
-      name: "number-field-basic",
-      filePath: "examples/radix/number-field-basic.tsx",
-    },
-    "number-field-controlled": {
-      name: "number-field-controlled",
-      filePath: "examples/radix/number-field-controlled.tsx",
-    },
-    "number-field-demo": {
-      name: "number-field-demo",
-      filePath: "examples/radix/number-field-demo.tsx",
-    },
-    "number-field-disabled": {
-      name: "number-field-disabled",
-      filePath: "examples/radix/number-field-disabled.tsx",
-    },
-    "number-field-field": {
-      name: "number-field-field",
-      filePath: "examples/radix/number-field-field.tsx",
-    },
-    "number-field-format": {
-      name: "number-field-format",
-      filePath: "examples/radix/number-field-format.tsx",
-    },
-    "number-field-invalid": {
-      name: "number-field-invalid",
-      filePath: "examples/radix/number-field-invalid.tsx",
-    },
-    "number-field-min-max": {
-      name: "number-field-min-max",
-      filePath: "examples/radix/number-field-min-max.tsx",
-    },
-    "number-field-sizes": {
-      name: "number-field-sizes",
-      filePath: "examples/radix/number-field-sizes.tsx",
-    },
-    "number-field-steppers-end": {
-      name: "number-field-steppers-end",
-      filePath: "examples/radix/number-field-steppers-end.tsx",
-    },
-    "outline-item-group": {
-      name: "outline-item-group",
-      filePath: "examples/radix/outline-item-group.tsx",
-    },
-    "pagination-demo": {
-      name: "pagination-demo",
-      filePath: "examples/radix/pagination-demo.tsx",
-    },
-    "pagination-icons-only": {
-      name: "pagination-icons-only",
-      filePath: "examples/radix/pagination-icons-only.tsx",
-    },
-    "pagination-rtl": {
-      name: "pagination-rtl",
-      filePath: "examples/radix/pagination-rtl.tsx",
-    },
-    "pagination-simple": {
-      name: "pagination-simple",
-      filePath: "examples/radix/pagination-simple.tsx",
-    },
-    "particle-chart-demo": {
-      name: "particle-chart-demo",
-      filePath: "examples/radix/particle-chart-demo.tsx",
-    },
-    "particle-chart-rain": {
-      name: "particle-chart-rain",
-      filePath: "examples/radix/particle-chart-rain.tsx",
-    },
-    "password-strength-demo": {
-      name: "password-strength-demo",
-      filePath: "examples/radix/password-strength-demo.tsx",
-    },
-    "pie-chart-demo": {
-      name: "pie-chart-demo",
-      filePath: "examples/radix/pie-chart-demo.tsx",
-    },
-    "pie-chart-labels": {
-      name: "pie-chart-labels",
-      filePath: "examples/radix/pie-chart-labels.tsx",
-    },
-    "pie-chart-other": {
-      name: "pie-chart-other",
-      filePath: "examples/radix/pie-chart-other.tsx",
-    },
-    "popover-alignments": {
-      name: "popover-alignments",
-      filePath: "examples/radix/popover-alignments.tsx",
-    },
-    "popover-basic": {
-      name: "popover-basic",
-      filePath: "examples/radix/popover-basic.tsx",
-    },
-    "popover-demo": {
-      name: "popover-demo",
-      filePath: "examples/radix/popover-demo.tsx",
-    },
-    "popover-form": {
-      name: "popover-form",
-      filePath: "examples/radix/popover-form.tsx",
-    },
-    "popover-rtl": {
-      name: "popover-rtl",
-      filePath: "examples/radix/popover-rtl.tsx",
-    },
-    "preview-rail-chapters": {
-      name: "preview-rail-chapters",
-      filePath: "examples/radix/preview-rail-chapters.tsx",
-    },
-    "preview-rail-controlled": {
-      name: "preview-rail-controlled",
-      filePath: "examples/radix/preview-rail-controlled.tsx",
-    },
-    "preview-rail-demo": {
-      name: "preview-rail-demo",
-      filePath: "examples/radix/preview-rail-demo.tsx",
-    },
-    "preview-rail-horizontal": {
-      name: "preview-rail-horizontal",
-      filePath: "examples/radix/preview-rail-horizontal.tsx",
-    },
-    "progress-controlled": {
-      name: "progress-controlled",
-      filePath: "examples/radix/progress-controlled.tsx",
-    },
-    "progress-demo": {
-      name: "progress-demo",
-      filePath: "examples/radix/progress-demo.tsx",
-    },
-    "progress-indeterminate": {
-      name: "progress-indeterminate",
-      filePath: "examples/radix/progress-indeterminate.tsx",
-    },
-    "progress-label": {
-      name: "progress-label",
-      filePath: "examples/radix/progress-label.tsx",
-    },
-    "progress-rtl": {
-      name: "progress-rtl",
-      filePath: "examples/radix/progress-rtl.tsx",
-    },
-    "properties-example": {
-      name: "properties-example",
-      filePath: "examples/radix/properties-example.tsx",
-    },
-    "properties-manager": {
-      name: "properties-manager",
-      filePath: "examples/radix/properties-manager.tsx",
-    },
-    "properties-types": {
-      name: "properties-types",
-      filePath: "examples/radix/properties-types.tsx",
-    },
-    "questionnaire-animated": {
-      name: "questionnaire-animated",
-      filePath: "examples/radix/questionnaire-animated.tsx",
-    },
-    "questionnaire-card": {
-      name: "questionnaire-card",
-      filePath: "examples/radix/questionnaire-card.tsx",
-    },
-    "questionnaire-chat": {
-      name: "questionnaire-chat",
-      filePath: "examples/radix/questionnaire-chat.tsx",
-    },
-    "questionnaire-conditional": {
-      name: "questionnaire-conditional",
-      filePath: "examples/radix/questionnaire-conditional.tsx",
-    },
-    "questionnaire-controlled": {
-      name: "questionnaire-controlled",
-      filePath: "examples/radix/questionnaire-controlled.tsx",
-    },
-    "questionnaire-demo": {
-      name: "questionnaire-demo",
-      filePath: "examples/radix/questionnaire-demo.tsx",
-    },
-    "questionnaire-dialog": {
-      name: "questionnaire-dialog",
-      filePath: "examples/radix/questionnaire-dialog.tsx",
-    },
-    "questionnaire-freeform": {
-      name: "questionnaire-freeform",
-      filePath: "examples/radix/questionnaire-freeform.tsx",
-    },
-    "questionnaire-multiple": {
-      name: "questionnaire-multiple",
-      filePath: "examples/radix/questionnaire-multiple.tsx",
-    },
-    "questionnaire-navigation-state": {
-      name: "questionnaire-navigation-state",
-      filePath: "examples/radix/questionnaire-navigation-state.tsx",
-    },
-    "questionnaire-progress": {
-      name: "questionnaire-progress",
-      filePath: "examples/radix/questionnaire-progress.tsx",
-    },
-    "questionnaire-resume": {
-      name: "questionnaire-resume",
-      filePath: "examples/radix/questionnaire-resume.tsx",
-    },
-    "questionnaire-shortcuts": {
-      name: "questionnaire-shortcuts",
-      filePath: "examples/radix/questionnaire-shortcuts.tsx",
-    },
-    "questionnaire-skip": {
-      name: "questionnaire-skip",
-      filePath: "examples/radix/questionnaire-skip.tsx",
-    },
-    "questionnaire-validation": {
-      name: "questionnaire-validation",
-      filePath: "examples/radix/questionnaire-validation.tsx",
-    },
-    "radar-chart-demo": {
-      name: "radar-chart-demo",
-      filePath: "examples/radix/radar-chart-demo.tsx",
-    },
-    "radar-chart-series": {
-      name: "radar-chart-series",
-      filePath: "examples/radix/radar-chart-series.tsx",
-    },
-    "radar-chart-single": {
-      name: "radar-chart-single",
-      filePath: "examples/radix/radar-chart-single.tsx",
-    },
-    "radial-chart-demo": {
-      name: "radial-chart-demo",
-      filePath: "examples/radix/radial-chart-demo.tsx",
-    },
-    "radial-chart-half": {
-      name: "radial-chart-half",
-      filePath: "examples/radix/radial-chart-half.tsx",
-    },
-    "radio-fields": {
-      name: "radio-fields",
-      filePath: "examples/radix/radio-fields.tsx",
-    },
-    "radio-group-choice-card": {
-      name: "radio-group-choice-card",
-      filePath: "examples/radix/radio-group-choice-card.tsx",
-    },
-    "radio-group-demo": {
-      name: "radio-group-demo",
-      filePath: "examples/radix/radio-group-demo.tsx",
-    },
-    "radio-group-description": {
-      name: "radio-group-description",
-      filePath: "examples/radix/radio-group-description.tsx",
-    },
-    "radio-group-disabled": {
-      name: "radio-group-disabled",
-      filePath: "examples/radix/radio-group-disabled.tsx",
-    },
-    "radio-group-fieldset": {
-      name: "radio-group-fieldset",
-      filePath: "examples/radix/radio-group-fieldset.tsx",
-    },
-    "radio-group-invalid": {
-      name: "radio-group-invalid",
-      filePath: "examples/radix/radio-group-invalid.tsx",
-    },
-    "radio-group-rtl": {
-      name: "radio-group-rtl",
-      filePath: "examples/radix/radio-group-rtl.tsx",
-    },
-    "rating-controlled": {
-      name: "rating-controlled",
-      filePath: "examples/radix/rating-controlled.tsx",
-    },
-    "rating-demo": {
-      name: "rating-demo",
-      filePath: "examples/radix/rating-demo.tsx",
-    },
-    "rating-disabled": {
-      name: "rating-disabled",
-      filePath: "examples/radix/rating-disabled.tsx",
-    },
-    "rating-field": {
-      name: "rating-field",
-      filePath: "examples/radix/rating-field.tsx",
-    },
-    "rating-read-only": {
-      name: "rating-read-only",
-      filePath: "examples/radix/rating-read-only.tsx",
-    },
-    "rating-sizes": {
-      name: "rating-sizes",
-      filePath: "examples/radix/rating-sizes.tsx",
-    },
-    "rating-variants": {
-      name: "rating-variants",
-      filePath: "examples/radix/rating-variants.tsx",
-    },
-    "record-view-example": {
-      name: "record-view-example",
-      filePath: "examples/radix/record-view-example.tsx",
-    },
-    "resizable-demo": {
-      name: "resizable-demo",
-      filePath: "examples/radix/resizable-demo.tsx",
-    },
-    "resizable-handle": {
-      name: "resizable-handle",
-      filePath: "examples/radix/resizable-handle.tsx",
-    },
-    "resizable-rtl": {
-      name: "resizable-rtl",
-      filePath: "examples/radix/resizable-rtl.tsx",
-    },
-    "resizable-vertical": {
-      name: "resizable-vertical",
-      filePath: "examples/radix/resizable-vertical.tsx",
-    },
-    "sankey-chart-budget": {
-      name: "sankey-chart-budget",
-      filePath: "examples/radix/sankey-chart-budget.tsx",
-    },
-    "sankey-chart-demo": {
-      name: "sankey-chart-demo",
-      filePath: "examples/radix/sankey-chart-demo.tsx",
-    },
-    "scroll-area-demo": {
-      name: "scroll-area-demo",
-      filePath: "examples/radix/scroll-area-demo.tsx",
-    },
-    "scroll-area-horizontal-demo": {
-      name: "scroll-area-horizontal-demo",
-      filePath: "examples/radix/scroll-area-horizontal-demo.tsx",
-    },
-    "scroll-area-rtl": {
-      name: "scroll-area-rtl",
-      filePath: "examples/radix/scroll-area-rtl.tsx",
-    },
-    "scroll-fade-demo": {
-      name: "scroll-fade-demo",
-      filePath: "examples/radix/scroll-fade-demo.tsx",
-    },
-    "scroll-fade-edge": {
-      name: "scroll-fade-edge",
-      filePath: "examples/radix/scroll-fade-edge.tsx",
-    },
-    "scroll-fade-horizontal": {
-      name: "scroll-fade-horizontal",
-      filePath: "examples/radix/scroll-fade-horizontal.tsx",
-    },
-    "scroll-fade-none": {
-      name: "scroll-fade-none",
-      filePath: "examples/radix/scroll-fade-none.tsx",
-    },
-    "scroll-fade-overflow": {
-      name: "scroll-fade-overflow",
-      filePath: "examples/radix/scroll-fade-overflow.tsx",
-    },
-    "scroll-fade-rtl": {
-      name: "scroll-fade-rtl",
-      filePath: "examples/radix/scroll-fade-rtl.tsx",
-    },
-    "scroll-fade-size": {
-      name: "scroll-fade-size",
-      filePath: "examples/radix/scroll-fade-size.tsx",
-    },
-    "scroll-fade-sticky": {
-      name: "scroll-fade-sticky",
-      filePath: "examples/radix/scroll-fade-sticky.tsx",
-    },
-    "segmented-meter-demo": {
-      name: "segmented-meter-demo",
-      filePath: "examples/radix/segmented-meter-demo.tsx",
-    },
-    "select-align-item": {
-      name: "select-align-item",
-      filePath: "examples/radix/select-align-item.tsx",
-    },
-    "select-demo": {
-      name: "select-demo",
-      filePath: "examples/radix/select-demo.tsx",
-    },
-    "select-disabled": {
-      name: "select-disabled",
-      filePath: "examples/radix/select-disabled.tsx",
-    },
-    "select-groups": {
-      name: "select-groups",
-      filePath: "examples/radix/select-groups.tsx",
-    },
-    "select-invalid": {
-      name: "select-invalid",
-      filePath: "examples/radix/select-invalid.tsx",
-    },
-    "select-rtl": {
-      name: "select-rtl",
-      filePath: "examples/radix/select-rtl.tsx",
-    },
-    "select-scrollable": {
-      name: "select-scrollable",
-      filePath: "examples/radix/select-scrollable.tsx",
-    },
-    "separator-demo": {
-      name: "separator-demo",
-      filePath: "examples/radix/separator-demo.tsx",
-    },
-    "separator-list": {
-      name: "separator-list",
-      filePath: "examples/radix/separator-list.tsx",
-    },
-    "separator-menu": {
-      name: "separator-menu",
-      filePath: "examples/radix/separator-menu.tsx",
-    },
-    "separator-rtl": {
-      name: "separator-rtl",
-      filePath: "examples/radix/separator-rtl.tsx",
-    },
-    "separator-vertical": {
-      name: "separator-vertical",
-      filePath: "examples/radix/separator-vertical.tsx",
-    },
-    "sheet-demo": {
-      name: "sheet-demo",
-      filePath: "examples/radix/sheet-demo.tsx",
-    },
-    "sheet-no-close-button": {
-      name: "sheet-no-close-button",
-      filePath: "examples/radix/sheet-no-close-button.tsx",
-    },
-    "sheet-rtl": {
-      name: "sheet-rtl",
-      filePath: "examples/radix/sheet-rtl.tsx",
-    },
-    "sheet-side": {
-      name: "sheet-side",
-      filePath: "examples/radix/sheet-side.tsx",
-    },
-    "shimmer-angle": {
-      name: "shimmer-angle",
-      filePath: "examples/radix/shimmer-angle.tsx",
-    },
-    "shimmer-color": {
-      name: "shimmer-color",
-      filePath: "examples/radix/shimmer-color.tsx",
-    },
-    "shimmer-demo": {
-      name: "shimmer-demo",
-      filePath: "examples/radix/shimmer-demo.tsx",
-    },
-    "shimmer-duration": {
-      name: "shimmer-duration",
-      filePath: "examples/radix/shimmer-duration.tsx",
-    },
-    "shimmer-marker": {
-      name: "shimmer-marker",
-      filePath: "examples/radix/shimmer-marker.tsx",
-    },
-    "shimmer-none": {
-      name: "shimmer-none",
-      filePath: "examples/radix/shimmer-none.tsx",
-    },
-    "shimmer-once": {
-      name: "shimmer-once",
-      filePath: "examples/radix/shimmer-once.tsx",
-    },
-    "shimmer-rtl": {
-      name: "shimmer-rtl",
-      filePath: "examples/radix/shimmer-rtl.tsx",
-    },
-    "shimmer-spread": {
-      name: "shimmer-spread",
-      filePath: "examples/radix/shimmer-spread.tsx",
-    },
-    "sidebar-actions": {
-      name: "sidebar-actions",
-      filePath: "examples/radix/sidebar-actions.tsx",
-    },
-    "sidebar-controlled": {
-      name: "sidebar-controlled",
-      filePath: "examples/radix/sidebar-controlled.tsx",
-    },
-    "sidebar-demo": {
-      name: "sidebar-demo",
-      filePath: "examples/radix/sidebar-demo.tsx",
-    },
-    "sidebar-floating": {
-      name: "sidebar-floating",
-      filePath: "examples/radix/sidebar-floating.tsx",
-    },
-    "sidebar-footer": {
-      name: "sidebar-footer",
-      filePath: "examples/radix/sidebar-footer.tsx",
-    },
-    "sidebar-group-action": {
-      name: "sidebar-group-action",
-      filePath: "examples/radix/sidebar-group-action.tsx",
-    },
-    "sidebar-group-collapsible": {
-      name: "sidebar-group-collapsible",
-      filePath: "examples/radix/sidebar-group-collapsible.tsx",
-    },
-    "sidebar-group": {
-      name: "sidebar-group",
-      filePath: "examples/radix/sidebar-group.tsx",
-    },
-    "sidebar-header": {
-      name: "sidebar-header",
-      filePath: "examples/radix/sidebar-header.tsx",
-    },
-    "sidebar-icon": {
-      name: "sidebar-icon",
-      filePath: "examples/radix/sidebar-icon.tsx",
-    },
-    "sidebar-menu-action": {
-      name: "sidebar-menu-action",
-      filePath: "examples/radix/sidebar-menu-action.tsx",
-    },
-    "sidebar-menu-badge": {
-      name: "sidebar-menu-badge",
-      filePath: "examples/radix/sidebar-menu-badge.tsx",
-    },
-    "sidebar-menu-collapsible": {
-      name: "sidebar-menu-collapsible",
-      filePath: "examples/radix/sidebar-menu-collapsible.tsx",
-    },
-    "sidebar-menu-sub": {
-      name: "sidebar-menu-sub",
-      filePath: "examples/radix/sidebar-menu-sub.tsx",
-    },
-    "sidebar-menu": {
-      name: "sidebar-menu",
-      filePath: "examples/radix/sidebar-menu.tsx",
-    },
-    "sidebar-nested": {
-      name: "sidebar-nested",
-      filePath: "examples/radix/sidebar-nested.tsx",
-    },
-    "sidebar-peek": {
-      name: "sidebar-peek",
-      filePath: "examples/radix/sidebar-peek.tsx",
-    },
-    "sidebar-right": {
-      name: "sidebar-right",
-      filePath: "examples/radix/sidebar-right.tsx",
-    },
-    "sidebar-rsc": {
-      name: "sidebar-rsc",
-      filePath: "examples/radix/sidebar-rsc.tsx",
-    },
-    "sidebar-rtl": {
-      name: "sidebar-rtl",
-      filePath: "examples/radix/sidebar-rtl.tsx",
-    },
-    "sidebar-sections": {
-      name: "sidebar-sections",
-      filePath: "examples/radix/sidebar-sections.tsx",
-    },
-    "sidebar-status": {
-      name: "sidebar-status",
-      filePath: "examples/radix/sidebar-status.tsx",
-    },
-    "signal-map-actions": {
-      name: "signal-map-actions",
-      filePath: "examples/radix/signal-map-actions.tsx",
-    },
-    "signal-map-demo": {
-      name: "signal-map-demo",
-      filePath: "examples/radix/signal-map-demo.tsx",
-    },
-    "signal-map-routes": {
-      name: "signal-map-routes",
-      filePath: "examples/radix/signal-map-routes.tsx",
-    },
-    "skeleton-avatar": {
-      name: "skeleton-avatar",
-      filePath: "examples/radix/skeleton-avatar.tsx",
-    },
-    "skeleton-card": {
-      name: "skeleton-card",
-      filePath: "examples/radix/skeleton-card.tsx",
-    },
-    "skeleton-demo": {
-      name: "skeleton-demo",
-      filePath: "examples/radix/skeleton-demo.tsx",
-    },
-    "skeleton-form": {
-      name: "skeleton-form",
-      filePath: "examples/radix/skeleton-form.tsx",
-    },
-    "skeleton-loader": {
-      name: "skeleton-loader",
-      filePath: "examples/radix/skeleton-loader.tsx",
-    },
-    "skeleton-loading-region": {
-      name: "skeleton-loading-region",
-      filePath: "examples/radix/skeleton-loading-region.tsx",
-    },
-    "skeleton-rtl": {
-      name: "skeleton-rtl",
-      filePath: "examples/radix/skeleton-rtl.tsx",
-    },
-    "skeleton-table": {
-      name: "skeleton-table",
-      filePath: "examples/radix/skeleton-table.tsx",
-    },
-    "skeleton-text": {
-      name: "skeleton-text",
-      filePath: "examples/radix/skeleton-text.tsx",
-    },
-    "slide-to-confirm-demo": {
-      name: "slide-to-confirm-demo",
-      filePath: "examples/radix/slide-to-confirm-demo.tsx",
-    },
-    "slide-to-confirm-disabled": {
-      name: "slide-to-confirm-disabled",
-      filePath: "examples/radix/slide-to-confirm-disabled.tsx",
-    },
-    "slider-controlled": {
-      name: "slider-controlled",
-      filePath: "examples/radix/slider-controlled.tsx",
-    },
-    "slider-demo": {
-      name: "slider-demo",
-      filePath: "examples/radix/slider-demo.tsx",
-    },
-    "slider-disabled": {
-      name: "slider-disabled",
-      filePath: "examples/radix/slider-disabled.tsx",
-    },
-    "slider-multiple": {
-      name: "slider-multiple",
-      filePath: "examples/radix/slider-multiple.tsx",
-    },
-    "slider-range": {
-      name: "slider-range",
-      filePath: "examples/radix/slider-range.tsx",
-    },
-    "slider-rtl": {
-      name: "slider-rtl",
-      filePath: "examples/radix/slider-rtl.tsx",
-    },
-    "slider-sizes": {
-      name: "slider-sizes",
-      filePath: "examples/radix/slider-sizes.tsx",
-    },
-    "slider-steps": {
-      name: "slider-steps",
-      filePath: "examples/radix/slider-steps.tsx",
-    },
-    "slider-vertical": {
-      name: "slider-vertical",
-      filePath: "examples/radix/slider-vertical.tsx",
-    },
-    "sonner-action": {
-      name: "sonner-action",
-      filePath: "examples/radix/sonner-action.tsx",
-    },
-    "sonner-demo": {
-      name: "sonner-demo",
-      filePath: "examples/radix/sonner-demo.tsx",
-    },
-    "sonner-description": {
-      name: "sonner-description",
-      filePath: "examples/radix/sonner-description.tsx",
-    },
-    "sonner-icon": {
-      name: "sonner-icon",
-      filePath: "examples/radix/sonner-icon.tsx",
-    },
-    "sonner-long": {
-      name: "sonner-long",
-      filePath: "examples/radix/sonner-long.tsx",
-    },
-    "sonner-position": {
-      name: "sonner-position",
-      filePath: "examples/radix/sonner-position.tsx",
-    },
-    "sonner-promise": {
-      name: "sonner-promise",
-      filePath: "examples/radix/sonner-promise.tsx",
-    },
-    "sonner-types": {
-      name: "sonner-types",
-      filePath: "examples/radix/sonner-types.tsx",
-    },
-    "spinner-badge": {
-      name: "spinner-badge",
-      filePath: "examples/radix/spinner-badge.tsx",
-    },
-    "spinner-button": {
-      name: "spinner-button",
-      filePath: "examples/radix/spinner-button.tsx",
-    },
-    "spinner-custom": {
-      name: "spinner-custom",
-      filePath: "examples/radix/spinner-custom.tsx",
-    },
-    "spinner-demo": {
-      name: "spinner-demo",
-      filePath: "examples/radix/spinner-demo.tsx",
-    },
-    "spinner-empty": {
-      name: "spinner-empty",
-      filePath: "examples/radix/spinner-empty.tsx",
-    },
-    "spinner-input-group": {
-      name: "spinner-input-group",
-      filePath: "examples/radix/spinner-input-group.tsx",
-    },
-    "spinner-rtl": {
-      name: "spinner-rtl",
-      filePath: "examples/radix/spinner-rtl.tsx",
-    },
-    "spinner-size": {
-      name: "spinner-size",
-      filePath: "examples/radix/spinner-size.tsx",
-    },
-    "status-bar-demo": {
-      name: "status-bar-demo",
-      filePath: "examples/radix/status-bar-demo.tsx",
-    },
-    "status-bar-incident": {
-      name: "status-bar-incident",
-      filePath: "examples/radix/status-bar-incident.tsx",
-    },
-    "status-bar-maintenance": {
-      name: "status-bar-maintenance",
-      filePath: "examples/radix/status-bar-maintenance.tsx",
-    },
-    "stepper-demo": {
-      name: "stepper-demo",
-      filePath: "examples/radix/stepper-demo.tsx",
-    },
-    "switch-choice-card": {
-      name: "switch-choice-card",
-      filePath: "examples/radix/switch-choice-card.tsx",
-    },
-    "switch-demo": {
-      name: "switch-demo",
-      filePath: "examples/radix/switch-demo.tsx",
-    },
-    "switch-description": {
-      name: "switch-description",
-      filePath: "examples/radix/switch-description.tsx",
-    },
-    "switch-disabled": {
-      name: "switch-disabled",
-      filePath: "examples/radix/switch-disabled.tsx",
-    },
-    "switch-invalid": {
-      name: "switch-invalid",
-      filePath: "examples/radix/switch-invalid.tsx",
-    },
-    "switch-rtl": {
-      name: "switch-rtl",
-      filePath: "examples/radix/switch-rtl.tsx",
-    },
-    "switch-sizes": {
-      name: "switch-sizes",
-      filePath: "examples/radix/switch-sizes.tsx",
-    },
-    "syntax-highlight-command": {
-      name: "syntax-highlight-command",
-      filePath: "examples/radix/syntax-highlight-command.tsx",
-    },
-    "syntax-highlight-demo": {
-      name: "syntax-highlight-demo",
-      filePath: "examples/radix/syntax-highlight-demo.tsx",
-    },
-    "syntax-highlight-diff": {
-      name: "syntax-highlight-diff",
-      filePath: "examples/radix/syntax-highlight-diff.tsx",
-    },
-    "syntax-highlight-highlight-lines": {
-      name: "syntax-highlight-highlight-lines",
-      filePath: "examples/radix/syntax-highlight-highlight-lines.tsx",
-    },
-    "syntax-highlight-languages": {
-      name: "syntax-highlight-languages",
-      filePath: "examples/radix/syntax-highlight-languages.tsx",
-    },
-    "syntax-highlight-line-numbers": {
-      name: "syntax-highlight-line-numbers",
-      filePath: "examples/radix/syntax-highlight-line-numbers.tsx",
-    },
-    "syntax-highlight-scroll": {
-      name: "syntax-highlight-scroll",
-      filePath: "examples/radix/syntax-highlight-scroll.tsx",
-    },
-    "syntax-highlight-wrap": {
-      name: "syntax-highlight-wrap",
-      filePath: "examples/radix/syntax-highlight-wrap.tsx",
-    },
-    "tab-strip-demo": {
-      name: "tab-strip-demo",
-      filePath: "examples/radix/tab-strip-demo.tsx",
-    },
-    "table-actions": {
-      name: "table-actions",
-      filePath: "examples/radix/table-actions.tsx",
-    },
-    "table-demo": {
-      name: "table-demo",
-      filePath: "examples/radix/table-demo.tsx",
-    },
-    "table-footer": {
-      name: "table-footer",
-      filePath: "examples/radix/table-footer.tsx",
-    },
-    "table-rtl": {
-      name: "table-rtl",
-      filePath: "examples/radix/table-rtl.tsx",
-    },
-    "tabs-demo": {
-      name: "tabs-demo",
-      filePath: "examples/radix/tabs-demo.tsx",
-    },
-    "tabs-disabled": {
-      name: "tabs-disabled",
-      filePath: "examples/radix/tabs-disabled.tsx",
-    },
-    "tabs-icons": {
-      name: "tabs-icons",
-      filePath: "examples/radix/tabs-icons.tsx",
-    },
-    "tabs-line": {
-      name: "tabs-line",
-      filePath: "examples/radix/tabs-line.tsx",
-    },
-    "tabs-rtl": {
-      name: "tabs-rtl",
-      filePath: "examples/radix/tabs-rtl.tsx",
-    },
-    "tabs-subtle": {
-      name: "tabs-subtle",
-      filePath: "examples/radix/tabs-subtle.tsx",
-    },
-    "tabs-vertical": {
-      name: "tabs-vertical",
-      filePath: "examples/radix/tabs-vertical.tsx",
-    },
-    "test-results-demo": {
-      name: "test-results-demo",
-      filePath: "examples/radix/test-results-demo.tsx",
-    },
-    "test-results-report": {
-      name: "test-results-report",
-      filePath: "examples/radix/test-results-report.tsx",
-    },
-    "test-results-states": {
-      name: "test-results-states",
-      filePath: "examples/radix/test-results-states.tsx",
-    },
-    "text-motion-combine": {
-      name: "text-motion-combine",
-      filePath: "examples/radix/text-motion-combine.tsx",
-    },
-    "text-motion-demo": {
-      name: "text-motion-demo",
-      filePath: "examples/radix/text-motion-demo.tsx",
-    },
-    "text-motion-effects": {
-      name: "text-motion-effects",
-      filePath: "examples/radix/text-motion-effects.tsx",
-    },
-    "text-motion-loops": {
-      name: "text-motion-loops",
-      filePath: "examples/radix/text-motion-loops.tsx",
-    },
-    "text-motion-order": {
-      name: "text-motion-order",
-      filePath: "examples/radix/text-motion-order.tsx",
-    },
-    "text-motion-rotate": {
-      name: "text-motion-rotate",
-      filePath: "examples/radix/text-motion-rotate.tsx",
-    },
-    "text-motion-scramble": {
-      name: "text-motion-scramble",
-      filePath: "examples/radix/text-motion-scramble.tsx",
-    },
-    "text-motion-sequence": {
-      name: "text-motion-sequence",
-      filePath: "examples/radix/text-motion-sequence.tsx",
-    },
-    "text-motion-type": {
-      name: "text-motion-type",
-      filePath: "examples/radix/text-motion-type.tsx",
-    },
-    "text-motion-units": {
-      name: "text-motion-units",
-      filePath: "examples/radix/text-motion-units.tsx",
-    },
-    "textarea-button": {
-      name: "textarea-button",
-      filePath: "examples/radix/textarea-button.tsx",
-    },
-    "textarea-demo": {
-      name: "textarea-demo",
-      filePath: "examples/radix/textarea-demo.tsx",
-    },
-    "textarea-disabled": {
-      name: "textarea-disabled",
-      filePath: "examples/radix/textarea-disabled.tsx",
-    },
-    "textarea-field": {
-      name: "textarea-field",
-      filePath: "examples/radix/textarea-field.tsx",
-    },
-    "textarea-invalid": {
-      name: "textarea-invalid",
-      filePath: "examples/radix/textarea-invalid.tsx",
-    },
-    "textarea-rtl": {
-      name: "textarea-rtl",
-      filePath: "examples/radix/textarea-rtl.tsx",
-    },
-    "theme-toggle-buttons": {
-      name: "theme-toggle-buttons",
-      filePath: "examples/radix/theme-toggle-buttons.tsx",
-    },
-    "theme-toggle-demo": {
-      name: "theme-toggle-demo",
-      filePath: "examples/radix/theme-toggle-demo.tsx",
-    },
-    "theme-toggle-origins": {
-      name: "theme-toggle-origins",
-      filePath: "examples/radix/theme-toggle-origins.tsx",
-    },
-    "theme-toggle-position": {
-      name: "theme-toggle-position",
-      filePath: "examples/radix/theme-toggle-position.tsx",
-    },
-    "time-input-24-hour": {
-      name: "time-input-24-hour",
-      filePath: "examples/radix/time-input-24-hour.tsx",
-    },
-    "time-input-controlled": {
-      name: "time-input-controlled",
-      filePath: "examples/radix/time-input-controlled.tsx",
-    },
-    "time-input-date-time": {
-      name: "time-input-date-time",
-      filePath: "examples/radix/time-input-date-time.tsx",
-    },
-    "time-input-demo": {
-      name: "time-input-demo",
-      filePath: "examples/radix/time-input-demo.tsx",
-    },
-    "time-input-duration": {
-      name: "time-input-duration",
-      filePath: "examples/radix/time-input-duration.tsx",
-    },
-    "time-input-field": {
-      name: "time-input-field",
-      filePath: "examples/radix/time-input-field.tsx",
-    },
-    "time-input-range": {
-      name: "time-input-range",
-      filePath: "examples/radix/time-input-range.tsx",
-    },
-    "time-input-seconds": {
-      name: "time-input-seconds",
-      filePath: "examples/radix/time-input-seconds.tsx",
-    },
-    "todo-list-demo": {
-      name: "todo-list-demo",
-      filePath: "examples/radix/todo-list-demo.tsx",
-    },
-    "todo-list-states": {
-      name: "todo-list-states",
-      filePath: "examples/radix/todo-list-states.tsx",
-    },
-    "toggle-demo": {
-      name: "toggle-demo",
-      filePath: "examples/radix/toggle-demo.tsx",
-    },
-    "toggle-disabled": {
-      name: "toggle-disabled",
-      filePath: "examples/radix/toggle-disabled.tsx",
-    },
-    "toggle-group-demo": {
-      name: "toggle-group-demo",
-      filePath: "examples/radix/toggle-group-demo.tsx",
-    },
-    "toggle-group-disabled": {
-      name: "toggle-group-disabled",
-      filePath: "examples/radix/toggle-group-disabled.tsx",
-    },
-    "toggle-group-font-weight-selector": {
-      name: "toggle-group-font-weight-selector",
-      filePath: "examples/radix/toggle-group-font-weight-selector.tsx",
-    },
-    "toggle-group-outline": {
-      name: "toggle-group-outline",
-      filePath: "examples/radix/toggle-group-outline.tsx",
-    },
-    "toggle-group-rtl": {
-      name: "toggle-group-rtl",
-      filePath: "examples/radix/toggle-group-rtl.tsx",
-    },
-    "toggle-group-sizes": {
-      name: "toggle-group-sizes",
-      filePath: "examples/radix/toggle-group-sizes.tsx",
-    },
-    "toggle-group-spacing": {
-      name: "toggle-group-spacing",
-      filePath: "examples/radix/toggle-group-spacing.tsx",
-    },
-    "toggle-group-vertical": {
-      name: "toggle-group-vertical",
-      filePath: "examples/radix/toggle-group-vertical.tsx",
-    },
-    "toggle-outline": {
-      name: "toggle-outline",
-      filePath: "examples/radix/toggle-outline.tsx",
-    },
-    "toggle-rtl": {
-      name: "toggle-rtl",
-      filePath: "examples/radix/toggle-rtl.tsx",
-    },
-    "toggle-sizes": {
-      name: "toggle-sizes",
-      filePath: "examples/radix/toggle-sizes.tsx",
-    },
-    "toggle-text": {
-      name: "toggle-text",
-      filePath: "examples/radix/toggle-text.tsx",
-    },
-    "tool-approval-composer": {
-      name: "tool-approval-composer",
-      filePath: "examples/radix/tool-approval-composer.tsx",
-    },
-    "tool-approval-demo": {
-      name: "tool-approval-demo",
-      filePath: "examples/radix/tool-approval-demo.tsx",
-    },
-    "tool-approval-states": {
-      name: "tool-approval-states",
-      filePath: "examples/radix/tool-approval-states.tsx",
-    },
-    "tool-call-demo": {
-      name: "tool-call-demo",
-      filePath: "examples/radix/tool-call-demo.tsx",
-    },
-    "tool-call-group": {
-      name: "tool-call-group",
-      filePath: "examples/radix/tool-call-group.tsx",
-    },
-    "tool-call-states": {
-      name: "tool-call-states",
-      filePath: "examples/radix/tool-call-states.tsx",
-    },
-    "toolbar-demo": {
-      name: "toolbar-demo",
-      filePath: "examples/radix/toolbar-demo.tsx",
-    },
-    "toolbar-disabled": {
-      name: "toolbar-disabled",
-      filePath: "examples/radix/toolbar-disabled.tsx",
-    },
-    "toolbar-find": {
-      name: "toolbar-find",
-      filePath: "examples/radix/toolbar-find.tsx",
-    },
-    "toolbar-labels": {
-      name: "toolbar-labels",
-      filePath: "examples/radix/toolbar-labels.tsx",
-    },
-    "toolbar-menu": {
-      name: "toolbar-menu",
-      filePath: "examples/radix/toolbar-menu.tsx",
-    },
-    "toolbar-sizes": {
-      name: "toolbar-sizes",
-      filePath: "examples/radix/toolbar-sizes.tsx",
-    },
-    "toolbar-toggle-groups": {
-      name: "toolbar-toggle-groups",
-      filePath: "examples/radix/toolbar-toggle-groups.tsx",
-    },
-    "toolbar-variants": {
-      name: "toolbar-variants",
-      filePath: "examples/radix/toolbar-variants.tsx",
-    },
-    "toolbar-vertical": {
-      name: "toolbar-vertical",
-      filePath: "examples/radix/toolbar-vertical.tsx",
-    },
-    "tooltip-demo": {
-      name: "tooltip-demo",
-      filePath: "examples/radix/tooltip-demo.tsx",
-    },
-    "tooltip-disabled": {
-      name: "tooltip-disabled",
-      filePath: "examples/radix/tooltip-disabled.tsx",
-    },
-    "tooltip-keyboard": {
-      name: "tooltip-keyboard",
-      filePath: "examples/radix/tooltip-keyboard.tsx",
-    },
-    "tooltip-rtl": {
-      name: "tooltip-rtl",
-      filePath: "examples/radix/tooltip-rtl.tsx",
-    },
-    "tooltip-sides": {
-      name: "tooltip-sides",
-      filePath: "examples/radix/tooltip-sides.tsx",
-    },
-    "treemap-demo": {
-      name: "treemap-demo",
-      filePath: "examples/radix/treemap-demo.tsx",
-    },
-    "treemap-flat": {
-      name: "treemap-flat",
-      filePath: "examples/radix/treemap-flat.tsx",
-    },
-    "typography-blockquote": {
-      name: "typography-blockquote",
-      filePath: "examples/radix/typography-blockquote.tsx",
-    },
-    "typography-demo": {
-      name: "typography-demo",
-      filePath: "examples/radix/typography-demo.tsx",
-    },
-    "typography-h1": {
-      name: "typography-h1",
-      filePath: "examples/radix/typography-h1.tsx",
-    },
-    "typography-h2": {
-      name: "typography-h2",
-      filePath: "examples/radix/typography-h2.tsx",
-    },
-    "typography-h3": {
-      name: "typography-h3",
-      filePath: "examples/radix/typography-h3.tsx",
-    },
-    "typography-h4": {
-      name: "typography-h4",
-      filePath: "examples/radix/typography-h4.tsx",
-    },
-    "typography-inline-code": {
-      name: "typography-inline-code",
-      filePath: "examples/radix/typography-inline-code.tsx",
-    },
-    "typography-large": {
-      name: "typography-large",
-      filePath: "examples/radix/typography-large.tsx",
-    },
-    "typography-lead": {
-      name: "typography-lead",
-      filePath: "examples/radix/typography-lead.tsx",
-    },
-    "typography-list": {
-      name: "typography-list",
-      filePath: "examples/radix/typography-list.tsx",
-    },
-    "typography-muted": {
-      name: "typography-muted",
-      filePath: "examples/radix/typography-muted.tsx",
-    },
-    "typography-p": {
-      name: "typography-p",
-      filePath: "examples/radix/typography-p.tsx",
-    },
-    "typography-rtl": {
-      name: "typography-rtl",
-      filePath: "examples/radix/typography-rtl.tsx",
-    },
-    "typography-small": {
-      name: "typography-small",
-      filePath: "examples/radix/typography-small.tsx",
-    },
-    "typography-table": {
-      name: "typography-table",
-      filePath: "examples/radix/typography-table.tsx",
-    },
-    "user-menu-demo": {
-      name: "user-menu-demo",
-      filePath: "examples/radix/user-menu-demo.tsx",
-    },
-    "video-player-autoplay": {
-      name: "video-player-autoplay",
-      filePath: "examples/radix/video-player-autoplay.tsx",
-    },
-    "video-player-captions": {
-      name: "video-player-captions",
-      filePath: "examples/radix/video-player-captions.tsx",
-    },
-    "video-player-chapters": {
-      name: "video-player-chapters",
-      filePath: "examples/radix/video-player-chapters.tsx",
-    },
-    "video-player-compact": {
-      name: "video-player-compact",
-      filePath: "examples/radix/video-player-compact.tsx",
-    },
-    "video-player-demo": {
-      name: "video-player-demo",
-      filePath: "examples/radix/video-player-demo.tsx",
-    },
-    "video-player-error": {
-      name: "video-player-error",
-      filePath: "examples/radix/video-player-error.tsx",
-    },
-    "workspace-switcher-demo": {
-      name: "workspace-switcher-demo",
-      filePath: "examples/radix/workspace-switcher-demo.tsx",
     },
   },
   "base-fabricator": {
@@ -13124,6241 +6304,3299 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
         "examples/__styles__/base-fabricator/workspace-switcher-demo.tsx",
     },
   },
-  "aria-fabricator": {
+  "ui-sdk-fabricator": {
     "accordion-basic": {
       name: "accordion-basic",
-      filePath: "examples/__styles__/aria-fabricator/accordion-basic.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/accordion-basic.tsx",
     },
     "accordion-borders": {
       name: "accordion-borders",
-      filePath: "examples/__styles__/aria-fabricator/accordion-borders.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/accordion-borders.tsx",
     },
     "accordion-card": {
       name: "accordion-card",
-      filePath: "examples/__styles__/aria-fabricator/accordion-card.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/accordion-card.tsx",
     },
     "accordion-demo": {
       name: "accordion-demo",
-      filePath: "examples/__styles__/aria-fabricator/accordion-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/accordion-demo.tsx",
     },
     "accordion-disabled": {
       name: "accordion-disabled",
-      filePath: "examples/__styles__/aria-fabricator/accordion-disabled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/accordion-disabled.tsx",
     },
     "accordion-multiple": {
       name: "accordion-multiple",
-      filePath: "examples/__styles__/aria-fabricator/accordion-multiple.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/accordion-multiple.tsx",
+    },
+    "ai-sdk-helper-demo": {
+      name: "ai-sdk-helper-demo",
+      filePath: "examples/__styles__/ui-sdk-fabricator/ai-sdk-helper-demo.tsx",
     },
     "alert-action": {
       name: "alert-action",
-      filePath: "examples/__styles__/aria-fabricator/alert-action.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/alert-action.tsx",
     },
     "alert-basic": {
       name: "alert-basic",
-      filePath: "examples/__styles__/aria-fabricator/alert-basic.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/alert-basic.tsx",
     },
     "alert-colors": {
       name: "alert-colors",
-      filePath: "examples/__styles__/aria-fabricator/alert-colors.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/alert-colors.tsx",
     },
     "alert-demo": {
       name: "alert-demo",
-      filePath: "examples/__styles__/aria-fabricator/alert-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/alert-demo.tsx",
     },
     "alert-destructive": {
       name: "alert-destructive",
-      filePath: "examples/__styles__/aria-fabricator/alert-destructive.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/alert-destructive.tsx",
     },
     "alert-dialog-basic": {
       name: "alert-dialog-basic",
-      filePath: "examples/__styles__/aria-fabricator/alert-dialog-basic.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/alert-dialog-basic.tsx",
     },
     "alert-dialog-demo": {
       name: "alert-dialog-demo",
-      filePath: "examples/__styles__/aria-fabricator/alert-dialog-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/alert-dialog-demo.tsx",
     },
     "alert-dialog-destructive": {
       name: "alert-dialog-destructive",
       filePath:
-        "examples/__styles__/aria-fabricator/alert-dialog-destructive.tsx",
+        "examples/__styles__/ui-sdk-fabricator/alert-dialog-destructive.tsx",
     },
     "alert-dialog-media": {
       name: "alert-dialog-media",
-      filePath: "examples/__styles__/aria-fabricator/alert-dialog-media.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/alert-dialog-media.tsx",
     },
     "alert-dialog-small-media": {
       name: "alert-dialog-small-media",
       filePath:
-        "examples/__styles__/aria-fabricator/alert-dialog-small-media.tsx",
+        "examples/__styles__/ui-sdk-fabricator/alert-dialog-small-media.tsx",
     },
     "alert-dialog-small": {
       name: "alert-dialog-small",
-      filePath: "examples/__styles__/aria-fabricator/alert-dialog-small.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/alert-dialog-small.tsx",
     },
     "alert-status": {
       name: "alert-status",
-      filePath: "examples/__styles__/aria-fabricator/alert-status.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/alert-status.tsx",
     },
     "app-nav-demo": {
       name: "app-nav-demo",
-      filePath: "examples/__styles__/aria-fabricator/app-nav-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/app-nav-demo.tsx",
+    },
+    "app-shell-bottom-nav-example": {
+      name: "app-shell-bottom-nav-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-bottom-nav-example.tsx",
+    },
+    "app-shell-bottom-nav-item-example": {
+      name: "app-shell-bottom-nav-item-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-bottom-nav-item-example.tsx",
+    },
+    "app-shell-breadcrumb-example": {
+      name: "app-shell-breadcrumb-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-breadcrumb-example.tsx",
+    },
+    "app-shell-content-example": {
+      name: "app-shell-content-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-content-example.tsx",
     },
     "app-shell-demo": {
       name: "app-shell-demo",
-      filePath: "examples/__styles__/aria-fabricator/app-shell-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/app-shell-demo.tsx",
     },
     "app-shell-desktop": {
       name: "app-shell-desktop",
-      filePath: "examples/__styles__/aria-fabricator/app-shell-desktop.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/app-shell-desktop.tsx",
+    },
+    "app-shell-header-actions-example": {
+      name: "app-shell-header-actions-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-header-actions-example.tsx",
+    },
+    "app-shell-header-example": {
+      name: "app-shell-header-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-header-example.tsx",
+    },
+    "app-shell-main-example": {
+      name: "app-shell-main-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-main-example.tsx",
     },
     "app-shell-page-menu": {
       name: "app-shell-page-menu",
-      filePath: "examples/__styles__/aria-fabricator/app-shell-page-menu.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/app-shell-page-menu.tsx",
+    },
+    "app-shell-page-title-example": {
+      name: "app-shell-page-title-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-page-title-example.tsx",
+    },
+    "app-shell-panel-close-example": {
+      name: "app-shell-panel-close-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-panel-close-example.tsx",
+    },
+    "app-shell-panel-content-example": {
+      name: "app-shell-panel-content-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-panel-content-example.tsx",
+    },
+    "app-shell-panel-example": {
+      name: "app-shell-panel-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-panel-example.tsx",
+    },
+    "app-shell-panel-header-example": {
+      name: "app-shell-panel-header-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-panel-header-example.tsx",
+    },
+    "app-shell-panel-tabs-example": {
+      name: "app-shell-panel-tabs-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-panel-tabs-example.tsx",
+    },
+    "app-shell-panel-title-example": {
+      name: "app-shell-panel-title-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-panel-title-example.tsx",
+    },
+    "app-shell-panel-trigger-example": {
+      name: "app-shell-panel-trigger-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-panel-trigger-example.tsx",
+    },
+    "app-shell-panel-view-example": {
+      name: "app-shell-panel-view-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-panel-view-example.tsx",
+    },
+    "app-shell-status-bar-example": {
+      name: "app-shell-status-bar-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-status-bar-example.tsx",
+    },
+    "app-shell-titlebar-example": {
+      name: "app-shell-titlebar-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/app-shell-titlebar-example.tsx",
     },
     "app-shell-workbench": {
       name: "app-shell-workbench",
-      filePath: "examples/__styles__/aria-fabricator/app-shell-workbench.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/app-shell-workbench.tsx",
     },
     "area-chart-curves": {
       name: "area-chart-curves",
-      filePath: "examples/__styles__/aria-fabricator/area-chart-curves.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/area-chart-curves.tsx",
     },
     "area-chart-demo": {
       name: "area-chart-demo",
-      filePath: "examples/__styles__/aria-fabricator/area-chart-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/area-chart-demo.tsx",
     },
     "area-chart-expand": {
       name: "area-chart-expand",
-      filePath: "examples/__styles__/aria-fabricator/area-chart-expand.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/area-chart-expand.tsx",
     },
     "area-chart-interactive": {
       name: "area-chart-interactive",
       filePath:
-        "examples/__styles__/aria-fabricator/area-chart-interactive.tsx",
+        "examples/__styles__/ui-sdk-fabricator/area-chart-interactive.tsx",
     },
     "area-chart-stacked": {
       name: "area-chart-stacked",
-      filePath: "examples/__styles__/aria-fabricator/area-chart-stacked.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/area-chart-stacked.tsx",
     },
     "aspect-ratio-demo": {
       name: "aspect-ratio-demo",
-      filePath: "examples/__styles__/aria-fabricator/aspect-ratio-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/aspect-ratio-demo.tsx",
     },
     "aspect-ratio-portrait": {
       name: "aspect-ratio-portrait",
-      filePath: "examples/__styles__/aria-fabricator/aspect-ratio-portrait.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/aspect-ratio-portrait.tsx",
     },
     "aspect-ratio-square": {
       name: "aspect-ratio-square",
-      filePath: "examples/__styles__/aria-fabricator/aspect-ratio-square.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/aspect-ratio-square.tsx",
     },
     "attachment-demo": {
       name: "attachment-demo",
-      filePath: "examples/__styles__/aria-fabricator/attachment-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/attachment-demo.tsx",
     },
     "attachment-group": {
       name: "attachment-group",
-      filePath: "examples/__styles__/aria-fabricator/attachment-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/attachment-group.tsx",
     },
     "attachment-image": {
       name: "attachment-image",
-      filePath: "examples/__styles__/aria-fabricator/attachment-image.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/attachment-image.tsx",
     },
     "attachment-sizes": {
       name: "attachment-sizes",
-      filePath: "examples/__styles__/aria-fabricator/attachment-sizes.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/attachment-sizes.tsx",
     },
     "attachment-states": {
       name: "attachment-states",
-      filePath: "examples/__styles__/aria-fabricator/attachment-states.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/attachment-states.tsx",
     },
     "attachment-trigger": {
       name: "attachment-trigger",
-      filePath: "examples/__styles__/aria-fabricator/attachment-trigger.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/attachment-trigger.tsx",
     },
     "audio-player-compact": {
       name: "audio-player-compact",
-      filePath: "examples/__styles__/aria-fabricator/audio-player-compact.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/audio-player-compact.tsx",
     },
     "audio-player-controlled": {
       name: "audio-player-controlled",
       filePath:
-        "examples/__styles__/aria-fabricator/audio-player-controlled.tsx",
+        "examples/__styles__/ui-sdk-fabricator/audio-player-controlled.tsx",
     },
     "audio-player-cover": {
       name: "audio-player-cover",
-      filePath: "examples/__styles__/aria-fabricator/audio-player-cover.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/audio-player-cover.tsx",
     },
     "audio-player-demo": {
       name: "audio-player-demo",
-      filePath: "examples/__styles__/aria-fabricator/audio-player-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/audio-player-demo.tsx",
     },
     "audio-player-error": {
       name: "audio-player-error",
-      filePath: "examples/__styles__/aria-fabricator/audio-player-error.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/audio-player-error.tsx",
     },
     "audio-player-seek-bar": {
       name: "audio-player-seek-bar",
-      filePath: "examples/__styles__/aria-fabricator/audio-player-seek-bar.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/audio-player-seek-bar.tsx",
     },
     "avatar-badge-icon": {
       name: "avatar-badge-icon",
-      filePath: "examples/__styles__/aria-fabricator/avatar-badge-icon.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/avatar-badge-icon.tsx",
     },
     "avatar-badge": {
       name: "avatar-badge",
-      filePath: "examples/__styles__/aria-fabricator/avatar-badge.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/avatar-badge.tsx",
     },
     "avatar-basic": {
       name: "avatar-basic",
-      filePath: "examples/__styles__/aria-fabricator/avatar-basic.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/avatar-basic.tsx",
     },
     "avatar-demo": {
       name: "avatar-demo",
-      filePath: "examples/__styles__/aria-fabricator/avatar-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/avatar-demo.tsx",
     },
     "avatar-dropdown": {
       name: "avatar-dropdown",
-      filePath: "examples/__styles__/aria-fabricator/avatar-dropdown.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/avatar-dropdown.tsx",
     },
     "avatar-group-count-icon": {
       name: "avatar-group-count-icon",
       filePath:
-        "examples/__styles__/aria-fabricator/avatar-group-count-icon.tsx",
+        "examples/__styles__/ui-sdk-fabricator/avatar-group-count-icon.tsx",
     },
     "avatar-group-count": {
       name: "avatar-group-count",
-      filePath: "examples/__styles__/aria-fabricator/avatar-group-count.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/avatar-group-count.tsx",
     },
     "avatar-group-tooltip": {
       name: "avatar-group-tooltip",
-      filePath: "examples/__styles__/aria-fabricator/avatar-group-tooltip.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/avatar-group-tooltip.tsx",
     },
     "avatar-group": {
       name: "avatar-group",
-      filePath: "examples/__styles__/aria-fabricator/avatar-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/avatar-group.tsx",
     },
     "avatar-size": {
       name: "avatar-size",
-      filePath: "examples/__styles__/aria-fabricator/avatar-size.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/avatar-size.tsx",
     },
     "badge-colors": {
       name: "badge-colors",
-      filePath: "examples/__styles__/aria-fabricator/badge-colors.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/badge-colors.tsx",
     },
     "badge-demo": {
       name: "badge-demo",
-      filePath: "examples/__styles__/aria-fabricator/badge-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/badge-demo.tsx",
     },
     "badge-icon": {
       name: "badge-icon",
-      filePath: "examples/__styles__/aria-fabricator/badge-icon.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/badge-icon.tsx",
     },
     "badge-link": {
       name: "badge-link",
-      filePath: "examples/__styles__/aria-fabricator/badge-link.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/badge-link.tsx",
     },
     "badge-spinner": {
       name: "badge-spinner",
-      filePath: "examples/__styles__/aria-fabricator/badge-spinner.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/badge-spinner.tsx",
     },
     "badge-status": {
       name: "badge-status",
-      filePath: "examples/__styles__/aria-fabricator/badge-status.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/badge-status.tsx",
     },
     "badge-variants": {
       name: "badge-variants",
-      filePath: "examples/__styles__/aria-fabricator/badge-variants.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/badge-variants.tsx",
     },
     "bar-chart-demo": {
       name: "bar-chart-demo",
-      filePath: "examples/__styles__/aria-fabricator/bar-chart-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bar-chart-demo.tsx",
     },
     "bar-chart-horizontal": {
       name: "bar-chart-horizontal",
-      filePath: "examples/__styles__/aria-fabricator/bar-chart-horizontal.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/bar-chart-horizontal.tsx",
     },
     "bar-chart-interactive": {
       name: "bar-chart-interactive",
-      filePath: "examples/__styles__/aria-fabricator/bar-chart-interactive.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/bar-chart-interactive.tsx",
     },
     "bar-chart-stacked": {
       name: "bar-chart-stacked",
-      filePath: "examples/__styles__/aria-fabricator/bar-chart-stacked.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bar-chart-stacked.tsx",
     },
     "blueprint-demo": {
       name: "blueprint-demo",
-      filePath: "examples/__styles__/aria-fabricator/blueprint-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/blueprint-demo.tsx",
     },
     "blueprint-group": {
       name: "blueprint-group",
-      filePath: "examples/__styles__/aria-fabricator/blueprint-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/blueprint-group.tsx",
     },
     "blueprint-loading": {
       name: "blueprint-loading",
-      filePath: "examples/__styles__/aria-fabricator/blueprint-loading.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/blueprint-loading.tsx",
     },
     "bot-face-demo": {
       name: "bot-face-demo",
-      filePath: "examples/__styles__/aria-fabricator/bot-face-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bot-face-demo.tsx",
     },
     "bot-face-eyes": {
       name: "bot-face-eyes",
-      filePath: "examples/__styles__/aria-fabricator/bot-face-eyes.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bot-face-eyes.tsx",
     },
     "bot-face-sizes": {
       name: "bot-face-sizes",
-      filePath: "examples/__styles__/aria-fabricator/bot-face-sizes.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bot-face-sizes.tsx",
     },
     "bot-face-states": {
       name: "bot-face-states",
-      filePath: "examples/__styles__/aria-fabricator/bot-face-states.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bot-face-states.tsx",
     },
     "bottom-nav-demo": {
       name: "bottom-nav-demo",
-      filePath: "examples/__styles__/aria-fabricator/bottom-nav-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bottom-nav-demo.tsx",
     },
     "breadcrumb-basic": {
       name: "breadcrumb-basic",
-      filePath: "examples/__styles__/aria-fabricator/breadcrumb-basic.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/breadcrumb-basic.tsx",
     },
     "breadcrumb-demo": {
       name: "breadcrumb-demo",
-      filePath: "examples/__styles__/aria-fabricator/breadcrumb-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/breadcrumb-demo.tsx",
     },
     "breadcrumb-dropdown": {
       name: "breadcrumb-dropdown",
-      filePath: "examples/__styles__/aria-fabricator/breadcrumb-dropdown.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/breadcrumb-dropdown.tsx",
     },
     "breadcrumb-ellipsis": {
       name: "breadcrumb-ellipsis",
-      filePath: "examples/__styles__/aria-fabricator/breadcrumb-ellipsis.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/breadcrumb-ellipsis.tsx",
     },
     "breadcrumb-link": {
       name: "breadcrumb-link",
-      filePath: "examples/__styles__/aria-fabricator/breadcrumb-link.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/breadcrumb-link.tsx",
     },
     "breadcrumb-separator": {
       name: "breadcrumb-separator",
-      filePath: "examples/__styles__/aria-fabricator/breadcrumb-separator.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/breadcrumb-separator.tsx",
     },
     "bubble-alignment": {
       name: "bubble-alignment",
-      filePath: "examples/__styles__/aria-fabricator/bubble-alignment.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bubble-alignment.tsx",
     },
     "bubble-collapsible": {
       name: "bubble-collapsible",
-      filePath: "examples/__styles__/aria-fabricator/bubble-collapsible.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bubble-collapsible.tsx",
     },
     "bubble-demo": {
       name: "bubble-demo",
-      filePath: "examples/__styles__/aria-fabricator/bubble-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bubble-demo.tsx",
     },
     "bubble-group-demo": {
       name: "bubble-group-demo",
-      filePath: "examples/__styles__/aria-fabricator/bubble-group-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bubble-group-demo.tsx",
     },
     "bubble-link-button": {
       name: "bubble-link-button",
-      filePath: "examples/__styles__/aria-fabricator/bubble-link-button.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bubble-link-button.tsx",
     },
     "bubble-markdown": {
       name: "bubble-markdown",
-      filePath: "examples/__styles__/aria-fabricator/bubble-markdown.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bubble-markdown.tsx",
     },
     "bubble-popover": {
       name: "bubble-popover",
-      filePath: "examples/__styles__/aria-fabricator/bubble-popover.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bubble-popover.tsx",
     },
     "bubble-reactions": {
       name: "bubble-reactions",
-      filePath: "examples/__styles__/aria-fabricator/bubble-reactions.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bubble-reactions.tsx",
     },
     "bubble-tooltip": {
       name: "bubble-tooltip",
-      filePath: "examples/__styles__/aria-fabricator/bubble-tooltip.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bubble-tooltip.tsx",
     },
     "bubble-variants": {
       name: "bubble-variants",
-      filePath: "examples/__styles__/aria-fabricator/bubble-variants.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bubble-variants.tsx",
     },
     "bump-chart-demo": {
       name: "bump-chart-demo",
-      filePath: "examples/__styles__/aria-fabricator/bump-chart-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bump-chart-demo.tsx",
     },
     "bump-chart-shuffle": {
       name: "bump-chart-shuffle",
-      filePath: "examples/__styles__/aria-fabricator/bump-chart-shuffle.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/bump-chart-shuffle.tsx",
     },
     "button-default": {
       name: "button-default",
-      filePath: "examples/__styles__/aria-fabricator/button-default.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-default.tsx",
     },
     "button-demo": {
       name: "button-demo",
-      filePath: "examples/__styles__/aria-fabricator/button-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-demo.tsx",
     },
     "button-destructive": {
       name: "button-destructive",
-      filePath: "examples/__styles__/aria-fabricator/button-destructive.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-destructive.tsx",
     },
     "button-ghost": {
       name: "button-ghost",
-      filePath: "examples/__styles__/aria-fabricator/button-ghost.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-ghost.tsx",
     },
     "button-group-demo": {
       name: "button-group-demo",
-      filePath: "examples/__styles__/aria-fabricator/button-group-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-group-demo.tsx",
     },
     "button-group-dropdown": {
       name: "button-group-dropdown",
-      filePath: "examples/__styles__/aria-fabricator/button-group-dropdown.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/button-group-dropdown.tsx",
     },
     "button-group-input-group": {
       name: "button-group-input-group",
       filePath:
-        "examples/__styles__/aria-fabricator/button-group-input-group.tsx",
+        "examples/__styles__/ui-sdk-fabricator/button-group-input-group.tsx",
     },
     "button-group-input": {
       name: "button-group-input",
-      filePath: "examples/__styles__/aria-fabricator/button-group-input.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-group-input.tsx",
     },
     "button-group-nested": {
       name: "button-group-nested",
-      filePath: "examples/__styles__/aria-fabricator/button-group-nested.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-group-nested.tsx",
     },
     "button-group-orientation": {
       name: "button-group-orientation",
       filePath:
-        "examples/__styles__/aria-fabricator/button-group-orientation.tsx",
+        "examples/__styles__/ui-sdk-fabricator/button-group-orientation.tsx",
     },
     "button-group-popover": {
       name: "button-group-popover",
-      filePath: "examples/__styles__/aria-fabricator/button-group-popover.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/button-group-popover.tsx",
     },
     "button-group-select": {
       name: "button-group-select",
-      filePath: "examples/__styles__/aria-fabricator/button-group-select.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-group-select.tsx",
     },
     "button-group-separator": {
       name: "button-group-separator",
       filePath:
-        "examples/__styles__/aria-fabricator/button-group-separator.tsx",
+        "examples/__styles__/ui-sdk-fabricator/button-group-separator.tsx",
     },
     "button-group-size": {
       name: "button-group-size",
-      filePath: "examples/__styles__/aria-fabricator/button-group-size.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-group-size.tsx",
     },
     "button-group-split": {
       name: "button-group-split",
-      filePath: "examples/__styles__/aria-fabricator/button-group-split.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-group-split.tsx",
     },
     "button-icon": {
       name: "button-icon",
-      filePath: "examples/__styles__/aria-fabricator/button-icon.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-icon.tsx",
     },
     "button-link": {
       name: "button-link",
-      filePath: "examples/__styles__/aria-fabricator/button-link.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-link.tsx",
     },
     "button-outline": {
       name: "button-outline",
-      filePath: "examples/__styles__/aria-fabricator/button-outline.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-outline.tsx",
     },
     "button-render": {
       name: "button-render",
-      filePath: "examples/__styles__/aria-fabricator/button-render.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-render.tsx",
     },
     "button-rounded": {
       name: "button-rounded",
-      filePath: "examples/__styles__/aria-fabricator/button-rounded.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-rounded.tsx",
     },
     "button-secondary": {
       name: "button-secondary",
-      filePath: "examples/__styles__/aria-fabricator/button-secondary.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-secondary.tsx",
     },
     "button-size": {
       name: "button-size",
-      filePath: "examples/__styles__/aria-fabricator/button-size.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-size.tsx",
     },
     "button-spinner": {
       name: "button-spinner",
-      filePath: "examples/__styles__/aria-fabricator/button-spinner.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-spinner.tsx",
     },
     "button-with-icon": {
       name: "button-with-icon",
-      filePath: "examples/__styles__/aria-fabricator/button-with-icon.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/button-with-icon.tsx",
     },
     "calendar-basic": {
       name: "calendar-basic",
-      filePath: "examples/__styles__/aria-fabricator/calendar-basic.tsx",
-    },
-    "calendar-booked-dates": {
-      name: "calendar-booked-dates",
-      filePath: "examples/__styles__/aria-fabricator/calendar-booked-dates.tsx",
-    },
-    "calendar-caption": {
-      name: "calendar-caption",
-      filePath: "examples/__styles__/aria-fabricator/calendar-caption.tsx",
-    },
-    "calendar-custom-days": {
-      name: "calendar-custom-days",
-      filePath: "examples/__styles__/aria-fabricator/calendar-custom-days.tsx",
-    },
-    "calendar-demo": {
-      name: "calendar-demo",
-      filePath: "examples/__styles__/aria-fabricator/calendar-demo.tsx",
-    },
-    "calendar-multiple": {
-      name: "calendar-multiple",
-      filePath: "examples/__styles__/aria-fabricator/calendar-multiple.tsx",
-    },
-    "calendar-presets": {
-      name: "calendar-presets",
-      filePath: "examples/__styles__/aria-fabricator/calendar-presets.tsx",
-    },
-    "calendar-range": {
-      name: "calendar-range",
-      filePath: "examples/__styles__/aria-fabricator/calendar-range.tsx",
-    },
-    "calendar-time": {
-      name: "calendar-time",
-      filePath: "examples/__styles__/aria-fabricator/calendar-time.tsx",
-    },
-    "candlestick-chart-demo": {
-      name: "candlestick-chart-demo",
-      filePath:
-        "examples/__styles__/aria-fabricator/candlestick-chart-demo.tsx",
-    },
-    "candlestick-chart-live": {
-      name: "candlestick-chart-live",
-      filePath:
-        "examples/__styles__/aria-fabricator/candlestick-chart-live.tsx",
-    },
-    "candlestick-chart-plain": {
-      name: "candlestick-chart-plain",
-      filePath:
-        "examples/__styles__/aria-fabricator/candlestick-chart-plain.tsx",
-    },
-    "canvas-controlled": {
-      name: "canvas-controlled",
-      filePath: "examples/__styles__/aria-fabricator/canvas-controlled.tsx",
-    },
-    "canvas-demo": {
-      name: "canvas-demo",
-      filePath: "examples/__styles__/aria-fabricator/canvas-demo.tsx",
-    },
-    "canvas-flowchart": {
-      name: "canvas-flowchart",
-      filePath: "examples/__styles__/aria-fabricator/canvas-flowchart.tsx",
-    },
-    "canvas-large": {
-      name: "canvas-large",
-      filePath: "examples/__styles__/aria-fabricator/canvas-large.tsx",
-    },
-    "canvas-pipeline-status": {
-      name: "canvas-pipeline-status",
-      filePath:
-        "examples/__styles__/aria-fabricator/canvas-pipeline-status.tsx",
-    },
-    "canvas-readonly": {
-      name: "canvas-readonly",
-      filePath: "examples/__styles__/aria-fabricator/canvas-readonly.tsx",
-    },
-    "canvas-schema": {
-      name: "canvas-schema",
-      filePath: "examples/__styles__/aria-fabricator/canvas-schema.tsx",
-    },
-    "canvas-states": {
-      name: "canvas-states",
-      filePath: "examples/__styles__/aria-fabricator/canvas-states.tsx",
-    },
-    "canvas-static": {
-      name: "canvas-static",
-      filePath: "examples/__styles__/aria-fabricator/canvas-static.tsx",
-    },
-    "canvas-subflows": {
-      name: "canvas-subflows",
-      filePath: "examples/__styles__/aria-fabricator/canvas-subflows.tsx",
-    },
-    "canvas-validation": {
-      name: "canvas-validation",
-      filePath: "examples/__styles__/aria-fabricator/canvas-validation.tsx",
-    },
-    "card-connection": {
-      name: "card-connection",
-      filePath: "examples/__styles__/aria-fabricator/card-connection.tsx",
-    },
-    "card-demo": {
-      name: "card-demo",
-      filePath: "examples/__styles__/aria-fabricator/card-demo.tsx",
-    },
-    "card-edge-to-edge": {
-      name: "card-edge-to-edge",
-      filePath: "examples/__styles__/aria-fabricator/card-edge-to-edge.tsx",
-    },
-    "card-image": {
-      name: "card-image",
-      filePath: "examples/__styles__/aria-fabricator/card-image.tsx",
-    },
-    "card-link": {
-      name: "card-link",
-      filePath: "examples/__styles__/aria-fabricator/card-link.tsx",
-    },
-    "card-list": {
-      name: "card-list",
-      filePath: "examples/__styles__/aria-fabricator/card-list.tsx",
-    },
-    "card-media": {
-      name: "card-media",
-      filePath: "examples/__styles__/aria-fabricator/card-media.tsx",
-    },
-    "card-overview": {
-      name: "card-overview",
-      filePath: "examples/__styles__/aria-fabricator/card-overview.tsx",
-    },
-    "card-plan": {
-      name: "card-plan",
-      filePath: "examples/__styles__/aria-fabricator/card-plan.tsx",
-    },
-    "card-scroll": {
-      name: "card-scroll",
-      filePath: "examples/__styles__/aria-fabricator/card-scroll.tsx",
-    },
-    "card-small": {
-      name: "card-small",
-      filePath: "examples/__styles__/aria-fabricator/card-small.tsx",
-    },
-    "card-spacing": {
-      name: "card-spacing",
-      filePath: "examples/__styles__/aria-fabricator/card-spacing.tsx",
-    },
-    "card-stat": {
-      name: "card-stat",
-      filePath: "examples/__styles__/aria-fabricator/card-stat.tsx",
-    },
-    "card-states": {
-      name: "card-states",
-      filePath: "examples/__styles__/aria-fabricator/card-states.tsx",
-    },
-    "card-table": {
-      name: "card-table",
-      filePath: "examples/__styles__/aria-fabricator/card-table.tsx",
-    },
-    "card-variants": {
-      name: "card-variants",
-      filePath: "examples/__styles__/aria-fabricator/card-variants.tsx",
-    },
-    "carousel-api": {
-      name: "carousel-api",
-      filePath: "examples/__styles__/aria-fabricator/carousel-api.tsx",
-    },
-    "carousel-demo": {
-      name: "carousel-demo",
-      filePath: "examples/__styles__/aria-fabricator/carousel-demo.tsx",
-    },
-    "carousel-multiple": {
-      name: "carousel-multiple",
-      filePath: "examples/__styles__/aria-fabricator/carousel-multiple.tsx",
-    },
-    "carousel-orientation": {
-      name: "carousel-orientation",
-      filePath: "examples/__styles__/aria-fabricator/carousel-orientation.tsx",
-    },
-    "carousel-plugin": {
-      name: "carousel-plugin",
-      filePath: "examples/__styles__/aria-fabricator/carousel-plugin.tsx",
-    },
-    "carousel-size": {
-      name: "carousel-size",
-      filePath: "examples/__styles__/aria-fabricator/carousel-size.tsx",
-    },
-    "carousel-spacing": {
-      name: "carousel-spacing",
-      filePath: "examples/__styles__/aria-fabricator/carousel-spacing.tsx",
-    },
-    "chat-input-agent": {
-      name: "chat-input-agent",
-      filePath: "examples/__styles__/aria-fabricator/chat-input-agent.tsx",
-    },
-    "chat-input-attachments": {
-      name: "chat-input-attachments",
-      filePath:
-        "examples/__styles__/aria-fabricator/chat-input-attachments.tsx",
-    },
-    "chat-input-context-meter": {
-      name: "chat-input-context-meter",
-      filePath:
-        "examples/__styles__/aria-fabricator/chat-input-context-meter.tsx",
-    },
-    "chat-input-demo": {
-      name: "chat-input-demo",
-      filePath: "examples/__styles__/aria-fabricator/chat-input-demo.tsx",
-    },
-    "chat-input-disabled": {
-      name: "chat-input-disabled",
-      filePath: "examples/__styles__/aria-fabricator/chat-input-disabled.tsx",
-    },
-    "chat-input-large": {
-      name: "chat-input-large",
-      filePath: "examples/__styles__/aria-fabricator/chat-input-large.tsx",
-    },
-    "chat-input-mention-menu": {
-      name: "chat-input-mention-menu",
-      filePath:
-        "examples/__styles__/aria-fabricator/chat-input-mention-menu.tsx",
-    },
-    "chat-input-mentions": {
-      name: "chat-input-mentions",
-      filePath: "examples/__styles__/aria-fabricator/chat-input-mentions.tsx",
-    },
-    "chat-input-slash-commands": {
-      name: "chat-input-slash-commands",
-      filePath:
-        "examples/__styles__/aria-fabricator/chat-input-slash-commands.tsx",
-    },
-    "chat-input-submit-on": {
-      name: "chat-input-submit-on",
-      filePath: "examples/__styles__/aria-fabricator/chat-input-submit-on.tsx",
-    },
-    "chat-input-voice": {
-      name: "chat-input-voice",
-      filePath: "examples/__styles__/aria-fabricator/chat-input-voice.tsx",
-    },
-    "checkbox-basic": {
-      name: "checkbox-basic",
-      filePath: "examples/__styles__/aria-fabricator/checkbox-basic.tsx",
-    },
-    "checkbox-demo": {
-      name: "checkbox-demo",
-      filePath: "examples/__styles__/aria-fabricator/checkbox-demo.tsx",
-    },
-    "checkbox-description": {
-      name: "checkbox-description",
-      filePath: "examples/__styles__/aria-fabricator/checkbox-description.tsx",
-    },
-    "checkbox-disabled": {
-      name: "checkbox-disabled",
-      filePath: "examples/__styles__/aria-fabricator/checkbox-disabled.tsx",
-    },
-    "checkbox-group": {
-      name: "checkbox-group",
-      filePath: "examples/__styles__/aria-fabricator/checkbox-group.tsx",
-    },
-    "checkbox-indeterminate": {
-      name: "checkbox-indeterminate",
-      filePath:
-        "examples/__styles__/aria-fabricator/checkbox-indeterminate.tsx",
-    },
-    "checkbox-invalid": {
-      name: "checkbox-invalid",
-      filePath: "examples/__styles__/aria-fabricator/checkbox-invalid.tsx",
-    },
-    "checkbox-table": {
-      name: "checkbox-table",
-      filePath: "examples/__styles__/aria-fabricator/checkbox-table.tsx",
-    },
-    "citation-demo": {
-      name: "citation-demo",
-      filePath: "examples/__styles__/aria-fabricator/citation-demo.tsx",
-    },
-    "citation-states": {
-      name: "citation-states",
-      filePath: "examples/__styles__/aria-fabricator/citation-states.tsx",
-    },
-    "collapsible-basic": {
-      name: "collapsible-basic",
-      filePath: "examples/__styles__/aria-fabricator/collapsible-basic.tsx",
-    },
-    "collapsible-demo": {
-      name: "collapsible-demo",
-      filePath: "examples/__styles__/aria-fabricator/collapsible-demo.tsx",
-    },
-    "collapsible-file-tree": {
-      name: "collapsible-file-tree",
-      filePath: "examples/__styles__/aria-fabricator/collapsible-file-tree.tsx",
-    },
-    "collapsible-settings": {
-      name: "collapsible-settings",
-      filePath: "examples/__styles__/aria-fabricator/collapsible-settings.tsx",
-    },
-    "color-picker-controlled": {
-      name: "color-picker-controlled",
-      filePath:
-        "examples/__styles__/aria-fabricator/color-picker-controlled.tsx",
-    },
-    "color-picker-demo": {
-      name: "color-picker-demo",
-      filePath: "examples/__styles__/aria-fabricator/color-picker-demo.tsx",
-    },
-    "color-picker-no-eyedropper": {
-      name: "color-picker-no-eyedropper",
-      filePath:
-        "examples/__styles__/aria-fabricator/color-picker-no-eyedropper.tsx",
-    },
-    "color-picker-oklch": {
-      name: "color-picker-oklch",
-      filePath: "examples/__styles__/aria-fabricator/color-picker-oklch.tsx",
-    },
-    "color-picker-popover": {
-      name: "color-picker-popover",
-      filePath: "examples/__styles__/aria-fabricator/color-picker-popover.tsx",
-    },
-    "color-picker-removable": {
-      name: "color-picker-removable",
-      filePath:
-        "examples/__styles__/aria-fabricator/color-picker-removable.tsx",
-    },
-    "color-picker-sizes": {
-      name: "color-picker-sizes",
-      filePath: "examples/__styles__/aria-fabricator/color-picker-sizes.tsx",
-    },
-    "color-picker-swatches": {
-      name: "color-picker-swatches",
-      filePath: "examples/__styles__/aria-fabricator/color-picker-swatches.tsx",
-    },
-    "combobox-basic": {
-      name: "combobox-basic",
-      filePath: "examples/__styles__/aria-fabricator/combobox-basic.tsx",
-    },
-    "combobox-clear": {
-      name: "combobox-clear",
-      filePath: "examples/__styles__/aria-fabricator/combobox-clear.tsx",
-    },
-    "combobox-custom": {
-      name: "combobox-custom",
-      filePath: "examples/__styles__/aria-fabricator/combobox-custom.tsx",
-    },
-    "combobox-demo": {
-      name: "combobox-demo",
-      filePath: "examples/__styles__/aria-fabricator/combobox-demo.tsx",
-    },
-    "combobox-disabled": {
-      name: "combobox-disabled",
-      filePath: "examples/__styles__/aria-fabricator/combobox-disabled.tsx",
-    },
-    "combobox-groups": {
-      name: "combobox-groups",
-      filePath: "examples/__styles__/aria-fabricator/combobox-groups.tsx",
-    },
-    "combobox-input-group": {
-      name: "combobox-input-group",
-      filePath: "examples/__styles__/aria-fabricator/combobox-input-group.tsx",
-    },
-    "combobox-invalid": {
-      name: "combobox-invalid",
-      filePath: "examples/__styles__/aria-fabricator/combobox-invalid.tsx",
-    },
-    "combobox-multiple": {
-      name: "combobox-multiple",
-      filePath: "examples/__styles__/aria-fabricator/combobox-multiple.tsx",
-    },
-    "command-basic": {
-      name: "command-basic",
-      filePath: "examples/__styles__/aria-fabricator/command-basic.tsx",
-    },
-    "command-demo": {
-      name: "command-demo",
-      filePath: "examples/__styles__/aria-fabricator/command-demo.tsx",
-    },
-    "command-dialog": {
-      name: "command-dialog",
-      filePath: "examples/__styles__/aria-fabricator/command-dialog.tsx",
-    },
-    "command-groups": {
-      name: "command-groups",
-      filePath: "examples/__styles__/aria-fabricator/command-groups.tsx",
-    },
-    "command-scrollable": {
-      name: "command-scrollable",
-      filePath: "examples/__styles__/aria-fabricator/command-scrollable.tsx",
-    },
-    "command-shortcuts": {
-      name: "command-shortcuts",
-      filePath: "examples/__styles__/aria-fabricator/command-shortcuts.tsx",
-    },
-    "composition-chart-demo": {
-      name: "composition-chart-demo",
-      filePath:
-        "examples/__styles__/aria-fabricator/composition-chart-demo.tsx",
-    },
-    "composition-chart-plans": {
-      name: "composition-chart-plans",
-      filePath:
-        "examples/__styles__/aria-fabricator/composition-chart-plans.tsx",
-    },
-    "context-menu-basic": {
-      name: "context-menu-basic",
-      filePath: "examples/__styles__/aria-fabricator/context-menu-basic.tsx",
-    },
-    "context-menu-checkboxes": {
-      name: "context-menu-checkboxes",
-      filePath:
-        "examples/__styles__/aria-fabricator/context-menu-checkboxes.tsx",
-    },
-    "context-menu-demo": {
-      name: "context-menu-demo",
-      filePath: "examples/__styles__/aria-fabricator/context-menu-demo.tsx",
-    },
-    "context-menu-destructive": {
-      name: "context-menu-destructive",
-      filePath:
-        "examples/__styles__/aria-fabricator/context-menu-destructive.tsx",
-    },
-    "context-menu-groups": {
-      name: "context-menu-groups",
-      filePath: "examples/__styles__/aria-fabricator/context-menu-groups.tsx",
-    },
-    "context-menu-icons": {
-      name: "context-menu-icons",
-      filePath: "examples/__styles__/aria-fabricator/context-menu-icons.tsx",
-    },
-    "context-menu-radio": {
-      name: "context-menu-radio",
-      filePath: "examples/__styles__/aria-fabricator/context-menu-radio.tsx",
-    },
-    "context-menu-shortcuts": {
-      name: "context-menu-shortcuts",
-      filePath:
-        "examples/__styles__/aria-fabricator/context-menu-shortcuts.tsx",
-    },
-    "context-menu-sides": {
-      name: "context-menu-sides",
-      filePath: "examples/__styles__/aria-fabricator/context-menu-sides.tsx",
-    },
-    "context-menu-submenu": {
-      name: "context-menu-submenu",
-      filePath: "examples/__styles__/aria-fabricator/context-menu-submenu.tsx",
-    },
-    "context-menu-submenus": {
-      name: "context-menu-submenus",
-      filePath: "examples/__styles__/aria-fabricator/context-menu-submenus.tsx",
-    },
-    "context-window-demo": {
-      name: "context-window-demo",
-      filePath: "examples/__styles__/aria-fabricator/context-window-demo.tsx",
-    },
-    "context-window-meter": {
-      name: "context-window-meter",
-      filePath: "examples/__styles__/aria-fabricator/context-window-meter.tsx",
-    },
-    "context-window-states": {
-      name: "context-window-states",
-      filePath: "examples/__styles__/aria-fabricator/context-window-states.tsx",
-    },
-    "data-picker-with-dropdowns": {
-      name: "data-picker-with-dropdowns",
-      filePath:
-        "examples/__styles__/aria-fabricator/data-picker-with-dropdowns.tsx",
-    },
-    "data-table-demo": {
-      name: "data-table-demo",
-      filePath: "examples/__styles__/aria-fabricator/data-table-demo.tsx",
-    },
-    "data-table-pagination": {
-      name: "data-table-pagination",
-      filePath: "examples/__styles__/aria-fabricator/data-table-pagination.tsx",
-    },
-    "data-table-server": {
-      name: "data-table-server",
-      filePath: "examples/__styles__/aria-fabricator/data-table-server.tsx",
-    },
-    "data-table-states": {
-      name: "data-table-states",
-      filePath: "examples/__styles__/aria-fabricator/data-table-states.tsx",
-    },
-    "data-table-variants": {
-      name: "data-table-variants",
-      filePath: "examples/__styles__/aria-fabricator/data-table-variants.tsx",
-    },
-    "date-picker-basic": {
-      name: "date-picker-basic",
-      filePath: "examples/__styles__/aria-fabricator/date-picker-basic.tsx",
-    },
-    "date-picker-controlled": {
-      name: "date-picker-controlled",
-      filePath:
-        "examples/__styles__/aria-fabricator/date-picker-controlled.tsx",
-    },
-    "date-picker-date-time-range": {
-      name: "date-picker-date-time-range",
-      filePath:
-        "examples/__styles__/aria-fabricator/date-picker-date-time-range.tsx",
-    },
-    "date-picker-date-time": {
-      name: "date-picker-date-time",
-      filePath: "examples/__styles__/aria-fabricator/date-picker-date-time.tsx",
-    },
-    "date-picker-demo": {
-      name: "date-picker-demo",
-      filePath: "examples/__styles__/aria-fabricator/date-picker-demo.tsx",
-    },
-    "date-picker-disabled": {
-      name: "date-picker-disabled",
-      filePath: "examples/__styles__/aria-fabricator/date-picker-disabled.tsx",
-    },
-    "date-picker-dob": {
-      name: "date-picker-dob",
-      filePath: "examples/__styles__/aria-fabricator/date-picker-dob.tsx",
-    },
-    "date-picker-editable": {
-      name: "date-picker-editable",
-      filePath: "examples/__styles__/aria-fabricator/date-picker-editable.tsx",
-    },
-    "date-picker-field": {
-      name: "date-picker-field",
-      filePath: "examples/__styles__/aria-fabricator/date-picker-field.tsx",
-    },
-    "date-picker-form": {
-      name: "date-picker-form",
-      filePath: "examples/__styles__/aria-fabricator/date-picker-form.tsx",
-    },
-    "date-picker-format": {
-      name: "date-picker-format",
-      filePath: "examples/__styles__/aria-fabricator/date-picker-format.tsx",
-    },
-    "date-picker-input": {
-      name: "date-picker-input",
-      filePath: "examples/__styles__/aria-fabricator/date-picker-input.tsx",
-    },
-    "date-picker-invalid": {
-      name: "date-picker-invalid",
-      filePath: "examples/__styles__/aria-fabricator/date-picker-invalid.tsx",
-    },
-    "date-picker-min-max": {
-      name: "date-picker-min-max",
-      filePath: "examples/__styles__/aria-fabricator/date-picker-min-max.tsx",
-    },
-    "date-picker-month": {
-      name: "date-picker-month",
-      filePath: "examples/__styles__/aria-fabricator/date-picker-month.tsx",
-    },
-    "date-picker-natural-language": {
-      name: "date-picker-natural-language",
-      filePath:
-        "examples/__styles__/aria-fabricator/date-picker-natural-language.tsx",
-    },
-    "date-picker-range": {
-      name: "date-picker-range",
-      filePath: "examples/__styles__/aria-fabricator/date-picker-range.tsx",
-    },
-    "date-picker-sizes": {
-      name: "date-picker-sizes",
-      filePath: "examples/__styles__/aria-fabricator/date-picker-sizes.tsx",
-    },
-    "date-picker-time": {
-      name: "date-picker-time",
-      filePath: "examples/__styles__/aria-fabricator/date-picker-time.tsx",
-    },
-    "date-picker-year": {
-      name: "date-picker-year",
-      filePath: "examples/__styles__/aria-fabricator/date-picker-year.tsx",
-    },
-    "delta-demo": {
-      name: "delta-demo",
-      filePath: "examples/__styles__/aria-fabricator/delta-demo.tsx",
-    },
-    "device-browsers": {
-      name: "device-browsers",
-      filePath: "examples/__styles__/aria-fabricator/device-browsers.tsx",
-    },
-    "device-demo": {
-      name: "device-demo",
-      filePath: "examples/__styles__/aria-fabricator/device-demo.tsx",
-    },
-    "device-phones": {
-      name: "device-phones",
-      filePath: "examples/__styles__/aria-fabricator/device-phones.tsx",
-    },
-    "device-status-bar": {
-      name: "device-status-bar",
-      filePath: "examples/__styles__/aria-fabricator/device-status-bar.tsx",
-    },
-    "device-tablet": {
-      name: "device-tablet",
-      filePath: "examples/__styles__/aria-fabricator/device-tablet.tsx",
-    },
-    "device-tabs": {
-      name: "device-tabs",
-      filePath: "examples/__styles__/aria-fabricator/device-tabs.tsx",
-    },
-    "device-video": {
-      name: "device-video",
-      filePath: "examples/__styles__/aria-fabricator/device-video.tsx",
-    },
-    "dialog-close-button": {
-      name: "dialog-close-button",
-      filePath: "examples/__styles__/aria-fabricator/dialog-close-button.tsx",
-    },
-    "dialog-demo": {
-      name: "dialog-demo",
-      filePath: "examples/__styles__/aria-fabricator/dialog-demo.tsx",
-    },
-    "dialog-no-close-button": {
-      name: "dialog-no-close-button",
-      filePath:
-        "examples/__styles__/aria-fabricator/dialog-no-close-button.tsx",
-    },
-    "dialog-scrollable-content": {
-      name: "dialog-scrollable-content",
-      filePath:
-        "examples/__styles__/aria-fabricator/dialog-scrollable-content.tsx",
-    },
-    "dialog-sticky-footer": {
-      name: "dialog-sticky-footer",
-      filePath: "examples/__styles__/aria-fabricator/dialog-sticky-footer.tsx",
-    },
-    "donut-chart-demo": {
-      name: "donut-chart-demo",
-      filePath: "examples/__styles__/aria-fabricator/donut-chart-demo.tsx",
-    },
-    "donut-chart-ring": {
-      name: "donut-chart-ring",
-      filePath: "examples/__styles__/aria-fabricator/donut-chart-ring.tsx",
-    },
-    "drawer-demo": {
-      name: "drawer-demo",
-      filePath: "examples/__styles__/aria-fabricator/drawer-demo.tsx",
-    },
-    "drawer-dialog": {
-      name: "drawer-dialog",
-      filePath: "examples/__styles__/aria-fabricator/drawer-dialog.tsx",
-    },
-    "drawer-nested": {
-      name: "drawer-nested",
-      filePath: "examples/__styles__/aria-fabricator/drawer-nested.tsx",
-    },
-    "drawer-non-modal": {
-      name: "drawer-non-modal",
-      filePath: "examples/__styles__/aria-fabricator/drawer-non-modal.tsx",
-    },
-    "drawer-sides": {
-      name: "drawer-sides",
-      filePath: "examples/__styles__/aria-fabricator/drawer-sides.tsx",
-    },
-    "drawer-snap-points": {
-      name: "drawer-snap-points",
-      filePath: "examples/__styles__/aria-fabricator/drawer-snap-points.tsx",
-    },
-    "drawer-swipe-handle": {
-      name: "drawer-swipe-handle",
-      filePath: "examples/__styles__/aria-fabricator/drawer-swipe-handle.tsx",
-    },
-    "dropdown-menu-avatar": {
-      name: "dropdown-menu-avatar",
-      filePath: "examples/__styles__/aria-fabricator/dropdown-menu-avatar.tsx",
-    },
-    "dropdown-menu-basic": {
-      name: "dropdown-menu-basic",
-      filePath: "examples/__styles__/aria-fabricator/dropdown-menu-basic.tsx",
-    },
-    "dropdown-menu-checkboxes-icons": {
-      name: "dropdown-menu-checkboxes-icons",
-      filePath:
-        "examples/__styles__/aria-fabricator/dropdown-menu-checkboxes-icons.tsx",
-    },
-    "dropdown-menu-checkboxes": {
-      name: "dropdown-menu-checkboxes",
-      filePath:
-        "examples/__styles__/aria-fabricator/dropdown-menu-checkboxes.tsx",
-    },
-    "dropdown-menu-complex": {
-      name: "dropdown-menu-complex",
-      filePath: "examples/__styles__/aria-fabricator/dropdown-menu-complex.tsx",
-    },
-    "dropdown-menu-demo": {
-      name: "dropdown-menu-demo",
-      filePath: "examples/__styles__/aria-fabricator/dropdown-menu-demo.tsx",
-    },
-    "dropdown-menu-destructive": {
-      name: "dropdown-menu-destructive",
-      filePath:
-        "examples/__styles__/aria-fabricator/dropdown-menu-destructive.tsx",
-    },
-    "dropdown-menu-icons": {
-      name: "dropdown-menu-icons",
-      filePath: "examples/__styles__/aria-fabricator/dropdown-menu-icons.tsx",
-    },
-    "dropdown-menu-radio-group": {
-      name: "dropdown-menu-radio-group",
-      filePath:
-        "examples/__styles__/aria-fabricator/dropdown-menu-radio-group.tsx",
-    },
-    "dropdown-menu-radio-icons": {
-      name: "dropdown-menu-radio-icons",
-      filePath:
-        "examples/__styles__/aria-fabricator/dropdown-menu-radio-icons.tsx",
-    },
-    "dropdown-menu-shortcuts": {
-      name: "dropdown-menu-shortcuts",
-      filePath:
-        "examples/__styles__/aria-fabricator/dropdown-menu-shortcuts.tsx",
-    },
-    "dropdown-menu-submenu": {
-      name: "dropdown-menu-submenu",
-      filePath: "examples/__styles__/aria-fabricator/dropdown-menu-submenu.tsx",
-    },
-    "editor-comment": {
-      name: "editor-comment",
-      filePath: "examples/__styles__/aria-fabricator/editor-comment.tsx",
-    },
-    "editor-demo": {
-      name: "editor-demo",
-      filePath: "examples/__styles__/aria-fabricator/editor-demo.tsx",
-    },
-    "editor-markdown": {
-      name: "editor-markdown",
-      filePath: "examples/__styles__/aria-fabricator/editor-markdown.tsx",
-    },
-    "editor-read-only": {
-      name: "editor-read-only",
-      filePath: "examples/__styles__/aria-fabricator/editor-read-only.tsx",
-    },
-    "empty-avatar-group": {
-      name: "empty-avatar-group",
-      filePath: "examples/__styles__/aria-fabricator/empty-avatar-group.tsx",
-    },
-    "empty-avatar": {
-      name: "empty-avatar",
-      filePath: "examples/__styles__/aria-fabricator/empty-avatar.tsx",
-    },
-    "empty-background": {
-      name: "empty-background",
-      filePath: "examples/__styles__/aria-fabricator/empty-background.tsx",
-    },
-    "empty-card": {
-      name: "empty-card",
-      filePath: "examples/__styles__/aria-fabricator/empty-card.tsx",
-    },
-    "empty-demo": {
-      name: "empty-demo",
-      filePath: "examples/__styles__/aria-fabricator/empty-demo.tsx",
-    },
-    "empty-input-group": {
-      name: "empty-input-group",
-      filePath: "examples/__styles__/aria-fabricator/empty-input-group.tsx",
-    },
-    "empty-outline": {
-      name: "empty-outline",
-      filePath: "examples/__styles__/aria-fabricator/empty-outline.tsx",
-    },
-    "event-calendar-app": {
-      name: "event-calendar-app",
-      filePath: "examples/__styles__/aria-fabricator/event-calendar-app.tsx",
-    },
-    "event-calendar-demo": {
-      name: "event-calendar-demo",
-      filePath: "examples/__styles__/aria-fabricator/event-calendar-demo.tsx",
-    },
-    "event-calendar-loader": {
-      name: "event-calendar-loader",
-      filePath: "examples/__styles__/aria-fabricator/event-calendar-loader.tsx",
-    },
-    "field-checkbox": {
-      name: "field-checkbox",
-      filePath: "examples/__styles__/aria-fabricator/field-checkbox.tsx",
-    },
-    "field-choice-card": {
-      name: "field-choice-card",
-      filePath: "examples/__styles__/aria-fabricator/field-choice-card.tsx",
-    },
-    "field-demo": {
-      name: "field-demo",
-      filePath: "examples/__styles__/aria-fabricator/field-demo.tsx",
-    },
-    "field-fieldset": {
-      name: "field-fieldset",
-      filePath: "examples/__styles__/aria-fabricator/field-fieldset.tsx",
-    },
-    "field-group": {
-      name: "field-group",
-      filePath: "examples/__styles__/aria-fabricator/field-group.tsx",
-    },
-    "field-input": {
-      name: "field-input",
-      filePath: "examples/__styles__/aria-fabricator/field-input.tsx",
-    },
-    "field-radio": {
-      name: "field-radio",
-      filePath: "examples/__styles__/aria-fabricator/field-radio.tsx",
-    },
-    "field-responsive": {
-      name: "field-responsive",
-      filePath: "examples/__styles__/aria-fabricator/field-responsive.tsx",
-    },
-    "field-select": {
-      name: "field-select",
-      filePath: "examples/__styles__/aria-fabricator/field-select.tsx",
-    },
-    "field-slider": {
-      name: "field-slider",
-      filePath: "examples/__styles__/aria-fabricator/field-slider.tsx",
-    },
-    "field-switch": {
-      name: "field-switch",
-      filePath: "examples/__styles__/aria-fabricator/field-switch.tsx",
-    },
-    "field-textarea": {
-      name: "field-textarea",
-      filePath: "examples/__styles__/aria-fabricator/field-textarea.tsx",
-    },
-    "file-diff-demo": {
-      name: "file-diff-demo",
-      filePath: "examples/__styles__/aria-fabricator/file-diff-demo.tsx",
-    },
-    "file-diff-group": {
-      name: "file-diff-group",
-      filePath: "examples/__styles__/aria-fabricator/file-diff-group.tsx",
-    },
-    "file-diff-split": {
-      name: "file-diff-split",
-      filePath: "examples/__styles__/aria-fabricator/file-diff-split.tsx",
-    },
-    "file-diff-states": {
-      name: "file-diff-states",
-      filePath: "examples/__styles__/aria-fabricator/file-diff-states.tsx",
-    },
-    "file-tree-demo": {
-      name: "file-tree-demo",
-      filePath: "examples/__styles__/aria-fabricator/file-tree-demo.tsx",
-    },
-    "file-tree-single": {
-      name: "file-tree-single",
-      filePath: "examples/__styles__/aria-fabricator/file-tree-single.tsx",
-    },
-    "file-upload-button": {
-      name: "file-upload-button",
-      filePath: "examples/__styles__/aria-fabricator/file-upload-button.tsx",
-    },
-    "file-upload-demo": {
-      name: "file-upload-demo",
-      filePath: "examples/__styles__/aria-fabricator/file-upload-demo.tsx",
-    },
-    "file-upload-disabled": {
-      name: "file-upload-disabled",
-      filePath: "examples/__styles__/aria-fabricator/file-upload-disabled.tsx",
-    },
-    "file-upload-field": {
-      name: "file-upload-field",
-      filePath: "examples/__styles__/aria-fabricator/file-upload-field.tsx",
-    },
-    "file-upload-form": {
-      name: "file-upload-form",
-      filePath: "examples/__styles__/aria-fabricator/file-upload-form.tsx",
-    },
-    "file-upload-image": {
-      name: "file-upload-image",
-      filePath: "examples/__styles__/aria-fabricator/file-upload-image.tsx",
-    },
-    "file-upload-list": {
-      name: "file-upload-list",
-      filePath: "examples/__styles__/aria-fabricator/file-upload-list.tsx",
-    },
-    "file-upload-multiple": {
-      name: "file-upload-multiple",
-      filePath: "examples/__styles__/aria-fabricator/file-upload-multiple.tsx",
-    },
-    "file-upload-progress": {
-      name: "file-upload-progress",
-      filePath: "examples/__styles__/aria-fabricator/file-upload-progress.tsx",
-    },
-    "file-upload-validation": {
-      name: "file-upload-validation",
-      filePath:
-        "examples/__styles__/aria-fabricator/file-upload-validation.tsx",
-    },
-    "folder-colors": {
-      name: "folder-colors",
-      filePath: "examples/__styles__/aria-fabricator/folder-colors.tsx",
-    },
-    "folder-demo": {
-      name: "folder-demo",
-      filePath: "examples/__styles__/aria-fabricator/folder-demo.tsx",
-    },
-    "folder-drop-target": {
-      name: "folder-drop-target",
-      filePath: "examples/__styles__/aria-fabricator/folder-drop-target.tsx",
-    },
-    "folder-empty": {
-      name: "folder-empty",
-      filePath: "examples/__styles__/aria-fabricator/folder-empty.tsx",
-    },
-    "folder-glass": {
-      name: "folder-glass",
-      filePath: "examples/__styles__/aria-fabricator/folder-glass.tsx",
-    },
-    "folder-grid": {
-      name: "folder-grid",
-      filePath: "examples/__styles__/aria-fabricator/folder-grid.tsx",
-    },
-    "folder-previews": {
-      name: "folder-previews",
-      filePath: "examples/__styles__/aria-fabricator/folder-previews.tsx",
-    },
-    "folder-sizes": {
-      name: "folder-sizes",
-      filePath: "examples/__styles__/aria-fabricator/folder-sizes.tsx",
-    },
-    "funnel-chart-demo": {
-      name: "funnel-chart-demo",
-      filePath: "examples/__styles__/aria-fabricator/funnel-chart-demo.tsx",
-    },
-    "funnel-chart-horizontal": {
-      name: "funnel-chart-horizontal",
-      filePath:
-        "examples/__styles__/aria-fabricator/funnel-chart-horizontal.tsx",
-    },
-    "heat-calendar-demo": {
-      name: "heat-calendar-demo",
-      filePath: "examples/__styles__/aria-fabricator/heat-calendar-demo.tsx",
-    },
-    "heat-calendar-interactive": {
-      name: "heat-calendar-interactive",
-      filePath:
-        "examples/__styles__/aria-fabricator/heat-calendar-interactive.tsx",
-    },
-    "heat-calendar-weeks": {
-      name: "heat-calendar-weeks",
-      filePath: "examples/__styles__/aria-fabricator/heat-calendar-weeks.tsx",
-    },
-    "hold-button-demo": {
-      name: "hold-button-demo",
-      filePath: "examples/__styles__/aria-fabricator/hold-button-demo.tsx",
-    },
-    "hold-button-variants": {
-      name: "hold-button-variants",
-      filePath: "examples/__styles__/aria-fabricator/hold-button-variants.tsx",
-    },
-    "hover-card-demo": {
-      name: "hover-card-demo",
-      filePath: "examples/__styles__/aria-fabricator/hover-card-demo.tsx",
-    },
-    "hover-card-sides": {
-      name: "hover-card-sides",
-      filePath: "examples/__styles__/aria-fabricator/hover-card-sides.tsx",
-    },
-    "image-compare-controlled": {
-      name: "image-compare-controlled",
-      filePath:
-        "examples/__styles__/aria-fabricator/image-compare-controlled.tsx",
-    },
-    "image-compare-demo": {
-      name: "image-compare-demo",
-      filePath: "examples/__styles__/aria-fabricator/image-compare-demo.tsx",
-    },
-    "image-compare-disabled": {
-      name: "image-compare-disabled",
-      filePath:
-        "examples/__styles__/aria-fabricator/image-compare-disabled.tsx",
-    },
-    "image-compare-labels": {
-      name: "image-compare-labels",
-      filePath: "examples/__styles__/aria-fabricator/image-compare-labels.tsx",
-    },
-    "image-generation-demo": {
-      name: "image-generation-demo",
-      filePath: "examples/__styles__/aria-fabricator/image-generation-demo.tsx",
-    },
-    "image-generation-grid": {
-      name: "image-generation-grid",
-      filePath: "examples/__styles__/aria-fabricator/image-generation-grid.tsx",
-    },
-    "image-generation-states": {
-      name: "image-generation-states",
-      filePath:
-        "examples/__styles__/aria-fabricator/image-generation-states.tsx",
-    },
-    "input-badge": {
-      name: "input-badge",
-      filePath: "examples/__styles__/aria-fabricator/input-badge.tsx",
-    },
-    "input-basic": {
-      name: "input-basic",
-      filePath: "examples/__styles__/aria-fabricator/input-basic.tsx",
-    },
-    "input-button-group": {
-      name: "input-button-group",
-      filePath: "examples/__styles__/aria-fabricator/input-button-group.tsx",
-    },
-    "input-demo": {
-      name: "input-demo",
-      filePath: "examples/__styles__/aria-fabricator/input-demo.tsx",
-    },
-    "input-disabled": {
-      name: "input-disabled",
-      filePath: "examples/__styles__/aria-fabricator/input-disabled.tsx",
-    },
-    "input-field": {
-      name: "input-field",
-      filePath: "examples/__styles__/aria-fabricator/input-field.tsx",
-    },
-    "input-fieldgroup": {
-      name: "input-fieldgroup",
-      filePath: "examples/__styles__/aria-fabricator/input-fieldgroup.tsx",
-    },
-    "input-file": {
-      name: "input-file",
-      filePath: "examples/__styles__/aria-fabricator/input-file.tsx",
-    },
-    "input-form": {
-      name: "input-form",
-      filePath: "examples/__styles__/aria-fabricator/input-form.tsx",
-    },
-    "input-grid": {
-      name: "input-grid",
-      filePath: "examples/__styles__/aria-fabricator/input-grid.tsx",
-    },
-    "input-group-basic": {
-      name: "input-group-basic",
-      filePath: "examples/__styles__/aria-fabricator/input-group-basic.tsx",
-    },
-    "input-group-block-end": {
-      name: "input-group-block-end",
-      filePath: "examples/__styles__/aria-fabricator/input-group-block-end.tsx",
-    },
-    "input-group-block-start": {
-      name: "input-group-block-start",
-      filePath:
-        "examples/__styles__/aria-fabricator/input-group-block-start.tsx",
-    },
-    "input-group-button-group": {
-      name: "input-group-button-group",
-      filePath:
-        "examples/__styles__/aria-fabricator/input-group-button-group.tsx",
-    },
-    "input-group-button": {
-      name: "input-group-button",
-      filePath: "examples/__styles__/aria-fabricator/input-group-button.tsx",
-    },
-    "input-group-custom": {
-      name: "input-group-custom",
-      filePath: "examples/__styles__/aria-fabricator/input-group-custom.tsx",
-    },
-    "input-group-demo": {
-      name: "input-group-demo",
-      filePath: "examples/__styles__/aria-fabricator/input-group-demo.tsx",
-    },
-    "input-group-dropdown": {
-      name: "input-group-dropdown",
-      filePath: "examples/__styles__/aria-fabricator/input-group-dropdown.tsx",
-    },
-    "input-group-icon": {
-      name: "input-group-icon",
-      filePath: "examples/__styles__/aria-fabricator/input-group-icon.tsx",
-    },
-    "input-group-in-card": {
-      name: "input-group-in-card",
-      filePath: "examples/__styles__/aria-fabricator/input-group-in-card.tsx",
-    },
-    "input-group-inline-end": {
-      name: "input-group-inline-end",
-      filePath:
-        "examples/__styles__/aria-fabricator/input-group-inline-end.tsx",
-    },
-    "input-group-inline-start": {
-      name: "input-group-inline-start",
-      filePath:
-        "examples/__styles__/aria-fabricator/input-group-inline-start.tsx",
-    },
-    "input-group-kbd": {
-      name: "input-group-kbd",
-      filePath: "examples/__styles__/aria-fabricator/input-group-kbd.tsx",
-    },
-    "input-group-label": {
-      name: "input-group-label",
-      filePath: "examples/__styles__/aria-fabricator/input-group-label.tsx",
-    },
-    "input-group-sizes": {
-      name: "input-group-sizes",
-      filePath: "examples/__styles__/aria-fabricator/input-group-sizes.tsx",
-    },
-    "input-group-spinner": {
-      name: "input-group-spinner",
-      filePath: "examples/__styles__/aria-fabricator/input-group-spinner.tsx",
-    },
-    "input-group-text": {
-      name: "input-group-text",
-      filePath: "examples/__styles__/aria-fabricator/input-group-text.tsx",
-    },
-    "input-group-textarea-examples": {
-      name: "input-group-textarea-examples",
-      filePath:
-        "examples/__styles__/aria-fabricator/input-group-textarea-examples.tsx",
-    },
-    "input-group-textarea": {
-      name: "input-group-textarea",
-      filePath: "examples/__styles__/aria-fabricator/input-group-textarea.tsx",
-    },
-    "input-group-tooltip": {
-      name: "input-group-tooltip",
-      filePath: "examples/__styles__/aria-fabricator/input-group-tooltip.tsx",
-    },
-    "input-group-with-addons": {
-      name: "input-group-with-addons",
-      filePath:
-        "examples/__styles__/aria-fabricator/input-group-with-addons.tsx",
-    },
-    "input-group-with-buttons": {
-      name: "input-group-with-buttons",
-      filePath:
-        "examples/__styles__/aria-fabricator/input-group-with-buttons.tsx",
-    },
-    "input-group-with-kbd": {
-      name: "input-group-with-kbd",
-      filePath: "examples/__styles__/aria-fabricator/input-group-with-kbd.tsx",
-    },
-    "input-group-with-tooltip": {
-      name: "input-group-with-tooltip",
-      filePath:
-        "examples/__styles__/aria-fabricator/input-group-with-tooltip.tsx",
-    },
-    "input-inline": {
-      name: "input-inline",
-      filePath: "examples/__styles__/aria-fabricator/input-inline.tsx",
-    },
-    "input-input-group": {
-      name: "input-input-group",
-      filePath: "examples/__styles__/aria-fabricator/input-input-group.tsx",
-    },
-    "input-invalid": {
-      name: "input-invalid",
-      filePath: "examples/__styles__/aria-fabricator/input-invalid.tsx",
-    },
-    "input-otp-alphanumeric": {
-      name: "input-otp-alphanumeric",
-      filePath:
-        "examples/__styles__/aria-fabricator/input-otp-alphanumeric.tsx",
-    },
-    "input-otp-controlled": {
-      name: "input-otp-controlled",
-      filePath: "examples/__styles__/aria-fabricator/input-otp-controlled.tsx",
-    },
-    "input-otp-demo": {
-      name: "input-otp-demo",
-      filePath: "examples/__styles__/aria-fabricator/input-otp-demo.tsx",
-    },
-    "input-otp-disabled": {
-      name: "input-otp-disabled",
-      filePath: "examples/__styles__/aria-fabricator/input-otp-disabled.tsx",
-    },
-    "input-otp-form": {
-      name: "input-otp-form",
-      filePath: "examples/__styles__/aria-fabricator/input-otp-form.tsx",
-    },
-    "input-otp-four-digits": {
-      name: "input-otp-four-digits",
-      filePath: "examples/__styles__/aria-fabricator/input-otp-four-digits.tsx",
-    },
-    "input-otp-invalid": {
-      name: "input-otp-invalid",
-      filePath: "examples/__styles__/aria-fabricator/input-otp-invalid.tsx",
-    },
-    "input-otp-pattern": {
-      name: "input-otp-pattern",
-      filePath: "examples/__styles__/aria-fabricator/input-otp-pattern.tsx",
-    },
-    "input-otp-placeholder": {
-      name: "input-otp-placeholder",
-      filePath: "examples/__styles__/aria-fabricator/input-otp-placeholder.tsx",
-    },
-    "input-otp-separator": {
-      name: "input-otp-separator",
-      filePath: "examples/__styles__/aria-fabricator/input-otp-separator.tsx",
-    },
-    "input-password": {
-      name: "input-password",
-      filePath: "examples/__styles__/aria-fabricator/input-password.tsx",
-    },
-    "input-required": {
-      name: "input-required",
-      filePath: "examples/__styles__/aria-fabricator/input-required.tsx",
-    },
-    "input-search": {
-      name: "input-search",
-      filePath: "examples/__styles__/aria-fabricator/input-search.tsx",
-    },
-    "input-sizes": {
-      name: "input-sizes",
-      filePath: "examples/__styles__/aria-fabricator/input-sizes.tsx",
-    },
-    "input-types": {
-      name: "input-types",
-      filePath: "examples/__styles__/aria-fabricator/input-types.tsx",
-    },
-    "instrument-dial-demo": {
-      name: "instrument-dial-demo",
-      filePath: "examples/__styles__/aria-fabricator/instrument-dial-demo.tsx",
-    },
-    "instrument-dial-live": {
-      name: "instrument-dial-live",
-      filePath: "examples/__styles__/aria-fabricator/instrument-dial-live.tsx",
-    },
-    "instrument-dial-numerals": {
-      name: "instrument-dial-numerals",
-      filePath:
-        "examples/__styles__/aria-fabricator/instrument-dial-numerals.tsx",
-    },
-    "instrument-dial-shapes": {
-      name: "instrument-dial-shapes",
-      filePath:
-        "examples/__styles__/aria-fabricator/instrument-dial-shapes.tsx",
-    },
-    "item-avatar": {
-      name: "item-avatar",
-      filePath: "examples/__styles__/aria-fabricator/item-avatar.tsx",
-    },
-    "item-demo": {
-      name: "item-demo",
-      filePath: "examples/__styles__/aria-fabricator/item-demo.tsx",
-    },
-    "item-dropdown": {
-      name: "item-dropdown",
-      filePath: "examples/__styles__/aria-fabricator/item-dropdown.tsx",
-    },
-    "item-group": {
-      name: "item-group",
-      filePath: "examples/__styles__/aria-fabricator/item-group.tsx",
-    },
-    "item-header": {
-      name: "item-header",
-      filePath: "examples/__styles__/aria-fabricator/item-header.tsx",
-    },
-    "item-icon": {
-      name: "item-icon",
-      filePath: "examples/__styles__/aria-fabricator/item-icon.tsx",
-    },
-    "item-image": {
-      name: "item-image",
-      filePath: "examples/__styles__/aria-fabricator/item-image.tsx",
-    },
-    "item-link": {
-      name: "item-link",
-      filePath: "examples/__styles__/aria-fabricator/item-link.tsx",
-    },
-    "item-size": {
-      name: "item-size",
-      filePath: "examples/__styles__/aria-fabricator/item-size.tsx",
-    },
-    "item-variant": {
-      name: "item-variant",
-      filePath: "examples/__styles__/aria-fabricator/item-variant.tsx",
-    },
-    "kanban-demo": {
-      name: "kanban-demo",
-      filePath: "examples/__styles__/aria-fabricator/kanban-demo.tsx",
-    },
-    "kanban-loader": {
-      name: "kanban-loader",
-      filePath: "examples/__styles__/aria-fabricator/kanban-loader.tsx",
-    },
-    "kbd-button": {
-      name: "kbd-button",
-      filePath: "examples/__styles__/aria-fabricator/kbd-button.tsx",
-    },
-    "kbd-demo": {
-      name: "kbd-demo",
-      filePath: "examples/__styles__/aria-fabricator/kbd-demo.tsx",
-    },
-    "kbd-group": {
-      name: "kbd-group",
-      filePath: "examples/__styles__/aria-fabricator/kbd-group.tsx",
-    },
-    "kbd-input-group": {
-      name: "kbd-input-group",
-      filePath: "examples/__styles__/aria-fabricator/kbd-input-group.tsx",
-    },
-    "kbd-tooltip": {
-      name: "kbd-tooltip",
-      filePath: "examples/__styles__/aria-fabricator/kbd-tooltip.tsx",
-    },
-    "label-demo": {
-      name: "label-demo",
-      filePath: "examples/__styles__/aria-fabricator/label-demo.tsx",
-    },
-    "line-chart-demo": {
-      name: "line-chart-demo",
-      filePath: "examples/__styles__/aria-fabricator/line-chart-demo.tsx",
-    },
-    "line-chart-series": {
-      name: "line-chart-series",
-      filePath: "examples/__styles__/aria-fabricator/line-chart-series.tsx",
-    },
-    "markdown-components": {
-      name: "markdown-components",
-      filePath: "examples/__styles__/aria-fabricator/markdown-components.tsx",
-    },
-    "markdown-demo": {
-      name: "markdown-demo",
-      filePath: "examples/__styles__/aria-fabricator/markdown-demo.tsx",
-    },
-    "markdown-document": {
-      name: "markdown-document",
-      filePath: "examples/__styles__/aria-fabricator/markdown-document.tsx",
-    },
-    "markdown-sizes": {
-      name: "markdown-sizes",
-      filePath: "examples/__styles__/aria-fabricator/markdown-sizes.tsx",
-    },
-    "markdown-source": {
-      name: "markdown-source",
-      filePath: "examples/__styles__/aria-fabricator/markdown-source.tsx",
-    },
-    "markdown-streaming": {
-      name: "markdown-streaming",
-      filePath: "examples/__styles__/aria-fabricator/markdown-streaming.tsx",
-    },
-    "markdown-table": {
-      name: "markdown-table",
-      filePath: "examples/__styles__/aria-fabricator/markdown-table.tsx",
-    },
-    "marker-border": {
-      name: "marker-border",
-      filePath: "examples/__styles__/aria-fabricator/marker-border.tsx",
-    },
-    "marker-demo": {
-      name: "marker-demo",
-      filePath: "examples/__styles__/aria-fabricator/marker-demo.tsx",
-    },
-    "marker-icon": {
-      name: "marker-icon",
-      filePath: "examples/__styles__/aria-fabricator/marker-icon.tsx",
-    },
-    "marker-link-button": {
-      name: "marker-link-button",
-      filePath: "examples/__styles__/aria-fabricator/marker-link-button.tsx",
-    },
-    "marker-separator": {
-      name: "marker-separator",
-      filePath: "examples/__styles__/aria-fabricator/marker-separator.tsx",
-    },
-    "marker-shimmer": {
-      name: "marker-shimmer",
-      filePath: "examples/__styles__/aria-fabricator/marker-shimmer.tsx",
-    },
-    "marker-status": {
-      name: "marker-status",
-      filePath: "examples/__styles__/aria-fabricator/marker-status.tsx",
-    },
-    "marker-variants": {
-      name: "marker-variants",
-      filePath: "examples/__styles__/aria-fabricator/marker-variants.tsx",
-    },
-    "message-actions-demo": {
-      name: "message-actions-demo",
-      filePath: "examples/__styles__/aria-fabricator/message-actions-demo.tsx",
-    },
-    "message-actions-states": {
-      name: "message-actions-states",
-      filePath:
-        "examples/__styles__/aria-fabricator/message-actions-states.tsx",
-    },
-    "message-actions": {
-      name: "message-actions",
-      filePath: "examples/__styles__/aria-fabricator/message-actions.tsx",
-    },
-    "message-attachment": {
-      name: "message-attachment",
-      filePath: "examples/__styles__/aria-fabricator/message-attachment.tsx",
-    },
-    "message-avatar": {
-      name: "message-avatar",
-      filePath: "examples/__styles__/aria-fabricator/message-avatar.tsx",
-    },
-    "message-demo": {
-      name: "message-demo",
-      filePath: "examples/__styles__/aria-fabricator/message-demo.tsx",
-    },
-    "message-group": {
-      name: "message-group",
-      filePath: "examples/__styles__/aria-fabricator/message-group.tsx",
-    },
-    "message-header-footer": {
-      name: "message-header-footer",
-      filePath: "examples/__styles__/aria-fabricator/message-header-footer.tsx",
-    },
-    "message-markdown": {
-      name: "message-markdown",
-      filePath: "examples/__styles__/aria-fabricator/message-markdown.tsx",
-    },
-    "message-scroller-anchoring": {
-      name: "message-scroller-anchoring",
-      filePath:
-        "examples/__styles__/aria-fabricator/message-scroller-anchoring.tsx",
-    },
-    "message-scroller-animation": {
-      name: "message-scroller-animation",
-      filePath:
-        "examples/__styles__/aria-fabricator/message-scroller-animation.tsx",
-    },
-    "message-scroller-commands": {
-      name: "message-scroller-commands",
-      filePath:
-        "examples/__styles__/aria-fabricator/message-scroller-commands.tsx",
-    },
-    "message-scroller-demo": {
-      name: "message-scroller-demo",
-      filePath: "examples/__styles__/aria-fabricator/message-scroller-demo.tsx",
-    },
-    "message-scroller-group-chat": {
-      name: "message-scroller-group-chat",
-      filePath:
-        "examples/__styles__/aria-fabricator/message-scroller-group-chat.tsx",
-    },
-    "message-scroller-load-history": {
-      name: "message-scroller-load-history",
-      filePath:
-        "examples/__styles__/aria-fabricator/message-scroller-load-history.tsx",
-    },
-    "message-scroller-opening-position": {
-      name: "message-scroller-opening-position",
-      filePath:
-        "examples/__styles__/aria-fabricator/message-scroller-opening-position.tsx",
-    },
-    "message-scroller-previous-context": {
-      name: "message-scroller-previous-context",
-      filePath:
-        "examples/__styles__/aria-fabricator/message-scroller-previous-context.tsx",
-    },
-    "message-scroller-scrollable": {
-      name: "message-scroller-scrollable",
-      filePath:
-        "examples/__styles__/aria-fabricator/message-scroller-scrollable.tsx",
-    },
-    "message-scroller-state": {
-      name: "message-scroller-state",
-      filePath:
-        "examples/__styles__/aria-fabricator/message-scroller-state.tsx",
-    },
-    "message-scroller-streaming": {
-      name: "message-scroller-streaming",
-      filePath:
-        "examples/__styles__/aria-fabricator/message-scroller-streaming.tsx",
-    },
-    "message-scroller-visibility": {
-      name: "message-scroller-visibility",
-      filePath:
-        "examples/__styles__/aria-fabricator/message-scroller-visibility.tsx",
-    },
-    "model-picker-demo": {
-      name: "model-picker-demo",
-      filePath: "examples/__styles__/aria-fabricator/model-picker-demo.tsx",
-    },
-    "model-picker-effort": {
-      name: "model-picker-effort",
-      filePath: "examples/__styles__/aria-fabricator/model-picker-effort.tsx",
-    },
-    "morph-island-demo": {
-      name: "morph-island-demo",
-      filePath: "examples/__styles__/aria-fabricator/morph-island-demo.tsx",
-    },
-    "multi-select-controlled": {
-      name: "multi-select-controlled",
-      filePath:
-        "examples/__styles__/aria-fabricator/multi-select-controlled.tsx",
-    },
-    "multi-select-demo": {
-      name: "multi-select-demo",
-      filePath: "examples/__styles__/aria-fabricator/multi-select-demo.tsx",
-    },
-    "multi-select-disabled": {
-      name: "multi-select-disabled",
-      filePath: "examples/__styles__/aria-fabricator/multi-select-disabled.tsx",
-    },
-    "multi-select-field": {
-      name: "multi-select-field",
-      filePath: "examples/__styles__/aria-fabricator/multi-select-field.tsx",
-    },
-    "multi-select-invalid": {
-      name: "multi-select-invalid",
-      filePath: "examples/__styles__/aria-fabricator/multi-select-invalid.tsx",
-    },
-    "muted-item-group": {
-      name: "muted-item-group",
-      filePath: "examples/__styles__/aria-fabricator/muted-item-group.tsx",
-    },
-    "number-field-basic": {
-      name: "number-field-basic",
-      filePath: "examples/__styles__/aria-fabricator/number-field-basic.tsx",
-    },
-    "number-field-controlled": {
-      name: "number-field-controlled",
-      filePath:
-        "examples/__styles__/aria-fabricator/number-field-controlled.tsx",
-    },
-    "number-field-demo": {
-      name: "number-field-demo",
-      filePath: "examples/__styles__/aria-fabricator/number-field-demo.tsx",
-    },
-    "number-field-disabled": {
-      name: "number-field-disabled",
-      filePath: "examples/__styles__/aria-fabricator/number-field-disabled.tsx",
-    },
-    "number-field-field": {
-      name: "number-field-field",
-      filePath: "examples/__styles__/aria-fabricator/number-field-field.tsx",
-    },
-    "number-field-format": {
-      name: "number-field-format",
-      filePath: "examples/__styles__/aria-fabricator/number-field-format.tsx",
-    },
-    "number-field-invalid": {
-      name: "number-field-invalid",
-      filePath: "examples/__styles__/aria-fabricator/number-field-invalid.tsx",
-    },
-    "number-field-min-max": {
-      name: "number-field-min-max",
-      filePath: "examples/__styles__/aria-fabricator/number-field-min-max.tsx",
-    },
-    "number-field-sizes": {
-      name: "number-field-sizes",
-      filePath: "examples/__styles__/aria-fabricator/number-field-sizes.tsx",
-    },
-    "number-field-steppers-end": {
-      name: "number-field-steppers-end",
-      filePath:
-        "examples/__styles__/aria-fabricator/number-field-steppers-end.tsx",
-    },
-    "outline-item-group": {
-      name: "outline-item-group",
-      filePath: "examples/__styles__/aria-fabricator/outline-item-group.tsx",
-    },
-    "pagination-demo": {
-      name: "pagination-demo",
-      filePath: "examples/__styles__/aria-fabricator/pagination-demo.tsx",
-    },
-    "pagination-icons-only": {
-      name: "pagination-icons-only",
-      filePath: "examples/__styles__/aria-fabricator/pagination-icons-only.tsx",
-    },
-    "pagination-simple": {
-      name: "pagination-simple",
-      filePath: "examples/__styles__/aria-fabricator/pagination-simple.tsx",
-    },
-    "particle-chart-demo": {
-      name: "particle-chart-demo",
-      filePath: "examples/__styles__/aria-fabricator/particle-chart-demo.tsx",
-    },
-    "particle-chart-rain": {
-      name: "particle-chart-rain",
-      filePath: "examples/__styles__/aria-fabricator/particle-chart-rain.tsx",
-    },
-    "password-strength-demo": {
-      name: "password-strength-demo",
-      filePath:
-        "examples/__styles__/aria-fabricator/password-strength-demo.tsx",
-    },
-    "pie-chart-demo": {
-      name: "pie-chart-demo",
-      filePath: "examples/__styles__/aria-fabricator/pie-chart-demo.tsx",
-    },
-    "pie-chart-labels": {
-      name: "pie-chart-labels",
-      filePath: "examples/__styles__/aria-fabricator/pie-chart-labels.tsx",
-    },
-    "pie-chart-other": {
-      name: "pie-chart-other",
-      filePath: "examples/__styles__/aria-fabricator/pie-chart-other.tsx",
-    },
-    "popover-alignments": {
-      name: "popover-alignments",
-      filePath: "examples/__styles__/aria-fabricator/popover-alignments.tsx",
-    },
-    "popover-basic": {
-      name: "popover-basic",
-      filePath: "examples/__styles__/aria-fabricator/popover-basic.tsx",
-    },
-    "popover-demo": {
-      name: "popover-demo",
-      filePath: "examples/__styles__/aria-fabricator/popover-demo.tsx",
-    },
-    "popover-form": {
-      name: "popover-form",
-      filePath: "examples/__styles__/aria-fabricator/popover-form.tsx",
-    },
-    "preview-rail-chapters": {
-      name: "preview-rail-chapters",
-      filePath: "examples/__styles__/aria-fabricator/preview-rail-chapters.tsx",
-    },
-    "preview-rail-controlled": {
-      name: "preview-rail-controlled",
-      filePath:
-        "examples/__styles__/aria-fabricator/preview-rail-controlled.tsx",
-    },
-    "preview-rail-demo": {
-      name: "preview-rail-demo",
-      filePath: "examples/__styles__/aria-fabricator/preview-rail-demo.tsx",
-    },
-    "preview-rail-horizontal": {
-      name: "preview-rail-horizontal",
-      filePath:
-        "examples/__styles__/aria-fabricator/preview-rail-horizontal.tsx",
-    },
-    "progress-controlled": {
-      name: "progress-controlled",
-      filePath: "examples/__styles__/aria-fabricator/progress-controlled.tsx",
-    },
-    "progress-demo": {
-      name: "progress-demo",
-      filePath: "examples/__styles__/aria-fabricator/progress-demo.tsx",
-    },
-    "progress-indeterminate": {
-      name: "progress-indeterminate",
-      filePath:
-        "examples/__styles__/aria-fabricator/progress-indeterminate.tsx",
-    },
-    "progress-label": {
-      name: "progress-label",
-      filePath: "examples/__styles__/aria-fabricator/progress-label.tsx",
-    },
-    "properties-example": {
-      name: "properties-example",
-      filePath: "examples/__styles__/aria-fabricator/properties-example.tsx",
-    },
-    "properties-manager": {
-      name: "properties-manager",
-      filePath: "examples/__styles__/aria-fabricator/properties-manager.tsx",
-    },
-    "properties-types": {
-      name: "properties-types",
-      filePath: "examples/__styles__/aria-fabricator/properties-types.tsx",
-    },
-    "questionnaire-animated": {
-      name: "questionnaire-animated",
-      filePath:
-        "examples/__styles__/aria-fabricator/questionnaire-animated.tsx",
-    },
-    "questionnaire-card": {
-      name: "questionnaire-card",
-      filePath: "examples/__styles__/aria-fabricator/questionnaire-card.tsx",
-    },
-    "questionnaire-chat": {
-      name: "questionnaire-chat",
-      filePath: "examples/__styles__/aria-fabricator/questionnaire-chat.tsx",
-    },
-    "questionnaire-conditional": {
-      name: "questionnaire-conditional",
-      filePath:
-        "examples/__styles__/aria-fabricator/questionnaire-conditional.tsx",
-    },
-    "questionnaire-controlled": {
-      name: "questionnaire-controlled",
-      filePath:
-        "examples/__styles__/aria-fabricator/questionnaire-controlled.tsx",
-    },
-    "questionnaire-demo": {
-      name: "questionnaire-demo",
-      filePath: "examples/__styles__/aria-fabricator/questionnaire-demo.tsx",
-    },
-    "questionnaire-dialog": {
-      name: "questionnaire-dialog",
-      filePath: "examples/__styles__/aria-fabricator/questionnaire-dialog.tsx",
-    },
-    "questionnaire-freeform": {
-      name: "questionnaire-freeform",
-      filePath:
-        "examples/__styles__/aria-fabricator/questionnaire-freeform.tsx",
-    },
-    "questionnaire-multiple": {
-      name: "questionnaire-multiple",
-      filePath:
-        "examples/__styles__/aria-fabricator/questionnaire-multiple.tsx",
-    },
-    "questionnaire-navigation-state": {
-      name: "questionnaire-navigation-state",
-      filePath:
-        "examples/__styles__/aria-fabricator/questionnaire-navigation-state.tsx",
-    },
-    "questionnaire-progress": {
-      name: "questionnaire-progress",
-      filePath:
-        "examples/__styles__/aria-fabricator/questionnaire-progress.tsx",
-    },
-    "questionnaire-resume": {
-      name: "questionnaire-resume",
-      filePath: "examples/__styles__/aria-fabricator/questionnaire-resume.tsx",
-    },
-    "questionnaire-shortcuts": {
-      name: "questionnaire-shortcuts",
-      filePath:
-        "examples/__styles__/aria-fabricator/questionnaire-shortcuts.tsx",
-    },
-    "questionnaire-skip": {
-      name: "questionnaire-skip",
-      filePath: "examples/__styles__/aria-fabricator/questionnaire-skip.tsx",
-    },
-    "questionnaire-validation": {
-      name: "questionnaire-validation",
-      filePath:
-        "examples/__styles__/aria-fabricator/questionnaire-validation.tsx",
-    },
-    "radar-chart-demo": {
-      name: "radar-chart-demo",
-      filePath: "examples/__styles__/aria-fabricator/radar-chart-demo.tsx",
-    },
-    "radar-chart-series": {
-      name: "radar-chart-series",
-      filePath: "examples/__styles__/aria-fabricator/radar-chart-series.tsx",
-    },
-    "radar-chart-single": {
-      name: "radar-chart-single",
-      filePath: "examples/__styles__/aria-fabricator/radar-chart-single.tsx",
-    },
-    "radial-chart-demo": {
-      name: "radial-chart-demo",
-      filePath: "examples/__styles__/aria-fabricator/radial-chart-demo.tsx",
-    },
-    "radial-chart-half": {
-      name: "radial-chart-half",
-      filePath: "examples/__styles__/aria-fabricator/radial-chart-half.tsx",
-    },
-    "radio-fields": {
-      name: "radio-fields",
-      filePath: "examples/__styles__/aria-fabricator/radio-fields.tsx",
-    },
-    "radio-group-choice-card": {
-      name: "radio-group-choice-card",
-      filePath:
-        "examples/__styles__/aria-fabricator/radio-group-choice-card.tsx",
-    },
-    "radio-group-demo": {
-      name: "radio-group-demo",
-      filePath: "examples/__styles__/aria-fabricator/radio-group-demo.tsx",
-    },
-    "radio-group-description": {
-      name: "radio-group-description",
-      filePath:
-        "examples/__styles__/aria-fabricator/radio-group-description.tsx",
-    },
-    "radio-group-disabled": {
-      name: "radio-group-disabled",
-      filePath: "examples/__styles__/aria-fabricator/radio-group-disabled.tsx",
-    },
-    "radio-group-fieldset": {
-      name: "radio-group-fieldset",
-      filePath: "examples/__styles__/aria-fabricator/radio-group-fieldset.tsx",
-    },
-    "radio-group-invalid": {
-      name: "radio-group-invalid",
-      filePath: "examples/__styles__/aria-fabricator/radio-group-invalid.tsx",
-    },
-    "rating-controlled": {
-      name: "rating-controlled",
-      filePath: "examples/__styles__/aria-fabricator/rating-controlled.tsx",
-    },
-    "rating-demo": {
-      name: "rating-demo",
-      filePath: "examples/__styles__/aria-fabricator/rating-demo.tsx",
-    },
-    "rating-disabled": {
-      name: "rating-disabled",
-      filePath: "examples/__styles__/aria-fabricator/rating-disabled.tsx",
-    },
-    "rating-field": {
-      name: "rating-field",
-      filePath: "examples/__styles__/aria-fabricator/rating-field.tsx",
-    },
-    "rating-read-only": {
-      name: "rating-read-only",
-      filePath: "examples/__styles__/aria-fabricator/rating-read-only.tsx",
-    },
-    "rating-sizes": {
-      name: "rating-sizes",
-      filePath: "examples/__styles__/aria-fabricator/rating-sizes.tsx",
-    },
-    "rating-variants": {
-      name: "rating-variants",
-      filePath: "examples/__styles__/aria-fabricator/rating-variants.tsx",
-    },
-    "record-view-example": {
-      name: "record-view-example",
-      filePath: "examples/__styles__/aria-fabricator/record-view-example.tsx",
-    },
-    "resizable-demo": {
-      name: "resizable-demo",
-      filePath: "examples/__styles__/aria-fabricator/resizable-demo.tsx",
-    },
-    "resizable-handle": {
-      name: "resizable-handle",
-      filePath: "examples/__styles__/aria-fabricator/resizable-handle.tsx",
-    },
-    "resizable-vertical": {
-      name: "resizable-vertical",
-      filePath: "examples/__styles__/aria-fabricator/resizable-vertical.tsx",
-    },
-    "sankey-chart-budget": {
-      name: "sankey-chart-budget",
-      filePath: "examples/__styles__/aria-fabricator/sankey-chart-budget.tsx",
-    },
-    "sankey-chart-demo": {
-      name: "sankey-chart-demo",
-      filePath: "examples/__styles__/aria-fabricator/sankey-chart-demo.tsx",
-    },
-    "scroll-area-demo": {
-      name: "scroll-area-demo",
-      filePath: "examples/__styles__/aria-fabricator/scroll-area-demo.tsx",
-    },
-    "scroll-area-horizontal-demo": {
-      name: "scroll-area-horizontal-demo",
-      filePath:
-        "examples/__styles__/aria-fabricator/scroll-area-horizontal-demo.tsx",
-    },
-    "scroll-fade-demo": {
-      name: "scroll-fade-demo",
-      filePath: "examples/__styles__/aria-fabricator/scroll-fade-demo.tsx",
-    },
-    "scroll-fade-edge": {
-      name: "scroll-fade-edge",
-      filePath: "examples/__styles__/aria-fabricator/scroll-fade-edge.tsx",
-    },
-    "scroll-fade-horizontal": {
-      name: "scroll-fade-horizontal",
-      filePath:
-        "examples/__styles__/aria-fabricator/scroll-fade-horizontal.tsx",
-    },
-    "scroll-fade-none": {
-      name: "scroll-fade-none",
-      filePath: "examples/__styles__/aria-fabricator/scroll-fade-none.tsx",
-    },
-    "scroll-fade-overflow": {
-      name: "scroll-fade-overflow",
-      filePath: "examples/__styles__/aria-fabricator/scroll-fade-overflow.tsx",
-    },
-    "scroll-fade-size": {
-      name: "scroll-fade-size",
-      filePath: "examples/__styles__/aria-fabricator/scroll-fade-size.tsx",
-    },
-    "scroll-fade-sticky": {
-      name: "scroll-fade-sticky",
-      filePath: "examples/__styles__/aria-fabricator/scroll-fade-sticky.tsx",
-    },
-    "segmented-meter-demo": {
-      name: "segmented-meter-demo",
-      filePath: "examples/__styles__/aria-fabricator/segmented-meter-demo.tsx",
-    },
-    "select-autocomplete": {
-      name: "select-autocomplete",
-      filePath: "examples/__styles__/aria-fabricator/select-autocomplete.tsx",
-    },
-    "select-demo": {
-      name: "select-demo",
-      filePath: "examples/__styles__/aria-fabricator/select-demo.tsx",
-    },
-    "select-disabled": {
-      name: "select-disabled",
-      filePath: "examples/__styles__/aria-fabricator/select-disabled.tsx",
-    },
-    "select-groups": {
-      name: "select-groups",
-      filePath: "examples/__styles__/aria-fabricator/select-groups.tsx",
-    },
-    "select-invalid": {
-      name: "select-invalid",
-      filePath: "examples/__styles__/aria-fabricator/select-invalid.tsx",
-    },
-    "select-scrollable": {
-      name: "select-scrollable",
-      filePath: "examples/__styles__/aria-fabricator/select-scrollable.tsx",
-    },
-    "separator-demo": {
-      name: "separator-demo",
-      filePath: "examples/__styles__/aria-fabricator/separator-demo.tsx",
-    },
-    "separator-list": {
-      name: "separator-list",
-      filePath: "examples/__styles__/aria-fabricator/separator-list.tsx",
-    },
-    "separator-menu": {
-      name: "separator-menu",
-      filePath: "examples/__styles__/aria-fabricator/separator-menu.tsx",
-    },
-    "separator-vertical": {
-      name: "separator-vertical",
-      filePath: "examples/__styles__/aria-fabricator/separator-vertical.tsx",
-    },
-    "sheet-demo": {
-      name: "sheet-demo",
-      filePath: "examples/__styles__/aria-fabricator/sheet-demo.tsx",
-    },
-    "sheet-no-close-button": {
-      name: "sheet-no-close-button",
-      filePath: "examples/__styles__/aria-fabricator/sheet-no-close-button.tsx",
-    },
-    "sheet-side": {
-      name: "sheet-side",
-      filePath: "examples/__styles__/aria-fabricator/sheet-side.tsx",
-    },
-    "shimmer-angle": {
-      name: "shimmer-angle",
-      filePath: "examples/__styles__/aria-fabricator/shimmer-angle.tsx",
-    },
-    "shimmer-color": {
-      name: "shimmer-color",
-      filePath: "examples/__styles__/aria-fabricator/shimmer-color.tsx",
-    },
-    "shimmer-demo": {
-      name: "shimmer-demo",
-      filePath: "examples/__styles__/aria-fabricator/shimmer-demo.tsx",
-    },
-    "shimmer-duration": {
-      name: "shimmer-duration",
-      filePath: "examples/__styles__/aria-fabricator/shimmer-duration.tsx",
-    },
-    "shimmer-marker": {
-      name: "shimmer-marker",
-      filePath: "examples/__styles__/aria-fabricator/shimmer-marker.tsx",
-    },
-    "shimmer-none": {
-      name: "shimmer-none",
-      filePath: "examples/__styles__/aria-fabricator/shimmer-none.tsx",
-    },
-    "shimmer-once": {
-      name: "shimmer-once",
-      filePath: "examples/__styles__/aria-fabricator/shimmer-once.tsx",
-    },
-    "shimmer-spread": {
-      name: "shimmer-spread",
-      filePath: "examples/__styles__/aria-fabricator/shimmer-spread.tsx",
-    },
-    "sidebar-actions": {
-      name: "sidebar-actions",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-actions.tsx",
-    },
-    "sidebar-controlled": {
-      name: "sidebar-controlled",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-controlled.tsx",
-    },
-    "sidebar-demo": {
-      name: "sidebar-demo",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-demo.tsx",
-    },
-    "sidebar-floating": {
-      name: "sidebar-floating",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-floating.tsx",
-    },
-    "sidebar-footer": {
-      name: "sidebar-footer",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-footer.tsx",
-    },
-    "sidebar-group-action": {
-      name: "sidebar-group-action",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-group-action.tsx",
-    },
-    "sidebar-group-collapsible": {
-      name: "sidebar-group-collapsible",
-      filePath:
-        "examples/__styles__/aria-fabricator/sidebar-group-collapsible.tsx",
-    },
-    "sidebar-group": {
-      name: "sidebar-group",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-group.tsx",
-    },
-    "sidebar-header": {
-      name: "sidebar-header",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-header.tsx",
-    },
-    "sidebar-icon": {
-      name: "sidebar-icon",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-icon.tsx",
-    },
-    "sidebar-menu-action": {
-      name: "sidebar-menu-action",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-menu-action.tsx",
-    },
-    "sidebar-menu-badge": {
-      name: "sidebar-menu-badge",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-menu-badge.tsx",
-    },
-    "sidebar-menu-collapsible": {
-      name: "sidebar-menu-collapsible",
-      filePath:
-        "examples/__styles__/aria-fabricator/sidebar-menu-collapsible.tsx",
-    },
-    "sidebar-menu-sub": {
-      name: "sidebar-menu-sub",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-menu-sub.tsx",
-    },
-    "sidebar-menu": {
-      name: "sidebar-menu",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-menu.tsx",
-    },
-    "sidebar-nested": {
-      name: "sidebar-nested",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-nested.tsx",
-    },
-    "sidebar-peek": {
-      name: "sidebar-peek",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-peek.tsx",
-    },
-    "sidebar-right": {
-      name: "sidebar-right",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-right.tsx",
-    },
-    "sidebar-rsc": {
-      name: "sidebar-rsc",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-rsc.tsx",
-    },
-    "sidebar-sections": {
-      name: "sidebar-sections",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-sections.tsx",
-    },
-    "sidebar-status": {
-      name: "sidebar-status",
-      filePath: "examples/__styles__/aria-fabricator/sidebar-status.tsx",
-    },
-    "signal-map-actions": {
-      name: "signal-map-actions",
-      filePath: "examples/__styles__/aria-fabricator/signal-map-actions.tsx",
-    },
-    "signal-map-demo": {
-      name: "signal-map-demo",
-      filePath: "examples/__styles__/aria-fabricator/signal-map-demo.tsx",
-    },
-    "signal-map-routes": {
-      name: "signal-map-routes",
-      filePath: "examples/__styles__/aria-fabricator/signal-map-routes.tsx",
-    },
-    "skeleton-avatar": {
-      name: "skeleton-avatar",
-      filePath: "examples/__styles__/aria-fabricator/skeleton-avatar.tsx",
-    },
-    "skeleton-card": {
-      name: "skeleton-card",
-      filePath: "examples/__styles__/aria-fabricator/skeleton-card.tsx",
-    },
-    "skeleton-demo": {
-      name: "skeleton-demo",
-      filePath: "examples/__styles__/aria-fabricator/skeleton-demo.tsx",
-    },
-    "skeleton-form": {
-      name: "skeleton-form",
-      filePath: "examples/__styles__/aria-fabricator/skeleton-form.tsx",
-    },
-    "skeleton-loader": {
-      name: "skeleton-loader",
-      filePath: "examples/__styles__/aria-fabricator/skeleton-loader.tsx",
-    },
-    "skeleton-loading-region": {
-      name: "skeleton-loading-region",
-      filePath:
-        "examples/__styles__/aria-fabricator/skeleton-loading-region.tsx",
-    },
-    "skeleton-table": {
-      name: "skeleton-table",
-      filePath: "examples/__styles__/aria-fabricator/skeleton-table.tsx",
-    },
-    "skeleton-text": {
-      name: "skeleton-text",
-      filePath: "examples/__styles__/aria-fabricator/skeleton-text.tsx",
-    },
-    "slide-to-confirm-demo": {
-      name: "slide-to-confirm-demo",
-      filePath: "examples/__styles__/aria-fabricator/slide-to-confirm-demo.tsx",
-    },
-    "slide-to-confirm-disabled": {
-      name: "slide-to-confirm-disabled",
-      filePath:
-        "examples/__styles__/aria-fabricator/slide-to-confirm-disabled.tsx",
-    },
-    "slider-controlled": {
-      name: "slider-controlled",
-      filePath: "examples/__styles__/aria-fabricator/slider-controlled.tsx",
-    },
-    "slider-demo": {
-      name: "slider-demo",
-      filePath: "examples/__styles__/aria-fabricator/slider-demo.tsx",
-    },
-    "slider-disabled": {
-      name: "slider-disabled",
-      filePath: "examples/__styles__/aria-fabricator/slider-disabled.tsx",
-    },
-    "slider-multiple": {
-      name: "slider-multiple",
-      filePath: "examples/__styles__/aria-fabricator/slider-multiple.tsx",
-    },
-    "slider-range": {
-      name: "slider-range",
-      filePath: "examples/__styles__/aria-fabricator/slider-range.tsx",
-    },
-    "slider-sizes": {
-      name: "slider-sizes",
-      filePath: "examples/__styles__/aria-fabricator/slider-sizes.tsx",
-    },
-    "slider-steps": {
-      name: "slider-steps",
-      filePath: "examples/__styles__/aria-fabricator/slider-steps.tsx",
-    },
-    "slider-vertical": {
-      name: "slider-vertical",
-      filePath: "examples/__styles__/aria-fabricator/slider-vertical.tsx",
-    },
-    "sonner-action": {
-      name: "sonner-action",
-      filePath: "examples/__styles__/aria-fabricator/sonner-action.tsx",
-    },
-    "sonner-demo": {
-      name: "sonner-demo",
-      filePath: "examples/__styles__/aria-fabricator/sonner-demo.tsx",
-    },
-    "sonner-description": {
-      name: "sonner-description",
-      filePath: "examples/__styles__/aria-fabricator/sonner-description.tsx",
-    },
-    "sonner-icon": {
-      name: "sonner-icon",
-      filePath: "examples/__styles__/aria-fabricator/sonner-icon.tsx",
-    },
-    "sonner-long": {
-      name: "sonner-long",
-      filePath: "examples/__styles__/aria-fabricator/sonner-long.tsx",
-    },
-    "sonner-position": {
-      name: "sonner-position",
-      filePath: "examples/__styles__/aria-fabricator/sonner-position.tsx",
-    },
-    "sonner-promise": {
-      name: "sonner-promise",
-      filePath: "examples/__styles__/aria-fabricator/sonner-promise.tsx",
-    },
-    "sonner-types": {
-      name: "sonner-types",
-      filePath: "examples/__styles__/aria-fabricator/sonner-types.tsx",
-    },
-    "spinner-badge": {
-      name: "spinner-badge",
-      filePath: "examples/__styles__/aria-fabricator/spinner-badge.tsx",
-    },
-    "spinner-button": {
-      name: "spinner-button",
-      filePath: "examples/__styles__/aria-fabricator/spinner-button.tsx",
-    },
-    "spinner-custom": {
-      name: "spinner-custom",
-      filePath: "examples/__styles__/aria-fabricator/spinner-custom.tsx",
-    },
-    "spinner-demo": {
-      name: "spinner-demo",
-      filePath: "examples/__styles__/aria-fabricator/spinner-demo.tsx",
-    },
-    "spinner-empty": {
-      name: "spinner-empty",
-      filePath: "examples/__styles__/aria-fabricator/spinner-empty.tsx",
-    },
-    "spinner-input-group": {
-      name: "spinner-input-group",
-      filePath: "examples/__styles__/aria-fabricator/spinner-input-group.tsx",
-    },
-    "spinner-size": {
-      name: "spinner-size",
-      filePath: "examples/__styles__/aria-fabricator/spinner-size.tsx",
-    },
-    "status-bar-demo": {
-      name: "status-bar-demo",
-      filePath: "examples/__styles__/aria-fabricator/status-bar-demo.tsx",
-    },
-    "status-bar-incident": {
-      name: "status-bar-incident",
-      filePath: "examples/__styles__/aria-fabricator/status-bar-incident.tsx",
-    },
-    "status-bar-maintenance": {
-      name: "status-bar-maintenance",
-      filePath:
-        "examples/__styles__/aria-fabricator/status-bar-maintenance.tsx",
-    },
-    "stepper-demo": {
-      name: "stepper-demo",
-      filePath: "examples/__styles__/aria-fabricator/stepper-demo.tsx",
-    },
-    "switch-choice-card": {
-      name: "switch-choice-card",
-      filePath: "examples/__styles__/aria-fabricator/switch-choice-card.tsx",
-    },
-    "switch-demo": {
-      name: "switch-demo",
-      filePath: "examples/__styles__/aria-fabricator/switch-demo.tsx",
-    },
-    "switch-description": {
-      name: "switch-description",
-      filePath: "examples/__styles__/aria-fabricator/switch-description.tsx",
-    },
-    "switch-disabled": {
-      name: "switch-disabled",
-      filePath: "examples/__styles__/aria-fabricator/switch-disabled.tsx",
-    },
-    "switch-invalid": {
-      name: "switch-invalid",
-      filePath: "examples/__styles__/aria-fabricator/switch-invalid.tsx",
-    },
-    "switch-sizes": {
-      name: "switch-sizes",
-      filePath: "examples/__styles__/aria-fabricator/switch-sizes.tsx",
-    },
-    "syntax-highlight-command": {
-      name: "syntax-highlight-command",
-      filePath:
-        "examples/__styles__/aria-fabricator/syntax-highlight-command.tsx",
-    },
-    "syntax-highlight-demo": {
-      name: "syntax-highlight-demo",
-      filePath: "examples/__styles__/aria-fabricator/syntax-highlight-demo.tsx",
-    },
-    "syntax-highlight-diff": {
-      name: "syntax-highlight-diff",
-      filePath: "examples/__styles__/aria-fabricator/syntax-highlight-diff.tsx",
-    },
-    "syntax-highlight-highlight-lines": {
-      name: "syntax-highlight-highlight-lines",
-      filePath:
-        "examples/__styles__/aria-fabricator/syntax-highlight-highlight-lines.tsx",
-    },
-    "syntax-highlight-languages": {
-      name: "syntax-highlight-languages",
-      filePath:
-        "examples/__styles__/aria-fabricator/syntax-highlight-languages.tsx",
-    },
-    "syntax-highlight-line-numbers": {
-      name: "syntax-highlight-line-numbers",
-      filePath:
-        "examples/__styles__/aria-fabricator/syntax-highlight-line-numbers.tsx",
-    },
-    "syntax-highlight-scroll": {
-      name: "syntax-highlight-scroll",
-      filePath:
-        "examples/__styles__/aria-fabricator/syntax-highlight-scroll.tsx",
-    },
-    "syntax-highlight-wrap": {
-      name: "syntax-highlight-wrap",
-      filePath: "examples/__styles__/aria-fabricator/syntax-highlight-wrap.tsx",
-    },
-    "tab-strip-demo": {
-      name: "tab-strip-demo",
-      filePath: "examples/__styles__/aria-fabricator/tab-strip-demo.tsx",
-    },
-    "table-actions": {
-      name: "table-actions",
-      filePath: "examples/__styles__/aria-fabricator/table-actions.tsx",
-    },
-    "table-demo": {
-      name: "table-demo",
-      filePath: "examples/__styles__/aria-fabricator/table-demo.tsx",
-    },
-    "table-footer": {
-      name: "table-footer",
-      filePath: "examples/__styles__/aria-fabricator/table-footer.tsx",
-    },
-    "tabs-demo": {
-      name: "tabs-demo",
-      filePath: "examples/__styles__/aria-fabricator/tabs-demo.tsx",
-    },
-    "tabs-disabled": {
-      name: "tabs-disabled",
-      filePath: "examples/__styles__/aria-fabricator/tabs-disabled.tsx",
-    },
-    "tabs-icons": {
-      name: "tabs-icons",
-      filePath: "examples/__styles__/aria-fabricator/tabs-icons.tsx",
-    },
-    "tabs-line": {
-      name: "tabs-line",
-      filePath: "examples/__styles__/aria-fabricator/tabs-line.tsx",
-    },
-    "tabs-subtle": {
-      name: "tabs-subtle",
-      filePath: "examples/__styles__/aria-fabricator/tabs-subtle.tsx",
-    },
-    "tabs-vertical": {
-      name: "tabs-vertical",
-      filePath: "examples/__styles__/aria-fabricator/tabs-vertical.tsx",
-    },
-    "test-results-demo": {
-      name: "test-results-demo",
-      filePath: "examples/__styles__/aria-fabricator/test-results-demo.tsx",
-    },
-    "test-results-report": {
-      name: "test-results-report",
-      filePath: "examples/__styles__/aria-fabricator/test-results-report.tsx",
-    },
-    "test-results-states": {
-      name: "test-results-states",
-      filePath: "examples/__styles__/aria-fabricator/test-results-states.tsx",
-    },
-    "text-motion-combine": {
-      name: "text-motion-combine",
-      filePath: "examples/__styles__/aria-fabricator/text-motion-combine.tsx",
-    },
-    "text-motion-demo": {
-      name: "text-motion-demo",
-      filePath: "examples/__styles__/aria-fabricator/text-motion-demo.tsx",
-    },
-    "text-motion-effects": {
-      name: "text-motion-effects",
-      filePath: "examples/__styles__/aria-fabricator/text-motion-effects.tsx",
-    },
-    "text-motion-loops": {
-      name: "text-motion-loops",
-      filePath: "examples/__styles__/aria-fabricator/text-motion-loops.tsx",
-    },
-    "text-motion-order": {
-      name: "text-motion-order",
-      filePath: "examples/__styles__/aria-fabricator/text-motion-order.tsx",
-    },
-    "text-motion-rotate": {
-      name: "text-motion-rotate",
-      filePath: "examples/__styles__/aria-fabricator/text-motion-rotate.tsx",
-    },
-    "text-motion-scramble": {
-      name: "text-motion-scramble",
-      filePath: "examples/__styles__/aria-fabricator/text-motion-scramble.tsx",
-    },
-    "text-motion-sequence": {
-      name: "text-motion-sequence",
-      filePath: "examples/__styles__/aria-fabricator/text-motion-sequence.tsx",
-    },
-    "text-motion-type": {
-      name: "text-motion-type",
-      filePath: "examples/__styles__/aria-fabricator/text-motion-type.tsx",
-    },
-    "text-motion-units": {
-      name: "text-motion-units",
-      filePath: "examples/__styles__/aria-fabricator/text-motion-units.tsx",
-    },
-    "textarea-button": {
-      name: "textarea-button",
-      filePath: "examples/__styles__/aria-fabricator/textarea-button.tsx",
-    },
-    "textarea-demo": {
-      name: "textarea-demo",
-      filePath: "examples/__styles__/aria-fabricator/textarea-demo.tsx",
-    },
-    "textarea-disabled": {
-      name: "textarea-disabled",
-      filePath: "examples/__styles__/aria-fabricator/textarea-disabled.tsx",
-    },
-    "textarea-field": {
-      name: "textarea-field",
-      filePath: "examples/__styles__/aria-fabricator/textarea-field.tsx",
-    },
-    "textarea-invalid": {
-      name: "textarea-invalid",
-      filePath: "examples/__styles__/aria-fabricator/textarea-invalid.tsx",
-    },
-    "theme-toggle-buttons": {
-      name: "theme-toggle-buttons",
-      filePath: "examples/__styles__/aria-fabricator/theme-toggle-buttons.tsx",
-    },
-    "theme-toggle-demo": {
-      name: "theme-toggle-demo",
-      filePath: "examples/__styles__/aria-fabricator/theme-toggle-demo.tsx",
-    },
-    "theme-toggle-origins": {
-      name: "theme-toggle-origins",
-      filePath: "examples/__styles__/aria-fabricator/theme-toggle-origins.tsx",
-    },
-    "theme-toggle-position": {
-      name: "theme-toggle-position",
-      filePath: "examples/__styles__/aria-fabricator/theme-toggle-position.tsx",
-    },
-    "time-input-24-hour": {
-      name: "time-input-24-hour",
-      filePath: "examples/__styles__/aria-fabricator/time-input-24-hour.tsx",
-    },
-    "time-input-controlled": {
-      name: "time-input-controlled",
-      filePath: "examples/__styles__/aria-fabricator/time-input-controlled.tsx",
-    },
-    "time-input-date-time": {
-      name: "time-input-date-time",
-      filePath: "examples/__styles__/aria-fabricator/time-input-date-time.tsx",
-    },
-    "time-input-demo": {
-      name: "time-input-demo",
-      filePath: "examples/__styles__/aria-fabricator/time-input-demo.tsx",
-    },
-    "time-input-duration": {
-      name: "time-input-duration",
-      filePath: "examples/__styles__/aria-fabricator/time-input-duration.tsx",
-    },
-    "time-input-field": {
-      name: "time-input-field",
-      filePath: "examples/__styles__/aria-fabricator/time-input-field.tsx",
-    },
-    "time-input-range": {
-      name: "time-input-range",
-      filePath: "examples/__styles__/aria-fabricator/time-input-range.tsx",
-    },
-    "time-input-seconds": {
-      name: "time-input-seconds",
-      filePath: "examples/__styles__/aria-fabricator/time-input-seconds.tsx",
-    },
-    "todo-list-demo": {
-      name: "todo-list-demo",
-      filePath: "examples/__styles__/aria-fabricator/todo-list-demo.tsx",
-    },
-    "todo-list-states": {
-      name: "todo-list-states",
-      filePath: "examples/__styles__/aria-fabricator/todo-list-states.tsx",
-    },
-    "toggle-demo": {
-      name: "toggle-demo",
-      filePath: "examples/__styles__/aria-fabricator/toggle-demo.tsx",
-    },
-    "toggle-disabled": {
-      name: "toggle-disabled",
-      filePath: "examples/__styles__/aria-fabricator/toggle-disabled.tsx",
-    },
-    "toggle-group-demo": {
-      name: "toggle-group-demo",
-      filePath: "examples/__styles__/aria-fabricator/toggle-group-demo.tsx",
-    },
-    "toggle-group-disabled": {
-      name: "toggle-group-disabled",
-      filePath: "examples/__styles__/aria-fabricator/toggle-group-disabled.tsx",
-    },
-    "toggle-group-font-weight-selector": {
-      name: "toggle-group-font-weight-selector",
-      filePath:
-        "examples/__styles__/aria-fabricator/toggle-group-font-weight-selector.tsx",
-    },
-    "toggle-group-outline": {
-      name: "toggle-group-outline",
-      filePath: "examples/__styles__/aria-fabricator/toggle-group-outline.tsx",
-    },
-    "toggle-group-sizes": {
-      name: "toggle-group-sizes",
-      filePath: "examples/__styles__/aria-fabricator/toggle-group-sizes.tsx",
-    },
-    "toggle-group-spacing": {
-      name: "toggle-group-spacing",
-      filePath: "examples/__styles__/aria-fabricator/toggle-group-spacing.tsx",
-    },
-    "toggle-group-vertical": {
-      name: "toggle-group-vertical",
-      filePath: "examples/__styles__/aria-fabricator/toggle-group-vertical.tsx",
-    },
-    "toggle-outline": {
-      name: "toggle-outline",
-      filePath: "examples/__styles__/aria-fabricator/toggle-outline.tsx",
-    },
-    "toggle-sizes": {
-      name: "toggle-sizes",
-      filePath: "examples/__styles__/aria-fabricator/toggle-sizes.tsx",
-    },
-    "toggle-text": {
-      name: "toggle-text",
-      filePath: "examples/__styles__/aria-fabricator/toggle-text.tsx",
-    },
-    "tool-approval-composer": {
-      name: "tool-approval-composer",
-      filePath:
-        "examples/__styles__/aria-fabricator/tool-approval-composer.tsx",
-    },
-    "tool-approval-demo": {
-      name: "tool-approval-demo",
-      filePath: "examples/__styles__/aria-fabricator/tool-approval-demo.tsx",
-    },
-    "tool-approval-states": {
-      name: "tool-approval-states",
-      filePath: "examples/__styles__/aria-fabricator/tool-approval-states.tsx",
-    },
-    "tool-call-demo": {
-      name: "tool-call-demo",
-      filePath: "examples/__styles__/aria-fabricator/tool-call-demo.tsx",
-    },
-    "tool-call-group": {
-      name: "tool-call-group",
-      filePath: "examples/__styles__/aria-fabricator/tool-call-group.tsx",
-    },
-    "tool-call-states": {
-      name: "tool-call-states",
-      filePath: "examples/__styles__/aria-fabricator/tool-call-states.tsx",
-    },
-    "toolbar-demo": {
-      name: "toolbar-demo",
-      filePath: "examples/__styles__/aria-fabricator/toolbar-demo.tsx",
-    },
-    "toolbar-disabled": {
-      name: "toolbar-disabled",
-      filePath: "examples/__styles__/aria-fabricator/toolbar-disabled.tsx",
-    },
-    "toolbar-find": {
-      name: "toolbar-find",
-      filePath: "examples/__styles__/aria-fabricator/toolbar-find.tsx",
-    },
-    "toolbar-labels": {
-      name: "toolbar-labels",
-      filePath: "examples/__styles__/aria-fabricator/toolbar-labels.tsx",
-    },
-    "toolbar-menu": {
-      name: "toolbar-menu",
-      filePath: "examples/__styles__/aria-fabricator/toolbar-menu.tsx",
-    },
-    "toolbar-sizes": {
-      name: "toolbar-sizes",
-      filePath: "examples/__styles__/aria-fabricator/toolbar-sizes.tsx",
-    },
-    "toolbar-toggle-groups": {
-      name: "toolbar-toggle-groups",
-      filePath: "examples/__styles__/aria-fabricator/toolbar-toggle-groups.tsx",
-    },
-    "toolbar-variants": {
-      name: "toolbar-variants",
-      filePath: "examples/__styles__/aria-fabricator/toolbar-variants.tsx",
-    },
-    "toolbar-vertical": {
-      name: "toolbar-vertical",
-      filePath: "examples/__styles__/aria-fabricator/toolbar-vertical.tsx",
-    },
-    "tooltip-demo": {
-      name: "tooltip-demo",
-      filePath: "examples/__styles__/aria-fabricator/tooltip-demo.tsx",
-    },
-    "tooltip-disabled": {
-      name: "tooltip-disabled",
-      filePath: "examples/__styles__/aria-fabricator/tooltip-disabled.tsx",
-    },
-    "tooltip-keyboard": {
-      name: "tooltip-keyboard",
-      filePath: "examples/__styles__/aria-fabricator/tooltip-keyboard.tsx",
-    },
-    "tooltip-sides": {
-      name: "tooltip-sides",
-      filePath: "examples/__styles__/aria-fabricator/tooltip-sides.tsx",
-    },
-    "treemap-demo": {
-      name: "treemap-demo",
-      filePath: "examples/__styles__/aria-fabricator/treemap-demo.tsx",
-    },
-    "treemap-flat": {
-      name: "treemap-flat",
-      filePath: "examples/__styles__/aria-fabricator/treemap-flat.tsx",
-    },
-    "typography-blockquote": {
-      name: "typography-blockquote",
-      filePath: "examples/__styles__/aria-fabricator/typography-blockquote.tsx",
-    },
-    "typography-demo": {
-      name: "typography-demo",
-      filePath: "examples/__styles__/aria-fabricator/typography-demo.tsx",
-    },
-    "typography-h1": {
-      name: "typography-h1",
-      filePath: "examples/__styles__/aria-fabricator/typography-h1.tsx",
-    },
-    "typography-h2": {
-      name: "typography-h2",
-      filePath: "examples/__styles__/aria-fabricator/typography-h2.tsx",
-    },
-    "typography-h3": {
-      name: "typography-h3",
-      filePath: "examples/__styles__/aria-fabricator/typography-h3.tsx",
-    },
-    "typography-h4": {
-      name: "typography-h4",
-      filePath: "examples/__styles__/aria-fabricator/typography-h4.tsx",
-    },
-    "typography-inline-code": {
-      name: "typography-inline-code",
-      filePath:
-        "examples/__styles__/aria-fabricator/typography-inline-code.tsx",
-    },
-    "typography-large": {
-      name: "typography-large",
-      filePath: "examples/__styles__/aria-fabricator/typography-large.tsx",
-    },
-    "typography-lead": {
-      name: "typography-lead",
-      filePath: "examples/__styles__/aria-fabricator/typography-lead.tsx",
-    },
-    "typography-list": {
-      name: "typography-list",
-      filePath: "examples/__styles__/aria-fabricator/typography-list.tsx",
-    },
-    "typography-muted": {
-      name: "typography-muted",
-      filePath: "examples/__styles__/aria-fabricator/typography-muted.tsx",
-    },
-    "typography-p": {
-      name: "typography-p",
-      filePath: "examples/__styles__/aria-fabricator/typography-p.tsx",
-    },
-    "typography-small": {
-      name: "typography-small",
-      filePath: "examples/__styles__/aria-fabricator/typography-small.tsx",
-    },
-    "typography-table": {
-      name: "typography-table",
-      filePath: "examples/__styles__/aria-fabricator/typography-table.tsx",
-    },
-    "user-menu-demo": {
-      name: "user-menu-demo",
-      filePath: "examples/__styles__/aria-fabricator/user-menu-demo.tsx",
-    },
-    "video-player-autoplay": {
-      name: "video-player-autoplay",
-      filePath: "examples/__styles__/aria-fabricator/video-player-autoplay.tsx",
-    },
-    "video-player-captions": {
-      name: "video-player-captions",
-      filePath: "examples/__styles__/aria-fabricator/video-player-captions.tsx",
-    },
-    "video-player-chapters": {
-      name: "video-player-chapters",
-      filePath: "examples/__styles__/aria-fabricator/video-player-chapters.tsx",
-    },
-    "video-player-compact": {
-      name: "video-player-compact",
-      filePath: "examples/__styles__/aria-fabricator/video-player-compact.tsx",
-    },
-    "video-player-demo": {
-      name: "video-player-demo",
-      filePath: "examples/__styles__/aria-fabricator/video-player-demo.tsx",
-    },
-    "video-player-error": {
-      name: "video-player-error",
-      filePath: "examples/__styles__/aria-fabricator/video-player-error.tsx",
-    },
-    "workspace-switcher-demo": {
-      name: "workspace-switcher-demo",
-      filePath:
-        "examples/__styles__/aria-fabricator/workspace-switcher-demo.tsx",
-    },
-  },
-  "radix-fabricator": {
-    "accordion-basic": {
-      name: "accordion-basic",
-      filePath: "examples/__styles__/radix-fabricator/accordion-basic.tsx",
-    },
-    "accordion-borders": {
-      name: "accordion-borders",
-      filePath: "examples/__styles__/radix-fabricator/accordion-borders.tsx",
-    },
-    "accordion-card": {
-      name: "accordion-card",
-      filePath: "examples/__styles__/radix-fabricator/accordion-card.tsx",
-    },
-    "accordion-demo": {
-      name: "accordion-demo",
-      filePath: "examples/__styles__/radix-fabricator/accordion-demo.tsx",
-    },
-    "accordion-disabled": {
-      name: "accordion-disabled",
-      filePath: "examples/__styles__/radix-fabricator/accordion-disabled.tsx",
-    },
-    "accordion-multiple": {
-      name: "accordion-multiple",
-      filePath: "examples/__styles__/radix-fabricator/accordion-multiple.tsx",
-    },
-    "alert-action": {
-      name: "alert-action",
-      filePath: "examples/__styles__/radix-fabricator/alert-action.tsx",
-    },
-    "alert-basic": {
-      name: "alert-basic",
-      filePath: "examples/__styles__/radix-fabricator/alert-basic.tsx",
-    },
-    "alert-colors": {
-      name: "alert-colors",
-      filePath: "examples/__styles__/radix-fabricator/alert-colors.tsx",
-    },
-    "alert-demo": {
-      name: "alert-demo",
-      filePath: "examples/__styles__/radix-fabricator/alert-demo.tsx",
-    },
-    "alert-destructive": {
-      name: "alert-destructive",
-      filePath: "examples/__styles__/radix-fabricator/alert-destructive.tsx",
-    },
-    "alert-dialog-basic": {
-      name: "alert-dialog-basic",
-      filePath: "examples/__styles__/radix-fabricator/alert-dialog-basic.tsx",
-    },
-    "alert-dialog-demo": {
-      name: "alert-dialog-demo",
-      filePath: "examples/__styles__/radix-fabricator/alert-dialog-demo.tsx",
-    },
-    "alert-dialog-destructive": {
-      name: "alert-dialog-destructive",
-      filePath:
-        "examples/__styles__/radix-fabricator/alert-dialog-destructive.tsx",
-    },
-    "alert-dialog-media": {
-      name: "alert-dialog-media",
-      filePath: "examples/__styles__/radix-fabricator/alert-dialog-media.tsx",
-    },
-    "alert-dialog-small-media": {
-      name: "alert-dialog-small-media",
-      filePath:
-        "examples/__styles__/radix-fabricator/alert-dialog-small-media.tsx",
-    },
-    "alert-dialog-small": {
-      name: "alert-dialog-small",
-      filePath: "examples/__styles__/radix-fabricator/alert-dialog-small.tsx",
-    },
-    "alert-status": {
-      name: "alert-status",
-      filePath: "examples/__styles__/radix-fabricator/alert-status.tsx",
-    },
-    "app-nav-demo": {
-      name: "app-nav-demo",
-      filePath: "examples/__styles__/radix-fabricator/app-nav-demo.tsx",
-    },
-    "app-shell-demo": {
-      name: "app-shell-demo",
-      filePath: "examples/__styles__/radix-fabricator/app-shell-demo.tsx",
-    },
-    "app-shell-desktop": {
-      name: "app-shell-desktop",
-      filePath: "examples/__styles__/radix-fabricator/app-shell-desktop.tsx",
-    },
-    "app-shell-page-menu": {
-      name: "app-shell-page-menu",
-      filePath: "examples/__styles__/radix-fabricator/app-shell-page-menu.tsx",
-    },
-    "app-shell-workbench": {
-      name: "app-shell-workbench",
-      filePath: "examples/__styles__/radix-fabricator/app-shell-workbench.tsx",
-    },
-    "area-chart-curves": {
-      name: "area-chart-curves",
-      filePath: "examples/__styles__/radix-fabricator/area-chart-curves.tsx",
-    },
-    "area-chart-demo": {
-      name: "area-chart-demo",
-      filePath: "examples/__styles__/radix-fabricator/area-chart-demo.tsx",
-    },
-    "area-chart-expand": {
-      name: "area-chart-expand",
-      filePath: "examples/__styles__/radix-fabricator/area-chart-expand.tsx",
-    },
-    "area-chart-interactive": {
-      name: "area-chart-interactive",
-      filePath:
-        "examples/__styles__/radix-fabricator/area-chart-interactive.tsx",
-    },
-    "area-chart-stacked": {
-      name: "area-chart-stacked",
-      filePath: "examples/__styles__/radix-fabricator/area-chart-stacked.tsx",
-    },
-    "aspect-ratio-demo": {
-      name: "aspect-ratio-demo",
-      filePath: "examples/__styles__/radix-fabricator/aspect-ratio-demo.tsx",
-    },
-    "aspect-ratio-portrait": {
-      name: "aspect-ratio-portrait",
-      filePath:
-        "examples/__styles__/radix-fabricator/aspect-ratio-portrait.tsx",
-    },
-    "aspect-ratio-square": {
-      name: "aspect-ratio-square",
-      filePath: "examples/__styles__/radix-fabricator/aspect-ratio-square.tsx",
-    },
-    "attachment-demo": {
-      name: "attachment-demo",
-      filePath: "examples/__styles__/radix-fabricator/attachment-demo.tsx",
-    },
-    "attachment-group": {
-      name: "attachment-group",
-      filePath: "examples/__styles__/radix-fabricator/attachment-group.tsx",
-    },
-    "attachment-image": {
-      name: "attachment-image",
-      filePath: "examples/__styles__/radix-fabricator/attachment-image.tsx",
-    },
-    "attachment-sizes": {
-      name: "attachment-sizes",
-      filePath: "examples/__styles__/radix-fabricator/attachment-sizes.tsx",
-    },
-    "attachment-states": {
-      name: "attachment-states",
-      filePath: "examples/__styles__/radix-fabricator/attachment-states.tsx",
-    },
-    "attachment-trigger": {
-      name: "attachment-trigger",
-      filePath: "examples/__styles__/radix-fabricator/attachment-trigger.tsx",
-    },
-    "audio-player-compact": {
-      name: "audio-player-compact",
-      filePath: "examples/__styles__/radix-fabricator/audio-player-compact.tsx",
-    },
-    "audio-player-controlled": {
-      name: "audio-player-controlled",
-      filePath:
-        "examples/__styles__/radix-fabricator/audio-player-controlled.tsx",
-    },
-    "audio-player-cover": {
-      name: "audio-player-cover",
-      filePath: "examples/__styles__/radix-fabricator/audio-player-cover.tsx",
-    },
-    "audio-player-demo": {
-      name: "audio-player-demo",
-      filePath: "examples/__styles__/radix-fabricator/audio-player-demo.tsx",
-    },
-    "audio-player-error": {
-      name: "audio-player-error",
-      filePath: "examples/__styles__/radix-fabricator/audio-player-error.tsx",
-    },
-    "audio-player-seek-bar": {
-      name: "audio-player-seek-bar",
-      filePath:
-        "examples/__styles__/radix-fabricator/audio-player-seek-bar.tsx",
-    },
-    "avatar-badge-icon": {
-      name: "avatar-badge-icon",
-      filePath: "examples/__styles__/radix-fabricator/avatar-badge-icon.tsx",
-    },
-    "avatar-badge": {
-      name: "avatar-badge",
-      filePath: "examples/__styles__/radix-fabricator/avatar-badge.tsx",
-    },
-    "avatar-basic": {
-      name: "avatar-basic",
-      filePath: "examples/__styles__/radix-fabricator/avatar-basic.tsx",
-    },
-    "avatar-demo": {
-      name: "avatar-demo",
-      filePath: "examples/__styles__/radix-fabricator/avatar-demo.tsx",
-    },
-    "avatar-dropdown": {
-      name: "avatar-dropdown",
-      filePath: "examples/__styles__/radix-fabricator/avatar-dropdown.tsx",
-    },
-    "avatar-group-count-icon": {
-      name: "avatar-group-count-icon",
-      filePath:
-        "examples/__styles__/radix-fabricator/avatar-group-count-icon.tsx",
-    },
-    "avatar-group-count": {
-      name: "avatar-group-count",
-      filePath: "examples/__styles__/radix-fabricator/avatar-group-count.tsx",
-    },
-    "avatar-group-tooltip": {
-      name: "avatar-group-tooltip",
-      filePath: "examples/__styles__/radix-fabricator/avatar-group-tooltip.tsx",
-    },
-    "avatar-group": {
-      name: "avatar-group",
-      filePath: "examples/__styles__/radix-fabricator/avatar-group.tsx",
-    },
-    "avatar-size": {
-      name: "avatar-size",
-      filePath: "examples/__styles__/radix-fabricator/avatar-size.tsx",
-    },
-    "badge-colors": {
-      name: "badge-colors",
-      filePath: "examples/__styles__/radix-fabricator/badge-colors.tsx",
-    },
-    "badge-demo": {
-      name: "badge-demo",
-      filePath: "examples/__styles__/radix-fabricator/badge-demo.tsx",
-    },
-    "badge-icon": {
-      name: "badge-icon",
-      filePath: "examples/__styles__/radix-fabricator/badge-icon.tsx",
-    },
-    "badge-link": {
-      name: "badge-link",
-      filePath: "examples/__styles__/radix-fabricator/badge-link.tsx",
-    },
-    "badge-spinner": {
-      name: "badge-spinner",
-      filePath: "examples/__styles__/radix-fabricator/badge-spinner.tsx",
-    },
-    "badge-status": {
-      name: "badge-status",
-      filePath: "examples/__styles__/radix-fabricator/badge-status.tsx",
-    },
-    "badge-variants": {
-      name: "badge-variants",
-      filePath: "examples/__styles__/radix-fabricator/badge-variants.tsx",
-    },
-    "bar-chart-demo": {
-      name: "bar-chart-demo",
-      filePath: "examples/__styles__/radix-fabricator/bar-chart-demo.tsx",
-    },
-    "bar-chart-horizontal": {
-      name: "bar-chart-horizontal",
-      filePath: "examples/__styles__/radix-fabricator/bar-chart-horizontal.tsx",
-    },
-    "bar-chart-interactive": {
-      name: "bar-chart-interactive",
-      filePath:
-        "examples/__styles__/radix-fabricator/bar-chart-interactive.tsx",
-    },
-    "bar-chart-stacked": {
-      name: "bar-chart-stacked",
-      filePath: "examples/__styles__/radix-fabricator/bar-chart-stacked.tsx",
-    },
-    "blueprint-demo": {
-      name: "blueprint-demo",
-      filePath: "examples/__styles__/radix-fabricator/blueprint-demo.tsx",
-    },
-    "blueprint-group": {
-      name: "blueprint-group",
-      filePath: "examples/__styles__/radix-fabricator/blueprint-group.tsx",
-    },
-    "blueprint-loading": {
-      name: "blueprint-loading",
-      filePath: "examples/__styles__/radix-fabricator/blueprint-loading.tsx",
-    },
-    "bot-face-demo": {
-      name: "bot-face-demo",
-      filePath: "examples/__styles__/radix-fabricator/bot-face-demo.tsx",
-    },
-    "bot-face-eyes": {
-      name: "bot-face-eyes",
-      filePath: "examples/__styles__/radix-fabricator/bot-face-eyes.tsx",
-    },
-    "bot-face-sizes": {
-      name: "bot-face-sizes",
-      filePath: "examples/__styles__/radix-fabricator/bot-face-sizes.tsx",
-    },
-    "bot-face-states": {
-      name: "bot-face-states",
-      filePath: "examples/__styles__/radix-fabricator/bot-face-states.tsx",
-    },
-    "bottom-nav-demo": {
-      name: "bottom-nav-demo",
-      filePath: "examples/__styles__/radix-fabricator/bottom-nav-demo.tsx",
-    },
-    "breadcrumb-basic": {
-      name: "breadcrumb-basic",
-      filePath: "examples/__styles__/radix-fabricator/breadcrumb-basic.tsx",
-    },
-    "breadcrumb-demo": {
-      name: "breadcrumb-demo",
-      filePath: "examples/__styles__/radix-fabricator/breadcrumb-demo.tsx",
-    },
-    "breadcrumb-dropdown": {
-      name: "breadcrumb-dropdown",
-      filePath: "examples/__styles__/radix-fabricator/breadcrumb-dropdown.tsx",
-    },
-    "breadcrumb-ellipsis": {
-      name: "breadcrumb-ellipsis",
-      filePath: "examples/__styles__/radix-fabricator/breadcrumb-ellipsis.tsx",
-    },
-    "breadcrumb-link": {
-      name: "breadcrumb-link",
-      filePath: "examples/__styles__/radix-fabricator/breadcrumb-link.tsx",
-    },
-    "breadcrumb-separator": {
-      name: "breadcrumb-separator",
-      filePath: "examples/__styles__/radix-fabricator/breadcrumb-separator.tsx",
-    },
-    "bubble-alignment": {
-      name: "bubble-alignment",
-      filePath: "examples/__styles__/radix-fabricator/bubble-alignment.tsx",
-    },
-    "bubble-collapsible": {
-      name: "bubble-collapsible",
-      filePath: "examples/__styles__/radix-fabricator/bubble-collapsible.tsx",
-    },
-    "bubble-demo": {
-      name: "bubble-demo",
-      filePath: "examples/__styles__/radix-fabricator/bubble-demo.tsx",
-    },
-    "bubble-group-demo": {
-      name: "bubble-group-demo",
-      filePath: "examples/__styles__/radix-fabricator/bubble-group-demo.tsx",
-    },
-    "bubble-link-button": {
-      name: "bubble-link-button",
-      filePath: "examples/__styles__/radix-fabricator/bubble-link-button.tsx",
-    },
-    "bubble-markdown": {
-      name: "bubble-markdown",
-      filePath: "examples/__styles__/radix-fabricator/bubble-markdown.tsx",
-    },
-    "bubble-popover": {
-      name: "bubble-popover",
-      filePath: "examples/__styles__/radix-fabricator/bubble-popover.tsx",
-    },
-    "bubble-reactions": {
-      name: "bubble-reactions",
-      filePath: "examples/__styles__/radix-fabricator/bubble-reactions.tsx",
-    },
-    "bubble-tooltip": {
-      name: "bubble-tooltip",
-      filePath: "examples/__styles__/radix-fabricator/bubble-tooltip.tsx",
-    },
-    "bubble-variants": {
-      name: "bubble-variants",
-      filePath: "examples/__styles__/radix-fabricator/bubble-variants.tsx",
-    },
-    "bump-chart-demo": {
-      name: "bump-chart-demo",
-      filePath: "examples/__styles__/radix-fabricator/bump-chart-demo.tsx",
-    },
-    "bump-chart-shuffle": {
-      name: "bump-chart-shuffle",
-      filePath: "examples/__styles__/radix-fabricator/bump-chart-shuffle.tsx",
-    },
-    "button-aschild": {
-      name: "button-aschild",
-      filePath: "examples/__styles__/radix-fabricator/button-aschild.tsx",
-    },
-    "button-default": {
-      name: "button-default",
-      filePath: "examples/__styles__/radix-fabricator/button-default.tsx",
-    },
-    "button-demo": {
-      name: "button-demo",
-      filePath: "examples/__styles__/radix-fabricator/button-demo.tsx",
-    },
-    "button-destructive": {
-      name: "button-destructive",
-      filePath: "examples/__styles__/radix-fabricator/button-destructive.tsx",
-    },
-    "button-ghost": {
-      name: "button-ghost",
-      filePath: "examples/__styles__/radix-fabricator/button-ghost.tsx",
-    },
-    "button-group-demo": {
-      name: "button-group-demo",
-      filePath: "examples/__styles__/radix-fabricator/button-group-demo.tsx",
-    },
-    "button-group-dropdown": {
-      name: "button-group-dropdown",
-      filePath:
-        "examples/__styles__/radix-fabricator/button-group-dropdown.tsx",
-    },
-    "button-group-input-group": {
-      name: "button-group-input-group",
-      filePath:
-        "examples/__styles__/radix-fabricator/button-group-input-group.tsx",
-    },
-    "button-group-input": {
-      name: "button-group-input",
-      filePath: "examples/__styles__/radix-fabricator/button-group-input.tsx",
-    },
-    "button-group-nested": {
-      name: "button-group-nested",
-      filePath: "examples/__styles__/radix-fabricator/button-group-nested.tsx",
-    },
-    "button-group-orientation": {
-      name: "button-group-orientation",
-      filePath:
-        "examples/__styles__/radix-fabricator/button-group-orientation.tsx",
-    },
-    "button-group-popover": {
-      name: "button-group-popover",
-      filePath: "examples/__styles__/radix-fabricator/button-group-popover.tsx",
-    },
-    "button-group-select": {
-      name: "button-group-select",
-      filePath: "examples/__styles__/radix-fabricator/button-group-select.tsx",
-    },
-    "button-group-separator": {
-      name: "button-group-separator",
-      filePath:
-        "examples/__styles__/radix-fabricator/button-group-separator.tsx",
-    },
-    "button-group-size": {
-      name: "button-group-size",
-      filePath: "examples/__styles__/radix-fabricator/button-group-size.tsx",
-    },
-    "button-group-split": {
-      name: "button-group-split",
-      filePath: "examples/__styles__/radix-fabricator/button-group-split.tsx",
-    },
-    "button-icon": {
-      name: "button-icon",
-      filePath: "examples/__styles__/radix-fabricator/button-icon.tsx",
-    },
-    "button-link": {
-      name: "button-link",
-      filePath: "examples/__styles__/radix-fabricator/button-link.tsx",
-    },
-    "button-outline": {
-      name: "button-outline",
-      filePath: "examples/__styles__/radix-fabricator/button-outline.tsx",
-    },
-    "button-rounded": {
-      name: "button-rounded",
-      filePath: "examples/__styles__/radix-fabricator/button-rounded.tsx",
-    },
-    "button-secondary": {
-      name: "button-secondary",
-      filePath: "examples/__styles__/radix-fabricator/button-secondary.tsx",
-    },
-    "button-size": {
-      name: "button-size",
-      filePath: "examples/__styles__/radix-fabricator/button-size.tsx",
-    },
-    "button-spinner": {
-      name: "button-spinner",
-      filePath: "examples/__styles__/radix-fabricator/button-spinner.tsx",
-    },
-    "button-with-icon": {
-      name: "button-with-icon",
-      filePath: "examples/__styles__/radix-fabricator/button-with-icon.tsx",
-    },
-    "calendar-basic": {
-      name: "calendar-basic",
-      filePath: "examples/__styles__/radix-fabricator/calendar-basic.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/calendar-basic.tsx",
     },
     "calendar-booked-dates": {
       name: "calendar-booked-dates",
       filePath:
-        "examples/__styles__/radix-fabricator/calendar-booked-dates.tsx",
+        "examples/__styles__/ui-sdk-fabricator/calendar-booked-dates.tsx",
     },
     "calendar-caption": {
       name: "calendar-caption",
-      filePath: "examples/__styles__/radix-fabricator/calendar-caption.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/calendar-caption.tsx",
     },
     "calendar-custom-days": {
       name: "calendar-custom-days",
-      filePath: "examples/__styles__/radix-fabricator/calendar-custom-days.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/calendar-custom-days.tsx",
     },
     "calendar-demo": {
       name: "calendar-demo",
-      filePath: "examples/__styles__/radix-fabricator/calendar-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/calendar-demo.tsx",
     },
     "calendar-multiple": {
       name: "calendar-multiple",
-      filePath: "examples/__styles__/radix-fabricator/calendar-multiple.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/calendar-multiple.tsx",
     },
     "calendar-presets": {
       name: "calendar-presets",
-      filePath: "examples/__styles__/radix-fabricator/calendar-presets.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/calendar-presets.tsx",
     },
     "calendar-range": {
       name: "calendar-range",
-      filePath: "examples/__styles__/radix-fabricator/calendar-range.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/calendar-range.tsx",
     },
     "calendar-time": {
       name: "calendar-time",
-      filePath: "examples/__styles__/radix-fabricator/calendar-time.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/calendar-time.tsx",
     },
     "calendar-week-numbers": {
       name: "calendar-week-numbers",
       filePath:
-        "examples/__styles__/radix-fabricator/calendar-week-numbers.tsx",
+        "examples/__styles__/ui-sdk-fabricator/calendar-week-numbers.tsx",
     },
     "candlestick-chart-demo": {
       name: "candlestick-chart-demo",
       filePath:
-        "examples/__styles__/radix-fabricator/candlestick-chart-demo.tsx",
+        "examples/__styles__/ui-sdk-fabricator/candlestick-chart-demo.tsx",
     },
     "candlestick-chart-live": {
       name: "candlestick-chart-live",
       filePath:
-        "examples/__styles__/radix-fabricator/candlestick-chart-live.tsx",
+        "examples/__styles__/ui-sdk-fabricator/candlestick-chart-live.tsx",
     },
     "candlestick-chart-plain": {
       name: "candlestick-chart-plain",
       filePath:
-        "examples/__styles__/radix-fabricator/candlestick-chart-plain.tsx",
+        "examples/__styles__/ui-sdk-fabricator/candlestick-chart-plain.tsx",
     },
     "canvas-controlled": {
       name: "canvas-controlled",
-      filePath: "examples/__styles__/radix-fabricator/canvas-controlled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/canvas-controlled.tsx",
     },
     "canvas-demo": {
       name: "canvas-demo",
-      filePath: "examples/__styles__/radix-fabricator/canvas-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/canvas-demo.tsx",
     },
     "canvas-flowchart": {
       name: "canvas-flowchart",
-      filePath: "examples/__styles__/radix-fabricator/canvas-flowchart.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/canvas-flowchart.tsx",
     },
     "canvas-large": {
       name: "canvas-large",
-      filePath: "examples/__styles__/radix-fabricator/canvas-large.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/canvas-large.tsx",
     },
     "canvas-pipeline-status": {
       name: "canvas-pipeline-status",
       filePath:
-        "examples/__styles__/radix-fabricator/canvas-pipeline-status.tsx",
+        "examples/__styles__/ui-sdk-fabricator/canvas-pipeline-status.tsx",
     },
     "canvas-readonly": {
       name: "canvas-readonly",
-      filePath: "examples/__styles__/radix-fabricator/canvas-readonly.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/canvas-readonly.tsx",
     },
     "canvas-schema": {
       name: "canvas-schema",
-      filePath: "examples/__styles__/radix-fabricator/canvas-schema.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/canvas-schema.tsx",
     },
     "canvas-states": {
       name: "canvas-states",
-      filePath: "examples/__styles__/radix-fabricator/canvas-states.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/canvas-states.tsx",
     },
     "canvas-static": {
       name: "canvas-static",
-      filePath: "examples/__styles__/radix-fabricator/canvas-static.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/canvas-static.tsx",
     },
     "canvas-subflows": {
       name: "canvas-subflows",
-      filePath: "examples/__styles__/radix-fabricator/canvas-subflows.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/canvas-subflows.tsx",
     },
     "canvas-validation": {
       name: "canvas-validation",
-      filePath: "examples/__styles__/radix-fabricator/canvas-validation.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/canvas-validation.tsx",
     },
     "card-connection": {
       name: "card-connection",
-      filePath: "examples/__styles__/radix-fabricator/card-connection.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/card-connection.tsx",
     },
     "card-demo": {
       name: "card-demo",
-      filePath: "examples/__styles__/radix-fabricator/card-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/card-demo.tsx",
     },
     "card-edge-to-edge": {
       name: "card-edge-to-edge",
-      filePath: "examples/__styles__/radix-fabricator/card-edge-to-edge.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/card-edge-to-edge.tsx",
     },
     "card-image": {
       name: "card-image",
-      filePath: "examples/__styles__/radix-fabricator/card-image.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/card-image.tsx",
     },
     "card-link": {
       name: "card-link",
-      filePath: "examples/__styles__/radix-fabricator/card-link.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/card-link.tsx",
     },
     "card-list": {
       name: "card-list",
-      filePath: "examples/__styles__/radix-fabricator/card-list.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/card-list.tsx",
     },
     "card-media": {
       name: "card-media",
-      filePath: "examples/__styles__/radix-fabricator/card-media.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/card-media.tsx",
     },
     "card-overview": {
       name: "card-overview",
-      filePath: "examples/__styles__/radix-fabricator/card-overview.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/card-overview.tsx",
     },
     "card-plan": {
       name: "card-plan",
-      filePath: "examples/__styles__/radix-fabricator/card-plan.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/card-plan.tsx",
     },
     "card-scroll": {
       name: "card-scroll",
-      filePath: "examples/__styles__/radix-fabricator/card-scroll.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/card-scroll.tsx",
     },
     "card-small": {
       name: "card-small",
-      filePath: "examples/__styles__/radix-fabricator/card-small.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/card-small.tsx",
     },
     "card-spacing": {
       name: "card-spacing",
-      filePath: "examples/__styles__/radix-fabricator/card-spacing.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/card-spacing.tsx",
     },
     "card-stat": {
       name: "card-stat",
-      filePath: "examples/__styles__/radix-fabricator/card-stat.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/card-stat.tsx",
     },
     "card-states": {
       name: "card-states",
-      filePath: "examples/__styles__/radix-fabricator/card-states.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/card-states.tsx",
     },
     "card-table": {
       name: "card-table",
-      filePath: "examples/__styles__/radix-fabricator/card-table.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/card-table.tsx",
     },
     "card-variants": {
       name: "card-variants",
-      filePath: "examples/__styles__/radix-fabricator/card-variants.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/card-variants.tsx",
     },
     "carousel-api": {
       name: "carousel-api",
-      filePath: "examples/__styles__/radix-fabricator/carousel-api.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/carousel-api.tsx",
     },
     "carousel-demo": {
       name: "carousel-demo",
-      filePath: "examples/__styles__/radix-fabricator/carousel-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/carousel-demo.tsx",
     },
     "carousel-multiple": {
       name: "carousel-multiple",
-      filePath: "examples/__styles__/radix-fabricator/carousel-multiple.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/carousel-multiple.tsx",
     },
     "carousel-orientation": {
       name: "carousel-orientation",
-      filePath: "examples/__styles__/radix-fabricator/carousel-orientation.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/carousel-orientation.tsx",
     },
     "carousel-plugin": {
       name: "carousel-plugin",
-      filePath: "examples/__styles__/radix-fabricator/carousel-plugin.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/carousel-plugin.tsx",
     },
     "carousel-size": {
       name: "carousel-size",
-      filePath: "examples/__styles__/radix-fabricator/carousel-size.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/carousel-size.tsx",
     },
     "carousel-spacing": {
       name: "carousel-spacing",
-      filePath: "examples/__styles__/radix-fabricator/carousel-spacing.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/carousel-spacing.tsx",
     },
     "chat-input-agent": {
       name: "chat-input-agent",
-      filePath: "examples/__styles__/radix-fabricator/chat-input-agent.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/chat-input-agent.tsx",
     },
     "chat-input-attachments": {
       name: "chat-input-attachments",
       filePath:
-        "examples/__styles__/radix-fabricator/chat-input-attachments.tsx",
+        "examples/__styles__/ui-sdk-fabricator/chat-input-attachments.tsx",
     },
     "chat-input-context-meter": {
       name: "chat-input-context-meter",
       filePath:
-        "examples/__styles__/radix-fabricator/chat-input-context-meter.tsx",
+        "examples/__styles__/ui-sdk-fabricator/chat-input-context-meter.tsx",
     },
     "chat-input-demo": {
       name: "chat-input-demo",
-      filePath: "examples/__styles__/radix-fabricator/chat-input-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/chat-input-demo.tsx",
     },
     "chat-input-disabled": {
       name: "chat-input-disabled",
-      filePath: "examples/__styles__/radix-fabricator/chat-input-disabled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/chat-input-disabled.tsx",
     },
     "chat-input-large": {
       name: "chat-input-large",
-      filePath: "examples/__styles__/radix-fabricator/chat-input-large.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/chat-input-large.tsx",
     },
     "chat-input-mention-menu": {
       name: "chat-input-mention-menu",
       filePath:
-        "examples/__styles__/radix-fabricator/chat-input-mention-menu.tsx",
+        "examples/__styles__/ui-sdk-fabricator/chat-input-mention-menu.tsx",
     },
     "chat-input-mentions": {
       name: "chat-input-mentions",
-      filePath: "examples/__styles__/radix-fabricator/chat-input-mentions.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/chat-input-mentions.tsx",
     },
     "chat-input-slash-commands": {
       name: "chat-input-slash-commands",
       filePath:
-        "examples/__styles__/radix-fabricator/chat-input-slash-commands.tsx",
+        "examples/__styles__/ui-sdk-fabricator/chat-input-slash-commands.tsx",
     },
     "chat-input-submit-on": {
       name: "chat-input-submit-on",
-      filePath: "examples/__styles__/radix-fabricator/chat-input-submit-on.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/chat-input-submit-on.tsx",
     },
     "chat-input-voice": {
       name: "chat-input-voice",
-      filePath: "examples/__styles__/radix-fabricator/chat-input-voice.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/chat-input-voice.tsx",
     },
     "checkbox-basic": {
       name: "checkbox-basic",
-      filePath: "examples/__styles__/radix-fabricator/checkbox-basic.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/checkbox-basic.tsx",
     },
     "checkbox-demo": {
       name: "checkbox-demo",
-      filePath: "examples/__styles__/radix-fabricator/checkbox-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/checkbox-demo.tsx",
     },
     "checkbox-description": {
       name: "checkbox-description",
-      filePath: "examples/__styles__/radix-fabricator/checkbox-description.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/checkbox-description.tsx",
     },
     "checkbox-disabled": {
       name: "checkbox-disabled",
-      filePath: "examples/__styles__/radix-fabricator/checkbox-disabled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/checkbox-disabled.tsx",
     },
     "checkbox-group": {
       name: "checkbox-group",
-      filePath: "examples/__styles__/radix-fabricator/checkbox-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/checkbox-group.tsx",
     },
     "checkbox-indeterminate": {
       name: "checkbox-indeterminate",
       filePath:
-        "examples/__styles__/radix-fabricator/checkbox-indeterminate.tsx",
+        "examples/__styles__/ui-sdk-fabricator/checkbox-indeterminate.tsx",
     },
     "checkbox-invalid": {
       name: "checkbox-invalid",
-      filePath: "examples/__styles__/radix-fabricator/checkbox-invalid.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/checkbox-invalid.tsx",
     },
     "checkbox-table": {
       name: "checkbox-table",
-      filePath: "examples/__styles__/radix-fabricator/checkbox-table.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/checkbox-table.tsx",
     },
     "citation-demo": {
       name: "citation-demo",
-      filePath: "examples/__styles__/radix-fabricator/citation-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/citation-demo.tsx",
     },
     "citation-states": {
       name: "citation-states",
-      filePath: "examples/__styles__/radix-fabricator/citation-states.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/citation-states.tsx",
     },
     "collapsible-basic": {
       name: "collapsible-basic",
-      filePath: "examples/__styles__/radix-fabricator/collapsible-basic.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/collapsible-basic.tsx",
     },
     "collapsible-demo": {
       name: "collapsible-demo",
-      filePath: "examples/__styles__/radix-fabricator/collapsible-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/collapsible-demo.tsx",
     },
     "collapsible-file-tree": {
       name: "collapsible-file-tree",
       filePath:
-        "examples/__styles__/radix-fabricator/collapsible-file-tree.tsx",
+        "examples/__styles__/ui-sdk-fabricator/collapsible-file-tree.tsx",
     },
     "collapsible-settings": {
       name: "collapsible-settings",
-      filePath: "examples/__styles__/radix-fabricator/collapsible-settings.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/collapsible-settings.tsx",
     },
     "color-picker-controlled": {
       name: "color-picker-controlled",
       filePath:
-        "examples/__styles__/radix-fabricator/color-picker-controlled.tsx",
+        "examples/__styles__/ui-sdk-fabricator/color-picker-controlled.tsx",
     },
     "color-picker-demo": {
       name: "color-picker-demo",
-      filePath: "examples/__styles__/radix-fabricator/color-picker-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/color-picker-demo.tsx",
     },
     "color-picker-no-eyedropper": {
       name: "color-picker-no-eyedropper",
       filePath:
-        "examples/__styles__/radix-fabricator/color-picker-no-eyedropper.tsx",
+        "examples/__styles__/ui-sdk-fabricator/color-picker-no-eyedropper.tsx",
     },
     "color-picker-oklch": {
       name: "color-picker-oklch",
-      filePath: "examples/__styles__/radix-fabricator/color-picker-oklch.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/color-picker-oklch.tsx",
     },
     "color-picker-popover": {
       name: "color-picker-popover",
-      filePath: "examples/__styles__/radix-fabricator/color-picker-popover.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/color-picker-popover.tsx",
     },
     "color-picker-removable": {
       name: "color-picker-removable",
       filePath:
-        "examples/__styles__/radix-fabricator/color-picker-removable.tsx",
+        "examples/__styles__/ui-sdk-fabricator/color-picker-removable.tsx",
     },
     "color-picker-sizes": {
       name: "color-picker-sizes",
-      filePath: "examples/__styles__/radix-fabricator/color-picker-sizes.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/color-picker-sizes.tsx",
     },
     "color-picker-swatches": {
       name: "color-picker-swatches",
       filePath:
-        "examples/__styles__/radix-fabricator/color-picker-swatches.tsx",
+        "examples/__styles__/ui-sdk-fabricator/color-picker-swatches.tsx",
     },
     "combobox-auto-highlight": {
       name: "combobox-auto-highlight",
       filePath:
-        "examples/__styles__/radix-fabricator/combobox-auto-highlight.tsx",
+        "examples/__styles__/ui-sdk-fabricator/combobox-auto-highlight.tsx",
     },
     "combobox-basic": {
       name: "combobox-basic",
-      filePath: "examples/__styles__/radix-fabricator/combobox-basic.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/combobox-basic.tsx",
     },
     "combobox-clear": {
       name: "combobox-clear",
-      filePath: "examples/__styles__/radix-fabricator/combobox-clear.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/combobox-clear.tsx",
     },
     "combobox-custom": {
       name: "combobox-custom",
-      filePath: "examples/__styles__/radix-fabricator/combobox-custom.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/combobox-custom.tsx",
     },
     "combobox-demo": {
       name: "combobox-demo",
-      filePath: "examples/__styles__/radix-fabricator/combobox-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/combobox-demo.tsx",
     },
     "combobox-disabled": {
       name: "combobox-disabled",
-      filePath: "examples/__styles__/radix-fabricator/combobox-disabled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/combobox-disabled.tsx",
     },
     "combobox-groups": {
       name: "combobox-groups",
-      filePath: "examples/__styles__/radix-fabricator/combobox-groups.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/combobox-groups.tsx",
     },
     "combobox-input-group": {
       name: "combobox-input-group",
-      filePath: "examples/__styles__/radix-fabricator/combobox-input-group.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/combobox-input-group.tsx",
     },
     "combobox-invalid": {
       name: "combobox-invalid",
-      filePath: "examples/__styles__/radix-fabricator/combobox-invalid.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/combobox-invalid.tsx",
     },
     "combobox-multiple": {
       name: "combobox-multiple",
-      filePath: "examples/__styles__/radix-fabricator/combobox-multiple.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/combobox-multiple.tsx",
     },
     "combobox-popup": {
       name: "combobox-popup",
-      filePath: "examples/__styles__/radix-fabricator/combobox-popup.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/combobox-popup.tsx",
     },
     "command-basic": {
       name: "command-basic",
-      filePath: "examples/__styles__/radix-fabricator/command-basic.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/command-basic.tsx",
     },
     "command-demo": {
       name: "command-demo",
-      filePath: "examples/__styles__/radix-fabricator/command-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/command-demo.tsx",
     },
     "command-dialog": {
       name: "command-dialog",
-      filePath: "examples/__styles__/radix-fabricator/command-dialog.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/command-dialog.tsx",
     },
     "command-groups": {
       name: "command-groups",
-      filePath: "examples/__styles__/radix-fabricator/command-groups.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/command-groups.tsx",
     },
     "command-scrollable": {
       name: "command-scrollable",
-      filePath: "examples/__styles__/radix-fabricator/command-scrollable.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/command-scrollable.tsx",
     },
     "command-shortcuts": {
       name: "command-shortcuts",
-      filePath: "examples/__styles__/radix-fabricator/command-shortcuts.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/command-shortcuts.tsx",
     },
     "composition-chart-demo": {
       name: "composition-chart-demo",
       filePath:
-        "examples/__styles__/radix-fabricator/composition-chart-demo.tsx",
+        "examples/__styles__/ui-sdk-fabricator/composition-chart-demo.tsx",
     },
     "composition-chart-plans": {
       name: "composition-chart-plans",
       filePath:
-        "examples/__styles__/radix-fabricator/composition-chart-plans.tsx",
+        "examples/__styles__/ui-sdk-fabricator/composition-chart-plans.tsx",
     },
     "context-menu-basic": {
       name: "context-menu-basic",
-      filePath: "examples/__styles__/radix-fabricator/context-menu-basic.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/context-menu-basic.tsx",
     },
     "context-menu-checkboxes": {
       name: "context-menu-checkboxes",
       filePath:
-        "examples/__styles__/radix-fabricator/context-menu-checkboxes.tsx",
+        "examples/__styles__/ui-sdk-fabricator/context-menu-checkboxes.tsx",
     },
     "context-menu-demo": {
       name: "context-menu-demo",
-      filePath: "examples/__styles__/radix-fabricator/context-menu-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/context-menu-demo.tsx",
     },
     "context-menu-destructive": {
       name: "context-menu-destructive",
       filePath:
-        "examples/__styles__/radix-fabricator/context-menu-destructive.tsx",
+        "examples/__styles__/ui-sdk-fabricator/context-menu-destructive.tsx",
     },
     "context-menu-groups": {
       name: "context-menu-groups",
-      filePath: "examples/__styles__/radix-fabricator/context-menu-groups.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/context-menu-groups.tsx",
     },
     "context-menu-icons": {
       name: "context-menu-icons",
-      filePath: "examples/__styles__/radix-fabricator/context-menu-icons.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/context-menu-icons.tsx",
     },
     "context-menu-radio": {
       name: "context-menu-radio",
-      filePath: "examples/__styles__/radix-fabricator/context-menu-radio.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/context-menu-radio.tsx",
     },
     "context-menu-shortcuts": {
       name: "context-menu-shortcuts",
       filePath:
-        "examples/__styles__/radix-fabricator/context-menu-shortcuts.tsx",
+        "examples/__styles__/ui-sdk-fabricator/context-menu-shortcuts.tsx",
     },
     "context-menu-sides": {
       name: "context-menu-sides",
-      filePath: "examples/__styles__/radix-fabricator/context-menu-sides.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/context-menu-sides.tsx",
     },
     "context-menu-submenu": {
       name: "context-menu-submenu",
-      filePath: "examples/__styles__/radix-fabricator/context-menu-submenu.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/context-menu-submenu.tsx",
     },
     "context-menu-submenus": {
       name: "context-menu-submenus",
       filePath:
-        "examples/__styles__/radix-fabricator/context-menu-submenus.tsx",
+        "examples/__styles__/ui-sdk-fabricator/context-menu-submenus.tsx",
     },
     "context-window-demo": {
       name: "context-window-demo",
-      filePath: "examples/__styles__/radix-fabricator/context-window-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/context-window-demo.tsx",
     },
     "context-window-meter": {
       name: "context-window-meter",
-      filePath: "examples/__styles__/radix-fabricator/context-window-meter.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/context-window-meter.tsx",
     },
     "context-window-states": {
       name: "context-window-states",
       filePath:
-        "examples/__styles__/radix-fabricator/context-window-states.tsx",
+        "examples/__styles__/ui-sdk-fabricator/context-window-states.tsx",
     },
     "data-picker-with-dropdowns": {
       name: "data-picker-with-dropdowns",
       filePath:
-        "examples/__styles__/radix-fabricator/data-picker-with-dropdowns.tsx",
+        "examples/__styles__/ui-sdk-fabricator/data-picker-with-dropdowns.tsx",
     },
     "data-table-demo": {
       name: "data-table-demo",
-      filePath: "examples/__styles__/radix-fabricator/data-table-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/data-table-demo.tsx",
     },
     "data-table-pagination": {
       name: "data-table-pagination",
       filePath:
-        "examples/__styles__/radix-fabricator/data-table-pagination.tsx",
+        "examples/__styles__/ui-sdk-fabricator/data-table-pagination.tsx",
     },
     "data-table-server": {
       name: "data-table-server",
-      filePath: "examples/__styles__/radix-fabricator/data-table-server.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/data-table-server.tsx",
     },
     "data-table-states": {
       name: "data-table-states",
-      filePath: "examples/__styles__/radix-fabricator/data-table-states.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/data-table-states.tsx",
     },
     "data-table-variants": {
       name: "data-table-variants",
-      filePath: "examples/__styles__/radix-fabricator/data-table-variants.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/data-table-variants.tsx",
     },
     "date-picker-basic": {
       name: "date-picker-basic",
-      filePath: "examples/__styles__/radix-fabricator/date-picker-basic.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/date-picker-basic.tsx",
     },
     "date-picker-controlled": {
       name: "date-picker-controlled",
       filePath:
-        "examples/__styles__/radix-fabricator/date-picker-controlled.tsx",
+        "examples/__styles__/ui-sdk-fabricator/date-picker-controlled.tsx",
     },
     "date-picker-date-time-range": {
       name: "date-picker-date-time-range",
       filePath:
-        "examples/__styles__/radix-fabricator/date-picker-date-time-range.tsx",
+        "examples/__styles__/ui-sdk-fabricator/date-picker-date-time-range.tsx",
     },
     "date-picker-date-time": {
       name: "date-picker-date-time",
       filePath:
-        "examples/__styles__/radix-fabricator/date-picker-date-time.tsx",
+        "examples/__styles__/ui-sdk-fabricator/date-picker-date-time.tsx",
     },
     "date-picker-demo": {
       name: "date-picker-demo",
-      filePath: "examples/__styles__/radix-fabricator/date-picker-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/date-picker-demo.tsx",
     },
     "date-picker-disabled": {
       name: "date-picker-disabled",
-      filePath: "examples/__styles__/radix-fabricator/date-picker-disabled.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/date-picker-disabled.tsx",
     },
     "date-picker-dob": {
       name: "date-picker-dob",
-      filePath: "examples/__styles__/radix-fabricator/date-picker-dob.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/date-picker-dob.tsx",
     },
     "date-picker-editable": {
       name: "date-picker-editable",
-      filePath: "examples/__styles__/radix-fabricator/date-picker-editable.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/date-picker-editable.tsx",
     },
     "date-picker-field": {
       name: "date-picker-field",
-      filePath: "examples/__styles__/radix-fabricator/date-picker-field.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/date-picker-field.tsx",
     },
     "date-picker-form": {
       name: "date-picker-form",
-      filePath: "examples/__styles__/radix-fabricator/date-picker-form.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/date-picker-form.tsx",
     },
     "date-picker-format": {
       name: "date-picker-format",
-      filePath: "examples/__styles__/radix-fabricator/date-picker-format.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/date-picker-format.tsx",
     },
     "date-picker-input": {
       name: "date-picker-input",
-      filePath: "examples/__styles__/radix-fabricator/date-picker-input.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/date-picker-input.tsx",
     },
     "date-picker-invalid": {
       name: "date-picker-invalid",
-      filePath: "examples/__styles__/radix-fabricator/date-picker-invalid.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/date-picker-invalid.tsx",
     },
     "date-picker-min-max": {
       name: "date-picker-min-max",
-      filePath: "examples/__styles__/radix-fabricator/date-picker-min-max.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/date-picker-min-max.tsx",
     },
     "date-picker-month": {
       name: "date-picker-month",
-      filePath: "examples/__styles__/radix-fabricator/date-picker-month.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/date-picker-month.tsx",
     },
     "date-picker-natural-language": {
       name: "date-picker-natural-language",
       filePath:
-        "examples/__styles__/radix-fabricator/date-picker-natural-language.tsx",
+        "examples/__styles__/ui-sdk-fabricator/date-picker-natural-language.tsx",
     },
     "date-picker-range": {
       name: "date-picker-range",
-      filePath: "examples/__styles__/radix-fabricator/date-picker-range.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/date-picker-range.tsx",
     },
     "date-picker-sizes": {
       name: "date-picker-sizes",
-      filePath: "examples/__styles__/radix-fabricator/date-picker-sizes.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/date-picker-sizes.tsx",
     },
     "date-picker-time": {
       name: "date-picker-time",
-      filePath: "examples/__styles__/radix-fabricator/date-picker-time.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/date-picker-time.tsx",
     },
     "date-picker-year": {
       name: "date-picker-year",
-      filePath: "examples/__styles__/radix-fabricator/date-picker-year.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/date-picker-year.tsx",
     },
     "delta-demo": {
       name: "delta-demo",
-      filePath: "examples/__styles__/radix-fabricator/delta-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/delta-demo.tsx",
     },
     "device-browsers": {
       name: "device-browsers",
-      filePath: "examples/__styles__/radix-fabricator/device-browsers.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/device-browsers.tsx",
     },
     "device-demo": {
       name: "device-demo",
-      filePath: "examples/__styles__/radix-fabricator/device-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/device-demo.tsx",
     },
     "device-phones": {
       name: "device-phones",
-      filePath: "examples/__styles__/radix-fabricator/device-phones.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/device-phones.tsx",
     },
     "device-status-bar": {
       name: "device-status-bar",
-      filePath: "examples/__styles__/radix-fabricator/device-status-bar.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/device-status-bar.tsx",
     },
     "device-tablet": {
       name: "device-tablet",
-      filePath: "examples/__styles__/radix-fabricator/device-tablet.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/device-tablet.tsx",
     },
     "device-tabs": {
       name: "device-tabs",
-      filePath: "examples/__styles__/radix-fabricator/device-tabs.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/device-tabs.tsx",
     },
     "device-video": {
       name: "device-video",
-      filePath: "examples/__styles__/radix-fabricator/device-video.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/device-video.tsx",
     },
     "dialog-close-button": {
       name: "dialog-close-button",
-      filePath: "examples/__styles__/radix-fabricator/dialog-close-button.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/dialog-close-button.tsx",
     },
     "dialog-demo": {
       name: "dialog-demo",
-      filePath: "examples/__styles__/radix-fabricator/dialog-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/dialog-demo.tsx",
     },
     "dialog-no-close-button": {
       name: "dialog-no-close-button",
       filePath:
-        "examples/__styles__/radix-fabricator/dialog-no-close-button.tsx",
+        "examples/__styles__/ui-sdk-fabricator/dialog-no-close-button.tsx",
     },
     "dialog-scrollable-content": {
       name: "dialog-scrollable-content",
       filePath:
-        "examples/__styles__/radix-fabricator/dialog-scrollable-content.tsx",
+        "examples/__styles__/ui-sdk-fabricator/dialog-scrollable-content.tsx",
     },
     "dialog-sticky-footer": {
       name: "dialog-sticky-footer",
-      filePath: "examples/__styles__/radix-fabricator/dialog-sticky-footer.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/dialog-sticky-footer.tsx",
     },
     "donut-chart-demo": {
       name: "donut-chart-demo",
-      filePath: "examples/__styles__/radix-fabricator/donut-chart-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/donut-chart-demo.tsx",
     },
     "donut-chart-ring": {
       name: "donut-chart-ring",
-      filePath: "examples/__styles__/radix-fabricator/donut-chart-ring.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/donut-chart-ring.tsx",
     },
     "drawer-demo": {
       name: "drawer-demo",
-      filePath: "examples/__styles__/radix-fabricator/drawer-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/drawer-demo.tsx",
     },
     "drawer-dialog": {
       name: "drawer-dialog",
-      filePath: "examples/__styles__/radix-fabricator/drawer-dialog.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/drawer-dialog.tsx",
     },
-    "drawer-scrollable-content": {
-      name: "drawer-scrollable-content",
-      filePath:
-        "examples/__styles__/radix-fabricator/drawer-scrollable-content.tsx",
+    "drawer-nested": {
+      name: "drawer-nested",
+      filePath: "examples/__styles__/ui-sdk-fabricator/drawer-nested.tsx",
+    },
+    "drawer-non-modal": {
+      name: "drawer-non-modal",
+      filePath: "examples/__styles__/ui-sdk-fabricator/drawer-non-modal.tsx",
     },
     "drawer-sides": {
       name: "drawer-sides",
-      filePath: "examples/__styles__/radix-fabricator/drawer-sides.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/drawer-sides.tsx",
+    },
+    "drawer-snap-points": {
+      name: "drawer-snap-points",
+      filePath: "examples/__styles__/ui-sdk-fabricator/drawer-snap-points.tsx",
+    },
+    "drawer-swipe-handle": {
+      name: "drawer-swipe-handle",
+      filePath: "examples/__styles__/ui-sdk-fabricator/drawer-swipe-handle.tsx",
     },
     "dropdown-menu-avatar": {
       name: "dropdown-menu-avatar",
-      filePath: "examples/__styles__/radix-fabricator/dropdown-menu-avatar.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/dropdown-menu-avatar.tsx",
     },
     "dropdown-menu-basic": {
       name: "dropdown-menu-basic",
-      filePath: "examples/__styles__/radix-fabricator/dropdown-menu-basic.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/dropdown-menu-basic.tsx",
     },
     "dropdown-menu-checkboxes-icons": {
       name: "dropdown-menu-checkboxes-icons",
       filePath:
-        "examples/__styles__/radix-fabricator/dropdown-menu-checkboxes-icons.tsx",
+        "examples/__styles__/ui-sdk-fabricator/dropdown-menu-checkboxes-icons.tsx",
     },
     "dropdown-menu-checkboxes": {
       name: "dropdown-menu-checkboxes",
       filePath:
-        "examples/__styles__/radix-fabricator/dropdown-menu-checkboxes.tsx",
+        "examples/__styles__/ui-sdk-fabricator/dropdown-menu-checkboxes.tsx",
     },
     "dropdown-menu-complex": {
       name: "dropdown-menu-complex",
       filePath:
-        "examples/__styles__/radix-fabricator/dropdown-menu-complex.tsx",
+        "examples/__styles__/ui-sdk-fabricator/dropdown-menu-complex.tsx",
     },
     "dropdown-menu-demo": {
       name: "dropdown-menu-demo",
-      filePath: "examples/__styles__/radix-fabricator/dropdown-menu-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/dropdown-menu-demo.tsx",
     },
     "dropdown-menu-destructive": {
       name: "dropdown-menu-destructive",
       filePath:
-        "examples/__styles__/radix-fabricator/dropdown-menu-destructive.tsx",
+        "examples/__styles__/ui-sdk-fabricator/dropdown-menu-destructive.tsx",
     },
     "dropdown-menu-icons": {
       name: "dropdown-menu-icons",
-      filePath: "examples/__styles__/radix-fabricator/dropdown-menu-icons.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/dropdown-menu-icons.tsx",
     },
     "dropdown-menu-radio-group": {
       name: "dropdown-menu-radio-group",
       filePath:
-        "examples/__styles__/radix-fabricator/dropdown-menu-radio-group.tsx",
+        "examples/__styles__/ui-sdk-fabricator/dropdown-menu-radio-group.tsx",
     },
     "dropdown-menu-radio-icons": {
       name: "dropdown-menu-radio-icons",
       filePath:
-        "examples/__styles__/radix-fabricator/dropdown-menu-radio-icons.tsx",
+        "examples/__styles__/ui-sdk-fabricator/dropdown-menu-radio-icons.tsx",
     },
     "dropdown-menu-shortcuts": {
       name: "dropdown-menu-shortcuts",
       filePath:
-        "examples/__styles__/radix-fabricator/dropdown-menu-shortcuts.tsx",
+        "examples/__styles__/ui-sdk-fabricator/dropdown-menu-shortcuts.tsx",
     },
     "dropdown-menu-submenu": {
       name: "dropdown-menu-submenu",
       filePath:
-        "examples/__styles__/radix-fabricator/dropdown-menu-submenu.tsx",
+        "examples/__styles__/ui-sdk-fabricator/dropdown-menu-submenu.tsx",
     },
     "editor-comment": {
       name: "editor-comment",
-      filePath: "examples/__styles__/radix-fabricator/editor-comment.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/editor-comment.tsx",
     },
     "editor-demo": {
       name: "editor-demo",
-      filePath: "examples/__styles__/radix-fabricator/editor-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/editor-demo.tsx",
     },
     "editor-markdown": {
       name: "editor-markdown",
-      filePath: "examples/__styles__/radix-fabricator/editor-markdown.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/editor-markdown.tsx",
     },
     "editor-read-only": {
       name: "editor-read-only",
-      filePath: "examples/__styles__/radix-fabricator/editor-read-only.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/editor-read-only.tsx",
     },
     "empty-avatar-group": {
       name: "empty-avatar-group",
-      filePath: "examples/__styles__/radix-fabricator/empty-avatar-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/empty-avatar-group.tsx",
     },
     "empty-avatar": {
       name: "empty-avatar",
-      filePath: "examples/__styles__/radix-fabricator/empty-avatar.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/empty-avatar.tsx",
     },
     "empty-background": {
       name: "empty-background",
-      filePath: "examples/__styles__/radix-fabricator/empty-background.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/empty-background.tsx",
     },
     "empty-card": {
       name: "empty-card",
-      filePath: "examples/__styles__/radix-fabricator/empty-card.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/empty-card.tsx",
     },
     "empty-demo": {
       name: "empty-demo",
-      filePath: "examples/__styles__/radix-fabricator/empty-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/empty-demo.tsx",
     },
     "empty-input-group": {
       name: "empty-input-group",
-      filePath: "examples/__styles__/radix-fabricator/empty-input-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/empty-input-group.tsx",
     },
     "empty-outline": {
       name: "empty-outline",
-      filePath: "examples/__styles__/radix-fabricator/empty-outline.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/empty-outline.tsx",
     },
     "event-calendar-app": {
       name: "event-calendar-app",
-      filePath: "examples/__styles__/radix-fabricator/event-calendar-app.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/event-calendar-app.tsx",
     },
     "event-calendar-demo": {
       name: "event-calendar-demo",
-      filePath: "examples/__styles__/radix-fabricator/event-calendar-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/event-calendar-demo.tsx",
     },
     "event-calendar-loader": {
       name: "event-calendar-loader",
       filePath:
-        "examples/__styles__/radix-fabricator/event-calendar-loader.tsx",
+        "examples/__styles__/ui-sdk-fabricator/event-calendar-loader.tsx",
     },
     "field-checkbox": {
       name: "field-checkbox",
-      filePath: "examples/__styles__/radix-fabricator/field-checkbox.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/field-checkbox.tsx",
     },
     "field-choice-card": {
       name: "field-choice-card",
-      filePath: "examples/__styles__/radix-fabricator/field-choice-card.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/field-choice-card.tsx",
     },
     "field-demo": {
       name: "field-demo",
-      filePath: "examples/__styles__/radix-fabricator/field-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/field-demo.tsx",
     },
     "field-fieldset": {
       name: "field-fieldset",
-      filePath: "examples/__styles__/radix-fabricator/field-fieldset.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/field-fieldset.tsx",
     },
     "field-group": {
       name: "field-group",
-      filePath: "examples/__styles__/radix-fabricator/field-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/field-group.tsx",
     },
     "field-input": {
       name: "field-input",
-      filePath: "examples/__styles__/radix-fabricator/field-input.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/field-input.tsx",
     },
     "field-radio": {
       name: "field-radio",
-      filePath: "examples/__styles__/radix-fabricator/field-radio.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/field-radio.tsx",
     },
     "field-responsive": {
       name: "field-responsive",
-      filePath: "examples/__styles__/radix-fabricator/field-responsive.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/field-responsive.tsx",
     },
     "field-select": {
       name: "field-select",
-      filePath: "examples/__styles__/radix-fabricator/field-select.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/field-select.tsx",
     },
     "field-slider": {
       name: "field-slider",
-      filePath: "examples/__styles__/radix-fabricator/field-slider.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/field-slider.tsx",
     },
     "field-switch": {
       name: "field-switch",
-      filePath: "examples/__styles__/radix-fabricator/field-switch.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/field-switch.tsx",
     },
     "field-textarea": {
       name: "field-textarea",
-      filePath: "examples/__styles__/radix-fabricator/field-textarea.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/field-textarea.tsx",
     },
     "file-diff-demo": {
       name: "file-diff-demo",
-      filePath: "examples/__styles__/radix-fabricator/file-diff-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/file-diff-demo.tsx",
     },
     "file-diff-group": {
       name: "file-diff-group",
-      filePath: "examples/__styles__/radix-fabricator/file-diff-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/file-diff-group.tsx",
     },
     "file-diff-split": {
       name: "file-diff-split",
-      filePath: "examples/__styles__/radix-fabricator/file-diff-split.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/file-diff-split.tsx",
     },
     "file-diff-states": {
       name: "file-diff-states",
-      filePath: "examples/__styles__/radix-fabricator/file-diff-states.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/file-diff-states.tsx",
     },
     "file-tree-demo": {
       name: "file-tree-demo",
-      filePath: "examples/__styles__/radix-fabricator/file-tree-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/file-tree-demo.tsx",
     },
     "file-tree-single": {
       name: "file-tree-single",
-      filePath: "examples/__styles__/radix-fabricator/file-tree-single.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/file-tree-single.tsx",
     },
     "file-upload-button": {
       name: "file-upload-button",
-      filePath: "examples/__styles__/radix-fabricator/file-upload-button.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/file-upload-button.tsx",
     },
     "file-upload-demo": {
       name: "file-upload-demo",
-      filePath: "examples/__styles__/radix-fabricator/file-upload-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/file-upload-demo.tsx",
     },
     "file-upload-disabled": {
       name: "file-upload-disabled",
-      filePath: "examples/__styles__/radix-fabricator/file-upload-disabled.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/file-upload-disabled.tsx",
     },
     "file-upload-field": {
       name: "file-upload-field",
-      filePath: "examples/__styles__/radix-fabricator/file-upload-field.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/file-upload-field.tsx",
     },
     "file-upload-form": {
       name: "file-upload-form",
-      filePath: "examples/__styles__/radix-fabricator/file-upload-form.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/file-upload-form.tsx",
     },
     "file-upload-image": {
       name: "file-upload-image",
-      filePath: "examples/__styles__/radix-fabricator/file-upload-image.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/file-upload-image.tsx",
     },
     "file-upload-list": {
       name: "file-upload-list",
-      filePath: "examples/__styles__/radix-fabricator/file-upload-list.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/file-upload-list.tsx",
     },
     "file-upload-multiple": {
       name: "file-upload-multiple",
-      filePath: "examples/__styles__/radix-fabricator/file-upload-multiple.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/file-upload-multiple.tsx",
     },
     "file-upload-progress": {
       name: "file-upload-progress",
-      filePath: "examples/__styles__/radix-fabricator/file-upload-progress.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/file-upload-progress.tsx",
     },
     "file-upload-validation": {
       name: "file-upload-validation",
       filePath:
-        "examples/__styles__/radix-fabricator/file-upload-validation.tsx",
+        "examples/__styles__/ui-sdk-fabricator/file-upload-validation.tsx",
     },
     "folder-colors": {
       name: "folder-colors",
-      filePath: "examples/__styles__/radix-fabricator/folder-colors.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/folder-colors.tsx",
     },
     "folder-demo": {
       name: "folder-demo",
-      filePath: "examples/__styles__/radix-fabricator/folder-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/folder-demo.tsx",
     },
     "folder-drop-target": {
       name: "folder-drop-target",
-      filePath: "examples/__styles__/radix-fabricator/folder-drop-target.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/folder-drop-target.tsx",
     },
     "folder-empty": {
       name: "folder-empty",
-      filePath: "examples/__styles__/radix-fabricator/folder-empty.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/folder-empty.tsx",
     },
     "folder-glass": {
       name: "folder-glass",
-      filePath: "examples/__styles__/radix-fabricator/folder-glass.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/folder-glass.tsx",
     },
     "folder-grid": {
       name: "folder-grid",
-      filePath: "examples/__styles__/radix-fabricator/folder-grid.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/folder-grid.tsx",
     },
     "folder-previews": {
       name: "folder-previews",
-      filePath: "examples/__styles__/radix-fabricator/folder-previews.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/folder-previews.tsx",
     },
     "folder-sizes": {
       name: "folder-sizes",
-      filePath: "examples/__styles__/radix-fabricator/folder-sizes.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/folder-sizes.tsx",
     },
     "funnel-chart-demo": {
       name: "funnel-chart-demo",
-      filePath: "examples/__styles__/radix-fabricator/funnel-chart-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/funnel-chart-demo.tsx",
     },
     "funnel-chart-horizontal": {
       name: "funnel-chart-horizontal",
       filePath:
-        "examples/__styles__/radix-fabricator/funnel-chart-horizontal.tsx",
+        "examples/__styles__/ui-sdk-fabricator/funnel-chart-horizontal.tsx",
     },
     "heat-calendar-demo": {
       name: "heat-calendar-demo",
-      filePath: "examples/__styles__/radix-fabricator/heat-calendar-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/heat-calendar-demo.tsx",
     },
     "heat-calendar-interactive": {
       name: "heat-calendar-interactive",
       filePath:
-        "examples/__styles__/radix-fabricator/heat-calendar-interactive.tsx",
+        "examples/__styles__/ui-sdk-fabricator/heat-calendar-interactive.tsx",
     },
     "heat-calendar-weeks": {
       name: "heat-calendar-weeks",
-      filePath: "examples/__styles__/radix-fabricator/heat-calendar-weeks.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/heat-calendar-weeks.tsx",
     },
     "hold-button-demo": {
       name: "hold-button-demo",
-      filePath: "examples/__styles__/radix-fabricator/hold-button-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/hold-button-demo.tsx",
     },
     "hold-button-variants": {
       name: "hold-button-variants",
-      filePath: "examples/__styles__/radix-fabricator/hold-button-variants.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/hold-button-variants.tsx",
     },
     "hover-card-demo": {
       name: "hover-card-demo",
-      filePath: "examples/__styles__/radix-fabricator/hover-card-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/hover-card-demo.tsx",
     },
     "hover-card-sides": {
       name: "hover-card-sides",
-      filePath: "examples/__styles__/radix-fabricator/hover-card-sides.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/hover-card-sides.tsx",
+    },
+    "icon-slot-example": {
+      name: "icon-slot-example",
+      filePath: "examples/__styles__/ui-sdk-fabricator/icon-slot-example.tsx",
     },
     "image-compare-controlled": {
       name: "image-compare-controlled",
       filePath:
-        "examples/__styles__/radix-fabricator/image-compare-controlled.tsx",
+        "examples/__styles__/ui-sdk-fabricator/image-compare-controlled.tsx",
     },
     "image-compare-demo": {
       name: "image-compare-demo",
-      filePath: "examples/__styles__/radix-fabricator/image-compare-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/image-compare-demo.tsx",
     },
     "image-compare-disabled": {
       name: "image-compare-disabled",
       filePath:
-        "examples/__styles__/radix-fabricator/image-compare-disabled.tsx",
+        "examples/__styles__/ui-sdk-fabricator/image-compare-disabled.tsx",
     },
     "image-compare-labels": {
       name: "image-compare-labels",
-      filePath: "examples/__styles__/radix-fabricator/image-compare-labels.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/image-compare-labels.tsx",
     },
     "image-generation-demo": {
       name: "image-generation-demo",
       filePath:
-        "examples/__styles__/radix-fabricator/image-generation-demo.tsx",
+        "examples/__styles__/ui-sdk-fabricator/image-generation-demo.tsx",
     },
     "image-generation-grid": {
       name: "image-generation-grid",
       filePath:
-        "examples/__styles__/radix-fabricator/image-generation-grid.tsx",
+        "examples/__styles__/ui-sdk-fabricator/image-generation-grid.tsx",
     },
     "image-generation-states": {
       name: "image-generation-states",
       filePath:
-        "examples/__styles__/radix-fabricator/image-generation-states.tsx",
+        "examples/__styles__/ui-sdk-fabricator/image-generation-states.tsx",
     },
     "input-badge": {
       name: "input-badge",
-      filePath: "examples/__styles__/radix-fabricator/input-badge.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-badge.tsx",
     },
     "input-basic": {
       name: "input-basic",
-      filePath: "examples/__styles__/radix-fabricator/input-basic.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-basic.tsx",
     },
     "input-button-group": {
       name: "input-button-group",
-      filePath: "examples/__styles__/radix-fabricator/input-button-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-button-group.tsx",
     },
     "input-demo": {
       name: "input-demo",
-      filePath: "examples/__styles__/radix-fabricator/input-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-demo.tsx",
     },
     "input-disabled": {
       name: "input-disabled",
-      filePath: "examples/__styles__/radix-fabricator/input-disabled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-disabled.tsx",
     },
     "input-field": {
       name: "input-field",
-      filePath: "examples/__styles__/radix-fabricator/input-field.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-field.tsx",
     },
     "input-fieldgroup": {
       name: "input-fieldgroup",
-      filePath: "examples/__styles__/radix-fabricator/input-fieldgroup.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-fieldgroup.tsx",
     },
     "input-file": {
       name: "input-file",
-      filePath: "examples/__styles__/radix-fabricator/input-file.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-file.tsx",
     },
     "input-form": {
       name: "input-form",
-      filePath: "examples/__styles__/radix-fabricator/input-form.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-form.tsx",
     },
     "input-grid": {
       name: "input-grid",
-      filePath: "examples/__styles__/radix-fabricator/input-grid.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-grid.tsx",
     },
     "input-group-basic": {
       name: "input-group-basic",
-      filePath: "examples/__styles__/radix-fabricator/input-group-basic.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-group-basic.tsx",
     },
     "input-group-block-end": {
       name: "input-group-block-end",
       filePath:
-        "examples/__styles__/radix-fabricator/input-group-block-end.tsx",
+        "examples/__styles__/ui-sdk-fabricator/input-group-block-end.tsx",
     },
     "input-group-block-start": {
       name: "input-group-block-start",
       filePath:
-        "examples/__styles__/radix-fabricator/input-group-block-start.tsx",
+        "examples/__styles__/ui-sdk-fabricator/input-group-block-start.tsx",
     },
     "input-group-button-group": {
       name: "input-group-button-group",
       filePath:
-        "examples/__styles__/radix-fabricator/input-group-button-group.tsx",
+        "examples/__styles__/ui-sdk-fabricator/input-group-button-group.tsx",
     },
     "input-group-button": {
       name: "input-group-button",
-      filePath: "examples/__styles__/radix-fabricator/input-group-button.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-group-button.tsx",
     },
     "input-group-custom": {
       name: "input-group-custom",
-      filePath: "examples/__styles__/radix-fabricator/input-group-custom.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-group-custom.tsx",
     },
     "input-group-demo": {
       name: "input-group-demo",
-      filePath: "examples/__styles__/radix-fabricator/input-group-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-group-demo.tsx",
     },
     "input-group-dropdown": {
       name: "input-group-dropdown",
-      filePath: "examples/__styles__/radix-fabricator/input-group-dropdown.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/input-group-dropdown.tsx",
     },
     "input-group-icon": {
       name: "input-group-icon",
-      filePath: "examples/__styles__/radix-fabricator/input-group-icon.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-group-icon.tsx",
     },
     "input-group-in-card": {
       name: "input-group-in-card",
-      filePath: "examples/__styles__/radix-fabricator/input-group-in-card.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-group-in-card.tsx",
     },
     "input-group-inline-end": {
       name: "input-group-inline-end",
       filePath:
-        "examples/__styles__/radix-fabricator/input-group-inline-end.tsx",
+        "examples/__styles__/ui-sdk-fabricator/input-group-inline-end.tsx",
     },
     "input-group-inline-start": {
       name: "input-group-inline-start",
       filePath:
-        "examples/__styles__/radix-fabricator/input-group-inline-start.tsx",
+        "examples/__styles__/ui-sdk-fabricator/input-group-inline-start.tsx",
     },
     "input-group-kbd": {
       name: "input-group-kbd",
-      filePath: "examples/__styles__/radix-fabricator/input-group-kbd.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-group-kbd.tsx",
     },
     "input-group-label": {
       name: "input-group-label",
-      filePath: "examples/__styles__/radix-fabricator/input-group-label.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-group-label.tsx",
     },
     "input-group-sizes": {
       name: "input-group-sizes",
-      filePath: "examples/__styles__/radix-fabricator/input-group-sizes.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-group-sizes.tsx",
     },
     "input-group-spinner": {
       name: "input-group-spinner",
-      filePath: "examples/__styles__/radix-fabricator/input-group-spinner.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-group-spinner.tsx",
     },
     "input-group-text": {
       name: "input-group-text",
-      filePath: "examples/__styles__/radix-fabricator/input-group-text.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-group-text.tsx",
     },
     "input-group-textarea-examples": {
       name: "input-group-textarea-examples",
       filePath:
-        "examples/__styles__/radix-fabricator/input-group-textarea-examples.tsx",
+        "examples/__styles__/ui-sdk-fabricator/input-group-textarea-examples.tsx",
     },
     "input-group-textarea": {
       name: "input-group-textarea",
-      filePath: "examples/__styles__/radix-fabricator/input-group-textarea.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/input-group-textarea.tsx",
     },
     "input-group-tooltip": {
       name: "input-group-tooltip",
-      filePath: "examples/__styles__/radix-fabricator/input-group-tooltip.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-group-tooltip.tsx",
     },
     "input-group-with-addons": {
       name: "input-group-with-addons",
       filePath:
-        "examples/__styles__/radix-fabricator/input-group-with-addons.tsx",
+        "examples/__styles__/ui-sdk-fabricator/input-group-with-addons.tsx",
     },
     "input-group-with-buttons": {
       name: "input-group-with-buttons",
       filePath:
-        "examples/__styles__/radix-fabricator/input-group-with-buttons.tsx",
+        "examples/__styles__/ui-sdk-fabricator/input-group-with-buttons.tsx",
     },
     "input-group-with-kbd": {
       name: "input-group-with-kbd",
-      filePath: "examples/__styles__/radix-fabricator/input-group-with-kbd.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/input-group-with-kbd.tsx",
     },
     "input-group-with-tooltip": {
       name: "input-group-with-tooltip",
       filePath:
-        "examples/__styles__/radix-fabricator/input-group-with-tooltip.tsx",
+        "examples/__styles__/ui-sdk-fabricator/input-group-with-tooltip.tsx",
     },
     "input-inline": {
       name: "input-inline",
-      filePath: "examples/__styles__/radix-fabricator/input-inline.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-inline.tsx",
     },
     "input-input-group": {
       name: "input-input-group",
-      filePath: "examples/__styles__/radix-fabricator/input-input-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-input-group.tsx",
     },
     "input-invalid": {
       name: "input-invalid",
-      filePath: "examples/__styles__/radix-fabricator/input-invalid.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-invalid.tsx",
     },
     "input-otp-alphanumeric": {
       name: "input-otp-alphanumeric",
       filePath:
-        "examples/__styles__/radix-fabricator/input-otp-alphanumeric.tsx",
+        "examples/__styles__/ui-sdk-fabricator/input-otp-alphanumeric.tsx",
     },
     "input-otp-controlled": {
       name: "input-otp-controlled",
-      filePath: "examples/__styles__/radix-fabricator/input-otp-controlled.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/input-otp-controlled.tsx",
     },
     "input-otp-demo": {
       name: "input-otp-demo",
-      filePath: "examples/__styles__/radix-fabricator/input-otp-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-otp-demo.tsx",
     },
     "input-otp-disabled": {
       name: "input-otp-disabled",
-      filePath: "examples/__styles__/radix-fabricator/input-otp-disabled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-otp-disabled.tsx",
     },
     "input-otp-form": {
       name: "input-otp-form",
-      filePath: "examples/__styles__/radix-fabricator/input-otp-form.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-otp-form.tsx",
     },
     "input-otp-four-digits": {
       name: "input-otp-four-digits",
       filePath:
-        "examples/__styles__/radix-fabricator/input-otp-four-digits.tsx",
+        "examples/__styles__/ui-sdk-fabricator/input-otp-four-digits.tsx",
     },
     "input-otp-invalid": {
       name: "input-otp-invalid",
-      filePath: "examples/__styles__/radix-fabricator/input-otp-invalid.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-otp-invalid.tsx",
     },
     "input-otp-pattern": {
       name: "input-otp-pattern",
-      filePath: "examples/__styles__/radix-fabricator/input-otp-pattern.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-otp-pattern.tsx",
     },
     "input-otp-placeholder": {
       name: "input-otp-placeholder",
       filePath:
-        "examples/__styles__/radix-fabricator/input-otp-placeholder.tsx",
+        "examples/__styles__/ui-sdk-fabricator/input-otp-placeholder.tsx",
     },
     "input-otp-separator": {
       name: "input-otp-separator",
-      filePath: "examples/__styles__/radix-fabricator/input-otp-separator.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-otp-separator.tsx",
     },
     "input-password": {
       name: "input-password",
-      filePath: "examples/__styles__/radix-fabricator/input-password.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-password.tsx",
     },
     "input-required": {
       name: "input-required",
-      filePath: "examples/__styles__/radix-fabricator/input-required.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-required.tsx",
     },
     "input-search": {
       name: "input-search",
-      filePath: "examples/__styles__/radix-fabricator/input-search.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-search.tsx",
     },
     "input-sizes": {
       name: "input-sizes",
-      filePath: "examples/__styles__/radix-fabricator/input-sizes.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-sizes.tsx",
     },
     "input-types": {
       name: "input-types",
-      filePath: "examples/__styles__/radix-fabricator/input-types.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/input-types.tsx",
     },
     "instrument-dial-demo": {
       name: "instrument-dial-demo",
-      filePath: "examples/__styles__/radix-fabricator/instrument-dial-demo.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/instrument-dial-demo.tsx",
     },
     "instrument-dial-live": {
       name: "instrument-dial-live",
-      filePath: "examples/__styles__/radix-fabricator/instrument-dial-live.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/instrument-dial-live.tsx",
     },
     "instrument-dial-numerals": {
       name: "instrument-dial-numerals",
       filePath:
-        "examples/__styles__/radix-fabricator/instrument-dial-numerals.tsx",
+        "examples/__styles__/ui-sdk-fabricator/instrument-dial-numerals.tsx",
     },
     "instrument-dial-shapes": {
       name: "instrument-dial-shapes",
       filePath:
-        "examples/__styles__/radix-fabricator/instrument-dial-shapes.tsx",
+        "examples/__styles__/ui-sdk-fabricator/instrument-dial-shapes.tsx",
     },
     "item-avatar": {
       name: "item-avatar",
-      filePath: "examples/__styles__/radix-fabricator/item-avatar.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/item-avatar.tsx",
     },
     "item-demo": {
       name: "item-demo",
-      filePath: "examples/__styles__/radix-fabricator/item-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/item-demo.tsx",
     },
     "item-dropdown": {
       name: "item-dropdown",
-      filePath: "examples/__styles__/radix-fabricator/item-dropdown.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/item-dropdown.tsx",
     },
     "item-group": {
       name: "item-group",
-      filePath: "examples/__styles__/radix-fabricator/item-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/item-group.tsx",
     },
     "item-header": {
       name: "item-header",
-      filePath: "examples/__styles__/radix-fabricator/item-header.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/item-header.tsx",
     },
     "item-icon": {
       name: "item-icon",
-      filePath: "examples/__styles__/radix-fabricator/item-icon.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/item-icon.tsx",
     },
     "item-image": {
       name: "item-image",
-      filePath: "examples/__styles__/radix-fabricator/item-image.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/item-image.tsx",
     },
     "item-link": {
       name: "item-link",
-      filePath: "examples/__styles__/radix-fabricator/item-link.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/item-link.tsx",
     },
     "item-size": {
       name: "item-size",
-      filePath: "examples/__styles__/radix-fabricator/item-size.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/item-size.tsx",
     },
     "item-variant": {
       name: "item-variant",
-      filePath: "examples/__styles__/radix-fabricator/item-variant.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/item-variant.tsx",
     },
     "kanban-demo": {
       name: "kanban-demo",
-      filePath: "examples/__styles__/radix-fabricator/kanban-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/kanban-demo.tsx",
     },
     "kanban-loader": {
       name: "kanban-loader",
-      filePath: "examples/__styles__/radix-fabricator/kanban-loader.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/kanban-loader.tsx",
     },
     "kbd-button": {
       name: "kbd-button",
-      filePath: "examples/__styles__/radix-fabricator/kbd-button.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/kbd-button.tsx",
     },
     "kbd-demo": {
       name: "kbd-demo",
-      filePath: "examples/__styles__/radix-fabricator/kbd-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/kbd-demo.tsx",
     },
     "kbd-group": {
       name: "kbd-group",
-      filePath: "examples/__styles__/radix-fabricator/kbd-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/kbd-group.tsx",
     },
     "kbd-input-group": {
       name: "kbd-input-group",
-      filePath: "examples/__styles__/radix-fabricator/kbd-input-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/kbd-input-group.tsx",
     },
     "kbd-tooltip": {
       name: "kbd-tooltip",
-      filePath: "examples/__styles__/radix-fabricator/kbd-tooltip.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/kbd-tooltip.tsx",
     },
     "label-demo": {
       name: "label-demo",
-      filePath: "examples/__styles__/radix-fabricator/label-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/label-demo.tsx",
     },
     "line-chart-demo": {
       name: "line-chart-demo",
-      filePath: "examples/__styles__/radix-fabricator/line-chart-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/line-chart-demo.tsx",
     },
     "line-chart-series": {
       name: "line-chart-series",
-      filePath: "examples/__styles__/radix-fabricator/line-chart-series.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/line-chart-series.tsx",
     },
     "markdown-components": {
       name: "markdown-components",
-      filePath: "examples/__styles__/radix-fabricator/markdown-components.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/markdown-components.tsx",
     },
     "markdown-demo": {
       name: "markdown-demo",
-      filePath: "examples/__styles__/radix-fabricator/markdown-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/markdown-demo.tsx",
     },
     "markdown-document": {
       name: "markdown-document",
-      filePath: "examples/__styles__/radix-fabricator/markdown-document.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/markdown-document.tsx",
     },
     "markdown-sizes": {
       name: "markdown-sizes",
-      filePath: "examples/__styles__/radix-fabricator/markdown-sizes.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/markdown-sizes.tsx",
     },
     "markdown-source": {
       name: "markdown-source",
-      filePath: "examples/__styles__/radix-fabricator/markdown-source.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/markdown-source.tsx",
     },
     "markdown-streaming": {
       name: "markdown-streaming",
-      filePath: "examples/__styles__/radix-fabricator/markdown-streaming.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/markdown-streaming.tsx",
     },
     "markdown-table": {
       name: "markdown-table",
-      filePath: "examples/__styles__/radix-fabricator/markdown-table.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/markdown-table.tsx",
     },
     "marker-border": {
       name: "marker-border",
-      filePath: "examples/__styles__/radix-fabricator/marker-border.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/marker-border.tsx",
     },
     "marker-demo": {
       name: "marker-demo",
-      filePath: "examples/__styles__/radix-fabricator/marker-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/marker-demo.tsx",
     },
     "marker-icon": {
       name: "marker-icon",
-      filePath: "examples/__styles__/radix-fabricator/marker-icon.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/marker-icon.tsx",
     },
     "marker-link-button": {
       name: "marker-link-button",
-      filePath: "examples/__styles__/radix-fabricator/marker-link-button.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/marker-link-button.tsx",
     },
     "marker-separator": {
       name: "marker-separator",
-      filePath: "examples/__styles__/radix-fabricator/marker-separator.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/marker-separator.tsx",
     },
     "marker-shimmer": {
       name: "marker-shimmer",
-      filePath: "examples/__styles__/radix-fabricator/marker-shimmer.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/marker-shimmer.tsx",
     },
     "marker-status": {
       name: "marker-status",
-      filePath: "examples/__styles__/radix-fabricator/marker-status.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/marker-status.tsx",
     },
     "marker-variants": {
       name: "marker-variants",
-      filePath: "examples/__styles__/radix-fabricator/marker-variants.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/marker-variants.tsx",
     },
     "message-actions-demo": {
       name: "message-actions-demo",
-      filePath: "examples/__styles__/radix-fabricator/message-actions-demo.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/message-actions-demo.tsx",
     },
     "message-actions-states": {
       name: "message-actions-states",
       filePath:
-        "examples/__styles__/radix-fabricator/message-actions-states.tsx",
+        "examples/__styles__/ui-sdk-fabricator/message-actions-states.tsx",
     },
     "message-actions": {
       name: "message-actions",
-      filePath: "examples/__styles__/radix-fabricator/message-actions.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/message-actions.tsx",
     },
     "message-attachment": {
       name: "message-attachment",
-      filePath: "examples/__styles__/radix-fabricator/message-attachment.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/message-attachment.tsx",
     },
     "message-avatar": {
       name: "message-avatar",
-      filePath: "examples/__styles__/radix-fabricator/message-avatar.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/message-avatar.tsx",
     },
     "message-demo": {
       name: "message-demo",
-      filePath: "examples/__styles__/radix-fabricator/message-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/message-demo.tsx",
     },
     "message-group": {
       name: "message-group",
-      filePath: "examples/__styles__/radix-fabricator/message-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/message-group.tsx",
     },
     "message-header-footer": {
       name: "message-header-footer",
       filePath:
-        "examples/__styles__/radix-fabricator/message-header-footer.tsx",
+        "examples/__styles__/ui-sdk-fabricator/message-header-footer.tsx",
     },
     "message-markdown": {
       name: "message-markdown",
-      filePath: "examples/__styles__/radix-fabricator/message-markdown.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/message-markdown.tsx",
     },
     "message-scroller-anchoring": {
       name: "message-scroller-anchoring",
       filePath:
-        "examples/__styles__/radix-fabricator/message-scroller-anchoring.tsx",
+        "examples/__styles__/ui-sdk-fabricator/message-scroller-anchoring.tsx",
     },
     "message-scroller-animation": {
       name: "message-scroller-animation",
       filePath:
-        "examples/__styles__/radix-fabricator/message-scroller-animation.tsx",
+        "examples/__styles__/ui-sdk-fabricator/message-scroller-animation.tsx",
     },
     "message-scroller-commands": {
       name: "message-scroller-commands",
       filePath:
-        "examples/__styles__/radix-fabricator/message-scroller-commands.tsx",
+        "examples/__styles__/ui-sdk-fabricator/message-scroller-commands.tsx",
     },
     "message-scroller-demo": {
       name: "message-scroller-demo",
       filePath:
-        "examples/__styles__/radix-fabricator/message-scroller-demo.tsx",
+        "examples/__styles__/ui-sdk-fabricator/message-scroller-demo.tsx",
     },
     "message-scroller-group-chat": {
       name: "message-scroller-group-chat",
       filePath:
-        "examples/__styles__/radix-fabricator/message-scroller-group-chat.tsx",
+        "examples/__styles__/ui-sdk-fabricator/message-scroller-group-chat.tsx",
     },
     "message-scroller-load-history": {
       name: "message-scroller-load-history",
       filePath:
-        "examples/__styles__/radix-fabricator/message-scroller-load-history.tsx",
+        "examples/__styles__/ui-sdk-fabricator/message-scroller-load-history.tsx",
     },
     "message-scroller-opening-position": {
       name: "message-scroller-opening-position",
       filePath:
-        "examples/__styles__/radix-fabricator/message-scroller-opening-position.tsx",
+        "examples/__styles__/ui-sdk-fabricator/message-scroller-opening-position.tsx",
     },
     "message-scroller-previous-context": {
       name: "message-scroller-previous-context",
       filePath:
-        "examples/__styles__/radix-fabricator/message-scroller-previous-context.tsx",
+        "examples/__styles__/ui-sdk-fabricator/message-scroller-previous-context.tsx",
     },
     "message-scroller-scrollable": {
       name: "message-scroller-scrollable",
       filePath:
-        "examples/__styles__/radix-fabricator/message-scroller-scrollable.tsx",
+        "examples/__styles__/ui-sdk-fabricator/message-scroller-scrollable.tsx",
+    },
+    "message-scroller-state": {
+      name: "message-scroller-state",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/message-scroller-state.tsx",
     },
     "message-scroller-streaming": {
       name: "message-scroller-streaming",
       filePath:
-        "examples/__styles__/radix-fabricator/message-scroller-streaming.tsx",
+        "examples/__styles__/ui-sdk-fabricator/message-scroller-streaming.tsx",
     },
     "message-scroller-visibility": {
       name: "message-scroller-visibility",
       filePath:
-        "examples/__styles__/radix-fabricator/message-scroller-visibility.tsx",
+        "examples/__styles__/ui-sdk-fabricator/message-scroller-visibility.tsx",
     },
     "model-picker-demo": {
       name: "model-picker-demo",
-      filePath: "examples/__styles__/radix-fabricator/model-picker-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/model-picker-demo.tsx",
     },
     "model-picker-effort": {
       name: "model-picker-effort",
-      filePath: "examples/__styles__/radix-fabricator/model-picker-effort.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/model-picker-effort.tsx",
     },
     "morph-island-demo": {
       name: "morph-island-demo",
-      filePath: "examples/__styles__/radix-fabricator/morph-island-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/morph-island-demo.tsx",
     },
     "multi-select-controlled": {
       name: "multi-select-controlled",
       filePath:
-        "examples/__styles__/radix-fabricator/multi-select-controlled.tsx",
+        "examples/__styles__/ui-sdk-fabricator/multi-select-controlled.tsx",
     },
     "multi-select-demo": {
       name: "multi-select-demo",
-      filePath: "examples/__styles__/radix-fabricator/multi-select-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/multi-select-demo.tsx",
     },
     "multi-select-disabled": {
       name: "multi-select-disabled",
       filePath:
-        "examples/__styles__/radix-fabricator/multi-select-disabled.tsx",
+        "examples/__styles__/ui-sdk-fabricator/multi-select-disabled.tsx",
     },
     "multi-select-field": {
       name: "multi-select-field",
-      filePath: "examples/__styles__/radix-fabricator/multi-select-field.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/multi-select-field.tsx",
     },
     "multi-select-invalid": {
       name: "multi-select-invalid",
-      filePath: "examples/__styles__/radix-fabricator/multi-select-invalid.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/multi-select-invalid.tsx",
     },
     "muted-item-group": {
       name: "muted-item-group",
-      filePath: "examples/__styles__/radix-fabricator/muted-item-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/muted-item-group.tsx",
     },
     "navigation-menu-demo": {
       name: "navigation-menu-demo",
-      filePath: "examples/__styles__/radix-fabricator/navigation-menu-demo.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/navigation-menu-demo.tsx",
     },
     "number-field-basic": {
       name: "number-field-basic",
-      filePath: "examples/__styles__/radix-fabricator/number-field-basic.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/number-field-basic.tsx",
     },
     "number-field-controlled": {
       name: "number-field-controlled",
       filePath:
-        "examples/__styles__/radix-fabricator/number-field-controlled.tsx",
+        "examples/__styles__/ui-sdk-fabricator/number-field-controlled.tsx",
     },
     "number-field-demo": {
       name: "number-field-demo",
-      filePath: "examples/__styles__/radix-fabricator/number-field-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/number-field-demo.tsx",
     },
     "number-field-disabled": {
       name: "number-field-disabled",
       filePath:
-        "examples/__styles__/radix-fabricator/number-field-disabled.tsx",
+        "examples/__styles__/ui-sdk-fabricator/number-field-disabled.tsx",
     },
     "number-field-field": {
       name: "number-field-field",
-      filePath: "examples/__styles__/radix-fabricator/number-field-field.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/number-field-field.tsx",
     },
     "number-field-format": {
       name: "number-field-format",
-      filePath: "examples/__styles__/radix-fabricator/number-field-format.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/number-field-format.tsx",
     },
     "number-field-invalid": {
       name: "number-field-invalid",
-      filePath: "examples/__styles__/radix-fabricator/number-field-invalid.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/number-field-invalid.tsx",
     },
     "number-field-min-max": {
       name: "number-field-min-max",
-      filePath: "examples/__styles__/radix-fabricator/number-field-min-max.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/number-field-min-max.tsx",
     },
     "number-field-sizes": {
       name: "number-field-sizes",
-      filePath: "examples/__styles__/radix-fabricator/number-field-sizes.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/number-field-sizes.tsx",
     },
     "number-field-steppers-end": {
       name: "number-field-steppers-end",
       filePath:
-        "examples/__styles__/radix-fabricator/number-field-steppers-end.tsx",
+        "examples/__styles__/ui-sdk-fabricator/number-field-steppers-end.tsx",
     },
     "outline-item-group": {
       name: "outline-item-group",
-      filePath: "examples/__styles__/radix-fabricator/outline-item-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/outline-item-group.tsx",
     },
     "pagination-demo": {
       name: "pagination-demo",
-      filePath: "examples/__styles__/radix-fabricator/pagination-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/pagination-demo.tsx",
     },
     "pagination-icons-only": {
       name: "pagination-icons-only",
       filePath:
-        "examples/__styles__/radix-fabricator/pagination-icons-only.tsx",
+        "examples/__styles__/ui-sdk-fabricator/pagination-icons-only.tsx",
     },
     "pagination-simple": {
       name: "pagination-simple",
-      filePath: "examples/__styles__/radix-fabricator/pagination-simple.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/pagination-simple.tsx",
     },
     "particle-chart-demo": {
       name: "particle-chart-demo",
-      filePath: "examples/__styles__/radix-fabricator/particle-chart-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/particle-chart-demo.tsx",
     },
     "particle-chart-rain": {
       name: "particle-chart-rain",
-      filePath: "examples/__styles__/radix-fabricator/particle-chart-rain.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/particle-chart-rain.tsx",
     },
     "password-strength-demo": {
       name: "password-strength-demo",
       filePath:
-        "examples/__styles__/radix-fabricator/password-strength-demo.tsx",
+        "examples/__styles__/ui-sdk-fabricator/password-strength-demo.tsx",
     },
     "pie-chart-demo": {
       name: "pie-chart-demo",
-      filePath: "examples/__styles__/radix-fabricator/pie-chart-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/pie-chart-demo.tsx",
     },
     "pie-chart-labels": {
       name: "pie-chart-labels",
-      filePath: "examples/__styles__/radix-fabricator/pie-chart-labels.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/pie-chart-labels.tsx",
     },
     "pie-chart-other": {
       name: "pie-chart-other",
-      filePath: "examples/__styles__/radix-fabricator/pie-chart-other.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/pie-chart-other.tsx",
     },
     "popover-alignments": {
       name: "popover-alignments",
-      filePath: "examples/__styles__/radix-fabricator/popover-alignments.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/popover-alignments.tsx",
     },
     "popover-basic": {
       name: "popover-basic",
-      filePath: "examples/__styles__/radix-fabricator/popover-basic.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/popover-basic.tsx",
     },
     "popover-demo": {
       name: "popover-demo",
-      filePath: "examples/__styles__/radix-fabricator/popover-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/popover-demo.tsx",
     },
     "popover-form": {
       name: "popover-form",
-      filePath: "examples/__styles__/radix-fabricator/popover-form.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/popover-form.tsx",
     },
     "preview-rail-chapters": {
       name: "preview-rail-chapters",
       filePath:
-        "examples/__styles__/radix-fabricator/preview-rail-chapters.tsx",
+        "examples/__styles__/ui-sdk-fabricator/preview-rail-chapters.tsx",
     },
     "preview-rail-controlled": {
       name: "preview-rail-controlled",
       filePath:
-        "examples/__styles__/radix-fabricator/preview-rail-controlled.tsx",
+        "examples/__styles__/ui-sdk-fabricator/preview-rail-controlled.tsx",
     },
     "preview-rail-demo": {
       name: "preview-rail-demo",
-      filePath: "examples/__styles__/radix-fabricator/preview-rail-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/preview-rail-demo.tsx",
     },
     "preview-rail-horizontal": {
       name: "preview-rail-horizontal",
       filePath:
-        "examples/__styles__/radix-fabricator/preview-rail-horizontal.tsx",
+        "examples/__styles__/ui-sdk-fabricator/preview-rail-horizontal.tsx",
     },
     "progress-controlled": {
       name: "progress-controlled",
-      filePath: "examples/__styles__/radix-fabricator/progress-controlled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/progress-controlled.tsx",
     },
     "progress-demo": {
       name: "progress-demo",
-      filePath: "examples/__styles__/radix-fabricator/progress-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/progress-demo.tsx",
     },
     "progress-indeterminate": {
       name: "progress-indeterminate",
       filePath:
-        "examples/__styles__/radix-fabricator/progress-indeterminate.tsx",
+        "examples/__styles__/ui-sdk-fabricator/progress-indeterminate.tsx",
     },
     "progress-label": {
       name: "progress-label",
-      filePath: "examples/__styles__/radix-fabricator/progress-label.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/progress-label.tsx",
     },
     "properties-example": {
       name: "properties-example",
-      filePath: "examples/__styles__/radix-fabricator/properties-example.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/properties-example.tsx",
     },
     "properties-manager": {
       name: "properties-manager",
-      filePath: "examples/__styles__/radix-fabricator/properties-manager.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/properties-manager.tsx",
     },
     "properties-types": {
       name: "properties-types",
-      filePath: "examples/__styles__/radix-fabricator/properties-types.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/properties-types.tsx",
     },
     "questionnaire-animated": {
       name: "questionnaire-animated",
       filePath:
-        "examples/__styles__/radix-fabricator/questionnaire-animated.tsx",
+        "examples/__styles__/ui-sdk-fabricator/questionnaire-animated.tsx",
     },
     "questionnaire-card": {
       name: "questionnaire-card",
-      filePath: "examples/__styles__/radix-fabricator/questionnaire-card.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/questionnaire-card.tsx",
     },
     "questionnaire-chat": {
       name: "questionnaire-chat",
-      filePath: "examples/__styles__/radix-fabricator/questionnaire-chat.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/questionnaire-chat.tsx",
     },
     "questionnaire-conditional": {
       name: "questionnaire-conditional",
       filePath:
-        "examples/__styles__/radix-fabricator/questionnaire-conditional.tsx",
+        "examples/__styles__/ui-sdk-fabricator/questionnaire-conditional.tsx",
     },
     "questionnaire-controlled": {
       name: "questionnaire-controlled",
       filePath:
-        "examples/__styles__/radix-fabricator/questionnaire-controlled.tsx",
+        "examples/__styles__/ui-sdk-fabricator/questionnaire-controlled.tsx",
     },
     "questionnaire-demo": {
       name: "questionnaire-demo",
-      filePath: "examples/__styles__/radix-fabricator/questionnaire-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/questionnaire-demo.tsx",
     },
     "questionnaire-dialog": {
       name: "questionnaire-dialog",
-      filePath: "examples/__styles__/radix-fabricator/questionnaire-dialog.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/questionnaire-dialog.tsx",
     },
     "questionnaire-freeform": {
       name: "questionnaire-freeform",
       filePath:
-        "examples/__styles__/radix-fabricator/questionnaire-freeform.tsx",
+        "examples/__styles__/ui-sdk-fabricator/questionnaire-freeform.tsx",
     },
     "questionnaire-multiple": {
       name: "questionnaire-multiple",
       filePath:
-        "examples/__styles__/radix-fabricator/questionnaire-multiple.tsx",
+        "examples/__styles__/ui-sdk-fabricator/questionnaire-multiple.tsx",
     },
     "questionnaire-navigation-state": {
       name: "questionnaire-navigation-state",
       filePath:
-        "examples/__styles__/radix-fabricator/questionnaire-navigation-state.tsx",
+        "examples/__styles__/ui-sdk-fabricator/questionnaire-navigation-state.tsx",
     },
     "questionnaire-progress": {
       name: "questionnaire-progress",
       filePath:
-        "examples/__styles__/radix-fabricator/questionnaire-progress.tsx",
+        "examples/__styles__/ui-sdk-fabricator/questionnaire-progress.tsx",
     },
     "questionnaire-resume": {
       name: "questionnaire-resume",
-      filePath: "examples/__styles__/radix-fabricator/questionnaire-resume.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/questionnaire-resume.tsx",
     },
     "questionnaire-shortcuts": {
       name: "questionnaire-shortcuts",
       filePath:
-        "examples/__styles__/radix-fabricator/questionnaire-shortcuts.tsx",
+        "examples/__styles__/ui-sdk-fabricator/questionnaire-shortcuts.tsx",
     },
     "questionnaire-skip": {
       name: "questionnaire-skip",
-      filePath: "examples/__styles__/radix-fabricator/questionnaire-skip.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/questionnaire-skip.tsx",
     },
     "questionnaire-validation": {
       name: "questionnaire-validation",
       filePath:
-        "examples/__styles__/radix-fabricator/questionnaire-validation.tsx",
+        "examples/__styles__/ui-sdk-fabricator/questionnaire-validation.tsx",
     },
     "radar-chart-demo": {
       name: "radar-chart-demo",
-      filePath: "examples/__styles__/radix-fabricator/radar-chart-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/radar-chart-demo.tsx",
     },
     "radar-chart-series": {
       name: "radar-chart-series",
-      filePath: "examples/__styles__/radix-fabricator/radar-chart-series.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/radar-chart-series.tsx",
     },
     "radar-chart-single": {
       name: "radar-chart-single",
-      filePath: "examples/__styles__/radix-fabricator/radar-chart-single.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/radar-chart-single.tsx",
     },
     "radial-chart-demo": {
       name: "radial-chart-demo",
-      filePath: "examples/__styles__/radix-fabricator/radial-chart-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/radial-chart-demo.tsx",
     },
     "radial-chart-half": {
       name: "radial-chart-half",
-      filePath: "examples/__styles__/radix-fabricator/radial-chart-half.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/radial-chart-half.tsx",
     },
     "radio-fields": {
       name: "radio-fields",
-      filePath: "examples/__styles__/radix-fabricator/radio-fields.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/radio-fields.tsx",
     },
     "radio-group-choice-card": {
       name: "radio-group-choice-card",
       filePath:
-        "examples/__styles__/radix-fabricator/radio-group-choice-card.tsx",
+        "examples/__styles__/ui-sdk-fabricator/radio-group-choice-card.tsx",
     },
     "radio-group-demo": {
       name: "radio-group-demo",
-      filePath: "examples/__styles__/radix-fabricator/radio-group-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/radio-group-demo.tsx",
     },
     "radio-group-description": {
       name: "radio-group-description",
       filePath:
-        "examples/__styles__/radix-fabricator/radio-group-description.tsx",
+        "examples/__styles__/ui-sdk-fabricator/radio-group-description.tsx",
     },
     "radio-group-disabled": {
       name: "radio-group-disabled",
-      filePath: "examples/__styles__/radix-fabricator/radio-group-disabled.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/radio-group-disabled.tsx",
     },
     "radio-group-fieldset": {
       name: "radio-group-fieldset",
-      filePath: "examples/__styles__/radix-fabricator/radio-group-fieldset.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/radio-group-fieldset.tsx",
     },
     "radio-group-invalid": {
       name: "radio-group-invalid",
-      filePath: "examples/__styles__/radix-fabricator/radio-group-invalid.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/radio-group-invalid.tsx",
     },
     "rating-controlled": {
       name: "rating-controlled",
-      filePath: "examples/__styles__/radix-fabricator/rating-controlled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/rating-controlled.tsx",
     },
     "rating-demo": {
       name: "rating-demo",
-      filePath: "examples/__styles__/radix-fabricator/rating-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/rating-demo.tsx",
     },
     "rating-disabled": {
       name: "rating-disabled",
-      filePath: "examples/__styles__/radix-fabricator/rating-disabled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/rating-disabled.tsx",
     },
     "rating-field": {
       name: "rating-field",
-      filePath: "examples/__styles__/radix-fabricator/rating-field.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/rating-field.tsx",
     },
     "rating-read-only": {
       name: "rating-read-only",
-      filePath: "examples/__styles__/radix-fabricator/rating-read-only.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/rating-read-only.tsx",
     },
     "rating-sizes": {
       name: "rating-sizes",
-      filePath: "examples/__styles__/radix-fabricator/rating-sizes.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/rating-sizes.tsx",
     },
     "rating-variants": {
       name: "rating-variants",
-      filePath: "examples/__styles__/radix-fabricator/rating-variants.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/rating-variants.tsx",
     },
     "record-view-example": {
       name: "record-view-example",
-      filePath: "examples/__styles__/radix-fabricator/record-view-example.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/record-view-example.tsx",
     },
     "resizable-demo": {
       name: "resizable-demo",
-      filePath: "examples/__styles__/radix-fabricator/resizable-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/resizable-demo.tsx",
     },
     "resizable-handle": {
       name: "resizable-handle",
-      filePath: "examples/__styles__/radix-fabricator/resizable-handle.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/resizable-handle.tsx",
     },
     "resizable-vertical": {
       name: "resizable-vertical",
-      filePath: "examples/__styles__/radix-fabricator/resizable-vertical.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/resizable-vertical.tsx",
     },
     "sankey-chart-budget": {
       name: "sankey-chart-budget",
-      filePath: "examples/__styles__/radix-fabricator/sankey-chart-budget.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sankey-chart-budget.tsx",
     },
     "sankey-chart-demo": {
       name: "sankey-chart-demo",
-      filePath: "examples/__styles__/radix-fabricator/sankey-chart-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sankey-chart-demo.tsx",
     },
     "scroll-area-demo": {
       name: "scroll-area-demo",
-      filePath: "examples/__styles__/radix-fabricator/scroll-area-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/scroll-area-demo.tsx",
     },
     "scroll-area-horizontal-demo": {
       name: "scroll-area-horizontal-demo",
       filePath:
-        "examples/__styles__/radix-fabricator/scroll-area-horizontal-demo.tsx",
+        "examples/__styles__/ui-sdk-fabricator/scroll-area-horizontal-demo.tsx",
     },
     "scroll-fade-demo": {
       name: "scroll-fade-demo",
-      filePath: "examples/__styles__/radix-fabricator/scroll-fade-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/scroll-fade-demo.tsx",
     },
     "scroll-fade-edge": {
       name: "scroll-fade-edge",
-      filePath: "examples/__styles__/radix-fabricator/scroll-fade-edge.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/scroll-fade-edge.tsx",
     },
     "scroll-fade-horizontal": {
       name: "scroll-fade-horizontal",
       filePath:
-        "examples/__styles__/radix-fabricator/scroll-fade-horizontal.tsx",
+        "examples/__styles__/ui-sdk-fabricator/scroll-fade-horizontal.tsx",
     },
     "scroll-fade-none": {
       name: "scroll-fade-none",
-      filePath: "examples/__styles__/radix-fabricator/scroll-fade-none.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/scroll-fade-none.tsx",
     },
     "scroll-fade-overflow": {
       name: "scroll-fade-overflow",
-      filePath: "examples/__styles__/radix-fabricator/scroll-fade-overflow.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/scroll-fade-overflow.tsx",
     },
     "scroll-fade-size": {
       name: "scroll-fade-size",
-      filePath: "examples/__styles__/radix-fabricator/scroll-fade-size.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/scroll-fade-size.tsx",
     },
     "scroll-fade-sticky": {
       name: "scroll-fade-sticky",
-      filePath: "examples/__styles__/radix-fabricator/scroll-fade-sticky.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/scroll-fade-sticky.tsx",
     },
     "segmented-meter-demo": {
       name: "segmented-meter-demo",
-      filePath: "examples/__styles__/radix-fabricator/segmented-meter-demo.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/segmented-meter-demo.tsx",
     },
     "select-align-item": {
       name: "select-align-item",
-      filePath: "examples/__styles__/radix-fabricator/select-align-item.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/select-align-item.tsx",
     },
     "select-demo": {
       name: "select-demo",
-      filePath: "examples/__styles__/radix-fabricator/select-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/select-demo.tsx",
     },
     "select-disabled": {
       name: "select-disabled",
-      filePath: "examples/__styles__/radix-fabricator/select-disabled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/select-disabled.tsx",
     },
     "select-groups": {
       name: "select-groups",
-      filePath: "examples/__styles__/radix-fabricator/select-groups.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/select-groups.tsx",
     },
     "select-invalid": {
       name: "select-invalid",
-      filePath: "examples/__styles__/radix-fabricator/select-invalid.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/select-invalid.tsx",
     },
     "select-scrollable": {
       name: "select-scrollable",
-      filePath: "examples/__styles__/radix-fabricator/select-scrollable.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/select-scrollable.tsx",
     },
     "separator-demo": {
       name: "separator-demo",
-      filePath: "examples/__styles__/radix-fabricator/separator-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/separator-demo.tsx",
     },
     "separator-list": {
       name: "separator-list",
-      filePath: "examples/__styles__/radix-fabricator/separator-list.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/separator-list.tsx",
     },
     "separator-menu": {
       name: "separator-menu",
-      filePath: "examples/__styles__/radix-fabricator/separator-menu.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/separator-menu.tsx",
     },
     "separator-vertical": {
       name: "separator-vertical",
-      filePath: "examples/__styles__/radix-fabricator/separator-vertical.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/separator-vertical.tsx",
     },
     "sheet-demo": {
       name: "sheet-demo",
-      filePath: "examples/__styles__/radix-fabricator/sheet-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sheet-demo.tsx",
     },
     "sheet-no-close-button": {
       name: "sheet-no-close-button",
       filePath:
-        "examples/__styles__/radix-fabricator/sheet-no-close-button.tsx",
+        "examples/__styles__/ui-sdk-fabricator/sheet-no-close-button.tsx",
     },
     "sheet-side": {
       name: "sheet-side",
-      filePath: "examples/__styles__/radix-fabricator/sheet-side.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sheet-side.tsx",
     },
     "shimmer-angle": {
       name: "shimmer-angle",
-      filePath: "examples/__styles__/radix-fabricator/shimmer-angle.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/shimmer-angle.tsx",
     },
     "shimmer-color": {
       name: "shimmer-color",
-      filePath: "examples/__styles__/radix-fabricator/shimmer-color.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/shimmer-color.tsx",
     },
     "shimmer-demo": {
       name: "shimmer-demo",
-      filePath: "examples/__styles__/radix-fabricator/shimmer-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/shimmer-demo.tsx",
     },
     "shimmer-duration": {
       name: "shimmer-duration",
-      filePath: "examples/__styles__/radix-fabricator/shimmer-duration.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/shimmer-duration.tsx",
     },
     "shimmer-marker": {
       name: "shimmer-marker",
-      filePath: "examples/__styles__/radix-fabricator/shimmer-marker.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/shimmer-marker.tsx",
     },
     "shimmer-none": {
       name: "shimmer-none",
-      filePath: "examples/__styles__/radix-fabricator/shimmer-none.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/shimmer-none.tsx",
     },
     "shimmer-once": {
       name: "shimmer-once",
-      filePath: "examples/__styles__/radix-fabricator/shimmer-once.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/shimmer-once.tsx",
     },
     "shimmer-spread": {
       name: "shimmer-spread",
-      filePath: "examples/__styles__/radix-fabricator/shimmer-spread.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/shimmer-spread.tsx",
     },
     "sidebar-actions": {
       name: "sidebar-actions",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-actions.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-actions.tsx",
     },
     "sidebar-controlled": {
       name: "sidebar-controlled",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-controlled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-controlled.tsx",
     },
     "sidebar-demo": {
       name: "sidebar-demo",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-demo.tsx",
     },
     "sidebar-floating": {
       name: "sidebar-floating",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-floating.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-floating.tsx",
     },
     "sidebar-footer": {
       name: "sidebar-footer",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-footer.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-footer.tsx",
     },
     "sidebar-group-action": {
       name: "sidebar-group-action",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-group-action.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/sidebar-group-action.tsx",
     },
     "sidebar-group-collapsible": {
       name: "sidebar-group-collapsible",
       filePath:
-        "examples/__styles__/radix-fabricator/sidebar-group-collapsible.tsx",
+        "examples/__styles__/ui-sdk-fabricator/sidebar-group-collapsible.tsx",
     },
     "sidebar-group": {
       name: "sidebar-group",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-group.tsx",
     },
     "sidebar-header": {
       name: "sidebar-header",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-header.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-header.tsx",
     },
     "sidebar-icon": {
       name: "sidebar-icon",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-icon.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-icon.tsx",
     },
     "sidebar-menu-action": {
       name: "sidebar-menu-action",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-menu-action.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-menu-action.tsx",
     },
     "sidebar-menu-badge": {
       name: "sidebar-menu-badge",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-menu-badge.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-menu-badge.tsx",
     },
     "sidebar-menu-collapsible": {
       name: "sidebar-menu-collapsible",
       filePath:
-        "examples/__styles__/radix-fabricator/sidebar-menu-collapsible.tsx",
+        "examples/__styles__/ui-sdk-fabricator/sidebar-menu-collapsible.tsx",
     },
     "sidebar-menu-sub": {
       name: "sidebar-menu-sub",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-menu-sub.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-menu-sub.tsx",
     },
     "sidebar-menu": {
       name: "sidebar-menu",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-menu.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-menu.tsx",
     },
     "sidebar-nested": {
       name: "sidebar-nested",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-nested.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-nested.tsx",
     },
     "sidebar-peek": {
       name: "sidebar-peek",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-peek.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-peek.tsx",
     },
     "sidebar-right": {
       name: "sidebar-right",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-right.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-right.tsx",
     },
     "sidebar-rsc": {
       name: "sidebar-rsc",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-rsc.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-rsc.tsx",
     },
     "sidebar-sections": {
       name: "sidebar-sections",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-sections.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-sections.tsx",
     },
     "sidebar-status": {
       name: "sidebar-status",
-      filePath: "examples/__styles__/radix-fabricator/sidebar-status.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/sidebar-status.tsx",
     },
     "signal-map-actions": {
       name: "signal-map-actions",
-      filePath: "examples/__styles__/radix-fabricator/signal-map-actions.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/signal-map-actions.tsx",
     },
     "signal-map-demo": {
       name: "signal-map-demo",
-      filePath: "examples/__styles__/radix-fabricator/signal-map-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/signal-map-demo.tsx",
     },
     "signal-map-routes": {
       name: "signal-map-routes",
-      filePath: "examples/__styles__/radix-fabricator/signal-map-routes.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/signal-map-routes.tsx",
     },
     "skeleton-avatar": {
       name: "skeleton-avatar",
-      filePath: "examples/__styles__/radix-fabricator/skeleton-avatar.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/skeleton-avatar.tsx",
     },
     "skeleton-card": {
       name: "skeleton-card",
-      filePath: "examples/__styles__/radix-fabricator/skeleton-card.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/skeleton-card.tsx",
     },
     "skeleton-demo": {
       name: "skeleton-demo",
-      filePath: "examples/__styles__/radix-fabricator/skeleton-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/skeleton-demo.tsx",
     },
     "skeleton-form": {
       name: "skeleton-form",
-      filePath: "examples/__styles__/radix-fabricator/skeleton-form.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/skeleton-form.tsx",
     },
     "skeleton-loader": {
       name: "skeleton-loader",
-      filePath: "examples/__styles__/radix-fabricator/skeleton-loader.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/skeleton-loader.tsx",
     },
     "skeleton-loading-region": {
       name: "skeleton-loading-region",
       filePath:
-        "examples/__styles__/radix-fabricator/skeleton-loading-region.tsx",
+        "examples/__styles__/ui-sdk-fabricator/skeleton-loading-region.tsx",
     },
     "skeleton-table": {
       name: "skeleton-table",
-      filePath: "examples/__styles__/radix-fabricator/skeleton-table.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/skeleton-table.tsx",
     },
     "skeleton-text": {
       name: "skeleton-text",
-      filePath: "examples/__styles__/radix-fabricator/skeleton-text.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/skeleton-text.tsx",
     },
     "slide-to-confirm-demo": {
       name: "slide-to-confirm-demo",
       filePath:
-        "examples/__styles__/radix-fabricator/slide-to-confirm-demo.tsx",
+        "examples/__styles__/ui-sdk-fabricator/slide-to-confirm-demo.tsx",
     },
     "slide-to-confirm-disabled": {
       name: "slide-to-confirm-disabled",
       filePath:
-        "examples/__styles__/radix-fabricator/slide-to-confirm-disabled.tsx",
+        "examples/__styles__/ui-sdk-fabricator/slide-to-confirm-disabled.tsx",
     },
     "slider-controlled": {
       name: "slider-controlled",
-      filePath: "examples/__styles__/radix-fabricator/slider-controlled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/slider-controlled.tsx",
     },
     "slider-demo": {
       name: "slider-demo",
-      filePath: "examples/__styles__/radix-fabricator/slider-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/slider-demo.tsx",
     },
     "slider-disabled": {
       name: "slider-disabled",
-      filePath: "examples/__styles__/radix-fabricator/slider-disabled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/slider-disabled.tsx",
     },
     "slider-multiple": {
       name: "slider-multiple",
-      filePath: "examples/__styles__/radix-fabricator/slider-multiple.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/slider-multiple.tsx",
     },
     "slider-range": {
       name: "slider-range",
-      filePath: "examples/__styles__/radix-fabricator/slider-range.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/slider-range.tsx",
     },
     "slider-sizes": {
       name: "slider-sizes",
-      filePath: "examples/__styles__/radix-fabricator/slider-sizes.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/slider-sizes.tsx",
     },
     "slider-steps": {
       name: "slider-steps",
-      filePath: "examples/__styles__/radix-fabricator/slider-steps.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/slider-steps.tsx",
     },
     "slider-vertical": {
       name: "slider-vertical",
-      filePath: "examples/__styles__/radix-fabricator/slider-vertical.tsx",
-    },
-    "sonner-action": {
-      name: "sonner-action",
-      filePath: "examples/__styles__/radix-fabricator/sonner-action.tsx",
-    },
-    "sonner-demo": {
-      name: "sonner-demo",
-      filePath: "examples/__styles__/radix-fabricator/sonner-demo.tsx",
-    },
-    "sonner-description": {
-      name: "sonner-description",
-      filePath: "examples/__styles__/radix-fabricator/sonner-description.tsx",
-    },
-    "sonner-icon": {
-      name: "sonner-icon",
-      filePath: "examples/__styles__/radix-fabricator/sonner-icon.tsx",
-    },
-    "sonner-long": {
-      name: "sonner-long",
-      filePath: "examples/__styles__/radix-fabricator/sonner-long.tsx",
-    },
-    "sonner-position": {
-      name: "sonner-position",
-      filePath: "examples/__styles__/radix-fabricator/sonner-position.tsx",
-    },
-    "sonner-promise": {
-      name: "sonner-promise",
-      filePath: "examples/__styles__/radix-fabricator/sonner-promise.tsx",
-    },
-    "sonner-types": {
-      name: "sonner-types",
-      filePath: "examples/__styles__/radix-fabricator/sonner-types.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/slider-vertical.tsx",
     },
     "spinner-badge": {
       name: "spinner-badge",
-      filePath: "examples/__styles__/radix-fabricator/spinner-badge.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/spinner-badge.tsx",
     },
     "spinner-button": {
       name: "spinner-button",
-      filePath: "examples/__styles__/radix-fabricator/spinner-button.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/spinner-button.tsx",
     },
     "spinner-custom": {
       name: "spinner-custom",
-      filePath: "examples/__styles__/radix-fabricator/spinner-custom.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/spinner-custom.tsx",
     },
     "spinner-demo": {
       name: "spinner-demo",
-      filePath: "examples/__styles__/radix-fabricator/spinner-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/spinner-demo.tsx",
     },
     "spinner-empty": {
       name: "spinner-empty",
-      filePath: "examples/__styles__/radix-fabricator/spinner-empty.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/spinner-empty.tsx",
     },
     "spinner-input-group": {
       name: "spinner-input-group",
-      filePath: "examples/__styles__/radix-fabricator/spinner-input-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/spinner-input-group.tsx",
     },
     "spinner-size": {
       name: "spinner-size",
-      filePath: "examples/__styles__/radix-fabricator/spinner-size.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/spinner-size.tsx",
     },
     "status-bar-demo": {
       name: "status-bar-demo",
-      filePath: "examples/__styles__/radix-fabricator/status-bar-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/status-bar-demo.tsx",
     },
     "status-bar-incident": {
       name: "status-bar-incident",
-      filePath: "examples/__styles__/radix-fabricator/status-bar-incident.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/status-bar-incident.tsx",
     },
     "status-bar-maintenance": {
       name: "status-bar-maintenance",
       filePath:
-        "examples/__styles__/radix-fabricator/status-bar-maintenance.tsx",
+        "examples/__styles__/ui-sdk-fabricator/status-bar-maintenance.tsx",
     },
     "stepper-demo": {
       name: "stepper-demo",
-      filePath: "examples/__styles__/radix-fabricator/stepper-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/stepper-demo.tsx",
     },
     "switch-choice-card": {
       name: "switch-choice-card",
-      filePath: "examples/__styles__/radix-fabricator/switch-choice-card.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/switch-choice-card.tsx",
     },
     "switch-demo": {
       name: "switch-demo",
-      filePath: "examples/__styles__/radix-fabricator/switch-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/switch-demo.tsx",
     },
     "switch-description": {
       name: "switch-description",
-      filePath: "examples/__styles__/radix-fabricator/switch-description.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/switch-description.tsx",
     },
     "switch-disabled": {
       name: "switch-disabled",
-      filePath: "examples/__styles__/radix-fabricator/switch-disabled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/switch-disabled.tsx",
     },
     "switch-invalid": {
       name: "switch-invalid",
-      filePath: "examples/__styles__/radix-fabricator/switch-invalid.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/switch-invalid.tsx",
     },
     "switch-sizes": {
       name: "switch-sizes",
-      filePath: "examples/__styles__/radix-fabricator/switch-sizes.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/switch-sizes.tsx",
     },
     "syntax-highlight-command": {
       name: "syntax-highlight-command",
       filePath:
-        "examples/__styles__/radix-fabricator/syntax-highlight-command.tsx",
+        "examples/__styles__/ui-sdk-fabricator/syntax-highlight-command.tsx",
     },
     "syntax-highlight-demo": {
       name: "syntax-highlight-demo",
       filePath:
-        "examples/__styles__/radix-fabricator/syntax-highlight-demo.tsx",
+        "examples/__styles__/ui-sdk-fabricator/syntax-highlight-demo.tsx",
     },
     "syntax-highlight-diff": {
       name: "syntax-highlight-diff",
       filePath:
-        "examples/__styles__/radix-fabricator/syntax-highlight-diff.tsx",
+        "examples/__styles__/ui-sdk-fabricator/syntax-highlight-diff.tsx",
     },
     "syntax-highlight-highlight-lines": {
       name: "syntax-highlight-highlight-lines",
       filePath:
-        "examples/__styles__/radix-fabricator/syntax-highlight-highlight-lines.tsx",
+        "examples/__styles__/ui-sdk-fabricator/syntax-highlight-highlight-lines.tsx",
     },
     "syntax-highlight-languages": {
       name: "syntax-highlight-languages",
       filePath:
-        "examples/__styles__/radix-fabricator/syntax-highlight-languages.tsx",
+        "examples/__styles__/ui-sdk-fabricator/syntax-highlight-languages.tsx",
     },
     "syntax-highlight-line-numbers": {
       name: "syntax-highlight-line-numbers",
       filePath:
-        "examples/__styles__/radix-fabricator/syntax-highlight-line-numbers.tsx",
+        "examples/__styles__/ui-sdk-fabricator/syntax-highlight-line-numbers.tsx",
     },
     "syntax-highlight-scroll": {
       name: "syntax-highlight-scroll",
       filePath:
-        "examples/__styles__/radix-fabricator/syntax-highlight-scroll.tsx",
+        "examples/__styles__/ui-sdk-fabricator/syntax-highlight-scroll.tsx",
     },
     "syntax-highlight-wrap": {
       name: "syntax-highlight-wrap",
       filePath:
-        "examples/__styles__/radix-fabricator/syntax-highlight-wrap.tsx",
+        "examples/__styles__/ui-sdk-fabricator/syntax-highlight-wrap.tsx",
     },
     "tab-strip-demo": {
       name: "tab-strip-demo",
-      filePath: "examples/__styles__/radix-fabricator/tab-strip-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/tab-strip-demo.tsx",
     },
     "table-actions": {
       name: "table-actions",
-      filePath: "examples/__styles__/radix-fabricator/table-actions.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/table-actions.tsx",
     },
     "table-demo": {
       name: "table-demo",
-      filePath: "examples/__styles__/radix-fabricator/table-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/table-demo.tsx",
     },
     "table-footer": {
       name: "table-footer",
-      filePath: "examples/__styles__/radix-fabricator/table-footer.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/table-footer.tsx",
     },
     "tabs-demo": {
       name: "tabs-demo",
-      filePath: "examples/__styles__/radix-fabricator/tabs-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/tabs-demo.tsx",
     },
     "tabs-disabled": {
       name: "tabs-disabled",
-      filePath: "examples/__styles__/radix-fabricator/tabs-disabled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/tabs-disabled.tsx",
     },
     "tabs-icons": {
       name: "tabs-icons",
-      filePath: "examples/__styles__/radix-fabricator/tabs-icons.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/tabs-icons.tsx",
     },
     "tabs-line": {
       name: "tabs-line",
-      filePath: "examples/__styles__/radix-fabricator/tabs-line.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/tabs-line.tsx",
     },
     "tabs-subtle": {
       name: "tabs-subtle",
-      filePath: "examples/__styles__/radix-fabricator/tabs-subtle.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/tabs-subtle.tsx",
     },
     "tabs-vertical": {
       name: "tabs-vertical",
-      filePath: "examples/__styles__/radix-fabricator/tabs-vertical.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/tabs-vertical.tsx",
+    },
+    "tanstack-ai-helper-demo": {
+      name: "tanstack-ai-helper-demo",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/tanstack-ai-helper-demo.tsx",
     },
     "test-results-demo": {
       name: "test-results-demo",
-      filePath: "examples/__styles__/radix-fabricator/test-results-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/test-results-demo.tsx",
     },
     "test-results-report": {
       name: "test-results-report",
-      filePath: "examples/__styles__/radix-fabricator/test-results-report.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/test-results-report.tsx",
     },
     "test-results-states": {
       name: "test-results-states",
-      filePath: "examples/__styles__/radix-fabricator/test-results-states.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/test-results-states.tsx",
     },
     "text-motion-combine": {
       name: "text-motion-combine",
-      filePath: "examples/__styles__/radix-fabricator/text-motion-combine.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/text-motion-combine.tsx",
     },
     "text-motion-demo": {
       name: "text-motion-demo",
-      filePath: "examples/__styles__/radix-fabricator/text-motion-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/text-motion-demo.tsx",
     },
     "text-motion-effects": {
       name: "text-motion-effects",
-      filePath: "examples/__styles__/radix-fabricator/text-motion-effects.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/text-motion-effects.tsx",
     },
     "text-motion-loops": {
       name: "text-motion-loops",
-      filePath: "examples/__styles__/radix-fabricator/text-motion-loops.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/text-motion-loops.tsx",
     },
     "text-motion-order": {
       name: "text-motion-order",
-      filePath: "examples/__styles__/radix-fabricator/text-motion-order.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/text-motion-order.tsx",
     },
     "text-motion-rotate": {
       name: "text-motion-rotate",
-      filePath: "examples/__styles__/radix-fabricator/text-motion-rotate.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/text-motion-rotate.tsx",
     },
     "text-motion-scramble": {
       name: "text-motion-scramble",
-      filePath: "examples/__styles__/radix-fabricator/text-motion-scramble.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/text-motion-scramble.tsx",
     },
     "text-motion-sequence": {
       name: "text-motion-sequence",
-      filePath: "examples/__styles__/radix-fabricator/text-motion-sequence.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/text-motion-sequence.tsx",
     },
     "text-motion-type": {
       name: "text-motion-type",
-      filePath: "examples/__styles__/radix-fabricator/text-motion-type.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/text-motion-type.tsx",
     },
     "text-motion-units": {
       name: "text-motion-units",
-      filePath: "examples/__styles__/radix-fabricator/text-motion-units.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/text-motion-units.tsx",
     },
     "textarea-button": {
       name: "textarea-button",
-      filePath: "examples/__styles__/radix-fabricator/textarea-button.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/textarea-button.tsx",
     },
     "textarea-demo": {
       name: "textarea-demo",
-      filePath: "examples/__styles__/radix-fabricator/textarea-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/textarea-demo.tsx",
     },
     "textarea-disabled": {
       name: "textarea-disabled",
-      filePath: "examples/__styles__/radix-fabricator/textarea-disabled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/textarea-disabled.tsx",
     },
     "textarea-field": {
       name: "textarea-field",
-      filePath: "examples/__styles__/radix-fabricator/textarea-field.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/textarea-field.tsx",
     },
     "textarea-invalid": {
       name: "textarea-invalid",
-      filePath: "examples/__styles__/radix-fabricator/textarea-invalid.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/textarea-invalid.tsx",
     },
     "theme-toggle-buttons": {
       name: "theme-toggle-buttons",
-      filePath: "examples/__styles__/radix-fabricator/theme-toggle-buttons.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/theme-toggle-buttons.tsx",
     },
     "theme-toggle-demo": {
       name: "theme-toggle-demo",
-      filePath: "examples/__styles__/radix-fabricator/theme-toggle-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/theme-toggle-demo.tsx",
     },
     "theme-toggle-origins": {
       name: "theme-toggle-origins",
-      filePath: "examples/__styles__/radix-fabricator/theme-toggle-origins.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/theme-toggle-origins.tsx",
     },
     "theme-toggle-position": {
       name: "theme-toggle-position",
       filePath:
-        "examples/__styles__/radix-fabricator/theme-toggle-position.tsx",
+        "examples/__styles__/ui-sdk-fabricator/theme-toggle-position.tsx",
     },
     "time-input-24-hour": {
       name: "time-input-24-hour",
-      filePath: "examples/__styles__/radix-fabricator/time-input-24-hour.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/time-input-24-hour.tsx",
     },
     "time-input-controlled": {
       name: "time-input-controlled",
       filePath:
-        "examples/__styles__/radix-fabricator/time-input-controlled.tsx",
+        "examples/__styles__/ui-sdk-fabricator/time-input-controlled.tsx",
     },
     "time-input-date-time": {
       name: "time-input-date-time",
-      filePath: "examples/__styles__/radix-fabricator/time-input-date-time.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/time-input-date-time.tsx",
     },
     "time-input-demo": {
       name: "time-input-demo",
-      filePath: "examples/__styles__/radix-fabricator/time-input-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/time-input-demo.tsx",
     },
     "time-input-duration": {
       name: "time-input-duration",
-      filePath: "examples/__styles__/radix-fabricator/time-input-duration.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/time-input-duration.tsx",
     },
     "time-input-field": {
       name: "time-input-field",
-      filePath: "examples/__styles__/radix-fabricator/time-input-field.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/time-input-field.tsx",
     },
     "time-input-range": {
       name: "time-input-range",
-      filePath: "examples/__styles__/radix-fabricator/time-input-range.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/time-input-range.tsx",
     },
     "time-input-seconds": {
       name: "time-input-seconds",
-      filePath: "examples/__styles__/radix-fabricator/time-input-seconds.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/time-input-seconds.tsx",
+    },
+    "toast-action": {
+      name: "toast-action",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toast-action.tsx",
+    },
+    "toast-demo": {
+      name: "toast-demo",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toast-demo.tsx",
+    },
+    "toast-icon": {
+      name: "toast-icon",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toast-icon.tsx",
+    },
+    "toast-long": {
+      name: "toast-long",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toast-long.tsx",
+    },
+    "toast-promise": {
+      name: "toast-promise",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toast-promise.tsx",
+    },
+    "toast-types": {
+      name: "toast-types",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toast-types.tsx",
     },
     "todo-list-demo": {
       name: "todo-list-demo",
-      filePath: "examples/__styles__/radix-fabricator/todo-list-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/todo-list-demo.tsx",
     },
     "todo-list-states": {
       name: "todo-list-states",
-      filePath: "examples/__styles__/radix-fabricator/todo-list-states.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/todo-list-states.tsx",
     },
     "toggle-demo": {
       name: "toggle-demo",
-      filePath: "examples/__styles__/radix-fabricator/toggle-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toggle-demo.tsx",
     },
     "toggle-disabled": {
       name: "toggle-disabled",
-      filePath: "examples/__styles__/radix-fabricator/toggle-disabled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toggle-disabled.tsx",
     },
     "toggle-group-demo": {
       name: "toggle-group-demo",
-      filePath: "examples/__styles__/radix-fabricator/toggle-group-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toggle-group-demo.tsx",
     },
     "toggle-group-disabled": {
       name: "toggle-group-disabled",
       filePath:
-        "examples/__styles__/radix-fabricator/toggle-group-disabled.tsx",
+        "examples/__styles__/ui-sdk-fabricator/toggle-group-disabled.tsx",
     },
     "toggle-group-font-weight-selector": {
       name: "toggle-group-font-weight-selector",
       filePath:
-        "examples/__styles__/radix-fabricator/toggle-group-font-weight-selector.tsx",
+        "examples/__styles__/ui-sdk-fabricator/toggle-group-font-weight-selector.tsx",
     },
     "toggle-group-outline": {
       name: "toggle-group-outline",
-      filePath: "examples/__styles__/radix-fabricator/toggle-group-outline.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/toggle-group-outline.tsx",
     },
     "toggle-group-sizes": {
       name: "toggle-group-sizes",
-      filePath: "examples/__styles__/radix-fabricator/toggle-group-sizes.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toggle-group-sizes.tsx",
     },
     "toggle-group-spacing": {
       name: "toggle-group-spacing",
-      filePath: "examples/__styles__/radix-fabricator/toggle-group-spacing.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/toggle-group-spacing.tsx",
     },
     "toggle-group-vertical": {
       name: "toggle-group-vertical",
       filePath:
-        "examples/__styles__/radix-fabricator/toggle-group-vertical.tsx",
+        "examples/__styles__/ui-sdk-fabricator/toggle-group-vertical.tsx",
     },
     "toggle-outline": {
       name: "toggle-outline",
-      filePath: "examples/__styles__/radix-fabricator/toggle-outline.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toggle-outline.tsx",
     },
     "toggle-sizes": {
       name: "toggle-sizes",
-      filePath: "examples/__styles__/radix-fabricator/toggle-sizes.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toggle-sizes.tsx",
     },
     "toggle-text": {
       name: "toggle-text",
-      filePath: "examples/__styles__/radix-fabricator/toggle-text.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toggle-text.tsx",
     },
     "tool-approval-composer": {
       name: "tool-approval-composer",
       filePath:
-        "examples/__styles__/radix-fabricator/tool-approval-composer.tsx",
+        "examples/__styles__/ui-sdk-fabricator/tool-approval-composer.tsx",
     },
     "tool-approval-demo": {
       name: "tool-approval-demo",
-      filePath: "examples/__styles__/radix-fabricator/tool-approval-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/tool-approval-demo.tsx",
     },
     "tool-approval-states": {
       name: "tool-approval-states",
-      filePath: "examples/__styles__/radix-fabricator/tool-approval-states.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/tool-approval-states.tsx",
     },
     "tool-call-demo": {
       name: "tool-call-demo",
-      filePath: "examples/__styles__/radix-fabricator/tool-call-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/tool-call-demo.tsx",
     },
     "tool-call-group": {
       name: "tool-call-group",
-      filePath: "examples/__styles__/radix-fabricator/tool-call-group.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/tool-call-group.tsx",
     },
     "tool-call-states": {
       name: "tool-call-states",
-      filePath: "examples/__styles__/radix-fabricator/tool-call-states.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/tool-call-states.tsx",
     },
     "toolbar-demo": {
       name: "toolbar-demo",
-      filePath: "examples/__styles__/radix-fabricator/toolbar-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toolbar-demo.tsx",
     },
     "toolbar-disabled": {
       name: "toolbar-disabled",
-      filePath: "examples/__styles__/radix-fabricator/toolbar-disabled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toolbar-disabled.tsx",
     },
     "toolbar-find": {
       name: "toolbar-find",
-      filePath: "examples/__styles__/radix-fabricator/toolbar-find.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toolbar-find.tsx",
     },
     "toolbar-labels": {
       name: "toolbar-labels",
-      filePath: "examples/__styles__/radix-fabricator/toolbar-labels.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toolbar-labels.tsx",
     },
     "toolbar-menu": {
       name: "toolbar-menu",
-      filePath: "examples/__styles__/radix-fabricator/toolbar-menu.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toolbar-menu.tsx",
     },
     "toolbar-sizes": {
       name: "toolbar-sizes",
-      filePath: "examples/__styles__/radix-fabricator/toolbar-sizes.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toolbar-sizes.tsx",
     },
     "toolbar-toggle-groups": {
       name: "toolbar-toggle-groups",
       filePath:
-        "examples/__styles__/radix-fabricator/toolbar-toggle-groups.tsx",
+        "examples/__styles__/ui-sdk-fabricator/toolbar-toggle-groups.tsx",
     },
     "toolbar-variants": {
       name: "toolbar-variants",
-      filePath: "examples/__styles__/radix-fabricator/toolbar-variants.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toolbar-variants.tsx",
     },
     "toolbar-vertical": {
       name: "toolbar-vertical",
-      filePath: "examples/__styles__/radix-fabricator/toolbar-vertical.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/toolbar-vertical.tsx",
     },
     "tooltip-demo": {
       name: "tooltip-demo",
-      filePath: "examples/__styles__/radix-fabricator/tooltip-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/tooltip-demo.tsx",
     },
     "tooltip-disabled": {
       name: "tooltip-disabled",
-      filePath: "examples/__styles__/radix-fabricator/tooltip-disabled.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/tooltip-disabled.tsx",
     },
     "tooltip-keyboard": {
       name: "tooltip-keyboard",
-      filePath: "examples/__styles__/radix-fabricator/tooltip-keyboard.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/tooltip-keyboard.tsx",
     },
     "tooltip-sides": {
       name: "tooltip-sides",
-      filePath: "examples/__styles__/radix-fabricator/tooltip-sides.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/tooltip-sides.tsx",
     },
     "treemap-demo": {
       name: "treemap-demo",
-      filePath: "examples/__styles__/radix-fabricator/treemap-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/treemap-demo.tsx",
     },
     "treemap-flat": {
       name: "treemap-flat",
-      filePath: "examples/__styles__/radix-fabricator/treemap-flat.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/treemap-flat.tsx",
     },
     "typography-blockquote": {
       name: "typography-blockquote",
       filePath:
-        "examples/__styles__/radix-fabricator/typography-blockquote.tsx",
+        "examples/__styles__/ui-sdk-fabricator/typography-blockquote.tsx",
     },
     "typography-demo": {
       name: "typography-demo",
-      filePath: "examples/__styles__/radix-fabricator/typography-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/typography-demo.tsx",
     },
     "typography-h1": {
       name: "typography-h1",
-      filePath: "examples/__styles__/radix-fabricator/typography-h1.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/typography-h1.tsx",
     },
     "typography-h2": {
       name: "typography-h2",
-      filePath: "examples/__styles__/radix-fabricator/typography-h2.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/typography-h2.tsx",
     },
     "typography-h3": {
       name: "typography-h3",
-      filePath: "examples/__styles__/radix-fabricator/typography-h3.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/typography-h3.tsx",
     },
     "typography-h4": {
       name: "typography-h4",
-      filePath: "examples/__styles__/radix-fabricator/typography-h4.tsx",
-    },
-    "typography-inline-code": {
-      name: "typography-inline-code",
-      filePath:
-        "examples/__styles__/radix-fabricator/typography-inline-code.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/typography-h4.tsx",
     },
     "typography-large": {
       name: "typography-large",
-      filePath: "examples/__styles__/radix-fabricator/typography-large.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/typography-large.tsx",
     },
     "typography-lead": {
       name: "typography-lead",
-      filePath: "examples/__styles__/radix-fabricator/typography-lead.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/typography-lead.tsx",
     },
     "typography-list": {
       name: "typography-list",
-      filePath: "examples/__styles__/radix-fabricator/typography-list.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/typography-list.tsx",
     },
     "typography-muted": {
       name: "typography-muted",
-      filePath: "examples/__styles__/radix-fabricator/typography-muted.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/typography-muted.tsx",
     },
     "typography-p": {
       name: "typography-p",
-      filePath: "examples/__styles__/radix-fabricator/typography-p.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/typography-p.tsx",
     },
     "typography-small": {
       name: "typography-small",
-      filePath: "examples/__styles__/radix-fabricator/typography-small.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/typography-small.tsx",
     },
     "typography-table": {
       name: "typography-table",
-      filePath: "examples/__styles__/radix-fabricator/typography-table.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/typography-table.tsx",
     },
     "user-menu-demo": {
       name: "user-menu-demo",
-      filePath: "examples/__styles__/radix-fabricator/user-menu-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/user-menu-demo.tsx",
     },
     "video-player-autoplay": {
       name: "video-player-autoplay",
       filePath:
-        "examples/__styles__/radix-fabricator/video-player-autoplay.tsx",
+        "examples/__styles__/ui-sdk-fabricator/video-player-autoplay.tsx",
     },
     "video-player-captions": {
       name: "video-player-captions",
       filePath:
-        "examples/__styles__/radix-fabricator/video-player-captions.tsx",
+        "examples/__styles__/ui-sdk-fabricator/video-player-captions.tsx",
     },
     "video-player-chapters": {
       name: "video-player-chapters",
       filePath:
-        "examples/__styles__/radix-fabricator/video-player-chapters.tsx",
+        "examples/__styles__/ui-sdk-fabricator/video-player-chapters.tsx",
     },
     "video-player-compact": {
       name: "video-player-compact",
-      filePath: "examples/__styles__/radix-fabricator/video-player-compact.tsx",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/video-player-compact.tsx",
     },
     "video-player-demo": {
       name: "video-player-demo",
-      filePath: "examples/__styles__/radix-fabricator/video-player-demo.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/video-player-demo.tsx",
     },
     "video-player-error": {
       name: "video-player-error",
-      filePath: "examples/__styles__/radix-fabricator/video-player-error.tsx",
+      filePath: "examples/__styles__/ui-sdk-fabricator/video-player-error.tsx",
     },
     "workspace-switcher-demo": {
       name: "workspace-switcher-demo",
       filePath:
-        "examples/__styles__/radix-fabricator/workspace-switcher-demo.tsx",
+        "examples/__styles__/ui-sdk-fabricator/workspace-switcher-demo.tsx",
     },
   },
 }

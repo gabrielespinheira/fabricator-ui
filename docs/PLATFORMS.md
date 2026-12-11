@@ -6,13 +6,13 @@ contract.
 
 | Platform                       | Components                                        | Icons                                               | Demo                            |
 | ------------------------------ | ------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
-| Web                            | Base UI, Radix or React Aria base trees           | `@fabricator-ui/icons`                              | `demos/react`                   |
+| Web                            | The Base UI base tree                             | `@fabricator-ui/icons`                              | `demos/react`                   |
 | Desktop                        | The web components in an Electron or Tauri window | `@fabricator-ui/icons` (+ PNGs from `icons-static`) | `demos/electron`, `demos/tauri` |
 | iOS, iPadOS, Android           | The native tree, on Expo and Uniwind              | `@fabricator-ui/icons-react-native`                 | `demos/react-native`            |
 | iOS, iPadOS, Android via Tauri | Existing React web components in a WebView        | `@fabricator-ui/icons`                              | `demos/tauri`                   |
 | No framework                   | (none)                                            | `@fabricator-ui/icons-static`                       | (none)                          |
 
-What a platform lacks is recorded, never silent: `registry/native/parity-exceptions.json` for native gaps (published on the React Native compatibility page by `native:docs`), the item's `meta` for a base fallback.
+What a platform lacks is recorded, never silent: `registry/native/parity-exceptions.json` for native gaps (published on the React Native compatibility page and in each page's React Native half by `native:docs`), the item's `meta` for a base fallback.
 
 ## Tauri mobile
 
@@ -32,7 +32,7 @@ The device, check, and build commands are in the [demo README](../demos/README.m
 
 ## Web
 
-- Three bases (see [COMPONENTS.md](../COMPONENTS.md#bases)); React Aria has no `NavigationMenu`.
+- Two bases: Base UI, the default, and UI SDK, a permanent beta (see [COMPONENTS.md](../COMPONENTS.md#bases)). UI SDK needs the Popover API; its popups are not yet checked in the Electron and Tauri webviews.
 - The CLI sets up Next.js, Vite, React Router, TanStack Start, Astro and Laravel, on React 19 and Tailwind 4. Installation guides: `apps/web/content/docs/installation/`.
 
 ## Desktop
@@ -79,7 +79,7 @@ The native tree (`apps/web/registry/native/`) holds the React Native version of 
 | Every demo on an iPhone and iPad, for errors | `bun run demo react-native:check` (`--device`, `--scope components`, `--strict`) |
 | Compile items without writing                | `bun run registry:native --check <names>` (in `apps/web`)                        |
 | Types (local; CI uses the CLI's Expo test)   | `bun run typecheck` (in `demos/react-native`)                                    |
-| Docs pages from source and `differences.ts`  | `bun run native:docs` (in `apps/web`)                                            |
+| React Native halves of the docs pages        | `bun run native:docs` (in `apps/web`)                                            |
 
 ## Fabricator Icons
 
@@ -107,5 +107,5 @@ Fabricator maintains the UI icon catalog, including original additions and names
 - [ ] A web component change has its native item, or a dated `parity-exceptions.json` entry, and `bun run native:parity` passes.
 - [ ] `add <item>` works in a fresh Expo project using nothing from `demos/react-native`.
 - [ ] `bun run demo react-native:check` passes, and the demo was checked on the iOS Simulator and Android Emulator, light and dark, with VoiceOver and TalkBack.
-- [ ] `bun run native:docs` was rerun after a native item changed.
+- [ ] `bun run native:docs` was rerun after a native item changed; it rewrites `content/native-docs/` and the React Native only stubs.
 - [ ] Icon changes pass `bun run icons:check` and `bun run test`, with a review sheet on the PR for new drawings.

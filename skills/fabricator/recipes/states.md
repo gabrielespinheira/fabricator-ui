@@ -1,6 +1,6 @@
 # State recipes
 
-Code for the states in [states.md](../states.md). Verified at 390 and 1440px in both themes. Base UI shown.
+Code for the states in [states.md](../states.md). Verified at 390 and 1440px in both themes.
 
 ## A card's content at one height
 
@@ -159,7 +159,6 @@ The split is the title; each failure is a row with its reason and its fix; the r
 function archive(project: Project) {
   const previous = projects
   setProjects(projects.filter(({ id }) => id !== project.id)) // the result, at once
-  // Base UI. Radix and React Aria: toast("Archived", { action: { label: "Undo", onClick } })
   const id = toast.add({
     title: `${project.name} archived`,
     actionProps: {

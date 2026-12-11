@@ -1,23 +1,19 @@
 # Maintaining
 
-Upstream syncs, pinned tools, releases and deploys. Most of this is the maintainer's job; contributors need only the toolchain notes.
+Pinned tools, releases and deploys. Most of this is the maintainer's job; contributors need only the toolchain notes.
 
-## Upstream sync
+## Upstream
 
-- Upstream code enters only through `bun run sync:upstream --ref <sha|tag>`. It writes pristine files to the `upstream/shadcn` vendor branch and records the SHA in `upstream.lock.json`. Merge that branch into `main`; resolve conflicts in the merge commit.
-- Then run `bun run rebrand`, the full `bun run registry:build` and `bun run test:parity --styles all`. The parity check applies the same rebrand rules to upstream, so it confirms everything else matches exactly.
-- Port upstream's changes into every override: `git diff <old>..<new> -- apps/web/registry/bases/<base>/ui/<component>.tsx`.
-- Keep Fabricator changes in new files (style maps, tokens, exclusive items, site components); give upstream-derived files the smallest edit that works. That keeps the next merge small.
-- A deliberate divergence (a bug fix) goes in `scripts/parity-exceptions.json` with its reason and date. Report it upstream and remove the entry when upstream ships the fix.
+Fabricator UI is a hard fork of shadcn/ui since 0.12.0: nothing syncs from upstream and nothing is compared with it. A fix or idea from upstream is ported by hand like any other change, and its file keeps shadcn's MIT attribution ([NOTICE.md](../NOTICE.md)). The `shadcn` CLI stays the engine of ours; bump it as a tested change of its own and run the CLI's e2e tests.
 
 ## Toolchain
 
 - `bunfig.toml` sets `linker = "hoisted"`. Isolated installs make one copy of a package per peer set (`fumadocs-core` with Zod 3 and Zod 4), which breaks type identity and caused a Fumadocs stack overflow.
 - Vite+ lints and formats the repo from the root `vite.config.ts`: Oxlint with type-aware rules, Oxfmt in the old Prettier style (import order, Tailwind class order), and `vp staged` in the pre-commit hook. `bun install` runs `vp config`, which points `core.hooksPath` at `.vite-hooks/_`; `vp hooks disable` turns hooks off in one clone.
-- Prettier stays for the registry build alone. Root `overrides` pin `prettier` 3.6.2 (the build formats generated source with `apps/web/package.json`'s Prettier config; another version breaks parity) and `mdast-util-to-markdown` 2.1.2 to upstream's versions. Bump them only with upstream, then rerun `test:parity`. Oxfmt ignores everything that build writes.
+- Prettier stays for the registry build alone: it formats generated source with `apps/web/package.json`'s Prettier config. Root `overrides` pin `prettier` and `mdast-util-to-markdown` like every other dependency; bump them as a change of their own and rebuild the registry. Oxfmt ignores everything that build writes.
 - `turbo.json` sets `"agentGuidance": false` so `AGENTS.md` stays the only agent guidance.
 - TypeScript 7 runs every typecheck, and `next build` calls its `tsc`. TypeScript 7.0 has no JavaScript API, so code that reads syntax trees imports `@typescript/typescript6` instead of `typescript`. Move it back to `typescript` once 7.1 ships the new API. Consumer typecheck tests (`registry/fabricator/__tests__/consumer-typecheck.ts`) run the installed `tsc`, so they check what a project on TypeScript 7 sees.
-- ts-morph stays on shadcn's major (`shadcn` 4.23 needs ts-morph 26); both move with an upstream sync.
+- ts-morph stays on the major the pinned `shadcn` needs; bump them together.
 - Fabricator owns the UI icon catalog. The Lucide import and its compatibility fixtures stay at the recorded version. `icons:compare` reports differences against another tag. `icons:animated` refreshes the animation references and `icons:files` refreshes the Charmed files at a pinned ref. See [Icon contributions](../packages/icons-core/CONTRIBUTING.md).
 
 ## Releases

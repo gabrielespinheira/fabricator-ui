@@ -1,0 +1,80 @@
+---
+title: Navigation Menu
+---
+
+<NativePreview src="/images/native/navigation-menu.jpg" alt="Navigation Menu on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add navigation-menu
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="navigation-menu" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuIndicator,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuPositioner,
+  NavigationMenuTrigger,
+  navigationMenuTriggerStyle,
+} from "@/components/ui/navigation-menu"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<Menu />
+```
+
+## Composition
+
+- `NavigationMenu`
+- `NavigationMenuContent`
+- `NavigationMenuIndicator`
+- `NavigationMenuItem`
+- `NavigationMenuLink`
+- `NavigationMenuList`
+- `NavigationMenuPositioner`
+- `NavigationMenuTrigger`
+
+## Examples
+
+<NativeExampleSource name="navigation-menu" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `align`, `defaultValue`, `onPress`, `onValueChange`, `side`, `value`.
+
+## Differences from web
+
+**Touch input.** A desktop pattern: each trigger opens its content in a popover, or a sheet on phones. A press lights a trigger; a drag scrolls the row.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

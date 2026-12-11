@@ -37,12 +37,3 @@
     @apply mt-2 gap-(--density-8);
   }
 
-  /* React Aria */
-  .cn-alert-dialog-overlay-aria {
-    @apply bg-black/40 motion-scrim data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 dark:bg-black/80;
-  }
-
-  /* Same pixel-snapped centering as the other bases. */
-  .cn-alert-dialog-content-aria {
-    @apply inset-0! m-auto! h-fit! translate-x-0! translate-y-0! bg-surface-5 shadow-surface-5 text-popover-foreground max-h-[calc(100dvh-2*var(--density-16))] overflow-y-auto overscroll-contain gap-(--density-16) rounded-(--radius-surface) p-(--density-24) text-(length:--density-text-13) motion-dialog data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 data-[size=default]:max-w-[calc(100%-2rem)] data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-[400px];
-  }

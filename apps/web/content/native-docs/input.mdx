@@ -1,0 +1,61 @@
+---
+title: Input
+---
+
+<NativePreview src="/images/native/input.jpg" alt="Input on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add input
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="input" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Input } from "@/components/ui/input"
+```
+
+```tsx
+<Input
+  placeholder="Email"
+  keyboardType="email-address"
+  autoCapitalize="none"
+/>
+```
+
+## Examples
+
+<NativeExampleSource name="input" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `"aria-invalid"`, `disabled`.
+
+## Differences from web
+
+**Same.** `onChangeText` is the usual way to read a value, as with any `TextInput`.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

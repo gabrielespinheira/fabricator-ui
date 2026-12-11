@@ -1,0 +1,61 @@
+---
+title: Particle Chart
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add particle-chart
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="particle-chart" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { ParticleChart } from "@/components/ui/particle-chart"
+```
+
+```tsx
+<ParticleChart
+  data={[
+    { name: "Mon", value: 12 },
+    { name: "Tue", value: 19 },
+    { name: "Wed", value: 15 },
+    { name: "Thu", value: 24 },
+  ]}
+  label="Deploys this week"
+  pour="rain"
+  grain="square"
+/>
+```
+
+## Composition
+
+- `ParticleChart`
+- `ParticleChartProps`
+
+## Examples
+
+<NativeExampleSource name="particle-chart" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

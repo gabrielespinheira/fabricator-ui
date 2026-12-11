@@ -1,0 +1,34 @@
+{
+  // The shared Fabricator files as the build writes them for the UI SDK base:
+  // __base__ reads as ui-sdk. `bun run typecheck` checks them as Base UI.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "paths": {
+      "@/app/(create)/*": ["./app/(app)/(create)/*"],
+      "@/app/(app)/create/*": ["./app/(app)/(create)/*"],
+      "@/registry/bases/base/*": [
+        "./registry/fabricator/shared/*",
+        "./registry/bases/base/*"
+      ],
+      "@/registry/bases/ui-sdk/*": [
+        "./registry/fabricator/shared/*",
+        "./registry/bases/ui-sdk/*"
+      ],
+      "@/registry/bases/__base__/*": [
+        "./registry/fabricator/shared/*",
+        "./registry/bases/ui-sdk/*"
+      ],
+      "@/*": ["./*"],
+      "react": ["./node_modules/@types/react"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "registry/fabricator/shared/**/*.ts",
+    "registry/fabricator/shared/**/*.tsx",
+    "registry/bases/ui-sdk/**/*.ts",
+    "registry/bases/ui-sdk/**/*.tsx"
+  ],
+  "exclude": ["node_modules", "**/*.test.ts", "**/*.test.tsx"]
+}

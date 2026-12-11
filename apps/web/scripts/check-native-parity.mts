@@ -39,8 +39,8 @@ async function listComponents(dir: string) {
 }
 
 function getWebSourcePath(name: string) {
+  // A shared file replaces the base file at the same path, as in the build.
   return [
-    `registry/fabricator/base/ui/${name}.tsx`,
     `registry/fabricator/shared/ui/${name}.tsx`,
     `registry/bases/base/ui/${name}.tsx`,
   ].find((candidate) => existsSync(path.join(ROOT, candidate)))
@@ -57,7 +57,6 @@ async function main() {
   const webNames = [
     ...new Set([
       ...(await listComponents("registry/bases/base/ui")),
-      ...(await listComponents("registry/fabricator/base/ui")),
       ...(await listComponents("registry/fabricator/shared/ui")),
     ]),
   ]

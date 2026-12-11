@@ -22,10 +22,6 @@
     @apply cursor-pointer text-muted-foreground h-(--density-36) gap-(--density-8) rounded-(--radius-nested) py-0 pe-[calc(var(--density-8)*2+var(--density-icon-16))] ps-(--density-8) text-(length:--density-text-13) transition-colors duration-feedback [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-fluid-hover-active:text-foreground data-fluid-hover-active:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-[selected]:bg-active data-[selected]:text-foreground data-[selected]:font-semibold in-data-[fluid-hover]:data-[selected]:bg-transparent;
   }
 
-  .cn-combobox-item-aria {
-    @apply cursor-pointer data-focused:bg-hover in-data-[fluid-hover]:data-focused:bg-transparent data-focused:text-foreground data-[selected]:data-focused:bg-active in-data-[fluid-hover]:data-[selected]:data-focused:bg-transparent;
-  }
-
   .cn-combobox-item-indicator {
     @apply text-foreground pointer-events-none absolute end-(--density-8) flex size-(--density-icon-16) items-center justify-center [&_svg]:size-(--density-icon-14)! [&_svg]:[stroke-width:var(--density-icon-stroke-14)]!;
   }
@@ -37,10 +33,6 @@
   /* The list scrolls and is the fluid hover container (relative isolate). */
   .cn-combobox-list {
     @apply no-scrollbar relative isolate max-h-[min(calc(--spacing(72)---spacing(10)),calc(var(--available-height)---spacing(10)))] scroll-py-1 overflow-y-auto p-1 data-empty:p-0;
-  }
-
-  .cn-combobox-item-text {
-    @apply flex flex-1 gap-(--density-8);
   }
 
   .cn-combobox-separator {
@@ -69,7 +61,3 @@
     @apply cursor-pointer -ml-1 opacity-50 hover:opacity-100;
   }
 
-  /* React Aria */
-  .cn-combobox-content-aria {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground max-h-72 min-w-36 overflow-hidden rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] motion-popup data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-(--density-36) *:data-[slot=input-group]:shadow-none;
-  }

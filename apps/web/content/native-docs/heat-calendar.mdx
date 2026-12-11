@@ -1,0 +1,59 @@
+---
+title: Heat Calendar
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add heat-calendar
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="heat-calendar" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { HeatCalendar } from "@/components/ui/heat-calendar"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<HeatCalendar
+  data={deploys}
+  label="Deploys per day"
+  formatValue={(value) =>
+    value === 1 ? "1 deploy" : `${value} deploys`
+  }
+/>
+```
+
+## Composition
+
+- `HeatCalendar`
+- `HeatCalendarActive`
+- `HeatCalendarProps`
+
+## Examples
+
+<NativeExampleSource name="heat-calendar" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

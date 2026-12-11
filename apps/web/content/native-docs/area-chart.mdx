@@ -1,0 +1,60 @@
+---
+title: Area Chart
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add area-chart
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="area-chart" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { AreaChart } from "@/components/ui/area-chart"
+import { Button } from "@/components/ui/button"
+import { type ChartConfig } from "@/components/ui/chart-kit"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<AreaChart
+  data={revenue}
+  index="month"
+  config={revenueConfig}
+  label="Monthly revenue"
+  formatValue={currency}
+  className="h-60 w-full"
+/>
+```
+
+## Composition
+
+- `AreaChart`
+- `AreaChartProps`
+
+## Examples
+
+<NativeExampleSource name="area-chart" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

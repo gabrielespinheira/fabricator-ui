@@ -1,0 +1,56 @@
+---
+title: Treemap
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add treemap
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="treemap" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Treemap } from "@/components/ui/treemap"
+```
+
+```tsx
+<Treemap
+  data={QUARTERS.Q1}
+  label="Portfolio allocation"
+  formatValue={currency}
+  className="h-72 w-full"
+/>
+```
+
+## Composition
+
+- `Treemap`
+- `TreemapProps`
+
+## Examples
+
+<NativeExampleSource name="treemap" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

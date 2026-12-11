@@ -364,7 +364,7 @@ function assertRegistry(appDir: string) {
     `components.json @fabricator is ${url}, expected ${expected}`
   )
   assert(
-    /^(base|radix|aria)-[a-z]+$/.test(config.style),
+    /^(base|ui-sdk)-[a-z]+$/.test(config.style),
     `components.json style ${config.style} is not a valid shadcn style id`
   )
   return config
@@ -425,26 +425,9 @@ function assertInitSchema(appDir: string) {
   )
 }
 
-// React Aria composes dialogs differently: DialogTrigger wraps the button and
-// the Dialog, and there is no DialogContent.
-function dialogMarkup(base: string) {
-  if (base === "aria") {
-    return `<DialogTrigger>
-          <Button>Open</Button>
-          <Dialog>
-            <DialogHeader>
-              <DialogTitle>Fabricator</DialogTitle>
-              <DialogDescription>Installed from @fabricator.</DialogDescription>
-            </DialogHeader>
-          </Dialog>
-        </DialogTrigger>`
-  }
-  const trigger =
-    base === "radix"
-      ? `<DialogTrigger asChild><Button>Open</Button></DialogTrigger>`
-      : `<DialogTrigger render={<Button />}>Open</DialogTrigger>`
+function dialogMarkup() {
   return `<Dialog>
-          ${trigger}
+          <DialogTrigger render={<Button />}>Open</DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Fabricator</DialogTitle>
@@ -454,14 +437,14 @@ function dialogMarkup(base: string) {
         </Dialog>`
 }
 
-function writeViteApp(appDir: string, base: string) {
+function writeViteApp(appDir: string) {
   fs.writeFileSync(
     path.join(appDir, "src/App.tsx"),
     `import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import {
   Dialog,
-  ${base === "aria" ? "" : "DialogContent,"}
+  DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
@@ -474,7 +457,7 @@ export default function App() {
   return (
     <SidebarProvider>
       <main className="flex min-h-svh flex-col items-center justify-center gap-4">
-        ${dialogMarkup(base)}
+        ${dialogMarkup()}
         <Field>
           <FieldLabel>Date</FieldLabel>
           <Calendar />
@@ -1277,7 +1260,45 @@ const scenarios: Scenario[] = [
       assertInstalledTypes(appDir)
     },
   },
-  ...(["base", "radix", "aria"] as const).map((base) => ({
+  {
+    // A web project left on a removed base stops before any write.
+    name: "removed-base",
+    run(dir: string) {
+      fs.writeFileSync(
+        path.join(dir, "package.json"),
+        JSON.stringify({ name: "app", private: true })
+      )
+      const componentsJson = JSON.stringify({
+        style: "radix-nova",
+        registries: {
+          "@fabricator": `${REGISTRY_URL}/r/fabricator/{style}/{name}.json`,
+        },
+      })
+      fs.writeFileSync(path.join(dir, "components.json"), componentsJson)
+      const result = spawnSync(
+        process.execPath.endsWith("bun") ? "node" : process.execPath,
+        [CLI, "add", "button", "-y", "-c", dir],
+        { cwd: dir, env, encoding: "utf8" }
+      )
+      assert(result.status === 1, `add exited ${result.status}, expected 1`)
+      const output = `${result.stdout}${result.stderr}`
+      assert(output.includes("Radix UI"), "The error does not name the base")
+      assert(
+        output.includes("/docs/installation/migrate-to-base-ui"),
+        "The error does not link the migration guide"
+      )
+      assert(
+        fs.readFileSync(path.join(dir, "components.json"), "utf8") ===
+          componentsJson,
+        "components.json changed"
+      )
+      assert(
+        !fs.existsSync(path.join(dir, "components/ui/button.tsx")),
+        "add wrote a component"
+      )
+    },
+  },
+  ...(["base", "ui-sdk"] as const).map((base) => ({
     name: `vite-${base}`,
     run(dir: string) {
       cli(["init", "-t", "vite", "-b", base, "-n", "app", "-y", "-c", dir], dir)
@@ -1290,18 +1311,33 @@ const scenarios: Scenario[] = [
       )
       const primitive = {
         base: "@base-ui/react",
-        radix: "radix-ui",
-        aria: "react-aria-components",
+        "ui-sdk": "@ui-sdk/react",
       }[base]
       assert(
         button.includes(primitive),
         `button.tsx does not import ${primitive}`
       )
+      // UI SDK's layer is declared before every other one (registry/bases.ts).
+      if (base === "ui-sdk") {
+        const css = fs.readFileSync(path.join(appDir, "src/index.css"), "utf8")
+        assert(
+          css.startsWith("@layer ui-sdk;"),
+          "index.css does not declare the ui-sdk layer first"
+        )
+        assert(
+          css.includes('@import "@ui-sdk/core/layer.css";'),
+          "index.css does not import UI SDK's layer.css"
+        )
+      }
       cli(
         [
           "add",
           ...COMPONENTS,
           ...FABRICATOR_ONLY_COMPONENTS,
+          // Rating joins UI SDK's agent bridge through agent-surface; the
+          // bridge items are UI SDK only.
+          "rating",
+          ...(base === "ui-sdk" ? ["agent-bridge", "agent-webmcp"] : []),
           "-y",
           "-o",
           "-c",
@@ -1313,6 +1349,17 @@ const scenarios: Scenario[] = [
         fs.existsSync(path.join(appDir, "src/lib/fluid-hover.tsx")),
         "lib/fluid-hover.tsx was not installed"
       )
+      assert(
+        fs.existsSync(path.join(appDir, "src/lib/agent-surface.tsx")),
+        "rating did not install lib/agent-surface.tsx"
+      )
+      if (base === "ui-sdk") {
+        assert(
+          fs.existsSync(path.join(appDir, "src/lib/agent.ts")) &&
+            fs.existsSync(path.join(appDir, "src/lib/agent-webmcp.ts")),
+          "agent-webmcp did not install lib/agent.ts and lib/agent-webmcp.ts"
+        )
+      }
       for (const lib of ["app-shell-model.ts", "sortable.tsx"]) {
         assert(
           fs.existsSync(path.join(appDir, "src/lib", lib)),
@@ -1320,7 +1367,7 @@ const scenarios: Scenario[] = [
         )
       }
       assertIconPack(appDir, "fabricator")
-      writeViteApp(appDir, base)
+      writeViteApp(appDir)
       installConfiguredShell(appDir)
       run("bun", ["run", "build"], appDir)
     },
@@ -1397,7 +1444,7 @@ const scenarios: Scenario[] = [
       )
       // An existing project keeps its icons until it asks for Fabricator's.
       assertIconPack(appDir, "lucide")
-      writeViteApp(appDir, "base")
+      writeViteApp(appDir)
       run("bun", ["run", "build"], appDir)
 
       // `apply` switches the theme to Fabricator and keeps the build green.

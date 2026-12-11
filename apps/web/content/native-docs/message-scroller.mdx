@@ -1,0 +1,90 @@
+---
+title: Message Scroller
+---
+
+<NativePreview src="/images/native/message-scroller.jpg" alt="Message Scroller on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add message-scroller
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="message-scroller" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+  useMessageScroller,
+  useMessageScrollerScrollable,
+  useMessageScrollerVisibility,
+} from "@/components/ui/message-scroller"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<MessageScrollerProvider>
+  <View className="h-80 rounded-lg border border-border">
+    <MessageScroller>
+      <MessageScrollerViewport>
+        <Transcript messages={messages} />
+      </MessageScrollerViewport>
+      <MessageScrollerButton />
+    </MessageScroller>
+  </View>
+</MessageScrollerProvider>
+<Button variant="outline" onPress={addMessage}>
+  Add a message
+</Button>
+```
+
+## Composition
+
+- `MessageScroller`
+- `MessageScrollerButton`
+- `MessageScrollerContent`
+- `MessageScrollerItem`
+- `MessageScrollerProvider`
+- `MessageScrollerViewport`
+
+## Examples
+
+<NativeExampleSource name="message-scroller" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `"aria-relevant"`, `autoScroll`, `behavior`, `defaultScrollPosition`, `direction`, `messageId`, `preserveScrollOnPrepend`, `scrollAnchor`, `scrollEdgeThreshold`, `scrollMargin`, `scrollPreviousItemPeek`, `spacerClassName`.
+
+## Differences from web
+
+**New engine.** An inverted list that sticks to the bottom.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

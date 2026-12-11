@@ -1,0 +1,68 @@
+---
+title: Sonner
+---
+
+<NativePreview src="/images/native/sonner.jpg" alt="Sonner on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add sonner
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="sonner" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { toast, Toaster } from "@/components/ui/sonner"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<Button
+  variant="outline"
+  onPress={() =>
+    toast("Event has been created", {
+      description: "Sunday, December 3 at 9:00 AM",
+    })
+  }
+>
+  Show Toast
+</Button>
+```
+
+## Composition
+
+- `ExternalToast`
+- `Toaster`
+- `ToasterProps`
+
+## Examples
+
+<NativeExampleSource name="sonner" />
+
+## Differences from web
+
+**New engine.** Sonner is DOM-only. It shares one engine with `toast`, keeping its API. `position` is accepted and unused: toasts stay at the top. A dialog opened later covers them.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

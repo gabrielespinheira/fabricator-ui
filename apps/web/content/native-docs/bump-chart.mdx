@@ -1,0 +1,58 @@
+---
+title: Bump Chart
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add bump-chart
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="bump-chart" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { BumpChart } from "@/components/ui/bump-chart"
+import { Button } from "@/components/ui/button"
+import { type ChartConfig } from "@/components/ui/chart-kit"
+```
+
+```tsx
+<BumpChart
+  data={products}
+  index="month"
+  config={productsConfig}
+  label="Product rank by revenue"
+  className="h-72 w-full"
+/>
+```
+
+## Composition
+
+- `BumpChart`
+- `BumpChartProps`
+
+## Examples
+
+<NativeExampleSource name="bump-chart" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

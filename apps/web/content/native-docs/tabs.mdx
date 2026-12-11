@@ -1,0 +1,81 @@
+---
+title: Tabs
+---
+
+<NativePreview src="/images/native/tabs.jpg" alt="Tabs on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add tabs
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="tabs" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<Tabs defaultValue="overview" className="w-full">
+  <TabsList>
+    <TabsTrigger value="overview">Overview</TabsTrigger>
+    <TabsTrigger value="analytics">Analytics</TabsTrigger>
+    <TabsTrigger value="reports">Reports</TabsTrigger>
+  </TabsList>
+  <TabsContent value="overview">Your account at a glance.</TabsContent>
+  <TabsContent value="analytics">Traffic and conversions.</TabsContent>
+  <TabsContent value="reports">Reports you have saved.</TabsContent>
+</Tabs>
+```
+
+## Composition
+
+- `Tabs`
+- `TabsContent`
+- `TabsList`
+- `TabsTrigger`
+
+## Examples
+
+<NativeExampleSource name="tabs" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `default`, `line`, `subtle` |
+
+Props it adds to what it wraps: `defaultValue`, `keepMounted`, `onValueChange`, `value`.
+
+## Differences from web
+
+**Same.** In a subtle list the active tab's label appears without fading in.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

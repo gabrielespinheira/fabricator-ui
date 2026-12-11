@@ -2,8 +2,8 @@
 
 import * as React from "react"
 
+import { Button } from "@/styles/base-fabricator/ui/button"
 import { SegmentedMeter } from "@/styles/base-fabricator/ui/segmented-meter"
-import { Button } from "@/styles/base-nova/ui/button"
 
 const FULL = [
   { label: "Photos", value: 31.4 },

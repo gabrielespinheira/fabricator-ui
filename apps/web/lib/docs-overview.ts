@@ -4,7 +4,6 @@ import { sortNewestFirst } from "./changelog-order"
 import { APP_SHELL_NAV_ID, getGroupNavId } from "./component-explorer"
 import { COMPONENT_GROUPS, type ComponentGroup } from "./component-groups"
 import { getDocsExplorerGroups, type ExplorerPage } from "./docs-explorer"
-import { getCurrentBase } from "./page-tree"
 
 const CHANGELOG_PREFIX = "/docs/changelog/"
 
@@ -89,9 +88,8 @@ export function countComponentPages(items: NavItem[]) {
 /** Everything the top of /docs shows, from the same pages as the sidebar. */
 export function getDocsOverview(pages: ExplorerPage[]) {
   const componentItems =
-    getDocsExplorerGroups(pages, getCurrentBase("/docs")).find(
-      (group) => group.id === "components"
-    )?.items ?? []
+    getDocsExplorerGroups(pages).find((group) => group.id === "components")
+      ?.items ?? []
   return {
     groups: getDocsOverviewGroups(componentItems),
     pageCount: countComponentPages(componentItems),

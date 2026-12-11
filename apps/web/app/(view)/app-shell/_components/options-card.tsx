@@ -322,7 +322,7 @@ function OptionsCard({
             variant="ghost"
             size="sm"
             nativeButton={false}
-            render={<Link href="/docs/components/base/app-shell" />}
+            render={<Link href="/docs/components/app-shell" />}
           >
             Docs
           </Button>

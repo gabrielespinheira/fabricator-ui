@@ -1,0 +1,103 @@
+---
+title: Table
+---
+
+<NativePreview src="/images/native/table.jpg" alt="Table on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add table
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="table" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Checkbox } from "@/components/ui/checkbox"
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<Table>
+  <TableCaption>A list of your recent invoices.</TableCaption>
+  <TableHeader>
+    <TableRow>
+      <TableHead className="w-[100px]">Invoice</TableHead>
+      <TableHead>Status</TableHead>
+      <TableHead className="text-right">Amount</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {INVOICES.map((invoice) => (
+      <TableRow key={invoice.id}>
+        <TableCell className="font-medium">{invoice.id}</TableCell>
+        <TableCell>{invoice.status}</TableCell>
+        <TableCell className="text-right">{invoice.total}</TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+  <TableFooter>
+    <TableRow>
+      <TableCell colSpan={2}>Total</TableCell>
+      <TableCell className="text-right">$1,200.00</TableCell>
+    </TableRow>
+  </TableFooter>
+</Table>
+```
+
+## Composition
+
+- `Table`
+- `TableBody`
+- `TableCaption`
+- `TableCell`
+- `TableFooter`
+- `TableHead`
+- `TableHeader`
+- `TableRow`
+
+## Examples
+
+<NativeExampleSource name="table" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `"aria-expanded"`, `colSpan`.
+
+## Differences from web
+
+**Same.** Views in a horizontal scroll: React Native has no table layout, so `rowSpan` isn't supported.
+
+## Accessibility
+
+Parts set `role="cell"`, `role="columnheader"`, `role="row"`, `role="rowgroup"`, `role="table"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

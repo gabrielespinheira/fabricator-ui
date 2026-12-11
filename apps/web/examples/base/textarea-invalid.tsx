@@ -2,8 +2,8 @@ import {
   Field,
   FieldDescription,
   FieldLabel,
-} from "@/styles/base-nova/ui/field"
-import { Textarea } from "@/styles/base-nova/ui/textarea"
+} from "@/styles/base-fabricator/ui/field"
+import { Textarea } from "@/styles/base-fabricator/ui/textarea"
 
 export function TextareaInvalid() {
   return (

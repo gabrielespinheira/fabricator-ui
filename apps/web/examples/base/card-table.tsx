@@ -1,4 +1,5 @@
 import { Badge } from "@/styles/base-fabricator/ui/badge"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
   CardAction,
@@ -7,7 +8,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/styles/base-fabricator/ui/card"
-import { Button } from "@/styles/base-nova/ui/button"
 import {
   Table,
   TableBody,
@@ -15,7 +15,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/styles/base-nova/ui/table"
+} from "@/styles/base-fabricator/ui/table"
 
 const statusVariants = {
   Active: "success",

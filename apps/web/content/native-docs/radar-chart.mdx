@@ -1,0 +1,56 @@
+---
+title: Radar Chart
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add radar-chart
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="radar-chart" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { type ChartConfig } from "@/components/ui/chart-kit"
+import { RadarChart } from "@/components/ui/radar-chart"
+```
+
+```tsx
+<RadarChart
+  data={scorecard}
+  index="measure"
+  config={scorecardConfig}
+  label="Customer scorecard"
+/>
+```
+
+## Composition
+
+- `RadarChart`
+- `RadarChartProps`
+
+## Examples
+
+<NativeExampleSource name="radar-chart" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

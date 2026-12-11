@@ -10,15 +10,22 @@ import {
   getComponentPackage,
   getPackageOnlyDirectory,
 } from "../setup/package-install"
+import { findBaseOnlyItems, getBaseOnlyMessage } from "../utils/base-only"
 import {
   ensureRegistry,
+  getBaseFromStyle,
   getCatalogStyle,
   hasRegistry,
   readComponentsJson,
   withTemporaryRegistry,
 } from "../utils/config"
 import { highlight, logger } from "../utils/logger"
-import { NAMESPACE, rewriteNames, usesFabricator } from "../utils/names"
+import {
+  fabricatorItemName,
+  NAMESPACE,
+  rewriteNames,
+  usesFabricator,
+} from "../utils/names"
 import {
   isReactNativeProject,
   readPackageJson,
@@ -40,6 +47,7 @@ import {
 } from "../utils/workspace"
 import { alignExpoDependencies } from "./init-native"
 import {
+  type CatalogItem,
   fail,
   fetchCatalog,
   promptMultiselect,
@@ -263,6 +271,9 @@ export async function add(
     }
   }
   if (items.length === 0) fail("Nothing to add.")
+  const catalogStyle = getCatalogStyle(config)
+  if (getBaseFromStyle(catalogStyle) === "ui-sdk")
+    await exitIfBaseOnly(items, catalogStyle)
 
   const args = ["add", ...items, ...flags]
   if (!usesFabricator(items)) return exitLike(await runShadcn(args))
@@ -277,6 +288,21 @@ export async function add(
     await finishWorkspaceAdd(cwd, options.silent)
   }
   exitLike(result)
+}
+
+async function exitIfBaseOnly(items: string[], style: string) {
+  const names = items.flatMap((item) => fabricatorItemName(item) ?? [])
+  if (names.length === 0) return
+  const baseUrl = getBaseUrl()
+  const toNames = (catalog: CatalogItem[]) =>
+    new Set(catalog.map((item) => item.name))
+  const uiSdkNames = toNames(await fetchCatalog(baseUrl, style))
+  if (names.every((name) => uiSdkNames.has(name))) return
+  const baseNames = toNames(
+    await fetchCatalog(baseUrl, style.replace(/^ui-sdk-/, "base-"))
+  )
+  const baseOnly = findBaseOnlyItems(names, uiSdkNames, baseNames)
+  if (baseOnly.length) fail(getBaseOnlyMessage(baseOnly))
 }
 
 export function createAddCommand(): Command {

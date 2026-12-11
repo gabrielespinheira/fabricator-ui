@@ -1,0 +1,76 @@
+---
+title: Collapsible
+---
+
+<NativePreview src="/images/native/collapsible.jpg" alt="Collapsible on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add collapsible
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="collapsible" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<Collapsible className="w-full gap-2">
+  <CollapsibleTrigger>Order #4189</CollapsibleTrigger>
+  <CollapsibleContent className="gap-1">
+    <Text className="text-muted-foreground">Shipped to Acme Inc.</Text>
+    <Text className="text-muted-foreground">Arrives on Thursday.</Text>
+  </CollapsibleContent>
+</Collapsible>
+```
+
+## Composition
+
+- `Collapsible`
+- `CollapsibleContent`
+- `CollapsibleTrigger`
+- `DisclosurePanel`
+
+## Examples
+
+<NativeExampleSource name="collapsible" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `isOpen`, `keepMounted`, `motionRole`.
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Parts set `role="region"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

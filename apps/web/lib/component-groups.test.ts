@@ -8,10 +8,8 @@ import {
   groupComponentPages,
 } from "@/lib/component-groups"
 
-const BASES = ["base", "radix", "aria", "native"]
-
-function getComponentSlugs(base: string) {
-  return readdirSync(path.join(process.cwd(), "content/docs/components", base))
+function getComponentSlugs() {
+  return readdirSync(path.join(process.cwd(), "content/docs/components"))
     .filter((file) => file.endsWith(".mdx"))
     .map((file) => file.replace(/\.mdx$/, ""))
 }
@@ -101,8 +99,8 @@ describe("getComponentGroup", () => {
     expect(getComponentGroup(slug)).toBe("Charts")
   })
 
-  it.each(BASES)("groups every %s component page", (base) => {
-    for (const slug of getComponentSlugs(base)) {
+  it("groups every component page", () => {
+    for (const slug of getComponentSlugs()) {
       expect(COMPONENT_GROUPS).toContain(getComponentGroup(slug))
     }
   })
@@ -117,23 +115,23 @@ describe("getComponentGroup", () => {
 describe("groupComponentPages", () => {
   it("returns groups in the fixed order, keeping page order inside each", () => {
     const pages = [
-      { url: "/docs/components/base/message" },
-      { url: "/docs/components/base/dialog" },
-      { url: "/docs/components/base/button" },
-      { url: "/docs/components/base/bubble" },
+      { url: "/docs/components/message" },
+      { url: "/docs/components/dialog" },
+      { url: "/docs/components/button" },
+      { url: "/docs/components/bubble" },
     ]
 
     expect(groupComponentPages(pages)).toEqual([
-      { group: "Basics", pages: [{ url: "/docs/components/base/button" }] },
+      { group: "Basics", pages: [{ url: "/docs/components/button" }] },
       {
         group: "Overlays",
-        pages: [{ url: "/docs/components/base/dialog" }],
+        pages: [{ url: "/docs/components/dialog" }],
       },
       {
         group: "Chat",
         pages: [
-          { url: "/docs/components/base/message" },
-          { url: "/docs/components/base/bubble" },
+          { url: "/docs/components/message" },
+          { url: "/docs/components/bubble" },
         ],
       },
     ])

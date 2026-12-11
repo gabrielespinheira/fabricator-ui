@@ -4,8 +4,8 @@ import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@/styles/base-nova/ui/input-group"
-import { Kbd } from "@/styles/base-nova/ui/kbd"
+} from "@/styles/base-fabricator/ui/input-group"
+import { Kbd } from "@/styles/base-fabricator/ui/kbd"
 
 export function InputGroupKbd() {
   return (

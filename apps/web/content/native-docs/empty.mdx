@@ -1,0 +1,90 @@
+---
+title: Empty
+---
+
+<NativePreview src="/images/native/empty.jpg" alt="Empty on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add empty
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="empty" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty"
+```
+
+```tsx
+<Empty>
+  <EmptyHeader>
+    <EmptyMedia variant="icon">
+      <FolderIcon />
+    </EmptyMedia>
+    <EmptyTitle>No projects yet</EmptyTitle>
+    <EmptyDescription>
+      You haven't created any projects yet. Get started by creating your
+      first one.
+    </EmptyDescription>
+  </EmptyHeader>
+  <EmptyContent className="flex-row justify-center">
+    <Button>Create project</Button>
+    <Button variant="outline">Import</Button>
+  </EmptyContent>
+</Empty>
+```
+
+## Composition
+
+- `Empty`
+- `EmptyContent`
+- `EmptyDescription`
+- `EmptyHeader`
+- `EmptyMedia`
+- `EmptyTitle`
+
+## Examples
+
+<NativeExampleSource name="empty" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `default`, `icon` |
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Parts set `role="heading"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

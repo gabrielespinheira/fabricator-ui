@@ -3,7 +3,15 @@
 import * as React from "react"
 import { EllipsisIcon, WorkflowIcon } from "@fabricator-ui/icons"
 
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+} from "@/styles/base-fabricator/ui/avatar"
 import { BarChart } from "@/styles/base-fabricator/ui/bar-chart"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
   CardAction,
@@ -19,15 +27,7 @@ import {
 } from "@/styles/base-fabricator/ui/card"
 import { type ChartConfig } from "@/styles/base-fabricator/ui/chart-kit"
 import { SegmentedMeter } from "@/styles/base-fabricator/ui/segmented-meter"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarGroup,
-  AvatarGroupCount,
-  AvatarImage,
-} from "@/styles/base-nova/ui/avatar"
-import { Button } from "@/styles/base-nova/ui/button"
-import { Tabs, TabsList, TabsTrigger } from "@/styles/base-nova/ui/tabs"
+import { Tabs, TabsList, TabsTrigger } from "@/styles/base-fabricator/ui/tabs"
 
 const traffic = {
   day: [

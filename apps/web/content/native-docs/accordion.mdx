@@ -1,0 +1,72 @@
+---
+title: Accordion
+---
+
+<NativePreview src="/images/native/accordion.jpg" alt="Accordion on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add accordion
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="accordion" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<Accordion defaultValue={["notifications"]}>
+  <AccordionRows />
+</Accordion>
+```
+
+## Composition
+
+- `Accordion`
+- `AccordionContent`
+- `AccordionItem`
+- `AccordionTrigger`
+
+## Examples
+
+<NativeExampleSource name="accordion" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `defaultValue`, `disabled`, `multiple`, `onValueChange`, `value`.
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

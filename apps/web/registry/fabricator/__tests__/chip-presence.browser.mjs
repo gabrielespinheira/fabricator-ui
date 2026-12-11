@@ -12,7 +12,7 @@ assert.ok(executablePath, "Set CHROME_PATH to an installed Chromium browser")
 const browser = await puppeteer.launch({ executablePath, headless: true })
 try {
   const page = await browser.newPage()
-  for (const base of ["base", "radix", "aria"]) {
+  for (const base of ["base"]) {
     await page.goto(
       `${process.env.CAPTURE_URL ?? "http://localhost:4000"}/examples/${base}-fabricator/multi-select-demo`,
       { waitUntil: "networkidle2" }

@@ -1,0 +1,127 @@
+---
+title: Sidebar
+---
+
+<NativePreview src="/images/native/sidebar.jpg" alt="Sidebar on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add sidebar
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="sidebar" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupAction,
+  SidebarGroupActions,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInput,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuAction,
+  SidebarMenuActions,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSkeleton,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarProvider,
+  SidebarRail,
+  SidebarSeparator,
+  SidebarTrigger,
+  useSidebar,
+} from "@/components/ui/sidebar"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<Frame isMobile mobileSidebar="reveal">
+  <Sidebar>
+    <Rows />
+  </Sidebar>
+  <Page />
+</Frame>
+```
+
+## Composition
+
+- `Sidebar`
+- `SidebarChevron`
+- `SidebarContent`
+- `SidebarFooter`
+- `SidebarFrameContext`
+- `SidebarGroup`
+- `SidebarGroupAction`
+- `SidebarGroupActions`
+- `SidebarGroupContent`
+- `SidebarGroupLabel`
+- `SidebarHeader`
+- `SidebarIcon`
+- `SidebarInput`
+- `SidebarInset`
+- `SidebarMenu`
+- `SidebarMenuAction`
+- `SidebarMenuActions`
+- `SidebarMenuBadge`
+- `SidebarMenuButton`
+- `SidebarMenuItem`
+- `SidebarMenuSkeleton`
+- `SidebarMenuSub`
+- `SidebarMenuSubButton`
+- `SidebarMenuSubItem`
+- `SidebarProvider`
+- `SidebarRail`
+- `SidebarSeparator`
+- `SidebarToggleIcon`
+- `SidebarTrigger`
+
+## Examples
+
+<NativeExampleSource name="sidebar" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `default`, `outline` |
+| `size` | `default`, `lg`, `md`, `sm` |
+| `state` | `active`, `default` |
+
+Props it adds to what it wraps: `"data-dragging"`, `bordered`, `collapsible`, `defaultOpen`, `dot`, `gutter`, `icon`, `isActive`, `isFlushTop`, `isMobile`, `mobileSidebar`, `onGapWidthChange`, `onLayout`, `onOpenChange`, `onPress`, `onWidthChange`, `open`, `peek`, `persist`, `shortcut`, `showIcon`, `showOnHover`, `side`, `size`, `status`, `statusBarHeight`, `tooltip`, `variant`, `width`, `widthMobile`.
+
+## Differences from web
+
+**Touch input.** On phones it reveals behind the page, following the finger, or slides over it from an edge swipe. `SidebarRail` toggles on a tap instead of resizing. Row actions always show on phones; on tablets they wait for the current row or a trackpad's hover, and a long press reaches the rest. `persist`, `shortcut`, `peek` and `onWidthChange` are accepted and do nothing.
+
+## Accessibility
+
+Parts set `role="button"`, `role="dialog"`, `role="heading"`, `role="list"`, `role="listitem"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

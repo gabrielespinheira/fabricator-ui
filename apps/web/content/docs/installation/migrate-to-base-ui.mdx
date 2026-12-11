@@ -1,0 +1,118 @@
+---
+title: Migrate to Base UI
+description: Move a project from the Radix UI or React Aria base, removed in 0.12.0, to Base UI.
+---
+
+Fabricator UI 0.12.0 builds every web component on Base UI. The Radix UI and React Aria bases are gone, and so are the `new-york`, `new-york-v4` and `default` styles. React Native projects are not affected.
+
+A project still on a removed base stops at the first CLI command. `add`, `update`, `apply` and `init` exit before writing anything and print:
+
+```txt
+This project uses Radix UI ("style": "radix-nova" in components.json).
+Fabricator UI 0.12.0 removed Radix UI: web components are built on Base UI.
+Move the project to Base UI first: https://fabricator.sharphaw.com/docs/installation/migrate-to-base-ui
+```
+
+The steps below are written so you, or an agent, can follow them in order. Commit before you start, so your diff shows only what the move changed.
+
+<Steps>
+
+<Step>Change the style.</Step>
+
+In `components.json`, replace the base with `base` and keep the style name after it. `new-york`, `new-york-v4` and `default` become `base-nova`.
+
+```diff title="components.json"
+{
+-  "style": "radix-nova",
++  "style": "base-nova",
+}
+```
+
+<Step>Install Base UI.</Step>
+
+```bash
+npm install @base-ui/react
+```
+
+<Step>Add the installed components again.</Step>
+
+List the files in your `ui` folder (`components/ui` unless `components.json` says otherwise) and add them again by name, overwriting the old ones:
+
+```bash
+npx fabricator-ui@latest add button dialog dropdown-menu --overwrite
+```
+
+If you edited a component, compare the new file with your old one in the diff and carry your change over.
+
+<Step>Update the code that uses them.</Step>
+
+Your components keep their names, props and variants. What changes is how you pass your own element in.
+
+Replace `asChild` with `render`. The element goes in `render`, and its children move into the component:
+
+```diff
+- <DialogTrigger asChild>
+-   <Button variant="outline">Open</Button>
+- </DialogTrigger>
++ <DialogTrigger render={<Button variant="outline" />}>
++   Open
++ </DialogTrigger>
+```
+
+When the element you render isn't a `<button>`, add `nativeButton={false}`:
+
+```tsx
+<Button nativeButton={false} render={<a href="/pricing" />}>
+  Pricing
+</Button>
+```
+
+From React Aria, rename its props to the web ones:
+
+| React Aria                          | Base UI                 |
+| ----------------------------------- | ----------------------- |
+| `onPress`                           | `onClick`               |
+| `isDisabled`                        | `disabled`              |
+| `isOpen`                            | `open`                  |
+| `defaultOpen`, `onOpenChange`       | unchanged               |
+| `selectedKey`, `defaultSelectedKey` | `value`, `defaultValue` |
+| `onSelectionChange`                 | `onValueChange`         |
+| `isSelected`                        | `checked` or `pressed`  |
+
+<Step>Move Sonner to Toast.</Step>
+
+Radix and React Aria projects used Sonner. Base UI projects use [Toast](/docs/components/base/toast). Add it, swap the `Toaster` import and call `toast.add`:
+
+```bash
+npx fabricator-ui@latest add toast
+```
+
+```diff
+- import { Toaster } from "@/components/ui/sonner"
++ import { Toaster } from "@/components/ui/toast"
+```
+
+```diff
+- toast("Event created", { description: "Sunday, December 3" })
++ toast.add({ title: "Event created", description: "Sunday, December 3" })
+```
+
+Then remove `components/ui/sonner.tsx` and the `sonner` package.
+
+<Step>Remove the old primitives.</Step>
+
+```bash
+npm uninstall radix-ui react-aria-components vaul
+```
+
+Search the project for `@radix-ui/`, `radix-ui`, `react-aria` and `vaul`. Nothing should import them now.
+
+<Step>Check the project.</Step>
+
+```bash
+npx fabricator-ui@latest doctor
+```
+
+Run your type check and click through the screens that open dialogs, menus and popovers.
+
+</Steps>

@@ -2,7 +2,7 @@
 
 Records with views, search, filters, selection and a detail panel, from 390px up. One table serves every width: columns fold under the name instead of scrolling sideways. Past about a hundred rows, or when people sort, filter and edit all day, use `DataTable` with the same toolbar order.
 
-Verified at 390 and 1440px in both themes, with the panel open and closed. Base UI shown.
+Verified at 390 and 1440px in both themes, with the panel open and closed.
 
 ## Page
 

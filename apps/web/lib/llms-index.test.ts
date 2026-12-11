@@ -45,9 +45,9 @@ describe("llms.txt", () => {
     expect([...linked].filter((page) => !hasDocsPage(page))).toEqual([])
   })
 
-  it("lists every Base UI component, foundation and installation guide", () => {
+  it("lists every component, foundation and installation guide", () => {
     const pages = [
-      ...readPages("components/base"),
+      ...readFolder("components"),
       ...readPages("foundations"),
       ...readPages("installation"),
       ...readFolder("advanced"),

@@ -8,9 +8,6 @@
   }
 
   /* A page covers everything, so it needs no scrim behind it. */
-  .cn-record-view-overlay {
-    @apply data-[mode=page]:bg-transparent;
-  }
 
   .cn-record-view-menu {
     @apply w-auto min-w-44 bg-surface-6 shadow-surface-6;

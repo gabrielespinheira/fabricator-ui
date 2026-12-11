@@ -1,0 +1,70 @@
+---
+title: Radio Group
+---
+
+<NativePreview src="/images/native/radio-group.jpg" alt="Radio Group on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add radio-group
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="radio-group" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<RadioGroup defaultValue="comfortable">
+  <RadioGroupItem accessibilityLabel="Default" value="default" />
+  <RadioGroupItem
+    accessibilityLabel="Comfortable"
+    value="comfortable"
+  />
+  <RadioGroupItem accessibilityLabel="Compact" value="compact" />
+</RadioGroup>
+```
+
+## Composition
+
+- `RadioGroup`
+- `RadioGroupItem`
+
+## Examples
+
+<NativeExampleSource name="radio-group" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `"aria-invalid"`, `defaultValue`, `disabled`, `onValueChange`, `readOnly`, `value`.
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Parts set `role="radio"`, `role="radiogroup"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

@@ -50,7 +50,6 @@ import * as demo46 from "@/examples/base/message-demo"
 import * as demo47 from "@/examples/base/message-scroller-demo"
 import * as demo48 from "@/examples/base/model-picker-demo"
 import * as demo49 from "@/examples/base/multi-select-demo"
-import * as demo50 from "@/examples/base/native-select-demo"
 import * as demo51 from "@/examples/base/navigation-menu-demo"
 import * as demo52 from "@/examples/base/number-field-demo"
 import * as demo53 from "@/examples/base/pagination-demo"
@@ -148,7 +147,6 @@ const modules = [
   demo47,
   demo48,
   demo49,
-  demo50,
   demo51,
   demo52,
   demo53,

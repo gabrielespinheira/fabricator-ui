@@ -4,23 +4,79 @@ import * as React from "react"
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar"
 import { cn } from "cn"
 
+import {
+  AvatarGroupLabel,
+  useAvatarGroupName,
+  useAvatarGroupNames,
+  useAvatarGroupParting,
+} from "@/registry/bases/base/lib/avatar-group-parting"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/registry/bases/base/ui/tooltip"
+
+// Fabricator override of the upstream avatar: an optional `tooltip` names the
+// person on hover and focus. A group parts around the avatar a mouse enters or
+// focus reaches, on the settle spring, and shows that avatar's name in one
+// label that glides with it (lib/avatar-group-parting,
+// registry/styles/fabricator/avatar.css). In a group, `tooltip` gives the
+// label its name; its other options apply to an avatar on its own.
+
+type AvatarTooltip = string | React.ComponentProps<typeof TooltipContent>
+
+// Set by a group: its avatars put their names in its label.
+const AvatarGroupNameContext = React.createContext<
+  ((id: string, name: React.ReactNode) => () => void) | null
+>(null)
+
+function getTooltipProps(tooltip: AvatarTooltip) {
+  return typeof tooltip === "string" ? { children: tooltip } : tooltip
+}
+
+function getTooltipLabel({ children }: { children?: React.ReactNode }) {
+  return typeof children === "string" ? children : undefined
+}
+
 function Avatar({
   className,
   size = "default",
+  tooltip,
   ...props
 }: AvatarPrimitive.Root.Props & {
   size?: "default" | "sm" | "lg"
+  tooltip?: AvatarTooltip
 }) {
-  return (
+  const register = React.use(AvatarGroupNameContext)
+  const tooltipProps = tooltip ? getTooltipProps(tooltip) : undefined
+  const nameProps = useAvatarGroupName(
+    tooltipProps ? register : null,
+    tooltipProps?.children
+  )
+  const avatar = (
     <AvatarPrimitive.Root
       data-slot="avatar"
       data-size={size}
+      // Focusable, so the name shows on focus too: an image named by it.
+      {...(tooltipProps && {
+        role: "img",
+        "aria-label": getTooltipLabel(tooltipProps),
+        tabIndex: 0,
+        ...(register && nameProps),
+      })}
       className={cn(
         "cn-avatar group/avatar relative flex shrink-0 select-none after:absolute after:inset-0 after:border after:border-border after:mix-blend-darken dark:after:mix-blend-lighten",
         className
       )}
       {...props}
     />
+  )
+  if (!tooltipProps || register) return avatar
+  return (
+    <Tooltip>
+      <TooltipTrigger render={avatar} />
+      <TooltipContent {...tooltipProps} />
+    </Tooltip>
   )
 }
 
@@ -58,10 +114,10 @@ function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
     <span
       data-slot="avatar-badge"
       className={cn(
-        "cn-avatar-badge absolute right-0 bottom-0 z-10 inline-flex items-center justify-center rounded-full bg-blend-color ring-2 select-none",
+        "cn-avatar-badge absolute end-0 bottom-0 z-10 inline-flex items-center justify-center rounded-full bg-blend-color ring-2 select-none",
         "group-data-[size=sm]/avatar:size-2 group-data-[size=sm]/avatar:[&>svg]:hidden",
-        "group-data-[size=default]/avatar:size-2.5 group-data-[size=default]/avatar:[&>svg]:size-2",
-        "group-data-[size=lg]/avatar:size-3 group-data-[size=lg]/avatar:[&>svg]:size-2",
+        "group-data-[size=default]/avatar:size-2.5 group-data-[size=default]/avatar:[&>svg]:size-2 group-data-[size=default]/avatar:[&>svg]:[stroke-width:3.25]",
+        "group-data-[size=lg]/avatar:size-3 group-data-[size=lg]/avatar:[&>svg]:size-2.5 group-data-[size=lg]/avatar:[&>svg]:[stroke-width:2.8]",
         className
       )}
       {...props}
@@ -69,16 +125,36 @@ function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
   )
 }
 
-function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
+function AvatarGroup({
+  className,
+  ref,
+  onPointerOver,
+  onPointerLeave,
+  onFocus,
+  onBlur,
+  ...props
+}: React.ComponentProps<"div">) {
+  const { groupProps, group, activeIndex } = useAvatarGroupParting({
+    ref,
+    onPointerOver,
+    onPointerLeave,
+    onFocus,
+    onBlur,
+  })
+  const { names, register } = useAvatarGroupNames()
   return (
-    <div
-      data-slot="avatar-group"
-      className={cn(
-        "cn-avatar-group group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
-        className
-      )}
-      {...props}
-    />
+    <AvatarGroupNameContext value={register}>
+      <div
+        data-slot="avatar-group"
+        className={cn(
+          "cn-avatar-group group/avatar-group relative flex *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
+          className
+        )}
+        {...props}
+        {...groupProps}
+      />
+      <AvatarGroupLabel group={group} activeIndex={activeIndex} names={names} />
+    </AvatarGroupNameContext>
   )
 }
 
@@ -91,7 +167,6 @@ function AvatarGroupCount({
       data-slot="avatar-group-count"
       className={cn(
         "cn-avatar-group-count relative flex shrink-0 items-center justify-center ring-2 ring-background",
-        "",
         className
       )}
       {...props}

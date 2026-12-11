@@ -1,0 +1,59 @@
+---
+title: Date Picker
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add date-picker
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="date-picker" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { DatePicker } from "@/components/ui/date-picker"
+import { DensityScope } from "@/components/ui/density"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<DatePicker aria-label="Due date" placeholder="Pick or type a date" />
+```
+
+## Examples
+
+<NativeExampleSource name="date-picker" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `"aria-invalid"`, `calendarLabel`, `defaultValue`, `disabled`, `format`, `granularity`, `locale`, `maxDate`, `minDate`, `name`, `onValueChange`, `value`.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

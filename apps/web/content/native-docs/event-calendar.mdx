@@ -1,0 +1,92 @@
+---
+title: Event Calendar
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add event-calendar
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="event-calendar" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  EventCalendar,
+  EventCalendarAgenda,
+  EventCalendarMiniMonth,
+  EventCalendarSources,
+  useEventCalendar,
+  type CalendarEvent,
+  type CalendarSource,
+} from "@/components/ui/event-calendar"
+import { Field, FieldLabel } from "@/components/ui/field"
+import { Switch } from "@/components/ui/switch"
+import { Toaster } from "@/components/ui/toast"
+```
+
+```tsx
+<DefaultCalendar />
+```
+
+## Composition
+
+- `CalendarEvent`
+- `CalendarSource`
+- `EventCalendar`
+- `EventCalendarAgenda`
+- `EventCalendarBusinessHours`
+- `EventCalendarChangeEvent`
+- `EventCalendarColor`
+- `EventCalendarContent`
+- `EventCalendarController`
+- `EventCalendarCreateButton`
+- `EventCalendarEmpty`
+- `EventCalendarEvent`
+- `EventCalendarEventDetails`
+- `EventCalendarEventForm`
+- `EventCalendarHeader`
+- `EventCalendarLoadRequest`
+- `EventCalendarLoader`
+- `EventCalendarMiniMonth`
+- `EventCalendarNavigation`
+- `EventCalendarProps`
+- `EventCalendarRenderEventProps`
+- `EventCalendarSettings`
+- `EventCalendarSources`
+- `EventCalendarTitle`
+- `EventCalendarToday`
+- `EventCalendarView`
+- `EventCalendarViewSelect`
+
+## Examples
+
+<NativeExampleSource name="event-calendar" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `event`, `isNew`, `isQuick`, `onCancel`, `onClose`, `onDateSelect`, `onMoreOptions`.
+
+## Accessibility
+
+Parts set `role="alert"`, `role="group"`, `role="heading"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

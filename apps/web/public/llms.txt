@@ -2,7 +2,7 @@
 
 > Fabricator UI is the foundation for your design system: a component registry with accessible components, extra components and its own design language. Components are copied into your project as source code with the `fabricator-ui` CLI (`npx fabricator-ui@latest add <name>`). Every web component is available for Base UI, Radix UI and React Aria in the Fabricator style, and most have a React Native version. Built with TypeScript, React 19 and Tailwind CSS v4. Built on shadcn/ui (MIT).
 
-The full documentation is also available as a single file: [llms-full.txt](https://fabricator.sharphaw.com/llms-full.txt). Every docs page is available as Markdown by appending `.md` to its URL. Component pages exist per base: `/docs/components/base/<name>` (Base UI, default), `/docs/components/radix/<name>` and `/docs/components/aria/<name>`.
+The full documentation is also available as a single file: [llms-full.txt](https://fabricator.sharphaw.com/llms-full.txt). Every docs page is available as Markdown by appending `.md` to its URL. Each component has one page, `/docs/components/<name>`; its Markdown has the React half, then the React Native half.
 
 ## Overview
 
@@ -50,6 +50,8 @@ Fabricator Icons is Fabricator UI's independently maintained icon catalog. UI ic
 - [TanStack Router](https://fabricator.sharphaw.com/docs/installation/tanstack-router.md): Install and configure Fabricator UI for TanStack Router.
 - [React Native](https://fabricator.sharphaw.com/docs/installation/react-native.md): Install and configure Fabricator UI for React Native with Expo.
 - [React Native differences](https://fabricator.sharphaw.com/docs/installation/react-native-differences.md): What each React Native component does differently from its web version, and why.
+- [UI SDK (beta)](https://fabricator.sharphaw.com/docs/installation/ui-sdk.md): The same components on UI SDK, what changes in your project, and what UI SDK can't do yet.
+- [Migrate to Base UI](https://fabricator.sharphaw.com/docs/installation/migrate-to-base-ui.md): Move a project from the Radix UI or React Aria base, removed in 0.12.0, to Base UI.
 - [Manual Installation](https://fabricator.sharphaw.com/docs/installation/manual.md): Add dependencies to your project manually.
 
 ## Tooling
@@ -63,12 +65,12 @@ Fabricator Icons is Fabricator UI's independently maintained icon catalog. UI ic
 
 ## App Shell
 
-- [App Shell](https://fabricator.sharphaw.com/docs/components/base/app-shell.md): The frame an app lives in: sidebar, main column, panels that dock or float, shortcuts, and desktop window chrome.
-- [App Nav](https://fabricator.sharphaw.com/docs/components/base/app-nav.md): Renders a navigation model into the Sidebar, with row actions, reordering, pinning and hiding.
-- [Sidebar](https://fabricator.sharphaw.com/docs/components/base/sidebar.md): A composable, themeable and customizable sidebar component.
-- [Tab Strip](https://fabricator.sharphaw.com/docs/components/base/tab-strip.md): Document tabs, as in a browser or an editor: pin, preview, reorder, close, reopen and rename.
-- [Workspace Switcher](https://fabricator.sharphaw.com/docs/components/base/workspace-switcher.md): Switches the organization or workspace: a menu for a few, a searchable dialog for many.
-- [User Menu](https://fabricator.sharphaw.com/docs/components/base/user-menu.md): The signed-in person's menu, as a sidebar row or an avatar.
+- [App Shell](https://fabricator.sharphaw.com/docs/components/app-shell.md): The frame an app lives in: sidebar, main column, panels that dock or float, shortcuts, and desktop window chrome.
+- [App Nav](https://fabricator.sharphaw.com/docs/components/app-nav.md): Renders a navigation model into the Sidebar, with row actions, reordering, pinning and hiding.
+- [Sidebar](https://fabricator.sharphaw.com/docs/components/sidebar.md): A composable, themeable and customizable sidebar component.
+- [Tab Strip](https://fabricator.sharphaw.com/docs/components/tab-strip.md): Document tabs, as in a browser or an editor: pin, preview, reorder, close, reopen and rename.
+- [Workspace Switcher](https://fabricator.sharphaw.com/docs/components/workspace-switcher.md): Switches the organization or workspace: a menu for a few, a searchable dialog for many.
+- [User Menu](https://fabricator.sharphaw.com/docs/components/user-menu.md): The signed-in person's menu, as a sidebar row or an avatar.
 
 - [AppShellBottomNavItem](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav-item.md): A labelled phone navigation destination with an optional icon and selected state.
 - [AppShellBottomNav](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav.md): A phone-only navigation bar with slots for app destinations.
@@ -96,149 +98,160 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 
 ### Basics
 
-- [Theme Toggle](https://fabricator.sharphaw.com/docs/components/base/theme-toggle.md): A theme button with a morphing sun and moon, eight page reveals that start at the pressed button.
-- [Button](https://fabricator.sharphaw.com/docs/components/base/button.md): Displays a button or a component that looks like a button.
-- [Hold Button](https://fabricator.sharphaw.com/docs/components/base/hold-button.md): A button that confirms only when held for its whole duration, for actions worth a second thought.
-- [Slide to Confirm](https://fabricator.sharphaw.com/docs/components/base/slide-to-confirm.md): A track whose thumb you slide to the end to commit an action.
-- [Toggle](https://fabricator.sharphaw.com/docs/components/base/toggle.md): A two-state button that can be either on or off.
-- [Badge](https://fabricator.sharphaw.com/docs/components/base/badge.md): Displays a badge or a component that looks like a badge.
-- [Avatar](https://fabricator.sharphaw.com/docs/components/base/avatar.md): An image element with a fallback for representing the user.
-- [Kbd](https://fabricator.sharphaw.com/docs/components/base/kbd.md): Used to display textual user input from keyboard.
-- [Separator](https://fabricator.sharphaw.com/docs/components/base/separator.md): Visually or semantically separates content.
-- [Spinner](https://fabricator.sharphaw.com/docs/components/base/spinner.md): Twenty-two loading animations, from dot matrices to bouncing dots and turning tiles.
-- [Skeleton](https://fabricator.sharphaw.com/docs/components/base/skeleton.md): Use to show a placeholder while content is loading.
-- [Alert](https://fabricator.sharphaw.com/docs/components/base/alert.md): Displays a callout for user attention.
-- [Toast](https://fabricator.sharphaw.com/docs/components/base/toast.md): A succinct message that is displayed temporarily.
-- [Empty](https://fabricator.sharphaw.com/docs/components/base/empty.md): Use the Empty component to display an empty state.
-- [Aspect Ratio](https://fabricator.sharphaw.com/docs/components/base/aspect-ratio.md): Displays content within a desired ratio, and glides to a new one when it changes.
-- [Scroll Area](https://fabricator.sharphaw.com/docs/components/base/scroll-area.md): Augments native scroll functionality for custom, cross-browser styling.
+- [Theme Toggle](https://fabricator.sharphaw.com/docs/components/theme-toggle.md): A theme button with a morphing sun and moon, eight page reveals that start at the pressed button.
+- [Button](https://fabricator.sharphaw.com/docs/components/button.md): Displays a button or a component that looks like a button.
+- [Hold Button](https://fabricator.sharphaw.com/docs/components/hold-button.md): A button that confirms only when held for its whole duration, for actions worth a second thought.
+- [Slide to Confirm](https://fabricator.sharphaw.com/docs/components/slide-to-confirm.md): A track whose thumb you slide to the end to commit an action.
+- [Toggle](https://fabricator.sharphaw.com/docs/components/toggle.md): A two-state button that can be either on or off.
+- [Badge](https://fabricator.sharphaw.com/docs/components/badge.md): Displays a badge or a component that looks like a badge.
+- [Avatar](https://fabricator.sharphaw.com/docs/components/avatar.md): An image element with a fallback for representing the user.
+- [Kbd](https://fabricator.sharphaw.com/docs/components/kbd.md): Used to display textual user input from keyboard.
+- [Separator](https://fabricator.sharphaw.com/docs/components/separator.md): Visually or semantically separates content.
+- [Spinner](https://fabricator.sharphaw.com/docs/components/spinner.md): Twenty-two loading animations, from dot matrices to bouncing dots and turning tiles.
+- [Skeleton](https://fabricator.sharphaw.com/docs/components/skeleton.md): Use to show a placeholder while content is loading.
+- [Alert](https://fabricator.sharphaw.com/docs/components/alert.md): Displays a callout for user attention.
+- [Toast](https://fabricator.sharphaw.com/docs/components/toast.md): A succinct message that is displayed temporarily.
+- [Empty](https://fabricator.sharphaw.com/docs/components/empty.md): Use the Empty component to display an empty state.
+- [Aspect Ratio](https://fabricator.sharphaw.com/docs/components/aspect-ratio.md): Displays content within a desired ratio, and glides to a new one when it changes.
+- [Scroll Area](https://fabricator.sharphaw.com/docs/components/scroll-area.md): Augments native scroll functionality for custom, cross-browser styling.
 
 ### Forms
 
-- [Properties](https://fabricator.sharphaw.com/docs/components/base/properties.md): Typed values read and edited as rows, with files, settings behind each label, validation, and types of your own.
-- [Input](https://fabricator.sharphaw.com/docs/components/base/input.md): A text input component for forms and user data entry with built-in styling and accessibility features.
-- [Textarea](https://fabricator.sharphaw.com/docs/components/base/textarea.md): Displays a form textarea or a component that looks like a textarea.
-- [Label](https://fabricator.sharphaw.com/docs/components/base/label.md): Renders an accessible label associated with controls.
-- [Checkbox](https://fabricator.sharphaw.com/docs/components/base/checkbox.md): A control that allows the user to toggle between checked and not checked.
-- [Radio Group](https://fabricator.sharphaw.com/docs/components/base/radio-group.md): A set of checkable buttons—known as radio buttons—where no more than one of the buttons can be checked at a time.
-- [Switch](https://fabricator.sharphaw.com/docs/components/base/switch.md): A control that allows the user to toggle between checked and not checked.
-- [Slider](https://fabricator.sharphaw.com/docs/components/base/slider.md): An input where the user selects a value from within a given range.
-- [Rating](https://fabricator.sharphaw.com/docs/components/base/rating.md): A row of stars that holds a score, in whole or half stars, yellow by default or in your primary and status colours.
-- [Field](https://fabricator.sharphaw.com/docs/components/base/field.md): Combine labels, controls, and help text to compose accessible form fields and grouped inputs.
-- [Input Group](https://fabricator.sharphaw.com/docs/components/base/input-group.md): Add addons, buttons, and helper content to inputs.
-- [Input OTP](https://fabricator.sharphaw.com/docs/components/base/input-otp.md): Accessible one-time password component with copy-paste functionality.
-- [Select](https://fabricator.sharphaw.com/docs/components/base/select.md): Displays a list of options for the user to pick from—triggered by a button.
-- [Combobox](https://fabricator.sharphaw.com/docs/components/base/combobox.md): Autocomplete input with a list of suggestions.
-- [Number Field](https://fabricator.sharphaw.com/docs/components/base/number-field.md): A number input with steppers, limits, keyboard stepping and locale formatting.
-- [Password Strength](https://fabricator.sharphaw.com/docs/components/base/password-strength.md): Four bars under a password field that fill as the password gets stronger.
-- [File Upload](https://fabricator.sharphaw.com/docs/components/base/file-upload.md): A file picker with a drop zone, checks on type, size and count, and the picked files as Attachment rows.
-- [Color Picker](https://fabricator.sharphaw.com/docs/components/base/color-picker.md): A color picker with a saturation area, hue and alpha sliders, HEX, RGB, HSL and OKLCH fields, swatches and the eyedropper.
-- [Button Group](https://fabricator.sharphaw.com/docs/components/base/button-group.md): A container that groups related buttons together with consistent styling.
-- [Toggle Group](https://fabricator.sharphaw.com/docs/components/base/toggle-group.md): A set of two-state buttons that can be toggled on or off.
-- [Toolbar](https://fabricator.sharphaw.com/docs/components/base/toolbar.md): A row or column of commands, icon-only or with labels, in groups split by hairlines.
-- [Calendar](https://fabricator.sharphaw.com/docs/components/base/calendar.md): A calendar component that allows users to select a date or a range of dates.
-- [Date Picker](https://fabricator.sharphaw.com/docs/components/base/date-picker.md): A date field that opens a calendar, with an optional time wheel, a month or year granularity, and Calendar compositions for ranges and presets.
-- [Multi Select](https://fabricator.sharphaw.com/docs/components/base/multi-select.md): Pick several options from a searchable list, shown as chips in the field.
-- [Time Input](https://fabricator.sharphaw.com/docs/components/base/time-input.md): A text field that takes a typed time or one picked on a scroll wheel of hours, minutes and seconds, alone or as a start and an end.
+- [Properties](https://fabricator.sharphaw.com/docs/components/properties.md): Typed values read and edited as rows, with files, settings behind each label, validation, and types of your own.
+- [Input](https://fabricator.sharphaw.com/docs/components/input.md): A text input component for forms and user data entry with built-in styling and accessibility features.
+- [Textarea](https://fabricator.sharphaw.com/docs/components/textarea.md): Displays a form textarea or a component that looks like a textarea.
+- [Label](https://fabricator.sharphaw.com/docs/components/label.md): Renders an accessible label associated with controls.
+- [Checkbox](https://fabricator.sharphaw.com/docs/components/checkbox.md): A control that allows the user to toggle between checked and not checked.
+- [Radio Group](https://fabricator.sharphaw.com/docs/components/radio-group.md): A set of checkable buttons—known as radio buttons—where no more than one of the buttons can be checked at a time.
+- [Switch](https://fabricator.sharphaw.com/docs/components/switch.md): A control that allows the user to toggle between checked and not checked.
+- [Slider](https://fabricator.sharphaw.com/docs/components/slider.md): An input where the user selects a value from within a given range.
+- [Rating](https://fabricator.sharphaw.com/docs/components/rating.md): A row of stars that holds a score, in whole or half stars, yellow by default or in your primary and status colours.
+- [Field](https://fabricator.sharphaw.com/docs/components/field.md): Combine labels, controls, and help text to compose accessible form fields and grouped inputs.
+- [Input Group](https://fabricator.sharphaw.com/docs/components/input-group.md): Add addons, buttons, and helper content to inputs.
+- [Input OTP](https://fabricator.sharphaw.com/docs/components/input-otp.md): Accessible one-time password component with copy-paste functionality.
+- [Select](https://fabricator.sharphaw.com/docs/components/select.md): Displays a list of options for the user to pick from—triggered by a button.
+- [Combobox](https://fabricator.sharphaw.com/docs/components/combobox.md): Autocomplete input with a list of suggestions.
+- [Number Field](https://fabricator.sharphaw.com/docs/components/number-field.md): A number input with steppers, limits, keyboard stepping and locale formatting.
+- [Password Strength](https://fabricator.sharphaw.com/docs/components/password-strength.md): Four bars under a password field that fill as the password gets stronger.
+- [File Upload](https://fabricator.sharphaw.com/docs/components/file-upload.md): A file picker with a drop zone, checks on type, size and count, and the picked files as Attachment rows.
+- [Color Picker](https://fabricator.sharphaw.com/docs/components/color-picker.md): A color picker with a saturation area, hue and alpha sliders, HEX, RGB, HSL and OKLCH fields, swatches and the eyedropper.
+- [Button Group](https://fabricator.sharphaw.com/docs/components/button-group.md): A container that groups related buttons together with consistent styling.
+- [Toggle Group](https://fabricator.sharphaw.com/docs/components/toggle-group.md): A set of two-state buttons that can be toggled on or off.
+- [Toolbar](https://fabricator.sharphaw.com/docs/components/toolbar.md): A row or column of commands, icon-only or with labels, in groups split by hairlines.
+- [Calendar](https://fabricator.sharphaw.com/docs/components/calendar.md): A calendar component that allows users to select a date or a range of dates.
+- [Date Picker](https://fabricator.sharphaw.com/docs/components/date-picker.md): A date field that opens a calendar, with an optional time wheel, a month or year granularity, and Calendar compositions for ranges and presets.
+- [Multi Select](https://fabricator.sharphaw.com/docs/components/multi-select.md): Pick several options from a searchable list, shown as chips in the field.
+- [Time Input](https://fabricator.sharphaw.com/docs/components/time-input.md): A text field that takes a typed time or one picked on a scroll wheel of hours, minutes and seconds, alone or as a start and an end.
 
 ### Overlays
 
-- [Record View](https://fabricator.sharphaw.com/docs/components/base/record-view.md): One record beside, over or instead of the screen it was opened from.
-- [Dialog](https://fabricator.sharphaw.com/docs/components/base/dialog.md): A window overlaid on either the primary window or another dialog window, rendering the content underneath inert.
-- [Alert Dialog](https://fabricator.sharphaw.com/docs/components/base/alert-dialog.md): A modal dialog that interrupts the user with important content and expects a response.
-- [Sheet](https://fabricator.sharphaw.com/docs/components/base/sheet.md): Extends the Dialog component to display content that complements the main content of the screen.
-- [Drawer](https://fabricator.sharphaw.com/docs/components/base/drawer.md): A drawer component for React.
-- [Popover](https://fabricator.sharphaw.com/docs/components/base/popover.md): Displays rich content in a portal, triggered by a button.
-- [Hover Card](https://fabricator.sharphaw.com/docs/components/base/hover-card.md): For sighted users to preview content available behind a link.
-- [Tooltip](https://fabricator.sharphaw.com/docs/components/base/tooltip.md): A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.
-- [Dropdown Menu](https://fabricator.sharphaw.com/docs/components/base/dropdown-menu.md): Displays a menu to the user — such as a set of actions or functions — triggered by a button.
-- [Context Menu](https://fabricator.sharphaw.com/docs/components/base/context-menu.md): Displays a menu of actions triggered by a right click.
-- [Command](https://fabricator.sharphaw.com/docs/components/base/command.md): Command menu for search and quick actions.
+- [Record View](https://fabricator.sharphaw.com/docs/components/record-view.md): One record beside, over or instead of the screen it was opened from.
+- [Dialog](https://fabricator.sharphaw.com/docs/components/dialog.md): A window overlaid on either the primary window or another dialog window, rendering the content underneath inert.
+- [Alert Dialog](https://fabricator.sharphaw.com/docs/components/alert-dialog.md): A modal dialog that interrupts the user with important content and expects a response.
+- [Sheet](https://fabricator.sharphaw.com/docs/components/sheet.md): Extends the Dialog component to display content that complements the main content of the screen.
+- [Drawer](https://fabricator.sharphaw.com/docs/components/drawer.md): A drawer component for React.
+- [Popover](https://fabricator.sharphaw.com/docs/components/popover.md): Displays rich content in a portal, triggered by a button.
+- [Hover Card](https://fabricator.sharphaw.com/docs/components/hover-card.md): For sighted users to preview content available behind a link.
+- [Tooltip](https://fabricator.sharphaw.com/docs/components/tooltip.md): A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.
+- [Dropdown Menu](https://fabricator.sharphaw.com/docs/components/dropdown-menu.md): Displays a menu to the user — such as a set of actions or functions — triggered by a button.
+- [Context Menu](https://fabricator.sharphaw.com/docs/components/context-menu.md): Displays a menu of actions triggered by a right click.
+- [Command](https://fabricator.sharphaw.com/docs/components/command.md): Command menu for search and quick actions.
 
 ### Structure
 
-- [Navigation Menu](https://fabricator.sharphaw.com/docs/components/base/navigation-menu.md): A collection of links for navigating websites.
-- [Tabs](https://fabricator.sharphaw.com/docs/components/base/tabs.md): A set of layered sections of content—known as tab panels—that are displayed one at a time.
-- [Breadcrumb](https://fabricator.sharphaw.com/docs/components/base/breadcrumb.md): Displays the path to the current resource using a hierarchy of links.
-- [Stepper](https://fabricator.sharphaw.com/docs/components/base/stepper.md): The steps of a flow and where the person is in it.
-- [Bottom Nav](https://fabricator.sharphaw.com/docs/components/base/bottom-nav.md): A phone app's tab bar: the current tab opens into a pill with its name.
-- [Pagination](https://fabricator.sharphaw.com/docs/components/base/pagination.md): Pagination with page navigation, next and previous links.
-- [Preview Rail](https://fabricator.sharphaw.com/docs/components/base/preview-rail.md): A rail of thin ticks, one per section, that swell around the pointer with a card naming the section it's on.
-- [Accordion](https://fabricator.sharphaw.com/docs/components/base/accordion.md): A vertically stacked set of interactive headings that each reveal a section of content.
-- [Collapsible](https://fabricator.sharphaw.com/docs/components/base/collapsible.md): An interactive component which expands/collapses a panel.
-- [Resizable](https://fabricator.sharphaw.com/docs/components/base/resizable.md): Accessible resizable panel groups and layouts with keyboard support.
-- [Card](https://fabricator.sharphaw.com/docs/components/base/card.md): One discrete thing on a surface, such as a metric, a chart, a record or a plan, with a header, its value and a footer.
-- [Item](https://fabricator.sharphaw.com/docs/components/base/item.md): A versatile component for displaying content with media, title, description, and actions.
-- [Carousel](https://fabricator.sharphaw.com/docs/components/base/carousel.md): A carousel with motion and swipe built using Embla.
+- [Navigation Menu](https://fabricator.sharphaw.com/docs/components/navigation-menu.md): A collection of links for navigating websites.
+- [Tabs](https://fabricator.sharphaw.com/docs/components/tabs.md): A set of layered sections of content—known as tab panels—that are displayed one at a time.
+- [Breadcrumb](https://fabricator.sharphaw.com/docs/components/breadcrumb.md): Displays the path to the current resource using a hierarchy of links.
+- [Stepper](https://fabricator.sharphaw.com/docs/components/stepper.md): The steps of a flow and where the person is in it.
+- [Bottom Nav](https://fabricator.sharphaw.com/docs/components/bottom-nav.md): A phone app's tab bar: the current tab opens into a pill with its name.
+- [Pagination](https://fabricator.sharphaw.com/docs/components/pagination.md): Pagination with page navigation, next and previous links.
+- [Preview Rail](https://fabricator.sharphaw.com/docs/components/preview-rail.md): A rail of thin ticks, one per section, that swell around the pointer with a card naming the section it's on.
+- [Accordion](https://fabricator.sharphaw.com/docs/components/accordion.md): A vertically stacked set of interactive headings that each reveal a section of content.
+- [Collapsible](https://fabricator.sharphaw.com/docs/components/collapsible.md): An interactive component which expands/collapses a panel.
+- [Resizable](https://fabricator.sharphaw.com/docs/components/resizable.md): Accessible resizable panel groups and layouts with keyboard support.
+- [Card](https://fabricator.sharphaw.com/docs/components/card.md): One discrete thing on a surface, such as a metric, a chart, a record or a plan, with a header, its value and a footer.
+- [Item](https://fabricator.sharphaw.com/docs/components/item.md): A versatile component for displaying content with media, title, description, and actions.
+- [Carousel](https://fabricator.sharphaw.com/docs/components/carousel.md): A carousel with motion and swipe built using Embla.
 
 ### Content
 
-- [Typography](https://fabricator.sharphaw.com/docs/components/base/typography.md): Styles for headings, paragraphs, lists, etc.
-- [Text Motion](https://fabricator.sharphaw.com/docs/components/base/text-motion.md): Text that plays in by character, word or line, with effects you combine, loops, sequences and rotating words, timed by the motion roles.
-- [Blueprint](https://fabricator.sharphaw.com/docs/components/base/blueprint.md): Sketches a component into place. A dot field, guides and a dotted outline draw it, each part is traced, then the real content fades in over the drawing.
-- [Table](https://fabricator.sharphaw.com/docs/components/base/table.md): A responsive table component.
-- [Progress](https://fabricator.sharphaw.com/docs/components/base/progress.md): Displays an indicator showing the completion progress of a task, typically displayed as a progress bar.
-- [Segmented Meter](https://fabricator.sharphaw.com/docs/components/base/segmented-meter.md): Parts of one total in a single bar, with a legend.
-- [Delta](https://fabricator.sharphaw.com/docs/components/base/delta.md): A change against the previous period, as a status badge.
-- [Folder](https://fabricator.sharphaw.com/docs/components/base/folder.md): A folder as a tile, the way a drive shows one, with its first files peeking out. Hover lifts them out and tips the front open.
-- [Device](https://fabricator.sharphaw.com/docs/components/base/device.md): A device around anything you want to show. Safari, Chrome and Windows windows, and an iPhone, iPad and Android phone drawn in their real proportions.
-- [Markdown](https://fabricator.sharphaw.com/docs/components/base/markdown.md): Markdown drawn with the document typography the Editor uses.
+- [Typography](https://fabricator.sharphaw.com/docs/components/typography.md): Styles for headings, paragraphs, lists, etc.
+- [Text Motion](https://fabricator.sharphaw.com/docs/components/text-motion.md): Text that plays in by character, word or line, with effects you combine, loops, sequences and rotating words, timed by the motion roles.
+- [Blueprint](https://fabricator.sharphaw.com/docs/components/blueprint.md): Sketches a component into place. A dot field, guides and a dotted outline draw it, each part is traced, then the real content fades in over the drawing.
+- [Table](https://fabricator.sharphaw.com/docs/components/table.md): A responsive table component.
+- [Progress](https://fabricator.sharphaw.com/docs/components/progress.md): Displays an indicator showing the completion progress of a task, typically displayed as a progress bar.
+- [Segmented Meter](https://fabricator.sharphaw.com/docs/components/segmented-meter.md): Parts of one total in a single bar, with a legend.
+- [Delta](https://fabricator.sharphaw.com/docs/components/delta.md): A change against the previous period, as a status badge.
+- [Folder](https://fabricator.sharphaw.com/docs/components/folder.md): A folder as a tile, the way a drive shows one, with its first files peeking out. Hover lifts them out and tips the front open.
+- [Device](https://fabricator.sharphaw.com/docs/components/device.md): A device around anything you want to show. Safari, Chrome and Windows windows, and an iPhone, iPad and Android phone drawn in their real proportions.
+- [Markdown](https://fabricator.sharphaw.com/docs/components/markdown.md): Markdown drawn with the document typography the Editor uses.
 
 ### Charts
 
-- [Area Chart](https://fabricator.sharphaw.com/docs/components/base/area-chart.md): Change over time as filled areas, stacked or stretched to the whole, with a gliding crosshair and tooltip.
-- [Line Chart](https://fabricator.sharphaw.com/docs/components/base/line-chart.md): Change over time as lines for comparing series, with dashed targets and a gliding crosshair and tooltip.
-- [Bar Chart](https://fabricator.sharphaw.com/docs/components/base/bar-chart.md): Magnitude by category, as bars side by side or stacked, in columns or rows.
-- [Composition Chart](https://fabricator.sharphaw.com/docs/components/base/composition-chart.md): How the mix of a whole changes over time, as 100% columns with each part's current share.
-- [Candlestick Chart](https://fabricator.sharphaw.com/docs/components/base/candlestick-chart.md): Open, high, low and close per period, with optional volume and a line at the latest close.
-- [Bump Chart](https://fabricator.sharphaw.com/docs/components/base/bump-chart.md): Rank over time, as lines through each series' place at every index, so you see who overtook whom.
-- [Pie Chart](https://fabricator.sharphaw.com/docs/components/base/pie-chart.md): Parts of one whole as slices, for a few parts, with the share of each on request.
-- [Donut Chart](https://fabricator.sharphaw.com/docs/components/base/donut-chart.md): Parts of one whole as a ring, with the total in the centre and a list of values beside it.
-- [Radial Chart](https://fabricator.sharphaw.com/docs/components/base/radial-chart.md): Progress of a few values against their target as concentric rings, round a full circle or a half gauge.
-- [Radar Chart](https://fabricator.sharphaw.com/docs/components/base/radar-chart.md): Several measures of one or more subjects on shared axes, as polygons over a hairline grid.
-- [Instrument Dial](https://fabricator.sharphaw.com/docs/components/base/instrument-dial.md): Readings on hairline dials, as a mechanical gauge draws them, with a needle that swings in on a spring.
-- [Particle Chart](https://fabricator.sharphaw.com/docs/components/base/particle-chart.md): A bar chart of sand that pours into glasses and flows between bars when the data changes.
-- [Signal Map](https://fabricator.sharphaw.com/docs/components/base/signal-map.md): A dotted world map with signals arcing between places.
-- [Treemap](https://fabricator.sharphaw.com/docs/components/base/treemap.md): Hierarchical parts of a whole, as cells sized by value and coloured by their top-level group.
-- [Funnel Chart](https://fabricator.sharphaw.com/docs/components/base/funnel-chart.md): Ordered stages losing volume, with the conversion between stages, vertical or horizontal.
-- [Sankey Chart](https://fabricator.sharphaw.com/docs/components/base/sankey-chart.md): Flow volumes between stages, from sources to destinations, as ribbons as thick as each flow.
-- [Heat Calendar](https://fabricator.sharphaw.com/docs/components/base/heat-calendar.md): A value per day over months, as a grid of weeks by weekdays in five levels of one colour.
-- [Status Bar](https://fabricator.sharphaw.com/docs/components/base/status-bar.md): Uptime as one pill per day, coloured by status, with the uptime share and a legend.
+- [Area Chart](https://fabricator.sharphaw.com/docs/components/area-chart.md): Change over time as filled areas, stacked or stretched to the whole, with a gliding crosshair and tooltip.
+- [Line Chart](https://fabricator.sharphaw.com/docs/components/line-chart.md): Change over time as lines for comparing series, with dashed targets and a gliding crosshair and tooltip.
+- [Bar Chart](https://fabricator.sharphaw.com/docs/components/bar-chart.md): Magnitude by category, as bars side by side or stacked, in columns or rows.
+- [Composition Chart](https://fabricator.sharphaw.com/docs/components/composition-chart.md): How the mix of a whole changes over time, as 100% columns with each part's current share.
+- [Candlestick Chart](https://fabricator.sharphaw.com/docs/components/candlestick-chart.md): Open, high, low and close per period, with optional volume and a line at the latest close.
+- [Bump Chart](https://fabricator.sharphaw.com/docs/components/bump-chart.md): Rank over time, as lines through each series' place at every index, so you see who overtook whom.
+- [Pie Chart](https://fabricator.sharphaw.com/docs/components/pie-chart.md): Parts of one whole as slices, for a few parts, with the share of each on request.
+- [Donut Chart](https://fabricator.sharphaw.com/docs/components/donut-chart.md): Parts of one whole as a ring, with the total in the centre and a list of values beside it.
+- [Radial Chart](https://fabricator.sharphaw.com/docs/components/radial-chart.md): Progress of a few values against their target as concentric rings, round a full circle or a half gauge.
+- [Radar Chart](https://fabricator.sharphaw.com/docs/components/radar-chart.md): Several measures of one or more subjects on shared axes, as polygons over a hairline grid.
+- [Instrument Dial](https://fabricator.sharphaw.com/docs/components/instrument-dial.md): Readings on hairline dials, as a mechanical gauge draws them, with a needle that swings in on a spring.
+- [Particle Chart](https://fabricator.sharphaw.com/docs/components/particle-chart.md): A bar chart of sand that pours into glasses and flows between bars when the data changes.
+- [Signal Map](https://fabricator.sharphaw.com/docs/components/signal-map.md): A dotted world map with signals arcing between places.
+- [Treemap](https://fabricator.sharphaw.com/docs/components/treemap.md): Hierarchical parts of a whole, as cells sized by value and coloured by their top-level group.
+- [Funnel Chart](https://fabricator.sharphaw.com/docs/components/funnel-chart.md): Ordered stages losing volume, with the conversion between stages, vertical or horizontal.
+- [Sankey Chart](https://fabricator.sharphaw.com/docs/components/sankey-chart.md): Flow volumes between stages, from sources to destinations, as ribbons as thick as each flow.
+- [Heat Calendar](https://fabricator.sharphaw.com/docs/components/heat-calendar.md): A value per day over months, as a grid of weeks by weekdays in five levels of one colour.
+- [Status Bar](https://fabricator.sharphaw.com/docs/components/status-bar.md): Uptime as one pill per day, coloured by status, with the uptime share and a legend.
 
 ### Chat
 
-- [BotFace](https://fabricator.sharphaw.com/docs/components/base/bot-face.md): A calm assistant face with ten fluid expressions and agent session states.
-- [Chat Input](https://fabricator.sharphaw.com/docs/components/base/chat-input.md): The message box of a chat. A pill that stacks once the draft wraps, or a large card, with attachments, voice chat, a context meter, a model switcher and one send slot that starts voice, sends, queues and stops.
-- [Model Picker](https://fabricator.sharphaw.com/docs/components/base/model-picker.md): The model switcher's panel. A reasoning effort slider that warms from blue to violet, routing tiles such as Auto, and the models grouped by provider.
-- [Message](https://fabricator.sharphaw.com/docs/components/base/message.md): Displays a message in a conversation, with optional avatar, header, footer, and alignment.
-- [Message Scroller](https://fabricator.sharphaw.com/docs/components/base/message-scroller.md): A chat scroll container that anchors turns, opens saved transcripts, follows streamed responses, loads history without jumping, and jumps to any message.
-- [Bubble](https://fabricator.sharphaw.com/docs/components/base/bubble.md): Displays conversational content in a message bubble. Supports variants, alignment, grouping, reactions, and collapsible content.
-- [Attachment](https://fabricator.sharphaw.com/docs/components/base/attachment.md): Displays a file or image attachment with media, metadata, upload state, and actions.
-- [Marker](https://fabricator.sharphaw.com/docs/components/base/marker.md): Displays an inline status, system note, bordered row, or labeled separator in a conversation.
-- [Questionnaire](https://fabricator.sharphaw.com/docs/components/base/questionnaire.md): A multi-step questionnaire with single-choice, multiple-choice, freeform, and skippable questions.
-- [Context Window](https://fabricator.sharphaw.com/docs/components/base/context-window.md): What fills the model's context window, how much is left, and Compact.
-- [Citation](https://fabricator.sharphaw.com/docs/components/base/citation.md): Numbered marks that preview a reply's sources and open the list.
-- [Message Actions](https://fabricator.sharphaw.com/docs/components/base/message-actions.md): Copy, retry, rate and page through a finished reply.
-- [Tool Call](https://fabricator.sharphaw.com/docs/components/base/tool-call.md): A tool an agent ran, with its status, live duration and streaming output.
-- [Tool Approval](https://fabricator.sharphaw.com/docs/components/base/tool-approval.md): An agent asks before it runs a tool; allow once, always, or deny.
-- [Todo List](https://fabricator.sharphaw.com/docs/components/base/todo-list.md): An agent's plan for the run, with live status and progress.
-- [File Diff](https://fabricator.sharphaw.com/docs/components/base/file-diff.md): An edit an agent made to one file, streaming in as unified rows.
-- [Test Results](https://fabricator.sharphaw.com/docs/components/base/test-results.md): A test run an agent started, with failures ready to hand back.
-- [Image Generation](https://fabricator.sharphaw.com/docs/components/base/image-generation.md): An image a model is making, from queue to result, alone or as a grid of options.
+- [BotFace](https://fabricator.sharphaw.com/docs/components/bot-face.md): A calm assistant face with ten fluid expressions and agent session states.
+- [Chat Input](https://fabricator.sharphaw.com/docs/components/chat-input.md): The message box of a chat. A pill that stacks once the draft wraps, or a large card, with attachments, voice chat, a context meter, a model switcher and one send slot that starts voice, sends, queues and stops.
+- [Model Picker](https://fabricator.sharphaw.com/docs/components/model-picker.md): The model switcher's panel. A reasoning effort slider that warms from blue to violet, routing tiles such as Auto, and the models grouped by provider.
+- [Message](https://fabricator.sharphaw.com/docs/components/message.md): Displays a message in a conversation, with optional avatar, header, footer, and alignment.
+- [Message Scroller](https://fabricator.sharphaw.com/docs/components/message-scroller.md): A chat scroll container that anchors turns, opens saved transcripts, follows streamed responses, loads history without jumping, and jumps to any message.
+- [Bubble](https://fabricator.sharphaw.com/docs/components/bubble.md): Displays conversational content in a message bubble. Supports variants, alignment, grouping, reactions, and collapsible content.
+- [Attachment](https://fabricator.sharphaw.com/docs/components/attachment.md): Displays a file or image attachment with media, metadata, upload state, and actions.
+- [Marker](https://fabricator.sharphaw.com/docs/components/marker.md): Displays an inline status, system note, bordered row, or labeled separator in a conversation.
+- [Questionnaire](https://fabricator.sharphaw.com/docs/components/questionnaire.md): A multi-step questionnaire with single-choice, multiple-choice, freeform, and skippable questions.
+- [Context Window](https://fabricator.sharphaw.com/docs/components/context-window.md): What fills the model's context window, how much is left, and Compact.
+- [Citation](https://fabricator.sharphaw.com/docs/components/citation.md): Numbered marks that preview a reply's sources and open the list.
+- [Message Actions](https://fabricator.sharphaw.com/docs/components/message-actions.md): Copy, retry, rate and page through a finished reply.
+- [Tool Call](https://fabricator.sharphaw.com/docs/components/tool-call.md): A tool an agent ran, with its status, live duration and streaming output.
+- [Tool Approval](https://fabricator.sharphaw.com/docs/components/tool-approval.md): An agent asks before it runs a tool; allow once, always, or deny.
+- [Todo List](https://fabricator.sharphaw.com/docs/components/todo-list.md): An agent's plan for the run, with live status and progress.
+- [File Diff](https://fabricator.sharphaw.com/docs/components/file-diff.md): An edit an agent made to one file, streaming in as unified rows.
+- [Test Results](https://fabricator.sharphaw.com/docs/components/test-results.md): A test run an agent started, with failures ready to hand back.
+- [Image Generation](https://fabricator.sharphaw.com/docs/components/image-generation.md): An image a model is making, from queue to result, alone or as a grid of options.
 
 ### Advanced
 
-- [Kanban](https://fabricator.sharphaw.com/docs/components/base/kanban.md): A board of columns and cards with drag and drop, keyboard moves, typed properties, filters, grouping, selection and pagination.
-- [Data Table](https://fabricator.sharphaw.com/docs/components/base/data-table.md): Typed columns, sorting, Notion-style filters, cells that edit in place, and ten thousand rows that load as you scroll, on TanStack Table.
-- [Event Calendar](https://fabricator.sharphaw.com/docs/components/base/event-calendar.md): A scheduler with day, N-day, week, month and agenda views, drag to create, move and resize, recurring events, time zones and undo, on FullCalendar.
-- [Canvas](https://fabricator.sharphaw.com/docs/components/base/canvas.md): An infinite, zoomable surface of nodes and connections for workflow editors, diagrams and node-based tools, on React Flow.
-- [Rich Text Editor](https://fabricator.sharphaw.com/docs/components/base/editor.md): A rich text editor whose value is Markdown.
-- [File Tree](https://fabricator.sharphaw.com/docs/components/base/file-tree.md): A compact file explorer with folder guides, file-type icons, keyboard navigation, and single or multiple selection.
-- [Syntax Highlight](https://fabricator.sharphaw.com/docs/components/base/syntax-highlight.md): Code coloured by the foundations' syntax tokens, in over 30 languages.
-- [Image Compare](https://fabricator.sharphaw.com/docs/components/base/image-compare.md): Two pictures of one scene in a single frame, split by a line that bends like jelly as you drag it.
-- [Morph Island](https://fabricator.sharphaw.com/docs/components/base/morph-island.md): One pill that morphs between live activities, such as a timer, an upload or a call.
-- [Video Player](https://fabricator.sharphaw.com/docs/components/base/video-player.md): A video with its own controls over the picture, and a compact variant for cards and feeds.
-- [Audio Player](https://fabricator.sharphaw.com/docs/components/base/audio-player.md): An audio file on a card with its waveform, skip, speed and volume, a cover variant for music and a compact one for voice messages.
+- [Kanban](https://fabricator.sharphaw.com/docs/components/kanban.md): A board of columns and cards with drag and drop, keyboard moves, typed properties, filters, grouping, selection and pagination.
+- [Data Table](https://fabricator.sharphaw.com/docs/components/data-table.md): Typed columns, sorting, Notion-style filters, cells that edit in place, and ten thousand rows that load as you scroll, on TanStack Table.
+- [Event Calendar](https://fabricator.sharphaw.com/docs/components/event-calendar.md): A scheduler with day, N-day, week, month and agenda views, drag to create, move and resize, recurring events, time zones and undo, on FullCalendar.
+- [Canvas](https://fabricator.sharphaw.com/docs/components/canvas.md): An infinite, zoomable surface of nodes and connections for workflow editors, diagrams and node-based tools, on React Flow.
+- [Rich Text Editor](https://fabricator.sharphaw.com/docs/components/editor.md): A rich text editor whose value is Markdown.
+- [File Tree](https://fabricator.sharphaw.com/docs/components/file-tree.md): A compact file explorer with folder guides, file-type icons, keyboard navigation, and single or multiple selection.
+- [Syntax Highlight](https://fabricator.sharphaw.com/docs/components/syntax-highlight.md): Code coloured by the foundations' syntax tokens, in over 30 languages.
+- [Image Compare](https://fabricator.sharphaw.com/docs/components/image-compare.md): Two pictures of one scene in a single frame, split by a line that bends like jelly as you drag it.
+- [Morph Island](https://fabricator.sharphaw.com/docs/components/morph-island.md): One pill that morphs between live activities, such as a timer, an upload or a call.
+- [Video Player](https://fabricator.sharphaw.com/docs/components/video-player.md): A video with its own controls over the picture, and a compact variant for cards and feeds.
+- [Audio Player](https://fabricator.sharphaw.com/docs/components/audio-player.md): An audio file on a card with its waveform, skip, speed and volume, a cover variant for music and a compact one for voice messages.
+
+### React Native only
+
+These components exist on React Native alone; their pages have no React half.
+
+- [Density](https://fabricator.sharphaw.com/docs/components/density.md): DensityProvider sets compact, default or spacious for everything inside it, including the overlays it opens.
+- [Direction](https://fabricator.sharphaw.com/docs/components/direction.md): Fabricator is left-to-right only: the provider passes its children through.
+- [Fabricator Root](https://fabricator.sharphaw.com/docs/components/fabricator-root.md): Wraps the app once: gestures, safe-area classes, the sizes for this device and the place overlays render.
+- [Sonner](https://fabricator.sharphaw.com/docs/components/sonner.md): Sonner's Toaster and toast(), on the same engine as Toast.
+- [Text](https://fabricator.sharphaw.com/docs/components/text.md): React Native draws text only inside Text; this one follows the theme and its control.
+- [Time Wheel](https://fabricator.sharphaw.com/docs/components/time-wheel.md): A scroll wheel of hours, minutes and seconds.
 
 ## Blocks
 
@@ -252,7 +265,7 @@ Whole screens built from the components, installed as a page with its parts: `np
 - `calendar-app-01`: a calendar app on Event Calendar with calendars to show or hide and event details.
 - `settings-01`, `members-01`, `billing-01`: workspace settings that save as they change, a team page with roles, invitations and seats, and a plan and billing page with usage and invoices.
 - `onboarding-01`: a first run of one decision per step, with a preview that changes with each answer.
-- `app-shell-01` to `app-shell-05`: App Shell starters, shown on the [App Shell](https://fabricator.sharphaw.com/docs/components/base/app-shell.md) page: a workspace app, a workbench, a classic SaaS layout, a desktop window and a mobile-first app.
+- `app-shell-01` to `app-shell-05`: App Shell starters, shown on the [App Shell](https://fabricator.sharphaw.com/docs/components/app-shell.md) page: a workspace app, a workbench, a classic SaaS layout, a desktop window and a mobile-first app.
 
 ## Dark Mode
 

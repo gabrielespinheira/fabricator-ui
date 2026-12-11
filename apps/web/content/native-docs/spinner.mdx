@@ -1,0 +1,93 @@
+---
+title: Spinner
+---
+
+<NativePreview src="/images/native/spinner.jpg" alt="Spinner on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add spinner
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="spinner" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+{(
+  [
+    "orbit",
+    "ripple",
+    "cascade",
+    "wave",
+    "pulse",
+    "braid",
+    "comet",
+    "bounce",
+    "equalizer",
+    "flip",
+    "scan",
+    "quad-swap",
+    "quad-fold",
+    "tic-tac",
+    "bloom",
+    "checker",
+    "diagonal",
+    "triangle",
+    "square",
+    "rings",
+    "hex",
+    "ring",
+  ] as const
+).map((value) => (
+  <View key={value} className="items-center gap-3">
+    <Spinner variant={value} className="size-8" />
+    <Text>
+      {value.charAt(0).toUpperCase() +
+        value.slice(1).replaceAll("-", " ")}
+    </Text>
+  </View>
+))}
+```
+
+## Composition
+
+- `Spinner`
+- `SpinnerProps`
+- `SpinnerVariant`
+
+## Examples
+
+<NativeExampleSource name="spinner" />
+
+## Differences from web
+
+**Same.** Twenty-two original Fabricator animations: 2×2, 3×3 and 4×4 grids, triangles, circles, squares, hexagons, bouncing dots and a classic ring, inspired by [Dot Matrix by Shawn](https://dotmatrix.zzzzshawn.cloud/). Pick the project default with `--spinner <variant>` in the CLI. `variant` overrides it per instance, `speed` scales the cycle, and `animated={false}` pauses it. Native shares the geometry with web and animates on the UI thread; Reduce Motion and motion off leave a still indicator.
+
+## Accessibility
+
+Parts set `role="status"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

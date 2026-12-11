@@ -6,8 +6,8 @@ import {
   InputGroupButton,
   InputGroupInput,
   InputGroupTextarea,
-} from "@/styles/base-nova/ui/input-group"
-import { Spinner } from "@/styles/base-nova/ui/spinner"
+} from "@/styles/base-fabricator/ui/input-group"
+import { Spinner } from "@/styles/base-fabricator/ui/spinner"
 
 export function SpinnerInputGroup() {
   return (

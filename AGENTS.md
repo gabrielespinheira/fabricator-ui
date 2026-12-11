@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Fabricator UI is an open-source component library for React web, React Native and desktop. People install copy-in source through the CLI; React items stay fully compatible with shadcn/ui. This repo holds the registry, the `fabricator-ui` CLI, Fabricator Icons and the website (fabricator.sharphaw.com) that documents and serves the registry. These rules bind every agent and contributor. `CLAUDE.md` imports this file. When a convention changes, update the doc that owns it in the same change.
+Fabricator UI is an open-source component library for React web, React Native and desktop. People install copy-in source through the CLI, which installs through the shadcn CLI engine and registry format. This repo holds the registry, the `fabricator-ui` CLI, Fabricator Icons and the website (fabricator.sharphaw.com) that documents and serves the registry. These rules bind every agent and contributor. `CLAUDE.md` imports this file. When a convention changes, update the doc that owns it in the same change.
 
 ## Read before you work
 
@@ -14,7 +14,7 @@ Fabricator UI is an open-source component library for React web, React Native an
 | Declare an item, run the registry build, touch generated files | [`docs/REGISTRY.md`](docs/REGISTRY.md)                 |
 | Touch the CLI, `/init`, `/create` or project setup             | [`docs/CLI.md`](docs/CLI.md)                           |
 | Work on the website outside the registry                       | [`docs/WEBSITE.md`](docs/WEBSITE.md)                   |
-| Sync upstream, bump a pinned tool, release or deploy           | [`docs/MAINTAINING.md`](docs/MAINTAINING.md)           |
+| Bump a pinned tool, release or deploy                          | [`docs/MAINTAINING.md`](docs/MAINTAINING.md)           |
 | Set up the repo, run checks, open a pull request               | [`CONTRIBUTING.md`](CONTRIBUTING.md)                   |
 | Need the public pitch or the user-facing CLI                   | [`README.md`](README.md)                               |
 | Need what shipped in a version                                 | [`CHANGELOG.md`](CHANGELOG.md)                         |
@@ -44,20 +44,20 @@ Scripts live in the root `package.json`; the demos' live in `demos/package.json`
 
 ## Vocabulary
 
-- **Upstream:** `shadcn-ui/ui` at the SHA in `upstream.lock.json`.
-- **Base:** the primitive library a web component is built on: `base` (Base UI, primary), `radix`, `aria` (React Aria Components). Each has its own source tree.
-- **Style:** a visual language compiled in at build time. Only `fabricator` ships. The 8 upstream styles (`nova`, `vega`, …) compile for the parity check alone. Full id: `<base>-<style>`.
-- **Placeholder:** a `cn-*` class in source (`cn-button-variant-outline`) that the build replaces with the Tailwind classes in a **style map** (`registry/styles/…`).
-- **Superset:** a replacement keeps every upstream name, prop, variant, export and `data-slot`, and only adds.
+- **Upstream:** `shadcn-ui/ui`. Fabricator UI forked it at the commit in `NOTICE.md` and no longer tracks it; "upstream-derived" names files that started as a copy.
+- **Base:** the primitive library a web component is built on. `base` (Base UI) is the default; `ui-sdk` (UI SDK) is a permanent beta, pinned to one release. Each base has its own source tree.
+- **Dialect:** the pure modules (`registry/bases/ui-sdk/lib/*-dialect.ts`, `slot-dialect.ts`) that give `ui-sdk` components Base UI's API, so one set of examples, docs and blocks serves both bases.
+- **Style:** a visual language compiled in at build time. Only `fabricator` exists. The shadcn style names (`nova`, `vega`, …) survive as ids in `components.json` (contract 2), all installing the Fabricator look.
+- **Placeholder:** a `cn-*` class in source (`cn-button-variant-outline`) that the build replaces with the Tailwind classes in the **style map** (`registry/styles/fabricator/`).
 - **Native tree:** `apps/web/registry/native/`, the React Native version of every item under the same names. Not a base.
-- **Parity:** across bases (same behaviour and look), with upstream (byte-identical output in upstream styles), across platforms (native matches web's API).
+- **Parity:** the same behaviour and look across bases, and the same API across platforms.
 
 ## The contract
 
 A change that breaks one of these is a bug, even if everything builds. Code comments cite them by number.
 
-1. **Superset.** Replacements keep the upstream item name, target path, exports, props, variant names and `data-slot`s. Additions are optional.
-2. **Valid shadcn style ids only.** A `components.json` we write has `"style": "<base>-<upstream style>"`. The Fabricator look comes from the `/r/fabricator/` registry URL. A custom id would 404 every bare name.
+1. **One API.** A component has the same item name, target path, exports, props and variant names on every base, and the same `data-slot`s where we set them; on `ui-sdk`, a part the primitive owns keeps the primitive's `data-slot`. Renaming or removing a public one is a breaking change with a changelog entry. Additions are optional.
+2. **Valid shadcn style ids only.** A `components.json` we write has `"style": "<base>-<shadcn style>"` (`base-nova`), because the shadcn CLI engine accepts only its own ids. The Fabricator look comes from the `/r/fabricator/` registry URL. A custom id would 404 every bare name.
 3. **Namespaced dependencies.** `registryDependencies` name our items `@fabricator/<name>`. A bare name installs upstream's item, on purpose only.
 4. **Token contract.** Every shadcn CSS variable keeps its name and meaning (`background`, `primary`, `border`, `ring`, `radius`, `chart-*`, `sidebar-*`, `font-*`, …). Fabricator tokens get new names and ship in the `cssVars` of the items that use them.
 5. **Base parity.** A change in one base tree lands in all of them in the same change.
@@ -65,6 +65,7 @@ A change that breaks one of these is a bug, even if everything builds. Code comm
 7. **Bun is the toolchain.** `bun install`, `bun run`, `bunx --bun`, one `bun.lock`. Only `scripts/publish.sh` uses `npm publish`.
 8. **Attribution.** Upstream-derived files stay MIT, with shadcn's copyright in `LICENSE.md` and `NOTICE.md`.
 9. **Platform parity.** A web change to a component's API, variants or look lands in the native tree in the same change, or adds a dated entry to `registry/native/parity-exceptions.json`. Native registry source never imports from `demos/react-native`.
+10. **Docs follow components.** Every published component has one page, at `/docs/components/<item name>`, with no base or platform in the path; React and React Native share it. `apps/web/lib/component-page-set.test.ts` compares the two sets.
 
 ## Brand
 
@@ -83,6 +84,6 @@ Report each applicable line as passed, or name what wasn't run and why.
 
 ## Git
 
-- Conventional Commits with a scope: `feat(registry): add stepper`. Types: `feat`, `fix`, `refactor`, `docs`, `build`, `test`, `ci`, `chore`. Scopes: `registry`, `styles`, `tokens`, `native`, `icons`, `web`, `docs`, `cli`, `setup`, `desktop`, `mobile`, `tests`, `release`, `upstream`, `deps`.
+- Conventional Commits with a scope: `feat(registry): add stepper`. Types: `feat`, `fix`, `refactor`, `docs`, `build`, `test`, `ci`, `chore`. Scopes: `registry`, `styles`, `tokens`, `native`, `icons`, `web`, `docs`, `cli`, `setup`, `desktop`, `mobile`, `tests`, `release`, `deps`.
 - One logical change per commit; a component with its examples and docs is one change.
 - Topic branches reach `main` through a pull request with green CI. The PR says what changed and why, the bases and styles touched, screenshots for visual changes, and the definition of done.

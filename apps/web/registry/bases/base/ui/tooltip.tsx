@@ -3,8 +3,22 @@
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 import { cn } from "cn"
 
+import { useTooltipTravel } from "@/registry/bases/base/hooks/use-tooltip-travel"
+import { useMergedRef } from "@/registry/bases/base/lib/fluid-hover"
+import { useDensity } from "@/registry/bases/base/ui/density"
+
+// Fabricator override of the upstream tooltip: the content takes the density of
+// the nearest DensityProvider, which its portal would otherwise lose
+// (registry/fabricator/density.ts).
+
+// A first tooltip waits a moment, so passing over a toolbar doesn't flash
+// one on every control; once one is open, its neighbours open at once (the
+// primitive's group timeout). A tooltip names a control; help that matters
+// on touch goes in a toggletip (a Popover).
+const TOOLTIP_DELAY = 400
+
 function TooltipProvider({
-  delay = 0,
+  delay = TOOLTIP_DELAY,
   ...props
 }: TooltipPrimitive.Provider.Props) {
   return (
@@ -31,12 +45,18 @@ function TooltipContent({
   align = "center",
   alignOffset = 0,
   children,
+  ref,
   ...props
 }: TooltipPrimitive.Popup.Props &
   Pick<
     TooltipPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset"
   >) {
+  const density = useDensity()
+  // Moving between triggers, the tooltip travels instead of reappearing.
+  const travelRef = useTooltipTravel()
+  const mergedRef = useMergedRef(travelRef, ref)
+
   return (
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Positioner
@@ -47,7 +67,9 @@ function TooltipContent({
         className="isolate z-50"
       >
         <TooltipPrimitive.Popup
+          ref={mergedRef}
           data-slot="tooltip-content"
+          data-density={density}
           className={cn(
             "cn-tooltip-content cn-tooltip-content-logical z-50 w-fit max-w-xs origin-(--transform-origin) bg-foreground text-background",
             className

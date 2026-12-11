@@ -1,0 +1,91 @@
+---
+title: Stepper
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add stepper
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="stepper" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  Stepper,
+  StepperContent,
+  StepperDescription,
+  StepperIndicator,
+  StepperItem,
+  StepperSeparator,
+  StepperTitle,
+} from "@/components/ui/stepper"
+```
+
+```tsx
+<View className="gap-6 self-stretch">
+  <CheckoutStepper value={step} />
+  <View className="flex-row justify-end gap-2">
+    <Button
+      variant="outline"
+      disabled={step === 1}
+      onPress={() => setStep((value) => value - 1)}
+    >
+      Back
+    </Button>
+    <Button
+      disabled={step > STEPS.length}
+      onPress={() => setStep((value) => value + 1)}
+    >
+      {step === STEPS.length ? "Place order" : "Next"}
+    </Button>
+  </View>
+</View>
+```
+
+## Composition
+
+- `Stepper`
+- `StepperContent`
+- `StepperDescription`
+- `StepperIndicator`
+- `StepperItem`
+- `StepperSeparator`
+- `StepperTitle`
+
+## Examples
+
+<NativeExampleSource name="stepper" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `step`.
+
+## Differences from web
+
+**Same.** It measures its own width where the website asks its container: under 576pt the current step keeps its words and takes two parts of the row to the others' one, where the website gives it its own width. The ring snaps between states; the fill, the pop and the check's draw are animated.
+
+## Accessibility
+
+Parts set `role="list"`, `role="listitem"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

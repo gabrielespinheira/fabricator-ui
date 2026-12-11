@@ -1,0 +1,150 @@
+---
+title: Attachment
+---
+
+<NativePreview src="/images/native/attachment.jpg" alt="Attachment on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add attachment
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="attachment" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentGroup,
+  AttachmentMedia,
+  AttachmentTitle,
+  AttachmentTrigger,
+} from "@/components/ui/attachment"
+import { Spinner } from "@/components/ui/spinner"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<Attachment state="idle" className="w-full">
+  <AttachmentMedia>
+    <ClockIcon />
+  </AttachmentMedia>
+  <AttachmentContent>
+    <AttachmentTitle>selected-file.pdf</AttachmentTitle>
+    <AttachmentDescription>Ready to upload</AttachmentDescription>
+  </AttachmentContent>
+  <AttachmentActions>
+    <AttachmentAction accessibilityLabel="Remove selected-file.pdf">
+      <XIcon />
+    </AttachmentAction>
+  </AttachmentActions>
+</Attachment>
+<Attachment state="uploading" className="w-full">
+  <AttachmentMedia>
+    <Spinner />
+  </AttachmentMedia>
+  <AttachmentContent>
+    <AttachmentTitle>design-system.zip</AttachmentTitle>
+    <AttachmentDescription>Uploading · 64%</AttachmentDescription>
+  </AttachmentContent>
+  <AttachmentActions>
+    <AttachmentAction accessibilityLabel="Cancel upload">
+      <XIcon />
+    </AttachmentAction>
+  </AttachmentActions>
+</Attachment>
+<Attachment state="processing" className="w-full">
+  <AttachmentMedia>
+    <FileTextIcon />
+  </AttachmentMedia>
+  <AttachmentContent>
+    <AttachmentTitle>market-research.pdf</AttachmentTitle>
+    <AttachmentDescription>Processing document</AttachmentDescription>
+  </AttachmentContent>
+</Attachment>
+<Attachment state="error" className="w-full">
+  <AttachmentMedia>
+    <FileWarningIcon />
+  </AttachmentMedia>
+  <AttachmentContent>
+    <AttachmentTitle>financial-model.xlsx</AttachmentTitle>
+    <AttachmentDescription>
+      Upload failed. Try again.
+    </AttachmentDescription>
+  </AttachmentContent>
+  <AttachmentActions>
+    <AttachmentAction accessibilityLabel="Retry upload">
+      <RefreshCwIcon />
+    </AttachmentAction>
+    <AttachmentAction accessibilityLabel="Remove financial-model.xlsx">
+      <XIcon />
+    </AttachmentAction>
+  </AttachmentActions>
+</Attachment>
+<Attachment state="done" className="w-full">
+  <AttachmentMedia>
+    <CheckIcon />
+  </AttachmentMedia>
+  <AttachmentContent>
+    <AttachmentTitle>uploaded-report.pdf</AttachmentTitle>
+    <AttachmentDescription>Uploaded</AttachmentDescription>
+  </AttachmentContent>
+</Attachment>
+```
+
+## Composition
+
+- `Attachment`
+- `AttachmentAction`
+- `AttachmentActions`
+- `AttachmentContent`
+- `AttachmentDescription`
+- `AttachmentGroup`
+- `AttachmentMedia`
+- `AttachmentTitle`
+- `AttachmentTrigger`
+
+## Examples
+
+<NativeExampleSource name="attachment" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `size` | `default`, `sm`, `xs` |
+| `orientation` | `horizontal`, `vertical` |
+| `variant` | `icon`, `image` |
+| `state` | `done`, `error`, `idle`, `processing`, `uploading` |
+
+Props it adds to what it wraps: `state`.
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

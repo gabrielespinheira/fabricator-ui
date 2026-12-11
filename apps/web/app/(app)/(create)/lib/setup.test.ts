@@ -39,7 +39,6 @@ describe("buildSetupCommand", () => {
       distribution: "package",
       project: "existing",
       components: "all",
-      base: "radix",
       iconLibrary: "lucide",
       spinner: "ripple",
     })
@@ -290,7 +289,7 @@ describe("setup params", () => {
       desktop: "tauri",
       tooling: "biome",
       runner: "vite-plus",
-      base: "radix",
+      base: "base",
       iconLibrary: "phosphor",
       spinner: "ripple",
       look: { ...DEFAULT_LOOK, surface: { hue: 145, chroma: 0.022 } },

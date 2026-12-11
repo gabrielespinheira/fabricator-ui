@@ -4,10 +4,14 @@ import { describe, expect, it, vi } from "vitest"
 
 import { useMergedRef } from "./fluid-hover"
 
-function getMergedRef<T>(...refs: Array<React.Ref<T> | undefined>) {
+function getMergedRef<T>(
+  first?: React.Ref<T>,
+  second?: React.Ref<T>,
+  third?: React.Ref<T>
+) {
   const captured: { ref?: React.RefCallback<T> } = {}
   function Probe() {
-    captured.ref = useMergedRef(...refs)
+    captured.ref = useMergedRef(first, second, third)
     return null
   }
   renderToStaticMarkup(<Probe />)

@@ -1,3 +1,5 @@
+/* UI SDK previews in the docs: its layer goes before every other one. */
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -17,26 +19,9 @@
 @source "../styles/base-rhea/**/*.tsx";
 @source "../styles/base-sera/**/*.tsx";
 @source "../styles/base-vega/**/*.tsx";
-@source "../styles/aria-luma/**/*.tsx";
-@source "../styles/aria-lyra/**/*.tsx";
-@source "../styles/aria-maia/**/*.tsx";
-@source "../styles/aria-mira/**/*.tsx";
-@source "../styles/aria-nova/**/*.tsx";
-@source "../styles/aria-rhea/**/*.tsx";
-@source "../styles/aria-sera/**/*.tsx";
-@source "../styles/aria-vega/**/*.tsx";
-@source "../styles/radix-luma/**/*.tsx";
-@source "../styles/radix-lyra/**/*.tsx";
-@source "../styles/radix-maia/**/*.tsx";
-@source "../styles/radix-mira/**/*.tsx";
-@source "../styles/radix-nova/**/*.tsx";
-@source "../styles/radix-rhea/**/*.tsx";
-@source "../styles/radix-sera/**/*.tsx";
-@source "../styles/radix-vega/**/*.tsx";
 /* Fabricator styles (registry/styles/style-fabricator.css). */
 @source "../styles/base-fabricator/**/*.tsx";
-@source "../styles/aria-fabricator/**/*.tsx";
-@source "../styles/radix-fabricator/**/*.tsx";
+@source "../styles/ui-sdk-fabricator/**/*.tsx";
 
 @custom-variant style-vega (&:where(.style-vega *));
 @custom-variant style-nova (&:where(.style-nova *));

@@ -39,8 +39,8 @@ function readCorpus(files: readonly string[]): CorpusFile[] {
 }
 
 const docs = readCorpus(
-  listFiles(path.join(REPOSITORY, "apps/web/content/docs"), (name) =>
-    name.endsWith(".mdx")
+  ["apps/web/content/docs", "apps/web/content/native-docs"].flatMap((folder) =>
+    listFiles(path.join(REPOSITORY, folder), (name) => name.endsWith(".mdx"))
   )
 )
 const readmes = readCorpus(

@@ -13,6 +13,7 @@ import fm from "front-matter"
 import { z } from "zod"
 
 import { getChangelogReleases } from "@/lib/changelog-releases"
+import { isReactNativeOnlyPage } from "@/lib/component-page"
 import {
   ADVANCED_REFERENCE_PATH,
   APP_SHELL_REFERENCE_PATH,
@@ -63,7 +64,7 @@ export type NativeExplorerInputs = {
 export class UntitledDemoError extends Error {
   constructor(name: string) {
     super(
-      `The native demo "${name}" has no docs page to take its title from. Add content/docs/components/<base or native>/${name}.mdx.`
+      `The native demo "${name}" has no docs page to take its title from. Add content/docs/components/${name}.mdx.`
     )
     this.name = "UntitledDemoError"
   }
@@ -212,16 +213,18 @@ const exceptionsSchema = z.array(
 )
 
 async function readPages(directory: string) {
-  const files = await fs.readdir(directory).catch(() => [])
+  const files = await fs.readdir(directory)
   return Promise.all(
     files
       .filter((file) => file.endsWith(".mdx"))
-      .map(async (file) => ({
-        name: file.replace(/\.mdx$/, ""),
-        title: /^title: (.+)$/m.exec(
-          await fs.readFile(path.join(directory, file), "utf8")
-        )?.[1],
-      }))
+      .map(async (file) => {
+        const source = await fs.readFile(path.join(directory, file), "utf8")
+        return {
+          name: file.replace(/\.mdx$/, ""),
+          title: /^title: (.+)$/m.exec(source)?.[1],
+          isReactNativeOnly: isReactNativeOnlyPage(source),
+        }
+      })
   )
 }
 
@@ -285,12 +288,9 @@ export async function collectNativeExplorerInputs(
       )
     )
   )
-  const docs = path.join(root, "content/docs/components")
-  const webPages = await readPages(path.join(docs, "base"))
-  const nativePages = await readPages(path.join(docs, "native"))
+  const pages = await readPages(path.join(root, "content/docs/components"))
   const titles = new Map<string, string>()
-  // The native page names it where both exist: that's the page the demo links.
-  for (const page of [...webPages, ...nativePages]) {
+  for (const page of pages) {
     if (page.title) titles.set(page.name, page.title)
   }
   return {
@@ -298,7 +298,9 @@ export async function collectNativeExplorerInputs(
     deferrals: exceptions
       .filter((exception) => exception.kind === "component")
       .map(({ item, reason, date }) => ({ item, reason, date })),
-    documented: new Set(webPages.map((page) => page.name)),
+    documented: new Set(
+      pages.filter((page) => !page.isReactNativeOnly).map((page) => page.name)
+    ),
     titles,
     releases: getChangelogReleases(path.join(root, "content/docs/changelog")),
     referencePages: await readReferencePages(path.join(root, "content/docs")),

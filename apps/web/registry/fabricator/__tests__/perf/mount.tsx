@@ -5,7 +5,7 @@ declare global {
   interface Window {
     __perf: {
       /** The base the fixture was bundled for, where their props differ. */
-      base: "base" | "radix" | "aria"
+      base: "base"
       commits: number
       renders: number
       /** Time React spent rendering under the fixture, from its Profiler. */

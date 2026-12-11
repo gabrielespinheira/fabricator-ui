@@ -1,12 +1,10 @@
 "use client"
 
+// Fabricator: uses Select instead of NativeSelect, which isn't part of the
+// Fabricator library. Everything else matches the upstream demo.
 import * as React from "react"
 import { toast } from "sonner"
 
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/styles/base-nova/ui/native-select"
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -17,7 +15,15 @@ import {
   QuestionnaireItem,
   QuestionnaireSubmit,
   QuestionnaireTitle,
-} from "@/styles/base-nova/ui/questionnaire"
+} from "@/styles/base-fabricator/ui/questionnaire"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/styles/base-fabricator/ui/select"
 
 const items = [
   {
@@ -44,21 +50,33 @@ export function QuestionnaireShortcuts() {
 
   return (
     <div className="relative mx-auto flex h-full w-full max-w-md flex-col">
-      <NativeSelect
-        aria-label="Shortcut style"
-        className="absolute end-0 top-0"
+      <Select
+        items={[
+          { label: "No shortcuts", value: "none" },
+          { label: "Letters", value: "letters" },
+          { label: "Numbers", value: "numbers" },
+        ]}
         value={shortcuts ?? "none"}
-        onChange={(event) => {
-          const value = event.target.value
+        onValueChange={(value) =>
           setShortcuts(
             value === "letters" || value === "numbers" ? value : undefined
           )
-        }}
+        }
       >
-        <NativeSelectOption value="none">No shortcuts</NativeSelectOption>
-        <NativeSelectOption value="letters">Letters</NativeSelectOption>
-        <NativeSelectOption value="numbers">Numbers</NativeSelectOption>
-      </NativeSelect>
+        <SelectTrigger
+          aria-label="Shortcut style"
+          className="absolute end-0 top-0"
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent align="end">
+          <SelectGroup>
+            <SelectItem value="none">No shortcuts</SelectItem>
+            <SelectItem value="letters">Letters</SelectItem>
+            <SelectItem value="numbers">Numbers</SelectItem>
+          </SelectGroup>
+        </SelectContent>
+      </Select>
 
       <Questionnaire
         className="mt-auto"

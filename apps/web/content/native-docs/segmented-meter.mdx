@@ -1,0 +1,69 @@
+---
+title: Segmented Meter
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add segmented-meter
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="segmented-meter" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { SegmentedMeter } from "@/components/ui/segmented-meter"
+```
+
+```tsx
+<View className="gap-4 self-stretch">
+  <SegmentedMeter
+    label="Storage"
+    segments={storage}
+    max={128}
+    formatValue={formatGigabytes}
+  />
+  <Button
+    variant="outline"
+    className="self-start"
+    onPress={() => setIsFreed((value) => !value)}
+  >
+    {isFreed ? "Restore the recording" : "Delete a screen recording"}
+  </Button>
+</View>
+```
+
+## Composition
+
+- `SegmentedMeter`
+- `SegmentedMeterSegment`
+
+## Examples
+
+<NativeExampleSource name="segmented-meter" />
+
+## Differences from web
+
+**Same.** Each part's colour is the resolved `--chart-series-N`, set on the view. A screen reader hears the bar as a progress bar with the total, and each legend row as one item.
+
+## Accessibility
+
+Parts set `role="list"`, `role="listitem"`, `role="progressbar"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

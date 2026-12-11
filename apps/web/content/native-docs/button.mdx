@@ -1,0 +1,69 @@
+---
+title: Button
+---
+
+<NativePreview src="/images/native/button.jpg" alt="Button on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add button
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="button" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+```
+
+```tsx
+{VARIANTS.map((variant) => (
+  <Button key={variant} variant={variant}>
+    {variant}
+  </Button>
+))}
+```
+
+## Composition
+
+- `Button`
+- `ButtonJoinedContext`
+
+## Examples
+
+<NativeExampleSource name="button" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `default`, `destructive`, `ghost`, `link`, `outline`, `secondary` |
+| `size` | `default`, `icon`, `icon-lg`, `icon-sm`, `icon-xs`, `lg`, `sm`, `xs` |
+
+Props it adds to what it wraps: `"data-group-item"`, `"data-size"`, `"data-sound"`, `washClassName`.
+
+## Differences from web
+
+**Same.** `onPress` replaces `onClick`. Small sizes keep a 44pt target through `hitSlop`.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

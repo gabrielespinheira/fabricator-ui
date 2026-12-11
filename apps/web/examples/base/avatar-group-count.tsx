@@ -4,7 +4,7 @@ import {
   AvatarGroup,
   AvatarGroupCount,
   AvatarImage,
-} from "@/styles/base-nova/ui/avatar"
+} from "@/styles/base-fabricator/ui/avatar"
 
 export function AvatarGroupCountExample() {
   return (

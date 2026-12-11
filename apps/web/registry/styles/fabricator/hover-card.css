@@ -10,7 +10,3 @@
     @apply motion-popup;
   }
 
-  /* React Aria */
-  .cn-hover-card-content-aria {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground w-64 rounded-(--radius-surface) p-(--density-12) text-(length:--density-text-13) motion-popup data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0;
-  }

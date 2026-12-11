@@ -11,18 +11,18 @@ import {
 
 const pages = [
   { url: "/docs", title: "Introduction" },
-  { url: "/docs/components/base/button", title: "Button" },
-  { url: "/docs/components/base/badge", title: "Badge" },
-  { url: "/docs/components/base/input", title: "Input" },
-  { url: "/docs/components/base/app-shell", title: "App Shell" },
-  { url: "/docs/components/base/sidebar", title: "Sidebar" },
+  { url: "/docs/components/button", title: "Button" },
+  { url: "/docs/components/badge", title: "Badge" },
+  { url: "/docs/components/input", title: "Input" },
+  { url: "/docs/components/app-shell", title: "App Shell" },
+  { url: "/docs/components/sidebar", title: "Sidebar" },
   { url: "/docs/app-shell/header", title: "Header" },
 ]
 
 function getComponentItems() {
   return (
-    getDocsExplorerGroups(pages, "base").find(({ id }) => id === "components")
-      ?.items ?? []
+    getDocsExplorerGroups(pages).find(({ id }) => id === "components")?.items ??
+    []
   )
 }
 
@@ -32,19 +32,19 @@ describe("docs overview", () => {
       expect.objectContaining({
         id: "group-basics",
         label: "Basics",
-        href: "/docs/components/base/badge",
+        href: "/docs/components/badge",
         count: "2 components",
         description: expect.any(String),
       }),
       expect.objectContaining({
         id: "group-app-shell",
         label: "App Shell",
-        href: "/docs/components/base/app-shell",
+        href: "/docs/components/app-shell",
         count: "2 pages",
       }),
       expect.objectContaining({
         id: "group-forms",
-        href: "/docs/components/base/input",
+        href: "/docs/components/input",
         count: "1 component",
       }),
     ])
@@ -53,7 +53,7 @@ describe("docs overview", () => {
   it("fails loudly when a new group has no summary", () => {
     expect(() =>
       getDocsOverviewGroups([
-        { id: "group-new", label: "New", href: "/docs/components/base/new" },
+        { id: "group-new", label: "New", href: "/docs/components/new" },
       ])
     ).toThrow(MissingGroupSummaryError)
   })

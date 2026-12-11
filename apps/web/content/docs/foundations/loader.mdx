@@ -3,11 +3,7 @@ title: Loader
 description: How placeholders look while content loads. Skeleton pulses quietly; Blueprint traces the placeholders of base components (buttons, inputs, avatars, lines of text) with a pen, while layout stays calm. Pick one for the project and set it on any container.
 ---
 
-<ComponentPreview
-  styleName="base-nova"
-  name="skeleton-loader"
-  previewClassName="h-auto"
-/>
+<ComponentPreview name="skeleton-loader" previewClassName="h-auto" />
 
 ## Two loaders
 
@@ -20,9 +16,9 @@ description: How placeholders look while content loads. Skeleton pulses quietly;
 
 The blueprint is for base components. A placeholder no taller than a control (3.5rem: a button, an input, a select, a badge, an avatar, a line of text) is traced; anything taller (a card's content area, a panel, a sidebar, a plot, a page) is layout and keeps the skeleton's block, so a full page of placeholders never turns into a pattern. Each placeholder decides from its own height, with no setup: it is a size container, and its layers query it.
 
-The loader is a foundation like [density](/docs/foundations/density) and [motion](/docs/foundations/motion): a set of CSS variables that every placeholder reads. Changing it changes them all at once: [Skeleton](/docs/components/base/skeleton) and everything built from it, such as Data Table's first-load rows and Canvas's loading nodes.
+The loader is a foundation like [density](/docs/foundations/density) and [motion](/docs/foundations/motion): a set of CSS variables that every placeholder reads. Changing it changes them all at once: [Skeleton](/docs/components/skeleton) and everything built from it, such as Data Table's first-load rows and Canvas's loading nodes.
 
-To sketch a real component into place, with its controls traced, wrap it in [Blueprint](/docs/components/base/blueprint). Its `loading` prop holds the sketch until the data arrives.
+To sketch a real component into place, with its controls traced, wrap it in [Blueprint](/docs/components/blueprint). Its `loading` prop holds the sketch until the data arrives.
 
 ## Pick it for a project
 

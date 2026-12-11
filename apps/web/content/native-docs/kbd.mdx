@@ -1,0 +1,61 @@
+---
+title: Kbd
+---
+
+<NativePreview src="/images/native/kbd.jpg" alt="Kbd on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add kbd
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="kbd" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Kbd, KbdGroup } from "@/components/ui/kbd"
+```
+
+```tsx
+<Kbd>Esc</Kbd>
+<Kbd>K</Kbd>
+<Kbd>
+  <CommandIcon />
+</Kbd>
+```
+
+## Composition
+
+- `Kbd`
+- `KbdGroup`
+
+## Examples
+
+<NativeExampleSource name="kbd" />
+
+## Differences from web
+
+**Same.** Visual only. Useful on tablets with a hardware keyboard. It doesn't invert inside a tooltip.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

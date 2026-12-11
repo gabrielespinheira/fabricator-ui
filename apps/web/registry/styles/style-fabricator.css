@@ -131,16 +131,6 @@
     @apply mt-2 gap-(--density-8);
   }
 
-  /* React Aria */
-  .cn-alert-dialog-overlay-aria {
-    @apply bg-black/40 motion-scrim data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 dark:bg-black/80;
-  }
-
-  /* Same pixel-snapped centering as the other bases. */
-  .cn-alert-dialog-content-aria {
-    @apply inset-0! m-auto! h-fit! translate-x-0! translate-y-0! bg-surface-5 shadow-surface-5 text-popover-foreground max-h-[calc(100dvh-2*var(--density-16))] overflow-y-auto overscroll-contain gap-(--density-16) rounded-(--radius-surface) p-(--density-24) text-(length:--density-text-13) motion-dialog data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 data-[size=default]:max-w-[calc(100%-2rem)] data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-[400px];
-  }
-
 /* MARK: Alert */
 
   /* Borderless: a hover-tinted panel, the surface corner, 13px body. */
@@ -2390,10 +2380,6 @@
     @apply cursor-pointer flex size-[calc(var(--density-icon-16)+2px)] items-center justify-center border-[1.5px] border-foreground/25 bg-transparent transition-[background-color,border-color,box-shadow,scale] duration-[calc(var(--motion-feedback)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1)),calc(var(--motion-spring-pop-duration)*var(--motion-scale,1))] ease-[var(--motion-ease-feedback),var(--motion-ease-feedback),var(--motion-ease-feedback),var(--motion-ease-pop-spring)] active:duration-feedback active:ease-feedback motion-reduce:transition-none hover:border-foreground/45 active:scale-90 motion-reduce:active:scale-100 focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive group-has-[:focus-visible]/field-label:ring-0 rounded-(--radius-mark) text-primary-foreground data-checked:border-primary data-checked:bg-primary data-checked:hover:border-primary aria-invalid:data-checked:border-destructive aria-invalid:data-checked:bg-destructive data-indeterminate:border-primary data-indeterminate:bg-primary group-has-disabled/field:opacity-50 [[data-slot=field][data-orientation=horizontal]:has(>[data-slot=field-content])>&[role=checkbox]]:mt-px @md/field-group:[[data-slot=field][data-orientation=responsive]:has(>[data-slot=field-content])>&[role=checkbox]]:mt-px;
   }
 
-  .cn-checkbox-aria {
-    @apply cursor-pointer data-hovered:border-foreground/45 data-pressed:scale-90 data-pressed:duration-feedback data-pressed:ease-feedback motion-reduce:data-pressed:scale-100 data-selected:border-primary data-selected:bg-primary data-selected:data-hovered:border-primary data-focus-visible:ring-1 data-focus-visible:ring-focus-ring data-focus-visible:ring-offset-2 data-focus-visible:ring-offset-background data-invalid:border-destructive data-invalid:data-selected:border-destructive data-invalid:data-selected:bg-destructive data-indeterminate:border-primary data-indeterminate:bg-primary;
-  }
-
   /* The mark: the indicator stays mounted and carries the state. Checking
      fades it in from 0.6 on the feedback timing with the entrance curve while
      the stroke draws itself from the short leg on the move timing. Unchecking
@@ -2584,12 +2570,6 @@
     @apply motion-disclosure data-open:animate-accordion-down data-closed:animate-accordion-up motion-reduce:data-open:animate-none motion-reduce:data-closed:animate-none;
   }
 
-  /* React Aria transitions the measured height instead, on the disclosure
-     timing, and closes on its exit (data-expanded is on the root). */
-  .cn-collapsible-content-aria {
-    @apply duration-disclosure-exit ease-exit in-data-expanded:duration-disclosure in-data-expanded:ease-enter motion-reduce:transition-none;
-  }
-
 /* MARK: Color Picker */
 
   /* A card 336px wide at the default density (295 compact, 377 spacious:
@@ -2769,10 +2749,6 @@
     @apply cursor-pointer text-muted-foreground h-(--density-36) gap-(--density-8) rounded-(--radius-nested) py-0 pe-[calc(var(--density-8)*2+var(--density-icon-16))] ps-(--density-8) text-(length:--density-text-13) transition-colors duration-feedback [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-fluid-hover-active:text-foreground data-fluid-hover-active:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-[selected]:bg-active data-[selected]:text-foreground data-[selected]:font-semibold in-data-[fluid-hover]:data-[selected]:bg-transparent;
   }
 
-  .cn-combobox-item-aria {
-    @apply cursor-pointer data-focused:bg-hover in-data-[fluid-hover]:data-focused:bg-transparent data-focused:text-foreground data-[selected]:data-focused:bg-active in-data-[fluid-hover]:data-[selected]:data-focused:bg-transparent;
-  }
-
   .cn-combobox-item-indicator {
     @apply text-foreground pointer-events-none absolute end-(--density-8) flex size-(--density-icon-16) items-center justify-center [&_svg]:size-(--density-icon-14)! [&_svg]:[stroke-width:var(--density-icon-stroke-14)]!;
   }
@@ -2784,10 +2760,6 @@
   /* The list scrolls and is the fluid hover container (relative isolate). */
   .cn-combobox-list {
     @apply no-scrollbar relative isolate max-h-[min(calc(--spacing(72)---spacing(10)),calc(var(--available-height)---spacing(10)))] scroll-py-1 overflow-y-auto p-1 data-empty:p-0;
-  }
-
-  .cn-combobox-item-text {
-    @apply flex flex-1 gap-(--density-8);
   }
 
   .cn-combobox-separator {
@@ -2814,11 +2786,6 @@
 
   .cn-combobox-chip-remove {
     @apply cursor-pointer -ml-1 opacity-50 hover:opacity-100;
-  }
-
-  /* React Aria */
-  .cn-combobox-content-aria {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground max-h-72 min-w-36 overflow-hidden rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] motion-popup data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-(--density-36) *:data-[slot=input-group]:shadow-none;
   }
 
 /* MARK: Command */
@@ -2879,20 +2846,12 @@
     @apply cursor-pointer text-muted-foreground relative flex h-(--density-36) items-center gap-(--density-8) rounded-(--radius-nested) px-(--density-8) text-(length:--density-text-13) outline-hidden transition-colors duration-feedback select-none [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] [&_svg]:transition-[stroke-width] data-selected:bg-hover data-selected:text-foreground data-selected:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] in-data-[fluid-hover]:data-selected:bg-transparent data-fluid-hover-active:text-foreground data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-[checked=true]:text-foreground data-[checked=true]:font-semibold;
   }
 
-  .cn-command-item-aria {
-    @apply cursor-pointer data-focused:bg-hover in-data-[fluid-hover]:data-focused:bg-transparent data-focused:text-foreground data-focused:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
-  }
-
   .cn-command-item-indicator {
     @apply ms-auto size-(--density-icon-14)! [stroke-width:var(--density-icon-stroke-14)]!;
   }
 
   .cn-command-shortcut {
     @apply text-muted-foreground ms-auto text-(length:--density-text-11) tracking-normal;
-  }
-
-  .cn-command-shortcut-aria {
-    @apply group-data-focused/command-item:text-muted-foreground;
   }
 
 /* MARK: Composition Chart */
@@ -2968,15 +2927,6 @@
 
   .cn-context-menu-subcontent {
     @apply shadow-surface-3;
-  }
-
-  /* React Aria */
-  .cn-context-menu-content-aria {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground relative isolate min-w-36 rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] p-1 motion-popup data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0;
-  }
-
-  .cn-context-menu-sub-content-aria {
-    @apply motion-popup bg-surface-3 shadow-surface-3 text-popover-foreground relative isolate min-w-32 rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] p-1;
   }
 
 /* MARK: Context Window */
@@ -3337,9 +3287,6 @@
 
   /* React Aria's popover holds a dialog: the panel's stack moves into it,
      and it shrinks with the popover so the columns list can scroll. */
-  .cn-data-table-panel-aria {
-    @apply min-h-0 gap-(--density-10);
-  }
 
   .cn-data-table-panel-header {
     @apply gap-(--density-8) font-medium text-foreground [&_svg:not([class*='size-'])]:size-(--density-icon-14) [&_svg]:shrink-0 [&_svg]:text-muted-foreground;
@@ -3984,16 +3931,6 @@
     @apply text-muted-foreground *:[a]:hover:text-foreground text-(length:--density-text-13) *:[a]:underline *:[a]:underline-offset-3;
   }
 
-  /* React Aria */
-  .cn-dialog-overlay-aria {
-    @apply bg-black/40 motion-scrim data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 dark:bg-black/80;
-  }
-
-  /* Same pixel-snapped centering as the other bases. */
-  .cn-dialog-content-aria {
-    @apply inset-0! m-auto! h-fit! translate-x-0! translate-y-0! bg-surface-5 shadow-surface-5 text-popover-foreground grid max-w-[calc(100%-2rem)] max-h-[calc(100dvh-2*var(--density-16))] overflow-y-auto overscroll-contain gap-(--density-16) rounded-(--radius-surface) p-(--density-24) text-(length:--density-text-13) motion-dialog data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 sm:max-w-[400px];
-  }
-
 /* MARK: Donut Chart */
 
   /* The chart fills its container's width and is its own size container,
@@ -4098,10 +4035,6 @@
     @apply duration-sheet! ease-drawer!;
   }
 
-  .cn-drawer-handle {
-    @apply cursor-grab active:cursor-grabbing bg-active mx-auto mt-4 hidden h-1 w-12 shrink-0 rounded-full;
-  }
-
   .cn-drawer-swipe-handle {
     @apply after:block after:shrink-0 after:rounded-full after:bg-active group-data-[swipe-axis=y]/drawer-popup:h-3 group-data-[swipe-axis=y]/drawer-popup:w-full group-data-[swipe-axis=y]/drawer-popup:justify-center group-data-[swipe-axis=y]/drawer-popup:after:h-1 group-data-[swipe-axis=y]/drawer-popup:after:w-12 group-data-[swipe-direction=down]/drawer-popup:items-end group-data-[swipe-direction=up]/drawer-popup:items-start group-data-[swipe-axis=x]/drawer-popup:h-full group-data-[swipe-axis=x]/drawer-popup:w-3 group-data-[swipe-axis=x]/drawer-popup:items-center group-data-[swipe-axis=x]/drawer-popup:after:h-12 group-data-[swipe-axis=x]/drawer-popup:after:w-1 group-data-[swipe-direction=left]/drawer-popup:justify-start group-data-[swipe-direction=right]/drawer-popup:justify-end duration-feedback!;
   }
@@ -4183,19 +4116,6 @@
 
   .cn-dropdown-menu-sub-content {
     @apply bg-surface-3 shadow-surface-3 text-popover-foreground relative isolate min-w-[96px] rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] p-1 motion-popup data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
-  }
-
-  .cn-dropdown-menu-subcontent {
-    @apply shadow-surface-3;
-  }
-
-  /* React Aria */
-  .cn-dropdown-menu-content-aria {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground relative isolate min-w-32 rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] p-1 motion-popup data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0;
-  }
-
-  .cn-dropdown-menu-sub-content-aria {
-    @apply motion-popup bg-surface-3 shadow-surface-3 text-popover-foreground relative isolate min-w-[96px] rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] p-1;
   }
 
 /* MARK: Editor */
@@ -5071,10 +4991,6 @@
     @apply [[data-slot=field]:has(>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]))>&]:-my-(--density-10) [[data-slot=field]:has(>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]))>&]:py-(--density-10) in-[[data-slot=field]:has(>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]))>[data-slot=field-content]]:after:absolute in-[[data-slot=field]:has(>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]))>[data-slot=field-content]]:after:inset-x-0 in-[[data-slot=field]:has(>:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch]))>[data-slot=field-content]]:after:-inset-y-(--density-10) has-[[data-slot=checkbox],[data-slot=switch],[data-slot=radio-group-item]]:cursor-pointer [[data-slot=checkbox]~&]:cursor-pointer [[data-slot=switch]~&]:cursor-pointer [[data-slot=radio-group-item]~&]:cursor-pointer in-[[data-slot=field]:has([data-slot=checkbox],[data-slot=switch],[data-slot=radio-group-item])]:cursor-pointer has-[>[data-slot=field]]:ring-border has-data-checked:bg-active dark:has-data-checked:bg-active has-[>[data-slot=field]]:has-data-checked:ring-foreground/20 group-data-[invalid=true]/field:text-destructive-text gap-(--density-8) text-(length:--density-text-13) leading-snug group-data-[disabled=true]/field:opacity-50 has-[>[data-slot=field]]:rounded-(--radius-control) has-[>[data-slot=field]]:ring-1 has-[>[data-slot=field]]:transition-[background-color,box-shadow] has-[>[data-slot=field]]:duration-feedback has-[>[data-slot=field]]:ease-feedback has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-hover has-[>[data-slot=field]]:has-data-checked:hover:bg-active has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring *:data-[slot=field]:p-(--density-12);
   }
 
-  .cn-field-label-aria {
-    @apply has-[[data-slot=checkbox],[data-slot=switch],[data-slot=radio-group-item]]:cursor-pointer [[data-slot=checkbox]~&]:cursor-pointer [[data-slot=switch]~&]:cursor-pointer [[data-slot=radio-group-item]~&]:cursor-pointer in-[[data-slot=field]:has([data-slot=checkbox],[data-slot=switch],[data-slot=radio-group-item])]:cursor-pointer has-data-selected:bg-active dark:has-data-selected:bg-active has-[>[data-slot=field]]:has-data-selected:ring-foreground/20 has-[>[data-slot=field]]:has-data-selected:hover:bg-active;
-  }
-
   .cn-field-title {
     @apply text-foreground group-data-[invalid=true]/field:text-destructive-text gap-(--density-8) text-(length:--density-text-13) leading-snug font-medium group-data-[disabled=true]/field:opacity-50;
   }
@@ -5720,11 +5636,6 @@
 
   .cn-hover-card-content-logical {
     @apply motion-popup;
-  }
-
-  /* React Aria */
-  .cn-hover-card-content-aria {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground w-64 rounded-(--radius-surface) p-(--density-12) text-(length:--density-text-13) motion-popup data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0;
   }
 
 /* MARK: Image Compare */
@@ -6684,10 +6595,6 @@
     @apply [:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch])~&]:-my-(--density-10) [:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch])~&]:py-(--density-10) has-[~:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch])]:-my-(--density-10) has-[~:is([data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch])]:py-(--density-10) has-[[data-slot=checkbox],[data-slot=switch],[data-slot=radio-group-item]]:cursor-pointer [[data-slot=checkbox]~&]:cursor-pointer [[data-slot=switch]~&]:cursor-pointer [[data-slot=radio-group-item]~&]:cursor-pointer in-[[data-slot=field]:has([data-slot=checkbox],[data-slot=switch],[data-slot=radio-group-item])]:cursor-pointer text-foreground gap-(--density-8) text-(length:--density-text-13) leading-none font-medium group-data-[disabled=true]:opacity-50 peer-disabled:opacity-50;
   }
 
-  .cn-label-aria {
-    @apply has-[[data-slot=checkbox],[data-slot=switch],[data-slot=radio-group-item]]:cursor-pointer [[data-slot=checkbox]~&]:cursor-pointer [[data-slot=switch]~&]:cursor-pointer [[data-slot=radio-group-item]~&]:cursor-pointer in-[[data-slot=field]:has([data-slot=checkbox],[data-slot=switch],[data-slot=radio-group-item])]:cursor-pointer peer-data-disabled:opacity-50;
-  }
-
 /* MARK: Line Chart */
 
   /* The chart fills its container's width; 18rem tall until the page gives
@@ -6875,10 +6782,6 @@
      containers keep the single gliding highlight. */
   .cn-menu-translucent {
     @apply bg-surface-3/80 relative before:pointer-events-none before:absolute before:inset-0 before:-z-20 before:rounded-[inherit] before:backdrop-blur-xl before:backdrop-saturate-150;
-  }
-
-  .cn-menu-translucent-aria {
-    @apply **:data-[slot$=-item]:data-focused:not-in-data-[fluid-hover]:bg-hover;
   }
 
 /* MARK: Message Actions */
@@ -7170,10 +7073,6 @@
     @apply bg-surface-3 shadow-surface-3 text-popover-foreground max-h-72 min-w-36 overflow-hidden rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] motion-popup data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
   }
 
-  .cn-multi-select-content-aria {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground max-h-72 min-w-36 overflow-hidden rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] motion-popup data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0;
-  }
-
   /* The list scrolls and is the fluid hover container (relative isolate).
      One shared highlight glides to the lit row; pressing a row fills it to
      bg-active and gives it the press scale, easing both ways on the glide
@@ -7200,20 +7099,12 @@
     @apply cursor-pointer text-muted-foreground h-(--density-36) gap-(--density-8) rounded-(--radius-nested) py-0 pe-[calc(var(--density-8)*2+var(--density-icon-16))] ps-(--density-8) text-(length:--density-text-13) transition-colors duration-feedback [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-fluid-hover-active:text-foreground data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-[selected]:text-foreground data-[selected]:font-semibold;
   }
 
-  .cn-multi-select-item-aria {
-    @apply data-focused:bg-hover data-focused:text-foreground in-data-[fluid-hover]:data-focused:bg-transparent;
-  }
-
   .cn-multi-select-item-indicator {
     @apply text-foreground end-(--density-8) size-(--density-icon-16) [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)] scale-90 opacity-0 transition-[opacity,scale] duration-move-exit ease-exit group-data-[selected]/multi-select-item:scale-100 group-data-[selected]/multi-select-item:opacity-100 group-data-[selected]/multi-select-item:duration-move group-data-[selected]/multi-select-item:ease-enter motion-reduce:transition-none;
   }
 
   .cn-multi-select-empty {
     @apply text-muted-foreground hidden w-full justify-center py-(--density-16) text-center text-(length:--density-text-13) group-data-empty/multi-select-content:flex;
-  }
-
-  .cn-multi-select-empty-aria {
-    @apply flex;
   }
 
   .cn-multi-select-separator {
@@ -7271,10 +7162,6 @@
      own popup (surface 3, popup motion). */
   .cn-navigation-menu-content {
     @apply relative isolate p-1 data-[motion^=from-]:animate-in data-[motion^=to-]:animate-out data-[motion^=from-]:fade-in data-[motion^=to-]:fade-out data-[motion=from-end]:slide-in-from-right-52 data-[motion=from-start]:slide-in-from-left-52 data-[motion=to-end]:slide-out-to-right-52 data-[motion=to-start]:slide-out-to-left-52 duration-popup ease-enter group-data-[viewport=false]/navigation-menu:bg-surface-3 group-data-[viewport=false]/navigation-menu:shadow-surface-3 group-data-[viewport=false]/navigation-menu:text-popover-foreground group-data-[viewport=false]/navigation-menu:rounded-(--radius-surface) group-data-[viewport=false]/navigation-menu:data-open:animate-in group-data-[viewport=false]/navigation-menu:data-open:fade-in-0 group-data-[viewport=false]/navigation-menu:data-open:zoom-in-(--motion-popup-scale) group-data-[viewport=false]/navigation-menu:data-closed:animate-out group-data-[viewport=false]/navigation-menu:data-closed:fade-out-0 group-data-[viewport=false]/navigation-menu:data-closed:zoom-out-(--motion-popup-scale) group-data-[viewport=false]/navigation-menu:data-closed:duration-popup-exit group-data-[viewport=false]/navigation-menu:data-closed:ease-exit;
-  }
-
-  .cn-navigation-menu-viewport {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] motion-popup data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
   }
 
   .cn-navigation-menu-indicator {
@@ -7513,11 +7400,6 @@
 
   .cn-popover-description {
     @apply text-muted-foreground text-(length:--density-text-13);
-  }
-
-  /* React Aria */
-  .cn-popover-content-aria {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground flex flex-col gap-(--density-12) rounded-(--radius-surface) p-(--density-12) text-(length:--density-text-13) motion-popup data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0;
   }
 
 /* MARK: Preview Rail */
@@ -7898,10 +7780,6 @@
     @apply text-(length:--density-text-12) text-muted-foreground;
   }
 
-  .cn-properties-empty {
-    @apply py-(--density-24) text-center text-(length:--density-text-13) text-muted-foreground;
-  }
-
   .cn-properties-option-count {
     @apply tabular-nums;
   }
@@ -8238,10 +8116,6 @@
     @apply cursor-pointer flex size-[calc(var(--density-icon-16)+2px)] items-center justify-center border-[1.5px]! border-foreground/25 bg-transparent transition-[border-color,box-shadow,scale] duration-feedback ease-feedback motion-reduce:transition-none hover:border-foreground/45 active:scale-90 motion-reduce:active:scale-100 focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive group-has-[:focus-visible]/field-label:ring-0 rounded-full data-checked:border-primary data-checked:hover:border-primary aria-invalid:data-checked:border-destructive [[data-slot=field][data-orientation=horizontal]:has(>[data-slot=field-content])>&[role=radio]]:mt-px @md/field-group:[[data-slot=field][data-orientation=responsive]:has(>[data-slot=field-content])>&[role=radio]]:mt-px;
   }
 
-  .cn-radio-group-item-aria {
-    @apply cursor-pointer data-hovered:border-foreground/45 data-pressed:scale-90 motion-reduce:data-pressed:scale-100 data-selected:border-primary data-selected:data-hovered:border-primary data-focus-visible:ring-1 data-focus-visible:ring-focus-ring data-focus-visible:ring-offset-2 data-focus-visible:ring-offset-background data-invalid:border-destructive data-invalid:data-selected:border-destructive;
-  }
-
   /* Stays mounted. Picking another radio glides the dot over from the one it
      leaves (lib/radio-glide sets the start offset under data-gliding, which
      skips the transitions) on the move timing with the entrance curve. A first
@@ -8334,9 +8208,6 @@
   }
 
   /* A page covers everything, so it needs no scrim behind it. */
-  .cn-record-view-overlay {
-    @apply data-[mode=page]:bg-transparent;
-  }
 
   .cn-record-view-menu {
     @apply w-auto min-w-44 bg-surface-6 shadow-surface-6;
@@ -8582,10 +8453,6 @@
     @apply flex flex-1 text-left;
   }
 
-  .cn-select-value-aria {
-    @apply data-placeholder:text-muted-foreground;
-  }
-
   .cn-select-trigger-icon {
     @apply text-muted-foreground size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)]! transition-colors duration-feedback;
   }
@@ -8601,10 +8468,6 @@
     @apply motion-popup;
   }
 
-  .cn-select-viewport {
-    @apply relative isolate;
-  }
-
   .cn-select-label {
     @apply motion-stagger text-muted-foreground px-(--density-8) py-(--density-6) text-(length:--density-text-12);
   }
@@ -8615,10 +8478,6 @@
      after another as the menu opens (motion-stagger). */
   .cn-select-item {
     @apply motion-stagger cursor-pointer text-muted-foreground h-(--density-36) gap-(--density-8) rounded-(--radius-nested) py-0 pe-[calc(var(--density-8)*2+var(--density-icon-16))] ps-(--density-8) text-(length:--density-text-13) transition-colors duration-feedback [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-fluid-hover-active:text-foreground data-fluid-hover-active:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-[selected]:bg-active data-[selected]:text-foreground data-[selected]:font-semibold in-data-[fluid-hover]:data-[selected]:bg-transparent data-checked:bg-active data-checked:text-foreground data-checked:font-semibold in-data-[fluid-hover]:data-checked:bg-transparent *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-(--density-8);
-  }
-
-  .cn-select-item-aria {
-    @apply cursor-pointer data-focused:bg-hover in-data-[fluid-hover]:data-focused:bg-transparent data-focused:text-foreground data-[selected]:data-focused:bg-active in-data-[fluid-hover]:data-[selected]:data-focused:bg-transparent;
   }
 
   .cn-select-item-indicator {
@@ -8645,27 +8504,10 @@
     @apply bg-surface-3 text-muted-foreground z-10 flex cursor-default items-center justify-center py-1 [&_svg:not([class^='size-'],[class*='_size-'])]:size-(--density-icon-16);
   }
 
-  .cn-select-empty-aria {
-    @apply text-muted-foreground hidden w-full justify-center py-(--density-16) text-center text-(length:--density-text-13) group-data-empty/select-list:flex;
-  }
-
-  /* React Aria */
-  .cn-select-content-aria {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground min-w-36 rounded-(--radius-surface) [--fluid-hover-radius:var(--radius-nested)] p-1 motion-popup data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0;
-  }
-
 /* MARK: Separator */
 
   .cn-separator {
     @apply bg-border shrink-0;
-  }
-
-  .cn-separator-horizontal {
-    @apply h-px w-full;
-  }
-
-  .cn-separator-vertical {
-    @apply h-full w-px;
   }
 
 /* MARK: Sheet */
@@ -8886,10 +8728,6 @@
      1px high); the padding keeps descenders clear of truncate's clip. */
   .cn-sidebar-menu-button {
     @apply cursor-pointer text-foreground/80 ring-ring gap-(--density-8) rounded-(--radius-control) px-(--density-8) pe-[var(--sidebar-menu-gutter,var(--density-8))] text-start text-(length:--density-text-13) weight-normal transition-[width,height,padding,color,background-color,box-shadow] duration-feedback hover:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-fluid-hover-active:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter,var(--density-32))] hover:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] data-fluid-hover-active:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] focus-visible:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] group-data-[collapsible=icon]:size-(--density-32)! group-data-[collapsible=icon]:p-[calc((var(--density-32)-var(--density-icon-18))/2)]! focus-visible:ring-1 [&_svg:not([class*='size-'])]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg:first-child:not([class*='size-'])]:size-(--density-icon-18) [&>svg:first-child]:[stroke-width:var(--density-icon-stroke-18)] [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg]:transition-colors hover:bg-hover hover:text-foreground hover:[&_svg:not([class*='text-'])]:text-foreground active:bg-active active:text-foreground data-fluid-hover-active:text-foreground data-fluid-hover-active:[&_svg:not([class*='text-'])]:text-foreground data-active:bg-active data-active:text-foreground data-active:shadow-surface-2 data-active:[&_svg:not([class*='text-'])]:text-foreground data-open:text-foreground data-open:[&_svg:not([class*='text-'])]:text-foreground in-data-[fluid-hover]:hover:bg-transparent in-data-[fluid-hover]:data-active:bg-transparent in-data-[fluid-hover]:data-active:shadow-none [&>span:last-child]:text-box-trim [&>span:last-child]:py-(--density-4);
-  }
-
-  .cn-sidebar-menu-button-aria {
-    @apply cursor-pointer aria-expanded:text-foreground;
   }
 
   .cn-sidebar-menu-button-variant-default {
@@ -9278,10 +9116,6 @@
     @apply cursor-pointer data-unchecked:bg-accent data-unchecked:hover:bg-[color-mix(in_oklab,var(--accent),rgb(var(--overlay))_10%)] data-checked:bg-primary data-checked:hover:bg-primary/90 focus-visible:ring-ring ring-offset-background aria-invalid:ring-destructive/50 shrink-0 rounded-full border-0 px-0.5 duration-feedback ease-feedback focus-visible:ring-1 focus-visible:ring-offset-2 aria-invalid:ring-1 aria-invalid:ring-offset-2 group-has-[:focus-visible]/field-label:ring-0 h-(--density-20) w-[calc(var(--density-20)+var(--density-14))] data-[size=sm]:density-compact;
   }
 
-  .cn-switch-aria {
-    @apply cursor-pointer not-data-selected:bg-accent data-selected:bg-primary data-hovered:not-data-selected:bg-[color-mix(in_oklab,var(--accent),rgb(var(--overlay))_10%)] data-hovered:data-selected:bg-primary/90 data-focus-visible:ring-ring data-invalid:ring-destructive/50 data-focus-visible:ring-1 data-focus-visible:ring-offset-2 data-invalid:ring-1 data-invalid:ring-offset-2;
-  }
-
   /* The thumb element only travels, on the settle spring, so it lands with a
      small overshoot; its ::before draws the knob, white and the primary
      foreground when on, so the knob can change shape without fighting the
@@ -9290,10 +9124,6 @@
      letting go rounds it back up on the pop spring, with a wobble. */
   .cn-switch-thumb {
     @apply relative rounded-full bg-transparent duration-settle-spring ease-settle-spring before:absolute before:inset-0 before:rounded-full before:bg-white data-checked:before:bg-primary-foreground before:shadow-[0_1px_2px_rgb(0_0_0/0.15),0_0_0_0.5px_rgb(0_0_0/0.04)] before:transition-[inset,background-color] before:duration-pop-spring before:ease-pop-spring size-[calc(var(--density-20)-4px)] data-checked:translate-x-(--density-14) data-unchecked:translate-x-0 group-hover/switch:data-unchecked:before:-right-0.5 group-hover/switch:data-checked:before:-left-0.5 group-active/switch:data-unchecked:before:-right-1 group-active/switch:data-checked:before:-left-1 group-active/switch:before:inset-y-0.5 motion-reduce:before:transition-none;
-  }
-
-  .cn-switch-thumb-aria {
-    @apply data-selected:translate-x-(--density-14) not-data-selected:translate-x-0 group-data-hovered/switch:not-data-selected:before:-right-0.5 group-data-hovered/switch:data-selected:before:-left-0.5 group-data-pressed/switch:not-data-selected:before:-right-1 group-data-pressed/switch:data-selected:before:-left-1 group-data-pressed/switch:before:inset-y-0.5 data-selected:before:bg-primary-foreground;
   }
 
 /* MARK: Syntax Highlight */
@@ -9586,27 +9416,15 @@
     @apply border-border/60 border-b transition-colors duration-feedback in-data-[slot=table-body]:hover:bg-hover in-data-[fluid-hover]:in-data-[slot=table-body]:hover:bg-transparent data-fluid-hover-active:border-transparent has-[+[data-fluid-hover-active]]:border-transparent data-[state=selected]:bg-active;
   }
 
-  .cn-table-row-aria {
-    @apply data-selected:bg-active;
-  }
-
   /* Head: 36px, px-3, foreground semibold. */
   .cn-table-head {
     @apply text-foreground h-(--density-36) px-(--density-12) text-start align-middle font-semibold whitespace-nowrap [&:has([role=checkbox])]:pe-0;
-  }
-
-  .cn-table-head-aria {
-    @apply [&:has([data-slot=checkbox])]:pe-0;
   }
 
   /* Cells: muted; the lit (or hovered) row turns foreground, footer cells
      stay foreground. */
   .cn-table-cell {
     @apply text-muted-foreground px-(--density-12) py-(--density-8) align-middle whitespace-nowrap transition-colors duration-feedback in-[tr:hover]:text-foreground in-data-fluid-hover-active:text-foreground in-data-[slot=table-footer]:text-foreground [&:has([role=checkbox])]:pe-0;
-  }
-
-  .cn-table-cell-aria {
-    @apply [&:has([data-slot=checkbox])]:pe-0;
   }
 
   .cn-table-caption {
@@ -9666,9 +9484,6 @@
 
   /* React Aria marks the selected tab with data-selected. Inside a fluid list
      the sliding overlay paints the pill. */
-  .cn-tabs-trigger-aria {
-    @apply cursor-pointer data-selected:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] group-data-[variant=default]/tabs-list:data-selected:bg-surface-4 group-data-[variant=default]/tabs-list:data-selected:shadow-surface-4 dark:group-data-[variant=default]/tabs-list:data-selected:bg-foreground/14 in-data-[fluid-hover]:group-data-[variant=default]/tabs-list:data-selected:bg-transparent in-data-[fluid-hover]:group-data-[variant=default]/tabs-list:data-selected:shadow-none dark:in-data-[fluid-hover]:group-data-[variant=default]/tabs-list:data-selected:bg-transparent;
-  }
 
   /* The selected tab's pill: a raised surface (surface 4 + its shadow) that
      slides on the move timing. It dims while another tab is lit, so the
@@ -10063,7 +9878,7 @@
   }
 
   .cn-sonner-toast {
-    @apply [--toast-width:min(calc(var(--density-text-13)*26),calc(100vw-2rem))] h-(--toast-box-height)! w-(--toast-box-width)! max-w-(--toast-width) data-measuring:h-auto! data-measuring:w-max! data-[styled=true]:data-[measuring=box]:min-w-(--toast-width) data-[measuring=row]:max-w-none transition-[transform,opacity,width,height]! duration-toast! ease-enter! data-[removed=true]:duration-toast-exit! data-[removed=true]:ease-exit! data-[swiping=true]:transition-none! motion-reduce:transition-[opacity]! [--toast-lift:-1] data-[y-position=bottom]:origin-bottom data-[y-position=top]:origin-top data-[y-position=top]:[--toast-lift:1] [--toast-x:-50%] left-[calc(50%-var(--mobile-offset-left))]! right-auto! data-[x-position=center]:min-[601px]:left-1/2! data-[x-position=left]:min-[601px]:left-0! data-[x-position=left]:min-[601px]:[--toast-x:var(--toast-inset,0px)] data-[x-position=right]:min-[601px]:right-0! data-[x-position=right]:min-[601px]:left-auto! data-[x-position=right]:min-[601px]:[--toast-x:calc(var(--toast-inset,0px)*-1)] [--toast-y:calc(var(--toast-lift)*var(--toast-offset,0px))] [--y:translate(var(--toast-x),var(--toast-y))]! motion-safe:data-[mounted=false]:[--y:translate(var(--toast-x),calc(var(--toast-lift)*-100%))_scale(var(--motion-popup-scale))]! motion-safe:data-[removed=true]:data-[swipe-out=false]:[--y:translate(var(--toast-x),calc(var(--toast-y)-var(--toast-lift)*50%))_scale(var(--motion-popup-scale))]! motion-safe:data-[removed=true]:data-[swipe-out=false]:data-[expanded=true]:[--y:translate(var(--toast-x),var(--toast-y))_scale(var(--motion-popup-scale))]! data-[styled=true]:bg-surface-5! data-[styled=true]:shadow-surface-5! data-[styled=true]:text-popover-foreground! data-[styled=true]:rounded-(--radius-surface)! data-[styled=true]:border-0! data-[styled=true]:text-(length:--density-text-13)! data-[styled=true]:grid! data-[styled=true]:content-start data-[styled=true]:items-center data-[styled=true]:justify-start data-[styled=true]:grid-cols-[auto_auto_auto_auto] data-[styled=true]:gap-0! data-[styled=true]:px-(--density-12)! data-[styled=true]:py-(--density-10)! data-[styled=true]:not-data-stacked:has-[[data-button]]:pe-(--density-8)! data-measuring:grid-cols-[auto_minmax(0,1fr)_auto_auto]! data-stacked:grid-cols-[auto_auto_auto_1fr]! data-[styled=true]:not-data-stacked:[&>[data-content]~*]:ms-(--density-12)! data-[styled=true]:[&>[data-content]~*]:me-0! data-[styled=true]:[&>[data-content]~*]:whitespace-nowrap data-[styled=true]:not-data-stacked:[&>[data-content]~*~*]:ms-(--density-4)! data-stacked:[&>[data-content]~*]:row-start-2 data-stacked:[&>[data-content]~*]:mt-(--density-8)! data-stacked:[&>[data-content]~*]:mb-0! data-stacked:[&>[data-content]+*]:col-start-2 data-stacked:[&>[data-content]~*~*]:col-start-3 data-stacked:[&>[data-content]~*~*]:ms-(--density-6)! focus-visible:ring-1! focus-visible:ring-ring!;
+    @apply [--toast-width:min(calc(var(--density-text-13)*26),calc(100vw-2rem))] h-(--toast-box-height)! w-(--toast-box-width)! max-w-(--toast-width) data-measuring:h-auto! data-measuring:w-max! data-[styled=true]:data-[measuring=box]:min-w-(--toast-width) data-[measuring=row]:max-w-none transition-[transform,opacity,width,height]! duration-toast! ease-enter! data-[removed=true]:duration-toast-exit! data-[removed=true]:ease-exit! data-[swiping=true]:transition-none! motion-reduce:transition-[opacity]! [--toast-lift:-1] data-[y-position=bottom]:origin-bottom data-[y-position=top]:origin-top data-[y-position=top]:[--toast-lift:1] [--toast-x:-50%] left-[calc(50%-var(--mobile-offset-left))]! right-auto! data-[x-position=center]:min-[601px]:left-1/2! data-[x-position=left]:min-[601px]:left-0! data-[x-position=left]:min-[601px]:[--toast-x:var(--toast-inset,0px)] data-[x-position=right]:min-[601px]:right-0! data-[x-position=right]:min-[601px]:left-auto! data-[x-position=right]:min-[601px]:[--toast-x:calc(var(--toast-inset,0px)*-1)] [--toast-y:calc(var(--toast-lift)*var(--toast-stack-offset,0px))] [--y:translate(var(--toast-x),var(--toast-y))]! motion-safe:data-[mounted=false]:[--y:translate(var(--toast-x),calc(var(--toast-lift)*-100%))_scale(var(--motion-popup-scale))]! motion-safe:data-[removed=true]:data-[swipe-out=false]:[--y:translate(var(--toast-x),calc(var(--toast-y)-var(--toast-lift)*50%))_scale(var(--motion-popup-scale))]! motion-safe:data-[removed=true]:data-[swipe-out=false]:data-[expanded=true]:[--y:translate(var(--toast-x),var(--toast-y))_scale(var(--motion-popup-scale))]! data-[styled=true]:bg-surface-5! data-[styled=true]:shadow-surface-5! data-[styled=true]:text-popover-foreground! data-[styled=true]:rounded-(--radius-surface)! data-[styled=true]:border-0! data-[styled=true]:text-(length:--density-text-13)! data-[styled=true]:grid! data-[styled=true]:content-start data-[styled=true]:items-center data-[styled=true]:justify-start data-[styled=true]:grid-cols-[auto_auto_auto_auto] data-[styled=true]:gap-0! data-[styled=true]:px-(--density-12)! data-[styled=true]:py-(--density-10)! data-[styled=true]:not-data-stacked:has-[[data-button]]:pe-(--density-8)! data-measuring:grid-cols-[auto_minmax(0,1fr)_auto_auto]! data-stacked:grid-cols-[auto_auto_auto_1fr]! data-[styled=true]:not-data-stacked:[&>[data-content]~*]:ms-(--density-12)! data-[styled=true]:[&>[data-content]~*]:me-0! data-[styled=true]:[&>[data-content]~*]:whitespace-nowrap data-[styled=true]:not-data-stacked:[&>[data-content]~*~*]:ms-(--density-4)! data-stacked:[&>[data-content]~*]:row-start-2 data-stacked:[&>[data-content]~*]:mt-(--density-8)! data-stacked:[&>[data-content]~*]:mb-0! data-stacked:[&>[data-content]+*]:col-start-2 data-stacked:[&>[data-content]~*~*]:col-start-3 data-stacked:[&>[data-content]~*~*]:ms-(--density-6)! focus-visible:ring-1! focus-visible:ring-ring!;
   }
 
   /* See Toast's icon. */
@@ -10204,9 +10019,6 @@
   }
 
   /* React Aria: data-selected is "on", data-pressed is the press itself. */
-  .cn-toggle-aria {
-    @apply cursor-pointer data-pressed:bg-active! data-selected:bg-active! data-selected:text-foreground data-selected:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
-  }
 
   .cn-toggle-variant-default {
     @apply bg-transparent;
@@ -10627,11 +10439,6 @@
     @apply invisible;
   }
 
-  /* React Aria */
-  .cn-tooltip-content-aria {
-    @apply inline-flex items-center gap-(--density-6) rounded-(--radius-control) px-(--density-8) py-1 text-(length:--density-text-12) leading-4 font-medium motion-tooltip data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 has-data-[slot=kbd]:pe-1 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-(--radius-mark);
-  }
-
 /* MARK: Treemap */
 
   /* The map fills its container's width; 18rem tall until the page gives
@@ -10708,8 +10515,8 @@
   /* The theme row, as tall as the rows around it. Its track (before) holds the
      three tabs, the same gap from the row's top, bottom and end, so it nests in
      the menu's corner. The pill (after) is the tabs' raised selection, inset
-     2px, and moves one tab's width per choice. Both are the row's own, so the
-     three bases draw one picture. */
+     2px, and moves one tab's width per choice. Both are the row's own, so every
+     base draws one picture. */
   .cn-user-menu-theme {
     @apply h-(--density-36) ps-(--density-8) pe-[calc((var(--density-36)-var(--density-28))/2)] before:absolute before:inset-y-[calc((var(--density-36)-var(--density-28))/2)] before:end-[calc((var(--density-36)-var(--density-28))/2)] before:-z-10 before:w-[calc(var(--density-32)*3)] before:rounded-(--radius-control) before:bg-foreground/[0.05] after:pointer-events-none after:absolute after:end-[calc((var(--density-36)-var(--density-28))/2+var(--density-32)*2+2px)] after:top-[calc((var(--density-36)-var(--density-28))/2+2px)] after:-z-10 after:h-[calc(var(--density-28)-4px)] after:w-[calc(var(--density-32)-4px)] after:rounded-(--radius-inner) after:bg-surface-4 after:shadow-surface-4 dark:after:bg-foreground/14 not-data-value:after:opacity-0 data-[value=dark]:after:translate-x-(--density-32) data-[value=system]:after:translate-x-[calc(var(--density-32)*2)];
   }

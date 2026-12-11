@@ -1,18 +1,10 @@
 import * as React from "react"
-import * as AriaDateTime from "@/examples/aria/date-picker-date-time"
-import * as AriaDateTimeRange from "@/examples/aria/date-picker-date-time-range"
 import * as BaseDateTime from "@/examples/base/date-picker-date-time"
 import * as BaseDateTimeRange from "@/examples/base/date-picker-date-time-range"
-import * as RadixDateTime from "@/examples/radix/date-picker-date-time"
-import * as RadixDateTimeRange from "@/examples/radix/date-picker-date-time-range"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
-const BASES = [
-  ["base", BaseDateTime, BaseDateTimeRange],
-  ["radix", RadixDateTime, RadixDateTimeRange],
-  ["aria", AriaDateTime, AriaDateTimeRange],
-] as const
+const BASES = [["base", BaseDateTime, BaseDateTimeRange]] as const
 
 function getComboboxValues(html: string) {
   return Array.from(

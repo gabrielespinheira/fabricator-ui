@@ -2,15 +2,9 @@ import * as React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
-import * as AriaTabs from "@/registry/fabricator/aria/ui/tabs"
-import * as BaseTabs from "@/registry/fabricator/base/ui/tabs"
-import * as RadixTabs from "@/registry/fabricator/radix/ui/tabs"
+import * as BaseTabs from "@/registry/bases/base/ui/tabs"
 
-const BASES = [
-  ["base", BaseTabs],
-  ["radix", RadixTabs],
-  ["aria", AriaTabs],
-] as const
+const BASES = [["base", BaseTabs]] as const
 
 type TabsModule = (typeof BASES)[number][1]
 
@@ -18,22 +12,19 @@ function renderTabs(
   { Tabs, TabsList, TabsTrigger }: TabsModule,
   variant: "default" | "subtle" | "line"
 ) {
-  // Each base names its value props differently; the shared ones are enough.
-  const TabsRoot = Tabs as React.ComponentType<Record<string, unknown>>
-  const Trigger = TabsTrigger as React.ComponentType<Record<string, unknown>>
   return renderToStaticMarkup(
-    <TabsRoot defaultValue="home" defaultSelectedKey="home">
+    <Tabs defaultValue="home">
       <TabsList variant={variant}>
-        <Trigger value="home" id="home">
+        <TabsTrigger value="home">
           <svg data-icon="home" />
           Home
-        </Trigger>
-        <Trigger value="files" id="files">
+        </TabsTrigger>
+        <TabsTrigger value="files">
           <svg data-icon="files" />
           Files {2}
-        </Trigger>
+        </TabsTrigger>
       </TabsList>
-    </TabsRoot>
+    </Tabs>
   )
 }
 

@@ -109,4 +109,4 @@ A `FieldLabel` beside a `Switch`, `Checkbox` or `RadioGroupItem` stretches its p
 
 ## With a form library
 
-Follow the project's library. Share one schema between client and server. Bind `Tabs`, `Select`, `DatePicker`, `Slider` and the other controlled components through the library's controller with `value` and the base's change callback ([base-vs-radix.md](base-vs-radix.md)).
+Follow the project's library. Share one schema between client and server. Bind `Tabs`, `Select`, `DatePicker`, `Slider` and the other controlled components through the library's controller with `value` and `onValueChange` ([bases.md](bases.md#controlled-values)).

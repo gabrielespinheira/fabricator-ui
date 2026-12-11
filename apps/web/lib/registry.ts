@@ -106,6 +106,11 @@ export async function getDemoItem(name: string, styleName: string) {
   }
 }
 
+/** Whether `name` is a demo in `styleName`'s own set, without fallbacks. */
+export function hasOwnDemo(name: string, styleName: string) {
+  return Boolean(ExamplesIndex[styleName]?.[name])
+}
+
 export function getRegistryComponent(name: string, styleName: string) {
   const demoComponent = getDemoComponent(name, styleName)
   if (demoComponent) {
@@ -266,14 +271,8 @@ function fixFilePaths(files: z.infer<typeof registryItemSchema>["files"]) {
 
 export function fixImport(content: string) {
   content = content.replace(
-    /@\/styles\/([\w-]+)\/(ui-rtl|ui)\/([\w-]+)/g,
-    (match, _styleName, type, component) => {
-      if (type === "ui" || type === "ui-rtl") {
-        return `@/components/ui/${component}`
-      }
-
-      return match
-    }
+    /@\/styles\/[\w-]+\/ui\/([\w-]+)/g,
+    "@/components/ui/$1"
   )
 
   const regex = /@\/(.+?)\/((?:.*?\/)?(?:components|ui|hooks|lib))\/([\w-]+)/g

@@ -308,6 +308,7 @@ export const NATIVE_RELEASES: Record<string, "new" | "updated"> = {
   "particle-chart": "new",
   "progress": "updated",
   "radio-group": "updated",
+  "rating": "updated",
   "select": "updated",
   "sidebar": "updated",
   "signal-map": "new",

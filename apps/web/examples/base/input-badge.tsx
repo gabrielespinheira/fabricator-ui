@@ -1,6 +1,6 @@
-import { Badge } from "@/styles/base-nova/ui/badge"
-import { Field, FieldLabel } from "@/styles/base-nova/ui/field"
-import { Input } from "@/styles/base-nova/ui/input"
+import { Badge } from "@/styles/base-fabricator/ui/badge"
+import { Field, FieldLabel } from "@/styles/base-fabricator/ui/field"
+import { Input } from "@/styles/base-fabricator/ui/input"
 
 export function InputBadge() {
   return (

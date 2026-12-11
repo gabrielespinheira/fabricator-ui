@@ -9,12 +9,12 @@ import {
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "@/styles/base-nova/ui/input-group"
+} from "@/styles/base-fabricator/ui/input-group"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/styles/base-nova/ui/popover"
+} from "@/styles/base-fabricator/ui/popover"
 
 export default function InputGroupButtonExample() {
   const { copyToClipboard, isCopied } = useCopyToClipboard()
@@ -66,7 +66,7 @@ export default function InputGroupButtonExample() {
           >
             <StarIcon
               data-favorite={isFavorite}
-              className="data-[favorite=true]:fill-blue-600 data-[favorite=true]:stroke-blue-600"
+              className="data-[favorite=true]:fill-primary data-[favorite=true]:stroke-primary"
             />
           </InputGroupButton>
         </InputGroupAddon>

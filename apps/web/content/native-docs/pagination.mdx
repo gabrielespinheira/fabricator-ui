@@ -1,0 +1,105 @@
+---
+title: Pagination
+---
+
+<NativePreview src="/images/native/pagination.jpg" alt="Pagination on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add pagination
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="pagination" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<Pagination>
+  <PaginationContent>
+    <PaginationItem>
+      <PaginationPrevious
+        disabled={page === 1}
+        onPress={() => setPage(page - 1)}
+      />
+    </PaginationItem>
+    {PAGES.slice(0, 3).map((value) => (
+      <PaginationItem key={value}>
+        <PaginationLink
+          isActive={page === value}
+          onPress={() => setPage(value)}
+        >
+          {value}
+        </PaginationLink>
+      </PaginationItem>
+    ))}
+    <PaginationItem>
+      <PaginationEllipsis />
+    </PaginationItem>
+    <PaginationItem>
+      <PaginationNext
+        disabled={page === PAGES.length}
+        onPress={() => setPage(page + 1)}
+      />
+    </PaginationItem>
+  </PaginationContent>
+</Pagination>
+<Text className="text-center text-muted-foreground">Page {page}</Text>
+```
+
+## Composition
+
+- `Pagination`
+- `PaginationContent`
+- `PaginationEllipsis`
+- `PaginationItem`
+- `PaginationLink`
+- `PaginationNext`
+- `PaginationPrevious`
+
+## Examples
+
+<NativeExampleSource name="pagination" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `text`.
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Parts set `role="link"`, `role="list"`, `role="listitem"`, `role="navigation"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

@@ -3,11 +3,7 @@ title: "Audio Player waveform"
 description: "Supply precomputed audio peaks and choose when the seek bar shows them."
 ---
 
-<ComponentPreview
-  styleName="base-nova"
-  name="audio-player-demo"
-  previewClassName="h-auto"
-/>
+<ComponentPreview name="audio-player-demo" previewClassName="h-auto" />
 
 `peaks` describes loudness from the beginning to the end as values from 0 to 1. The player resamples them to the width available. Generate the values when audio is produced or uploaded and store them alongside the media. The installed `getAudioPeaks` helper in `@/lib/audio-player-model` accepts decoded samples.
 

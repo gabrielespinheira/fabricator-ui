@@ -1,0 +1,55 @@
+---
+title: Time Wheel
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add time-wheel
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="time-wheel" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { TimeWheel } from "@/components/ui/time-wheel"
+```
+
+```tsx
+<TimeWheel value={value} onValueChange={setValue} hourCycle={12} />
+```
+
+## Examples
+
+<NativeExampleSource name="time-wheel" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `hasSeconds`, `hourCycle`, `label`, `maxTime`, `minTime`, `onValueChange`, `step`, `value`.
+
+## Differences from web
+
+**Touch input.** Each column is a drum turned by a pan gesture on the UI thread, with the website's flick, coast and settle, so every drag, flick, tap and catch comes to rest on a whole row; a row brightens as it crosses the band's edge. Accessibility adjustment actions step it. Values and bounds use the same shared time model. Mouse wheels and DOM keyboard shortcuts have no native equivalent.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

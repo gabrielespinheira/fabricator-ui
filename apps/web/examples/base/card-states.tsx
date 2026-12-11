@@ -1,6 +1,13 @@
 import { ChartBarIcon } from "@fabricator-ui/icons"
 
 import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "@/styles/base-fabricator/ui/alert"
+import { Button } from "@/styles/base-fabricator/ui/button"
+import {
   Card,
   CardContent,
   CardDescription,
@@ -8,21 +15,14 @@ import {
   CardTitle,
 } from "@/styles/base-fabricator/ui/card"
 import {
-  Alert,
-  AlertAction,
-  AlertDescription,
-  AlertTitle,
-} from "@/styles/base-nova/ui/alert"
-import { Button } from "@/styles/base-nova/ui/button"
-import {
   Empty,
   EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@/styles/base-nova/ui/empty"
-import { Skeleton } from "@/styles/base-nova/ui/skeleton"
+} from "@/styles/base-fabricator/ui/empty"
+import { Skeleton } from "@/styles/base-fabricator/ui/skeleton"
 
 // Every card has its states. Loading keeps the frame and the header and fills
 // the content at its height; empty says what will show and how to start;

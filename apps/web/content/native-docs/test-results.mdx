@@ -1,0 +1,75 @@
+---
+title: Test Results
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add test-results
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="test-results" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  TestResults,
+  type TestSuiteData,
+} from "@/components/ui/test-results"
+```
+
+```tsx
+<View className="self-stretch">
+  <TestResults
+    suites={SUITES}
+    duration={412}
+    onFixFailures={() => {}}
+    onOpenLocation={() => {}}
+  />
+</View>
+```
+
+## Composition
+
+- `Test`
+- `TestCase`
+- `TestError`
+- `TestLocation`
+- `TestResults`
+- `TestResultsBar`
+- `TestResultsFilter`
+- `TestResultsStatus`
+- `TestResultsSummary`
+- `TestSuite`
+- `TestSuiteData`
+
+## Examples
+
+<NativeExampleSource name="test-results" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `counts`, `defaultOpen`, `error`, `suite`, `test`.
+
+## Accessibility
+
+Parts set `role="button"`, `role="group"`, `role="progressbar"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

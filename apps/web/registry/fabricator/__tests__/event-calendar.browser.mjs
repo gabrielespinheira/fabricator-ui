@@ -1,5 +1,5 @@
 // Run with the dev server up: node registry/fabricator/__tests__/event-calendar.browser.mjs
-// EVENT_CALENDAR_BASE=radix|aria checks the other trees.
+// EVENT_CALENDAR_BASE names another base's build to check.
 //
 // Checks the Event Calendar demo: axe on the calendar in light and dark at
 // desktop and phone widths, opening an event, creating one by dragging,

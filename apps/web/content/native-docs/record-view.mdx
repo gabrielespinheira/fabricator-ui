@@ -1,0 +1,102 @@
+---
+title: Record View
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add record-view
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="record-view" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  RecordView,
+  RecordViewSection,
+  type RecordViewMode,
+  type RecordViewProps,
+} from "@/components/ui/record-view"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<View className="flex-row flex-wrap gap-2">
+  {states.map((next) => (
+    <Button
+      key={next}
+      variant="outline"
+      onPress={() => {
+        setState(next)
+        setOpen(true)
+      }}
+    >
+      {next.charAt(0).toUpperCase() + next.slice(1)}
+    </Button>
+  ))}
+</View>
+<RecordView
+  open={open}
+  onOpenChange={setOpen}
+  mode={mode}
+  onModeChange={setMode}
+  context="Accounts"
+  state={state}
+  onRetry={() => setState("ready")}
+  title={title}
+  onTitleChange={setTitle}
+>
+  <RecordViewSection title="Last call">
+    <Text>
+      They want a security review before the trial ends, and a price for
+      60 seats.
+    </Text>
+  </RecordViewSection>
+</RecordView>
+```
+
+## Composition
+
+- `RecordView`
+- `RecordViewBody`
+- `RecordViewCover`
+- `RecordViewFooter`
+- `RecordViewHeader`
+- `RecordViewMode`
+- `RecordViewProps`
+- `RecordViewSection`
+- `RecordViewState`
+- `RecordViewTitle`
+
+## Examples
+
+<NativeExampleSource name="record-view" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `alt`, `src`, `title`.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

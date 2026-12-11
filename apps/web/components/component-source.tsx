@@ -5,7 +5,7 @@ import { formatCode } from "@/lib/format-code"
 import { highlightCode } from "@/lib/highlight-code"
 import { readFileFromRoot } from "@/lib/read-file"
 import { getDemoItem, getRegistryItem } from "@/lib/registry"
-import { toSiteStyle } from "@/lib/site-style"
+import { SITE_STYLE_NAME } from "@/lib/site-style"
 import { CodeCollapsibleWrapper } from "@/components/code-collapsible-wrapper"
 import { CopyButton } from "@/components/copy-button"
 import { getIconForLanguageExtension } from "@/components/icons"
@@ -17,7 +17,6 @@ export async function ComponentSource({
   language,
   collapsible = true,
   className,
-  styleName: requestedStyleName = "base-nova",
   maxLines,
 }: React.ComponentProps<"div"> & {
   name?: string
@@ -25,21 +24,18 @@ export async function ComponentSource({
   title?: string
   language?: string
   collapsible?: boolean
-  styleName?: string
   maxLines?: number
 }) {
   if (!name && !src) {
     return null
   }
 
-  const styleName = toSiteStyle(requestedStyleName)
-
   let code: string | undefined
 
   if (name) {
     const item =
-      (await getDemoItem(name, styleName)) ??
-      (await getRegistryItem(name, styleName))
+      (await getDemoItem(name, SITE_STYLE_NAME)) ??
+      (await getRegistryItem(name, SITE_STYLE_NAME))
     code = item?.files?.[0]?.content
   }
 
@@ -51,7 +47,7 @@ export async function ComponentSource({
     return null
   }
 
-  code = await formatCode(code, styleName)
+  code = await formatCode(code, SITE_STYLE_NAME)
   code = code.replaceAll("/* eslint-disable react/no-children-prop */\n", "")
 
   // Truncate code if maxLines is set.

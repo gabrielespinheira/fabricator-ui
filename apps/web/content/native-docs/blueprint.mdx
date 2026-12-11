@@ -1,0 +1,74 @@
+---
+title: Blueprint
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add blueprint
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="blueprint" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Blueprint, BlueprintGroup } from "@/components/ui/blueprint"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<BlueprintDemo />
+```
+
+## Composition
+
+- `Blueprint`
+- `BlueprintGroup`
+- `BlueprintTrigger`
+
+## Examples
+
+<NativeExampleSource name="blueprint" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `loading`, `onComplete`, `order`, `trigger`.
+
+## Differences from web
+
+**New engine.** It walks React Native's view tree in place of the DOM, with the same rules for controls, text and icons, and draws one SVG on the UI thread. Line counts come from the line height and the last line's length is estimated, so text lines are rougher than on the website. The content fades in without the website's blur. The drawing is cut at the screen's sides.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

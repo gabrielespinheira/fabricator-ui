@@ -66,13 +66,13 @@ describe("the React Native example's details panel", () => {
 
   it("links to the component's React Native docs", () => {
     expect(getComponentDocsUrl("dropdown-menu")).toBe(
-      "https://fabricator.sharphaw.com/docs/components/native/dropdown-menu"
+      "https://fabricator.sharphaw.com/docs/components/dropdown-menu?platform=react-native"
     )
   })
 
   it("links a component on React Native to its native docs", () => {
     expect(getComponentDocsUrl("stepper")).toBe(
-      "https://fabricator.sharphaw.com/docs/components/native/stepper"
+      "https://fabricator.sharphaw.com/docs/components/stepper?platform=react-native"
     )
   })
 })

@@ -1,0 +1,74 @@
+---
+title: Slide to Confirm
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add slide-to-confirm
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="slide-to-confirm" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { SlideToConfirm } from "@/components/ui/slide-to-confirm"
+```
+
+```tsx
+<View className="w-full gap-3">
+  <SlideToConfirm
+    key={round}
+    confirmingLabel="Paying"
+    confirmedLabel="Paid"
+    onConfirm={() =>
+      new Promise((resolve) => setTimeout(resolve, 1200))
+    }
+  >
+    Slide to pay $240.00
+  </SlideToConfirm>
+  <Button
+    variant="link"
+    className="self-center"
+    onPress={() => setRound((value) => value + 1)}
+  >
+    Reset
+  </Button>
+</View>
+```
+
+## Examples
+
+<NativeExampleSource name="slide-to-confirm" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `confirmedLabel`, `confirmingLabel`, `disabled`, `onConfirm`.
+
+## Differences from web
+
+**Touch input.** The thumb follows a horizontal pan on the UI thread, so a vertical drag stays the page's scroll. There is no Enter or Space: a screen reader's activate confirms. Crossing the confirm point plays a notch haptic.
+
+## Accessibility
+
+Parts set `role="button"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

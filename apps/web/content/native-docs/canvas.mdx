@@ -1,0 +1,123 @@
+---
+title: Canvas
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add canvas
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="canvas" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Canvas,
+  CanvasHandle,
+  CanvasLibrary,
+  CanvasNode,
+  CanvasNodeContent,
+  CanvasNodeDescription,
+  CanvasNodeFooter,
+  CanvasNodeHeader,
+  CanvasNodeIcon,
+  CanvasNodeStatus,
+  CanvasNodeTitle,
+  CanvasPanel,
+  CanvasSearch,
+  type CanvasEdgeRecord,
+  type CanvasLibraryItem,
+  type CanvasNodeComponent,
+  type CanvasNodeProps,
+} from "@/components/ui/canvas"
+```
+
+```tsx
+<Canvas
+  defaultNodes={nodes}
+  defaultEdges={edges}
+  nodeTypes={nodeTypes}
+  library={library}
+  edgeDefaults={{ type: "smoothstep" }}
+  label="Support triage workflow"
+  className="h-[520px] w-full rounded-xl"
+>
+  <CanvasPanel position="top-end">
+    <CanvasSearch />
+  </CanvasPanel>
+</Canvas>
+```
+
+## Composition
+
+- `CANVAS_NODE_TYPES`
+- `Canvas`
+- `CanvasConnectionLine`
+- `CanvasControls`
+- `CanvasDefaultNode`
+- `CanvasEdge`
+- `CanvasEdgeLabel`
+- `CanvasEdgeRecord`
+- `CanvasGroupNode`
+- `CanvasHandle`
+- `CanvasHandleProps`
+- `CanvasIssues`
+- `CanvasLabels`
+- `CanvasLibrary`
+- `CanvasLibraryItem`
+- `CanvasMinimap`
+- `CanvasMode`
+- `CanvasNode`
+- `CanvasNodeComponent`
+- `CanvasNodeContent`
+- `CanvasNodeDescription`
+- `CanvasNodeFooter`
+- `CanvasNodeHeader`
+- `CanvasNodeIcon`
+- `CanvasNodeProps`
+- `CanvasNodeResizer`
+- `CanvasNodeStatus`
+- `CanvasNodeTitle`
+- `CanvasNodeToolbar`
+- `CanvasNoteNode`
+- `CanvasOutline`
+- `CanvasPanel`
+- `CanvasPlaceholderNode`
+- `CanvasProps`
+- `CanvasSearch`
+
+## Examples
+
+<NativeExampleSource name="canvas" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `hasHistory`, `items`, `position`, `title`.
+
+## Differences from web
+
+**New engine.** Drawn by its own engine instead of React Flow: one finger pans, two pinch, a node drags on touch and its edges follow, a long press opens the menu a right click does, and Connect to… and Find a node open in sheets. Library items are added with a press rather than dragged. A dragged node snaps to its neighbours and the grid when it lands, without live guide lines, and a running edge keeps its dashes still. VoiceOver and TalkBack reach open, the menu, connect, delete and a nudge each way as actions. `reactFlow` and `edgeTypes` are web only.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

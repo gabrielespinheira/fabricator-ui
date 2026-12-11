@@ -1,0 +1,57 @@
+---
+title: Sankey Chart
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add sankey-chart
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="sankey-chart" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { SankeyChart } from "@/components/ui/sankey-chart"
+```
+
+```tsx
+<SankeyChart
+  nodes={nodes}
+  links={QUARTERS.Q2}
+  label="Revenue by channel, product and region"
+  formatValue={currency}
+  className="h-80 w-full"
+/>
+```
+
+## Composition
+
+- `SankeyChart`
+- `SankeyChartProps`
+
+## Examples
+
+<NativeExampleSource name="sankey-chart" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

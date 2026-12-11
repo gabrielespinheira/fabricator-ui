@@ -1,0 +1,82 @@
+---
+title: Carousel
+---
+
+<NativePreview src="/images/native/carousel.jpg" alt="Carousel on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add carousel
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="carousel" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  type CarouselApi,
+} from "@/components/ui/carousel"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<View className="w-48">
+  <Carousel>
+    <CarouselContent>
+      {SLIDES.map((value) => (
+        <CarouselItem key={value}>
+          <Slide value={value} />
+        </CarouselItem>
+      ))}
+    </CarouselContent>
+    <CarouselPrevious />
+    <CarouselNext />
+  </Carousel>
+</View>
+```
+
+## Composition
+
+- `Carousel`
+- `CarouselApi`
+- `CarouselContent`
+- `CarouselItem`
+- `CarouselNext`
+- `CarouselPrevious`
+
+## Examples
+
+<NativeExampleSource name="carousel" />
+
+## Differences from web
+
+**New engine.** `embla` is DOM-only. Paging is native, with the same parts and `CarouselApi`. `loop` rewinds to the first slide instead of wrapping.
+
+## Accessibility
+
+Parts set `role="group"`, `role="region"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

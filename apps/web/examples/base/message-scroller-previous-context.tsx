@@ -1,9 +1,10 @@
 "use client"
 
+// Fabricator: the composer is the Chat Input instead of an Input Group.
+// Everything else matches the upstream demo.
 import * as React from "react"
 import { useChat } from "@ai-sdk/react"
 import {
-  ArrowUpIcon,
   GlobeIcon,
   ImageIcon,
   PaperclipIcon,
@@ -14,7 +15,7 @@ import {
 
 import { createChat, getMessageText } from "@/lib/ai"
 import { MessageAnimated } from "@/components/message-animated"
-import { Button } from "@/styles/base-rhea/ui/button"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
   CardAction,
@@ -23,32 +24,36 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/styles/base-rhea/ui/card"
+} from "@/styles/base-fabricator/ui/card"
+import {
+  ChatInput,
+  ChatInputActions,
+  ChatInputButton,
+  ChatInputFooter,
+  ChatInputSubmit,
+  ChatInputTextarea,
+  ChatInputTools,
+} from "@/styles/base-fabricator/ui/chat-input"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/styles/base-rhea/ui/dropdown-menu"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-} from "@/styles/base-rhea/ui/input-group"
+} from "@/styles/base-fabricator/ui/dropdown-menu"
 import {
   MessageScroller,
   MessageScrollerButton,
   MessageScrollerContent,
   MessageScrollerProvider,
   MessageScrollerViewport,
-} from "@/styles/base-rhea/ui/message-scroller"
-import { Slider } from "@/styles/base-rhea/ui/slider"
+} from "@/styles/base-fabricator/ui/message-scroller"
+import { Slider } from "@/styles/base-fabricator/ui/slider"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/styles/base-rhea/ui/tooltip"
+} from "@/styles/base-fabricator/ui/tooltip"
 
 const DEFAULT_PEEK = 64
 
@@ -85,7 +90,7 @@ const transport = chat.transport({ delayMs: 35 })
 export function MessageScrollerPreviousContext() {
   const [demoKey, setDemoKey] = React.useState(0)
   const [peek, setPeek] = React.useState(DEFAULT_PEEK)
-  const { messages, sendMessage, setMessages, status } = useChat({
+  const { messages, sendMessage, setMessages, status, stop } = useChat({
     messages: initialMessages,
     transport,
   })
@@ -150,49 +155,33 @@ export function MessageScrollerPreviousContext() {
             </MessageScroller>
           </CardContent>
           <CardFooter className="flex-col gap-2">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                if (!nextMessage || isBusy) {
-                  return
-                }
-                void sendMessage(nextMessage)
-              }}
+            <ChatInput
               className="w-full"
+              status={status}
+              value={nextMessage ? getMessageText(nextMessage) : ""}
+              hasContent={Boolean(nextMessage)}
+              onSubmit={() => {
+                if (nextMessage) void sendMessage(nextMessage)
+              }}
+              onStop={stop}
             >
-              <InputGroup>
-                <div className="h-14 w-full px-3 py-2.5">
-                  <span
-                    className="line-clamp-2 opacity-60 data-[status=ready]:opacity-100"
-                    data-status={status}
-                  >
-                    {nextMessage ? (
-                      getMessageText(nextMessage)
-                    ) : (
-                      <span className="text-muted-foreground">
-                        No messages queued. Reset the context.
-                      </span>
-                    )}
-                  </span>
-                </div>
-                <InputGroupAddon align="block-end" className="pt-1">
+              <ChatInputTextarea
+                readOnly
+                placeholder="No messages queued. Reset the context."
+                className="max-h-17"
+              />
+              <ChatInputFooter>
+                <ChatInputTools>
                   <DropdownMenu>
                     <DropdownMenuTrigger
-                      render={
-                        <InputGroupButton
-                          aria-label="Add files"
-                          type="button"
-                          size="icon-sm"
-                          variant="outline"
-                        />
-                      }
+                      render={<ChatInputButton aria-label="Add files" />}
                     >
                       <PlusIcon />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                       align="start"
                       side="top"
-                      className="w-44"
+                      className="w-44 bg-surface-5 shadow-surface-5"
                     >
                       <DropdownMenuItem>
                         <PaperclipIcon />
@@ -213,6 +202,8 @@ export function MessageScrollerPreviousContext() {
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
+                </ChatInputTools>
+                <ChatInputActions>
                   <div className="flex w-28 items-center gap-2">
                     <span className="text-xs text-muted-foreground tabular-nums">
                       {peek}px
@@ -233,19 +224,10 @@ export function MessageScrollerPreviousContext() {
                       }}
                     />
                   </div>
-                  <InputGroupButton
-                    type="submit"
-                    variant="default"
-                    size="icon-sm"
-                    disabled={!nextMessage || isBusy}
-                    className="ml-auto"
-                  >
-                    <ArrowUpIcon />
-                    <span className="sr-only">Send</span>
-                  </InputGroupButton>
-                </InputGroupAddon>
-              </InputGroup>
-            </form>
+                  <ChatInputSubmit />
+                </ChatInputActions>
+              </ChatInputFooter>
+            </ChatInput>
           </CardFooter>
         </Card>
         <div className="px-0.5 text-center text-xs text-muted-foreground">

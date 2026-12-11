@@ -82,10 +82,11 @@ export function getComponentInstallCommand(slug: string) {
 }
 
 export function getComponentDocsUrl(slug: string) {
-  if (getDeferral(slug)) return `${SITE_URL}/docs/components/base/${slug}`
+  // A component not on React Native yet opens its page on React.
+  if (getDeferral(slug)) return `${SITE_URL}/docs/components/${slug}`
   const component =
     slug === "data-table" ? "table" : slug === "typography" ? "text" : slug
-  return `${SITE_URL}/docs/components/native/${component}`
+  return `${SITE_URL}/docs/components/${component}?platform=react-native`
 }
 
 // A component's link can name one of its reference pages after it.

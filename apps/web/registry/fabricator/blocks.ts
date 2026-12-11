@@ -1,8 +1,10 @@
 import { type Registry } from "shadcn/schema"
 
+import { type Base } from "@/registry/bases"
+
 // Fabricator's screen blocks: whole pages people install and adapt. Sources
 // live in registry/fabricator/shared/blocks/<name>/ (per-base parts under
-// registry/fabricator/<base>/blocks/<name>/). Component and lib file names
+// registry/bases/<base>/blocks/<name>/). Component and lib file names
 // carry the block's subject so two blocks never install the same path.
 
 type BlockDeclaration = {
@@ -17,7 +19,7 @@ type BlockDeclaration = {
   /** Paths under blocks/<name>/, e.g. "components/sign-in-form.tsx". */
   files: string[]
   /** Items only one base needs, e.g. its toast (see Event Calendar). */
-  baseRegistryDependencies?: Record<"base" | "radix" | "aria", string[]>
+  baseRegistryDependencies?: Record<Base["name"], string[]>
 }
 
 const FILE_TYPES = {
@@ -174,8 +176,6 @@ export const fabricatorBlocks = [
     dependencies: ["@fabricator-ui/icons"],
     baseRegistryDependencies: {
       base: ["toast"],
-      radix: ["sonner"],
-      aria: ["sonner"],
     },
     files: [
       "components/finance-accounts-card.tsx",
@@ -237,8 +237,6 @@ export const fabricatorBlocks = [
     dependencies: ["@fabricator-ui/icons"],
     baseRegistryDependencies: {
       base: ["toast"],
-      radix: ["sonner"],
-      aria: ["sonner"],
     },
     files: [
       "components/assistant-artifact-card.tsx",
@@ -310,8 +308,6 @@ export const fabricatorBlocks = [
     dependencies: ["@fabricator-ui/icons"],
     baseRegistryDependencies: {
       base: ["toast"],
-      radix: ["sonner"],
-      aria: ["sonner"],
     },
     files: [
       "components/messenger-avatar.tsx",
@@ -373,8 +369,6 @@ export const fabricatorBlocks = [
     dependencies: ["@fabricator-ui/icons"],
     baseRegistryDependencies: {
       base: ["toast"],
-      radix: ["sonner"],
-      aria: ["sonner"],
     },
     files: [
       "components/mail-avatar.tsx",
@@ -427,8 +421,6 @@ export const fabricatorBlocks = [
     ],
     baseRegistryDependencies: {
       base: ["toast"],
-      radix: ["sonner"],
-      aria: ["sonner"],
     },
     files: [
       "components/board-activity.tsx",
@@ -471,8 +463,6 @@ export const fabricatorBlocks = [
     ],
     baseRegistryDependencies: {
       base: ["toast"],
-      radix: ["sonner"],
-      aria: ["sonner"],
     },
     files: [
       "components/automation-controls.tsx",
@@ -557,8 +547,6 @@ export const fabricatorBlocks = [
     ],
     baseRegistryDependencies: {
       base: ["toast"],
-      radix: ["sonner"],
-      aria: ["sonner"],
     },
     files: [
       "components/settings-access-card.tsx",
@@ -620,8 +608,6 @@ export const fabricatorBlocks = [
     ],
     baseRegistryDependencies: {
       base: ["toast"],
-      radix: ["sonner"],
-      aria: ["sonner"],
     },
     files: [
       "components/members-avatar.tsx",
@@ -681,8 +667,6 @@ export const fabricatorBlocks = [
     ],
     baseRegistryDependencies: {
       base: ["toast"],
-      radix: ["sonner"],
-      aria: ["sonner"],
     },
     files: [
       "components/billing-alerts.tsx",
@@ -740,8 +724,6 @@ export const fabricatorBlocks = [
     dependencies: ["@fabricator-ui/icons"],
     baseRegistryDependencies: {
       base: ["toast"],
-      radix: ["sonner"],
-      aria: ["sonner"],
     },
     files: [
       "components/onboarding-avatar.tsx",

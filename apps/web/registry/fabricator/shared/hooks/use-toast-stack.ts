@@ -11,7 +11,8 @@ import {
   type ToastSize,
 } from "@/registry/bases/__base__/lib/toast-stack-model"
 
-// Base UI's toasts and Sonner's.
+// Base UI's toasts, UI SDK's and Sonner's. UI SDK writes its own
+// `--toast-offset`, so the stack's offset has a name of its own.
 const TOAST = '[data-slot="toast"], [data-sonner-toast]'
 // Closed, and animating out: it keeps the place it had.
 const LEAVING = '[data-ending-style], [data-removed="true"]'
@@ -89,7 +90,7 @@ function layOutStack(stack: Element, toasts: HTMLElement[]) {
     const size = currentSizes[index]
     if (size) setBox(toast, size)
   })
-  void front.offsetHeight
+  front.offsetHeight
   const gap = parseFloat(getComputedStyle(stack).getPropertyValue("--gap"))
   const placements = getToastStack(sizes, {
     isExpanded: front.matches(EXPANDED),
@@ -101,7 +102,7 @@ function layOutStack(stack: Element, toasts: HTMLElement[]) {
     const placement = placements[index]
     if (!placement) return
     setBox(toast, placement)
-    setPixels(toast, "offset", placement.offset)
+    setPixels(toast, "stack-offset", placement.offset)
     setPixels(toast, "inset", placement.inset)
     toast.toggleAttribute(BEHIND, placement.isBehind)
   })
@@ -110,14 +111,14 @@ function layOutStack(stack: Element, toasts: HTMLElement[]) {
 /** Restarts the content's entrance: the toast now says something else. */
 function markSettled(toast: HTMLElement) {
   toast.removeAttribute(SETTLED)
-  void toast.offsetWidth
+  toast.offsetWidth
   toast.setAttribute(SETTLED, "")
 }
 
 /**
  * Sizes toasts to their text and stacks them, for the element that holds
  * them. The style map reads the result from each toast: its box
- * (`--toast-box-width`, `--toast-box-height`), its place (`--toast-offset`,
+ * (`--toast-box-width`, `--toast-box-height`), its place (`--toast-stack-offset`,
  * `--toast-inset`), `data-stacked` when its actions sit under its text,
  * `data-behind-front` when another covers it and `data-settled` once its type
  * has changed.

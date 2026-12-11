@@ -113,7 +113,7 @@ Drag a file onto a folder and it opens up to take it.
 
 Folder is in Fabricator UI, my open-source component library:
 
-fabricator.sharphaw.com/docs/components/base/folder
+fabricator.sharphaw.com/docs/components/folder
 ```
 
 The first line says only what the film shows, with no claims it doesn't

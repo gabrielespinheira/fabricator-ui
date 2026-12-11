@@ -5,7 +5,7 @@ import { CheckIcon, CopyIcon } from "@fabricator-ui/icons"
 import { cn } from "cn"
 
 import { trackEvent, type Event } from "@/lib/events"
-import { Button } from "@/registry/new-york-v4/ui/button"
+import { Button } from "@/styles/base-fabricator/ui/button"
 
 function legacyCopyToClipboard(value: string) {
   const textArea = document.createElement("textarea")

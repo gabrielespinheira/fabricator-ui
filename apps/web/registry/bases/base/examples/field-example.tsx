@@ -1,5 +1,7 @@
 "use client"
 
+// Fabricator: uses Select instead of NativeSelect, which isn't part of the
+// Fabricator library. Everything else matches the upstream file.
 import { useState } from "react"
 import { REGEXP_ONLY_DIGITS } from "input-otp"
 
@@ -27,11 +29,6 @@ import {
   InputOTPSlot,
 } from "@/registry/bases/base/ui/input-otp"
 import {
-  NativeSelect,
-  NativeSelectOptGroup,
-  NativeSelectOption,
-} from "@/registry/bases/base/ui/native-select"
-import {
   RadioGroup,
   RadioGroupItem,
 } from "@/registry/bases/base/ui/radio-group"
@@ -57,7 +54,6 @@ export default function FieldExample() {
       <RadioFields />
       <SwitchFields />
       <SliderFields />
-      <NativeSelectFields />
       <InputOTPFields />
       <HorizontalFields />
     </ExampleWrapper>
@@ -330,101 +326,6 @@ function SelectFields() {
               </SelectGroup>
             </SelectContent>
           </Select>
-          <FieldDescription>This field is currently disabled.</FieldDescription>
-        </Field>
-      </FieldGroup>
-    </Example>
-  )
-}
-
-function NativeSelectFields() {
-  return (
-    <Example title="Native Select Fields">
-      <FieldGroup>
-        <Field>
-          <FieldLabel htmlFor="native-select-basic">
-            Basic Native Select
-          </FieldLabel>
-          <NativeSelect id="native-select-basic">
-            <NativeSelectOption value="">Choose an option</NativeSelectOption>
-            <NativeSelectOption value="option1">Option 1</NativeSelectOption>
-            <NativeSelectOption value="option2">Option 2</NativeSelectOption>
-            <NativeSelectOption value="option3">Option 3</NativeSelectOption>
-          </NativeSelect>
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="native-select-country">Country</FieldLabel>
-          <NativeSelect id="native-select-country">
-            <NativeSelectOption value="">
-              Select your country
-            </NativeSelectOption>
-            <NativeSelectOption value="us">United States</NativeSelectOption>
-            <NativeSelectOption value="uk">United Kingdom</NativeSelectOption>
-            <NativeSelectOption value="ca">Canada</NativeSelectOption>
-          </NativeSelect>
-          <FieldDescription>
-            Select the country where you currently reside.
-          </FieldDescription>
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="native-select-timezone">Timezone</FieldLabel>
-          <FieldDescription>
-            Choose your local timezone for accurate scheduling.
-          </FieldDescription>
-          <NativeSelect id="native-select-timezone">
-            <NativeSelectOption value="">Select timezone</NativeSelectOption>
-            <NativeSelectOption value="utc">UTC</NativeSelectOption>
-            <NativeSelectOption value="est">Eastern Time</NativeSelectOption>
-            <NativeSelectOption value="pst">Pacific Time</NativeSelectOption>
-          </NativeSelect>
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="native-select-grouped">
-            Grouped Options
-          </FieldLabel>
-          <NativeSelect id="native-select-grouped">
-            <NativeSelectOption value="">Select a region</NativeSelectOption>
-            <NativeSelectOptGroup label="North America">
-              <NativeSelectOption value="us">United States</NativeSelectOption>
-              <NativeSelectOption value="ca">Canada</NativeSelectOption>
-              <NativeSelectOption value="mx">Mexico</NativeSelectOption>
-            </NativeSelectOptGroup>
-            <NativeSelectOptGroup label="Europe">
-              <NativeSelectOption value="uk">United Kingdom</NativeSelectOption>
-              <NativeSelectOption value="fr">France</NativeSelectOption>
-              <NativeSelectOption value="de">Germany</NativeSelectOption>
-            </NativeSelectOptGroup>
-          </NativeSelect>
-          <FieldDescription>
-            Native select with grouped options using optgroup.
-          </FieldDescription>
-        </Field>
-        <Field data-invalid>
-          <FieldLabel htmlFor="native-select-invalid">
-            Invalid Native Select
-          </FieldLabel>
-          <NativeSelect id="native-select-invalid" aria-invalid>
-            <NativeSelectOption value="">
-              This field has an error
-            </NativeSelectOption>
-            <NativeSelectOption value="option1">Option 1</NativeSelectOption>
-            <NativeSelectOption value="option2">Option 2</NativeSelectOption>
-            <NativeSelectOption value="option3">Option 3</NativeSelectOption>
-          </NativeSelect>
-          <FieldDescription>
-            This field contains validation errors.
-          </FieldDescription>
-        </Field>
-        <Field data-disabled>
-          <FieldLabel htmlFor="native-select-disabled-field">
-            Disabled Field
-          </FieldLabel>
-          <NativeSelect id="native-select-disabled-field" disabled>
-            <NativeSelectOption value="">Cannot select</NativeSelectOption>
-            <NativeSelectOption value="option1">Option 1</NativeSelectOption>
-            <NativeSelectOption value="option2">Option 2</NativeSelectOption>
-            <NativeSelectOption value="option3">Option 3</NativeSelectOption>
-          </NativeSelect>
           <FieldDescription>This field is currently disabled.</FieldDescription>
         </Field>
       </FieldGroup>
@@ -996,15 +897,29 @@ function HorizontalFields() {
         </Field>
         <Field orientation="horizontal">
           <FieldContent>
-            <FieldLabel htmlFor="horizontal-native-select">Country</FieldLabel>
+            <FieldLabel htmlFor="horizontal-select-country">Country</FieldLabel>
             <FieldDescription>Select your country.</FieldDescription>
           </FieldContent>
-          <NativeSelect id="horizontal-native-select">
-            <NativeSelectOption value="">Select a country</NativeSelectOption>
-            <NativeSelectOption value="us">United States</NativeSelectOption>
-            <NativeSelectOption value="uk">United Kingdom</NativeSelectOption>
-            <NativeSelectOption value="ca">Canada</NativeSelectOption>
-          </NativeSelect>
+          <Select
+            items={[
+              { label: "Select a country", value: null },
+              { label: "United States", value: "us" },
+              { label: "United Kingdom", value: "uk" },
+              { label: "Canada", value: "ca" },
+            ]}
+          >
+            <SelectTrigger id="horizontal-select-country">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value={null}>Select a country</SelectItem>
+                <SelectItem value="us">United States</SelectItem>
+                <SelectItem value="uk">United Kingdom</SelectItem>
+                <SelectItem value="ca">Canada</SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
         </Field>
         <Field orientation="horizontal">
           <FieldContent>

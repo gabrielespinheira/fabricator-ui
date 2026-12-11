@@ -4,6 +4,7 @@ export const ui: Registry["items"] = [
   {
     name: "accordion",
     type: "registry:ui",
+    registryDependencies: ["fluid-hover", "accordion-shape"],
     files: [
       {
         path: "ui/accordion.tsx",
@@ -12,7 +13,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/accordion",
+        docs: "https://fabricator.sharphaw.com/docs/components/accordion",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/accordion-example.tsx",
         api: "https://base-ui.com/react/components/accordion.md",
@@ -30,7 +31,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/alert",
+        docs: "https://fabricator.sharphaw.com/docs/components/alert",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/alert-example.tsx",
       },
@@ -39,7 +40,7 @@ export const ui: Registry["items"] = [
   {
     name: "alert-dialog",
     type: "registry:ui",
-    registryDependencies: ["button"],
+    registryDependencies: ["button", "density"],
     files: [
       {
         path: "ui/alert-dialog.tsx",
@@ -48,7 +49,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/alert-dialog",
+        docs: "https://fabricator.sharphaw.com/docs/components/alert-dialog",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/alert-dialog-example.tsx",
         api: "https://base-ui.com/react/components/alert-dialog.md",
@@ -66,7 +67,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/aspect-ratio",
+        docs: "https://fabricator.sharphaw.com/docs/components/aspect-ratio",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/aspect-ratio-example.tsx",
       },
@@ -75,6 +76,7 @@ export const ui: Registry["items"] = [
   {
     name: "avatar",
     type: "registry:ui",
+    registryDependencies: ["tooltip", "avatar-group-parting"],
     files: [
       {
         path: "ui/avatar.tsx",
@@ -83,7 +85,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/avatar",
+        docs: "https://fabricator.sharphaw.com/docs/components/avatar",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/avatar-example.tsx",
         api: "https://base-ui.com/react/components/avatar.md",
@@ -93,6 +95,7 @@ export const ui: Registry["items"] = [
   {
     name: "badge",
     type: "registry:ui",
+    registryDependencies: ["use-render"],
     files: [
       {
         path: "ui/badge.tsx",
@@ -101,7 +104,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/badge",
+        docs: "https://fabricator.sharphaw.com/docs/components/badge",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/badge-example.tsx",
       },
@@ -110,6 +113,7 @@ export const ui: Registry["items"] = [
   {
     name: "breadcrumb",
     type: "registry:ui",
+    registryDependencies: ["use-render"],
     files: [
       {
         path: "ui/breadcrumb.tsx",
@@ -118,7 +122,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/breadcrumb",
+        docs: "https://fabricator.sharphaw.com/docs/components/breadcrumb",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/breadcrumb-example.tsx",
       },
@@ -135,7 +139,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/button",
+        docs: "https://fabricator.sharphaw.com/docs/components/button",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/button-example.tsx",
       },
@@ -144,7 +148,7 @@ export const ui: Registry["items"] = [
   {
     name: "button-group",
     type: "registry:ui",
-    registryDependencies: ["separator"],
+    registryDependencies: ["separator", "use-render"],
     files: [
       {
         path: "ui/button-group.tsx",
@@ -153,7 +157,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/button-group",
+        docs: "https://fabricator.sharphaw.com/docs/components/button-group",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/button-group-example.tsx",
       },
@@ -163,7 +167,7 @@ export const ui: Registry["items"] = [
     name: "calendar",
     type: "registry:ui",
     dependencies: ["react-day-picker@latest", "date-fns"],
-    registryDependencies: ["button"],
+    registryDependencies: ["button", "select"],
     files: [
       {
         path: "ui/calendar.tsx",
@@ -172,7 +176,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/calendar",
+        docs: "https://fabricator.sharphaw.com/docs/components/calendar",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/calendar-example.tsx",
         api: "https://react-day-picker.js.org",
@@ -182,6 +186,7 @@ export const ui: Registry["items"] = [
   {
     name: "card",
     type: "registry:ui",
+    registryDependencies: ["use-render"],
     files: [
       {
         path: "ui/card.tsx",
@@ -190,7 +195,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/card",
+        docs: "https://fabricator.sharphaw.com/docs/components/card",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/card-example.tsx",
       },
@@ -205,11 +210,11 @@ export const ui: Registry["items"] = [
         type: "registry:ui",
       },
     ],
-    registryDependencies: ["button"],
+    registryDependencies: ["button", "carousel-model"],
     dependencies: ["embla-carousel-react"],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/carousel",
+        docs: "https://fabricator.sharphaw.com/docs/components/carousel",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/carousel-example.tsx",
         api: "https://www.embla-carousel.com/get-started/react",
@@ -229,7 +234,7 @@ export const ui: Registry["items"] = [
     dependencies: ["recharts@3.8.0"],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/chart",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/chart-example.tsx",
       },
@@ -246,7 +251,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/checkbox",
+        docs: "https://fabricator.sharphaw.com/docs/components/checkbox",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/checkbox-example.tsx",
         api: "https://base-ui.com/react/components/checkbox.md",
@@ -264,7 +269,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/collapsible",
+        docs: "https://fabricator.sharphaw.com/docs/components/collapsible",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/collapsible-example.tsx",
         api: "https://base-ui.com/react/components/collapsible.md",
@@ -274,7 +279,13 @@ export const ui: Registry["items"] = [
   {
     name: "combobox",
     type: "registry:ui",
-    registryDependencies: ["button", "input-group"],
+    registryDependencies: [
+      "button",
+      "input-group",
+      "fluid-hover",
+      "density",
+      "combobox-window",
+    ],
     dependencies: ["@base-ui/react"],
     files: [
       {
@@ -284,7 +295,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/combobox",
+        docs: "https://fabricator.sharphaw.com/docs/components/combobox",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/combobox-example.tsx",
         api: "https://base-ui.com/react/components/combobox.md",
@@ -295,7 +306,7 @@ export const ui: Registry["items"] = [
     name: "command",
     type: "registry:ui",
     dependencies: ["cmdk"],
-    registryDependencies: ["dialog", "input-group"],
+    registryDependencies: ["dialog", "input-group", "fluid-hover"],
     files: [
       {
         path: "ui/command.tsx",
@@ -304,7 +315,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/command",
+        docs: "https://fabricator.sharphaw.com/docs/components/command",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/command-example.tsx",
         api: "https://github.com/dip/cmdk",
@@ -314,6 +325,7 @@ export const ui: Registry["items"] = [
   {
     name: "context-menu",
     type: "registry:ui",
+    registryDependencies: ["fluid-hover", "density", "submenu-aim"],
     files: [
       {
         path: "ui/context-menu.tsx",
@@ -322,7 +334,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/context-menu",
+        docs: "https://fabricator.sharphaw.com/docs/components/context-menu",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/context-menu-example.tsx",
         api: "https://base-ui.com/react/components/context-menu.md",
@@ -332,7 +344,7 @@ export const ui: Registry["items"] = [
   {
     name: "dialog",
     type: "registry:ui",
-    registryDependencies: ["button"],
+    registryDependencies: ["button", "density"],
     files: [
       {
         path: "ui/dialog.tsx",
@@ -341,7 +353,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/dialog",
+        docs: "https://fabricator.sharphaw.com/docs/components/dialog",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/dialog-example.tsx",
         api: "https://base-ui.com/react/components/dialog.md",
@@ -352,6 +364,7 @@ export const ui: Registry["items"] = [
     name: "drawer",
     type: "registry:ui",
     dependencies: ["@base-ui/react"],
+    registryDependencies: ["density"],
     files: [
       {
         path: "ui/drawer.tsx",
@@ -360,7 +373,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/drawer",
+        docs: "https://fabricator.sharphaw.com/docs/components/drawer",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/drawer-example.tsx",
         api: "https://base-ui.com/react/components/drawer.md",
@@ -370,6 +383,7 @@ export const ui: Registry["items"] = [
   {
     name: "dropdown-menu",
     type: "registry:ui",
+    registryDependencies: ["fluid-hover", "density", "submenu-aim"],
     files: [
       {
         path: "ui/dropdown-menu.tsx",
@@ -378,7 +392,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/dropdown-menu",
+        docs: "https://fabricator.sharphaw.com/docs/components/dropdown-menu",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/dropdown-menu-example.tsx",
         api: "https://base-ui.com/react/components/menu.md",
@@ -396,7 +410,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/empty",
+        docs: "https://fabricator.sharphaw.com/docs/components/empty",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/empty-example.tsx",
       },
@@ -405,7 +419,7 @@ export const ui: Registry["items"] = [
   {
     name: "field",
     type: "registry:ui",
-    registryDependencies: ["label", "separator"],
+    registryDependencies: ["label", "separator", "field-control"],
     files: [
       {
         path: "ui/field.tsx",
@@ -414,7 +428,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/field",
+        docs: "https://fabricator.sharphaw.com/docs/components/field",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/field-example.tsx",
       },
@@ -427,6 +441,7 @@ export const ui: Registry["items"] = [
   {
     name: "hover-card",
     type: "registry:ui",
+    registryDependencies: ["density"],
     files: [
       {
         path: "ui/hover-card.tsx",
@@ -435,7 +450,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/hover-card",
+        docs: "https://fabricator.sharphaw.com/docs/components/hover-card",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/hover-card-example.tsx",
         api: "https://base-ui.com/react/components/hover-card.md",
@@ -445,6 +460,7 @@ export const ui: Registry["items"] = [
   {
     name: "input",
     type: "registry:ui",
+    registryDependencies: ["field-control"],
     files: [
       {
         path: "ui/input.tsx",
@@ -453,7 +469,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/input",
+        docs: "https://fabricator.sharphaw.com/docs/components/input",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-example.tsx",
       },
@@ -462,7 +478,7 @@ export const ui: Registry["items"] = [
   {
     name: "input-group",
     type: "registry:ui",
-    registryDependencies: ["button", "input", "textarea"],
+    registryDependencies: ["button", "input", "textarea", "input-search-model"],
     files: [
       {
         path: "ui/input-group.tsx",
@@ -471,7 +487,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/input-group",
+        docs: "https://fabricator.sharphaw.com/docs/components/input-group",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-group-example.tsx",
       },
@@ -489,7 +505,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/input-otp",
+        docs: "https://fabricator.sharphaw.com/docs/components/input-otp",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-otp-example.tsx",
         api: "https://input-otp.rodz.dev",
@@ -499,7 +515,7 @@ export const ui: Registry["items"] = [
   {
     name: "item",
     type: "registry:ui",
-    registryDependencies: ["separator"],
+    registryDependencies: ["separator", "use-render"],
     files: [
       {
         path: "ui/item.tsx",
@@ -508,7 +524,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/item",
+        docs: "https://fabricator.sharphaw.com/docs/components/item",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/item-example.tsx",
       },
@@ -525,7 +541,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/label",
+        docs: "https://fabricator.sharphaw.com/docs/components/label",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/label-example.tsx",
         api: "https://base-ui.com/react/components/label.md",
@@ -544,7 +560,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/menubar",
+        docs: "https://fabricator.sharphaw.com/docs/components/menubar",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/menubar-example.tsx",
         api: "https://base-ui.com/react/components/menubar.md",
@@ -554,6 +570,7 @@ export const ui: Registry["items"] = [
   {
     name: "navigation-menu",
     type: "registry:ui",
+    registryDependencies: ["fluid-hover", "density"],
     files: [
       {
         path: "ui/navigation-menu.tsx",
@@ -562,7 +579,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/navigation-menu",
+        docs: "https://fabricator.sharphaw.com/docs/components/navigation-menu",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/navigation-menu-example.tsx",
         api: "https://base-ui.com/react/components/navigation-menu.md",
@@ -581,7 +598,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/pagination",
+        docs: "https://fabricator.sharphaw.com/docs/components/pagination",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/pagination-example.tsx",
       },
@@ -590,6 +607,7 @@ export const ui: Registry["items"] = [
   {
     name: "popover",
     type: "registry:ui",
+    registryDependencies: ["density"],
     files: [
       {
         path: "ui/popover.tsx",
@@ -598,7 +616,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/popover",
+        docs: "https://fabricator.sharphaw.com/docs/components/popover",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/popover-example.tsx",
         api: "https://base-ui.com/react/components/popover.md",
@@ -616,7 +634,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/progress",
+        docs: "https://fabricator.sharphaw.com/docs/components/progress",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/progress-example.tsx",
         api: "https://base-ui.com/react/components/progress.md",
@@ -626,6 +644,7 @@ export const ui: Registry["items"] = [
   {
     name: "radio-group",
     type: "registry:ui",
+    registryDependencies: ["radio-glide"],
     files: [
       {
         path: "ui/radio-group.tsx",
@@ -634,7 +653,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/radio-group",
+        docs: "https://fabricator.sharphaw.com/docs/components/radio-group",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/radio-group-example.tsx",
         api: "https://base-ui.com/react/components/radio-group.md",
@@ -653,7 +672,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/resizable",
+        docs: "https://fabricator.sharphaw.com/docs/components/resizable",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/resizable-example.tsx",
         api: "https://github.com/bvaughn/react-resizable-panels",
@@ -671,7 +690,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/scroll-area",
+        docs: "https://fabricator.sharphaw.com/docs/components/scroll-area",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/scroll-area-example.tsx",
         api: "https://base-ui.com/react/components/scroll-area.md",
@@ -681,6 +700,7 @@ export const ui: Registry["items"] = [
   {
     name: "select",
     type: "registry:ui",
+    registryDependencies: ["fluid-hover", "density"],
     files: [
       {
         path: "ui/select.tsx",
@@ -689,7 +709,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/select",
+        docs: "https://fabricator.sharphaw.com/docs/components/select",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/select-example.tsx",
         api: "https://base-ui.com/react/components/select.md",
@@ -707,7 +727,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/separator",
+        docs: "https://fabricator.sharphaw.com/docs/components/separator",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/separator-example.tsx",
         api: "https://base-ui.com/react/components/separator.md",
@@ -717,7 +737,7 @@ export const ui: Registry["items"] = [
   {
     name: "sheet",
     type: "registry:ui",
-    registryDependencies: ["button"],
+    registryDependencies: ["button", "density"],
     files: [
       {
         path: "ui/sheet.tsx",
@@ -726,7 +746,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/sheet",
+        docs: "https://fabricator.sharphaw.com/docs/components/sheet",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sheet-example.tsx",
         api: "https://base-ui.com/react/components/dialog.md",
@@ -736,6 +756,7 @@ export const ui: Registry["items"] = [
   {
     name: "sidebar",
     type: "registry:ui",
+    dependencies: ["@fabricator-ui/icons"],
     registryDependencies: [
       "button",
       "input",
@@ -744,6 +765,11 @@ export const ui: Registry["items"] = [
       "skeleton",
       "tooltip",
       "use-mobile",
+      "fluid-hover",
+      "kbd",
+      "sidebar-model",
+      "tracked-store",
+      "use-render",
     ],
     files: [
       {
@@ -753,7 +779,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/sidebar",
+        docs: "https://fabricator.sharphaw.com/docs/components/sidebar",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sidebar-example.tsx",
       },
@@ -770,7 +796,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/skeleton",
+        docs: "https://fabricator.sharphaw.com/docs/components/skeleton",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/skeleton-example.tsx",
       },
@@ -779,6 +805,7 @@ export const ui: Registry["items"] = [
   {
     name: "slider",
     type: "registry:ui",
+    registryDependencies: ["slider-model"],
     files: [
       {
         path: "ui/slider.tsx",
@@ -787,7 +814,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/slider",
+        docs: "https://fabricator.sharphaw.com/docs/components/slider",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/slider-example.tsx",
         api: "https://base-ui.com/react/components/slider.md",
@@ -797,7 +824,8 @@ export const ui: Registry["items"] = [
   {
     name: "sonner",
     type: "registry:ui",
-    dependencies: ["sonner", "next-themes"],
+    dependencies: ["sonner", "next-themes", "cn"],
+    registryDependencies: ["toast-stack"],
     files: [
       {
         path: "ui/sonner.tsx",
@@ -806,7 +834,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/sonner",
+        docs: "https://fabricator.sharphaw.com/docs/components/sonner",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sonner-example.tsx",
         api: "https://sonner.emilkowal.ski",
@@ -816,6 +844,7 @@ export const ui: Registry["items"] = [
   {
     name: "spinner",
     type: "registry:ui",
+    registryDependencies: ["spinner-model"],
     files: [
       {
         path: "ui/spinner.tsx",
@@ -824,7 +853,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/spinner",
+        docs: "https://fabricator.sharphaw.com/docs/components/spinner",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/spinner-example.tsx",
       },
@@ -841,7 +870,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/switch",
+        docs: "https://fabricator.sharphaw.com/docs/components/switch",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/switch-example.tsx",
         api: "https://base-ui.com/react/components/switch.md",
@@ -851,6 +880,7 @@ export const ui: Registry["items"] = [
   {
     name: "table",
     type: "registry:ui",
+    registryDependencies: ["fluid-hover", "scroll-region"],
     files: [
       {
         path: "ui/table.tsx",
@@ -859,7 +889,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/table",
+        docs: "https://fabricator.sharphaw.com/docs/components/table",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/table-example.tsx",
       },
@@ -868,6 +898,7 @@ export const ui: Registry["items"] = [
   {
     name: "tabs",
     type: "registry:ui",
+    registryDependencies: ["fluid-hover", "scroll-reveal"],
     files: [
       {
         path: "ui/tabs.tsx",
@@ -876,7 +907,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/tabs",
+        docs: "https://fabricator.sharphaw.com/docs/components/tabs",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/tabs-example.tsx",
         api: "https://base-ui.com/react/components/tabs.md",
@@ -886,6 +917,7 @@ export const ui: Registry["items"] = [
   {
     name: "textarea",
     type: "registry:ui",
+    registryDependencies: ["field-control"],
     files: [
       {
         path: "ui/textarea.tsx",
@@ -894,7 +926,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/textarea",
+        docs: "https://fabricator.sharphaw.com/docs/components/textarea",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/textarea-example.tsx",
       },
@@ -904,7 +936,7 @@ export const ui: Registry["items"] = [
     name: "toast",
     type: "registry:ui",
     dependencies: ["@base-ui/react"],
-    registryDependencies: ["button"],
+    registryDependencies: ["button", "toast-stack", "fluid-hover"],
     files: [
       {
         path: "ui/toast.tsx",
@@ -913,7 +945,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/toast",
+        docs: "https://fabricator.sharphaw.com/docs/components/toast",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toast-example.tsx",
         api: "https://base-ui.com/react/components/toast.md",
@@ -931,7 +963,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/toggle",
+        docs: "https://fabricator.sharphaw.com/docs/components/toggle",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toggle-example.tsx",
         api: "https://base-ui.com/react/components/toggle.md",
@@ -941,7 +973,7 @@ export const ui: Registry["items"] = [
   {
     name: "toggle-group",
     type: "registry:ui",
-    registryDependencies: ["toggle"],
+    registryDependencies: ["toggle", "fluid-hover"],
     files: [
       {
         path: "ui/toggle-group.tsx",
@@ -950,7 +982,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/toggle-group",
+        docs: "https://fabricator.sharphaw.com/docs/components/toggle-group",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toggle-group-example.tsx",
         api: "https://base-ui.com/react/components/toggle-group.md",
@@ -960,6 +992,7 @@ export const ui: Registry["items"] = [
   {
     name: "tooltip",
     type: "registry:ui",
+    registryDependencies: ["density", "tooltip-travel"],
     docs: `The \`tooltip\` component has been added. Remember to wrap your app with the \`TooltipProvider\` component.
 
 \`\`\`tsx title="app/layout.tsx"
@@ -984,7 +1017,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/tooltip",
+        docs: "https://fabricator.sharphaw.com/docs/components/tooltip",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/tooltip-example.tsx",
         api: "https://base-ui.com/react/components/tooltip.md",
@@ -1002,7 +1035,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/kbd",
+        docs: "https://fabricator.sharphaw.com/docs/components/kbd",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/kbd-example.tsx",
       },
@@ -1019,7 +1052,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/native-select",
+        docs: "https://fabricator.sharphaw.com/docs/components/native-select",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/native-select-example.tsx",
       },
@@ -1037,7 +1070,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/direction",
+        docs: "https://fabricator.sharphaw.com/docs/components/direction",
         api: "https://base-ui.com/react/utils/direction-provider.md",
       },
     },
@@ -1045,7 +1078,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   {
     name: "attachment",
     type: "registry:ui",
-    registryDependencies: ["button"],
+    registryDependencies: ["button", "use-render"],
     files: [
       {
         path: "ui/attachment.tsx",
@@ -1056,6 +1089,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   {
     name: "bubble",
     type: "registry:ui",
+    registryDependencies: ["use-render"],
     files: [
       {
         path: "ui/bubble.tsx",
@@ -1079,7 +1113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     name: "questionnaire",
     type: "registry:ui",
     dependencies: ["@shadcn/react"],
-    registryDependencies: ["button"],
+    registryDependencies: ["button", "fluid-hover"],
     files: [
       {
         path: "ui/questionnaire.tsx",
@@ -1088,7 +1122,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/questionnaire",
+        docs: "https://fabricator.sharphaw.com/docs/components/questionnaire",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/questionnaire-example.tsx",
       },
@@ -1097,6 +1131,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   {
     name: "marker",
     type: "registry:ui",
+    registryDependencies: ["use-render"],
     files: [
       {
         path: "ui/marker.tsx",

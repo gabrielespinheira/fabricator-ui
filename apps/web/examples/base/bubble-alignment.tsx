@@ -1,4 +1,4 @@
-import { Bubble, BubbleContent } from "@/styles/base-rhea/ui/bubble"
+import { Bubble, BubbleContent } from "@/styles/base-fabricator/ui/bubble"
 
 export function BubbleAlignmentDemo() {
   return (

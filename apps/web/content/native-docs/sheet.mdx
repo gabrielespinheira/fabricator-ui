@@ -1,0 +1,101 @@
+---
+title: Sheet
+---
+
+<NativePreview src="/images/native/sheet.jpg" alt="Sheet on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add sheet
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="sheet" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+{SIDES.map((side) => (
+  <Sheet key={side}>
+    <SheetTrigger render={<Button variant="outline" />}>
+      {side}
+    </SheetTrigger>
+    <SheetContent side={side}>
+      <SheetHeader>
+        <SheetTitle>Edit profile</SheetTitle>
+        <SheetDescription>
+          Swipe toward the {side} edge, or press outside, to close.
+        </SheetDescription>
+      </SheetHeader>
+      <SheetFooter>
+        <SheetClose render={<Button />}>Save changes</SheetClose>
+        <SheetClose render={<Button variant="outline" />}>
+          Cancel
+        </SheetClose>
+      </SheetFooter>
+    </SheetContent>
+  </Sheet>
+))}
+```
+
+## Composition
+
+- `Sheet`
+- `SheetClose`
+- `SheetContent`
+- `SheetDescription`
+- `SheetFooter`
+- `SheetHeader`
+- `SheetOverlay`
+- `SheetTitle`
+- `SheetTrigger`
+
+## Examples
+
+<NativeExampleSource name="sheet" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `defaultOpen`, `disablePointerDismissal`, `modal`, `onOpenChange`, `open`, `showCloseButton`, `side`.
+
+## Differences from web
+
+**New engine.** Gestures run on the UI thread, with swipe to dismiss and keyboard avoidance. It travels its full size, so the finger stays on it, where the website's moves 2.5rem and fades.
+
+## Accessibility
+
+Parts set `role="heading"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

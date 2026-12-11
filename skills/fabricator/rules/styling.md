@@ -131,7 +131,7 @@ While a drag or resize runs, set its cursor and `select-none` on the document ro
 ```tsx
 // Wrong: a div that acts
 <Card onClick={() => open(project.id)} className="hover:bg-muted">
-// Right: render (Base, React Aria) or asChild (Radix)
+// Right: the link goes in render
 <Item render={<Link href={`/projects/${project.id}`} />}>
 ```
 

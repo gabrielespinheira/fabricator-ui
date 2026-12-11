@@ -1,0 +1,101 @@
+---
+title: Drawer
+---
+
+<NativePreview src="/images/native/drawer.jpg" alt="Drawer on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add drawer
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="drawer" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer"
+import { Input } from "@/components/ui/input"
+```
+
+```tsx
+<Drawer>
+  <DrawerTrigger render={<Button variant="secondary" />}>
+    Open drawer
+  </DrawerTrigger>
+  <DrawerContent>
+    <DrawerHeader>
+      <DrawerTitle>Move goal</DrawerTitle>
+      <DrawerDescription>
+        Set your daily activity goal.
+      </DrawerDescription>
+    </DrawerHeader>
+    <View className="m-4 h-40 rounded-2xl bg-muted" />
+    <DrawerFooter>
+      <DrawerClose render={<Button />}>Submit</DrawerClose>
+      <DrawerClose render={<Button variant="outline" />}>
+        Cancel
+      </DrawerClose>
+    </DrawerFooter>
+  </DrawerContent>
+</Drawer>
+```
+
+## Composition
+
+- `Drawer`
+- `DrawerClose`
+- `DrawerContent`
+- `DrawerDescription`
+- `DrawerFooter`
+- `DrawerHeader`
+- `DrawerOverlay`
+- `DrawerPortal`
+- `DrawerSwipeHandle`
+- `DrawerTitle`
+- `DrawerTrigger`
+
+## Examples
+
+<NativeExampleSource name="drawer" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `defaultOpen`, `disablePointerDismissal`, `hostName`, `modal`, `onOpenChange`, `open`, `showSwipeHandle`, `snapPoints`, `swipeDirection`.
+
+## Differences from web
+
+**New engine.** `vaul` is DOM-only. Gestures run on the UI thread, with swipe to dismiss and keyboard avoidance. `snapPoints` is accepted and does nothing. On iOS a bottom drawer has the system sheet's corner, 38pt and continuous. The swipe handle is also a button that closes it.
+
+## Accessibility
+
+Parts set `role="button"`, `role="heading"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

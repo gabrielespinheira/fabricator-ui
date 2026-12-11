@@ -1,0 +1,73 @@
+---
+title: Device
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add device
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="device" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import {
+  Device,
+  DevicePanel,
+  useDeviceInsets,
+} from "@/components/ui/device"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<View className="w-full flex-row gap-6">
+  <Phone variant="iphone" />
+  <Phone variant="android" time="12:30" />
+</View>
+```
+
+## Composition
+
+- `Device`
+- `DevicePanel`
+- `DeviceProps`
+- `DeviceTab`
+
+## Examples
+
+<NativeExampleSource name="device" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `android`, `chrome`, `ipad`, `iphone`, `safari`, `windows` |
+
+Props it adds to what it wraps: `value`.
+
+## Differences from web
+
+**Touch input.** The device measures its width and sizes its hardware and chrome from the same model as the website, so the proportions match. `useDeviceInsets()` gives the status bar and home indicator insets in points, where the website has `--device-inset-top` and `--device-inset-bottom`. The status bar follows the app's theme: React Native can't scope `dark` to one view. Tabs open with a press and play the tabs' note; there are no arrow keys. Chrome's tabs have no concave feet, cameras have no glint, and phone content sizes from the width you measure, as there are no `cqw` units.
+
+## Accessibility
+
+Parts set `role="tab"`, `role="tablist"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

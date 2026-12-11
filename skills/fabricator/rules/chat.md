@@ -5,9 +5,9 @@ bubbles, scroll containers, dividers, or attachment cards.
 
 Install: `npx fabricator-ui@latest add message-scroller message bubble attachment marker`
 
-The same component names and props ship for `base`, `radix`, and `aria`; only
-composition differs (`render` vs `asChild`; in `aria`, `render` is a function
-that receives the element props). See [base-vs-radix.md](./base-vs-radix.md).
+The same component names and props ship for both web bases, `base` and
+`ui-sdk`; parts take another element through `render`. See
+[bases.md](./bases.md).
 
 ## Contents
 

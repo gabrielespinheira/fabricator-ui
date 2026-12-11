@@ -8,8 +8,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/styles/base-nova/ui/alert-dialog"
-import { Button } from "@/styles/base-nova/ui/button"
+} from "@/styles/base-fabricator/ui/alert-dialog"
+import { Button } from "@/styles/base-fabricator/ui/button"
 
 export function AlertDialogBasic() {
   return (

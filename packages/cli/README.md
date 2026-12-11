@@ -74,7 +74,7 @@ If the directory already has a `components.json`, you are asked whether to:
 | Option                                                        | Description                                                                       |
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `-t, --template <template>`                                   | Create a new project: `next`, `start`, `vite`, `react-router`, `laravel`, `astro` |
-| `-b, --base <base>`                                           | Component library: `base` (Base UI, default), `radix` or `aria`                   |
+| `-b, --base <base>`                                           | Component library: `base` (Base UI, default)                                      |
 | `-p, --preset <preset>`                                       | Preset name (default `fabricator`), preset code, or a full init URL               |
 | `--monorepo`, `--no-monorepo`                                 | Scaffold a monorepo, or skip the prompt                                           |
 | `--rtl`, `--no-rtl`                                           | Enable or disable RTL support                                                     |

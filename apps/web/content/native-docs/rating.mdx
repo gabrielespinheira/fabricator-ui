@@ -1,0 +1,68 @@
+---
+title: Rating
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add rating
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="rating" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Rating } from "@/components/ui/rating"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<Rating
+  defaultValue={3.5}
+  step={0.5}
+  size="lg"
+  aria-label="Your rating"
+/>
+```
+
+## Composition
+
+- `Rating`
+- `RatingProps`
+
+## Examples
+
+<NativeExampleSource name="rating" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `default`, `error`, `info`, `primary`, `success`, `warning` |
+| `size` | `default`, `lg`, `sm` |
+
+## Differences from web
+
+**Touch input.** A tap sets the score under the finger and a horizontal drag scrubs it with a notch each step; a vertical one scrolls. The star under the finger lifts while dragging, as the hovered star does on the website. Screen readers adjust it by `step` with swipes up and down. There's no hover preview or keyboard, and `name` is accepted without HTML form submission.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

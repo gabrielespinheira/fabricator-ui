@@ -68,7 +68,7 @@ describe("scaffold documentation", () => {
       ...DEFAULT_PROJECT_SETUP,
       name: "atlas-app",
       framework: "vite" as const,
-      base: "radix" as const,
+      base: "base" as const,
       assistants: ["claude" as const],
       mobile: true,
       desktop: "tauri" as const,
@@ -109,7 +109,7 @@ describe("scaffold documentation", () => {
       "atlas-app",
       "Expo",
       "Vite",
-      "Radix",
+      "Base UI",
       "Tauri",
       "pnpm",
       "Vite+",
@@ -133,10 +133,10 @@ describe("scaffold documentation", () => {
     )
     expect(read("README.md")).toContain("/docs/installation/laravel")
     expect(read("README.md")).toContain(
-      "init --force --base radix --no-reinstall --yes"
+      "init --force --base base --no-reinstall --yes"
     )
     expect(read("README.md")).not.toContain("Built with Fabricator UI.")
-    expect(read("AGENTS.md")).toContain("Radix")
+    expect(read("AGENTS.md")).toContain("Base UI")
     expect(read("AGENTS.md")).toContain("Fabricator UI setup")
   })
 

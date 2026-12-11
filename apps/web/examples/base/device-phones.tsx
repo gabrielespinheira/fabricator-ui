@@ -1,5 +1,5 @@
+import { Avatar, AvatarFallback } from "@/styles/base-fabricator/ui/avatar"
 import { Device } from "@/styles/base-fabricator/ui/device"
-import { Avatar, AvatarFallback } from "@/styles/base-nova/ui/avatar"
 
 const THREADS = [
   { name: "Maya Chen", preview: "The launch deck is ready", time: "9:38" },

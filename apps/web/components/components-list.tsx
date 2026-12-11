@@ -37,14 +37,12 @@ function ComponentLink({
 
 export function ComponentsList({
   componentsFolder,
-  currentBase,
   variant = "all",
 }: {
   componentsFolder: PageTreeFolder
-  currentBase: string
   variant?: "all" | "new"
 }) {
-  const list = getPagesFromFolder(componentsFolder, currentBase).filter(
+  const list = getPagesFromFolder(componentsFolder).filter(
     (component) => variant === "all" || PAGES_NEW.includes(component.url)
   )
 

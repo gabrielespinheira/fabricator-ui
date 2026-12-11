@@ -1,0 +1,90 @@
+---
+title: Breadcrumb
+---
+
+<NativePreview src="/images/native/breadcrumb.jpg" alt="Breadcrumb on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add breadcrumb
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="breadcrumb" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+import { Button } from "@/components/ui/button"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<Breadcrumb>
+  <BreadcrumbList>
+    <BreadcrumbItem>
+      <BreadcrumbLink onPress={() => setLastPressed("Home")}>
+        Home
+      </BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbLink onPress={() => setLastPressed("Components")}>
+        Components
+      </BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbPage>Breadcrumb</BreadcrumbPage>
+    </BreadcrumbItem>
+  </BreadcrumbList>
+</Breadcrumb>
+<Text className="text-muted-foreground">{lastPressed}</Text>
+```
+
+## Composition
+
+- `Breadcrumb`
+- `BreadcrumbEllipsis`
+- `BreadcrumbItem`
+- `BreadcrumbLink`
+- `BreadcrumbList`
+- `BreadcrumbPage`
+- `BreadcrumbSeparator`
+
+## Examples
+
+<NativeExampleSource name="breadcrumb" />
+
+## Differences from web
+
+**Same.** Links are pressables: use `onPress` or `render`.
+
+## Accessibility
+
+Parts set `role="link"`, `role="list"`, `role="listitem"`, `role="navigation"`, `role="presentation"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

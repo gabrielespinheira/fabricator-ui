@@ -42,12 +42,9 @@ const tableRows = rows.map((row) => (
   </TableRow>
 ))
 
-// React Aria's header holds its columns directly and names a row header.
-const isAria = window.__perf.base === "aria"
-const rowHeader = isAria ? { isRowHeader: true } : {}
 const columns = (
   <>
-    <TableHead {...rowHeader}>Name</TableHead>
+    <TableHead>Name</TableHead>
     <TableHead>State</TableHead>
     <TableHead>Count</TableHead>
   </>
@@ -90,7 +87,7 @@ mountFixture({
   table: () => (
     <Table id="table" aria-label="Rows">
       <TableHeader>
-        {isAria ? columns : <TableRow>{columns}</TableRow>}
+        <TableRow>{columns}</TableRow>
       </TableHeader>
       <TableBody>{tableRows}</TableBody>
     </Table>

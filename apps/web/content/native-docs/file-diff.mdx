@@ -1,0 +1,72 @@
+---
+title: File Diff
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add file-diff
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="file-diff" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { FileDiff, FileDiffGroup } from "@/components/ui/file-diff"
+```
+
+```tsx
+<View className="gap-3 self-stretch">
+  <FileDiff
+    key={run}
+    patch={PATCH_LINES.slice(0, count).join("\n")}
+    status={isDone ? "complete" : "streaming"}
+    collapseOnComplete={false}
+    onOpenFile={() => {}}
+  />
+  <Button
+    variant="outline"
+    size="sm"
+    className="self-start"
+    disabled={!isDone}
+    onPress={() => setRun((value) => value + 1)}
+  >
+    Run again
+  </Button>
+</View>
+```
+
+## Composition
+
+- `FileDiff`
+- `FileDiffContent`
+- `FileDiffGroup`
+- `FileDiffLine`
+- `FileDiffStats`
+- `FileDiffStatus`
+
+## Examples
+
+<NativeExampleSource name="file-diff" />
+
+## Accessibility
+
+Parts set `role="button"`, `role="separator"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

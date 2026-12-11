@@ -1,14 +1,14 @@
 export const PAGES_NEW: string[] = [
   "/docs/changelog",
   "/docs/registry",
-  "/docs/components/base/editor",
-  "/docs/components/radix/editor",
-  "/docs/components/aria/editor",
-  "/docs/components/native/editor",
-  "/docs/components/base/markdown",
-  "/docs/components/radix/markdown",
-  "/docs/components/aria/markdown",
-  "/docs/components/native/markdown",
+  "/docs/components/editor",
+  "/docs/components/editor",
+  "/docs/components/editor",
+  "/docs/components/editor?platform=react-native",
+  "/docs/components/markdown",
+  "/docs/components/markdown",
+  "/docs/components/markdown",
+  "/docs/components/markdown?platform=react-native",
 ]
 
 export const PAGES_UPDATED: string[] = []

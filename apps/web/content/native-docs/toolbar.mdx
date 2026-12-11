@@ -1,0 +1,120 @@
+---
+title: Toolbar
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add toolbar
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="toolbar" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Text } from "@/components/ui/text"
+import {
+  Toolbar,
+  ToolbarButton,
+  ToolbarGroup,
+  ToolbarInput,
+  ToolbarLink,
+  ToolbarSeparator,
+  ToolbarToggleGroup,
+  ToolbarToggleItem,
+} from "@/components/ui/toolbar"
+```
+
+```tsx
+<Toolbar accessibilityLabel="Formatting">
+  <ToolbarGroup>
+    <ToolbarButton size="icon" accessibilityLabel="Add comment">
+      <MessageCircleIcon />
+    </ToolbarButton>
+    <ToolbarButton size="icon" accessibilityLabel="Add reaction">
+      <SmilePlusIcon />
+    </ToolbarButton>
+  </ToolbarGroup>
+  <ToolbarSeparator />
+  <ToolbarToggleGroup multiple defaultValue={["bold"]}>
+    <ToolbarToggleItem
+      value="bold"
+      size="icon"
+      accessibilityLabel="Bold"
+    >
+      <BoldIcon />
+    </ToolbarToggleItem>
+    <ToolbarToggleItem
+      value="italic"
+      size="icon"
+      accessibilityLabel="Italic"
+    >
+      <ItalicIcon />
+    </ToolbarToggleItem>
+    <ToolbarToggleItem
+      value="underline"
+      size="icon"
+      accessibilityLabel="Underline"
+    >
+      <UnderlineIcon />
+    </ToolbarToggleItem>
+  </ToolbarToggleGroup>
+  <ToolbarSeparator />
+  <ToolbarLink
+    size="icon"
+    accessibilityLabel="Open Fabricator UI"
+    href="https://fabricator.sharphaw.com"
+  >
+    <LinkIcon />
+  </ToolbarLink>
+</Toolbar>
+```
+
+## Composition
+
+- `Toolbar`
+- `ToolbarButton`
+- `ToolbarGroup`
+- `ToolbarInput`
+- `ToolbarLink`
+- `ToolbarSeparator`
+- `ToolbarToggleGroup`
+- `ToolbarToggleItem`
+
+## Examples
+
+<NativeExampleSource name="toolbar" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `default`, `ghost`, `inverted` |
+| `size` | `default`, `icon`, `lg`, `sm` |
+
+Props it adds to what it wraps: `defaultValue`, `disabled`, `href`, `multiple`, `onValueChange`, `orientation`, `value`.
+
+## Differences from web
+
+**Touch input.** Items are pressed rather than reached with the arrow keys: the website's one Tab stop with arrow keys between items has no touch equivalent, so VoiceOver and TalkBack move through each item in turn and read the toolbar's name. A toggle group lights its highlight under the finger and follows a drag along it. `ToolbarLink` opens its `href` with the system's handler. `ToolbarInput` takes `onChangeText`, as `TextInput` does.
+
+## Accessibility
+
+Parts set `role="button"`, `role="group"`, `role="link"`, `role="separator"`, `role="toolbar"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

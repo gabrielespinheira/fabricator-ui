@@ -41,8 +41,8 @@
   /* The theme row, as tall as the rows around it. Its track (before) holds the
      three tabs, the same gap from the row's top, bottom and end, so it nests in
      the menu's corner. The pill (after) is the tabs' raised selection, inset
-     2px, and moves one tab's width per choice. Both are the row's own, so the
-     three bases draw one picture. */
+     2px, and moves one tab's width per choice. Both are the row's own, so every
+     base draws one picture. */
   .cn-user-menu-theme {
     @apply h-(--density-36) ps-(--density-8) pe-[calc((var(--density-36)-var(--density-28))/2)] before:absolute before:inset-y-[calc((var(--density-36)-var(--density-28))/2)] before:end-[calc((var(--density-36)-var(--density-28))/2)] before:-z-10 before:w-[calc(var(--density-32)*3)] before:rounded-(--radius-control) before:bg-foreground/[0.05] after:pointer-events-none after:absolute after:end-[calc((var(--density-36)-var(--density-28))/2+var(--density-32)*2+2px)] after:top-[calc((var(--density-36)-var(--density-28))/2+2px)] after:-z-10 after:h-[calc(var(--density-28)-4px)] after:w-[calc(var(--density-32)-4px)] after:rounded-(--radius-inner) after:bg-surface-4 after:shadow-surface-4 dark:after:bg-foreground/14 not-data-value:after:opacity-0 data-[value=dark]:after:translate-x-(--density-32) data-[value=system]:after:translate-x-[calc(var(--density-32)*2)];
   }

@@ -3,14 +3,14 @@
 import * as React from "react"
 import { format } from "date-fns"
 
-import { Button } from "@/styles/base-nova/ui/button"
-import { Calendar } from "@/styles/base-nova/ui/calendar"
-import { Field, FieldLabel } from "@/styles/base-nova/ui/field"
+import { Button } from "@/styles/base-fabricator/ui/button"
+import { Calendar } from "@/styles/base-fabricator/ui/calendar"
+import { Field, FieldLabel } from "@/styles/base-fabricator/ui/field"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/styles/base-nova/ui/popover"
+} from "@/styles/base-fabricator/ui/popover"
 
 export function DatePickerSimple() {
   const [date, setDate] = React.useState<Date>()

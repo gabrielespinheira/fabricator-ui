@@ -14,9 +14,48 @@ import {
   STYLES,
 } from "./config"
 
-const legacyPublicSchemaStyles = ["default", "new-york"] as const
+// React Native projects write `radix-nova`: the CLI engine rewrites `asChild`
+// for `base-*` styles, and native primitives only know `asChild`.
+const nativeEngineStyles = ["radix-nova"] as const
 
 describe("buildRegistryBase", () => {
+  it("declares UI SDK's layer before anything else on the UI SDK base", () => {
+    const result = buildRegistryBase({ ...DEFAULT_CONFIG, base: "ui-sdk" })
+
+    expect(result.config.style).toBe(`ui-sdk-${DEFAULT_CONFIG.style}`)
+    expect(Object.keys(result.css).slice(0, 2)).toEqual([
+      "@layer ui-sdk",
+      '@import "@ui-sdk/core/layer.css"',
+    ])
+    expect(result.dependencies).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/^@ui-sdk\/react@\d/),
+        expect.stringMatching(/^@ui-sdk\/core@\d/),
+      ])
+    )
+    expect(result.dependencies).not.toContain("@base-ui/react")
+  })
+
+  it("gives UI SDK's in-place popups the body's type, in the base layer", () => {
+    const result = buildRegistryBase({ ...DEFAULT_CONFIG, base: "ui-sdk" })
+
+    expect(result.css["@layer base"]).toMatchObject({
+      ":root": { "--ui-sdk-root-radius": "var(--radius)" },
+      ":where([data-slot][popover], dialog[data-slot])": {
+        "font-size": "1rem",
+        "line-height": "1.5",
+        "--radius": "var(--ui-sdk-root-radius)",
+      },
+      body: { "@apply bg-background text-foreground": {} },
+    })
+  })
+
+  it("adds no base CSS on Base UI", () => {
+    const result = buildRegistryBase(DEFAULT_CONFIG)
+
+    expect(Object.keys(result.css)[0]).toBe('@import "tw-animate-css"')
+  })
+
   it("seeds a font-heading fallback when heading inherits the body font", () => {
     const result = buildRegistryBase(DEFAULT_CONFIG)
 
@@ -61,7 +100,7 @@ describe("buildRegistryBase", () => {
 
   it("defaults chartColor to neutral when omitted", () => {
     const result = designSystemConfigSchema.parse({
-      base: "radix",
+      base: "base",
       style: "nova",
       iconLibrary: "lucide",
       theme: "neutral",
@@ -77,7 +116,7 @@ describe("buildRegistryBase", () => {
 
   it("defaults pointer to false when omitted", () => {
     const result = designSystemConfigSchema.parse({
-      base: "radix",
+      base: "base",
       style: "nova",
       iconLibrary: "lucide",
       theme: "neutral",
@@ -129,10 +168,7 @@ describe("buildRegistryBase", () => {
 
   it("keeps the public schema style enum in sync with presets", () => {
     expect([...publicSchema.properties.style.enum].sort()).toEqual(
-      [
-        ...legacyPublicSchemaStyles,
-        ...PRESETS.map((preset) => preset.name),
-      ].sort()
+      [...nativeEngineStyles, ...PRESETS.map((preset) => preset.name)].sort()
     )
   })
 
@@ -148,7 +184,7 @@ describe("buildRegistryBase", () => {
 
   it("rejects chartColor values that are unavailable for the selected base color", () => {
     const result = designSystemConfigSchema.safeParse({
-      base: "radix",
+      base: "base",
       style: "nova",
       iconLibrary: "lucide",
       baseColor: "neutral",

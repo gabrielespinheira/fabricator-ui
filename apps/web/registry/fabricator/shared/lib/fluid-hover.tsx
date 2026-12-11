@@ -9,7 +9,6 @@
 // they stretch toward the next item and gather as they land, and a new target
 // mid-flight bends the motion instead of restarting it.
 import * as React from "react"
-import { useComposedRefs } from "@radix-ui/react-compose-refs"
 import { cn } from "cn"
 
 import {
@@ -625,7 +624,7 @@ function FluidHoverOverlay({
   ...props
 }: OverlayProps) {
   const element = React.useRef<HTMLSpanElement | null>(null)
-  const mergedRef = useComposedRefs(element, ref)
+  const mergedRef = useMergedRef(element, ref)
   useOverlayMotion(element, overlay)
   return (
     <span
@@ -677,22 +676,35 @@ function FluidHoverSelection({
   )
 }
 
-/** Merge refs and provide one disposer even for callbacks that use null to detach. */
+function setRef<T>(ref: React.Ref<T> | undefined, value: T | null) {
+  if (typeof ref === "function") return ref(value)
+  if (ref) ref.current = value
+}
+
+/**
+ * Attaches every ref to `node`. The disposer detaches them all: a callback
+ * through the disposer it returned, or else with null like an object ref.
+ */
+function attachRefs<T>(refs: Array<React.Ref<T> | undefined>, node: T | null) {
+  const cleanups = refs.map((ref) => setRef(ref, node))
+  if (node === null) return
+  return () => {
+    cleanups.forEach((cleanup, index) => {
+      if (typeof cleanup === "function") cleanup()
+      else setRef(refs[index], null)
+    })
+  }
+}
+
+/** Merge up to three refs, with one disposer even for callbacks that use null to detach. */
 function useMergedRef<T>(
-  ...refs: Array<React.Ref<T> | undefined>
+  first?: React.Ref<T>,
+  second?: React.Ref<T>,
+  third?: React.Ref<T>
 ): React.RefCallback<T> {
-  const merged = useComposedRefs(...refs)
   return React.useCallback(
-    (node: T | null) => {
-      const cleanup = merged(node)
-      if (node === null) return
-      return typeof cleanup === "function"
-        ? cleanup
-        : () => {
-            merged(null)
-          }
-    },
-    [merged]
+    (node: T | null) => attachRefs([first, second, third], node),
+    [first, second, third]
   )
 }
 

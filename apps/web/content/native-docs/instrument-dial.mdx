@@ -1,0 +1,56 @@
+---
+title: Instrument Dial
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add instrument-dial
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="instrument-dial" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { InstrumentDial } from "@/components/ui/instrument-dial"
+```
+
+```tsx
+<InstrumentDial
+  data={health}
+  minKey="min"
+  maxKey="max"
+  label="Service health"
+  formatValue={(value, name) => units[name]?.(value) ?? `${value}`}
+/>
+```
+
+## Composition
+
+- `InstrumentDial`
+- `InstrumentDialProps`
+
+## Examples
+
+<NativeExampleSource name="instrument-dial" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

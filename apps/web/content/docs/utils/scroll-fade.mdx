@@ -3,11 +3,7 @@ title: scroll-fade
 description: Utilities for adding a fade effect to the edges of a scroll container.
 ---
 
-<ComponentPreview
-  styleName="base-rhea"
-  name="scroll-fade-demo"
-  previewClassName="h-auto"
-/>
+<ComponentPreview name="scroll-fade-demo" previewClassName="h-auto" />
 
 ## Installation
 
@@ -68,21 +64,13 @@ The [`ScrollArea`](/docs/components/scroll-area) and [`MessageScroller`](/docs/c
 
 If the content does not overflow, no fade is shown. You can apply `scroll-fade` to any list without checking whether it scrolls.
 
-<ComponentPreview
-  styleName="base-rhea"
-  name="scroll-fade-overflow"
-  previewClassName="h-auto"
-/>
+<ComponentPreview name="scroll-fade-overflow" previewClassName="h-auto" />
 
 ## Horizontal Scrolling
 
 Use `scroll-fade-x` on containers that scroll horizontally, i.e. the element that has `overflow-x-auto`.
 
-<ComponentPreview
-  styleName="base-rhea"
-  name="scroll-fade-horizontal"
-  previewClassName="h-64"
-/>
+<ComponentPreview name="scroll-fade-horizontal" previewClassName="h-64" />
 
 ```tsx
 <div className="flex scroll-fade-x overflow-x-auto">{/* ... */}</div>
@@ -94,11 +82,7 @@ Use `scroll-fade-x` on containers that scroll horizontally, i.e. the element tha
 
 Use edge utilities when only one edge should track the scroll position.
 
-<ComponentPreview
-  styleName="base-rhea"
-  name="scroll-fade-edge"
-  previewClassName="h-auto"
-/>
+<ComponentPreview name="scroll-fade-edge" previewClassName="h-auto" />
 
 ```tsx
 <div className="scroll-fade-b overflow-y-auto">{/* ... */}</div>
@@ -110,11 +94,7 @@ The edge utilities are scroll-aware. Start edges fade in after you scroll away f
 
 The fade depth defaults to `16%` of the container, capped at `56px` so tall scrollers stay subtle. Use `scroll-fade-<number>` to set a fixed size on the spacing scale instead, the same way `scroll-mt-<number>` works.
 
-<ComponentPreview
-  styleName="base-rhea"
-  name="scroll-fade-size"
-  previewClassName="h-auto"
-/>
+<ComponentPreview name="scroll-fade-size" previewClassName="h-auto" />
 
 ```tsx
 <div className="scroll-fade overflow-y-auto scroll-fade-24">{/* ... */}</div>
@@ -148,11 +128,7 @@ The fade strengthens over a fixed scroll distance rather than appearing instantl
 
 A sticky header or footer inside a scroller should not cut the content at a line. Give the scroller an inset on that edge, the height of the sticky part, so the sticky part stays solid and the content fades as it reaches it.
 
-<ComponentPreview
-  styleName="base-rhea"
-  name="scroll-fade-sticky"
-  previewClassName="h-auto"
-/>
+<ComponentPreview name="scroll-fade-sticky" previewClassName="h-auto" />
 
 ```tsx
 <div className="scroll-fade overflow-y-auto scroll-fade-inset-b-12 scroll-fade-inset-t-10">
@@ -176,7 +152,7 @@ A mask can only dissolve the scroller it is on. When the content scrolls under a
 
 A painted fade has to be the colour of the surface under it, or it reads as a dark or light band. `sticky-fade-*` fades the sticky element's own background colour, so a header on a card fades to the card and one in a popover to the popover, with nothing to configure. Give the sticky element its surface, which it needs anyway to hide what scrolls under it.
 
-`surface-fade-t`, `surface-fade-b`, `surface-fade-s` and `surface-fade-e` paint the same fade as an element's own background: `--surface-fade-color` (the page by default), solid at the named edge, eased to clear over the last `--surface-fade-size`. `--surface-fade-wash` paints a translucent wash on top, such as a row's hover or selection, so a lit row stays lit as it fades. A pinned cell paints it on a `::before` beside itself, so the rows scrolling under it dissolve as they reach it. It is painted rather than masked, so it stays cheap on every row of a long list. The [Data Table](/docs/components/base/data-table)'s pinned columns work this way:
+`surface-fade-t`, `surface-fade-b`, `surface-fade-s` and `surface-fade-e` paint the same fade as an element's own background: `--surface-fade-color` (the page by default), solid at the named edge, eased to clear over the last `--surface-fade-size`. `--surface-fade-wash` paints a translucent wash on top, such as a row's hover or selection, so a lit row stays lit as it fades. A pinned cell paints it on a `::before` beside itself, so the rows scrolling under it dissolve as they reach it. It is painted rather than masked, so it stays cheap on every row of a long list. The [Data Table](/docs/components/data-table)'s pinned columns work this way:
 
 ```tsx
 <td className="sticky start-0 overflow-clip bg-card [--surface-fade-color:var(--card)] [--surface-fade-wash:var(--row-wash)] [overflow-clip-margin:--spacing(12)] before:absolute before:inset-y-0 before:start-full before:w-12 before:surface-fade-s rtl:before:surface-fade-e">
@@ -194,11 +170,7 @@ Use `scroll-fade-none` to remove the fade. It works in any class order, so the t
 </div>
 ```
 
-<ComponentPreview
-  styleName="base-rhea"
-  name="scroll-fade-none"
-  previewClassName="h-auto"
-/>
+<ComponentPreview name="scroll-fade-none" previewClassName="h-auto" />
 
 ## Fallback
 

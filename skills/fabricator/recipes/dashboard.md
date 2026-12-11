@@ -58,7 +58,7 @@ The page sits in the App Shell of the `app-shell-03` block (a `Sidebar` with `Wo
 
 ## Page menu
 
-Page-wide settings and rare actions live behind the header's ellipsis: `menu` on `AppShellHeaderActions` keeps it on every width, and on phones the header's actions join it as its first group. Base UI shown. Radix: add `onSelect={(event) => event.preventDefault()}` to checkbox and radio items so they keep the menu open, and use `onSelect` on items. React Aria: checkable rows are a `DropdownMenuGroup` with `selectionMode` and `selectedKeys`, sub-menus use `DropdownMenuSubContent`, and items use `onAction`.
+Page-wide settings and rare actions live behind the header's ellipsis: `menu` on `AppShellHeaderActions` keeps it on every width, and on phones the header's actions join it as its first group.
 
 ```tsx
 function DashboardMenu() {
@@ -158,7 +158,6 @@ Show up to four period presets with the default `TabsList`. Use a `Select` for m
     </span>
     <div className="ms-auto flex items-center gap-(--density-4) text-(length:--density-text-12) text-muted-foreground">
       <span>Updated 2 min ago</span>
-      {/* base; radix uses <TooltipTrigger asChild> around the Button */}
       <Tooltip>
         <TooltipTrigger
           render={
@@ -382,4 +381,4 @@ Before calling a dashboard done, look at the running page:
 - At a 390px width no stat label or value is cut off, and the KPI row is two by two.
 - No line parts anything in the layout: the gutter parts the cards, space parts the bands, and only a table keeps its faint row rules.
 - In both themes, the only colours are chart series, deltas and status badges.
-- No console errors: a Base UI `Button` rendered as a link needs `nativeButton={false}`, which is why the recipes style links with `buttonVariants` instead.
+- No console errors: a `Button` rendered as a link needs `nativeButton={false}`, which is why the recipes style links with `buttonVariants` instead.

@@ -1,6 +1,7 @@
 import { existsSync, promises as fs } from "fs"
 import path from "path"
 
+import { REACT_NATIVE_ONLY_MARK } from "@/lib/component-page"
 import { nativeItems } from "@/registry/native/_registry"
 import {
   NATIVE_DIFFERENCES,
@@ -25,24 +26,38 @@ import {
 } from "./native-parity"
 
 /*
- * Writes content/docs/components/native/*.mdx and the compatibility table from
- * the native source, demos and registry/native/differences.ts, so a page can't
- * describe props the component doesn't have. Rerun after changing a native item:
- * `bun run native:docs`.
+ * Writes the React Native half of every component page, content/native-docs/*.mdx,
+ * and the compatibility table, from the native source, demos and
+ * registry/native/differences.ts, so a page can't describe props the component
+ * doesn't have. A component with no web page gets a page of its own that holds
+ * only that half. Rerun after changing a native item: `bun run native:docs`.
  */
 
 const ROOT = process.cwd()
-const PAGES_DIR = path.join(ROOT, "content/docs/components/native")
+const PAGES_DIR = path.join(ROOT, "content/docs/components")
+const HALVES_DIR = path.join(ROOT, "content/native-docs")
+const EXAMPLES_DIR = path.join(HALVES_DIR, "examples")
+const REACT_NATIVE = "?platform=react-native"
 
 const FROM_WEB_DESCRIPTION = /^description:\s*(.+)$/m
 
+// A hand-written page is the web half. A page this script wrote is not.
+async function readWebPage(name: string) {
+  const file = path.join(PAGES_DIR, `${name}.mdx`)
+  if (!existsSync(file)) return null
+  const page = await fs.readFile(file, "utf8")
+  return page.includes(REACT_NATIVE_ONLY_MARK) ? null : page
+}
+
 async function getDescription(name: string, fallback?: string) {
-  const webPage = path.join(ROOT, `content/docs/components/base/${name}.mdx`)
-  if (existsSync(webPage)) {
-    const match = FROM_WEB_DESCRIPTION.exec(await fs.readFile(webPage, "utf8"))
-    if (match) return match[1]
-  }
+  const webPage = await readWebPage(name)
+  const match = webPage ? FROM_WEB_DESCRIPTION.exec(webPage) : null
+  if (match) return match[1]
   return JSON.stringify(fallback ?? `${toTitleCase(name)} for React Native.`)
+}
+
+function getNativeUrl(name: string) {
+  return `/docs/components/${name}${REACT_NATIVE}`
 }
 
 async function buildPage(item: (typeof nativeItems)[number]) {
@@ -66,27 +81,52 @@ async function buildPage(item: (typeof nativeItems)[number]) {
     `apps/web/public/images/native/${name}.jpg`
   )
 
+  const title = item.title ?? toTitleCase(name)
+  const description = await getDescription(name, item.description)
+  const webPage = await readWebPage(name)
+  const command = `npx fabricator-ui@latest add ${name}`
+  // The page shows one install command for both platforms' readers.
+  if (webPage && !webPage.includes(command)) {
+    throw new Error(
+      `content/docs/components/${name}.mdx doesn't install with \`${command}\`, the React Native command.`
+    )
+  }
   const sections = [
     `---
-title: ${item.title ?? toTitleCase(name)}
-description: ${await getDescription(name, item.description)}
-base: native
-component: true
+title: ${title}
 ---`,
     hasPreview
       ? `<NativePreview src="/images/native/${name}.jpg" alt="${item.title ?? name} on iOS" />`
       : null,
     `## Installation
 
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
 \`\`\`bash
-npx fabricator-ui@latest add ${name}
-\`\`\``,
+${command}
+\`\`\`
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="${name}" />
+
+</TabsContent>
+
+</CodeTabs>`,
     name === "app-shell"
       ? `## Customize the shell
 
 Import frame parts from \`@/components/ui/app-shell\`. The references for [AppShellMain](/docs/app-shell/main), [AppShellHeader](/docs/app-shell/header), [AppShellPanel](/docs/app-shell/panel), and [AppShellBottomNav](/docs/app-shell/bottom-nav) describe their React Native behavior.
 
-Use [App Nav](/docs/components/native/app-nav) for data-driven groups or compose [Sidebar](/docs/components/native/sidebar) rows yourself. Place [Tab Strip](/docs/components/native/tab-strip) in the main column or in [AppShellTitlebar](/docs/app-shell/titlebar) according to your app's layout. Install [Workspace Switcher](/docs/components/native/workspace-switcher) and [User Menu](/docs/components/native/user-menu) to compose the sidebar header and footer.`
+Use [App Nav](${getNativeUrl("app-nav")}) for data-driven groups or compose [Sidebar](${getNativeUrl("sidebar")}) rows yourself. Place [Tab Strip](${getNativeUrl("tab-strip")}) in the main column or in [AppShellTitlebar](/docs/app-shell/titlebar) according to your app's layout. Install [Workspace Switcher](${getNativeUrl("workspace-switcher")}) and [User Menu](${getNativeUrl("user-menu")}) to compose the sidebar header and footer.`
       : null,
     snippet
       ? `## Usage
@@ -105,11 +145,10 @@ ${snippet}
 ${parts.map((part) => `- \`${part}\``).join("\n")}`
       : null,
     demo
-      ? `## Examples
+      ? // The example loads when the half is shown (app/api/native-example).
+        `## Examples
 
-\`\`\`tsx showLineNumbers title="${name}-example.tsx"
-${toReaderSource(demo).trimEnd()}
-\`\`\``
+<NativeExampleSource name="${name}" />`
       : null,
     variants || props.length > 0
       ? `## API reference
@@ -127,9 +166,27 @@ ${props.length > 0 ? `Props it adds to what it wraps: ${props.map((prop) => `\`$
 
 ${roles.length > 0 ? `Parts set ${roles.map((role) => `\`role="${role}"\``).join(", ")}, read by VoiceOver and TalkBack.` : "Text is read as it appears."} Give a control with no text an \`accessibilityLabel\`.`,
   ]
+  if (demo) {
+    await fs.writeFile(
+      path.join(EXAMPLES_DIR, `${name}-example.tsx`),
+      `${toReaderSource(demo).trimEnd()}\n`
+    )
+  }
+  await fs.writeFile(
+    path.join(HALVES_DIR, `${name}.mdx`),
+    `${sections.filter(Boolean).join("\n\n")}\n`
+  )
+  if (webPage) return
   await fs.writeFile(
     path.join(PAGES_DIR, `${name}.mdx`),
-    `${sections.filter(Boolean).join("\n\n")}\n`
+    `---
+title: ${title}
+description: ${description}
+component: true
+---
+
+${REACT_NATIVE_ONLY_MARK}
+`
   )
 }
 
@@ -163,7 +220,7 @@ ${deferred.map((entry) => `- **${toTitleCase(entry.item)}** (${entry.date}): ${e
     .filter((name) => NATIVE_DIFFERENCES[name])
     .map((name) => {
       const { tier, note } = NATIVE_DIFFERENCES[name]
-      return `| [${toTitleCase(name)}](/docs/components/native/${name}) | ${NATIVE_TIER_LABELS[tier]} | ${note ?? ""} |`
+      return `| [${toTitleCase(name)}](${getNativeUrl(name)}) | ${NATIVE_TIER_LABELS[tier]} | ${note ?? ""} |`
     })
   await fs.writeFile(
     path.join(ROOT, "content/docs/installation/react-native-differences.mdx"),
@@ -191,7 +248,9 @@ ${rows.join("\n")}
 }
 
 async function main() {
-  await fs.mkdir(PAGES_DIR, { recursive: true })
+  // The halves are all generated: start empty so a removed item leaves none.
+  await fs.rm(HALVES_DIR, { recursive: true, force: true })
+  await fs.mkdir(EXAMPLES_DIR, { recursive: true })
   // Components only: a lib item with parts of its own (chart-kit) is
   // documented on the pages of the components that install it.
   const items = nativeItems.filter(
@@ -201,12 +260,8 @@ async function main() {
   )
   await Promise.all(items.map(buildPage))
   const names = items.map((item) => item.name).sort()
-  await fs.writeFile(
-    path.join(PAGES_DIR, "meta.json"),
-    `${JSON.stringify({ title: "React Native", pages: names }, null, 2)}\n`
-  )
   await buildCompatibilityPage(names)
-  console.log(`✅ Native docs: ${items.length} pages`)
+  console.log(`✅ Native docs: ${items.length} React Native halves`)
 }
 
 await main()

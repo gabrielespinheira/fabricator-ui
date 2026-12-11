@@ -21,7 +21,7 @@ const GENERATED = [
   "apps/web/registry/icons/__*__.ts",
   "apps/web/examples/__index__.tsx",
   "apps/web/examples/native/__index__.ts",
-  "apps/web/content/docs/components/native/**",
+  "apps/web/content/native-docs/**",
   "apps/web/content/docs/components/calendar.mdx",
   "apps/web/content/docs/installation/react-native-differences.mdx",
 ]

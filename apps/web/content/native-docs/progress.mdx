@@ -1,0 +1,72 @@
+---
+title: Progress
+---
+
+<NativePreview src="/images/native/progress.jpg" alt="Progress on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add progress
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="progress" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  Progress,
+  ProgressLabel,
+  ProgressValue,
+} from "@/components/ui/progress"
+```
+
+```tsx
+<Progress value={0} accessibilityLabel="Not started" />
+<Progress value={56} accessibilityLabel="Uploading" />
+<Progress value={100} accessibilityLabel="Done" />
+```
+
+## Composition
+
+- `Progress`
+- `ProgressIndicator`
+- `ProgressLabel`
+- `ProgressTrack`
+- `ProgressValue`
+
+## Examples
+
+<NativeExampleSource name="progress" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `format`, `getAriaValueText`, `locale`, `max`, `min`, `value`.
+
+## Differences from web
+
+**Same.** It works as it does on the web, with `onPress` for `onClick`.
+
+## Accessibility
+
+Parts set `role="progressbar"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

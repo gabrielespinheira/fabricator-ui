@@ -1,0 +1,120 @@
+---
+title: Context Menu
+---
+
+<NativePreview src="/images/native/context-menu.jpg" alt="Context Menu on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add context-menu
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="context-menu" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  ContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuContent,
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuPortal,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<ContextMenu>
+  <ContextMenuTrigger className={AREA}>
+    <Text>Long press here</Text>
+  </ContextMenuTrigger>
+  <ContextMenuContent>
+    <ContextMenuGroup>
+      <ContextMenuLabel>Actions</ContextMenuLabel>
+      <ContextMenuItem>
+        <CopyIcon />
+        Copy
+        <ContextMenuShortcut>⌘C</ContextMenuShortcut>
+      </ContextMenuItem>
+      <ContextMenuItem>
+        <PencilIcon />
+        Rename
+      </ContextMenuItem>
+      <ContextMenuItem disabled>Move</ContextMenuItem>
+    </ContextMenuGroup>
+    <ContextMenuSeparator />
+    <ContextMenuItem inset>Share</ContextMenuItem>
+    <ContextMenuItem variant="destructive">
+      <Trash2Icon />
+      Delete
+    </ContextMenuItem>
+  </ContextMenuContent>
+</ContextMenu>
+```
+
+## Composition
+
+- `ContextMenu`
+- `ContextMenuCheckboxItem`
+- `ContextMenuContent`
+- `ContextMenuGroup`
+- `ContextMenuItem`
+- `ContextMenuLabel`
+- `ContextMenuPortal`
+- `ContextMenuRadioGroup`
+- `ContextMenuRadioItem`
+- `ContextMenuSeparator`
+- `ContextMenuShortcut`
+- `ContextMenuSub`
+- `ContextMenuSubContent`
+- `ContextMenuSubTrigger`
+- `ContextMenuTrigger`
+
+## Examples
+
+<NativeExampleSource name="context-menu" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `default`, `destructive` |
+
+Props it adds to what it wraps: `checked`, `closeOnClick`, `defaultChecked`, `defaultOpen`, `defaultValue`, `inset`, `onCheckedChange`, `onOpenChange`, `onPress`, `onValueChange`, `open`, `side`, `value`, `variant`.
+
+## Differences from web
+
+**Touch input.** A long press opens it, in place of a right click. Shortcuts show from the `sm` breakpoint, since a phone has no keyboard. Rows appear together; on the website they fall in one after another. A tap opens a submenu, so there is no pointer to aim at it; on the website the submenu stays open while the pointer crosses other rows on its way there.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

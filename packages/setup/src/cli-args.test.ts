@@ -23,7 +23,6 @@ describe("toCliArgs", () => {
         setup({
           name: "acme",
           framework: "vite",
-          base: "radix",
           iconLibrary: "lucide",
           look: { primary: "260_0.2", shape: "pill" },
           shell: { variant: "floating" },
@@ -37,8 +36,6 @@ describe("toCliArgs", () => {
       "acme",
       "-t",
       "vite",
-      "-b",
-      "radix",
       "--icons",
       "lucide",
       "--look",
@@ -199,9 +196,13 @@ describe("the apps in the command", () => {
   })
 
   it("writes a lone mobile app as a monorepo without a website", () => {
-    expect(
-      args({ web: false, mobile: true, framework: "vite", base: "radix" })
-    ).toEqual(["create", "fabricator-ui", "--no-web", "--mobile", "--yes"])
+    expect(args({ web: false, mobile: true, framework: "vite" })).toEqual([
+      "create",
+      "fabricator-ui",
+      "--no-web",
+      "--mobile",
+      "--yes",
+    ])
   })
 
   it("says when there's no website", () => {

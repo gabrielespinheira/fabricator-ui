@@ -496,7 +496,7 @@ export function FeaturesBento() {
       <Tile
         title="Safe submenus"
         description="Head for a submenu on a diagonal and the rows you cross wait, inside the triangle from the pointer to the submenu."
-        href="/docs/components/base/dropdown-menu"
+        href="/docs/components/dropdown-menu"
       >
         <div className="flex flex-col items-center gap-4">
           <AimPicture />
@@ -521,7 +521,7 @@ export function FeaturesBento() {
       <Tile
         title="Blueprint"
         description="Components sketch themselves in while their data loads."
-        href="/docs/components/base/blueprint"
+        href="/docs/components/blueprint"
       >
         <BlueprintDemo />
       </Tile>

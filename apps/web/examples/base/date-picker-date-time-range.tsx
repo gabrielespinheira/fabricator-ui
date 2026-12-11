@@ -5,19 +5,19 @@ import { format, isSameDay } from "date-fns"
 import { ArrowRightIcon, CalendarIcon } from "lucide-react"
 import { type DateRange } from "react-day-picker"
 
+import { Button } from "@/styles/base-fabricator/ui/button"
+import { Calendar } from "@/styles/base-fabricator/ui/calendar"
+import { Field, FieldLabel } from "@/styles/base-fabricator/ui/field"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/styles/base-fabricator/ui/popover"
 import {
   TimeInput,
   TimeRangeInput,
   type TimeRangeValue,
 } from "@/styles/base-fabricator/ui/time-input"
-import { Button } from "@/styles/base-nova/ui/button"
-import { Calendar } from "@/styles/base-nova/ui/calendar"
-import { Field, FieldLabel } from "@/styles/base-nova/ui/field"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/styles/base-nova/ui/popover"
 
 export function DatePickerDateTimeRange() {
   const [range, setRange] = React.useState<DateRange | undefined>({

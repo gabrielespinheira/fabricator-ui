@@ -1,4 +1,4 @@
-import { Progress, ProgressLabel } from "@/styles/base-nova/ui/progress"
+import { Progress, ProgressLabel } from "@/styles/base-fabricator/ui/progress"
 
 export function ProgressIndeterminate() {
   return (

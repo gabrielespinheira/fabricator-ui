@@ -1,0 +1,61 @@
+---
+title: Candlestick Chart
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add candlestick-chart
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="candlestick-chart" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { CandlestickChart } from "@/components/ui/candlestick-chart"
+```
+
+```tsx
+<CandlestickChart
+  data={november}
+  index="day"
+  label="ACME daily prices in November"
+  formatValue={(value, key) =>
+    key === "volume"
+      ? `${(value / 1_000_000).toFixed(1)}M`
+      : `$${value.toFixed(2)}`
+  }
+  className="h-64 w-full"
+/>
+```
+
+## Composition
+
+- `CandlestickChart`
+- `CandlestickChartProps`
+
+## Examples
+
+<NativeExampleSource name="candlestick-chart" />
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

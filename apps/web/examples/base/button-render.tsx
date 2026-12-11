@@ -1,4 +1,4 @@
-import { buttonVariants } from "@/styles/base-nova/ui/button"
+import { buttonVariants } from "@/styles/base-fabricator/ui/button"
 
 export default function ButtonRender() {
   return (

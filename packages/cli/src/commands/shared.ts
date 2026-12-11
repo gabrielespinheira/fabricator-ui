@@ -9,6 +9,8 @@ import {
 
 import {
   getCatalogStyle,
+  getRemovedBase,
+  getRemovedBaseMessage,
   hasRegistry,
   readComponentsJson,
   type ComponentsJson,
@@ -37,7 +39,16 @@ export function requireComponentsJson(cwd: string): ComponentsJson {
     logger.error(`Could not parse ${highlight.info(read.path)}: ${read.error}`)
     process.exit(1)
   }
+  exitIfRemovedBase(read.config)
   return read.config
+}
+
+/** Stops before any write in a project on a base a release removed. */
+export function exitIfRemovedBase(config: ComponentsJson): void {
+  const removed = getRemovedBase(config)
+  if (!removed) return
+  logger.error(getRemovedBaseMessage(removed, config.style))
+  process.exit(1)
 }
 
 export function optionalComponentsJson(

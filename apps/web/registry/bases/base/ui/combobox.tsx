@@ -1,10 +1,24 @@
 "use client"
 
 import * as React from "react"
-import { Combobox as ComboboxPrimitive } from "@base-ui/react"
+import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox"
 import { cn } from "cn"
 
+import {
+  ComboboxWindowContext,
+  ComboboxWindowedOptions,
+  useComboboxWindow,
+  useIsListWindowed,
+  useWindowedItemProps,
+} from "@/registry/bases/base/lib/combobox-window"
+import {
+  FluidHoverHighlight,
+  FluidHoverSelection,
+  useFluidHover,
+  useMergedRef,
+} from "@/registry/bases/base/lib/fluid-hover"
 import { Button } from "@/registry/bases/base/ui/button"
+import { useDensity } from "@/registry/bases/base/ui/density"
 import {
   InputGroup,
   InputGroupAddon,
@@ -13,7 +27,42 @@ import {
 } from "@/registry/bases/base/ui/input-group"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
-const Combobox = ComboboxPrimitive.Root
+// Fabricator override of the upstream combobox: the list is a fluid hover
+// container, so one highlight glides between items (keyboard navigation from
+// the primitive moves the same highlight). In single selection the selected
+// item's background slides when the selection changes. A long list given as
+// data renders only the options in view (lib/combobox-window).
+//
+// Its popups take the density of the nearest DensityProvider, which their
+// portals would otherwise lose (registry/fabricator/density.ts).
+const COMBOBOX_SELECTED =
+  '[data-slot="combobox-list"]:not([aria-multiselectable="true"]) [data-selected]'
+
+function Combobox<
+  Value,
+  Multiple extends boolean | undefined = false,
+  Item = Value,
+>({
+  items,
+  virtualized,
+  onItemHighlighted,
+  ...props
+}: ComboboxPrimitive.Root.Props<Value, Multiple, Item>) {
+  const listWindow = useComboboxWindow(items, virtualized)
+  return (
+    <ComboboxWindowContext.Provider value={listWindow.context}>
+      <ComboboxPrimitive.Root<Value, Multiple, Item>
+        items={items}
+        virtualized={listWindow.virtualized}
+        onItemHighlighted={(item, eventDetails) => {
+          onItemHighlighted?.(item, eventDetails)
+          listWindow.followHighlight(item !== undefined, eventDetails)
+        }}
+        {...props}
+      />
+    </ComboboxWindowContext.Provider>
+  )
+}
 
 function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />
@@ -111,6 +160,8 @@ function ComboboxContent({
     ComboboxPrimitive.Positioner.Props,
     "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
   >) {
+  const density = useDensity()
+
   return (
     <ComboboxPrimitive.Portal>
       <ComboboxPrimitive.Positioner
@@ -123,6 +174,7 @@ function ComboboxContent({
       >
         <ComboboxPrimitive.Popup
           data-slot="combobox-content"
+          data-density={density}
           data-chips={!!anchor}
           className={cn(
             "cn-combobox-content cn-combobox-content-logical cn-menu-target cn-menu-translucent group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) data-[chips=true]:min-w-(--anchor-width)",
@@ -135,7 +187,30 @@ function ComboboxContent({
   )
 }
 
-function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
+function ComboboxList({
+  className,
+  children,
+  ref,
+  ...props
+}: ComboboxPrimitive.List.Props) {
+  const fluid = useFluidHover<HTMLDivElement>({
+    items: '[role="option"]',
+    highlighted: "[data-highlighted]",
+    selected: COMBOBOX_SELECTED,
+  })
+  const mergedRef = useMergedRef(fluid.attach, ref)
+  const isWindowed = useIsListWindowed()
+  // The list wraps a render function in a collection itself; with the
+  // highlight beside it, that has to happen here.
+  const items = React.useMemo(() => {
+    if (typeof children !== "function") return children
+    return isWindowed ? (
+      <ComboboxWindowedOptions>{children}</ComboboxWindowedOptions>
+    ) : (
+      <ComboboxPrimitive.Collection>{children}</ComboboxPrimitive.Collection>
+    )
+  }, [children, isWindowed])
+
   return (
     <ComboboxPrimitive.List
       data-slot="combobox-list"
@@ -143,8 +218,14 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
         "cn-combobox-list overflow-y-auto overscroll-contain",
         className
       )}
+      ref={mergedRef}
+      {...fluid.props}
       {...props}
-    />
+    >
+      <FluidHoverSelection selection={fluid.selection} />
+      <FluidHoverHighlight hover={fluid.hover} />
+      {items}
+    </ComboboxPrimitive.List>
   )
 }
 
@@ -153,11 +234,13 @@ function ComboboxItem({
   children,
   ...props
 }: ComboboxPrimitive.Item.Props) {
+  const windowed = useWindowedItemProps()
   return (
     <ComboboxPrimitive.Item
       data-slot="combobox-item"
+      {...windowed}
       className={cn(
-        "cn-combobox-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-combobox-item relative flex w-full items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}

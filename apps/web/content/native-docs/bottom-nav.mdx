@@ -1,0 +1,69 @@
+---
+title: Bottom Nav
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add bottom-nav
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="bottom-nav" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  BottomNav,
+  BottomNavItem,
+  BottomNavLink,
+} from "@/components/ui/bottom-nav"
+```
+
+```tsx
+<BottomNav accessibilityLabel="Main">
+  {TABS.map((tab) => (
+    <BottomNavItem
+      key={tab.label}
+      label={tab.label}
+      icon={tab.icon}
+      active={active === tab.label}
+      onPress={() => setActive(tab.label)}
+    />
+  ))}
+</BottomNav>
+```
+
+## Composition
+
+- `BottomNav`
+- `BottomNavItem`
+- `BottomNavLink`
+
+## Examples
+
+<NativeExampleSource name="bottom-nav" />
+
+## Differences from web
+
+**Touch input.** A bar for a screen that draws its own; inside an App Shell use its bottom bar. Dragging across the bar moves a highlight and letting go picks the tab under the finger. `BottomNavLink` takes `onPress` and leaves navigation to the app's router; there is no `href`.
+
+## Accessibility
+
+Parts set `role="link"`, `role="tab"`, `role="tablist"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

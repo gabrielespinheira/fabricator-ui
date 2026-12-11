@@ -1,0 +1,120 @@
+---
+title: File Upload
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add file-upload
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="file-upload" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentTitle,
+} from "@/components/ui/attachment"
+import {
+  FileUpload,
+  FileUploadDescription,
+  FileUploadDropzone,
+  FileUploadField,
+  FileUploadItem,
+  FileUploadItemDelete,
+  FileUploadItemPreview,
+  FileUploadList,
+  FileUploadMedia,
+  FileUploadTitle,
+  FileUploadTrigger,
+  formatFileSize,
+  useFileUpload,
+  type FileUploadFile,
+} from "@/components/ui/file-upload"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<FileUpload
+  multiple
+  accept="image/*,.pdf"
+  maxSize={5 * 1024 * 1024}
+  maxFiles={3}
+  defaultValue={INITIAL_FILES}
+  onFileReject={(rejections) =>
+    setError(
+      rejections
+        .map(({ file, reason }) => `${file.name}: ${reason}`)
+        .join(", ")
+    )
+  }
+>
+  <FileUploadDropzone>
+    <FileUploadMedia />
+    <FileUploadTitle>Choose files</FileUploadTitle>
+    <FileUploadDescription>
+      Images or PDF, up to 5 MB each. At most 3 files.
+    </FileUploadDescription>
+    <FileUploadTrigger>Browse files</FileUploadTrigger>
+  </FileUploadDropzone>
+  <PickerStatus />
+  <PickedFiles />
+</FileUpload>
+{error ? <Text className="text-destructive-text">{error}</Text> : null}
+```
+
+## Composition
+
+- `FileRejection`
+- `FileRejectionReason`
+- `FileUpload`
+- `FileUploadDescription`
+- `FileUploadDropzone`
+- `FileUploadField`
+- `FileUploadFile`
+- `FileUploadItem`
+- `FileUploadItemDelete`
+- `FileUploadItemPreview`
+- `FileUploadList`
+- `FileUploadMedia`
+- `FileUploadPicker`
+- `FileUploadPickerProvider`
+- `FileUploadTitle`
+- `FileUploadTrigger`
+
+## Examples
+
+<NativeExampleSource name="file-upload" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `"aria-invalid"`, `file`, `pickFiles`, `placeholder`.
+
+## Differences from web
+
+**Touch input.** Files are URI assets with name, type and size. The host supplies onPick or FileUploadPickerProvider; validation, rejection reasons, controlled values, chips, previews and removal share the web rules. Browser drag/drop, hidden inputs and HTML forms have no native equivalent. The component does not send files to a server.
+
+## Accessibility
+
+Text is read as it appears. Give a control with no text an `accessibilityLabel`.

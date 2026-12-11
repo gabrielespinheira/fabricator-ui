@@ -31,6 +31,8 @@ describe("native explorer routes", () => {
     expect(getComponentInstallCommand("typography")).toBe(
       "npx fabricator-ui@latest add text"
     )
-    expect(getComponentDocsUrl("data-table")).toContain("/native/table")
+    expect(getComponentDocsUrl("data-table")).toBe(
+      "https://fabricator.sharphaw.com/docs/components/table?platform=react-native"
+    )
   })
 })

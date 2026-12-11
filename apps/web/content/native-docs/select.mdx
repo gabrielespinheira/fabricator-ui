@@ -1,0 +1,88 @@
+---
+title: Select
+---
+
+<NativePreview src="/images/native/select.jpg" alt="Select on iOS" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add select
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="select" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<Select items={FRUITS}>
+  <SelectTrigger className="w-48">
+    <SelectValue />
+  </SelectTrigger>
+  <SelectContent>
+    <FruitItems />
+  </SelectContent>
+</Select>
+```
+
+## Composition
+
+- `Select`
+- `SelectContent`
+- `SelectGroup`
+- `SelectItem`
+- `SelectLabel`
+- `SelectScrollDownButton`
+- `SelectScrollUpButton`
+- `SelectSeparator`
+- `SelectTrigger`
+- `SelectValue`
+
+## Examples
+
+<NativeExampleSource name="select" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `"aria-invalid"`, `alignItemWithTrigger`, `defaultOpen`, `defaultValue`, `disabled`, `items`, `label`, `multiple`, `onOpenChange`, `onPress`, `onValueChange`, `open`, `placeholder`, `side`, `size`, `value`.
+
+## Differences from web
+
+**Touch input.** Opens as a sheet on phones and a popover on tablets. Rows appear together; on the website they fall in one after another.
+
+## Accessibility
+
+Parts set `role="combobox"`, `role="group"`, `role="list"`, `role="option"`, `role="separator"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

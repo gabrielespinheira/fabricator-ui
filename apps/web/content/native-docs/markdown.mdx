@@ -1,0 +1,72 @@
+---
+title: Markdown
+---
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add markdown
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="markdown" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  Markdown,
+  type MarkdownComponents,
+} from "@/components/ui/markdown"
+import { Text } from "@/components/ui/text"
+import { Markdown } from "@/components/ui/markdown"
+```
+
+```tsx
+<Markdown>{notes}</Markdown>
+```
+
+## Composition
+
+- `Markdown`
+- `MarkdownBlock`
+- `MarkdownComponents`
+- `MarkdownInline`
+- `MarkdownSize`
+- `MarkdownTaskCheck`
+
+## Examples
+
+<NativeExampleSource name="markdown" />
+
+## API reference
+
+| Prop | Values |
+| --- | --- |
+| `size` | `default`, `lg`, `sm` |
+
+Props it adds to what it wraps: `block`, `components`, `isFirst`, `isStreamingEnd`, `runs`, `size`, `streaming`, `syntax`.
+
+## Differences from web
+
+**Same.** `components.a` receives `href`, `title` and `children` and renders inside a Text; the default opens the link with `Linking`. `components.img` receives `src`, `alt` and `title`; the default is React Native's `Image`. Tables scroll sideways with each cell on one line. Inline code takes the hover fill without the website's rounded, padded chip: React Native can't pad a run of text inside a paragraph.
+
+## Accessibility
+
+Parts set `role="cell"`, `role="checkbox"`, `role="columnheader"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.
