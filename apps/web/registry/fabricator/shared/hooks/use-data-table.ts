@@ -46,6 +46,8 @@ import {
   getWindowsToCancel,
   getWindowsToLoad,
   indexWindows,
+  replaceDataTableWindowRow,
+  retainDataTableWindows,
   isFilterActive,
   isSearchable,
   matchesFilter,
@@ -372,31 +374,6 @@ const SETTLE_DELAY = 120
 
 const NO_WINDOWS: ReadonlySet<number> = new Set()
 
-/** The windows with one row swapped, found by id as the table finds it. */
-function replaceWindowRow<TData>(
-  remote: Remote<TData>,
-  rowId: string,
-  next: TData,
-  getRowId: ((row: TData, index: number) => string) | undefined,
-  size: number
-): Remote<TData> {
-  let index = 0
-  const windows = new Map<number, TData[]>()
-  for (const [window, rows] of [...remote.windows].sort(([a], [b]) => a - b)) {
-    windows.set(
-      window,
-      rows.map((row, offset) => {
-        const id = getRowId
-          ? getRowId(row, index)
-          : String(window * size + offset)
-        index += 1
-        return id === rowId ? next : row
-      })
-    )
-  }
-  return { ...remote, windows }
-}
-
 function useDebounced<T>(value: T, delay: number) {
   const [debounced, setDebounced] = React.useState(value)
   React.useEffect(() => {
@@ -450,6 +427,9 @@ export type UseDataTableOptions<TData extends RowData> = Omit<
     paginate?: boolean
     /** Rows `load` asks for at a time while scrolling. Default 100. */
     pageSize?: number
+    /** Limit resident remote pages. The viewport and its lookahead are always kept.
+     * Persist edits in the loader source and use stable record IDs when opting in. */
+    maxCachedWindows?: number
     /** An edited cell's new value. Columns opt in with `meta.editable`. */
     onCellChange?: (change: DataTableCellChange<TData>) => void
   }
@@ -468,6 +448,7 @@ export function useDataTable<TData extends RowData>({
   manual = false,
   paginate = false,
   pageSize = 100,
+  maxCachedWindows = Infinity,
   onCellChange,
   initialState,
   defaultColumn,
@@ -540,6 +521,7 @@ export function useDataTable<TData extends RowData>({
     remote,
     failedWindows,
     windowSize,
+    maxCachedWindows,
   })
   React.useLayoutEffect(() => {
     viewRef.current = {
@@ -550,6 +532,7 @@ export function useDataTable<TData extends RowData>({
       remote,
       failedWindows,
       windowSize,
+      maxCachedWindows,
     }
   })
 
@@ -594,6 +577,7 @@ export function useDataTable<TData extends RowData>({
     return () => controller.abort()
   }, [key, page, pageSize, sorting, columnFilters, search, hasLoader])
 
+  const visibleWindows = React.useRef({ first: 0, last: 0 })
   const fetchWindow = React.useCallback((window: number) => {
     const fetchRows = loadRef.current
     if (!fetchRows) return
@@ -618,7 +602,12 @@ export function useDataTable<TData extends RowData>({
           current.key === view.key
             ? {
                 ...current,
-                windows: new Map(current.windows).set(window, next.rows),
+                windows: retainDataTableWindows(
+                  new Map(current.windows).set(window, next.rows),
+                  visibleWindows.current.first,
+                  visibleWindows.current.last,
+                  viewRef.current.maxCachedWindows
+                ),
                 total: next.total,
                 aggregates: next.aggregates ?? current.aggregates,
               }
@@ -646,6 +635,19 @@ export function useDataTable<TData extends RowData>({
       const pending = pendingRef.current
       const first = Math.floor(Math.max(0, start - lookahead) / size)
       const last = Math.floor((end + lookahead) / size)
+      visibleWindows.current = { first, last }
+      if (view.remote.windows.size > view.maxCachedWindows) {
+        setRemote((current) => {
+          if (current.key !== view.key) return current
+          const windows = retainDataTableWindows(
+            current.windows,
+            first,
+            last,
+            view.maxCachedWindows
+          )
+          return windows === current.windows ? current : { ...current, windows }
+        })
+      }
       for (const window of getWindowsToCancel(pending.keys(), first, last)) {
         pending.get(window)?.abort()
         pending.delete(window)
@@ -747,34 +749,47 @@ export function useDataTable<TData extends RowData>({
   const tableRef = React.useRef<Table<DataTableFeatures, TData> | null>(null)
   const latestRef = React.useRef({
     onCellChange,
-    getRowId: options.getRowId,
     hasLoader,
     windowSize,
+    windowIndex,
+    resultKey: remote.key,
   })
   React.useLayoutEffect(() => {
     latestRef.current = {
       onCellChange,
-      getRowId: options.getRowId,
       hasLoader,
       windowSize,
+      windowIndex,
+      resultKey: remote.key,
     }
   })
   const editCell = React.useCallback(
     (rowId: string, columnId: string, value: unknown) => {
       const current = tableRef.current
-      const { onCellChange, getRowId, hasLoader, windowSize } =
+      const { onCellChange, hasLoader, windowSize, windowIndex, resultKey } =
         latestRef.current
       if (!current || !onCellChange) return
+      const row = current.getRow(rowId, true)
+      const position = windowIndex.positionOf(row.index)
       onCellChange({
-        row: current.getRow(rowId, true).original,
+        row: row.original,
         rowId,
         columnId,
         value,
         replaceRow: hasLoader
           ? (next) =>
-              setRemote((previous) =>
-                replaceWindowRow(previous, rowId, next, getRowId, windowSize)
-              )
+              setRemote((previous) => {
+                if (previous.key !== resultKey) return previous
+                const windows = replaceDataTableWindowRow(
+                  previous.windows,
+                  position,
+                  windowSize,
+                  next
+                )
+                return windows === previous.windows
+                  ? previous
+                  : { ...previous, windows }
+              })
           : undefined,
       })
     },

@@ -1287,8 +1287,8 @@ function EventCalendarEngine<TData>({
     return () => onEngine?.(undefined)
   }, [onEngine])
 
-  const events = React.useMemo(() => {
-    const toInput = (event: CalendarEvent<TData>, isDraft = false) => {
+  const toInput = React.useCallback(
+    (event: CalendarEvent<TData>, isDraft = false) => {
       const editable = isDraft || canEdit(event)
       // Buffered days are drawn for swiping, but their events are not in the
       // visible calendar's tab order.
@@ -1310,13 +1310,23 @@ function EventCalendarEngine<TData>({
       }
       eventInputs.set(event, input)
       return input
-    }
-    const list = visibleEvents.map((event) =>
-      preview && event.id === preview.id ? toInput(preview) : toInput(event)
-    )
+    },
+    [canEdit, isContinuous, range, timeZone]
+  )
+  const baseInputs = React.useMemo(
+    () => visibleEvents.map((event) => toInput(event)),
+    [visibleEvents, toInput]
+  )
+  const events = React.useMemo(() => {
+    if (!preview && !draft) return baseInputs
+    const list = preview
+      ? baseInputs.map((input) =>
+          input.id === preview.id ? toInput(preview) : input
+        )
+      : baseInputs.slice()
     if (draft) list.push(toInput(draft, true))
     return list
-  }, [canEdit, draft, isContinuous, preview, range, timeZone, visibleEvents])
+  }, [baseInputs, draft, preview, toInput])
 
   // A new event's draft, from FullCalendar's selection (the all-day row,
   // month cells, touch) or the engine's own drag in a time grid.

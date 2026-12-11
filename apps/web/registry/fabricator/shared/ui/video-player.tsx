@@ -4,6 +4,7 @@ import * as React from "react"
 import { cn } from "cn"
 
 import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
+import { watchMediaProgress } from "@/registry/bases/__base__/lib/media-progress"
 import {
   clampVideoTime,
   formatVideoRate,
@@ -266,19 +267,9 @@ function VideoPlayer({
     const video = videoRef.current
     const seek = seekRef.current
     if (!video || !seek || !isPlaying || isSeeking) return
-    let lastProgress: number | undefined
-    let frame = requestAnimationFrame(function tick() {
-      if (Number.isFinite(video.duration) && video.duration > 0) {
-        const progress = video.currentTime / video.duration
-        if (progress !== lastProgress) {
-          lastProgress = progress
-          seek.style.setProperty("--video-player-progress", String(progress))
-        }
-      }
-      frame = requestAnimationFrame(tick)
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [isPlaying, isSeeking])
+    if (!isControlsVisible) return
+    return watchMediaProgress(video, seek, "--video-player-progress")
+  }, [isControlsVisible, isPlaying, isSeeking, isCompact])
 
   // Captions are drawn by the player, above the controls when they show: the
   // chosen track is "hidden" (it loads and fires cues), the others disabled.
@@ -533,9 +524,13 @@ function VideoPlayer({
   const volumeStyle: VideoPlayerStyle = {
     "--video-player-volume": state.isMuted ? 0 : state.volume,
   }
-  const chapterSegments = isCompact
-    ? []
-    : getVideoChapterSegments(chapters, state.duration)
+  const chapterMask = React.useMemo(
+    () =>
+      getVideoChapterMask(
+        isCompact ? [] : getVideoChapterSegments(chapters, state.duration)
+      ),
+    [chapters, isCompact, state.duration]
+  )
   const chapterIndex = getVideoChapterIndex(chapters, state.time)
   const chapterTitle = chapters[chapterIndex]?.title ?? ""
   const volumeLevel = getVideoVolumeLevel(state.volume, state.isMuted)
@@ -754,7 +749,7 @@ function VideoPlayer({
             progress={progress}
             buffered={buffered}
             chapters={chapters}
-            chapterMask={getVideoChapterMask(chapterSegments)}
+            chapterMask={chapterMask}
             onSeek={seekTo}
             onSeekingChange={setIsSeeking}
             videoRef={videoRef}
@@ -843,10 +838,7 @@ function VideoPlayer({
               status === "idle" ? (
                 formatVideoTime(state.duration)
               ) : (
-                `-${formatVideoTime(
-                  Math.max(0, state.duration - state.time),
-                  state.duration
-                )}`
+                `-${formatVideoTime(Math.max(0, state.duration - state.time), state.duration)}`
               )
             ) : (
               <>

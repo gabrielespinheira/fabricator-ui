@@ -154,18 +154,20 @@ function useCaptionCues(track: VideoPlayerTrack | undefined) {
   const src = track?.src
   React.useEffect(() => {
     if (!src) return
-    let isCurrent = true
-    fetch(src)
+    const controller = new AbortController()
+    fetch(src, { signal: controller.signal })
       .then((response) => (response.ok ? response.text() : ""))
       .then((text) => {
-        if (isCurrent) setLoaded({ src, cues: parseVideoCaptions(text) })
+        if (!controller.signal.aborted)
+          setLoaded({ src, cues: parseVideoCaptions(text) })
       })
       .catch((error: unknown) => {
+        if (controller.signal.aborted) return
         // A captions file that can't load leaves the video without captions.
         console.warn(`Video Player: couldn't load captions from ${src}`, error)
       })
     return () => {
-      isCurrent = false
+      controller.abort()
     }
   }, [src])
   return src && loaded?.src === src ? loaded.cues : []
@@ -407,7 +409,10 @@ function VideoPlayer({
     }, DOUBLE_PRESS_MS)
   }
 
-  const segments = isCompact ? [] : getVideoChapterSegments(chapters, duration)
+  const segments = React.useMemo(
+    () => (isCompact ? [] : getVideoChapterSegments(chapters, duration)),
+    [chapters, duration, isCompact]
+  )
   const chapterIndex = getVideoChapterIndex(chapters, shownTime)
   const chapterTitle = chapterIndex >= 0 ? chapters[chapterIndex].title : ""
   const volumeLevel = getVideoVolumeLevel(player.volume, isMuted)
@@ -720,10 +725,7 @@ function VideoPlayer({
                     status === "idle" ? (
                       formatVideoTime(duration)
                     ) : (
-                      `-${formatVideoTime(
-                        Math.max(0, duration - shownTime),
-                        duration
-                      )}`
+                      `-${formatVideoTime(Math.max(0, duration - shownTime), duration)}`
                     )
                   ) : (
                     <>

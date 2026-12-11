@@ -84,6 +84,8 @@ A few edge cases follow the component's own parts more strictly now:
 
 ## CLI
 
+**Installed component files ship without code comments.** This applies to copy-in components on both web bases and React Native.
+
 **`-b ui-sdk`** on `create` and `init` sets a project up on UI SDK: `init` writes `@layer ui-sdk;` and UI SDK's stylesheet at the top of your CSS, and the components install with `@ui-sdk/react` and `@ui-sdk/core` at the pinned beta. In a UI SDK project, `add` names the items only Base UI has (the inherited login, signup and sidebar blocks, and the `*-example` items) and stops, instead of a bare "not found". `init -b ui-sdk` stops before any write in a project on React 18 or `@types/react` older than 19.2.10, and `doctor` checks the layer line, one UI SDK version and the React types.
 
 **New projects leave installed components as they came.** `fabricator-ui create` with Vite+ or Biome now keeps `packages/ui/src` and the mobile app's `src/components/ui`, `src/lib`, `src/hooks` and `src/global.css` out of formatting and linting. The first `vp check --fix` reformatted every installed file to the project's style and applied lint fixes to it, so each `update` came back as a diff over all of them. Your own code in `apps/` is formatted and linted as before. In an existing project, add those folders to `ignorePatterns` under `fmt` and `lint` in `vite.config.ts`.

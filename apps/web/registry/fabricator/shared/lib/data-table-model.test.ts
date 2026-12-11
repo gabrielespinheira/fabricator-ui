@@ -23,6 +23,8 @@ import {
   getWindowsToCancel,
   getWindowsToLoad,
   indexWindows,
+  replaceDataTableWindowRow,
+  retainDataTableWindows,
   isFilterActive,
   matchesFilter,
   matchesSearch,
@@ -641,6 +643,28 @@ describe("toSearchText", () => {
 })
 
 describe("windowed rows", () => {
+  it("edits a sparse position and keeps every other page", () => {
+    const original = new Map([
+      [0, ["a", "b"]],
+      [5, ["x", "y"]],
+    ])
+    const next = replaceDataTableWindowRow(original, 11, 2, "edited")
+    expect(next.get(5)).toEqual(["x", "edited"])
+    expect(next.get(0)).toBe(original.get(0))
+    expect(original.get(5)).toEqual(["x", "y"])
+    expect(replaceDataTableWindowRow(original, 4, 2, "missing")).toBe(original)
+  })
+
+  it("retains the complete viewport and evicts the most distant pages first", () => {
+    const pages = new Map([0, 3, 5, 6, 7, 10].map((page) => [page, [page]]))
+    expect([...retainDataTableWindows(pages, 5, 6, 3).keys()]).toEqual([
+      5, 6, 7,
+    ])
+    expect([...retainDataTableWindows(pages, 5, 7, 1).keys()]).toEqual([
+      5, 6, 7,
+    ])
+  })
+
   it("lays loaded windows out by position, with gaps for the rest", () => {
     const windows = new Map([
       [2, ["e", "f"]],

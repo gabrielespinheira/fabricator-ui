@@ -8,7 +8,11 @@ import { fileURLToPath } from "url"
 import { parseArgs } from "util"
 import prettier from "prettier"
 import { rimraf } from "rimraf"
-import { registrySchema, type RegistryItem } from "shadcn/schema"
+import {
+  registryItemSchema,
+  registrySchema,
+  type RegistryItem,
+} from "shadcn/schema"
 import { createStyleMap, transformIcons, transformStyle } from "shadcn/utils"
 import { Project, ScriptKind } from "ts-morph"
 
@@ -41,6 +45,7 @@ import { nativeItems } from "@/registry/native/_registry"
 import { siteStyles } from "@/registry/site-styles"
 
 import { buildNativeRegistry } from "./build-native-registry.mjs"
+import { prepareRegistryFileForPublish } from "./registry-component-source"
 import { withRegistryLock } from "./registry-lock"
 import { isCommittedRegistryOutput } from "./registry-watch-model"
 
@@ -1936,20 +1941,18 @@ async function buildRegistry(styleName: string) {
     proc.on("error", reject)
   })
 
-  // `shadcn build` stamps its own schema URL on every item; point it at the
-  // identical copy this site hosts (public/schema/registry-item.json).
   const files = (await fs.readdir(outputPath, { recursive: true })).filter(
-    (file) => file.endsWith(".json")
+    (file) => file.endsWith(".json") && file !== "registry.json"
   )
   await runWithConcurrency(files, FILE_BUILD_CONCURRENCY, async (file) => {
     const filePath = path.join(outputPath, file)
     const content = await fs.readFile(filePath, "utf8")
-    if (content.includes(UPSTREAM_ITEM_SCHEMA_URL)) {
-      await fs.writeFile(
-        filePath,
-        content.replaceAll(UPSTREAM_ITEM_SCHEMA_URL, FABRICATOR_ITEM_SCHEMA_URL)
-      )
+    const item = registryItemSchema.parse(JSON.parse(content))
+    if (item.$schema === UPSTREAM_ITEM_SCHEMA_URL) {
+      item.$schema = FABRICATOR_ITEM_SCHEMA_URL
     }
+    if (item.files) item.files = item.files.map(prepareRegistryFileForPublish)
+    await writeIfChanged(filePath, `${JSON.stringify(item, null, 2)}\n`)
   })
 }
 

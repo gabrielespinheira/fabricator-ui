@@ -12,6 +12,7 @@ import { cn } from "cn"
 import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
 import {
   getFileTreeDeleteNodes,
+  getFileTreeIndex,
   getFileTreeIconKind,
   getFileTreeNavigationTarget,
   getFileTreeSelection,
@@ -34,6 +35,8 @@ type FileTreeProps = Omit<
   React.ComponentProps<"div">,
   "children" | "onSelect"
 > & {
+  /** Height of a self-scrolling tree. */
+  viewportHeight?: number
   nodes: readonly FileTreeNode[]
   selectionMode?: FileTreeSelectionMode
   selectedIds?: readonly string[]
@@ -71,10 +74,7 @@ function useFileTreeWindow(
     rowHeight: 28,
     offset: 0,
   })
-  const indexById = React.useMemo(
-    () => new Map(rows.map(({ node }, index) => [node.id, index])),
-    [rows]
-  )
+  const { indexById } = getFileTreeIndex(rows)
   const tabIndex = tabId === undefined ? -1 : (indexById.get(tabId) ?? -1)
   const rangeExtractor = React.useCallback(
     (range: Range) => {
@@ -189,6 +189,8 @@ function FileTreeSurface({
 
 function FileTree({
   nodes,
+  viewportHeight,
+  style,
   selectionMode = "single",
   selectedIds: controlledSelectedIds,
   defaultSelectedIds = [],
@@ -233,21 +235,26 @@ function FileTree({
     () => getVisibleFileTreeNodes(nodes, expandedIds),
     [nodes, expandedIds]
   )
-  const enabledRows = React.useMemo(
-    () => rows.filter((row) => !row.isDisabled),
-    [rows]
+  const {
+    enabled: enabledRows,
+    enabledIndex,
+    indexById,
+  } = getFileTreeIndex(rows)
+  const selectedTab = React.useMemo(
+    () => enabledRows.find(({ node }) => selected.has(node.id)),
+    [enabledRows, selected]
   )
   const tabId =
-    enabledRows.find(({ node }) => node.id === focusedId)?.node.id ??
-    enabledRows.find(({ node }) => selected.has(node.id))?.node.id ??
-    enabledRows[0]?.node.id
-  const selectedIndex = React.useMemo(
-    () =>
-      selectionMode === "single"
-        ? rows.findIndex(({ node }) => selected.has(node.id))
-        : -1,
-    [rows, selected, selectionMode]
-  )
+    focusedId !== null && enabledIndex.has(focusedId)
+      ? focusedId
+      : (selectedTab?.node.id ?? enabledRows[0]?.node.id)
+  const selectedIndex = React.useMemo(() => {
+    if (selectionMode !== "single") return -1
+    let first = Infinity
+    for (const id of selected)
+      first = Math.min(first, indexById.get(id) ?? Infinity)
+    return Number.isFinite(first) ? first : -1
+  }, [selectionMode, selected, indexById])
   const rowWindow = useFileTreeWindow(rows, treeElement, tabId, selectedIndex)
 
   function changeSelection(ids: string[]) {
@@ -462,6 +469,11 @@ function FileTree({
     <FileTreeSurface
       selectionMode={selectionMode}
       aria-label="Files"
+      style={
+        viewportHeight === undefined
+          ? style
+          : { ...style, height: viewportHeight }
+      }
       {...props}
       role="tree"
       aria-multiselectable={selectionMode === "multiple" ? true : undefined}

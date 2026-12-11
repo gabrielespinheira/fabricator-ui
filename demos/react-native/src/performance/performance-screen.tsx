@@ -117,9 +117,7 @@ function BenchmarkRun({ run }: { run: Run }) {
               onCardsChange={({ apply }) => setBoardItems(apply)}
             />
           ) : run.scenario === "1,000 files" ? (
-            <ScrollView>
-              <FileTree nodes={files} />
-            </ScrollView>
+            <FileTree nodes={files} viewportHeight={360} />
           ) : (
             <Slider
               defaultValue={50}

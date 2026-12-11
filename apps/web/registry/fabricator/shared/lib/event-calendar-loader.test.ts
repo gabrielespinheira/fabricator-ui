@@ -118,6 +118,15 @@ describe("patchChunks", () => {
     expect(chunks.get("2026-11")?.events).toEqual([a])
   })
 
+  it("retains the identity of months outside a change", () => {
+    const next = patchChunks(
+      chunks,
+      createEventChange({ reason: "delete", event: a, deleted: [a] }),
+      LISBON
+    )
+    expect(next.get("2026-12")).toBe(chunks.get("2026-12"))
+  })
+
   it("adds created events to loaded months and removes deleted ones", () => {
     const created = event("b", "2026-11-20T10:00:00", "2026-11-20T11:00:00")
     const added = patchChunks(

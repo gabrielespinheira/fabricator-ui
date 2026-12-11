@@ -2,6 +2,7 @@ import * as React from "react"
 import { cn } from "cn"
 import { View, type LayoutChangeEvent } from "react-native"
 import Animated, {
+  runOnJS,
   useAnimatedStyle,
   useFrameCallback,
   useSharedValue,
@@ -101,66 +102,13 @@ function MorphIsland({
     latest.current = { value, timeScale }
   })
 
-  // Takes the current state's size: at once the first time, on the springs
-  // after that.
-  const morphTo = React.useCallback(
-    (isNewState: boolean) => {
-      const target = sizes.current.get(latest.current.value)
-      if (!target) return
-      const scale = latest.current.timeScale
-      const current = motion.get()
-      if (!current || scale === null) {
-        motion.set(createMotion(target))
-        return
-      }
-      const isSameSize =
-        target.width === current.target.width &&
-        target.height === current.target.height
-      if (isSameSize && !isNewState) return
-      const isGrowing = isIslandGrowing(current.target, target)
-      const kick = isSameSize
-        ? PRESS_KICK.same
-        : isGrowing
-          ? PRESS_KICK.grow
-          : PRESS_KICK.shrink
-      motion.set({
-        ...current,
-        press: {
-          value: current.press.value,
-          velocity: current.press.velocity + (isNewState ? kick : 0),
-        },
-        target,
-        springs: {
-          width: retimeSpring(MORPH_ISLAND_SPRINGS.width, scale),
-          height: retimeSpring(getIslandHeightSpring(isGrowing), scale),
-          press: retimeSpring(MORPH_ISLAND_SPRINGS.press, scale),
-        },
-        isAtRest: false,
-      })
-    },
-    [motion]
+  const clockRef = React.useRef<ReturnType<typeof useFrameCallback> | null>(
+    null
   )
-
-  const onSize = React.useCallback(
-    (state: string, size: IslandSize) => {
-      sizes.current.set(state, size)
-      // A state's content can change size while it shows (a longer name, a
-      // count that grows): the island follows.
-      if (state === latest.current.value) morphTo(false)
-    },
-    [morphTo]
-  )
-
-  const isFirst = React.useRef(true)
-  React.useEffect(() => {
-    if (isFirst.current) {
-      isFirst.current = false
-      return
-    }
-    morphTo(true)
-  }, [morphTo, value])
-
-  useFrameCallback((frame) => {
+  const stopClock = React.useCallback(() => {
+    if (motion.get()?.isAtRest) clockRef.current?.setActive(false)
+  }, [motion])
+  const clock = useFrameCallback((frame) => {
     const current = motion.get()
     if (!current || current.isAtRest) return
     const elapsed = (frame.timeSincePreviousFrame ?? 16) / 1000
@@ -197,7 +145,77 @@ function MorphIsland({
           }
         : { ...current, width, height, press }
     )
-  })
+    if (isAtRest) runOnJS(stopClock)()
+  }, false)
+
+  React.useLayoutEffect(() => {
+    clockRef.current = clock
+    return () => {
+      clock.setActive(false)
+      clockRef.current = null
+    }
+  }, [clock])
+
+  // Takes the current state's size: at once the first time, on the springs
+  // after that.
+  const morphTo = React.useCallback(
+    (isNewState: boolean) => {
+      const target = sizes.current.get(latest.current.value)
+      if (!target) return
+      const scale = latest.current.timeScale
+      const current = motion.get()
+      if (!current || scale === null) {
+        motion.set(createMotion(target))
+        clockRef.current?.setActive(false)
+        return
+      }
+      const isSameSize =
+        target.width === current.target.width &&
+        target.height === current.target.height
+      if (isSameSize && !isNewState) return
+      const isGrowing = isIslandGrowing(current.target, target)
+      const kick = isSameSize
+        ? PRESS_KICK.same
+        : isGrowing
+          ? PRESS_KICK.grow
+          : PRESS_KICK.shrink
+      motion.set({
+        ...current,
+        press: {
+          value: current.press.value,
+          velocity: current.press.velocity + (isNewState ? kick : 0),
+        },
+        target,
+        springs: {
+          width: retimeSpring(MORPH_ISLAND_SPRINGS.width, scale),
+          height: retimeSpring(getIslandHeightSpring(isGrowing), scale),
+          press: retimeSpring(MORPH_ISLAND_SPRINGS.press, scale),
+        },
+        isAtRest: false,
+      })
+      clockRef.current?.setActive(true)
+    },
+    [motion]
+  )
+
+  const onSize = React.useCallback(
+    (state: string, size: IslandSize) => {
+      sizes.current.set(state, size)
+      // A state's content can change size while it shows (a longer name, a
+      // count that grows): the island follows.
+      if (state === latest.current.value) morphTo(false)
+    },
+    [morphTo]
+  )
+
+  const isFirst = React.useRef(true)
+  React.useEffect(() => {
+    if (isFirst.current) {
+      isFirst.current = false
+      return
+    }
+    morphTo(true)
+  }, [morphTo, value])
 
   const islandStyle = useAnimatedStyle(() => {
     const current = motion.get()
@@ -227,6 +245,7 @@ function MorphIsland({
       pressTarget: isDown ? PRESS_SCALE : 1,
       isAtRest: false,
     })
+    clockRef.current?.setActive(true)
   }
 
   const context = React.useMemo(() => ({ value, onSize }), [onSize, value])

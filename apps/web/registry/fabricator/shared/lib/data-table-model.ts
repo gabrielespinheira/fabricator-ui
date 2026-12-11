@@ -1303,6 +1303,43 @@ export function indexWindows<T>(
   }
 }
 
+/** Copy the edited page. Sparse positions remain stable as other pages arrive. */
+export function replaceDataTableWindowRow<T>(
+  windows: ReadonlyMap<number, T[]>,
+  position: number,
+  size: number,
+  next: T
+) {
+  const page = Math.floor(position / size)
+  const rows = windows.get(page)
+  const offset = position % size
+  if (!rows || offset >= rows.length || Object.is(rows[offset], next))
+    return windows
+  const edited = rows.slice()
+  edited[offset] = next
+  return new Map(windows).set(page, edited)
+}
+
+export function retainDataTableWindows<T>(
+  windows: ReadonlyMap<number, T[]>,
+  first: number,
+  last: number,
+  limit: number
+) {
+  if (windows.size <= limit) return windows
+  const distance = (page: number) => Math.max(first - page, page - last, 0)
+  const removable = [...windows.keys()]
+    .filter((page) => distance(page) > 0)
+    .sort((a, b) => distance(b) - distance(a))
+  if (!removable.length) return windows
+  const retained = new Map(windows)
+  for (const page of removable) {
+    if (retained.size <= limit) break
+    retained.delete(page)
+  }
+  return retained
+}
+
 /** The windows a range of positions needs that aren't loaded, out or failed. */
 export function getWindowsToLoad({
   start,

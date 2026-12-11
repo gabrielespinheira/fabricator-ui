@@ -249,7 +249,9 @@ function useMarkdownValue(
     store.setDocument(parseMarkdown(value, { syntax }))
   }, [store, value, syntax])
 
+  const shouldSerialize = onValueChange !== undefined || value !== undefined
   React.useEffect(() => {
+    if (!shouldSerialize) return
     let document = store.getState().document
     let timer: ReturnType<typeof setTimeout> | undefined
     const unsubscribe = store.subscribe(() => {
@@ -268,7 +270,7 @@ function useMarkdownValue(
       clearTimeout(timer)
       unsubscribe()
     }
-  }, [store, syntax])
+  }, [store, syntax, shouldSerialize])
 }
 
 function Editor({

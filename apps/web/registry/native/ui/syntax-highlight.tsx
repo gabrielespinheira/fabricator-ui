@@ -19,6 +19,8 @@ import {
   getCodeLanguage,
   getLanguageLabel,
   getLineNumbers,
+  getSyntaxWindow,
+  type SyntaxViewport,
   highlightCode,
   resolveLanguage,
   type SyntaxLine,
@@ -58,6 +60,8 @@ function useSyntaxHighlight() {
 type SyntaxHighlightProps = React.ComponentProps<typeof View> & {
   /** The source to show. */
   code: string
+  /** Precomputed tokens for this code and language, for server or worker tokenization. */
+  tokenizedLines?: SyntaxLine[]
   /** A language name or alias (`tsx`, `sh`, `yml`). Read from `filename` when left out. */
   language?: string
   /** The file the code is from, shown by SyntaxHighlightTitle. */
@@ -66,6 +70,7 @@ type SyntaxHighlightProps = React.ComponentProps<typeof View> & {
 
 function SyntaxHighlight({
   code,
+  tokenizedLines,
   language,
   filename,
   className,
@@ -74,8 +79,8 @@ function SyntaxHighlight({
 }: SyntaxHighlightProps) {
   const requested = getCodeLanguage(language, filename)
   const lines = React.useMemo(
-    () => highlightCode(code, requested),
-    [code, requested]
+    () => tokenizedLines ?? highlightCode(code, requested),
+    [code, requested, tokenizedLines]
   )
   const value = React.useMemo(
     () => ({ code, language: requested, filename, lines }),
@@ -332,6 +337,8 @@ const ANDROID_MONO =
   Platform.OS === "android" ? { fontFamily: "monospace" } : undefined
 
 type SyntaxHighlightContentProps = React.ComponentProps<typeof ScrollView> & {
+  /** Fixed viewport and row height for large, unwrapped files. */
+  viewport?: SyntaxViewport
   /** Numbers each line. */
   showLineNumbers?: boolean
   /** The first line's number. */
@@ -354,29 +361,62 @@ type SyntaxHighlightContentProps = React.ComponentProps<typeof ScrollView> & {
 
 function SyntaxHighlightContent({
   showLineNumbers = false,
+  viewport,
+  onScroll,
   startLine = 1,
   highlightLines,
   insertedLines,
   deletedLines,
   wrap = false,
   textClassName,
+  style,
   className,
   ...props
 }: SyntaxHighlightContentProps) {
   const { lines } = useSyntaxHighlight()
+  const [topLine, setTopLine] = React.useState(0)
+  const fixed =
+    !wrap && viewport && viewport.height > 0 && viewport.lineHeight > 0
+      ? viewport
+      : undefined
+  const lineHeight = fixed?.lineHeight
+  const { start, end } = getSyntaxWindow(lines.length, topLine, fixed)
   const rows = React.useMemo(() => {
-    const highlighted = getLineNumbers(highlightLines)
-    const inserted = getLineNumbers(insertedLines)
-    const deleted = getLineNumbers(deletedLines)
+    const highlighted = getLineNumbers(
+      highlightLines,
+      startLine + start,
+      startLine + end - 1
+    )
+    const inserted = getLineNumbers(
+      insertedLines,
+      startLine + start,
+      startLine + end - 1
+    )
+    const deleted = getLineNumbers(
+      deletedLines,
+      startLine + start,
+      startLine + end - 1
+    )
     const digits = String(startLine + lines.length - 1).length
 
     return (
       <View
         data-slot="syntax-highlight-code"
         className="cn-syntax-highlight-code grow"
+        style={
+          lineHeight
+            ? {
+                paddingTop: start * lineHeight,
+                paddingBottom: (lines.length - end) * lineHeight,
+              }
+            : undefined
+        }
       >
-        {lines.map((line, index) => {
-          const number = startLine + index
+        {(start === 0 && end === lines.length
+          ? lines
+          : lines.slice(start, end)
+        ).map((line, index) => {
+          const number = startLine + start + index
           const isHighlighted = highlighted.has(number)
           const diff =
             line.diff ??
@@ -387,8 +427,9 @@ function SyntaxHighlightContent({
                 : undefined)
           return (
             <View
-              key={index}
+              key={number}
               data-slot="syntax-highlight-line"
+              style={lineHeight ? { height: lineHeight } : undefined}
               data-highlighted={isHighlighted}
               data-diff={diff}
               className="cn-syntax-highlight-line flex-row"
@@ -428,6 +469,9 @@ function SyntaxHighlightContent({
     )
   }, [
     lines,
+    start,
+    end,
+    lineHeight,
     showLineNumbers,
     startLine,
     highlightLines,
@@ -443,6 +487,23 @@ function SyntaxHighlightContent({
       <ScrollView
         data-slot="syntax-highlight-content"
         data-wrap={wrap}
+        style={fixed ? [style, { height: fixed.height }] : style}
+        onScroll={
+          fixed
+            ? (event) => {
+                setTopLine(
+                  Math.max(
+                    0,
+                    Math.floor(
+                      event.nativeEvent.contentOffset.y / fixed.lineHeight
+                    )
+                  )
+                )
+                onScroll?.(event)
+              }
+            : onScroll
+        }
+        scrollEventThrottle={fixed ? 16 : undefined}
         nestedScrollEnabled
         className={cn("cn-syntax-highlight-content min-h-0 grow-0", className)}
         {...props}

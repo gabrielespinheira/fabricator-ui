@@ -300,6 +300,12 @@ describe("getLanguageLabel", () => {
 })
 
 describe("getLineNumbers", () => {
+  it("limits reversed, overlapping and out-of-view decorations to the rendered lines", () => {
+    expect([...getLineNumbers([[20, 1], [4, 8], 100], 6, 9)]).toEqual([
+      6, 7, 8, 9,
+    ])
+  })
+
   it("expands single lines and inclusive ranges", () => {
     expect([...getLineNumbers([1, [3, 5], 9])]).toEqual([1, 3, 4, 5, 9])
   })

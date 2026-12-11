@@ -15,6 +15,7 @@ import {
   type AudioPlayerAction,
   type AudioPlayerVariant,
 } from "@/registry/bases/__base__/lib/audio-player-model"
+import { watchMediaProgress } from "@/registry/bases/__base__/lib/media-progress"
 import {
   clampVideoTime,
   formatVideoTime,
@@ -244,18 +245,7 @@ function AudioPlayer({
     const audio = audioRef.current
     const seek = seekRef.current
     if (!audio || !seek || !isPlaying || isSeeking) return
-    let lastProgress: number | undefined
-    let frame = requestAnimationFrame(function tick() {
-      if (Number.isFinite(audio.duration) && audio.duration > 0) {
-        const progress = audio.currentTime / audio.duration
-        if (progress !== lastProgress) {
-          lastProgress = progress
-          seek.style.setProperty("--audio-player-progress", String(progress))
-        }
-      }
-      frame = requestAnimationFrame(tick)
-    })
-    return () => cancelAnimationFrame(frame)
+    return watchMediaProgress(audio, seek, "--audio-player-progress")
   }, [isPlaying, isSeeking])
 
   React.useEffect(() => () => clearTimeout(volumeReadoutTimer.current), [])

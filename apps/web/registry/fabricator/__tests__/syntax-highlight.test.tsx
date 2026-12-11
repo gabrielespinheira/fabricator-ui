@@ -36,6 +36,28 @@ function texts(markup: string, slot: string) {
 const code = 'const greeting = "hi"\n\n// done'
 
 describe("SyntaxHighlight", () => {
+  it("uses supplied tokens for the current source", () => {
+    const markup = render(
+      <SyntaxHighlight
+        code="hello"
+        tokenizedLines={[
+          {
+            diff: null,
+            tokens: [
+              {
+                content: "hello",
+                kind: "keyword",
+                isStrong: false,
+                isEmphasis: false,
+              },
+            ],
+          },
+        ]}
+      />
+    )
+    expect(markup).toContain('data-token="keyword"')
+  })
+
   it("renders just the code when it has no parts", () => {
     const markup = render(<SyntaxHighlight code={code} language="ts" />)
     expect(tags(markup, "syntax-highlight-line")).toHaveLength(3)
@@ -43,6 +65,19 @@ describe("SyntaxHighlight", () => {
       'tabindex="0"'
     )
     expect(markup).toContain("greeting")
+  })
+
+  it("renders a bounded first viewport of a large file on the server", () => {
+    const source = Array.from({ length: 500 }, (_, index) =>
+      String(index)
+    ).join("\n")
+    const markup = render(
+      <SyntaxHighlight code={source}>
+        <SyntaxHighlightContent viewport={{ height: 100, lineHeight: 20 }} />
+      </SyntaxHighlight>
+    )
+    expect(tags(markup, "syntax-highlight-line").length).toBeLessThan(30)
+    expect(markup).toContain(">0</span>")
   })
 
   it("reads the language from the file name and shows it in the header", () => {

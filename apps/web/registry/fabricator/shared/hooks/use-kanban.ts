@@ -234,6 +234,23 @@ function useKanban<Item>(options: KanbanOptions<Item>) {
     () => new Map(records.map((item) => [getId(item), item])),
     [records, getId]
   )
+  // Scope the lazy index to resident records so discarded pages release their text.
+  const searchableFields = React.useMemo(() => {
+    const cache = new Map<Item, string[]>()
+    return (item: Item) => {
+      const cached = cache.get(item)
+      if (cached) return cached
+      const fields = properties.map((property) =>
+        formatPropertyValue(
+          property,
+          getValue(item, property.id),
+          types
+        ).toLocaleLowerCase()
+      )
+      cache.set(item, fields)
+      return fields
+    }
+  }, [records, properties, getValue, types])
   const filtered = React.useMemo(() => {
     const query = view.search?.trim().toLocaleLowerCase()
     const rows = records.filter((item) => {
@@ -250,11 +267,7 @@ function useKanban<Item>(options: KanbanOptions<Item>) {
       if (!query) return true
       return (
         getTitle(item).toLocaleLowerCase().includes(query) ||
-        properties.some((property) =>
-          formatPropertyValue(property, getValue(item, property.id), types)
-            .toLocaleLowerCase()
-            .includes(query)
-        )
+        searchableFields(item).some((field) => field.includes(query))
       )
     })
     if (!view.sort?.length) return rows
@@ -280,7 +293,7 @@ function useKanban<Item>(options: KanbanOptions<Item>) {
     definitions,
     getTitle,
     getValue,
-    properties,
+    searchableFields,
     types,
   ])
 

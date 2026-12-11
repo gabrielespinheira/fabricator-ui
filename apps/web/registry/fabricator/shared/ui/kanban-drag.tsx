@@ -71,12 +71,11 @@ function readBoxes(column: HTMLElement): KanbanCardBox[] {
 }
 
 function locateDrop(
-  root: HTMLElement,
+  column: HTMLElement | null,
   point: BoardPointer,
   drag: KanbanDragState,
   grab: Grab
 ): Omit<KanbanDropTarget, "blocked"> | null {
-  const column = findColumn(root, point)
   const columnId = column?.dataset.kanbanColumn
   if (!column || columnId === undefined) return null
   const laneId = column.dataset.kanbanLane ?? null
@@ -163,9 +162,8 @@ function KanbanDrag({
       const state = current.current
       if (viewport && point && state?.phase === "dragging") {
         const bounds = viewport.getBoundingClientRect()
-        const list = findColumn(viewport, point)?.querySelector<HTMLElement>(
-          BODY
-        )
+        const column = findColumn(viewport, point)
+        const list = column?.querySelector<HTMLElement>(BODY)
         const across = getKanbanScrollSpeed(point.x, bounds.left, bounds.right)
         let down = 0
         if (list) {
@@ -174,10 +172,18 @@ function KanbanDrag({
         }
         // Eases in, so brushing an edge on the way past doesn't throw the board.
         held = across || down ? Math.min(1, held + 0.04) : 0
-        viewport.scrollLeft += across * held
-        if (list) list.scrollTop += down * held
+        const previousLeft = viewport.scrollLeft
+        if (across) viewport.scrollLeft += across * held
+        if (list && down) list.scrollTop += down * held
 
-        const drop = locateDrop(viewport, point, state, grab.current)
+        const drop = locateDrop(
+          viewport.scrollLeft === previousLeft
+            ? column
+            : findColumn(viewport, point),
+          point,
+          state,
+          grab.current
+        )
         const old = state.target
         if (
           old?.columnId !== drop?.columnId ||
@@ -252,7 +258,12 @@ function KanbanDrag({
     if (!state) return
     const drop =
       point && root.current
-        ? locateDrop(root.current, point, state, grab.current)
+        ? locateDrop(
+            findColumn(root.current, point),
+            point,
+            state,
+            grab.current
+          )
         : null
     // The overlay is still over the slot, so the board has to draw the card in
     // it before the landing measures where it is.

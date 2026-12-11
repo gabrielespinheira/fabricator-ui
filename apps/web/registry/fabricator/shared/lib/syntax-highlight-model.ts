@@ -591,15 +591,44 @@ export function getLanguageLabel(language?: string | null) {
 export type SyntaxLineRange = number | readonly [number, number]
 
 /** Line numbers from lines and ranges, in order. */
-export function getLineNumbers(ranges?: readonly SyntaxLineRange[]) {
+export function getLineNumbers(
+  ranges?: readonly SyntaxLineRange[],
+  first = Number.NEGATIVE_INFINITY,
+  last = Number.POSITIVE_INFINITY
+) {
+  const intervals = (ranges ?? [])
+    .map((range) => {
+      const [a, b] = typeof range === "number" ? [range, range] : range
+      return {
+        from: Math.max(first, Math.min(a, b)),
+        to: Math.min(last, Math.max(a, b)),
+      }
+    })
+    .sort((a, b) => a.from - b.from)
   const numbers = new Set<number>()
-  for (const range of ranges ?? []) {
-    if (typeof range === "number") {
-      numbers.add(range)
-      continue
-    }
-    const [from, to] = [Math.min(...range), Math.max(...range)]
-    for (let line = from; line <= to; line += 1) numbers.add(line)
+  let previous = Number.NEGATIVE_INFINITY
+  for (const { from, to } of intervals) {
+    for (let line = Math.max(from, previous + 1); line <= to; line += 1)
+      numbers.add(line)
+    previous = Math.max(previous, to)
   }
-  return new Set([...numbers].sort((a, b) => a - b))
+  return numbers
+}
+
+/** Fixed dimensions for an unwrapped, scrolling code viewer. */
+export type SyntaxViewport = { height: number; lineHeight: number }
+
+export function getSyntaxWindow(
+  count: number,
+  topLine: number,
+  viewport?: SyntaxViewport
+) {
+  if (!viewport || !(viewport.lineHeight > 0) || !(viewport.height > 0))
+    return { start: 0, end: count }
+  const visible = Math.ceil(viewport.height / viewport.lineHeight)
+  const first = Math.min(topLine, Math.max(0, count - visible))
+  return {
+    start: Math.max(0, first - 8),
+    end: Math.min(count, first + visible + 9),
+  }
 }

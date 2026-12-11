@@ -180,7 +180,9 @@ function useMarkdownValue(
     store.setDocument(parseMarkdown(value, { syntax }))
   }, [store, value, syntax])
 
+  const shouldSerialize = onValueChange !== undefined || value !== undefined
   React.useEffect(() => {
+    if (!shouldSerialize) return
     let document = store.getState().document
     let timer: ReturnType<typeof setTimeout> | undefined
     const unsubscribe = store.subscribe(() => {
@@ -199,7 +201,7 @@ function useMarkdownValue(
       clearTimeout(timer)
       unsubscribe()
     }
-  }, [store, syntax])
+  }, [store, syntax, shouldSerialize])
 }
 
 /**
@@ -1625,6 +1627,10 @@ function EditorContent({
   } = useEditorContext()
   const document = useEditorSelector(store, (state) => state.document)
   const selection = useEditorSelector(store, (state) => state.selection)
+  const nodes = React.useMemo(
+    () => getMarkdownTree(document.blocks),
+    [document.blocks]
+  )
   const epoch = useSurfaceEvents(contentRef)
 
   // After every render, put the model's selection back into the DOM when
@@ -1662,7 +1668,7 @@ function EditorContent({
     >
       <React.Fragment key={epoch}>
         <EditorNodes
-          nodes={getMarkdownTree(document.blocks)}
+          nodes={nodes}
           placeholderId={getPlaceholderId(document)}
           placeholder={placeholder}
         />

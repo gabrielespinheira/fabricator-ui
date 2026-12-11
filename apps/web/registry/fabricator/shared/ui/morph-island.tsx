@@ -67,23 +67,20 @@ function MorphIsland({
   const island = React.useRef<HTMLDivElement | null>(null)
   const motion = React.useRef<Motion | null>(null)
   const frame = React.useRef<number | null>(null)
+  const maxRadius = React.useRef(32)
   const lastTime = React.useRef(0)
 
   const draw = React.useCallback(() => {
     const element = island.current
     const current = motion.current
     if (!element || !current) return
-    const maxRadius =
-      Number.parseFloat(
-        getComputedStyle(element).getPropertyValue("--morph-island-radius")
-      ) || 32
     const box = getIslandFrame(
       {
         width: current.width.value,
         height: current.height.value,
         heightVelocity: current.height.velocity,
       },
-      maxRadius
+      maxRadius.current
     )
     element.style.width = `${box.width}px`
     element.style.height = `${box.height}px`
@@ -145,6 +142,10 @@ function MorphIsland({
         width: content.offsetWidth,
         height: content.offsetHeight,
       }
+      maxRadius.current =
+        Number.parseFloat(
+          getComputedStyle(element).getPropertyValue("--morph-island-radius")
+        ) || 32
       const timeScale = readTimeScale(element)
       const current = motion.current
       if (!current || timeScale === null) {
@@ -216,6 +217,12 @@ function MorphIsland({
     const current = motion.current
     if (!current || !island.current || readTimeScale(island.current) === null)
       return
+    maxRadius.current =
+      Number.parseFloat(
+        getComputedStyle(island.current).getPropertyValue(
+          "--morph-island-radius"
+        )
+      ) || 32
     current.pressTarget = isDown ? PRESS_SCALE : 1
     run()
   }

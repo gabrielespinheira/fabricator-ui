@@ -9,6 +9,8 @@ import {
   getCodeLanguage,
   getLanguageLabel,
   getLineNumbers,
+  getSyntaxWindow,
+  type SyntaxViewport,
   highlightCode,
   resolveLanguage,
   type SyntaxLine,
@@ -47,6 +49,8 @@ function useSyntaxHighlight() {
 type SyntaxHighlightProps = React.ComponentProps<"div"> & {
   /** The source to show. */
   code: string
+  /** Precomputed tokens for this code and language, for server or worker tokenization. */
+  tokenizedLines?: SyntaxLine[]
   /** A language name or alias (`tsx`, `sh`, `yml`). Read from `filename` when left out. */
   language?: string
   /** The file the code is from, shown by SyntaxHighlightTitle. */
@@ -55,6 +59,7 @@ type SyntaxHighlightProps = React.ComponentProps<"div"> & {
 
 function SyntaxHighlight({
   code,
+  tokenizedLines,
   language,
   filename,
   className,
@@ -63,8 +68,8 @@ function SyntaxHighlight({
 }: SyntaxHighlightProps) {
   const requested = getCodeLanguage(language, filename)
   const lines = React.useMemo(
-    () => highlightCode(code, requested),
-    [code, requested]
+    () => tokenizedLines ?? highlightCode(code, requested),
+    [code, requested, tokenizedLines]
   )
   const value = React.useMemo(
     () => ({ code, language: requested ?? null, filename, lines }),
@@ -319,6 +324,8 @@ function SyntaxHighlightTokens({ tokens }: { tokens: readonly SyntaxToken[] }) {
 }
 
 type SyntaxHighlightContentProps = React.ComponentProps<"pre"> & {
+  /** Fixed viewport and row height for large, unwrapped files. */
+  viewport?: SyntaxViewport
   /** Numbers each line, out of the way of selection and copy. */
   showLineNumbers?: boolean
   /** The first line's number. */
@@ -335,6 +342,8 @@ type SyntaxHighlightContentProps = React.ComponentProps<"pre"> & {
 
 function SyntaxHighlightContent({
   showLineNumbers = false,
+  viewport,
+  onScroll,
   startLine = 1,
   highlightLines,
   insertedLines,
@@ -346,14 +355,35 @@ function SyntaxHighlightContent({
 }: SyntaxHighlightContentProps) {
   usePointerFocus()
   const { lines } = useSyntaxHighlight()
+  const [topLine, setTopLine] = React.useState(0)
+  const fixed =
+    !wrap && viewport && viewport.height > 0 && viewport.lineHeight > 0
+      ? viewport
+      : undefined
+  const lineHeight = fixed?.lineHeight
+  const { start, end } = getSyntaxWindow(lines.length, topLine, fixed)
   const lastLine = startLine + lines.length - 1
   const rows = React.useMemo(() => {
-    const highlighted = getLineNumbers(highlightLines)
-    const inserted = getLineNumbers(insertedLines)
-    const deleted = getLineNumbers(deletedLines)
+    const highlighted = getLineNumbers(
+      highlightLines,
+      startLine + start,
+      startLine + end - 1
+    )
+    const inserted = getLineNumbers(
+      insertedLines,
+      startLine + start,
+      startLine + end - 1
+    )
+    const deleted = getLineNumbers(
+      deletedLines,
+      startLine + start,
+      startLine + end - 1
+    )
 
-    return lines.map((line, index) => {
-      const number = startLine + index
+    return (
+      start === 0 && end === lines.length ? lines : lines.slice(start, end)
+    ).map((line, index) => {
+      const number = startLine + start + index
       const diff =
         line.diff ??
         (inserted.has(number)
@@ -363,8 +393,9 @@ function SyntaxHighlightContent({
             : undefined)
       return (
         <span
-          key={index}
+          key={number}
           data-slot="syntax-highlight-line"
+          style={lineHeight ? { height: lineHeight } : undefined}
           data-highlighted={highlighted.has(number) ? "" : undefined}
           data-diff={diff}
           className="cn-syntax-highlight-line flex"
@@ -389,6 +420,9 @@ function SyntaxHighlightContent({
     })
   }, [
     lines,
+    start,
+    end,
+    lineHeight,
     showLineNumbers,
     startLine,
     highlightLines,
@@ -401,6 +435,16 @@ function SyntaxHighlightContent({
       data-slot="syntax-highlight-content"
       data-wrap={wrap ? "" : undefined}
       // A scrolling region must take focus, so keyboard users can scroll it.
+      onScroll={
+        fixed
+          ? (event) => {
+              setTopLine(
+                Math.floor(event.currentTarget.scrollTop / fixed.lineHeight)
+              )
+              onScroll?.(event)
+            }
+          : onScroll
+      }
       tabIndex={0}
       className={cn(
         "cn-syntax-highlight-content min-h-0 overflow-auto outline-none",
@@ -410,6 +454,7 @@ function SyntaxHighlightContent({
         {
           "--syntax-highlight-gutter": `${String(lastLine).length}ch`,
           ...style,
+          ...(fixed && { height: fixed.height }),
         } as React.CSSProperties
       }
       {...props}
@@ -417,6 +462,14 @@ function SyntaxHighlightContent({
       <code
         data-slot="syntax-highlight-code"
         className="cn-syntax-highlight-code grid"
+        style={
+          lineHeight
+            ? {
+                paddingBlockStart: start * lineHeight,
+                paddingBlockEnd: (lines.length - end) * lineHeight,
+              }
+            : undefined
+        }
       >
         {rows}
       </code>
