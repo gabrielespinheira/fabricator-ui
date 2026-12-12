@@ -26,6 +26,7 @@ import {
   type SiteMotion,
   type SiteRadius,
 } from "@/lib/site-settings"
+import { useHydrated } from "@/hooks/use-hydrated"
 import {
   roleToHex,
   sameRoleColor,
@@ -64,18 +65,7 @@ import {
   ToggleGroupItem,
 } from "@/styles/base-fabricator/ui/toggle-group"
 
-function subscribeNothing() {
-  return () => {}
-}
-
-/** False during server rendering and hydration, true after. */
-export function useHydrated() {
-  return React.useSyncExternalStore(
-    subscribeNothing,
-    () => true,
-    () => false
-  )
-}
+export { useHydrated }
 
 /** A setting's name, then its control. `htmlFor` names the control it labels. */
 export function SettingRow({

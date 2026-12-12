@@ -86,6 +86,7 @@ These hold on every screen. Each replaces a habit that makes generated UI look g
 - **Surfaces carry their own edge and shadow.** Add no border, `shadow-*` or background tint to them.
 - **Colour comes from the roles, from chart series and from content** (avatars, logos, file icons, a colour the person chose). Status colours mean their status, always with an icon, sign or word.
 - **Text has two greys:** `text-foreground` and `text-muted-foreground`. A third level comes from size or weight.
+- **Use `Tabs` for content panels.** Pair each enabled trigger with a `TabsContent`. Never use `ToggleGroup` as tabs. Reserve it for choices that change a value in place, such as text alignment. See [composition](rules/composition.md#tabs-and-short-single-choices).
 - **Density and motion belong to the region.** `DensityProvider` sizes everything inside; motion comes with the components. Write no per-control heights, hover colours, durations or keyframes.
 - **Nothing moves by itself.** The layout is settled before fonts, images and data arrive, and stays still under the pointer: each box that waits has its content's size, images their dimensions, figures are tabular, a button holds its longer label, and controls never appear or move once the page has drawn. What a press opens grows below it.
 - **Text you write takes its type role** ([foundations.md](foundations.md#type)); the browser's 16px is never right in an app.

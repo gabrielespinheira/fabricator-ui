@@ -175,7 +175,7 @@ The button keeps the width of its longer label, and the spinner takes the icon's
 
 ## Tabs and short single choices
 
-Use `Tabs` to switch between views. Give each `TabsTrigger` a matching `TabsContent`, and use the default `TabsList` to keep every label visible on the shared track. Use a single-select `ToggleGroup` for a setting or other value that changes in place.
+Use `Tabs` when a choice switches content panels, including React and React Native docs, Preview and Code, or install commands for different package managers. Give the default `TabsList` an accessible name. Match each enabled `TabsTrigger` to a `TabsContent` by value. Never substitute a `ToggleGroup` or a row of buttons for tabs.
 
 ```tsx
 <Tabs defaultValue="account">
@@ -188,16 +188,20 @@ Use `Tabs` to switch between views. Give each `TabsTrigger` a matching `TabsCont
 </Tabs>
 ```
 
-A short setting or filter can use the same list on its own. Set the value through the root's `value` and `onValueChange`.
+Use a single-select `ToggleGroup` when a choice updates a setting or filter in the current panel. If the setting always needs a value, ignore an empty selection.
 
 ```tsx
-<Tabs value={layout} onValueChange={setLayout}>
-  <TabsList aria-label="Layout">
-    <TabsTrigger value="inset">Inset</TabsTrigger>
-    <TabsTrigger value="flush">Flush</TabsTrigger>
-    <TabsTrigger value="floating">Floating</TabsTrigger>
-  </TabsList>
-</Tabs>
+<ToggleGroup
+  aria-label="Layout"
+  value={[layout]}
+  onValueChange={([next]) => {
+    if (next) setLayout(next)
+  }}
+>
+  <ToggleGroupItem value="inset">Inset</ToggleGroupItem>
+  <ToggleGroupItem value="flush">Flush</ToggleGroupItem>
+  <ToggleGroupItem value="floating">Floating</ToggleGroupItem>
+</ToggleGroup>
 ```
 
 Use `Select` for five or more options or where the full labels would wrap, clip or crowd nearby controls. If the control changes with available width, keep the same selected value.
