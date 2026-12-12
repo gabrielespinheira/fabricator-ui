@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
-import { useQueryStates } from "nuqs"
+import { createLoader } from "nuqs"
 
 import { APP_SHELL_NAV_ID } from "@/lib/component-explorer"
 import { siteConfig } from "@/lib/config"
@@ -26,6 +26,19 @@ import {
   getDocsExplorerOptions,
 } from "@/app/(view)/desktop/_lib/explorer-options"
 
+const loadExplorerOptions = createLoader(explorerParsers)
+
+// Static pages can render the full shell while Next resolves the query string.
+function DocsSearchReader({
+  onChange,
+}: {
+  onChange: (search: string) => void
+}) {
+  const search = useSearchParams().toString()
+  React.useEffect(() => onChange(search), [onChange, search])
+  return null
+}
+
 export function DocsAppShell({
   pages,
   tree,
@@ -37,11 +50,9 @@ export function DocsAppShell({
 }) {
   const pathname = usePathname()
   const isAppShellOverview = pathname === "/docs/components/app-shell"
-  const searchParams = useSearchParams()
-  const getHref = (href: string) =>
-    searchParams.size ? `${href}?${searchParams}` : href
-  const [urlOptions] = useQueryStates(explorerParsers)
-  const options = getDocsExplorerOptions(urlOptions)
+  const [search, setSearch] = React.useState("")
+  const getHref = (href: string) => (search ? `${href}?${search}` : href)
+  const options = getDocsExplorerOptions(loadExplorerOptions(search))
   const groups = React.useMemo(
     () =>
       getDocsExplorerGroups(pages).map((group) => ({
@@ -63,6 +74,9 @@ export function DocsAppShell({
       : (pages.find((page) => page.url === pathname)?.title ?? "Documentation")
   return (
     <div data-slot="docs-shell" className="w-full">
+      <React.Suspense fallback={null}>
+        <DocsSearchReader onChange={setSearch} />
+      </React.Suspense>
       <OptionShell
         options={options}
         storageKey="docs-explorer"
