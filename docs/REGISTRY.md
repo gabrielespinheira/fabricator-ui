@@ -26,7 +26,7 @@ Paths under `apps/web/`. Edit only the authored sources; rebuild the rest (contr
 
 The builder writes scratch source to `registry/base-<style>/` and temporary manifests to `registry-*.json`. Git ignores these paths throughout a build, including an interrupted one. The explorer catalog in `generated/explorer/` and the lock and transform cache in `node_modules/.cache/` are local. Keep `styles/README.md`, the per-component CSS inputs in both style directories, and the handwritten `lib/site-icons-runtime.tsx` and `lib/site-icons-display.ts` tracked.
 
-The icon builder also writes the committed icon index. The native docs generator owns `content/native-docs/`, component pages marked as native-only and `content/docs/installation/react-native-differences.mdx`. CI checks the checkout after running each producer.
+The icon builder also writes the committed icon index. The native docs generator owns `content/native-docs/` and `content/docs/installation/react-native-differences.mdx`. CI checks the checkout after running each producer.
 
 ## Declaring an item
 

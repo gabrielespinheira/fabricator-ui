@@ -53,14 +53,14 @@ describe("getComponentGroup", () => {
     expect(getComponentGroup(slug)).toBe("Forms")
   })
 
-  it.each(["alert", "toast", "sonner", "empty"])(
+  it.each(["alert", "toast", "empty"])(
     "puts the feedback atom %s in Basics",
     (slug) => {
       expect(getComponentGroup(slug)).toBe("Basics")
     }
   )
 
-  it.each(["typography", "text-motion"])("puts %s in Content", (slug) => {
+  it.each(["text-motion"])("puts %s in Content", (slug) => {
     expect(getComponentGroup(slug)).toBe("Content")
   })
 

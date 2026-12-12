@@ -2,6 +2,7 @@
 title: Unreleased
 description: Radix UI and React Aria are removed, so every web component is built on Base UI. Also faster streaming Markdown, long Combobox and Multi Select lists, pages that restyle only what changes, and a faster App Shell, Sidebar, App Nav, Chat Input, spinners and hover highlights. A new typography scale pairs size and leading across platforms.
 updated:
+  - /docs/foundations/density
   - rating
   - spinner
   - toggle-group
@@ -102,7 +103,6 @@ updated:
   - stepper
   - tabs
   - test-results
-  - text
   - text-motion
   - textarea
   - time-input
@@ -113,7 +113,7 @@ updated:
   - tool-call
   - tooltip
   - treemap
-  - typography
+  - /docs/foundations/typography
   - user-menu
   - workspace-switcher
 ---
@@ -193,6 +193,14 @@ A few edge cases follow the component's own parts more strictly now:
 
 ## React Native
 
+[Data Table](/docs/components/data-table?platform=react-native) now uses the shared column helper and table hook on native. Tap a header to sort, hold it to filter and swipe to reach more columns.
+
+[Date Picker](/docs/components/date-picker?platform=react-native) supports editable input and time wheels. [File Diff](/docs/components/file-diff?platform=react-native) shows split lines in wide containers, and [Event Calendar](/docs/components/event-calendar?platform=react-native) accepts a custom draft notice.
+
+Chart Kit now exports `useChartPresence` on native. Pass `leaving` to the crosshair, dot, band or tooltip to fade out a held value.
+
+Vertical [Drawers](/docs/components/drawer?platform=react-native) support snap points. [Field](/docs/components/field?platform=react-native) passes label, error and help text to Input and Textarea for screen readers.
+
 **Parts stop rendering with their parent.** Alert, Attachment, Bubble, Folder, Item, Message, Number Field, Progress, Toolbar and the radio groups of Context Menu and Dropdown Menu built a new context value each time they rendered, which rendered every part under them again. Each keeps its value until something in it changes.
 
 **File Upload and press feedback.** File Upload keeps its context value while its files and handlers hold. Press feedback reads its motion tokens together and prepares a release spring only when the control requests one.
@@ -204,5 +212,9 @@ A few edge cases follow the component's own parts more strictly now:
 **Icon defaults on React Native.** `IconProvider` built a new set of defaults every time it rendered, which rendered every icon below it again. It keeps one until a default changes, and icons under it read the resolved colour and scheme directly.
 
 ## Docs
+
+[Toast](/docs/components/toast#sonner) covers Sonner compatibility. [Time Input](/docs/components/time-input#time-wheel) documents the wheel. [Typography](/docs/foundations/typography) includes reading examples and native Text. Find Fabricator Root in [installation](/docs/installation/react-native#wrap-your-app) and Direction in the [introduction](/docs#direction). Existing installs keep working.
+
+[Density](/docs/foundations/density) now lives under Foundations. Choose Compact, Default or Spacious there or in Settings. Existing `DensityProvider` imports and install commands still work.
 
 **One page per component.** Each component has one page at `/docs/components/<name>`, with a Platform option for React and React Native at the top. Base and platform left the address: `/docs/components/base/button` redirects to `/docs/components/button`, and `/docs/components/native/button` to `/docs/components/button?platform=react-native`. The React Native source and example load when you open them, so a page with both halves weighs close to what one did.

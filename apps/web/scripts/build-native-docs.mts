@@ -7,6 +7,7 @@ import {
   NATIVE_DIFFERENCES,
   NATIVE_TIER_LABELS,
 } from "@/registry/native/differences"
+import { nativeGuidePaths } from "@/registry/native/items/shared"
 
 import screenshotAttachments from "../../../docs/screenshot-attachments.json"
 import {
@@ -30,8 +31,7 @@ import { LIVE_NATIVE_PREVIEWS } from "./native-previews"
  * Writes the React Native half of every component page, content/native-docs/*.mdx,
  * and the compatibility table, from the native source, demos and
  * registry/native/differences.ts, so a page can't describe props the component
- * doesn't have. A component with no web page gets a page of its own that holds
- * only that half. Rerun after changing a native item: `bun run native:docs`.
+ * doesn't have. A missing authored web page fails the build. Rerun after changing a native item: `bun run native:docs`.
  */
 
 const ROOT = process.cwd()
@@ -39,23 +39,6 @@ const PAGES_DIR = path.join(ROOT, "content/docs/components")
 const HALVES_DIR = path.join(ROOT, "content/native-docs")
 const EXAMPLES_DIR = path.join(HALVES_DIR, "examples")
 const REACT_NATIVE = "?platform=react-native"
-
-const FROM_WEB_DESCRIPTION = /^description:\s*(.+)$/m
-
-// A hand-written page is the web half. A page this script wrote is not.
-async function readWebPage(name: string) {
-  const file = path.join(PAGES_DIR, `${name}.mdx`)
-  if (!existsSync(file)) return null
-  const page = await fs.readFile(file, "utf8")
-  return page.includes(REACT_NATIVE_ONLY_MARK) ? null : page
-}
-
-async function getDescription(name: string, fallback?: string) {
-  const webPage = await readWebPage(name)
-  const match = webPage ? FROM_WEB_DESCRIPTION.exec(webPage) : null
-  if (match) return match[1]
-  return JSON.stringify(fallback ?? `${toTitleCase(name)} for React Native.`)
-}
 
 function getNativeUrl(name: string) {
   return `/docs/components/${name}${REACT_NATIVE}`
@@ -84,11 +67,10 @@ async function buildPage(item: (typeof nativeItems)[number]) {
   )
 
   const title = item.title ?? toTitleCase(name)
-  const description = await getDescription(name, item.description)
-  const webPage = await readWebPage(name)
+  const webPage = await fs.readFile(path.join(PAGES_DIR, `${name}.mdx`), "utf8")
   const command = `npx fabricator-ui@latest add ${name}`
   // The page shows one install command for both platforms' readers.
-  if (webPage && !webPage.includes(command)) {
+  if (webPage.includes(REACT_NATIVE_ONLY_MARK) || !webPage.includes(command)) {
     throw new Error(
       `content/docs/components/${name}.mdx doesn't install with \`${command}\`, the React Native command.`
     )
@@ -97,9 +79,14 @@ async function buildPage(item: (typeof nativeItems)[number]) {
     `---
 title: ${title}
 ---`,
+    name === "editor"
+      ? "Editing requires an iOS development build. Android displays the document read-only."
+      : null,
     hasLivePreview || hasCapture
       ? `<NativePreview${hasLivePreview ? ` name="${name}"` : ""}${hasCapture ? ` src="/images/native/${name}.jpg"` : ""} title="${title}" />`
-      : null,
+      : demo
+        ? `Run this example in the React Native demo on a device. The example source is available below.`
+        : null,
     `## Installation
 
 <CodeTabs>
@@ -129,6 +116,22 @@ ${command}
 Import frame parts from \`@/components/ui/app-shell\`. The references for [AppShellMain](/docs/app-shell/main), [AppShellHeader](/docs/app-shell/header), [AppShellPanel](/docs/app-shell/panel), and [AppShellBottomNav](/docs/app-shell/bottom-nav) describe their React Native behavior.
 
 Use [App Nav](${getNativeUrl("app-nav")}) for data-driven groups or compose [Sidebar](${getNativeUrl("sidebar")}) rows yourself. Place [Tab Strip](${getNativeUrl("tab-strip")}) in the main column or in [AppShellTitlebar](/docs/app-shell/titlebar) according to your app's layout. Install [Workspace Switcher](${getNativeUrl("workspace-switcher")}) and [User Menu](${getNativeUrl("user-menu")}) to compose the sidebar header and footer.`
+      : null,
+    name === "toast"
+      ? `## Sonner
+
+Existing apps can still install \`sonner\` and import both \`Toaster\` and the callable \`toast\` from \`@/components/ui/sonner\`. The native adapter uses Toast, keeps notifications at the top and ignores \`position\`. Use \`onPress\` for actions. A dialog opened later can cover the notification.
+
+For new code, use Toast's manager. Replace \`toast.success("Saved")\` with \`toast.add({ title: "Saved", type: "success" })\`. Keep the returned ID to update or close the notification.`
+      : null,
+    name === "time-input"
+      ? `## Time Wheel
+
+Installing Time Input includes the wheel. You can also install \`time-wheel\` alone. Import \`TimeWheel\` from \`@/components/ui/time-wheel\` and pass a controlled time string. Swipe a column or use a screen reader's increment and decrement actions.
+
+\`\`\`tsx
+<TimeWheel value={time} onValueChange={setTime} hourCycle={24} step={5} />
+\`\`\``
       : null,
     snippet
       ? `## Usage
@@ -177,18 +180,6 @@ ${roles.length > 0 ? `Parts set ${roles.map((role) => `\`role="${role}"\``).join
   await fs.writeFile(
     path.join(HALVES_DIR, `${name}.mdx`),
     `${sections.filter(Boolean).join("\n\n")}\n`
-  )
-  if (webPage) return
-  await fs.writeFile(
-    path.join(PAGES_DIR, `${name}.mdx`),
-    `---
-title: ${title}
-description: ${description}
-component: true
----
-
-${REACT_NATIVE_ONLY_MARK}
-`
   )
 }
 
@@ -258,8 +249,17 @@ async function main() {
   const items = nativeItems.filter(
     (item) =>
       item.type === "registry:ui" &&
+      !nativeGuidePaths.has(item.name) &&
       existsSync(path.join(ROOT, `registry/native/ui/${item.name}.tsx`))
   )
+  const currentPages = new Set(items.map((item) => `${item.name}.mdx`))
+  for (const file of await fs.readdir(PAGES_DIR)) {
+    if (!file.endsWith(".mdx") || currentPages.has(file)) continue
+    const page = path.join(PAGES_DIR, file)
+    if ((await fs.readFile(page, "utf8")).includes(REACT_NATIVE_ONLY_MARK)) {
+      await fs.unlink(page)
+    }
+  }
   await Promise.all(items.map(buildPage))
   const names = items.map((item) => item.name).sort()
   await buildCompatibilityPage(names)

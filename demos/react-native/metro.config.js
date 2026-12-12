@@ -13,6 +13,13 @@ const registry = path.join(web, "registry/fabricator")
 const compiled = path.join(web, "styles/native")
 const examples = path.join(web, "examples/native")
 const icons = path.join(repo, "packages/icons-react-native")
+// Share the workspace table engine while resolving React from Expo.
+const tableModules = Object.fromEntries(
+  ["react-table", "react-store", "store", "table-core"].map((name) => [
+    `@tanstack/${name}`,
+    path.join(repo, "node_modules/@tanstack", name),
+  ])
+)
 
 // The compiled registry above follows its sources: built before the first
 // bundle, rebuilt on a change (apps/web/scripts/watch-registry.mts).
@@ -51,6 +58,7 @@ function resolveSource(base, moduleName, alias) {
 config.watchFolders = [
   registry,
   compiled,
+  ...Object.values(tableModules),
   examples,
   icons,
   path.join(repo, "packages/icons"),
@@ -59,6 +67,7 @@ config.watchFolders = [
 ]
 config.resolver.nodeModulesPaths = [path.resolve(__dirname, "node_modules")]
 config.resolver.disableHierarchicalLookup = true
+config.resolver.extraNodeModules = tableModules
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (moduleName === "@fabricator-ui/app-shell-model") {
     return {

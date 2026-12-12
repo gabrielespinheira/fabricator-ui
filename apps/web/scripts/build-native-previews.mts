@@ -16,7 +16,9 @@ const loaders = await Promise.all(
     .filter(({ name }) => LIVE_NATIVE_PREVIEWS.has(name))
     .map(async ({ name, exportName }) => {
       const page = await readFile(`content/docs/components/${name}.mdx`, "utf8")
-      const showcase = getNativeShowcase(page)
+      const showcase =
+        name === "data-table" ? undefined : getNativeShowcase(page)
+      // The web showcase uses DOM menus and a browser-only data source.
       const demo = showcase?.name
       if (!demo)
         return `"${name}": () => import("@/examples/native/${name}-example").then(module => module.${exportName}),`

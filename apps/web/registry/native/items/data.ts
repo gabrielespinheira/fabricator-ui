@@ -8,6 +8,32 @@ const UNIWIND = "uniwind@^1.14.1"
 // Pickers, feedback, data and scrolling.
 export const dataItems: Registry["items"] = [
   {
+    name: "data-table",
+    type: "registry:ui",
+    title: "Data Table",
+    description:
+      "Virtualized rows with typed columns, sorting, filtering, editing and selection.",
+    dependencies: [
+      "@fabricator-ui/icons-react-native",
+      "@tanstack/react-table@9.3.1",
+      "cn",
+    ],
+    registryDependencies: [
+      "@fabricator/button",
+      "@fabricator/checkbox",
+      "@fabricator/density",
+      "@fabricator/input",
+      "@fabricator/text",
+    ],
+    files: [
+      { path: "ui/data-table.tsx", type: "registry:ui" },
+      { path: "ui/data-table-cells.tsx", type: "registry:ui" },
+      { path: "hooks/use-data-table.ts", type: "registry:hook" },
+      { path: "lib/data-table-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("data-table"),
+  },
+  {
     name: "combobox",
     type: "registry:ui",
     title: "Combobox",

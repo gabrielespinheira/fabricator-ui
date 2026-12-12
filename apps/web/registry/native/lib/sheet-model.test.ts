@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 
 import {
   getClosedOffset,
+  getDrawerSnapSizes,
+  getNextSnapSize,
   getDismissDuration,
   getDragOffset,
   getSideForSwipe,
@@ -159,5 +161,24 @@ describe("swipe directions", () => {
     expect(getSwipeAxis("bottom")).toBe("y")
     expect(getSwipeAxis("left")).toBe("x")
     expect(getSwipeAxis("right")).toBe("x")
+  })
+})
+
+describe("vertical drawer snap points", () => {
+  it("sorts and deduplicates viewport fractions, points and units", () => {
+    expect(
+      getDrawerSnapSizes(
+        [1, 0.5, "8rem", 400, "200px", 0, -2, "bogus", 960],
+        800
+      )
+    ).toEqual([128, 200, 400, 800])
+  })
+  it("settles to a neighbour and closes only below the first stop", () => {
+    const sizes = [200, 500, 800]
+    expect(getNextSnapSize(sizes, 500, 200, 0)).toBe(200)
+    expect(getNextSnapSize(sizes, 500, -15, -650)).toBe(800)
+    expect(getNextSnapSize(sizes, 500, 40, 610)).toBe(200)
+    expect(getNextSnapSize(sizes, 200, 110, 0)).toBe(0)
+    expect(getNextSnapSize(sizes, 800, -100, 0)).toBe(800)
   })
 })

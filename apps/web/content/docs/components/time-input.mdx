@@ -10,6 +10,14 @@ Click the field and a wheel opens under it, as in the iOS Clock app: hours, minu
 
 Time Input is part of the Fabricator style. It's composed from [Input Group](/docs/components/input-group) and [Popover](/docs/components/popover), so the frame, focus ring and invalid state match every other field. Its wheel is the `TimeWheel` in `components/ui/time-wheel.tsx`: each column is a drum whose rows bunch up and turn away towards the ends, and a row brightens as it crosses the band's edge. A flick coasts and slows into a row; under reduced motion the rows lie flat and jump. It never shows the browser's own time picker.
 
+## Time Wheel
+
+Time Input installs the wheel on both platforms. To render it directly, import `TimeWheel` from `@/components/ui/time-wheel`. Keep its value in your form state.
+
+```tsx
+<TimeWheel value={time} onValueChange={setTime} hourCycle={24} step={5} />
+```
+
 ## Installation
 
 <CodeTabs>

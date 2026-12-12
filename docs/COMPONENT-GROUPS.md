@@ -16,7 +16,7 @@ In this order:
 | **Forms**     | Every control for entering a value, single or composed, and pickers               | `input`, `checkbox`, `switch`, `field`, `input-group`, `select`, `date-picker`     |
 | **Overlays**  | Surfaces that open above the page from a trigger or a shortcut                    | `dialog`, `record-view`, `sheet`, `popover`, `tooltip`, `dropdown-menu`, `command` |
 | **Structure** | The frame of an app and the arrangement of a page: navigation, layout, containers | `app-shell`, `sidebar`, `tabs`, `breadcrumb`, `accordion`, `card`, `item`          |
-| **Content**   | Showing data, text and media                                                      | `table`, `typography`, `text-motion`, `progress`, `markdown`, `folder`             |
+| **Content**   | Showing data, text and media                                                      | `table`, `text-motion`, `progress`, `markdown`, `folder`             |
 | **Charts**    | Numbers drawn as marks: lines, bars, areas, arcs, cells and flows                 | `area-chart`, `bar-chart`, `donut-chart`, `treemap`, `heat-calendar`               |
 | **Chat**      | Parts made for a conversation with a person or an assistant                       | `chat-input`, `message`, `bubble`, `model-picker`, `questionnaire`                 |
 | **Advanced**  | Large, self-contained components that are a small product of their own            | `data-table`, `event-calendar`, `kanban`, `editor`, `file-tree`, `video-player`    |
@@ -32,9 +32,9 @@ Pick the group a reader would look in when building the screen, in this order:
 5. **Forms** when the person enters a value with it: a single control (`input`, `textarea`, `checkbox`, `radio-group`, `switch`, `slider`, `rating`) and its `label`, a set of controls (`button-group`, `toggle-group`), a framed field (`input-group`, `field`) or a picker (`select`, `date-picker`, `color-picker`). A search field is `InputSearch` from `input-group`.
 6. **Basics** when it is one element other components are built from, whatever it shows: an action (`button`, `toggle`), a label or mark (`badge`, `kbd`, `avatar`), a placeholder (`skeleton`, `spinner`), a primitive container (`scroll-area`, `aspect-ratio`), or feedback in place (`alert`, `toast`, `empty`).
 7. **Structure** when it frames or arranges other components: app frames, navigation, disclosure, cards, items, carousels, resizable panes.
-8. **Content** when it presents data, text, media or progress (`table`, `typography`, `text-motion`, `progress`). Reading a document is Content (`markdown`); writing one is Advanced (`editor`).
+8. **Content** when it presents data, text, media or progress (`table`, `text-motion`, `progress`). Reading a document is Content (`markdown`); writing one is Advanced (`editor`).
 
-When two groups still fit, follow the closest neighbour already in `GROUP_BY_SLUG`. A native-only component (`text`, `fabricator-root`) takes a group like any other.
+When two groups still fit, follow the closest neighbour already in `GROUP_BY_SLUG`. Only paired component pages take a group. Keep setup helpers, compatibility adapters and foundations in their owning guides.
 
 The React explorer and Tauri mobile consume the same generated group catalog.
 Compatibility `form` belongs to Forms; native interface `sounds` belongs to

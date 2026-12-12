@@ -28,6 +28,14 @@ npx fabricator-ui@latest add time-input
 
 </CodeTabs>
 
+## Time Wheel
+
+Installing Time Input includes the wheel. You can also install `time-wheel` alone. Import `TimeWheel` from `@/components/ui/time-wheel` and pass a controlled time string. Swipe a column or use a screen reader's increment and decrement actions.
+
+```tsx
+<TimeWheel value={time} onValueChange={setTime} hourCycle={24} step={5} />
+```
+
 ## Usage
 
 ```tsx

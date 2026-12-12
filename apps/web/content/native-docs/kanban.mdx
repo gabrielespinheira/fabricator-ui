@@ -2,6 +2,8 @@
 title: Kanban
 ---
 
+Run this example in the React Native demo on a device. The example source is available below.
+
 ## Installation
 
 <CodeTabs>
@@ -101,7 +103,11 @@ import { Textarea } from "@/components/ui/textarea"
 
 
 
-Props it adds to what it wraps: `collapsible`, `isFilling`, `onOpenChange`, `open`, `placeholder`, `title`.
+Props it adds to what it wraps: `addLabel`, `board`, `collapsible`, `column`, `drag`, `fit`, `getCardActions`, `getColumnActions`, `getCover`, `hasHeaderAdd`, `index`, `isComposing`, `isDropTarget`, `isFilling`, `item`, `items`, `label`, `laneId`, `onAddCard`, `onComposingChange`, `onOpenCard`, `onOpenChange`, `open`, `openId`, `paging`, `placeholder`, `renderCard`, `renderToolbar`, `siblings`, `title`.
+
+## Differences from web
+
+**Touch input.** Use the board exports from `kanban`. Native handles dragging with touch gestures and bundles the column, card and toolbar controls in the board.
 
 ## Accessibility
 

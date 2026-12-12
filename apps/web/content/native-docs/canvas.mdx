@@ -2,6 +2,8 @@
 title: Canvas
 ---
 
+Run this example in the React Native demo on a device. The example source is available below.
+
 ## Installation
 
 <CodeTabs>
@@ -112,11 +114,11 @@ import {
 
 
 
-Props it adds to what it wraps: `hasHistory`, `items`, `position`, `title`.
+Props it adds to what it wraps: `allowCycles`, `allowSelfLoops`, `background`, `clipboard`, `createId`, `defaultEdges`, `defaultNodes`, `defaultViewport`, `disabled`, `edgeDefaults`, `edgeTypes`, `edges`, `error`, `fitView`, `gridSize`, `guides`, `hasHistory`, `history`, `items`, `label`, `labels`, `layout`, `library`, `loading`, `maxZoom`, `minZoom`, `mode`, `nodeTypes`, `nodes`, `onConnect`, `onConnectToPane`, `onDelete`, `onEdgeInsert`, `onEdgesChange`, `onNodeOpen`, `onNodesChange`, `onRetry`, `onSelectionChange`, `onViewportChange`, `onViewportChangeEnd`, `panOn`, `position`, `size`, `snapToGrid`, `title`, `validateConnection`, `viewport`.
 
 ## Differences from web
 
-**New engine.** Drawn by its own engine instead of React Flow: one finger pans, two pinch, a node drags on touch and its edges follow, a long press opens the menu a right click does, and Connect to… and Find a node open in sheets. Library items are added with a press rather than dragged. A dragged node snaps to its neighbours and the grid when it lands, without live guide lines, and a running edge keeps its dashes still. VoiceOver and TalkBack reach open, the menu, connect, delete and a nudge each way as actions. `reactFlow` and `edgeTypes` are web only.
+**New engine.** The `reactFlow` options are web-only. Native uses its own engine: one finger pans, two pinch, a node drags on touch and its edges follow, a long press opens the menu a right click does, and Connect to… and Find a node open in sheets. Library items are added with a press rather than dragged. A dragged node snaps to its neighbours and the grid when it lands, without live guide lines, and a running edge keeps its dashes still. VoiceOver and TalkBack reach open, the menu, connect, delete and a nudge each way as actions. `reactFlow` and `edgeTypes` are web only.
 
 ## Accessibility
 

@@ -84,6 +84,12 @@ import { Text } from "@/components/ui/text"
 
 <NativeExampleSource name="spinner" />
 
+## API reference
+
+
+
+Props it adds to what it wraps: `animated`, `speed`, `variant`.
+
 ## Differences from web
 
 **Same.** Twenty-two original Fabricator animations: 2×2, 3×3 and 4×4 grids, triangles, circles, squares, hexagons, bouncing dots and a classic ring, inspired by [Dot Matrix by Shawn](https://dotmatrix.zzzzshawn.cloud/). Pick the project default with `--spinner <variant>` in the CLI. `variant` overrides it per instance, `speed` scales the cycle, and `animated={false}` pauses it. Native shares the geometry with web and animates on the UI thread; Reduce Motion and motion off leave a still indicator.

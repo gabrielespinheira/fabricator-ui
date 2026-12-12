@@ -1,0 +1,86 @@
+---
+title: Data Table
+---
+
+<NativePreview name="data-table" title="Data Table" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add data-table
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<NativeComponentSource name="data-table" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  createDataTableColumnHelper,
+  createDataTableSelectColumn,
+  DataTable,
+  DataTableContent,
+  DataTablePagination,
+  DataTableSearch,
+  DataTableSelectionBar,
+  DataTableToolbar,
+  useDataTable,
+} from "@/components/ui/data-table"
+```
+
+```tsx
+<DataTable className="w-full" defaultView={{ striped: true }}>
+  <DataTableToolbar>
+    <DataTableSearch table={table} placeholder="Search accounts" />
+  </DataTableToolbar>
+  <DataTableContent table={table} className="h-84" />
+  <DataTableSelectionBar table={table} />
+  <DataTablePagination table={table} pageSizes={[5, 10]} />
+</DataTable>
+```
+
+## Composition
+
+- `DataTable`
+- `DataTableColumnFilter`
+- `DataTableColumnHeader`
+- `DataTableContent`
+- `DataTablePagination`
+- `DataTableSearch`
+- `DataTableSelectionBar`
+- `DataTableToolbar`
+- `DataTableView`
+
+## Examples
+
+<NativeExampleSource name="data-table" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `column`, `defaultView`, `empty`, `error`, `hasMore`, `header`, `label`, `loadMoreThreshold`, `loading`, `loadingMore`, `onLoadMore`, `onRowClick`, `onViewChange`, `overscan`, `pageSizes`, `table`, `variant`, `view`.
+
+## Differences from web
+
+**New engine.** Use the same column helper and useDataTable hook. Give DataTableContent a bounded height. Swipe across the virtual list, tap a header to sort and hold it for filtering. Selection, paging and edits use the shared state. Pinned columns keep their order but scroll with the other columns. Native has no drag handles, hover menus or column resizing.
+
+## Accessibility
+
+Parts set `role="alert"`, `role="button"`, read by VoiceOver and TalkBack. Give a control with no text an `accessibilityLabel`.

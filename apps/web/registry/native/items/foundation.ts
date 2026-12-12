@@ -114,7 +114,7 @@ export const foundationItems: Registry["items"] = [
   },
   {
     name: "density",
-    type: "registry:ui",
+    type: "registry:lib",
     title: "Density",
     description:
       "DensityProvider sets compact, default or spacious for everything inside it, including the overlays it opens.",
@@ -129,8 +129,11 @@ export const foundationItems: Registry["items"] = [
       tokenFile("density-variables"),
       tokenFile("radius"),
     ],
-    categories: ["layout"],
-    meta: docs("density"),
+    meta: {
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/foundations/density",
+      },
+    },
   },
   {
     name: "button",

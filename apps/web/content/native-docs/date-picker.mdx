@@ -43,7 +43,11 @@ import { Text } from "@/components/ui/text"
 ```
 
 ```tsx
-<DatePicker aria-label="Due date" placeholder="Pick or type a date" />
+<DatePicker
+  editable
+  aria-label="Due date"
+  placeholder="Pick or type a date"
+/>
 ```
 
 ## Examples
@@ -54,7 +58,11 @@ import { Text } from "@/components/ui/text"
 
 
 
-Props it adds to what it wraps: `"aria-invalid"`, `calendarLabel`, `defaultValue`, `disabled`, `format`, `granularity`, `locale`, `maxDate`, `minDate`, `name`, `onValueChange`, `value`.
+Props it adds to what it wraps: `"aria-invalid"`, `calendarLabel`, `defaultValue`, `disabled`, `editable`, `format`, `granularity`, `hasSeconds`, `hasTime`, `hourCycle`, `locale`, `maxDate`, `minDate`, `name`, `onValueChange`, `step`, `timeLabel`, `value`.
+
+## Differences from web
+
+**Touch input.** Tap the field to open the calendar. With `editable`, type a date and optional time. With `hasTime`, adjust the wheel below the calendar. Month and year fields use the grid alone.
 
 ## Accessibility
 

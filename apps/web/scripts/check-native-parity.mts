@@ -11,6 +11,7 @@ import {
   findNativeOwner,
   findUnresolvedImports,
   getMissingComponentStatus,
+  hasReview,
   readComponentShape,
   readImports,
   type NativeItem,
@@ -74,6 +75,10 @@ async function main() {
   )
 
   const report = []
+  const observed = new Set<string>()
+  function recordGaps(item: string, gaps: ParityGap[]) {
+    for (const gap of gaps) observed.add(`${item}/${gap.kind}/${gap.name}`)
+  }
   for (const name of webNames) {
     const nativeFile = `registry/native/ui/${name}.tsx`
     const owner = findNativeOwner(name, items)
@@ -97,6 +102,7 @@ async function main() {
     } else {
       gaps.push({ kind: "demo", name: demoFile })
     }
+    recordGaps(name, gaps)
     const left = applyExceptions(name, gaps, exceptions)
     report.push({
       name,
@@ -122,11 +128,13 @@ async function main() {
         ...readImports(rewriteSharedImports(await read(sourcePath)))
       )
     }
-    const gaps = applyExceptions(
+    const imports = findUnresolvedImports(
       item.name,
-      findUnresolvedImports(item.name, [...new Set(specifiers)], items),
-      exceptions
+      [...new Set(specifiers)],
+      items
     )
+    recordGaps(item.name, imports)
+    const gaps = applyExceptions(item.name, imports, exceptions)
     if (gaps.length > 0) importGaps.push({ name: item.name, gaps })
   }
 
@@ -161,6 +169,27 @@ async function main() {
   const deferred = report.filter((entry) => entry.status === "deferred")
   const missing = report.filter((entry) => entry.status === "missing")
 
+  for (const name of [
+    ...deferred.map((entry) => entry.name),
+    ...deferredBlocks,
+  ]) {
+    recordGaps(name, [{ kind: "component", name }])
+  }
+  const seen = new Set<string>()
+  const invalid = exceptions.filter((entry) => {
+    const key = `${entry.item}/${entry.kind}/${entry.name}`
+    if (seen.has(key) || !hasReview(entry)) return true
+    seen.add(key)
+    // Visual differences require a device review and have no source marker.
+    return entry.kind === "look"
+      ? !webNames.includes(entry.item)
+      : !observed.has(key)
+  })
+  for (const entry of invalid) {
+    console.error(
+      `Unmatched, duplicate or incomplete exception: ${entry.item} ${entry.kind} ${entry.name}`
+    )
+  }
   for (const entry of gapped) {
     console.log(`△ ${entry.name}`)
     for (const gap of entry.gaps) console.log(`    ${gap.kind}: ${gap.name}`)
@@ -200,7 +229,10 @@ async function main() {
   if (importGaps.length > 0) process.exit(1)
   if (
     isStrict &&
-    (gapped.length > 0 || missing.length > 0 || missingBlocks.length > 0)
+    (invalid.length > 0 ||
+      gapped.length > 0 ||
+      missing.length > 0 ||
+      missingBlocks.length > 0)
   ) {
     process.exit(1)
   }

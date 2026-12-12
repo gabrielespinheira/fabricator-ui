@@ -169,6 +169,8 @@ import { ColorPickerPopover } from "@/components/ui/color-picker"
 | --- | --- |
 | `color` | `amber`, `blue`, `destructive`, `gray`, `green`, `indigo`, `info`, `neutral`, `orange`, `pink`, `primary`, `red`, `secondary`, `success`, `teal`, `violet`, `warning` |
 
+Props it adds to what it wraps: `animated`, `blink`, `color`, `eyes`, `followPointer`, `gaze`, `shape`, `size`, `state`.
+
 ## Differences from web
 
 **Touch input.** The same ten `state` expressions, geometry and `useBotFaceState` session hook run on native. Idle gaze follows touches on the face rather than a window pointer. Reanimated retains the pose and blink phase across state changes and pauses when the app is inactive. Reduce Motion, motion-off, instant and `animated={false}` keep the selected expression still. See the web BotFace page for the state and normalized session API; use visible status text and real approval controls alongside the face.

@@ -13,10 +13,90 @@ export const NATIVE_TIER_LABELS: Record<NativeTier, string> = {
 
 const SAME: { tier: NativeTier; note?: string } = { tier: "same" }
 
+const CHART = {
+  tier: "engine",
+  note: "Size the chart within a measured native view and include a text summary for screen readers. Browser SVG selectors and CSS do not apply.",
+} satisfies { tier: NativeTier; note: string }
+
 export const NATIVE_DIFFERENCES: Record<
   string,
   { tier: NativeTier; note?: string }
 > = {
+  "data-table": {
+    tier: "engine",
+    note: "Use the same column helper and useDataTable hook. Give DataTableContent a bounded height. Swipe across the virtual list, tap a header to sort and hold it for filtering. Selection, paging and edits use the shared state. Pinned columns keep their order but scroll with the other columns. Native has no drag handles, hover menus or column resizing.",
+  },
+  "date-picker": {
+    tier: "touch",
+    note: "Tap the field to open the calendar. With `editable`, type a date and optional time. With `hasTime`, adjust the wheel below the calendar. Month and year fields use the grid alone.",
+  },
+  "file-diff": {
+    tier: "same",
+    note: 'Set `view="split"` to compare old and new lines in a container at least 720 points wide. Narrow layouts wrap unified lines.',
+  },
+  "event-calendar": {
+    tier: "engine",
+    note: "The native scheduler renders `renderDraftNotice` in the quick-create form. The web engine options in `fullCalendar` and direct FullCalendar API access are web-only.",
+  },
+  properties: {
+    tier: "touch",
+    note: "Property editing and file actions use native controls. Import the public parts from `properties`. The web editor helper files are bundled differently.",
+  },
+  kanban: {
+    tier: "touch",
+    note: "Use the board exports from `kanban`. Native handles dragging with touch gestures and bundles the column, card and toolbar controls in the board.",
+  },
+  citation: {
+    tier: "touch",
+    note: "Tap a citation to inspect it. The web hover card is specific to pointer input.",
+  },
+  "record-view": {
+    tier: "touch",
+    note: "Compose native record views from the exports of `record-view`. The web parts file is internal.",
+  },
+  "message-actions": {
+    tier: "touch",
+    note: "Tap an action on the message. Native draws the action controls together in the message actions module.",
+  },
+  "tool-approval": {
+    tier: "touch",
+    note: "Use the approval controls on the tool request. The web scope menu is part of the native renderer.",
+  },
+  "tool-call": {
+    tier: "touch",
+    note: "Tap the disclosure to inspect arguments and results.",
+  },
+  "todo-list": {
+    tier: "touch",
+    note: "Use the disclosure to inspect the task list and its progress.",
+  },
+  "test-results": {
+    tier: "touch",
+    note: "Tap the disclosure to read individual results.",
+  },
+  "context-window": {
+    tier: "touch",
+    note: "Native renders the usage indicator with native views.",
+  },
+  "area-chart": CHART,
+  "bar-chart": CHART,
+  "bump-chart": CHART,
+  "candlestick-chart": CHART,
+  "composition-chart": CHART,
+  "donut-chart": CHART,
+  "funnel-chart": CHART,
+  "heat-calendar": CHART,
+  "instrument-dial": CHART,
+  "line-chart": CHART,
+  "particle-chart": CHART,
+  "pie-chart": CHART,
+  "radar-chart": CHART,
+  "radial-chart": CHART,
+  "sankey-chart": CHART,
+  "signal-map": CHART,
+  "status-bar": CHART,
+  treemap: CHART,
+  delta: SAME,
   "theme-toggle": {
     tier: "engine",
     note: "Button variants, sizes, labels and the animated sun/moon swap with a transient blur use native views. Theme ownership stays in the app. Full-screen snapshot reveals are not implemented yet: variant and start are accepted for API parity, while the app's theme changes immediately. Reduced motion disables icon motion.",
@@ -40,7 +120,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   canvas: {
     tier: "engine",
-    note: "Drawn by its own engine instead of React Flow: one finger pans, two pinch, a node drags on touch and its edges follow, a long press opens the menu a right click does, and Connect to… and Find a node open in sheets. Library items are added with a press rather than dragged. A dragged node snaps to its neighbours and the grid when it lands, without live guide lines, and a running edge keeps its dashes still. VoiceOver and TalkBack reach open, the menu, connect, delete and a nudge each way as actions. `reactFlow` and `edgeTypes` are web only.",
+    note: "The `reactFlow` options are web-only. Native uses its own engine: one finger pans, two pinch, a node drags on touch and its edges follow, a long press opens the menu a right click does, and Connect to… and Find a node open in sheets. Library items are added with a press rather than dragged. A dragged node snaps to its neighbours and the grid when it lands, without live guide lines, and a running edge keeps its dashes still. VoiceOver and TalkBack reach open, the menu, connect, delete and a nudge each way as actions. `reactFlow` and `edgeTypes` are web only.",
   },
   device: {
     tier: "touch",
@@ -115,7 +195,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "chat-input": {
     tier: "touch",
-    note: "The on-screen keyboard's return key sends, and adds a line with `submitOn=\"mod-enter\"`, where only the send slot sends; Shift+Enter and Cmd+Enter have no equivalent. While a `/` menu is open, the return key picks its first row, a tap picks any, and a close button stands in for Escape. A streaming reply shows the stop square, where the website spins and shows it on hover. Escape and ↑ work only where a hardware keyboard reports them, so `recall` and `attach` are on `useChatInput()` for buttons of your own. There's no drag and drop or pasted files: `onAttach` and `useChatInputAttachments` take picked files (`ChatInputFile`: Expo's picker assets fit), and images preview from their URI. Attachments' remove buttons always show. Mentions are tinted inside the text field, skills in the syntax keyword's violet. With `mentionChips`, a picked mention is its tinted name with no icon, since a text field holds only text, and Backspace takes it whole at once. A command's argument hint sits in a strip over the card rather than after the text. A tap opens a folder in the mention menu and a back button in its header leaves it, where the website uses Tab and Backspace; the group filter is a row of taps. There's no `voiceStream`: pass the level as `voiceLevel`. The voice glow is our own, three lobes in the colour roles along the card's bottom edge for each of voice-glow's palette names, rising with the level. `sticky` rides the keyboard for a composer pinned to the bottom of a screen, and needs `KeyboardProvider` from `react-native-keyboard-controller` at the app's root.",
+    note: "Pass a `voiceLevel` callback for microphone feedback. Browser `voiceStream` is web-only. The on-screen keyboard's return key sends, and adds a line with `submitOn=\"mod-enter\"`, where only the send slot sends; Shift+Enter and Cmd+Enter have no equivalent. While a `/` menu is open, the return key picks its first row, a tap picks any, and a close button stands in for Escape. A streaming reply shows the stop square, where the website spins and shows it on hover. Escape and ↑ work only where a hardware keyboard reports them, so `recall` and `attach` are on `useChatInput()` for buttons of your own. There's no drag and drop or pasted files: `onAttach` and `useChatInputAttachments` take picked files (`ChatInputFile`: Expo's picker assets fit), and images preview from their URI. Attachments' remove buttons always show. Mentions are tinted inside the text field, skills in the syntax keyword's violet. With `mentionChips`, a picked mention is its tinted name with no icon, since a text field holds only text, and Backspace takes it whole at once. A command's argument hint sits in a strip over the card rather than after the text. A tap opens a folder in the mention menu and a back button in its header leaves it, where the website uses Tab and Backspace; the group filter is a row of taps. There's no `voiceStream`: pass the level as `voiceLevel`. The voice glow is our own, three lobes in the colour roles along the card's bottom edge for each of voice-glow's palette names, rising with the level. `sticky` rides the keyboard for a composer pinned to the bottom of a screen, and needs `KeyboardProvider` from `react-native-keyboard-controller` at the app's root.",
   },
   checkbox: SAME,
   collapsible: SAME,
@@ -140,13 +220,9 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "noop",
     note: "Fabricator UI is left-to-right only, so `DirectionProvider` passes its children through.",
   },
-  density: {
-    tier: "same",
-    note: "`DensityProvider` sets scoped variables, with no wrapper view. `FabricatorRoot` sizes each density for the device from the window's width, since the website's are sized for a pointer: Default is a phone's 44pt controls with 15pt text and a tablet's 40pt, Compact a step down (40pt on a phone, 34pt on a tablet) and Spacious a step up (52pt on a phone, 44pt on a tablet). At a phone's Default a control's `size=\"sm\"` is a step down, 36pt, and `size=\"lg\"` a step up, 52pt.",
-  },
   drawer: {
     tier: "engine",
-    note: "`vaul` is DOM-only. Gestures run on the UI thread, with swipe to dismiss and keyboard avoidance. `snapPoints` is accepted and does nothing. On iOS a bottom drawer has the system sheet's corner, 38pt and continuous. The swipe handle is also a button that closes it.",
+    note: "`vaul` is DOM-only. Gestures run on the UI thread, with swipe to dismiss and keyboard avoidance. Vertical drawers snap to the supplied `snapPoints`. Side drawers use swipe to dismiss only. On iOS a bottom drawer has the system sheet's corner, 38pt and continuous. The swipe handle is also a button that closes it.",
   },
   "dropdown-menu": {
     tier: "same",
@@ -157,7 +233,10 @@ export const NATIVE_DIFFERENCES: Record<
     note: "The surface is our own native text view (`@fabricator-ui/editor-native`, one `UITextView` holding the whole document), driven by the same store and rules as the website. iOS only for now: on Android the content shows the document read-only until the Android view lands, and the app needs a development build, not Expo Go. There's no selection bar on touch, so `EditorBubbleMenu` renders nothing and the keyboard bar carries the marks. The toolbar scrolls sideways where the website folds the commands without room into a More menu. There is no slash menu: formatting comes from the toolbar, the keyboard bar, Markdown shortcuts and a hardware keyboard's shortcuts. The link editor is a dialog. Tables draw as the Markdown preview's grid in the text view and edit in a sheet on phones and tablets (a tap on the table opens it): a grid of cell fields, rows and columns added and removed at the focused cell, the focused column's alignment, Cancel and Done, where the website edits them in place. Code blocks wrap their lines instead of scrolling sideways (one text view can't scroll a paragraph on its own); their language and Copy are drawn in the block's strip, and a tap on the language opens a sheet to pick another. While the editor has focus, `EditorKeyboardBar` takes the bottom of the screen from the App Shell's bottom nav (through the `bottom-bar` slot): a floating capsule in the bottom nav's place, docked full width on top of the on-screen keyboard while that's up, with Done giving the bottom nav back. It needs `KeyboardProvider` from `react-native-keyboard-controller` at the app's root.",
   },
   empty: SAME,
-  field: SAME,
+  field: {
+    tier: "touch",
+    note: "Input and Textarea use the field’s error and help text as accessibility hints. Supply an explicit hint for custom controls.",
+  },
   "hover-card": {
     tier: "touch",
     note: "A long press opens it; a tap still goes through to the trigger.",
@@ -236,7 +315,10 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "same",
     note: "`side` takes `top` and `bottom`; `left` and `right` fall back to `bottom`.",
   },
-  progress: SAME,
+  progress: {
+    tier: "same",
+    note: "Indeterminate progress reports its state without the web sweep animation.",
+  },
   questionnaire: {
     tier: "same",
     note: "Each choice's chip shows its letter or number on every screen size, as a label rather than a key to press. With `advanceOnSelect`, a tap on a single choice moves on. The website's arrow over the chip, a pointer cue, isn't drawn.",
@@ -263,7 +345,10 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "touch",
     note: "On phones it reveals behind the page, following the finger, or slides over it from an edge swipe. `SidebarRail` toggles on a tap instead of resizing. Row actions always show on phones; on tablets they wait for the current row or a trackpad's hover, and a long press reaches the rest. `persist`, `shortcut`, `peek` and `onWidthChange` are accepted and do nothing.",
   },
-  skeleton: SAME,
+  skeleton: {
+    tier: "same",
+    note: "The Blueprint loader falls back to native skeleton styling.",
+  },
   slider: SAME,
   sonner: {
     tier: "engine",
@@ -291,7 +376,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   tabs: {
     tier: "same",
-    note: "In a subtle list the active tab's label appears without fading in.",
+    note: "Native lists do not automatically scroll the selected tab into view. Keep the labels short enough to fit.",
   },
   textarea: SAME,
   toast: {

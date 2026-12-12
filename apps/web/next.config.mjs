@@ -172,6 +172,16 @@ const nextConfig = {
         destination: "/docs/foundations/colors.md",
         permanent: true,
       },
+      {
+        source: "/docs/components/density",
+        destination: "/docs/foundations/density",
+        permanent: true,
+      },
+      {
+        source: "/docs/components/density.md",
+        destination: "/docs/foundations/density.md",
+        permanent: true,
+      },
       // Sizes became Density.
       {
         source: "/docs/foundations/sizes",

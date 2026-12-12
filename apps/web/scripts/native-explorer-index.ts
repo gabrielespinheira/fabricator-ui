@@ -25,6 +25,7 @@ import {
   type ChangelogRelease,
   type ReleaseBadge,
 } from "@/lib/release-badges"
+import { nativeGuidePaths } from "@/registry/native/items/shared"
 
 export type NativeExplorerExample = { name: string; exportName: string }
 
@@ -294,7 +295,7 @@ export async function collectNativeExplorerInputs(
     if (page.title) titles.set(page.name, page.title)
   }
   return {
-    examples,
+    examples: examples.filter(({ name }) => !nativeGuidePaths.has(name)),
     deferrals: exceptions
       .filter((exception) => exception.kind === "component")
       .map(({ item, reason, date }) => ({ item, reason, date })),

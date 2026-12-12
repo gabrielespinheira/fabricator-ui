@@ -99,3 +99,52 @@ export function getDismissDuration({
   const flight = (remaining / velocity) * 1000
   return Math.min(duration, Math.max(flight, duration * MIN_RELEASE_SCALE))
 }
+
+export type SnapPoint = number | string
+
+export function getSnapSize(point: SnapPoint, viewport: number) {
+  if (typeof point === "number")
+    return Math.min(viewport, point <= 1 ? point * viewport : point)
+  const match = /^(\d+(?:\.\d+)?)(px|rem)$/.exec(point.trim())
+  if (!match) return 0
+  return Math.min(viewport, Number(match[1]) * (match[2] === "rem" ? 16 : 1))
+}
+
+export function getDrawerSnapSizes(
+  points: readonly SnapPoint[],
+  viewport: number
+) {
+  return [
+    ...new Set(
+      points
+        .map((point) => getSnapSize(point, viewport))
+        .filter((size) => Number.isFinite(size) && size > 0)
+    ),
+  ].sort((a, b) => a - b)
+}
+
+/** Positive translation and velocity move toward the closing edge. */
+export function getNextSnapSize(
+  sizes: readonly number[],
+  current: number,
+  translation: number,
+  velocity: number
+) {
+  "worklet"
+  const projected = current - translation
+  let nearest = 0
+  for (const size of sizes) {
+    if (velocity >= FLICK_VELOCITY && size >= current) break
+    if (velocity <= -FLICK_VELOCITY && size > current) return size
+    if (Math.abs(projected - size) <= Math.abs(projected - nearest))
+      nearest = size
+  }
+  if (velocity >= FLICK_VELOCITY) {
+    for (let i = sizes.length - 1; i >= 0; i--) {
+      const size = sizes[i]
+      if (size !== undefined && size < current) return size
+    }
+    return 0
+  }
+  return nearest
+}

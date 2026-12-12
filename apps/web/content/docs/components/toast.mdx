@@ -9,6 +9,12 @@ links:
 
 <ComponentPreview name="toast-demo" />
 
+## Sonner
+
+Existing projects can still run `npx fabricator-ui@latest add sonner`. On React, import `Toaster` from `@/components/ui/sonner` and `toast` from `sonner`. On React Native both come from `@/components/ui/sonner`. Actions use `onClick` on web and `onPress` on native. Native notifications stay at the top.
+
+For new code, install Toast and mount its `Toaster`. Replace `toast.success("Saved")` with `toast.add({ title: "Saved", type: "success" })`. Use `timeout` in milliseconds in place of `duration`. Keep the ID returned by `add` for `toast.update(id, options)` or `toast.close(id)`. For async work, update the same pending notification on success and on failure.
+
 ## Installation
 
 <CodeTabs>

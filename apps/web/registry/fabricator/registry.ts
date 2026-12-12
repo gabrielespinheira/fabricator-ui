@@ -80,12 +80,12 @@ export const fabricatorItems = [
   },
   {
     name: "density",
-    type: "registry:ui",
+    type: "registry:lib",
     title: "Density",
     description:
       "DensityProvider sets compact, default or spacious for everything inside it, including the popups and dialogs it opens.",
+    registryDependencies: ["foundations"],
     files: [{ path: "ui/density.tsx", type: "registry:ui" }],
-    categories: ["layout"],
     meta: {
       fabricator: true,
       links: {

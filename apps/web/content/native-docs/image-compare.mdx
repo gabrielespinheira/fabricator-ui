@@ -55,6 +55,12 @@ import { Text } from "@/components/ui/text"
 
 <NativeExampleSource name="image-compare" />
 
+## API reference
+
+
+
+Props it adds to what it wraps: `"aria-label"`, `afterAlt`, `afterLabel`, `afterSrc`, `beforeAlt`, `beforeLabel`, `beforeSrc`, `defaultValue`, `disabled`, `hasLabels`, `onValueChange`, `onValueCommitted`, `step`, `value`.
+
 ## Differences from web
 
 **Touch input.** A horizontal drag moves the line and a vertical one scrolls the page; a tap glides it there and a flick sends it to the edge, with a notch every step. One SVG draws both pictures with the same cover crop and clips the "before" one along the curve. Screen readers adjust it by `step` with swipes up and down. There's no hover or keyboard, and the labels have no backdrop blur.

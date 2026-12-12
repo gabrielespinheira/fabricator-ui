@@ -110,8 +110,8 @@ Fabricator maintains the UI icon catalog, including original additions and names
 
 ## Done when
 
-- [ ] A web component change has its native item, or a dated `parity-exceptions.json` entry, and `bun run native:parity` passes.
+- [ ] A web component change has its native item, or a dated `parity-exceptions.json` entry, and `bun run native:parity --strict` passes. The check compares named props on exported parts and rejects duplicate, incomplete or stale exceptions. Review visual exceptions on a device.
 - [ ] `add <item>` works in a fresh Expo project using nothing from `demos/react-native`.
 - [ ] `bun run demo react-native:check` passes, and the demo was checked on the iOS Simulator and Android Emulator, light and dark, with VoiceOver and TalkBack.
-- [ ] `bun run native:docs` was rerun after a native item changed; it rewrites `content/native-docs/` and the React Native only stubs.
+- [ ] `bun run native:docs` was rerun after a native item changed; it rewrites `content/native-docs/` and the differences guide. Every component page has a React half and a React Native half. Setup helpers and compatibility items keep their install targets and link to their owning guides through `registry/native/items/shared.ts`.
 - [ ] Icon changes pass `bun run icons:check` and `bun run test`, with a review sheet on the PR for new drawings.

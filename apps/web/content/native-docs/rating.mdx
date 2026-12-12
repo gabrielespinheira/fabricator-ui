@@ -61,6 +61,8 @@ import { Text } from "@/components/ui/text"
 | `variant` | `default`, `error`, `info`, `primary`, `success`, `warning` |
 | `size` | `default`, `lg`, `sm` |
 
+Props it adds to what it wraps: `"aria-invalid"`, `"aria-label"`, `defaultValue`, `disabled`, `getAriaValueText`, `max`, `name`, `onValueChange`, `onValueCommitted`, `readOnly`, `step`, `value`.
+
 ## Differences from web
 
 **Touch input.** A tap sets the score under the finger and a horizontal drag scrubs it with a notch each step; a vertical one scrolls. The star under the finger lifts while dragging, as the hovered star does on the website. Screen readers adjust it by `step` with swipes up and down. There's no hover preview or keyboard, and `name` is accepted without HTML form submission.

@@ -96,7 +96,6 @@ export function getExplorerInstallNames(
   slug: string,
   isNative: boolean
 ): string[] {
-  if (slug === "data-table") return ["table", "button", "checkbox", "input"]
   if (slug === "typography") return isNative ? ["text"] : []
   return [slug]
 }

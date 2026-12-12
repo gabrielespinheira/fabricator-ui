@@ -6,6 +6,7 @@ import { Pressable, View } from "react-native"
 import {
   FieldContext,
   getFieldErrorMessages,
+  useFieldMessage,
   useFieldScope,
 } from "@/registry/native/lib/field-model"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
@@ -148,6 +149,7 @@ function FieldLabel({
   className?: string
   children?: React.ReactNode
 }) {
+  useFieldMessage("label", children)
   const scope = useFieldScope({})
   const orientation = React.use(FieldOrientationContext)
   const isCard = hasChildOfType(children, Field)
@@ -217,6 +219,7 @@ function FieldDescription({
   className,
   ...props
 }: React.ComponentProps<typeof Text>) {
+  useFieldMessage("description", props.children)
   return (
     <Text
       data-slot="field-description"
@@ -271,6 +274,7 @@ function FieldError({
   errors?: Array<{ message?: string } | undefined>
 }) {
   const messages = getFieldErrorMessages(errors)
+  useFieldMessage("error", children ?? messages.join(". "))
   if (!children && messages.length === 0) return null
   return (
     <TextStyle className="cn-field-error-text">

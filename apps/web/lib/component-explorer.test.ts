@@ -58,17 +58,14 @@ describe("getNewTabId", () => {
 })
 
 describe("composed example installation", () => {
-  it("installs the parts of tutorial examples instead of nonexistent components", () => {
-    expect(getExplorerInstallNames("data-table", false)).toEqual([
-      "table",
-      "button",
-      "checkbox",
-      "input",
-    ])
-    expect(getExplorerInstallNames("typography", false)).toEqual([])
-    expect(getExplorerInstallNames("typography", true)).toEqual(["text"])
-    expect(getExplorerInstallNames("button", true)).toEqual(["button"])
-  })
+  it.each([true, false])(
+    "installs Data Table directly on native=%s",
+    (native) => {
+      expect(getExplorerInstallNames("data-table", native)).toEqual([
+        "data-table",
+      ])
+    }
+  )
 })
 
 describe("getExplorerNavGroups", () => {

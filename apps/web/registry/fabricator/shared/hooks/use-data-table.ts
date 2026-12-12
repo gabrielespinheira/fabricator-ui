@@ -638,7 +638,11 @@ export function useDataTable<TData extends RowData>({
   // The windows a range needs. A slow scroll asks at once; a fast one waits
   // for the scroll to settle, so a fling doesn't ask for every window it
   // passes, and drops requests it has left behind.
-  const rangeRef = React.useRef({ start: 0, at: 0, timer: 0 })
+  const rangeRef = React.useRef<{
+    start: number
+    at: number
+    timer?: ReturnType<typeof setTimeout>
+  }>({ start: 0, at: 0 })
   const loadRange = React.useCallback(
     (start: number, end: number) => {
       const view = viewRef.current
@@ -691,17 +695,17 @@ export function useDataTable<TData extends RowData>({
       const speed = Math.abs(start - range.start) / Math.max(now - range.at, 1)
       range.start = start
       range.at = now
-      window.clearTimeout(range.timer)
+      clearTimeout(range.timer)
       // Rows a second, against a window a second.
       if (speed * 1000 < viewRef.current.windowSize) {
         loadRange(start, end)
         return
       }
-      range.timer = window.setTimeout(() => loadRange(start, end), SETTLE_DELAY)
+      range.timer = setTimeout(() => loadRange(start, end), SETTLE_DELAY)
     },
     [loadRange]
   )
-  React.useEffect(() => () => window.clearTimeout(rangeRef.current.timer), [])
+  React.useEffect(() => () => clearTimeout(rangeRef.current.timer), [])
 
   const retryWindow = React.useCallback(
     (window: number) => {

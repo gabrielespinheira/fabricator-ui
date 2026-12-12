@@ -45,6 +45,7 @@ type ThemeToggleProps = Omit<
   "variant" | "children"
 > &
   ThemeToggleOptions & {
+    disabled?: boolean
     buttonVariant?: React.ComponentProps<typeof Button>["variant"]
     labels?: { switchToLight?: string; switchToDark?: string }
   }

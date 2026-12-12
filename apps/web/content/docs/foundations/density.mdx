@@ -1,23 +1,23 @@
 ---
 title: Density
-description: Compact for dashboards, default for apps, spacious for websites. Set it on any container and everything inside follows.
+description: Density is a theme setting that adjusts control heights, text, icons and spacing together.
 ---
 
-## Installation
+## Site settings
 
-The density tokens, switches and utilities ship with the foundations, which every Fabricator component installs. `DensityProvider` is its own item:
+Choose a density here or in **Settings**. This browser remembers your choice across the site. For a new project, choose a density in [Get started](/create).
 
-```bash
-npx fabricator-ui@latest add density
-```
+<div className="mt-6">
+  <DensityField />
+</div>
 
 ## Three densities
 
-Fabricator UI builds dashboards and websites from the same components, and those want different room. Every component sizes itself from the density, so changing it resizes all of them together: controls, menu rows, text, icons, padding and gaps.
+Compare the same controls at each density. These examples keep their own settings so you can see them side by side.
 
 <DensityCompare />
 
-|                                | Compact                            | Default  | Spacious                   |
+| Measurement                    | Compact                            | Default  | Spacious                   |
 | ------------------------------ | ---------------------------------- | -------- | -------------------------- |
 | For                            | Dashboards, toolbars, dense tables | Apps     | Websites and landing pages |
 | Controls and menu rows         | 28px                               | 36px     | 44px                       |
@@ -40,6 +40,8 @@ An icon that names an action or a thing is never under 16px, so compact keeps it
 Densities nest, so a compact toolbar can sit inside a spacious page, and `data-density="default"` sets one region back.
 
 ### With popups
+
+If you need to scope popups to a region, install the provider with `npx fabricator-ui@latest add density`.
 
 Menus, selects, popovers, tooltips, dialogs and sheets render in a portal at the end of `<body>`, outside the container, so the attribute alone doesn't reach them: they follow `<html>`. `DensityProvider` sets the attribute and passes the density through React context, which portals keep, so everything a component opens matches the region it opened from:
 
@@ -96,7 +98,7 @@ To use one density everywhere, set it on `<html>`:
 <html data-density="spacious"></html>
 ```
 
-Or choose it on [Get started](/create): the install command writes that density into your stylesheet's `:root`, and `data-density` still switches any part of the page. The settings menu in this site's header sets the density for every preview here.
+Or choose it on [Get started](/create): the install command writes that density into your stylesheet's `:root`, and `data-density` still switches any part of the page.
 
 The `density-compact`, `density-default` and `density-spacious` utilities do the same as the attribute from a class, so they take breakpoints:
 
@@ -107,6 +109,12 @@ The `density-compact`, `density-default` and `density-spacious` utilities do the
 ```
 
 Density pairs well with [motion](/docs/foundations/motion): spacious with `smooth` for websites, compact with `snappy` or `instant` for dashboards. The two are set separately.
+
+## React Native
+
+[Fabricator Root](/docs/installation/react-native#wrap-your-app) adapts the theme to the device. Default controls are 44pt on phones and 40pt on tablets. Compact uses 40pt and 34pt respectively. Spacious uses 52pt and 44pt.
+
+To [change the theme at runtime](/docs/installation/react-native#change-the-look-at-runtime), pass the density to `applyLook`. For a single region, `DensityProvider` scopes the setting to its children and their overlays without adding a wrapper view.
 
 ## Tokens
 

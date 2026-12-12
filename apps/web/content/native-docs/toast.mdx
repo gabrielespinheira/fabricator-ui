@@ -28,6 +28,12 @@ npx fabricator-ui@latest add toast
 
 </CodeTabs>
 
+## Sonner
+
+Existing apps can still install `sonner` and import both `Toaster` and the callable `toast` from `@/components/ui/sonner`. The native adapter uses Toast, keeps notifications at the top and ignores `position`. Use `onPress` for actions. A dialog opened later can cover the notification.
+
+For new code, use Toast's manager. Replace `toast.success("Saved")` with `toast.add({ title: "Saved", type: "success" })`. Keep the returned ID to update or close the notification.
+
 ## Usage
 
 ```tsx

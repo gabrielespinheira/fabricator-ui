@@ -1018,7 +1018,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/sonner",
+          docs: "https://fabricator.sharphaw.com/docs/components/toast#sonner",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sonner-example.tsx",
           api: "https://sonner.emilkowal.ski",
@@ -1289,7 +1289,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/direction",
+          docs: "https://fabricator.sharphaw.com/docs#direction",
           api: "https://base-ui.com/react/utils/direction-provider.md",
         },
       },

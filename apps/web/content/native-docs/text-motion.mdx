@@ -82,6 +82,12 @@ import {
 
 <NativeExampleSource name="text-motion" />
 
+## API reference
+
+
+
+Props it adds to what it wraps: `by`, `effect`, `from`, `interval`, `loop`, `onComplete`, `textClassName`, `texts`, `trigger`.
+
 ## Differences from web
 
 **New engine.** Each piece is its own animated view in a wrapping row, since nested text can't move piece by piece. `blur` starts a piece faint instead of blurred, `mask` slides each piece inside its own clip, and `shimmer` fades a foreground copy over the text. `trigger="view"` checks the position on screen every 200ms. `textClassName` sets the pieces' type, as there is no text inheritance.

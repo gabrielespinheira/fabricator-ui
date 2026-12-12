@@ -14,6 +14,7 @@ const textareaRestVariants = cva("cn-textarea-rest")
 const textareaFocusVariants = cva("cn-textarea-focus")
 
 function Textarea({
+  accessibilityHint,
   className,
   "aria-invalid": isInvalid,
   disabled,
@@ -30,6 +31,7 @@ function Textarea({
   const inputRef = React.useRef<React.ComponentRef<typeof TextInput>>(null)
   const composedRef = useComposedRefs(inputRef, ref)
   const field = useFieldControl({
+    hint: accessibilityHint,
     activate: () => inputRef.current?.focus(),
   })
   const isFieldInvalid = isInvalid ?? field.isInvalid
@@ -44,6 +46,8 @@ function Textarea({
   return (
     <AnimatedTextInput
       ref={composedRef}
+      accessibilityHint={field.hint}
+      accessibilityLabel={props["aria-label"] ?? field.label}
       data-slot="textarea"
       data-invalid={isFieldInvalid}
       aria-invalid={isFieldInvalid}

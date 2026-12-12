@@ -44,6 +44,46 @@ try {
           ["Badge", "Secondary", "Destructive", "Outline"]
         )
       }
+      if (name === "data-table") {
+        assert.ok(
+          await page.evaluate(() => {
+            const table = document.querySelector(
+              '[data-slot="data-table-table"]'
+            )
+            const viewport = document.querySelector(
+              '[data-slot="data-table-viewport"]'
+            )
+            return (
+              table && viewport && table.clientWidth >= viewport.clientWidth
+            )
+          }),
+          "Table columns should span the viewport"
+        )
+        await page.click('[aria-label="Account"]')
+        await page.waitForFunction(() =>
+          document
+            .querySelector('[data-slot="data-table-row"]')
+            ?.textContent?.includes("Bloom")
+        )
+        await page.click('[aria-label="Select row 6"]')
+        await page.waitForSelector('[data-slot="data-table-selection-bar"]')
+        await page.click('[data-slot="data-table-edit-trigger"]')
+        const input = 'input[aria-label="Seats"]'
+        await page.waitForSelector(input)
+        await page.click(input, { count: 3 })
+        await page.keyboard.type("19")
+        await page.keyboard.press("Enter")
+        await page.waitForFunction(() =>
+          document
+            .querySelector('[data-slot="data-table-row"]')
+            ?.textContent?.endsWith("19")
+        )
+        await page.type('input[aria-label="Search"]', "Orbit")
+        await page.waitForFunction(() => {
+          const rows = document.querySelectorAll('[data-slot="data-table-row"]')
+          return rows.length === 1 && rows[0]?.textContent?.includes("Orbit")
+        })
+      }
       if (name === "switch") {
         await page.focus('[role="switch"]')
         await page.keyboard.press("Space")

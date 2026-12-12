@@ -150,7 +150,10 @@ export const mdxComponents = {
   // Typeset tables stay real tables and wrap to fit; wrap them to scroll
   // wide ones horizontally instead.
   table: (props: React.ComponentProps<"table">) => (
-    <div className="typeset-scroll scroll-fade-x scrollbar-none *:[table]:w-full">
+    <div
+      tabIndex={0}
+      className="typeset-scroll scroll-fade-x scrollbar-none *:[table]:w-full"
+    >
       <table {...props} />
     </div>
   ),

@@ -12,7 +12,10 @@ export function getFieldErrorMessages(
   return [...new Set(messages)]
 }
 
+type FieldMessage = { kind: "label" | "description" | "error"; text: string }
 type FieldScope = {
+  messages: readonly FieldMessage[]
+  registerMessage: (message: FieldMessage) => () => void
   isInvalid: boolean
   isDisabled: boolean
   /** Whether the control inside is on, for a label that is a choice card. */
@@ -37,6 +40,12 @@ function useFieldScope({
   isDisabled?: boolean
 }) {
   const parent = React.use(FieldContext)
+  const [messages, setMessages] = React.useState<FieldMessage[]>([])
+  const registerMessage = React.useCallback((message: FieldMessage) => {
+    setMessages((current) => [...current, message])
+    return () =>
+      setMessages((current) => current.filter((item) => item !== message))
+  }, [])
   const control = React.useRef<(() => void) | null>(null)
   const [isChecked, setIsChecked] = React.useState(false)
   const parentRegister = parent?.register
@@ -70,6 +79,8 @@ function useFieldScope({
   const isScopeDisabled = isDisabled || (parent?.isDisabled ?? false)
   return React.useMemo<FieldScope>(
     () => ({
+      messages,
+      registerMessage,
       isInvalid: isScopeInvalid,
       isDisabled: isScopeDisabled,
       isChecked,
@@ -77,7 +88,16 @@ function useFieldScope({
       register,
       setChecked,
     }),
-    [isScopeInvalid, isScopeDisabled, isChecked, activate, register, setChecked]
+    [
+      messages,
+      registerMessage,
+      isScopeInvalid,
+      isScopeDisabled,
+      isChecked,
+      activate,
+      register,
+      setChecked,
+    ]
   )
 }
 
@@ -87,8 +107,10 @@ function useFieldScope({
  */
 function useFieldControl({
   activate,
+  hint,
   isChecked = false,
 }: {
+  hint?: string
   activate?: () => void
   isChecked?: boolean
 } = {}) {
@@ -104,9 +126,44 @@ function useFieldControl({
     setChecked?.(isChecked)
   }, [setChecked, isChecked])
   return {
+    label: field?.messages.find((message) => message.kind === "label")?.text,
+    hint: getFieldHint(
+      field?.messages.filter((m) => m.kind === "error").map((m) => m.text) ??
+        [],
+      field?.messages
+        .filter((m) => m.kind === "description")
+        .map((m) => m.text) ?? [],
+      hint
+    ),
     isInvalid: field?.isInvalid ?? false,
     isDisabled: field?.isDisabled ?? false,
   }
 }
 
 export { FieldContext, useFieldControl, useFieldScope }
+
+export function getFieldHint(
+  errors: readonly string[],
+  descriptions: readonly string[],
+  hint?: string
+) {
+  return (
+    [...new Set([...errors, hint, ...descriptions].filter(Boolean))].join(
+      ". "
+    ) || undefined
+  )
+}
+
+export function useFieldMessage(
+  kind: FieldMessage["kind"],
+  children: React.ReactNode
+) {
+  const register = React.use(FieldContext)?.registerMessage
+  const text = React.Children.toArray(children)
+    .filter((child) => typeof child === "string" || typeof child === "number")
+    .join(" ")
+    .trim()
+  React.useEffect(() => {
+    if (text) return register?.({ kind, text })
+  }, [register, kind, text])
+}

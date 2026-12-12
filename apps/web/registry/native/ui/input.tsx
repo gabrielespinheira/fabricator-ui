@@ -14,6 +14,7 @@ const inputRestVariants = cva("cn-input-rest")
 const inputFocusVariants = cva("cn-input-focus")
 
 function Input({
+  accessibilityHint,
   className,
   "aria-invalid": isInvalid,
   disabled,
@@ -30,6 +31,7 @@ function Input({
   const inputRef = React.useRef<React.ComponentRef<typeof TextInput>>(null)
   const composedRef = useComposedRefs(inputRef, ref)
   const field = useFieldControl({
+    hint: accessibilityHint,
     activate: () => inputRef.current?.focus(),
   })
   const isFieldInvalid = isInvalid ?? field.isInvalid
@@ -44,6 +46,8 @@ function Input({
   return (
     <AnimatedTextInput
       ref={composedRef}
+      accessibilityHint={field.hint}
+      accessibilityLabel={props["aria-label"] ?? field.label}
       data-slot="input"
       data-invalid={Boolean(isFieldInvalid)}
       aria-invalid={isFieldInvalid}

@@ -243,15 +243,7 @@ function ComponentPage({
     ([name]) => name === item.name
   )?.[1]
   const SurfaceDemo = surfaceDemo
-  const webName =
-    item.name === "text"
-      ? "typography"
-      : item.name === "time-wheel"
-        ? "time-input"
-        : item.name === "fabricator-root"
-          ? "density"
-          : item.name
-  const installNames = getExplorerInstallNames(webName, false)
+  const installNames = getExplorerInstallNames(item.name, false)
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col items-start gap-3">

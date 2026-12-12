@@ -148,7 +148,7 @@ function SheetContent({
   ...props
 }: Omit<
   React.ComponentProps<typeof SheetSurface>,
-  "open" | "onOpenChange" | "side"
+  "open" | "onOpenChange" | "side" | "snapSizes" | "snapSize" | "onSnap"
 > & {
   side?: SheetSide
   showCloseButton?: boolean

@@ -56,6 +56,12 @@ import { Text } from "@/components/ui/text"
 
 <NativeExampleSource name="preview-rail" />
 
+## API reference
+
+
+
+Props it adds to what it wraps: `"aria-label"`, `defaultValue`, `items`, `onValueChange`, `orientation`, `renderPreview`, `side`, `value`.
+
 ## Differences from web
 
 **Touch input.** A finger scrubs the rail: a press lights the tick under it and shows its card, a drag moves the light with a tick on each step, and lifting on the rail chooses the lit item. An `href` with a scheme opens through `Linking`; in-page anchors and paths have nowhere to go in an app, so navigate from `onValueChange`. Screen readers activate a tick with a double tap and hear its description as a hint. There's no hover or keyboard.

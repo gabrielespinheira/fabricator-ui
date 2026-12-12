@@ -61,6 +61,8 @@ import { Text } from "@/components/ui/text"
 | `variant` | `default`, `destructive` |
 | `size` | `default`, `lg`, `sm` |
 
+Props it adds to what it wraps: `duration`, `onHoldComplete`.
+
 ## Differences from web
 
 **Touch input.** A press and hold fills it, with a haptic at the start, a success haptic at the end and a refusal one when let go early. There is no keyboard hold: a screen reader's long press action confirms at once, and the hint says to press and hold.

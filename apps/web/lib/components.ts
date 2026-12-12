@@ -23,7 +23,6 @@ export const UI_COMPONENTS = [
   "data-table",
   "date-picker",
   "dialog",
-  "direction",
   "drawer",
   "dropdown-menu",
   "empty",
@@ -58,7 +57,6 @@ export const UI_COMPONENTS = [
   "sidebar",
   "skeleton",
   "slider",
-  "sonner",
   "spinner",
   "switch",
   "table",
@@ -68,7 +66,6 @@ export const UI_COMPONENTS = [
   "toggle",
   "toggle-group",
   "tooltip",
-  "typography",
 ] as const
 
 export type UIComponent = (typeof UI_COMPONENTS)[number]

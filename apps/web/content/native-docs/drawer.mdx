@@ -90,11 +90,11 @@ import { Input } from "@/components/ui/input"
 
 
 
-Props it adds to what it wraps: `defaultOpen`, `disablePointerDismissal`, `hostName`, `modal`, `onOpenChange`, `open`, `showSwipeHandle`, `snapPoints`, `swipeDirection`.
+Props it adds to what it wraps: `defaultOpen`, `defaultSnapPoint`, `disablePointerDismissal`, `hostName`, `modal`, `onOpenChange`, `onSnapPointChange`, `open`, `showSwipeHandle`, `snapPoint`, `snapPoints`, `swipeDirection`.
 
 ## Differences from web
 
-**New engine.** `vaul` is DOM-only. Gestures run on the UI thread, with swipe to dismiss and keyboard avoidance. `snapPoints` is accepted and does nothing. On iOS a bottom drawer has the system sheet's corner, 38pt and continuous. The swipe handle is also a button that closes it.
+**New engine.** `vaul` is DOM-only. Gestures run on the UI thread, with swipe to dismiss and keyboard avoidance. Vertical drawers snap to the supplied `snapPoints`. Side drawers use swipe to dismiss only. On iOS a bottom drawer has the system sheet's corner, 38pt and continuous. The swipe handle is also a button that closes it.
 
 ## Accessibility
 

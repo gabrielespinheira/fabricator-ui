@@ -27,6 +27,7 @@ import {
   isFileDiffTooLarge,
   parsePatch,
   splitFilePath,
+  toSplitRows,
   type FileDiffChange,
   type FileDiffLine,
 } from "@/registry/fabricator/shared/lib/file-diff-model"
@@ -63,8 +64,9 @@ import { Text, TextStyle } from "@/registry/native/ui/text"
 // the share; the body streams unified rows with both line numbers in soft
 // green and red, coloured in the file's language, and folds away once the
 // edit lands. Long unchanged runs fold into a row that opens in place. A
-// phone has no room for split view, so rows are unified and wrap.
+// narrow container always shows unified rows.
 
+type FileDiffView = "unified" | "split"
 type FileDiffStatus = "streaming" | "complete" | "error"
 
 const AGENT_STATUS: Record<FileDiffStatus, AgentStatus> = {
@@ -81,6 +83,7 @@ type FileDiffProps = Omit<React.ComponentProps<typeof View>, "children"> & {
   /** The edit as lines, or as a unified `patch` to parse. */
   lines?: readonly FileDiffLine[]
   patch?: string
+  view?: FileDiffView
   status?: FileDiffStatus
   /** Read from `patch` when it says; "modified" otherwise. */
   change?: FileDiffChange
@@ -107,6 +110,7 @@ function FileDiff({
   path: pathProp,
   lines: linesProp,
   patch,
+  view,
   status = "complete",
   change: changeProp,
   previousPath: previousPathProp,
@@ -276,6 +280,7 @@ function FileDiff({
       {hasBody ? (
         <AgentDisclosurePanel>
           <FileDiffContent
+            view={view}
             lines={lines}
             language={language ?? getLanguageFromFilename(path) ?? undefined}
             isStreaming={status === "streaming"}
@@ -371,6 +376,7 @@ type FileDiffContentProps = React.ComponentProps<typeof ScrollView> & {
   lines: readonly FileDiffLine[]
   language?: string
   /** Follows the end as rows arrive, unless the person scrolled up. */
+  view?: FileDiffView
   isStreaming?: boolean
 }
 
@@ -385,11 +391,15 @@ const SIGNS: Record<FileDiffLine["kind"], string> = {
 function FileDiffContent({
   lines,
   language,
+  view,
+  onLayout,
   isStreaming = false,
   className,
   ...props
 }: FileDiffContentProps) {
   const scrollRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
+  const [isWide, setIsWide] = React.useState(false)
+  const isSplit = view === "split" && isWide
   const followEnd = useFollowEnd(scrollRef, isStreaming)
   const [openFolds, setOpenFolds] = React.useState<ReadonlySet<string>>(
     () => new Set()
@@ -425,68 +435,105 @@ function FileDiffContent({
       className={cn("cn-file-diff-content", className)}
       scrollEventThrottle={16}
       {...followEnd}
+      data-view={isSplit ? "split" : "unified"}
+      onLayout={(event) => {
+        setIsWide(event.nativeEvent.layout.width >= 720)
+        followEnd.onLayout(event)
+        onLayout?.(event)
+      }}
       {...props}
     >
       {/* Tokens are Texts of their own: this gives them the mono code text,
           as Syntax Highlight's content does. */}
       <TextStyle className="cn-file-diff-content-text">
-        {rows.map((row) => {
-          if (row.type === "fold") {
-            if (openFolds.has(row.id)) {
-              return row.lines.map((line) => (
+        {isSplit
+          ? toSplitRows(lines).map((row) => {
+              if ("gap" in row)
+                return (
+                  <View
+                    key={row.gap}
+                    data-slot="file-diff-gap"
+                    className="cn-file-diff-gap"
+                  />
+                )
+              return (
+                <View
+                  key={`${row.old?.oldNumber}-${row.new?.newNumber}`}
+                  data-slot="file-diff-split-row"
+                  className="flex-row"
+                >
+                  {[row.old, row.new].map((line, side) => (
+                    <View key={side} className="min-w-0 flex-1">
+                      {line && (
+                        <FileDiffRow
+                          line={line}
+                          gutter={gutter}
+                          tokens={tokens.get(line) ?? []}
+                          entering={rowEntering}
+                        />
+                      )}
+                    </View>
+                  ))}
+                </View>
+              )
+            })
+          : rows.map((row) => {
+              if (row.type === "fold") {
+                if (openFolds.has(row.id)) {
+                  return row.lines.map((line) => (
+                    <FileDiffRow
+                      key={`${row.id}-${line.oldNumber}`}
+                      line={line}
+                      tokens={tokens.get(line) ?? []}
+                      gutter={gutter}
+                      entering={rowEntering}
+                    />
+                  ))
+                }
+                return (
+                  <Animated.View key={row.id} entering={rowEntering}>
+                    <Pressable
+                      role="button"
+                      data-slot="file-diff-fold"
+                      className="cn-file-diff-fold flex-row items-center"
+                      onPress={() =>
+                        setOpenFolds((current) => new Set(current).add(row.id))
+                      }
+                    >
+                      <TextStyle className="cn-file-diff-fold-text">
+                        <MoreHorizontalIcon size={iconSize - 2} />
+                      </TextStyle>
+                      <Text className="cn-file-diff-fold-text">
+                        {row.lines.length} unchanged lines
+                      </Text>
+                    </Pressable>
+                  </Animated.View>
+                )
+              }
+              // Hunk headers never show; a short band marks where the line
+              // numbers jump between two hunks.
+              if (row.type === "gap") {
+                return (
+                  <View
+                    key={row.id}
+                    role="separator"
+                    aria-label="Skipped lines"
+                    data-slot="file-diff-gap"
+                    className="cn-file-diff-gap"
+                  />
+                )
+              }
+              const { line } = row
+              return (
                 <FileDiffRow
-                  key={`${row.id}-${line.oldNumber}`}
+                  key={`${line.kind}-${line.oldNumber}-${line.newNumber}`}
                   line={line}
                   tokens={tokens.get(line) ?? []}
                   gutter={gutter}
                   entering={rowEntering}
                 />
-              ))
-            }
-            return (
-              <Animated.View key={row.id} entering={rowEntering}>
-                <Pressable
-                  role="button"
-                  data-slot="file-diff-fold"
-                  className="cn-file-diff-fold flex-row items-center"
-                  onPress={() =>
-                    setOpenFolds((current) => new Set(current).add(row.id))
-                  }
-                >
-                  <TextStyle className="cn-file-diff-fold-text">
-                    <MoreHorizontalIcon size={iconSize - 2} />
-                  </TextStyle>
-                  <Text className="cn-file-diff-fold-text">
-                    {row.lines.length} unchanged lines
-                  </Text>
-                </Pressable>
-              </Animated.View>
-            )
-          }
-          // Hunk headers never show; a short band marks where the line
-          // numbers jump between two hunks.
-          if (row.type === "gap") {
-            return (
-              <View
-                key={row.id}
-                role="separator"
-                aria-label="Skipped lines"
-                data-slot="file-diff-gap"
-                className="cn-file-diff-gap"
-              />
-            )
-          }
-          const { line } = row
-          return (
-            <FileDiffRow
-              key={`${line.kind}-${line.oldNumber}-${line.newNumber}`}
-              line={line}
-              tokens={tokens.get(line) ?? []}
-              gutter={gutter}
-              entering={rowEntering}
-            />
-          )
-        })}
+              )
+            })}
       </TextStyle>
     </ScrollView>
   )
@@ -739,4 +786,5 @@ export {
   FileDiffStats,
   type FileDiffLine,
   type FileDiffStatus,
+  type FileDiffView,
 }

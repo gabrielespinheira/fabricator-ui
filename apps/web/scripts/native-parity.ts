@@ -2,12 +2,19 @@
 // declared props, slots and placeholders, read from source. check-native-parity
 // compares them and reports each gap. See docs/plans/react-native.md.
 
-import { Node, Project, ScriptKind, type SourceFile } from "ts-morph"
+import {
+  Node,
+  Project,
+  ScriptKind,
+  type TypeNode,
+  type SourceFile,
+} from "ts-morph"
 
 export type ComponentShape = {
   exports: string[]
   variants: Record<string, string[]>
   props: string[]
+  partProps?: Record<string, string[]>
   slots: string[]
   placeholders: string[]
 }
@@ -82,37 +89,54 @@ function getVariants(file: SourceFile) {
   )
 }
 
-/** Props a component declares itself, in type literals on its parameter. */
-function getProps(file: SourceFile) {
+/** Resolve local aliases without expanding host props or nested callback values. */
+function getPartProps(file: SourceFile) {
+  const parts: Record<string, string[]> = {}
   const props = new Set<string>()
   const exported = new Set(getExports(file))
+  const visited = new Set<string>()
+  function collect(node: TypeNode) {
+    if (Node.isTypeLiteral(node)) {
+      for (const member of node.getProperties()) props.add(member.getName())
+    } else if (
+      Node.isIntersectionTypeNode(node) ||
+      Node.isUnionTypeNode(node)
+    ) {
+      node.getTypeNodes().forEach(collect)
+    } else if (Node.isParenthesizedTypeNode(node)) {
+      collect(node.getTypeNode())
+    } else if (Node.isTypeReference(node)) {
+      const name = node.getTypeName().getText()
+      if (visited.has(name)) return
+      visited.add(name)
+      const alias = file.getTypeAlias(name)?.getTypeNode()
+      if (alias) collect(alias)
+    }
+  }
   for (const fn of file.getFunctions()) {
     const name = fn.getName()
     if (!name || !exported.has(name) || !/^[A-Z]/.test(name)) continue
-    const parameter = fn.getParameters()[0]
-    const typeNode = parameter?.getTypeNode()
-    if (!typeNode) continue
-    const literals = [
-      ...(Node.isTypeLiteral(typeNode) ? [typeNode] : []),
-      ...typeNode.getDescendants().filter(Node.isTypeLiteral),
-    ]
-    for (const literal of literals) {
-      // A literal inside a member is that prop's own shape, not more props.
-      if (literal.getFirstAncestor(Node.isPropertySignature)) continue
-      for (const member of literal.getProperties()) {
-        props.add(member.getName())
-      }
+    const node = fn.getParameters()[0]?.getTypeNode()
+    if (!node) continue
+    props.clear()
+    visited.clear()
+    collect(node)
+    for (const literal of node.getDescendants().filter(Node.isTypeLiteral)) {
+      if (!literal.getFirstAncestor(Node.isPropertySignature)) collect(literal)
     }
+    parts[name] = [...props].sort()
   }
-  return [...props].sort()
+  return parts
 }
 
 export function readComponentShape(source: string): ComponentShape {
   const file = parse(source)
+  const partProps = getPartProps(file)
   return {
     exports: getExports(file),
     variants: getVariants(file),
-    props: getProps(file),
+    props: [...new Set(Object.values(partProps).flat())].sort(),
+    partProps,
     slots: [
       ...new Set(
         [...source.matchAll(/data-slot"?\s*[=:]\s*"([^"]+)"/g)].map(
@@ -148,6 +172,18 @@ export function compareShapes(
     if (renamed === null) continue
     if (!native.props.includes(renamed) && !native.props.includes(name)) {
       gaps.push({ kind: "prop", name })
+    }
+  }
+  for (const [part, names] of Object.entries(web.partProps ?? {})) {
+    const target = native.partProps?.[part]
+    if (!target) continue
+    for (const name of names) {
+      const renamed = name in PROP_RENAMES ? PROP_RENAMES[name] : name
+      if (renamed === null || target.includes(name) || target.includes(renamed))
+        continue
+      if (native.props.includes(name) || native.props.includes(renamed)) {
+        gaps.push({ kind: "prop", name: `${part}.${name}` })
+      }
     }
   }
   for (const name of missing(web.slots, native.slots)) {
@@ -278,10 +314,19 @@ export function findUnresolvedImports(
 
 export type ParityException = {
   item: string
-  kind: ParityGap["kind"]
+  kind: ParityGap["kind"] | "look"
   name: string
   reason: string
   date: string
+}
+
+export function hasReview(entry: ParityException) {
+  const date = new Date(entry.date)
+  return (
+    Boolean(entry.reason.trim()) &&
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === entry.date
+  )
 }
 
 /** Gaps left once the reviewed exceptions are applied. */
@@ -296,7 +341,8 @@ export function applyExceptions(
         (exception) =>
           exception.item === item &&
           exception.kind === gap.kind &&
-          exception.name === gap.name
+          exception.name === gap.name &&
+          hasReview(exception)
       )
   )
 }
@@ -307,17 +353,11 @@ export function getMissingComponentStatus(
   exceptions: ParityException[]
 ): "missing" | "deferred" {
   const deferred = exceptions.some((exception) => {
-    if (
-      exception.item !== item ||
-      exception.kind !== "component" ||
-      exception.name !== item ||
-      !exception.reason.trim()
-    )
-      return false
-    const date = new Date(exception.date)
     return (
-      !Number.isNaN(date.getTime()) &&
-      date.toISOString().slice(0, 10) === exception.date
+      exception.item === item &&
+      exception.kind === "component" &&
+      exception.name === item &&
+      hasReview(exception)
     )
   })
   return deferred ? "deferred" : "missing"

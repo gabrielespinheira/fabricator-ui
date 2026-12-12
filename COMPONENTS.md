@@ -421,7 +421,7 @@ Report each applicable line as passed, or name what wasn't run and why.
 - [ ] Logic lives in a tested model; `bun run check` and `bun run test` pass.
 - [ ] A full `bun run registry:build` ran; `shadcn add --dry-run` succeeds against the local registry for each base.
 - [ ] Examples cover every variant, size and state; new ones are named `<component>-example` or `<component>-<intent>` and indexed with `registry:build --examples`.
-- [ ] The component has one docs page, `apps/web/content/docs/components/<name>.mdx`, with Preview, Installation (CLI + Manual), Usage, Composition, Examples, API reference and Accessibility, and `bun run native:docs` regenerated its React Native half.
+- [ ] The component has one docs page, `apps/web/content/docs/components/<name>.mdx`, with Preview, Installation (CLI + Manual), Usage, Composition, Examples, API reference and Accessibility, and `bun run native:docs` regenerated its React Native half. Document setup helpers, bundled parts and compatibility adapters in their owning guide and keep their original install paths.
 - [ ] Seen in the running site: light and dark, each affected density and motion speed, keyboard only, phone and desktop widths, the longest and empty content, axe clean.
 - [ ] The native item follows, or a dated `parity-exceptions.json` entry explains why; `bun run native:parity` passes and the demo was checked on the iOS Simulator and Android Emulator ([PLATFORMS.md](docs/PLATFORMS.md#done-when)).
 - [ ] A new component has a group and, unless the homepage leaves its kind out, a catalog card ([COMPONENT-GROUPS.md](docs/COMPONENT-GROUPS.md#adding-a-component)).

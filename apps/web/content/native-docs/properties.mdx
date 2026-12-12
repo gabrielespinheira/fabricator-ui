@@ -100,7 +100,11 @@ import {
 
 
 
-Props it adds to what it wraps: `label`, `onPropertyAdd`, `onSettings`, `property`.
+Props it adds to what it wraps: `conversion`, `getValue`, `isOnCard`, `label`, `onCardChange`, `onFilesAdd`, `onOptionCreate`, `onPropertiesChange`, `onPropertyAdd`, `onSettings`, `onValueChange`, `onVisibleIdsChange`, `properties`, `property`, `renderEditor`, `renderValue`, `validate`, `value`, `variant`, `visibleIds`.
+
+## Differences from web
+
+**Touch input.** Property editing and file actions use native controls. Import the public parts from `properties`. The web editor helper files are bundled differently.
 
 ## Accessibility
 

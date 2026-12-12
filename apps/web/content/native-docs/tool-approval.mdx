@@ -2,6 +2,8 @@
 title: Tool Approval
 ---
 
+Run this example in the React Native demo on a device. The example source is available below.
+
 ## Installation
 
 <CodeTabs>
@@ -100,7 +102,11 @@ import {
 
 
 
-Props it adds to what it wraps: `code`, `label`, `language`.
+Props it adds to what it wraps: `code`, `decision`, `defaultOpen`, `index`, `label`, `language`, `onAlwaysAllow`, `onApprove`, `onApproveAll`, `onDeny`, `onOpenChange`, `onRetry`, `onUndo`, `open`, `placement`, `risk`, `riskLabel`, `scopes`, `status`, `title`, `tool`, `total`.
+
+## Differences from web
+
+**Touch input.** Use the approval controls on the tool request. The web scope menu is part of the native renderer.
 
 ## Accessibility
 

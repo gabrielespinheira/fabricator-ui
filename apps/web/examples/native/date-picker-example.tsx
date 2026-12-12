@@ -18,12 +18,16 @@ function DatePickerExample() {
   return (
     <ExampleWrapper fit>
       <Example title="Default">
-        <DatePicker aria-label="Due date" placeholder="Pick or type a date" />
+        <DatePicker
+          editable
+          aria-label="Due date"
+          placeholder="Pick or type a date"
+        />
       </Example>
       <Example title="In a field">
         <Field>
           <FieldLabel>Start date</FieldLabel>
-          <DatePicker placeholder="Nov 12, 2026" />
+          <DatePicker editable placeholder="Nov 12, 2026" />
           <FieldDescription>
             Type a date, or press the calendar to pick one.
           </FieldDescription>
@@ -41,10 +45,19 @@ function DatePickerExample() {
             : "No date"}
         </Text>
       </Example>
+      <Example title="Date and time">
+        <DatePicker
+          hasTime
+          editable
+          hourCycle={24}
+          step={5}
+          defaultValue={new Date(2026, 10, 12, 10, 30)}
+        />
+      </Example>
       <Example title="Month">
         <Field>
           <FieldLabel>Card expiry</FieldLabel>
-          <DatePicker granularity="month" placeholder="Mar 2028" />
+          <DatePicker editable granularity="month" placeholder="Mar 2028" />
           <FieldDescription>
             Type 3/2028 or Mar 2028, or press the calendar to pick one.
           </FieldDescription>

@@ -13,12 +13,8 @@ describe("native docs showcase", () => {
     const source = readFileSync(`content/docs/components/${slug}.mdx`, "utf8")
     expect(getNativeShowcase(source)?.name).toBe(demo)
   })
-  it("keeps the explorer for native-only components", () => {
-    expect(
-      getNativeShowcase(
-        readFileSync("content/docs/components/density.mdx", "utf8")
-      )
-    ).toBeUndefined()
+  it("uses the native example when the guide has no preview", () => {
+    expect(getNativeShowcase("## Installation")).toBeUndefined()
   })
 })
 

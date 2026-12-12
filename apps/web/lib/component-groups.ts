@@ -19,11 +19,6 @@ export type ComponentGroup = (typeof COMPONENT_GROUPS)[number]
 
 const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   // Basics
-  // Text and FabricatorRoot exist on React Native only; web has the DOM's.
-  text: "Basics",
-  density: "Basics",
-  "fabricator-root": "Structure",
-  direction: "Structure",
   "theme-toggle": "Basics",
   button: "Basics",
   "hold-button": "Basics",
@@ -37,7 +32,6 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   skeleton: "Basics",
   alert: "Basics",
   toast: "Basics",
-  sonner: "Basics",
   empty: "Basics",
   "aspect-ratio": "Basics",
   "scroll-area": "Basics",
@@ -68,7 +62,6 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "date-picker": "Forms",
   "multi-select": "Forms",
   "time-input": "Forms",
-  "time-wheel": "Forms",
   "record-view": "Overlays",
   // Overlays
   dialog: "Overlays",
@@ -102,7 +95,6 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   item: "Structure",
   carousel: "Structure",
   // Content
-  typography: "Content",
   "text-motion": "Content",
   blueprint: "Content",
   table: "Content",

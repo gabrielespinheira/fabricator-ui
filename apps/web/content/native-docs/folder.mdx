@@ -102,6 +102,8 @@ import { Text } from "@/components/ui/text"
 | `variant` | `default`, `glass` |
 | `size` | `default`, `lg`, `sm` |
 
+Props it adds to what it wraps: `color`, `open`.
+
 ## Differences from web
 
 **Touch input.** A press, or an iPad pointer resting on it, lifts the files out and tips the front open; `open` holds it, as hover and focus do on the website. `onPress` makes the tile a button. `color` takes a palette name, a role, hex, rgb(), hsl() or oklch(); the website also reads named CSS colours. Glass has no blur behind it, so its front is denser to frost the files. Text on the cover is the text colour rather than the folder colour's text token, and badges on it keep their own look instead of turning frosted pills. `size` sets the tile's width; its text follows the device's density.
