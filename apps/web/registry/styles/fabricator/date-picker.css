@@ -13,7 +13,7 @@
 }
 
 .cn-date-picker-field-icon {
-  @apply size-(--density-icon-16) text-muted-foreground;
+  @apply size-(--density-icon-16) [stroke-width:var(--density-icon-stroke-16)] text-muted-foreground;
 }
 
 /* The calendar button stays lit while its calendar is open. */

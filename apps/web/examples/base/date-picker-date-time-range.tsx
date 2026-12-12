@@ -82,7 +82,7 @@ export function DatePickerDateTimeRange() {
             onValueChange={(start) => setTimes({ ...times, start })}
             className="w-36"
           />
-          <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground" />
+          <ArrowRightIcon className="size-(--density-icon-14) shrink-0 [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground rtl:rotate-180" />
           <TimeInput
             aria-label="End time"
             value={times.end}

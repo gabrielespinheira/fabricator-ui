@@ -53,7 +53,7 @@ function SwitchRow({
     <FieldLabel htmlFor={id}>
       <Field orientation="horizontal">
         {icon ? (
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted [&_svg]:size-4.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted [&_svg]:size-4.5 [&>svg[fill=none][stroke=currentColor]]:size-(--density-icon-18) [&>svg[fill=none][stroke=currentColor]]:[stroke-width:var(--density-icon-stroke-18)]">
             {icon}
           </span>
         ) : null}

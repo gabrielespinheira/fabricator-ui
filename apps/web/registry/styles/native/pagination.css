@@ -33,11 +33,11 @@
 }
 
 .cn-pagination-previous {
-  @apply ps-(--density-10);
+  @apply w-(--density-36) px-0 sm:w-auto sm:px-(--density-16) sm:ps-(--density-12);
 }
 
 .cn-pagination-next {
-  @apply pe-(--density-10);
+  @apply w-(--density-36) px-0 sm:w-auto sm:px-(--density-16) sm:pe-(--density-12);
 }
 
 /* The labels fold away on phones: the chevrons and their labels for a screen

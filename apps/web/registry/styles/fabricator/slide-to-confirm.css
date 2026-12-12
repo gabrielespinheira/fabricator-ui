@@ -45,7 +45,7 @@
 /* The arrow nudges forward once letting go would confirm, and slips away
      into a blur when the thumb starts working. */
 .cn-slide-to-confirm-arrow {
-  @apply transition-[opacity,translate,filter] duration-feedback ease-enter group-data-armed/slide-to-confirm:translate-x-0.5 group-data-[state=confirmed]/slide-to-confirm:opacity-0 group-data-[state=confirming]/slide-to-confirm:translate-x-1.5 group-data-[state=confirming]/slide-to-confirm:opacity-0 group-data-[state=confirming]/slide-to-confirm:blur-[2px];
+  @apply transition-[opacity,translate,filter] duration-feedback ease-enter group-data-armed/slide-to-confirm:translate-x-0.5 group-data-[state=confirmed]/slide-to-confirm:opacity-0 group-data-[state=confirming]/slide-to-confirm:translate-x-1.5 group-data-[state=confirming]/slide-to-confirm:opacity-0 group-data-[state=confirming]/slide-to-confirm:blur-[2px] [&>svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 /* A ring that spins while onConfirm's promise runs: a faint track and a

@@ -35,7 +35,7 @@
 }
 
 .cn-item-media {
-  @apply gap-(--density-8) data-[description=true]:translate-y-0.5 data-[description=true]:self-start;
+  @apply gap-(--density-8) data-[description=true]:self-start data-[description=true]:data-[icon=false]:translate-y-0.5;
 }
 
 .cn-item-media-variant-default {
@@ -43,7 +43,7 @@
 }
 
 .cn-item-media-variant-icon {
-  @apply size-(--density-icon-16);
+  @apply shrink-0;
 }
 
 .cn-item-media-variant-image {

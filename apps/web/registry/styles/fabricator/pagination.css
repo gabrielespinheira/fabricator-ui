@@ -1,23 +1,23 @@
 /* MARK: Pagination */
 
-  .cn-pagination-content {
-    @apply gap-1;
-  }
+.cn-pagination-content {
+  @apply gap-1;
+}
 
-  /* Links are ghost (outline when current) buttons. The current page reads
+/* Links are ghost (outline when current) buttons. The current page reads
      as a selected item instead: active fill, foreground, semibold, no edge. */
-  .cn-pagination-link {
-    @apply cursor-pointer data-[active=true]:bg-active data-[active=true]:text-foreground data-[active=true]:border-transparent data-[active=true]:font-semibold;
-  }
+.cn-pagination-link {
+  @apply cursor-pointer data-[active=true]:border-transparent data-[active=true]:bg-active data-[active=true]:font-semibold data-[active=true]:text-foreground;
+}
 
-  .cn-pagination-ellipsis {
-    @apply text-muted-foreground size-(--density-36) items-center justify-center [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
-  }
+.cn-pagination-ellipsis {
+  @apply size-(--density-36) items-center justify-center text-muted-foreground [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+}
 
-  .cn-pagination-previous {
-    @apply ps-(--density-10)!;
-  }
+.cn-pagination-previous {
+  @apply max-sm:size-(--density-36) max-sm:px-0! sm:ps-(--density-12)!;
+}
 
-  .cn-pagination-next {
-    @apply pe-(--density-10)!;
-  }
+.cn-pagination-next {
+  @apply max-sm:size-(--density-36) max-sm:px-0! sm:pe-(--density-12)!;
+}

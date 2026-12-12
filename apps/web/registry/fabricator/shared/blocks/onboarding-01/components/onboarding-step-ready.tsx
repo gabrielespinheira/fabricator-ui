@@ -26,7 +26,7 @@ export function OnboardingStepReady({
               hugeicons="CheckmarkCircle02Icon"
               phosphor="CheckCircleIcon"
               remixicon="RiCheckboxCircleLine"
-              className="mt-0.5 size-(--density-icon-16) shrink-0 text-success"
+              className="mt-0.5 size-(--density-icon-16) shrink-0 [stroke-width:var(--density-icon-stroke-16)] text-success"
             />
             <span className="flex min-w-0 flex-col">
               {row.label}

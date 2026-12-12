@@ -1,5 +1,20 @@
 "use client"
 
+import {
+  CodeIcon,
+  CreditCardIcon,
+  LifeBuoyIcon,
+  LogOutIcon,
+  MailIcon,
+  MessageSquareIcon,
+  PlusIcon,
+  SettingsIcon,
+  TerminalIcon,
+  UserIcon,
+  SendIcon,
+  UsersIcon,
+} from "lucide-react"
+
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   DropdownMenu,
@@ -22,51 +37,67 @@ export function DropdownMenuDemo() {
       <DropdownMenuTrigger render={<Button variant="outline" />}>
         Open
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-40" align="start">
+      <DropdownMenuContent className="w-52" align="start">
         <DropdownMenuGroup>
           <DropdownMenuLabel>My Account</DropdownMenuLabel>
           <DropdownMenuItem>
-            Profile
+            <UserIcon /> Profile
             <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem>
-            Billing
+            <CreditCardIcon /> Billing
             <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem>
-            Settings
+            <SettingsIcon /> Settings
             <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem>Team</DropdownMenuItem>
+          <DropdownMenuItem>
+            <UsersIcon /> Team
+          </DropdownMenuItem>
           <DropdownMenuSub>
-            <DropdownMenuSubTrigger>Invite users</DropdownMenuSubTrigger>
+            <DropdownMenuSubTrigger>
+              <SendIcon /> Invite users
+            </DropdownMenuSubTrigger>
             <DropdownMenuPortal>
               <DropdownMenuSubContent>
-                <DropdownMenuItem>Email</DropdownMenuItem>
-                <DropdownMenuItem>Message</DropdownMenuItem>
+                <DropdownMenuItem>
+                  <MailIcon /> Email
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <MessageSquareIcon /> Message
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>More...</DropdownMenuItem>
+                <DropdownMenuItem>
+                  <PlusIcon /> More...
+                </DropdownMenuItem>
               </DropdownMenuSubContent>
             </DropdownMenuPortal>
           </DropdownMenuSub>
           <DropdownMenuItem>
-            New Team
+            <PlusIcon /> New Team
             <DropdownMenuShortcut>⌘+T</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem>GitHub</DropdownMenuItem>
-          <DropdownMenuItem>Support</DropdownMenuItem>
-          <DropdownMenuItem disabled>API</DropdownMenuItem>
+          <DropdownMenuItem>
+            <CodeIcon /> GitHub
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <LifeBuoyIcon /> Support
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled>
+            <TerminalIcon /> API
+          </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem>
-            Log out
+            <LogOutIcon /> Log out
             <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuGroup>

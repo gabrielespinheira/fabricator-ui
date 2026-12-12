@@ -6066,7 +6066,7 @@
 }
 
 .cn-item-media {
-  @apply gap-(--density-8) data-[description=true]:translate-y-0.5 data-[description=true]:self-start;
+  @apply gap-(--density-8) data-[description=true]:self-start data-[description=true]:data-[icon=false]:translate-y-0.5;
 }
 
 .cn-item-media-variant-default {
@@ -6074,7 +6074,7 @@
 }
 
 .cn-item-media-variant-icon {
-  @apply size-(--density-icon-16);
+  @apply shrink-0;
 }
 
 .cn-item-media-variant-image {
@@ -7194,7 +7194,7 @@
 }
 
 .cn-multi-select-chip {
-  @apply corner-curve h-(--density-28) gap-(--density-2) rounded-(--radius-inner) bg-active pr-(--density-2) pl-(--density-8);
+  @apply corner-curve h-(--density-28) gap-(--density-2) rounded-(--radius-inner) bg-active ps-(--density-8);
 }
 
 .cn-multi-select-chip-text {
@@ -7414,11 +7414,11 @@
 }
 
 .cn-pagination-previous {
-  @apply ps-(--density-10);
+  @apply w-(--density-36) px-0 sm:w-auto sm:px-(--density-16) sm:ps-(--density-12);
 }
 
 .cn-pagination-next {
-  @apply pe-(--density-10);
+  @apply w-(--density-36) px-0 sm:w-auto sm:px-(--density-16) sm:pe-(--density-12);
 }
 
 /* The labels fold away on phones: the chevrons and their labels for a screen
@@ -10094,11 +10094,21 @@
 }
 
 /* MARK: Time Input */
-.cn-time-input { @apply w-full; }
-.cn-time-input-content { @apply p-1; }
-.cn-time-range-input { @apply gap-(--density-8); }
-.cn-time-range-input-separator { @apply text-muted-foreground; }
-.cn-time-range-input-duration { @apply text-muted-foreground text-(length:--density-text-13) tabular-nums; }
+.cn-time-input {
+  @apply w-full;
+}
+.cn-time-input-content {
+  @apply p-1;
+}
+.cn-time-range-input {
+  @apply gap-(--density-8);
+}
+.cn-time-range-input-separator {
+  @apply w-(--density-icon-16) items-center text-muted-foreground;
+}
+.cn-time-range-input-duration {
+  @apply text-(length:--density-text-13) text-muted-foreground tabular-nums;
+}
 
 /* MARK: Time Wheel */
 /* Seven rows tall, the band across the middle; each column is a drum turned

@@ -44,7 +44,7 @@
 }
 
 .cn-card-media-variant-icon {
-  @apply size-(--density-32) rounded-(--radius-control) bg-hover text-foreground group-data-[size=sm]/card:size-(--density-28) [&_svg]:stroke-[1.5] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply size-(--density-32) rounded-(--radius-control) bg-hover text-foreground group-data-[size=sm]/card:size-(--density-28) [&>svg:not([class*='size-'])]:size-(--density-icon-16) [&>svg[fill=none]:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 .cn-card-media-variant-image {
@@ -83,7 +83,7 @@
      :has() restyles every element in the page that its last compound could
      match, on every insert. */
 .cn-card-content {
-  @apply px-(--card-spacing) group-data-[variant=tray]/card:rounded-(--radius-card-inner) group-data-[variant=tray]/card:bg-card group-data-[variant=tray]/card:p-[calc(var(--card-spacing)-var(--density-4))] group-data-[variant=tray]/card:shadow-surface-2 group-data-[variant=tray]/card:last:mb-0 has-[>[data-slot=item-group]]:px-(--density-8) has-[>[data-slot=table-container]]:px-0 last:has-[>[data-slot=table-container]]:-mb-(--card-spacing) [&>[data-slot=card-value]~[data-slot=segmented-meter]_[data-slot=segmented-meter-header]]:sr-only [&>[data-slot=item-group]_[data-slot=item-media][data-variant=icon]_svg:not([class*='size-'])]:size-(--density-icon-18) [&>[data-slot=item-group]_[data-slot=item]]:rounded-[max(var(--radius-mark),calc(var(--radius-card)-var(--density-8)))] [&>[data-slot=item-group]_[data-slot=item]]:px-[calc(var(--card-spacing)-var(--density-8))] [&>[data-slot=table-container]_tr>*:first-child]:ps-(--card-spacing) [&>[data-slot=table-container]_tr>*:last-child]:pe-(--card-spacing) [:where(&_:is(button,a,input,label,[role=switch],[tabindex]):not([data-slot=card-link]))]:[position:var(--card-control-position,revert-layer)] [:where(&_:is(button,a,input,label,[role=switch],[tabindex]):not([data-slot=card-link]))]:[z-index:var(--card-control-z,revert-layer)];
+  @apply px-(--card-spacing) group-data-[variant=tray]/card:rounded-(--radius-card-inner) group-data-[variant=tray]/card:bg-card group-data-[variant=tray]/card:p-[calc(var(--card-spacing)-var(--density-4))] group-data-[variant=tray]/card:shadow-surface-2 group-data-[variant=tray]/card:last:mb-0 has-[>[data-slot=item-group]]:px-(--density-8) has-[>[data-slot=table-container]]:px-0 last:has-[>[data-slot=table-container]]:-mb-(--card-spacing) [&>[data-slot=card-value]~[data-slot=segmented-meter]_[data-slot=segmented-meter-header]]:sr-only [&>[data-slot=item-group]_[data-slot=item-media][data-variant=icon]>svg:not([class*='size-'])]:size-(--density-icon-18) [&>[data-slot=item-group]_[data-slot=item-media][data-variant=icon]>svg[fill=none]:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-18)] [&>[data-slot=item-group]_[data-slot=item]]:rounded-[max(var(--radius-mark),calc(var(--radius-card)-var(--density-8)))] [&>[data-slot=item-group]_[data-slot=item]]:px-[calc(var(--card-spacing)-var(--density-8))] [&>[data-slot=table-container]_tr>*:first-child]:ps-(--card-spacing) [&>[data-slot=table-container]_tr>*:last-child]:pe-(--card-spacing) [:where(&_:is(button,a,input,label,[role=switch],[tabindex]):not([data-slot=card-link]))]:[position:var(--card-control-position,revert-layer)] [:where(&_:is(button,a,input,label,[role=switch],[tabindex]):not([data-slot=card-link]))]:[z-index:var(--card-control-z,revert-layer)];
 }
 
 /* The metric role: the largest text on the card, semibold, tabular. A

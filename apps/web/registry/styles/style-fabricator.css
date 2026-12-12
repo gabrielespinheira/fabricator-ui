@@ -638,7 +638,7 @@
 /* Media well: the hover fill with an inset hairline painted over the
      preview. */
 .cn-attachment-media {
-  @apply w-9 rounded-[max(var(--radius-mark),calc(var(--radius-control)-var(--density-6)-1px))] bg-hover text-muted-foreground outline-1 -outline-offset-1 outline-black/10 group-data-[orientation=vertical]/attachment:w-full group-data-[orientation=vertical]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-surface)-var(--density-6)-1px))] group-data-[size=sm]/attachment:w-7 group-data-[size=sm]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-control)-5px))] group-data-[size=xs]/attachment:w-6 group-data-[size=xs]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-control)-5px))] group-data-[orientation=vertical]/attachment:*:data-[slot=spinner]:size-(--density-24)! dark:outline-white/10 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16) group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-(--density-24) group-data-[size=xs]/attachment:[&_svg:not([class*='size-'])]:size-(--density-icon-14);
+  @apply w-9 rounded-[max(var(--radius-mark),calc(var(--radius-control)-var(--density-6)-1px))] bg-hover text-muted-foreground outline-1 -outline-offset-1 outline-black/10 group-data-[orientation=vertical]/attachment:w-full group-data-[orientation=vertical]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-surface)-var(--density-6)-1px))] group-data-[size=sm]/attachment:w-7 group-data-[size=sm]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-control)-5px))] group-data-[size=xs]/attachment:w-6 group-data-[size=xs]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-control)-5px))] group-data-[orientation=vertical]/attachment:*:data-[slot=spinner]:size-(--density-24)! dark:outline-white/10 [&_svg:not([class*='size-'])]:size-(--density-icon-16) group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-(--density-24) group-[[data-size=xs][data-orientation=horizontal]]/attachment:[&_svg:not([class*='size-'])]:size-(--density-icon-14) [&_svg:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] group-[[data-size=xs][data-orientation=horizontal]]/attachment:[&_svg:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-14)];
 }
 
 .cn-attachment-media-variant-image {
@@ -1768,7 +1768,7 @@
 }
 
 .cn-card-media-variant-icon {
-  @apply size-(--density-32) rounded-(--radius-control) bg-hover text-foreground group-data-[size=sm]/card:size-(--density-28) [&_svg]:stroke-[1.5] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply size-(--density-32) rounded-(--radius-control) bg-hover text-foreground group-data-[size=sm]/card:size-(--density-28) [&>svg:not([class*='size-'])]:size-(--density-icon-16) [&>svg[fill=none]:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 .cn-card-media-variant-image {
@@ -1807,7 +1807,7 @@
      :has() restyles every element in the page that its last compound could
      match, on every insert. */
 .cn-card-content {
-  @apply px-(--card-spacing) group-data-[variant=tray]/card:rounded-(--radius-card-inner) group-data-[variant=tray]/card:bg-card group-data-[variant=tray]/card:p-[calc(var(--card-spacing)-var(--density-4))] group-data-[variant=tray]/card:shadow-surface-2 group-data-[variant=tray]/card:last:mb-0 has-[>[data-slot=item-group]]:px-(--density-8) has-[>[data-slot=table-container]]:px-0 last:has-[>[data-slot=table-container]]:-mb-(--card-spacing) [&>[data-slot=card-value]~[data-slot=segmented-meter]_[data-slot=segmented-meter-header]]:sr-only [&>[data-slot=item-group]_[data-slot=item-media][data-variant=icon]_svg:not([class*='size-'])]:size-(--density-icon-18) [&>[data-slot=item-group]_[data-slot=item]]:rounded-[max(var(--radius-mark),calc(var(--radius-card)-var(--density-8)))] [&>[data-slot=item-group]_[data-slot=item]]:px-[calc(var(--card-spacing)-var(--density-8))] [&>[data-slot=table-container]_tr>*:first-child]:ps-(--card-spacing) [&>[data-slot=table-container]_tr>*:last-child]:pe-(--card-spacing) [:where(&_:is(button,a,input,label,[role=switch],[tabindex]):not([data-slot=card-link]))]:[position:var(--card-control-position,revert-layer)] [:where(&_:is(button,a,input,label,[role=switch],[tabindex]):not([data-slot=card-link]))]:[z-index:var(--card-control-z,revert-layer)];
+  @apply px-(--card-spacing) group-data-[variant=tray]/card:rounded-(--radius-card-inner) group-data-[variant=tray]/card:bg-card group-data-[variant=tray]/card:p-[calc(var(--card-spacing)-var(--density-4))] group-data-[variant=tray]/card:shadow-surface-2 group-data-[variant=tray]/card:last:mb-0 has-[>[data-slot=item-group]]:px-(--density-8) has-[>[data-slot=table-container]]:px-0 last:has-[>[data-slot=table-container]]:-mb-(--card-spacing) [&>[data-slot=card-value]~[data-slot=segmented-meter]_[data-slot=segmented-meter-header]]:sr-only [&>[data-slot=item-group]_[data-slot=item-media][data-variant=icon]>svg:not([class*='size-'])]:size-(--density-icon-18) [&>[data-slot=item-group]_[data-slot=item-media][data-variant=icon]>svg[fill=none]:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-18)] [&>[data-slot=item-group]_[data-slot=item]]:rounded-[max(var(--radius-mark),calc(var(--radius-card)-var(--density-8)))] [&>[data-slot=item-group]_[data-slot=item]]:px-[calc(var(--card-spacing)-var(--density-8))] [&>[data-slot=table-container]_tr>*:first-child]:ps-(--card-spacing) [&>[data-slot=table-container]_tr>*:last-child]:pe-(--card-spacing) [:where(&_:is(button,a,input,label,[role=switch],[tabindex]):not([data-slot=card-link]))]:[position:var(--card-control-position,revert-layer)] [:where(&_:is(button,a,input,label,[role=switch],[tabindex]):not([data-slot=card-link]))]:[z-index:var(--card-control-z,revert-layer)];
 }
 
 /* The metric role: the largest text on the card, semibold, tabular. A
@@ -2128,7 +2128,7 @@
      24px squares and pills with 12px text and 14px icons, so the row's text
      leads. A toggle (aria-pressed) holds the active fill while on. */
 .cn-chat-input-button {
-  @apply group-data-[layout=default]/chat-input:rounded-full! aria-pressed:bg-active! aria-pressed:text-foreground! data-[size=icon]:not-has-[>span]:size-(--density-32)! group-data-[layout=default]/chat-input:data-[size=icon]:not-has-[>span]:size-(--density-36)! data-[size=icon]:has-[>span]:h-(--density-32)! data-[size=icon]:has-[>span]:w-auto! data-[size=icon]:has-[>span]:gap-(--density-6)! data-[size=icon]:has-[>span]:px-(--density-8)! group-data-[layout=default]/chat-input:data-[size=icon]:has-[>span]:h-(--density-36)! group-data-[layout=default]/chat-input:data-[size=icon]:has-[>span]:px-(--density-10)! [[data-slot=chat-input-tray]_&]:rounded-(--radius-inner)! [[data-slot=chat-input-tray]_&]:text-(length:--type-caption-size)! [[data-slot=chat-input-tray]_&]:leading-(--type-caption-leading)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:not-has-[>span]:size-(--density-24)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:h-(--density-24)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:gap-(--density-4)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:px-(--density-6)! [[data-slot=chat-input-tray]_&]:[&_svg:not([class*='size-'])]:size-(--density-icon-14)!;
+  @apply group-data-[layout=default]/chat-input:rounded-full! aria-pressed:bg-active! aria-pressed:text-foreground! data-[size=icon]:not-has-[>span]:size-(--density-32)! group-data-[layout=default]/chat-input:data-[size=icon]:not-has-[>span]:size-(--density-36)! data-[size=icon]:has-[>span]:h-(--density-32)! data-[size=icon]:has-[>span]:w-auto! data-[size=icon]:has-[>span]:gap-(--density-6)! data-[size=icon]:has-[>span]:px-(--density-8)! group-data-[layout=default]/chat-input:data-[size=icon]:has-[>span]:h-(--density-36)! group-data-[layout=default]/chat-input:data-[size=icon]:has-[>span]:px-(--density-10)! [[data-slot=chat-input-tray]_&]:rounded-(--radius-inner)! [[data-slot=chat-input-tray]_&]:text-(length:--type-caption-size)! [[data-slot=chat-input-tray]_&]:leading-(--type-caption-leading)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:not-has-[>span]:size-(--density-24)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:h-(--density-24)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:gap-(--density-4)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:px-(--density-6)! [[data-slot=chat-input-tray]_&]:[&_svg:not([class*='size-'])]:size-(--density-icon-14)! [[data-slot=chat-input-tray]_&]:[&_svg:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-14)]!;
 }
 
 /* The microphone mutes rather than toggles a mode, so a muted mic stays
@@ -2138,7 +2138,7 @@
 }
 
 .cn-chat-input-mic-icon {
-  @apply scale-[calc(1_+_var(--chat-input-voice-level,0)_*_0.4)] motion-reduce:scale-100 [&_svg]:size-(--density-icon-16);
+  @apply scale-[calc(1_+_var(--chat-input-voice-level,0)_*_0.4)] motion-reduce:scale-100 [&_svg]:size-(--density-icon-16) [&>svg:not([data-slot=spinner])]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 /* How full the context is: the reading (hidden in a narrow input) and a
@@ -2174,11 +2174,11 @@
 }
 
 .cn-chat-input-submit-voice {
-  @apply size-(--density-icon-16) scale-50 opacity-0 transition-[opacity,scale] duration-feedback ease-feedback group-data-[state=voice]/chat-input-submit:not-group-data-voice/chat-input-submit:scale-100 group-data-[state=voice]/chat-input-submit:not-group-data-voice/chat-input-submit:opacity-100;
+  @apply size-(--density-icon-16) scale-50 [stroke-width:var(--density-icon-stroke-16)] opacity-0 transition-[opacity,scale] duration-feedback ease-feedback group-data-[state=voice]/chat-input-submit:not-group-data-voice/chat-input-submit:scale-100 group-data-[state=voice]/chat-input-submit:not-group-data-voice/chat-input-submit:opacity-100;
 }
 
 .cn-chat-input-submit-end {
-  @apply size-(--density-icon-16) scale-50 opacity-0 transition-[opacity,scale] duration-feedback ease-feedback group-data-voice/chat-input-submit:scale-100 group-data-voice/chat-input-submit:opacity-100;
+  @apply size-(--density-icon-16) scale-50 [stroke-width:var(--density-icon-stroke-16)] opacity-0 transition-[opacity,scale] duration-feedback ease-feedback group-data-voice/chat-input-submit:scale-100 group-data-voice/chat-input-submit:opacity-100;
 }
 
 .cn-chat-input-submit-spinner {
@@ -2215,7 +2215,7 @@
 }
 
 .cn-chat-input-option-check {
-  @apply invisible mt-1 size-(--density-icon-14)! text-foreground;
+  @apply invisible mt-1 size-(--density-icon-14)! [stroke-width:var(--density-icon-stroke-14)]! text-foreground;
 }
 
 /* The `/` menu: two steps over the card (surface 5), so it never reads as the card, spanning it and
@@ -3386,7 +3386,7 @@
 }
 
 .cn-data-table-boolean {
-  @apply inline-flex items-center align-middle text-muted-foreground/60 data-checked:text-foreground [&_svg]:size-(--density-icon-16);
+  @apply inline-flex items-center align-middle text-muted-foreground data-checked:text-foreground [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 .cn-data-table-progress {
@@ -3605,7 +3605,7 @@
 }
 
 .cn-date-picker-field-icon {
-  @apply size-(--density-icon-16) text-muted-foreground;
+  @apply size-(--density-icon-16) [stroke-width:var(--density-icon-stroke-16)] text-muted-foreground;
 }
 
 /* The calendar button stays lit while its calendar is open. */
@@ -5041,7 +5041,7 @@
 }
 
 .cn-file-diff-arrow {
-  @apply size-(--density-icon-14) text-muted-foreground;
+  @apply size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground;
 }
 
 /* Mono path in caption size: the folder in grey gives way from its start,
@@ -5159,7 +5159,7 @@
 }
 
 .cn-file-diff-group-icon {
-  @apply size-(--density-icon-16) text-muted-foreground;
+  @apply size-(--density-icon-16) [stroke-width:var(--density-icon-stroke-16)] text-muted-foreground;
 }
 
 .cn-file-diff-title {
@@ -5610,7 +5610,7 @@
 }
 
 .cn-hold-button-label {
-  @apply gap-(--density-6) transition-opacity duration-feedback ease-feedback group-data-[state=complete]/hold-button:opacity-0;
+  @apply gap-(--density-6) transition-opacity duration-feedback ease-feedback group-data-[state=complete]/hold-button:opacity-0 [&>svg[fill=none]:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 /* The fill: the same label in the turned-over colours, cut away from the
@@ -5623,7 +5623,7 @@
 }
 
 .cn-hold-button-fill-label {
-  @apply gap-(--density-6) transition-opacity duration-feedback ease-feedback group-data-[state=complete]/hold-button:opacity-0;
+  @apply gap-(--density-6) transition-opacity duration-feedback ease-feedback group-data-[state=complete]/hold-button:opacity-0 [&>svg[fill=none]:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 /* Complete, a check pops in on the pop spring where the label was. */
@@ -5710,7 +5710,7 @@
 }
 
 .cn-image-generation-error-icon {
-  @apply size-(--density-icon-16) text-destructive-text;
+  @apply size-(--density-icon-16) [stroke-width:var(--density-icon-stroke-16)] text-destructive-text;
 }
 
 .cn-image-generation-error-title {
@@ -5757,7 +5757,7 @@
 }
 
 .cn-image-generation-action {
-  @apply size-(--density-28) cursor-pointer rounded-(--radius-inner) bg-black/45 text-white backdrop-blur-sm transition-colors duration-feedback ease-feedback outline-none hover:bg-black/60 focus-visible:ring-2 focus-visible:ring-white [&_svg]:size-(--density-icon-14);
+  @apply size-(--density-28) cursor-pointer rounded-(--radius-inner) bg-black/45 text-white backdrop-blur-sm transition-colors duration-feedback ease-feedback outline-none hover:bg-black/60 focus-visible:ring-2 focus-visible:ring-white [&>svg:not([class*='size-'])]:size-(--density-icon-14) [&>svg[fill=none]:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-14)];
 }
 
 .cn-image-generation-status {
@@ -5769,7 +5769,7 @@
 }
 
 .cn-image-generation-status-icon {
-  @apply size-(--density-icon-14) shrink-0 text-muted-foreground;
+  @apply size-(--density-icon-14) shrink-0 [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground;
 }
 
 .cn-image-generation-status-meta {
@@ -6106,7 +6106,7 @@
 }
 
 .cn-item-media {
-  @apply gap-(--density-8) group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start;
+  @apply gap-(--density-8) group-has-data-[slot=item-description]/item:self-start group-has-data-[slot=item-description]/item:not-data-[variant=icon]:translate-y-0.5;
 }
 
 .cn-item-media-variant-default {
@@ -6114,7 +6114,7 @@
 }
 
 .cn-item-media-variant-icon {
-  @apply [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply group-has-data-[slot=item-description]/item:h-[1lh] [&>svg:not([class*='size-'])]:size-(--density-icon-16) [&>svg[fill=none]:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 .cn-item-media-variant-image {
@@ -6444,7 +6444,7 @@
 
 /* Comes forward with the card, and stays on touch, where nothing hovers. */
 .cn-kanban-card-more {
-  @apply z-10 -my-0.5 size-(--density-24) cursor-pointer rounded-(--radius-inner) text-muted-foreground opacity-0 transition-[opacity,background-color,color] duration-feedback ease-feedback outline-none group-hover/kanban-card:opacity-100 hover:bg-active hover:text-foreground focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-ring in-data-open:opacity-100 pointer-coarse:opacity-100 [&_svg]:size-(--density-icon-16);
+  @apply z-10 -my-0.5 size-(--density-24) cursor-pointer rounded-(--radius-inner) text-muted-foreground opacity-0 transition-[opacity,background-color,color] duration-feedback ease-feedback outline-none group-hover/kanban-card:opacity-100 hover:bg-active hover:text-foreground focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-ring in-data-open:opacity-100 pointer-coarse:opacity-100 [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 .cn-kanban-card-properties {
@@ -7057,7 +7057,7 @@
      it glide over. A leaving chip can be a new element (Base UI's chips are
      a different one), so it starts its exit from fully shown. */
 .cn-multi-select-chip {
-  @apply h-(--density-28) max-w-full gap-(--density-2) rounded-(--radius-inner) bg-active ps-(--density-8) pe-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium whitespace-nowrap text-foreground transition-[opacity,scale,translate,clip-path,box-shadow] duration-move ease-enter [clip-path:inset(-4px)] focus-visible:ring-1 focus-visible:ring-ring data-exiting:opacity-0 data-exiting:duration-move-exit data-exiting:ease-exit data-exiting:[clip-path:inset(-4px_-4px_-4px_100%)] motion-reduce:transition-none starting:not-data-exiting:translate-y-1.5 starting:not-data-exiting:scale-92 starting:not-data-exiting:opacity-0 starting:data-exiting:opacity-100 starting:data-exiting:[clip-path:inset(-4px)];
+  @apply h-(--density-28) max-w-full gap-(--density-2) rounded-(--radius-inner) bg-active ps-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium whitespace-nowrap text-foreground transition-[opacity,scale,translate,clip-path,box-shadow] duration-move ease-enter [clip-path:inset(-4px)] focus-visible:ring-1 focus-visible:ring-ring data-exiting:opacity-0 data-exiting:duration-move-exit data-exiting:ease-exit data-exiting:[clip-path:inset(-4px_-4px_-4px_100%)] motion-reduce:transition-none starting:not-data-exiting:translate-y-1.5 starting:not-data-exiting:scale-92 starting:not-data-exiting:opacity-0 starting:data-exiting:opacity-100 starting:data-exiting:[clip-path:inset(-4px)];
 }
 
 .cn-multi-select-chip-label {
@@ -7065,7 +7065,7 @@
 }
 
 .cn-multi-select-chip-remove {
-  @apply size-(--density-20) rounded-(--radius-mark) text-muted-foreground transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply size-[max(1.5rem,var(--density-24))] shrink-0 rounded-(--radius-mark) text-muted-foreground transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring [&_svg]:[stroke-width:var(--density-icon-stroke-12)] [&_svg:not([class*='size-'])]:size-(--density-icon-12);
 }
 
 .cn-multi-select-input {
@@ -7223,27 +7223,27 @@
 
 /* MARK: Pagination */
 
-  .cn-pagination-content {
-    @apply gap-1;
-  }
+.cn-pagination-content {
+  @apply gap-1;
+}
 
-  /* Links are ghost (outline when current) buttons. The current page reads
+/* Links are ghost (outline when current) buttons. The current page reads
      as a selected item instead: active fill, foreground, semibold, no edge. */
-  .cn-pagination-link {
-    @apply cursor-pointer data-[active=true]:bg-active data-[active=true]:text-foreground data-[active=true]:border-transparent data-[active=true]:font-semibold;
-  }
+.cn-pagination-link {
+  @apply cursor-pointer data-[active=true]:border-transparent data-[active=true]:bg-active data-[active=true]:font-semibold data-[active=true]:text-foreground;
+}
 
-  .cn-pagination-ellipsis {
-    @apply text-muted-foreground size-(--density-36) items-center justify-center [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
-  }
+.cn-pagination-ellipsis {
+  @apply size-(--density-36) items-center justify-center text-muted-foreground [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+}
 
-  .cn-pagination-previous {
-    @apply ps-(--density-10)!;
-  }
+.cn-pagination-previous {
+  @apply max-sm:size-(--density-36) max-sm:px-0! sm:ps-(--density-12)!;
+}
 
-  .cn-pagination-next {
-    @apply pe-(--density-10)!;
-  }
+.cn-pagination-next {
+  @apply max-sm:size-(--density-36) max-sm:px-0! sm:pe-(--density-12)!;
+}
 
 /* MARK: Particle Chart */
 
@@ -7585,7 +7585,7 @@
 /* A row's text is trimmed to its cap height like the label beside it, so
      both columns share one line and icons centre on the capitals. */
 .cn-properties-value {
-  @apply gap-(--density-8) leading-snug data-empty:text-muted-foreground data-[variant=card]:gap-(--density-4) data-[variant=card]:text-(length:--type-caption-size) data-[variant=card]:leading-(--type-caption-leading) data-[variant=card]:text-muted-foreground data-[variant=row]:[&_.truncate]:py-(--density-4) data-[variant=row]:[&_.truncate]:text-box-trim [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] data-[variant=card]:[&_svg]:size-(--density-icon-14);
+  @apply gap-(--density-8) leading-snug data-empty:text-muted-foreground data-[variant=card]:gap-(--density-4) data-[variant=card]:text-(length:--type-caption-size) data-[variant=card]:leading-(--type-caption-leading) data-[variant=card]:text-muted-foreground data-[variant=row]:[&_.truncate]:py-(--density-4) data-[variant=row]:[&_.truncate]:text-box-trim [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] data-[variant=card]:[&_svg]:size-(--density-icon-14) data-[variant=card]:[&_svg]:[stroke-width:var(--density-icon-stroke-14)];
 }
 
 .cn-properties-option {
@@ -7804,7 +7804,7 @@
 }
 
 .cn-properties-handle {
-  @apply cursor-grab rounded-(--radius-inner) p-1 text-muted-foreground/60 transition-colors duration-feedback ease-feedback hover:text-foreground active:cursor-grabbing [&_svg]:size-(--density-icon-14);
+  @apply size-[max(1.5rem,var(--density-24))] cursor-grab rounded-(--radius-inner) p-1 text-muted-foreground transition-colors duration-feedback ease-feedback hover:text-foreground active:cursor-grabbing [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
 }
 
 .cn-properties-manager-trigger {
@@ -8930,7 +8930,7 @@
 /* The arrow nudges forward once letting go would confirm, and slips away
      into a blur when the thumb starts working. */
 .cn-slide-to-confirm-arrow {
-  @apply transition-[opacity,translate,filter] duration-feedback ease-enter group-data-armed/slide-to-confirm:translate-x-0.5 group-data-[state=confirmed]/slide-to-confirm:opacity-0 group-data-[state=confirming]/slide-to-confirm:translate-x-1.5 group-data-[state=confirming]/slide-to-confirm:opacity-0 group-data-[state=confirming]/slide-to-confirm:blur-[2px];
+  @apply transition-[opacity,translate,filter] duration-feedback ease-enter group-data-armed/slide-to-confirm:translate-x-0.5 group-data-[state=confirmed]/slide-to-confirm:opacity-0 group-data-[state=confirming]/slide-to-confirm:translate-x-1.5 group-data-[state=confirming]/slide-to-confirm:opacity-0 group-data-[state=confirming]/slide-to-confirm:blur-[2px] [&>svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 /* A ring that spins while onConfirm's promise runs: a faint track and a
@@ -9751,7 +9751,7 @@
 }
 
 .cn-time-range-input-separator {
-  @apply size-(--density-icon-16) text-muted-foreground;
+  @apply mx-[calc((var(--density-icon-16)-var(--density-icon-14))/2)] size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground;
 }
 
 .cn-time-range-input-duration {
@@ -10769,7 +10769,7 @@
 }
 
 .cn-workspace-switcher-check {
-  @apply size-(--density-icon-16) text-foreground;
+  @apply me-[calc((var(--density-icon-16)-var(--density-icon-14))/2)] size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)] text-foreground;
 }
 
 .cn-workspace-switcher-menu {

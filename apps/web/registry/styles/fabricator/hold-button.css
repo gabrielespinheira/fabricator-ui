@@ -31,7 +31,7 @@
 }
 
 .cn-hold-button-label {
-  @apply gap-(--density-6) transition-opacity duration-feedback ease-feedback group-data-[state=complete]/hold-button:opacity-0;
+  @apply gap-(--density-6) transition-opacity duration-feedback ease-feedback group-data-[state=complete]/hold-button:opacity-0 [&>svg[fill=none]:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 /* The fill: the same label in the turned-over colours, cut away from the
@@ -44,7 +44,7 @@
 }
 
 .cn-hold-button-fill-label {
-  @apply gap-(--density-6) transition-opacity duration-feedback ease-feedback group-data-[state=complete]/hold-button:opacity-0;
+  @apply gap-(--density-6) transition-opacity duration-feedback ease-feedback group-data-[state=complete]/hold-button:opacity-0 [&>svg[fill=none]:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 /* Complete, a check pops in on the pop spring where the label was. */

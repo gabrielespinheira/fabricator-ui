@@ -23,7 +23,7 @@
 }
 
 .cn-multi-select-chip {
-  @apply corner-curve h-(--density-28) gap-(--density-2) rounded-(--radius-inner) bg-active pr-(--density-2) pl-(--density-8);
+  @apply corner-curve h-(--density-28) gap-(--density-2) rounded-(--radius-inner) bg-active ps-(--density-8);
 }
 
 .cn-multi-select-chip-text {

@@ -26,7 +26,9 @@ const workspaces = [
     id: "north",
     name: "North Agency",
     description: "Pro · 12 members",
-    logo: <BuildingIcon />,
+    logo: (
+      <BuildingIcon className="[stroke-width:var(--density-icon-stroke-14)]" />
+    ),
   },
 ]
 

@@ -187,7 +187,7 @@ function ThreadRow({
               <span className="sr-only"> messages</span>
             </span>
           )}
-          <span className="ms-auto flex shrink-0 items-center justify-end gap-(--density-6) ps-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground group-hover/row:invisible group-hover/row:min-w-28 group-data-selecting/list:visible group-data-unread/row:text-foreground group-data-[open=true]/row:text-foreground/70 [&_svg]:size-3.5">
+          <span className="ms-auto flex shrink-0 items-center justify-end gap-(--density-6) ps-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground group-hover/row:invisible group-hover/row:min-w-28 group-data-selecting/list:visible group-data-unread/row:text-foreground group-data-[open=true]/row:text-foreground/70 [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)]">
             {hasAttachments && (
               <span className="flex text-muted-foreground">
                 {mailIcons.attach}

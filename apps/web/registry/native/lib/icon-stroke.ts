@@ -1,10 +1,14 @@
 // Icons pick their stroke from their size (Fabricator Icons' getAutoStrokeWidth).
 // A lit, active or focused icon draws a quarter unit heavier than that pick.
 
+import { createContext } from "react"
 import { getAutoStrokeWidth } from "@fabricator-ui/icons-react-native"
 import { useCSSVariable } from "uniwind"
 
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
+
+// Shared by Card and Item, which can be installed independently.
+export const CardListContext = createContext<"content" | "group" | null>(null)
 
 /** How much heavier, in grid units, an emphasised icon draws. */
 export const EMPHASIS_STROKE = 0.25

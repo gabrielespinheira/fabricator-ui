@@ -86,7 +86,7 @@ export function OnboardingStepUse({
         value: option.value,
         content: (
           <span className="flex items-start gap-(--density-12)">
-            <span className="mt-0.5 shrink-0 text-muted-foreground [&>svg]:size-(--density-icon-16)">
+            <span className="mt-0.5 shrink-0 text-muted-foreground [&>svg]:size-(--density-icon-16) [&>svg]:[stroke-width:var(--density-icon-stroke-16)]">
               {option.icon}
             </span>
             <span className="flex flex-1 flex-col gap-0.5">

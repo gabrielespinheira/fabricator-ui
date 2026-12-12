@@ -50,6 +50,7 @@ updated:
   - calendar
   - candlestick-chart
   - citation
+  - collapsible
   - color-picker
   - command
   - composition-chart
@@ -130,6 +131,8 @@ Actions, field labels, values, descriptions and captions now have independent si
 **Radix UI and React Aria are removed.** Every web component is now built on Base UI. Keeping three bases in step made every change three changes, and Base UI covers every component on its own. A project on a `radix-*` or `aria-*` style, or on `new-york`, `new-york-v4` or `default`, stops at its first CLI command with a message that names the base and links to [Migrate to Base UI](/docs/installation/migrate-to-base-ui), before anything is written. An older CLI gets the same message from the registry. React Native projects are not affected.
 
 ## Components
+
+**Icons follow their labels and controls.** [Card](/docs/components/card) list icons align with the first line of the title. [Pagination](/docs/components/pagination) arrows match on both sides and grow when the labels hide. [Multi-select](/docs/components/multi-select) gives each chip a smaller cross with a larger hit area. Calendar navigation, date and time fields, attachment rows, board metadata and chat actions now match stroke weight to icon size across densities.
 
 **[App Shell](/docs/components/app-shell) reserves space before hydration.** A panel that starts open now takes its width on the first paint when it fits. On phones the header toggle, content padding and space for the status bar match the phone layout from the start. React Native also starts docked panels at their configured width.
 

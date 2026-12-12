@@ -296,7 +296,7 @@
 }
 
 .cn-data-table-boolean {
-  @apply inline-flex items-center align-middle text-muted-foreground/60 data-checked:text-foreground [&_svg]:size-(--density-icon-16);
+  @apply inline-flex items-center align-middle text-muted-foreground data-checked:text-foreground [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 .cn-data-table-progress {

@@ -28,7 +28,7 @@ export default function CollapsibleDemo() {
         <span className="ms-auto text-xs font-normal text-muted-foreground">
           Shipped
         </span>
-        <ChevronDownIcon className="size-4 -rotate-90 stroke-[1.5] transition-[rotate,stroke-width] duration-moderate ease-spring group-hover/trigger:stroke-2 group-aria-expanded/trigger:rotate-0 group-aria-expanded/trigger:stroke-2 motion-reduce:transition-none" />
+        <ChevronDownIcon className="size-(--density-icon-14) -rotate-90 [stroke-width:var(--density-icon-stroke-14)] transition-[rotate] duration-moderate ease-spring group-aria-expanded/trigger:rotate-0 motion-reduce:transition-none rtl:group-aria-[expanded=false]/trigger:rotate-90" />
       </CollapsibleTrigger>
       <CollapsibleContent>
         <dl className="flex flex-col gap-2 px-3 pt-1 pb-3 text-[13px]">

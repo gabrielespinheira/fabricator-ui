@@ -16,6 +16,7 @@ import {
   splitTime,
   type HourCycle,
 } from "@/registry/fabricator/shared/lib/time-input-model"
+import { useMarkIcon } from "@/registry/native/lib/icon-stroke"
 import {
   InputGroup,
   InputGroupAddon,
@@ -174,6 +175,7 @@ function TimeRangeInput({
   name?: string
   disabled?: boolean
 }) {
+  const separator = useMarkIcon()
   const [currentRange, setRange] = useControllableState<TimeRangeValue>({
     prop,
     defaultProp: defaultValue ?? { start: undefined, end: undefined },
@@ -222,7 +224,7 @@ function TimeRangeInput({
         data-slot="time-range-input-separator"
         className="cn-time-range-input-separator"
       >
-        <ArrowRightIcon size={16} />
+        <ArrowRightIcon {...separator} aria-hidden />
       </View>
       <View className="min-w-32 flex-1">
         <TimeInput

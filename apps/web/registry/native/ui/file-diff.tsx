@@ -124,6 +124,7 @@ function FileDiff({
   ...props
 }: FileDiffProps) {
   const isInGroup = React.use(FileDiffGroupContext)
+  const separatorSize = useAuxiliaryIconSize(14)
   const iconSize = useIconSize()
   const parsed = React.useMemo(
     () => (patch === undefined ? undefined : parsePatch(patch)[0]),
@@ -163,7 +164,7 @@ function FileDiff({
         <>
           <FileDiffPath path={previousPath} />
           <TextStyle className="cn-file-diff-arrow">
-            <ArrowRightIcon size={iconSize - 2} />
+            <ArrowRightIcon size={separatorSize} />
           </TextStyle>
         </>
       ) : null}

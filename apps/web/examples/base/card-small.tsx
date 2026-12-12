@@ -1,5 +1,3 @@
-import { ChevronRightIcon } from "lucide-react"
-
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
@@ -23,16 +21,13 @@ export function CardSmall() {
       </CardHeader>
       <CardContent>
         <ul className="grid gap-2 py-2 text-sm">
-          <li className="flex gap-2">
-            <ChevronRightIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+          <li>
             <span>Choose a schedule (daily, or weekly).</span>
           </li>
-          <li className="flex gap-2">
-            <ChevronRightIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+          <li>
             <span>Send to channels or specific teammates.</span>
           </li>
-          <li className="flex gap-2">
-            <ChevronRightIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+          <li>
             <span>Include charts, tables, and key metrics.</span>
           </li>
         </ul>

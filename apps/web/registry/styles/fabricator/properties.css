@@ -91,7 +91,7 @@
 /* A row's text is trimmed to its cap height like the label beside it, so
      both columns share one line and icons centre on the capitals. */
 .cn-properties-value {
-  @apply gap-(--density-8) leading-snug data-empty:text-muted-foreground data-[variant=card]:gap-(--density-4) data-[variant=card]:text-(length:--type-caption-size) data-[variant=card]:leading-(--type-caption-leading) data-[variant=card]:text-muted-foreground data-[variant=row]:[&_.truncate]:py-(--density-4) data-[variant=row]:[&_.truncate]:text-box-trim [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] data-[variant=card]:[&_svg]:size-(--density-icon-14);
+  @apply gap-(--density-8) leading-snug data-empty:text-muted-foreground data-[variant=card]:gap-(--density-4) data-[variant=card]:text-(length:--type-caption-size) data-[variant=card]:leading-(--type-caption-leading) data-[variant=card]:text-muted-foreground data-[variant=row]:[&_.truncate]:py-(--density-4) data-[variant=row]:[&_.truncate]:text-box-trim [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] data-[variant=card]:[&_svg]:size-(--density-icon-14) data-[variant=card]:[&_svg]:[stroke-width:var(--density-icon-stroke-14)];
 }
 
 .cn-properties-option {
@@ -310,7 +310,7 @@
 }
 
 .cn-properties-handle {
-  @apply cursor-grab rounded-(--radius-inner) p-1 text-muted-foreground/60 transition-colors duration-feedback ease-feedback hover:text-foreground active:cursor-grabbing [&_svg]:size-(--density-icon-14);
+  @apply size-[max(1.5rem,var(--density-24))] cursor-grab rounded-(--radius-inner) p-1 text-muted-foreground transition-colors duration-feedback ease-feedback hover:text-foreground active:cursor-grabbing [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
 }
 
 .cn-properties-manager-trigger {

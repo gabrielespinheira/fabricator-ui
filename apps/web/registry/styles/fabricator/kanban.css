@@ -289,7 +289,7 @@
 
 /* Comes forward with the card, and stays on touch, where nothing hovers. */
 .cn-kanban-card-more {
-  @apply z-10 -my-0.5 size-(--density-24) cursor-pointer rounded-(--radius-inner) text-muted-foreground opacity-0 transition-[opacity,background-color,color] duration-feedback ease-feedback outline-none group-hover/kanban-card:opacity-100 hover:bg-active hover:text-foreground focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-ring in-data-open:opacity-100 pointer-coarse:opacity-100 [&_svg]:size-(--density-icon-16);
+  @apply z-10 -my-0.5 size-(--density-24) cursor-pointer rounded-(--radius-inner) text-muted-foreground opacity-0 transition-[opacity,background-color,color] duration-feedback ease-feedback outline-none group-hover/kanban-card:opacity-100 hover:bg-active hover:text-foreground focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-ring in-data-open:opacity-100 pointer-coarse:opacity-100 [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 .cn-kanban-card-properties {

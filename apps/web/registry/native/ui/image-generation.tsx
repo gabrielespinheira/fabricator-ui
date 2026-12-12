@@ -40,7 +40,11 @@ import {
 } from "@/registry/fabricator/shared/lib/image-generation-model"
 import { useMotion } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { AgentStatusIcon, useIconSize } from "@/registry/native/ui/agent-status"
+import {
+  AgentStatusIcon,
+  useAuxiliaryIconSize,
+  useIconSize,
+} from "@/registry/native/ui/agent-status"
 import { Button } from "@/registry/native/ui/button"
 import { Dialog, DialogContent } from "@/registry/native/ui/dialog"
 import { usePulse } from "@/registry/native/ui/skeleton"
@@ -531,7 +535,7 @@ function ImageGenerationAction({
   children,
   ...props
 }: ImageGenerationActionProps) {
-  const iconSize = useIconSize()
+  const iconSize = useAuxiliaryIconSize(14)
   return (
     <Pressable
       accessibilityRole="button"
@@ -546,7 +550,9 @@ function ImageGenerationAction({
     >
       <TextStyle className="cn-image-generation-action-icon">
         {React.isValidElement<{ size?: number }>(children)
-          ? React.cloneElement(children, { size: iconSize - 2 })
+          ? React.cloneElement(children, {
+              size: children.props.size ?? iconSize,
+            })
           : children}
       </TextStyle>
     </Pressable>
@@ -666,7 +672,7 @@ function ImageGenerationStatus({
   const { status, prompt, progress } = useImageGeneration(
     "ImageGenerationStatus"
   )
-  const iconSize = useIconSize()
+  const iconSize = useAuxiliaryIconSize(14)
   const label = getImageGenerationLabel(status, duration)
   const isGenerating = status === "generating" || status === "refining"
   const pulseStyle = usePulse(isGenerating)
@@ -686,7 +692,7 @@ function ImageGenerationStatus({
       <View className="cn-image-generation-status-row flex-row items-center">
         {status === "queued" ? (
           <TextStyle className="cn-image-generation-status-icon">
-            <HourglassIcon size={iconSize - 2} />
+            <HourglassIcon size={iconSize} />
           </TextStyle>
         ) : status === "complete" ? null : (
           <AgentStatusIcon status={toImageAgentStatus(status)} label="" />

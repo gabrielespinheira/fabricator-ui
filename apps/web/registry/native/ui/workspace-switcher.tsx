@@ -26,6 +26,7 @@ import { Pressable, View } from "react-native"
 import Animated from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
+import { useMarkIcon } from "@/registry/native/lib/icon-stroke"
 import { MenuSheet } from "@/registry/native/lib/menu-sheet"
 import { useSurfaceAnimation } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
@@ -104,10 +105,11 @@ function WorkspaceLogo({
 }
 
 function CheckMark() {
+  const mark = useMarkIcon()
   return (
     <TextStyle className="cn-workspace-switcher-check-text">
       <View className="cn-workspace-switcher-check items-center justify-center">
-        <CheckIcon />
+        <CheckIcon {...mark} aria-hidden />
       </View>
     </TextStyle>
   )

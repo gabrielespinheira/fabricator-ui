@@ -31,6 +31,11 @@ import {
   DocsPlatformOptionsFallback,
 } from "@/components/fabricator/docs-platform-options"
 import { AppShellPageTitle } from "@/styles/base-fabricator/ui/app-shell"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/styles/base-fabricator/ui/tooltip"
 
 export const revalidate = false
 export const dynamic = "force-static"
@@ -189,19 +194,40 @@ export default async function Page(props: {
                     <DocsCopyPage page={raw} url={absoluteUrl(page.url)} />
                   </div>
                   {neighbours.previous && (
-                    <Link
-                      href={neighbours.previous.url}
-                      className={NAV_ICON_CLASS}
-                    >
-                      <ArrowLeftIcon />
-                      <span className="sr-only">Previous</span>
-                    </Link>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Link
+                            href={neighbours.previous.url}
+                            className={NAV_ICON_CLASS}
+                            aria-label="Previous"
+                          />
+                        }
+                      >
+                        <ArrowLeftIcon aria-hidden />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        Previous · {neighbours.previous.title}
+                      </TooltipContent>
+                    </Tooltip>
                   )}
                   {neighbours.next && (
-                    <Link href={neighbours.next.url} className={NAV_ICON_CLASS}>
-                      <span className="sr-only">Next</span>
-                      <ArrowRightIcon />
-                    </Link>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Link
+                            href={neighbours.next.url}
+                            className={NAV_ICON_CLASS}
+                            aria-label="Next"
+                          />
+                        }
+                      >
+                        <ArrowRightIcon aria-hidden />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        Next · {neighbours.next.title}
+                      </TooltipContent>
+                    </Tooltip>
                   )}
                 </div>
               </div>
@@ -225,7 +251,7 @@ export default async function Page(props: {
             <nav className="mt-4 hidden items-center gap-2 border-t pt-5 sm:flex">
               {neighbours.previous && (
                 <Link href={neighbours.previous.url} className={NAV_LINK_CLASS}>
-                  <ArrowLeftIcon className="size-4" />
+                  <ArrowLeftIcon className="size-(--density-icon-14) shrink-0 [stroke-width:var(--density-icon-stroke-14)] rtl:rotate-180" />
                   {neighbours.previous.title}
                 </Link>
               )}
@@ -235,7 +261,7 @@ export default async function Page(props: {
                   className={cn(NAV_LINK_CLASS, "ms-auto")}
                 >
                   {neighbours.next.title}
-                  <ArrowRightIcon className="size-4" />
+                  <ArrowRightIcon className="size-(--density-icon-14) shrink-0 [stroke-width:var(--density-icon-stroke-14)] rtl:rotate-180" />
                 </Link>
               )}
             </nav>
@@ -247,7 +273,7 @@ export default async function Page(props: {
 }
 
 const NAV_ICON_CLASS =
-  "flex size-8 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-focus-ring [&_svg]:size-4"
+  "flex size-8 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-focus-ring [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)] rtl:[&_svg]:rotate-180"
 
 const NAV_LINK_CLASS =
   "flex h-9 items-center gap-2 rounded-lg border px-3 text-[14px] font-medium text-muted-foreground outline-none transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-focus-ring"

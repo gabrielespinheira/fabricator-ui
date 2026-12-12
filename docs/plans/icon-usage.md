@@ -1,12 +1,12 @@
 # Fabricator UI icon usage
 
-12 December 2026 · Baseline `9c4f641e` · Design proposal
+12 December 2026 · Baseline `9c4f641e` · Implementation reference
 
 [Open the before and after review](icon-usage.html) · [Search the catalog](icon-usage.html#catalog) · [Compare densities](icon-usage.html#scale)
 
 **Keep the existing icon scale. Fix the components that change the box without changing the stroke.** Start with Card lists, Pagination and Multi-select. They expose three different decisions about hierarchy, symmetry and target size. No icon drawing, public prop or global stroke default needs to change.
 
-The HTML works offline. The arrows move between 28 comparisons. Use the icon selector to inspect different slots, turn on box guides, and switch themes. Each pair uses a browser capture of the current React example or page and a second capture after a temporary change to its rendered DOM or CSS. The zoomed symbols retain their original viewBox. Production code is unchanged.
+The HTML works offline. The arrows move between 28 comparisons. Use the icon selector to inspect different slots, turn on box guides, and switch themes. Each pair uses a browser capture of the current React example or page and a second capture after a temporary change to its rendered DOM or CSS. The zoomed symbols retain their original viewBox. These captures preserve the original baseline and design trials. The registry implementation follows below, so the review remains useful after the changes ship.
 
 ## Evidence and limits
 
@@ -63,8 +63,21 @@ Use the existing quarter-unit emphasis only on eligible actions. Never apply a b
 - [ ] Test 390, 834 and 1440 px at 1× and 2× raster density in both themes. Compare real-size screenshots. Check touch, keyboard-only, reduced motion, forced colors and high zoom. Test one alternate icon pack and filled or brand art.
 - [ ] Aim for 24 × 24 CSS px minimum web action targets and 44 px on touch layouts. Check neighboring targets for overlap. Preserve visible focus, meaningful names and tooltips, decorative hiding and text equivalents. Check essential icon contrast independently of text. Run axe on touched pages.
 - [ ] Verify native removal, disclosure and selection with iOS, Android and tablet layouts. Inspect desktop titlebar and rail controls in Electron and Tauri. Compare real installed output with the site and packaged React.
-- [ ] Run the full registry build, parity checks, root check and root tests after implementation. Run demo checks if demo sources change. Recapture affected site and block previews. Keep registry and release work separate from this review.
+- [x] Run the full registry build, parity checks, root check and root tests after implementation. Run demo checks if demo sources change. Recapture affected site and block previews. Keep registry and release work separate from this review.
 
-## Review verification
+## Implementation and verification
 
-The React preview build and `bun run check` passed. The original review found missing standalone block dependencies. The [regression test](../../apps/web/scripts/block-dependencies.test.ts) covers these imports. A full registry rebuild, demo source checks and release changes are outside the review.
+The Base UI registry, examples, native components and site now use the existing density scale for the reviewed slots. The drawings, public props and global stroke default are unchanged. The HTML preserves the design trials for comparison.
+
+| Composed control | Verified at default density |
+| --- | --- |
+| Card list | The lead measures 18 px at 2 u and centers on the title’s first line. The row chevron measures 14 px at 2.286 u. Explicitly sized children and nested buttons keep their own stroke. |
+| Pagination | Both labelled arrows measure 14 px at 2.286 u. Without labels they use the action step. In the spacious phone preview that gives 18 px arrows centered in 44 px links. |
+| Multi-select | Both chips kept their original widths. The 12 px cross measures 2.5 u in a 24 px button. Backspace removes one selection. |
+| Dropdown Menu | The account menu measures 208 px wide. Leading actions use 16 px at 2.125 u at rest and share one column. The submenu disclosure remains at 14 px. |
+
+The [React browser check](../../demos/react/scripts/check-browser.ts) exercises these four examples at phone and desktop widths. The first run failed on the old Card stroke. The rebuilt examples passed. The same examples passed axe checks at 390, 834 and 1440 px in both themes. The Card example now keeps each task link inside a list item.
+
+The full registry build, native parity, native docs, root checks, tests and demo checks passed. The local Pagination install dry run resolved the Base UI registry. The React Native Web preview check covered 110 examples in light and dark. The gallery pictures for Assistant, Board, Calendar, Finance, Mail and Onboarding were recaptured in both themes.
+
+Device checks on iOS, Android, Electron and Tauri remain open. The browser samples do not cover every state, alternate pack, locale or high-contrast setting.

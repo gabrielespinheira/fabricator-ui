@@ -19,7 +19,7 @@ export function ItemLink() {
           </ItemDescription>
         </ItemContent>
         <ItemActions>
-          <ChevronRightIcon className="size-4" />
+          <ChevronRightIcon className="size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground rtl:rotate-180" />
         </ItemActions>
       </Item>
       <Item
@@ -33,7 +33,7 @@ export function ItemLink() {
           </ItemDescription>
         </ItemContent>
         <ItemActions>
-          <ExternalLinkIcon className="size-4" />
+          <ExternalLinkIcon className="size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground" />
         </ItemActions>
       </Item>
     </div>

@@ -1,14 +1,17 @@
 import * as React from "react"
 import {
   ChevronLeftIcon,
+  getAutoStrokeWidth,
   ChevronRightIcon,
   MoreHorizontalIcon,
 } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import { View } from "react-native"
+import { useWindowDimensions, View } from "react-native"
+import { useCSSVariable } from "uniwind"
 
 import { useFeedback } from "@/registry/native/lib/feedback"
+import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { wrapTextChildren } from "@/registry/native/lib/text-children"
 import { Button } from "@/registry/native/ui/button"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
@@ -113,11 +116,20 @@ function PaginationLink({
   )
 }
 
+// Both arrows follow the same breakpoint as the labels below.
+function usePaginationArrow() {
+  const hasLabel = useWindowDimensions().width >= 640
+  const step = hasLabel ? 14 : 16
+  const size = parseNumber(useCSSVariable(`--density-icon-${step}`), step)
+  return { size, strokeWidth: getAutoStrokeWidth(1.75, size) }
+}
+
 function PaginationPrevious({
   className,
   text = "Previous",
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  const arrow = usePaginationArrow()
   return (
     <PaginationLink
       aria-label="Go to previous page"
@@ -126,7 +138,7 @@ function PaginationPrevious({
       className={cn("cn-pagination-previous", className)}
       {...props}
     >
-      <ChevronLeftIcon data-icon="inline-start" aria-hidden />
+      <ChevronLeftIcon {...arrow} aria-hidden />
       <Text className="cn-pagination-previous-text hidden sm:flex">{text}</Text>
     </PaginationLink>
   )
@@ -137,6 +149,7 @@ function PaginationNext({
   text = "Next",
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  const arrow = usePaginationArrow()
   return (
     <PaginationLink
       aria-label="Go to next page"
@@ -146,7 +159,7 @@ function PaginationNext({
       {...props}
     >
       <Text className="cn-pagination-next-text hidden sm:flex">{text}</Text>
-      <ChevronRightIcon data-icon="inline-end" aria-hidden />
+      <ChevronRightIcon {...arrow} aria-hidden />
     </PaginationLink>
   )
 }
