@@ -5,10 +5,10 @@ import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import { createLoader } from "nuqs"
 
-import { APP_SHELL_NAV_ID } from "@/lib/component-explorer"
 import { siteConfig } from "@/lib/config"
 import {
   ADVANCED_REFERENCE_PATH,
+  APP_SHELL_REFERENCE_PATH,
   getDocsExplorerGroups,
   type ExplorerPage,
 } from "@/lib/docs-explorer"
@@ -60,7 +60,8 @@ export function DocsAppShell({
         items: group.items.map((item) => ({
           ...item,
           icon: getDocsNavIcon(item.id),
-          defaultOpen: item.id === APP_SHELL_NAV_ID && isAppShellOverview,
+          defaultOpen:
+            isAppShellOverview && item.href === "/docs/components/app-shell",
         })),
       })),
     [pages, isAppShellOverview]
@@ -92,14 +93,20 @@ export function DocsAppShell({
         pathname={pathname}
         renderLink={(item) => {
           const href = item.href ?? "/docs"
-          const isAdvancedReference = href.startsWith(ADVANCED_REFERENCE_PATH)
+          const isNested =
+            href.startsWith(ADVANCED_REFERENCE_PATH) ||
+            href === "/docs/components/record-view"
           return (
             <Link
               href={getHref(href)}
               data-release={getReleaseBadgeFromLabel(item.badge)}
-              prefetch={isAdvancedReference ? false : null}
+              prefetch={
+                isNested || href.startsWith(APP_SHELL_REFERENCE_PATH)
+                  ? false
+                  : null
+              }
               className={
-                isAdvancedReference
+                isNested
                   ? "data-[sidebar=menu-sub-button]:ps-[calc(var(--density-20)+(var(--density-icon-16)+var(--density-8))*var(--sidebar-menu-depth,1))]"
                   : undefined
               }

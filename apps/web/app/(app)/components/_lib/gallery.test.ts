@@ -7,12 +7,24 @@ import {
   getExampleName,
   getGalleryFilters,
   getRowSpan,
+  resolveGalleryFilter,
   isGalleryFilter,
 } from "./gallery"
 
-const ITEMS = [{ slug: "button" }, { slug: "switch" }, { slug: "area-chart" }]
+const ITEMS = [{ slug: "button" }, { slug: "select" }, { slug: "area-chart" }]
 
 describe("getGalleryFilters", () => {
+  it("uses URL-safe ids and the same groups as the docs", () => {
+    const items = [{ slug: "card" }, { slug: "app-nav" }, { slug: "input" }]
+    expect(getGalleryFilters(items).map((filter) => filter.id)).toEqual([
+      "all",
+      "app-shell",
+      "layout",
+      "forms",
+    ])
+    expect(filterGalleryItems(items, "app-shell")).toEqual([items[1]])
+  })
+
   it("lists All, then only the groups that have a card, in group order", () => {
     expect(getGalleryFilters(ITEMS)).toEqual([
       { id: ALL_COMPONENTS, title: "All" },
@@ -29,8 +41,16 @@ describe("filterGalleryItems", () => {
   })
 
   it("keeps the cards of one group", () => {
-    expect(filterGalleryItems(ITEMS, "forms")).toEqual([{ slug: "switch" }])
+    expect(filterGalleryItems(ITEMS, "forms")).toEqual([{ slug: "select" }])
   })
+})
+
+it("keeps bookmarked gallery filters for renamed groups", () => {
+  expect(resolveGalleryFilter("chat")).toBe("ai")
+  expect(resolveGalleryFilter("structure")).toBe("layout")
+  expect(resolveGalleryFilter("overlays")).toBe("layout")
+  expect(resolveGalleryFilter("advanced")).toBe("advanced")
+  expect(resolveGalleryFilter("missing")).toBe("all")
 })
 
 describe("isGalleryFilter", () => {

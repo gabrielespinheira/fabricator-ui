@@ -77,6 +77,7 @@ describe("cross-platform explorer coverage", () => {
           .map((name) => name.replace(/\.mdx$/, ""))
           .filter((name) => !metadata.pages.includes(name))
     expect(missing).toEqual([])
+    expect(metadata.pages).toContain("../foundations/typography")
   })
   it("uses the same component groups in the docs and the demos", () => {
     const names = readdirSync(
@@ -100,19 +101,19 @@ describe("cross-platform explorer coverage", () => {
       groups: {},
     })
     const groups = docsGroups.find((group) => group.id === "components")?.items
-    const appShell = groups?.find((item) => item.id === "group-app-shell")
-    expect(appShell?.href).toBe("/docs/components/app-shell")
-    expect(appShell?.children?.map((item) => item.href)).toEqual(
-      [
-        "sidebar",
-        "app-nav",
-        "tab-strip",
-        "workspace-switcher",
-        "user-menu",
-      ].map((name) => `/docs/components/${name}`)
-    )
-    const standardGroups = groups?.filter((item) => item !== appShell)
-    expect(standardGroups?.map((item) => item.label)).toEqual(COMPONENT_GROUPS)
+    expect(groups?.map((item) => item.label)).toEqual(COMPONENT_GROUPS)
+    expect(
+      groups
+        ?.flatMap((group) => [
+          group,
+          ...(group.children ?? []).flatMap((item) => [
+            item,
+            ...(item.children ?? []),
+          ]),
+        ])
+        .flatMap((item) => (item.href ? [item.href.split("/").at(-1)] : []))
+        .sort()
+    ).toEqual(names.sort())
     expect(
       groups?.map((group) => ({
         id: group.id,

@@ -1,45 +1,26 @@
 # Component groups
 
-Every component belongs to exactly one of eight groups. The groups order the desktop explorer, React Native demo, and most entries in the docs sidebar. The source of truth is `apps/web/lib/component-groups.ts`; the decision behind them is in [`plans/component-groups.md`](plans/component-groups.md), and Charts in [`plans/charts.md`](plans/charts.md).
+The [seven groups](plans/component-groups-2026-12.md) order the docs, gallery and demo explorers. The source of truth is `apps/web/lib/component-groups.ts`. Each page belongs to one group. Surfaces only show entries they can open.
 
-The docs and demo sidebars use the same section order from `apps/web/lib/component-explorer.ts`. App Shell follows Basics. The row opens the wrapper's overview and expands to show Sidebar, App Nav, Tab Strip, Workspace Switcher and User Menu. The demos' group lists follow the same order. The docs also include the wrapper's export references and use the sidebar order for pagination.
-
-Each Advanced component row also links to its overview and expands to show its references. The Advanced badge counts the components available on the selected base or platform. References live under `/docs/advanced/<component>/<topic>` and use the Base UI navigation.
-
-## The groups
-
-In this order:
-
-| Group         | Holds                                                                             | For example                                                                        |
-| ------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Basics**    | The building blocks other components are made of: atoms and feedback              | `button`, `badge`, `avatar`, `separator`, `skeleton`, `alert`, `toast`, `empty`    |
-| **Forms**     | Every control for entering a value, single or composed, and pickers               | `input`, `checkbox`, `switch`, `field`, `input-group`, `select`, `date-picker`     |
-| **Overlays**  | Surfaces that open above the page from a trigger or a shortcut                    | `dialog`, `record-view`, `sheet`, `popover`, `tooltip`, `dropdown-menu`, `command` |
-| **Structure** | The frame of an app and the arrangement of a page: navigation, layout, containers | `app-shell`, `sidebar`, `tabs`, `breadcrumb`, `accordion`, `card`, `item`          |
-| **Content**   | Showing data, text and media                                                      | `table`, `text-motion`, `progress`, `markdown`, `folder`             |
-| **Charts**    | Numbers drawn as marks: lines, bars, areas, arcs, cells and flows                 | `area-chart`, `bar-chart`, `donut-chart`, `treemap`, `heat-calendar`               |
-| **Chat**      | Parts made for a conversation with a person or an assistant                       | `chat-input`, `message`, `bubble`, `model-picker`, `questionnaire`                 |
-| **Advanced**  | Large, self-contained components that are a small product of their own            | `data-table`, `event-calendar`, `kanban`, `editor`, `file-tree`, `video-player`    |
+| Group | Use for | Examples |
+| --- | --- | --- |
+| **Basics** | Reusable controls and building blocks | Button, Dropdown Menu, Tabs, Table, Scroll Area, Typography |
+| **App Shell** | The app frame and its navigation and account controls | App Shell, App Nav, Sidebar, Tab Strip, User Menu, Workspace Switcher |
+| **Layout** | Containers, page navigation, overlays and feedback | Card, Breadcrumb, Dialog, Empty, Skeleton, Toast |
+| **Forms** | Inputs, labels, pickers and specialized actions | Input, Label, Radio Group, Slider, Switch, Textarea, Date Picker |
+| **Charts** | Visual comparisons and measurements | Area Chart, Delta, Segmented Meter, Treemap |
+| **AI** | Conversations and agent workflows | Message, Chat Input, Model Picker, Tool Call |
+| **Advanced** | Specialized tools, media and rendering | Data Table, Folder, Device, Kanban, Record View, Video Player |
 
 ## Choosing a group
 
-Pick the group a reader would look in when building the screen, in this order:
+Start with the closest neighbour in `GROUP_BY_SLUG`. Input and Input Group both belong in Forms. Card groups content in Layout. A Spinner fits inside a control, while Skeleton and Empty stand in for a region of the layout. Table is a basic element, while Data Table adds filtering, sorting and editing. General components used in conversations keep their own group.
 
-1. **Advanced** when it is a complete tool rather than a part, with its own state model and controls (`data-table`, `editor`, `file-tree`, `syntax-highlight`, `image-compare`, `video-player`, `audio-player`). The Data Table is one: it loads, sorts, filters, edits and lays itself out. A component that is merely large but still one part of a screen (`app-shell`) stays in its own group, and so does one that presents text however much engine it has (`text-motion` is Content).
-2. **Charts** when the component draws numbers as marks (lines, bars, areas, arcs, cells, flows) with a scale, a legend or a tooltip. A table of numbers stays Content; a single `Progress` bar stays Content.
-3. **Chat** when the component exists for conversations. A general component that chat also uses (`markdown`, `avatar`) stays in its own group.
-4. **Overlays** when its main surface floats above the page. A header navigation that stays in place (`navigation-menu`) is Structure.
-5. **Forms** when the person enters a value with it: a single control (`input`, `textarea`, `checkbox`, `radio-group`, `switch`, `slider`, `rating`) and its `label`, a set of controls (`button-group`, `toggle-group`), a framed field (`input-group`, `field`) or a picker (`select`, `date-picker`, `color-picker`). A search field is `InputSearch` from `input-group`.
-6. **Basics** when it is one element other components are built from, whatever it shows: an action (`button`, `toggle`), a label or mark (`badge`, `kbd`, `avatar`), a placeholder (`skeleton`, `spinner`), a primitive container (`scroll-area`, `aspect-ratio`), or feedback in place (`alert`, `toast`, `empty`).
-7. **Structure** when it frames or arranges other components: app frames, navigation, disclosure, cards, items, carousels, resizable panes.
-8. **Content** when it presents data, text, media or progress (`table`, `text-motion`, `progress`). Reading a document is Content (`markdown`); writing one is Advanced (`editor`).
+The docs and demo sidebars use `apps/web/lib/component-explorer.ts`. App Shell links to its overview, followed by its five companion components and the export references. Record View is the first child of Kanban in Advanced, before the topic references. Flat directories keep it immediately after Kanban. Other components sort by title. The docs use the same order for pagination. Counts include the overview and nested components once each and exclude reference pages.
 
-When two groups still fit, follow the closest neighbour already in `GROUP_BY_SLUG`. Only paired component pages take a group. Keep setup helpers, compatibility adapters and foundations in their owning guides.
+Typography appears under Basics in the docs and desktop explorer. It keeps its guide URL at `/docs/foundations/typography`. The components folder's `meta.json` links to the guide so mobile navigation and search find it in the same place. Keep other foundations in their owning guides.
 
-The React explorer and Tauri mobile consume the same generated group catalog.
-Compatibility `form` belongs to Forms; native interface `sounds` belongs to
-Content. Blocks appear in a separate gallery collection, outside the eight
-component groups.
+The React explorer and Tauri mobile use the same generated catalog. Compatibility `form` maps to Forms and native `sounds` to Layout. Neither adds a component page. Blocks have a separate gallery.
 
 ## Adding a component
 
@@ -52,11 +33,12 @@ component groups.
 
 ## Changing the groups
 
-The eight groups are a settled decision. Adding, removing, renaming or reordering one changes every surface at once, so it needs a plan in `docs/plans/` first. When it happens, the change touches:
+Adding, removing, renaming or reordering one changes every surface at once, so it needs a plan in `docs/plans/` first. When it happens, the change touches:
 
 - `COMPONENT_GROUPS` and the slugs in `apps/web/lib/component-groups.ts`, with `component-groups.test.ts`.
-- The group icons in `apps/web/lib/explorer-icons.ts` and `demos/react-native/src/nav.ts`.
-- The navigation IDs in `apps/web/lib/component-explorer.ts`. Saved navigation preferences store them, so they never change on a rename (`Structure` keeps `group-navigation-layout`); a new group gets a new ID.
+- The group icons in `apps/web/lib/explorer-icons.ts`, `demos/react/src/app.tsx` and `demos/react-native/src/nav.ts`. Update summaries in `apps/web/lib/docs-overview.ts`.
+- The navigation IDs in `apps/web/lib/component-explorer.ts`. Saved navigation preferences store them, so they never change on a rename (`Layout` keeps `group-navigation-layout` and `AI` keeps `group-ai-chat`). A new group gets a new ID.
+- The group headings and links in `apps/web/public/llms.txt`. Run `bun run html:build` to regenerate the offline HTML reference.
 - This file, the root [`DESIGN.md`](../DESIGN.md) if its "Choosing a component" table moves, and a section in the unreleased changelog page.
 
 ## Done when

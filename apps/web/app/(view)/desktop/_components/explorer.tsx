@@ -10,12 +10,12 @@ import {
   COMPONENT_PATH,
   getExplorerInstallNames,
   getExplorerNavGroups,
-  getExplorerSectionLabel,
   getExplorerTabId,
   getNewTabId,
   isNewTab,
   type ExplorerComponent,
 } from "@/lib/component-explorer"
+import { TYPOGRAPHY_URL } from "@/lib/component-groups"
 import { EXPLORER_ICONS } from "@/lib/explorer-icons"
 import {
   ExternalLinkIcon,
@@ -103,7 +103,7 @@ function GroupGrid({
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {componentSection.items.map((group) => {
         const tabId = getExplorerTabId(group.href ?? group.children?.[0]?.href)
-        const count = (group.children?.length ?? 0) + (group.href ? 1 : 0)
+        const count = group.badge
         return (
           <Item
             key={group.id}
@@ -351,9 +351,7 @@ export function DesktopExplorer({
               <>
                 <div className="flex flex-col gap-1">
                   <p className="font-medium">{activeItem.title}</p>
-                  <p className="text-muted-foreground">
-                    {getExplorerSectionLabel(activeItem.slug, activeItem.group)}
-                  </p>
+                  <p className="text-muted-foreground">{activeItem.group}</p>
                 </div>
                 <div className="flex flex-col gap-2">
                   <p className="text-muted-foreground">Install</p>
@@ -381,7 +379,11 @@ export function DesktopExplorer({
                   </nav>
                 )}
                 <a
-                  href={`/docs/components/${activeItem.slug}`}
+                  href={
+                    activeItem.slug === "typography"
+                      ? TYPOGRAPHY_URL
+                      : `/docs/components/${activeItem.slug}`
+                  }
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline"

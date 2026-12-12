@@ -32,7 +32,7 @@ function GroupGrid({
     <View className="flex-row flex-wrap gap-3">
       {GROUP_ROWS.map((group) => {
         const href = group.href ?? group.children?.[0]?.href
-        const count = (group.children?.length ?? 0) + (group.href ? 1 : 0)
+        const count = group.badge
         const Icon = group.icon
         return (
           <Item

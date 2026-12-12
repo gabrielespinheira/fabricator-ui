@@ -87,50 +87,67 @@ describe("docs explorer", () => {
     ).toEqual(["/docs/installation", "/docs/javascript"])
   })
 
-  it("places the linked App Shell category and its subpages after Basics", () => {
+  it("paginates Record View inside Kanban before the API references", () => {
     const pages = [
-      { url: "/docs/components/sidebar", title: "Sidebar" },
+      { url: "/docs/components/kanban", title: "Kanban" },
+      {
+        url: "/docs/components/record-view",
+        title: "Record View",
+        release: "new",
+      },
+      { url: "/docs/advanced/kanban/card", title: "Kanban card" },
+    ] satisfies ExplorerPage[]
+    expect(getDocsExplorerGroups(pages)[1]?.items).toMatchObject([
+      {
+        label: "Advanced",
+        badge: 2,
+        children: [
+          {
+            id: "kanban",
+            children: [
+              { id: "record-view", href: pages[1]?.url, badge: "New" },
+              { href: pages[2]?.url },
+            ],
+          },
+        ],
+      },
+    ])
+    expect(getDocsNeighbours(pages, "/docs/components/record-view")).toEqual({
+      previous: pages[0],
+      next: pages[2],
+    })
+  })
+
+  it("lists Typography once in Basics and paginates App Shell and its children", () => {
+    const pages = [
+      { url: "/docs/foundations/typography", title: "Typography" },
       { url: "/docs/components/app-shell", title: "App Shell" },
-      { url: "/docs/components/button", title: "Button" },
-      { url: "/docs/components/card", title: "Card" },
+      { url: "/docs/components/sidebar", title: "Sidebar" },
       { url: "/docs/app-shell/main", title: "AppShellMain" },
     ]
-    const groups = getDocsExplorerGroups(pages)
-    expect(groups).toMatchObject([
+    expect(getDocsExplorerGroups(pages)).toMatchObject([
       { id: "explorer" },
       {
         id: "components",
-        label: "Components",
         items: [
+          { label: "Basics", children: [{ href: pages[0]?.url }] },
           {
-            label: "Basics",
-            children: [{ href: "/docs/components/button" }],
-          },
-          {
-            id: "group-app-shell",
             label: "App Shell",
-            href: "/docs/components/app-shell",
-            children: [
-              { href: "/docs/components/sidebar" },
-              { href: "/docs/app-shell/main" },
-            ],
-          },
-          {
-            label: "Structure",
-            children: [{ href: "/docs/components/card" }],
+            badge: 2,
+            href: pages[1]?.url,
+            children: [{ id: "sidebar" }, { href: pages[3]?.url }],
           },
         ],
       },
       { id: "guides", items: [] },
     ])
     expect(getDocsNeighbours(pages, "/docs/components/app-shell")).toEqual({
-      previous: { url: "/docs/components/button", title: "Button" },
-      next: { url: "/docs/components/sidebar", title: "Sidebar" },
+      previous: pages[0],
+      next: pages[2],
     })
-    expect(getDocsNeighbours(pages, "/docs/components/sidebar").next).toEqual({
-      url: "/docs/app-shell/main",
-      title: "AppShellMain",
-    })
+    expect(getDocsNeighbours(pages, "/docs/components/sidebar").next).toEqual(
+      pages[3]
+    )
   })
 })
 

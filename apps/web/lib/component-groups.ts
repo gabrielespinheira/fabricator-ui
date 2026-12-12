@@ -1,160 +1,161 @@
-// The component groups shared by the docs sidebar and the homepage gallery.
-// Basics are the building blocks other components are made of; the middle
-// groups are what a reader is trying to build; Charts draw numbers as marks;
-// Advanced holds the large, self-contained components that are products of
-// their own.
-
+// Shared by the docs, galleries and demo explorers.
 export const COMPONENT_GROUPS = [
   "Basics",
+  "App Shell",
+  "Layout",
   "Forms",
-  "Overlays",
-  "Structure",
-  "Content",
   "Charts",
-  "Chat",
+  "AI",
   "Advanced",
 ] as const
+
+// Typography is a guide with no standalone component install.
+export const TYPOGRAPHY_URL = "/docs/foundations/typography"
+export function isComponentPage(url: string) {
+  return url.startsWith("/docs/components/") || url === TYPOGRAPHY_URL
+}
 
 export type ComponentGroup = (typeof COMPONENT_GROUPS)[number]
 
 const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   // Basics
-  "theme-toggle": "Basics",
-  button: "Basics",
-  "hold-button": "Basics",
-  "slide-to-confirm": "Basics",
-  toggle: "Basics",
-  badge: "Basics",
   avatar: "Basics",
+  badge: "Basics",
+  button: "Basics",
+  checkbox: "Basics",
+  "dropdown-menu": "Basics",
   kbd: "Basics",
+  progress: "Basics",
+  resizable: "Basics",
+  "scroll-area": "Basics",
   separator: "Basics",
   spinner: "Basics",
-  skeleton: "Basics",
-  alert: "Basics",
-  toast: "Basics",
-  empty: "Basics",
-  "aspect-ratio": "Basics",
-  "scroll-area": "Basics",
-  properties: "Forms",
+  table: "Basics",
+  tabs: "Basics",
+  toggle: "Basics",
+  typography: "Basics",
+  // App Shell
+  "app-shell": "App Shell",
+  "app-nav": "App Shell",
+  sidebar: "App Shell",
+  "tab-strip": "App Shell",
+  "user-menu": "App Shell",
+  "workspace-switcher": "App Shell",
+  // Layout
+  accordion: "Layout",
+  alert: "Layout",
+  "alert-dialog": "Layout",
+  "aspect-ratio": "Layout",
+  "bottom-nav": "Layout",
+  breadcrumb: "Layout",
+  card: "Layout",
+  carousel: "Layout",
+  collapsible: "Layout",
+  command: "Layout",
+  "context-menu": "Layout",
+  dialog: "Layout",
+  drawer: "Layout",
+  empty: "Layout",
+  "hover-card": "Layout",
+  item: "Layout",
+  "navigation-menu": "Layout",
+  pagination: "Layout",
+  popover: "Layout",
+  "preview-rail": "Layout",
+  sheet: "Layout",
+  skeleton: "Layout",
+  stepper: "Layout",
+  toast: "Layout",
+  tooltip: "Layout",
   // Forms
-  input: "Forms",
-  textarea: "Forms",
-  label: "Forms",
-  checkbox: "Forms",
-  "radio-group": "Forms",
-  switch: "Forms",
-  slider: "Forms",
-  rating: "Forms",
+  "button-group": "Forms",
+  calendar: "Forms",
+  "color-picker": "Forms",
+  combobox: "Forms",
+  "date-picker": "Forms",
   field: "Forms",
-  form: "Forms",
+  "file-upload": "Forms",
+  "hold-button": "Forms",
+  input: "Forms",
   "input-group": "Forms",
   "input-otp": "Forms",
-  select: "Forms",
-  combobox: "Forms",
+  label: "Forms",
+  "multi-select": "Forms",
   "number-field": "Forms",
   "password-strength": "Forms",
-  "file-upload": "Forms",
-  "color-picker": "Forms",
-  "button-group": "Forms",
+  properties: "Forms",
+  "radio-group": "Forms",
+  rating: "Forms",
+  select: "Forms",
+  "slide-to-confirm": "Forms",
+  slider: "Forms",
+  switch: "Forms",
+  textarea: "Forms",
+  "theme-toggle": "Forms",
+  "time-input": "Forms",
   "toggle-group": "Forms",
   toolbar: "Forms",
-  calendar: "Forms",
-  "date-picker": "Forms",
-  "multi-select": "Forms",
-  "time-input": "Forms",
-  "record-view": "Overlays",
-  // Overlays
-  dialog: "Overlays",
-  "alert-dialog": "Overlays",
-  sheet: "Overlays",
-  drawer: "Overlays",
-  popover: "Overlays",
-  "hover-card": "Overlays",
-  tooltip: "Overlays",
-  "dropdown-menu": "Overlays",
-  "context-menu": "Overlays",
-  command: "Overlays",
-  // Structure
-  sidebar: "Structure",
-  "app-shell": "Structure",
-  "app-nav": "Structure",
-  "tab-strip": "Structure",
-  "workspace-switcher": "Structure",
-  "user-menu": "Structure",
-  "navigation-menu": "Structure",
-  tabs: "Structure",
-  breadcrumb: "Structure",
-  stepper: "Structure",
-  "bottom-nav": "Structure",
-  pagination: "Structure",
-  "preview-rail": "Structure",
-  accordion: "Structure",
-  collapsible: "Structure",
-  resizable: "Structure",
-  card: "Structure",
-  item: "Structure",
-  carousel: "Structure",
-  // Content
-  "text-motion": "Content",
-  blueprint: "Content",
-  table: "Content",
-  progress: "Content",
-  "segmented-meter": "Content",
-  delta: "Content",
-  folder: "Content",
-  device: "Content",
-  markdown: "Content",
-  sounds: "Content",
   // Charts
   "area-chart": "Charts",
-  "line-chart": "Charts",
   "bar-chart": "Charts",
-  "particle-chart": "Charts",
-  "composition-chart": "Charts",
-  "candlestick-chart": "Charts",
   "bump-chart": "Charts",
-  "pie-chart": "Charts",
+  "candlestick-chart": "Charts",
+  "composition-chart": "Charts",
+  delta: "Charts",
   "donut-chart": "Charts",
-  "radial-chart": "Charts",
-  "instrument-dial": "Charts",
-  "radar-chart": "Charts",
-  treemap: "Charts",
   "funnel-chart": "Charts",
-  "sankey-chart": "Charts",
-  "signal-map": "Charts",
   "heat-calendar": "Charts",
+  "instrument-dial": "Charts",
+  "line-chart": "Charts",
+  "particle-chart": "Charts",
+  "pie-chart": "Charts",
+  "radar-chart": "Charts",
+  "radial-chart": "Charts",
+  "sankey-chart": "Charts",
+  "segmented-meter": "Charts",
+  "signal-map": "Charts",
   "status-bar": "Charts",
-  // Chat
-  "bot-face": "Chat",
-  "chat-input": "Chat",
-  "model-picker": "Chat",
-  message: "Chat",
-  "message-scroller": "Chat",
-  bubble: "Chat",
-  attachment: "Chat",
-  marker: "Chat",
-  questionnaire: "Chat",
-  "tool-call": "Chat",
-  "tool-approval": "Chat",
-  "todo-list": "Chat",
-  "file-diff": "Chat",
-  "test-results": "Chat",
-  "message-actions": "Chat",
-  citation: "Chat",
-  "context-window": "Chat",
-  "image-generation": "Chat",
-  kanban: "Advanced",
+  treemap: "Charts",
+  // AI
+  attachment: "AI",
+  "bot-face": "AI",
+  bubble: "AI",
+  "chat-input": "AI",
+  citation: "AI",
+  "context-window": "AI",
+  "file-diff": "AI",
+  "image-generation": "AI",
+  marker: "AI",
+  message: "AI",
+  "message-actions": "AI",
+  "message-scroller": "AI",
+  "model-picker": "AI",
+  questionnaire: "AI",
+  "test-results": "AI",
+  "todo-list": "AI",
+  "tool-approval": "AI",
+  "tool-call": "AI",
   // Advanced
-  "data-table": "Advanced",
-  "event-calendar": "Advanced",
-  canvas: "Advanced",
-  editor: "Advanced",
-  "file-tree": "Advanced",
-  "syntax-highlight": "Advanced",
-  "image-compare": "Advanced",
-  "morph-island": "Advanced",
-  "video-player": "Advanced",
   "audio-player": "Advanced",
+  blueprint: "Advanced",
+  canvas: "Advanced",
+  "data-table": "Advanced",
+  device: "Advanced",
+  editor: "Advanced",
+  "event-calendar": "Advanced",
+  "file-tree": "Advanced",
+  folder: "Advanced",
+  "image-compare": "Advanced",
+  kanban: "Advanced",
+  markdown: "Advanced",
+  "morph-island": "Advanced",
+  "record-view": "Advanced",
+  "syntax-highlight": "Advanced",
+  "text-motion": "Advanced",
+  "video-player": "Advanced",
+  // Compatibility and native helpers without standalone component pages.
+  form: "Forms",
+  sounds: "Layout",
 }
 
 export class UngroupedComponentError extends Error {
@@ -172,14 +173,37 @@ export function getComponentGroup(slug: string): ComponentGroup {
   return group
 }
 
+/** A filtered directory can include a companion without its parent. */
+export function getComponentHierarchy<T>(
+  pages: T[],
+  slug: (page: T) => string
+) {
+  const overview = pages.find((page) => slug(page) === "app-shell")
+  const kanban = pages.find((page) => slug(page) === "kanban")
+  const record = kanban && pages.find((page) => slug(page) === "record-view")
+  const peers = pages.filter((page) => page !== overview && page !== record)
+  const childrenOf = (page: T) => (page === kanban && record ? [record] : [])
+  return { overview, peers, childrenOf }
+}
+
+export function orderComponentPages<T>(pages: T[], slug: (page: T) => string) {
+  const { overview, peers, childrenOf } = getComponentHierarchy(pages, slug)
+  return [
+    ...(overview ? [overview] : []),
+    ...peers.flatMap((page) => [page, ...childrenOf(page)]),
+  ]
+}
+
 /** Splits component doc pages into the groups, in group order. */
 export function groupComponentPages<Page extends { url: string }>(
   pages: Page[]
 ) {
+  const slug = (page: Page) => page.url.split("/").at(-1) ?? ""
   return COMPONENT_GROUPS.map((group) => ({
     group,
-    pages: pages.filter(
-      (page) => getComponentGroup(page.url.split("/").at(-1) ?? "") === group
+    pages: orderComponentPages(
+      pages.filter((page) => getComponentGroup(slug(page)) === group),
+      slug
     ),
   })).filter(({ pages }) => pages.length > 0)
 }

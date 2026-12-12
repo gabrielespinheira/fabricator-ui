@@ -162,7 +162,11 @@ export function MobileNav({
                           key={item.url}
                           href={item.url}
                           onOpenChange={setOpen}
-                          className="flex items-center gap-2"
+                          className={cn(
+                            "flex items-center gap-2",
+                            item.url === "/docs/components/record-view" &&
+                              "ps-4"
+                          )}
                         >
                           {item.name}{" "}
                           {PAGES_NEW.includes(item.url) && (

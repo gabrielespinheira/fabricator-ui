@@ -5,7 +5,12 @@ import type {
   NavItem,
 } from "@/registry/fabricator/shared/lib/app-shell-model"
 
-import { COMPONENT_GROUPS, type ComponentGroup } from "./component-groups"
+import {
+  COMPONENT_GROUPS,
+  getComponentHierarchy,
+  orderComponentPages,
+  type ComponentGroup,
+} from "./component-groups"
 import { RELEASE_BADGE_LABELS, type ReleaseBadge } from "./release-badges"
 
 /** Shared starting point for docs, desktop and the native explorer. */
@@ -25,54 +30,25 @@ export type ExplorerComponent = {
   slug: string
   title: string
   group: ComponentGroup
+  href?: string
   /** New or updated in a recent release (lib/release-badges.ts). */
   release?: ReleaseBadge
 }
 
-const APP_SHELL = "App Shell"
-const APP_SHELL_COMPANIONS = [
-  "sidebar",
-  "app-nav",
-  "tab-strip",
-  "workspace-switcher",
-  "user-menu",
-]
-const EXPLORER_SECTIONS = [
-  "Basics",
-  APP_SHELL,
-  ...COMPONENT_GROUPS.slice(1),
-] as const
-type ExplorerSection = (typeof EXPLORER_SECTIONS)[number]
-
-export function getExplorerSectionLabel<TGroup extends string>(
-  slug: string,
-  group: TGroup
-) {
-  return slug === "app-shell" || APP_SHELL_COMPANIONS.includes(slug)
-    ? APP_SHELL
-    : group
+function getSortedSections(components: ExplorerComponent[]) {
+  return COMPONENT_GROUPS.map((label) => ({
+    label,
+    entries: components
+      .filter((component) => component.group === label)
+      .sort((a, b) => a.title.localeCompare(b.title)),
+  })).filter((section) => section.entries.length > 0)
 }
 
 export function getExplorerComponentSections(components: ExplorerComponent[]) {
-  const bySlug = new Map(
-    components.map((component) => [component.slug, component])
-  )
-  return EXPLORER_SECTIONS.flatMap((label) => {
-    const overview = label === APP_SHELL ? bySlug.get("app-shell") : undefined
-    const entries =
-      label === APP_SHELL
-        ? APP_SHELL_COMPANIONS.flatMap((slug) => {
-            const component = bySlug.get(slug)
-            return component ? [component] : []
-          })
-        : components
-            .filter(
-              ({ slug, group }) =>
-                getExplorerSectionLabel(slug, group) === label
-            )
-            .sort((a, b) => a.title.localeCompare(b.title))
-    return overview || entries.length ? [{ label, overview, entries }] : []
-  })
+  return getSortedSections(components).map(({ label, entries }) => ({
+    label,
+    entries: orderComponentPages(entries, (item) => item.slug),
+  }))
 }
 
 export function filterExplorerComponents(
@@ -82,9 +58,7 @@ export function filterExplorerComponents(
   const term = query.trim().toLowerCase()
   return components
     .filter(({ slug, title, group }) =>
-      [slug, title, getExplorerSectionLabel(slug, group)].some((value) =>
-        value.toLowerCase().includes(term)
-      )
+      [slug, title, group].some((value) => value.toLowerCase().includes(term))
     )
     .sort((a, b) => a.title.localeCompare(b.title))
 }
@@ -126,31 +100,27 @@ export function isNewTab(id: string | null) {
 
 type ExplorerIcons<TIcon> = {
   overview: TIcon
-  groups: Partial<Record<ExplorerSection, TIcon>>
+  groups: Partial<Record<ComponentGroup, TIcon>>
 }
 
 // Preserve saved navigation preferences when the visible group labels change.
-export const APP_SHELL_NAV_ID = "group-app-shell"
-const GROUP_NAV_IDS: Record<ExplorerSection, string> = {
+const GROUP_NAV_IDS: Record<ComponentGroup, string> = {
   Basics: "group-basics",
-  [APP_SHELL]: APP_SHELL_NAV_ID,
+  "App Shell": "group-app-shell",
+  Layout: "group-navigation-layout",
   Forms: "group-forms",
-  Overlays: "group-overlays-menus",
-  Structure: "group-navigation-layout",
-  Content: "group-data-feedback",
   Charts: "group-charts",
-  Chat: "group-ai-chat",
+  AI: "group-ai-chat",
   Advanced: "group-advanced",
 }
 
-export function getGroupNavId(group: ExplorerSection) {
+export function getGroupNavId(group: ComponentGroup) {
   return GROUP_NAV_IDS[group]
 }
 
 /**
  * An overview row (a phone's first tab) and the app's own pages, then one row
- * per component section in docs order. The App Shell overview links to its
- * demo or docs page, with its companion components underneath.
+ * per component section in docs order.
  */
 export function getExplorerNavGroups<TIcon>(
   components: ExplorerComponent[],
@@ -159,41 +129,47 @@ export function getExplorerNavGroups<TIcon>(
     reorderable = false,
     pages = [],
     overviewHref = "/",
-    componentPath = COMPONENT_PATH,
     referencesByComponent,
   }: {
     reorderable?: boolean
     pages?: NavItem<TIcon>[]
     overviewHref?: string
-    componentPath?: string
     referencesByComponent?: ReadonlyMap<string, NavItem<TIcon>[]>
   } = {}
 ): [NavGroup<TIcon>, NavGroup<TIcon>] {
-  const groupRows = getExplorerComponentSections(components).map(
-    ({ label, overview, entries }) => {
-      const children = entries.map(
-        ({ slug, title, release }): NavItem<TIcon> => {
-          const references = referencesByComponent?.get(slug)
-          return {
-            id: slug,
-            label: title,
-            href: `${componentPath}${slug}`,
-            ...(release && { badge: RELEASE_BADGE_LABELS[release] }),
-            ...(references?.length && { children: references }),
-          }
+  const groupRows = getSortedSections(components).map(({ label, entries }) => {
+    const rows = entries.map(
+      ({ slug, title, release, href }): NavItem<TIcon> => {
+        const references = referencesByComponent?.get(slug)
+        return {
+          id: slug,
+          label: title,
+          href: href ?? `${COMPONENT_PATH}${slug}`,
+          ...(release && { badge: RELEASE_BADGE_LABELS[release] }),
+          ...(references?.length && { children: references }),
         }
-      )
-      if (overview)
-        children.push(...(referencesByComponent?.get(overview.slug) ?? []))
-      return {
-        id: getGroupNavId(label),
-        label: overview?.title ?? label,
-        icon: icons.groups[label],
-        ...(overview && { href: `${componentPath}${overview.slug}` }),
-        ...(children.length && { badge: children.length, children }),
       }
+    )
+    const { overview, peers, childrenOf } = getComponentHierarchy(
+      rows,
+      (row) => row.id
+    )
+    const children = peers.map((row) => {
+      const nested = childrenOf(row)
+      return nested.length
+        ? { ...row, children: [...nested, ...(row.children ?? [])] }
+        : row
+    })
+    children.push(...(overview?.children ?? []))
+    return {
+      id: getGroupNavId(label),
+      label,
+      icon: icons.groups[label],
+      badge: entries.length,
+      ...(overview && { href: overview.href }),
+      ...(children.length && { children }),
     }
-  )
+  })
   return [
     {
       id: "explorer",

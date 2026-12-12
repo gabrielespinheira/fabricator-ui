@@ -2,6 +2,8 @@ import fs from "fs"
 import path from "path"
 import { describe, expect, it } from "vitest"
 
+import { COMPONENT_GROUPS, getComponentGroup } from "./component-groups"
+
 const DOCS_DIRECTORY = path.join(process.cwd(), "content/docs")
 const LLMS = fs.readFileSync(
   path.join(process.cwd(), "public/llms.txt"),
@@ -41,6 +43,35 @@ function readFolder(folder: string) {
 
 // public/llms.txt is written by hand; these keep it in step with the docs.
 describe("llms.txt", () => {
+  it("lists each component under its explorer group", () => {
+    const sections =
+      LLMS.split("## Components\n")[1]
+        ?.split("\n## ")[0]
+        ?.split("\n### ")
+        .slice(1) ?? []
+    expect(sections.map((section) => section.split("\n")[0])).toEqual(
+      COMPONENT_GROUPS
+    )
+    const listed = []
+    for (const section of sections) {
+      for (const [, slug] of section.matchAll(
+        /^ *- \[.+?\]\(https:\/\/fabricator\.sharphaw\.com\/docs\/(?:components|foundations)\/([\w-]+)\.md\)/gm
+      )) {
+        if (!slug) continue
+        expect(getComponentGroup(slug), slug).toBe(section.split("\n")[0])
+        listed.push(slug)
+      }
+    }
+    expect(listed.sort()).toEqual(
+      [
+        ...readFolder("components").map((path) =>
+          path.slice("components/".length)
+        ),
+        "typography",
+      ].sort()
+    )
+  })
+
   it("links only to docs pages that exist", () => {
     expect([...linked].filter((page) => !hasDocsPage(page))).toEqual([])
   })

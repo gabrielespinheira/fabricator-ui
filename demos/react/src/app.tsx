@@ -1,16 +1,16 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react"
 import {
-  AppWindowIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
+  AppWindowIcon,
   BoxIcon,
   CheckIcon,
-  CodeIcon,
   Grid2X2Icon,
   HomeIcon,
   LayersIcon,
   Settings2Icon,
   SmartphoneIcon,
+  SparklesIcon,
 } from "@fabricator-ui/icons"
 import { useTheme } from "next-themes"
 import { blocks, catalog, demos } from "virtual:fabricator-explorer"
@@ -20,7 +20,6 @@ import {
   getExplorerComponentSections,
   getExplorerInstallNames,
   getExplorerNavGroups,
-  getExplorerSectionLabel,
 } from "@/lib/component-explorer"
 import { getComponentGroup } from "@/lib/component-groups"
 import { SoundEffects } from "@/styles/base-fabricator/components/sound-effects"
@@ -116,9 +115,7 @@ function CatalogGrid({
         <Card key={item.name} size="sm">
           <CardHeader>
             <CardTitle>{item.title}</CardTitle>
-            <CardDescription>
-              {getExplorerSectionLabel(item.name, item.group)}
-            </CardDescription>
+            <CardDescription>{item.group}</CardDescription>
           </CardHeader>
           <CardFooter>
             <Button
@@ -247,9 +244,7 @@ function ComponentPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col items-start gap-3">
-        <Badge variant="secondary">
-          {getExplorerSectionLabel(item.name, item.group)}
-        </Badge>
+        <Badge variant="secondary">{item.group}</Badge>
         <h1 className="text-3xl font-semibold tracking-tight">{item.title}</h1>
         <p className="text-muted-foreground">
           The web component, compiled from the registry.
@@ -348,12 +343,10 @@ function App({ host }: { host: ExplorerHost }) {
           groups: {
             Basics: BoxIcon,
             "App Shell": AppWindowIcon,
+            Layout: Grid2X2Icon,
             Forms: CheckIcon,
-            Overlays: LayersIcon,
-            Structure: Grid2X2Icon,
-            Content: CodeIcon,
             Charts: LayersIcon,
-            Chat: BoxIcon,
+            AI: SparklesIcon,
             Advanced: Settings2Icon,
           },
         },

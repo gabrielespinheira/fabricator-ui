@@ -2,13 +2,11 @@
 // with the same groups and reference pages, and the library's icons. The app
 // adds what only it has: its native Icons screen.
 import {
-  AppWindowIcon,
   BoxesIcon,
+  AppWindowIcon,
   BoxIcon,
   ChartColumnIcon,
   HomeIcon,
-  LayersIcon,
-  NewspaperIcon,
   PanelLeftIcon,
   SparklesIcon,
   TextCursorInputIcon,
@@ -40,12 +38,10 @@ const EXPLORER_ICONS = {
   groups: {
     Basics: BoxIcon,
     "App Shell": AppWindowIcon,
+    Layout: PanelLeftIcon,
     Forms: TextCursorInputIcon,
-    Overlays: LayersIcon,
-    Structure: PanelLeftIcon,
-    Content: NewspaperIcon,
     Charts: ChartColumnIcon,
-    Chat: SparklesIcon,
+    AI: SparklesIcon,
     Advanced: ZapIcon,
   },
 }

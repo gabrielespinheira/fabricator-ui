@@ -45,6 +45,7 @@ export function ComponentsPage({
       renderItem={({ item }) => (
         <Item
           size="sm"
+          className={item.slug === "record-view" ? "ms-4" : undefined}
           render={
             <Pressable
               role="link"

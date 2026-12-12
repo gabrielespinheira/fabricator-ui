@@ -66,12 +66,10 @@ export function getExplorerComponents(names: string[]): ExplorerComponent[] {
 }
 
 export function getComponentSections(components: ExplorerComponent[]) {
-  return getExplorerComponentSections(components).map(
-    ({ label, overview, entries }) => ({
-      title: label,
-      data: overview ? [overview, ...entries] : entries,
-    })
-  )
+  return getExplorerComponentSections(components).map(({ label, entries }) => ({
+    title: label,
+    data: entries,
+  }))
 }
 
 export const SITE_URL = "https://fabricator.sharphaw.com"

@@ -28,7 +28,7 @@ describe("getExplorerTabId", () => {
 describe("filterExplorerComponents", () => {
   it("searches names and titles without changing the inventory", () => {
     const components = [
-      { slug: "switch", title: "Switch", group: "Basics" as const },
+      { slug: "switch", title: "Switch", group: "Forms" as const },
       { slug: "editor", title: "Rich Text Editor", group: "Advanced" as const },
     ]
     expect(
@@ -71,15 +71,15 @@ describe("composed example installation", () => {
 describe("getExplorerNavGroups", () => {
   const icons = {
     overview: "home",
-    groups: { Basics: "box", Overlays: "layers" },
+    groups: { Basics: "box", Layout: "layers" },
   }
 
   it("lists an overview, then one row per component group holding its components", () => {
     const groups = getExplorerNavGroups(
       [
-        { slug: "tooltip", title: "Tooltip", group: "Overlays" },
+        { slug: "tooltip", title: "Tooltip", group: "Layout" },
         { slug: "button", title: "Button", group: "Basics" },
-        { slug: "dialog", title: "Dialog", group: "Overlays" },
+        { slug: "dialog", title: "Dialog", group: "Layout" },
       ],
       icons
     )
@@ -105,7 +105,7 @@ describe("getExplorerNavGroups", () => {
       ])
     ).toEqual([
       ["Basics", "box", 1, ["/components/button"]],
-      ["Overlays", "layers", 2, ["/components/dialog", "/components/tooltip"]],
+      ["Layout", "layers", 2, ["/components/dialog", "/components/tooltip"]],
     ])
   })
 
@@ -118,51 +118,59 @@ describe("getExplorerNavGroups", () => {
     ])
   })
 
-  it("puts App Shell after Basics and nests its companions in docs order", () => {
+  it("links App Shell above its companions and counts only components", () => {
     const groups = getExplorerNavGroups(
       [
-        { slug: "app-nav", title: "App Nav", group: "Structure" },
-        { slug: "button", title: "Button", group: "Basics" },
-        { slug: "sidebar", title: "Sidebar", group: "Structure" },
-        { slug: "app-shell", title: "App Shell", group: "Structure" },
-        { slug: "card", title: "Card", group: "Structure" },
+        { slug: "sidebar", title: "Sidebar", group: "App Shell" },
+        { slug: "app-shell", title: "App Shell", group: "App Shell" },
+        { slug: "app-nav", title: "App Nav", group: "App Shell" },
       ],
-      icons
+      icons,
+      {
+        referencesByComponent: new Map([
+          ["app-shell", [{ id: "main", label: "AppShellMain" }]],
+        ]),
+      }
     )
-
-    expect(groups[1]?.items).toMatchObject([
-      { label: "Basics", badge: 1 },
+    expect(groups[1].items).toMatchObject([
       {
         id: "group-app-shell",
         label: "App Shell",
         href: "/components/app-shell",
-        badge: 2,
-        children: [
-          { id: "sidebar", href: "/components/sidebar" },
-          { id: "app-nav", href: "/components/app-nav" },
-        ],
+        badge: 3,
+        children: [{ id: "app-nav" }, { id: "sidebar" }, { id: "main" }],
       },
-      { label: "Structure", badge: 1, children: [{ id: "card" }] },
     ])
   })
 
-  it("keeps the App Shell section when only a companion matches a filter", () => {
-    const groups = getExplorerNavGroups(
-      [{ slug: "sidebar", title: "Sidebar", group: "Structure" }],
+  it("keeps filtered children reachable when the parent is missing", () => {
+    const [, groups] = getExplorerNavGroups(
+      [
+        { slug: "sidebar", title: "Sidebar", group: "App Shell" },
+        { slug: "record-view", title: "Record View", group: "Advanced" },
+      ],
       icons
     )
-
-    expect(groups[1]?.items).toMatchObject([
-      { label: "App Shell", children: [{ id: "sidebar" }] },
+    expect(
+      groups.items.map((item) => [item.href, item.children?.[0]?.href])
+    ).toEqual([
+      [undefined, "/components/sidebar"],
+      [undefined, "/components/record-view"],
     ])
-    expect(groups[1]?.items[0]?.href).toBeUndefined()
   })
 
   it("keeps docs routes while using the same groups and ordering", () => {
     const groups = getExplorerNavGroups(
-      [{ slug: "button", title: "Button", group: "Basics" }],
+      [
+        {
+          slug: "button",
+          title: "Button",
+          group: "Basics",
+          href: "/docs/components/button",
+        },
+      ],
       icons,
-      { overviewHref: "/docs", componentPath: "/docs/components/" }
+      { overviewHref: "/docs" }
     )
     expect(groups[0]?.items[0]?.href).toBe("/docs")
     expect(groups[1]?.items[0]?.children?.[0]?.href).toBe(
@@ -199,12 +207,11 @@ describe("getExplorerNavGroups", () => {
 describe("getGroupNavId", () => {
   it.each([
     ["Basics", "group-basics"],
+    ["App Shell", "group-app-shell"],
     ["Forms", "group-forms"],
-    ["Overlays", "group-overlays-menus"],
-    ["Structure", "group-navigation-layout"],
-    ["Content", "group-data-feedback"],
+    ["Layout", "group-navigation-layout"],
     ["Charts", "group-charts"],
-    ["Chat", "group-ai-chat"],
+    ["AI", "group-ai-chat"],
     ["Advanced", "group-advanced"],
   ] as const)("preserves the saved navigation identity of %s", (group, id) => {
     expect(getGroupNavId(group)).toBe(id)
