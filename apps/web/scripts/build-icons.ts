@@ -266,7 +266,6 @@ const SITE_ICON_LIBRARIES = [
 const SITE_ICON_SOURCES = [
   "examples/base",
   "registry/bases/base/ui",
-  "registry/bases/ui-sdk/ui",
   "registry/fabricator",
   "app/(app)/(root)/_components",
   "app/(app)/blocks",

@@ -194,7 +194,7 @@ export type Preset = {
   description: string
 } & Omit<DesignSystemConfig, "pointer">
 
-const BASE_UI_PRESETS: Preset[] = [
+export const PRESETS: Preset[] = [
   {
     name: "base-nova",
     title: "Nova (Base)",
@@ -341,17 +341,6 @@ const BASE_UI_PRESETS: Preset[] = [
     menuColor: "default",
     radius: "default",
   },
-]
-
-// Every style on every base: UI SDK's presets are Base UI's on its base.
-export const PRESETS: Preset[] = [
-  ...BASE_UI_PRESETS,
-  ...BASE_UI_PRESETS.map((preset) => ({
-    ...preset,
-    name: `ui-sdk-${preset.style}`,
-    title: preset.title.replace("(Base)", "(UI SDK)"),
-    base: "ui-sdk" as const,
-  })),
 ]
 
 export function getThemesForBaseColor(baseColorName: string) {
@@ -515,7 +504,6 @@ export function buildRegistryBase(config: DesignSystemConfig) {
   }
 
   const registryTheme = buildRegistryTheme(config)
-  const { "@layer base": baseLayer, ...baseCss } = baseItem.css ?? {}
 
   // Build dependencies.
   const dependencies = [
@@ -564,13 +552,9 @@ export function buildRegistryBase(config: DesignSystemConfig) {
       theme: Object.keys(themeVars).length > 0 ? themeVars : undefined,
     },
     css: {
-      // The base's own CSS first: UI SDK declares its layer before the rest.
-      // Its base rules join the shared base layer.
-      ...baseCss,
       '@import "tw-animate-css"': {},
       '@import "shadcn/tailwind.css"': {},
       "@layer base": {
-        ...baseLayer,
         "*": { "@apply border-border outline-ring/50": {} },
         body: { "@apply bg-background text-foreground": {} },
         ...(config.pointer && {

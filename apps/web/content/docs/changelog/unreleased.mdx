@@ -1,6 +1,6 @@
 ---
 title: Unreleased
-description: Radix UI and React Aria are removed, so every web component is built on Base UI, and UI SDK joins as a second base, in beta. Also faster streaming Markdown, long Combobox and Multi Select lists, pages that restyle only what changes, and a faster App Shell, Sidebar, App Nav, Chat Input, spinners and hover highlights. A new typography scale pairs size and leading across platforms.
+description: Radix UI and React Aria are removed, so every web component is built on Base UI. Also faster streaming Markdown, long Combobox and Multi Select lists, pages that restyle only what changes, and a faster App Shell, Sidebar, App Nav, Chat Input, spinners and hover highlights. A new typography scale pairs size and leading across platforms.
 updated:
   - rating
   - spinner
@@ -141,10 +141,6 @@ Actions, field labels, values, descriptions and captions now have independent si
 
 **Event Calendar keeps the grid visible while scrolling.** [Event Calendar](/docs/components/event-calendar) uses the same event colors and tints without a backdrop filter on every chip. This avoids partially painted grids in Chromium. Sideways scrolling moves the day headers, all-day row, and time lanes together without restyling every event on each frame. In narrow layouts, the date picker fits beside Today and the toolbar can wrap.
 
-**UI SDK, a second base, in beta.** Every component and Fabricator block now also builds on [UI SDK](/docs/installation/ui-sdk), with the same names, props and variants as on Base UI. Start a project with `-b ui-sdk`, or pick UI SDK in the [setup page](/create). Its popups open in place, in the browser's top layer, with no portals or `z-index`. UI SDK is before its 1.0, so the registry pins one exact release and the base carries a Beta label. A few props work differently there, and long Combobox and Multi Select lists aren't windowed yet: the [guide](/docs/installation/ui-sdk) lists each difference. Toasts stack the same way on both: the stack's offset variable is now `--toast-stack-offset`, since UI SDK sets `--toast-offset` itself.
-
-**Agents can use a UI SDK app.** `agent-bridge` gives the app one UI SDK agent bridge: an agent reads the page's components with their labels and values, and changes them through their own API, so your change callbacks run and can cancel. Destructive Buttons and menu items, and Alert Dialog actions, wait for the person. Rating is the first Fabricator component an agent can drive there, with `rate`. `agent-webmcp` offers the same tools to a browser's agent through WebMCP. The [guide](/docs/installation/ui-sdk) has a form to try it on.
-
 **Streaming Markdown costs what each token adds.** [Markdown](/docs/components/markdown) parsed the whole reply again for every token, so a long reply got slower to stream the longer it grew. It now parses only from the last finished block, keeps the blocks it has already parsed as the same objects, and renders only the blocks that changed. Streaming the last 2,000 characters of a 20,000-character reply took 80 ms of script; it takes 20 ms. A thread of five finished replies that renders again (a new message below, a sidebar toggle) went from 201 ms to 8 ms. The HTML is the same, and so is React Native's.
 
 **An insert restyles what it touches, not the page.** A handful of style rules asked an ancestor whether it contained something (CSS `:has()`) and then styled every descendant matching a tag or an attribute. Browsers answer that kind of rule by restyling every such element in the document whenever anything is added anywhere: a streamed word, a row scrolled into a list, a toast. On a page of about 3,000 elements every insert restyled about 2,600 of them. Those rules now sit on the element they style or read an attribute the component sets, so an insert restyles about 240, and ten inserts take 51 ms of style work instead of 423. This covers [App Shell](/docs/components/app-shell), [App Nav](/docs/components/app-nav), [Sidebar](/docs/components/sidebar), [Tab Strip](/docs/components/tab-strip), [Card](/docs/components/card), [Input Group](/docs/components/input-group), [Field](/docs/components/field) with [Checkbox](/docs/components/checkbox) and [Radio Group](/docs/components/radio-group), [Select](/docs/components/select) in a [Button Group](/docs/components/button-group), [Number Field](/docs/components/number-field), [Multi Select](/docs/components/multi-select) and [Avatar](/docs/components/avatar) groups. Every element of every affected component computes the same style as before, in each state the rules answer to.
@@ -186,9 +182,9 @@ A few edge cases follow the component's own parts more strictly now:
 
 ## CLI
 
-**Installed component files ship without code comments.** This applies to copy-in components on both web bases and React Native.
+**Standalone blocks include their dependencies.** Installing `signup-01` or `signup-05` now includes Field. Installing `sidebar-02` includes Collapsible. Rating no longer copies an unused helper.
 
-**`-b ui-sdk`** on `create` and `init` sets a project up on UI SDK: `init` writes `@layer ui-sdk;` and UI SDK's stylesheet at the top of your CSS, and the components install with `@ui-sdk/react` and `@ui-sdk/core` at the pinned beta. In a UI SDK project, `add` names the items only Base UI has (the inherited login, signup and sidebar blocks, and the `*-example` items) and stops, instead of a bare "not found". `init -b ui-sdk` stops before any write in a project on React 18 or `@types/react` older than 19.2.10, and `doctor` checks the layer line, one UI SDK version and the React types.
+**Installed component files ship without code comments.** This applies to copy-in components on React web and React Native.
 
 **New projects leave installed components as they came.** `fabricator-ui create` with Vite+ or Biome now keeps `packages/ui/src` and the mobile app's `src/components/ui`, `src/lib`, `src/hooks` and `src/global.css` out of formatting and linting. The first `vp check --fix` reformatted every installed file to the project's style and applied lint fixes to it, so each `update` came back as a diff over all of them. Your own code in `apps/` is formatted and linted as before. In an existing project, add those folders to `ignorePatterns` under `fmt` and `lint` in `vite.config.ts`.
 
@@ -205,7 +201,5 @@ A few edge cases follow the component's own parts more strictly now:
 **Icon defaults on React Native.** `IconProvider` built a new set of defaults every time it rendered, which rendered every icon below it again. It keeps one until a default changes, and icons under it read the resolved colour and scheme directly.
 
 ## Docs
-
-**A Base option on every component page.** Beside Platform, pick Base UI or UI SDK: each preview swaps to the same demo built on UI SDK, loaded only when you pick it. [UI SDK (beta)](/docs/installation/ui-sdk) under Installation covers the setup and every difference.
 
 **One page per component.** Each component has one page at `/docs/components/<name>`, with a Platform option for React and React Native at the top. Base and platform left the address: `/docs/components/base/button` redirects to `/docs/components/button`, and `/docs/components/native/button` to `/docs/components/button?platform=react-native`. The React Native source and example load when you open them, so a page with both halves weighs close to what one did.

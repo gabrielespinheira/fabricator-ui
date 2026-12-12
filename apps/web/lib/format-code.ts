@@ -12,8 +12,6 @@ import { Project, ScriptKind, type SourceFile } from "ts-morph"
 import { restoreIconImports } from "@/lib/site-icons-display"
 import { BASES } from "@/registry/bases"
 
-// `base-nova` → `nova`. Matched against the known bases: a base id can hold a
-// hyphen (`ui-sdk-nova`), so the text before the first one is not the base.
 function getStyleFromStyleName(styleName: string) {
   const base = BASES.find(({ name }) => styleName.startsWith(`${name}-`))
   return base ? styleName.slice(base.name.length + 1) : styleName

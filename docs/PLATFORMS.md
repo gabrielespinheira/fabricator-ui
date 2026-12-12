@@ -32,7 +32,7 @@ The device, check, and build commands are in the [demo README](../demos/README.m
 
 ## Web
 
-- Two bases: Base UI, the default, and UI SDK, a permanent beta (see [COMPONENTS.md](../COMPONENTS.md#bases)). UI SDK needs the Popover API; its popups are not yet checked in the Electron and Tauri webviews.
+- Web, Electron and Tauri share the Base UI implementation.
 - The CLI sets up Next.js, Vite, React Router, TanStack Start, Astro and Laravel, on React 19 and Tailwind 4. Installation guides: `apps/web/content/docs/installation/`.
 
 ## Desktop

@@ -22,7 +22,6 @@
 
 # temporary styled registries and manifests created during registry:build
 /registry/base-*/
-/registry/ui-sdk-*/
 # Leftovers from checkouts that built the retired bases.
 /registry/radix-*/
 /registry/aria-*/

@@ -106,11 +106,6 @@ export async function getDemoItem(name: string, styleName: string) {
   }
 }
 
-/** Whether `name` is a demo in `styleName`'s own set, without fallbacks. */
-export function hasOwnDemo(name: string, styleName: string) {
-  return Boolean(ExamplesIndex[styleName]?.[name])
-}
-
 export function getRegistryComponent(name: string, styleName: string) {
   const demoComponent = getDemoComponent(name, styleName)
   if (demoComponent) {

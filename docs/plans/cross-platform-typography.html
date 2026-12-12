@@ -1382,7 +1382,7 @@
 <h2>What the catalog shows</h2>
 <p>Source snapshot <code>a33ddefd</code>, 11 December 2026. The audit covered all 134 public component pages, the two additional entries in the grouping map, and all 134 authored CSS fragments in each of the web and native style directories. It followed the shared React implementations, both base trees, native Text and TextInput, native SVG and editor paths, plus the shipped demos and typography guidance. Fragments include helpers. One fragment does not necessarily mean one public component.</p>
 <p>For runtime evidence, the existing production React explorer bundle was served locally. Chrome opened one standalone example per available family at 1280 × 840. All 128 mounted. 118 yielded measurable DOM text in the initial state. The remaining ten include inputs, icon-only states and loading surfaces. This pass did not open every popup or measure placeholder ink, SVG paths or pixels. The register below records the actual sample per family. The built bundle is a baseline to reproduce against a fresh build before implementation.</p>
-<p>For native visual context, 66 archived native example images were reviewed as contact sheets. The Button Group sheet shows a split Merge action, Field shows helpers beneath both text and selection controls, and Item shows a right-side action beside a two-line description. Use these compositions as native controls for the pilot. The archive predates this checkout. Current RN findings below are from source. Live device, desktop-host and UI SDK visual sign-off belongs to the implementation gates. <a href="component-icon-audit.md">Archive provenance</a></p>
+<p>For native visual context, 66 archived native example images were reviewed as contact sheets. The Button Group sheet shows a split Merge action, Field shows helpers beneath both text and selection controls, and Item shows a right-side action beside a two-line description. Use these compositions as native controls for the pilot. The archive predates this checkout. Current RN findings below are from source. Live device and desktop-host visual sign-off belongs to the implementation gates. <a href="component-icon-audit.md">Archive provenance</a></p>
 <div class="scroll-x" tabindex="0" role="region" aria-label="What was inspected comparison"><table>
 <thead>
 <tr>
@@ -1590,7 +1590,7 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>Web, Base UI and UI SDK beta</td>
+<td>Web, Base UI</td>
 <td>Extend <code>registry/fabricator</code> foundation and density data. Emit role utilities from the existing foundations path. Consume them in authored Fabricator style fragments and shared UI. Inspect label hosts and primitive-owned slots in each base.</td>
 <td>Copy in a Button Group, Field, Select and Dialog for each base. Capture triggers and open portalled content in a nested density provider. Compare computed metrics and explicit class overrides. Verify inheritance with a custom host font.</td>
 </tr>
@@ -1602,7 +1602,7 @@
 <tr>
 <td>Electron and desktop Tauri</td>
 <td>Use the web roles through the desktop route. Align titlebar, tabs, toolbar, command menu, shortcuts and status text with actual window chrome.</td>
-<td>Use real windows at narrow and wide sizes, normal and high pixel density and OS display scaling. Check Chromium and the platform WebView on supported desktop hosts. Verify menu popups on UI SDK wherever supported; record runtime-specific gaps.</td>
+<td>Use real windows at narrow and wide sizes, normal and high pixel density and OS display scaling. Check Chromium and the platform WebView on supported desktop hosts. Verify menu popups and record runtime-specific gaps.</td>
 </tr>
 <tr>
 <td>Tauri mobile WebView</td>

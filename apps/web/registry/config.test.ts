@@ -19,37 +19,11 @@ import {
 const nativeEngineStyles = ["radix-nova"] as const
 
 describe("buildRegistryBase", () => {
-  it("declares UI SDK's layer before anything else on the UI SDK base", () => {
-    const result = buildRegistryBase({ ...DEFAULT_CONFIG, base: "ui-sdk" })
-
-    expect(result.config.style).toBe(`ui-sdk-${DEFAULT_CONFIG.style}`)
-    expect(Object.keys(result.css).slice(0, 2)).toEqual([
-      "@layer ui-sdk",
-      '@import "@ui-sdk/core/layer.css"',
-    ])
-    expect(result.dependencies).toEqual(
-      expect.arrayContaining([
-        expect.stringMatching(/^@ui-sdk\/react@\d/),
-        expect.stringMatching(/^@ui-sdk\/core@\d/),
-      ])
+  it("publishes Base UI as the only web foundation", () => {
+    expect(BASES.map(({ name }) => name)).toEqual(["base"])
+    expect(buildRegistryBase(DEFAULT_CONFIG).dependencies).toContain(
+      "@base-ui/react"
     )
-    expect(result.dependencies).not.toContain("@base-ui/react")
-  })
-
-  it("gives UI SDK's in-place popups the body's type, in the base layer", () => {
-    const result = buildRegistryBase({ ...DEFAULT_CONFIG, base: "ui-sdk" })
-
-    expect(result.css["@layer base"]).toMatchObject({
-      ":root": { "--ui-sdk-root-radius": "var(--radius)" },
-      ":where([data-slot][popover], dialog[data-slot])": {
-        "font-size": "var(--type-body-size)",
-        "line-height": "var(--type-body-leading)",
-        "font-variation-settings": "normal",
-        "font-family": "var(--font-sans, system-ui, sans-serif)",
-        "--radius": "var(--ui-sdk-root-radius)",
-      },
-      body: { "@apply bg-background text-foreground": {} },
-    })
   })
 
   it("adds no base CSS on Base UI", () => {

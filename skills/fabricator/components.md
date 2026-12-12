@@ -1,8 +1,8 @@
 # Components
 
-Every component, by the need it answers. Names are the registry items (`add <name>`) and their exports. Parts and props come from the docs page or the installed source; this file decides which one. All ship for both web bases, Base UI and UI SDK, except where said, and for React Native except `data-table` ([platforms.md](platforms.md)).
+Every component, by the need it answers. Names are the registry items (`add <name>`) and their exports. Parts and props come from the docs page or the installed source; this file decides which one. All ship for web, and for React Native except `data-table` ([platforms.md](platforms.md)).
 
-Pick in this order: an installed component, a registry component, a block, a composition of components. Hand-built markup comes after all four. On a UI SDK project, build what none of them covers with UI SDK's primitives, following its skill at `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md` and its docs at `node_modules/@ui-sdk/react/docs/llms.txt` ([rules/bases.md](rules/bases.md#on-ui-sdk)).
+Pick in this order: an installed component, a registry component, a block, a composition of components. Hand-built markup comes after all four.
 
 ## Contents
 

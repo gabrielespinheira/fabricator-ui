@@ -96,7 +96,6 @@ function validatePackageFlags(setup: ProjectSetup, flags: SetupFlags) {
     [flags.all, "--all"],
     [flags.shell, "--shell"],
     [flags.sounds, "--sounds"],
-    [setup.base !== "base", "--base"],
     [setup.iconLibrary !== "fabricator", "--icons"],
     [setup.spinner !== DEFAULT_PROJECT_SETUP.spinner, "--spinner"],
   ].find(([isSet]) => isSet)

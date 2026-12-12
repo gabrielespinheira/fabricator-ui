@@ -107,17 +107,8 @@ export const fabricatorItems = [
     type: "registry:lib",
     title: "Use Render",
     description:
-      "The render prop for parts with no primitive behind them, such as Card, Badge and Sidebar rows. Each base supplies its own.",
+      "The render prop for parts with no primitive behind them, such as Card, Badge and Sidebar rows.",
     files: [{ path: "lib/use-render.ts", type: "registry:lib" }],
-    meta: { fabricator: true },
-  },
-  {
-    name: "agent-surface",
-    type: "registry:lib",
-    title: "Agent Surface",
-    description:
-      "Lists a component's actions for UI SDK's agent bridge, each going through the component's own change path. On Base UI, which has no bridge, it renders the component unchanged. Each base supplies its own.",
-    files: [{ path: "lib/agent-surface.tsx", type: "registry:lib" }],
     meta: { fabricator: true },
   },
   {
@@ -137,47 +128,7 @@ export const fabricatorItems = [
       "Renders only the options in view when a Combobox or Multi Select is given more than 100 options as data, through Base UI's virtualized mode.",
     dependencies: ["@tanstack/react-virtual@^3.14.32"],
     files: [{ path: "lib/combobox-window.tsx", type: "registry:lib" }],
-    meta: { fabricator: true, bases: ["base"] },
-  },
-  {
-    name: "combobox-dialect",
-    type: "registry:lib",
-    title: "Combobox Dialect",
-    description:
-      "Base UI's item model on UI SDK's Combobox: the items themselves or groups of them, the picked item as the value, and function children that get each item.",
-    files: [
-      { path: "lib/combobox-dialect.ts", type: "registry:lib" },
-      { path: "lib/combobox-root.tsx", type: "registry:lib" },
-    ],
-    meta: { fabricator: true, bases: ["ui-sdk"] },
-  },
-  {
-    name: "popup-dialect",
-    type: "registry:lib",
-    title: "Popup Dialect",
-    description:
-      "Base UI's popup props on UI SDK: true and false, refs and functions for where focus goes, refs and functions for the anchor, and offset functions.",
-    files: [{ path: "lib/popup-dialect.ts", type: "registry:lib" }],
-    meta: { fabricator: true, bases: ["ui-sdk"] },
-  },
-  {
-    name: "agent-bridge",
-    type: "registry:lib",
-    title: "Agent Bridge",
-    description:
-      "One UI SDK agent bridge for the app: an agent reads the page's components and calls their actions through their own API. A step on a control marked data-agent-confirm needs the person.",
-    files: [{ path: "lib/agent.ts", type: "registry:lib" }],
-    meta: { fabricator: true, bases: ["ui-sdk"] },
-  },
-  {
-    name: "agent-webmcp",
-    type: "registry:lib",
-    title: "Agent WebMCP",
-    description:
-      "Registers the agent bridge's tools with a browser agent through WebMCP, refusing steps on controls marked for the person.",
-    registryDependencies: ["agent-bridge"],
-    files: [{ path: "lib/agent-webmcp.ts", type: "registry:lib" }],
-    meta: { fabricator: true, bases: ["ui-sdk"] },
+    meta: { fabricator: true },
   },
   {
     name: "avatar-group-parting",
@@ -564,7 +515,6 @@ export const fabricatorItems = [
     title: "Rating",
     description:
       "A row of stars that holds a score. Hover previews it, a click or a drag sets it, in whole or half stars; read-only it shows any fraction. Yellow by default, or primary and the status colours.",
-    registryDependencies: ["agent-surface"],
     files: [
       { path: "ui/rating.tsx", type: "registry:ui" },
       { path: "lib/rating-model.ts", type: "registry:lib" },
@@ -917,7 +867,7 @@ export const fabricatorItems = [
     title: "Multi Select",
     description:
       "A searchable list for picking several options, shown as chips in the field that pop in, wipe out and glide into place. The list stays open between picks.",
-    registryDependencies: ["fluid-hover", "density"],
+    registryDependencies: ["fluid-hover", "density", "combobox-window"],
     files: [
       { path: "ui/multi-select.tsx", type: "registry:ui" },
       { path: "lib/multi-select-model.ts", type: "registry:lib" },
@@ -926,10 +876,6 @@ export const fabricatorItems = [
     categories: ["forms"],
     meta: {
       fabricator: true,
-      baseRegistryDependencies: {
-        base: ["combobox-window"],
-        "ui-sdk": ["combobox-dialect"],
-      },
       links: {
         docs: "https://fabricator.sharphaw.com/docs/components/multi-select",
         examples:

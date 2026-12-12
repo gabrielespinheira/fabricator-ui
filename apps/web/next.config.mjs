@@ -325,18 +325,15 @@ const nextConfig = {
         source: "/r/fabricator/:style(new-york|new-york-v4|default)/:name",
         destination: "/api/removed-base/radix",
       },
-      // Registry. Serves the Fabricator style compiled for
-      // the base in the project's style id (base-nova -> base-fabricator,
-      // ui-sdk-nova -> ui-sdk-fabricator).
       // Fabricator's icons, the default: `/init` writes this param into the
       // project's registry entry. See registry/fabricator/fabricator-icons.ts.
       {
-        source: "/r/fabricator/:base(base|ui-sdk)-:style/:name",
+        source: "/r/fabricator/:base(base)-:style/:name",
         has: [{ type: "query", key: "icons", value: "fabricator" }],
         destination: "/r/styles/icons-fabricator/:base/:name",
       },
       {
-        source: "/r/fabricator/:base(base|ui-sdk)-:style/:name",
+        source: "/r/fabricator/:base(base)-:style/:name",
         destination: "/r/styles/:base-fabricator/:name",
       },
     ]

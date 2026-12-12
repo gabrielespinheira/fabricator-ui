@@ -85,10 +85,7 @@ export default async function BlockPage({ params }: Props) {
   const category = getBlockCategory(block)
   const { previous, next } = getBlockNeighbours(BLOCKS, name)
   const components = getComponentLinks(
-    [
-      ...block.registryDependencies,
-      ...(block.meta.baseRegistryDependencies?.base ?? []),
-    ],
+    block.registryDependencies,
     getComponentTitle
   )
 

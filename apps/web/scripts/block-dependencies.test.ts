@@ -5,7 +5,8 @@ import { z } from "zod"
 
 import { readPackageRegistryFiles } from "./package-registry-files"
 
-describe.each(["base", "ui-sdk"])("%s standalone blocks", (base) => {
+describe("Base UI standalone blocks", () => {
+  const base = "base"
   it("includes every local module imported by a copied block", async () => {
     const root = path.join(
       process.cwd(),

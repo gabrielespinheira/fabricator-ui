@@ -48,15 +48,10 @@ function assistantFlags(setup: ProjectSetup) {
   ]
 }
 
-function baseFlag(setup: ProjectSetup) {
-  return setup.base === DEFAULT_PROJECT_SETUP.base ? [] : ["-b", setup.base]
-}
-
 /** An existing project changes only what its flags name. */
 function initArgs(setup: ProjectSetup) {
   return [
     "init",
-    ...baseFlag(setup),
     ...sharedFlags(setup),
     ...(setup.appShell
       ? Object.keys(setup.shell).length > 0
@@ -95,7 +90,6 @@ function createArgs(setup: ProjectSetup) {
     ...(setup.framework === DEFAULT_PROJECT_SETUP.framework
       ? []
       : ["-t", setup.framework]),
-    ...baseFlag(setup),
     ...appFlags(setup),
     ...(hasToolingChoice(setup) &&
     setup.tooling !== DEFAULT_PROJECT_SETUP.tooling

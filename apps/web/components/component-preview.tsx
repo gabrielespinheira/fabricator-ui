@@ -2,11 +2,11 @@ import * as React from "react"
 import Image from "next/image"
 import { cn } from "cn"
 
-import { getRegistryComponent, hasOwnDemo } from "@/lib/registry"
-import { SITE_STYLE_NAME, UI_SDK_STYLE_NAME } from "@/lib/site-style"
-import { BaseFramePreview, BasePreview } from "@/components/base-preview"
+import { getRegistryComponent } from "@/lib/registry"
+import { SITE_STYLE_NAME } from "@/lib/site-style"
 import { ComponentPreviewTabs } from "@/components/component-preview-tabs"
 import { ComponentSource } from "@/components/component-source"
+import { FramePreview } from "@/components/fabricator/frame-preview"
 
 export function ComponentPreview({
   name,
@@ -91,13 +91,8 @@ export function ComponentPreview({
         )}
         hideCode={hideCode}
         component={
-          <BaseFramePreview
+          <FramePreview
             src={`/view/${SITE_STYLE_NAME}/${name}`}
-            uiSdkSrc={
-              hasOwnDemo(name, UI_SDK_STYLE_NAME)
-                ? `/view/${UI_SDK_STYLE_NAME}/${name}`
-                : undefined
-            }
             title={name}
             fit={fit}
           />
@@ -128,9 +123,7 @@ export function ComponentPreview({
       previewClassName={previewClassName}
       align={align}
       hideCode={hideCode}
-      component={
-        <BasePreview name={name}>{React.createElement(Component)}</BasePreview>
-      }
+      component={React.createElement(Component)}
       source={<ComponentSource name={name} collapsible={false} />}
       sourcePreview={
         <ComponentSource name={name} collapsible={false} maxLines={3} />

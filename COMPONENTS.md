@@ -1,8 +1,8 @@
 # Fabricator UI components
 
-How to write or change a component, example or block in this repo. Read it in full before you start; every rule here is one the existing components already follow, so a new component that follows them looks, moves, sizes and behaves like the rest of the library on every base and platform.
+How to write or change a component, example or block in this repo. Read it in full before you start; every rule here is one the existing components already follow, so a new component that follows them looks, moves, sizes and behaves like the rest of the library on every platform.
 
-This file owns the component rules: the foundations every component draws from, how source and style maps are written for each web base, responsiveness and input, the port to each platform, accessibility and the definition of done. Neighbouring docs own the rest:
+This file owns the component rules: the foundations every component draws from, how source and style maps are written for the web, responsiveness and input, the port to each platform, accessibility and the definition of done. Neighbouring docs own the rest:
 
 | For                                                             | Read                                                   |
 | --------------------------------------------------------------- | ------------------------------------------------------ |
@@ -19,14 +19,14 @@ A component's look has one written spec: its style map. Each rule opens with a c
 
 ## What makes a Fabricator component
 
-1. **One API.** A component keeps its name, target path, exports, props, variant names and `data-slot`s on every base; renaming or removing one is a breaking change with a changelog entry (contract 1). Components derived from upstream kept upstream's names, so code written for those still works. A new component follows the same shape: parts, `data-slot`s, `variant` and `size`.
+1. **One API.** A component keeps its name, target path, exports, props, variant names and `data-slot`s; renaming or removing one is a breaking change with a changelog entry (contract 1). Components derived from upstream kept upstream's names, so code written for those still works. A new component follows the same shape: parts, `data-slot`s, `variant` and `size`.
 2. **Source holds behaviour; the style map holds the look.** Structure and mechanics are inline classes; anything a style could change is a placeholder resolved by `registry/styles/fabricator/<name>.css`.
 3. **Every value comes from a foundation.** Colour from the roles and neutrals, size from the density, timing from the motion roles, corners from the radius roles, height from the surface ladder. No hex, no pixels for controls, no milliseconds.
 4. **The region decides the size and speed.** A component never fixes its density or motion; it follows `data-density` and `data-motion` from the nearest ancestor, portals included.
 5. **Behaviour is pure and shared.** Logic (positions, parsing, selection, scales) lives in a tested model shared by React web and React Native. Rendering code wires it to events.
 6. **Built-in, never per use.** Fluid hover, sliding selection, the press, focus, sounds and haptics come from the component, so the people using it write none of them.
 7. **Every state, every input.** Hover, focus, pressed, open, selected, disabled, invalid, loading, empty, long content; pointer, keyboard, touch and screen reader.
-8. **The same on every base and platform.** Every web base renders Base UI's look and behaviour; React Native matches the web API. A gap is recorded, never silent.
+8. **The same on every platform.** React Native matches the web API. A gap is recorded, never silent.
 9. **Small API.** Compose parts before adding props; no option without a use; names follow Base UI (`value`, `onValueChange`, `defaultValue`, `disabled`, `render`).
 
 ## Work in this order
@@ -34,7 +34,7 @@ A component's look has one written spec: its style map. Each rule opens with a c
 1. **Classify the change.** A look change touches only the style map. A behaviour change edits the component's source. A screen is a block.
 2. **Read the references.** The closest Fabricator component: `button` (variants and sizes), `input` (a field frame), `checkbox` (a stateful control), `dialog` (an overlay), `tabs` (fluid hover with a sliding selection), `select` (a portalled list), `rating` (a Fabricator-only control with a model), `app-shell` (container queries and panels).
 3. **Write the model first** when there is logic: `registry/fabricator/shared/lib/<name>-model.ts` with a colocated `<name>-model.test.ts`, written before the code that uses it. No React, DOM or React Native imports.
-4. **Write the web source** in every base tree, then **the style map**.
+4. **Write the web source**, then **the style map**.
 5. **Write the examples and the docs page.** One page per component; the React Native half is generated ([WEBSITE.md](docs/WEBSITE.md#docs)).
 6. **Port it:** the React Native item or a dated exception.
 7. **Check it** against [Done when](#done-when) in the running site and on devices.
@@ -43,8 +43,8 @@ A component's look has one written spec: its style map. Each rule opens with a c
 
 | What                                                 | Where                                                                                       |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Components written per base, one tree per base       | `registry/bases/<base>/ui/<name>.tsx`, declared in `registry/bases/<base>/ui/_registry.ts`  |
-| Components with one source for every base            | `registry/fabricator/shared/ui/<name>.tsx`                                                  |
+| Components written per base, one tree per base       | `registry/bases/base/ui/<name>.tsx`, declared in `registry/bases/base/ui/_registry.ts`  |
+| Shared components            | `registry/fabricator/shared/ui/<name>.tsx`                                                  |
 | Pure models, shared hooks                            | `registry/fabricator/shared/lib/<name>-model.ts`, `registry/fabricator/shared/hooks/`       |
 | The look                                             | `registry/styles/fabricator/<name>.css`, under `/* MARK: <Component> */`                    |
 | Fabricator items, excluded items                     | `registry/fabricator/registry.ts`; screen blocks in `registry/fabricator/blocks.ts`         |
@@ -71,23 +71,10 @@ git -C <scratch>/shadcn sparse-checkout set apps/v4/registry apps/v4/examples pa
 | Base     | Composition                               | Example                                                         |
 | -------- | ----------------------------------------- | --------------------------------------------------------------- |
 | `base`   | `render` prop, `useRender` / `mergeProps` | `<DialogPrimitive.Close render={<Button variant="ghost" />} />` |
-| `ui-sdk` | `render` prop, Base UI's API (beta)       | the same: the dialect maps it onto UI SDK's parts               |
 
 - **Base UI is the reference.** A component that needs its primitive is written in `registry/bases/base/ui/`; one that needs none keeps a single source in `shared/ui/`, which wins over a base file at the same path.
-- **Mirror every change** to the same path in every base tree (contract 5); `data-slot`s and placeholders stay identical. A change scoped to one base says so in the commit body and PR.
-- Shared files import base-specific code through `@/registry/bases/__base__/…`. The build points it at each base; `apps/web/tsconfig.json` resolves it to `registry/fabricator/shared/` first, then `registry/bases/base/`, as the build does.
+- Shared files import base-specific code through `@/registry/bases/__base__/…`. The build resolves it to the web tree. `apps/web/tsconfig.json` resolves it to `registry/fabricator/shared/` first, then `registry/bases/base/`, as the build does.
 - Menubar, Native Select and Chart are left out (`FABRICATOR_EXCLUDED_ITEMS`).
-
-### UI SDK (beta)
-
-- **Base UI's API, UI SDK's parts.** A `ui-sdk` component takes the props its Base UI twin takes (contract 1). Conversions live in pure, tested modules: `lib/popup-dialect.ts` (focus, anchor, offsets), `lib/combobox-dialect.ts` and `lib/combobox-root.tsx` (items, labels, values), and small mappings in the wrapper itself (`onValueCommitted`, `disablePointerDismissal`). What can't be mapped is a dated entry in `registry/bases/ui-sdk/parity-exceptions.json`.
-- **Slots and states.** A part UI SDK draws keeps UI SDK's `data-slot` and state attributes (`tabs-tab`, `menu-content`, `data-open`, a bare `data-selected`). Write Base UI's names in source and the style map; `slot-dialect.ts` renames selectors when a file compiles for `ui-sdk`, and item `css` too. Add a name there when UI SDK renames a part you select.
-- **Boolean attributes.** `shadcn/tailwind.css` makes `data-selected:` match `data-selected="true"`. For an attribute UI SDK sets bare, use the bracket form, `data-[selected]:`.
-- **Popups render in place,** in the top layer, with no portal or `z-*`. `*Portal` parts render their children. A popup inherits nothing typographic: the base CSS (`registry/bases/ui-sdk/top-layer-css.ts`) gives it the body's type.
-- **No `any`.** Callback props a consumer types (render functions) use the method-signature form, `{ render(item: unknown): React.ReactNode }["render"]`, so a typed callback fits.
-- Shared code never imports `@ui-sdk/*`; it goes through `__base__`.
-- **Agent marks.** A destructive Button, menu item or Alert Dialog action sets a bare `data-agent-confirm` before `{...props}`, so the bridge (`agent-bridge`) leaves it to the person and an app's sentence wins. Label every control a person can name: the label is how an agent finds it. In development, `/view/ui-sdk-fabricator/<name>` puts the bridge on `window.agent` to check a snapshot.
-- **Agent surfaces.** A shared component an agent should drive wraps its root in `AgentSurface` from `__base__/lib/agent-surface` (`name`, `value`, `actions`, `render`). Each action goes through the component's own change path and throws a sentence when it can't run. On UI SDK it binds a primitive whose `agent` key lists the actions; on Base UI it renders the root unchanged. Rating is the first (`rate`).
 
 ## Source
 
@@ -122,7 +109,7 @@ export { DialogContent };
 - Variants use `cva` with the axes `variant` and `size`, `defaultVariants` set, and placeholder values (`default: "cn-button-variant-default"`).
 - Controlled and uncontrolled both work: `value`, `defaultValue`, `onValueChange`, plus `onValueCommitted` where a drag ends.
 - Open the file with a short comment on what the component is and which WAI-ARIA pattern it follows when it isn't obvious.
-- Registry files import each other as `@/registry/bases/<base>/ui/<name>`; the build and CLI rewrite it.
+- Registry files import each other as `@/registry/bases/base/ui/<name>`; the build and CLI rewrite it.
 
 ## Placeholders and style maps
 
@@ -150,8 +137,8 @@ Behaviour CSS can't express (fluid hover, a sliding selection, density on a port
 
 1. Keep every export, prop, variant and `data-slot` (contract 1).
 2. Style through placeholders, not inline classes.
-3. Import Fabricator libs with `@/registry/bases/<base>/lib/…` (`@/registry/bases/__base__/…` in `shared/`).
-4. A new registry dependency goes on the item's declaration (`registry/bases/<base>/ui/_registry.ts`, or `registry/fabricator/registry.ts` for a Fabricator item).
+3. Import Fabricator libs with `@/registry/bases/base/lib/…` (`@/registry/bases/__base__/…` in `shared/`).
+4. A new registry dependency goes on the item's declaration (`registry/bases/base/ui/_registry.ts`, or `registry/fabricator/registry.ts` for a Fabricator item).
 
 ## Logic lives in models
 
@@ -308,7 +295,7 @@ By role, never milliseconds. Every animation belongs to a role whose tokens the 
 One `bg-hover` highlight glides to the item nearest the pointer (no dead zones; a click in a gap goes to the lit item), and a `bg-active` selection slides between selected items. Both travel on the `lead` and `trail` springs, one per edge, so they stretch toward the next item and keep their velocity when the target changes. The primitive's keyboard highlight moves the same highlight. Any list of alternatives uses it: menus, select, combobox, command, tabs, tab strip, toggle groups, sidebar, accordion triggers, table rows, file tree. Skip it where items are far apart or a wrong click would hurt.
 
 ```tsx
-import { FluidHoverHighlight, FluidHoverSelection, useFluidHover, useMergedRef } from "@/registry/bases/<base>/lib/fluid-hover"
+import { FluidHoverHighlight, FluidHoverSelection, useFluidHover, useMergedRef } from "@/registry/bases/base/lib/fluid-hover"
 
 const fluid = useFluidHover<HTMLDivElement>({
   items: '[role="menuitem"]',         // items inside the container
@@ -329,7 +316,7 @@ const mergedRef = useMergedRef(fluid.attach, ref)
 - Items keep a fallback hover and drop it inside a fluid container: `data-highlighted:bg-hover in-data-[fluid-hover]:data-highlighted:bg-transparent`. The lit item: `data-fluid-hover-active:text-foreground data-fluid-hover-active:[&_svg]:stroke-2`.
 - One container per group: split a list at its separators so the highlight never crosses groups. A submenu has its own.
 - Disabled items are skipped. Reduced motion keeps the fades and drops the travel.
-- A menu popup that can open submenus also merges `useSubmenuAim()` (`shared/hooks/use-submenu-aim.ts`) into the same ref, so the rows the pointer crosses on its way to an open submenu don't take over. It works on every base through the trigger's `aria-controls`.
+- A menu popup that can open submenus also merges `useSubmenuAim()` (`shared/hooks/use-submenu-aim.ts`) into the same ref, so the rows the pointer crosses on its way to an open submenu don't take over. It works through the trigger's `aria-controls`.
 
 ### Cursors
 
@@ -362,7 +349,7 @@ Each web component has a React Native item under the same name. What a platform 
 
 | Platform                     | Source             | Parity                                                 |
 | ---------------------------- | ------------------ | ------------------------------------------------------ |
-| Web, desktop, Tauri mobile   | The base trees     | Base parity (contract 5); desktop and Tauri reuse them |
+| Web, desktop, Tauri mobile   | The web tree     | Desktop and Tauri reuse the web components (contract 5) |
 | React Native (Expo, Uniwind) | `registry/native/` | Same API as web (contract 9), `native:parity --strict` |
 
 ### React Native
@@ -394,14 +381,14 @@ Read [`registry/native/README.md`][native-readme] before writing native source. 
 - Items sit in their group (`SelectGroup`, `CommandGroup`, …). Dialog, Sheet and Drawer always have a Title. Cards use Header, Title, Description, Content and Footer. Use `Alert`, `Empty`, `Skeleton`, `Badge` and `Avatar` + `AvatarFallback` for their roles.
 - Loading buttons: `Spinner` + `data-icon` + `disabled`. Loading text: `shimmer`. Scroll edges: `scroll-fade`. Toasts: `toast`. Overlays manage their own stacking.
 - Examples show every variant, size and state (disabled, invalid, loading, controlled, open from state) with real content from the Fabricator identity (`scripts/rebrand.ts`), and follow [`DESIGN.md`](DESIGN.md).
-- Screen blocks (`registry/fabricator/shared/blocks/<name>/`) compile once per base, so shared files use only APIs every base shares. Parts that differ go in `registry/bases/<base>/blocks/<name>/` under the same path. A form disables its controls while it submits with a disabled `<fieldset className="contents">`, so one attribute covers every control.
+- Screen blocks (`registry/fabricator/shared/blocks/<name>/`) use the same Base UI components as the docs. A form disables its controls while it submits with a disabled `<fieldset className="contents">`, so one attribute covers every control.
 
 ## Dependencies
 
 - Reuse what the library already depends on: `@base-ui/react`, `cmdk`, `sonner`, `react-day-picker` + `date-fns`, `embla-carousel-react`, `input-otp`, `react-resizable-panels`, `motion`.
 - Fabricator's own, each behind its component's files: `@tanstack/react-table` and `@tanstack/react-virtual` (Data Table), `@fullcalendar/react` with `temporal-polyfill` and `@date-fns/tz` (Event Calendar), `@xyflow/react` (Canvas, its structural CSS imported into the `base` layer by the item) and `@dagrejs/dagre` (Canvas Layout), `d3-scale`, `d3-shape` and `d3-hierarchy` (inside the chart models only).
-- A new runtime dependency needs a written reason in the PR: size, maintenance, licence, React 19 support, and its native equivalent. Pin only a dependency whose minor releases break, such as a beta. Otherwise declare a caret range from the tested version (`d3-shape@^3.2.1`) so `add` never downgrades a project, and leave Expo modules bare (`expo-audio`): the CLI's `expo install --fix` matches them to the app's SDK. Base primitives belong on the base's `index` / `style` item. Different dependencies per base go in `meta.baseRegistryDependencies`.
-- Web drag sensors go through `lib/sortable.tsx`. Kanban resolves card placement against its own scroll viewport, from `kanban-model`. Shared files that need popups describe them as data for `ui/property-controls.tsx`, which each base draws with its own parts. React Native uses its own drag adapter, and both platforms offer move actions.
+- A new runtime dependency needs a written reason in the PR: size, maintenance, licence, React 19 support, and its native equivalent. Pin only a dependency whose minor releases break, such as a beta. Otherwise declare a caret range from the tested version (`d3-shape@^3.2.1`) so `add` never downgrades a project, and leave Expo modules bare (`expo-audio`): the CLI's `expo install --fix` matches them to the app's SDK. Base primitives belong on the base's `index` / `style` item.
+- Web drag sensors go through `lib/sortable.tsx`. Kanban resolves card placement against its own scroll viewport, from `kanban-model`. Shared files that need popups describe them as data for `ui/property-controls.tsx`, which renders them with Base UI parts. React Native uses its own drag adapter, and both platforms offer move actions.
 
 ## Seeing a change
 
@@ -430,7 +417,7 @@ Places where the code breaks a rule above. Fix the code, then delete the line; a
 
 Report each applicable line as passed, or name what wasn't run and why.
 
-- [ ] Every base tree has the change, the look is in the style map with its why-comments, and no rule writes a fixed size, colour or duration.
+- [ ] The web source has the change, the look is in the style map with its why-comments, and no rule writes a fixed size, colour or duration.
 - [ ] Logic lives in a tested model; `bun run check` and `bun run test` pass.
 - [ ] A full `bun run registry:build` ran; `shadcn add --dry-run` succeeds against the local registry for each base.
 - [ ] Examples cover every variant, size and state; new ones are named `<component>-example` or `<component>-<intent>` and indexed with `registry:build --examples`.

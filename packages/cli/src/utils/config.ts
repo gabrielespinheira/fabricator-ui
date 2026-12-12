@@ -102,17 +102,13 @@ export function getCatalogStyle(config: ComponentsJson | undefined): string {
     : DEFAULT_STYLE
 }
 
-/**
- * `base-nova` → `base`. Matched against the known bases, since a base id can
- * hold a hyphen (`ui-sdk-nova`).
- */
 export function getBaseFromStyle(style: unknown): Base | undefined {
   if (typeof style !== "string") return undefined
   return BASES.find((base) => style.startsWith(`${base}-`))
 }
 
 /**
- * The removed base a web project is on: `radix-*`, `aria-*`, or a legacy
+ * The removed base a web project is on, including a legacy
  * `new-york`/`default` id (Radix). A React Native project names `radix-nova`
  * for the engine only (NATIVE_ENGINE_STYLE), so it never counts.
  */

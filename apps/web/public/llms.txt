@@ -50,7 +50,6 @@ Fabricator Icons is Fabricator UI's independently maintained icon catalog. UI ic
 - [TanStack Router](https://fabricator.sharphaw.com/docs/installation/tanstack-router.md): Install and configure Fabricator UI for TanStack Router.
 - [React Native](https://fabricator.sharphaw.com/docs/installation/react-native.md): Install and configure Fabricator UI for React Native with Expo.
 - [React Native differences](https://fabricator.sharphaw.com/docs/installation/react-native-differences.md): What each React Native component does differently from its web version, and why.
-- [UI SDK (beta)](https://fabricator.sharphaw.com/docs/installation/ui-sdk.md): The same components on UI SDK, what changes in your project, and what UI SDK can't do yet.
 - [Migrate to Base UI](https://fabricator.sharphaw.com/docs/installation/migrate-to-base-ui.md): Move a project from the Radix UI or React Aria base, removed in 0.12.0, to Base UI.
 - [Manual Installation](https://fabricator.sharphaw.com/docs/installation/manual.md): Add dependencies to your project manually.
 

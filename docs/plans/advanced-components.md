@@ -2,12 +2,12 @@
 
 ## Implementation results, December 11, 2026
 
-All 11 Advanced components received changes. Both web bases use the same authored implementations. React Native has ten of the items, including an iOS-only Editor. Electron and Tauri consume the web components. The [group mapping](../../apps/web/lib/component-groups.ts) defines the inventory.
+All 11 Advanced components received changes. React Native has ten of the items, including an iOS-only Editor. Electron and Tauri consume the web components. The [group mapping](../../apps/web/lib/component-groups.ts) defines the inventory.
 
 | Component | Implemented | Observed result or behavior check |
 | --- | --- | --- |
-| Syntax Highlight | Optional precomputed tokens, opt-in fixed-height line window on web and native, bounded highlighted and diff ranges. Whole-source copy and inline wrapping remain available. | 5,000 TypeScript lines in a 320 px viewport went from 60,009 elements to 309. In one 4× run, style work fell from 5,288 to 61 ms and layout from 349 to 2.8 ms. At 4×, the installed Base UI viewer used 317 ms of mount script with synchronous tokenization and 5.2 ms with tokens prepared in advance. UI SDK measured 332 and 6.5 ms respectively. The precomputed measurements exclude token preparation and transfer. |
-| Data Table | One-page copy on remote edits, stable sparse lookup indexes, stale-response protection, optional cache retention limit and windowed high-cardinality filters with pinned keyboard focus. | 2,000 options went from 22,016 elements to 173 in the source fixture (174 with installed icons on both bases). Search, select, Tab and Shift+Tab reach offscreen options. Remote sort, edit, search and scrolling exercised the table through its UI. |
+| Syntax Highlight | Optional precomputed tokens, opt-in fixed-height line window on web and native, bounded highlighted and diff ranges. Whole-source copy and inline wrapping remain available. | 5,000 TypeScript lines in a 320 px viewport went from 60,009 elements to 309. In one 4× run, style work fell from 5,288 to 61 ms and layout from 349 to 2.8 ms. At 4×, the installed Base UI viewer used 317 ms of mount script with synchronous tokenization and 5.2 ms with tokens prepared in advance. The precomputed measurements exclude token preparation and transfer. |
+| Data Table | One-page copy on remote edits, stable sparse lookup indexes, stale-response protection, optional cache retention limit and windowed high-cardinality filters with pinned keyboard focus. | 2,000 options went from 22,016 elements to 173 in the source fixture (174 with installed icons on Base UI). Search, select, Tab and Shift+Tab reach offscreen options. Remote sort, edit, search and scrolling exercised the table through its UI. |
 | File Tree | Indexed web navigation and selection. Bounded native trees use LegendList. Inline trees can still expand inside their parent scroller. | Web mounted 116 elements for 5,000 files. The iOS simulator exposed 21 rows for a 1,000-file tree, and selecting and scrolling worked. |
 | Kanban | Cache normalized search fields and drag geometry. Binary search finds the drop slot. The drag loop sleeps at rest and wakes for scroll, layout or input. | Holding a card over the destination for 12 frames reduced column rectangle reads from 60 to zero. A real drop still moved the card to the intended lane. |
 | Canvas | Indexed snap candidates preserve ties and zoom tolerance. Native reuses static edge geometry, updating paths with a moving endpoint. | Tests compare indexed results against exhaustive search on overlapping geometry. Whole-edge-list iteration can still occur on native. |
@@ -20,40 +20,38 @@ All 11 Advanced components received changes. Both web bases use the same authore
 
 ### Reproducing the measurements
 
-Build both registry bases first. The installed fixtures resolve the CLI's actual copy-in JSON, including Fabricator icons. The bundle reporter minifies ESM, excludes the React and React DOM host peers, and counts initial and deferred JavaScript separately. Its incremental figure is the size of all 11 items minus the size of the other ten, including shared dependencies and changes to compression. CSS and media are outside those byte totals.
+Build the registry first. The installed fixtures resolve the CLI's actual copy-in JSON, including Fabricator icons. The bundle reporter minifies ESM, excludes the React and React DOM host peers, and counts initial and deferred JavaScript separately. Its incremental figure is the size of all 11 items minus the size of the other ten, including shared dependencies and changes to compression. CSS and media are outside those byte totals.
 
 ```sh
 bun run registry:build
 bun run perf data-table-options syntax-highlight file-tree advanced-gestures media-feed --installed --base base --throttle 4 --json
-bun run perf data-table-options syntax-highlight file-tree advanced-gestures media-feed --installed --base ui-sdk --throttle 4 --json
 bun apps/web/registry/fabricator/__tests__/perf/installed-registry.mjs base
-bun apps/web/registry/fabricator/__tests__/perf/installed-registry.mjs ui-sdk
 ```
 
 The measured desktop is an Apple M3 Max running arm64 macOS and Chrome 158.0.8127.108, with Bun 1.4.4. The comparison fixtures used a 1,280 × 1,000 viewport at 4× CPU slowdown where indicated. Element totals include the fixture shell. Timings are local samples. The native samples are development builds on an iOS 27 simulator. Hardware frame deadlines, retained native memory, decoder allocation, power, desktop WebViews and VoiceOver/TalkBack traversal remain open validation work.
 
 ### Installed JavaScript size
 
-All values are KiB gzip. Columns within each base show initial JS, deferred JS, and the incremental cost of adding that component to an app with the other ten installed. The entry includes the primary UI module and its item’s declared hooks.
+All values are KiB gzip. Columns show initial JS, deferred JS, and the incremental cost of adding that component to an app with the other ten installed. The entry includes the primary UI module and its item’s declared hooks.
 
-| Item | Base initial | Base deferred | Base incremental | UI SDK initial | UI SDK deferred | UI SDK incremental |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| audio-player | 24.9 | 0.0 | 5.6 | 24.9 | 0.0 | 6.5 |
-| canvas | 224.0 | 0.0 | 117.0 | 229.5 | 14.1 | 119.0 |
-| data-table | 224.0 | 0.0 | 55.7 | 243.7 | 14.6 | 60.4 |
-| editor | 103.6 | 0.0 | 46.0 | 103.6 | 0.0 | 47.8 |
-| event-calendar | 265.1 | 0.0 | 127.1 | 295.3 | 1.1 | 131.2 |
-| file-tree | 167.4 | 0.0 | 140.3 | 167.4 | 0.0 | 141.0 |
-| image-compare | 15.7 | 0.0 | 3.1 | 15.7 | 0.0 | 3.1 |
-| kanban | 205.5 | 0.0 | 35.3 | 218.1 | 1.5 | 36.2 |
-| morph-island | 13.1 | 0.0 | 1.5 | 13.1 | 0.0 | 1.6 |
-| syntax-highlight | 56.2 | 0.0 | 0.1 | 56.2 | 0.0 | 0.2 |
-| video-player | 27.5 | 0.0 | 7.3 | 27.5 | 0.0 | 7.5 |
-| combined | 798.7 | 0.0 | n/a | 834.3 | 1.1 | n/a |
+| Item | Base initial | Base deferred | Base incremental |
+| --- | ---: | ---: | ---: |
+| audio-player | 24.9 | 0.0 | 5.6 |
+| canvas | 224.0 | 0.0 | 117.0 |
+| data-table | 224.0 | 0.0 | 55.7 |
+| editor | 103.6 | 0.0 | 46.0 |
+| event-calendar | 265.1 | 0.0 | 127.1 |
+| file-tree | 167.4 | 0.0 | 140.3 |
+| image-compare | 15.7 | 0.0 | 3.1 |
+| kanban | 205.5 | 0.0 | 35.3 |
+| morph-island | 13.1 | 0.0 | 1.5 |
+| syntax-highlight | 56.2 | 0.0 | 0.1 |
+| video-player | 27.5 | 0.0 | 7.3 |
+| combined | 798.7 | 0.0 | n/a |
 
 ### Verification
 
-The full registry build, root checks, root tests and demo checks passed. The web suite ran 5,251 tests across 318 files. The native parity checker reported zero new gaps and zero missing items. All five installed web fixtures passed on both bases. Browser interaction checks also passed for remote Data Table, Audio Player and Event Calendar. Axe found no violations in the checked Base UI component roots across 11 demos in light and dark at phone and desktop widths. The native Editor compiled with Xcode, and the simulator exercised typing, tree selection and first-tap playback for both deferred players.
+The full registry build, root checks, root tests and demo checks passed. The web suite ran 5,251 tests across 318 files. The native parity checker reported zero new gaps and zero missing items. All five installed web fixtures passed on Base UI. Browser interaction checks also passed for remote Data Table, Audio Player and Event Calendar. Axe found no violations in the checked Base UI component roots across 11 demos in light and dark at phone and desktop widths. The native Editor compiled with Xcode, and the simulator exercised typing, tree selection and first-tap playback for both deferred players.
 
 The 100 ms startup target is still open. On the final installed 4× fixtures, mounting 70 deferred players used 139–146 ms of script even with zero media requests, and opening a 2,000-option filter used 120–154 ms. These are total script times for the measured action, separate from input-to-next-paint. Consumers rendering a feed should also window its player cards when they need bounded mount cost.
 
@@ -67,7 +65,7 @@ Reviewed the checkout at `de750c87`, including the staged registry optimizations
 
 ## Evidence and limits
 
-I ran `bun run perf file-tree heavy-demos --base base --throttle 4 --json` on the current checkout. Both fixtures passed. The heavy-demo runner switches between demos in one Chromium page, waits for a slot, and includes 1.2 seconds of settling. The table shows cumulative work in each scenario and the final page element count. These figures rank follow-up investigations. Cold navigation, input latency, actual installed icons, UI SDK, and device frame times need separate measurements. The harness uses a production profiling build and stubs `IconPlaceholder`. [Runner](../../apps/web/registry/fabricator/__tests__/perf/harness.mjs) and [scenarios](../../apps/web/registry/fabricator/__tests__/perf/heavy-demos.perf.mjs).
+I ran `bun run perf file-tree heavy-demos --base base --throttle 4 --json` on the current checkout. Both fixtures passed. The heavy-demo runner switches between demos in one Chromium page, waits for a slot, and includes 1.2 seconds of settling. The table shows cumulative work in each scenario and the final page element count. These figures rank follow-up investigations. Cold navigation, input latency, actual installed icons and device frame times need separate measurements. The harness uses a production profiling build and stubs `IconPlaceholder`. [Runner](../../apps/web/registry/fabricator/__tests__/perf/harness.mjs) and [scenarios](../../apps/web/registry/fabricator/__tests__/perf/heavy-demos.perf.mjs).
 
 | Base UI scenario, one run at 4× CPU | Final elements | React commits | Script / style / layout (ms) | Implication |
 | --- | ---: | ---: | ---: | --- |
@@ -93,7 +91,7 @@ Keep the earlier protections. The November model benchmarks recorded 644.1 → 2
 | Startup and idle | Proposed ≤100 ms main-thread component work to first usable viewport in a warm 4× fixture. Zero component-owned frame callbacks once settled and invisible, barring active user-visible playback surfaces. | Measure first usable paint, parse/eval, real per-item initial and deferred gzip bytes, decoder count and idle wakeups. A loading placeholder has its own mark. |
 | Long sessions | Cache size respects an explicit per-instance bound. No growth in live subscriptions, timers, observers, or player handles after teardown. | Navigate 100 remote windows, switch sources, and run 30 mount/interact/unmount cycles. Compare post-GC retained objects and native memory after warmup. |
 
-Extend the existing web runner and opt-in native performance screen. Add UI SDK resolution using the compiled registry when testing the installed path. The current harness accepts Base UI only. Run small default, large, and adversarial shapes against the same implementation. Pair isolated CSS with the full site stylesheet, slim placeholders with real icons, cold with warm loads, and enabled with reduced motion. Benchmark both controlled and uncontrolled modes where public. Record machine, OS, browser, refresh rate, viewport/DPR, throttling, revision and staged input. Repeat cold mounts in fresh pages and collect at least 30 interactions per latency case. Compare medians and p95 on the same machine with interleaved before/after runs.
+Extend the existing web runner and opt-in native performance screen. The current harness accepts Base UI only. Run small default, large, and adversarial shapes against the same implementation. Pair isolated CSS with the full site stylesheet, slim placeholders with real icons, cold with warm loads, and enabled with reduced motion. Benchmark both controlled and uncontrolled modes where public. Record machine, OS, browser, refresh rate, viewport/DPR, throttling, revision and staged input. Repeat cold mounts in fresh pages and collect at least 30 interactions per latency case. Compare medians and p95 on the same machine with interleaved before/after runs.
 
 Use deterministic work counts as PR gates. Keep wall-time acceptance on dedicated hardware, including a midrange Android phone, an iPhone, and a high-refresh device. Simulator results can rank experiments. If a target is missed, retain the trace, identify the dominant cost, and revise the implementation or document the measured floor. Rendering fewer controls while delaying an edit, dropping a selection, or showing stale results fails the scenario. [Interaction latency guidance](https://web.dev/articles/optimize-inp) and [native list tradeoffs](https://reactnative.dev/docs/optimizing-flatlist-configuration).
 
@@ -185,4 +183,4 @@ Use deterministic work counts as PR gates. Keep wall-time acceptance on dedicate
 2. **Ship bounded work first.** Land decoration range bounds, page-local edits and the native tree window separately with behavior tests first. Then tackle large-file rendering/tokenization and table retention. Compare small-input latency, memory, client bytes and time to first correct result for every change. Promote only the paths that improve the measured bottleneck.
 3. **Ship gesture and editing changes.** Run Kanban, Canvas, Editor and Event Calendar scenarios in that order. Reuse the existing tracked store or editor selectors where a trace shows unrelated subscribers updating. Keep snapshots stable until their value changes and verify server/hydration snapshots for shared web source. [React external store contract](https://react.dev/reference/react/useSyncExternalStore).
 4. **Ship media and motion changes.** Measure one instance and feeds independently, including device power/idle traces. Prototype deferred code, workers, horizontal windowing and drawing changes individually. Keep the simpler implementation when a prototype misses its target, increases the default bundle disproportionately, or changes interaction semantics.
-5. **Verify each implementation through installation.** Exercise copy-in source on both bases, native where shipped, desktop WebViews for gestures/media, and the React package where it exports the item. Run `bun run check`, `bun run test`, full `bun run registry:build` for registry edits, applicable base/native parity checks, and `bun run demo check` for changed demos. Check installed pages in light/dark, keyboard-only, phone/desktop and axe, plus device screen readers. Record before/after traces, screenshots for visual work, and unresolved measured floors. Update the unreleased changelog and its component badges as user-visible changes land.
+5. **Verify each implementation through installation.** Exercise copy-in source on Base UI, native where shipped, desktop WebViews for gestures/media, and the React package where it exports the item. Run `bun run check`, `bun run test`, full `bun run registry:build` for registry edits, applicable base/native parity checks, and `bun run demo check` for changed demos. Check installed pages in light/dark, keyboard-only, phone/desktop and axe, plus device screen readers. Record before/after traces, screenshots for visual work, and unresolved measured floors. Update the unreleased changelog and its component badges as user-visible changes land.

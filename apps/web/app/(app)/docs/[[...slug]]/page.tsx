@@ -22,7 +22,6 @@ import { replaceComponentsList } from "@/lib/llm"
 import { getNativeDoc } from "@/lib/native-docs"
 import { source } from "@/lib/source"
 import { absoluteUrl } from "@/lib/utils"
-import { BaseToaster } from "@/components/base-preview"
 import { DocsCopyPage } from "@/components/fabricator/docs-copy-page"
 import {
   DocsOverview,
@@ -154,7 +153,7 @@ export default async function Page(props: {
         <div className="flex min-w-0 flex-1 flex-col">
           <div
             className={cn(
-              "mx-auto flex w-full min-w-0 flex-1 flex-col gap-8 pb-16 text-foreground",
+              "mx-auto flex w-full min-w-0 flex-1 flex-col gap-6 pb-16 text-foreground",
               isOverview && "gap-3"
             )}
           >
@@ -180,12 +179,7 @@ export default async function Page(props: {
                 ) : (
                   <AppShellPageTitle>{doc.title}</AppShellPageTitle>
                 )}
-                <div
-                  className={cn(
-                    "docs-nav flex shrink-0 items-center gap-1 pt-1",
-                    isOverview && "pt-0"
-                  )}
-                >
+                <div className="docs-nav flex shrink-0 items-center gap-1">
                   <div className="hidden sm:block">
                     <DocsCopyPage page={raw} url={absoluteUrl(page.url)} />
                   </div>
@@ -207,7 +201,7 @@ export default async function Page(props: {
                 </div>
               </div>
               {doc.description && !isOverview && (
-                <p className="max-w-[85%] text-[14px] text-balance text-muted-foreground">
+                <p className="max-w-[66ch] text-[15px] leading-[1.5] text-pretty text-muted-foreground">
                   {doc.description}
                 </p>
               )}
@@ -220,7 +214,6 @@ export default async function Page(props: {
                   >
                     <DocsPlatformOptions platforms={platforms} />
                   </Suspense>
-                  {platforms.includes("react") && <BaseToaster />}
                 </div>
               )}
             </header>
@@ -258,7 +251,7 @@ export default async function Page(props: {
                 <MDX components={mdxComponents} />
               </div>
             )}
-            <nav className="hidden items-center gap-2 sm:flex">
+            <nav className="mt-4 hidden items-center gap-2 border-t pt-5 sm:flex">
               {neighbours.previous && (
                 <Link href={neighbours.previous.url} className={NAV_LINK_CLASS}>
                   <ArrowLeftIcon className="size-4" />
@@ -286,4 +279,4 @@ const NAV_ICON_CLASS =
   "flex size-8 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-focus-ring [&_svg]:size-4"
 
 const NAV_LINK_CLASS =
-  "flex h-9 items-center gap-2 rounded-lg px-3 text-[14px] font-medium text-muted-foreground outline-none transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-focus-ring"
+  "flex h-9 items-center gap-2 rounded-lg border px-3 text-[14px] font-medium text-muted-foreground outline-none transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-focus-ring"

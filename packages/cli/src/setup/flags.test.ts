@@ -168,10 +168,6 @@ describe("setupFromCreateFlags", () => {
     expect(() =>
       setupFromInitFlags({ distribution: "package", shell: true })
     ).toThrow("--shell")
-    // The package is built on Base UI.
-    expect(() =>
-      setupFromInitFlags({ distribution: "package", base: "ui-sdk" })
-    ).toThrow("--base requires --distribution source.")
     expect(hasSetupFlags({ distribution: "package" })).toBe(true)
     expect(hasSetupFlags({ distribution: "source" })).toBe(false)
   })

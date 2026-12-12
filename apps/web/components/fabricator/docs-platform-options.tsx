@@ -4,18 +4,14 @@ import * as React from "react"
 import { parseAsStringLiteral, useQueryState } from "nuqs"
 
 import {
-  DOCS_BASE_LABELS,
-  DOCS_BASES,
   DOCS_PLATFORM_LABELS,
   DOCS_PLATFORMS,
   DOCS_VARIANTS_ID,
   DOCS_VARIANTS_SCRIPT,
   PLATFORM_PARAM,
   resolveDocsPlatform,
-  type DocsBase,
   type DocsPlatform,
 } from "@/lib/component-page"
-import { useDocsBase } from "@/hooks/use-docs-base"
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -67,6 +63,7 @@ function PlatformToggle({
   return (
     <ToggleGroup
       aria-label="Platform"
+      spacing={0}
       variant="outline"
       size="sm"
       value={[platform]}
@@ -86,42 +83,6 @@ function PlatformToggle({
       ))}
     </ToggleGroup>
   )
-}
-
-function BaseToggle({
-  base,
-  onBaseChange,
-}: {
-  base: DocsBase
-  onBaseChange?: (base: DocsBase) => void
-}) {
-  return (
-    <ToggleGroup
-      aria-label="Base"
-      variant="outline"
-      size="sm"
-      value={[base]}
-      onValueChange={(value) => {
-        const next = DOCS_BASES.find((option) => option === value[0])
-        if (next) onBaseChange?.(next)
-      }}
-    >
-      {DOCS_BASES.map((option) => (
-        <ToggleGroupItem key={option} value={option}>
-          {DOCS_BASE_LABELS[option]}
-          {option === "ui-sdk" && (
-            <span className="text-[11px] text-muted-foreground">Beta</span>
-          )}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
-  )
-}
-
-/** Picks the base the React previews render on, through ?base=. */
-function DocsBaseOptions() {
-  const [base, setBase] = useDocsBase()
-  return <BaseToggle base={base} onBaseChange={(next) => void setBase(next)} />
 }
 
 /**
@@ -155,7 +116,6 @@ export function DocsPlatformOptions({
           void setRequested(next === platforms[0] ? null : next)
         }}
       />
-      {platform === "react" && <DocsBaseOptions />}
       {note && <p className="text-[13px] text-muted-foreground">{note}</p>}
     </div>
   )
@@ -171,7 +131,6 @@ export function DocsPlatformOptionsFallback({
   return (
     <div className="flex flex-wrap items-center gap-3">
       <PlatformToggle platforms={platforms} platform={platforms[0]} />
-      {platforms[0] === "react" && <BaseToggle base="base" />}
       {note && <p className="text-[13px] text-muted-foreground">{note}</p>}
     </div>
   )

@@ -197,7 +197,7 @@ export const blocks: Registry["items"] = [
     title: "Signup 01",
     description: "A simple signup form.",
     type: "registry:block",
-    registryDependencies: ["button", "card", "input", "label"],
+    registryDependencies: ["field", "button", "card", "input", "label"],
     files: [
       {
         path: "blocks/signup-01/page.tsx",
@@ -273,7 +273,7 @@ export const blocks: Registry["items"] = [
     title: "Signup 05",
     description: "A simple signup form with social providers.",
     type: "registry:block",
-    registryDependencies: ["button", "input", "label"],
+    registryDependencies: ["field", "button", "input", "label"],
     files: [
       {
         path: "blocks/signup-05/page.tsx",
@@ -413,6 +413,7 @@ export const blocks: Registry["items"] = [
     description: "A sidebar with collapsible sections.",
     type: "registry:block",
     registryDependencies: [
+      "collapsible",
       "sidebar",
       "breadcrumb",
       "separator",

@@ -4,7 +4,6 @@ import Link from "next/link"
 import { cn } from "cn"
 
 import { source } from "@/lib/source"
-import { AgentBridgeDemo } from "@/components/agent-bridge-demo"
 import { Callout } from "@/components/callout"
 import { CodeBlockCommand } from "@/components/code-block-command"
 import { CodeCollapsibleWrapper } from "@/components/code-collapsible-wrapper"
@@ -322,7 +321,6 @@ export const mdxComponents = {
   CodeTabs,
   ComponentPreview,
   NativePreview,
-  AgentBridgeDemo,
   NativeComponentSource,
   NativeExampleSource,
   ComponentSource,

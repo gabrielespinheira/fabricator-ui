@@ -4,7 +4,6 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
-import { AgentSurface } from "@/registry/bases/__base__/lib/agent-surface"
 import {
   getRatingKeyValue,
   getRatingStarFill,
@@ -237,93 +236,74 @@ function Rating({
     )
   }
 
-  // An agent's score goes through the same path as a click: snapped to the
-  // step, then committed.
-  const rate = (next: number) => {
-    if (!isInteractive) throw new Error("This rating can't change now.")
-    if (typeof next !== "number" || next < 0 || next > max) {
-      throw new Error(`A rating is a number from 0 to ${max}.`)
-    }
-    const snapped = snapRatingValue(next, step, max)
-    change(snapped)
-    onValueCommitted?.(snapped)
-  }
-
   return (
-    <AgentSurface
-      name="rating"
-      value={value}
-      actions={{ rate }}
-      render={
-        <div
-          ref={ref}
-          role="slider"
-          tabIndex={disabled ? undefined : 0}
-          aria-label={ariaLabel}
-          aria-orientation="horizontal"
-          aria-valuemin={0}
-          aria-valuemax={max}
-          aria-valuenow={value}
-          aria-valuetext={valueText}
-          aria-disabled={disabled || undefined}
-          data-previewing={preview !== null ? "" : undefined}
-          data-pressed={isPressed ? "" : undefined}
-          {...sharedProps}
-          onPointerDown={(event) => {
-            onPointerDown?.(event)
-            if (event.defaultPrevented || !isInteractive) return
-            if (event.pointerType === "mouse" && event.button !== 0) return
-            event.currentTarget.setPointerCapture(event.pointerId)
-            pointerId.current = event.pointerId
-            setIsPressed(true)
-            setPreview(null)
-            change(readValue(event))
-          }}
-          onPointerMove={(event) => {
-            onPointerMove?.(event)
-            if (!isInteractive) return
-            if (pointerId.current === event.pointerId) {
-              change(readValue(event))
-              return
-            }
-            if (event.pointerType === "mouse" && pointerId.current === null)
-              setPreview(readValue(event))
-          }}
-          onPointerUp={(event) => {
-            onPointerUp?.(event)
-            if (!endPress(event)) return
-            if (event.pointerType === "mouse") setPreview(readValue(event))
-            onValueCommitted?.(latest.current)
-          }}
-          onPointerCancel={(event) => {
-            onPointerCancel?.(event)
-            if (!endPress(event)) return
-            onValueCommitted?.(latest.current)
-          }}
-          onPointerLeave={(event) => {
-            onPointerLeave?.(event)
-            setPreview(null)
-          }}
-          onKeyDown={(event) => {
-            onKeyDown?.(event)
-            if (event.defaultPrevented || !isInteractive) return
-            const next = getRatingKeyValue(event.key, latest.current, {
-              step,
-              max,
-            })
-            if (next === null) return
-            event.preventDefault()
-            setPreview(null)
-            change(next)
-            onValueCommitted?.(next)
-          }}
-          {...props}
-        >
-          {stars}
-          {name && <input type="hidden" name={name} value={value} />}
-        </div>
-      }
-    />
+    <div
+      ref={ref}
+      role="slider"
+      tabIndex={disabled ? undefined : 0}
+      aria-label={ariaLabel}
+      aria-orientation="horizontal"
+      aria-valuemin={0}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      aria-valuetext={valueText}
+      aria-disabled={disabled || undefined}
+      data-previewing={preview !== null ? "" : undefined}
+      data-pressed={isPressed ? "" : undefined}
+      {...sharedProps}
+      onPointerDown={(event) => {
+        onPointerDown?.(event)
+        if (event.defaultPrevented || !isInteractive) return
+        if (event.pointerType === "mouse" && event.button !== 0) return
+        event.currentTarget.setPointerCapture(event.pointerId)
+        pointerId.current = event.pointerId
+        setIsPressed(true)
+        setPreview(null)
+        change(readValue(event))
+      }}
+      onPointerMove={(event) => {
+        onPointerMove?.(event)
+        if (!isInteractive) return
+        if (pointerId.current === event.pointerId) {
+          change(readValue(event))
+          return
+        }
+        if (event.pointerType === "mouse" && pointerId.current === null)
+          setPreview(readValue(event))
+      }}
+      onPointerUp={(event) => {
+        onPointerUp?.(event)
+        if (!endPress(event)) return
+        if (event.pointerType === "mouse") setPreview(readValue(event))
+        onValueCommitted?.(latest.current)
+      }}
+      onPointerCancel={(event) => {
+        onPointerCancel?.(event)
+        if (!endPress(event)) return
+        onValueCommitted?.(latest.current)
+      }}
+      onPointerLeave={(event) => {
+        onPointerLeave?.(event)
+        setPreview(null)
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        if (event.defaultPrevented || !isInteractive) return
+        const next = getRatingKeyValue(event.key, latest.current, {
+          step,
+          max,
+        })
+        if (next === null) return
+        event.preventDefault()
+        setPreview(null)
+        change(next)
+        onValueCommitted?.(next)
+      }}
+      {...props}
+    >
+      {stars}
+      {name && <input type="hidden" name={name} value={value} />}
+    </div>
   )
 }
 

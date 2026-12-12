@@ -29,7 +29,7 @@ Read the project's agent instructions, `DESIGN.md`, `package.json`, lockfile, `c
 
 - **Changing a screen that exists? Capture it now** ([refine.md](refine.md#1-capture)): the "before" can't be taken later.
 
-Done when you know: every platform the product ships on, the base (`base`, `ui-sdk`, or a native renderer), theme, density, motion, icon package, installed components, and how the neighbouring screen is laid out.
+Done when you know: every platform the product ships on, the base (Base UI or a native renderer), theme, density, motion, icon package, installed components, and how the neighbouring screen is laid out.
 
 ### 2. Write the brief
 
@@ -132,7 +132,7 @@ API rules settle how code is written. Installed source and the docs page (`docs 
 
 | Touching                                                  | Read                                           |
 | --------------------------------------------------------- | ---------------------------------------------- |
-| Triggers, controlled values, collections; UI SDK projects | [rules/bases.md](rules/bases.md)               |
+| Triggers, controlled values, collections | [rules/bases.md](rules/bases.md)               |
 | Groups, overlays, cards, menus, tabs, avatars             | [rules/composition.md](rules/composition.md)   |
 | Fields, validation, input groups                          | [rules/forms.md](rules/forms.md)               |
 | Classes, variants, cursors, hover, scroll fades           | [rules/styling.md](rules/styling.md)           |

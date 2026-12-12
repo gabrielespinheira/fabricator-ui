@@ -97,7 +97,7 @@ The icon is a direct child; the action sits at the end. `variant` is `default`, 
 
 ## Toast notifications use `toast`
 
-Use the `toast` component on both bases:
+Use the `toast` component on web:
 
 ```tsx
 import { toast } from "@/components/ui/toast"

@@ -1,7 +1,5 @@
 import { type Registry } from "shadcn/schema"
 
-import { type Base } from "@/registry/bases"
-
 // Fabricator's screen blocks: whole pages people install and adapt. Sources
 // live in registry/fabricator/shared/blocks/<name>/ (per-base parts under
 // registry/bases/<base>/blocks/<name>/). Component and lib file names
@@ -18,8 +16,6 @@ type BlockDeclaration = {
   dependencies?: string[]
   /** Paths under blocks/<name>/, e.g. "components/sign-in-form.tsx". */
   files: string[]
-  /** Items only one base needs, e.g. its toast (see Event Calendar). */
-  baseRegistryDependencies?: Record<Base["name"], string[]>
 }
 
 const FILE_TYPES = {
@@ -42,12 +38,7 @@ function toFile(name: string, filePath: string) {
   return { path: `blocks/${name}/${filePath}`, type: FILE_TYPES[folder] }
 }
 
-function toBlock({
-  target,
-  files,
-  baseRegistryDependencies,
-  ...block
-}: BlockDeclaration) {
+function toBlock({ target, files, ...block }: BlockDeclaration) {
   return {
     ...block,
     type: "registry:block" as const,
@@ -61,7 +52,6 @@ function toBlock({
     ],
     meta: {
       fabricator: true,
-      ...(baseRegistryDependencies && { baseRegistryDependencies }),
     },
   }
 }
@@ -152,6 +142,7 @@ export const fabricatorBlocks = [
     categories: ["dashboard"],
     target: "app/dashboard/page.tsx",
     registryDependencies: [
+      "toast",
       "app-shell",
       "app-nav",
       "workspace-switcher",
@@ -174,9 +165,6 @@ export const fabricatorBlocks = [
       "bar-chart",
     ],
     dependencies: ["@fabricator-ui/icons"],
-    baseRegistryDependencies: {
-      base: ["toast"],
-    },
     files: [
       "components/finance-accounts-card.tsx",
       "components/finance-approvals-card.tsx",
@@ -204,6 +192,7 @@ export const fabricatorBlocks = [
     categories: ["chat"],
     target: "app/chat/page.tsx",
     registryDependencies: [
+      "toast",
       "app-shell",
       "app-nav",
       "sidebar",
@@ -235,9 +224,6 @@ export const fabricatorBlocks = [
       "fluid-hover",
     ],
     dependencies: ["@fabricator-ui/icons"],
-    baseRegistryDependencies: {
-      base: ["toast"],
-    },
     files: [
       "components/assistant-artifact-card.tsx",
       "components/assistant-artifact-panel.tsx",
@@ -276,6 +262,7 @@ export const fabricatorBlocks = [
     categories: ["chat"],
     target: "app/messages/page.tsx",
     registryDependencies: [
+      "toast",
       "app-shell",
       "app-nav",
       "workspace-switcher",
@@ -306,9 +293,6 @@ export const fabricatorBlocks = [
       "chat-input",
     ],
     dependencies: ["@fabricator-ui/icons"],
-    baseRegistryDependencies: {
-      base: ["toast"],
-    },
     files: [
       "components/messenger-avatar.tsx",
       "components/messenger-composer.tsx",
@@ -335,6 +319,7 @@ export const fabricatorBlocks = [
     categories: ["mail"],
     target: "app/mail/page.tsx",
     registryDependencies: [
+      "toast",
       "app-shell",
       "app-nav",
       "workspace-switcher",
@@ -367,9 +352,6 @@ export const fabricatorBlocks = [
       "editor",
     ],
     dependencies: ["@fabricator-ui/icons"],
-    baseRegistryDependencies: {
-      base: ["toast"],
-    },
     files: [
       "components/mail-avatar.tsx",
       "components/mail-compose.tsx",
@@ -397,6 +379,7 @@ export const fabricatorBlocks = [
     categories: ["projects"],
     target: "app/board/page.tsx",
     registryDependencies: [
+      "toast",
       "app-shell",
       "app-nav",
       "workspace-switcher",
@@ -419,9 +402,6 @@ export const fabricatorBlocks = [
       "textarea",
       "tooltip",
     ],
-    baseRegistryDependencies: {
-      base: ["toast"],
-    },
     files: [
       "components/board-activity.tsx",
       "components/board-controls.tsx",
@@ -446,6 +426,7 @@ export const fabricatorBlocks = [
     categories: ["automation"],
     target: "app/automations/page.tsx",
     registryDependencies: [
+      "toast",
       "keyboard",
       "app-shell",
       "app-nav",
@@ -461,9 +442,6 @@ export const fabricatorBlocks = [
       "input",
       "spinner",
     ],
-    baseRegistryDependencies: {
-      base: ["toast"],
-    },
     files: [
       "components/automation-controls.tsx",
       "components/automation-header.tsx",
@@ -517,6 +495,7 @@ export const fabricatorBlocks = [
     categories: ["settings"],
     target: "app/settings/page.tsx",
     registryDependencies: [
+      "toast",
       "app-shell",
       "app-nav",
       "workspace-switcher",
@@ -545,9 +524,6 @@ export const fabricatorBlocks = [
       "button",
       "spinner",
     ],
-    baseRegistryDependencies: {
-      base: ["toast"],
-    },
     files: [
       "components/settings-access-card.tsx",
       "components/settings-controls.tsx",
@@ -579,6 +555,7 @@ export const fabricatorBlocks = [
     categories: ["settings"],
     target: "app/settings/members/page.tsx",
     registryDependencies: [
+      "toast",
       "app-shell",
       "app-nav",
       "workspace-switcher",
@@ -606,9 +583,6 @@ export const fabricatorBlocks = [
       "skeleton",
       "spinner",
     ],
-    baseRegistryDependencies: {
-      base: ["toast"],
-    },
     files: [
       "components/members-avatar.tsx",
       "components/members-controls.tsx",
@@ -634,6 +608,7 @@ export const fabricatorBlocks = [
     categories: ["settings"],
     target: "app/settings/billing/page.tsx",
     registryDependencies: [
+      "toast",
       "app-shell",
       "app-nav",
       "workspace-switcher",
@@ -665,9 +640,6 @@ export const fabricatorBlocks = [
       "alert-dialog",
       "use-mobile",
     ],
-    baseRegistryDependencies: {
-      base: ["toast"],
-    },
     files: [
       "components/billing-alerts.tsx",
       "components/billing-card-brand.tsx",
@@ -700,6 +672,7 @@ export const fabricatorBlocks = [
     categories: ["onboarding"],
     target: "app/onboarding/page.tsx",
     registryDependencies: [
+      "toast",
       "button",
       "card",
       "avatar",
@@ -722,9 +695,6 @@ export const fabricatorBlocks = [
       "use-mobile",
     ],
     dependencies: ["@fabricator-ui/icons"],
-    baseRegistryDependencies: {
-      base: ["toast"],
-    },
     files: [
       "components/onboarding-avatar.tsx",
       "components/onboarding-controls.tsx",

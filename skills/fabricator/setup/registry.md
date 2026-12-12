@@ -53,7 +53,7 @@ With this config, `npx fabricator-ui@latest add button` installs
 Rules:
 
 - **`style` is always `<base>-<style>`**, with base `base` (Base UI, the
-  default) or `ui-sdk` (UI SDK, beta) and style `vega`, `nova`, `maia`,
+  default) and style `vega`, `nova`, `maia`,
   `lyra`, `mira`, `luma`, `sera`, or `rhea`. Never write a custom style id
   such as `fabricator`: bare names and third-party items resolve with the same
   field and would 404.
@@ -73,8 +73,7 @@ Rules:
 
 `components.json` points `@fabricator` at one URL template:
 `https://fabricator.sharphaw.com/r/fabricator/{style}/{name}.json`. Components
-are compiled in the Fabricator design for the base in `style` (`base` or
-`ui-sdk`); colours, radius and fonts come from the project's theme.
+are compiled in the Fabricator design using Base UI; colours, radius and fonts come from the project's theme.
 
 Projects set up with the retired blend-mode URL
 (`https://fabricator.sharphaw.com/r/{style}/{name}.json`) are redirected to the
