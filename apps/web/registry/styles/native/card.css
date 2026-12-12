@@ -61,7 +61,7 @@
 }
 
 .cn-card-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground data-[size=sm]:text-(length:--type-label-size) data-[size=sm]:leading-(--type-label-leading);
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground data-[size=sm]:text-(length:--type-label-size) data-[size=sm]:leading-(--type-label-leading);
 }
 
 .cn-card-description {

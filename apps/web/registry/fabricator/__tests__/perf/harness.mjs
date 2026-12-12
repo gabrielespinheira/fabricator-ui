@@ -20,7 +20,6 @@ const web = path.join(root, "apps/web")
 const registry = path.join(web, "registry")
 
 const BASE_FOLDERS = {
-  "ui-sdk": ["fabricator/shared", "bases/ui-sdk"],
   base: ["fabricator/base", "fabricator/shared", "bases/base"],
 }
 

@@ -36,7 +36,7 @@ export const formItems: Registry["items"] = [
       { path: "lib/time-wheel-model.ts", type: "registry:lib" },
       { path: "lib/time-input-model.ts", type: "registry:lib" },
     ],
-    meta: docs("time-input"),
+    meta: docs("time-wheel"),
   },
   {
     name: "time-input",
@@ -176,6 +176,7 @@ export const formItems: Registry["items"] = [
       "@fabricator/input-group",
       "@fabricator/motion",
       "@fabricator/popover",
+      "@fabricator/time-wheel",
       "@fabricator/text",
     ],
     files: [

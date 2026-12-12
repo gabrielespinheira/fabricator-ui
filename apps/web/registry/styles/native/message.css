@@ -6,7 +6,7 @@
 }
 
 .cn-message-text {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading);
+  @apply text-(length:--type-body-size) leading-(--type-body-leading);
 }
 
 /* Lifts the avatar to the bubble when a footer row sits under it

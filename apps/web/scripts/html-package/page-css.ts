@@ -3,7 +3,7 @@ import type { CssObject } from "@/registry/fabricator/css-object"
 import { renderCss } from "../package-styles"
 
 export const FONT_STYLESHEET =
-  "https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.1/index.css"
+  "https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.1/opsz.css"
 
 /** A wireframe page owns its document, so it gets an app's base: font, colours, borders. */
 export function getPageBase(): CssObject {

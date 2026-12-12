@@ -45,22 +45,21 @@ Scripts live in the root `package.json`; the demos' live in `demos/package.json`
 ## Vocabulary
 
 - **Upstream:** `shadcn-ui/ui`. Fabricator UI forked it at the commit in `NOTICE.md` and no longer tracks it; "upstream-derived" names files that started as a copy.
-- **Base:** the primitive library a web component is built on. `base` (Base UI) is the default; `ui-sdk` (UI SDK) is a permanent beta, pinned to one release. Each base has its own source tree.
-- **Dialect:** the pure modules (`registry/bases/ui-sdk/lib/*-dialect.ts`, `slot-dialect.ts`) that give `ui-sdk` components Base UI's API, so one set of examples, docs and blocks serves both bases.
+- **Base:** Base UI (`base`) supplies the web primitives in `apps/web/registry/bases/base/`.
 - **Style:** a visual language compiled in at build time. Only `fabricator` exists. The shadcn style names (`nova`, `vega`, …) survive as ids in `components.json` (contract 2), all installing the Fabricator look.
 - **Placeholder:** a `cn-*` class in source (`cn-button-variant-outline`) that the build replaces with the Tailwind classes in the **style map** (`registry/styles/fabricator/`).
 - **Native tree:** `apps/web/registry/native/`, the React Native version of every item under the same names. Not a base.
-- **Parity:** the same behaviour and look across bases, and the same API across platforms.
+- **Parity:** The same public API across platforms, with documented native exceptions.
 
 ## The contract
 
 A change that breaks one of these is a bug, even if everything builds. Code comments cite them by number.
 
-1. **One API.** A component has the same item name, target path, exports, props and variant names on every base, and the same `data-slot`s where we set them; on `ui-sdk`, a part the primitive owns keeps the primitive's `data-slot`. Renaming or removing a public one is a breaking change with a changelog entry. Additions are optional.
+1. **One API.** Preserve item names, target paths, exports, props, variant names and public `data-slot` values. Renaming or removing one requires a breaking change and changelog entry. Additions are optional.
 2. **Valid shadcn style ids only.** A `components.json` we write has `"style": "<base>-<shadcn style>"` (`base-nova`), because the shadcn CLI engine accepts only its own ids. The Fabricator look comes from the `/r/fabricator/` registry URL. A custom id would 404 every bare name.
 3. **Namespaced dependencies.** `registryDependencies` name our items `@fabricator/<name>`. A bare name installs upstream's item, on purpose only.
 4. **Token contract.** Every shadcn CSS variable keeps its name and meaning (`background`, `primary`, `border`, `ring`, `radius`, `chart-*`, `sidebar-*`, `font-*`, …). Fabricator tokens get new names and ship in the `cssVars` of the items that use them.
-5. **Base parity.** A change in one base tree lands in all of them in the same change.
+5. **One web foundation.** Use Base UI for web primitives. Previews and installed components use the same implementation.
 6. **Generated output is rebuilt, never hand-edited.** [`docs/REGISTRY.md`](docs/REGISTRY.md) lists what is generated.
 7. **Bun is the toolchain.** `bun install`, `bun run`, `bunx --bun`, one `bun.lock`. Only `scripts/publish.sh` uses `npm publish`.
 8. **Attribution.** Upstream-derived files stay MIT, with shadcn's copyright in `LICENSE.md` and `NOTICE.md`.
@@ -86,4 +85,4 @@ Report each applicable line as passed, or name what wasn't run and why.
 
 - Conventional Commits with a scope: `feat(registry): add stepper`. Types: `feat`, `fix`, `refactor`, `docs`, `build`, `test`, `ci`, `chore`. Scopes: `registry`, `styles`, `tokens`, `native`, `icons`, `web`, `docs`, `cli`, `setup`, `desktop`, `mobile`, `tests`, `release`, `deps`.
 - One logical change per commit; a component with its examples and docs is one change.
-- Topic branches reach `main` through a pull request with green CI. The PR says what changed and why, the bases and styles touched, screenshots for visual changes, and the definition of done.
+- Topic branches reach `main` through a pull request with green CI. The PR says what changed and why, the platforms and styles touched, screenshots for visual changes, and the definition of done.

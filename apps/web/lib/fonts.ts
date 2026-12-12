@@ -6,11 +6,11 @@ import {
 } from "next/font/google"
 import { cn } from "cn"
 
-// Inter with its optical-size axis: the Fabricator weights pair `wght` with
-// `opsz` so labels can get heavier without shifting the layout.
+// Keep the optical axis available for UI labels and display sizes.
 const fontSans = FontSans({
   subsets: ["latin"],
   variable: "--font-sans",
+  style: ["normal", "italic"],
   axes: ["opsz"],
 })
 

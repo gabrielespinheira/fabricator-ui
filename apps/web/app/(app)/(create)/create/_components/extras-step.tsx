@@ -15,7 +15,6 @@ import { Switch } from "@/styles/base-fabricator/ui/switch"
 import {
   ASSISTANTS,
   resolveApps,
-  SETUP_BASES,
   type SetupChoices,
 } from "@/app/(app)/(create)/lib/setup"
 
@@ -34,8 +33,6 @@ type StepProps = {
   onBack: () => void
   onNext: () => void
 }
-
-const BASE_VALUES = SETUP_BASES.map(({ value }) => value)
 
 function SwitchRow({
   id,
@@ -56,7 +53,7 @@ function SwitchRow({
     <FieldLabel htmlFor={id}>
       <Field orientation="horizontal">
         {icon ? (
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted [&_svg]:size-4.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted [&_svg]:size-4.5 [&>svg[fill=none][stroke=currentColor]]:size-(--density-icon-18) [&>svg[fill=none][stroke=currentColor]]:[stroke-width:var(--density-icon-stroke-18)]">
             {icon}
           </span>
         ) : null}
@@ -121,34 +118,6 @@ export function ExtrasControls({
               />
             </RadioGroup>
           </StepSection>
-
-          {hasRenderer ? (
-            <StepSection
-              title="Component primitives"
-              description="The library that handles keyboard, focus and screen readers under each web component. Every one looks the same."
-            >
-              <RadioGroup
-                value={choices.base}
-                onValueChange={(value) => {
-                  const base = BASE_VALUES.find(
-                    (candidate) => candidate === value
-                  )
-                  if (base) onChange({ base })
-                }}
-                className="grid gap-3"
-              >
-                {SETUP_BASES.map((base) => (
-                  <ChoiceCard
-                    key={base.value}
-                    value={base.value}
-                    title={base.label}
-                    description={base.description}
-                    isBeta={base.isBeta}
-                  />
-                ))}
-              </RadioGroup>
-            </StepSection>
-          ) : null}
         </>
       )}
       <StepSection

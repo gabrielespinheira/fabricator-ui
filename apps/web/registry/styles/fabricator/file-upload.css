@@ -19,7 +19,7 @@
 }
 
 .cn-file-upload-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium;
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-balance wrap-anywhere;
 }
 
 .cn-file-upload-description {

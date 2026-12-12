@@ -29,7 +29,7 @@ Creates the app, installs the look and components, adds the App Shell and sounds
 | Flag                               | Short | Description                                                                                                            |
 | ---------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------- |
 | `--template <framework>`           | `-t`  | `next` (default), `vite`, `start`, `react-router`, `astro`, `laravel`, `expo`                                          |
-| `--base <base>`                    | `-b`  | `base` (Base UI, default) or `ui-sdk` (UI SDK, beta)                                                                   |
+| `--base <base>`                    | `-b`  | `base` (Base UI, default)                                                                   |
 | `--no-monorepo`                    |       | One app in one folder. The default is a monorepo: `apps/web` and `packages/ui`                                         |
 | `--no-web`                         |       | No website. `--mobile` alone is a plain Expo project; `--desktop` alone keeps `apps/web` as the window's UI            |
 | `--mobile-runtime <runtime>`       |       | Enable mobile with `expo` or `tauri`. Tauri uses a Vite monorepo.                                                      |
@@ -82,7 +82,7 @@ Sets up Fabricator UI in an existing project, or creates a new project when `--t
 | Flag                                     | Short | Description                                                                       | Default                  |
 | ---------------------------------------- | ----- | --------------------------------------------------------------------------------- | ------------------------ |
 | `--template <template>`                  | `-t`  | Create a new project: `next`, `start`, `vite`, `react-router`, `laravel`, `astro` | none                     |
-| `--base <base>`                          | `-b`  | Component library: `base` or `ui-sdk` (beta)                                      | `base`, or the project's |
+| `--base <base>`                          | `-b`  | Component library: `base`                                      | `base`, or the project's |
 | `--preset <preset>`                      | `-p`  | Preset name, preset code, or init URL                                             | `fabricator`             |
 | `--monorepo` / `--no-monorepo`           |       | Scaffold a monorepo project / skip the monorepo prompt                            | prompt                   |
 | `--rtl` / `--no-rtl`                     |       | Enable / disable RTL support                                                      | none                     |
@@ -114,7 +114,7 @@ Applies a preset (default `fabricator`) to an existing project: theme, fonts, an
 | Flag             | Short | Description                                                                               | Default       |
 | ---------------- | ----- | ----------------------------------------------------------------------------------------- | ------------- |
 | `--only <parts>` |       | Apply only parts of the preset: `theme`, `font` (comma-separated); no component reinstall | none          |
-| `--base <base>`  | `-b`  | Component library: `base` or `ui-sdk` (beta)                                              | the project's |
+| `--base <base>`  | `-b`  | Component library: `base`                                              | the project's |
 | `--yes`          | `-y`  | Skip confirmation prompt                                                                  | `false`       |
 | `--cwd <cwd>`    | `-c`  | Working directory                                                                         | current       |
 | `--silent`       | `-s`  | Mute output                                                                               | `false`       |
@@ -235,7 +235,7 @@ Outputs the documentation, example, and API reference URLs for one or more compo
 
 | Flag            | Short | Description                                                        | Default       |
 | --------------- | ----- | ------------------------------------------------------------------ | ------------- |
-| `--base <base>` | `-b`  | The base to use: `base` or `ui-sdk`                                | the project's |
+| `--base <base>` | `-b`  | The base to use: `base`                                | the project's |
 | `--json`        |       | Output as JSON (`{ base, results: [{ component, base, links }] }`) | `false`       |
 | `--cwd <cwd>`   | `-c`  | Working directory                                                  | current       |
 | `--upstream`    |       | Show the upstream docs instead                                     | `false`       |
@@ -285,7 +285,7 @@ Displays project info, `components.json` configuration, and installed components
 | Field                | Type      | Meaning                                                                                                                                                                                                 |
 | -------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `style`              | `string`  | `<base>-<style>`, e.g. `base-nova`                                                                                                                                                                      |
-| `base`               | `string`  | Primitive library: `base` (Base UI) or `ui-sdk` (UI SDK); both take the same component API                                                                                                              |
+| `base`               | `string`  | Primitive library: `base` (Base UI)                                                                                                              |
 | `rsc`                | `boolean` | RSC flag from config                                                                                                                                                                                    |
 | `typescript`         | `boolean` | TypeScript flag                                                                                                                                                                                         |
 | `iconLibrary`        | `string`  | Icon library: determines icon import package (e.g. `lucide-react`, `@tabler/icons-react`), unless the `@fabricator` registry entry has `params.icons: "fabricator"`, which means `@fabricator-ui/icons` |
@@ -306,7 +306,7 @@ Displays project info, `components.json` configuration, and installed components
 npx fabricator-ui@latest doctor [options]
 ```
 
-Checks that the project is ready for Fabricator UI and prints a fix for each problem: `components.json` is valid, `style` is a valid style id on a current base, the `@fabricator` registry is configured, Tailwind CSS v4, React 19, the global CSS imports `shadcn/tailwind.css`, and `cn` is installed. On a UI SDK project it also checks that the global CSS starts with `@layer ui-sdk;`, that `@ui-sdk/react` and `@ui-sdk/core` share one version, and that `@types/react` is new enough. Exits with code 1 when a check fails.
+Checks that the project is ready for Fabricator UI and prints a fix for each problem: `components.json` is valid, `style` is a valid style id on a current base, the `@fabricator` registry is configured, Tailwind CSS v4, React 19, the global CSS imports `shadcn/tailwind.css`, and `cn` is installed. Exits with code 1 when a check fails.
 
 | Flag          | Short | Description       | Default |
 | ------------- | ----- | ----------------- | ------- |
@@ -367,4 +367,4 @@ Ask the user first: **overwrite**, **partial**, **merge**, or **skip** existing 
 - **Merge** → `npx fabricator-ui@latest init --preset <preset> --force --no-reinstall`, then run `npx fabricator-ui@latest info` to get the list of installed components and use the [merge workflow](#updating-components) to update them one by one, preserving local changes. Use when the user has customized components.
 - **Skip** → `npx fabricator-ui@latest init --preset <preset> --force --no-reinstall`. Only updates config and CSS variables, leaves existing components as-is.
 
-Always run preset commands inside the user's project directory. `apply` only works in an existing project with a `components.json` file. The CLI preserves the current base (`base` or `ui-sdk`) from `components.json`. If you must use a scratch/temp directory (e.g. for `--dry-run` comparisons), pass `--base <current-base>` explicitly: preset codes do not encode the base.
+Always run preset commands inside the user's project directory. `apply` only works in an existing project with a `components.json` file. The CLI preserves the current base (`base`) from `components.json`. If you must use a scratch/temp directory (e.g. for `--dry-run` comparisons), pass `--base <current-base>` explicitly: preset codes do not encode the base.

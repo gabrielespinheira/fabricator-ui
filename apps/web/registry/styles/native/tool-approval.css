@@ -25,7 +25,7 @@
 }
 
 .cn-tool-approval-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground;
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
 }
 
 .cn-tool-approval-tool {

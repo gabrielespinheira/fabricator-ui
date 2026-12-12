@@ -50,10 +50,11 @@ export function InputGroupDropdown() {
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
-                <InputGroupButton variant="ghost" className="pr-1.5! text-xs" />
+                <InputGroupButton variant="ghost" className="pe-1.5! text-xs" />
               }
             >
-              Search In... <ChevronDownIcon className="size-3" />
+              Search In...{" "}
+              <ChevronDownIcon className="size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)]" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" sideOffset={8} alignOffset={-4}>
               <DropdownMenuGroup>

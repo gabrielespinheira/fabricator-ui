@@ -15,7 +15,6 @@ function listPages(folder: string) {
 
 const pages = new Set(listPages("content/docs/components"))
 const reactNativeHalves = listPages("content/native-docs")
-const WEB_ALIASES = new Set(["sonner", "direction"])
 
 // Where Next sends a URL: the first redirect whose source matches, using
 // the matcher and options Next builds redirects with.
@@ -47,8 +46,6 @@ describe("component docs redirects", () => {
     "sends every /docs/components/%s/<name> to its page in one 308",
     (prefix) => {
       for (const name of pages) {
-        // The web's Sonner and Direction keep their aliases, tested below.
-        if (WEB_ALIASES.has(name)) continue
         for (const suffix of ["", ".md"]) {
           const target = redirect(`/docs/components/${prefix}/${name}${suffix}`)
           expect(target?.permanent, name).toBe(true)
@@ -106,9 +103,25 @@ describe("component docs redirects", () => {
     expect(redirect(to.replace(/[?#].*$/, ""))).toBeNull()
   })
 
-  it("keeps the bare Sonner and Direction URLs for their React Native pages", () => {
-    expect(pages.has("sonner")).toBe(true)
-    expect(redirect("/docs/components/sonner")).toBeNull()
-    expect(redirect("/docs/components/direction")).toBeNull()
+  it.each([
+    ["sonner", "/docs/components/toast"],
+    ["direction", "/docs"],
+    ["time-wheel", "/docs/components/time-input"],
+    ["fabricator-root", "/docs/installation/react-native"],
+    ["text", "/docs/foundations/typography"],
+    ["typography", "/docs/foundations/typography"],
+  ])("moves %s and its Markdown to the owning guide", (name, destination) => {
+    expect(pages.has(name)).toBe(false)
+    for (const suffix of ["", ".md"]) {
+      expect(redirect(`/docs/components/${name}${suffix}`)).toEqual({
+        destination: destination + suffix,
+        permanent: true,
+      })
+    }
+    expect(redirect(`/docs/components/native/${name}`)?.destination).toBe(
+      destination.startsWith("/docs/components/")
+        ? destination + "?platform=react-native"
+        : destination
+    )
   })
 })

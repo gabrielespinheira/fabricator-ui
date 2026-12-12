@@ -5,9 +5,9 @@ import { COMPONENT_GROUPS, getComponentGroup } from "@/lib/component-groups"
 
 export const ALL_COMPONENTS = "all"
 
-export const GALLERY_FILTERS = [
+const GALLERY_FILTERS = [
   ALL_COMPONENTS,
-  ...COMPONENT_GROUPS.map((group) => group.toLowerCase()),
+  ...COMPONENT_GROUPS.map(filterId),
 ] as const
 
 export type GalleryFilter = (typeof GALLERY_FILTERS)[number]
@@ -16,8 +16,19 @@ export function isGalleryFilter(value: unknown): value is GalleryFilter {
   return GALLERY_FILTERS.some((filter) => filter === value)
 }
 
+// Content was split across several groups. Its old link shows the whole gallery.
+export function resolveGalleryFilter(value: string): GalleryFilter {
+  if (value === "chat") return "ai"
+  if (value === "structure" || value === "overlays") return "layout"
+  return isGalleryFilter(value) ? value : ALL_COMPONENTS
+}
+
+function filterId(group: string) {
+  return group.toLowerCase().replaceAll(" ", "-")
+}
+
 function getFilter(slug: string) {
-  return getComponentGroup(slug).toLowerCase()
+  return filterId(getComponentGroup(slug))
 }
 
 /** All, then each group that has a card, in group order. */
@@ -25,8 +36,8 @@ export function getGalleryFilters(items: readonly { slug: string }[]) {
   const present = new Set(items.map((item) => getFilter(item.slug)))
   return [
     { id: ALL_COMPONENTS, title: "All" },
-    ...COMPONENT_GROUPS.filter((group) => present.has(group.toLowerCase())).map(
-      (group) => ({ id: group.toLowerCase(), title: group })
+    ...COMPONENT_GROUPS.filter((group) => present.has(filterId(group))).map(
+      (group) => ({ id: filterId(group), title: group })
     ),
   ]
 }

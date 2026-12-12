@@ -86,7 +86,7 @@ function NavRow({
   return (
     <span
       className={cn(
-        "flex h-(--density-32) items-center gap-(--density-8) rounded-(--radius-control) px-(--density-8) text-muted-foreground [&>svg]:size-(--density-icon-16) [&>svg]:shrink-0",
+        "flex h-(--density-32) items-center gap-(--density-8) rounded-(--radius-control) px-(--density-8) text-muted-foreground [&>svg]:size-(--density-icon-16) [&>svg]:shrink-0 [&>svg]:[stroke-width:var(--density-icon-stroke-16)]",
         isActive && "bg-active text-foreground",
         className
       )}
@@ -141,7 +141,7 @@ export function OnboardingPreview({
             hugeicons="SquareLock02Icon"
             phosphor="LockKeyIcon"
             remixicon="RiLockLine"
-            className="size-(--density-icon-14)"
+            className="size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)]"
           />
           <span>
             <span className="text-foreground">{lead}</span>.{rest.join(".")}
@@ -208,7 +208,7 @@ export function OnboardingPreview({
             {preview.view && answers.use ? (
               <>
                 <span className="flex items-center gap-(--density-12)">
-                  <span className="text-xl tracking-tight weight-semibold">
+                  <span className="text-xl weight-semibold tracking-tight">
                     {preview.title}
                   </span>
                   <span className="ms-auto flex -space-x-1.5">
@@ -233,7 +233,7 @@ export function OnboardingPreview({
                       hugeicons="PlusSignIcon"
                       phosphor="PlusIcon"
                       remixicon="RiAddLine"
-                      className="size-(--density-icon-14)"
+                      className="size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)]"
                     />
                     New
                   </span>

@@ -6,12 +6,20 @@ import {
 } from "@rn-primitives/hooks"
 import { Portal } from "@rn-primitives/portal"
 import { cn } from "cn"
-import { Pressable, View, type GestureResponderEvent } from "react-native"
+import {
+  Pressable,
+  View,
+  useWindowDimensions,
+  type GestureResponderEvent,
+} from "react-native"
 import type Animated from "react-native-reanimated"
 
 import { NO_LAYOUT } from "@/registry/native/lib/overlay-model"
 import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
 import {
+  getDrawerSnapSizes,
+  getSnapSize,
+  type SnapPoint,
   getSideForSwipe,
   getSwipeAxis,
   type SwipeDirection,
@@ -30,6 +38,9 @@ type DrawerContextProps = {
   showSwipeHandle: boolean
   swipeDirection: SwipeDirection
   swipeAxis: "x" | "y"
+  snapSizes: number[]
+  snapSize: number | undefined
+  onSnap: (size: number) => void
 }
 
 const DrawerContext = React.createContext<DrawerContextProps | null>(null)
@@ -53,7 +64,10 @@ function Drawer({
   modal = true,
   disablePointerDismissal = false,
   showSwipeHandle = false,
-  snapPoints: _snapPoints,
+  snapPoints,
+  snapPoint,
+  defaultSnapPoint,
+  onSnapPointChange,
   swipeDirection = "down",
   children,
   ...props
@@ -64,7 +78,9 @@ function Drawer({
   modal?: boolean
   disablePointerDismissal?: boolean
   showSwipeHandle?: boolean
-  /** Kept so code from the website compiles. It opens at its content's height. */
+  snapPoint?: SnapPoint
+  defaultSnapPoint?: SnapPoint
+  onSnapPointChange?: (point: SnapPoint) => void
   snapPoints?: readonly (number | string)[]
   swipeDirection?: SwipeDirection
 }) {
@@ -73,6 +89,36 @@ function Drawer({
     defaultProp: defaultOpen,
     onChange: onOpenChange,
   })
+  const { height } = useWindowDimensions()
+  const [point, setPoint] = useControllableState({
+    prop: snapPoint,
+    defaultProp: defaultSnapPoint,
+    onChange: onSnapPointChange,
+  })
+  const snapSizes = React.useMemo(
+    () =>
+      getDrawerSnapSizes(
+        swipeDirection === "down" || swipeDirection === "up"
+          ? (snapPoints ?? [])
+          : [],
+        height
+      ),
+    [snapPoints, swipeDirection, height]
+  )
+  const requested = point === undefined ? undefined : getSnapSize(point, height)
+  const snapSize =
+    requested !== undefined && snapSizes.includes(requested)
+      ? requested
+      : snapSizes[0]
+  const onSnap = React.useCallback(
+    (size: number) => {
+      const next = snapPoints?.find(
+        (value) => getSnapSize(value, height) === size
+      )
+      if (next !== undefined) setPoint(next)
+    },
+    [height, setPoint, snapPoints]
+  )
   const context = React.useMemo(
     () => ({
       isOpen,
@@ -81,9 +127,15 @@ function Drawer({
       disablePointerDismissal,
       showSwipeHandle,
       swipeDirection,
+      snapSizes,
+      snapSize,
+      onSnap,
       swipeAxis: getSwipeAxis(getSideForSwipe(swipeDirection)),
     }),
     [
+      snapSizes,
+      snapSize,
+      onSnap,
       disablePointerDismissal,
       isOpen,
       modal,
@@ -218,7 +270,7 @@ function DrawerContent({
   ...props
 }: Omit<
   React.ComponentProps<typeof SheetSurface>,
-  "open" | "onOpenChange" | "side"
+  "open" | "onOpenChange" | "side" | "snapSizes" | "snapSize" | "onSnap"
 >) {
   const drawer = useDrawer()
   const { swipeAxis, swipeDirection } = drawer
@@ -235,6 +287,9 @@ function DrawerContent({
       open={drawer.isOpen}
       onOpenChange={drawer.setIsOpen}
       side={getSideForSwipe(swipeDirection)}
+      snapSizes={drawer.snapSizes}
+      snapSize={drawer.snapSize}
+      onSnap={drawer.onSnap}
       modal={drawer.modal}
       dismissible={!drawer.disablePointerDismissal}
       overlay={<DrawerOverlay />}

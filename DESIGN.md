@@ -142,7 +142,7 @@ Series take the chart palette (blue, orange, aqua, amber, magenta, green, violet
 
 ## Typography
 
-Inter is the default sans family. Use the configured heading family for hierarchy and the monospace family for code, keys and IDs. Keep normal tracking on interface labels. The app page title is 24/30 with slightly tighter tracking. Reserve larger display type for editorial and marketing surfaces.
+Inter is the default sans family. Use the configured heading family for hierarchy and the monospace family for code, keys and IDs. Keep normal tracking on interface labels. Use −0.01em for group titles, −0.015em for dialog headings and −0.02em for app page titles. Reserve larger display type for editorial and marketing surfaces.
 
 | Role | Default size / line | Use |
 | --- | --- | --- |
@@ -153,18 +153,19 @@ Inter is the default sans family. Use the configured heading family for hierarch
 | `type-helper` | 13/19 | Instructions, validation and descriptions |
 | `type-caption` | 12/16 | Metadata and timestamps |
 | `type-mark` | 12/16 | Short, supplementary marks |
-| `type-subtitle` | 15/20 | Card and group titles |
-| `type-title` | 18/24 | Dialog and section headings |
+| `type-subtitle` | 16/22 | Card and group titles |
+| `type-title` | 20/26 | Dialog and section headings |
+| `type-page` | 26/32 | App page headings |
 | `type-lead` | 15/22 | Supporting introductions |
 | `type-metric` | 32/36 | Headline numbers |
 
 Size and leading follow the regional density together. Compact actions use 13/16, default actions 14/18 and spacious actions 15/20. Use the same label metrics in a standalone label and a composed field. Validation needs enough leading for a second line.
 
-- **Two weights per view:** regular for text, medium or semibold for titles and values.
+- **Weight follows the task.** Use 400 for reading, 500 for controls and 600 for hierarchy. Reserve 700 for occasional display emphasis.
 - **Weight is state.** Hover changes colour; weight changes only for state that lasts (checked, selected, open).
 - **Sentence case everywhere,** with no all-caps labels or wide letter-spacing.
 - **Numbers line up:** figures that update or sit in a column use tabular figures, and in a column they align to the end.
-- **Long text** is capped near 65 characters, with balanced headings.
+- **Long text** is capped near 65 characters, with balanced headings. Document headings step from 30/38 to 24/30, 20/25, 18/23, 16/21 and 14/19 over a 16px body. Reduce tightening at each step and keep the last two levels at normal tracking.
 - **Documents are their own role:** `Markdown` or `Editor` at 14, 16 or 18px, unaffected by density.
 
 ## Layout
@@ -488,7 +489,7 @@ Every text field is a question the person must answer from memory. Replace it wh
 | ---------------------------------------- | -------------------------------------------------------------------- |
 | On or off, applied at once               | `Switch`                                                             |
 | Yes or no, sent with a form              | `Checkbox`                                                           |
-| One of two to four values on one line    | Single-select `ToggleGroup` with a shared track                      |
+| One of two to four settings on one line  | Single-select `ToggleGroup` with a shared track                      |
 | One of a few that need a sentence each   | Choice cards: a `RadioGroup` of horizontal `Field`s                  |
 | Five or more, or labels that do not fit  | `Select`                                                             |
 | One of many, or found by typing          | `Combobox`; past 100 `items` it renders only what's in view          |
@@ -506,7 +507,12 @@ Every text field is a question the person must answer from memory. Replace it wh
 | A URL, a price, a handle, a size         | `InputGroup`, the fixed part as an addon: "https://", "$", "@"       |
 | Something only the person can write      | `Input`, `Textarea`, or `Editor` for formatted text                  |
 
-**Short single choices.** Keep every label visible on a shared track. Use `Tabs` with the default `TabsList` and a `TabsContent` panel for each view. Use a single-select `ToggleGroup` for a setting or other value that changes in place. Give either control an accessible name. Use `Select` where the full labels, including translations, would wrap, clip or crowd adjacent controls.
+**Views and settings.** Choose by what changes when someone selects a label.
+
+- Switching content panels uses `Tabs`. Examples include React and React Native docs, Preview and Code, and install commands for different package managers. Give the default `TabsList` an accessible name and each enabled `TabsTrigger` a matching `TabsContent`. Never use `ToggleGroup` as tabs, even when the controls look alike.
+- Changing a value in the current view uses a single-select `ToggleGroup`. Examples include alignment, density and preview width. Give the group an accessible name.
+
+Keep every label visible. Use `Select` where the full labels, including translations, would wrap, clip or crowd adjacent controls.
 
 - **Defaults are answers.** Pre-fill what you can know or guess (the workspace's currency, the person's time zone, the most common plan), so most forms are reviewed, not filled.
 - **Ask less.** Leave out what can be inferred, changed later or set by an admin. Put what most people never change in a closed "Advanced" `Accordion`. A form past about seven fields is a [setup page](#setup), a [multi-step flow](#multi-step-flow) or a settings page.
@@ -551,6 +557,8 @@ Every animation has a role and comes with the components (see [Built into Fabric
 - **A button without a clear label names itself in a `Tooltip`:** every icon-only button, and any button whose visible text doesn't say the action (a count, an avatar, a lone value). The tooltip says the button's accessible name, one to three words in sentence case with no period ("Refresh", "Copy link", "Close panel"), then the shortcut in `Kbd` when the action has one: "Search ⌘K". Components with a `tooltip` or `shortcut` prop (sidebar rows, header actions) draw it themselves.
 - **Before a label an icon names the action; after it, it shows direction:** an arrow for going somewhere, a chevron for a menu or a row that opens.
 - **Size follows the icon's job.** An icon that names an action or a thing (a button's leading icon, a menu item, a row's file or tool icon) takes the full 16px step. An auxiliary icon draws a step smaller: a trailing chevron or arrow, a reply's actions, a row's remove or close, open in new tab, a pager. In a caption-size header or row (a disclosure chevron, a chip's remove) it goes one more step down, to 12px. Auxiliary icons at full size outweigh the label they serve and make a quiet row look loud.
+- **Keep the target larger than the mark.** A chip or tab close mark sits in a target at least 24px wide and tall. Paired arrows match each other. Use the 14px step with a label and the 16px step when the label disappears.
+- **Align to the line the icon describes.** In a card list, center the 18px lead on the first title line and the 14px disclosure on the whole row. Static list items need no disclosure.
 - **Menu items lead with an icon** (see [Menus and commands](#menus-and-commands)); in a list, every row has an icon or none does, so the labels share one edge.
 - Company logos come from the brand set and file types from the file set.
 

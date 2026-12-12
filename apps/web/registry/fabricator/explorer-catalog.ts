@@ -1,11 +1,12 @@
 import { getComponentGroup } from "@/lib/component-groups"
+import { nativeGuidePaths } from "@/registry/native/items/shared"
 
 type RegistryEntry = { name: string; title?: string; type: string }
 type ExplorerItem = {
   name: string
   title: string
   group: string
-  type: "registry:ui" | "registry:component" | "registry:block" | "guide"
+  type: "registry:ui" | "registry:component" | "registry:block"
 }
 
 export function collectExplorerItems(entries: readonly RegistryEntry[]) {
@@ -15,6 +16,11 @@ export function collectExplorerItems(entries: readonly RegistryEntry[]) {
       entry.type !== "registry:ui" &&
       entry.type !== "registry:component" &&
       entry.type !== "registry:block"
+    )
+      continue
+    if (
+      nativeGuidePaths.has(entry.name) ||
+      ["form", "sounds", "example"].includes(entry.name)
     )
       continue
     items.set(entry.name, {
@@ -32,12 +38,6 @@ export function collectExplorerItems(entries: readonly RegistryEntry[]) {
       type: entry.type,
     })
   }
-  items.set("typography", {
-    name: "typography",
-    title: "Typography",
-    group: "Basics",
-    type: "guide",
-  })
   return [...items.values()].sort((left, right) =>
     left.name.localeCompare(right.name)
   )

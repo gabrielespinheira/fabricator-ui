@@ -21,7 +21,6 @@ export type RegistryBuildPlan = {
 
 import { BASES } from "../registry/bases"
 
-// `base|ui-sdk`: every base id, for path patterns.
 const BASE_NAMES = BASES.map((base) => base.name).join("|")
 
 // Committed: the full build formats them, and a targeted build must too, or

@@ -3,11 +3,15 @@ export const REGISTRY_URL_ENV = "FABRICATOR_REGISTRY_URL"
 export const DEFAULT_PRESET = "fabricator"
 export const DEFAULT_STYLE = "base-nova"
 
-export const BASES = ["base", "ui-sdk"] as const
+export const BASES = ["base"] as const
 export type Base = (typeof BASES)[number]
 
 /** Bases a release removed, by id, with their names. */
-export const REMOVED_BASES = { radix: "Radix UI", aria: "React Aria" } as const
+export const REMOVED_BASES = {
+  radix: "Radix UI",
+  aria: "React Aria",
+  "ui-sdk": "UI SDK",
+} as const
 export type RemovedBase = keyof typeof REMOVED_BASES
 export const REMOVED_BASES_VERSION = "0.12.0"
 export const MIGRATION_GUIDE_URL = `${DEFAULT_BASE_URL}/docs/installation/migrate-to-base-ui`
@@ -20,7 +24,6 @@ export const MIGRATION_GUIDE_URL = `${DEFAULT_BASE_URL}/docs/installation/migrat
  */
 export const NATIVE_ENGINE_STYLE = "radix-nova"
 
-/** "base" or "base, ui-sdk": the valid values, for messages. */
 export function formatBases(): string {
   return BASES.join(", ")
 }

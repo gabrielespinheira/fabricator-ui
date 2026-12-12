@@ -124,7 +124,7 @@
      24px squares and pills with 12px text and 14px icons, so the row's text
      leads. A toggle (aria-pressed) holds the active fill while on. */
 .cn-chat-input-button {
-  @apply group-data-[layout=default]/chat-input:rounded-full! aria-pressed:bg-active! aria-pressed:text-foreground! data-[size=icon]:not-has-[>span]:size-(--density-32)! group-data-[layout=default]/chat-input:data-[size=icon]:not-has-[>span]:size-(--density-36)! data-[size=icon]:has-[>span]:h-(--density-32)! data-[size=icon]:has-[>span]:w-auto! data-[size=icon]:has-[>span]:gap-(--density-6)! data-[size=icon]:has-[>span]:px-(--density-8)! group-data-[layout=default]/chat-input:data-[size=icon]:has-[>span]:h-(--density-36)! group-data-[layout=default]/chat-input:data-[size=icon]:has-[>span]:px-(--density-10)! [[data-slot=chat-input-tray]_&]:rounded-(--radius-inner)! [[data-slot=chat-input-tray]_&]:text-(length:--type-caption-size)! [[data-slot=chat-input-tray]_&]:leading-(--type-caption-leading)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:not-has-[>span]:size-(--density-24)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:h-(--density-24)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:gap-(--density-4)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:px-(--density-6)! [[data-slot=chat-input-tray]_&]:[&_svg:not([class*='size-'])]:size-(--density-icon-14)!;
+  @apply group-data-[layout=default]/chat-input:rounded-full! aria-pressed:bg-active! aria-pressed:text-foreground! data-[size=icon]:not-has-[>span]:size-(--density-32)! group-data-[layout=default]/chat-input:data-[size=icon]:not-has-[>span]:size-(--density-36)! data-[size=icon]:has-[>span]:h-(--density-32)! data-[size=icon]:has-[>span]:w-auto! data-[size=icon]:has-[>span]:gap-(--density-6)! data-[size=icon]:has-[>span]:px-(--density-8)! group-data-[layout=default]/chat-input:data-[size=icon]:has-[>span]:h-(--density-36)! group-data-[layout=default]/chat-input:data-[size=icon]:has-[>span]:px-(--density-10)! [[data-slot=chat-input-tray]_&]:rounded-(--radius-inner)! [[data-slot=chat-input-tray]_&]:text-(length:--type-caption-size)! [[data-slot=chat-input-tray]_&]:leading-(--type-caption-leading)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:not-has-[>span]:size-(--density-24)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:h-(--density-24)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:gap-(--density-4)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:px-(--density-6)! [[data-slot=chat-input-tray]_&]:[&_svg:not([class*='size-'])]:size-(--density-icon-14)! [[data-slot=chat-input-tray]_&]:[&_svg:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-14)]!;
 }
 
 /* The microphone mutes rather than toggles a mode, so a muted mic stays
@@ -134,7 +134,7 @@
 }
 
 .cn-chat-input-mic-icon {
-  @apply scale-[calc(1_+_var(--chat-input-voice-level,0)_*_0.4)] motion-reduce:scale-100 [&_svg]:size-(--density-icon-16);
+  @apply scale-[calc(1_+_var(--chat-input-voice-level,0)_*_0.4)] motion-reduce:scale-100 [&_svg]:size-(--density-icon-16) [&>svg:not([data-slot=spinner])]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 /* How full the context is: the reading (hidden in a narrow input) and a
@@ -170,11 +170,11 @@
 }
 
 .cn-chat-input-submit-voice {
-  @apply size-(--density-icon-16) scale-50 opacity-0 transition-[opacity,scale] duration-feedback ease-feedback group-data-[state=voice]/chat-input-submit:not-group-data-voice/chat-input-submit:scale-100 group-data-[state=voice]/chat-input-submit:not-group-data-voice/chat-input-submit:opacity-100;
+  @apply size-(--density-icon-16) scale-50 [stroke-width:var(--density-icon-stroke-16)] opacity-0 transition-[opacity,scale] duration-feedback ease-feedback group-data-[state=voice]/chat-input-submit:not-group-data-voice/chat-input-submit:scale-100 group-data-[state=voice]/chat-input-submit:not-group-data-voice/chat-input-submit:opacity-100;
 }
 
 .cn-chat-input-submit-end {
-  @apply size-(--density-icon-16) scale-50 opacity-0 transition-[opacity,scale] duration-feedback ease-feedback group-data-voice/chat-input-submit:scale-100 group-data-voice/chat-input-submit:opacity-100;
+  @apply size-(--density-icon-16) scale-50 [stroke-width:var(--density-icon-stroke-16)] opacity-0 transition-[opacity,scale] duration-feedback ease-feedback group-data-voice/chat-input-submit:scale-100 group-data-voice/chat-input-submit:opacity-100;
 }
 
 .cn-chat-input-submit-spinner {
@@ -211,7 +211,7 @@
 }
 
 .cn-chat-input-option-check {
-  @apply invisible mt-1 size-(--density-icon-14)! text-foreground;
+  @apply invisible mt-1 size-(--density-icon-14)! [stroke-width:var(--density-icon-stroke-14)]! text-foreground;
 }
 
 /* The `/` menu: two steps over the card (surface 5), so it never reads as the card, spanning it and

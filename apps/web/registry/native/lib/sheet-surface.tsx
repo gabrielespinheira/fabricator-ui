@@ -30,6 +30,7 @@ import {
   getClosedOffset,
   getDismissDuration,
   getDragOffset,
+  getNextSnapSize,
   getSwipeAxis,
   shouldDismissSheet,
   type SheetSide,
@@ -110,6 +111,9 @@ type SheetSurfaceProps = Omit<
   /** Asks to close, from a swipe, the scrim or Android back. */
   onOpenChange: (open: boolean) => void
   /** The edge it attaches to and swipes away toward. */
+  snapSize?: number
+  snapSizes?: readonly number[]
+  onSnap?: (size: number) => void
   side?: SheetSide
   /** Swipe and scrim press. Android back always closes, as Escape does on web. */
   dismissible?: boolean
@@ -130,6 +134,9 @@ function SheetPanel({
   open,
   onOpenChange,
   onExited,
+  snapSizes,
+  snapSize,
+  onSnap,
   side,
   dismissible,
   modal,
@@ -261,6 +268,21 @@ function SheetPanel({
     enter()
   }
 
+  const liveSize = useSharedValue(snapSize ?? 0)
+  React.useEffect(() => {
+    liveSize.set(snapSize ?? 0)
+  }, [liveSize, snapSize])
+  const settleSnap = useLatestCallback((height: number) => {
+    onSnap?.(height)
+    requestAnimationFrame(() =>
+      liveSize.set(
+        withTiming(snapSize ?? 0, {
+          duration: isReduced ? 0 : enterMs,
+          easing: drawerEasing,
+        })
+      )
+    )
+  })
   const pan = React.useMemo(() => {
     const slop: [number, number] = [-SWIPE_SLOP, SWIPE_SLOP]
     const gesture = Gesture.Pan().enabled(dismissible)
@@ -271,6 +293,19 @@ function SheetPanel({
     return onAxis
       .onUpdate((event) => {
         "worklet"
+        if (snapSize && snapSizes?.length) {
+          const maximum = snapSizes[snapSizes.length - 1] ?? snapSize
+          liveSize.set(
+            Math.max(
+              1,
+              Math.min(
+                maximum,
+                snapSize - event.translationY * (side === "top" ? -1 : 1)
+              )
+            )
+          )
+          return
+        }
         offset.set(
           getDragOffset(
             side,
@@ -283,6 +318,26 @@ function SheetPanel({
         const translation =
           axis === "y" ? event.translationY : event.translationX
         const velocity = axis === "y" ? event.velocityY : event.velocityX
+        if (snapSize && snapSizes?.length) {
+          const sign = side === "top" ? -1 : 1
+          const next = success
+            ? getNextSnapSize(
+                snapSizes,
+                snapSize,
+                translation * sign,
+                velocity * sign
+              )
+            : snapSize
+          if (next === 0) scheduleOnRN(requestClose)
+          else scheduleOnRN(settleSnap, next)
+          liveSize.set(
+            withTiming(next || snapSize, {
+              duration: isReduced ? 0 : enterMs,
+              easing: drawerEasing,
+            })
+          )
+          return
+        }
         if (
           !success ||
           !shouldDismissSheet({ side, size: size.get(), translation, velocity })
@@ -309,6 +364,12 @@ function SheetPanel({
       })
   }, [
     axis,
+    snapSize,
+    snapSizes,
+    liveSize,
+    requestClose,
+    settleSnap,
+    isReduced,
     dismissible,
     drawerEasing,
     enterMs,
@@ -321,6 +382,7 @@ function SheetPanel({
   ])
 
   const panelStyle = useAnimatedStyle(() => ({
+    ...(snapSize ? { height: liveSize.get(), maxHeight: "100%" as const } : {}),
     opacity: fade.get(),
     transform:
       axis === "y"

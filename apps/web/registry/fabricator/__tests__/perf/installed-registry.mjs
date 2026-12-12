@@ -30,8 +30,7 @@ const advanced = [
 
 /** Build from the same real-icon registry JSON a copy-in installation receives. */
 export function openInstalledRegistry(base, items = advanced) {
-  if (base !== "base" && base !== "ui-sdk")
-    throw new Error("Unknown base " + base)
+  if (base !== "base") throw new Error("Unknown base " + base)
   const cache = path.join(web, "node_modules/.cache")
   mkdirSync(cache, { recursive: true })
   const directory = mkdtempSync(path.join(cache, "fabricator-perf-"))

@@ -10,42 +10,42 @@ function TypographyExample() {
         <Text
           role="heading"
           aria-level={1}
-          className="font-heading text-3xl leading-[1.267] font-semibold tracking-[-0.02em]"
+          className="font-heading text-3xl leading-[38px] font-semibold tracking-[-0.025em]"
         >
           The Joke Tax Chronicles
         </Text>
         <Text
           role="heading"
           aria-level={2}
-          className="font-heading text-2xl leading-[1.25] font-semibold"
+          className="font-heading text-2xl leading-[30px] font-semibold tracking-[-0.02em]"
         >
           {"The king's plan"}
         </Text>
         <Text
           role="heading"
           aria-level={3}
-          className="font-heading text-xl leading-[1.25] font-semibold"
+          className="font-heading text-xl leading-[25px] font-semibold tracking-[-0.015em]"
         >
           A new tax
         </Text>
         <Text
           role="heading"
           aria-level={4}
-          className="font-heading text-lg leading-[1.28] font-semibold"
+          className="font-heading text-lg leading-[23px] font-semibold tracking-[-0.01em]"
         >
           Rates by category
         </Text>
         <Text
           role="heading"
           aria-level={5}
-          className="font-heading text-base leading-[1.31] font-semibold"
+          className="font-heading text-base leading-[21px] font-semibold"
         >
           Puns and one-liners
         </Text>
         <Text
           role="heading"
           aria-level={6}
-          className="font-heading text-sm leading-[1.36] font-semibold"
+          className="font-heading text-sm leading-[19px] font-semibold"
         >
           Exceptions
         </Text>
@@ -69,7 +69,7 @@ function TypographyExample() {
         </Text>
       </Example>
       <Example title="List">
-        <View role="list" className="gap-1">
+        <View role="list" className="w-full gap-1">
           {[
             "Accessible components",
             "Shared tokens and variants",
@@ -80,10 +80,13 @@ function TypographyExample() {
               role="listitem"
               className="flex-row items-start gap-2"
             >
-              <Text aria-hidden className="text-base leading-[1.65]">
+              <Text
+                aria-hidden
+                className="text-base leading-[1.65] text-muted-foreground"
+              >
                 •
               </Text>
-              <Text className="flex-1 text-base leading-[1.65]">{item}</Text>
+              <Text className="shrink text-base leading-[1.65]">{item}</Text>
             </View>
           ))}
         </View>

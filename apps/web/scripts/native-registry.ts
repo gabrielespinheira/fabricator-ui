@@ -140,6 +140,7 @@ const SHARED_LIB_FILES = [
 
 // React-only hooks the website and native share, from shared/hooks.
 const SHARED_HOOK_FILES = [
+  "use-data-table",
   "use-canvas",
   "use-event-calendar",
   "use-bot-face-state",
@@ -198,7 +199,7 @@ export function rewriteSharedImports(source: string) {
     )
     .replace(
       // A shared hook imports the libs as each website base installs them.
-      /@\/registry\/bases\/__base__\/(lib|hooks)\//g,
+      /@\/registry\/bases\/__base__\/(lib|hooks|ui)\//g,
       "@/registry/native/$1/"
     )
     .replace(

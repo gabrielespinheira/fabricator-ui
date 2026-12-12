@@ -468,6 +468,7 @@ function MarkdownBlock({
               data-slot="markdown-heading"
               data-first={isFirst}
               accessibilityRole="header"
+              aria-level={level}
             >
               {inline}
             </MarkdownText>

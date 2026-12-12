@@ -1,0 +1,137 @@
+/* MARK: Data Table */
+
+.cn-data-table {
+  @apply overflow-hidden;
+}
+
+.cn-data-table-selection-count {
+  @apply font-medium;
+}
+
+.cn-data-table-pagination-range {
+  @apply tabular-nums;
+}
+
+.cn-data-table-row-number {
+  @apply text-muted-foreground;
+}
+
+.cn-data-table-empty {
+  @apply p-(--density-12) text-muted-foreground;
+}
+
+.cn-data-table-header {
+  @apply border-b border-border bg-muted;
+}
+
+.cn-data-table-footer {
+  @apply border-t border-border bg-muted;
+}
+
+.cn-data-table-row {
+  @apply border-b border-border/60;
+}
+
+.cn-data-table-head-content {
+  @apply min-w-0;
+}
+
+.cn-data-table-sort {
+  @apply font-medium;
+}
+
+.cn-data-table-filter {
+  @apply gap-1;
+}
+
+.cn-data-table-edit-trigger {
+  @apply min-h-(--density-24) justify-center;
+}
+
+.cn-data-table-edit-input {
+  @apply w-full;
+}
+
+.cn-data-table-filler {
+  @apply p-(--density-8) text-muted-foreground;
+}
+
+.cn-data-table-aggregate {
+  @apply font-medium tabular-nums;
+}
+
+.cn-data-table-search {
+  @apply shrink;
+}
+
+.cn-data-table-content {
+  @apply shrink;
+}
+
+.cn-data-table-filter-inputs {
+  @apply min-w-0;
+}
+
+.cn-data-table-head {
+  @apply px-(--density-10) py-(--density-8);
+}
+
+.cn-data-table-cell {
+  @apply px-(--density-10) py-(--density-8);
+}
+
+.cn-data-table-footer-cell {
+  @apply px-(--density-10) py-(--density-8);
+}
+
+.cn-data-table-toolbar {
+  @apply gap-(--density-8) p-(--density-8);
+}
+
+.cn-data-table-selection-bar {
+  @apply gap-(--density-8) p-(--density-8);
+}
+
+.cn-data-table-pagination {
+  @apply gap-(--density-8) p-(--density-8);
+}
+
+.cn-data-table-text {
+  @apply text-foreground;
+}
+
+.cn-data-table-number {
+  @apply tabular-nums;
+}
+
+.cn-data-table-date {
+  @apply tabular-nums;
+}
+
+.cn-data-table-boolean {
+  @apply text-foreground;
+}
+
+.cn-data-table-link {
+  @apply text-primary;
+}
+
+.cn-data-table-tags {
+  @apply text-foreground;
+}
+
+.cn-data-table-status {
+  @apply text-foreground;
+}
+
+.cn-data-table-person {
+  @apply text-foreground;
+}
+
+.cn-data-table-progress {
+  @apply tabular-nums;
+}
+
+.cn-data-table-empty-value {
+  @apply text-muted-foreground;
+}

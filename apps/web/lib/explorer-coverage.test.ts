@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest"
 import { z } from "zod"
 
 import { nativeItems } from "@/registry/native/_registry"
+import { nativeGuidePaths } from "@/registry/native/items/shared"
 import parityExceptions from "@/registry/native/parity-exceptions.json"
 
 import { getExplorerNavGroups } from "./component-explorer"
@@ -15,52 +16,54 @@ const examples = new URL("../examples/native/", import.meta.url)
 const appShellDocs = new URL("../content/docs/app-shell/", import.meta.url)
 
 describe("cross-platform explorer coverage", () => {
-  it("lists a reference for every App Shell component export", () => {
-    const source = readFileSync(
-      new URL(
-        "../registry/fabricator/shared/ui/app-shell.tsx",
-        import.meta.url
-      ),
-      "utf8"
-    )
-    const shell = ts.createSourceFile(
-      "app-shell.tsx",
-      source,
-      ts.ScriptTarget.Latest
-    )
-    const exports = shell.statements
-      .filter(ts.isExportDeclaration)
-      .flatMap(({ exportClause }) =>
-        exportClause && ts.isNamedExports(exportClause)
-          ? exportClause.elements
-          : []
+  it.each(["fabricator/shared", "native"])(
+    "lists a reference for every %s App Shell component export",
+    (tree) => {
+      const source = readFileSync(
+        new URL(`../registry/${tree}/ui/app-shell.tsx`, import.meta.url),
+        "utf8"
       )
-      .filter(({ isTypeOnly, name }) => !isTypeOnly && /^[A-Z]/.test(name.text))
-      .map(({ name }) => name.text)
-      .filter((name) => name !== "AppShell")
+      const shell = ts.createSourceFile(
+        "app-shell.tsx",
+        source,
+        ts.ScriptTarget.Latest
+      )
+      const exports = shell.statements
+        .filter(ts.isExportDeclaration)
+        .flatMap(({ exportClause }) =>
+          exportClause && ts.isNamedExports(exportClause)
+            ? exportClause.elements
+            : []
+        )
+        .filter(
+          ({ isTypeOnly, name }) => !isTypeOnly && /^[A-Z]/.test(name.text)
+        )
+        .map(({ name }) => name.text)
+        .filter((name) => name !== "AppShell")
 
-    const pages = readdirSync(appShellDocs)
-      .filter((file) => file.endsWith(".mdx"))
-      .map((file) => ({
-        url: `/docs/app-shell/${file.slice(0, -4)}`,
-        title:
-          /^title: (.+)$/m.exec(
-            readFileSync(new URL(file, appShellDocs), "utf8")
-          )?.[1] ?? "",
-      }))
-    const appShell = getDocsExplorerGroups([
-      { url: "/docs/components/app-shell", title: "App Shell" },
-      ...pages,
-    ])
-      .find((group) => group.id === "components")
-      ?.items.find((item) => item.id === "group-app-shell")
-    expect(appShell?.children?.map((item) => item.label).sort()).toEqual(
-      exports.sort()
-    )
-    expect(appShell?.children?.map((item) => item.href).sort()).toEqual(
-      pages.map((page) => page.url).sort()
-    )
-  })
+      const pages = readdirSync(appShellDocs)
+        .filter((file) => file.endsWith(".mdx"))
+        .map((file) => ({
+          url: `/docs/app-shell/${file.slice(0, -4)}`,
+          title:
+            /^title: (.+)$/m.exec(
+              readFileSync(new URL(file, appShellDocs), "utf8")
+            )?.[1] ?? "",
+        }))
+      const appShell = getDocsExplorerGroups([
+        { url: "/docs/components/app-shell", title: "App Shell" },
+        ...pages,
+      ])
+        .find((group) => group.id === "components")
+        ?.items.find((item) => item.id === "group-app-shell")
+      expect(appShell?.children?.map((item) => item.label).sort()).toEqual(
+        exports.sort()
+      )
+      expect(appShell?.children?.map((item) => item.href).sort()).toEqual(
+        pages.map((page) => page.url).sort()
+      )
+    }
+  )
 
   it("lists every component page in the page tree used by the command menu", () => {
     const directory = new URL("../content/docs/components/", import.meta.url)
@@ -74,6 +77,7 @@ describe("cross-platform explorer coverage", () => {
           .map((name) => name.replace(/\.mdx$/, ""))
           .filter((name) => !metadata.pages.includes(name))
     expect(missing).toEqual([])
+    expect(metadata.pages).toContain("../foundations/typography")
   })
   it("uses the same component groups in the docs and the demos", () => {
     const names = readdirSync(
@@ -97,19 +101,19 @@ describe("cross-platform explorer coverage", () => {
       groups: {},
     })
     const groups = docsGroups.find((group) => group.id === "components")?.items
-    const appShell = groups?.find((item) => item.id === "group-app-shell")
-    expect(appShell?.href).toBe("/docs/components/app-shell")
-    expect(appShell?.children?.map((item) => item.href)).toEqual(
-      [
-        "sidebar",
-        "app-nav",
-        "tab-strip",
-        "workspace-switcher",
-        "user-menu",
-      ].map((name) => `/docs/components/${name}`)
-    )
-    const standardGroups = groups?.filter((item) => item !== appShell)
-    expect(standardGroups?.map((item) => item.label)).toEqual(COMPONENT_GROUPS)
+    expect(groups?.map((item) => item.label)).toEqual(COMPONENT_GROUPS)
+    expect(
+      groups
+        ?.flatMap((group) => [
+          group,
+          ...(group.children ?? []).flatMap((item) => [
+            item,
+            ...(item.children ?? []),
+          ]),
+        ])
+        .flatMap((item) => (item.href ? [item.href.split("/").at(-1)] : []))
+        .sort()
+    ).toEqual(names.sort())
     expect(
       groups?.map((group) => ({
         id: group.id,
@@ -155,7 +159,9 @@ describe("cross-platform explorer coverage", () => {
     ).toEqual([])
   })
   it("makes every published native component browsable in a known group", () => {
-    const components = nativeItems.filter((item) => item.type === "registry:ui")
+    const components = nativeItems.filter(
+      (item) => item.type === "registry:ui" && !nativeGuidePaths.has(item.name)
+    )
     expect(
       components
         .filter(

@@ -34,7 +34,7 @@
 }
 
 .cn-image-generation-error-icon {
-  @apply size-(--density-icon-16) text-destructive-text;
+  @apply size-(--density-icon-16) [stroke-width:var(--density-icon-stroke-16)] text-destructive-text;
 }
 
 .cn-image-generation-error-title {
@@ -81,7 +81,7 @@
 }
 
 .cn-image-generation-action {
-  @apply size-(--density-28) cursor-pointer rounded-(--radius-inner) bg-black/45 text-white backdrop-blur-sm transition-colors duration-feedback ease-feedback outline-none hover:bg-black/60 focus-visible:ring-2 focus-visible:ring-white [&_svg]:size-(--density-icon-14);
+  @apply size-(--density-28) cursor-pointer rounded-(--radius-inner) bg-black/45 text-white backdrop-blur-sm transition-colors duration-feedback ease-feedback outline-none hover:bg-black/60 focus-visible:ring-2 focus-visible:ring-white [&>svg:not([class*='size-'])]:size-(--density-icon-14) [&>svg[fill=none]:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-14)];
 }
 
 .cn-image-generation-status {
@@ -93,7 +93,7 @@
 }
 
 .cn-image-generation-status-icon {
-  @apply size-(--density-icon-14) shrink-0 text-muted-foreground;
+  @apply size-(--density-icon-14) shrink-0 [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground;
 }
 
 .cn-image-generation-status-meta {

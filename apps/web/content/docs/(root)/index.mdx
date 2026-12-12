@@ -32,6 +32,10 @@ Each web component is written on [Base UI](https://base-ui.com) (`@base-ui/react
 
 Every component has a [React Native](/docs/installation/react-native) version under the same name, with the same variants and tokens. On the desktop, Electron and Tauri load the same React app as the web, and the [App Shell](/docs/components/app-shell) lays out the window like a native app, with the sidebar beside the traffic lights. See [install methods](/docs/installation/install-methods) for each platform.
 
+## Direction
+
+Fabricator UI supports left-to-right layouts. Existing React apps can still import `DirectionProvider` and `useDirection` from `@/components/ui/direction` to configure Base UI primitives. On React Native the provider renders its children unchanged and the hook returns `ltr`, even inside a provider with `direction="rtl"`.
+
 ## Works with shadcn/ui
 
 Fabricator UI keeps the shadcn/ui API, so it drops into an existing project:

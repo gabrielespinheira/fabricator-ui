@@ -10,7 +10,7 @@
 }
 
 .cn-bubble-text {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading);
+  @apply text-(length:--type-body-size) leading-(--type-body-leading);
 }
 
 /* Bubbles leave a fifth of the row free; the ghost reply runs the full width. */

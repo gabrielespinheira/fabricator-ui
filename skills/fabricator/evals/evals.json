@@ -90,20 +90,6 @@
       ]
     },
     {
-      "id": 7,
-      "prompt": "My project uses Fabricator UI on UI SDK (\"style\": \"ui-sdk-nova\"). Add a settings dropdown menu and a confirm-delete dialog to the header.",
-      "expected_output": "Base UI's spelling on UI SDK: render on the triggers, onClick and Base UI's change callbacks, a dialog title, the result in toast; no portal props or z-index on the popups.",
-      "files": [],
-      "expectations": [
-        "Reads rules/bases.md, or runs `fabricator-ui docs <component>`, before writing the menu and dialog",
-        "Uses render on DropdownMenuTrigger and AlertDialogTrigger (DropdownMenuTrigger render={<Button />}), with no wrapper element",
-        "Includes AlertDialogTitle for accessibility",
-        "Groups menu items inside DropdownMenuGroup",
-        "Adds no z-index, portal container or keepMounted to the popups, since UI SDK opens them in place in the top layer",
-        "Shows the result of deleting with toast from the project's toast component"
-      ]
-    },
-    {
       "id": 8,
       "prompt": "Switch my Fabricator UI project to preset code a2r6bw. I've customized button.tsx and card.tsx and don't want to lose those edits.",
       "expected_output": "Asks or chooses the merge path: init --preset --force --no-reinstall, then per-component dry-run/diff merges; never overwrites without approval.",
@@ -511,33 +497,6 @@
         "Builds the folder with icons.mjs build and imports PalletIcon and PalletFillIcon from it, not hand-written SVG components",
         "Uses the Fill drawing for the selected tab and keeps data-icon, tooltip and accessible name rules from rules/icons.md",
         "Checks the drawings with icons.mjs preview beside the set icons they sit next to, in light and dark, before reporting"
-      ]
-    },
-    {
-      "id": 38,
-      "prompt": "Our Next.js app runs Fabricator UI on UI SDK (ui-sdk-nova). In the settings tabs, the count beside each tab's label should turn text-foreground when its tab is selected. Also, our Playwright test that clicks [data-slot=tabs-trigger] no longer finds the tabs. Fix both.",
-      "expected_output": "Styles the selected state with the bracket variant data-[selected]: (UI SDK sets the attribute with no value), and points the test at UI SDK's part name tabs-tab or at the tab's role and name, keeping the Tabs API unchanged.",
-      "files": [],
-      "expectations": [
-        "Styles the selected state with the bracket form (e.g. group-data-[selected]/tab:text-foreground or in-data-[selected]:text-foreground), not the short data-selected: variant",
-        "Says why: UI SDK sets state attributes with no value (data-selected=\"\"), and the short variant matches only data-selected=\"true\"",
-        "Points the test at [data-slot=tabs-tab] (tabs-panel for panels), UI SDK's part name, or at getByRole('tab', { name })",
-        "Keeps the Tabs, TabsList, TabsTrigger and TabsContent API as it is, with no import from @ui-sdk/react in the screen",
-        "Keeps the count in tabular figures and the two text greys"
-      ]
-    },
-    {
-      "id": 39,
-      "prompt": "Our app runs Fabricator UI on UI SDK. Let an AI agent fill in and save the workspace settings form (workspace name, billing email, default role, API key), but deleting the workspace must stay with a person.",
-      "expected_output": "Adds agent-bridge (and agent-webmcp for a browser agent) through the CLI, labels every control, keeps the API key out of the agent's reach with data-agent-secret, and gives the delete action a data-agent-confirm sentence.",
-      "files": [],
-      "expectations": [
-        "Runs `fabricator-ui add agent-bridge` (and `add agent-webmcp` only for a browser's agent through WebMCP), instead of writing its own bridge or reading the DOM",
-        "Uses getAgent() from lib/agent.ts, the app's one bridge, rather than calling createAgent() in components",
-        "Gives every field and button a label (FieldLabel, or aria-label on an icon-only button), since the label is how the agent finds it",
-        "Puts data-agent-secret on the API key's value",
-        "Gives the delete action data-agent-confirm with a sentence such as \"Deletes the workspace\", keeping the destructive Alert Dialog action that already carries the mark",
-        "Writes the form with Base UI's spelling (render, onValueChange) like any other Fabricator UI code"
       ]
     }
   ]

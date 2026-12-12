@@ -183,7 +183,10 @@ function CalendarChevron({ className, orientation, ...props }: ChevronProps) {
         hugeicons="ArrowLeftIcon"
         phosphor="CaretLeftIcon"
         remixicon="RiArrowLeftSLine"
-        className={cn("cn-rtl-flip size-4", className)}
+        className={cn(
+          "cn-rtl-flip size-(--density-icon-16) [stroke-width:var(--density-icon-stroke-16)]",
+          className
+        )}
         {...props}
       />
     )
@@ -197,7 +200,10 @@ function CalendarChevron({ className, orientation, ...props }: ChevronProps) {
         hugeicons="ArrowRightIcon"
         phosphor="CaretRightIcon"
         remixicon="RiArrowRightSLine"
-        className={cn("cn-rtl-flip size-4", className)}
+        className={cn(
+          "cn-rtl-flip size-(--density-icon-16) [stroke-width:var(--density-icon-stroke-16)]",
+          className
+        )}
         {...props}
       />
     )

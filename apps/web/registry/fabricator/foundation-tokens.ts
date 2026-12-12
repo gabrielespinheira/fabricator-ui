@@ -25,6 +25,7 @@ import {
   surfaceLadder,
   TINTED_NEUTRALS,
   tintedCss,
+  tintedLiteral,
 } from "@/registry/fabricator/surface-tint"
 import { SYNTAX_CSS_VARS } from "@/registry/fabricator/syntax-colors"
 
@@ -199,10 +200,9 @@ export const FABRICATOR_PALETTE: CssVars = {
     "color-card": "var(--card)",
     "color-popover": "var(--popover)",
     "color-sidebar": "var(--sidebar)",
-    // Inter's variable weights read heavier than their numbers; FF pairs a
-    // lighter medium/semibold with optical size.
-    "font-weight-medium": "450",
-    "font-weight-semibold": "550",
+    // Match the static cuts registered on native and in non-variable fonts.
+    "font-weight-medium": "500",
+    "font-weight-semibold": "600",
   },
   light: {
     radius: "0.5rem",
@@ -217,7 +217,7 @@ export const FABRICATOR_PALETTE: CssVars = {
     secondary: LIGHT_ROLES.secondary,
     "secondary-foreground": LIGHT_ROLES["secondary-foreground"],
     muted: "oklch(0.967 0.001 286.4)",
-    "muted-foreground": "oklch(0.556 0 0)",
+    "muted-foreground": tintedLiteral(MUTED_FOREGROUND_STEP, NEUTRAL_TINT),
     accent: "oklch(0 0 0 / 0.04)",
     "accent-foreground": "oklch(0.205 0 0)",
     destructive: LIGHT_ROLES.destructive,
@@ -250,7 +250,7 @@ export const FABRICATOR_PALETTE: CssVars = {
     secondary: DARK_ROLES.secondary,
     "secondary-foreground": DARK_ROLES["secondary-foreground"],
     muted: "oklch(0.235 0 0)",
-    "muted-foreground": "oklch(0.715 0 0)",
+    "muted-foreground": "oklch(0.79 0 0)",
     accent: "oklch(1 0 0 / 0.06)",
     "accent-foreground": "oklch(0.97 0 0)",
     destructive: DARK_ROLES.destructive,

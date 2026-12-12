@@ -2,5 +2,5 @@
 
 /* Tight where the website has leading-none, so descenders keep their room. */
 .cn-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground data-[disabled=true]:opacity-50;
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground data-[disabled=true]:text-muted-foreground;
 }

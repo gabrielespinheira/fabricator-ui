@@ -67,7 +67,8 @@ struct EditorStyler {
       let headingSize = theme.headingSize(level: paragraph.level)
       return makeMetrics(
         font: theme.headingFont(size: headingSize),
-        lineHeight: headingSize * EditorTheme.headingLineHeight, nestedIndent: nested)
+        lineHeight: headingSize * EditorTheme.headingMetrics(level: paragraph.level).leading,
+        nestedIndent: nested)
     case .code, .raw:
       let codeSize = paragraph.kind == .code ? theme.codeStyle.fontSize : size * 0.8125
       // A code block is Syntax Highlight's panel, padded in the body's em
@@ -167,7 +168,7 @@ struct EditorStyler {
     let color = runColor(for: paragraph, marks: marks)
     attributes[.foregroundColor] = color
     if paragraph.kind == .heading {
-      attributes[.kern] = -0.025 * font.pointSize
+      attributes[.kern] = EditorTheme.headingMetrics(level: paragraph.level).tracking * font.pointSize
     }
     if paragraph.kind == .task && paragraph.isChecked {
       attributes[.strikethroughStyle] = NSUnderlineStyle.single.rawValue

@@ -80,7 +80,7 @@ export function AssistantNewChat({
       <div className="flex-2" />
       <AssistantComposerSlot className="flex flex-col items-center gap-(--density-16) text-center">
         <BotFace size="sm" />
-        <h1 className="text-2xl tracking-tight text-balance weight-semibold">
+        <h1 className="font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em] text-balance wrap-anywhere">
           What are we working on, {name}?
         </h1>
       </AssistantComposerSlot>

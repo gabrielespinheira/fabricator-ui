@@ -126,6 +126,104 @@ async function checkRoute(page: Page, route: string, selector: string) {
     )
 }
 
+// Measure the composed controls. CSS can resize an icon without updating
+// the stroke chosen by its SVG component at render time.
+async function checkIconUsage(page: Page) {
+  for (const scenario of [
+    "card-list",
+    "pagination-demo",
+    "multi-select-demo",
+    "dropdown-menu-demo",
+  ]) {
+    for (const width of [1280, 390]) {
+      await page.setViewport({ width, height: 900 })
+      await page.goto(`${baseUrl}/?preview=demo/${scenario}`)
+      await page.waitForSelector(".preview-stage :is(button, a)")
+      if (scenario === "dropdown-menu-demo") {
+        await page.keyboard.press("Tab")
+        await page.keyboard.press("Enter")
+        await page.waitForSelector('[role="menuitem"]')
+      }
+      await page.evaluate(async () => {
+        await document.fonts.ready
+        for (const animation of document.getAnimations()) {
+          if (animation.effect?.getTiming().iterations !== Infinity)
+            animation.finish()
+        }
+      })
+      await page.evaluate(async (scenario) => {
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+        const find = (selector: string) => {
+          const element = document.querySelector(selector)
+          if (!element) throw new Error(`${scenario} is missing ${selector}`)
+          return element
+        }
+        const checkIcon = (slot: string, step: number) => {
+          const icon = find(`${slot} svg`)
+          const style = getComputedStyle(icon)
+          const stroke = style.getPropertyValue(`--density-icon-stroke-${step}`)
+          const rem = parseFloat(
+            getComputedStyle(document.documentElement).fontSize
+          )
+          const size =
+            parseFloat(style.getPropertyValue(`--density-icon-${step}`)) * rem
+          const box = icon.getBoundingClientRect()
+          if (
+            box.width !== size ||
+            box.height !== size ||
+            parseFloat(style.strokeWidth) !== parseFloat(stroke)
+          )
+            throw new Error(
+              `${scenario} ${slot} expected ${size}px at ${stroke}, got ${box.width}px at ${style.strokeWidth}`
+            )
+          return box
+        }
+        if (scenario === "card-list") {
+          const lead = checkIcon('[data-slot="item-media"]', 18)
+          const title = find('[data-slot="item-title"]')
+          const center =
+            title.getBoundingClientRect().top +
+            parseFloat(getComputedStyle(title).lineHeight) / 2
+          if (Math.abs(lead.top + lead.height / 2 - center) > 1)
+            throw new Error("Card lead misses the first title line")
+          checkIcon('[data-slot="item-actions"]', 14)
+        } else if (scenario === "pagination-demo") {
+          for (const direction of ["previous", "next"]) {
+            const link = `[aria-label="Go to ${direction} page"]`
+            const arrow = checkIcon(link, innerWidth < 640 ? 16 : 14)
+            const target = find(link).getBoundingClientRect()
+            if (
+              innerWidth < 640 &&
+              Math.abs(
+                arrow.left + arrow.width / 2 - target.left - target.width / 2
+              ) > 1
+            )
+              throw new Error(`The ${direction} arrow is off center`)
+          }
+        } else if (scenario === "multi-select-demo") {
+          const remove = '[data-slot="multi-select-chip-remove"]'
+          checkIcon(remove, 12)
+          const target = find(remove).getBoundingClientRect()
+          if (
+            Math.min(target.width, target.height) < 24 ||
+            !find(remove).getAttribute("aria-label")
+          )
+            throw new Error("Chip removal needs a named 24px target")
+        } else {
+          checkIcon('[role="menuitem"]:not([data-highlighted])', 16)
+          const starts = Array.from(
+            document.querySelectorAll('[role="menuitem"]'),
+            (item) => item.querySelector("svg")?.getBoundingClientRect().left
+          )
+          if (new Set(starts).size !== 1)
+            throw new Error("Menu actions do not share a leading column")
+        }
+      }, scenario)
+    }
+  }
+  await page.setViewport({ width: 1280, height: 900 })
+}
+
 try {
   const routes =
     process.env.DEMO_CHECK_SCOPE === "audits"
@@ -161,6 +259,7 @@ try {
   const page = pages[0]
   if (!page) throw new Error("No browser page was created.")
   await page.bringToFront()
+  await checkIconUsage(page)
   const audits: {
     mode: string
     violations: unknown

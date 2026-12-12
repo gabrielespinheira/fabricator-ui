@@ -24,7 +24,7 @@
 }
 
 .cn-video-player-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-white;
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-white;
 }
 
 .cn-video-player-center {

@@ -5,9 +5,7 @@ bubbles, scroll containers, dividers, or attachment cards.
 
 Install: `npx fabricator-ui@latest add message-scroller message bubble attachment marker`
 
-The same component names and props ship for both web bases, `base` and
-`ui-sdk`; parts take another element through `render`. See
-[bases.md](./bases.md).
+Parts take another element through `render`. See [bases.md](./bases.md).
 
 ## Contents
 

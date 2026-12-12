@@ -59,7 +59,7 @@ export const MONOREPO_FRAMEWORKS: readonly Framework[] = [
   "astro",
 ]
 
-export const BASE_VALUES = ["base", "ui-sdk"] as const
+export const BASE_VALUES = ["base"] as const
 export type Base = (typeof BASE_VALUES)[number]
 
 export const BASES = [
@@ -68,13 +68,6 @@ export const BASES = [
     label: "Base UI",
     description: "Recommended. Not sure? Keep this one.",
     isBeta: false,
-  },
-  {
-    value: "ui-sdk",
-    label: "UI SDK",
-    description:
-      "The same components on UI SDK, pinned to one beta release. Its API may still change.",
-    isBeta: true,
   },
 ] as const
 

@@ -469,7 +469,7 @@ function AppShell({
 
   // Without a layout read up front, adopt the stored one after mounting.
   const hasRestored = React.useRef(defaultLayout !== undefined)
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (hasRestored.current || !storage) return
     hasRestored.current = true
     setLayout(parseShellLayout(readStoredJson(storage, layoutKey)))
@@ -2003,9 +2003,13 @@ function getPanelDomId(id: string) {
 
 /** A panel's state and controls, from anywhere inside the shell. */
 function useShellPanel(id: string) {
+  return usePanelControl(id, FALLBACK_PANEL)
+}
+
+function usePanelControl(id: string, defaults: PanelState) {
   const shell = useAppShell()
   const config = shell.configs[id]
-  const saved = shell.panels[id] ?? config?.defaults ?? FALLBACK_PANEL
+  const saved = shell.panels[id] ?? config?.defaults ?? defaults
   const isFloating = shell.floating[id] ?? false
   const open = isFloating ? (shell.floatingOpen[id] ?? false) : saved.open
   const width = config
@@ -2124,7 +2128,7 @@ function AppShellPanel({
     [defaultOpen, initialView, defaultWidth]
   )
   const { registerPanel } = shell
-  React.useEffect(
+  React.useLayoutEffect(
     () =>
       registerPanel(id, {
         label,
@@ -2137,7 +2141,7 @@ function AppShellPanel({
     [registerPanel, id, label, defaults, shortcut, side, minWidth, maxWidth]
   )
 
-  const control = useShellPanel(id)
+  const control = usePanelControl(id, defaults)
   const panelWidth = Math.max(minWidth, Math.min(maxWidth, control.width))
 
   useShellShortcut(

@@ -1,4 +1,5 @@
 // Live demos for the Foundations docs pages (content/docs/foundations).
+import { DensityField } from "@/components/fabricator/look/look-shape"
 import { ColorRolePicker } from "@/components/foundations/color-role-picker"
 import {
   DensityCompare,
@@ -35,6 +36,7 @@ import {
 
 export const foundationsMdxComponents = {
   ColorRolePicker,
+  DensityField,
   DensityCompare,
   DensityDashboardHeader,
   DensityLanding,

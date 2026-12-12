@@ -34,7 +34,7 @@
 }
 
 .cn-audio-player-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground data-[variant=cover]:text-center data-[variant=cover]:text-(length:--type-title-size) data-[variant=cover]:leading-(--type-title-leading) data-[variant=cover]:font-semibold;
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground data-[variant=cover]:text-center data-[variant=cover]:text-(length:--type-title-size) data-[variant=cover]:leading-(--type-title-leading) data-[variant=cover]:font-semibold;
 }
 
 .cn-audio-player-artist {

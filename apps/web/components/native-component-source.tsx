@@ -197,11 +197,7 @@ export function NativeExampleSource({ name }: { name: string }) {
 
   return (
     <CodeFrame request={request} retry={retry} frameRef={frameRef}>
-      {(file) => (
-        <div className="pt-2">
-          <CodeFigure file={file} />
-        </div>
-      )}
+      {(file) => <CodeFigure file={file} />}
     </CodeFrame>
   )
 }

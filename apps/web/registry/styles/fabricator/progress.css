@@ -20,7 +20,7 @@
 }
 
 .cn-progress-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-[500];
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium;
 }
 
 .cn-progress-value {

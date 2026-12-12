@@ -113,6 +113,7 @@ describe("removed bases", () => {
   it.each([
     ["radix-nova", "radix"],
     ["aria-luma", "aria"],
+    ["ui-sdk-nova", "ui-sdk"],
     ["new-york", "radix"],
     ["new-york-v4", "radix"],
     ["default", "radix"],

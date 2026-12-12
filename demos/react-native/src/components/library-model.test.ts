@@ -41,6 +41,8 @@ describe("the React Native example's explorer", () => {
     const names = getExplorerDemoNames()
     expect(names).toContain("button")
     expect(names).toContain("stepper")
+    expect(names).not.toContain("text")
+    expect(names).not.toContain("sonner")
     expect(new Set(names).size).toBe(names.length)
   })
 
@@ -50,9 +52,9 @@ describe("the React Native example's explorer", () => {
   })
 
   it("lists each demo under its title and the website's group", () => {
-    expect(getExplorerComponents(["editor", "text"])).toMatchObject([
+    expect(getExplorerComponents(["editor", "button"])).toMatchObject([
       { slug: "editor", title: "Rich Text Editor", group: "Advanced" },
-      { slug: "text", title: "Text", group: "Basics" },
+      { slug: "button", title: "Button", group: "Basics" },
     ])
   })
 })

@@ -9,9 +9,9 @@ import {
 } from "./component-model"
 
 describe("the Components directory", () => {
-  it("lists BotFace by its component name in Chat", () => {
+  it("lists BotFace by its component name in AI", () => {
     expect(getExplorerComponents(["bot-face"])).toEqual([
-      { slug: "bot-face", title: "BotFace", group: "Chat" },
+      { slug: "bot-face", title: "BotFace", group: "AI" },
     ])
   })
   it("badges the components the changelog marks new or updated", () => {
@@ -38,17 +38,18 @@ describe("the Components directory", () => {
       "Basics",
       "App Shell",
       "Forms",
-      "Structure",
       "Advanced",
     ])
     expect(sections[0]?.data.map((component) => component.slug)).toEqual([
       "button",
+      "tabs",
     ])
     expect(sections[1]?.data.map((component) => component.slug)).toEqual([
       "app-shell",
-      "sidebar",
       "app-nav",
+      "sidebar",
     ])
+    expect(sections[2]?.data.map((item) => item.slug)).toEqual(["switch"])
     expect(sections.flatMap((section) => section.data)).toHaveLength(
       components.length
     )

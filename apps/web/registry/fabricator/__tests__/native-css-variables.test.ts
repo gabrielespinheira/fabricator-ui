@@ -60,7 +60,7 @@ describe("getNativeCssVariables", () => {
       "--popover": "#ffffff",
       "--primary": "#171717",
       "--primary-foreground": "#fafafa",
-      "--muted-foreground": "#737373",
+      "--muted-foreground": "#666666",
       "--hover": "rgba(0, 0, 0, 0.04)",
       "--active": "rgba(0, 0, 0, 0.07)",
       "--border": "rgba(23, 23, 23, 0.12)",
@@ -74,7 +74,7 @@ describe("getNativeCssVariables", () => {
       "--popover": "#252525",
       "--primary": "#f5f5f5",
       "--primary-foreground": "#171717",
-      "--muted-foreground": "#a3a3a3",
+      "--muted-foreground": "#bababa",
       "--hover": "rgba(255, 255, 255, 0.06)",
       "--border": "rgba(245, 245, 245, 0.12)",
     })

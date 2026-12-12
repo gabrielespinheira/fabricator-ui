@@ -48,7 +48,7 @@ export async function FeatureSection({
           >
             <CheckIcon
               aria-hidden="true"
-              className="mt-[3px] size-4 shrink-0 text-foreground"
+              className="mt-[3px] size-(--density-icon-16) shrink-0 [stroke-width:var(--density-icon-stroke-16)] text-foreground"
             />
             <span className="text-pretty">{reason}</span>
           </li>
@@ -71,7 +71,7 @@ export async function FeatureSection({
         Read the {feature.docs.label} docs
         <ArrowRightIcon
           aria-hidden="true"
-          className="size-4 transition-transform duration-feedback ease-feedback group-hover/link:translate-x-0.5"
+          className="size-(--density-icon-14) shrink-0 [stroke-width:var(--density-icon-stroke-14)] transition-transform duration-feedback ease-feedback motion-safe:group-hover/link:translate-x-0.5 rtl:rotate-180 rtl:motion-safe:group-hover/link:-translate-x-0.5"
         />
       </Link>
     </>

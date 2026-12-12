@@ -52,11 +52,11 @@
 
 /* The focal point, at the start edge of the rows below. */
 .cn-record-view-title {
-  @apply text-xl font-semibold text-foreground;
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
 }
 
 .cn-record-view-title-field {
-  @apply p-0 font-sans text-xl font-semibold text-foreground;
+  @apply p-0 font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
 }
 
 .cn-record-view-columns {
@@ -108,7 +108,7 @@
 }
 
 .cn-record-view-message-title {
-  @apply text-center text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground;
+  @apply text-center font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
 }
 
 .cn-record-view-message-text {

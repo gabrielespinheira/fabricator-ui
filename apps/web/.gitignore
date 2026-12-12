@@ -22,7 +22,6 @@
 
 # temporary styled registries and manifests created during registry:build
 /registry/base-*/
-/registry/ui-sdk-*/
 # Leftovers from checkouts that built the retired bases.
 /registry/radix-*/
 /registry/aria-*/
@@ -42,3 +41,6 @@
 # Stale output from the retired preview registries.
 /public/r/swiftui/
 /public/r/compose/
+
+# Isolated React Native Web examples
+/public/native-preview/

@@ -2,6 +2,8 @@
 title: File Diff
 ---
 
+Run this example in the React Native demo on a device. The example source is available below.
+
 ## Installation
 
 <CodeTabs>
@@ -62,10 +64,21 @@ import { FileDiff, FileDiffGroup } from "@/components/ui/file-diff"
 - `FileDiffLine`
 - `FileDiffStats`
 - `FileDiffStatus`
+- `FileDiffView`
 
 ## Examples
 
 <NativeExampleSource name="file-diff" />
+
+## API reference
+
+
+
+Props it adds to what it wraps: `added`, `binary`, `change`, `collapseOnComplete`, `defaultOpen`, `error`, `isStreaming`, `language`, `lines`, `onOpenChange`, `onOpenFile`, `onReviewAll`, `open`, `patch`, `path`, `previousPath`, `removed`, `showShare`, `status`, `title`, `view`.
+
+## Differences from web
+
+**Same.** Set `view="split"` to compare old and new lines in a container at least 720 points wide. Narrow layouts wrap unified lines.
 
 ## Accessibility
 

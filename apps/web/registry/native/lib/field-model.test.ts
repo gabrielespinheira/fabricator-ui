@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import { getFieldErrorMessages } from "@/registry/native/lib/field-model"
+import {
+  getFieldErrorMessages,
+  getFieldHint,
+} from "@/registry/native/lib/field-model"
 
 describe("getFieldErrorMessages", () => {
   it("has nothing to say without errors", () => {
@@ -19,4 +22,11 @@ describe("getFieldErrorMessages", () => {
       ])
     ).toEqual(["Too short", "No digits"])
   })
+})
+
+it("reads errors before help and preserves an explicit hint", () => {
+  expect(
+    getFieldHint(["Required", "Required"], ["Choose one"], "Select a team")
+  ).toBe("Required. Select a team. Choose one")
+  expect(getFieldHint([], [])).toBeUndefined()
 })

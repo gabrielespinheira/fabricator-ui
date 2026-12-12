@@ -1,43 +1,25 @@
 "use client"
 
 import * as React from "react"
+import { cn } from "cn"
 import { parseAsStringLiteral, useQueryState } from "nuqs"
 
 import {
-  DOCS_BASE_LABELS,
-  DOCS_BASES,
   DOCS_PLATFORM_LABELS,
   DOCS_PLATFORMS,
   DOCS_VARIANTS_ID,
   DOCS_VARIANTS_SCRIPT,
   PLATFORM_PARAM,
   resolveDocsPlatform,
-  type DocsBase,
   type DocsPlatform,
 } from "@/lib/component-page"
-import { useDocsBase } from "@/hooks/use-docs-base"
+import { useHydrated } from "@/hooks/use-hydrated"
 import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@/styles/base-fabricator/ui/toggle-group"
-
-const subscribeToNothing = () => () => {}
-
-/**
- * Sets the shown platform from ?platform= before paint on a page's first
- * load. React never runs a script it renders on the client, and warns, so the
- * script is in the server HTML only; after a client navigation
- * DocsPlatformOptions sets the platform instead.
- */
-export function DocsVariantsScript() {
-  const isServerHtml = React.useSyncExternalStore(
-    subscribeToNothing,
-    () => false,
-    () => true
-  )
-  if (!isServerHtml) return null
-  return <script dangerouslySetInnerHTML={{ __html: DOCS_VARIANTS_SCRIPT }} />
-}
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/styles/base-fabricator/ui/tabs"
 
 const platformParser = parseAsStringLiteral(DOCS_PLATFORMS).withOptions({
   history: "replace",
@@ -55,124 +37,96 @@ function getNote(platforms: DocsPlatform[], missing: DocsPlatform | null) {
     : note
 }
 
-function PlatformToggle({
-  platforms,
-  platform,
-  onPlatformChange,
-}: {
+type PlatformContent = {
   platforms: DocsPlatform[]
-  platform: DocsPlatform
-  onPlatformChange?: (platform: DocsPlatform) => void
+  reactContent?: React.ReactNode
+  nativeContent?: React.ReactNode
+}
+
+function PlatformTabs({
+  platforms,
+  reactContent,
+  nativeContent,
+  requested,
+  onChange,
+}: PlatformContent & {
+  requested: DocsPlatform | null
+  onChange?: (platform: DocsPlatform | null) => void
 }) {
+  const { platform, missing } = resolveDocsPlatform(requested, platforms)
+  const note = getNote(platforms, missing)
+  // Static HTML uses the URL script and CSS. After hydration, hide the
+  // outgoing panel immediately so both articles never share a frame.
+  const isHydrated = useHydrated()
+
   return (
-    <ToggleGroup
-      aria-label="Platform"
-      variant="outline"
-      size="sm"
-      value={[platform]}
+    <Tabs
+      id={DOCS_VARIANTS_ID}
+      data-platforms={platforms.join(" ")}
+      data-docs-platform={platform}
+      suppressHydrationWarning
+      className="-mt-2 w-full flex-1 gap-6"
+      value={platform}
       onValueChange={(value) => {
-        const next = DOCS_PLATFORMS.find((option) => option === value[0])
-        if (next) onPlatformChange?.(next)
+        const next = platforms.find((option) => option === value)
+        if (next) onChange?.(next === platforms[0] ? null : next)
       }}
     >
-      {DOCS_PLATFORMS.map((option) => (
-        <ToggleGroupItem
+      {!isHydrated && (
+        <script dangerouslySetInnerHTML={{ __html: DOCS_VARIANTS_SCRIPT }} />
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <TabsList aria-label="Platform">
+          {DOCS_PLATFORMS.map((option) => (
+            <TabsTrigger
+              key={option}
+              value={option}
+              disabled={!platforms.includes(option)}
+            >
+              {DOCS_PLATFORM_LABELS[option]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {note && <p className="text-[13px] text-muted-foreground">{note}</p>}
+      </div>
+      {platforms.map((option) => (
+        <TabsContent
+          keepMounted
           key={option}
           value={option}
-          disabled={!platforms.includes(option)}
-        >
-          {DOCS_PLATFORM_LABELS[option]}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
-  )
-}
-
-function BaseToggle({
-  base,
-  onBaseChange,
-}: {
-  base: DocsBase
-  onBaseChange?: (base: DocsBase) => void
-}) {
-  return (
-    <ToggleGroup
-      aria-label="Base"
-      variant="outline"
-      size="sm"
-      value={[base]}
-      onValueChange={(value) => {
-        const next = DOCS_BASES.find((option) => option === value[0])
-        if (next) onBaseChange?.(next)
-      }}
-    >
-      {DOCS_BASES.map((option) => (
-        <ToggleGroupItem key={option} value={option}>
-          {DOCS_BASE_LABELS[option]}
-          {option === "ui-sdk" && (
-            <span className="text-[11px] text-muted-foreground">Beta</span>
+          data-platform-block={option}
+          hidden={isHydrated && option !== platform}
+          className={cn(
+            "w-full",
+            !isHydrated &&
+              (option === "react"
+                ? "in-data-[docs-platform=react-native]:hidden"
+                : "in-data-[docs-platform=react]:hidden")
           )}
-        </ToggleGroupItem>
+        >
+          <div className="typeset w-full *:data-[slot=alert]:first:mt-0">
+            {option === "react" ? reactContent : nativeContent}
+          </div>
+        </TabsContent>
       ))}
-    </ToggleGroup>
+    </Tabs>
   )
 }
 
-/** Picks the base the React previews render on, through ?base=. */
-function DocsBaseOptions() {
-  const [base, setBase] = useDocsBase()
-  return <BaseToggle base={base} onBaseChange={(next) => void setBase(next)} />
-}
-
-/**
- * Picks a component page's platform through ?platform=. The page's halves
- * are both in the HTML; this sets which one shows, before paint.
- */
-export function DocsPlatformOptions({
-  platforms,
-}: {
-  platforms: DocsPlatform[]
-}) {
+export function DocsPlatformOptions(props: PlatformContent) {
   const [requested, setRequested] = useQueryState(
     PLATFORM_PARAM,
     platformParser
   )
-  const { platform, missing } = resolveDocsPlatform(requested, platforms)
-  const note = getNote(platforms, missing)
-
-  React.useLayoutEffect(() => {
-    const variants = document.getElementById(DOCS_VARIANTS_ID)
-    if (variants) variants.dataset.docsPlatform = platform
-  }, [platform])
-
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <PlatformToggle
-        platforms={platforms}
-        platform={platform}
-        onPlatformChange={(next) => {
-          // The first platform is the page's default and leaves the URL bare.
-          void setRequested(next === platforms[0] ? null : next)
-        }}
-      />
-      {platform === "react" && <DocsBaseOptions />}
-      {note && <p className="text-[13px] text-muted-foreground">{note}</p>}
-    </div>
+    <PlatformTabs
+      {...props}
+      requested={requested}
+      onChange={(next) => void setRequested(next)}
+    />
   )
 }
 
-/** The options as the static HTML has them, until the URL is read. */
-export function DocsPlatformOptionsFallback({
-  platforms,
-}: {
-  platforms: DocsPlatform[]
-}) {
-  const note = getNote(platforms, null)
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <PlatformToggle platforms={platforms} platform={platforms[0]} />
-      {platforms[0] === "react" && <BaseToggle base="base" />}
-      {note && <p className="text-[13px] text-muted-foreground">{note}</p>}
-    </div>
-  )
+export function DocsPlatformOptionsFallback(props: PlatformContent) {
+  return <PlatformTabs {...props} requested={null} />
 }

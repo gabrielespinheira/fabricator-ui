@@ -23,7 +23,10 @@ export function CodeCollapsibleWrapper({
     <div
       data-slot="collapsible"
       data-state={isOpened ? "open" : "closed"}
-      className={cn("group/collapsible relative md:-mx-1", className)}
+      className={cn(
+        "group/collapsible relative mt-4 rounded-xl bg-code shadow-surface-2",
+        className
+      )}
       {...props}
     >
       <div className="absolute top-1.5 right-9 z-10 flex items-center">
@@ -41,7 +44,7 @@ export function CodeCollapsibleWrapper({
       </div>
       <div
         id={contentId}
-        className="relative mt-6 overflow-hidden group-data-[state=closed]/collapsible:max-h-64 group-data-[state=closed]/collapsible:[content-visibility:auto] [&>figure]:mt-0 [&>figure]:md:mx-0!"
+        className="relative overflow-hidden rounded-t-xl group-data-[state=closed]/collapsible:max-h-52 group-data-[state=closed]/collapsible:[content-visibility:auto] group-data-[state=open]/collapsible:rounded-b-xl [&>figure]:mx-0! [&>figure]:mt-0 [&>figure]:rounded-none! [&>figure]:shadow-none!"
       >
         {children}
       </div>
@@ -50,7 +53,7 @@ export function CodeCollapsibleWrapper({
         aria-expanded={isOpened}
         aria-controls={contentId}
         onClick={toggle}
-        className="absolute inset-x-0 -bottom-2 flex h-20 items-center justify-center rounded-b-lg bg-gradient-to-b from-code/70 to-code text-sm text-muted-foreground group-data-[state=open]/collapsible:hidden"
+        className="flex h-10 w-full items-center justify-center rounded-b-xl border-t text-sm font-medium text-muted-foreground transition-colors group-data-[state=open]/collapsible:hidden hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus-ring"
       >
         {label}
       </button>

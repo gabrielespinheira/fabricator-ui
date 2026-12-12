@@ -59,6 +59,7 @@ import {
   type PropertyTypeDefinition,
 } from "@/registry/fabricator/shared/lib/property-types"
 import { ControlSheet } from "@/registry/native/lib/control-sheet"
+import { useMarkIcon } from "@/registry/native/lib/icon-stroke"
 import { usePaletteMark } from "@/registry/native/lib/palette-color"
 import {
   PropertyFilesEditor,
@@ -173,6 +174,7 @@ function PropertyContent({
   variant: "row" | "card"
 }) {
   const muted = useMutedColor()
+  const mark = useMarkIcon()
   const types = usePropertyTypes()
   switch (property.type) {
     case "person":
@@ -207,7 +209,7 @@ function PropertyContent({
       const today = new Date()
       return (
         <>
-          <CalendarIcon size={variant === "card" ? 14 : 16} color={muted} />
+          <CalendarIcon {...(variant === "card" ? mark : {})} color={muted} />
           <Text
             numberOfLines={1}
             data-variant={variant}

@@ -10,7 +10,6 @@
     "tanstack-router",
     "react-native",
     "react-native-differences",
-    "ui-sdk",
     "migrate-to-base-ui",
     "manual"
   ]

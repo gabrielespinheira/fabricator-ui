@@ -1,6 +1,6 @@
 /**
  * Website chrome in the Fabricator style (authored; not part of the registry).
- * Docs typography: 14px muted prose, 16px section headings, quiet code blocks.
+ * Docs typography: 14px muted prose, 20px section headings, quiet code blocks.
  */
 
 /* Safari's tab bar: a recessed strip of equal tabs under the toolbar. The open
@@ -102,6 +102,40 @@
 }
 
 @layer components {
+  /* Mix the page's role colours before scoping them to Shiki, so the live
+     components in previews keep their own syntax palette. */
+  [data-slot="docs"] [data-rehype-pretty-code-figure] {
+    --code-symbol: color-mix(
+      in oklab,
+      var(--syntax-function) 65%,
+      var(--syntax-type)
+    );
+    --code-string: color-mix(
+      in oklab,
+      var(--syntax-string) 65%,
+      var(--syntax-type)
+    );
+
+    & pre {
+      --syntax-type: var(--code-symbol);
+      --syntax-string: var(--code-string);
+      --syntax-punctuation: var(--syntax-comment);
+      font-weight: 450;
+    }
+
+    & [data-line-numbers] [data-line]::before {
+      color: var(--syntax-comment);
+      font-size: 0.75rem;
+      font-weight: 400;
+      user-select: none;
+    }
+
+    /* Keep untitled snippets clear of the fixed copy button. */
+    & > pre:first-child:has(> [data-slot="copy-button"]) {
+      margin-right: 2.5rem;
+    }
+  }
+
   [data-slot="docs"] .typeset {
     --typeset-size: 14px;
     --typeset-leading: 1.65;
@@ -151,15 +185,32 @@
       )
     ) {
     &:where(h2) {
-      font-size: calc(16em / 14);
-      font-weight: 550;
-      letter-spacing: -0.005em;
-      margin-block-start: 3em;
+      font-size: 1.25rem;
+      line-height: 1.3;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin-block-start: clamp(2.25rem, 5vw, 3rem);
     }
     &:where(h3) {
-      font-size: calc(15em / 14);
+      font-size: 1rem;
       font-weight: 550;
       margin-block-start: 2em;
+    }
+    &:where(.typeset-scroll) {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+    }
+    &:where(.typeset-scroll table) {
+      border: 0;
+    }
+    &:where(.typeset-scroll thead th) {
+      background: var(--muted);
+      color: var(--foreground);
+      font-size: 0.8125rem;
+      font-weight: 550;
+    }
+    &:where(.typeset-scroll :is(td, th):first-child) {
+      padding-inline-start: 1rem;
     }
     &:where(h4) {
       font-size: 1em;

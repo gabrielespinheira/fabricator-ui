@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { DemoColumn, DemoFrame } from "@/components/foundations/demo-frame"
+import { TYPE_SCALE } from "@/registry/fabricator/type-scale"
 
 // Class names are written out in full so Tailwind generates them.
 const WEIGHTS = [
@@ -13,12 +14,12 @@ const WEIGHTS = [
   },
   {
     utility: "weight-medium",
-    value: "wght 450 · opsz 15",
+    value: "wght 500 · opsz 16",
     className: "weight-medium",
   },
   {
     utility: "weight-semibold",
-    value: "wght 550 · opsz 18",
+    value: "wght 600 · opsz 18",
     className: "weight-semibold",
   },
   {
@@ -35,14 +36,14 @@ export function TypographyWeights() {
       {WEIGHTS.map(({ utility, value, className }) => (
         <div
           key={utility}
-          className="flex items-baseline justify-between gap-6 border-b px-6 py-4 last:border-b-0"
+          className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b px-4 py-4 last:border-b-0 sm:px-6"
         >
           <span className={`text-[22px] text-foreground ${className}`}>
-            Refined, functional, fluid
+            Team settings
           </span>
           <span className="flex shrink-0 flex-col items-end">
             <code className="text-[12px] text-foreground">{utility}</code>
-            <span className="text-[11px] text-muted-foreground">{value}</span>
+            <span className="text-xs text-muted-foreground">{value}</span>
           </span>
         </div>
       ))}
@@ -51,38 +52,79 @@ export function TypographyWeights() {
 }
 
 const ROLES = [
-  { role: "Action", size: "14/18", className: "type-action font-[500]" },
-  { role: "Label", size: "14/20", className: "type-label font-[500]" },
-  { role: "Input", size: "14/20", className: "type-input" },
-  { role: "Body", size: "14/20", className: "type-body" },
-  { role: "Helper", size: "13/19", className: "type-helper" },
-  { role: "Caption", size: "12/16", className: "type-caption" },
-  { role: "Mark", size: "12/16", className: "type-mark" },
-  { role: "Subtitle", size: "15/20", className: "type-subtitle font-medium" },
   {
-    role: "Title",
-    size: "18/24",
-    className: "type-title font-heading font-semibold",
+    role: "page",
+    sample: "Team settings",
+    className: "type-page font-heading font-semibold tracking-[-0.02em]",
   },
-  { role: "Lead", size: "15/22", className: "type-lead" },
   {
-    role: "Metric",
-    size: "32/36",
+    role: "title",
+    sample: "Invite members",
+    className: "type-title font-heading font-semibold tracking-[-0.015em]",
+  },
+  {
+    role: "subtitle",
+    sample: "Access level",
+    className: "type-subtitle font-heading font-semibold tracking-[-0.01em]",
+  },
+  {
+    role: "lead",
+    sample: "Choose who can edit this space.",
+    className: "type-lead",
+  },
+  {
+    role: "body",
+    sample: "Editors can create and share projects.",
+    className: "type-body",
+  },
+  {
+    role: "label",
+    sample: "Email address",
+    className: "type-label font-medium",
+  },
+  { role: "input", sample: "alex@example.com", className: "type-input" },
+  {
+    role: "helper",
+    sample: "Use a work address.",
+    className: "type-helper text-muted-foreground",
+  },
+  {
+    role: "action",
+    sample: "Send invitation",
+    className: "type-action font-medium",
+  },
+  {
+    role: "caption",
+    sample: "Updated 2 minutes ago",
+    className: "type-caption text-muted-foreground",
+  },
+  { role: "mark", sample: "Pending", className: "type-mark font-medium" },
+  {
+    role: "metric",
+    sample: "2,048",
     className: "type-metric font-semibold tabular-nums",
   },
-]
+] as const
 
-/** The type roles used across the components. */
+/** Keep the labels and the live samples on the same density. */
 export function TypographyRoles() {
   return (
-    <DemoFrame className="flex-col items-stretch gap-0 p-0 sm:p-0">
-      {ROLES.map(({ role, size, className }) => (
+    <DemoFrame
+      data-density="default"
+      className="flex-col items-stretch gap-0 p-0 sm:p-0"
+    >
+      {ROLES.map(({ role, sample, className }) => (
         <div
           key={role}
-          className="flex items-baseline justify-between gap-6 border-b px-6 py-3 last:border-b-0"
+          className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b px-4 py-3 last:border-b-0 sm:px-6"
         >
-          <span className={`text-foreground ${className}`}>{role}</span>
-          <span className="text-[12px] text-muted-foreground">{size}</span>
+          <span className={`min-w-0 wrap-anywhere ${className}`}>{sample}</span>
+          <span className="ms-auto flex items-baseline gap-3 text-xs text-muted-foreground">
+            <code>{role}</code>
+            <span className="text-end tabular-nums">
+              {TYPE_SCALE[role][1].join("/")}
+            </span>
+          </span>
         </div>
       ))}
     </DemoFrame>
@@ -111,8 +153,8 @@ function WeightList({ animated }: { animated: boolean }) {
             }
             className={
               animated
-                ? "flex h-9 items-center rounded-lg px-3 text-start text-[13px] text-muted-foreground transition-[font-variation-settings,color] duration-move ease-move outline-none weight-normal hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring aria-pressed:text-foreground aria-pressed:weight-semibold"
-                : "flex h-9 items-center rounded-lg px-3 text-start text-[13px] font-normal text-muted-foreground outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring aria-pressed:font-semibold aria-pressed:text-foreground"
+                ? "flex min-h-9 items-center rounded-lg px-3 py-1 text-start type-label weight-normal text-muted-foreground transition-[font-weight,font-variation-settings,color] duration-move ease-move outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring aria-pressed:weight-semibold aria-pressed:text-foreground"
+                : "flex min-h-9 items-center rounded-lg px-3 py-1 text-start type-label font-normal text-muted-foreground outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring aria-pressed:font-semibold aria-pressed:text-foreground"
             }
           >
             {option}
@@ -128,7 +170,7 @@ export function TypographyWeightState() {
   return (
     <DemoFrame
       className="items-start"
-      caption="Click the rows. Weight marks persistent state such as checked or selected; hover only changes colour."
+      caption="Click the rows. Weight marks persistent state such as checked or selected. Hover changes colour."
     >
       <DemoColumn label="font-semibold" note="Snaps to the new weight">
         <WeightList animated={false} />

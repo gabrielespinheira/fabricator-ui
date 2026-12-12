@@ -1,9 +1,10 @@
 ---
 title: Unreleased
-description: Radix UI and React Aria are removed, so every web component is built on Base UI, and UI SDK joins as a second base, in beta. Also faster streaming Markdown, long Combobox and Multi Select lists, pages that restyle only what changes, and a faster App Shell, Sidebar, App Nav, Chat Input, spinners and hover highlights. A new typography scale pairs size and leading across platforms.
+description: Radix UI and React Aria are removed, so every web component is built on Base UI. Also faster streaming Markdown, long Combobox and Multi Select lists, pages that restyle only what changes, and a faster App Shell, Sidebar, App Nav, Chat Input, spinners and hover highlights. A new typography scale pairs size and leading across platforms.
 new:
   - /composite/docs
 updated:
+  - /docs/foundations/density
   - rating
   - spinner
   - toggle-group
@@ -52,6 +53,7 @@ updated:
   - calendar
   - candlestick-chart
   - citation
+  - collapsible
   - color-picker
   - command
   - composition-chart
@@ -103,7 +105,6 @@ updated:
   - stepper
   - tabs
   - test-results
-  - text
   - text-motion
   - textarea
   - time-input
@@ -114,7 +115,7 @@ updated:
   - tool-call
   - tooltip
   - treemap
-  - typography
+  - /docs/foundations/typography
   - user-menu
   - workspace-switcher
 ---
@@ -131,6 +132,8 @@ Import primitives and traits together from [`@fabricator-ui/composite`](/composi
 
 ## Typography
 
+[Typography](/docs/foundations/typography) now pairs regular reading text with medium labels and semibold headings on web and native. At default desktop density, card titles use 16/22, dialogs use 20/26 and app pages use the new `type-page` role at 26/32. Update the foundations with the components to pick up the new tokens. Muted text has more contrast, form controls follow the page’s text rendering and the React package applies smoothing within its own components.
+
 Actions, field labels, values, descriptions and captions now have independent size and line-height pairs at every density. Desktop button labels use 14/18 at weight 500. Text buttons can grow for longer labels. Page headings, paragraphs, lists and tables share a reading hierarchy across the examples. Text Motion preserves joined scripts and shows the complete phrase with reduced motion. React Native chart labels follow the configured font family and system text size.
 
 ## Breaking
@@ -139,6 +142,10 @@ Actions, field labels, values, descriptions and captions now have independent si
 
 ## Components
 
+**Icons follow their labels and controls.** [Card](/docs/components/card) list icons align with the first line of the title. [Pagination](/docs/components/pagination) arrows match on both sides and grow when the labels hide. [Multi-select](/docs/components/multi-select) gives each chip a smaller cross with a larger hit area. Calendar navigation, date and time fields, attachment rows, board metadata and chat actions now match stroke weight to icon size across densities.
+
+**App Shell reserves space before hydration.** An [App Shell](/docs/components/app-shell) panel that starts open now takes its width on the first paint when it fits. On phones the header toggle, content padding and space for the status bar match the phone layout from the start. React Native also starts docked panels at their configured width.
+
 **Large code viewers, remote tables and file trees.** Syntax Highlight accepts precomputed tokens and an optional fixed-height viewport on web and React Native. A 5,000-line TypeScript fixture mounts 309 DOM elements in a 320px viewer. Data Table edits copy one remote page and can cap the number of resident pages. A filter with 2,000 options went from 22,016 DOM elements to 173 while keeping each checkbox reachable by keyboard. File Tree accepts a viewport height on both platforms and windows bounded native trees.
 
 **Editing, dragging and playback.** Canvas reuses snap guides during large single-node drags. Kanban reuses searchable field text and lets its web drag loop sleep when the pointer settles. Editor skips Markdown serialization for unobserved, uncontrolled input. On iOS, small edits in large documents send a revisioned text and formatting patch. A missing revision triggers a full snapshot. Event Calendar reuses grid inputs and unaffected month caches. Image Compare keeps uncontrolled pointer movement out of React state. Morph Island reduces active spring work and stops its native frame callback at rest. Audio Player and Video Player suspend offscreen web progress painting and update the clock when its displayed value changes. Pass `preload="none"` to defer media loading until play. A browser feed with 50 audio players and 20 video players made zero idle media requests with this setting. Native Video Player also cancels obsolete caption downloads.
@@ -146,10 +153,6 @@ Actions, field labels, values, descriptions and captions now have independent si
 **Selected events stay readable in Event Calendar.** Tentative events use the event’s solid fill and its matching text color while selected, so the title and time stay readable in light and dark mode.
 
 **Event Calendar keeps the grid visible while scrolling.** [Event Calendar](/docs/components/event-calendar) uses the same event colors and tints without a backdrop filter on every chip. This avoids partially painted grids in Chromium. Sideways scrolling moves the day headers, all-day row, and time lanes together without restyling every event on each frame. In narrow layouts, the date picker fits beside Today and the toolbar can wrap.
-
-**UI SDK, a second base, in beta.** Every component and Fabricator block now also builds on [UI SDK](/docs/installation/ui-sdk), with the same names, props and variants as on Base UI. Start a project with `-b ui-sdk`, or pick UI SDK in the [setup page](/create). Its popups open in place, in the browser's top layer, with no portals or `z-index`. UI SDK is before its 1.0, so the registry pins one exact release and the base carries a Beta label. A few props work differently there, and long Combobox and Multi Select lists aren't windowed yet: the [guide](/docs/installation/ui-sdk) lists each difference. Toasts stack the same way on both: the stack's offset variable is now `--toast-stack-offset`, since UI SDK sets `--toast-offset` itself.
-
-**Agents can use a UI SDK app.** `agent-bridge` gives the app one UI SDK agent bridge: an agent reads the page's components with their labels and values, and changes them through their own API, so your change callbacks run and can cancel. Destructive Buttons and menu items, and Alert Dialog actions, wait for the person. Rating is the first Fabricator component an agent can drive there, with `rate`. `agent-webmcp` offers the same tools to a browser's agent through WebMCP. The [guide](/docs/installation/ui-sdk) has a form to try it on.
 
 **Streaming Markdown costs what each token adds.** [Markdown](/docs/components/markdown) parsed the whole reply again for every token, so a long reply got slower to stream the longer it grew. It now parses only from the last finished block, keeps the blocks it has already parsed as the same objects, and renders only the blocks that changed. Streaming the last 2,000 characters of a 20,000-character reply took 80 ms of script; it takes 20 ms. A thread of five finished replies that renders again (a new message below, a sidebar toggle) went from 201 ms to 8 ms. The HTML is the same, and so is React Native's.
 
@@ -192,13 +195,21 @@ A few edge cases follow the component's own parts more strictly now:
 
 ## CLI
 
-**Installed component files ship without code comments.** This applies to copy-in components on both web bases and React Native.
+**Standalone blocks include their dependencies.** Installing `signup-01` or `signup-05` now includes Field. Installing `sidebar-02` includes Collapsible. Rating no longer copies an unused helper.
 
-**`-b ui-sdk`** on `create` and `init` sets a project up on UI SDK: `init` writes `@layer ui-sdk;` and UI SDK's stylesheet at the top of your CSS, and the components install with `@ui-sdk/react` and `@ui-sdk/core` at the pinned beta. In a UI SDK project, `add` names the items only Base UI has (the inherited login, signup and sidebar blocks, and the `*-example` items) and stops, instead of a bare "not found". `init -b ui-sdk` stops before any write in a project on React 18 or `@types/react` older than 19.2.10, and `doctor` checks the layer line, one UI SDK version and the React types.
+**Installed component files ship without code comments.** This applies to copy-in components on React web and React Native.
 
 **New projects leave installed components as they came.** `fabricator-ui create` with Vite+ or Biome now keeps `packages/ui/src` and the mobile app's `src/components/ui`, `src/lib`, `src/hooks` and `src/global.css` out of formatting and linting. The first `vp check --fix` reformatted every installed file to the project's style and applied lint fixes to it, so each `update` came back as a diff over all of them. Your own code in `apps/` is formatted and linted as before. In an existing project, add those folders to `ignorePatterns` under `fmt` and `lint` in `vite.config.ts`.
 
 ## React Native
+
+[Data Table](/docs/components/data-table?platform=react-native) now uses the shared column helper and table hook on native. Tap a header to sort, hold it to filter and swipe to reach more columns.
+
+[Date Picker](/docs/components/date-picker?platform=react-native) supports editable input and time wheels. [File Diff](/docs/components/file-diff?platform=react-native) shows split lines in wide containers, and [Event Calendar](/docs/components/event-calendar?platform=react-native) accepts a custom draft notice.
+
+Chart Kit now exports `useChartPresence` on native. Pass `leaving` to the crosshair, dot, band or tooltip to fade out a held value.
+
+Vertical [Drawers](/docs/components/drawer?platform=react-native) support snap points. [Field](/docs/components/field?platform=react-native) passes label, error and help text to Input and Textarea for screen readers.
 
 **Parts stop rendering with their parent.** Alert, Attachment, Bubble, Folder, Item, Message, Number Field, Progress, Toolbar and the radio groups of Context Menu and Dropdown Menu built a new context value each time they rendered, which rendered every part under them again. Each keeps its value until something in it changes.
 
@@ -212,6 +223,10 @@ A few edge cases follow the component's own parts more strictly now:
 
 ## Docs
 
-**A Base option on every component page.** Beside Platform, pick Base UI or UI SDK: each preview swaps to the same demo built on UI SDK, loaded only when you pick it. [UI SDK (beta)](/docs/installation/ui-sdk) under Installation covers the setup and every difference.
+**Component groups.** Browse Basics, App Shell, Layout, Forms, Charts, AI and Advanced in the [docs](/docs). [App Shell](/docs/components/app-shell) groups its navigation and workspace controls. Find Card and Toast in Layout, inputs and labels in Forms, and [Record View](/docs/components/record-view) under Kanban in Advanced. Existing links and install commands still work.
+
+[Toast](/docs/components/toast#sonner) covers Sonner compatibility. [Time Input](/docs/components/time-input#time-wheel) documents the wheel. [Typography](/docs/foundations/typography) includes reading examples and native Text. Find Fabricator Root in [installation](/docs/installation/react-native#wrap-your-app) and Direction in the [introduction](/docs#direction). Existing installs keep working.
+
+[Density](/docs/foundations/density) now lives under Foundations. Choose Compact, Default or Spacious there or in Settings. Existing `DensityProvider` imports and install commands still work.
 
 **One page per component.** Each component has one page at `/docs/components/<name>`, with a Platform option for React and React Native at the top. Base and platform left the address: `/docs/components/base/button` redirects to `/docs/components/button`, and `/docs/components/native/button` to `/docs/components/button?platform=react-native`. The React Native source and example load when you open them, so a page with both halves weighs close to what one did.

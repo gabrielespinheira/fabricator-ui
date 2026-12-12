@@ -2,6 +2,8 @@
 title: Event Calendar
 ---
 
+Run this example in the React Native demo on a device. The example source is available below.
+
 ## Installation
 
 <CodeTabs>
@@ -85,7 +87,11 @@ import { Toaster } from "@/components/ui/toast"
 
 
 
-Props it adds to what it wraps: `event`, `isNew`, `isQuick`, `onCancel`, `onClose`, `onDateSelect`, `onMoreOptions`.
+Props it adds to what it wraps: `calendar`, `event`, `isNew`, `isQuick`, `onCancel`, `onClose`, `onDateSelect`, `onMoreOptions`, `renderDraftNotice`, `renderEvent`, `shortcuts`, `size`, `variant`.
+
+## Differences from web
+
+**New engine.** The native scheduler renders `renderDraftNotice` in the quick-create form. The web engine options in `fullCalendar` and direct FullCalendar API access are web-only.
 
 ## Accessibility
 

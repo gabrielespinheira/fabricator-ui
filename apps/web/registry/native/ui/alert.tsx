@@ -79,15 +79,18 @@ function Alert({
 }: React.ComponentProps<typeof View> & VariantProps<typeof alertVariants>) {
   const resolvedVariant = variant ?? "default"
   const { fontScale } = useWindowDimensions()
+  const parts = React.Children.toArray(children)
+  const hasTitle = parts.some((part) => isPart(part, AlertTitle))
   const [lineHeight, mediaSize] = useCSSVariable([
-    "--type-body-leading",
+    hasTitle ? "--type-subtitle-leading" : "--type-body-leading",
     "--density-icon-16",
   ])
   const mediaInset =
-    (parseNumber(lineHeight, 20) * fontScale - parseNumber(mediaSize, 16)) / 2
+    (parseNumber(lineHeight, hasTitle ? 22 : 20) * fontScale -
+      parseNumber(mediaSize, 16)) /
+    2
   // No grid here: the title and description get a column of their own, and
   // anything else, an icon on the website, sits beside it.
-  const parts = React.Children.toArray(children)
   const actions = parts.filter((part) => isPart(part, AlertAction))
   const body = parts.filter(
     (part) =>

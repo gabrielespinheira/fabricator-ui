@@ -18,7 +18,7 @@
 }
 
 .cn-user-menu-name {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground weight-semibold;
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) weight-semibold text-foreground;
 }
 
 .cn-user-menu-email {

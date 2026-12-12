@@ -69,12 +69,12 @@ export function CardSpacing() {
       </ToggleGroup>
       <Card className={selectedSpacing?.className}>
         <CardHeader>
-          <CardTitle>Login to your account</CardTitle>
-          <CardDescription>
-            Enter your email below to login to your account
+          <CardTitle>Sign in</CardTitle>
+          <CardDescription className="@max-xs/card-header:col-span-full">
+            Use your email and password.
           </CardDescription>
-          <CardAction>
-            <Button variant="link">Sign Up</Button>
+          <CardAction className="@max-xs/card-header:row-span-1 @max-xs/card-header:row-start-1">
+            <Button variant="link">Sign up</Button>
           </CardAction>
         </CardHeader>
         <CardContent>
@@ -90,13 +90,13 @@ export function CardSpacing() {
                 />
               </div>
               <div className="grid gap-2">
-                <div className="flex items-center">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <Label htmlFor="password-spacing">Password</Label>
                   <a
                     href="#"
-                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
+                    className="text-(length:--type-helper-size) leading-(--type-helper-leading) underline-offset-4 hover:underline"
                   >
-                    Forgot your password?
+                    Forgot password?
                   </a>
                 </div>
                 <Input id="password-spacing" type="password" required />
@@ -106,10 +106,10 @@ export function CardSpacing() {
         </CardContent>
         <CardFooter className="flex-col gap-2">
           <Button type="submit" className="w-full">
-            Login
+            Sign in
           </Button>
           <Button variant="outline" className="w-full">
-            Login with Google
+            Sign in with Google
           </Button>
         </CardFooter>
       </Card>

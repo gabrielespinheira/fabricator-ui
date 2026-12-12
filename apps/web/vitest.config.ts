@@ -11,7 +11,7 @@ export default defineConfig({
       ...configDefaults.exclude,
       "**/node_modules/**",
       ".next/**",
-      "registry/{base,ui-sdk,radix,aria}-*/**",
+      "registry/{base,radix,aria}-*/**",
       "styles/**",
       "examples/__styles__/**",
       "content/native-docs/**",

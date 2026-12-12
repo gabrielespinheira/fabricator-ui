@@ -12,6 +12,12 @@ const REACT_NATIVE = "?platform=react-native"
  * @type {{ name: string, to: string, native?: string, permanent?: boolean, prefixes?: string }[]}
  */
 const ALIASES = [
+  { name: "sonner", to: "/docs/components/toast" },
+  { name: "direction", to: "/docs" },
+  { name: "time-wheel", to: "/docs/components/time-input" },
+  { name: "text", to: "/docs/foundations/typography" },
+  { name: "typography", to: "/docs/foundations/typography" },
+  { name: "fabricator-root", to: "/docs/installation/react-native" },
   // Form became Field.
   { name: "form", to: "/docs/components/field" },
   // Search became Input Group's InputSearch, shown on the Input page.
@@ -40,18 +46,6 @@ const ALIASES = [
   { name: "chart", to: "/docs", permanent: false },
 ]
 
-/**
- * Web names whose page is React Native only for now: the web URL keeps the
- * destination it had, and the bare URL opens the React Native page.
- * @type {{ name: string, to: string, permanent: boolean }[]}
- */
-const WEB_ONLY_ALIASES = [
-  // The web's Sonner is documented on Toast.
-  { name: "sonner", to: "/docs/components/toast", permanent: true },
-  // Direction comes from the `dir` attribute on the web.
-  { name: "direction", to: "/docs", permanent: false },
-]
-
 /** @param {string} url */
 function toMarkdown(url) {
   if (url === "/docs") return "/docs.md"
@@ -63,7 +57,9 @@ function toMarkdown(url) {
  */
 export function getComponentDocsRedirects() {
   const aliases = ALIASES.flatMap(({ name, to, native, permanent = true }) => {
-    const nativeTo = native ?? (to === "/docs" ? to : `${to}${REACT_NATIVE}`)
+    const nativeTo =
+      native ??
+      (to.startsWith("/docs/components/") ? `${to}${REACT_NATIVE}` : to)
     return [
       { source: `/docs/components/${name}`, destination: to, permanent },
       {
@@ -93,18 +89,6 @@ export function getComponentDocsRedirects() {
       },
     ]
   })
-  const webOnlyAliases = WEB_ONLY_ALIASES.flatMap(({ name, to, permanent }) => [
-    {
-      source: `/docs/components/:prefix(${WEB_PREFIXES})/${name}`,
-      destination: to,
-      permanent,
-    },
-    {
-      source: `/docs/components/:prefix(${WEB_PREFIXES})/${name}.md`,
-      destination: toMarkdown(to),
-      permanent,
-    },
-  ])
   return [
     // The /docs/forms guides became Field.
     {
@@ -118,7 +102,6 @@ export function getComponentDocsRedirects() {
       permanent: true,
     },
     ...aliases,
-    ...webOnlyAliases,
     {
       source: "/docs/components/native/:name([^/.]+).md",
       destination: "/docs/components/:name.md",

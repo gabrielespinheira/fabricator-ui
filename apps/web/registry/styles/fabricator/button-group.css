@@ -19,7 +19,7 @@
 /* An addon cell: hover fill with a hairline edge, muted 13px text, sized
      like the 36px controls beside it. */
 .cn-button-group-text {
-  @apply gap-(--density-8) rounded-(--radius-control) border border-border bg-hover px-(--density-12) text-(length:--type-action-size) leading-(--type-action-leading) font-[500] text-muted-foreground [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply gap-(--density-8) rounded-(--radius-control) border border-border bg-hover px-(--density-12) text-(length:--type-action-size) leading-(--type-action-leading) font-medium text-muted-foreground [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 .cn-button-group-separator {

@@ -64,11 +64,6 @@
       "reviewed": "2026-12-08"
     },
     {
-      "name": "density",
-      "reason": "Provider the runtime applies page-wide from html[data-density]; it has no examples of its own.",
-      "reviewed": "2026-12-08"
-    },
-    {
       "name": "direction",
       "reason": "Provider the runtime applies page-wide from html[dir=rtl]; it has no examples of its own.",
       "reviewed": "2026-12-08"

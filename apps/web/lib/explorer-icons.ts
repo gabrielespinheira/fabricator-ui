@@ -1,4 +1,4 @@
-import { APP_SHELL_NAV_ID, getGroupNavId } from "./component-explorer"
+import { getGroupNavId } from "./component-explorer"
 import { COMPONENT_GROUPS } from "./component-groups"
 import { compositeRoot } from "./composite"
 import {
@@ -7,7 +7,6 @@ import {
   ChartColumnIcon,
   HomeIcon,
   LayersIcon,
-  NewspaperIcon,
   PanelLeftIcon,
   SparklesIcon,
   TextCursorInputIcon,
@@ -20,12 +19,10 @@ export const EXPLORER_ICONS = {
   groups: {
     Basics: BoxIcon,
     "App Shell": AppWindowIcon,
+    Layout: PanelLeftIcon,
     Forms: TextCursorInputIcon,
-    Overlays: LayersIcon,
-    Structure: PanelLeftIcon,
-    Content: NewspaperIcon,
     Charts: ChartColumnIcon,
-    Chat: SparklesIcon,
+    AI: SparklesIcon,
     Advanced: ZapIcon,
   },
 }
@@ -39,7 +36,6 @@ const DOCS_NAV_ICONS = new Map([
   ...COMPONENT_GROUPS.map(
     (group) => [getGroupNavId(group), EXPLORER_ICONS.groups[group]] as const
   ),
-  [APP_SHELL_NAV_ID, EXPLORER_ICONS.groups["App Shell"]],
 ])
 
 /** The icon of a docs sidebar item, by its nav id. */

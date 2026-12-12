@@ -364,7 +364,7 @@ function assertRegistry(appDir: string) {
     `components.json @fabricator is ${url}, expected ${expected}`
   )
   assert(
-    /^(base|ui-sdk)-[a-z]+$/.test(config.style),
+    /^base-[a-z]+$/.test(config.style),
     `components.json style ${config.style} is not a valid shadcn style id`
   )
   return config
@@ -1298,10 +1298,13 @@ const scenarios: Scenario[] = [
       )
     },
   },
-  ...(["base", "ui-sdk"] as const).map((base) => ({
-    name: `vite-${base}`,
+  {
+    name: "vite-base",
     run(dir: string) {
-      cli(["init", "-t", "vite", "-b", base, "-n", "app", "-y", "-c", dir], dir)
+      cli(
+        ["init", "-t", "vite", "-b", "base", "-n", "app", "-y", "-c", dir],
+        dir
+      )
       const appDir = path.join(dir, "app")
       assertRegistry(appDir)
       assertInitSchema(appDir)
@@ -1309,35 +1312,17 @@ const scenarios: Scenario[] = [
         path.join(appDir, "src/components/ui/button.tsx"),
         "utf8"
       )
-      const primitive = {
-        base: "@base-ui/react",
-        "ui-sdk": "@ui-sdk/react",
-      }[base]
+      const primitive = "@base-ui/react"
       assert(
         button.includes(primitive),
         `button.tsx does not import ${primitive}`
       )
-      // UI SDK's layer is declared before every other one (registry/bases.ts).
-      if (base === "ui-sdk") {
-        const css = fs.readFileSync(path.join(appDir, "src/index.css"), "utf8")
-        assert(
-          css.startsWith("@layer ui-sdk;"),
-          "index.css does not declare the ui-sdk layer first"
-        )
-        assert(
-          css.includes('@import "@ui-sdk/core/layer.css";'),
-          "index.css does not import UI SDK's layer.css"
-        )
-      }
       cli(
         [
           "add",
           ...COMPONENTS,
           ...FABRICATOR_ONLY_COMPONENTS,
-          // Rating joins UI SDK's agent bridge through agent-surface; the
-          // bridge items are UI SDK only.
           "rating",
-          ...(base === "ui-sdk" ? ["agent-bridge", "agent-webmcp"] : []),
           "-y",
           "-o",
           "-c",
@@ -1349,17 +1334,6 @@ const scenarios: Scenario[] = [
         fs.existsSync(path.join(appDir, "src/lib/fluid-hover.tsx")),
         "lib/fluid-hover.tsx was not installed"
       )
-      assert(
-        fs.existsSync(path.join(appDir, "src/lib/agent-surface.tsx")),
-        "rating did not install lib/agent-surface.tsx"
-      )
-      if (base === "ui-sdk") {
-        assert(
-          fs.existsSync(path.join(appDir, "src/lib/agent.ts")) &&
-            fs.existsSync(path.join(appDir, "src/lib/agent-webmcp.ts")),
-          "agent-webmcp did not install lib/agent.ts and lib/agent-webmcp.ts"
-        )
-      }
       for (const lib of ["app-shell-model.ts", "sortable.tsx"]) {
         assert(
           fs.existsSync(path.join(appDir, "src/lib", lib)),
@@ -1371,7 +1345,7 @@ const scenarios: Scenario[] = [
       installConfiguredShell(appDir)
       run("bun", ["run", "build"], appDir)
     },
-  })),
+  },
   {
     name: "vite-lucide",
     run(dir: string) {

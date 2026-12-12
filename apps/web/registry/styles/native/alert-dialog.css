@@ -29,7 +29,7 @@
 }
 
 .cn-alert-dialog-title {
-  @apply text-center font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold text-foreground data-[size=default]:sm:text-start;
+  @apply text-center font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground data-[size=default]:sm:text-start;
 }
 
 .cn-alert-dialog-description {

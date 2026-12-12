@@ -28,7 +28,7 @@
      keeps headings close to the body, since it sits in comments and panels.
      Level 5 takes the body's size and level 6 a step under it. */
 .cn-markdown-heading {
-  @apply font-heading leading-[1.25] font-semibold tracking-[-0.02em] text-balance not-first:mt-[0.75em] data-[level=1]:text-[1.875em] in-data-[size=sm]:data-[level=1]:text-[1.43em] data-[level=2]:text-[1.5em] in-data-[size=sm]:data-[level=2]:text-[1.21em] data-[level=3]:text-[1.25em] in-data-[size=sm]:data-[level=3]:text-[1.07em] data-[level=4]:text-[1.125em] in-data-[size=sm]:data-[level=4]:text-[1em] data-[level=5]:text-[1em] in-data-[size=sm]:data-[level=5]:text-[0.93em] data-[level=6]:text-[0.875em] in-data-[size=sm]:data-[level=6]:text-[0.86em];
+  @apply font-heading font-semibold tracking-normal text-balance wrap-anywhere not-first:mt-[0.75em] data-[level=1]:text-[1.875em] data-[level=1]:leading-[1.267] data-[level=1]:tracking-[-0.025em] in-data-[size=sm]:data-[level=1]:text-[1.43em] data-[level=2]:text-[1.5em] data-[level=2]:leading-[1.25] data-[level=2]:tracking-[-0.02em] in-data-[size=sm]:data-[level=2]:text-[1.21em] data-[level=3]:text-[1.25em] data-[level=3]:leading-[1.25] data-[level=3]:tracking-[-0.015em] in-data-[size=sm]:data-[level=3]:text-[1.07em] data-[level=4]:text-[1.125em] data-[level=4]:leading-[1.28] data-[level=4]:tracking-[-0.01em] in-data-[size=sm]:data-[level=4]:text-[1em] data-[level=5]:text-[1em] data-[level=5]:leading-[1.3125] in-data-[size=sm]:data-[level=5]:text-[0.93em] data-[level=6]:text-[0.875em] data-[level=6]:leading-[1.357] in-data-[size=sm]:data-[level=6]:text-[0.86em];
 }
 
 .cn-markdown-paragraph {

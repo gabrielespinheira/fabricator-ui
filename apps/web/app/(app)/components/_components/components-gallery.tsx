@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
+import { parseAsString, useQueryStates } from "nuqs"
 
 import {
   Tabs,
@@ -14,9 +14,9 @@ import { GALLERY_ITEMS } from "@/app/(app)/(root)/_components/gallery"
 import {
   ALL_COMPONENTS,
   filterGalleryItems,
-  GALLERY_FILTERS,
   getGalleryFilters,
   isGalleryFilter,
+  resolveGalleryFilter,
   type GalleryFilter,
 } from "../_lib/gallery"
 import { ComponentCard } from "./component-card"
@@ -25,7 +25,7 @@ import { ComponentDialog } from "./component-dialog"
 const FILTERS = getGalleryFilters(GALLERY_ITEMS)
 
 const queryParsers = {
-  category: parseAsStringLiteral(GALLERY_FILTERS).withDefault(ALL_COMPONENTS),
+  category: parseAsString.withDefault(ALL_COMPONENTS),
   component: parseAsString,
 }
 
@@ -47,10 +47,13 @@ export function ComponentsGallery({
     [setQuery]
   )
 
+  const filter = resolveGalleryFilter(category)
   return (
     <>
       <ComponentsGalleryView
-        filter={category}
+        filter={
+          FILTERS.some(({ id }) => id === filter) ? filter : ALL_COMPONENTS
+        }
         onFilterChange={(next) => void setQuery({ category: next })}
         onOpen={openComponent}
       />

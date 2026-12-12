@@ -23,11 +23,11 @@
 }
 
 .cn-empty-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-normal;
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-balance wrap-anywhere;
 }
 
 .cn-empty-description {
-  @apply text-[13px]/relaxed;
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-pretty wrap-anywhere;
 }
 
 .cn-empty-content {

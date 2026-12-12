@@ -22,7 +22,7 @@
 }
 
 .cn-file-diff-arrow {
-  @apply size-(--density-icon-14) text-muted-foreground;
+  @apply size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground;
 }
 
 /* Mono path in caption size: the folder in grey gives way from its start,
@@ -140,7 +140,7 @@
 }
 
 .cn-file-diff-group-icon {
-  @apply size-(--density-icon-16) text-muted-foreground;
+  @apply size-(--density-icon-16) [stroke-width:var(--density-icon-stroke-16)] text-muted-foreground;
 }
 
 .cn-file-diff-title {

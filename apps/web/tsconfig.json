@@ -33,10 +33,6 @@
         "./registry/fabricator/shared/*",
         "./registry/bases/base/*"
       ],
-      "@/registry/bases/ui-sdk/*": [
-        "./registry/fabricator/shared/*",
-        "./registry/bases/ui-sdk/*"
-      ],
       "@/registry/bases/__base__/*": [
         "./registry/fabricator/shared/*",
         "./registry/bases/base/*"
@@ -68,7 +64,6 @@
     "registry/native/lib/field-frame.ts",
     "examples/native",
     "registry/base-*/**/*",
-    "registry/ui-sdk-*/**/*",
     "registry/radix-*/**/*",
     "registry/aria-*/**/*",
     // vite-tsconfig-paths uses this project for imports from compiled web previews.

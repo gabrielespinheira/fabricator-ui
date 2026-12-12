@@ -3,7 +3,11 @@ import { ChevronDownIcon } from "@fabricator-ui/icons-react-native"
 import * as AccordionPrimitive from "@rn-primitives/accordion"
 import { useControllableState } from "@rn-primitives/hooks"
 import { cn } from "cn"
-import { View, type GestureResponderEvent } from "react-native"
+import {
+  useWindowDimensions,
+  View,
+  type GestureResponderEvent,
+} from "react-native"
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -214,6 +218,9 @@ function AccordionTrigger({
   children?: React.ReactNode
 }) {
   const chevron = useChevronIcon()
+  const { fontScale } = useWindowDimensions()
+  const lineHeight = parseNumber(useCSSVariable("--type-subtitle-leading"), 22)
+  const marginTop = (lineHeight * fontScale - chevron.size) / 2
   const { isExpanded, disabled: isItemDisabled } =
     AccordionPrimitive.useItemContext()
   const { disabled: isRootDisabled } = AccordionPrimitive.useRootContext()
@@ -274,7 +281,7 @@ function AccordionTrigger({
         <Animated.View
           data-slot="accordion-trigger-icon"
           className="cn-accordion-trigger-icon shrink-0 items-center justify-center"
-          style={iconStyle}
+          style={[iconStyle, { marginTop }]}
         >
           <ChevronDownIcon {...chevron} />
         </Animated.View>

@@ -89,7 +89,7 @@ export function CalendarAppAgenda({
               aria-label={label}
               className="flex flex-col gap-(--density-4) @2xl:flex-row @2xl:gap-(--density-16)"
             >
-              <h2 className="flex shrink-0 items-baseline gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) tabular-nums weight-semibold @2xl:w-24 @2xl:flex-col @2xl:gap-0 @2xl:pt-(--density-8)">
+              <h2 className="flex shrink-0 items-baseline gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) weight-semibold tabular-nums @2xl:w-24 @2xl:flex-col @2xl:gap-0 @2xl:pt-(--density-8)">
                 {formats.day.format(day.date)}
                 {isToday ? (
                   <span className="text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground">

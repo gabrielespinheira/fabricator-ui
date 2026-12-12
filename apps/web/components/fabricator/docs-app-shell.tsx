@@ -3,13 +3,13 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
-import { useQueryStates } from "nuqs"
+import { createLoader } from "nuqs"
 
-import { APP_SHELL_NAV_ID } from "@/lib/component-explorer"
 import { compositeRoot } from "@/lib/composite"
 import { siteConfig } from "@/lib/config"
 import {
   ADVANCED_REFERENCE_PATH,
+  APP_SHELL_REFERENCE_PATH,
   getDocsExplorerGroups,
   type ExplorerPage,
 } from "@/lib/docs-explorer"
@@ -28,13 +28,26 @@ import {
   getDocsExplorerOptions,
 } from "@/app/(view)/desktop/_lib/explorer-options"
 
+const loadExplorerOptions = createLoader(explorerParsers)
+
+// Static pages can render the full shell while Next resolves the query string.
+function DocsSearchReader({
+  onChange,
+}: {
+  onChange: (search: string) => void
+}) {
+  const search = useSearchParams().toString()
+  React.useEffect(() => onChange(search), [onChange, search])
+  return null
+}
+
 export function DocsAppShell({
   pages,
-  scope,
+  scope = "docs",
   tree,
   children,
 }: {
-  scope: DocsScope
+  scope?: DocsScope
   pages: ExplorerPage[]
   tree: typeof source.pageTree
   children: React.ReactNode
@@ -44,11 +57,9 @@ export function DocsAppShell({
   const brand = composite ? "Composite" : "Fabricator UI"
   const isAppShellOverview = pathname === "/docs/components/app-shell"
   const isCompositeOverview = pathname === compositeRoot
-  const searchParams = useSearchParams()
-  const getHref = (href: string) =>
-    searchParams.size ? `${href}?${searchParams}` : href
-  const [urlOptions] = useQueryStates(explorerParsers)
-  const options = getDocsExplorerOptions(urlOptions)
+  const [search, setSearch] = React.useState("")
+  const getHref = (href: string) => (search ? `${href}?${search}` : href)
+  const options = getDocsExplorerOptions(loadExplorerOptions(search))
   const groups = React.useMemo(
     () =>
       getDocsExplorerGroups(pages, scope).map((group) => ({
@@ -57,8 +68,9 @@ export function DocsAppShell({
           ...item,
           icon: getDocsNavIcon(item.id),
           defaultOpen:
-            (item.id === APP_SHELL_NAV_ID && isAppShellOverview) ||
-            (item.id === "composite-primitives" && isCompositeOverview),
+            (isAppShellOverview &&
+              item.href === "/docs/components/app-shell") ||
+            (isCompositeOverview && item.id === "composite-primitives"),
         })),
       })),
     [pages, scope, isAppShellOverview, isCompositeOverview]
@@ -72,6 +84,9 @@ export function DocsAppShell({
       : (pages.find((page) => page.url === pathname)?.title ?? "Documentation")
   return (
     <div data-slot="docs-shell" className="w-full">
+      <React.Suspense fallback={null}>
+        <DocsSearchReader onChange={setSearch} />
+      </React.Suspense>
       <OptionShell
         options={options}
         storageKey={composite ? "composite-explorer" : "docs-explorer"}
@@ -95,14 +110,20 @@ export function DocsAppShell({
         pathname={pathname}
         renderLink={(item) => {
           const href = item.href ?? "/docs"
-          const isAdvancedReference = href.startsWith(ADVANCED_REFERENCE_PATH)
+          const isNested =
+            href.startsWith(ADVANCED_REFERENCE_PATH) ||
+            href === "/docs/components/record-view"
           return (
             <Link
               href={getHref(href)}
               data-release={getReleaseBadgeFromLabel(item.badge)}
-              prefetch={isAdvancedReference ? false : null}
+              prefetch={
+                isNested || href.startsWith(APP_SHELL_REFERENCE_PATH)
+                  ? false
+                  : null
+              }
               className={
-                isAdvancedReference
+                isNested
                   ? "data-[sidebar=menu-sub-button]:ps-[calc(var(--density-20)+(var(--density-icon-16)+var(--density-8))*var(--sidebar-menu-depth,1))]"
                   : undefined
               }

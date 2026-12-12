@@ -102,7 +102,7 @@ export function CalendarAppSidebar({
       >
         <span
           aria-hidden
-          className="flex size-(--density-24) shrink-0 items-center justify-center rounded-(--radius-control) bg-primary text-(length:--type-caption-size) leading-(--type-caption-leading) text-primary-foreground weight-semibold"
+          className="flex size-(--density-24) shrink-0 items-center justify-center rounded-(--radius-control) bg-primary text-(length:--type-caption-size) leading-(--type-caption-leading) weight-semibold text-primary-foreground"
         >
           A
         </span>

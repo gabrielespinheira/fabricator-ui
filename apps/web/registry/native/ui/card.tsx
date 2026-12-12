@@ -5,6 +5,7 @@ import { Pressable, View } from "react-native"
 import { useResolveClassNames } from "uniwind"
 
 import { useFeedback } from "@/registry/native/lib/feedback"
+import { CardListContext } from "@/registry/native/lib/icon-stroke"
 import { SurfaceColorProvider } from "@/registry/native/lib/surface-color"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
@@ -277,7 +278,9 @@ function CardContent({
       className={cn("cn-card-content", className)}
       {...props}
     >
-      {renderTextChildren(children)}
+      <CardListContext value="content">
+        {renderTextChildren(children)}
+      </CardListContext>
     </View>
   )
 }

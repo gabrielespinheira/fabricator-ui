@@ -11,8 +11,6 @@ import {
   type ToastSize,
 } from "@/registry/bases/__base__/lib/toast-stack-model"
 
-// Base UI's toasts, UI SDK's and Sonner's. UI SDK writes its own
-// `--toast-offset`, so the stack's offset has a name of its own.
 const TOAST = '[data-slot="toast"], [data-sonner-toast]'
 // Closed, and animating out: it keeps the place it had.
 const LEAVING = '[data-ending-style], [data-removed="true"]'

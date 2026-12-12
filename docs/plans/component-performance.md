@@ -525,7 +525,7 @@ Committed: the plan, the bench, W5.1, W2.6, W5.10, N3 and W3.7. Everything below
 
 ## Status (2026-12-11)
 
-The previous pass landed in `5ba1c04f`. The registry now uses Base UI and UI SDK and has retired Radix and React Aria. This performance pass targets Base UI and React Native, and web components in the shared tree keep their existing registry contract.
+The previous pass landed in `5ba1c04f`. The registry now uses Base UI and has retired Radix and React Aria. This performance pass targets Base UI and React Native, and web components in the shared tree keep their existing registry contract.
 
 - **File Tree (W4.6).** From 200 visible entries, a scrolling tree renders a viewport window and keeps the roving tab stop and selected row mounted. The Base UI benchmark covers 5,000 entries, arrow selection, Home, End, ARIA positions and row alignment inside a scaled surface. At 4× CPU throttle, mount dropped from about 25,000 DOM nodes to 116 and style work from 1,385 ms to 11 ms. Ten arrow selections went from 894 ms to 45 ms of script and from 50,000 icon renders to zero. TanStack Virtual and the windowing code add 12.2 KiB gzip to the standalone File Tree fixture bundle.
 - **Chart reveals (W6.2).** Heat Calendar and Status Bar write each reveal frame to their SVG marks. The heavy-demo benchmark measured 42 to 2 React commits for Heat Calendar and 46 to 2 for Status Bar. Data morphs still use the existing tween path.

@@ -87,12 +87,12 @@ function Login02({
                 <View className="items-center gap-1">
                   <Text
                     role="heading"
-                    className="text-center text-2xl font-bold"
+                    className="text-center font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em]"
                   >
-                    Login to your account
+                    Sign in
                   </Text>
                   <Text className="text-center text-(length:--type-lead-size) leading-(--type-lead-leading) text-muted-foreground">
-                    Enter your email below to login to your account
+                    Use your email and password.
                   </Text>
                 </View>
                 <Field data-invalid={isSubmitted && !email}>
@@ -113,7 +113,7 @@ function Login02({
                   />
                 </Field>
                 <Field data-invalid={isSubmitted && !password}>
-                  <View className="flex-row items-center justify-between">
+                  <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                     <FieldLabel>Password</FieldLabel>
                     <Pressable
                       role="link"
@@ -121,8 +121,8 @@ function Login02({
                       className="active:opacity-70"
                       onPress={onForgotPasswordPress}
                     >
-                      <Text className="text-(length:--type-body-size) leading-(--type-body-leading)">
-                        Forgot your password?
+                      <Text className="text-(length:--type-helper-size) leading-(--type-helper-leading)">
+                        Forgot password?
                       </Text>
                     </Pressable>
                   </View>
@@ -141,13 +141,13 @@ function Login02({
                   />
                 </Field>
                 <Field>
-                  <Button onPress={submit}>Login</Button>
+                  <Button onPress={submit}>Sign in</Button>
                 </Field>
                 <FieldSeparator>Or continue with</FieldSeparator>
                 <Field>
                   <Button variant="outline" onPress={onGithubPress}>
                     <GithubIcon />
-                    Login with GitHub
+                    Sign in with GitHub
                   </Button>
                   {/* Clears the button above, so the link's target stays off it. */}
                   <View className="mt-2 flex-row flex-wrap justify-center gap-x-1">

@@ -29,7 +29,6 @@ import {
 import { hasCommand } from "../utils/process"
 import { assertSupportedRenderer } from "../utils/retired-renderers"
 import { captureShadcn } from "../utils/shadcn"
-import { findUnmetUiSdkRequirements } from "../utils/ui-sdk-requirements"
 import {
   fabricatorRegistryTemplate,
   getBaseUrl,
@@ -148,52 +147,6 @@ function getNativeChecks(
       status: "fail",
       label: "The stylesheet doesn't import Uniwind",
       fix: 'Add @import "uniwind"; after @import "tailwindcss"; in it.',
-    })
-  }
-  return checks
-}
-
-// UI SDK's peer range for React's types.
-/** What UI SDK needs on top: its layer first, one version of it, React 19. */
-function getUiSdkChecks(input: DoctorInput): Check[] {
-  const checks: Check[] = []
-  if (typeof input.css === "string") {
-    const start = input.css.replace(/^(?:\s|\/\*[\s\S]*?\*\/)*/, "")
-    checks.push(
-      start.startsWith("@layer ui-sdk;")
-        ? {
-            status: "pass",
-            label: `${input.cssPath} starts with @layer ui-sdk;`,
-          }
-        : {
-            status: "fail",
-            label: `${input.cssPath} doesn't start with @layer ui-sdk;`,
-            fix: `Move ${highlight.info("@layer ui-sdk;")} to the first line, above every @import, so your styles win over UI SDK's.`,
-          }
-    )
-  }
-  const react = dependencyVersion(input.packageJson, "@ui-sdk/react")
-  const core = dependencyVersion(input.packageJson, "@ui-sdk/core")
-  if (react && core) {
-    checks.push(
-      react === core
-        ? { status: "pass", label: `@ui-sdk/react and @ui-sdk/core ${react}` }
-        : {
-            status: "fail",
-            label: `@ui-sdk/react (${react}) and @ui-sdk/core (${core}) differ`,
-            fix: "Install both at the same version, or run fabricator-ui update. Two versions load two cores.",
-          }
-    )
-  }
-  // React itself has its own check above, for every project.
-  const unmet = findUnmetUiSdkRequirements(input.packageJson).filter(
-    ({ name }) => name !== "react"
-  )
-  for (const { name, declared, minimum } of unmet) {
-    checks.push({
-      status: "fail",
-      label: `${name} ${declared} is older than UI SDK needs (${minimum})`,
-      fix: `Install ${name}@^${minimum}.`,
     })
   }
   return checks
@@ -360,10 +313,6 @@ export function collectChecks(input: DoctorInput): Check[] {
         fix: `Add ${highlight.info('@import "shadcn/tailwind.css";')} and install the ${highlight.info("shadcn")} package, or run ${highlight.info("fabricator-ui apply")}.`,
       })
     }
-  }
-
-  if (config && getBaseFromStyle(config.style) === "ui-sdk") {
-    checks.push(...getUiSdkChecks(input))
   }
 
   if (input.packageJson) {

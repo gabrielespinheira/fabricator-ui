@@ -27,6 +27,7 @@ import {
 } from "@/lib/site-settings"
 import { usePackageManager } from "@/hooks/use-package-manager"
 import { CopyButton, copyToClipboardWithMeta } from "@/components/copy-button"
+import { PackageManagerTabs } from "@/components/package-manager-tabs"
 import { roleToHex } from "@/registry/fabricator/color-roles"
 import { sameTint, tintToHex } from "@/registry/fabricator/surface-tint"
 import { Button } from "@/styles/base-fabricator/ui/button"
@@ -53,7 +54,7 @@ import {
 } from "@/app/(view)/app-shell/_lib/options"
 
 import { PlanList } from "./plan-list"
-import { CommandText, PackageManagerSwitch } from "./setup-command"
+import { CommandText } from "./setup-command"
 import type { StepName } from "./setup-wizard"
 import { StepFooter } from "./step-parts"
 
@@ -143,32 +144,35 @@ export function InstallStep({
   return (
     <div className="flex w-full max-w-3xl flex-col gap-10">
       <section aria-labelledby="command-title" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <h2 id="command-title" className="text-[15px] font-semibold">
-              Run this in your terminal
-            </h2>
-            <p className="text-[13px] text-muted-foreground">
-              {isExisting
-                ? isPackage
-                  ? "From the React web app’s folder."
-                  : "From your project's root folder."
-                : "From the folder you keep your projects in."}
-            </p>
-          </div>
-          <PackageManagerSwitch />
-        </div>
-        <figure className="relative overflow-hidden rounded-xl bg-code">
-          <CommandText
-            command={command}
-            className="my-4 ms-4 me-12 text-sm leading-relaxed"
-          />
-          <CopyButton
-            value={command}
-            event="copy_npm_command"
-            className="top-2.5"
-          />
-        </figure>
+        <PackageManagerTabs
+          className="gap-4"
+          heading={
+            <div className="flex flex-col gap-1">
+              <h2 id="command-title" className="text-[15px] font-semibold">
+                Run this in your terminal
+              </h2>
+              <p className="text-[13px] text-muted-foreground">
+                {isExisting
+                  ? isPackage
+                    ? "From the React web app’s folder."
+                    : "From your project's root folder."
+                  : "From the folder you keep your projects in."}
+              </p>
+            </div>
+          }
+        >
+          <figure className="relative overflow-hidden rounded-xl bg-code">
+            <CommandText
+              command={command}
+              className="my-4 ms-4 me-12 text-sm leading-relaxed"
+            />
+            <CopyButton
+              value={command}
+              event="copy_npm_command"
+              className="top-2.5"
+            />
+          </figure>
+        </PackageManagerTabs>
       </section>
 
       <section aria-labelledby="agent-title" className="flex flex-col gap-4">

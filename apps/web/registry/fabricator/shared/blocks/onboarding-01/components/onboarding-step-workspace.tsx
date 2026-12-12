@@ -164,7 +164,7 @@ export function OnboardingStepWorkspace({
                 hugeicons="CheckmarkCircle02Icon"
                 phosphor="CheckCircleIcon"
                 remixicon="RiCheckboxCircleLine"
-                className="size-(--density-icon-14) shrink-0 text-success"
+                className="size-(--density-icon-14) shrink-0 [stroke-width:var(--density-icon-stroke-14)] text-success"
               />
             )}
             {state.status === "free"

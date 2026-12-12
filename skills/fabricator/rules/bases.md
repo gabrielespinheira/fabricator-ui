@@ -1,11 +1,6 @@
-# Bases
+# Base UI
 
-Web components build on one of two bases. `components.json` names it in `style` (`base-nova`, `ui-sdk-nova`), and `npx fabricator-ui@latest info` shows it as `config.base`:
-
-- `base`: Base UI (`@base-ui/react`), the default.
-- `ui-sdk`: UI SDK (`@ui-sdk/react` and `@ui-sdk/core`, pinned to `0.1.0-beta.24`), a permanent beta. Start a project on it with `npx fabricator-ui@latest init -b ui-sdk`.
-
-Both bases take Base UI's API: the same item names, exports, props, variants and change callbacks. Write every component as this file shows, whichever the base. [On UI SDK](#on-ui-sdk) lists what differs in a UI SDK project.
+Fabricator UI web components use Base UI (`@base-ui/react`). A project records its style in `components.json`, for example `base-nova`. Run `npx fabricator-ui@latest info` to check `config.base`.
 
 A web project whose `style` names any other base was set up before 0.12.0, and the CLI stops on it. Move it to Base UI with the guide at `/docs/installation/migrate-to-base-ui` before adding anything.
 
@@ -18,7 +13,6 @@ A web project whose `style` names any other base was set up before 0.12.0, and t
 - ToggleGroup
 - Slider
 - Accordion
-- On UI SDK
 
 ---
 
@@ -266,40 +260,3 @@ There is no `type` prop. `defaultValue` is always an array, and `multiple` lets 
   <AccordionItem value="item-2">...</AccordionItem>
 </Accordion>
 ```
-
----
-
-## On UI SDK
-
-UI SDK components get Base UI's API from dialect modules, so the code above holds. A UI SDK project differs in these ways:
-
-- **Stylesheet.** The main CSS file starts with `@layer ui-sdk;` as its first line, above every `@import`, followed by `@import "@ui-sdk/core/layer.css";`. `init -b ui-sdk` writes both lines and `fabricator-ui doctor` checks them. Keep them first.
-- **Popups render in place,** in the browser's top layer: menus, popovers, selects, dialogs, tooltips and toasts. There are no portals and no `z-index`; the `*Portal` parts only render their children. A popup inherits the CSS variables of the element it opens from. Keep popups outside clickable cards and links, since one written inside is part of them.
-- **Some parts keep UI SDK's `data-slot`.** Selectors and tests that name these use UI SDK's names:
-
-  | Base UI                                         | UI SDK                   |
-  | ----------------------------------------------- | ------------------------ |
-  | `dropdown-menu-content`, `context-menu-content` | `menu-content`           |
-  | `tabs-trigger`, `tabs-content`                  | `tabs-tab`, `tabs-panel` |
-  | `radio-group-item`                              | `radio`                  |
-  | `toggle-group-item`                             | `toggle`                 |
-  | `slider-range`                                  | `slider-indicator`       |
-  | `number-field-group`                            | `number-input-group`     |
-
-- **State attributes have no value** (`data-selected=""`). Style them with the bracket form, `data-[selected]:`; the short `data-selected:` matches only `data-selected="true"`.
-- **React 19** and `@types/react` 19.2.10 or newer. `init -b ui-sdk` refuses older versions.
-- **Base UI-only items:** the inherited login, signup and sidebar blocks, and the `*-example` items. `add` names them and stops. Every Fabricator block works on both bases.
-
-The full list of gaps is `registry/bases/ui-sdk/parity-exceptions.json` in the Fabricator UI repo; the guide for users is `/docs/installation/ui-sdk`.
-
-### Agents that use the app
-
-`npx fabricator-ui@latest add agent-bridge` adds `lib/agent.ts`. Its `getAgent()` returns the app's one `createAgent()` bridge: `snapshot()` lists the page's components with their labels, values and actions, `query()` finds them, and `act()` calls their actions, so the app's change callbacks run with `source: "agent"`. `add agent-webmcp` adds `registerAgentTools()`, which offers the same tools to a browser's own agent through WebMCP and refuses steps on marked controls; call it once on the client and keep the cleanup it returns. Both items are UI SDK only.
-
-- **Label every control a person can name.** The label is how an agent finds it.
-- **Mark what waits for the person.** Destructive Buttons, destructive menu items and Alert Dialog actions carry `data-agent-confirm` already; pass a sentence that says what they do (`data-agent-confirm="Deletes the project"`). A step on a marked control fails with "Needs a person".
-- **Hide what an agent must not read:** `data-agent-secret` on a value, `data-agent-hidden` on a region.
-
-### Components the library doesn't ship
-
-Build them with UI SDK's own primitives. Follow UI SDK's skill at `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md` and its docs at `node_modules/@ui-sdk/react/docs/llms.txt`.

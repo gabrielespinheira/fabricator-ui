@@ -71,7 +71,7 @@ export function InputGroupWithKbd() {
             </div>
           </InputGroupAddon>
         </InputGroup>
-        <FieldDescription className="text-green-700">
+        <FieldDescription className="text-success-text">
           This username is available.
         </FieldDescription>
       </Field>

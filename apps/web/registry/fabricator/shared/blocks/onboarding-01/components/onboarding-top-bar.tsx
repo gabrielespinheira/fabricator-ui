@@ -27,7 +27,7 @@ export function OnboardingTopBar({
           hugeicons="LayoutBottomIcon"
           phosphor="RowsIcon"
           remixicon="RiGalleryLine"
-          className="size-(--density-icon-16)"
+          className="size-(--density-icon-16) [stroke-width:var(--density-icon-stroke-16)]"
         />
       </a>
       <Progress

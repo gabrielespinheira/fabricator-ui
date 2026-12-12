@@ -1,9 +1,13 @@
 import * as React from "react"
+import { IconProvider } from "@fabricator-ui/icons-react-native"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { View } from "react-native"
+import { useWindowDimensions, View } from "react-native"
+import { useCSSVariable } from "uniwind"
 
 import { useFeedback } from "@/registry/native/lib/feedback"
+import { CardListContext } from "@/registry/native/lib/icon-stroke"
+import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
 import { Separator } from "@/registry/native/ui/separator"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
@@ -55,6 +59,7 @@ function ItemGroup({
   children,
   ...props
 }: React.ComponentProps<typeof View>) {
+  const isCardList = React.use(CardListContext) === "content"
   const sizes = React.Children.toArray(children).map((child) =>
     React.isValidElement<PartProps>(child) && child.type === Item
       ? child.props.size
@@ -73,7 +78,9 @@ function ItemGroup({
       className={cn("cn-item-group w-full flex-col", className)}
       {...props}
     >
-      {renderTextChildren(children)}
+      <CardListContext value={isCardList ? "group" : null}>
+        {renderTextChildren(children)}
+      </CardListContext>
     </View>
   )
 }
@@ -184,6 +191,13 @@ function ItemMedia({
   ...props
 }: React.ComponentProps<typeof View> & VariantProps<typeof itemMediaVariants>) {
   const { size, hasDescription } = React.use(ItemContext)
+  const isCardList = React.use(CardListContext) === "group"
+  const { fontScale } = useWindowDimensions()
+  const [leading, icon] = useCSSVariable([
+    "--type-body-leading",
+    isCardList ? "--density-icon-18" : "--density-icon-16",
+  ])
+  const iconSize = parseNumber(icon, isCardList ? 18 : 16)
   // The website's `[&_img]:size-full`: an image has no size of its own here.
   const content =
     variant === "image"
@@ -201,10 +215,22 @@ function ItemMedia({
       data-variant={variant}
       data-size={size}
       data-description={hasDescription}
+      data-icon={variant === "icon"}
+      style={
+        variant === "icon" && hasDescription
+          ? { height: parseNumber(leading, 20) * fontScale }
+          : undefined
+      }
       className={cn(itemMediaVariants({ variant, className }))}
       {...props}
     >
-      {renderTextChildren(content)}
+      {variant === "icon" ? (
+        <IconProvider size={iconSize}>
+          {renderTextChildren(content)}
+        </IconProvider>
+      ) : (
+        renderTextChildren(content)
+      )}
     </View>
   )
 }

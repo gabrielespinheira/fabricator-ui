@@ -11,7 +11,7 @@ const BUILD_OUTPUT = [
   "tmp/**",
   ".worktrees/**",
   "apps/web/generated/explorer/**",
-  "apps/web/registry/{base,ui-sdk,radix,aria}-*/**",
+  "apps/web/registry/{base,radix,aria}-*/**",
   "apps/web/registry-*.json",
   "apps/web/styles/*/**",
   "apps/web/examples/__styles__/**",

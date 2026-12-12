@@ -209,6 +209,7 @@ function TimeInput(
           inputMode="text"
           autoComplete="off"
           spellCheck={false}
+          role="combobox"
           aria-haspopup="dialog"
           aria-expanded={isOpen}
           aria-controls={isOpen ? wheelId : undefined}

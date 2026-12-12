@@ -8,7 +8,6 @@ import { cn } from "cn"
 import { getDateFromFile, isChangelogEntry } from "@/lib/changelog"
 import { formatChangelogDate } from "@/lib/changelog-order"
 import {
-  DOCS_VARIANTS_ID,
   getComponentPageName,
   getPagePlatforms,
   isReactNativeOnlyPage,
@@ -25,7 +24,6 @@ import { getNativeDoc } from "@/lib/native-docs"
 import { SITE_STYLE_NAME } from "@/lib/site-style"
 import { source } from "@/lib/source"
 import { absoluteUrl } from "@/lib/utils"
-import { BaseToaster } from "@/components/base-preview"
 import { DocsCopyPage } from "@/components/fabricator/docs-copy-page"
 import {
   CompositeOverview,
@@ -35,9 +33,13 @@ import {
 import {
   DocsPlatformOptions,
   DocsPlatformOptionsFallback,
-  DocsVariantsScript,
 } from "@/components/fabricator/docs-platform-options"
 import { AppShellPageTitle } from "@/styles/base-fabricator/ui/app-shell"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/styles/base-fabricator/ui/tooltip"
 
 type RouteProps = { params: Promise<{ slug?: string[] }> }
 
@@ -142,6 +144,13 @@ async function DocsPage({ page }: { page: Page }) {
       })
     : []
   const NativeMDX = nativeDoc?.body
+  const platformContent = {
+    platforms,
+    reactContent: platforms.includes("react") && (
+      <MDX components={mdxComponents} />
+    ),
+    nativeContent: NativeMDX && <NativeMDX components={nativeMdxComponents} />,
+  }
   const raw =
     getDocsScope(page.url) === "composite"
       ? processMdxForLLMs(pageRaw, SITE_STYLE_NAME)
@@ -173,7 +182,7 @@ async function DocsPage({ page }: { page: Page }) {
         <div className="flex min-w-0 flex-1 flex-col">
           <div
             className={cn(
-              "mx-auto flex w-full min-w-0 flex-1 flex-col gap-8 pb-16 text-foreground",
+              "mx-auto flex w-full min-w-0 flex-1 flex-col gap-6 pb-16 text-foreground",
               isOverview && "gap-3"
             )}
           >
@@ -199,89 +208,70 @@ async function DocsPage({ page }: { page: Page }) {
                 ) : (
                   <AppShellPageTitle>{doc.title}</AppShellPageTitle>
                 )}
-                <div
-                  className={cn(
-                    "docs-nav flex shrink-0 items-center gap-1 pt-1",
-                    isOverview && "pt-0"
-                  )}
-                >
+                <div className="docs-nav flex shrink-0 items-center gap-1">
                   <div className="hidden sm:block">
                     <DocsCopyPage page={raw} url={absoluteUrl(page.url)} />
                   </div>
                   {neighbours.previous && (
-                    <Link
-                      href={neighbours.previous.url}
-                      className={NAV_ICON_CLASS}
-                    >
-                      <ArrowLeftIcon />
-                      <span className="sr-only">Previous</span>
-                    </Link>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Link
+                            href={neighbours.previous.url}
+                            className={NAV_ICON_CLASS}
+                            aria-label="Previous"
+                          />
+                        }
+                      >
+                        <ArrowLeftIcon aria-hidden />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        Previous · {neighbours.previous.title}
+                      </TooltipContent>
+                    </Tooltip>
                   )}
                   {neighbours.next && (
-                    <Link href={neighbours.next.url} className={NAV_ICON_CLASS}>
-                      <span className="sr-only">Next</span>
-                      <ArrowRightIcon />
-                    </Link>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Link
+                            href={neighbours.next.url}
+                            className={NAV_ICON_CLASS}
+                            aria-label="Next"
+                          />
+                        }
+                      >
+                        <ArrowRightIcon aria-hidden />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        Next · {neighbours.next.title}
+                      </TooltipContent>
+                    </Tooltip>
                   )}
                 </div>
               </div>
               {doc.description && !isOverview && (
-                <p className="max-w-[85%] text-[14px] text-balance text-muted-foreground">
+                <p className="max-w-[66ch] text-[15px] leading-[1.5] text-pretty text-muted-foreground">
                   {doc.description}
                 </p>
-              )}
-              {platforms.length > 0 && (
-                <div className="pt-2">
-                  <Suspense
-                    fallback={
-                      <DocsPlatformOptionsFallback platforms={platforms} />
-                    }
-                  >
-                    <DocsPlatformOptions platforms={platforms} />
-                  </Suspense>
-                  {platforms.includes("react") && <BaseToaster />}
-                </div>
               )}
             </header>
             {page.url === compositeRoot && <CompositeOverview />}
             {platforms.length > 0 ? (
-              // Both halves are in the HTML; data-docs-platform shows one.
-              // DocsVariantsScript sets it from ?platform= before paint, then
-              // DocsPlatformOptions keeps it in step with the URL.
-              <div
-                id={DOCS_VARIANTS_ID}
-                data-platforms={platforms.join(" ")}
-                data-docs-platform={platforms[0]}
-                suppressHydrationWarning
-                className="flex w-full flex-1 flex-col"
+              <Suspense
+                fallback={<DocsPlatformOptionsFallback {...platformContent} />}
               >
-                <DocsVariantsScript />
-                {platforms.includes("react") && (
-                  <div
-                    data-platform-block="react"
-                    className="typeset w-full flex-1 in-data-[docs-platform=react-native]:hidden *:data-[slot=alert]:first:mt-0"
-                  >
-                    <MDX components={mdxComponents} />
-                  </div>
-                )}
-                {NativeMDX && (
-                  <div
-                    data-platform-block="react-native"
-                    className="typeset hidden w-full flex-1 in-data-[docs-platform=react-native]:block *:data-[slot=alert]:first:mt-0"
-                  >
-                    <NativeMDX components={nativeMdxComponents} />
-                  </div>
-                )}
-              </div>
+                <DocsPlatformOptions {...platformContent} />
+              </Suspense>
             ) : (
               <div className="typeset w-full flex-1 *:data-[slot=alert]:first:mt-0">
                 <MDX components={mdxComponents} />
               </div>
             )}
-            <nav className="hidden items-center gap-2 sm:flex">
+            <nav className="mt-4 hidden items-center gap-2 border-t pt-5 sm:flex">
               {neighbours.previous && (
                 <Link href={neighbours.previous.url} className={NAV_LINK_CLASS}>
-                  <ArrowLeftIcon className="size-4" />
+                  <ArrowLeftIcon className="size-(--density-icon-14) shrink-0 [stroke-width:var(--density-icon-stroke-14)] rtl:rotate-180" />
                   {neighbours.previous.title}
                 </Link>
               )}
@@ -291,7 +281,7 @@ async function DocsPage({ page }: { page: Page }) {
                   className={cn(NAV_LINK_CLASS, "ms-auto")}
                 >
                   {neighbours.next.title}
-                  <ArrowRightIcon className="size-4" />
+                  <ArrowRightIcon className="size-(--density-icon-14) shrink-0 [stroke-width:var(--density-icon-stroke-14)] rtl:rotate-180" />
                 </Link>
               )}
             </nav>
@@ -303,7 +293,7 @@ async function DocsPage({ page }: { page: Page }) {
 }
 
 const NAV_ICON_CLASS =
-  "flex size-8 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-focus-ring [&_svg]:size-4"
+  "flex size-8 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-focus-ring [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)] rtl:[&_svg]:rotate-180"
 
 const NAV_LINK_CLASS =
-  "flex h-9 items-center gap-2 rounded-lg px-3 text-[14px] font-medium text-muted-foreground outline-none transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-focus-ring"
+  "flex h-9 items-center gap-2 rounded-lg border px-3 text-[14px] font-medium text-muted-foreground outline-none transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-focus-ring"

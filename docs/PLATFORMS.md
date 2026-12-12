@@ -32,7 +32,7 @@ The device, check, and build commands are in the [demo README](../demos/README.m
 
 ## Web
 
-- Two bases: Base UI, the default, and UI SDK, a permanent beta (see [COMPONENTS.md](../COMPONENTS.md#bases)). UI SDK needs the Popover API; its popups are not yet checked in the Electron and Tauri webviews.
+- Web, Electron and Tauri share the Base UI implementation.
 - The CLI sets up Next.js, Vite, React Router, TanStack Start, Astro and Laravel, on React 19 and Tailwind 4. Installation guides: `apps/web/content/docs/installation/`.
 
 ## Desktop
@@ -69,7 +69,7 @@ The iOS editor reads the heading family separately from the body family. Its bol
 
 ### Gotchas
 
-- Inter through `--font-sans`; React Native picks a weight's cut from the family, so `font-medium` and `font-semibold` draw the static 500 and 600.
+- Register Inter 400, 500 and 600 under the same family. React Native resolves the cuts through `--font-sans` and uses system font scaling and smoothing. Match each web role’s size and line height in logical units. Keep the editor’s six heading metrics in `EditorTheme.swift` in sync with the Markdown style maps.
 - Uniwind can't hold `cubic-bezier()` in a variable: `--motion-speed` names the speed and `lib/motion.ts` reads curves from `motion.ts`. It splits shadow lists on commas, so shadow colours are hex. It mangles a runtime `-0.5px`, hence `getNativeRuntimeVariables`.
 - Reanimated's `Keyframe` left surfaces invisible; `useSurfaceAnimation` uses custom worklets.
 - Sounds share the web recipes (`shared/lib/sound-recipes.ts`); `lib/sound-synth.ts` renders them to files and `expo-audio` plays them. Seeking a finished player and playing in the same tick drops the play, so `lib/sounds.ts` rewinds on finish. Every sound has a matching haptic.
@@ -110,8 +110,8 @@ Fabricator maintains the UI icon catalog, including original additions and names
 
 ## Done when
 
-- [ ] A web component change has its native item, or a dated `parity-exceptions.json` entry, and `bun run native:parity` passes.
+- [ ] A web component change has its native item, or a dated `parity-exceptions.json` entry, and `bun run native:parity --strict` passes. The check compares named props on exported parts and rejects duplicate, incomplete or stale exceptions. Review visual exceptions on a device.
 - [ ] `add <item>` works in a fresh Expo project using nothing from `demos/react-native`.
 - [ ] `bun run demo react-native:check` passes, and the demo was checked on the iOS Simulator and Android Emulator, light and dark, with VoiceOver and TalkBack.
-- [ ] `bun run native:docs` was rerun after a native item changed; it rewrites `content/native-docs/` and the React Native only stubs.
+- [ ] `bun run native:docs` was rerun after a native item changed; it rewrites `content/native-docs/` and the differences guide. Every component page has a React half and a React Native half. Setup helpers and compatibility items keep their install targets and link to their owning guides through `registry/native/items/shared.ts`.
 - [ ] Icon changes pass `bun run icons:check` and `bun run test`, with a review sheet on the PR for new drawings.

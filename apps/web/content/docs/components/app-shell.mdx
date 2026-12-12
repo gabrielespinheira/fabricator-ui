@@ -213,16 +213,16 @@ An Electron or Tauri window laid out like a native macOS app: the sidebar toggle
 
 ## Layout
 
-The shell measures itself and places each part by the room it has. Before JavaScript runs, the same thresholds apply through container queries, so the first paint is already right.
+Keep one shell mounted in the root layout. Render the header, navigation and panel frames with the page, then load data inside `AppShellContent` and `AppShellPanelContent`. Mounting an entire panel or status bar after a request changes the space available to the page.
 
-| Shell width  | Sidebar                                         | Panels                                                              | Header                                                              |
-| ------------ | ----------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| under 768px  | behind the page (below a 768px viewport)        | a bottom drawer, the whole screen, or hidden                        | the current page only, actions in a menu, a floating primary action |
-| 768px and up | expanded, an icon rail, or off-canvas with peek | docked while the main column keeps 520px, otherwise a sheet over it | full breadcrumb and actions                                         |
+On the web, CSS uses the shell width before JavaScript measures it. A panel with `defaultOpen` reserves its width only where it can dock. Put `AppShellPanel` directly under `AppShell` so a trigger earlier in the header can read the panel’s starting width and side. For returning visitors, [pass the saved layout from the server](#saving-the-layout). A preference stored only in local storage becomes available after the server HTML appears.
+
+- **Below 768px**, a panel opens as a bottom drawer, takes the whole screen or stays hidden. The header shows the current page and moves actions into a menu. The primary action floats above the content.
+- **At 768px and above**, a panel docks if the main column can keep at least 520px. Otherwise it opens as a sheet. The header shows the full breadcrumb and actions.
 
 On phones the sidebar sits behind the page: opening it moves the page aside and shrinks it, with the rest of the page still in view beside the sidebar. Press the page or drag it back to close. `mobileSidebar="sheet"` slides the sidebar over the page instead.
 
-Change where panels dock or float with `breakpoints` and the main column's minimum with `minMainWidth`; both also set `data-size` on the shell. The header's phone layout (the current page only, actions in a menu) follows a 48rem container query.
+The sidebar follows the viewport. At 768px and above it can expand, collapse to an icon rail or slide off-screen with peek enabled. The shell's own width determines `data-size` using `breakpoints`. Set `minMainWidth` to change how much room the main column needs before a panel can dock. The header switches at a shell width of 48rem.
 
 ## Surfaces
 

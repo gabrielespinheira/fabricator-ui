@@ -31,7 +31,7 @@
 }
 
 .cn-empty-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-normal text-foreground;
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
 }
 
 .cn-empty-description {

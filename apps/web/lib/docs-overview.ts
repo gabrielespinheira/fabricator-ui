@@ -1,36 +1,28 @@
 import type { NavItem } from "@/registry/fabricator/shared/lib/app-shell-model"
 
 import { sortNewestFirst } from "./changelog-order"
-import { APP_SHELL_NAV_ID, getGroupNavId } from "./component-explorer"
+import { getGroupNavId } from "./component-explorer"
 import { COMPONENT_GROUPS, type ComponentGroup } from "./component-groups"
 import { getDocsExplorerGroups, type ExplorerPage } from "./docs-explorer"
 
 const CHANGELOG_PREFIX = "/docs/changelog/"
 
 const GROUP_SUMMARIES: Record<ComponentGroup, string> = {
-  Basics:
-    "Buttons, badges, avatars, alerts and toasts: the parts every screen uses.",
-  Forms:
-    "Inputs, selects, pickers and the fields that label and validate them.",
-  Overlays: "Dialogs, sheets, popovers, menus and the command palette.",
-  Structure:
-    "Sidebar, tabs, cards, accordions and the parts that arrange a page.",
-  Content: "Typography, tables, progress, Markdown and sounds.",
-  Charts:
-    "Area, bar, line, pie and more, with tooltips and keyboard inspection.",
-  Chat: "Messages, prompt input, attachments and model picking for AI chat.",
-  Advanced: "Data table, event calendar, kanban, editor and media players.",
+  Basics: "Buttons, badges, tabs, tables and typography.",
+  "App Shell": "App navigation, sidebars, tab strips and workspace switching.",
+  Layout: "Cards, navigation, dialogs and notifications.",
+  Forms: "Inputs, labels, field groups, pickers and uploads.",
+  Charts: "Compare values and track change with charts and meters.",
+  AI: "Messages, model selection, tool calls and agent workflows.",
+  Advanced: "Data tables, editors, calendars, device frames and media players.",
 }
 
-const SUMMARIES = new Map<string, string>([
-  ...COMPONENT_GROUPS.map(
-    (group) => [getGroupNavId(group), GROUP_SUMMARIES[group]] as const
-  ),
-  [
-    APP_SHELL_NAV_ID,
-    "The sidebar, header, panels and phone layout around every page.",
-  ],
-])
+const SUMMARIES = new Map<string, string>(
+  COMPONENT_GROUPS.map((group) => [
+    getGroupNavId(group),
+    GROUP_SUMMARIES[group],
+  ])
+)
 
 export class MissingGroupSummaryError extends Error {
   constructor(id: string) {
@@ -55,15 +47,14 @@ export function getDocsOverviewGroups(items: NavItem[]): DocsOverviewGroup[] {
     const description = SUMMARIES.get(item.id)
     if (!description) throw new MissingGroupSummaryError(item.id)
     // The same number as the sidebar's badge: the pages listed under the group.
-    const total = item.children?.length ?? 0
-    const noun = item.id === APP_SHELL_NAV_ID ? "page" : "component"
+    const total = typeof item.badge === "number" ? item.badge : 0
     return [
       {
         id: item.id,
         label: item.label,
         href,
         description,
-        count: `${total} ${noun}${total === 1 ? "" : "s"}`,
+        count: `${total} component${total === 1 ? "" : "s"}`,
       },
     ]
   })
@@ -77,10 +68,10 @@ export function getLatestRelease(pages: ExplorerPage[]) {
   return latest && { url: latest.url, title: latest.title }
 }
 
-/** The component pages the sidebar lists: group pages and their children. */
+/** Count component rows, excluding nested API references. */
 export function countComponentPages(items: NavItem[]) {
   return items.reduce(
-    (count, item) => count + (item.href ? 1 : 0) + (item.children?.length ?? 0),
+    (count, item) => count + (typeof item.badge === "number" ? item.badge : 0),
     0
   )
 }

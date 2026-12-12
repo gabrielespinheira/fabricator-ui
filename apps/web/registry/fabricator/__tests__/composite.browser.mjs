@@ -121,6 +121,7 @@ try {
     timeout: 90000,
   })
   assert.equal(page.url(), base + "/composite/docs?from=bookmark")
+  assert.equal(await page.$$eval("main", (landmarks) => landmarks.length), 1)
   const shell = "[data-slot=docs-shell]"
   const sidebar = shell + " [data-sidebar=menu-button]"
   assert.ok(await page.$(sidebar + '[href^="/composite/docs"]'))

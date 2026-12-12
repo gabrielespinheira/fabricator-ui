@@ -163,3 +163,14 @@ describe("getPublishedPath", () => {
     expect(() => getPublishedPath("lib/motion.test.ts")).toThrow()
   })
 })
+
+it("ships the same Data Table hook with the native cell renderer", () => {
+  expect(getNativeSourcePath("hooks/use-data-table.ts")).toBe(
+    "registry/fabricator/shared/hooks/use-data-table.ts"
+  )
+  expect(
+    rewriteSharedImports(
+      'import { DataTableCell } from "@/registry/bases/__base__/ui/data-table-cells"'
+    )
+  ).toContain("@/registry/native/ui/data-table-cells")
+})

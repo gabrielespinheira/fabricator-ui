@@ -5,7 +5,7 @@ import type {
 
 import { formatChangelogDate, sortNewestFirst } from "./changelog-order"
 import { getExplorerNavGroups } from "./component-explorer"
-import { getComponentGroup } from "./component-groups"
+import { getComponentGroup, isComponentPage } from "./component-groups"
 import { compositeRoot, compositeSections } from "./composite"
 import { getDocsScope, type DocsScope } from "./docs-scope"
 import { RELEASE_BADGE_LABELS, type ReleaseBadge } from "./release-badges"
@@ -22,7 +22,6 @@ export type ExplorerPage = {
 }
 
 const CHANGELOG_URL = "/docs/changelog"
-const COMPONENT_PATH = "/docs/components/"
 export const APP_SHELL_REFERENCE_PATH = "/docs/app-shell/"
 export const ADVANCED_REFERENCE_PATH = "/docs/advanced/"
 const APP_SHELL_REFERENCES = [
@@ -162,8 +161,7 @@ function getCompositeGroups(
 }
 
 function getLibraryGroups(pages: ExplorerPage[]): NavGroup<undefined>[] {
-  const componentPath = COMPONENT_PATH
-  const components = pages.filter((page) => page.url.startsWith(componentPath))
+  const components = pages.filter((page) => isComponentPage(page.url))
   const referencesByComponent = new Map(
     [...getComponentReferences(pages)].map(([slug, references]) => [
       slug,
@@ -172,11 +170,16 @@ function getLibraryGroups(pages: ExplorerPage[]): NavGroup<undefined>[] {
   )
   const [overview, componentSection] = getExplorerNavGroups(
     components.map((page) => {
-      const slug = page.url.slice(componentPath.length)
-      return { slug, title: page.title, group: getComponentGroup(slug) }
+      const slug = page.url.slice(page.url.lastIndexOf("/") + 1)
+      return {
+        slug,
+        title: page.title,
+        group: getComponentGroup(slug),
+        href: page.url,
+      }
     }),
     { overview: undefined, groups: {} },
-    { overviewHref: "/docs", componentPath, referencesByComponent }
+    { overviewHref: "/docs", referencesByComponent }
   )
   const guidePages = pages.filter(
     (page) =>
@@ -186,7 +189,7 @@ function getLibraryGroups(pages: ExplorerPage[]): NavGroup<undefined>[] {
       page.url !== "/docs/rtl" &&
       !page.url.startsWith(APP_SHELL_REFERENCE_PATH) &&
       !page.url.startsWith(ADVANCED_REFERENCE_PATH) &&
-      !page.url.startsWith("/docs/components/")
+      !isComponentPage(page.url)
   )
   const otherPages = guidePages.filter(
     (page) =>

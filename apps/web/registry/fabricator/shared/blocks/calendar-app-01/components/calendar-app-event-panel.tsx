@@ -280,7 +280,7 @@ function CalendarAppEventDetails({
   return (
     <div className="flex flex-col gap-(--density-20) px-(--density-16) pt-(--density-8) pb-(--density-16)">
       <div className="flex flex-col gap-(--density-4)">
-        <h3 className="text-(length:--type-title-size) leading-(--type-title-leading) text-balance weight-semibold">
+        <h3 className="text-(length:--type-title-size) leading-(--type-title-leading) weight-semibold text-balance">
           {event.title || "(No title)"}
         </h3>
         <p className="text-muted-foreground tabular-nums">{when.day}</p>

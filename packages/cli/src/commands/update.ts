@@ -161,6 +161,7 @@ async function update(names: string[], options: UpdateOptions) {
   const cwd = resolveCwd(options.cwd)
   const root = findWorkspaceRoot(cwd) ?? cwd
   const componentFolders = findComponentFolders(cwd)
+  for (const directory of componentFolders) requireComponentsJson(directory)
   const checks = names.length > 0 ? [] : findPackageChecks(root)
   if (names.length > 0 && componentFolders.length === 0)
     requireComponentsJson(cwd)

@@ -18,7 +18,6 @@ The `fabricator-ui` CLI (`packages/cli`), the shared setup model (`packages/setu
 - **`html`** writes wireframe pages for `@fabricator-ui/html` (`src/commands/html.ts`, `src/utils/html.ts`): `html new <file>` writes a starter page whose script tag pins the CLI's own version on jsDelivr, with a check that shows a message when the script can't load; `--block <name>` starts from a block. `docs <name> --html` prints an item's snippets from the package's `snippets/index.json`. `FABRICATOR_HTML_URL` points both at a local `packages/html/dist` (served over http) while developing.
 - **Runtime:** Node ≥ 22.12 (commander 15 is ESM only and loads through `require(esm)`), ESM, Node APIs only, so it runs the same under `npx`, `pnpm dlx`, `yarn dlx` and `bunx`.
 - Bumping the pinned `shadcn` is its own change, verified by the e2e matrix.
-- **UI SDK projects** (`ui-sdk-<style>`): `add` checks the requested `@fabricator` items against the project's catalog first and stops on items only Base UI has, naming them (`src/utils/base-only.ts`), instead of the engine's bare "not found". `--distribution package` refuses `--base`: the package is built on Base UI. `init -b ui-sdk` in an existing project stops before any write when it declares React below 19 or `@types/react` below 19.2.10, and `doctor` repeats the types check (`src/utils/ui-sdk-requirements.ts`).
 
 ## Tauri mobile
 
@@ -46,7 +45,7 @@ Get started exposes package setup in development. Enable it for a production bui
 
 ## `/init/app-shell`
 
-`app/(app)/(create)/init/app-shell/route.ts` returns a `registry:block` with an App Shell written from the option cards' choices (`app/(view)/app-shell/_lib/app-shell-source.ts`), using only the parts' shared API so one source fits every base.
+`app/(app)/(create)/init/app-shell/route.ts` returns a `registry:block` with an App Shell written from the option cards' choices (`app/(view)/app-shell/_lib/app-shell-source.ts`), using the public component API.
 
 - A new option or part gets a branch in `app-shell-source.ts` and `app-shell-source-native.ts`, and a place in the layout in `registry/fabricator/app-shell-options.ts` (everywhere, then Desktop, then Mobile); a test fails until it has one.
 - `framework=<name>` adds `app-shell-root.tsx`, the router adapter (`app-shell-root-source.ts`), and picks the storage. `desktop=<electron|tauri>` uses the `desktop-window` item. `platform=native` serves the React Native version.

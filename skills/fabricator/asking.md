@@ -58,7 +58,8 @@ By the shape of the answer:
 | --- | --- |
 | On or off, applied at once | `Switch` |
 | Yes or no, sent with the rest | `Checkbox` |
-| One of two to four, labels fit one line | `Tabs` with the default `TabsList`, every label visible |
+| One of several content panels | `Tabs` with a named `TabsList` and a `TabsContent` for each view |
+| One of two to four values in place, labels fit one line | Single-select `ToggleGroup` |
 | One of a few that need a sentence each | Choice cards: `RadioGroup` of `FieldLabel` > horizontal `Field`, each stating its consequence |
 | One of five or more, or long labels | `Select` |
 | One of many, or found by typing | `Combobox` |

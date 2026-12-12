@@ -4,6 +4,7 @@ import {
   ChevronsUpDownIcon,
   IconProvider,
   XIcon,
+  getAutoStrokeWidth,
 } from "@fabricator-ui/icons-react-native"
 import { useControllableState } from "@rn-primitives/hooks"
 import { cn } from "cn"
@@ -319,6 +320,7 @@ function MultiSelectValue({
 }) {
   const multiSelect = useMultiSelect()
   const chipMotion = useChipMotion()
+  const removeSize = parseNumber(useCSSVariable("--density-icon-12"), 12)
   return (
     <View
       data-slot="multi-select-value"
@@ -360,7 +362,11 @@ function MultiSelectValue({
                   className="cn-multi-select-chip-remove"
                 >
                   <TextStyle className="cn-multi-select-chip-remove-icon">
-                    <XIcon aria-hidden />
+                    <XIcon
+                      aria-hidden
+                      size={removeSize}
+                      strokeWidth={getAutoStrokeWidth(1.75, removeSize)}
+                    />
                   </TextStyle>
                 </Button>
               </View>

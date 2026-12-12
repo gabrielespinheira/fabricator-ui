@@ -56,7 +56,7 @@
 /* The focal point. Pulled out by its own padding, so its text sits on the
      same edge as the rows below. */
 .cn-record-view-title {
-  @apply -mx-(--density-8) block rounded-(--radius-control) px-(--density-8) py-(--density-4) text-lg leading-snug font-semibold text-balance text-foreground transition-colors duration-feedback ease-feedback focus-visible:bg-hover focus-visible:ring-1 focus-visible:ring-foreground/25 @3xl/record-view:text-2xl hover:[&:is(textarea)]:bg-hover;
+  @apply -mx-(--density-8) block rounded-(--radius-control) px-(--density-8) py-(--density-4) font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-balance wrap-anywhere text-foreground transition-colors duration-feedback ease-feedback focus-visible:bg-hover focus-visible:ring-1 focus-visible:ring-foreground/25 @3xl/record-view:text-(length:--type-page-size) @3xl/record-view:leading-(--type-page-leading) @3xl/record-view:tracking-[-0.02em] hover:[&:is(textarea)]:bg-hover;
 }
 
 /* Properties under the title; with room for two columns, beside the work. */
@@ -109,5 +109,5 @@
 }
 
 .cn-record-view-message-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground;
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-balance wrap-anywhere text-foreground;
 }

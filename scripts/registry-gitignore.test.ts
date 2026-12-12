@@ -108,7 +108,7 @@ it("preserves authored exceptions across the workspace", () => {
     expectIgnored(file, false)
   for (const file of [
     "apps/web/.env.local",
-    "apps/web/styles/ui-sdk-fabricator/ui/button.tsx",
+    "apps/web/styles/base-fabricator/ui/button.tsx",
     "demos/react-native/ios/Pods/probe",
     "demos/tauri/src-tauri/target/probe",
     "packages/icons/src/generated/probe.ts",

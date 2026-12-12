@@ -618,21 +618,40 @@ function useGlide(value: number, isReady = true) {
  * fade isn't movement, so it stays. `isInstant` skips it for a part whose
  * fade something around it already carries.
  */
-function useFadeIn(isInstant = false) {
+function useFadeIn(isInstant = false, leaving = false) {
   const tooltip = useMotion("tooltip")
   const opacity = useSharedValue(0)
   React.useEffect(() => {
+    const target = leaving ? 0 : 1
     opacity.set(
       isInstant || tooltip.isOff
-        ? 1
-        : withTiming(1, {
-            duration: tooltip.enterMs,
-            easing: tooltip.enterEasing,
+        ? target
+        : withTiming(target, {
+            duration: leaving ? tooltip.exitMs : tooltip.enterMs,
+            easing: leaving ? tooltip.exitEasing : tooltip.enterEasing,
             reduceMotion: ReduceMotion.Never,
           })
     )
-  }, [isInstant, opacity, tooltip])
+  }, [isInstant, leaving, opacity, tooltip])
   return opacity
+}
+
+// Native reads tooltip timing from the theme, independent of the chart host.
+function useChartPresence<TValue extends number | string>(
+  _ref: React.RefObject<unknown>,
+  value: TValue | null
+) {
+  const tooltip = useMotion("tooltip")
+  const [held, setHeld] = React.useState(value)
+  if (value !== null && held !== value) setHeld(value)
+  const isLeaving = value === null && held !== null
+  const exitMs = tooltip.isOff ? 0 : tooltip.exitMs
+  React.useEffect(() => {
+    if (!isLeaving) return
+    const timer = setTimeout(() => setHeld(null), exitMs)
+    return () => clearTimeout(timer)
+  }, [isLeaving, exitMs])
+  return { value: value ?? held, isLeaving }
 }
 
 /**
@@ -663,15 +682,17 @@ function ChartCrosshair({
   x,
   top,
   bottom,
+  leaving,
   className,
 }: {
   x: number
   top: number
   bottom: number
+  leaving?: boolean
   className?: string
 }) {
   const position = useGlide(x)
-  const opacity = useFadeIn()
+  const opacity = useFadeIn(false, leaving)
   const exiting = useFadeOut()
   const animated = useAnimatedStyle(() => ({
     opacity: opacity.get(),
@@ -680,7 +701,7 @@ function ChartCrosshair({
   return (
     <Animated.View
       data-slot="chart-crosshair"
-      exiting={exiting}
+      exiting={leaving ? undefined : exiting}
       pointerEvents="none"
       className={cn("cn-chart-crosshair absolute left-0", className)}
       style={[
@@ -697,15 +718,17 @@ function ChartCrosshair({
 function ChartDot({
   point,
   color,
+  leaving,
   className,
 }: {
   point: ChartPoint
   color: string
+  leaving?: boolean
   className?: string
 }) {
   const x = useGlide(point.x)
   const y = useGlide(point.y)
-  const opacity = useFadeIn()
+  const opacity = useFadeIn(false, leaving)
   const exiting = useFadeOut()
   const animated = useAnimatedStyle(() => ({
     opacity: opacity.get(),
@@ -714,7 +737,7 @@ function ChartDot({
   return (
     <Animated.View
       data-slot="chart-dot"
-      exiting={exiting}
+      exiting={leaving ? undefined : exiting}
       pointerEvents="none"
       className={cn("cn-chart-dot absolute top-0 left-0", className)}
       style={animated}
@@ -730,14 +753,16 @@ function ChartDot({
 /** The category under the finger on bar charts: a faint wash that glides. */
 function ChartBand({
   rect,
+  leaving,
   className,
 }: {
   rect: { x: number; y: number; width: number; height: number }
+  leaving?: boolean
   className?: string
 }) {
   const x = useGlide(rect.x)
   const y = useGlide(rect.y)
-  const opacity = useFadeIn()
+  const opacity = useFadeIn(false, leaving)
   const exiting = useFadeOut()
   const animated = useAnimatedStyle(() => ({
     opacity: opacity.get(),
@@ -746,7 +771,7 @@ function ChartBand({
   return (
     <Animated.View
       data-slot="chart-band"
-      exiting={exiting}
+      exiting={leaving ? undefined : exiting}
       pointerEvents="none"
       className={cn("cn-chart-band absolute top-0 left-0", className)}
       style={[{ width: rect.width, height: rect.height }, animated]}
@@ -767,6 +792,7 @@ function ChartTooltip({
   frame,
   colors,
   side = "top",
+  leaving,
   className,
 }: {
   content: ChartTooltipContent
@@ -774,6 +800,7 @@ function ChartTooltip({
   frame: ChartSize
   colors: Record<string, string>
   side?: "end" | "top"
+  leaving?: boolean
   className?: string
 }) {
   const [size, setSize] = React.useState<ChartSize | null>(null)
@@ -783,7 +810,7 @@ function ChartTooltip({
   const isPlaced = size !== null
   const x = useGlide(position.x, isPlaced)
   const y = useGlide(position.y, isPlaced)
-  const opacity = useFadeIn()
+  const opacity = useFadeIn(false, leaving)
   const exiting = useFadeOut()
   const animated = useAnimatedStyle(() => ({
     opacity: isPlaced ? opacity.get() : 0,
@@ -793,7 +820,7 @@ function ChartTooltip({
   return (
     <Animated.View
       data-slot="chart-tooltip"
-      exiting={exiting}
+      exiting={leaving ? undefined : exiting}
       pointerEvents="none"
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
@@ -1224,6 +1251,7 @@ export {
   useChartColors,
   useChartDrawOrder,
   useChartLegendState,
+  useChartPresence,
   useChartReveal,
   useChartRevealValue,
   useChartSize,

@@ -5,7 +5,7 @@ import * as React from "react"
 import { Text } from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeText({
-  as = "h1",
+  as = "p",
   variant = "title",
   editable = true,
 }: {

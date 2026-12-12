@@ -4,7 +4,6 @@ import Link from "next/link"
 import { cn } from "cn"
 
 import { source } from "@/lib/source"
-import { AgentBridgeDemo } from "@/components/agent-bridge-demo"
 import { Callout } from "@/components/callout"
 import { CodeBlockCommand } from "@/components/code-block-command"
 import { CodeCollapsibleWrapper } from "@/components/code-collapsible-wrapper"
@@ -152,7 +151,10 @@ export const mdxComponents = {
   // Typeset tables stay real tables and wrap to fit; wrap them to scroll
   // wide ones horizontally instead.
   table: (props: React.ComponentProps<"table">) => (
-    <div className="typeset-scroll scroll-fade-x scrollbar-none *:[table]:w-full">
+    <div
+      tabIndex={0}
+      className="typeset-scroll scroll-fade-x scrollbar-none *:[table]:w-full"
+    >
       <table {...props} />
     </div>
   ),
@@ -323,7 +325,6 @@ export const mdxComponents = {
   CodeTabs,
   ComponentPreview,
   NativePreview,
-  AgentBridgeDemo,
   NativeComponentSource,
   NativeExampleSource,
   ComponentSource,

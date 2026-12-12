@@ -119,7 +119,7 @@ function PlanOption({
         <span className="text-foreground/70">{plan.summary}</span>
       </span>
       <span className="flex flex-col">
-        <span className="text-2xl tracking-tight tabular-nums weight-semibold">
+        <span className="text-2xl weight-semibold tracking-tight tabular-nums">
           {price === 0 ? "Free" : formatMoney(price, { isWhole: true })}
         </span>
         <span className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground/70 tabular-nums">

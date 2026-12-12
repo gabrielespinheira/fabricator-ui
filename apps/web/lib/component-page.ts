@@ -14,19 +14,6 @@ export const DOCS_PLATFORM_LABELS: Record<DocsPlatform, string> = {
 /** The query parameter that picks a page's platform. */
 export const PLATFORM_PARAM = "platform"
 
-// The React half's previews render on Base UI; ?base=ui-sdk swaps each one
-// for the same demo on UI SDK (components/base-preview.tsx).
-export const DOCS_BASES = ["base", "ui-sdk"] as const
-export type DocsBase = (typeof DOCS_BASES)[number]
-
-export const DOCS_BASE_LABELS: Record<DocsBase, string> = {
-  base: "Base UI",
-  "ui-sdk": "UI SDK",
-}
-
-/** The query parameter that picks the base a page's previews render on. */
-export const BASE_PARAM = "base"
-
 /** The element that holds a component page's halves. */
 export const DOCS_VARIANTS_ID = "docs-variants"
 

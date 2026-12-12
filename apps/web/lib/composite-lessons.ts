@@ -35,7 +35,7 @@ export const lessons: Record<CompositeId, Lesson> = {
     description: "Give text a role and edit it in place.",
     help: "Choose a heading or paragraph and change its visual style independently. Click the title to edit it. Enter saves and Escape cancels.",
     controls: {
-      as: ["h1", "h2", "h3", "h4", "p", "span"],
+      as: ["p", "h1", "h2", "h3", "h4", "span"],
       variant: ["title", "metric", "subtitle", "body", "label", "caption"],
       editable: [true, false],
     },

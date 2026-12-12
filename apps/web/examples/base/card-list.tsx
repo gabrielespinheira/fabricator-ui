@@ -54,7 +54,7 @@ export function CardList() {
         <CardTitle>Needs attention</CardTitle>
         <CardDescription>Ordered by money at risk</CardDescription>
         <CardAction>
-          <Button variant="ghost" size="sm" className="-me-2">
+          <Button variant="ghost" size="sm" className="-me-2 whitespace-nowrap">
             View all
           </Button>
         </CardAction>
@@ -62,18 +62,20 @@ export function CardList() {
       <CardContent>
         <ItemGroup>
           {tasks.map((task) => (
-            <Item key={task.id} size="sm" render={<a href={`#${task.id}`} />}>
-              <ItemMedia variant="icon">
-                <task.icon />
-              </ItemMedia>
-              <ItemContent>
-                <ItemTitle>{task.title}</ItemTitle>
-                <ItemDescription>{task.description}</ItemDescription>
-              </ItemContent>
-              <ItemActions>
-                <ChevronRightIcon className="size-(--density-icon-16) text-muted-foreground" />
-              </ItemActions>
-            </Item>
+            <div key={task.id} role="listitem">
+              <Item size="sm" render={<a href={`#${task.id}`} />}>
+                <ItemMedia variant="icon">
+                  <task.icon />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle>{task.title}</ItemTitle>
+                  <ItemDescription>{task.description}</ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <ChevronRightIcon className="size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground rtl:rotate-180" />
+                </ItemActions>
+              </Item>
+            </div>
           ))}
         </ItemGroup>
       </CardContent>
