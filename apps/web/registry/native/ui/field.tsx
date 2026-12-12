@@ -156,6 +156,20 @@ function FieldLabel({
       <FieldContext value={scope}>{renderTextChildren(children)}</FieldContext>
     </FieldCardContext>
   )
+  let label = <TextStyle className="cn-field-label-text">{content}</TextStyle>
+  if (scope.isInvalid) {
+    label = (
+      <TextStyle className="cn-field-label-text cn-field-label-text-invalid">
+        {content}
+      </TextStyle>
+    )
+  } else if (scope.isDisabled) {
+    label = (
+      <TextStyle className="cn-field-label-text cn-field-label-text-disabled">
+        {content}
+      </TextStyle>
+    )
+  }
   return (
     <Pressable
       data-slot="field-label"
@@ -178,13 +192,7 @@ function FieldLabel({
       }}
       {...props}
     >
-      {scope.isInvalid ? (
-        <TextStyle className="cn-field-label-text cn-field-label-text-invalid">
-          {content}
-        </TextStyle>
-      ) : (
-        <TextStyle className="cn-field-label-text">{content}</TextStyle>
-      )}
+      {label}
     </Pressable>
   )
 }

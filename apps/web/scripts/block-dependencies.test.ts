@@ -1,0 +1,51 @@
+import { readFile } from "node:fs/promises"
+import path from "node:path"
+import { describe, expect, it } from "vitest"
+import { z } from "zod"
+
+import { readPackageRegistryFiles } from "./package-registry-files"
+
+describe.each(["base", "ui-sdk"])("%s standalone blocks", (base) => {
+  it("includes every local module imported by a copied block", async () => {
+    const root = path.join(
+      process.cwd(),
+      "public/r/styles/icons-fabricator",
+      base
+    )
+    const prefix = `registry/${base}-fabricator/`
+    const { items } = z
+      .object({
+        items: z.array(z.object({ name: z.string(), type: z.string() })),
+      })
+      .parse(
+        JSON.parse(await readFile(path.join(root, "registry.json"), "utf8"))
+      )
+    const blocks = items.filter((item) => item.type === "registry:block")
+    expect(blocks.length).toBeGreaterThan(0)
+    const missing = new Set<string>()
+    for (const { name } of blocks) {
+      const files = await readPackageRegistryFiles(root, prefix, [
+        name,
+        "index",
+      ])
+      for (const [file, code] of files) {
+        for (const [, source] of code.matchAll(
+          /(?:from\s+|import\s*\(?\s*)["']([^"']+)["']/g
+        )) {
+          if (!source.startsWith("@/" + prefix) && !source.startsWith("."))
+            continue
+          const target = source.startsWith(".")
+            ? path.posix.join(path.posix.dirname(file), source)
+            : source.slice(prefix.length + 2)
+          if (
+            !["", ".ts", ".tsx", "/index.ts", "/index.tsx"].some((extension) =>
+              files.has(target + extension)
+            )
+          )
+            missing.add(`${name} needs ${target}`)
+        }
+      }
+    }
+    expect([...missing]).toEqual([])
+  }, 30000)
+})

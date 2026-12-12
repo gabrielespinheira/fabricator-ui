@@ -11,9 +11,11 @@ export const UI_SDK_TOP_LAYER_CSS = {
     ":root": { "--ui-sdk-root-radius": "var(--radius)" },
     ":where([data-slot][popover], dialog[data-slot])": {
       "--radius": "var(--ui-sdk-root-radius)",
-      "font-size": "1rem",
-      "line-height": "1.5",
+      "font-family": "var(--font-sans, system-ui, sans-serif)",
+      "font-size": "var(--type-body-size)",
+      "line-height": "var(--type-body-leading)",
       "font-weight": "400",
+      "font-variation-settings": "normal",
       "font-style": "normal",
       "letter-spacing": "normal",
       "text-align": "start",

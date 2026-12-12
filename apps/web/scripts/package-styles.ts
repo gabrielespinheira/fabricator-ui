@@ -8,6 +8,7 @@ import type { CssObject } from "@/registry/fabricator/css-object"
 import {
   FABRICATOR_FOUNDATIONS,
   FABRICATOR_PALETTE,
+  TEXT_RENDERING,
 } from "@/registry/fabricator/foundations"
 
 import { PACKAGE_CLASS_PREFIX } from "./react-package-source"
@@ -116,12 +117,15 @@ export async function buildPackageStyles(
           }),
           ...(pageBase ?? {
             [scope]: {
+              ...TEXT_RENDERING,
               "box-sizing": "border-box",
               border: "0 solid var(--border)",
               "outline-color": "var(--ring)",
             },
-            [`:where(button, input, textarea)${scope}`]: {
+            [`:where(button, input, select, textarea)${scope}`]: {
               font: "inherit",
+              "font-kerning": "normal",
+              "font-optical-sizing": "auto",
               color: "inherit",
               margin: "0",
               padding: "0",

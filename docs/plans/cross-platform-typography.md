@@ -2,9 +2,33 @@
 
 [Open the illustrated plan](cross-platform-typography.html)
 
-## Implementation and measured results
+## Second pass, 12 December 2026
 
-The registry now ships eleven density-aware roles. A default desktop action in both web bases measures 14px with an 18px line, weight 500 and a 36px control. At a 200% root text size the same action measures 28/36. The phone explorer uses the spacious action at 15/20. The example reading title changed from 36/40 at 800 to 30/38 at 550. Paragraphs use 16px with 1.65 leading and a 65-character measure.
+Keep Inter. At equal sizes, Inter and Geist Sans gave the clearest separation between the label and the supporting copy. Inter kept the most room inside small letters in this comparison. Its optical sizes also let large headings become more compact while short labels stay open. The native apps already have matching regular, medium and semibold cuts. The choice is specific to these components.
+
+The test used the same sign-in card in both themes with Inter, Geist Sans, IBM Plex Sans and Source Sans 3. At 14px and 500, “Push” measured 33.39px, 32.56px, 31.95px and 29.40px respectively. The narrower faces leave more spare room in the same button. These are measurements of one label in this browser.
+
+**Hierarchy.** A card heading used to weigh 450 while its button weighed 500. Give labels the 500 cut and reserve 600 for titles. At default density the group, section and page levels use 16/22, 20/26 and 26/32. Body copy stays at 14/20 and 400.
+
+**Letterforms.** Keep interface tracking neutral. Tighten large document headings by 0.025em and reduce that adjustment at each step until the smallest two use normal spacing. Give document paragraphs 1.65 leading. Preserve code, identifiers and tabular digits.
+
+**Rendering.** Apply kerning and automatic optical sizing. Request grayscale smoothing on browsers that implement it. Carry text rendering through form controls and scope the React package to its own elements. Keep native rasterization and text scaling under OS control.
+
+**Constrained layouts.** Let the recovery link move below the label when space runs out. Give the description a full row in narrow sign-in cards. Keep list text in the available column. Align leading icons with the first line and preserve wrapped text during motion and with reduced motion.
+
+**Contrast.** Use muted text at full opacity for disabled labels and input add-ons. Avoid fading a whole control twice. Pair success text with the theme’s success colour. All 16 recorded HTML colour contrast issues cleared in the two-theme run.
+
+The final explorer sample covered one example in each of 128 families and all 46 blocks. Of 3,371 visible text nodes, 2,269 used 400, 830 used 500 and 272 used 600. All reported antialiased smoothing, normal kerning, automatic optical sizing and optimized legibility in Chrome. Computed settings describe the browser’s request. The renderer and display determine the final pixels.
+
+Both web bases passed the split menu keyboard checks at desktop and phone widths. The sample covered all three densities, a 200% root text size and reduced motion. Electron rendered the page title at 26/32 and 600. Electron and WKWebView both rendered the action at 14/18 and 500 in a 36px control. The iPhone check covered cards and alerts. The iPad check covered headings, body text and a list whose labels had collapsed.
+
+Refresh the foundations and component source together. Existing projects that customized medium or semibold should review their weight tokens. Check narrow toolbars and the widest translated label before shipping. Keep the configured family and include its 400, 500 and 600 cuts.
+
+See [Inter’s type specimen](https://rsms.me/inter/), [Geist](https://vercel.com/font) and [browser font smoothing](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-smooth).
+
+## First pass, 11 December 2026
+
+The first pass shipped eleven density-aware roles. A default desktop action in both web bases measures 14px with an 18px line, weight 500 and a 36px control. At a 200% root text size the same action measures 28/36. The phone explorer uses the spacious action at 15/20. The example reading title changed from 36/40 at 800 to 30/38 at 550. Paragraphs use 16px with 1.65 leading and a 65-character measure.
 
 The illustrated plan includes before and after captures from the running explorer. The component register below records the original audit. After migration, the explorer mounted a representative example from each of its 128 available families and all 46 blocks. The iPhone and iPad screen sweep mounted all 134 public component pages on each device. These checks cover initial rendering. The fixtures below remain the reference for interaction and localization testing.
 
@@ -12,7 +36,7 @@ At the iPhone's Accessibility Large setting, the three-action Button Group origi
 
 The HTML smoke suite exercised 404 snippets in light and dark with zero new accessibility violations against the repository baseline. The focused browser checks covered both web bases, keyboard menu navigation, reduced motion and a 200% root text size. The desktop action was also measured in Electron on macOS and in WKWebView. Android and the packaged Tauri desktop window still need a live pass.
 
-Verification limits on this checkout:
+### Verification limits
 
 - The Android emulator's installed development build uses a different Worklets version. Rebuilding offline requires an uncached Gradle plugin. The Tauri desktop build requires an uncached Rust crate. Windows and Linux hosts were unavailable.
 - The iOS accessibility tree was inspected. Spoken VoiceOver and TalkBack reading order still needs a listening pass.
@@ -50,31 +74,31 @@ For native visual context, 66 archived native example images were reviewed as co
 
 Source anchors include the [density values and serialization](../../apps/web/registry/fabricator/density.ts), [foundation utilities](../../apps/web/registry/fabricator/foundations.ts), [Button map](../../apps/web/registry/styles/fabricator/button.css), [native Text](../../apps/web/registry/native/ui/text.tsx), [native device rungs](../../apps/web/registry/native/lib/density-scale.ts), [native editor bridge](../../apps/web/registry/native/lib/editor-native-model.ts), [type guide](../../apps/web/content/docs/foundations/typography.mdx) and [Typography example](../../apps/web/examples/base/typography-demo.tsx).
 
-## The proposed type scale
+## The current type scale
 
-The figures are pilot targets, written as size/line height in CSS pixels at a 16px root. Each value describes a complete line, including space above and below the glyphs. Compare the sizes in context before freezing them. The weight figures refer to Inter on web. With the embedded native cuts, start with 400 for reading, 500 for actions and 600 for emphasis. Preserve user-selected fonts and test their real metrics.
+The figures show size/line height in CSS pixels at a 16px root. Each value describes a complete line, including space above and below the glyphs. The web and native cuts match. Use 400 for reading, 500 for actions and 600 for emphasis. Preserve user-selected fonts and test their real metrics.
 
 | Role and use | Compact | Default | Spacious | Weight and tracking |
 | --- | --- | --- | --- | --- |
 | Action, primary or secondary button | 13/16 | 14/18 | 15/20 | 500, normal |
-| Field label, menu or nav row | 13/18 | 14/20 | 15/21 | Label 500, row 400, persistent selection 550. Normal |
+| Field label, menu or nav row | 13/18 | 14/20 | 15/21 | Label 500, row 400, persistent selection 600. Normal |
 | Entered value | 13/18 | 14/20 | 16/22 | 400, normal. Keep the existing 16px small-screen web input minimum |
 | Interface body, table cell, message detail | 13/18 | 14/20 | 15/22 | 400, normal. Give sustained reading the document role |
 | Helper, error, descriptive caption | 12/17 | 13/19 | 14/20 | 400, normal. Errors can wrap and stay paired with the field |
 | Badge, timestamp, chart legend | 12/16 | 12/16 | 13/18 | 400 or 500. Use tabular figures for comparable numbers |
 | Auxiliary tick or redundant mark | 11/14 | 12/16 | 13/18 | 400. Supply the value in an accessible legend or detail view |
-| Group or small card title | 14/19 | 15/20 | 16/22 | 500, normal |
-| Section or dialog title | 16/21 | 18/24 | 20/26 | 550, −0.01em for Latin headings |
-| Page title | 24/30 | 24/30 | 24/30 | 550, −0.02em. Allow wrapping at narrow widths |
-| Metric | 28/32 | 32/36 | 36/40 | 550, −0.02em, tabular. Units return to normal tracking |
+| Group or card title | 15/20 | 16/22 | 17/23 | 600, −0.01em. A small card uses the label size |
+| Section or dialog title | 18/24 | 20/26 | 21/27 | 600, −0.015em for Latin headings |
+| Page title | 22/28 | 26/32 | 28/34 | 600, −0.02em. Allow wrapping at narrow widths |
+| Metric | 28/32 | 32/36 | 36/40 | 600, −0.025em, tabular. Units return to normal tracking |
 | Lead for an app page | 14/20 | 15/22 | 16/24 | 400, normal |
 | Inline code, keyboard key, ID | Match nearby caption or 0.875em in prose | Same | Same | Configured mono, regular. Preserve punctuation and case |
 
-Reserve the existing 48px and 60px hero steps for editorial pages. Pilot 48/52 and 60/64 at 500, with a 28/34 display at 550 for section titles. At narrow measures use the smaller step and rebalance the words. A long product name in a dialog should get the dialog role even when its semantic level is h1.
+Reserve the existing 48px and 60px hero steps for editorial pages. Pilot 48/52 and 60/64 at 500, with a 28/34 display at 600 for section titles. At narrow measures use the smaller step and rebalance the words. A long product name in a dialog should get the dialog role even when its semantic level is h1.
 
 **Family and axes.** Default to Inter for the interface, the configured heading family for titles, and the configured mono for code. Use real italic for emphasis when available. Start with automatic optical sizing for the new roles. Keep existing public weight utilities usable. Set a single authority for weight per text node, since an explicit wght variation can override font-weight. Compare static faces with variable faces at actual size. Test script fallback, missing italic, delayed fonts, offline startup and a consumer-supplied family. Record actual font and advance widths before and after the face loads.
 
-**Line and state.** Derive control height from the larger of its density minimum and its measured line plus padding. Keep xs and icon-only footprints for short content. Let text-bearing controls grow or move to the next toolbar row under enlarged text. At rest an action uses 500, a menu option 400. Use colour or the existing mark on hover. A selected row can use 550 if the label start, wrapping and adjacent targets stay stable. Test fallback fonts too. Use cap-height trim only after the untrimmed recipe passes; never trim an editable value, multiline prose or a complex-script line to solve a Latin label alignment issue.
+**Line and state.** Derive control height from the larger of its density minimum and its measured line plus padding. Keep xs and icon-only footprints for short content. Let text-bearing controls grow or move to the next toolbar row under enlarged text. At rest an action uses 500, a menu option 400. Use colour or the existing mark on hover. A selected row can use 600 if the label start, wrapping and adjacent targets stay stable. Test fallback fonts too. Use cap-height trim only after the untrimmed recipe passes; never trim an editable value, multiline prose or a complex-script line to solve a Latin label alignment issue.
 
 ## Headings, paragraphs and lists
 
@@ -83,7 +107,7 @@ Offer Typography as semantic recipes over today's primitives. The guide currentl
 | Surface | Proposed composition | Review fixture |
 | --- | --- | --- |
 | Reading scale | Preserve Markdown and Editor's 14/1.6, 16/1.65 and 18/1.7 document sizes. Use the same values for preview and editing, independently of chrome density. Narrow panels fill their width; long reading columns cap near 65ch. | Render one document at all three sizes. Move from compact editor toolbar to spacious preview and retain body size, inline emphasis and paragraph rhythm. |
-| Heading ladder | At 16px body, pilot h1 30/38, h2 24/30, h3 20/25, h4 18/23, h5 16/21, h6 14/19. Use 550, stronger spacing before a section than after it, and logical scroll margins. Keep the compact document's shallower h1–h3 scale. | Compare a short title, a three-line localized title and h4–h6 in sequence. Check hierarchy by heading navigation and at 320px. |
+| Heading ladder | At 16px body, use h1 30/38, h2 24/30, h3 20/25, h4 18/23, h5 16/21, h6 14/19. Use 600, stronger spacing before a section than after it, and logical scroll margins. Keep the compact document's shallower h1–h3 scale. | Compare a short title, a three-line localized title and h4–h6 in sequence. Check hierarchy by heading navigation and at 320px. |
 | Paragraph, lead, quote | Use the body role for paragraphs, 17/25 for a document introduction. Start at 0.75em between paragraphs, 1.5em before a major heading and 0.5em after it. Use a logical inset for quotes. | Compare the opening of the existing Typography demo at identical measure. Check adjacent links, emphasis, multi-paragraph quotes and a final short line. |
 | Lists | Use hanging indents and a marker column that accommodates the widest numeral. Keep continuation lines on the text start edge. A nested list is closer to its parent item than to a new paragraph. RN needs an actual marker and text column, list semantics where supported and a sensible spoken order. | Ordered 9–12 and 98–101, nested bullets, task checkbox, three-line item and mixed RTL text. Wrap the text column and keep the marker on its first line. |
 | Code and tables | Preserve literal whitespace in code blocks. Give blocks local scrolling and visible focus. Use monospace for identifiers and proportional text for names. Localize numeric formatting. Keep a value, its sign and unit intelligible at narrow widths. | Check 0/O and 1/l/I, minus versus hyphen, Arabic numerals, long paths, inline code beside punctuation, a long header and an empty cell. |

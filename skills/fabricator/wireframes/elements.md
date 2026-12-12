@@ -1409,10 +1409,10 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 ```html
 <fab-card class="w-full max-w-sm">
   <fab-card-header>
-    <fab-card-title>Login to your account</fab-card-title>
-    <fab-card-description>Enter your email below to login to your account</fab-card-description>
-    <fab-card-action>
-      <fab-button variant="link">Sign Up</fab-button>
+    <fab-card-title>Sign in</fab-card-title>
+    <fab-card-description class="@max-xs/card-header:col-span-full">Use your email and password.</fab-card-description>
+    <fab-card-action class="@max-xs/card-header:row-span-1 @max-xs/card-header:row-start-1">
+      <fab-button variant="link">Sign up</fab-button>
     </fab-card-action>
   </fab-card-header>
   <fab-card-content>
@@ -1423,9 +1423,9 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
           <fab-input id="email" type="email" placeholder="m@example.com" required></fab-input>
         </div>
         <div class="grid gap-2">
-          <div class="flex items-center">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <fab-label for="password">Password</fab-label>
-            <a href="#" class="ml-auto inline-block text-sm underline-offset-4 hover:underline">Forgot your password?</a>
+            <a href="#" class="text-(length:--type-helper-size) leading-(--type-helper-leading) underline-offset-4 hover:underline">Forgot password?</a>
           </div>
           <fab-input id="password" type="password" required></fab-input>
         </div>
@@ -1433,8 +1433,8 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
     </form>
   </fab-card-content>
   <fab-card-footer class="flex-col gap-2">
-    <fab-button type="submit" class="w-full">Login</fab-button>
-    <fab-button variant="outline" class="w-full">Login with Google</fab-button>
+    <fab-button type="submit" class="w-full">Sign in</fab-button>
+    <fab-button variant="outline" class="w-full">Sign in with Google</fab-button>
   </fab-card-footer>
 </fab-card>
 ```

@@ -53,7 +53,10 @@ function Textarea({
       textAlignVertical="top"
       placeholderTextColorClassName="accent-muted-foreground"
       selectionColorClassName="accent-primary"
-      className={cn("cn-textarea w-full disabled:opacity-50", className)}
+      className={cn(
+        "cn-textarea w-full disabled:text-muted-foreground",
+        className
+      )}
       style={[frame.frameStyle, style]}
       onFocus={frame.onFocus}
       onBlur={frame.onBlur}

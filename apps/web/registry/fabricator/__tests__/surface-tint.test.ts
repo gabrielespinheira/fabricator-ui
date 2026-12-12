@@ -95,11 +95,7 @@ describe("surface tint", () => {
       }
     })
 
-    // Light: muted text (darkened with the tint) is AA on every level.
-    // Dark: lightness doesn't move, so muted text is AA up to dialogs
-    // (level 5), as on the neutral ladder, and the tint barely shifts it.
     it(`${mode}: text contrast holds on every tinted surface`, () => {
-      const neutral = surfaceLadder(mode, NEUTRAL_TINT)
       for (const hue of HUES) {
         for (const chroma of STRENGTHS) {
           const tint = { hue, chroma }
@@ -107,17 +103,9 @@ describe("surface tint", () => {
             mode === "light"
               ? tintedLiteral(MUTED_FOREGROUND_STEP, tint)
               : palette["muted-foreground"]
-          surfaceLadder(mode, tint).forEach((surface, index) => {
+          surfaceLadder(mode, tint).forEach((surface) => {
             expect(contrast(palette.foreground, surface)).toBeGreaterThan(4.5)
-            if (mode === "light" || index < 5) {
-              expect(contrast(muted, surface)).toBeGreaterThan(4.5)
-            } else {
-              expect(
-                Math.abs(
-                  contrast(muted, surface) - contrast(muted, neutral[index])
-                )
-              ).toBeLessThan(0.1)
-            }
+            expect(contrast(muted, surface)).toBeGreaterThan(4.5)
           })
         }
       }

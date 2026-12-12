@@ -70,10 +70,8 @@ function Login01({
         <View className="w-full max-w-sm">
           <Card>
             <CardHeader>
-              <CardTitle>Login to your account</CardTitle>
-              <CardDescription>
-                Enter your email below to login to your account
-              </CardDescription>
+              <CardTitle>Sign in</CardTitle>
+              <CardDescription>Use your email and password.</CardDescription>
             </CardHeader>
             <CardContent>
               <FieldGroup>
@@ -95,7 +93,7 @@ function Login01({
                   />
                 </Field>
                 <Field data-invalid={isSubmitted && !password}>
-                  <View className="flex-row items-center justify-between">
+                  <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                     <FieldLabel>Password</FieldLabel>
                     <Pressable
                       role="link"
@@ -103,8 +101,8 @@ function Login01({
                       className="active:opacity-70"
                       onPress={onForgotPasswordPress}
                     >
-                      <Text className="text-(length:--type-body-size) leading-(--type-body-leading)">
-                        Forgot your password?
+                      <Text className="text-(length:--type-helper-size) leading-(--type-helper-leading)">
+                        Forgot password?
                       </Text>
                     </Pressable>
                   </View>
@@ -123,9 +121,9 @@ function Login01({
                   />
                 </Field>
                 <Field>
-                  <Button onPress={submit}>Login</Button>
+                  <Button onPress={submit}>Sign in</Button>
                   <Button variant="outline" onPress={onGooglePress}>
-                    Login with Google
+                    Sign in with Google
                   </Button>
                   {/* Clears the button above, so the link's target stays off it. */}
                   <View className="mt-2 flex-row flex-wrap justify-center gap-x-1">

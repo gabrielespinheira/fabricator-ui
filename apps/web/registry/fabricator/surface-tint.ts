@@ -89,7 +89,7 @@ export const TINTED_NEUTRALS: Record<
 
 // Muted text on light surfaces: a neutral grey that darkens as the page
 // does, so it keeps 4.5:1 on a fully tinted page.
-export const MUTED_FOREGROUND_STEP: Step = { l: 0.556, share: 0, drop: 0.4 }
+export const MUTED_FOREGROUND_STEP: Step = { l: 0.51, share: 0, drop: 0.4 }
 
 /** A step as CSS that reads --surface-hue and --surface-chroma. */
 export function tintedCss({ l, share, drop = 0 }: Step) {

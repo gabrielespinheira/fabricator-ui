@@ -47,7 +47,7 @@
 }
 
 .cn-markdown-small-text-size-default {
-  @apply text-[14px] leading-[24px];
+  @apply text-[14px] leading-[26.4px];
 }
 
 .cn-markdown-small-text-size-lg {
@@ -59,7 +59,7 @@
      keeps headings close to the body, since it sits in comments and panels.
      Level 5 takes the body's size and level 6 a step under it. */
 .cn-markdown-heading {
-  @apply font-heading leading-[1.25] font-semibold tracking-[-0.02em];
+  @apply font-heading font-semibold tracking-normal data-[level=1]:leading-[1.267] data-[level=1]:tracking-[-0.025em] data-[level=2]:leading-[1.25] data-[level=2]:tracking-[-0.02em] data-[level=3]:leading-[1.25] data-[level=3]:tracking-[-0.015em] data-[level=4]:leading-[1.28] data-[level=4]:tracking-[-0.01em] data-[level=5]:leading-[1.3125] data-[level=6]:leading-[1.357];
 }
 
 .cn-markdown-heading-size-sm {

@@ -51,7 +51,10 @@ function Input({
       editable={isEditable}
       placeholderTextColorClassName="accent-muted-foreground"
       selectionColorClassName="accent-primary"
-      className={cn("cn-input w-full disabled:opacity-50", className)}
+      className={cn(
+        "cn-input w-full disabled:text-muted-foreground",
+        className
+      )}
       style={[frame.frameStyle, style]}
       onFocus={frame.onFocus}
       onBlur={frame.onBlur}
