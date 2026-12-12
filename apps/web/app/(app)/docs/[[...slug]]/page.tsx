@@ -8,7 +8,6 @@ import { cn } from "cn"
 import { getDateFromFile, isChangelogEntry } from "@/lib/changelog"
 import { formatChangelogDate } from "@/lib/changelog-order"
 import {
-  DOCS_VARIANTS_ID,
   getComponentPageName,
   getPagePlatforms,
   isReactNativeOnlyPage,
@@ -30,7 +29,6 @@ import {
 import {
   DocsPlatformOptions,
   DocsPlatformOptionsFallback,
-  DocsVariantsScript,
 } from "@/components/fabricator/docs-platform-options"
 import { AppShellPageTitle } from "@/styles/base-fabricator/ui/app-shell"
 
@@ -125,6 +123,13 @@ export default async function Page(props: {
       })
     : []
   const NativeMDX = nativeDoc?.body
+  const platformContent = {
+    platforms,
+    reactContent: platforms.includes("react") && (
+      <MDX components={mdxComponents} />
+    ),
+    nativeContent: NativeMDX && <NativeMDX components={nativeMdxComponents} />,
+  }
   const raw = replaceComponentsList(
     toComponentMarkdown({
       page: pageRaw,
@@ -205,47 +210,13 @@ export default async function Page(props: {
                   {doc.description}
                 </p>
               )}
-              {platforms.length > 0 && (
-                <div className="pt-2">
-                  <Suspense
-                    fallback={
-                      <DocsPlatformOptionsFallback platforms={platforms} />
-                    }
-                  >
-                    <DocsPlatformOptions platforms={platforms} />
-                  </Suspense>
-                </div>
-              )}
             </header>
             {platforms.length > 0 ? (
-              // Both halves are in the HTML; data-docs-platform shows one.
-              // DocsVariantsScript sets it from ?platform= before paint, then
-              // DocsPlatformOptions keeps it in step with the URL.
-              <div
-                id={DOCS_VARIANTS_ID}
-                data-platforms={platforms.join(" ")}
-                data-docs-platform={platforms[0]}
-                suppressHydrationWarning
-                className="flex w-full flex-1 flex-col"
+              <Suspense
+                fallback={<DocsPlatformOptionsFallback {...platformContent} />}
               >
-                <DocsVariantsScript />
-                {platforms.includes("react") && (
-                  <div
-                    data-platform-block="react"
-                    className="typeset w-full flex-1 in-data-[docs-platform=react-native]:hidden *:data-[slot=alert]:first:mt-0"
-                  >
-                    <MDX components={mdxComponents} />
-                  </div>
-                )}
-                {NativeMDX && (
-                  <div
-                    data-platform-block="react-native"
-                    className="typeset hidden w-full flex-1 in-data-[docs-platform=react-native]:block *:data-[slot=alert]:first:mt-0"
-                  >
-                    <NativeMDX components={nativeMdxComponents} />
-                  </div>
-                )}
-              </div>
+                <DocsPlatformOptions {...platformContent} />
+              </Suspense>
             ) : (
               <div className="typeset w-full flex-1 *:data-[slot=alert]:first:mt-0">
                 <MDX components={mdxComponents} />

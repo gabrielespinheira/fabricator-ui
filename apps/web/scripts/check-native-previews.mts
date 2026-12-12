@@ -36,12 +36,25 @@ try {
           })
         )
       })
-      if (name === "switch") {
-        await page.focus('[aria-label="Airplane mode"]')
-        await page.keyboard.press("Space")
-        await page.waitForSelector(
-          '[aria-label="Airplane mode"][aria-checked=false]'
+      if (name === "badge") {
+        assert.deepEqual(
+          await page.$$eval('[data-slot="badge"]', (badges) =>
+            badges.map((badge) => badge.textContent)
+          ),
+          ["Badge", "Secondary", "Destructive", "Outline"]
         )
+      }
+      if (name === "switch") {
+        await page.focus('[role="switch"]')
+        await page.keyboard.press("Space")
+        await page.waitForSelector('[role="switch"][aria-checked=true]')
+      }
+      if (name === "toast") {
+        await page.click('[role="button"]')
+        const action = '[data-slot="toast-action"]'
+        await page.waitForSelector(action, { visible: true, timeout: 3000 })
+        await page.click(action)
+        await page.waitForSelector(action, { hidden: true, timeout: 2000 })
       }
       if (name === "dialog") {
         await page.focus('[role="button"]')

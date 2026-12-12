@@ -88,9 +88,9 @@ async function build(plan: RegistryBuildPlan) {
   }
   if (plan.native) {
     isOk &&= await run(["./scripts/build-native-registry.mts"])
-    if (values["native-previews"]) {
-      isOk &&= await run(["./scripts/build-native-previews.mts"])
-    }
+  }
+  if (values["native-previews"] && (plan.native || plan.examples)) {
+    isOk &&= await run(["./scripts/build-native-previews.mts"])
   }
   if (!isOk) {
     console.warn(

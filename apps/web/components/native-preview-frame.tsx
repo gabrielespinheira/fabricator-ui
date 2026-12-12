@@ -15,13 +15,33 @@ function LivePreview({
     "loading"
   )
   React.useLayoutEffect(() => {
+    let observer: ResizeObserver | undefined
     function receive(event: MessageEvent<unknown>) {
       if (
         event.origin !== location.origin ||
         event.source !== frame.current?.contentWindow
       )
         return
-      if (event.data === "native-preview-ready") setStatus("ready")
+      if (event.data === "native-preview-ready") {
+        const iframe = frame.current
+        const showcase =
+          iframe?.contentDocument?.querySelector("[data-showcase]")
+        if (iframe && showcase) {
+          observer = new ResizeObserver(() => {
+            iframe.style.height =
+              Math.ceil(
+                Math.max(
+                  showcase.getBoundingClientRect().height,
+                  showcase.scrollHeight
+                )
+              ) + "px"
+          })
+          observer.observe(showcase)
+        } else if (iframe) {
+          iframe.style.height = "min(70svh, 40rem)"
+        }
+        setStatus("ready")
+      }
       if (event.data === "native-preview-error") setStatus("error")
     }
     window.addEventListener("message", receive)
@@ -30,6 +50,7 @@ function LivePreview({
       20000
     )
     return () => {
+      observer?.disconnect()
       window.clearTimeout(timeout)
       window.removeEventListener("message", receive)
     }
@@ -46,7 +67,7 @@ function LivePreview({
         ref={frame}
         title={`${title} React Native preview`}
         src={url}
-        className="mx-auto block h-[min(70svh,40rem)] min-h-80 w-full max-w-xl border-0 aria-busy:invisible"
+        className="block h-72 w-full border-0 aria-busy:invisible"
         aria-busy={status === "loading"}
       />
     </div>
@@ -69,10 +90,7 @@ export function NativePreviewFrame({ name, fallback, title }: PreviewProps) {
   }, [])
   const url = `/native-preview/index.html?example=${name}&theme=${resolvedTheme}`
   return (
-    <figure
-      ref={figure}
-      className="not-typeset min-h-80 overflow-hidden rounded-xl border bg-background"
-    >
+    <figure ref={figure} className="w-full bg-background">
       {isVisible && resolvedTheme && (
         <LivePreview key={url} url={url} fallback={fallback} title={title} />
       )}

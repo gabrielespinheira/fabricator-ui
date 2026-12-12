@@ -1,3 +1,5 @@
+import { ComponentPreviewTabs } from "@/components/component-preview-tabs"
+import { NativeExampleSource } from "@/components/native-component-source"
 import { NativePreviewFrame } from "@/components/native-preview-frame"
 
 type PreviewProps = { name?: string; src?: string; title: string }
@@ -27,5 +29,20 @@ export function NativePreview({ name, src, title }: PreviewProps) {
         {fallback}
       </figure>
     )
-  return <NativePreviewFrame name={name} title={title} fallback={fallback} />
+  return (
+    <ComponentPreviewTabs
+      previewClassName="h-auto p-0"
+      component={
+        <NativePreviewFrame name={name} title={title} fallback={fallback} />
+      }
+      source={
+        <div>
+          <p className="px-4 pt-4 text-sm font-medium">
+            {title} examples for React Native
+          </p>
+          <NativeExampleSource name={name} />
+        </div>
+      }
+    />
+  )
 }

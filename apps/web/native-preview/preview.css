@@ -4,6 +4,9 @@
 
 @source "../styles/native";
 @source "../examples/native";
+@source "../examples/base";
+@source "../content/docs/components";
+@source "./main.tsx";
 
 html,
 body,
@@ -19,4 +22,42 @@ body,
 @theme inline {
   --font-sans: Inter, system-ui, sans-serif;
   --font-heading: Inter, system-ui, sans-serif;
+}
+
+body {
+  color: var(--foreground);
+  font:
+    14px/1.5 Inter,
+    system-ui,
+    sans-serif;
+}
+
+[data-showcase] {
+  align-items: safe center;
+  justify-content: safe center;
+}
+
+@media (width < 480px) {
+  [data-showcase] > *,
+  [data-showcase] [data-slot="collapsible"] {
+    max-width: 100%;
+    min-width: 0;
+  }
+  [data-showcase] :is([data-slot="toolbar"], [data-slot="tabs-list"]) {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  [data-showcase] {
+    padding-inline: min(1rem, 5vw);
+    overflow: auto;
+  }
+  [data-showcase]:has([data-slot="input-otp"], [data-slot="button-group"]) {
+    padding-inline: 0;
+  }
+}
+
+/* Native overlays are confined to the frame. Reserve room while one is open. */
+body:has([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"])
+  [data-showcase] {
+  min-height: 30rem;
 }

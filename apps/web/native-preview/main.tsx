@@ -1,8 +1,9 @@
 import * as React from "react"
+import { cn } from "cn"
 import { createRoot } from "react-dom/client"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { Uniwind } from "uniwind"
-import { FabricatorRoot, examples } from "virtual:native-examples"
+import { FabricatorRoot, examples, layouts } from "virtual:native-examples"
 
 import "./preview.css"
 
@@ -24,16 +25,28 @@ function reportFailure() {
   window.parent.postMessage("native-preview-error", location.origin)
 }
 
-function Preview({ Example }: { Example: React.ComponentType }) {
+function Preview({
+  Example,
+  layout,
+}: {
+  Example: React.ComponentType
+  layout?: string
+}) {
   React.useEffect(() => {
     window.parent.postMessage("native-preview-ready", location.origin)
   }, [])
-  return (
-    <SafeAreaProvider>
-      <FabricatorRoot>
-        <Example />
-      </FabricatorRoot>
-    </SafeAreaProvider>
+  return layout === undefined ? (
+    <Example />
+  ) : (
+    <div
+      data-showcase=""
+      className={cn(
+        "relative flex h-72 w-full shrink-0 items-center justify-center p-10",
+        layout
+      )}
+    >
+      <Example />
+    </div>
   )
 }
 
@@ -63,7 +76,13 @@ async function renderPreview() {
       console.error("Native preview render failed", info.componentStack, error)
       reportFailure()
     },
-  }).render(<Preview Example={Example} />)
+  }).render(
+    <SafeAreaProvider>
+      <FabricatorRoot>
+        <Preview Example={Example} layout={layouts[name]} />
+      </FabricatorRoot>
+    </SafeAreaProvider>
+  )
 }
 
 renderPreview().catch((error) => {
