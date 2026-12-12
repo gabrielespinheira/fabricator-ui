@@ -7,8 +7,10 @@ import { getChangelogReleases } from "./changelog-releases"
 const DOCS_DIRECTORY = path.join(process.cwd(), "content/docs")
 
 function hasDocsPage(entry: string) {
-  if (entry === "/composite/docs")
-    return fs.existsSync(path.join(DOCS_DIRECTORY, "composite/index.mdx"))
+  if (entry === "/composite/docs" || entry.startsWith("/composite/docs/")) {
+    const file = entry.slice("/composite/docs/".length) || "index"
+    return fs.existsSync(path.join(DOCS_DIRECTORY, "composite", file + ".mdx"))
+  }
   if (entry.startsWith("/docs/")) {
     const file = entry.slice("/docs/".length)
     // `(root)` is a route group: its pages sit at /docs/<name>.

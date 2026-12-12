@@ -11,7 +11,15 @@ import {
   Button,
 } from "@/styles/base-fabricator/lib/composite"
 
-export function CompositeFade({ strength = 0.5 }: { strength?: number } = {}) {
+export function CompositeFade({
+  strength = 0.5,
+  blur = 6,
+  color = "black",
+}: {
+  strength?: number
+  blur?: number
+  color?: "black" | "navy" | "plum"
+} = {}) {
   const [open, setOpen] = React.useState(true)
   return (
     <Surface className="relative size-full overflow-hidden">
@@ -20,7 +28,7 @@ export function CompositeFade({ strength = 0.5 }: { strength?: number } = {}) {
         alt="A road winding through green hills"
         className="size-full"
       />
-      {open && <Fade backdrop strength={strength} />}
+      {open && <Fade color={color} blur={blur} strength={strength} />}
       <Float placement="center" gap={12}>
         {open ? (
           <Surface

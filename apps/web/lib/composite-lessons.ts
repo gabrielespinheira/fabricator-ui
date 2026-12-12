@@ -85,7 +85,7 @@ export const lessons: Record<CompositeId, Lesson> = {
   },
   input: {
     description: "Compose a text field or a choice control.",
-    help: "Switch between text fields and choice controls. Try a multiline message, toggle a setting or pick a delivery schedule.",
+    help: "Change Type to step through numbers, reveal a password or resize a textarea. Choose Tel to try a different country code and number format.",
     controls: {
       type: [
         "text",
@@ -140,47 +140,65 @@ export const lessons: Record<CompositeId, Lesson> = {
   },
   drag: {
     description: "Move a piece inside a bounded space.",
-    help: "Move the note within its canvas. Drag with a pointer or focus it and use the arrow keys. Escape cancels a drag and Home returns the note to its starting point.",
-    controls: { axis: ["both", "x", "y"], disabled: [false, true] },
+    help: "Pick a look for the moving note, then drag it or use the arrow keys. Escape cancels a drag. Home returns the note to the center.",
+    controls: {
+      axis: ["both", "x", "y"],
+      appearance: ["lift", "ghost", "outline"],
+      disabled: [false, true],
+    },
     parts: ["surface", "text", "drag"],
     original: null,
   },
   drop: {
     description: "Receive local files or a dragged item by its ID.",
-    help: "Drop a file or click to browse. The target changes while you drag over it. Files stay on your device.",
+    help: "Choose Target to highlight a whole row or Line to insert above or below it. Files lets you pick local files without uploading them.",
     controls: {
+      mode: ["files", "target", "line"],
       allowed: ["image/*", "application/pdf"],
       multiple: [false, true],
     },
-    parts: ["drop", "icon", "text"],
+    parts: ["drop", "drag", "icon", "text", "surface", "button"],
     original: null,
   },
   sort: {
     description: "Let people rearrange a list by hand.",
-    help: "Reorder items by dragging a grip or using its arrow keys. Pin the first item to keep it in place while the others move.",
-    controls: { axis: ["y", "x"], pinned: [false, true] },
+    help: "Move a grip with the arrow keys or drag the whole item. Try a grid, pin the first item or let the preview travel outside the list.",
+    controls: {
+      axis: ["y", "x", "grid"],
+      trigger: ["handle", "item"],
+      bounded: [true, false],
+      pinned: [false, true],
+    },
     parts: ["surface", "text", "sort", "scroll"],
     original: null,
   },
   scroll: {
     description: "Keep a long region inside its allotted space.",
     help: "Browse a collection in a bounded area. Switch axes to turn rows into a filmstrip and toggle the fade at its edges.",
-    controls: { axis: ["y", "x"], fade: [true, false] },
-    parts: ["scroll", "fade", "surface", "text", "image"],
+    controls: { axis: ["y", "x"], fade: [true, false], fadeSize: [48, 24, 80] },
+    parts: ["scroll", "text", "image"],
     original: null,
   },
   fade: {
-    description: "Soften a scroll edge or dim a backdrop.",
-    help: "Dim only the photo behind the panel. Adjust the opacity, then close and reopen the preview to see what the backdrop covers.",
-    controls: { strength: [0.5, 0.2, 0.8] },
+    description: "Tint or blur the background behind a panel.",
+    help: "Set a tint and adjust its strength independently of blur. Close the panel to compare the original photo.",
+    controls: {
+      strength: [0.5, 0, 0.2, 0.8],
+      blur: [6, 0, 14],
+      color: ["black", "navy", "plum"],
+    },
     parts: ["fade", "float", "surface", "button", "image", "text"],
     original: null,
   },
   resize: {
     description: "Give a panel a handle and size limits.",
-    help: "Drag the curved corner to resize the weather widget. Try snapping to fixed sizes or focus the handle and use the arrow keys.",
-    controls: { axis: ["x", "y"], snap: [false, true], reverse: [false, true] },
-    parts: ["resize", "surface", "icon", "text"],
+    help: "Pull the curved corner or use the arrow keys. Change the corner to anchor the opposite side. Try resizing both dimensions with snapping on.",
+    controls: {
+      axis: ["both", "x", "y"],
+      position: ["bottom-right", "bottom-left", "top-right", "top-left"],
+      snap: [false, true],
+    },
+    parts: ["resize", "surface", "icon", "text", "image", "fade"],
     original: null,
   },
   swipe: {
@@ -189,6 +207,7 @@ export const lessons: Record<CompositeId, Lesson> = {
     controls: {
       axis: ["x", "y"],
       threshold: [40, 20, 80],
+      cursor: ["grab", "move", "pointer"],
       disabled: [false, true],
     },
     parts: ["swipe", "motion", "surface", "image", "button", "text", "icon"],

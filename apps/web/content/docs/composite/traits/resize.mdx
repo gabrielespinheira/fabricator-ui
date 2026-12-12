@@ -3,7 +3,7 @@ title: Resize
 description: "Give a panel a handle and size limits."
 ---
 
-Drag the curved corner to resize the weather widget. Try snapping to fixed sizes or reverse the handle to pull from the opposite side. Focus the grip and use the arrow keys, Home or End.
+Drag the curved corner to resize the weather widget. Try snapping to fixed sizes or choosing another corner to change which sides stay anchored. Focus the grip and use the arrow keys, Home or End.
 
 <CompositeLesson id="resize" />
 
@@ -36,6 +36,34 @@ export function DetailsPanel() {
 }
 ```
 
+## Resize a widget in two directions
+
+Pass `{ width, height }` for sizes when `axis="both"`. The opposite corner stays anchored when you align the parent accordingly. This example pulls from the top left. Arrow keys move one dimension at a time. Home and End set both dimensions to their limits.
+
+```tsx
+import { Resize, Surface, Text } from "@fabricator-ui/composite"
+
+export function WeatherWidget() {
+  return (
+    <Surface align="end" justify="end" className="h-64">
+      <Resize
+        axis="both"
+        position="top-left"
+        label="Resize forecast"
+        initial={{ width: 240, height: 180 }}
+        min={{ width: 160, height: 140 }}
+        max={{ width: 320, height: 240 }}
+        snapPoints={{ width: [160, 240, 320], height: [140, 180, 240] }}
+      >
+        <Surface level={4} className="size-full" padding={6}>
+          <Text>Lisbon · 21°</Text>
+        </Surface>
+      </Resize>
+    </Surface>
+  )
+}
+```
+
 ## Control the width from outside the panel
 
 Pull the left edge, then press **Restore width**. The parent owns `value` and stores each committed size. Focus the grip and use the arrow keys to move in 16 px steps. Escape during a drag keeps the saved width.
@@ -44,18 +72,21 @@ Pull the left edge, then press **Restore width**. The parent owns `value` and st
 
 ## Properties
 
-| Prop            | Type           | Default      | Effect                                                                             |
-| --------------- | -------------- | ------------ | ---------------------------------------------------------------------------------- |
-| `axis`          | x or y         | x            | Choose width or height.                                                            |
-| `min, max`      | numbers        | required     | Minimum and maximum sizes in pixels.                                               |
-| `snapPoints`    | number array   | unset        | Settle at the nearest allowed size.                                                |
-| `reverse`       | boolean        | false        | Resize from the left or top edge.                                                  |
-| `onValueChange` | function       | unset        | Receive the committed size.                                                        |
-| `initial`       | number         | min          | Initial size for an uncontrolled panel.                                            |
-| `value`         | number         | unset        | Controlled size in pixels. Update it from onValueChange.                           |
-| `step`          | number         | 10           | Keyboard increment in pixels when there are no snap points.                        |
-| `label`         | string         | Resize panel | Name the separator that owns the resize action.                                    |
-| `handle`        | edge or corner | edge         | Use a full edge or a curved grip that follows the resize axis and reverse setting. |
+| Prop                         | Type                     | Default                  | Effect                                                                                                                             |
+| ---------------------------- | ------------------------ | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `axis`                       | x, y or both             | x                        | Choose width, height or both.                                                                                                      |
+| `min, max`                   | numbers or dimensions    | required                 | Minimum and maximum sizes in pixels.                                                                                               |
+| `snapPoints`                 | array or per-axis arrays | unset                    | Settle at the nearest allowed size.                                                                                                |
+| `reverse`                    | boolean                  | false                    | Resize from the left or top edge.                                                                                                  |
+| `onValueChange`              | function                 | unset                    | Receive the committed size.                                                                                                        |
+| `initial`                    | number or dimensions     | min                      | Initial size for an uncontrolled panel.                                                                                            |
+| `value`                      | number or dimensions     | unset                    | Controlled size in pixels. Update it from onValueChange.                                                                           |
+| `step`                       | number                   | 10                       | Keyboard increment in pixels when there are no snap points.                                                                        |
+| `label`                      | string                   | Resize panel             | Name the separator that owns the resize action.                                                                                    |
+| `handle`                     | edge or corner           | edge                     | Use a full edge or curved grip. Two-axis resizing uses a corner.                                                                   |
+| `position`                   | edge or corner           | follows axis and reverse | Use left or right for width, top or bottom for height, or any corner such as bottom-right. An explicit position overrides reverse. |
+| `disabled`                   | boolean                  | false                    | Hide the grip and suspend resizing.                                                                                                |
+| `className, handleClassName` | strings                  | unset                    | Style the frame and the handle separately.                                                                                         |
 
 ## Composition notes
 

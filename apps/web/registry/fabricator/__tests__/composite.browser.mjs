@@ -68,22 +68,38 @@ async function choose(label, option) {
   await waitForText(selector, option)
 }
 
-async function checkAlignment() {
-  const offset = await page.$eval(
-    preview + ' [data-slot="input-group"]',
-    (group) => {
-      const icon = group.querySelector("svg").getBoundingClientRect()
-      const field = group.querySelector("input,textarea")
-      const box = field.getBoundingClientRect()
-      const style = getComputedStyle(field)
-      const center =
-        field.localName === "textarea"
-          ? parseFloat(style.paddingTop) + parseFloat(style.lineHeight) / 2
-          : box.height / 2
-      return Math.abs(icon.y + icon.height / 2 - box.y - center)
+const editor = preview + ' [data-slot="input-group-control"]'
+async function checkCaret(editing) {
+  const state = await page.$eval(editor, (node) => ({
+    focused: node === document.activeElement,
+    transparent: getComputedStyle(node).caretColor === "rgba(0, 0, 0, 0)",
+  }))
+  assert.deepEqual(state, { focused: editing, transparent: !editing })
+}
+
+async function getAlignment() {
+  const { start, center, offsets } = await page.$eval(editor, (field) => {
+    const box = field.getBoundingClientRect()
+    const style = getComputedStyle(field)
+    const center =
+      field.localName === "textarea"
+        ? parseFloat(style.paddingTop) + parseFloat(style.lineHeight) / 2
+        : box.height / 2
+    const group = field.parentElement
+    const frame = group.getBoundingClientRect()
+    const offsets = Array.from(group.querySelectorAll("svg"), (icon) => {
+      const rect = icon.getBoundingClientRect()
+      return rect.y + rect.height / 2 - box.y - center
+    })
+    return {
+      start: box.x - frame.x + parseFloat(style.paddingLeft),
+      center,
+      offsets,
     }
-  )
-  assert.ok(offset < 1, "Icon off center by " + offset + " px")
+  })
+  assert.equal(offsets.length, 2)
+  for (const offset of offsets) assert.ok(Math.abs(offset) < 1)
+  return { start, center }
 }
 
 async function startDrag(selector, dx, dy) {
@@ -298,16 +314,110 @@ try {
   await page.click(imports)
   await waitForText(sourcePanel, "@fabricator-ui/composite")
   await page.click(imports)
-  await page.type(preview + " input", "Draft")
-  await checkAlignment()
+  await checkCaret(false)
+  const leadingIcon = preview + ' [data-align="inline-start"] svg'
+  await page.click(leadingIcon)
+  await checkCaret(true)
+  await page.keyboard.type("Draft")
+  await page.$eval(editor, (node) => {
+    node.setSelectionRange(1, 3)
+    node.addEventListener("blur", () => (node.dataset.blurred = "true"), {
+      once: true,
+    })
+  })
+  await page.click(leadingIcon)
+  assert.deepEqual(
+    await page.$eval(editor, (node) => [
+      node.hasAttribute("data-blurred"),
+      node.selectionStart,
+      node.selectionEnd,
+    ]),
+    [false, 1, 3]
+  )
+  const singleLine = await getAlignment()
+  await page.keyboard.press("Tab")
+  await page.waitForSelector(preview + ' [aria-label="Clear field"]:focus')
+  await checkCaret(false)
   await choose("Type", "Textarea")
-  await checkAlignment()
   await page.waitForSelector(preview + " textarea")
+  await checkCaret(false)
+  const multiline = await getAlignment()
+  assert.equal(multiline.start, singleLine.start)
+  assert.ok(Math.abs(multiline.center - singleLine.center) < 0.5)
   assert.equal(
     await page.$eval(preview + " textarea", (field) => field.value),
     "Draft"
   )
   await page.waitForSelector(playground + " [data-highlighted]")
+  await page.focus(editor)
+  await checkCaret(true)
+  await page.keyboard.press("Tab")
+  await checkCaret(false)
+  await page.keyboard.press("Enter")
+  await page.waitForSelector(editor + ":focus")
+  await checkCaret(true)
+  assert.equal(await page.$eval(editor, (node) => node.value), "")
+  const resizeGrip =
+    preview + ' [role="separator"][aria-orientation="horizontal"]'
+  const height = () => page.$eval(editor, (node) => node.offsetHeight)
+  const initialHeight = await height()
+  await startDrag(resizeGrip, 0, 60)
+  await page.mouse.up()
+  const resizedHeight = await height()
+  assert.ok(resizedHeight >= initialHeight + 55)
+  await page.focus(resizeGrip)
+  await page.keyboard.press("ArrowUp")
+  assert.ok((await height()) < resizedHeight)
+  await page.keyboard.press("Home")
+  assert.equal(await height(), initialHeight)
+  await startDrag(resizeGrip, 0, 40)
+  await page.keyboard.press("Escape")
+  await page.mouse.up()
+  assert.equal(await height(), initialHeight)
+
+  const value = () => page.$eval(editor, (node) => node.value)
+  await choose("Type", "Number")
+  const more = preview + ' [aria-label="Increase"]'
+  const less = preview + ' [aria-label="Decrease"]'
+  await page.type(editor, "4")
+  await page.click(more)
+  assert.equal(await value(), "5")
+  await page.click(less)
+  assert.equal(await value(), "4")
+  await page.focus(editor)
+  await page.keyboard.press("ArrowUp")
+  assert.equal(await value(), "5")
+  await page.type(editor, "0")
+  assert.equal(await value(), "50")
+  await page.click(more)
+  assert.equal(await value(), "50")
+  assert.ok(await page.$(more + '[aria-disabled="true"]'))
+
+  await choose("Type", "Password")
+  await page.type(editor, "Example")
+  await page.click(preview + ' [aria-label="Show password"]')
+  assert.equal(await page.$eval(editor, (field) => field.type), "text")
+  await page.focus(preview + ' [aria-label="Hide password"]')
+  await page.keyboard.press("Space")
+  assert.equal(await page.$eval(editor, (field) => field.type), "password")
+  assert.equal(await value(), "Example")
+  await page.click(preview + ' [aria-label="Show password"]')
+  const disabledSwitch = playground + ' [aria-label="Disabled"]'
+  await page.click(disabledSwitch)
+  await page.click(disabledSwitch)
+  assert.equal(await page.$eval(editor, (field) => field.type), "password")
+
+  await choose("Type", "Tel")
+  const country = preview + ' select[aria-label="Country code"]'
+  await page.type(editor, "912345678")
+  assert.equal(await value(), "912 345 678")
+  await page.select(country, "+1")
+  assert.equal(await value(), "(912) 345-678")
+  await page.type(editor, "9")
+  assert.equal(await value(), "(912) 345-6789")
+  await page.click(disabledSwitch)
+  assert.ok(await page.$(country + ":disabled"))
+  await page.click(disabledSwitch)
   for (const [type, role] of [
     ["Switch", "switch"],
     ["Checkbox", "checkbox"],
@@ -360,6 +470,20 @@ try {
   await page.waitForSelector(badge, { hidden: true })
 
   await openLesson("traits/scroll")
+  const collection = preview + ' [aria-label="Photo collection"]'
+  await page.waitForSelector(collection + "[data-fade-end]")
+  assert.equal(await page.$(collection + "[data-fade-start]"), null)
+  await page.$eval(collection, (node) => {
+    node.scrollTop = node.scrollHeight
+  })
+  await page.waitForSelector(
+    collection + "[data-fade-start]:not([data-fade-end])"
+  )
+  await page.click(playground + ' [aria-label="Fade"]')
+  assert.equal(
+    await page.$eval(collection, (node) => getComputedStyle(node).maskImage),
+    "none"
+  )
   await scrollToExample()
   await page.$eval(example + ' [aria-label="Shot list"]', (region) => {
     region.scrollTop = region.scrollHeight
@@ -370,8 +494,14 @@ try {
 
   await openLesson("traits/fade")
   await waitForText(preview, "Photo details")
+  const overlay = preview + " [data-composite-fade]"
+  assert.match(
+    await page.$eval(overlay, (node) => getComputedStyle(node).backdropFilter),
+    /blur/
+  )
   await page.click(preview + " button")
   await waitForText(preview, "Show details")
+  assert.equal(await page.$(overlay), null)
   await page.click(preview + " button")
   await waitForText(preview, "Photo details")
 
@@ -382,8 +512,10 @@ try {
   await waitForText(preview, "X 10")
   const position = await getCenter(note)
   await startDrag(note, 42, 16)
+  assert.ok(await page.$(note + "[data-dragging]"))
   await page.keyboard.press("Escape")
   await page.mouse.up()
+  assert.equal(await page.$(note + "[data-dragging]"), null)
   assert.deepEqual(await getCenter(note), position)
   await page.focus(note)
   await page.keyboard.press("Home")
@@ -410,6 +542,7 @@ try {
 
   await openLesson("traits/sort")
   const grip = preview + ' [aria-label="Move Cover"]'
+  assert.ok(await page.$(grip + " svg"))
   await page.focus(grip)
   await page.keyboard.press("ArrowDown")
   await waitForText(preview, "position 2")
@@ -423,6 +556,19 @@ try {
     ),
     true
   )
+
+  await page.click(playground + ' [aria-label="Pin first item"]')
+  await choose("Axis", "Grid")
+  await page.focus(grip)
+  await page.keyboard.press("ArrowDown")
+  await waitForText(preview, "position 4")
+  assert.ok(await page.$(grip + ":focus"))
+  await page.keyboard.press("ArrowRight")
+  await waitForText(preview, "position 4")
+  await choose("Axis", "Horizontal")
+  await page.focus(grip)
+  await page.keyboard.press("ArrowLeft")
+  await waitForText(preview, "position 3")
 
   await openLesson("traits/context-menu")
   const outline = preview + ' [data-composite-id="Outline"]'
@@ -448,6 +594,10 @@ try {
   await waitForText(example, "Open: Inbox · Pinned: Later")
 
   await openLesson("traits/swipe")
+  assert.equal(
+    await page.$eval(preview + " img", (node) => getComputedStyle(node).cursor),
+    "grab"
+  )
   await startDrag(preview + " img", -100, 0)
   await page.keyboard.press("Escape")
   await page.mouse.up()
@@ -485,6 +635,18 @@ try {
   await waitForText(zone, "photo.png")
   await sendFile("drop", "notes.txt", "text/plain")
   await waitForText(zone, "Choose images only")
+  await page.click(playground + ' [role="tab"]::-p-text(Line)')
+  const card = preview + " [data-composite-drag]"
+  const row = preview + " [data-composite-drop]"
+  const from = await getCenter(card)
+  const to = await getCenter(row)
+  await startDrag(card, to.x - from.x, to.y - from.y - 9)
+  await page.waitForSelector(row + '[data-drop-position="before"]')
+  await page.mouse.move(to.x, to.y + 9)
+  await page.waitForSelector(row + '[data-drop-position="after"]')
+  await page.mouse.up()
+  await waitForText(preview, "after Cover")
+  assert.equal(await page.$(row + "[data-drop-state]"), null)
   await scrollToExample()
   const target = example + " [data-composite-drop]"
   const end = await getCenter(target)
@@ -503,6 +665,24 @@ try {
 
   await openLesson("traits/resize")
   const corner = preview + ' [role="separator"]'
+  await choose("Axis", "Both")
+  const panel = preview + " [data-composite-resize]"
+  const dimensions = () =>
+    page.$eval(panel, (node) => [node.offsetWidth, node.offsetHeight])
+  const initialSize = await dimensions()
+  await startDrag(corner, -32, -20)
+  await page.mouse.up()
+  assert.deepEqual(await dimensions(), [
+    initialSize[0] - 32,
+    initialSize[1] - 20,
+  ])
+  await page.focus(corner)
+  await page.keyboard.press("ArrowUp")
+  assert.deepEqual(await dimensions(), [
+    initialSize[0] - 32,
+    initialSize[1] - 30,
+  ])
+  await choose("Axis", "Horizontal")
   await page.focus(corner)
   await page.keyboard.press("End")
   assert.equal(

@@ -12,9 +12,15 @@ import { cn } from "cn"
 import { createPortal } from "react-dom"
 
 import {
+  getScrollFade,
+  resizeWithin,
+  type ScrollFade,
+} from "@/registry/bases/__base__/lib/composite-model"
+import {
   FloatFrame,
   TextEffect,
 } from "@/registry/bases/__base__/lib/composite-primitives"
+import { useMergedRef } from "@/registry/bases/__base__/lib/fluid-hover"
 
 type Content = { children: React.ReactNode }
 type Placement = "top" | "bottom" | "left" | "right"
@@ -146,67 +152,140 @@ export function Float({
   return layer
 }
 
-type FadeOptions = { edges: "both" | "start" | "end"; size?: number }
-const FadeEdge = React.createContext<FadeOptions | null>(null)
-const fadeClasses = {
-  x: {
-    both: cn("scroll-fade-x"),
-    start: cn("scroll-fade-s"),
-    end: cn("scroll-fade-e"),
-  },
-  y: {
-    both: cn("scroll-fade-y"),
-    start: cn("scroll-fade-t"),
-    end: cn("scroll-fade-b"),
-  },
-}
 export function Fade({
-  backdrop = false,
   strength = 0.35,
-  edges = "both",
-  size,
-  children,
-}: Partial<FadeOptions> & {
+  color = "black",
+  blur = 0,
+  className,
+}: {
+  /** Kept for existing backdrop call sites. Fade always draws an overlay. */
   backdrop?: boolean
   strength?: number
-  children?: React.ReactNode
+  color?: React.CSSProperties["backgroundColor"]
+  blur?: number
+  className?: string
 }) {
-  const mask = React.useMemo(() => ({ edges, size }), [edges, size])
-  if (backdrop)
-    return (
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-black"
-        style={{ opacity: Math.max(0, Math.min(1, strength)) }}
-      />
-    )
-  return <FadeEdge.Provider value={mask}>{children}</FadeEdge.Provider>
+  const filter = blur > 0 ? "blur(" + blur + "px)" : undefined
+  return (
+    <div
+      data-composite-fade=""
+      aria-hidden="true"
+      className={cn(
+        "pointer-events-none absolute inset-0 rounded-[inherit] [corner-shape:inherit]",
+        className
+      )}
+      style={{
+        backgroundColor:
+          "color-mix(in srgb, " +
+          color +
+          " " +
+          resizeWithin(strength, 0, 1) * 100 +
+          "%, transparent)",
+        backdropFilter: filter,
+        WebkitBackdropFilter: filter,
+      }}
+    />
+  )
 }
+
+// Only the first and last few pixels change as the viewport reaches an edge.
+// The middle of a long scroll needs no React updates or mask rewrites.
+function scrollMask(axis: "x" | "y", start: number, end: number) {
+  const stops = [
+    "transparent",
+    "rgb(0 0 0 / 8%)",
+    "rgb(0 0 0 / 30%)",
+    "rgb(0 0 0 / 70%)",
+    "rgb(0 0 0 / 92%)",
+    "black",
+  ]
+  const leading = start
+    ? stops.map((color, i) => color + " " + (start * i) / 5 + "px")
+    : ["black"]
+  const trailing = end
+    ? stops
+        .map((color, i) => color + " calc(100% - " + (end * i) / 5 + "px)")
+        .reverse()
+    : ["black"]
+  return (
+    "linear-gradient(to " +
+    (axis === "x" ? "right" : "bottom") +
+    ", " +
+    [...leading, ...trailing].join(", ") +
+    ")"
+  )
+}
+
 export function Scroll({
   axis = "y",
+  fade = false,
+  fadeSize = 40,
+  ref,
   className,
-  style,
   role,
   tabIndex,
   children,
   ...props
-}: React.ComponentProps<"div"> & { axis?: "x" | "y" }) {
-  const mask = React.useContext(FadeEdge)
+}: React.ComponentProps<"div"> & {
+  axis?: "x" | "y"
+  fade?: ScrollFade
+  fadeSize?: number
+}) {
+  const viewport = React.useRef<HTMLDivElement>(null)
+  const mergedRef = useMergedRef(viewport, ref)
   const named = Boolean(props["aria-label"] || props["aria-labelledby"])
-  const fadeStyle =
-    mask?.size === undefined
-      ? {}
-      : { "--scroll-fade-size": Math.max(0, mask.size) + "px" }
+  React.useEffect(() => {
+    const node = viewport.current
+    if (!node || !fade) return
+    const horizontal = axis === "x"
+    let last = ""
+    const update = () => {
+      const rtl = horizontal && getComputedStyle(node).direction === "rtl"
+      const [start, end] = getScrollFade(
+        horizontal ? node.scrollLeft : node.scrollTop,
+        horizontal ? node.scrollWidth : node.scrollHeight,
+        horizontal ? node.clientWidth : node.clientHeight,
+        fadeSize,
+        fade,
+        rtl
+      )
+      const key = [start, end, rtl].join("/")
+      if (key === last) return
+      last = key
+      node.toggleAttribute("data-fade-start", Boolean(rtl ? end : start))
+      node.toggleAttribute("data-fade-end", Boolean(rtl ? start : end))
+      node.style.maskImage = start || end ? scrollMask(axis, start, end) : ""
+    }
+    const observer = new ResizeObserver(update)
+    function observe() {
+      if (!node) return
+      observer.disconnect()
+      observer.observe(node)
+      for (const child of node.children) observer.observe(child)
+      update()
+    }
+    const changes = new MutationObserver(observe)
+    changes.observe(node, { childList: true })
+    observe()
+    node.addEventListener("scroll", update, { passive: true })
+    return () => {
+      node.removeEventListener("scroll", update)
+      observer.disconnect()
+      changes.disconnect()
+      node.style.removeProperty("mask-image")
+      node.removeAttribute("data-fade-start")
+      node.removeAttribute("data-fade-end")
+    }
+  }, [axis, fade, fadeSize])
   return (
     <div
       {...props}
+      ref={mergedRef}
       tabIndex={tabIndex ?? (named ? 0 : undefined)}
       role={role ?? (named ? "region" : undefined)}
-      style={{ ...fadeStyle, ...style }}
       className={cn(
         "min-h-0 min-w-0 scrollbar-thin overscroll-contain",
         axis === "x" ? "overflow-x-auto" : "overflow-y-auto",
-        mask && fadeClasses[axis][mask.edges],
         className
       )}
     >

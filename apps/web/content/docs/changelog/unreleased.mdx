@@ -4,6 +4,14 @@ description: Radix UI and React Aria are removed, so every web component is buil
 new:
   - /composite/docs
 updated:
+  - /composite/docs/primitives/input
+  - /composite/docs/traits/drag
+  - /composite/docs/traits/drop
+  - /composite/docs/traits/sort
+  - /composite/docs/traits/scroll
+  - /composite/docs/traits/fade
+  - /composite/docs/traits/resize
+  - /composite/docs/traits/swipe
   - /docs/foundations/density
   - rating
   - spinner
@@ -123,6 +131,12 @@ updated:
 The first changes from a performance pass over every component, including a web Event Calendar rendering fix.
 
 ## Composite
+
+[Drag](/composite/docs/traits/drag) exposes live movement for custom previews. [Drop](/composite/docs/traits/drop) highlights a whole target or shows a line before or after a row. [Sort](/composite/docs/traits/sort) adds two-dimensional grids, custom grips and optional movement limits. [Resize](/composite/docs/traits/resize) supports each corner and both dimensions. [Swipe](/composite/docs/traits/swipe) accepts a web cursor.
+
+**Breaking change for the Composite preview.** [Fade](/composite/docs/traits/fade) now draws a tinted or blurred overlay. Move edge masks from `<Fade edges="both" size={40}><Scroll>…</Scroll></Fade>` to `<Scroll fade="both" fadeSize={40}>…</Scroll>`. [Scroll](/composite/docs/traits/scroll) softens only the edges with hidden content. Existing `<Fade backdrop />` overlays still work.
+
+[Input](/composite/docs/primitives/input) adds number steppers, a password visibility button and a textarea resize grip. Telephone fields accept a mask and a list of country calling codes. The caret only appears while editing, and switching to a textarea keeps the first line aligned with the icon and action.
 
 Import primitives and traits together from [`@fabricator-ui/composite`](/composite/docs#install). The package ships TypeScript declarations and a compiled stylesheet for React web. The CLI still supports editable source through `add composite`.
 

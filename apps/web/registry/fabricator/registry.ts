@@ -1976,6 +1976,8 @@ export const fabricatorItems = [
       { path: "lib/composite.tsx", type: "registry:lib" },
       { path: "lib/composite-layers.tsx", type: "registry:lib" },
       { path: "lib/composite-gestures.tsx", type: "registry:lib" },
+      { path: "lib/composite-pointer.ts", type: "registry:lib" },
+      { path: "lib/composite-input.tsx", type: "registry:lib" },
       { path: "lib/composite-primitives.tsx", type: "registry:lib" },
       { path: "lib/composite-model.ts", type: "registry:lib" },
     ],

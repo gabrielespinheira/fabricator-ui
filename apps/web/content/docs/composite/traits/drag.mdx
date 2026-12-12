@@ -3,7 +3,7 @@ title: Drag
 description: "Move a piece inside a bounded space."
 ---
 
-Drag the note around the canvas. Its coordinates update on release. Focus it and use the arrow keys to move in 10 px steps. Escape cancels a drag, and Home restores the starting point.
+Choose Lift, Ghost or Outline and drag the note around the canvas. Its coordinates update on release. Focus it and use the arrow keys to move in 10 px steps. Escape cancels a drag, and Home restores the starting point.
 
 <CompositeLesson id="drag" />
 
@@ -21,8 +21,17 @@ import { Drag, Surface, Text } from "@fabricator-ui/composite"
 export function Timeline() {
   return (
     <Surface style={{ position: "relative", height: "12rem" }}>
-      <Drag axis="x" label="Timeline marker">
-        <Text>Chapter 1</Text>
+      <Drag
+        axis="x"
+        label="Timeline marker"
+        draggingStyle={{ rotate: "-3deg", scale: 1.05 }}
+        draggingClassName="shadow-lg"
+      >
+        {({ dragging }) => (
+          <Surface level={dragging ? 5 : 2} padding={3}>
+            <Text>Chapter 1</Text>
+          </Surface>
+        )}
       </Drag>
     </Surface>
   )
@@ -37,13 +46,17 @@ Drag up or down. The horizontal position stays fixed. The caption reports its la
 
 ## Properties
 
-| Prop       | Type     | Default | Effect                                                   |
-| ---------- | -------- | ------- | -------------------------------------------------------- |
-| `axis`     | x or y   | both    | Lock free movement to one axis.                          |
-| `id`       | string   | unset   | Use a drop payload instead of saving the local position. |
-| `disabled` | boolean  | false   | Stop new drags.                                          |
-| `onMove`   | function | unset   | Receives the final x and y offset for free movement.     |
-| `label`    | string   | unset   | Give the draggable region an accessible name.            |
+| Prop                               | Type                         | Default                  | Effect                                                                                    |
+| ---------------------------------- | ---------------------------- | ------------------------ | ----------------------------------------------------------------------------------------- |
+| `axis`                             | x or y                       | both                     | Restrict visible movement to one axis.                                                    |
+| `id`                               | string                       | unset                    | Use a drop payload instead of saving the local position.                                  |
+| `disabled`                         | boolean                      | false                    | Stop new drags.                                                                           |
+| `onMove`                           | function                     | unset                    | Receives the final x and y offset for free movement.                                      |
+| `label`                            | string                       | unset                    | Give the draggable region an accessible name.                                             |
+| `bounds`                           | parent or none               | parent for free movement | Keep a piece inside its parent or let it travel freely. Drags with an ID default to none. |
+| `className, style`                 | class string, CSS properties | unset                    | Style the wrapper. Drag owns its translation.                                             |
+| `draggingClassName, draggingStyle` | class string, CSS properties | unset                    | Apply while moving. The wrapper also exposes `data-dragging`.                             |
+| `children`                         | node or function             | required                 | Read `{ dragging, point }` for live feedback without committing the position.             |
 
 ## Composition notes
 

@@ -7,14 +7,99 @@ import {
   ArrowDownIcon,
 } from "@fabricator-ui/icons"
 
-import { Drop, Icon, Text } from "@/styles/base-fabricator/lib/composite"
+import {
+  Button,
+  Drag,
+  Drop,
+  Icon,
+  Surface,
+  Text,
+} from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeDrop({
+  mode = "files",
   allowed = "image/*",
   multiple = false,
-}: { allowed?: string; multiple?: boolean } = {}) {
+}: {
+  mode?: "files" | "target" | "line"
+  allowed?: string
+  multiple?: boolean
+} = {}) {
+  if (mode !== "files") return <Placement key={mode} mode={mode} />
   return (
     <FileArea key={allowed + multiple} allowed={allowed} multiple={multiple} />
+  )
+}
+
+function Placement({ mode }: { mode: "target" | "line" }) {
+  const [status, setStatus] = React.useState("Drag the photo onto a row")
+  function place(id: string, row: string, position: string) {
+    setStatus(
+      id + (position === "inside" ? " in " : " " + position + " ") + row
+    )
+  }
+  return (
+    <Surface align="center" gap={3} className="w-full max-w-72">
+      <Drag id="Sunset" draggingStyle={{ rotate: "-3deg", opacity: 0.8 }}>
+        <Surface level={5} direction="row" gap={2} align="center" padding={2}>
+          <Icon icon={FileCheckIcon} />
+          <Text variant="label">Sunset</Text>
+        </Surface>
+      </Drag>
+      <Surface gap={1} className="w-full">
+        {["Cover", "Gallery"].map((row) => (
+          <Drop
+            key={row}
+            indicator={mode}
+            className="rounded-(--radius-card)"
+            onDrop={(id, position) => place(id, row, position)}
+          >
+            {({ active, position }) => (
+              <Surface
+                level={active ? 4 : 2}
+                className="min-h-10"
+                direction="row"
+                align="center"
+                justify="space-between"
+                padding={2}
+              >
+                <Text variant="label" className="ps-1">
+                  {row}
+                </Text>
+                {active ? (
+                  <Text variant="caption" className="pe-2">
+                    Release {position}
+                  </Text>
+                ) : (
+                  <Surface direction="row">
+                    {(mode === "line" ? ["before", "after"] : ["inside"]).map(
+                      (side) => (
+                        <Button
+                          key={side}
+                          size="xs"
+                          variant="ghost"
+                          aria-label={"Place " + side + " " + row}
+                          onPress={() => place("Sunset", row, side)}
+                        >
+                          {side === "inside"
+                            ? "Add"
+                            : side === "before"
+                              ? "Before"
+                              : "After"}
+                        </Button>
+                      )
+                    )}
+                  </Surface>
+                )}
+              </Surface>
+            )}
+          </Drop>
+        ))}
+      </Surface>
+      <Text as="output" variant="caption">
+        {status}
+      </Text>
+    </Surface>
   )
 }
 

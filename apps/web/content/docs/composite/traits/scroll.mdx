@@ -13,14 +13,19 @@ Scroll through the photos. Switch to Horizontal to see the collection as a films
 
 ## Basic usage
 
-Set a height for a vertical viewport. Give the region a label so keyboard users can reach and identify it.
+The fade grows as content moves out of view. It clears when an edge is reached and disappears when everything fits. Set a height for a vertical viewport. Give the region a label so keyboard users can reach and identify it.
 
 ```tsx
 import { Scroll, Text } from "@fabricator-ui/composite"
 
 export function EditHistory() {
   return (
-    <Scroll aria-label="Recent edits" className="h-24">
+    <Scroll
+      aria-label="Recent edits"
+      className="h-24"
+      fade="both"
+      fadeSize={32}
+    >
       {["Draft", "Review", "Approval", "Export", "Publish"].map((step) => (
         <Text key={step} as="p" className="py-2">
           {step}
@@ -39,14 +44,16 @@ Scroll to the end and press **Back to top**. Read the element from `event.curren
 
 ## Properties
 
-| Prop                          | Type         | Default      | Effect                                             |
-| ----------------------------- | ------------ | ------------ | -------------------------------------------------- |
-| `axis`                        | x or y       | y            | Set the overflow direction.                        |
-| `className`                   | string       | unset        | Constrain the viewport in the scrolling direction. |
-| `onScroll`                    | scroll event | unset        | Read the position from currentTarget.              |
-| `aria-label, aria-labelledby` | string       | unset        | Name the viewport and enable region semantics.     |
-| `tabIndex`                    | number       | 0 when named | Override keyboard focus behavior.                  |
-| `ref`                         | div ref      | unset        | Read or scroll the viewport directly.              |
+| Prop                          | Type                        | Default      | Effect                                                                   |
+| ----------------------------- | --------------------------- | ------------ | ------------------------------------------------------------------------ |
+| `axis`                        | x or y                      | y            | Set the overflow direction.                                              |
+| `className`                   | string                      | unset        | Constrain the viewport in the scrolling direction.                       |
+| `onScroll`                    | scroll event                | unset        | Read the position from currentTarget.                                    |
+| `aria-label, aria-labelledby` | string                      | unset        | Name the viewport and enable region semantics.                           |
+| `tabIndex`                    | number                      | 0 when named | Override keyboard focus behavior.                                        |
+| `ref`                         | div ref                     | unset        | Read or scroll the viewport directly.                                    |
+| `fade`                        | boolean, start, end or both | false        | Soften one or both edges with hidden content. True enables both.         |
+| `fadeSize`                    | number                      | 40           | Maximum fade length in pixels. Each edge uses at most half the viewport. |
 
 ## Composition notes
 

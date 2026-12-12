@@ -33,7 +33,7 @@ function useTerms(extended: boolean) {
           <Icon icon={XIcon} />
         </Button>
       </Surface>
-      <Scroll tabIndex={0} aria-label="Terms" className="flex-1 scroll-fade">
+      <Scroll tabIndex={0} aria-label="Terms" className="flex-1" fade>
         <Text as="p">
           Use the photos in Coastal study for your personal projects. Credit the
           photographer when sharing your work.

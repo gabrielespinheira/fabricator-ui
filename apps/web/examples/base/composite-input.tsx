@@ -7,7 +7,6 @@ import {
   LinkIcon,
   LockIcon,
   MailIcon,
-  PhoneIcon,
   SearchIcon,
   XIcon,
 } from "@fabricator-ui/icons"
@@ -69,7 +68,7 @@ export function CompositeInput({
       placeholder: "Search projects",
     },
     number: { icon: HashIcon, label: "Seats", placeholder: "Number of seats" },
-    tel: { icon: PhoneIcon, label: "Phone", placeholder: "Phone number" },
+    tel: { icon: null, label: "Phone", placeholder: "Phone number" },
     url: {
       icon: LinkIcon,
       label: "Website",
@@ -113,8 +112,23 @@ export function CompositeInput({
         placeholder={field.placeholder}
         value={value}
         onValueChange={update}
-        start={<Icon icon={field.icon} />}
+        min={type === "number" ? 1 : undefined}
+        max={type === "number" ? 50 : undefined}
+        countryCodes={
+          type === "tel"
+            ? [
+                { label: "Portugal", code: "+351", mask: "### ### ###" },
+                { label: "United States", code: "+1", mask: "(###) ###-####" },
+                { label: "Brazil", code: "+55", mask: "(##) #####-####" },
+                { label: "United Kingdom", code: "+44", mask: "#### ### ###" },
+                { label: "France", code: "+33", mask: "# ## ## ## ##" },
+              ]
+            : undefined
+        }
+        start={field.icon && <Icon icon={field.icon} />}
         end={
+          type !== "number" &&
+          type !== "password" &&
           value.length > 0 && (
             <Button
               aria-label="Clear field"

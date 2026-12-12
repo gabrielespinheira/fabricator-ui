@@ -24,7 +24,7 @@ import { Swipe, Text } from "@fabricator-ui/composite"
 export function Direction() {
   const [last, setLast] = React.useState("Swipe up or down")
   return (
-    <Swipe axis="y" threshold={60} onSwipe={setLast}>
+    <Swipe axis="y" cursor="ns-resize" threshold={60} onSwipe={setLast}>
       <Text as="p" className="p-8 select-none">
         {last}
       </Text>
@@ -41,13 +41,14 @@ Swipe left to archive or right to restore. A tap on the button also works. A com
 
 ## Properties
 
-| Prop        | Type     | Default  | Effect                                          |
-| ----------- | -------- | -------- | ----------------------------------------------- |
-| `axis`      | x or y   | x        | Leave the perpendicular axis to page scrolling. |
-| `threshold` | number   | 40       | Minimum travel in pixels.                       |
-| `disabled`  | boolean  | false    | Leave touch input alone.                        |
-| `onSwipe`   | function | required | Receive left, right, up or down on release.     |
-| `className` | string   | unset    | Size the gesture region around the content.     |
+| Prop        | Type       | Default   | Effect                                                                                                     |
+| ----------- | ---------- | --------- | ---------------------------------------------------------------------------------------------------------- |
+| `axis`      | x or y     | x         | Leave the perpendicular axis to page scrolling.                                                            |
+| `threshold` | number     | 40        | Minimum travel in pixels.                                                                                  |
+| `disabled`  | boolean    | false     | Leave touch input alone.                                                                                   |
+| `onSwipe`   | function   | required  | Receive left, right, up or down on release.                                                                |
+| `className` | string     | unset     | Size the gesture region around the content.                                                                |
+| `cursor`    | CSS cursor | inherited | Show the gesture on the web with grab, move, ew-resize or another cursor. Disabled regions leave it alone. |
 
 ## Composition notes
 

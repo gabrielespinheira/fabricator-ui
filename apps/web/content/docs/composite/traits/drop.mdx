@@ -3,7 +3,7 @@ title: Drop
 description: "Receive local files or a dragged item by its ID."
 ---
 
-Drop a file or activate the picker. The prompt changes while a file is over the target. Try a PDF with Images selected to see a rejection, then switch the accepted type. Files stay on your device.
+Choose Target to highlight a whole row or Line to insert before or after it. In Files mode, drop a file or activate the picker. The prompt changes while a file is over the target. Try a PDF with Images selected to see a rejection, then switch the accepted type. Files stay on your device.
 
 <CompositeLesson id="drop" />
 
@@ -37,6 +37,39 @@ export function ImportPhoto() {
 }
 ```
 
+## Insert beside a row
+
+The pointer can cross the middle of a row without leaving it. The line follows the nearer edge. Change `indicator` to `"target"` to highlight the whole destination and receive `"inside"` instead.
+
+```tsx
+import * as React from "react"
+import { Drag, Drop, Surface, Text } from "@fabricator-ui/composite"
+
+export function PlacePhoto() {
+  const [notice, setNotice] = React.useState("Move the photo")
+  return (
+    <Surface gap={3}>
+      <Drag id="Sunset" draggingStyle={{ opacity: 0.7 }}>
+        <Text>Sunset</Text>
+      </Drag>
+      <Drop
+        indicator="line"
+        onDrop={(id, side) => setNotice(id + " " + side + " Cover")}
+      >
+        {({ active, position }) => (
+          <Surface level={active ? 4 : 2} padding={4}>
+            <Text>{active ? "Release " + position : "Cover"}</Text>
+          </Surface>
+        )}
+      </Drop>
+      <Text as="output">{notice}</Text>
+    </Surface>
+  )
+}
+```
+
+For keyboard access, offer the same placement actions as buttons or menu items alongside the target.
+
 ## Accept several IDs and reject a third
 
 Drop Beach or Forest on the cover, then try Video. The target exposes `data-drop-state="accepted"` or `"rejected"` during a drag. Use the same rule for an equivalent button action.
@@ -60,12 +93,18 @@ Drop Beach or Forest on the cover, then try Video. The target exposes `data-drop
 
 ### Drag IDs
 
-| Prop        | Type                   | Default  | Effect                                                     |
-| ----------- | ---------------------- | -------- | ---------------------------------------------------------- |
-| `accept`    | string or string array | any ID   | Accept matching Drag IDs. An empty array rejects every ID. |
-| `onDrop`    | function               | required | Receives the accepted ID once on release.                  |
-| `onReject`  | function               | unset    | Receives a mismatched ID.                                  |
-| `className` | string                 | unset    | Give the target room to receive a drag.                    |
+| Prop                 | Type                   | Default  | Effect                                                                                 |
+| -------------------- | ---------------------- | -------- | -------------------------------------------------------------------------------------- |
+| `accept`             | string or string array | any ID   | Accept matching Drag IDs. An empty array rejects every ID.                             |
+| `onDrop`             | function               | required | Receives the accepted ID and position on release.                                      |
+| `onReject`           | function               | unset    | Receives a mismatched ID.                                                              |
+| `className`          | string                 | unset    | Give the target room to receive a drag.                                                |
+| `indicator`          | target, line or none   | none     | Highlight the whole area, show the nearest insertion edge or supply your own feedback. |
+| `axis`               | x or y                 | y        | Choose the list direction for a line. Inline edges follow text direction.              |
+| `activeClassName`    | string                 | unset    | Style the container while an item hovers over it.                                      |
+| `indicatorClassName` | string                 | unset    | Customize the outline or line.                                                         |
+| `disabled`           | boolean                | false    | Ignore this destination.                                                               |
+| `children`           | node or function       | required | Read `{ id, active, accepted, position }` while an item is over the target.            |
 
 ## Composition notes
 

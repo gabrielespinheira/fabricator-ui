@@ -1,33 +1,30 @@
 "use client"
 
+import * as React from "react"
+
 import {
   Fade,
+  Float,
+  Button,
   Image,
-  Scroll,
   Surface,
 } from "@/styles/base-fabricator/lib/composite"
 
-export function PhotoStrip() {
-  const photos = [
-    { src: "/media/image-compare-before.webp", alt: "Coastal houses" },
-    { src: "/media/image-compare-after.webp", alt: "Sunset over the village" },
-    { src: "/media/sintel-trailer-cover.jpg", alt: "Film still" },
-  ]
+export function PrivatePreview() {
+  const [hidden, setHidden] = React.useState(true)
   return (
-    <Fade edges="end" size={48}>
-      <Scroll axis="x" aria-label="Photo strip" className="w-full max-w-sm">
-        <Surface direction="row" gap={3}>
-          {photos.map((photo) => (
-            <Image
-              key={photo.src}
-              {...photo}
-              width={176}
-              height={132}
-              className="shrink-0"
-            />
-          ))}
-        </Surface>
-      </Scroll>
-    </Fade>
+    <Surface className="relative h-48 w-full max-w-sm overflow-hidden">
+      <Image
+        src="/media/image-compare-after.webp"
+        alt="Sunset over the village"
+        className="size-full"
+      />
+      {hidden && <Fade blur={14} strength={0} />}
+      <Float placement="center">
+        <Button onPress={() => setHidden(!hidden)}>
+          {hidden ? "Reveal photo" : "Blur photo"}
+        </Button>
+      </Float>
+    </Surface>
   )
 }

@@ -21,8 +21,14 @@ import {
 export function CompositeSwipe({
   axis = "x",
   threshold = 40,
+  cursor = "grab",
   disabled = false,
-}: { axis?: "x" | "y"; threshold?: number; disabled?: boolean } = {}) {
+}: {
+  axis?: "x" | "y"
+  threshold?: number
+  cursor?: "grab" | "move" | "pointer"
+  disabled?: boolean
+} = {}) {
   const photos = [
     { id: "1501785888041-af3ef285b470", title: "Lake Braies" },
     { id: "1506905925346-21bda4d32df4", title: "Above the clouds" },
@@ -47,6 +53,7 @@ export function CompositeSwipe({
         <Swipe
           className="size-full"
           axis={axis}
+          cursor={cursor}
           threshold={threshold}
           disabled={disabled}
           onSwipe={(gesture) => move(gesture === forward ? 1 : -1)}

@@ -34,6 +34,8 @@ const labels: Record<string, string> = {
   effect: "Effects",
   allowed: "File type",
   pinned: "Pin first item",
+  bounded: "Limit movement",
+  fadeSize: "Fade length",
   snap: "Snap to stops",
   initials: "Use initials",
   extended: "Long document",
@@ -51,13 +53,25 @@ function getChoiceLabel(key: string, value: Choice) {
   if (key === "type" && value === "textarea") return "Textarea"
   if (key === "allowed") return value === "image/*" ? "Images" : "PDF"
   if (key === "axis")
-    return value === "x" ? "Horizontal" : value === "y" ? "Vertical" : "Both"
+    return value === "x"
+      ? "Horizontal"
+      : value === "y"
+        ? "Vertical"
+        : value === "grid"
+          ? "Grid"
+          : "Both"
+  if (key === "position")
+    return String(value)
+      .replace("-", " ")
+      .replace(/^./, (c) => c.toUpperCase())
   if (key === "strength" && typeof value === "number")
     return Math.round(value * 100) + "%"
   if (key === "ratio") return String(value).replace("/", ":")
   if (
     (key === "size" && typeof value === "number") ||
     key === "gap" ||
+    key === "blur" ||
+    key === "fadeSize" ||
     key === "threshold"
   )
     return value + " px"
@@ -85,6 +99,13 @@ export function LessonControls({
     >
       {Object.entries(options).map(([name, choices]) => {
         if (name === "strokeWidth" && values.set === "solid") return null
+        if (name === "fadeSize" && values.fade === false) return null
+        if (
+          (name === "allowed" || name === "multiple") &&
+          values.mode &&
+          values.mode !== "files"
+        )
+          return null
         const value = values[name] ?? choices[0]
         const label =
           labels[name] ?? name.charAt(0).toUpperCase() + name.slice(1)

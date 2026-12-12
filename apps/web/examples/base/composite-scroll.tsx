@@ -1,16 +1,12 @@
 "use client"
 
-import {
-  Fade,
-  Scroll,
-  Image,
-  Text,
-} from "@/styles/base-fabricator/lib/composite"
+import { Scroll, Image, Text } from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeScroll({
   axis = "y",
   fade = true,
-}: { fade?: boolean; axis?: "y" | "x" } = {}) {
+  fadeSize = 48,
+}: { fade?: boolean; axis?: "y" | "x"; fadeSize?: number } = {}) {
   const photos = [
     ["Pragser Wildsee", "Lake", "1501785888041-af3ef285b470"],
     ["Above the clouds", "Mountains", "1506905925346-21bda4d32df4"],
@@ -19,8 +15,14 @@ export function CompositeScroll({
     ["Morning tide", "Beach", "1507525428034-b723cf961d3e"],
   ]
   const horizontal = axis === "x"
-  const list = (
-    <Scroll aria-label="Photo collection" axis={axis} className="size-full">
+  return (
+    <Scroll
+      aria-label="Photo collection"
+      axis={axis}
+      className="size-full"
+      fade={fade}
+      fadeSize={fadeSize}
+    >
       <ol className={horizontal ? "flex h-full gap-3 py-2" : "grid gap-1 pe-6"}>
         {photos.map(([title, category, id], index) => (
           <li
@@ -59,5 +61,4 @@ export function CompositeScroll({
       </ol>
     </Scroll>
   )
-  return fade ? <Fade size={36}>{list}</Fade> : list
 }

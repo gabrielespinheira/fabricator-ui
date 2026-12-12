@@ -3,12 +3,67 @@ import { it, expect } from "vitest"
 import {
   acceptsDrop,
   changeSelection,
+  formatPhone,
+  getDropPosition,
+  getScrollFade,
+  getSortTarget,
   getResizeKeyValue,
   getSwipeDirection,
   getTabIndex,
   moveItem,
   resizeWithin,
 } from "./composite-model"
+
+it("keeps grid arrows in their row and skips missing cells, including RTL", () => {
+  expect(getSortTarget("ArrowRight", 2, 5, "grid", 3)).toBeUndefined()
+  expect(getSortTarget("ArrowDown", 2, 5, "grid", 3)).toBeUndefined()
+  expect(getSortTarget("ArrowDown", 1, 5, "grid", 3)).toBe(4)
+  expect(getSortTarget("ArrowLeft", 0, 5, "grid", 3, true)).toBe(1)
+  expect(getSortTarget("ArrowRight", 1, 5, "y", 1)).toBeUndefined()
+  expect(getSortTarget("ArrowLeft", 2, 5, "x", 1)).toBe(1)
+})
+
+it("inserts on the nearest edge and mirrors inline edges in RTL", () => {
+  expect(getDropPosition(14, 30)).toBe("before")
+  expect(getDropPosition(15, 30)).toBe("after")
+  expect(getDropPosition(14, 30, true)).toBe("after")
+})
+
+it("tapers only hidden scroll content and leaves the middle clear", () => {
+  expect(getScrollFade(0, 300, 100, 40)).toEqual([0, 40])
+  expect(getScrollFade(7, 300, 100, 40)).toEqual([7, 40])
+  expect(getScrollFade(200, 300, 100, 40)).toEqual([40, 0])
+  expect(getScrollFade(0, 80, 100, 40)).toEqual([0, 0])
+  expect(getScrollFade(60, 300, 60, 70)).toEqual([30, 30])
+  expect(getScrollFade(-80, 300, 100, 40, "start", true)).toEqual([0, 40])
+})
+
+it("formats national digits progressively and keeps digits when changing masks", () => {
+  expect(formatPhone("", "(###) ###-####").value).toBe("")
+  expect(formatPhone("12", "(###) ###-####").value).toBe("(12")
+  expect(formatPhone("912345678", "### ### ###").value).toBe("912 345 678")
+  expect(formatPhone("(415) 555-0123", "### ### ###").value).toBe(
+    "415 555 0123"
+  )
+  expect(
+    formatPhone("+351 912-345-678", "### ### ###", { code: "+351" }).value
+  ).toBe("912 345 678")
+})
+
+it("tracks the caret through a mid-number edit and deletion of a separator", () => {
+  expect(formatPhone("9132 345", "### ### ###", { caret: 4 })).toEqual({
+    value: "913 234 5",
+    caret: 5,
+  })
+  expect(
+    formatPhone("912345", "### ### ###", {
+      caret: 3,
+      previous: "912 345",
+      deletion: "deleteContentBackward",
+    })
+  ).toEqual({ value: "913 45", caret: 2 })
+})
+
 it("keeps a second choice when removing the first", () => {
   expect(changeSelection(["all", "open"], "all", "multiple")).toEqual(["open"])
   expect(changeSelection(["open"], "closed", "single")).toEqual(["closed"])

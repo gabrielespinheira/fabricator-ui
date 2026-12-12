@@ -5,6 +5,7 @@ import { cn } from "cn"
 
 import {
   acceptsDrop,
+  getDropPosition,
   getResizeKeyValue,
   getSwipeDirection,
   resizeWithin,
@@ -13,6 +14,7 @@ import {
   type Point,
   type ResizeOptions,
 } from "@/registry/bases/__base__/lib/composite-model"
+import { usePointer } from "@/registry/bases/__base__/lib/composite-pointer"
 import { useShape } from "@/registry/bases/__base__/lib/composite-primitives"
 import {
   FileUpload,
@@ -21,239 +23,247 @@ import {
 } from "@/registry/bases/__base__/ui/file-upload"
 
 type Content = { children: React.ReactNode }
-type Pointer = { id: number; origin: Point; target: Element }
 
-function getPoint(event: React.PointerEvent): Point {
-  return { x: event.clientX, y: event.clientY }
+type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right"
+type Dimensions = { width: number; height: number }
+type ResizeValue<T> = {
+  initial?: T
+  value?: T
+  onValueChange?: (value: T) => void
 }
-
-function usePointer({
-  disabled,
-  onMove,
-  onEnd,
-  onCancel,
-  preserveTarget = false,
-}: {
+type ResizeProps = Content & {
+  label?: string
+  className?: string
+  handleClassName?: string
   disabled?: boolean
-  onMove?: (delta: Point, event: React.PointerEvent) => void
-  onEnd: (delta: Point, event: React.PointerEvent) => boolean
-  onCancel?: () => void
-  preserveTarget?: boolean
-}) {
-  const pointer = React.useRef<Pointer | null>(null)
-  const suppressClick = React.useRef(false)
-  const [active, setActive] = React.useState(false)
-  const cancel = React.useCallback(() => {
-    const current = pointer.current
-    if (!current) return
-    pointer.current = null
-    if (current.target.hasPointerCapture(current.id))
-      current.target.releasePointerCapture(current.id)
-    suppressClick.current = true
-    setActive(false)
-    onCancel?.()
-  }, [onCancel])
+} & (
+    | (ResizeOptions &
+        ResizeValue<number> & {
+          handle?: "edge" | "corner"
+          position?: Corner | "top" | "bottom" | "left" | "right"
+        })
+    | (ResizeValue<Dimensions> & {
+        axis: "both"
+        handle?: "corner"
+        position?: Corner
+        min: Dimensions
+        max: Dimensions
+        snapPoints?: { width?: readonly number[]; height?: readonly number[] }
+        step?: number
+      })
+  )
 
-  React.useEffect(() => {
-    if (!active) return
-    if (disabled) {
-      cancel()
-      return
-    }
-    function escape(event: KeyboardEvent) {
-      if (event.key !== "Escape") return
-      event.preventDefault()
-      event.stopPropagation()
-      cancel()
-    }
-    window.addEventListener("keydown", escape, true)
-    window.addEventListener("blur", cancel)
-    return () => {
-      window.removeEventListener("keydown", escape, true)
-      window.removeEventListener("blur", cancel)
-    }
-  }, [active, disabled, cancel])
-
-  function difference(event: React.PointerEvent) {
-    const current = pointer.current
-    if (disabled || current?.id !== event.pointerId) return
-    return {
-      x: event.clientX - current.origin.x,
-      y: event.clientY - current.origin.y,
-    }
-  }
-  function abort(event: React.PointerEvent) {
-    if (pointer.current?.id === event.pointerId) cancel()
-  }
-
-  return {
-    onPointerDown(event: React.PointerEvent) {
-      if (
-        disabled ||
-        event.defaultPrevented ||
-        !event.isPrimary ||
-        event.button !== 0 ||
-        pointer.current
-      )
-        return
-      if (!(event.target instanceof Element)) return
-      if (
-        event.target.closest(
-          'input, textarea, select, [contenteditable="true"]'
-        )
-      )
-        return
-      if (!preserveTarget && event.target.closest("button, a[href]")) return
-      // Capture on the pressed child for Swipe, so a plain tap can still activate it.
-      const target = preserveTarget ? event.target : event.currentTarget
-      target.setPointerCapture(event.pointerId)
-      pointer.current = { id: event.pointerId, origin: getPoint(event), target }
-      suppressClick.current = false
-      setActive(true)
-      event.stopPropagation()
-    },
-    onPointerMove(event: React.PointerEvent) {
-      const delta = difference(event)
-      if (delta) onMove?.(delta, event)
-    },
-    onPointerUp(event: React.PointerEvent) {
-      const delta = difference(event)
-      if (!delta) return
-      pointer.current = null
-      setActive(false)
-      suppressClick.current = onEnd(delta, event)
-    },
-    onClickCapture(event: React.MouseEvent) {
-      if (!suppressClick.current || event.detail === 0) return
-      suppressClick.current = false
-      event.preventDefault()
-      event.stopPropagation()
-    },
-    onLostPointerCapture: abort,
-    onPointerCancel: abort,
-  }
+function dimensions(value: number | Dimensions) {
+  return typeof value === "number" ? { width: value, height: value } : value
 }
 
-type ResizeProps = Content &
-  ResizeOptions & {
-    handle?: "edge" | "corner"
-    initial?: number
-    value?: number
-    label?: string
-    onValueChange?: (value: number) => void
-  }
-
-export function Resize({
-  children,
-  initial,
-  handle = "edge",
-  value,
-  label = "Resize panel",
-  onValueChange,
-  ...settings
-}: ResizeProps) {
-  const { axis = "x", min, max, snapPoints, reverse = false } = settings
-  const [size, setSize] = React.useState(initial ?? min)
-  const [live, setLive] = React.useState<number>()
-  const cancelResize = React.useCallback(() => setLive(undefined), [])
+export function Resize(props: ResizeProps) {
+  const { axis = "x", position, step, disabled, label = "Resize panel" } = props
+  const both = axis === "both"
   const vertical = axis === "y"
-  const committed = resizeWithin(value ?? size, min, max)
-  const current = live === undefined ? committed : resizeWithin(live, min, max)
-  const adjust = (delta: Point) => committed + delta[axis] * (reverse ? -1 : 1)
-  function commit(next: number) {
+  const corner = both || props.handle === "corner" || position?.includes("-")
+  const reverse = props.axis !== "both" && props.reverse
+  const left = position ? position.includes("left") : !vertical && reverse
+  const top = position ? position.includes("top") : vertical && reverse
+  const [size, setSize] = React.useState(() =>
+    dimensions(props.initial ?? props.min)
+  )
+  const [live, setLive] = React.useState<Dimensions>()
+  const min = dimensions(props.min)
+  const max = dimensions(props.max)
+  const widthStops =
+    props.axis === "both" ? props.snapPoints?.width : props.snapPoints
+  const heightStops =
+    props.axis === "both" ? props.snapPoints?.height : props.snapPoints
+  const source = props.value === undefined ? size : dimensions(props.value)
+  const width = resizeWithin(source.width, min.width, max.width)
+  const height = resizeWithin(source.height, min.height, max.height)
+  const current = live ?? { width, height }
+  const cancel = React.useCallback(() => setLive(undefined), [])
+  function adjust(delta: Point, snap = false) {
+    return {
+      width:
+        vertical || !delta.x
+          ? width
+          : resizeWithin(
+              width + delta.x * (left ? -1 : 1),
+              min.width,
+              max.width,
+              snap ? widthStops : undefined
+            ),
+      height:
+        axis === "x" || !delta.y
+          ? height
+          : resizeWithin(
+              height + delta.y * (top ? -1 : 1),
+              min.height,
+              max.height,
+              snap ? heightStops : undefined
+            ),
+    }
+  }
+  function commit(next: Dimensions) {
     setLive(undefined)
-    if (next === committed) return
-    if (value === undefined) setSize(next)
-    onValueChange?.(next)
+    if (next.width === width && next.height === height) return
+    if (props.value === undefined) setSize(next)
+    if (props.axis === "both") props.onValueChange?.(next)
+    else props.onValueChange?.(vertical ? next.height : next.width)
   }
   const events = usePointer({
+    disabled,
     onMove: (delta) => setLive(adjust(delta)),
     onEnd(delta) {
-      const moved = delta[axis] !== 0
-      commit(
-        moved ? resizeWithin(adjust(delta), min, max, snapPoints) : committed
-      )
-      return moved
+      commit(adjust(delta, true))
+      return Boolean((!vertical && delta.x) || (axis !== "x" && delta.y))
     },
-    onCancel: cancelResize,
+    onCancel: cancel,
   })
+  const value = vertical ? current.height : current.width
   return (
     <div
+      data-composite-resize={axis}
       className={cn(
         "relative max-h-full max-w-full",
-        vertical ? "w-full" : "h-full"
+        !both && (vertical ? "w-full" : "h-full"),
+        props.className
       )}
-      style={vertical ? { height: current } : { width: current }}
+      style={{
+        width: vertical ? undefined : current.width,
+        height: axis === "x" ? undefined : current.height,
+      }}
     >
-      {children}
-      <div
-        role="separator"
-        aria-label={label}
-        aria-orientation={vertical ? "horizontal" : "vertical"}
-        tabIndex={0}
-        aria-valuenow={current}
-        aria-valuetext={Math.round(current) + " px"}
-        aria-valuemin={min}
-        aria-valuemax={max}
-        {...events}
-        onKeyDown={(event) => {
-          if (live !== undefined) return
-          const next = getResizeKeyValue(event.key, committed, settings)
-          if (next === undefined) return
-          event.preventDefault()
-          commit(next)
-        }}
-        className={cn(
-          "absolute grid touch-none place-items-center rounded-full focus-visible:ring-2 focus-visible:ring-ring",
-          vertical ? "cursor-ns-resize" : "cursor-ew-resize",
-          handle === "corner"
-            ? "size-10"
-            : vertical
-              ? "inset-x-0 h-6"
-              : "inset-y-0 w-6",
-          (vertical || handle === "corner") &&
-            (vertical && reverse ? "top-0" : "bottom-0"),
-          (!vertical || handle === "corner") &&
-            (!vertical && reverse ? "left-0" : "right-0")
-        )}
-      >
-        <span
-          aria-hidden="true"
+      {props.children}
+      {!disabled && (
+        <div
+          role="separator"
+          aria-label={label}
+          aria-orientation={vertical ? "horizontal" : "vertical"}
+          tabIndex={0}
+          aria-valuenow={value}
+          aria-valuetext={
+            both
+              ? Math.round(current.width) +
+                " × " +
+                Math.round(current.height) +
+                " px"
+              : Math.round(value) + " px"
+          }
+          aria-valuemin={vertical ? min.height : min.width}
+          aria-valuemax={vertical ? max.height : max.width}
+          aria-keyshortcuts={
+            both ? "ArrowLeft ArrowRight ArrowUp ArrowDown Home End" : undefined
+          }
+          data-resizing={live ? "" : undefined}
+          {...events}
+          onKeyDown={(event) => {
+            if (live) return
+            const w = vertical
+              ? undefined
+              : getResizeKeyValue(event.key, width, {
+                  axis: "x",
+                  min: min.width,
+                  max: max.width,
+                  snapPoints: widthStops,
+                  reverse: left,
+                  step,
+                })
+            const h =
+              axis === "x"
+                ? undefined
+                : getResizeKeyValue(event.key, height, {
+                    axis: "y",
+                    min: min.height,
+                    max: max.height,
+                    snapPoints: heightStops,
+                    reverse: top,
+                    step,
+                  })
+            if (w === undefined && h === undefined) return
+            event.preventDefault()
+            commit({ width: w ?? width, height: h ?? height })
+          }}
           className={cn(
-            handle === "corner"
-              ? "size-4 rounded-br-2xl border-r-4 border-b-4 border-current"
-              : "rounded-full bg-muted-foreground/50",
-            handle === "corner" &&
-              reverse &&
-              (vertical ? "-rotate-90" : "rotate-90"),
-            handle === "edge" && (vertical ? "h-1 w-9" : "h-9 w-1")
+            "group/grip absolute grid touch-none place-items-center rounded-full text-foreground/50 transition-colors duration-feedback select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-resizing:text-foreground",
+            both
+              ? Boolean(top) === Boolean(left)
+                ? "cursor-nwse-resize"
+                : "cursor-nesw-resize"
+              : vertical
+                ? "cursor-ns-resize"
+                : "cursor-ew-resize",
+            corner ? "size-10" : vertical ? "inset-x-0 h-6" : "inset-y-0 w-6",
+            (vertical || corner) && (top ? "top-0" : "bottom-0"),
+            (!vertical || corner) && (left ? "left-0" : "right-0"),
+            props.handleClassName
           )}
-        />
-      </div>
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none transition-transform duration-feedback group-hover/grip:scale-105 group-data-resizing/grip:scale-110",
+              corner
+                ? "size-6 rounded-tr-[3px] rounded-br-[1.125rem] rounded-bl-[3px] border-r-[5px] border-b-[5px] border-current"
+                : "rounded-full bg-current",
+              corner && left && (top ? "rotate-180" : "rotate-90"),
+              corner && top && !left && "-rotate-90",
+              !corner && (vertical ? "h-1 w-9" : "h-9 w-1")
+            )}
+          />
+        </div>
+      )}
     </div>
   )
 }
 
-type DropProps = Content & {
+type DropPosition = "inside" | "before" | "after"
+type DropHover = { id: string; position: DropPosition }
+type DropState = {
+  active: boolean
+  accepted: boolean
+  id?: string
+  position?: DropPosition
+}
+type DropProps = {
   accept?: DropFilter
-  onDrop: (id: string) => void
+  onDrop: (id: string, position: DropPosition) => void
   onReject?: (id: string) => void
   className?: string
+  activeClassName?: string
+  indicator?: "target" | "line" | "none"
+  indicatorClassName?: string
+  axis?: Axis
+  disabled?: boolean
+  children: React.ReactNode | ((state: DropState) => React.ReactNode)
 }
 type Destination = {
-  hover: (id?: string) => void
-  receive: (id: string) => void
+  axis: Axis
+  line: boolean
+  hover: (over?: DropHover) => void
+  receive: (over: DropHover) => void
 }
 const destinations = new WeakMap<Element, Destination>()
 
-function getDestination(event: React.PointerEvent) {
+function getDestination(event: React.PointerEvent, id: string) {
   for (const element of event.currentTarget.ownerDocument.elementsFromPoint(
     event.clientX,
     event.clientY
   )) {
     if (event.currentTarget.contains(element)) continue
     const target = destinations.get(element)
-    if (target) return target
+    if (!target) continue
+    let position: DropPosition = "inside"
+    if (target.line) {
+      const rect = element.getBoundingClientRect()
+      position =
+        target.axis === "x"
+          ? getDropPosition(
+              event.clientX - rect.left,
+              rect.width,
+              getComputedStyle(element).direction === "rtl"
+            )
+          : getDropPosition(event.clientY - rect.top, rect.height)
+    }
+    return { target, over: { id, position } }
   }
 }
 
@@ -288,6 +298,8 @@ function FileTarget({ children }: Pick<FileDropProps, "children">) {
   )
 }
 
+export function Drop(props: FileDropProps): React.ReactElement
+export function Drop(props: DropProps): React.ReactElement
 export function Drop(props: FileDropProps | DropProps) {
   if ("onFiles" in props) {
     const { children, onFiles, ...upload } = props
@@ -306,27 +318,36 @@ function ItemTarget({
   onDrop,
   onReject,
   className,
+  activeClassName,
+  indicator = "none",
+  indicatorClassName,
+  axis = "y",
+  disabled,
 }: DropProps) {
   const shape = useShape()
-  const [over, setOver] = React.useState<string>()
-  const state =
-    over === undefined
-      ? undefined
-      : acceptsDrop(over, accept)
-        ? "accepted"
-        : "rejected"
+  const [hover, setHover] = React.useState<DropHover>()
+  const over = disabled ? undefined : hover
+  const accepted = !!over && acceptsDrop(over.id, accept)
+  const before = over?.position === "before"
   return (
     <div
       data-composite-drop=""
       data-composite-shape={shape}
-      data-drop-state={state}
-      className={className}
+      data-drop-state={over ? (accepted ? "accepted" : "rejected") : undefined}
+      data-drop-position={over?.position}
+      className={cn(
+        indicator !== "none" && "relative",
+        className,
+        over && activeClassName
+      )}
       ref={(element) => {
-        if (!element) return
+        if (!element || disabled) return
         destinations.set(element, {
-          hover: setOver,
-          receive(id) {
-            if (acceptsDrop(id, accept)) onDrop(id)
+          axis,
+          line: indicator === "line",
+          hover: setHover,
+          receive({ id, position }) {
+            if (acceptsDrop(id, accept)) onDrop(id, position)
             else onReject?.(id)
           },
         })
@@ -335,18 +356,52 @@ function ItemTarget({
         }
       }}
     >
-      {children}
+      {typeof children === "function"
+        ? children({ active: !!over, accepted, ...over })
+        : children}
+      {over && indicator !== "none" && (
+        <span
+          data-drop-indicator={indicator}
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute z-10",
+            accepted ? "text-ring" : "text-destructive",
+            indicator === "target"
+              ? "inset-0 rounded-[inherit] bg-current/10 ring-2 ring-current ring-inset"
+              : cn(
+                  "rounded-full bg-current",
+                  axis === "y" ? "inset-x-0 h-0.5" : "inset-y-0 w-0.5",
+                  axis === "y"
+                    ? before
+                      ? "top-0"
+                      : "bottom-0"
+                    : before
+                      ? "start-0"
+                      : "end-0"
+                ),
+            indicatorClassName
+          )}
+        />
+      )}
     </div>
   )
 }
 
 const origin = { x: 0, y: 0 }
-type DragProps = Content & {
+type DragProps = {
   axis?: Axis
   id?: string
   label?: string
   onMove?: (point: Point) => void
   disabled?: boolean
+  bounds?: "parent" | "none"
+  className?: string
+  style?: React.CSSProperties
+  draggingClassName?: string
+  draggingStyle?: React.CSSProperties
+  children:
+    | React.ReactNode
+    | ((state: { dragging: boolean; point: Point }) => React.ReactNode)
 }
 
 export function Drag({
@@ -356,13 +411,18 @@ export function Drag({
   label,
   onMove,
   disabled = false,
+  bounds = id === undefined ? "parent" : "none",
+  className,
+  style,
+  draggingClassName,
+  draggingStyle,
 }: DragProps) {
   const [point, setPoint] = React.useState(origin)
   const [live, setLive] = React.useState<Point>()
   const ref = React.useRef<HTMLDivElement>(null)
-  const destination = React.useRef<Destination | undefined>(undefined)
+  const destination = React.useRef<ReturnType<typeof getDestination>>(undefined)
   const clearTarget = React.useCallback(() => {
-    destination.current?.hover()
+    destination.current?.target.hover()
     destination.current = undefined
   }, [])
   React.useEffect(() => clearTarget, [clearTarget])
@@ -372,19 +432,30 @@ export function Drag({
   }, [clearTarget])
 
   function position(delta: Point) {
+    const next = {
+      x: point.x + (axis === "y" ? 0 : delta.x),
+      y: point.y + (axis === "x" ? 0 : delta.y),
+    }
     const node = ref.current
-    const parent = node?.offsetParent
-    if (!node || !parent) return point
+    const parent = node?.parentElement
+    if (bounds === "none" || !node || !parent) return next
+    // offsetParent can be a distant ancestor when the immediate parent is static.
+    const left =
+      node.offsetLeft -
+      (node.offsetParent === parent ? 0 : parent.offsetLeft + parent.clientLeft)
+    const top =
+      node.offsetTop -
+      (node.offsetParent === parent ? 0 : parent.offsetTop + parent.clientTop)
     return {
       x: resizeWithin(
-        point.x + (axis === "y" ? 0 : delta.x),
-        -node.offsetLeft,
-        parent.clientWidth - node.offsetWidth - node.offsetLeft
+        next.x,
+        -left,
+        parent.clientWidth - node.offsetWidth - left
       ),
       y: resizeWithin(
-        point.y + (axis === "x" ? 0 : delta.y),
-        -node.offsetTop,
-        parent.clientHeight - node.offsetHeight - node.offsetTop
+        next.y,
+        -top,
+        parent.clientHeight - node.offsetHeight - top
       ),
     }
   }
@@ -396,25 +467,31 @@ export function Drag({
   const events = usePointer({
     disabled,
     onMove(delta, event) {
-      if (id === undefined) {
-        setLive(position(delta))
-        return
+      if (!live && Math.hypot(delta.x, delta.y) < 4) return
+      if (id !== undefined) {
+        const next = getDestination(event, id)
+        const previous = destination.current
+        if (previous?.target.hover !== next?.target.hover) clearTarget()
+        if (
+          next &&
+          (previous?.target.hover !== next.target.hover ||
+            previous.over.position !== next.over.position)
+        )
+          next.target.hover(next.over)
+        destination.current = next
       }
-      const target =
-        Math.hypot(delta.x, delta.y) >= 4 ? getDestination(event) : undefined
-      if (destination.current?.hover !== target?.hover) {
-        clearTarget()
-        destination.current = target
-        target?.hover(id)
-      }
-      setLive(delta)
+      setLive(position(delta))
     },
     onEnd(delta, event) {
+      const moved = !!live || Math.hypot(delta.x, delta.y) >= 4
       resetDrag()
+      if (!moved) return false
       if (id === undefined) move(position(delta))
-      else if (Math.hypot(delta.x, delta.y) >= 4)
-        getDestination(event)?.receive(id)
-      return Math.hypot(delta.x, delta.y) >= 4
+      else {
+        const next = getDestination(event, id)
+        if (next) next.target.receive(next.over)
+      }
+      return true
     },
     onCancel: resetDrag,
   })
@@ -422,6 +499,8 @@ export function Drag({
   return (
     <div
       ref={ref}
+      data-composite-drag=""
+      data-dragging={live ? "" : undefined}
       {...events}
       role="group"
       aria-label={label}
@@ -429,9 +508,15 @@ export function Drag({
       className={cn(
         "relative w-fit rounded-(--radius-control) select-none focus-visible:ring-2 focus-visible:ring-ring",
         !disabled && "cursor-grab touch-none active:cursor-grabbing",
-        live && "z-20"
+        live && "z-20",
+        className,
+        live && draggingClassName
       )}
-      style={{ translate: current.x + "px " + current.y + "px" }}
+      style={{
+        ...style,
+        ...(live && draggingStyle),
+        translate: current.x + "px " + current.y + "px",
+      }}
       onKeyDown={(event) => {
         if (
           disabled ||
@@ -455,7 +540,9 @@ export function Drag({
         }
       }}
     >
-      {children}
+      {typeof children === "function"
+        ? children({ dragging: !!live, point: current })
+        : children}
     </div>
   )
 }
@@ -465,12 +552,14 @@ export function Swipe({
   className,
   axis = "x",
   threshold = 40,
+  cursor,
   onSwipe,
   disabled,
 }: Content & {
   axis?: Axis
   className?: string
   threshold?: number
+  cursor?: React.CSSProperties["cursor"]
   disabled?: boolean
   onSwipe: (direction: "left" | "right" | "up" | "down") => void
 }) {
@@ -487,6 +576,7 @@ export function Swipe({
   return (
     <div
       {...events}
+      style={{ cursor: disabled ? undefined : cursor }}
       className={cn(
         !disabled && (axis === "x" ? "touch-pan-y" : "touch-pan-x"),
         className

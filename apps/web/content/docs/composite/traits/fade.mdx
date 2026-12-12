@@ -1,9 +1,9 @@
 ---
 title: Fade
-description: "Soften a scroll edge or dim a backdrop."
+description: "Tint or blur the background behind a panel."
 ---
 
-Change the backdrop strength and watch the hills behind the panel. Close and reopen the details to compare the photo with and without the dimmer. The rest of the page stays interactive.
+Choose a color and adjust Blur. Set Strength to zero for a clear blur without a tint. Close and reopen the details to compare the photo with and without the dimmer. The rest of the page stays interactive.
 
 <CompositeLesson id="fade" />
 
@@ -23,7 +23,7 @@ import { Fade, Float, Surface, Text } from "@fabricator-ui/composite"
 export function ReviewPanel() {
   return (
     <Surface level={1} className="relative h-40">
-      <Fade backdrop strength={0.45} />
+      <Fade color="midnightblue" strength={0.45} blur={8} />
       <Float placement="center">
         <Surface level={5} padding={4}>
           <Text>Ready for review</Text>
@@ -34,24 +34,25 @@ export function ReviewPanel() {
 }
 ```
 
-## Fade only the trailing edge
+## Blur without darkening
 
-Scroll the strip all the way across. The end mask clears once the last photo is in view. Use `edges="both"` when you also want a cue that earlier items are out of view.
+Reveal the photo, then blur it again. The button stays sharp because it sits above the backdrop.
 
 <CompositeLesson id="fade" example />
 
 ## Properties
 
-| Prop       | Type               | Default | Effect                                                      |
-| ---------- | ------------------ | ------- | ----------------------------------------------------------- |
-| `edges`    | both, start or end | both    | Pass an overflow mask to the nested Scroll.                 |
-| `backdrop` | boolean            | false   | Render a non-interactive dimmer inside a positioned parent. |
-| `strength` | number from 0 to 1 | 0.35    | Set the backdrop opacity. A mask uses the scroll theme.     |
-| `size`     | number             | theme   | Set the mask length in pixels. Ignored for a backdrop.      |
+| Prop        | Type               | Default  | Effect                                                                                        |
+| ----------- | ------------------ | -------- | --------------------------------------------------------------------------------------------- |
+| `color`     | CSS color          | black    | Choose the tint. A theme variable such as `var(--background)` also works.                     |
+| `strength`  | number from 0 to 1 | 0.35     | Set the amount of tint independently of blur.                                                 |
+| `blur`      | number             | 0        | Soften content behind the overlay by this many pixels.                                        |
+| `className` | string             | unset    | Customize the overlay's shape or stacking order.                                              |
+| `backdrop`  | boolean            | optional | Existing `<Fade backdrop />` calls continue to work. A standalone Fade is already a backdrop. |
 
 ## Composition notes
 
-Wrap Scroll for a content mask. For a backdrop, place a separate Fade before the panel in a positioned Surface. `strength` controls backdrop opacity. A backdrop leaves pointer events alone, so a modal still needs dismissal and background isolation.
+Place Fade after the background but before the panel. Use a positioned parent with clipped corners to keep the overlay inside it. The overlay ignores pointer events. Use Dialog or Drawer when the interface needs modal focus, dismissal and background isolation.
 
 ## Combine with
 
@@ -59,7 +60,6 @@ Wrap Scroll for a content mask. For a backdrop, place a separate Fade before the
 - [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
 - [Image](/composite/docs/primitives/image) · Reserve space for a photo and choose its crop.
 - [Float](/composite/docs/traits/float) · Place a layer by an anchor or along a boundary.
-- [Scroll](/composite/docs/traits/scroll) · Keep a long region inside its allotted space.
 - [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
 
 [Try Fade in the playground](/composite#fade)

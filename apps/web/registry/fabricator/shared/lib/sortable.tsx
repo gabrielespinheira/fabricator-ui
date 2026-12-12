@@ -26,6 +26,7 @@ import {
   PointerActivationConstraints,
   PointerSensor,
 } from "@dnd-kit/dom"
+import { RestrictToElement } from "@dnd-kit/dom/modifiers"
 import { DragDropProvider, DragOverlay, useDraggable } from "@dnd-kit/react"
 import { isSortable, useSortable } from "@dnd-kit/react/sortable"
 
@@ -130,22 +131,32 @@ const detectCrossedRow: CollisionDetector = ({ dragOperation, droppable }) => {
 
 function SortableProvider({
   axis,
+  boundsRef,
   onMove,
   onDraggingChange,
   children,
 }: {
   /** Lock movement to one axis. */
   axis?: "x" | "y"
+  boundsRef?: React.RefObject<HTMLElement | null>
   /** Called once per drop that changed the order. */
   onMove: (move: SortableMove) => void
   onDraggingChange?: (isDragging: boolean) => void
   children: React.ReactNode
 }) {
+  const modifiers = React.useMemo(() => {
+    const directions = getAxisModifiers(axis)
+    if (!boundsRef) return directions
+    return [
+      ...directions,
+      RestrictToElement.configure({ element: () => boundsRef.current }),
+    ]
+  }, [axis, boundsRef])
   return (
     <DragDropProvider
       sensors={sensors}
       plugins={sortablePlugins}
-      modifiers={getAxisModifiers(axis)}
+      modifiers={modifiers}
       onDragStart={() => onDraggingChange?.(true)}
       onDragEnd={(event) => {
         onDraggingChange?.(false)

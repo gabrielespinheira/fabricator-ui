@@ -4,7 +4,15 @@ import { getAutoStrokeWidth } from "@fabricator-ui/icons"
 import { cn } from "cn"
 
 import {
+  CountryPicker,
+  NumberSteps,
+  PasswordToggle,
+  TextareaGrip,
+  type PhoneOptions,
+} from "@/registry/bases/__base__/lib/composite-input"
+import {
   changeSelection,
+  formatPhone,
   getTabIndex,
 } from "@/registry/bases/__base__/lib/composite-model"
 import { useMergedRef } from "@/registry/bases/__base__/lib/fluid-hover"
@@ -588,6 +596,7 @@ type EditorProps = Shape &
     start?: React.ReactNode
     end?: React.ReactNode
     multiline?: boolean
+    resizable?: boolean
     label: string
     value?: string
     defaultValue?: string
@@ -621,7 +630,9 @@ type RadioProps = ChoiceProps & {
   onValueChange?: (value: string) => void
 }
 
-export function Input(props: EditorProps | ToggleProps | RadioProps) {
+export function Input(
+  props: (EditorProps & PhoneOptions) | ToggleProps | RadioProps
+) {
   const shape = useShape()
   if ("options" in props) {
     const { type, label, options, invalid, onValueChange, ...group } = props
@@ -661,17 +672,201 @@ export function Input(props: EditorProps | ToggleProps | RadioProps) {
       />
     )
   }
-  return <Editor {...props} />
+  const {
+    mask,
+    countryCodes,
+    countryCode,
+    defaultCountryCode,
+    countryCodeName,
+    onCountryCodeChange,
+    ...editor
+  } = props
+  if (
+    !editor.multiline &&
+    editor.type === "tel" &&
+    (mask || countryCodes?.length)
+  )
+    return <PhoneEditor {...props} />
+  if (!editor.multiline && editor.type === "password")
+    return <PasswordEditor {...editor} />
+  if (!editor.multiline && editor.type === "number")
+    return <NumberEditor {...editor} />
+  return <Editor {...editor} />
 }
 
 function isToggle(props: EditorProps | ToggleProps): props is ToggleProps {
   return props.type === "switch" || props.type === "checkbox"
 }
 
+function useEditorReset(reset: () => void) {
+  const input = React.useRef<HTMLInputElement>(null)
+  React.useEffect(() => {
+    const form = input.current?.form
+    if (!form) return
+    function onReset(event: Event) {
+      queueMicrotask(() => {
+        if (!event.defaultPrevented) reset()
+      })
+    }
+    form.addEventListener("reset", onReset)
+    return () => form.removeEventListener("reset", onReset)
+  }, [reset])
+  return input
+}
+
+function NumberEditor(props: EditorProps) {
+  const [draft, setDraft] = React.useState(props.defaultValue)
+  const input = useEditorReset(() => setDraft(props.defaultValue))
+  const value = props.value ?? draft
+  const number = value ? Number(value) : NaN
+  return (
+    <Editor
+      {...props}
+      inputRef={input}
+      onChange={(event) => {
+        props.onChange?.(event)
+        if (props.value === undefined) setDraft(event.currentTarget.value)
+      }}
+      end={
+        <>
+          {props.end}
+          <NumberSteps
+            input={input}
+            disabled={props.disabled || props.readOnly}
+            atMin={number <= Number(props.min)}
+            atMax={number >= Number(props.max)}
+          />
+        </>
+      }
+    />
+  )
+}
+
+function PasswordEditor(props: EditorProps) {
+  const [visible, setVisible] = React.useState(false)
+  const input = useEditorReset(() => setVisible(false))
+  if (props.disabled && visible) setVisible(false)
+  return (
+    <Editor
+      {...props}
+      inputRef={input}
+      type={visible ? "text" : "password"}
+      end={
+        <>
+          {props.end}
+          <PasswordToggle
+            visible={visible}
+            disabled={props.disabled}
+            toggle={() => setVisible(!visible)}
+          />
+        </>
+      }
+    />
+  )
+}
+
+function PhoneEditor({
+  mask,
+  countryCodes,
+  countryCode,
+  defaultCountryCode,
+  countryCodeName,
+  onCountryCodeChange,
+  value,
+  defaultValue = "",
+  onChange,
+  onValueChange,
+  start,
+  ...props
+}: EditorProps & PhoneOptions) {
+  const [localCode, setCode] = React.useState(defaultCountryCode)
+  const [draft, setDraft] = React.useState(defaultValue)
+  const input = useEditorReset(() => {
+    setCode(defaultCountryCode)
+    setDraft(defaultValue)
+  })
+  const selected =
+    countryCodes?.find(({ code }) => code === (countryCode ?? localCode)) ??
+    countryCodes?.[0]
+  const pattern = selected?.mask ?? mask
+  const raw = value ?? draft
+  const display = pattern
+    ? formatPhone(raw, pattern, { code: selected?.code }).value
+    : raw
+
+  function changeCountry(code: string) {
+    if (countryCode === undefined) setCode(code)
+    onCountryCodeChange?.(code)
+    const nextMask =
+      countryCodes?.find((option) => option.code === code)?.mask ?? mask
+    const next = nextMask ? formatPhone(display, nextMask).value : display
+    if (next !== display) {
+      if (value === undefined) setDraft(next)
+      onValueChange?.(next)
+    }
+  }
+  return (
+    <Editor
+      {...props}
+      inputRef={input}
+      value={display}
+      start={
+        selected ? (
+          <>
+            {start}
+            <CountryPicker
+              countryCodes={countryCodes}
+              countryCode={selected.code}
+              countryCodeName={countryCodeName}
+              onCountryCodeChange={changeCountry}
+              disabled={props.disabled}
+              readOnly={props.readOnly}
+              form={props.form}
+            />
+          </>
+        ) : (
+          start
+        )
+      }
+      onChange={(event) => {
+        const field = event.currentTarget
+        if (pattern) {
+          const result = formatPhone(field.value, pattern, {
+            code: selected?.code,
+            caret: field.selectionStart ?? undefined,
+            previous: display,
+            deletion:
+              event.nativeEvent instanceof InputEvent
+                ? event.nativeEvent.inputType
+                : undefined,
+          })
+          if (result.value !== field.value) {
+            field.value = result.value
+            field.setSelectionRange(result.caret, result.caret)
+          }
+        }
+        onChange?.(event)
+        if (value === undefined) setDraft(field.value)
+        if (!event.defaultPrevented && field.value !== display)
+          onValueChange?.(field.value)
+      }}
+    />
+  )
+}
+
+function getInputAction(target: Element, group: Element) {
+  const action = target.closest(
+    "button, a[href], input, select, textarea, label, [tabindex], [contenteditable=true]"
+  )
+  return action && group.contains(action) ? action : null
+}
+
 function Editor({
   start,
   end,
   multiline,
+  resizable = true,
+  inputRef,
   label,
   onValueChange,
   onChange,
@@ -680,14 +875,30 @@ function Editor({
   invalid,
   className,
   ...props
-}: EditorProps) {
+}: EditorProps & { inputRef?: React.RefObject<HTMLInputElement | null> }) {
   const curve = useShape(shape)
-  const field = React.useRef<HTMLDivElement>(null)
+  const input = React.useRef<HTMLInputElement>(null)
+  const textarea = React.useRef<HTMLTextAreaElement>(null)
   const isMultiline = multiline || type === "textarea"
+  const number = !isMultiline && type === "number"
+  const resize = isMultiline && resizable && !props.disabled
+  // Keep the first line in the same control-height row as both addons.
+  const addon = cn(
+    "h-(--density-36) shrink-0 self-start py-0 text-base leading-(--type-input-leading) md:text-(length:--type-input-size)",
+    props.disabled && "cursor-not-allowed"
+  )
   const common = {
     ...props,
     "aria-label": label,
     "aria-invalid": invalid,
+    className: cn(
+      "min-w-0 leading-(--type-input-leading) not-focus:caret-transparent read-only:caret-transparent",
+      "[:has(>[data-align=inline-end])>&]:pe-(--density-8) [:has(>[data-align=inline-start])>&]:ps-(--density-8)",
+      number &&
+        "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+      resize && !end && "pe-(--density-24)",
+      isMultiline && "py-[calc((var(--density-36)-1lh)/2)]"
+    ),
     onChange: (
       event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
     ) => {
@@ -695,49 +906,66 @@ function Editor({
       if (!event.defaultPrevented) onValueChange?.(event.currentTarget.value)
     },
   }
-  // Match the first line of the textarea at each density and font size.
-  const addon = isMultiline
-    ? cn(
-        "h-[calc(1lh+2*var(--density-8))] self-start py-0 text-base leading-(--type-input-leading) md:text-(length:--type-input-size)"
-      )
-    : undefined
   function focusEditor() {
-    field.current
-      ?.querySelector<HTMLElement>("input,textarea")
-      ?.focus({ preventScroll: true })
+    const control = isMultiline ? textarea : (inputRef ?? input)
+    control.current?.focus({ preventScroll: true })
+  }
+  function onAddonClick(event: React.MouseEvent<HTMLDivElement>) {
+    if (props.disabled || event.defaultPrevented) return
+    const target = event.target
+    if (!(target instanceof Element) || !event.currentTarget.contains(target))
+      return
+    const action = getInputAction(target, event.currentTarget)
+    if (!action) return focusEditor()
+    // A clear button can disappear on activation. Let persistent actions
+    // and anything they open keep their own focus.
+    const doc = action.ownerDocument
+    queueMicrotask(() => {
+      if (!action.isConnected && doc.activeElement === doc.body) focusEditor()
+    })
   }
   return (
     <InputGroup
-      ref={field}
       data-disabled={props.disabled || undefined}
       data-composite-shape={curve}
+      onMouseDown={(event) => {
+        // Pressing a passive icon must not blur and re-focus a live editor.
+        if (
+          event.button === 0 &&
+          event.target instanceof Element &&
+          event.currentTarget.contains(event.target) &&
+          !getInputAction(event.target, event.currentTarget)
+        )
+          event.preventDefault()
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) focusEditor()
+      }}
       className={cn(
         curve === "pill" ? "rounded-full" : controlRadius,
         className
       )}
     >
       {start && (
-        <InputGroupAddon className={addon} onClick={focusEditor}>
+        <InputGroupAddon className={addon} onClick={onAddonClick}>
           {start}
         </InputGroupAddon>
       )}
       {isMultiline ? (
-        <InputGroupTextarea
-          {...common}
-          className="leading-(--type-input-leading)"
-        />
+        <InputGroupTextarea {...common} ref={textarea} />
       ) : (
-        <InputGroupInput {...common} type={type} />
+        <InputGroupInput {...common} type={type} ref={inputRef ?? input} />
       )}
       {end && (
         <InputGroupAddon
-          className={addon}
+          className={cn(addon, number && "gap-(--density-2)")}
           align="inline-end"
-          onClick={focusEditor}
+          onClick={onAddonClick}
         >
           {end}
         </InputGroupAddon>
       )}
+      {resize && <TextareaGrip field={textarea} label={label} />}
     </InputGroup>
   )
 }

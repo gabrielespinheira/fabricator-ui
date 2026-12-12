@@ -3,6 +3,8 @@
 import { CloudSunIcon } from "@fabricator-ui/icons"
 
 import {
+  Fade,
+  Image,
   Surface,
   Text,
   Icon,
@@ -10,50 +12,77 @@ import {
 } from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeResize({
-  axis = "x",
+  axis = "both",
+  position = "bottom-right",
   snap = false,
-  reverse = false,
-}: { axis?: "x" | "y"; snap?: boolean; reverse?: boolean } = {}) {
+}: {
+  axis?: "x" | "y" | "both"
+  position?: "bottom-right" | "bottom-left" | "top-left" | "top-right"
+  snap?: boolean
+} = {}) {
+  const horizontal = [164, 244, 280]
+  const vertical = [156, 204, 240]
+  const left = position.endsWith("left")
+  const top = position.startsWith("top")
+  const sizing =
+    axis === "both"
+      ? {
+          axis,
+          initial: { width: 244, height: 204 },
+          min: { width: 164, height: 156 },
+          max: { width: 280, height: 240 },
+          snapPoints: snap
+            ? { width: horizontal, height: vertical }
+            : undefined,
+        }
+      : {
+          axis,
+          initial: axis === "x" ? 244 : 204,
+          min: axis === "x" ? 164 : 156,
+          max: axis === "x" ? 280 : 240,
+          snapPoints: snap ? (axis === "x" ? horizontal : vertical) : undefined,
+        }
   return (
     <Surface
-      className={axis === "x" ? "h-44 w-full max-w-70" : "h-60 w-56"}
-      direction={axis === "x" ? "row" : "column"}
-      justify={reverse ? "end" : "start"}
+      className="h-60 w-full max-w-70"
+      align={left ? "end" : "start"}
+      justify={top ? "end" : "start"}
     >
       <Resize
         key={axis}
+        {...sizing}
         label="Resize weather widget"
-        axis={axis}
-        reverse={reverse}
+        position={position}
         handle="corner"
-        initial={axis === "x" ? 244 : 208}
-        min={156}
-        max={axis === "x" ? 280 : 240}
-        snapPoints={
-          snap ? (axis === "x" ? [156, 244, 280] : [156, 208, 240]) : undefined
-        }
+        handleClassName="text-white/80 hover:text-white data-resizing:text-white"
       >
         <Surface
           level={4}
           padding={5}
           justify="space-between"
-          className="size-full"
+          className="relative size-full overflow-hidden rounded-[1.75rem] text-white"
         >
-          <Surface direction="row" justify="space-between" align="center">
-            <Text variant="label">Lisbon</Text>
-            <Icon
-              icon={CloudSunIcon}
-              size={24}
-              className={axis === "y" && reverse ? "me-6" : undefined}
-            />
+          <Image
+            src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&auto=format&fit=crop&q=85"
+            alt=""
+            draggable={false}
+            className="absolute inset-0 size-full"
+          />
+          <Fade color="midnightblue" strength={0.58} />
+          <Surface className="relative" align={left && top ? "end" : "start"}>
+            <Text variant="label" className="text-white">
+              Lisbon
+            </Text>
+            <Text variant="metric" className="text-white">
+              21°
+            </Text>
           </Surface>
-          <Text variant="metric">21°</Text>
-          <Text
-            variant="caption"
-            className={reverse && axis === "x" ? "text-end" : undefined}
-          >
-            High 24° · Low 15°
-          </Text>
+          <Surface className="relative" align={left && !top ? "end" : "start"}>
+            <Icon icon={CloudSunIcon} size={22} />
+            <Text variant="caption" className="text-white">
+              High 24° · Low 15°
+            </Text>
+          </Surface>
         </Surface>
       </Resize>
     </Surface>
