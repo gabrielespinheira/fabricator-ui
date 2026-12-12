@@ -1,0 +1,22 @@
+@import "tailwindcss" source(none);
+@import "uniwind";
+@import "../styles/native/fabricator.css";
+
+@source "../styles/native";
+@source "../examples/native";
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+}
+
+@theme inline {
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-heading: Inter, system-ui, sans-serif;
+}

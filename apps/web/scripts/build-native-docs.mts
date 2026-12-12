@@ -24,6 +24,7 @@ import {
   readComponentShape,
   type ParityException,
 } from "./native-parity"
+import { LIVE_NATIVE_PREVIEWS } from "./native-previews"
 
 /*
  * Writes the React Native half of every component page, content/native-docs/*.mdx,
@@ -76,7 +77,8 @@ async function buildPage(item: (typeof nativeItems)[number]) {
   const roles = getRoles(source)
   const snippet = demo ? getUsageSnippet(demo) : null
   const imports = demo ? getUsageImports(demo) : ""
-  const hasPreview = Object.hasOwn(
+  const hasLivePreview = demo && LIVE_NATIVE_PREVIEWS.has(name)
+  const hasCapture = Object.hasOwn(
     screenshotAttachments,
     `apps/web/public/images/native/${name}.jpg`
   )
@@ -95,8 +97,8 @@ async function buildPage(item: (typeof nativeItems)[number]) {
     `---
 title: ${title}
 ---`,
-    hasPreview
-      ? `<NativePreview src="/images/native/${name}.jpg" alt="${item.title ?? name} on iOS" />`
+    hasLivePreview || hasCapture
+      ? `<NativePreview${hasLivePreview ? ` name="${name}"` : ""}${hasCapture ? ` src="/images/native/${name}.jpg"` : ""} title="${title}" />`
       : null,
     `## Installation
 

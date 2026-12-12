@@ -42,3 +42,6 @@
 # Stale output from the retired preview registries.
 /public/r/swiftui/
 /public/r/compose/
+
+# Isolated React Native Web examples
+/public/native-preview/
