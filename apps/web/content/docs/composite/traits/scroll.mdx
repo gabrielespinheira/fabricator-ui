@@ -1,0 +1,62 @@
+---
+title: Scroll
+description: "Keep a long region inside its allotted space."
+---
+
+Scroll through the photos. Switch to Horizontal to see the collection as a filmstrip. Focus the region and use the arrow keys, then turn off Fade to compare the edges.
+
+<CompositeLesson id="scroll" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+
+## Basic usage
+
+Set a height for a vertical viewport. Give the region a label so keyboard users can reach and identify it.
+
+```tsx
+import { Scroll, Text } from "@fabricator-ui/composite"
+
+export function EditHistory() {
+  return (
+    <Scroll aria-label="Recent edits" className="h-24">
+      {["Draft", "Review", "Approval", "Export", "Publish"].map((step) => (
+        <Text key={step} as="p" className="py-2">
+          {step}
+        </Text>
+      ))}
+    </Scroll>
+  )
+}
+```
+
+## Show progress and scroll back to the start
+
+Scroll to the end and press **Back to top**. Read the element from `event.currentTarget`. Subtract the visible height from the full scroll height before calculating the percentage. A list that fits needs no division.
+
+<CompositeLesson id="scroll" example />
+
+## Properties
+
+| Prop                          | Type         | Default      | Effect                                             |
+| ----------------------------- | ------------ | ------------ | -------------------------------------------------- |
+| `axis`                        | x or y       | y            | Set the overflow direction.                        |
+| `className`                   | string       | unset        | Constrain the viewport in the scrolling direction. |
+| `onScroll`                    | scroll event | unset        | Read the position from currentTarget.              |
+| `aria-label, aria-labelledby` | string       | unset        | Name the viewport and enable region semantics.     |
+| `tabIndex`                    | number       | 0 when named | Override keyboard focus behavior.                  |
+| `ref`                         | div ref      | unset        | Read or scroll the viewport directly.              |
+
+## Composition notes
+
+For a horizontal toolbar, use `axis="x"` and keep the items from shrinking. A named viewport gets `role="region"` and `tabIndex={0}` automatically. Scroll accepts div attributes. Read offsets in `onScroll` from `event.currentTarget`.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Tab strip](/composite/docs/examples/tab-strip) · Reorder saved views without changing the open view.
+- [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
+
+[Try Scroll in the playground](/composite#scroll)

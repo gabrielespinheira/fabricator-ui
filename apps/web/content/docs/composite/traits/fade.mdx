@@ -1,0 +1,65 @@
+---
+title: Fade
+description: "Soften a scroll edge or dim a backdrop."
+---
+
+Change the backdrop strength and watch the hills behind the panel. Close and reopen the details to compare the photo with and without the dimmer. The rest of the page stays interactive.
+
+<CompositeLesson id="fade" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+
+Replace the local photo paths with assets from your project.
+
+## Basic usage
+
+Place a backdrop between the background and the foreground. Give the parent a position and use Float to keep the foreground above the dimmer.
+
+```tsx
+import { Fade, Float, Surface, Text } from "@fabricator-ui/composite"
+
+export function ReviewPanel() {
+  return (
+    <Surface level={1} className="relative h-40">
+      <Fade backdrop strength={0.45} />
+      <Float placement="center">
+        <Surface level={5} padding={4}>
+          <Text>Ready for review</Text>
+        </Surface>
+      </Float>
+    </Surface>
+  )
+}
+```
+
+## Fade only the trailing edge
+
+Scroll the strip all the way across. The end mask clears once the last photo is in view. Use `edges="both"` when you also want a cue that earlier items are out of view.
+
+<CompositeLesson id="fade" example />
+
+## Properties
+
+| Prop       | Type               | Default | Effect                                                      |
+| ---------- | ------------------ | ------- | ----------------------------------------------------------- |
+| `edges`    | both, start or end | both    | Pass an overflow mask to the nested Scroll.                 |
+| `backdrop` | boolean            | false   | Render a non-interactive dimmer inside a positioned parent. |
+| `strength` | number from 0 to 1 | 0.35    | Set the backdrop opacity. A mask uses the scroll theme.     |
+| `size`     | number             | theme   | Set the mask length in pixels. Ignored for a backdrop.      |
+
+## Composition notes
+
+Wrap Scroll for a content mask. For a backdrop, place a separate Fade before the panel in a positioned Surface. `strength` controls backdrop opacity. A backdrop leaves pointer events alone, so a modal still needs dismissal and background isolation.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Image](/composite/docs/primitives/image) · Reserve space for a photo and choose its crop.
+- [Float](/composite/docs/traits/float) · Place a layer by an anchor or along a boundary.
+- [Scroll](/composite/docs/traits/scroll) · Keep a long region inside its allotted space.
+- [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
+
+[Try Fade in the playground](/composite#fade)

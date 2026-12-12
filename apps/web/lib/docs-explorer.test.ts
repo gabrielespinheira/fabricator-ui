@@ -6,6 +6,7 @@ import {
   getDocsNeighbours,
   type ExplorerPage,
 } from "./docs-explorer"
+import { getDocsNavIcon } from "./explorer-icons"
 
 describe("getComponentReferences", () => {
   it("lists App Shell's parts in docs order and other references by title, under their component", () => {
@@ -332,5 +333,63 @@ describe("docs pagination", () => {
       previous: undefined,
       next: undefined,
     })
+  })
+})
+
+describe("the two documentation sections", () => {
+  const pages = [
+    "/docs",
+    "/docs/components/card",
+    "/composite/docs",
+    "/composite/docs/primitives/group",
+    "/composite/docs/primitives/surface",
+    "/composite/docs/traits/float",
+    "/composite/docs/examples",
+    "/composite/docs/examples/card",
+    "/docs/installation",
+  ].map((url) => ({ url, title: url.split("/").pop() ?? "Docs" }))
+
+  it("keeps Composite out of the component sidebar and reading order", () => {
+    const groups = getDocsExplorerGroups(pages)
+    expect(groups.map((group) => group.label).slice(1)).toEqual([
+      "Components",
+      "Documentation",
+    ])
+    expect(JSON.stringify(groups)).not.toContain("/composite/docs")
+    expect(getDocsNeighbours(pages, "/docs/components/card").next?.url).toBe(
+      "/docs/installation"
+    )
+  })
+
+  it("gives Composite its own Overview and expandable references", () => {
+    const groups = getDocsExplorerGroups(pages, "composite")
+    const items = groups.flatMap((group) => group.items)
+    expect(items.map(({ label, href, badge }) => [label, href, badge])).toEqual(
+      [
+        ["Overview", "/composite/docs", undefined],
+        ["Primitives", undefined, "2"],
+        ["Traits", undefined, "1"],
+        ["Examples", "/composite/docs/examples", "1"],
+      ]
+    )
+    for (const item of items) {
+      expect(getDocsNavIcon(item.id), item.label).toBeDefined()
+    }
+  })
+
+  it("stops at the first and last Composite pages in teaching order", () => {
+    const order = [
+      "/composite/docs",
+      "/composite/docs/primitives/surface",
+      "/composite/docs/primitives/group",
+      "/composite/docs/traits/float",
+      "/composite/docs/examples",
+      "/composite/docs/examples/card",
+    ]
+    for (const [index, url] of order.entries()) {
+      const { previous, next } = getDocsNeighbours(pages, url)
+      expect(previous?.url).toBe(order[index - 1])
+      expect(next?.url).toBe(order[index + 1])
+    }
   })
 })

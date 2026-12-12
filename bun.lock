@@ -211,6 +211,24 @@
         "vitest": "5.1.2",
       },
     },
+    "packages/composite": {
+      "name": "@fabricator-ui/composite",
+      "version": "0.11.0",
+      "dependencies": {
+        "@base-ui/react": "1.9.0",
+        "@dnd-kit/abstract": "0.5.3",
+        "@dnd-kit/dom": "0.5.3",
+        "@dnd-kit/react": "0.5.3",
+        "@fabricator-ui/icons": "workspace:*",
+        "@floating-ui/react-dom": "2.1.9",
+        "class-variance-authority": "0.7.1",
+        "cn": "0.5.2",
+      },
+      "peerDependencies": {
+        "react": ">=19.0.0",
+        "react-dom": ">=19.0.0",
+      },
+    },
     "packages/editor-native": {
       "name": "@fabricator-ui/editor-native",
       "version": "0.11.0",
@@ -696,6 +714,8 @@
     "@esbuild/win32-ia32": ["@esbuild/win32-ia32@0.28.2", "", { "os": "win32", "cpu": "ia32" }, "sha512-YmJbfTlvU7Sdn9BB+4PRES4oB6pxgS37MAONj+hBr/cpXS1aBPKXxNnDbu+QCWPj0o9dgyxeq79g6c5P8KeuYA=="],
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.28.2", "", { "os": "win32", "cpu": "x64" }, "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="],
+
+    "@fabricator-ui/composite": ["@fabricator-ui/composite@workspace:packages/composite"],
 
     "@fabricator-ui/demo-electron": ["@fabricator-ui/demo-electron@workspace:demos/electron"],
 

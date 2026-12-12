@@ -1,0 +1,83 @@
+---
+title: Drop
+description: "Receive local files or a dragged item by its ID."
+---
+
+Drop a file or activate the picker. The prompt changes while a file is over the target. Try a PDF with Images selected to see a rejection, then switch the accepted type. Files stay on your device.
+
+<CompositeLesson id="drop" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+
+## Basic usage
+
+Give Drop an `onFiles` handler to open a local file picker on click or keyboard activation. A function child receives the current files and the drag state.
+
+```tsx
+"use client"
+
+import * as React from "react"
+import { Drop, Text } from "@fabricator-ui/composite"
+
+export function ImportPhoto() {
+  const [message, setMessage] = React.useState("Choose a photo")
+  return (
+    <Drop
+      accept="image/*"
+      onFiles={([file]) => setMessage(file.name)}
+      onFileReject={() => setMessage("Choose an image file")}
+    >
+      {({ active }) => (
+        <Text as="output">{active ? "Release to add" : message}</Text>
+      )}
+    </Drop>
+  )
+}
+```
+
+## Accept several IDs and reject a third
+
+Drop Beach or Forest on the cover, then try Video. The target exposes `data-drop-state="accepted"` or `"rejected"` during a drag. Use the same rule for an equivalent button action.
+
+<CompositeLesson id="drop" example />
+
+## Properties
+
+### Local files
+
+| Prop                | Type             | Default   | Effect                                                                        |
+| ------------------- | ---------------- | --------- | ----------------------------------------------------------------------------- |
+| `onFiles`           | function         | required  | Receive the accepted File array after a pick or drop.                         |
+| `accept`            | string           | all files | Limit selections with MIME types or extensions such as `image/*,.pdf`.        |
+| `multiple`          | boolean          | false     | Accumulate files across selections. A single pick replaces the previous file. |
+| `maxSize, maxFiles` | number           | unset     | Limit bytes per file and the number of files in a multiple selection.         |
+| `onFileReject`      | function         | unset     | Receive rejected files and their reasons.                                     |
+| `disabled`          | boolean          | false     | Disable both picking and dropping.                                            |
+| `children`          | node or function | required  | Render content or use `({ active, files })` to change it during a drag.       |
+| `className`         | string           | unset     | Size the file picker.                                                         |
+
+### Drag IDs
+
+| Prop        | Type                   | Default  | Effect                                                     |
+| ----------- | ---------------------- | -------- | ---------------------------------------------------------- |
+| `accept`    | string or string array | any ID   | Accept matching Drag IDs. An empty array rejects every ID. |
+| `onDrop`    | function               | required | Receives the accepted ID once on release.                  |
+| `onReject`  | function               | unset    | Receives a mismatched ID.                                  |
+| `className` | string                 | unset    | Give the target room to receive a drag.                    |
+
+## Composition notes
+
+For a file inbox, give the file a stable Drag ID. `onDrop(id)` runs on release inside an accepting target. `onReject(id)` runs for a mismatched ID. Releasing outside or cancelling leaves the file alone. The parent decides whether to move the item.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Icon](/composite/docs/primitives/icon) · Use Fabricator Icons in a label or on their own.
+- [Button](/composite/docs/primitives/button) · Perform an action or follow a link.
+- [Drag](/composite/docs/traits/drag) · Move a piece inside a bounded space.
+- [Kanban](/composite/docs/examples/kanban) · Move one task between two lanes.
+
+[Try Drop in the playground](/composite#drop)

@@ -1,0 +1,17 @@
+{
+  "tolerance": 0.05,
+  "exports": {
+    ".": {
+      "minifiedBytes": 385983,
+      "gzipBytes": 128728
+    },
+    "./styles.css": {
+      "minifiedBytes": 238066,
+      "gzipBytes": 31607
+    },
+    "Timeline": {
+      "minifiedBytes": 49207,
+      "gzipBytes": 18954
+    }
+  }
+}

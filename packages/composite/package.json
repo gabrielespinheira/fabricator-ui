@@ -1,0 +1,40 @@
+{
+  "name": "@fabricator-ui/composite",
+  "version": "0.11.0",
+  "description": "Fabricator UI primitives and traits for React web, with compiled styles.",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/lib/composite.d.ts",
+      "default": "./dist/lib/composite.js"
+    },
+    "./styles.css": {
+      "types": "./dist/styles.css.d.ts",
+      "default": "./dist/styles.css"
+    }
+  },
+  "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "@dnd-kit/abstract": "0.5.3",
+    "@dnd-kit/dom": "0.5.3",
+    "@dnd-kit/react": "0.5.3",
+    "@fabricator-ui/icons": "workspace:*",
+    "@floating-ui/react-dom": "2.1.9",
+    "class-variance-authority": "0.7.1",
+    "cn": "0.5.2"
+  },
+  "peerDependencies": {
+    "react": ">=19.0.0",
+    "react-dom": ">=19.0.0"
+  }
+}

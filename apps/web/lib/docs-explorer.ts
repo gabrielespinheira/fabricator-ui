@@ -6,6 +6,8 @@ import type {
 import { formatChangelogDate, sortNewestFirst } from "./changelog-order"
 import { getExplorerNavGroups } from "./component-explorer"
 import { getComponentGroup } from "./component-groups"
+import { compositeRoot, compositeSections } from "./composite"
+import { getDocsScope, type DocsScope } from "./docs-scope"
 import { RELEASE_BADGE_LABELS, type ReleaseBadge } from "./release-badges"
 
 /**
@@ -110,10 +112,57 @@ export function getComponentReferences<Page extends ExplorerPage>(
 
 /** The docs sidebar and pagination share the same section and page order. */
 export function getDocsExplorerGroups(
-  pages: ExplorerPage[]
+  pages: ExplorerPage[],
+  scope: DocsScope = "docs"
 ): NavGroup<undefined>[] {
+  const section = pages.filter((page) => getDocsScope(page.url) === scope)
+  const byUrl = new Map(section.map((page) => [page.url, page]))
+  const groups =
+    scope === "composite"
+      ? getCompositeGroups(byUrl)
+      : getLibraryGroups(section)
+  return groups.map((group) => ({
+    ...group,
+    items: addReleaseBadges(group.items, byUrl),
+  }))
+}
+
+function getCompositeGroups(
+  byUrl: Map<string, ExplorerPage>
+): NavGroup<undefined>[] {
+  if (!byUrl.has(compositeRoot)) return []
+  return [
+    {
+      id: "explorer",
+      items: [{ id: compositeRoot, label: "Overview", href: compositeRoot }],
+    },
+    {
+      id: "composite",
+      label: "Reference",
+      items: compositeSections.flatMap(({ id, label, items }) => {
+        const path = compositeRoot + "/" + id
+        const href = byUrl.get(path)?.url
+        const children = items.flatMap((slug) => {
+          const page = byUrl.get(path + "/" + slug)
+          return page ? [getPageItem(page)] : []
+        })
+        if (!href && !children.length) return []
+        return [
+          {
+            id: "composite-" + id,
+            label,
+            href,
+            children,
+            badge: String(children.length),
+          },
+        ]
+      }),
+    },
+  ]
+}
+
+function getLibraryGroups(pages: ExplorerPage[]): NavGroup<undefined>[] {
   const componentPath = COMPONENT_PATH
-  const byUrl = new Map(pages.map((page) => [page.url, page]))
   const components = pages.filter((page) => page.url.startsWith(componentPath))
   const referencesByComponent = new Map(
     [...getComponentReferences(pages)].map(([slug, references]) => [
@@ -145,7 +194,7 @@ export function getDocsExplorerGroups(
         section.prefixes.some((prefix) => page.url.startsWith(prefix))
       )
   )
-  const groups: NavGroup<undefined>[] = [
+  return [
     overview,
     componentSection,
     {
@@ -177,10 +226,6 @@ export function getDocsExplorerGroups(
       ),
     },
   ]
-  return groups.map((group) => ({
-    ...group,
-    items: addReleaseBadges(group.items, byUrl),
-  }))
 }
 
 // A page new or updated in a recent release says so, unless its row already
@@ -259,8 +304,8 @@ function getLinkedDocsPages(items: NavItem<undefined>[]): ExplorerPage[] {
 }
 
 export function getDocsNeighbours(pages: ExplorerPage[], url: string) {
-  const orderedPages = getDocsExplorerGroups(pages).flatMap((group) =>
-    getLinkedDocsPages(group.items)
+  const orderedPages = getDocsExplorerGroups(pages, getDocsScope(url)).flatMap(
+    (group) => getLinkedDocsPages(group.items)
   )
   const index = orderedPages.findIndex((page) => page.url === url)
   if (index === -1) return { previous: undefined, next: undefined }

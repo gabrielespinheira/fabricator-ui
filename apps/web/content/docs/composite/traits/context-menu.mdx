@@ -1,0 +1,65 @@
+---
+title: ContextMenu
+description: "Run an action on the item that opened the menu."
+---
+
+Right-click a document, long press on touch or focus it and press Shift+F10. Each action pairs an icon with its label. Choose Pin and check which document was targeted. Disable Pin or show Delete to compare the states.
+
+<CompositeLesson id="context-menu" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+
+## Basic usage
+
+Use stable IDs when labels can change. One menu can serve several buttons without separate event handlers.
+
+```tsx
+"use client"
+
+import * as React from "react"
+import { Button, ContextMenu, Text } from "@fabricator-ui/composite"
+
+export function DocumentActions() {
+  const [pinned, setPinned] = React.useState("")
+  return (
+    <>
+      <ContextMenu actions={[{ label: "Pin", onPress: setPinned }]}>
+        <Button itemId="notes">Notes</Button>
+        <Button itemId="draft">Draft</Button>
+      </ContextMenu>
+      <Text as="output">{pinned ? "Pinned " + pinned : "No pin"}</Text>
+    </>
+  )
+}
+```
+
+## Act on a different view
+
+Leave Inbox selected, open the menu on Later and pin it. The selected ID and the target ID remain independent. Escape closes the menu and returns focus to the trigger.
+
+<CompositeLesson id="context-menu" example />
+
+## Properties
+
+| Prop                    | Type                | Default  | Effect                                                                                    |
+| ----------------------- | ------------------- | -------- | ----------------------------------------------------------------------------------------- |
+| `actions`               | action array        | required | Supply unique labels and callbacks.                                                       |
+| `label, onPress`        | string and function | required | Display the label and receive the target itemId, or an empty string outside a named item. |
+| `disabled, destructive` | boolean             | false    | Disable an action or emphasize a destructive one.                                         |
+| `onOpenChange`          | function            | unset    | Receive the open state and target ID when the menu opens or closes.                       |
+| `icon`                  | React node          | unset    | Place a decorative icon before the action label.                                          |
+
+## Composition notes
+
+Use a stable `itemId` on each Button so the same action can target an inactive item. Each action needs a unique label and an `onPress(id)` callback. Without an item ID the callback receives an empty string. In a sortable row, long press the label for actions and use the grip for reordering.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Button](/composite/docs/primitives/button) · Perform an action or follow a link.
+- [Tab strip](/composite/docs/examples/tab-strip) · Reorder saved views without changing the open view.
+
+[Try ContextMenu in the playground](/composite#context-menu) · [Component reference](/docs/components/context-menu)

@@ -1,0 +1,58 @@
+---
+title: Drag
+description: "Move a piece inside a bounded space."
+---
+
+Drag the note around the canvas. Its coordinates update on release. Focus it and use the arrow keys to move in 10 px steps. Escape cancels a drag, and Home restores the starting point.
+
+<CompositeLesson id="drag" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+
+## Basic usage
+
+Bound free movement with a positioned parent. Leave the ID unset when the item should stay where you release it.
+
+```tsx
+import { Drag, Surface, Text } from "@fabricator-ui/composite"
+
+export function Timeline() {
+  return (
+    <Surface style={{ position: "relative", height: "12rem" }}>
+      <Drag axis="x" label="Timeline marker">
+        <Text>Chapter 1</Text>
+      </Drag>
+    </Surface>
+  )
+}
+```
+
+## Move a caption without leaving the photo
+
+Drag up or down. The horizontal position stays fixed. The caption reports its last committed offset from the center, so cancelling a drag leaves the readout unchanged.
+
+<CompositeLesson id="drag" example />
+
+## Properties
+
+| Prop       | Type     | Default | Effect                                                   |
+| ---------- | -------- | ------- | -------------------------------------------------------- |
+| `axis`     | x or y   | both    | Lock free movement to one axis.                          |
+| `id`       | string   | unset   | Use a drop payload instead of saving the local position. |
+| `disabled` | boolean  | false   | Stop new drags.                                          |
+| `onMove`   | function | unset   | Receives the final x and y offset for free movement.     |
+| `label`    | string   | unset   | Give the draggable region an accessible name.            |
+
+## Composition notes
+
+For free movement, give the parent a position and bounds. `onMove({ x, y })` receives the final offset after release or a keyboard move. Setting `id` switches to a transfer. In that case the Drop target handles the action. Offer an equivalent move button.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Kanban](/composite/docs/examples/kanban) · Move one task between two lanes.
+
+[Try Drag in the playground](/composite#drag)

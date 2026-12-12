@@ -1,5 +1,6 @@
 import { APP_SHELL_NAV_ID, getGroupNavId } from "./component-explorer"
 import { COMPONENT_GROUPS } from "./component-groups"
+import { compositeRoot } from "./composite"
 import {
   AppWindowIcon,
   BoxIcon,
@@ -10,6 +11,7 @@ import {
   PanelLeftIcon,
   SparklesIcon,
   TextCursorInputIcon,
+  ToyBrickIcon,
   ZapIcon,
 } from "./site-icons"
 
@@ -29,6 +31,10 @@ export const EXPLORER_ICONS = {
 }
 
 const DOCS_NAV_ICONS = new Map([
+  [compositeRoot, ToyBrickIcon],
+  ["composite-primitives", BoxIcon],
+  ["composite-traits", ZapIcon],
+  ["composite-examples", LayersIcon],
   ["overview", EXPLORER_ICONS.overview],
   ...COMPONENT_GROUPS.map(
     (group) => [getGroupNavId(group), EXPLORER_ICONS.groups[group]] as const

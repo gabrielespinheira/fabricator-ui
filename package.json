@@ -19,6 +19,7 @@
     "build": "turbo run build --filter=\"!./demos/*\"",
     "registry:build": "bun run --filter web registry:build",
     "react:build": "bun run --cwd apps/web registry:build --registry base-fabricator && bun run --cwd apps/web react:build",
+    "composite:build": "bun run --cwd apps/web registry:build --registry base-fabricator && bun run --cwd apps/web composite:build",
     "react-native:build": "bun run --cwd apps/web registry:native && bun run --cwd apps/web react-native:build",
     "html:build": "bun run --cwd apps/web registry:build --registry base-fabricator && bun run --cwd apps/web html:build",
     "cli": "bun ./packages/cli/src/index.ts",

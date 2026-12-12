@@ -1,5 +1,7 @@
 import type { source } from "@/lib/source"
 
+import { compositeRoot, compositeSections } from "./composite"
+
 export type PageTreeNode = (typeof source.pageTree)["children"][number]
 export type PageTreeFolder = Extract<PageTreeNode, { type: "folder" }>
 export type PageTreePage = Extract<PageTreeNode, { type: "page" }>
@@ -22,6 +24,16 @@ export function getAllPagesFromFolder(folder: PageTreeFolder): PageTreePage[] {
 // The pages directly in a folder. Advanced references nest a folder per
 // component, so that folder lists them all.
 export function getPagesFromFolder(folder: PageTreeFolder): PageTreePage[] {
+  if (folder.$id === "composite") {
+    return getAllPagesFromFolder(folder).map((page) => {
+      const section = compositeSections.find((group) =>
+        page.url.startsWith(compositeRoot + "/" + group.id + "/")
+      )
+      return section
+        ? { ...page, name: page.name + " · " + section.label }
+        : page
+    })
+  }
   if (folder.$id === "advanced") {
     return getAllPagesFromFolder(folder)
   }

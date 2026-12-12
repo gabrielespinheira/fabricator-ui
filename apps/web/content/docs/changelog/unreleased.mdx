@@ -1,6 +1,8 @@
 ---
 title: Unreleased
 description: Radix UI and React Aria are removed, so every web component is built on Base UI, and UI SDK joins as a second base, in beta. Also faster streaming Markdown, long Combobox and Multi Select lists, pages that restyle only what changes, and a faster App Shell, Sidebar, App Nav, Chat Input, spinners and hover highlights. A new typography scale pairs size and leading across platforms.
+new:
+  - /composite/docs
 updated:
   - rating
   - spinner
@@ -118,6 +120,14 @@ updated:
 ---
 
 The first changes from a performance pass over every component, including a web Event Calendar rendering fix.
+
+## Composite
+
+Import primitives and traits together from [`@fabricator-ui/composite`](/composite/docs#install). The package ships TypeScript declarations and a compiled stylesheet for React web. The CLI still supports editable source through `add composite`.
+
+[Build a drawer step by step](/composite?example=drawer#examples) or explore [Composite](/composite/docs). The new React web library combines seven Primitives and ten Traits. Each reference includes a playground, a short usage snippet and a second working example with source. Try [filtering a list](/composite/docs/primitives/input) or [reordering saved views](/composite/docs/traits/sort). Eight larger examples include a sortable tab strip and a two-lane Kanban board.
+
+[Group](/composite#group) now builds tabs from Buttons and Surfaces. [Icon](/composite#icon) adjusts stroke weight to its size. Composite defaults to Squircle and aligns nested corners with the parent’s padding. Try an inverted [Surface](/composite#surface), combine [Motion effects](/composite#motion) or [drop a local file](/composite#drop) to see the target react during a drag. [Input](/composite#input) now covers editors, switches, checkboxes and radio groups.
 
 ## Typography
 

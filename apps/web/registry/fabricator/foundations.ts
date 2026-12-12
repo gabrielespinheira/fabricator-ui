@@ -14,6 +14,7 @@
 
 import { withUiSdkSelectors } from "@/registry/bases/ui-sdk/slot-dialect"
 import { UI_SDK_TOP_LAYER_CSS } from "@/registry/bases/ui-sdk/top-layer-css"
+import { COMPOSITE_CSS } from "@/registry/fabricator/composite-theme"
 import type { CssObject } from "@/registry/fabricator/css-object"
 import { DENSITY_CSS } from "@/registry/fabricator/density"
 import {
@@ -272,6 +273,7 @@ export function toFabricatorStylesheet({
     // The docs render UI SDK previews beside Base UI ones.
     serializeCss(withUiSdkSelectors(FABRICATOR_FOUNDATIONS.css)),
     serializeCss(UI_SDK_TOP_LAYER_CSS),
+    serializeCss(COMPOSITE_CSS),
     "",
   ].join("\n\n")
 }

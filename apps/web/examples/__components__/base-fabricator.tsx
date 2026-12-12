@@ -2280,6 +2280,426 @@ export const Components: Record<string, any> = {
       ) || "command-shortcuts"
     return { default: mod.default || mod[exportName] }
   }),
+  "composite-avatar": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-avatar"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-avatar"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-button-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-button-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-button-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-button": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-button"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-button"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-card": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-card"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-card"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-carousel": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-carousel"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-carousel"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-context-menu-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-context-menu-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-context-menu-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-context-menu": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-context-menu"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-context-menu"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-drag-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-drag-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-drag-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-drag": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-drag"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-drag"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-drawer": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-drawer"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-drawer"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-drop-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-drop-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-drop-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-drop": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-drop"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-drop"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-fade-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-fade-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-fade-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-fade": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-fade"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-fade"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-float-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-float-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-float-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-float": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-float"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-float"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-group-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-group-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-group-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-group": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-group"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-group"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-icon-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-icon-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-icon-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-icon": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-icon"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-icon"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-image-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-image-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-image-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-image": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-image"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-image"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-input-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-input-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-input-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-input": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-input"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-input"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-kanban": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-kanban"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-kanban"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-motion-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-motion-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-motion-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-motion": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-motion"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-motion"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-resize-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-resize-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-resize-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-resize": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-resize"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-resize"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-scroll-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-scroll-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-scroll-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-scroll": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-scroll"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-scroll"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-search-input": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-search-input"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-search-input"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-sort-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-sort-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-sort-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-sort": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-sort"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-sort"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-surface-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-surface-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-surface-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-surface": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-surface"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-surface"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-swipe-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-swipe-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-swipe-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-swipe": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-swipe"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-swipe"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-tab-strip": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-tab-strip"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-tab-strip"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-text-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-text-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-text-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-text": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-text"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-text"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "composite-tooltip": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/composite-tooltip"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "composite-tooltip"
+    return { default: mod.default || mod[exportName] }
+  }),
   "composition-chart-demo": React.lazy(async () => {
     const mod = await import(
       "@/examples/__styles__/base-fabricator/composition-chart-demo"

@@ -1,6 +1,11 @@
 import fs from "fs"
 import { ExamplesIndex } from "@/examples/__index__"
 
+import {
+  getCompositeSource,
+  getDrawerSource,
+  getLessonName,
+} from "@/lib/composite"
 import { PAGES_NEW } from "@/lib/docs"
 import { getPagesFromFolder, type PageTreeFolder } from "@/lib/page-tree"
 import { restoreIconImports } from "@/lib/site-icons-display"
@@ -78,6 +83,19 @@ const FOUNDATIONS_DEMO =
   /^<(?:Density|FluidHover|Icons|Motion|Scrollbars|Shape|Surface|Typography)\w*\s*\/>\n+/gm
 
 export function processMdxForLLMs(content: string, style: Style["name"]) {
+  content = content.replace(
+    /<CompositeLesson\s+id="([a-z-]+)"(\s+example)?\s*\/>/g,
+    (match, id: string, example?: string) => {
+      const path = getDemoFilePath(getLessonName(id, Boolean(example)), "base")
+      if (!path) return match
+      const source = fs.readFileSync(path, "utf8")
+      const code = getCompositeSource(
+        id === "drawer" ? getDrawerSource(source) : source,
+        {}
+      )
+      return "```tsx\n" + code.trim() + "\n```"
+    }
+  )
   content = replaceComponentsList(content).replace(FOUNDATIONS_DEMO, "")
 
   const componentPreviewRegex =

@@ -1,0 +1,76 @@
+---
+title: Input
+description: "Compose a text field or a choice control."
+---
+
+Type a message and switch Type to Textarea. Your draft carries over. Try an email field, a switch, a checkbox or a radio group. Turn on Invalid to connect the control to an error message.
+
+<CompositeLesson id="input" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+
+## Basic usage
+
+Name the input for the browser and the form. Use `defaultValue` when you only need to read the submitted value.
+
+```tsx
+import { Input } from "@fabricator-ui/composite"
+
+export function WorkEmail() {
+  return (
+    <Input
+      label="Work email"
+      name="email"
+      type="email"
+      autoComplete="email"
+      placeholder="name@example.com"
+      required
+    />
+  )
+}
+```
+
+## Filter a list as you type
+
+Type **lo** to narrow the results or **xyz** to see an empty result. The clear action resets `value` and returns focus to the editor. The search icon and button occupy separate slots.
+
+<CompositeLesson id="input" example />
+
+## Properties
+
+| Prop                      | Type                                | Default            | Effect                                                                             |
+| ------------------------- | ----------------------------------- | ------------------ | ---------------------------------------------------------------------------------- |
+| `label`                   | string                              | required           | Accessible name of the editor.                                                     |
+| `type`                    | HTML input type, textarea or switch | text               | Choose an editor, switch, checkbox or radio group.                                 |
+| `value, defaultValue`     | string                              | unset              | Set the current or initial text or radio selection.                                |
+| `onValueChange`           | function                            | unset              | Receive text or the selected radio value.                                          |
+| `start, end`              | React node                          | unset              | Content before and after the editor.                                               |
+| `multiline`               | boolean                             | false              | Render a text editor as a textarea.                                                |
+| `placeholder, name`       | string                              | unset              | Prompt and form key.                                                               |
+| `invalid, disabled`       | boolean                             | false              | Expose invalid state or disable entry.                                             |
+| `shape`                   | rounded, squircle or pill           | squircle           | Shape the text editor. Switches and radio buttons keep their standard silhouettes. |
+| `id, aria-describedby`    | string                              | unset              | Connect the editor to a visible label or a hint.                                   |
+| `required, readOnly`      | boolean                             | false              | Set browser form behavior.                                                         |
+| `maxLength`               | number                              | unset              | Limit text entry on either editor.                                                 |
+| `autoComplete`            | string                              | browser            | Provide an autofill hint.                                                          |
+| `onChange`                | change event                        | unset              | Runs before onValueChange. Prevent default to skip that callback.                  |
+| `className`               | string                              | unset              | Style the outer input group.                                                       |
+| `checked, defaultChecked` | boolean                             | false              | Set the current or initial state of a checkbox or switch.                          |
+| `onCheckedChange`         | function                            | unset              | Receive the next boolean from a checkbox or switch.                                |
+| `options`                 | array                               | required for radio | Supply a label, value and optional disabled flag per radio item.                   |
+
+## Composition notes
+
+Use `type="textarea"` for a message or `type="email"` for an address. The leading icon and trailing action align to the first line. For a toggle, pass `checked` and `onCheckedChange`. For a radio group, supply `options={[{ label: "Daily", value: "day" }, { label: "Weekly", value: "week" }]}` and keep the selected string in `value`.
+
+For a search field, keep the query in state and use a Button in `end` to clear it. The editor keeps its own label even when the query is empty. `onValueChange(value)` receives the next string. Use `defaultValue` for an uncontrolled field. Set `multiline` for a textarea.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Icon](/composite/docs/primitives/icon) · Use Fabricator Icons in a label or on their own.
+- [Search input](/composite/docs/examples/search-input) · Add search and clear actions to a text field.
+
+[Try Input in the playground](/composite#input) · [Component reference](/docs/components/input)

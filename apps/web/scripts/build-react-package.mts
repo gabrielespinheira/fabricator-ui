@@ -3,7 +3,10 @@ import path from "node:path"
 import { REACT_PACKAGE_COMPONENTS } from "@fabricator-ui/setup"
 import ts from "@typescript/typescript6"
 
-import manifest from "../../../packages/react/package.json" with { type: "json" }
+import { COMPOSITE_CSS } from "@/registry/fabricator/composite-theme"
+
+import compositeManifest from "../../../packages/composite/package.json" with { type: "json" }
+import reactManifest from "../../../packages/react/package.json" with { type: "json" }
 import { readPackageRegistryFiles } from "./package-registry-files"
 import { buildPackageStyles } from "./package-styles"
 import { transformPackageSource } from "./react-package-source"
@@ -11,7 +14,13 @@ import { transformPackageSource } from "./react-package-source"
 const web = path.resolve(import.meta.dirname, "..")
 const repo = path.resolve(web, "../..")
 const registry = path.join(web, "public/r/styles/icons-fabricator/base")
-const packageRoot = path.join(repo, "packages/react")
+const composite = Bun.argv.includes("--composite")
+const manifest = composite ? compositeManifest : reactManifest
+const items = composite ? ["composite"] : REACT_PACKAGE_COMPONENTS
+const packageRoot = path.join(
+  repo,
+  composite ? "packages/composite" : "packages/react"
+)
 const staged = path.join(packageRoot, ".dist-react-package")
 const source = path.join(staged, "src")
 const output = path.join(staged, "out")
@@ -46,7 +55,7 @@ try {
   const files = await readPackageRegistryFiles(
     registry,
     "registry/base-fabricator/",
-    [...REACT_PACKAGE_COMPONENTS, "index"]
+    [...items, "index"]
   )
   const names = new Set(files.keys())
   const candidates = new Set<string>()
@@ -74,25 +83,34 @@ try {
   const exports = Object.keys(manifest.exports)
     .filter((name) => name !== "./styles.css")
     .sort()
-  if (
-    exports.join() !==
-    REACT_PACKAGE_COMPONENTS.map((name) => `./${name}`)
-      .sort()
-      .join()
-  ) {
-    throw new Error("React package exports and supported components differ")
+  const expected = composite ? ["."] : items.map((name) => `./${name}`).sort()
+  if (exports.join() !== expected.join()) {
+    throw new Error(`${manifest.name} exports and supported items differ`)
   }
   emitTypeScript(entries)
+  // Strict consumers can import the stylesheet without a global *.css shim.
+  if (composite)
+    await writeFile(path.join(output, "styles.css.d.ts"), "export {}\n")
   await writeFile(
     path.join(output, "styles.css"),
-    await buildPackageStyles([...candidates].sort())
+    await buildPackageStyles([...candidates].sort(), {
+      extraCss: composite
+        ? {
+            // Surface and scroll masks read --spacing. Let the app's theme win.
+            "@layer theme": {
+              ":where(:root)": { "--spacing": "var(--fab-spacing, 0.25rem)" },
+            },
+            "@layer base": COMPOSITE_CSS,
+          }
+        : undefined,
+    })
   )
   for (const notice of ["LICENSE.md", "NOTICE.md"])
     await cp(path.join(repo, notice), path.join(output, notice))
   const dist = path.join(packageRoot, "dist")
   await rm(dist, { recursive: true, force: true })
   await rename(output, dist)
-  console.log(`Built ${manifest.name} (${exports.length} components)`)
+  console.log(`Built ${manifest.name}`)
 } finally {
   await rm(staged, { recursive: true, force: true })
 }

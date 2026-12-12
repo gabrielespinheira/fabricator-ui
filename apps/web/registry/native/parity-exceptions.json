@@ -1,5 +1,12 @@
 [
   {
+    "item": "composite",
+    "kind": "component",
+    "name": "composite",
+    "reason": "The Composite web library uses DOM pointer capture, floating anchors and native HTML editing. Expo needs matching gesture arbitration, positioning and editable text adapters before it can expose these Traits.",
+    "date": "2026-12-12"
+  },
+  {
     "item": "density",
     "kind": "slot",
     "name": "density-provider",

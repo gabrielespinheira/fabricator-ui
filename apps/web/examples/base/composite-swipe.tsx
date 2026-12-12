@@ -1,0 +1,101 @@
+"use client"
+
+import * as React from "react"
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowUpIcon,
+  ArrowDownIcon,
+} from "@fabricator-ui/icons"
+
+import {
+  Surface,
+  Swipe,
+  Motion,
+  Image,
+  Icon,
+  Text,
+  Button,
+} from "@/styles/base-fabricator/lib/composite"
+
+export function CompositeSwipe({
+  axis = "x",
+  threshold = 40,
+  disabled = false,
+}: { axis?: "x" | "y"; threshold?: number; disabled?: boolean } = {}) {
+  const photos = [
+    { id: "1501785888041-af3ef285b470", title: "Lake Braies" },
+    { id: "1506905925346-21bda4d32df4", title: "Above the clouds" },
+    { id: "1519681393784-d120267933ba", title: "Milky Way" },
+  ]
+  const [{ index, direction }, setSlide] = React.useState({
+    index: 0,
+    direction: 0,
+  })
+  const horizontal = axis === "x"
+  function move(delta: number) {
+    setSlide((current) => ({
+      index: (current.index + delta + photos.length) % photos.length,
+      direction: delta,
+    }))
+  }
+  const forward = horizontal ? "left" : "up"
+  const back = horizontal ? "right" : "down"
+  return (
+    <div className="grid size-full max-w-md grid-rows-[minmax(0,1fr)_auto] gap-3">
+      <Surface className="overflow-hidden">
+        <Swipe
+          className="size-full"
+          axis={axis}
+          threshold={threshold}
+          disabled={disabled}
+          onSwipe={(gesture) => move(gesture === forward ? 1 : -1)}
+        >
+          <Motion
+            key={index}
+            speed="smooth"
+            className="size-full"
+            enter={direction === 0 ? "fade" : direction > 0 ? forward : back}
+          >
+            <Image
+              draggable={false}
+              alt={photos[index].title}
+              src={
+                "https://images.unsplash.com/photo-" +
+                photos[index].id +
+                "?w=960&auto=format&fit=crop&q=85"
+              }
+              className="size-full select-none"
+            />
+          </Motion>
+        </Swipe>
+      </Surface>
+      <div className="flex items-center gap-2">
+        <Text variant="label" aria-live="polite">
+          {photos[index].title}
+        </Text>
+        <Text variant="caption" className="ms-auto shrink-0 tabular-nums">
+          {index + 1} / {photos.length}
+        </Text>
+        <Button
+          size="icon-sm"
+          className="pointer-coarse:size-11"
+          variant="outline"
+          aria-label="Previous photo"
+          onPress={() => move(-1)}
+        >
+          <Icon icon={horizontal ? ArrowLeftIcon : ArrowUpIcon} />
+        </Button>
+        <Button
+          size="icon-sm"
+          className="pointer-coarse:size-11"
+          variant="outline"
+          aria-label="Next photo"
+          onPress={() => move(1)}
+        >
+          <Icon icon={horizontal ? ArrowRightIcon : ArrowDownIcon} />
+        </Button>
+      </div>
+    </div>
+  )
+}

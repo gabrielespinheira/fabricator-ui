@@ -925,6 +925,174 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "command-shortcuts",
       filePath: "examples/base/command-shortcuts.tsx",
     },
+    "composite-avatar": {
+      name: "composite-avatar",
+      filePath: "examples/base/composite-avatar.tsx",
+    },
+    "composite-button-example": {
+      name: "composite-button-example",
+      filePath: "examples/base/composite-button-example.tsx",
+    },
+    "composite-button": {
+      name: "composite-button",
+      filePath: "examples/base/composite-button.tsx",
+    },
+    "composite-card": {
+      name: "composite-card",
+      filePath: "examples/base/composite-card.tsx",
+    },
+    "composite-carousel": {
+      name: "composite-carousel",
+      filePath: "examples/base/composite-carousel.tsx",
+    },
+    "composite-context-menu-example": {
+      name: "composite-context-menu-example",
+      filePath: "examples/base/composite-context-menu-example.tsx",
+    },
+    "composite-context-menu": {
+      name: "composite-context-menu",
+      filePath: "examples/base/composite-context-menu.tsx",
+    },
+    "composite-drag-example": {
+      name: "composite-drag-example",
+      filePath: "examples/base/composite-drag-example.tsx",
+    },
+    "composite-drag": {
+      name: "composite-drag",
+      filePath: "examples/base/composite-drag.tsx",
+    },
+    "composite-drawer": {
+      name: "composite-drawer",
+      filePath: "examples/base/composite-drawer.tsx",
+    },
+    "composite-drop-example": {
+      name: "composite-drop-example",
+      filePath: "examples/base/composite-drop-example.tsx",
+    },
+    "composite-drop": {
+      name: "composite-drop",
+      filePath: "examples/base/composite-drop.tsx",
+    },
+    "composite-fade-example": {
+      name: "composite-fade-example",
+      filePath: "examples/base/composite-fade-example.tsx",
+    },
+    "composite-fade": {
+      name: "composite-fade",
+      filePath: "examples/base/composite-fade.tsx",
+    },
+    "composite-float-example": {
+      name: "composite-float-example",
+      filePath: "examples/base/composite-float-example.tsx",
+    },
+    "composite-float": {
+      name: "composite-float",
+      filePath: "examples/base/composite-float.tsx",
+    },
+    "composite-group-example": {
+      name: "composite-group-example",
+      filePath: "examples/base/composite-group-example.tsx",
+    },
+    "composite-group": {
+      name: "composite-group",
+      filePath: "examples/base/composite-group.tsx",
+    },
+    "composite-icon-example": {
+      name: "composite-icon-example",
+      filePath: "examples/base/composite-icon-example.tsx",
+    },
+    "composite-icon": {
+      name: "composite-icon",
+      filePath: "examples/base/composite-icon.tsx",
+    },
+    "composite-image-example": {
+      name: "composite-image-example",
+      filePath: "examples/base/composite-image-example.tsx",
+    },
+    "composite-image": {
+      name: "composite-image",
+      filePath: "examples/base/composite-image.tsx",
+    },
+    "composite-input-example": {
+      name: "composite-input-example",
+      filePath: "examples/base/composite-input-example.tsx",
+    },
+    "composite-input": {
+      name: "composite-input",
+      filePath: "examples/base/composite-input.tsx",
+    },
+    "composite-kanban": {
+      name: "composite-kanban",
+      filePath: "examples/base/composite-kanban.tsx",
+    },
+    "composite-motion-example": {
+      name: "composite-motion-example",
+      filePath: "examples/base/composite-motion-example.tsx",
+    },
+    "composite-motion": {
+      name: "composite-motion",
+      filePath: "examples/base/composite-motion.tsx",
+    },
+    "composite-resize-example": {
+      name: "composite-resize-example",
+      filePath: "examples/base/composite-resize-example.tsx",
+    },
+    "composite-resize": {
+      name: "composite-resize",
+      filePath: "examples/base/composite-resize.tsx",
+    },
+    "composite-scroll-example": {
+      name: "composite-scroll-example",
+      filePath: "examples/base/composite-scroll-example.tsx",
+    },
+    "composite-scroll": {
+      name: "composite-scroll",
+      filePath: "examples/base/composite-scroll.tsx",
+    },
+    "composite-search-input": {
+      name: "composite-search-input",
+      filePath: "examples/base/composite-search-input.tsx",
+    },
+    "composite-sort-example": {
+      name: "composite-sort-example",
+      filePath: "examples/base/composite-sort-example.tsx",
+    },
+    "composite-sort": {
+      name: "composite-sort",
+      filePath: "examples/base/composite-sort.tsx",
+    },
+    "composite-surface-example": {
+      name: "composite-surface-example",
+      filePath: "examples/base/composite-surface-example.tsx",
+    },
+    "composite-surface": {
+      name: "composite-surface",
+      filePath: "examples/base/composite-surface.tsx",
+    },
+    "composite-swipe-example": {
+      name: "composite-swipe-example",
+      filePath: "examples/base/composite-swipe-example.tsx",
+    },
+    "composite-swipe": {
+      name: "composite-swipe",
+      filePath: "examples/base/composite-swipe.tsx",
+    },
+    "composite-tab-strip": {
+      name: "composite-tab-strip",
+      filePath: "examples/base/composite-tab-strip.tsx",
+    },
+    "composite-text-example": {
+      name: "composite-text-example",
+      filePath: "examples/base/composite-text-example.tsx",
+    },
+    "composite-text": {
+      name: "composite-text",
+      filePath: "examples/base/composite-text.tsx",
+    },
+    "composite-tooltip": {
+      name: "composite-tooltip",
+      filePath: "examples/base/composite-tooltip.tsx",
+    },
     "composition-chart-demo": {
       name: "composition-chart-demo",
       filePath: "examples/base/composition-chart-demo.tsx",
@@ -4061,6 +4229,193 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "command-shortcuts": {
       name: "command-shortcuts",
       filePath: "examples/__styles__/base-fabricator/command-shortcuts.tsx",
+    },
+    "composite-avatar": {
+      name: "composite-avatar",
+      filePath: "examples/__styles__/base-fabricator/composite-avatar.tsx",
+    },
+    "composite-button-example": {
+      name: "composite-button-example",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-button-example.tsx",
+    },
+    "composite-button": {
+      name: "composite-button",
+      filePath: "examples/__styles__/base-fabricator/composite-button.tsx",
+    },
+    "composite-card": {
+      name: "composite-card",
+      filePath: "examples/__styles__/base-fabricator/composite-card.tsx",
+    },
+    "composite-carousel": {
+      name: "composite-carousel",
+      filePath: "examples/__styles__/base-fabricator/composite-carousel.tsx",
+    },
+    "composite-context-menu-example": {
+      name: "composite-context-menu-example",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-context-menu-example.tsx",
+    },
+    "composite-context-menu": {
+      name: "composite-context-menu",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-context-menu.tsx",
+    },
+    "composite-drag-example": {
+      name: "composite-drag-example",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-drag-example.tsx",
+    },
+    "composite-drag": {
+      name: "composite-drag",
+      filePath: "examples/__styles__/base-fabricator/composite-drag.tsx",
+    },
+    "composite-drawer": {
+      name: "composite-drawer",
+      filePath: "examples/__styles__/base-fabricator/composite-drawer.tsx",
+    },
+    "composite-drop-example": {
+      name: "composite-drop-example",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-drop-example.tsx",
+    },
+    "composite-drop": {
+      name: "composite-drop",
+      filePath: "examples/__styles__/base-fabricator/composite-drop.tsx",
+    },
+    "composite-fade-example": {
+      name: "composite-fade-example",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-fade-example.tsx",
+    },
+    "composite-fade": {
+      name: "composite-fade",
+      filePath: "examples/__styles__/base-fabricator/composite-fade.tsx",
+    },
+    "composite-float-example": {
+      name: "composite-float-example",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-float-example.tsx",
+    },
+    "composite-float": {
+      name: "composite-float",
+      filePath: "examples/__styles__/base-fabricator/composite-float.tsx",
+    },
+    "composite-group-example": {
+      name: "composite-group-example",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-group-example.tsx",
+    },
+    "composite-group": {
+      name: "composite-group",
+      filePath: "examples/__styles__/base-fabricator/composite-group.tsx",
+    },
+    "composite-icon-example": {
+      name: "composite-icon-example",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-icon-example.tsx",
+    },
+    "composite-icon": {
+      name: "composite-icon",
+      filePath: "examples/__styles__/base-fabricator/composite-icon.tsx",
+    },
+    "composite-image-example": {
+      name: "composite-image-example",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-image-example.tsx",
+    },
+    "composite-image": {
+      name: "composite-image",
+      filePath: "examples/__styles__/base-fabricator/composite-image.tsx",
+    },
+    "composite-input-example": {
+      name: "composite-input-example",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-input-example.tsx",
+    },
+    "composite-input": {
+      name: "composite-input",
+      filePath: "examples/__styles__/base-fabricator/composite-input.tsx",
+    },
+    "composite-kanban": {
+      name: "composite-kanban",
+      filePath: "examples/__styles__/base-fabricator/composite-kanban.tsx",
+    },
+    "composite-motion-example": {
+      name: "composite-motion-example",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-motion-example.tsx",
+    },
+    "composite-motion": {
+      name: "composite-motion",
+      filePath: "examples/__styles__/base-fabricator/composite-motion.tsx",
+    },
+    "composite-resize-example": {
+      name: "composite-resize-example",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-resize-example.tsx",
+    },
+    "composite-resize": {
+      name: "composite-resize",
+      filePath: "examples/__styles__/base-fabricator/composite-resize.tsx",
+    },
+    "composite-scroll-example": {
+      name: "composite-scroll-example",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-scroll-example.tsx",
+    },
+    "composite-scroll": {
+      name: "composite-scroll",
+      filePath: "examples/__styles__/base-fabricator/composite-scroll.tsx",
+    },
+    "composite-search-input": {
+      name: "composite-search-input",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-search-input.tsx",
+    },
+    "composite-sort-example": {
+      name: "composite-sort-example",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-sort-example.tsx",
+    },
+    "composite-sort": {
+      name: "composite-sort",
+      filePath: "examples/__styles__/base-fabricator/composite-sort.tsx",
+    },
+    "composite-surface-example": {
+      name: "composite-surface-example",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-surface-example.tsx",
+    },
+    "composite-surface": {
+      name: "composite-surface",
+      filePath: "examples/__styles__/base-fabricator/composite-surface.tsx",
+    },
+    "composite-swipe-example": {
+      name: "composite-swipe-example",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-swipe-example.tsx",
+    },
+    "composite-swipe": {
+      name: "composite-swipe",
+      filePath: "examples/__styles__/base-fabricator/composite-swipe.tsx",
+    },
+    "composite-tab-strip": {
+      name: "composite-tab-strip",
+      filePath: "examples/__styles__/base-fabricator/composite-tab-strip.tsx",
+    },
+    "composite-text-example": {
+      name: "composite-text-example",
+      filePath:
+        "examples/__styles__/base-fabricator/composite-text-example.tsx",
+    },
+    "composite-text": {
+      name: "composite-text",
+      filePath: "examples/__styles__/base-fabricator/composite-text.tsx",
+    },
+    "composite-tooltip": {
+      name: "composite-tooltip",
+      filePath: "examples/__styles__/base-fabricator/composite-tooltip.tsx",
     },
     "composition-chart-demo": {
       name: "composition-chart-demo",
@@ -7299,6 +7654,193 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "command-shortcuts": {
       name: "command-shortcuts",
       filePath: "examples/__styles__/ui-sdk-fabricator/command-shortcuts.tsx",
+    },
+    "composite-avatar": {
+      name: "composite-avatar",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-avatar.tsx",
+    },
+    "composite-button-example": {
+      name: "composite-button-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-button-example.tsx",
+    },
+    "composite-button": {
+      name: "composite-button",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-button.tsx",
+    },
+    "composite-card": {
+      name: "composite-card",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-card.tsx",
+    },
+    "composite-carousel": {
+      name: "composite-carousel",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-carousel.tsx",
+    },
+    "composite-context-menu-example": {
+      name: "composite-context-menu-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-context-menu-example.tsx",
+    },
+    "composite-context-menu": {
+      name: "composite-context-menu",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-context-menu.tsx",
+    },
+    "composite-drag-example": {
+      name: "composite-drag-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-drag-example.tsx",
+    },
+    "composite-drag": {
+      name: "composite-drag",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-drag.tsx",
+    },
+    "composite-drawer": {
+      name: "composite-drawer",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-drawer.tsx",
+    },
+    "composite-drop-example": {
+      name: "composite-drop-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-drop-example.tsx",
+    },
+    "composite-drop": {
+      name: "composite-drop",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-drop.tsx",
+    },
+    "composite-fade-example": {
+      name: "composite-fade-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-fade-example.tsx",
+    },
+    "composite-fade": {
+      name: "composite-fade",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-fade.tsx",
+    },
+    "composite-float-example": {
+      name: "composite-float-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-float-example.tsx",
+    },
+    "composite-float": {
+      name: "composite-float",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-float.tsx",
+    },
+    "composite-group-example": {
+      name: "composite-group-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-group-example.tsx",
+    },
+    "composite-group": {
+      name: "composite-group",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-group.tsx",
+    },
+    "composite-icon-example": {
+      name: "composite-icon-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-icon-example.tsx",
+    },
+    "composite-icon": {
+      name: "composite-icon",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-icon.tsx",
+    },
+    "composite-image-example": {
+      name: "composite-image-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-image-example.tsx",
+    },
+    "composite-image": {
+      name: "composite-image",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-image.tsx",
+    },
+    "composite-input-example": {
+      name: "composite-input-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-input-example.tsx",
+    },
+    "composite-input": {
+      name: "composite-input",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-input.tsx",
+    },
+    "composite-kanban": {
+      name: "composite-kanban",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-kanban.tsx",
+    },
+    "composite-motion-example": {
+      name: "composite-motion-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-motion-example.tsx",
+    },
+    "composite-motion": {
+      name: "composite-motion",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-motion.tsx",
+    },
+    "composite-resize-example": {
+      name: "composite-resize-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-resize-example.tsx",
+    },
+    "composite-resize": {
+      name: "composite-resize",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-resize.tsx",
+    },
+    "composite-scroll-example": {
+      name: "composite-scroll-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-scroll-example.tsx",
+    },
+    "composite-scroll": {
+      name: "composite-scroll",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-scroll.tsx",
+    },
+    "composite-search-input": {
+      name: "composite-search-input",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-search-input.tsx",
+    },
+    "composite-sort-example": {
+      name: "composite-sort-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-sort-example.tsx",
+    },
+    "composite-sort": {
+      name: "composite-sort",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-sort.tsx",
+    },
+    "composite-surface-example": {
+      name: "composite-surface-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-surface-example.tsx",
+    },
+    "composite-surface": {
+      name: "composite-surface",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-surface.tsx",
+    },
+    "composite-swipe-example": {
+      name: "composite-swipe-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-swipe-example.tsx",
+    },
+    "composite-swipe": {
+      name: "composite-swipe",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-swipe.tsx",
+    },
+    "composite-tab-strip": {
+      name: "composite-tab-strip",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-tab-strip.tsx",
+    },
+    "composite-text-example": {
+      name: "composite-text-example",
+      filePath:
+        "examples/__styles__/ui-sdk-fabricator/composite-text-example.tsx",
+    },
+    "composite-text": {
+      name: "composite-text",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-text.tsx",
+    },
+    "composite-tooltip": {
+      name: "composite-tooltip",
+      filePath: "examples/__styles__/ui-sdk-fabricator/composite-tooltip.tsx",
     },
     "composition-chart-demo": {
       name: "composition-chart-demo",

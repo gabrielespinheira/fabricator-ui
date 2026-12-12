@@ -1,0 +1,26 @@
+---
+title: Kanban
+description: "Move one task between two lanes."
+---
+
+Drag the card or use the move action. Lock the destination to see a rejected move. The board keeps a local lane ID and omits filtering, virtual rows and persistence.
+
+<CompositeLesson id="kanban" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+
+## What this example covers
+
+This is a UI study with local state. Changes reset on reload. Choose the [Kanban component](/docs/components/kanban) for the full interaction.
+
+## Pieces used
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Button](/composite/docs/primitives/button) · Perform an action or follow a link.
+- [Drag](/composite/docs/traits/drag) · Move a piece inside a bounded space.
+- [Drop](/composite/docs/traits/drop) · Receive a dragged item by its ID.
+
+[Try Kanban in the playground](/composite?example=kanban#examples)

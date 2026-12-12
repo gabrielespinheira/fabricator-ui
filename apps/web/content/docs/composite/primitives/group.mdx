@@ -1,0 +1,65 @@
+---
+title: Group
+description: "Share a selection across related controls."
+---
+
+Use a Group to build tabs from Buttons and Surfaces. Choose the initial tab. Use Left and Right to move focus, Home or End to jump, and Enter or Space to show the focused panel.
+
+<CompositeLesson id="group" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+
+## Basic usage
+
+Pass an array even in single selection mode. The ID stays the same when the visible label changes.
+
+```tsx
+import { Button, Group } from "@fabricator-ui/composite"
+
+export function PeriodFilter() {
+  return (
+    <Group selection="single" defaultValue={["week"]}>
+      <Button itemId="day" variant="outline">
+        Today
+      </Button>
+      <Button itemId="week" variant="outline">
+        This week
+      </Button>
+    </Group>
+  )
+}
+```
+
+## Keep two selections independent
+
+Choose more than one delivery channel, then change the frequency. Each Group uses its own `defaultValue`. Use `value` with `onValueChange` instead when the choice affects another part of the screen.
+
+<CompositeLesson id="group" example />
+
+## Properties
+
+| Prop                  | Type                     | Default | Effect                                                             |
+| --------------------- | ------------------------ | ------- | ------------------------------------------------------------------ |
+| `selection`           | single, multiple or tabs | unset   | Share selected Button IDs or connect tab triggers to their panels. |
+| `value, defaultValue` | string array             | empty   | Use value for controlled selection or defaultValue to initialize.  |
+| `onValueChange`       | function                 | unset   | Receives the next array of IDs after a press.                      |
+| `itemId`              | string on Button         | unset   | Stable identity independent of label and form value.               |
+| `panelFor`            | string on Surface        | unset   | Connect a panel to its matching Button in tabs mode.               |
+
+## Composition notes
+
+Wrap the buttons and panels in one `<Group selection="tabs">`. Group adds no layout element. Use a Surface with `role="tablist"` and an accessible name around the buttons. Give each Button a unique `itemId` and its panel a matching `panelFor`. Group links the IDs, keeps inactive panels hidden and skips disabled buttons when moving focus.
+
+Use `defaultValue={["Design"]}` to choose an initial tab. An uncontrolled group falls back to the first enabled tab. For a vertical list, use `direction="column"` with `aria-orientation="vertical"` and navigate with Up and Down.
+
+For a controlled filter, pass `value` and update it from `onValueChange(nextIds)`. Single selection replaces the array. Pressing the selected item again leaves it selected without another change event. Multiple selection toggles the pressed ID. A nested Group starts its own selection. Remove obsolete IDs from the controlled array when deleting items.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Button](/composite/docs/primitives/button) · Perform an action or follow a link.
+- [Tab strip](/composite/docs/examples/tab-strip) · Reorder saved views without changing the open view.
+
+[Try Group in the playground](/composite#group)

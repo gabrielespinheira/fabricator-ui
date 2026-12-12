@@ -1,0 +1,60 @@
+---
+title: Icon
+description: "Use Fabricator Icons in a label or on their own."
+---
+
+Leave Stroke on Auto and compare 12 px with 48 px. Smaller icons use proportionally heavier lines. Select a numeric stroke to hold the weight constant across sizes. Tap or hover over an animated icon to play it.
+
+<CompositeLesson id="icon" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) and install `@fabricator-ui/icons` for the glyphs. The playground also imports [animated icons](/docs/icons/animated), which require `motion`.
+
+## Basic usage
+
+Pass the icon component by name. Use the same color as the surrounding text unless the icon conveys a specific status.
+
+```tsx
+import { BellIcon } from "@fabricator-ui/icons"
+import { Icon } from "@fabricator-ui/composite"
+
+export function NotificationIcon() {
+  return <Icon icon={BellIcon} size={20} label="Notifications" />
+}
+```
+
+## Name an icon button
+
+Save the article, then press the check to remove it. The Button owns the accessible name and pressed state, so the two decorative glyphs can swap without changing the action name.
+
+<CompositeLesson id="icon" example />
+
+## Properties
+
+| Prop               | Type           | Default   | Effect                                                                          |
+| ------------------ | -------------- | --------- | ------------------------------------------------------------------------------- |
+| `icon`             | SVG component  | required  | Import a named icon from the Fabricator Icons root.                             |
+| `size`             | number         | 16        | Width and height in CSS pixels.                                                 |
+| `label`            | string         | unset     | Name a meaningful image. Decorative icons are hidden from assistive technology. |
+| `strokeWidth`      | number         | automatic | Override the optical stroke in 24-unit grid coordinates.                        |
+| `className, style` | SVG attributes | unset     | Pass a semantic color or other SVG styling.                                     |
+
+## Composition notes
+
+Omit `strokeWidth` to let Icon use the Fabricator Icons size curve. A 16 px icon uses 2.125 grid units, a 24 px icon uses 1.75, and a 48 px icon uses 1.375. A control can supply its own density when you omit `size`. For a fixed stroke, pass a number such as `strokeWidth={1.5}`.
+
+Use `@fabricator-ui/icons` for the outline set. Import the same names from `@fabricator-ui/icons/fill`, `@fabricator-ui/icons/duotone` or `@fabricator-ui/icons/animated` for the other sets. Pass the imported component to `icon`.
+
+In an icon-only Button, name the Button with `aria-label` and leave the Icon decorative. Import the icon by name from `@fabricator-ui/icons`. The `icon` prop takes the component itself, for example `BellIcon`, rather than a rendered element.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Card](/composite/docs/examples/card) · Lay out a project cover and its details.
+- [Search input](/composite/docs/examples/search-input) · Add search and clear actions to a text field.
+- [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
+- [Carousel](/composite/docs/examples/carousel) · Move between images one at a time.
+
+[Try Icon in the playground](/composite#icon)

@@ -1,0 +1,40 @@
+---
+title: Composite
+description: "Build custom interfaces with Fabricator UI primitives and traits. Try a live example, change its properties and copy the code."
+---
+
+## Start with a component
+
+Use a [ready-made component](/docs) when its interaction fits. When you need a custom layout, start with a primitive and add one trait at a time.
+
+For example, a drawer starts with a [Surface](/composite/docs/primitives/surface). [Float](/composite/docs/traits/float) places it against the edge of its parent and [Resize](/composite/docs/traits/resize) adds a grip. [Build the drawer step by step](/composite?example=drawer#examples) in the playground. For modal focus and dismissal, use [Drawer](/docs/components/drawer).
+
+## Install
+
+Composite works on its own in React 19 web apps. It includes the styles for all seven primitives and ten traits.
+
+```bash
+npm install @fabricator-ui/composite
+```
+
+Load the stylesheet once in your app entry or root layout.
+
+```ts title="App entry"
+import "@fabricator-ui/composite/styles.css"
+```
+
+Import the parts you need in each component.
+
+```tsx title="timeline.tsx"
+import { Button, Scroll, Drag, Surface } from "@fabricator-ui/composite"
+```
+
+The package works without Tailwind. Some examples add Tailwind classes for layout. If you copy an example that imports glyphs, install `@fabricator-ui/icons` too.
+
+### Editable source
+
+In a Fabricator UI project, run `npx fabricator-ui@latest add composite` to copy the source instead. Change the package import in each example to `@/lib/composite`. Both web bases use the same local import and the project’s existing styles.
+
+## Try a card
+
+<CompositeLesson id="card" />

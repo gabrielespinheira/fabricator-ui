@@ -72,6 +72,12 @@ Items are objects in each folder's `_registry.ts`, typed `Registry["items"]` fro
 - `registry:native --check` compiles without writing; the full `registry:native` waits on the build lock like any other build.
 - `--indexes` and the full build write `generated/explorer/catalog.json` from the registry declarations. The React demo and the Tauri mobile bundle use it to find component examples and blocks.
 
+## Composite library
+
+`bun run composite:build` generates `@fabricator-ui/composite` from the Base UI registry payload and its dependency tree. After a full registry build, CI uses `bun run --cwd apps/web composite:build`, `bun run --cwd apps/web composite:check` and `bun run --cwd apps/web composite:size`. The size budget covers the full module, the stylesheet and a sample using four named imports. Review changes before updating the baseline with `--update`. The package exposes the shared entry point and `./styles.css`. Keep internal dependencies private. Write utility strings in `className`, `cn` or `cva` so the package compiler can prefix them, including values stored in lookup tables.
+
+`composite` is one shared web `registry:lib` item. Its entry point is `lib/composite.tsx`. Keep the supporting files in the same declaration in `registry/fabricator/registry.ts`. Reuse the installed controls through namespaced dependencies. The Composite CSS in `registry/fabricator/composite-theme.ts` scopes inversion and corner roles to Composite primitives. Derive the roles from `radius.ts` and keep the site’s default shape independent. Emit those selectors through both the Composite registry item and the site foundations. Keep density, tint and motion inherited. The lessons live under `/composite/docs` and leave the component page set unchanged. Verify the copied library with both web bases. Track the native adapter separately in the parity exceptions.
+
 ## Output
 
 | Output                         | Path                                                  | Served at                                  |

@@ -24,7 +24,7 @@ export function SiteHeader() {
       data-slot="site-header"
       className="relative z-50 w-full bg-background group-has-data-[slot=docs-shell]/layout:hidden"
     >
-      <div className="grid h-18 grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-5">
+      <div className="grid h-18 grid-cols-[1fr_auto] items-center gap-4 px-4 max-[360px]:gap-1 max-[360px]:px-2 sm:px-5">
         <div className="flex items-center gap-3">
           <MobileNav
             tree={pageTree}
@@ -59,14 +59,18 @@ export function SiteHeader() {
             ))}
           </FluidNav>
         </div>
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-2 max-[360px]:gap-0">
           <CommandMenu
             tree={pageTree}
             navItems={siteConfig.navItems}
             trigger="icon"
           />
           <SiteSettingsMenu size="icon" />
-          <Button nativeButton={false} render={<Link href="/create" />}>
+          <Button
+            className="whitespace-nowrap max-[360px]:px-2"
+            nativeButton={false}
+            render={<Link href="/create" />}
+          >
             Get started
           </Button>
         </div>

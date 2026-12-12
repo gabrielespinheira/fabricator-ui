@@ -1,0 +1,71 @@
+---
+title: Image
+description: "Reserve space for a photo and choose its crop."
+---
+
+Set Ratio to 1:1, then move the focal point from left to right. Cover crops to the frame. Contain keeps the whole photo visible. Replace the sample path with a photo from your project.
+
+<CompositeLesson id="image" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+
+Replace the local photo paths with assets from your project.
+
+## Basic usage
+
+Reserve space before the file arrives. Give the browser candidate widths with `srcSet` and describe the rendered width with `sizes`.
+
+```tsx
+import { Image } from "@fabricator-ui/composite"
+
+export function CoverPhoto() {
+  return (
+    <Image
+      alt="Sunset over the village"
+      src="/village-800.jpg"
+      srcSet="/village-400.jpg 400w, /village-800.jpg 800w"
+      sizes="(max-width: 640px) 100vw, 400px"
+      width={400}
+      height={300}
+      loading="lazy"
+      fit="cover"
+      position="left center"
+    />
+  )
+}
+```
+
+## Recover from a failed photo
+
+Press **Simulate failure**, then **Retry photo**. A fixed-size Surface holds the portrait and its fallback in the same space. Changing `src`, `srcSet` or `sizes` starts a fresh attempt. Give the fallback its own accessible name.
+
+<CompositeLesson id="image" example />
+
+## Properties
+
+| Prop                     | Type                      | Default      | Effect                                                  |
+| ------------------------ | ------------------------- | ------------ | ------------------------------------------------------- |
+| `src, alt`               | image URL and string      | alt required | Describe the image or pass an empty alt for decoration. |
+| `ratio`                  | string                    | intrinsic    | CSS aspect ratio.                                       |
+| `fit`                    | object-fit value          | cover        | Choose how pixels fill the frame.                       |
+| `width, height`          | number                    | intrinsic    | Reserve image dimensions.                               |
+| `srcSet, sizes, loading` | image attributes          | browser      | Select responsive candidates and a loading strategy.    |
+| `fallback`               | React node                | unset        | Replace a failed image.                                 |
+| `shape`                  | rounded, squircle or pill | squircle     | Override corners locally.                               |
+| `position`               | CSS object position       | center       | Choose the part that stays visible when cropped.        |
+| `onError`                | image event               | unset        | Receive the native error before the fallback renders.   |
+
+## Composition notes
+
+For an avatar, reserve a square with `width` and `height` and supply initials as `fallback`. For a cover, provide a wide `ratio` and responsive `srcSet` and `sizes`. The browser chooses the file. This adapter forwards image attributes and does no server-side encoding.
+
+## Combine with
+
+- [Avatar](/composite/docs/examples/avatar) · Use one shape for a portrait and its fallback.
+- [Card](/composite/docs/examples/card) · Lay out a project cover and its details.
+- [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
+- [Carousel](/composite/docs/examples/carousel) · Move between images one at a time.
+
+[Try Image in the playground](/composite#image)

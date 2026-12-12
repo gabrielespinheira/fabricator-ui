@@ -1,0 +1,77 @@
+---
+title: Surface
+description: "Arrange a layout or give it depth."
+---
+
+Adjust Padding to see the inner corners follow the parent. Change Shape once to update the entire stack. Level changes the fill and shadow of the top layer. Invert switches the stack to the opposite theme.
+
+<CompositeLesson id="surface" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+
+## Basic usage
+
+Use a row for a label and its value. Spacing follows the theme scale. A gap of 2 uses two spacing units.
+
+```tsx
+import { Surface, Text } from "@fabricator-ui/composite"
+
+export function StorageSummary() {
+  return (
+    <Surface
+      level={3}
+      direction="row"
+      align="center"
+      justify="space-between"
+      gap={2}
+      padding={4}
+    >
+      <Text variant="label">Storage</Text>
+      <Text variant="caption">4 GB used</Text>
+    </Surface>
+  )
+}
+```
+
+## Switch between a grid and a stack
+
+Press **Stack** to remove `columns`. The two summaries return to the default column layout. The outer Surface keeps its elevation and spacing while the nested surfaces rearrange.
+
+<CompositeLesson id="surface" example />
+
+## Properties
+
+| Prop               | Type                      | Default  | Effect                                                                              |
+| ------------------ | ------------------------- | -------- | ----------------------------------------------------------------------------------- |
+| `level`            | 0–8                       | unset    | Chooses a pair of surface tokens.                                                   |
+| `direction`        | row or column             | column   | Sets the main flex axis.                                                            |
+| `columns`          | number                    | unset    | Switches to equal grid columns.                                                     |
+| `gap, padding`     | number                    | unset    | Use spacing scale steps.                                                            |
+| `align, justify`   | CSS alignment             | unset    | Place content on both axes.                                                         |
+| `shape`            | rounded, squircle or pill | squircle | Override the inherited corner shape.                                                |
+| `className, style` | div attributes            | unset    | Constrain the layout or override individual inline styles.                          |
+| `invert`           | boolean                   | false    | Switch this subtree to the opposite theme. An inverted Surface defaults to level 1. |
+| `panelFor`         | string                    | unset    | Link a tab panel to a Button with the same itemId inside Group.                     |
+
+## Composition notes
+
+Squircle is the default for Composite. Set `shape="rounded"` or `shape="pill"` on a Surface to change its descendants, or override one child. Use `padding` for space between nested edges. At the default density in browsers with squircle support, a 27 px corner with 8 px of padding gives the next layer a 19 px corner. Another 8 px inset leaves 11 px. The smallest corner follows the theme’s mark radius. Browsers without squircle support use the unscaled round corners.
+
+Omit `level` for transparent layout. Use `<Surface invert level={6}>` for a contrasting hint. Descendants inherit the local colors. A second inverted Surface inside it returns to the page theme. Density and motion stay unchanged.
+
+For a board, set `columns={2}` on the outer Surface and use `gap` to separate lanes. Keep the lanes transparent until they need a distinct elevation. A Surface forwards div attributes. Use a Button for actions so keyboard users can reach them.
+
+## Combine with
+
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Avatar](/composite/docs/examples/avatar) · Use one shape for a portrait and its fallback.
+- [Card](/composite/docs/examples/card) · Lay out a project cover and its details.
+- [Search input](/composite/docs/examples/search-input) · Add search and clear actions to a text field.
+- [Tooltip](/composite/docs/examples/tooltip) · Place a short hint beside an action.
+- [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
+- [Carousel](/composite/docs/examples/carousel) · Move between images one at a time.
+- [Kanban](/composite/docs/examples/kanban) · Move one task between two lanes.
+
+[Try Surface in the playground](/composite#surface)

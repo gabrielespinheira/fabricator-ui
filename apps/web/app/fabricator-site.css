@@ -321,3 +321,45 @@ html.dark
   ~ [data-sidebar="menu-badge"] {
   background-color: var(--color-info-surface-3);
 }
+
+/* A narrow reference reads down one property at a time. Keep the table
+   headings available to assistive technology and Markdown readers. */
+@container (width < 35rem) {
+  .typeset > [data-composite-lesson] ~ .typeset-scroll table {
+    display: block;
+
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tbody {
+      display: block;
+    }
+
+    tbody tr {
+      display: grid;
+      gap: var(--density-4);
+      padding-block: var(--density-12);
+      border-block-end: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 0;
+      border: 0;
+    }
+
+    td:nth-child(2)::before {
+      content: "Type  ";
+      color: var(--foreground);
+    }
+
+    td:nth-child(3)::before {
+      content: "Default  ";
+      color: var(--foreground);
+    }
+  }
+}

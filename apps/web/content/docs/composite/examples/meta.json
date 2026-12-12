@@ -1,0 +1,14 @@
+{
+  "title": "Examples",
+  "pages": [
+    "index",
+    "avatar",
+    "card",
+    "search-input",
+    "tooltip",
+    "tab-strip",
+    "drawer",
+    "carousel",
+    "kanban"
+  ]
+}

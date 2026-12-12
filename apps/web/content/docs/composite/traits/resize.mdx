@@ -1,0 +1,70 @@
+---
+title: Resize
+description: "Give a panel a handle and size limits."
+---
+
+Drag the curved corner to resize the weather widget. Try snapping to fixed sizes or reverse the handle to pull from the opposite side. Focus the grip and use the arrow keys, Home or End.
+
+<CompositeLesson id="resize" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+
+## Basic usage
+
+Set the initial dimension in pixels. For a panel attached to the bottom, moving its top edge upward increases its height.
+
+```tsx
+import { Resize, Surface, Text } from "@fabricator-ui/composite"
+
+export function DetailsPanel() {
+  return (
+    <Resize
+      axis="y"
+      reverse
+      min={96}
+      initial={160}
+      max={240}
+      snapPoints={[96, 160, 240]}
+    >
+      <Surface level={3} padding={6} className="h-full">
+        <Text>Details</Text>
+      </Surface>
+    </Resize>
+  )
+}
+```
+
+## Control the width from outside the panel
+
+Pull the left edge, then press **Restore width**. The parent owns `value` and stores each committed size. Focus the grip and use the arrow keys to move in 16 px steps. Escape during a drag keeps the saved width.
+
+<CompositeLesson id="resize" example />
+
+## Properties
+
+| Prop            | Type           | Default      | Effect                                                                             |
+| --------------- | -------------- | ------------ | ---------------------------------------------------------------------------------- |
+| `axis`          | x or y         | x            | Choose width or height.                                                            |
+| `min, max`      | numbers        | required     | Minimum and maximum sizes in pixels.                                               |
+| `snapPoints`    | number array   | unset        | Settle at the nearest allowed size.                                                |
+| `reverse`       | boolean        | false        | Resize from the left or top edge.                                                  |
+| `onValueChange` | function       | unset        | Receive the committed size.                                                        |
+| `initial`       | number         | min          | Initial size for an uncontrolled panel.                                            |
+| `value`         | number         | unset        | Controlled size in pixels. Update it from onValueChange.                           |
+| `step`          | number         | 10           | Keyboard increment in pixels when there are no snap points.                        |
+| `label`         | string         | Resize panel | Name the separator that owns the resize action.                                    |
+| `handle`        | edge or corner | edge         | Use a full edge or a curved grip that follows the resize axis and reverse setting. |
+
+## Composition notes
+
+For a bottom drawer, set `axis="y"` and `reverse` so moving the top grip up increases height. `onValueChange(size)` reports the committed number of pixels. Give snap points within the bounds. Escape during a drag restores the previous size.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
+
+[Try Resize in the playground](/composite#resize)

@@ -1,0 +1,65 @@
+---
+title: Sort
+description: "Let people rearrange a list by hand."
+---
+
+Drag a grip inside a row or focus it and use the arrow keys. Pin the first item, then try moving another item past it. Switch to Horizontal for a row of cards.
+
+<CompositeLesson id="sort" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+
+## Basic usage
+
+Keep order in the parent and return the new list from `onMove`. Sort supplies the grip and its keyboard behavior.
+
+```tsx
+"use client"
+
+import * as React from "react"
+import { Sort, Text } from "@fabricator-ui/composite"
+
+export function Chapters() {
+  const [order, setOrder] = React.useState(["Intro", "Body", "Credits"])
+  return (
+    <Sort items={order} fixed={["Intro"]} onMove={setOrder}>
+      {(id) => <Text>{id}</Text>}
+    </Sort>
+  )
+}
+```
+
+## Reorder views without switching the active one
+
+Choose Closed and move it with its grip. Group keeps the selected ID while Sort changes the order. The position updates even if you move a different view past the selected one. On touch, hold the grip briefly before dragging.
+
+<CompositeLesson id="sort" example />
+
+## Properties
+
+| Prop       | Type              | Default  | Effect                                                            |
+| ---------- | ----------------- | -------- | ----------------------------------------------------------------- |
+| `items`    | string array      | required | Ordered, unique and stable IDs.                                   |
+| `axis`     | x or y            | y        | Direction of the list and its keys.                               |
+| `fixed`    | string array      | empty    | Reject moves that shift these items.                              |
+| `onMove`   | function          | required | Receives a new order after a valid move.                          |
+| `children` | render function   | required | Render one row from its ID. Sort supplies the grip.               |
+| `getLabel` | function          | item ID  | Return a readable name for the grip and move announcement.        |
+| `handle`   | inside or outside | outside  | Place the grip at the trailing edge inside the item or beside it. |
+
+## Composition notes
+
+For `handle="inside"`, leave room at the end of each row for the grip. Keep it separate from other actions so a press on a button cannot start a reorder.
+
+In a tab strip, key the selected view by ID so changing order keeps the same content visible. The render function receives one ID. `onMove(nextIds)` runs once for a valid reorder. Pinned positions reject crossing moves. Press Escape to cancel a pointer drag.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Scroll](/composite/docs/traits/scroll) · Keep a long region inside its allotted space.
+- [Tab strip](/composite/docs/examples/tab-strip) · Reorder saved views without changing the open view.
+
+[Try Sort in the playground](/composite#sort)

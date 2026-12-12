@@ -15,6 +15,7 @@
 import { type Registry } from "shadcn/schema"
 
 import { fabricatorBlocks } from "@/registry/fabricator/blocks"
+import { COMPOSITE_CSS } from "@/registry/fabricator/composite-theme"
 import { FABRICATOR_FOUNDATIONS } from "@/registry/fabricator/foundations"
 import {
   SHAPE_ROOT_RADIUS,
@@ -2000,6 +2001,37 @@ export const fabricatorItems = [
     files: [
       { path: "lib/radio-glide-model.ts", type: "registry:lib" },
       { path: "hooks/use-radio-glide.ts", type: "registry:hook" },
+    ],
+  },
+  {
+    name: "composite",
+    type: "registry:lib",
+    title: "Composite",
+    description: "Compose interfaces from seven primitives and ten Traits.",
+    css: COMPOSITE_CSS,
+    registryDependencies: [
+      "@fabricator/checkbox",
+      "@fabricator/switch",
+      "@fabricator/radio-group",
+      "@fabricator/file-upload",
+      "@fabricator/fluid-hover",
+      "@fabricator/button",
+      "@fabricator/input-group",
+      "@fabricator/text-motion",
+      "@fabricator/context-menu",
+      "@fabricator/sortable",
+    ],
+    dependencies: [
+      "cn",
+      "@fabricator-ui/icons",
+      "@floating-ui/react-dom@2.1.9",
+    ],
+    files: [
+      { path: "lib/composite.tsx", type: "registry:lib" },
+      { path: "lib/composite-layers.tsx", type: "registry:lib" },
+      { path: "lib/composite-gestures.tsx", type: "registry:lib" },
+      { path: "lib/composite-primitives.tsx", type: "registry:lib" },
+      { path: "lib/composite-model.ts", type: "registry:lib" },
     ],
   },
   {

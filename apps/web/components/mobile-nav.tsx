@@ -141,14 +141,21 @@ export function MobileNav({
                 // Components split into their groups (lib/component-groups.ts).
                 if (folder.$id === "components") {
                   return groupComponentPages(pages).map((entry) => ({
+                    id: "components-" + entry.group,
                     name: entry.group,
                     pages: entry.pages,
                   }))
                 }
-                return [{ name: String(folder.name), pages }]
+                return [
+                  {
+                    id: folder.$id ?? String(folder.name),
+                    name: String(folder.name),
+                    pages,
+                  },
+                ]
               })
               .map((section) => (
-                <div key={section.name} className="flex flex-col gap-4">
+                <div key={section.id} className="flex flex-col gap-4">
                   <div className="text-sm font-medium text-muted-foreground">
                     {section.name}
                   </div>

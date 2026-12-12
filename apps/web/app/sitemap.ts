@@ -9,6 +9,7 @@ const staticRoutes = [
   "/features",
   "/app-shell",
   "/components",
+  "/composite",
   "/blocks",
   "/icons",
 ]

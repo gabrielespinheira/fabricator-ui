@@ -2,23 +2,40 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { gzipSync } from "node:zlib"
 
-import manifest from "../../../packages/react/package.json"
-import baseline from "../../../packages/react/size-baseline.json"
+import compositeManifest from "../../../packages/composite/package.json"
+import compositeBaseline from "../../../packages/composite/size-baseline.json"
+import reactManifest from "../../../packages/react/package.json"
+import reactBaseline from "../../../packages/react/size-baseline.json"
 
 type Size = { minifiedBytes: number; gzipBytes: number }
 
+const composite = Bun.argv.includes("--composite")
+const manifest = composite ? compositeManifest : reactManifest
+const baseline = composite ? compositeBaseline : reactBaseline
 const directory = fileURLToPath(
-  new URL("../../../packages/react/", import.meta.url)
+  new URL(
+    composite ? "../../../packages/composite/" : "../../../packages/react/",
+    import.meta.url
+  )
 )
 const baselineFile = path.join(directory, "size-baseline.json")
 const previous: Record<string, Size> = baseline.exports
 const measured: Record<string, Size> = {}
 const failures: string[] = []
 
+const entries = new Map<string, string>()
 for (const [name, entry] of Object.entries(manifest.exports)) {
-  if (typeof entry === "string") continue
+  if (typeof entry !== "string") entries.set(name, entry.default)
+}
+// A root-only baseline would miss a regression in tree shaking for named imports.
+if (composite) entries.set("Timeline", "consumer.tsx")
+
+async function getBundle(name: string, entry: string) {
+  const file = path.join(directory, entry)
+  // The stylesheet is already minified by the package compiler.
+  if (entry.endsWith(".css")) return Bun.file(file)
   const { outputs } = await Bun.build({
-    entrypoints: [path.join(directory, entry.default)],
+    entrypoints: [file],
     target: "browser",
     minify: true,
     // Every app includes React. Measure the component and the additional code it brings.
@@ -26,8 +43,12 @@ for (const [name, entry] of Object.entries(manifest.exports)) {
     define: { "process.env.NODE_ENV": '"production"' },
   })
   const output = outputs.find(({ kind }) => kind === "entry-point")
-  if (!output)
-    throw new Error(`React package export ${name} has no bundled entry`)
+  if (!output) throw new Error(`${manifest.name} ${name} has no bundled entry`)
+  return output
+}
+
+for (const [name, entry] of entries) {
+  const output = await getBundle(name, entry)
   const code = new Uint8Array(await output.arrayBuffer())
   const size = { minifiedBytes: code.length, gzipBytes: gzipSync(code).length }
   measured[name] = size

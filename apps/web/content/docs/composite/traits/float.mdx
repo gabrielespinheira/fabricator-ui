@@ -1,0 +1,59 @@
+---
+title: Float
+description: "Place a layer by an anchor or along a boundary."
+---
+
+Press the bell to show or hide the notice. Parent keeps it inside the photo. Anchor follows the bell and adjusts when space runs out. Viewport keeps it against the window as you scroll. Close the viewport notice with Escape or its close button.
+
+<CompositeLesson id="float" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+
+## Basic usage
+
+A parent-relative layer fills its nearest positioned ancestor. Use a relative Surface to keep the overlay inside the preview.
+
+```tsx
+import { Float, Surface, Text } from "@fabricator-ui/composite"
+
+export function SaveStatus() {
+  return (
+    <Surface className="relative h-40">
+      <Float placement="bottom" align="end" gap={12}>
+        <Text variant="caption">Saved</Text>
+      </Float>
+    </Surface>
+  )
+}
+```
+
+## Position two layers over a photo
+
+Move the photo credit between the start and end of the bottom edge. The action stays in the opposite corner because its Float has independent placement. Use `relativeTo="viewport"` for a screen edge instead.
+
+<CompositeLesson id="float" example />
+
+## Properties
+
+| Prop         | Type                               | Default | Effect                                                             |
+| ------------ | ---------------------------------- | ------- | ------------------------------------------------------------------ |
+| `relativeTo` | parent, viewport or HTMLElement    | parent  | Set the reference for placement.                                   |
+| `placement`  | top, bottom, left, right or center | bottom  | Center applies to containers. Anchors use four sides.              |
+| `gap`        | number                             | 0       | Distance in pixels from the reference.                             |
+| `align`      | start, center or end               | center  | Align along the chosen edge. Center placement ignores this option. |
+| `className`  | string                             | unset   | Style the positioning wrapper.                                     |
+
+## Composition notes
+
+For a hint, pass the trigger element to `relativeTo`. The floating content follows the trigger and hides when the trigger scrolls out of view. A centered placement on an element uses the bottom edge. For an in-page panel, use a positioned parent. Viewport placement uses a portal. Float manages geometry only. Keep focus and dismissal in the feature or use the existing Drawer.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Tooltip](/composite/docs/examples/tooltip) · Place a short hint beside an action.
+- [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
+
+[Try Float in the playground](/composite#float)

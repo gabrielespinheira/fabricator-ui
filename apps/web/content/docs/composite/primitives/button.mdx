@@ -1,0 +1,67 @@
+---
+title: Button
+description: "Perform an action or follow a link."
+---
+
+Save the project to see its pressed state. Turn on Render as link and try opening it in another tab. Compare sizes and disable the action to check its inactive state.
+
+<CompositeLesson id="button" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+
+## Basic usage
+
+Give navigation a URL. An anchor supports browser link actions, including opening a new tab.
+
+```tsx
+import { Button } from "@fabricator-ui/composite"
+
+export function ProjectLink() {
+  return (
+    <Button href="/projects" variant="outline" size="sm">
+      Browse projects
+    </Button>
+  )
+}
+```
+
+## Pair a reversible action with a link
+
+Archive the sample project and undo it. The action changes local state. The documentation link uses `target="_blank"` and leaves the sample open.
+
+<CompositeLesson id="button" example />
+
+## Properties
+
+| Prop                    | Type                                                    | Default  | Effect                                             |
+| ----------------------- | ------------------------------------------------------- | -------- | -------------------------------------------------- |
+| `variant`               | default, secondary, outline, ghost, link or destructive | default  | Select emphasis.                                   |
+| `size`                  | xs, sm, default, lg or icon sizes                       | default  | Use the current density.                           |
+| `href`                  | string                                                  | unset    | Render a link instead of a command.                |
+| `onPress`               | function                                                | unset    | Run after an uncancelled activation.               |
+| `disabled`              | boolean                                                 | false    | Disable activation.                                |
+| `shape`                 | rounded, squircle or pill                               | squircle | Override the corner shape.                         |
+| `itemId`                | string                                                  | unset    | Connect to Group or ContextMenu.                   |
+| `target, rel, download` | anchor attributes                                       | unset    | Forward browser link options when href is present. |
+| `type`                  | button, submit or reset                                 | button   | Choose how a button participates in a form.        |
+
+## Composition notes
+
+Inside a [Group](/composite/docs/primitives/group) with `selection="tabs"`, a Button with `itemId` acts as a tab. Give the matching Surface the same `panelFor` value.
+
+Use a command for Save and a link for Read docs. `onPress()` follows the button’s `onClick` handler unless it prevented the event. When Group is active, selection updates before `onPress`. Put the accessible name on the control when the only child is an icon.
+
+## Combine with
+
+- [Icon](/composite/docs/primitives/icon) · Use Fabricator Icons in a label or on their own.
+- [Card](/composite/docs/examples/card) · Lay out a project cover and its details.
+- [Search input](/composite/docs/examples/search-input) · Add search and clear actions to a text field.
+- [Tooltip](/composite/docs/examples/tooltip) · Place a short hint beside an action.
+- [Tab strip](/composite/docs/examples/tab-strip) · Reorder saved views without changing the open view.
+- [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
+- [Carousel](/composite/docs/examples/carousel) · Move between images one at a time.
+- [Kanban](/composite/docs/examples/kanban) · Move one task between two lanes.
+
+[Try Button in the playground](/composite#button) · [Component reference](/docs/components/button)

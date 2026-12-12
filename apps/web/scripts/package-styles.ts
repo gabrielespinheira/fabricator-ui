@@ -1,5 +1,4 @@
-// The compiled stylesheet of the npm distributions: @fabricator-ui/react and
-// @fabricator-ui/html. Same tokens, foundations and utilities as the registry.
+// The web packages share the registry's tokens, foundations and utilities.
 
 import path from "node:path"
 import { compile, optimize } from "@tailwindcss/node"
@@ -85,7 +84,7 @@ export function getUtilitiesCss() {
  */
 export async function buildPackageStyles(
   candidates: string[],
-  options: { pageBase?: CssObject } = {}
+  options: { pageBase?: CssObject; extraCss?: CssObject } = {}
 ) {
   const { cssVars } = FABRICATOR_FOUNDATIONS
   const { base, motion, rules } = getFoundations()
@@ -136,6 +135,7 @@ export async function buildPackageStyles(
           ...rules,
         },
       }),
+      options.extraCss ? renderCss(options.extraCss) : "",
       getUtilitiesCss(),
     ].join("\n"),
     { base: web, onDependency() {} }

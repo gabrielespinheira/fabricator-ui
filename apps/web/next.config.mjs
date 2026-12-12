@@ -125,6 +125,16 @@ const nextConfig = {
         permanent: false,
       },
       {
+        source: "/docs/composite.md",
+        destination: "/composite/docs.md",
+        permanent: true,
+      },
+      {
+        source: "/docs/composite/:path*",
+        destination: "/composite/docs/:path*",
+        permanent: true,
+      },
+      {
         source: "/docs/components",
         destination: "/docs",
         permanent: true,
@@ -302,6 +312,14 @@ const nextConfig = {
           source: file.slice("apps/web/public".length),
           destination: `/api/screenshots/${file.slice("apps/web/public/".length)}`,
         })),
+      {
+        source: "/composite/docs.md",
+        destination: "/llm/composite",
+      },
+      {
+        source: "/composite/docs/:path+.md",
+        destination: "/llm/composite/:path+",
+      },
       {
         source: "/docs/:path*.md",
         destination: "/llm/:path*",

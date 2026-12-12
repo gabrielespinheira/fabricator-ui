@@ -4,6 +4,11 @@ import type * as React from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 
+import {
+  compositeRoot,
+  compositeSections,
+  getCompositePath,
+} from "@/lib/composite"
 import { siteConfig } from "@/lib/config"
 import type { DocsOverviewGroup } from "@/lib/docs-overview"
 import { getDocsNavIcon } from "@/lib/explorer-icons"
@@ -98,37 +103,7 @@ export function DocsOverview({
           {pageCount} pages in {groups.length} groups, each for the web and
           React Native.
         </SectionHeading>
-        <div className="@container">
-          <div className="grid gap-4 @lg:grid-cols-2 @3xl:grid-cols-3">
-            {groups.map((group) => {
-              const GroupIcon = getDocsNavIcon(group.id)
-              return (
-                <Item
-                  key={group.id}
-                  className="items-start rounded-xl bg-card shadow-surface-2"
-                  render={<Link href={getHref(group.href)} />}
-                >
-                  {GroupIcon && (
-                    <ItemMedia variant="icon">
-                      <GroupIcon />
-                    </ItemMedia>
-                  )}
-                  <ItemContent>
-                    <ItemTitle>
-                      {group.label}
-                      <span className="font-normal text-muted-foreground tabular-nums">
-                        {group.count}
-                      </span>
-                    </ItemTitle>
-                    <ItemDescription className="line-clamp-none">
-                      {group.description}
-                    </ItemDescription>
-                  </ItemContent>
-                </Item>
-              )
-            })}
-          </div>
-        </div>
+        <ReferenceCards groups={groups} search={search} />
       </section>
       <section
         aria-labelledby="docs-overview-look"
@@ -161,6 +136,70 @@ function SectionHeading({
       <p className="text-[14px] text-pretty text-muted-foreground">
         {children}
       </p>
+    </div>
+  )
+}
+
+const compositeDescriptions = {
+  primitives: "Lay out surfaces, style text and group controls.",
+  traits: "Add motion, scrolling or drag and drop to an element.",
+  examples: "Build a drawer, carousel or board from the same parts.",
+}
+
+export function CompositeOverview() {
+  const groups = compositeSections.map(({ id, label, items }) => ({
+    id: "composite-" + id,
+    label,
+    count: String(items.length),
+    href:
+      id === "examples"
+        ? compositeRoot + "/examples"
+        : getCompositePath(items[0]),
+    description: compositeDescriptions[id],
+  }))
+  return <ReferenceCards groups={groups} />
+}
+
+function ReferenceCards({
+  groups,
+  search,
+}: {
+  groups: DocsOverviewGroup[]
+  search?: string
+}) {
+  return (
+    <div className="@container">
+      <div className="grid gap-4 @lg:grid-cols-2 @3xl:grid-cols-3">
+        {groups.map((group) => {
+          const GroupIcon = getDocsNavIcon(group.id)
+          return (
+            <Item
+              key={group.id}
+              className="items-start rounded-xl bg-card shadow-surface-2"
+              render={
+                <Link href={search ? group.href + "?" + search : group.href} />
+              }
+            >
+              {GroupIcon && (
+                <ItemMedia variant="icon">
+                  <GroupIcon />
+                </ItemMedia>
+              )}
+              <ItemContent>
+                <ItemTitle>
+                  {group.label}
+                  <span className="font-normal text-muted-foreground tabular-nums">
+                    {group.count}
+                  </span>
+                </ItemTitle>
+                <ItemDescription className="line-clamp-none">
+                  {group.description}
+                </ItemDescription>
+              </ItemContent>
+            </Item>
+          )
+        })}
+      </div>
     </div>
   )
 }

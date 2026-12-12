@@ -12,6 +12,7 @@ import { CodeTabs } from "@/components/code-tabs"
 import { ComponentPreview } from "@/components/component-preview"
 import { ComponentSource } from "@/components/component-source"
 import { ComponentsList } from "@/components/components-list"
+import { CompositeLesson } from "@/components/composite/lesson"
 import { CopyButton } from "@/components/copy-button"
 import { foundationsMdxComponents } from "@/components/foundations"
 import { iconsMdxComponents } from "@/components/icon-demos"
@@ -341,6 +342,7 @@ export const mdxComponents = {
   ),
   Kbd,
   ...foundationsMdxComponents,
+  CompositeLesson,
   ...iconsMdxComponents,
 }
 

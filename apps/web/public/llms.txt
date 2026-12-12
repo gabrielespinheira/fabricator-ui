@@ -329,3 +329,34 @@ Whole screens built from the components, installed as a page with its parts: `np
 - [VideoPlayerChapter](https://fabricator.sharphaw.com/docs/advanced/video-player/chapters.md): Mark meaningful seek points and label sections of a video.
 - [Video Player controls](https://fabricator.sharphaw.com/docs/advanced/video-player/controls.md): Configure the transport, seek bar, speed menu, and player variants.
 - [VideoPlayerTrack](https://fabricator.sharphaw.com/docs/advanced/video-player/tracks.md): Attach caption and subtitle tracks to a video.
+
+## Composite
+
+- [Interactive walkthrough](https://fabricator.sharphaw.com/composite)
+- [Composite](https://fabricator.sharphaw.com/composite/docs.md)
+- [Surface](https://fabricator.sharphaw.com/composite/docs/primitives/surface.md)
+- [Group](https://fabricator.sharphaw.com/composite/docs/primitives/group.md)
+- [Text](https://fabricator.sharphaw.com/composite/docs/primitives/text.md)
+- [Icon](https://fabricator.sharphaw.com/composite/docs/primitives/icon.md)
+- [Image](https://fabricator.sharphaw.com/composite/docs/primitives/image.md)
+- [Button](https://fabricator.sharphaw.com/composite/docs/primitives/button.md)
+- [Input](https://fabricator.sharphaw.com/composite/docs/primitives/input.md)
+- [Float](https://fabricator.sharphaw.com/composite/docs/traits/float.md)
+- [Motion](https://fabricator.sharphaw.com/composite/docs/traits/motion.md)
+- [Drag](https://fabricator.sharphaw.com/composite/docs/traits/drag.md)
+- [Drop](https://fabricator.sharphaw.com/composite/docs/traits/drop.md)
+- [Sort](https://fabricator.sharphaw.com/composite/docs/traits/sort.md)
+- [Scroll](https://fabricator.sharphaw.com/composite/docs/traits/scroll.md)
+- [Fade](https://fabricator.sharphaw.com/composite/docs/traits/fade.md)
+- [Resize](https://fabricator.sharphaw.com/composite/docs/traits/resize.md)
+- [Swipe](https://fabricator.sharphaw.com/composite/docs/traits/swipe.md)
+- [ContextMenu](https://fabricator.sharphaw.com/composite/docs/traits/context-menu.md)
+- [Examples](https://fabricator.sharphaw.com/composite/docs/examples.md)
+- [Avatar](https://fabricator.sharphaw.com/composite/docs/examples/avatar.md)
+- [Card](https://fabricator.sharphaw.com/composite/docs/examples/card.md)
+- [Search input](https://fabricator.sharphaw.com/composite/docs/examples/search-input.md)
+- [Tooltip](https://fabricator.sharphaw.com/composite/docs/examples/tooltip.md)
+- [Tab strip](https://fabricator.sharphaw.com/composite/docs/examples/tab-strip.md)
+- [Drawer](https://fabricator.sharphaw.com/composite/docs/examples/drawer.md)
+- [Carousel](https://fabricator.sharphaw.com/composite/docs/examples/carousel.md)
+- [Kanban](https://fabricator.sharphaw.com/composite/docs/examples/kanban.md)

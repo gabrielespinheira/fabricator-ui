@@ -33,6 +33,10 @@ export const siteConfig = {
       label: "Components",
     },
     {
+      href: "/composite",
+      label: "Composite",
+    },
+    {
       href: "/blocks",
       label: "Blocks",
     },

@@ -1,0 +1,528 @@
+// Run with the site up, from apps/web: node registry/fabricator/__tests__/composite.browser.mjs
+import assert from "node:assert/strict"
+import { existsSync } from "node:fs"
+import puppeteer from "puppeteer-core"
+
+const executablePath = [
+  process.env.CHROME_PATH,
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+].find((candidate) => candidate && existsSync(candidate))
+if (!executablePath)
+  throw new Error("Set CHROME_PATH to an installed Chromium browser.")
+
+const base = process.env.CAPTURE_URL ?? "http://localhost:4000"
+const browser = await puppeteer.launch({ executablePath, headless: true })
+const page = await browser.newPage()
+const errors = []
+page.on("pageerror", (error) => errors.push(error.message))
+const playground = "[data-composite-lesson]"
+const preview = playground + " [data-composite-preview]"
+const example = "[data-composite-recipe] [data-composite-preview]"
+
+async function openLesson(path) {
+  await page.goto(base + "/composite/docs/" + path, {
+    waitUntil: "networkidle2",
+    timeout: 90000,
+  })
+  await page.waitForSelector(example, { visible: true })
+  await page.waitForFunction(
+    (selector) => {
+      const node = document.querySelector(selector)
+      return node && !node.textContent.includes("Loading preview")
+    },
+    {},
+    preview
+  )
+  assert.equal(
+    await page.$$eval(
+      'pre[aria-label="Example source"]',
+      (blocks) => blocks.length
+    ),
+    2
+  )
+}
+
+async function choose(label, option) {
+  const selector = playground + ' [aria-label="' + label + '"]'
+  await page.focus(selector)
+  await page.keyboard.press("Enter")
+  await page.waitForSelector(selector + '[aria-expanded="true"]')
+  const index = await page.$eval(
+    selector,
+    (trigger, label) => {
+      const popup = document.getElementById(
+        trigger.getAttribute("aria-controls")
+      )
+      const items = Array.from(popup.querySelectorAll('[role="option"]'))
+      return items.findIndex((item) => item.innerText.trim() === label)
+    },
+    option
+  )
+  assert.ok(index >= 0, "Missing option " + option)
+  await page.keyboard.press("Home")
+  for (let i = 0; i < index; i++) await page.keyboard.press("ArrowDown")
+  await page.keyboard.press("Enter")
+  await page.waitForSelector(selector + '[aria-expanded="false"]')
+  await waitForText(selector, option)
+}
+
+async function checkAlignment() {
+  const offset = await page.$eval(
+    preview + ' [data-slot="input-group"]',
+    (group) => {
+      const icon = group.querySelector("svg").getBoundingClientRect()
+      const field = group.querySelector("input,textarea")
+      const box = field.getBoundingClientRect()
+      const style = getComputedStyle(field)
+      const center =
+        field.localName === "textarea"
+          ? parseFloat(style.paddingTop) + parseFloat(style.lineHeight) / 2
+          : box.height / 2
+      return Math.abs(icon.y + icon.height / 2 - box.y - center)
+    }
+  )
+  assert.ok(offset < 1, "Icon off center by " + offset + " px")
+}
+
+async function startDrag(selector, dx, dy) {
+  const { x, y } = await getCenter(selector)
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + dx, y + dy, { steps: 10 })
+}
+async function getCenter(selector) {
+  return page.$eval(selector, (element) => {
+    const box = element.getBoundingClientRect()
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  })
+}
+async function scrollToExample() {
+  await page.$eval(example, (node) =>
+    node.scrollIntoView({ block: "center", behavior: "instant" })
+  )
+}
+async function waitForText(selector, text) {
+  await page.waitForFunction(
+    (target, value) =>
+      document.querySelector(target)?.innerText.includes(value),
+    {},
+    selector,
+    text
+  )
+}
+
+try {
+  page.setDefaultTimeout(15000)
+  await page.setViewport({ width: 1280, height: 960 })
+  await page.goto(base + "/docs/composite?from=bookmark", {
+    waitUntil: "networkidle2",
+    timeout: 90000,
+  })
+  assert.equal(page.url(), base + "/composite/docs?from=bookmark")
+  const shell = "[data-slot=docs-shell]"
+  const sidebar = shell + " [data-sidebar=menu-button]"
+  assert.ok(await page.$(sidebar + '[href^="/composite/docs"]'))
+  assert.equal(await page.$(sidebar + '[href^="/docs"]'), null)
+  await page.focus(shell + " [data-trigger=sidebar]")
+  await page.keyboard.press("Enter")
+  const search = 'input[placeholder="Search Composite..."]'
+  await page.waitForSelector(search, { visible: true })
+  const response = page.waitForResponse((response) => {
+    const url = new URL(response.url())
+    return (
+      url.pathname === "/api/search" &&
+      url.searchParams.get("tag") === "composite" &&
+      url.searchParams.get("query") === "button"
+    )
+  })
+  await page.type(search, "button")
+  const results = await (await response).json()
+  assert.ok(results.length > 0)
+  assert.ok(results.every((result) => result.url.startsWith("/composite/docs")))
+  await page.keyboard.press("Enter")
+  await page.waitForFunction(
+    () => location.pathname === "/composite/docs/primitives/button"
+  )
+
+  await openLesson("primitives/surface")
+  const layers = preview + ' [data-composite-shape="squircle"]'
+  const radii = () =>
+    page.$$eval(layers, (nodes) =>
+      nodes.map((node) => {
+        const style = getComputedStyle(node)
+        return {
+          radius: parseFloat(style.borderTopLeftRadius),
+          inset: parseFloat(style.paddingLeft),
+        }
+      })
+    )
+  const initialCorners = await radii()
+  assert.equal(initialCorners.length, 3)
+  for (const [outer, inner] of [
+    [0, 1],
+    [1, 2],
+  ]) {
+    assert.equal(
+      initialCorners[inner].radius,
+      initialCorners[outer].radius - initialCorners[outer].inset
+    )
+  }
+  await choose("Padding", "1")
+  const tighter = await radii()
+  assert.equal(tighter[0].radius, initialCorners[0].radius)
+  assert.equal(tighter[2].radius, tighter[0].radius - 2 * tighter[0].inset)
+  const scheme = () =>
+    page.$eval(
+      preview + " > div",
+      (element) => getComputedStyle(element).colorScheme
+    )
+  const initial = await scheme()
+  const inverted = await page.$eval("html", (root) =>
+    root.classList.contains("dark") ? "light" : "dark"
+  )
+  const layer = preview + ' [data-composite-theme="inverse"]'
+  await page.click(playground + ' [aria-label="Invert"]')
+  await page.waitForSelector(layer, { visible: true })
+  assert.equal(await scheme(), inverted)
+  await page.click(playground + ' [aria-label="Invert"]')
+  await page.waitForSelector(layer, { hidden: true })
+  assert.equal(await scheme(), initial)
+  await scrollToExample()
+  const layout = () =>
+    page.$eval(
+      example + " > div > :last-child",
+      (element) => getComputedStyle(element).display
+    )
+  assert.equal(await layout(), "grid")
+  await page.click(example + " button")
+  await waitForText(example, "Split")
+  assert.equal(await layout(), "flex")
+
+  await openLesson("primitives/group")
+  assert.equal(await page.$(preview + ' [data-slot="tabs"]'), null)
+  await page.focus(preview + ' [role="tab"]')
+  await page.keyboard.press("ArrowLeft")
+  await page.waitForSelector(preview + ' [data-composite-id="Activity"]:focus')
+  await page.keyboard.press("Home")
+  await page.waitForSelector(preview + ' [data-composite-id="Design"]:focus')
+  await page.keyboard.press("ArrowRight")
+  await page.keyboard.press("Enter")
+  await waitForText(preview, "3 branches in progress")
+  assert.equal(
+    await page.$eval(preview + ' [role="tab"][aria-selected="true"]', (tab) => {
+      const panel = document.getElementById(tab.getAttribute("aria-controls"))
+      return (
+        tab.tabIndex === 0 &&
+        !panel.hidden &&
+        panel.getAttribute("aria-labelledby") === tab.id &&
+        !tab.hasAttribute("aria-pressed")
+      )
+    }),
+    true
+  )
+  await page.keyboard.press("End")
+  await page.keyboard.press("Space")
+  await waitForText(preview, "Ana published a new version")
+  await scrollToExample()
+  const option = (id) => example + ' [data-composite-id="' + id + '"]'
+  const isSelected = (id) =>
+    page.$eval(
+      option(id),
+      (element) => element.getAttribute("aria-pressed") === "true"
+    )
+  await page.click(option("push"))
+  await page.click(option("weekly"))
+  assert.equal(await isSelected("push"), true)
+  assert.equal(await isSelected("email"), true)
+  assert.equal(await isSelected("daily"), false)
+  assert.equal(await isSelected("weekly"), true)
+
+  await openLesson("primitives/icon")
+  const stroke = () =>
+    page.$eval(preview + " svg", (icon) =>
+      parseFloat(getComputedStyle(icon).strokeWidth)
+    )
+  assert.equal(await stroke(), 1.5625)
+  await choose("Size", "16 px")
+  assert.equal(await stroke(), 2.125)
+  await choose("Stroke", "1.5")
+  await choose("Size", "48 px")
+  assert.equal(await stroke(), 1.5)
+  await choose("Stroke", "Auto")
+  assert.equal(await stroke(), 1.375)
+  await choose("Icon set", "Animated")
+  assert.equal(
+    await page.$$eval(preview + ' svg[role="img"]', (nodes) => nodes.length),
+    6
+  )
+  await scrollToExample()
+  await page.click(example + ' [aria-label="Save article"]')
+  await waitForText(example, "In reading list")
+
+  await openLesson("primitives/button")
+  await page.click(playground + ' [aria-label="Render as link"]')
+  const link = preview + " a"
+  assert.equal(
+    await page.$eval(link, (element) => element.getAttribute("role") ?? "link"),
+    "link"
+  )
+  await page.click(playground + ' [aria-label="Disabled"]')
+  assert.equal(await page.$(link + "[href]"), null)
+
+  await openLesson("primitives/text")
+  await page.click(preview + " button")
+  await page.keyboard.type("Cancelled")
+  await page.keyboard.press("Escape")
+  await waitForText(preview, "Design review")
+  await page.click(preview + " button")
+  await page.keyboard.press("Backspace")
+  await page.keyboard.press("Enter")
+  await waitForText(preview, "Untitled project")
+  await page.click(preview + " button")
+  await page.keyboard.type("New name")
+  await page.keyboard.press("Enter")
+  await waitForText(preview, "New name")
+
+  await openLesson("primitives/input")
+  const sourcePanel = playground + ' pre[aria-label="Example source"]'
+  assert.equal(
+    await page.$eval(sourcePanel, (node) =>
+      node.innerText.includes("@fabricator-ui/composite")
+    ),
+    false
+  )
+  const imports = playground + ' button[aria-label="Imports"]'
+  await page.click(imports)
+  await waitForText(sourcePanel, "@fabricator-ui/composite")
+  await page.click(imports)
+  await page.type(preview + " input", "Draft")
+  await checkAlignment()
+  await choose("Type", "Textarea")
+  await checkAlignment()
+  await page.waitForSelector(preview + " textarea")
+  assert.equal(
+    await page.$eval(preview + " textarea", (field) => field.value),
+    "Draft"
+  )
+  await page.waitForSelector(playground + " [data-highlighted]")
+  for (const [type, role] of [
+    ["Switch", "switch"],
+    ["Checkbox", "checkbox"],
+    ["Radio", "radio"],
+  ]) {
+    await choose("Type", type)
+    const control = preview + ' [role="' + role + '"][aria-checked="false"]'
+    await page.focus(control)
+    await page.keyboard.press("Space")
+    await page.waitForSelector(
+      preview + ' [role="' + role + '"][aria-checked="true"]:focus'
+    )
+  }
+  await choose("Type", "Email")
+  await page.waitForSelector(preview + ' input[type="email"]')
+  await scrollToExample()
+  await page.type(example + " input", "xyz")
+  await waitForText(example + " output", "No matching cities")
+  await page.click(example + ' [aria-label="Clear filter"]')
+  assert.equal(
+    await page.$eval(
+      example + " input",
+      (field) => field.value === "" && field === document.activeElement
+    ),
+    true
+  )
+
+  await openLesson("primitives/image")
+  await scrollToExample()
+  await page.click(example + " button")
+  await waitForText(example, "AM")
+  await page.click(example + " button")
+  await page.waitForFunction(
+    (selector) => document.querySelector(selector)?.naturalWidth > 0,
+    {},
+    example + " img"
+  )
+
+  await openLesson("traits/float")
+  const badge = 'body > [data-placement^="bottom"]'
+  await waitForText(preview, "Saved")
+  await choose("Relative to", "Anchor")
+  await waitForText(badge, "Saved")
+  await choose("Relative to", "Viewport")
+  await page.waitForSelector(badge + ' [aria-label="Close notice"]')
+  await page.keyboard.press("Escape")
+  await page.waitForSelector(badge, { hidden: true })
+  await page.click(preview + ' [aria-label="Show notice"]')
+  await page.click(badge + ' [aria-label="Close notice"]')
+  await page.waitForSelector(badge, { hidden: true })
+
+  await openLesson("traits/scroll")
+  await scrollToExample()
+  await page.$eval(example + ' [aria-label="Shot list"]', (region) => {
+    region.scrollTop = region.scrollHeight
+  })
+  await waitForText(example, "100%")
+  await page.click(example + " button")
+  await waitForText(example, "· 0%")
+
+  await openLesson("traits/fade")
+  await waitForText(preview, "Photo details")
+  await page.click(preview + " button")
+  await waitForText(preview, "Show details")
+  await page.click(preview + " button")
+  await waitForText(preview, "Photo details")
+
+  await openLesson("traits/drag")
+  const note = preview + ' [aria-label="Studio note"]'
+  await page.focus(note)
+  await page.keyboard.press("ArrowRight")
+  await waitForText(preview, "X 10")
+  const position = await getCenter(note)
+  await startDrag(note, 42, 16)
+  await page.keyboard.press("Escape")
+  await page.mouse.up()
+  assert.deepEqual(await getCenter(note), position)
+  await page.focus(note)
+  await page.keyboard.press("Home")
+  await waitForText(preview, "X 0")
+
+  await openLesson("traits/motion")
+  await page.click(playground + ' [aria-label="Effects"]')
+  await page.keyboard.type("Blur")
+  await page.waitForSelector('[role="option"]', { visible: true })
+  await page.keyboard.press("ArrowDown")
+  await page.keyboard.press("Enter")
+  await page.keyboard.press("Escape")
+  await waitForText(sourcePanel, '["rise","blur"]')
+  await scrollToExample()
+  await page.click(example + " button")
+  await page.waitForFunction(
+    (selector) =>
+      !document.querySelector(selector)?.textContent.includes("12 photos"),
+    {},
+    example
+  )
+  await page.click(example + " button")
+  await waitForText(example, "12 photos ready to download")
+
+  await openLesson("traits/sort")
+  const grip = preview + ' [aria-label="Move Cover"]'
+  await page.focus(grip)
+  await page.keyboard.press("ArrowDown")
+  await waitForText(preview, "position 2")
+  await page.click(playground + ' [aria-label="Pin first item"]')
+  assert.equal(await page.$(preview + ' [aria-label="Move Gallery"]'), null)
+  await page.focus(grip)
+  await page.keyboard.press("ArrowUp")
+  assert.equal(
+    await page.$eval(preview, (element) =>
+      element.innerText.includes("position 2")
+    ),
+    true
+  )
+
+  await openLesson("traits/context-menu")
+  const outline = preview + ' [data-composite-id="Outline"]'
+  await page.focus(outline)
+  await page.keyboard.down("Shift")
+  await page.keyboard.press("F10")
+  await page.keyboard.up("Shift")
+  await page.waitForSelector('[role="menuitem"]', { visible: true })
+  assert.ok(await page.$('[role="menuitem"] svg'))
+  await page.click('[role="menuitem"]')
+  await waitForText(preview, "Pinned Outline")
+  await page.waitForFunction(
+    (selector) => document.activeElement === document.querySelector(selector),
+    {},
+    outline
+  )
+  await scrollToExample()
+  await page.click(example + ' [data-composite-id="Later"]', {
+    button: "right",
+  })
+  await page.waitForSelector('[role="menuitem"]', { visible: true })
+  await page.click('[role="menuitem"]')
+  await waitForText(example, "Open: Inbox · Pinned: Later")
+
+  await openLesson("traits/swipe")
+  await startDrag(preview + " img", -100, 0)
+  await page.keyboard.press("Escape")
+  await page.mouse.up()
+  assert.match(await page.$eval(preview, (node) => node.innerText), /1 \/ 3/)
+  await startDrag(preview + " img", -100, 0)
+  await page.mouse.up()
+  await waitForText(preview, "2 / 3")
+  await scrollToExample()
+  await startDrag(example + " button", -88, 0)
+  await page.mouse.up()
+  await waitForText(example, "Archived")
+  await page.click(example + " button")
+  await waitForText(example, "In your inbox")
+
+  await openLesson("traits/drop")
+  const zone = preview + ' [data-slot="file-upload-dropzone"]'
+  async function sendFile(event, name, type) {
+    await page.$eval(
+      zone,
+      (node, kind, filename, mime) => {
+        const dataTransfer = new DataTransfer()
+        dataTransfer.items.add(new File(["sample"], filename, { type: mime }))
+        node.dispatchEvent(
+          new DragEvent(kind, { bubbles: true, cancelable: true, dataTransfer })
+        )
+      },
+      event,
+      name,
+      type
+    )
+  }
+  await sendFile("dragenter", "photo.png", "image/png")
+  await waitForText(zone, "Release to add")
+  await sendFile("drop", "photo.png", "image/png")
+  await waitForText(zone, "photo.png")
+  await sendFile("drop", "notes.txt", "text/plain")
+  await waitForText(zone, "Choose images only")
+  await scrollToExample()
+  const target = example + " [data-composite-drop]"
+  const end = await getCenter(target)
+  for (const [name, state, result] of [
+    ["Video", "rejected", "A video cannot be a cover"],
+    ["Beach", "accepted", "Cover set to Beach"],
+  ]) {
+    const source = example + " [style*=translate]::-p-text(" + name + ")"
+    const start = await getCenter(source)
+    await startDrag(source, end.x - start.x, end.y - start.y)
+    await page.waitForSelector(target + '[data-drop-state="' + state + '"]')
+    await page.mouse.up()
+    await waitForText(example, result)
+    assert.equal(await page.$(target + "[data-drop-state]"), null)
+  }
+
+  await openLesson("traits/resize")
+  const corner = preview + ' [role="separator"]'
+  await page.focus(corner)
+  await page.keyboard.press("End")
+  assert.equal(
+    await page.$eval(corner, (node) => node.getAttribute("aria-valuenow")),
+    "280"
+  )
+  await scrollToExample()
+  const handle = example + ' [role="separator"]'
+  await page.focus(handle)
+  await page.keyboard.press("ArrowLeft")
+  await waitForText(example, "200 px")
+  await startDrag(handle, -30, 0)
+  await page.keyboard.press("Escape")
+  await page.mouse.up()
+  assert.equal(
+    await page.$eval(handle, (node) => node.getAttribute("aria-valuenow")),
+    "200"
+  )
+  await page.click(example + " button")
+  await waitForText(example, "184 px")
+  assert.deepEqual(errors, [])
+} finally {
+  await browser.close()
+}

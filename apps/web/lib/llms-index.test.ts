@@ -7,10 +7,13 @@ const LLMS = fs.readFileSync(
   path.join(process.cwd(), "public/llms.txt"),
   "utf8"
 )
-const DOCS_LINK = /https:\/\/fabricator\.sharphaw\.com\/docs(\/[^)\s]*)?\.md/g
+const DOCS_LINK =
+  /https:\/\/fabricator\.sharphaw\.com\/(composite\/)?docs(\/[^)\s]*)?\.md/g
 
 const linked = new Set(
-  [...LLMS.matchAll(DOCS_LINK)].map(([, page]) => page?.slice(1) ?? "")
+  [...LLMS.matchAll(DOCS_LINK)].map(([, prefix, page]) =>
+    ((prefix ? "composite" : "") + (page ?? "")).replace(/^\//, "")
+  )
 )
 
 function hasDocsPage(page: string) {
@@ -42,12 +45,14 @@ function readFolder(folder: string) {
 // public/llms.txt is written by hand; these keep it in step with the docs.
 describe("llms.txt", () => {
   it("links only to docs pages that exist", () => {
+    expect(LLMS).not.toContain("/docs/composite")
     expect([...linked].filter((page) => !hasDocsPage(page))).toEqual([])
   })
 
   it("lists every component, foundation and installation guide", () => {
     const pages = [
       ...readFolder("components"),
+      ...readFolder("composite").map((page) => page.replace(/\/index$/, "")),
       ...readPages("foundations"),
       ...readPages("installation"),
       ...readFolder("advanced"),

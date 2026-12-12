@@ -1,0 +1,62 @@
+---
+title: Motion
+description: "Set a rhythm for everything inside a region."
+---
+
+Select Rise and Blur together, then replay the title. Change the speed and compare animating each character with moving whole words. Plain Text inherits the effects. Editable text stays still while you type.
+
+<CompositeLesson id="motion" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+
+## Basic usage
+
+Wrap related controls to share one timing preset. A nested Motion can override the speed for a smaller part of the interface.
+
+```tsx
+import { Motion, Text } from "@fabricator-ui/composite"
+
+export function PublishTitle() {
+  return (
+    <Motion speed="snappy" effect={["rise", "blur"]} by="word">
+      <Text variant="title">Ready to publish</Text>
+    </Motion>
+  )
+}
+```
+
+## Keep content mounted through an exit
+
+Dismiss the status, then show it again. The message slides in and fades out. Toggle it twice quickly to reverse a pending dismissal. The button uses a faster nested scope and stays in place.
+
+<CompositeLesson id="motion" example />
+
+## Properties
+
+| Prop        | Type                                 | Default             | Effect                                                            |
+| ----------- | ------------------------------------ | ------------------- | ----------------------------------------------------------------- |
+| `speed`     | smooth, default, snappy or instant   | inherited           | Use the theme timing and springs.                                 |
+| `visible`   | boolean                              | true                | Keep mounted through exit. Hidden children are inert.             |
+| `effect`    | Text Motion effect or array          | inherited           | Apply one effect or combine several on descendant Text.           |
+| `by`        | character, word, line or text        | Text Motion default | Choose the unit that animates.                                    |
+| `className` | string                               | unset               | Size the transition wrapper.                                      |
+| `enter`     | fade, slide, left, right, up or down | unset               | Animate the wrapper on entry. A direction describes the movement. |
+| `exit`      | fade or slide                        | unset               | Animate the wrapper on dismissal.                                 |
+
+## Composition notes
+
+For a closing panel, keep Motion mounted and pass `visible={false}`. The wrapper becomes inert while its exit animation finishes. Removing Motion immediately skips the exit. A nearer speed overrides its parent. Reduced motion skips the transition. Use `className` to constrain an animated wrapper.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Button](/composite/docs/primitives/button) · Perform an action or follow a link.
+- [Tooltip](/composite/docs/examples/tooltip) · Place a short hint beside an action.
+- [Tab strip](/composite/docs/examples/tab-strip) · Reorder saved views without changing the open view.
+- [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
+- [Carousel](/composite/docs/examples/carousel) · Move between images one at a time.
+
+[Try Motion in the playground](/composite#motion)

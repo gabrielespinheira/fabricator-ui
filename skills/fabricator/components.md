@@ -4,6 +4,12 @@ Every component, by the need it answers. Names are the registry items (`add <nam
 
 Pick in this order: an installed component, a registry component, a block, a composition of components. Hand-built markup comes after all four. On a UI SDK project, build what none of them covers with UI SDK's primitives, following its skill at `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md` and its docs at `node_modules/@ui-sdk/react/docs/llms.txt` ([rules/bases.md](rules/bases.md#on-ui-sdk)).
 
+## Composite
+
+For custom React web interfaces, import [Composite](https://fabricator.sharphaw.com/composite/docs) primitives and traits from `@fabricator-ui/composite` and load `@fabricator-ui/composite/styles.css` once. In projects using editable source, run `add composite` and use the project's lib alias, usually `@/lib/composite`, with its existing styles. Start with Surface for layout and depth, Group for shared selection, and Text, Icon, Image, Button or Input for content and controls. A Button with `href` renders an anchor. Use `<Surface invert>` for a contrasting layer. Composite defaults to Squircle. Use Surface padding to align nested corners. Omit Icon strokeWidth for automatic optical sizing. In `<Group selection="tabs">`, place Buttons with itemId inside a labeled Surface with `role="tablist"` and pair them with sibling Surfaces using panelFor. Use `onFiles` for local file drops and `onDrop` for item IDs.
+
+Use Float, Motion, Drag, Drop, Sort, Scroll, Fade, Resize, Swipe or ContextMenu around the smallest participating region. Keep item IDs stable and state in the feature. [Examples](https://fabricator.sharphaw.com/composite/docs/examples) demonstrate local UI. Prefer the installed Drawer or Tab Strip when the feature needs modal focus or full tab semantics.
+
 ## Contents
 
 [Frame and navigation](#frame-and-navigation) · [Acting](#acting) · [Choosing and entering](#choosing-and-entering) · [Overlays](#overlays) · [Showing records](#showing-records) · [Showing numbers](#showing-numbers) · [Showing time](#showing-time) · [Content and media](#content-and-media) · [Feedback and waiting](#feedback-and-waiting) · [Conversation and AI](#conversation-and-ai) · [Arranging](#arranging) · [Foundations](#foundations) · [Near neighbours](#near-neighbours) · [Instead of building](#instead-of-building) · [Blocks](#blocks)

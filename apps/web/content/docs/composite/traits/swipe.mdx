@@ -1,0 +1,65 @@
+---
+title: Swipe
+description: "Turn a directional gesture into one action."
+---
+
+Swipe through the gallery with a finger or mouse. Motion brings each photo in from the matching side. Change the axis and threshold, then disable swiping and navigate with the buttons.
+
+<CompositeLesson id="swipe" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+
+## Basic usage
+
+Choose the axis the gesture should own. A horizontal swipe leaves vertical touch scrolling available. The callback runs on release, once the distance crosses the threshold and dominates the other axis.
+
+```tsx
+"use client"
+
+import * as React from "react"
+import { Swipe, Text } from "@fabricator-ui/composite"
+
+export function Direction() {
+  const [last, setLast] = React.useState("Swipe up or down")
+  return (
+    <Swipe axis="y" threshold={60} onSwipe={setLast}>
+      <Text as="p" className="p-8 select-none">
+        {last}
+      </Text>
+    </Swipe>
+  )
+}
+```
+
+## Share the same action with a button
+
+Swipe left to archive or right to restore. A tap on the button also works. A completed swipe suppresses the follow-up click, so starting a swipe on the button cannot toggle the action twice. Escape and pointer cancellation discard the gesture.
+
+<CompositeLesson id="swipe" example />
+
+## Properties
+
+| Prop        | Type     | Default  | Effect                                          |
+| ----------- | -------- | -------- | ----------------------------------------------- |
+| `axis`      | x or y   | x        | Leave the perpendicular axis to page scrolling. |
+| `threshold` | number   | 40       | Minimum travel in pixels.                       |
+| `disabled`  | boolean  | false    | Leave touch input alone.                        |
+| `onSwipe`   | function | required | Receive left, right, up or down on release.     |
+| `className` | string   | unset    | Size the gesture region around the content.     |
+
+## Composition notes
+
+Key a Motion wrapper by the current slide. Use `enter="left"` when advancing on a left swipe and `enter="right"` on the way back. Keep the controls outside the moving content.
+
+A horizontal gallery leaves vertical movement to the page. `onSwipe(direction)` fires on release only when the chosen axis dominates and travel reaches the threshold. It receives `left`, `right`, `up` or `down`. Provide visible previous and next actions.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Button](/composite/docs/primitives/button) · Perform an action or follow a link.
+- [Carousel](/composite/docs/examples/carousel) · Move between images one at a time.
+
+[Try Swipe in the playground](/composite#swipe)

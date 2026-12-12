@@ -1,0 +1,64 @@
+---
+title: Text
+description: "Give text a role and edit it in place."
+---
+
+Click the heading and edit the project name. Enter or blur commits the draft. Escape cancels it. Change Element from Heading 1 to Paragraph to see how semantics and visual style can vary independently.
+
+<CompositeLesson id="text" />
+
+## Install
+
+[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+
+## Basic usage
+
+Choose the HTML element for the document outline, then use a role for its visual treatment.
+
+```tsx
+import { Text } from "@fabricator-ui/composite"
+
+export function ProjectHeading() {
+  return (
+    <Text as="h2" variant="subtitle">
+      Recent projects
+    </Text>
+  )
+}
+```
+
+## Connect a visible label to an editor
+
+Click **Email address**. The browser moves focus to the matching Input. Use `htmlFor` on a label and give the input the same `id`. A generated ID keeps multiple copies of the form independent.
+
+<CompositeLesson id="text" example />
+
+## Properties
+
+| Prop                 | Type                                            | Default   | Effect                                       |
+| -------------------- | ----------------------------------------------- | --------- | -------------------------------------------- |
+| `as`                 | span, p, label, output or h1–h6                 | span      | Choose document semantics.                   |
+| `variant`            | title, subtitle, metric, body, label or caption | body      | Choose a typography role.                    |
+| `editable`           | boolean                                         | false     | Makes a plain string editable.               |
+| `onValueChange`      | function                                        | unset     | Receives every draft including paste.        |
+| `onCommit, onCancel` | functions                                       | unset     | Save the final string or discard the draft.  |
+| `editLabel`          | string                                          | Edit text | Name the input during an edit.               |
+| `placeholder`        | string                                          | Add text  | Keep an empty title visible and clickable.   |
+| `htmlFor`            | string                                          | unset     | Link a label or output to its control by ID. |
+
+## Composition notes
+
+For an editable file name, keep the saved string in the parent and update it from `onCommit(value)`. Treat `onValueChange(value)` as a draft. `onCancel()` discards the edit. Enter during text composition leaves the editor open. A rich label with child elements stays read-only.
+
+Use `as="output"` to announce a result, such as the list of [matching cities](/composite/docs/primitives/input), without moving keyboard focus.
+
+## Combine with
+
+- [Avatar](/composite/docs/examples/avatar) · Use one shape for a portrait and its fallback.
+- [Card](/composite/docs/examples/card) · Lay out a project cover and its details.
+- [Tooltip](/composite/docs/examples/tooltip) · Place a short hint beside an action.
+- [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
+- [Carousel](/composite/docs/examples/carousel) · Move between images one at a time.
+- [Kanban](/composite/docs/examples/kanban) · Move one task between two lanes.
+
+[Try Text in the playground](/composite#text) · [Component reference](/docs/components/text)
