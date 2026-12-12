@@ -82,7 +82,10 @@ export function CodeBlockCommand({
           <div className="flex size-4 items-center justify-center rounded-[1px] bg-foreground opacity-70">
             <TerminalIcon className="size-3 text-code" />
           </div>
-          <TabsList className="rounded-none bg-transparent p-0">
+          <TabsList
+            aria-label="Package manager"
+            className="rounded-none bg-transparent p-0"
+          >
             {Object.entries(tabs).map(([key]) => {
               return (
                 <TabsTrigger
@@ -96,22 +99,22 @@ export function CodeBlockCommand({
             })}
           </TabsList>
         </div>
-        <div className="no-scrollbar overflow-x-auto">
-          {Object.entries(tabs).map(([key, value]) => {
-            return (
-              <TabsContent key={key} value={key} className="mt-0 px-4 py-3.5">
-                <pre>
-                  <code
-                    className="relative font-mono text-sm leading-none text-foreground"
-                    data-language="bash"
-                  >
-                    {value}
-                  </code>
-                </pre>
-              </TabsContent>
-            )
-          })}
-        </div>
+        {Object.entries(tabs).map(([key, value]) => (
+          <TabsContent
+            key={key}
+            value={key}
+            className="mt-0 no-scrollbar overflow-x-auto px-4 py-3.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          >
+            <pre className="w-max min-w-full">
+              <code
+                className="relative font-mono text-sm leading-none text-foreground"
+                data-language="bash"
+              >
+                {value}
+              </code>
+            </pre>
+          </TabsContent>
+        ))}
       </Tabs>
       <Button
         data-slot="copy-button"

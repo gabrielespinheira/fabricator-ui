@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { cn } from "cn"
 import { parseAsStringLiteral, useQueryState } from "nuqs"
 
 import {
@@ -12,14 +13,13 @@ import {
   resolveDocsPlatform,
   type DocsPlatform,
 } from "@/lib/component-page"
+import { useHydrated } from "@/hooks/use-hydrated"
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from "@/styles/base-fabricator/ui/tabs"
-
-const subscribeToNothing = () => () => {}
 
 const platformParser = parseAsStringLiteral(DOCS_PLATFORMS).withOptions({
   history: "replace",
@@ -55,19 +55,15 @@ function PlatformTabs({
 }) {
   const { platform, missing } = resolveDocsPlatform(requested, platforms)
   const note = getNote(platforms, missing)
-  // The static page cannot read the query. Until hydration, the inline
-  // script and CSS choose the visible panel. Then Base UI owns visibility.
-  const isServerHtml = React.useSyncExternalStore(
-    subscribeToNothing,
-    () => false,
-    () => true
-  )
+  // Static HTML uses the URL script and CSS. After hydration, hide the
+  // outgoing panel immediately so both articles never share a frame.
+  const isHydrated = useHydrated()
 
   return (
     <Tabs
       id={DOCS_VARIANTS_ID}
       data-platforms={platforms.join(" ")}
-      data-docs-platform={isServerHtml ? platforms[0] : platform}
+      data-docs-platform={platform}
       suppressHydrationWarning
       className="-mt-2 w-full flex-1 gap-6"
       value={platform}
@@ -76,7 +72,7 @@ function PlatformTabs({
         if (next) onChange?.(next === platforms[0] ? null : next)
       }}
     >
-      {isServerHtml && (
+      {!isHydrated && (
         <script dangerouslySetInnerHTML={{ __html: DOCS_VARIANTS_SCRIPT }} />
       )}
       <div className="flex flex-wrap items-center gap-3">
@@ -99,14 +95,14 @@ function PlatformTabs({
           key={option}
           value={option}
           data-platform-block={option}
-          className="w-full"
-          {...(isServerHtml && {
-            hidden: false,
-            className:
-              option === "react"
+          hidden={isHydrated && option !== platform}
+          className={cn(
+            "w-full",
+            !isHydrated &&
+              (option === "react"
                 ? "in-data-[docs-platform=react-native]:hidden"
-                : "in-data-[docs-platform=react]:hidden",
-          })}
+                : "in-data-[docs-platform=react]:hidden")
+          )}
         >
           <div className="typeset w-full *:data-[slot=alert]:first:mt-0">
             {option === "react" ? reactContent : nativeContent}
