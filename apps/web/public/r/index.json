@@ -15,11 +15,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/accordion",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/accordion-example.tsx",
           "api": "https://base-ui.com/react/components/accordion.md"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/accordion",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/accordion-example.tsx",
-          "api": "https://base-ui.com/react/components/accordion.md"
         }
       }
     }
@@ -36,10 +31,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/alert",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/alert-example.tsx"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/alert",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/alert-example.tsx"
         }
@@ -62,11 +53,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/alert-dialog",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/alert-dialog-example.tsx",
           "api": "https://base-ui.com/react/components/alert-dialog.md"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/alert-dialog",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/alert-dialog-example.tsx",
-          "api": "https://base-ui.com/react/components/alert-dialog.md"
         }
       }
     }
@@ -83,10 +69,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/aspect-ratio",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/aspect-ratio-example.tsx"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/aspect-ratio",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/aspect-ratio-example.tsx"
         }
@@ -120,11 +102,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/avatar",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/avatar-example.tsx",
           "api": "https://base-ui.com/react/components/avatar.md"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/avatar",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/avatar-example.tsx",
-          "api": "https://base-ui.com/react/components/avatar.md"
         }
       }
     }
@@ -144,10 +121,6 @@
         "base": {
           "docs": "https://fabricator.sharphaw.com/docs/components/badge",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/badge-example.tsx"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/badge",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/badge-example.tsx"
         }
       }
     }
@@ -165,10 +138,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/breadcrumb",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/breadcrumb-example.tsx"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/breadcrumb",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/breadcrumb-example.tsx"
         }
@@ -200,10 +169,6 @@
         "base": {
           "docs": "https://fabricator.sharphaw.com/docs/components/button",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/button-example.tsx"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/button",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/button-example.tsx"
         }
       }
     }
@@ -221,10 +186,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/button-group",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/button-group-example.tsx"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/button-group",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/button-group-example.tsx"
         }
@@ -248,11 +209,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/calendar",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/calendar-example.tsx",
           "api": "https://react-day-picker.js.org"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/calendar",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/calendar-example.tsx",
-          "api": "https://react-day-picker.js.org"
         }
       }
     }
@@ -270,10 +226,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/card",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/card-example.tsx"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/card",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/card-example.tsx"
         }
@@ -294,11 +246,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/carousel",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/carousel-example.tsx",
-          "api": "https://www.embla-carousel.com/get-started/react"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/carousel",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/carousel-example.tsx",
           "api": "https://www.embla-carousel.com/get-started/react"
@@ -341,11 +288,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/checkbox",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/checkbox-example.tsx",
           "api": "https://base-ui.com/react/components/checkbox.md"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/checkbox",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/checkbox-example.tsx",
-          "api": "https://base-ui.com/react/components/checkbox.md"
         }
       }
     }
@@ -362,11 +304,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/collapsible",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/collapsible-example.tsx",
-          "api": "https://base-ui.com/react/components/collapsible.md"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/collapsible",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/collapsible-example.tsx",
           "api": "https://base-ui.com/react/components/collapsible.md"
@@ -397,11 +334,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/combobox",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/combobox-example.tsx",
           "api": "https://base-ui.com/react/components/combobox.md"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/combobox",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/combobox-example.tsx",
-          "api": "https://base-ui.com/react/components/combobox.md"
         }
       }
     }
@@ -420,11 +352,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/command",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/command-example.tsx",
-          "api": "https://github.com/dip/cmdk"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/command",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/command-example.tsx",
           "api": "https://github.com/dip/cmdk"
@@ -448,11 +375,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/context-menu",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/context-menu-example.tsx",
           "api": "https://base-ui.com/react/components/context-menu.md"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/context-menu",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/context-menu-example.tsx",
-          "api": "https://base-ui.com/react/components/context-menu.md"
         }
       }
     }
@@ -473,11 +395,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/dialog",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/dialog-example.tsx",
           "api": "https://base-ui.com/react/components/dialog.md"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/dialog",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/dialog-example.tsx",
-          "api": "https://base-ui.com/react/components/dialog.md"
         }
       }
     }
@@ -495,10 +412,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/direction",
-          "api": "https://base-ui.com/react/utils/direction-provider.md"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/direction",
           "api": "https://base-ui.com/react/utils/direction-provider.md"
         }
@@ -522,11 +435,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/drawer",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/drawer-example.tsx",
           "api": "https://base-ui.com/react/components/drawer.md"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/drawer",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/drawer-example.tsx",
-          "api": "https://base-ui.com/react/components/drawer.md"
         }
       }
     }
@@ -544,11 +452,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/dropdown-menu",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/dropdown-menu-example.tsx",
-          "api": "https://base-ui.com/react/components/menu.md"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/dropdown-menu",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/dropdown-menu-example.tsx",
           "api": "https://base-ui.com/react/components/menu.md"
@@ -570,10 +473,6 @@
         "base": {
           "docs": "https://fabricator.sharphaw.com/docs/components/empty",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/empty-example.tsx"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/empty",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/empty-example.tsx"
         }
       }
     }
@@ -591,10 +490,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/field",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/field-example.tsx"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/field",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/field-example.tsx"
         }
@@ -621,11 +516,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/hover-card",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/hover-card-example.tsx",
           "api": "https://base-ui.com/react/components/hover-card.md"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/hover-card",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/hover-card-example.tsx",
-          "api": "https://base-ui.com/react/components/hover-card.md"
         }
       }
     }
@@ -643,10 +533,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/input",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-example.tsx"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/input",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-example.tsx"
         }
@@ -673,10 +559,6 @@
         "base": {
           "docs": "https://fabricator.sharphaw.com/docs/components/input-group",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-group-example.tsx"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/input-group",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-group-example.tsx"
         }
       }
     }
@@ -694,11 +576,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/input-otp",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-otp-example.tsx",
-          "api": "https://input-otp.rodz.dev"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/input-otp",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/input-otp-example.tsx",
           "api": "https://input-otp.rodz.dev"
@@ -721,10 +598,6 @@
         "base": {
           "docs": "https://fabricator.sharphaw.com/docs/components/item",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/item-example.tsx"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/item",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/item-example.tsx"
         }
       }
     }
@@ -743,10 +616,6 @@
         "base": {
           "docs": "https://fabricator.sharphaw.com/docs/components/kbd",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/kbd-example.tsx"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/kbd",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/kbd-example.tsx"
         }
       }
     }
@@ -763,11 +632,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/label",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/label-example.tsx",
-          "api": "https://base-ui.com/react/components/label.md"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/label",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/label-example.tsx",
           "api": "https://base-ui.com/react/components/label.md"
@@ -862,11 +726,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/navigation-menu",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/navigation-menu-example.tsx",
           "api": "https://base-ui.com/react/components/navigation-menu.md"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/navigation-menu",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/navigation-menu-example.tsx",
-          "api": "https://base-ui.com/react/components/navigation-menu.md"
         }
       }
     }
@@ -884,10 +743,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/pagination",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/pagination-example.tsx"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/pagination",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/pagination-example.tsx"
         }
@@ -910,11 +765,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/popover",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/popover-example.tsx",
           "api": "https://base-ui.com/react/components/popover.md"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/popover",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/popover-example.tsx",
-          "api": "https://base-ui.com/react/components/popover.md"
         }
       }
     }
@@ -931,11 +781,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/progress",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/progress-example.tsx",
-          "api": "https://base-ui.com/react/components/progress.md"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/progress",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/progress-example.tsx",
           "api": "https://base-ui.com/react/components/progress.md"
@@ -959,10 +804,6 @@
         "base": {
           "docs": "https://fabricator.sharphaw.com/docs/components/questionnaire",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/questionnaire-example.tsx"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/questionnaire",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/questionnaire-example.tsx"
         }
       }
     }
@@ -980,11 +821,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/radio-group",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/radio-group-example.tsx",
-          "api": "https://base-ui.com/react/components/radio-group.md"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/radio-group",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/radio-group-example.tsx",
           "api": "https://base-ui.com/react/components/radio-group.md"
@@ -1008,11 +844,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/resizable",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/resizable-example.tsx",
           "api": "https://github.com/bvaughn/react-resizable-panels"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/resizable",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/resizable-example.tsx",
-          "api": "https://github.com/bvaughn/react-resizable-panels"
         }
       }
     }
@@ -1029,11 +860,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/scroll-area",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/scroll-area-example.tsx",
-          "api": "https://base-ui.com/react/components/scroll-area.md"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/scroll-area",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/scroll-area-example.tsx",
           "api": "https://base-ui.com/react/components/scroll-area.md"
@@ -1057,11 +883,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/select",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/select-example.tsx",
           "api": "https://base-ui.com/react/components/select.md"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/select",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/select-example.tsx",
-          "api": "https://base-ui.com/react/components/select.md"
         }
       }
     }
@@ -1078,11 +899,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/separator",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/separator-example.tsx",
-          "api": "https://base-ui.com/react/components/separator.md"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/separator",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/separator-example.tsx",
           "api": "https://base-ui.com/react/components/separator.md"
@@ -1103,11 +919,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/sheet",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sheet-example.tsx",
-          "api": "https://base-ui.com/react/components/dialog.md"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/sheet",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sheet-example.tsx",
           "api": "https://base-ui.com/react/components/dialog.md"
@@ -1144,10 +955,6 @@
         "base": {
           "docs": "https://fabricator.sharphaw.com/docs/components/sidebar",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sidebar-example.tsx"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/sidebar",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sidebar-example.tsx"
         }
       }
     }
@@ -1164,10 +971,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/skeleton",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/skeleton-example.tsx"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/skeleton",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/skeleton-example.tsx"
         }
@@ -1187,11 +990,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/slider",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/slider-example.tsx",
-          "api": "https://base-ui.com/react/components/slider.md"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/slider",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/slider-example.tsx",
           "api": "https://base-ui.com/react/components/slider.md"
@@ -1216,11 +1014,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/sonner",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sonner-example.tsx",
           "api": "https://sonner.emilkowal.ski"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/sonner",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/sonner-example.tsx",
-          "api": "https://sonner.emilkowal.ski"
         }
       }
     }
@@ -1240,10 +1033,6 @@
         "base": {
           "docs": "https://fabricator.sharphaw.com/docs/components/spinner",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/spinner-example.tsx"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/spinner",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/spinner-example.tsx"
         }
       }
     }
@@ -1260,11 +1049,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/switch",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/switch-example.tsx",
-          "api": "https://base-ui.com/react/components/switch.md"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/switch",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/switch-example.tsx",
           "api": "https://base-ui.com/react/components/switch.md"
@@ -1287,10 +1071,6 @@
         "base": {
           "docs": "https://fabricator.sharphaw.com/docs/components/table",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/table-example.tsx"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/table",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/table-example.tsx"
         }
       }
     }
@@ -1311,11 +1091,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/tabs",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/tabs-example.tsx",
           "api": "https://base-ui.com/react/components/tabs.md"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/tabs",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/tabs-example.tsx",
-          "api": "https://base-ui.com/react/components/tabs.md"
         }
       }
     }
@@ -1333,10 +1108,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/textarea",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/textarea-example.tsx"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/textarea",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/textarea-example.tsx"
         }
@@ -1360,11 +1131,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/toast",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toast-example.tsx",
           "api": "https://base-ui.com/react/components/toast.md"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/toast",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toast-example.tsx",
-          "api": "https://base-ui.com/react/components/toast.md"
         }
       }
     }
@@ -1381,11 +1147,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/toggle",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toggle-example.tsx",
-          "api": "https://base-ui.com/react/components/toggle.md"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/toggle",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toggle-example.tsx",
           "api": "https://base-ui.com/react/components/toggle.md"
@@ -1409,11 +1170,6 @@
           "docs": "https://fabricator.sharphaw.com/docs/components/toggle-group",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toggle-group-example.tsx",
           "api": "https://base-ui.com/react/components/toggle-group.md"
-        },
-        "ui-sdk": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/toggle-group",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/toggle-group-example.tsx",
-          "api": "https://base-ui.com/react/components/toggle-group.md"
         }
       }
     }
@@ -1432,11 +1188,6 @@
     "meta": {
       "links": {
         "base": {
-          "docs": "https://fabricator.sharphaw.com/docs/components/tooltip",
-          "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/tooltip-example.tsx",
-          "api": "https://base-ui.com/react/components/tooltip.md"
-        },
-        "ui-sdk": {
           "docs": "https://fabricator.sharphaw.com/docs/components/tooltip",
           "examples": "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/tooltip-example.tsx",
           "api": "https://base-ui.com/react/components/tooltip.md"

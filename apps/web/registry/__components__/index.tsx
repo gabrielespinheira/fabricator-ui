@@ -95,30 +95,6 @@ const shards: Record<
       "onboarding-01",
     ]),
   },
-  "ui-sdk-fabricator": {
-    load: () => import("./ui-sdk-fabricator"),
-    names: new Set([
-      "app-shell-01",
-      "app-shell-02",
-      "app-shell-03",
-      "app-shell-04",
-      "app-shell-05",
-      "sign-in-01",
-      "sign-up-01",
-      "forgot-password-01",
-      "finance-01",
-      "assistant-01",
-      "messenger-01",
-      "mail-01",
-      "board-01",
-      "automation-01",
-      "calendar-app-01",
-      "settings-01",
-      "members-01",
-      "billing-01",
-      "onboarding-01",
-    ]),
-  },
 }
 
 const cache = new Map<string, any>()

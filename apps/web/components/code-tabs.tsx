@@ -21,7 +21,7 @@ export function CodeTabs({ children }: React.ComponentProps<typeof Tabs>) {
           installationType: value === "manual" ? "manual" : "cli",
         })
       }
-      className="relative mt-6 w-full *:data-[slot=tabs-list]:gap-1"
+      className="relative mt-4 w-full *:data-[slot=tabs-list]:gap-1"
     >
       {children}
     </Tabs>

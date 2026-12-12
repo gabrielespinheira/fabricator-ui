@@ -102,7 +102,7 @@ export function CodeBlockCommand({
               <TabsContent key={key} value={key} className="mt-0 px-4 py-3.5">
                 <pre>
                   <code
-                    className="relative font-mono text-sm leading-none"
+                    className="relative font-mono text-sm leading-none text-foreground"
                     data-language="bash"
                   >
                     {value}
