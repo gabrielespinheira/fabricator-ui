@@ -59,7 +59,14 @@ struct EditorTheme {
   let syntax: [String: UIColor]
 
   // The website's Markdown rules, in em of the body size (markdown.css).
-  static let headingLineHeight: CGFloat = 1.25
+  private static let headingMetrics: [(leading: CGFloat, tracking: CGFloat)] = [
+    (1.267, -0.025), (1.25, -0.02), (1.25, -0.015), (1.28, -0.01), (1.3125, 0), (1.357, 0),
+  ]
+
+  static func headingMetrics(level: Int) -> (leading: CGFloat, tracking: CGFloat) {
+    headingMetrics[min(max(level, 1), headingMetrics.count) - 1]
+  }
+
   static let codeScale: CGFloat = 0.875
   static let codeBlockLineHeight: CGFloat = 1.625
   static let listGap: CGFloat = 0.25

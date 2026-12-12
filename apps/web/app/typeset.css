@@ -8,7 +8,7 @@
     --typeset-font-heading: var(--font-heading);
     --typeset-font-mono: var(--font-mono);
     --typeset-size: 1em;
-    --typeset-leading: 1.75;
+    --typeset-leading: 1.65;
     --typeset-flow: 1.25em;
   }
 }
@@ -47,6 +47,7 @@
     ) {
     /* Paragraphs. */
     &:where(p) {
+      text-wrap: pretty;
       margin-block-start: var(--typeset-flow);
       margin-block-end: 0;
     }
@@ -56,43 +57,40 @@
       color: var(--color-foreground, currentColor);
       font-family: var(--typeset-font-heading);
       font-weight: 600;
+      letter-spacing: normal;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+      margin-block-start: var(--typeset-flow);
       margin-block-end: 0;
     }
     &:where(h1) {
-      font-size: 1.75em;
-      line-height: 1.3;
-      margin-block-start: var(--typeset-flow);
+      font-size: 1.875em;
+      line-height: 1.267;
+      letter-spacing: -0.025em;
     }
     &:where(h2) {
-      font-size: 1.25em;
-      line-height: 1.4;
-      margin-block-start: calc(var(--typeset-flow) * 1.4);
+      font-size: 1.5em;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-block-start: calc(var(--typeset-flow) * 1.2);
     }
     &:where(h3) {
-      font-size: 1.125em;
-      line-height: 1.45;
-      margin-block-start: var(--typeset-flow);
+      font-size: 1.25em;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
     }
     &:where(h4) {
-      font-size: 1em;
-      line-height: 1.5;
-      margin-block-start: var(--typeset-flow);
+      font-size: 1.125em;
+      line-height: 1.28;
+      letter-spacing: -0.01em;
     }
     &:where(h5) {
-      font-size: 0.875em;
-      line-height: 1.5;
-      font-weight: 500;
-      color: var(--typeset-muted);
-      margin-block-start: calc(var(--typeset-flow) / 0.875);
+      font-size: 1em;
+      line-height: 1.3125;
     }
     &:where(h6) {
-      font-size: 0.8125em;
-      line-height: 1.5;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--typeset-muted);
-      margin-block-start: calc(var(--typeset-flow) / 0.8125);
+      font-size: 0.875em;
+      line-height: 1.357;
     }
     /* Anchors. */
     &:where([id]) {
@@ -101,7 +99,7 @@
 
     /* Headings own the space below them. */
     &:where(h1 + *, h2 + *, h3 + *, h4 + *, h5 + *, h6 + *) {
-      margin-block-start: 1em;
+      margin-block-start: 0.75em;
     }
     &:where(:is(h1, h2, h3, h4) :is(code)) {
       font-size: 0.9em;

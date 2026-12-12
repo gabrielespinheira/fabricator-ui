@@ -2,8 +2,8 @@
 
 /* The body text: Inter in foreground at the default text size. React Native
      doesn't inherit, so every Text carries it and controls override through
-     TextStyle. font-medium and font-semibold pick Inter's 500 and 600 cuts, the
-     closest to the website's 450 and 550. */
+     TextStyle. font-medium and font-semibold pick the same 500 and 600 cuts
+     as the website. */
 .cn-text {
   @apply font-sans text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
 }

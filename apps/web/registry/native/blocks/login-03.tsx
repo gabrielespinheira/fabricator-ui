@@ -94,11 +94,11 @@ function Login03({
           </Pressable>
           <Card>
             <CardHeader>
-              <CardTitle className="text-center text-xl">
+              <CardTitle className="text-center text-(length:--type-title-size) leading-(--type-title-leading) tracking-[-0.015em]">
                 Welcome back
               </CardTitle>
               <CardDescription className="text-center">
-                Login with your Apple or Google account
+                Sign in with your Apple or Google account
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -106,11 +106,11 @@ function Login03({
                 <Field>
                   <Button variant="outline" onPress={onApplePress}>
                     <AppleIcon />
-                    Login with Apple
+                    Sign in with Apple
                   </Button>
                   <Button variant="outline" onPress={onGooglePress}>
                     <GoogleIcon />
-                    Login with Google
+                    Sign in with Google
                   </Button>
                 </Field>
                 <FieldSeparator contentClassName="bg-card">
@@ -134,7 +134,7 @@ function Login03({
                   />
                 </Field>
                 <Field data-invalid={isSubmitted && !password}>
-                  <View className="flex-row items-center justify-between">
+                  <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                     <FieldLabel>Password</FieldLabel>
                     <Pressable
                       role="link"
@@ -142,8 +142,8 @@ function Login03({
                       className="active:opacity-70"
                       onPress={onForgotPasswordPress}
                     >
-                      <Text className="text-(length:--type-body-size) leading-(--type-body-leading)">
-                        Forgot your password?
+                      <Text className="text-(length:--type-helper-size) leading-(--type-helper-leading)">
+                        Forgot password?
                       </Text>
                     </Pressable>
                   </View>
@@ -162,7 +162,7 @@ function Login03({
                   />
                 </Field>
                 <Field>
-                  <Button onPress={submit}>Login</Button>
+                  <Button onPress={submit}>Sign in</Button>
                   {/* Clears the button above, so the link's target stays off it. */}
                   <View className="mt-2 flex-row flex-wrap justify-center gap-x-1">
                     <FieldDescription>

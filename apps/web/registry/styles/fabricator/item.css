@@ -56,7 +56,7 @@
 }
 
 .cn-item-description {
-  @apply text-left text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground group-data-[size=xs]/item:text-(length:--type-helper-size) group-data-[size=xs]/item:leading-(--type-helper-leading);
+  @apply text-start text-(length:--type-body-size) leading-(--type-body-leading) text-pretty wrap-anywhere text-muted-foreground group-data-[size=xs]/item:text-(length:--type-helper-size) group-data-[size=xs]/item:leading-(--type-helper-leading);
 }
 
 .cn-item-actions {

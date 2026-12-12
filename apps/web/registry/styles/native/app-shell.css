@@ -107,7 +107,7 @@
 
 /* A tablet's large title: the page's anchor on a screen this size. */
 .cn-app-shell-page-title {
-  @apply font-heading text-2xl leading-[1.25] font-semibold tracking-[-0.02em];
+  @apply font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em];
 }
 
 .cn-app-shell-header-actions {

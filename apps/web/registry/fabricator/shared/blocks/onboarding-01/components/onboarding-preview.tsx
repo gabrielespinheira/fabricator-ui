@@ -208,7 +208,7 @@ export function OnboardingPreview({
             {preview.view && answers.use ? (
               <>
                 <span className="flex items-center gap-(--density-12)">
-                  <span className="text-xl tracking-tight weight-semibold">
+                  <span className="text-xl weight-semibold tracking-tight">
                     {preview.title}
                   </span>
                   <span className="ms-auto flex -space-x-1.5">

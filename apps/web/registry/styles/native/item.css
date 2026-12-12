@@ -59,7 +59,7 @@
 }
 
 .cn-item-description {
-  @apply text-left text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[size=xs]:text-(length:--type-helper-size) data-[size=xs]:leading-(--type-helper-leading);
+  @apply text-start text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[size=xs]:text-(length:--type-helper-size) data-[size=xs]:leading-(--type-helper-leading);
 }
 
 .cn-item-actions {

@@ -83,12 +83,12 @@ function Login04({
                   <View className="items-center gap-2">
                     <Text
                       role="heading"
-                      className="text-center text-2xl font-bold"
+                      className="text-center font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em]"
                     >
                       Welcome back
                     </Text>
                     <Text className="text-center text-muted-foreground">
-                      Login to your Acme Inc account
+                      Sign in to your Acme Inc account
                     </Text>
                   </View>
                   <Field data-invalid={isSubmitted && !email}>
@@ -109,7 +109,7 @@ function Login04({
                     />
                   </Field>
                   <Field data-invalid={isSubmitted && !password}>
-                    <View className="flex-row items-center justify-between">
+                    <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                       <FieldLabel>Password</FieldLabel>
                       <Pressable
                         role="link"
@@ -117,8 +117,8 @@ function Login04({
                         className="active:opacity-70"
                         onPress={onForgotPasswordPress}
                       >
-                        <Text className="text-(length:--type-body-size) leading-(--type-body-leading)">
-                          Forgot your password?
+                        <Text className="text-(length:--type-helper-size) leading-(--type-helper-leading)">
+                          Forgot password?
                         </Text>
                       </Pressable>
                     </View>
@@ -137,7 +137,7 @@ function Login04({
                     />
                   </Field>
                   <Field>
-                    <Button onPress={submit}>Login</Button>
+                    <Button onPress={submit}>Sign in</Button>
                   </Field>
                   <FieldSeparator contentClassName="bg-card">
                     Or continue with
@@ -153,7 +153,7 @@ function Login04({
                     </Button>
                     <Button
                       variant="outline"
-                      accessibilityLabel="Login with Google"
+                      accessibilityLabel="Sign in with Google"
                       className="flex-1"
                       onPress={onGooglePress}
                     >

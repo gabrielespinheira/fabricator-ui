@@ -273,7 +273,7 @@ export function CalendarAppDateButton({
         render={
           <Button
             variant="ghost"
-            className="-ms-(--density-8) min-w-0 px-(--density-8) text-(length:--type-title-size) leading-(--type-title-leading) text-foreground weight-semibold"
+            className="-ms-(--density-8) min-w-0 px-(--density-8) text-(length:--type-title-size) leading-(--type-title-leading) weight-semibold text-foreground"
           />
         }
       >

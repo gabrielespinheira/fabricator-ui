@@ -20,7 +20,7 @@
 }
 
 .cn-avatar-fallback-text-size-default {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading);
+  @apply text-(length:--type-label-size) leading-(--type-label-leading);
 }
 
 .cn-avatar-fallback-text-size-sm {

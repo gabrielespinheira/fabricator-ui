@@ -2,7 +2,7 @@
 
 /* Borderless: a hover-tinted panel, the surface corner and the regional body role. */
 .cn-alert {
-  @apply grid gap-0.5 rounded-(--radius-surface) p-(--density-16) text-start text-(length:--type-body-size) leading-(--type-body-leading) has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pe-18 has-[>svg]:grid-cols-[auto_minmax(0,1fr)] has-[>svg]:gap-x-(--density-10) *:[svg]:row-span-2 *:[svg]:mt-[calc((1lh-var(--density-icon-16))/2)] *:[svg]:self-start *:[svg]:text-current [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
+  @apply grid gap-0.5 rounded-(--radius-surface) p-(--density-16) text-start text-(length:--type-body-size) leading-(--type-body-leading) has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pe-18 has-data-[slot=alert-title]:[--alert-first-line:calc(var(--type-subtitle-size)*var(--type-subtitle-leading))] has-[>svg]:grid-cols-[auto_minmax(0,1fr)] has-[>svg]:gap-x-(--density-10) *:[svg]:row-span-2 *:[svg]:mt-[calc((var(--alert-first-line,1lh)-var(--density-icon-16))/2)] *:[svg]:self-start *:[svg]:text-current [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 .cn-alert-variant-default {
@@ -46,7 +46,7 @@
 }
 
 .cn-alert-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium group-has-[>svg]/alert:col-start-2;
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-balance wrap-anywhere group-has-[>svg]/alert:col-start-2;
 }
 
 .cn-alert-description {

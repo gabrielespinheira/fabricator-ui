@@ -5,7 +5,7 @@
 }
 
 .cn-field-legend {
-  @apply mb-1.5 font-medium text-foreground data-[variant=label]:text-(length:--type-body-size) data-[variant=label]:leading-(--type-body-leading) data-[variant=legend]:text-(length:--type-subtitle-size) data-[variant=legend]:leading-(--type-subtitle-leading);
+  @apply mb-1.5 font-medium text-foreground data-[variant=label]:text-(length:--type-label-size) data-[variant=label]:leading-(--type-label-leading) data-[variant=legend]:font-heading data-[variant=legend]:text-(length:--type-subtitle-size) data-[variant=legend]:leading-(--type-subtitle-leading) data-[variant=legend]:font-semibold data-[variant=legend]:tracking-[-0.01em];
 }
 
 .cn-field-group {
@@ -40,12 +40,16 @@
      a whole Field is a choice card: framed by a hairline, pressed tint, the active
      step when its control is on. */
 .cn-field-label {
-  @apply corner-curve gap-(--density-8) data-[card=true]:w-full data-[card=true]:flex-col data-[card=true]:items-stretch data-[card=true]:rounded-(--radius-control) data-[card=true]:border data-[card=true]:border-border data-[card=true]:active:bg-hover data-[checked=true]:border-foreground/20 data-[checked=true]:bg-active data-[disabled=true]:opacity-50 data-[orientation=horizontal]:flex-1 sm:data-[orientation=responsive]:self-center;
+  @apply corner-curve gap-(--density-8) data-[card=true]:w-full data-[card=true]:flex-col data-[card=true]:items-stretch data-[card=true]:rounded-(--radius-control) data-[card=true]:border data-[card=true]:border-border data-[card=true]:active:bg-hover data-[checked=true]:border-foreground/20 data-[checked=true]:bg-active data-[orientation=horizontal]:flex-1 sm:data-[orientation=responsive]:self-center;
 }
 
-/* 13pt labels, red inside an invalid field. */
+/* Field labels share the standalone label role. */
 .cn-field-label-text {
   @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+}
+
+.cn-field-label-text-disabled {
+  @apply text-muted-foreground;
 }
 
 .cn-field-label-text-invalid {
@@ -53,10 +57,10 @@
 }
 
 .cn-field-title {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground data-[disabled=true]:opacity-50 data-[invalid=true]:text-destructive-text;
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground data-[disabled=true]:text-muted-foreground data-[invalid=true]:text-destructive-text;
 }
 
-/* Captions: 12pt muted. */
+/* Help and validation share their own line height. */
 .cn-field-description {
   @apply text-left text-(length:--type-helper-size) leading-(--type-helper-leading) font-normal text-muted-foreground;
 }

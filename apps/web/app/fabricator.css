@@ -81,10 +81,12 @@ html:root {
   --type-caption-leading: 1.3333333333333333;
   --type-mark-size: 0.75rem;
   --type-mark-leading: 1.3333333333333333;
-  --type-subtitle-size: 0.9375rem;
-  --type-subtitle-leading: 1.3333333333333333;
-  --type-title-size: 1.125rem;
-  --type-title-leading: 1.3333333333333333;
+  --type-subtitle-size: 1rem;
+  --type-subtitle-leading: 1.375;
+  --type-title-size: 1.25rem;
+  --type-title-leading: 1.3;
+  --type-page-size: 1.625rem;
+  --type-page-leading: 1.2307692307692308;
   --type-lead-size: 0.9375rem;
   --type-lead-leading: 1.4666666666666666;
   --type-metric-size: 2rem;
@@ -286,7 +288,7 @@ html:root {
   --secondary: oklch(calc(0 + 0.48 * min(1, var(--secondary-chroma) / 0.06)) calc(var(--secondary-chroma) * min(1, var(--secondary-chroma) / 0.06)) var(--secondary-hue) / calc(0.08 + 0.04 * min(1, var(--secondary-chroma) / 0.06)));
   --secondary-foreground: oklch(calc(0.205 + 0.245 * min(1, var(--secondary-chroma) / 0.06)) calc(var(--secondary-chroma) * 0.85 * min(1, var(--secondary-chroma) / 0.06)) var(--secondary-hue));
   --muted: oklch(calc(0.967 - var(--surface-chroma) * 0.5) calc(var(--surface-chroma) * 0.4) var(--surface-hue));
-  --muted-foreground: oklch(calc(0.556 - var(--surface-chroma) * 0.4) 0 0);
+  --muted-foreground: oklch(calc(0.51 - var(--surface-chroma) * 0.4) 0 0);
   --accent: oklch(0 0 0 / 0.04);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(calc(0.205 + 0.275 * min(1, var(--destructive-chroma) / 0.06)) calc(var(--destructive-chroma) * min(1, var(--destructive-chroma) / 0.06)) clamp(10, var(--destructive-hue), 50));
@@ -435,7 +437,7 @@ html.dark {
   --secondary: oklch(calc(1 - 0.26 * min(1, var(--secondary-chroma) / 0.06)) calc(min(var(--secondary-chroma), 0.13) * min(1, var(--secondary-chroma) / 0.06)) var(--secondary-hue) / calc(0.25 - 0.03 * min(1, var(--secondary-chroma) / 0.06)));
   --secondary-foreground: oklch(calc(0.97 - 0.08 * min(1, var(--secondary-chroma) / 0.06)) calc(min(var(--secondary-chroma), 0.045) * min(1, var(--secondary-chroma) / 0.06)) var(--secondary-hue));
   --muted: oklch(0.235 calc(var(--surface-chroma) * 0.85) var(--surface-hue));
-  --muted-foreground: oklch(0.715 0 0);
+  --muted-foreground: oklch(0.79 0 0);
   --accent: oklch(1 0 0 / 0.06);
   --accent-foreground: oklch(0.97 0 0);
   --destructive: oklch(calc(0.97 - 0.23 * min(1, var(--destructive-chroma) / 0.06)) calc(min(var(--destructive-chroma), 0.13) * min(1, var(--destructive-chroma) / 0.06)) clamp(10, var(--destructive-hue), 50));
@@ -640,8 +642,8 @@ html.dark {
   --color-card: var(--card);
   --color-popover: var(--popover);
   --color-sidebar: var(--sidebar);
-  --font-weight-medium: 450;
-  --font-weight-semibold: 550;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
 }
 
 html[data-radius="squircle"]:root {
@@ -673,8 +675,11 @@ html[data-radius="pill"]:root {
     text-rendering: optimizeLegibility;
     font-kerning: normal;
     font-optical-sizing: auto;
-    font-synthesis: none;
+    font-synthesis: style;
     -webkit-tap-highlight-color: transparent;
+  }
+  :where(button, input, select, textarea, optgroup, option), ::file-selector-button {
+    text-rendering: inherit;
   }
   :root {
     color-scheme: light;
@@ -1193,10 +1198,12 @@ html[data-radius="pill"]:root {
   --type-caption-leading: 1.3333333333333333;
   --type-mark-size: 0.6875rem;
   --type-mark-leading: 1.2727272727272727;
-  --type-subtitle-size: 0.875rem;
-  --type-subtitle-leading: 1.3571428571428572;
-  --type-title-size: 1rem;
-  --type-title-leading: 1.3125;
+  --type-subtitle-size: 0.9375rem;
+  --type-subtitle-leading: 1.3333333333333333;
+  --type-title-size: 1.125rem;
+  --type-title-leading: 1.3333333333333333;
+  --type-page-size: 1.375rem;
+  --type-page-leading: 1.2727272727272727;
   --type-lead-size: 0.875rem;
   --type-lead-leading: 1.4285714285714286;
   --type-metric-size: 1.75rem;
@@ -1258,10 +1265,12 @@ html[data-radius="pill"]:root {
   --type-caption-leading: 1.3333333333333333;
   --type-mark-size: 0.75rem;
   --type-mark-leading: 1.3333333333333333;
-  --type-subtitle-size: 0.9375rem;
-  --type-subtitle-leading: 1.3333333333333333;
-  --type-title-size: 1.125rem;
-  --type-title-leading: 1.3333333333333333;
+  --type-subtitle-size: 1rem;
+  --type-subtitle-leading: 1.375;
+  --type-title-size: 1.25rem;
+  --type-title-leading: 1.3;
+  --type-page-size: 1.625rem;
+  --type-page-leading: 1.2307692307692308;
   --type-lead-size: 0.9375rem;
   --type-lead-leading: 1.4666666666666666;
   --type-metric-size: 2rem;
@@ -1323,10 +1332,12 @@ html[data-radius="pill"]:root {
   --type-caption-leading: 1.3846153846153846;
   --type-mark-size: 0.8125rem;
   --type-mark-leading: 1.3846153846153846;
-  --type-subtitle-size: 1rem;
-  --type-subtitle-leading: 1.375;
-  --type-title-size: 1.25rem;
-  --type-title-leading: 1.3;
+  --type-subtitle-size: 1.0625rem;
+  --type-subtitle-leading: 1.3529411764705883;
+  --type-title-size: 1.3125rem;
+  --type-title-leading: 1.2857142857142858;
+  --type-page-size: 1.75rem;
+  --type-page-leading: 1.2142857142857142;
   --type-lead-size: 1rem;
   --type-lead-leading: 1.5;
   --type-metric-size: 2.25rem;
@@ -1388,10 +1399,12 @@ html[data-radius="pill"]:root {
   --type-caption-leading: 1.3333333333333333;
   --type-mark-size: 0.6875rem;
   --type-mark-leading: 1.2727272727272727;
-  --type-subtitle-size: 0.875rem;
-  --type-subtitle-leading: 1.3571428571428572;
-  --type-title-size: 1rem;
-  --type-title-leading: 1.3125;
+  --type-subtitle-size: 0.9375rem;
+  --type-subtitle-leading: 1.3333333333333333;
+  --type-title-size: 1.125rem;
+  --type-title-leading: 1.3333333333333333;
+  --type-page-size: 1.375rem;
+  --type-page-leading: 1.2727272727272727;
   --type-lead-size: 0.875rem;
   --type-lead-leading: 1.4285714285714286;
   --type-metric-size: 1.75rem;
@@ -1453,10 +1466,12 @@ html[data-radius="pill"]:root {
   --type-caption-leading: 1.3333333333333333;
   --type-mark-size: 0.75rem;
   --type-mark-leading: 1.3333333333333333;
-  --type-subtitle-size: 0.9375rem;
-  --type-subtitle-leading: 1.3333333333333333;
-  --type-title-size: 1.125rem;
-  --type-title-leading: 1.3333333333333333;
+  --type-subtitle-size: 1rem;
+  --type-subtitle-leading: 1.375;
+  --type-title-size: 1.25rem;
+  --type-title-leading: 1.3;
+  --type-page-size: 1.625rem;
+  --type-page-leading: 1.2307692307692308;
   --type-lead-size: 0.9375rem;
   --type-lead-leading: 1.4666666666666666;
   --type-metric-size: 2rem;
@@ -1518,10 +1533,12 @@ html[data-radius="pill"]:root {
   --type-caption-leading: 1.3846153846153846;
   --type-mark-size: 0.8125rem;
   --type-mark-leading: 1.3846153846153846;
-  --type-subtitle-size: 1rem;
-  --type-subtitle-leading: 1.375;
-  --type-title-size: 1.25rem;
-  --type-title-leading: 1.3;
+  --type-subtitle-size: 1.0625rem;
+  --type-subtitle-leading: 1.3529411764705883;
+  --type-title-size: 1.3125rem;
+  --type-title-leading: 1.2857142857142858;
+  --type-page-size: 1.75rem;
+  --type-page-leading: 1.2142857142857142;
   --type-lead-size: 1rem;
   --type-lead-leading: 1.5;
   --type-metric-size: 2.25rem;
@@ -1603,6 +1620,10 @@ html[data-radius="pill"]:root {
 @utility type-title {
   font-size: var(--type-title-size);
   line-height: var(--type-title-leading);
+}
+@utility type-page {
+  font-size: var(--type-page-size);
+  line-height: var(--type-page-leading);
 }
 @utility type-lead {
   font-size: var(--type-lead-size);
@@ -2075,16 +2096,20 @@ html[data-radius="pill"]:root {
   text-box: trim-both cap alphabetic;
 }
 @utility weight-normal {
-  font-variation-settings: 'wght' 400, 'opsz' 14;
+  font-weight: 400;
+  font-variation-settings: 'opsz' 14;
 }
 @utility weight-medium {
-  font-variation-settings: 'wght' 450, 'opsz' 15;
+  font-weight: 500;
+  font-variation-settings: 'opsz' 16;
 }
 @utility weight-semibold {
-  font-variation-settings: 'wght' 550, 'opsz' 18;
+  font-weight: 600;
+  font-variation-settings: 'opsz' 18;
 }
 @utility weight-bold {
-  font-variation-settings: 'wght' 700, 'opsz' 25;
+  font-weight: 700;
+  font-variation-settings: 'opsz' 25;
 }
 
 @layer base {
@@ -2093,9 +2118,11 @@ html[data-radius="pill"]:root {
   }
   :where([data-slot][popover], dialog[data-slot]) {
     --radius: var(--ui-sdk-root-radius);
-    font-size: 1rem;
-    line-height: 1.5;
+    font-family: var(--font-sans, system-ui, sans-serif);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-leading);
     font-weight: 400;
+    font-variation-settings: normal;
     font-style: normal;
     letter-spacing: normal;
     text-align: start;

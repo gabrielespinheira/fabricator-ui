@@ -142,7 +142,7 @@ Series take the chart palette (blue, orange, aqua, amber, magenta, green, violet
 
 ## Typography
 
-Inter is the default sans family. Use the configured heading family for hierarchy and the monospace family for code, keys and IDs. Keep normal tracking on interface labels. The app page title is 24/30 with slightly tighter tracking. Reserve larger display type for editorial and marketing surfaces.
+Inter is the default sans family. Use the configured heading family for hierarchy and the monospace family for code, keys and IDs. Keep normal tracking on interface labels. Use −0.01em for group titles, −0.015em for dialog headings and −0.02em for app page titles. Reserve larger display type for editorial and marketing surfaces.
 
 | Role | Default size / line | Use |
 | --- | --- | --- |
@@ -153,18 +153,19 @@ Inter is the default sans family. Use the configured heading family for hierarch
 | `type-helper` | 13/19 | Instructions, validation and descriptions |
 | `type-caption` | 12/16 | Metadata and timestamps |
 | `type-mark` | 12/16 | Short, supplementary marks |
-| `type-subtitle` | 15/20 | Card and group titles |
-| `type-title` | 18/24 | Dialog and section headings |
+| `type-subtitle` | 16/22 | Card and group titles |
+| `type-title` | 20/26 | Dialog and section headings |
+| `type-page` | 26/32 | App page headings |
 | `type-lead` | 15/22 | Supporting introductions |
 | `type-metric` | 32/36 | Headline numbers |
 
 Size and leading follow the regional density together. Compact actions use 13/16, default actions 14/18 and spacious actions 15/20. Use the same label metrics in a standalone label and a composed field. Validation needs enough leading for a second line.
 
-- **Two weights per view:** regular for text, medium or semibold for titles and values.
+- **Weight follows the task.** Use 400 for reading, 500 for controls and 600 for hierarchy. Reserve 700 for occasional display emphasis.
 - **Weight is state.** Hover changes colour; weight changes only for state that lasts (checked, selected, open).
 - **Sentence case everywhere,** with no all-caps labels or wide letter-spacing.
 - **Numbers line up:** figures that update or sit in a column use tabular figures, and in a column they align to the end.
-- **Long text** is capped near 65 characters, with balanced headings.
+- **Long text** is capped near 65 characters, with balanced headings. Document headings step from 30/38 to 24/30, 20/25, 18/23, 16/21 and 14/19 over a 16px body. Reduce tightening at each step and keep the last two levels at normal tracking.
 - **Documents are their own role:** `Markdown` or `Editor` at 14, 16 or 18px, unaffected by density.
 
 ## Layout

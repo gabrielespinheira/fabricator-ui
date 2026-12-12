@@ -32,7 +32,7 @@
 }
 
 .cn-sheet-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold text-foreground;
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
 }
 
 .cn-sheet-description {

@@ -427,6 +427,7 @@ function TextMotionPiece({
   const body = (
     <Animated.View
       data-slot="text-motion-piece"
+      className="max-w-full"
       data-step={String(step)}
       data-last={isLast ? "" : undefined}
       style={[
@@ -514,7 +515,7 @@ function TextMotionPieces({
   const motion = useMotion("reveal")
   const inherited = React.use(TextClassContext)
   const { fontSize } = useResolveClassNames(cn(inherited, textClassName))
-  const bodySize = parseNumber(useCSSVariable("--density-text-13"), 13)
+  const bodySize = parseNumber(useCSSVariable("--type-body-size"), 14)
   const size = typeof fontSize === "number" ? fontSize : bodySize
   const { isTyping, layers, unit, loops, split, order, texts } = plan
   const isReduced = motion.isReduced
@@ -598,7 +599,10 @@ function TextMotionPieces({
             {position > 0 && <Text> </Text>}
             {unit === "word" && renderPiece(word.index)}
             {unit === "character" && (
-              <View data-slot="text-motion-word" className="flex-row">
+              <View
+                data-slot="text-motion-word"
+                className="max-w-full flex-row flex-wrap"
+              >
                 {word.characters.map((character) =>
                   renderPiece(character.index)
                 )}

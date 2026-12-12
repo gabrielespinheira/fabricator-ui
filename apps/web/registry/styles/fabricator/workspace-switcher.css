@@ -8,7 +8,7 @@
 
 /* The logo: a 32px rounded square in the primary colour, or the image. */
 .cn-workspace-switcher-logo {
-  @apply size-(--density-32) rounded-(--radius-control) bg-primary text-(length:--density-text-13) text-primary-foreground weight-semibold [&_img]:size-full [&_img]:object-cover [&_svg]:size-(--density-icon-16);
+  @apply size-(--density-32) rounded-(--radius-control) bg-primary text-(length:--density-text-13) weight-semibold text-primary-foreground [&_img]:size-full [&_img]:object-cover [&_svg]:size-(--density-icon-16);
 }
 
 .cn-workspace-switcher-logo-sm {
@@ -20,7 +20,7 @@
 }
 
 .cn-workspace-switcher-name {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground weight-semibold;
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) weight-semibold text-foreground;
 }
 
 /* Regular even in the command list's current row, which is semibold. */

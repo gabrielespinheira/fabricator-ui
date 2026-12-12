@@ -23,7 +23,7 @@ export function SignInFrame({ children }: { children: React.ReactNode }) {
         <a
           href="/"
           aria-label="Acme home"
-          className="flex items-center gap-(--density-8) rounded-(--radius-control) text-(length:--type-lead-size) leading-(--density-32) outline-none weight-semibold focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex items-center gap-(--density-8) rounded-(--radius-control) text-(length:--type-lead-size) leading-(--density-32) weight-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="flex size-(--density-32) items-center justify-center rounded-(--radius-control) bg-primary text-primary-foreground">
             <IconPlaceholder
@@ -84,7 +84,7 @@ export function SignInHeading({
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="text-2xl tracking-tight text-balance outline-none weight-semibold"
+          className="font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em] text-balance wrap-anywhere outline-none"
         >
           {title}
         </h1>

@@ -7,7 +7,7 @@
      thumb, and its centre sits at --slide-centre. Focus is the 1px ring,
      offset. */
 .cn-slide-to-confirm {
-  @apply @container h-(--density-48) w-full max-w-sm cursor-default rounded-full bg-muted p-1 text-(length:--type-action-size) leading-(--type-action-leading) font-[500] inset-ring inset-ring-border [--slide-centre:calc(var(--spacing)+var(--slide-thumb)/2+var(--slide-progress)*(100cqw-var(--slide-thumb)))] [--slide-thumb:calc(var(--density-48)-var(--spacing)*2)] focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50;
+  @apply @container h-(--density-48) w-full max-w-sm cursor-default rounded-full bg-muted p-1 text-(length:--type-action-size) leading-(--type-action-leading) font-medium inset-ring inset-ring-border [--slide-centre:calc(var(--spacing)+var(--slide-thumb)/2+var(--slide-progress)*(100cqw-var(--slide-thumb)))] [--slide-thumb:calc(var(--density-48)-var(--spacing)*2)] focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50;
 }
 
 /* The label on the bare track, centred in the room beside the thumb. It is

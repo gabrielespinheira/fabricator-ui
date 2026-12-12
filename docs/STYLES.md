@@ -91,6 +91,10 @@ How components use the roles is in [COMPONENTS.md](../COMPONENTS.md#shape).
 
 Set both `--type-<role>-size` and `--type-<role>-leading` from the density's type rung. Web uses rem and unitless leading. Native serializes logical sizes and absolute line heights. The legacy `--density-text-*` tokens retain their values for installed code and specialized geometry. Update the foundations when copying updated components into an existing installation. Both web bases use the same style map.
 
+Use the 400, 500 and 600 cuts for body, controls and headings. The `weight-*` utilities set CSS weight and Inter’s optical size separately, so a child can reset its weight and static families can select a real cut. Default tracking is neutral. Reserve tighter spacing for large type. Preserve the configured font family and system fallbacks.
+
+`TEXT_RENDERING` enables kerning, automatic optical sizing and grayscale smoothing where supported. The registry and HTML page inherit it from the document. The React package scopes it to its elements. Form controls explicitly follow the page’s text rendering. Native rasterization stays with the platform. Keep muted text above 4.5:1 on every surface, including high dark overlays.
+
 ## The look
 
 A project installs with a look (`look.ts`): the settings on `/create`, carried in the init URL and turned into cssVars by `/init` on top of the palette. Only values that differ from the defaults are written, and `config.style` stays an id the shadcn CLI engine accepts (contract 2).

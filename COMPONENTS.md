@@ -269,11 +269,11 @@ Every corner comes from a radius role (`registry/fabricator/radius.ts`), never `
 
 ### Typography and weight
 
-Use the semantic pairs in `registry/fabricator/type-scale.ts`. On web apply `type-action`, `type-label`, `type-input`, `type-body`, `type-helper`, `type-caption`, `type-mark`, `type-subtitle`, `type-title`, `type-lead` or `type-metric`. Component style maps use the underlying size and leading utilities so a consumer can replace either with `className`. Apply native text classes to the text leaf or its TextStyle context.
+Use the semantic pairs in `registry/fabricator/type-scale.ts`. On web apply `type-action`, `type-label`, `type-input`, `type-body`, `type-helper`, `type-caption`, `type-mark`, `type-subtitle`, `type-title`, `type-page`, `type-lead` or `type-metric`. Component style maps use the underlying size and leading utilities so a consumer can replace either with `className`. Apply native text classes to the text leaf or its TextStyle context.
 
-A default action is 14/18 at 500. A field label is 14/20, a helper 13/19 and a caption 12/16. Reserve the mark role for supplementary information. Use 18/24 for a dialog heading and 24/30 for an app page title. Document sizes stay independent of density. See [DESIGN.md](DESIGN.md#typography) for the full table.
+A default action is 14/18 at 500. A field label is 14/20, a helper 13/19 and a caption 12/16. Reserve the mark role for supplementary information. Use 16/22 for a group title, 20/26 for a dialog heading and 26/32 for an app page title, all at 600. Document sizes stay independent of density. See [DESIGN.md](DESIGN.md#typography) for the full table.
 
-- **Hover changes colour (muted → foreground) and icon stroke (the size's `--density-icon-stroke-<step>` → a quarter unit heavier); weight changes only for persistent state** (checked, selected, open). For a weight change that must not shift layout, use `weight-normal|medium|semibold|bold` with `transition-[font-variation-settings]` (`weight-normal data-checked:weight-semibold`).
+- **Hover changes colour (muted → foreground) and icon stroke (the size's `--density-icon-stroke-<step>` → a quarter unit heavier); weight changes only for persistent state** (checked, selected, open). Reserve room for the widest state. Use `weight-normal|medium|semibold|bold` with `transition-[font-weight,font-variation-settings]` (`weight-normal data-checked:weight-semibold`).
 - Text inputs are `text-base md:text-(length:--type-input-size) md:leading-(--type-input-leading)` so iOS doesn't zoom into them.
 - Figures that update or sit in columns use `tabular-nums`. `text-box-trim` centres text optically in fixed-height controls. Sentence case, no tracking on labels.
 

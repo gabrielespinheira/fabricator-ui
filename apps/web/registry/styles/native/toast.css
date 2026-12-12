@@ -32,7 +32,7 @@
 
 /* Two lines, and all of it once the stack is open. */
 .cn-toast-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium;
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-semibold;
 }
 
 /* Three lines, and all of it once open. On its own it is the message, so it

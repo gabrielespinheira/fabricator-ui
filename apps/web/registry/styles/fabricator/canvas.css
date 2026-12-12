@@ -52,7 +52,7 @@
 
 /* Subtitle size: the node's name is what a person scans the graph for. */
 .cn-canvas-node-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium;
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em];
 }
 
 .cn-canvas-node-description {

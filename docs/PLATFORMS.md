@@ -69,7 +69,7 @@ The iOS editor reads the heading family separately from the body family. Its bol
 
 ### Gotchas
 
-- Inter through `--font-sans`; React Native picks a weight's cut from the family, so `font-medium` and `font-semibold` draw the static 500 and 600.
+- Register Inter 400, 500 and 600 under the same family. React Native resolves the cuts through `--font-sans` and uses system font scaling and smoothing. Match each web role’s size and line height in logical units. Keep the editor’s six heading metrics in `EditorTheme.swift` in sync with the Markdown style maps.
 - Uniwind can't hold `cubic-bezier()` in a variable: `--motion-speed` names the speed and `lib/motion.ts` reads curves from `motion.ts`. It splits shadow lists on commas, so shadow colours are hex. It mangles a runtime `-0.5px`, hence `getNativeRuntimeVariables`.
 - Reanimated's `Keyframe` left surfaces invisible; `useSurfaceAnimation` uses custom worklets.
 - Sounds share the web recipes (`shared/lib/sound-recipes.ts`); `lib/sound-synth.ts` renders them to files and `expo-audio` plays them. Seeking a finished player and playing in the same tick drops the play, so `lib/sounds.ts` rewinds on finish. Every sound has a matching haptic.

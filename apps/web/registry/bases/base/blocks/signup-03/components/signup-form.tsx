@@ -24,7 +24,9 @@ export function SignupForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-xl">Create your account</CardTitle>
+          <CardTitle className="text-(length:--type-title-size) leading-(--type-title-leading) tracking-[-0.015em]">
+            Create your account
+          </CardTitle>
           <CardDescription>
             Enter your email below to create your account
           </CardDescription>

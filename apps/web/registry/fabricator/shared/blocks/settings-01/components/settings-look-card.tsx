@@ -154,7 +154,7 @@ function LookPreview({
             <SettingsLogo name={name} logo={logo} color={color} />
           </span>
           <span className="flex flex-col gap-(--density-4)">
-            <span className="text-(length:--type-title-size) leading-(--type-title-leading) text-balance text-foreground weight-semibold">
+            <span className="text-(length:--type-title-size) leading-(--type-title-leading) weight-semibold text-balance text-foreground">
               Join {name}
             </span>
             <span className="text-(length:--type-body-size) leading-(--type-body-leading) text-pretty text-muted-foreground">

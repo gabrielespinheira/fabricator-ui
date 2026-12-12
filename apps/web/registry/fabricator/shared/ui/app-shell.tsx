@@ -687,11 +687,13 @@ function AppShell({
     )
   }, [])
   const isMainCovered = Object.values(covering).some(Boolean)
-  const [configs, setConfigs] = React.useState<Record<string, PanelConfig>>({})
+  const [configs, setConfigs] = React.useState(() =>
+    getInitialPanelConfigs(children)
+  )
 
   // Without a server-read layout, adopt the stored one after mounting.
   const hasRestored = React.useRef(defaultLayout !== undefined)
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (hasRestored.current || !storage) return
     hasRestored.current = true
     setLayout(parseShellLayout(readStoredJson(storage, layoutKey)))
@@ -931,6 +933,10 @@ function AppShell({
           style={
             {
               ...getWindowStyle(windowProp),
+              "--app-shell-wide":
+                size === null
+                  ? `clamp(0, 1 + sign(100cqw - ${breakpoints.tablet}px), 1)`
+                  : Number(size !== "phone"),
               ...style,
             } as React.CSSProperties
           }
@@ -1190,7 +1196,7 @@ function AppShellWindowToggle() {
   return (
     <div
       data-slot="app-shell-window-toggle"
-      className="cn-app-shell-window-toggle pointer-events-none absolute top-0 z-20 hidden items-center group-has-[[data-slot=sidebar][data-state]]/app-shell:flex"
+      className="cn-app-shell-window-toggle pointer-events-none absolute top-0 z-20 hidden items-center min-[768px]:group-has-[[data-slot=sidebar][data-state]]/app-shell:flex"
     >
       <SidebarTrigger className="pointer-events-auto" />
     </div>
@@ -1231,16 +1237,15 @@ function AppShellHeader({
    */
   trigger?: "auto" | "always" | "never"
 }) {
-  const { state, isMobile } = useSidebar()
+  const { state } = useSidebar()
   const { window: shellWindow } = useAppShell()
   const { isScrolled } = useAppShellScroll()
   const dragRegion = useDragRegionProps()
   const hasWindowToggle =
     shellWindow !== null && shellWindow.controls !== "none"
-  const showTrigger =
-    trigger === "always" ||
-    (trigger === "auto" &&
-      (isMobile || (state === "collapsed" && !hasWindowToggle)))
+  // The sidebar uses the viewport, including when the shell is embedded.
+  const isPhoneOnly =
+    trigger === "auto" && (state === "expanded" || hasWindowToggle)
 
   return (
     <header
@@ -1253,8 +1258,11 @@ function AppShellHeader({
       )}
       {...props}
     >
-      {showTrigger && (
-        <SidebarTrigger className="cn-app-shell-header-trigger" />
+      {trigger !== "never" && (
+        <SidebarTrigger
+          data-phone-only={isPhoneOnly ? "" : undefined}
+          className="cn-app-shell-header-trigger min-[768px]:data-phone-only:hidden"
+        />
       )}
       {children}
     </header>
@@ -1788,14 +1796,29 @@ type AppShellPanelView = {
   shortcut?: string
 }
 
-/** The width beside the main column that a panel can't have: the sidebar's and the other open panels'. */
-function getOccupiedWidth(value: AppShellContextValue, panelId: string) {
-  return (
-    value.sidebarWidth +
-    Object.entries(value.panels)
-      .filter(([otherId, other]) => otherId !== panelId && other.open)
-      .reduce((total, [, other]) => total + other.width, 0)
-  )
+/** The space already claimed by other open panels. */
+function getOtherPanelsWidth(
+  panels: Record<string, PanelState>,
+  panelId: string
+) {
+  return Object.entries(panels)
+    .filter(([otherId, other]) => otherId !== panelId && other.open)
+    .reduce((total, [, other]) => total + other.width, 0)
+}
+
+// Until ResizeObserver publishes the shell and sidebar widths, CSS knows
+// both. At exactly the minimum the panel still fits, like getPanelPlacement.
+function getInitialPanelStyle(
+  shell: AppShellContextValue,
+  id: string,
+  width: number
+) {
+  if (shell.size !== null) return
+  const minimum =
+    shell.minMainWidth + width + getOtherPanelsWidth(shell.panels, id)
+  return {
+    "--app-shell-panel-fit": `clamp(0, 1 + sign(100cqw - max(${shell.breakpoints.tablet}px, ${minimum}px + var(--app-shell-sidebar-gap))), 1)`,
+  }
 }
 
 type PanelContextValue = {
@@ -1832,9 +1855,13 @@ function getPanelDomId(id: string) {
 
 /** A panel's state and controls, from anywhere inside the shell. */
 function useShellPanel(id: string) {
+  return usePanelControl(id, FALLBACK_PANEL)
+}
+
+function usePanelControl(id: string, defaults: PanelState) {
   const shell = useAppShell()
   const config = shell.configs[id]
-  const saved = shell.panels[id] ?? config?.defaults ?? FALLBACK_PANEL
+  const saved = shell.panels[id] ?? config?.defaults ?? defaults
   const isFloating = shell.floating[id] ?? false
   const open = isFloating ? (shell.floatingOpen[id] ?? false) : saved.open
   const width = config
@@ -1895,23 +1922,7 @@ function PanelViewShortcut({
   return null
 }
 
-function AppShellPanel({
-  id,
-  label,
-  side = "right",
-  views = [],
-  defaultOpen = false,
-  defaultView,
-  defaultWidth = 320,
-  minWidth = 240,
-  maxWidth = 640,
-  mobile = "drawer",
-  shortcut: shortcutProp,
-  className,
-  style,
-  children,
-  ...props
-}: Omit<React.ComponentProps<"aside">, "id"> & {
+type AppShellPanelProps = Omit<React.ComponentProps<"aside">, "id"> & {
   id: string
   /** Names the panel for assistive tech, tooltips and its sheet title. */
   label: string
@@ -1927,44 +1938,122 @@ function AppShellPanel({
   mobile?: PanelMobile
   /** Toggles the panel. Default ⌘\\ on the right, none on the left. null: none. */
   shortcut?: string | null
-}) {
+}
+
+function getPanelConfig({
+  label,
+  side = "right",
+  defaultOpen = false,
+  defaultView,
+  views,
+  defaultWidth = 320,
+  minWidth = 240,
+  maxWidth = 640,
+  shortcut = getDefaultPanelShortcut(side),
+}: AppShellPanelProps): PanelConfig {
+  return {
+    label,
+    side,
+    shortcut,
+    minWidth,
+    maxWidth,
+    defaults: {
+      open: defaultOpen,
+      view: defaultView ?? views?.[0]?.value ?? null,
+      width: defaultWidth,
+    },
+  }
+}
+
+// A trigger can render before its panel. Seed both from the same props on
+// the server, then let mounted panels own registration and cleanup.
+function getInitialPanelConfigs(children: React.ReactNode) {
+  const configs: Record<string, PanelConfig> = {}
+  function visit(child: React.ReactNode) {
+    if (Array.isArray(child)) {
+      child.forEach(visit)
+    } else if (
+      React.isValidElement<{ children?: React.ReactNode }>(child) &&
+      child.type === React.Fragment
+    ) {
+      visit(child.props.children)
+    } else if (
+      React.isValidElement<AppShellPanelProps>(child) &&
+      child.type === AppShellPanel
+    ) {
+      configs[child.props.id] = getPanelConfig(child.props)
+    }
+  }
+  visit(children)
+  return configs
+}
+
+function AppShellPanel({
+  id,
+  label,
+  side,
+  views = [],
+  defaultOpen,
+  defaultView,
+  defaultWidth,
+  minWidth,
+  maxWidth,
+  mobile = "drawer",
+  shortcut,
+  className,
+  style,
+  children,
+  ...props
+}: AppShellPanelProps) {
   const shell = useAppShell()
   const elementRef = React.useRef<HTMLElement | null>(null)
-  const shortcut =
-    shortcutProp === undefined ? getDefaultPanelShortcut(side) : shortcutProp
-  // Primitive dependencies only: `views` is usually an inline array.
-  const initialView = defaultView ?? views[0]?.value ?? null
-  const defaults = React.useMemo<PanelState>(
-    () => ({ open: defaultOpen, view: initialView, width: defaultWidth }),
-    [defaultOpen, initialView, defaultWidth]
-  )
-  const { registerPanel } = shell
-  React.useEffect(
+  // Primitive dependencies only: views is usually an inline array.
+  const initialView = defaultView ?? views[0]?.value
+  const config = React.useMemo(
     () =>
-      registerPanel(id, {
+      getPanelConfig({
+        id,
         label,
-        defaults,
-        shortcut,
         side,
+        shortcut,
+        defaultOpen,
+        defaultView: initialView,
+        defaultWidth,
         minWidth,
         maxWidth,
       }),
-    [registerPanel, id, label, defaults, shortcut, side, minWidth, maxWidth]
+    [
+      id,
+      label,
+      side,
+      shortcut,
+      defaultOpen,
+      initialView,
+      defaultWidth,
+      minWidth,
+      maxWidth,
+    ]
+  )
+  const { defaults } = config
+  const { registerPanel } = shell
+  React.useLayoutEffect(
+    () => registerPanel(id, config),
+    [registerPanel, id, config]
   )
 
-  const control = useShellPanel(id)
-  const panel: PanelState = {
-    open: control.open,
-    view: control.view ?? defaults.view,
-    width: Math.max(minWidth, Math.min(maxWidth, control.width)),
-  }
+  const control = usePanelControl(id, defaults)
+  const panelWidth = Math.max(
+    config.minWidth,
+    Math.min(config.maxWidth, control.width)
+  )
 
   useShellShortcut(
     {
       id: `panel.${id}.toggle`,
-      keys: shortcut,
+      keys: config.shortcut,
       label: `Toggle ${label}`,
-      allowInInputs: shortcut !== null && isChordShortcut(shortcut),
+      allowInInputs:
+        config.shortcut !== null && isChordShortcut(config.shortcut),
     },
     control.toggle
   )
@@ -1978,14 +2067,23 @@ function AppShellPanel({
       ? "inline"
       : getPanelPlacement({
           shellWidth: value.width,
-          occupiedWidth: getOccupiedWidth(value, id),
-          panelWidth: panel.width,
+          occupiedWidth:
+            value.sidebarWidth + getOtherPanelsWidth(value.panels, id),
+          panelWidth,
           minMainWidth: value.minMainWidth,
           mobile,
           breakpoints: value.breakpoints,
         })
   )
 
+  // Floating panels never inherit the docked preference, even for the
+  // first commit after measuring (before setFloating has run).
+  const panel: PanelState = {
+    open:
+      placement === "inline" ? control.open : (shell.floatingOpen[id] ?? false),
+    view: control.view ?? defaults.view,
+    width: panelWidth,
+  }
   const { setFloating, setCovering } = shell
   const isFloating = placement !== "inline"
   React.useLayoutEffect(() => {
@@ -2001,13 +2099,13 @@ function AppShellPanel({
     id,
     domId: control.domId,
     label,
-    side,
+    side: config.side,
     views,
     placement: placement ?? "drawer",
     panel,
-    minWidth,
-    maxWidth,
-    defaultWidth,
+    minWidth: config.minWidth,
+    maxWidth: config.maxWidth,
+    defaultWidth: defaults.width,
     setOpen: control.setOpen,
     setWidth: (width) =>
       shell.updatePanel(id, (current) => ({ ...current, width })),
@@ -2037,6 +2135,7 @@ function AppShellPanel({
   if (placement === null) return null
 
   const panelStyle = {
+    ...getInitialPanelStyle(shell, id, panel.width),
     "--app-shell-panel-width": `${panel.width}px`,
     ...style,
   } as React.CSSProperties
@@ -2048,7 +2147,7 @@ function AppShellPanel({
         <Sheet open={panel.open} onOpenChange={control.setOpen}>
           <SheetContent
             id={control.domId}
-            side={side}
+            side={config.side}
             showCloseButton={false}
             data-app-shell-panel=""
             data-placement="overlay"
@@ -2098,13 +2197,13 @@ function AppShellPanel({
         id={control.domId}
         aria-label={label}
         data-slot="app-shell-panel"
-        data-side={side}
+        data-side={config.side}
         data-placement={placement}
         data-state={panel.open ? "open" : "closed"}
         inert={!panel.open}
         hidden={placement === "swap" && !panel.open}
         className={cn(
-          "cn-app-shell-panel group/app-shell-panel relative flex shrink-0 flex-col overflow-hidden data-[placement=inline]:w-(--app-shell-panel-width) data-[placement=swap]:absolute data-[placement=swap]:inset-0 data-[placement=swap]:z-30 data-[placement=inline]:data-closed:w-0",
+          "cn-app-shell-panel group/app-shell-panel relative flex shrink-0 flex-col overflow-hidden data-[placement=inline]:w-[calc(var(--app-shell-panel-width)*var(--app-shell-panel-fit))] data-[placement=swap]:absolute data-[placement=swap]:inset-0 data-[placement=swap]:z-30 data-[placement=inline]:data-closed:w-0",
           className
         )}
         style={panelStyle}
@@ -2153,7 +2252,8 @@ function AppShellPanelResizeHandle() {
       ? panelMaxWidth
       : getInlinePanelMaxWidth({
           shellWidth: value.width,
-          occupiedWidth: getOccupiedWidth(value, id),
+          occupiedWidth:
+            value.sidebarWidth + getOtherPanelsWidth(value.panels, id),
           minWidth,
           maxWidth: panelMaxWidth,
           minMainWidth: value.minMainWidth,
@@ -2409,6 +2509,7 @@ function AppShellPanelTrigger({
   panel: string
   view?: string
 }) {
+  const shell = useAppShell()
   const panel = useShellPanel(panelId)
   const isPressed = view ? panel.open && panel.view === view : panel.open
   const anchor = getPanelTriggerAnchor({
@@ -2426,6 +2527,7 @@ function AppShellPanelTrigger({
       data-state={panel.open ? "open" : "closed"}
       style={
         {
+          ...getInitialPanelStyle(shell, panelId, panel.width),
           "--app-shell-panel-trigger-shift": `${anchor.shift}px`,
         } as React.CSSProperties
       }

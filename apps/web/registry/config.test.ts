@@ -42,8 +42,10 @@ describe("buildRegistryBase", () => {
     expect(result.css["@layer base"]).toMatchObject({
       ":root": { "--ui-sdk-root-radius": "var(--radius)" },
       ":where([data-slot][popover], dialog[data-slot])": {
-        "font-size": "1rem",
-        "line-height": "1.5",
+        "font-size": "var(--type-body-size)",
+        "line-height": "var(--type-body-leading)",
+        "font-variation-settings": "normal",
+        "font-family": "var(--font-sans, system-ui, sans-serif)",
         "--radius": "var(--ui-sdk-root-radius)",
       },
       body: { "@apply bg-background text-foreground": {} },

@@ -94,9 +94,9 @@ export function CalendarAppWeekStrip({
               aria-hidden
               className={cn(
                 "flex size-(--density-36) items-center justify-center rounded-full text-(length:--type-title-size) leading-(--type-title-leading) text-foreground tabular-nums transition-colors duration-feedback ease-feedback group-hover/day:bg-hover group-focus-visible/day:ring-1 group-focus-visible/day:ring-ring",
-                isToday && "text-primary-text weight-semibold",
+                isToday && "weight-semibold text-primary-text",
                 isSelected &&
-                  "bg-primary text-primary-foreground weight-semibold group-hover/day:bg-primary"
+                  "bg-primary weight-semibold text-primary-foreground group-hover/day:bg-primary"
               )}
             >
               {day.getDate()}

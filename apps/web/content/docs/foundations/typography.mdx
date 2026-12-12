@@ -5,7 +5,7 @@ description: Choose a type role for commands, fields, reading and data.
 
 ## Installation
 
-The weight utilities ship with the foundations:
+The type and weight utilities ship with the foundations. Update them alongside components that use the page role.
 
 ```bash
 npx fabricator-ui@latest add foundations
@@ -26,8 +26,9 @@ Choose the role by what the reader is doing. Each web utility sets font size and
 | `type-helper`   | 13/19               | Instructions, validation and descriptions |
 | `type-caption`  | 12/16               | Metadata and timestamps                   |
 | `type-mark`     | 12/16               | Short, supplementary marks                |
-| `type-subtitle` | 15/20               | Card and group titles                     |
-| `type-title`    | 18/24               | Dialog and section headings               |
+| `type-subtitle` | 16/22               | Card and group titles                     |
+| `type-title`    | 20/26               | Dialog and section headings               |
+| `type-page`     | 26/32               | App page headings                         |
 | `type-lead`     | 15/22               | Supporting introductions                  |
 | `type-metric`   | 32/36               | Headline numbers                          |
 
@@ -37,15 +38,19 @@ Long-form content has its own rhythm. Markdown and Editor use their document siz
 
 ## Weights
 
-Inter's variable weights read heavier than their numbers in interfaces, so the Fabricator palette sets `font-medium` to 450 and `font-semibold` to 550. The `weight-*` utilities go further: each sets the weight together with Inter's optical size axis (`opsz`), so heavier text also gets the tighter, display-sized letterforms.
+Use Inter Regular (400) for reading and entered text, Medium (500) for actions and labels, and SemiBold (600) for headings. Keep label tracking neutral. Tighten group headings by 0.01em, section headings by 0.015em and page titles by 0.02em.
+
+Inter adjusts its letterforms to the text size when the font includes the optical size axis. The foundations enable automatic optical sizing and kerning. On macOS, browsers that support font smoothing use grayscale antialiasing. React Native uses the platform renderer and the same three weights. A custom typeface should include all three cuts.
+
+The optional `weight-*` utilities pair a CSS weight with a specific optical size. A nested caption can still set `font-normal`. Static typefaces use the weight alone.
 
 <TypographyWeights />
 
 | Utility           | Settings              |
 | ----------------- | --------------------- |
 | `weight-normal`   | `wght` 400, `opsz` 14 |
-| `weight-medium`   | `wght` 450, `opsz` 15 |
-| `weight-semibold` | `wght` 550, `opsz` 18 |
+| `weight-medium`   | `wght` 500, `opsz` 16 |
+| `weight-semibold` | `wght` 600, `opsz` 18 |
 | `weight-bold`     | `wght` 700, `opsz` 25 |
 
 The optical size axis needs the variable Inter font with `opsz`. With `next/font`, load it with `axes: ["opsz"]`.
@@ -54,12 +59,12 @@ The optical size axis needs the variable Inter font with `opsz`. With `next/font
 
 Hover changes colour, from `text-muted-foreground` to `text-foreground`, and makes icon strokes heavier. Weight changes only for state that persists: checked, selected, an active tab, an open accordion item. Resting labels are regular; selected ones are semibold.
 
-The `weight-*` utilities set `font-variation-settings`, which can be transitioned. Add `transition-[font-variation-settings]` to make a weight change move instead of snap.
+Transition weight and optical size together. Reserve room for the widest label so adjacent controls stay put.
 
 <TypographyWeightState />
 
 ```tsx
-<button className="transition-[font-variation-settings] duration-move ease-move weight-normal aria-pressed:weight-semibold" />
+<button className="transition-[font-weight,font-variation-settings] duration-move ease-move weight-normal aria-pressed:weight-semibold" />
 ```
 
 ## Trimming

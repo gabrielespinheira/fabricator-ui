@@ -121,6 +121,8 @@ The first changes from a performance pass over every component, including a web 
 
 ## Typography
 
+[Typography](/docs/foundations/typography) now pairs regular reading text with medium labels and semibold headings on web and native. At default desktop density, card titles use 16/22, dialogs use 20/26 and app pages use the new `type-page` role at 26/32. Update the foundations with the components to pick up the new tokens. Muted text has more contrast, form controls follow the page’s text rendering and the React package applies smoothing within its own components.
+
 Actions, field labels, values, descriptions and captions now have independent size and line-height pairs at every density. Desktop button labels use 14/18 at weight 500. Text buttons can grow for longer labels. Page headings, paragraphs, lists and tables share a reading hierarchy across the examples. Text Motion preserves joined scripts and shows the complete phrase with reduced motion. React Native chart labels follow the configured font family and system text size.
 
 ## Breaking
@@ -128,6 +130,8 @@ Actions, field labels, values, descriptions and captions now have independent si
 **Radix UI and React Aria are removed.** Every web component is now built on Base UI. Keeping three bases in step made every change three changes, and Base UI covers every component on its own. A project on a `radix-*` or `aria-*` style, or on `new-york`, `new-york-v4` or `default`, stops at its first CLI command with a message that names the base and links to [Migrate to Base UI](/docs/installation/migrate-to-base-ui), before anything is written. An older CLI gets the same message from the registry. React Native projects are not affected.
 
 ## Components
+
+**[App Shell](/docs/components/app-shell) reserves space before hydration.** A panel that starts open now takes its width on the first paint when it fits. On phones the header toggle, content padding and space for the status bar match the phone layout from the start. React Native also starts docked panels at their configured width.
 
 **Large code viewers, remote tables and file trees.** Syntax Highlight accepts precomputed tokens and an optional fixed-height viewport on web and React Native. A 5,000-line TypeScript fixture mounts 309 DOM elements in a 320px viewer. Data Table edits copy one remote page and can cap the number of resident pages. A filter with 2,000 options went from 22,016 DOM elements to 173 while keeping each checkbox reachable by keyboard. File Tree accepts a viewport height on both platforms and windows bounded native trees.
 

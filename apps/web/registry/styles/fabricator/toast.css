@@ -45,13 +45,13 @@
 /* Two lines, and all of it once the stack is open under the pointer, focus
      or a tap. A word that can't wrap breaks instead of leaving the toast. */
 .cn-toast-title {
-  @apply line-clamp-2 leading-(--density-20) font-medium text-pretty wrap-anywhere group-data-expanded/toast:line-clamp-none;
+  @apply line-clamp-2 leading-(--type-body-leading) font-semibold text-pretty wrap-anywhere group-data-expanded/toast:line-clamp-none;
 }
 
 /* Three lines, and all of it once open. On its own it is the message, so it
      takes the foreground. */
 .cn-toast-description {
-  @apply line-clamp-3 leading-(--density-20) text-pretty wrap-anywhere text-muted-foreground group-data-expanded/toast:line-clamp-none only:text-popover-foreground;
+  @apply line-clamp-3 leading-(--type-body-leading) text-pretty wrap-anywhere text-muted-foreground group-data-expanded/toast:line-clamp-none only:text-popover-foreground;
 }
 
 /* The soft neutral fill, rather than a second edge. It takes its height out of the
@@ -99,12 +99,12 @@
 
 /* See Toast's title. */
 .cn-sonner-title {
-  @apply text-pretty wrap-anywhere group-data-[expanded=true]/toast:line-clamp-none! group-data-[styled=true]/toast:line-clamp-2 group-data-[styled=true]/toast:leading-(--density-20)! group-data-[styled=true]/toast:font-medium!;
+  @apply text-pretty wrap-anywhere group-data-[expanded=true]/toast:line-clamp-none! group-data-[styled=true]/toast:line-clamp-2 group-data-[styled=true]/toast:leading-(--type-body-leading)! group-data-[styled=true]/toast:font-semibold!;
 }
 
 /* See Toast's description. */
 .cn-sonner-description {
-  @apply text-pretty wrap-anywhere group-data-[expanded=true]/toast:line-clamp-none! group-data-[styled=true]/toast:line-clamp-3 group-data-[styled=true]/toast:leading-(--density-20)! group-data-[styled=true]/toast:text-muted-foreground!;
+  @apply text-pretty wrap-anywhere group-data-[expanded=true]/toast:line-clamp-none! group-data-[styled=true]/toast:line-clamp-3 group-data-[styled=true]/toast:leading-(--type-body-leading)! group-data-[styled=true]/toast:text-muted-foreground!;
 }
 
 /* See Toast's action. Cancel is the quieter of the two. */

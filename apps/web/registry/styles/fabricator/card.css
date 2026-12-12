@@ -52,11 +52,11 @@
 }
 
 .cn-card-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-pretty text-foreground group-data-[size=sm]/card:text-(length:--type-label-size) group-data-[size=sm]/card:leading-(--type-label-leading);
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-pretty wrap-anywhere text-foreground group-data-[size=sm]/card:text-(length:--type-label-size) group-data-[size=sm]/card:leading-(--type-label-leading);
 }
 
 .cn-card-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground group-data-[size=sm]/card:text-(length:--type-helper-size) group-data-[size=sm]/card:leading-(--type-helper-leading);
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-pretty wrap-anywhere text-muted-foreground group-data-[size=sm]/card:text-(length:--type-helper-size) group-data-[size=sm]/card:leading-(--type-helper-leading);
 }
 
 /* Centred on the title's row; under a description it keeps to the top. Above

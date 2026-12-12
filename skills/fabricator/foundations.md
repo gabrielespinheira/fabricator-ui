@@ -59,21 +59,25 @@ Neutral until it has a reason. Until a project picks a brand hue, primary is the
 
 ## Type
 
-Inter, small and precise; a monospace face for code, keys and IDs. Components set their own type. Text you write around them takes a role:
+Use Inter for interface text and monospace for code, keys and IDs. Components set their own type. Use these pairs for surrounding text.
 
-| Role       | Use                                | Classes                                                                                                    |
-| ---------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Page title | The page's name                    | `AppShellPageTitle`                                                                                        |
-| Lead       | One sentence under it              | `text-[15px] text-pretty text-muted-foreground`                                                            |
-| Metric     | A stat's value, a chart's headline | `CardValue` in a card; elsewhere `text-(length:--density-text-32) tracking-tight tabular-nums font-medium` |
-| Title      | A section heading inside a page    | `text-(length:--density-text-16) weight-semibold`                                                          |
-| Subtitle   | A group's name                     | `text-(length:--density-text-14) font-medium`                                                              |
-| Body       | Text, a stat's label               | `text-(length:--density-text-13)`                                                                          |
-| Caption    | Metadata, freshness, group labels  | `text-(length:--density-text-12) text-muted-foreground`                                                    |
-| Display    | Website headings, prices           | `text-[28px] tracking-tight weight-semibold`                                                               |
-| Hero       | A website's one headline           | `text-5xl md:text-6xl tracking-tight weight-medium text-balance`                                           |
+| Role | Classes |
+| --- | --- |
+| Page title | `AppShellPageTitle` or `type-page font-heading font-semibold tracking-[-0.02em]` |
+| Title | `type-title font-heading font-semibold tracking-[-0.015em]` |
+| Subtitle | `type-subtitle font-heading font-semibold tracking-[-0.01em]` |
+| Lead | `type-lead text-pretty text-muted-foreground` |
+| Body | `type-body` |
+| Action or field label | `type-action font-medium` or `type-label font-medium` |
+| Value | `type-input` |
+| Instructions | `type-helper text-muted-foreground` |
+| Metadata | `type-caption text-muted-foreground` |
+| Short mark | `type-mark font-medium` |
+| Metric | `CardValue` or `type-metric font-semibold tabular-nums` |
+| Display | `text-[1.875rem] tracking-[-0.025em] font-semibold text-balance` |
+| Hero | `text-5xl md:text-6xl tracking-tight font-medium text-balance` |
 
-- Two weights per view. Weight is state or title; hover changes colour, never weight.
+- Use regular for reading, medium for actions and labels, semibold for titles. Hover changes colour.
 - One step at a time: a heading is larger or heavier than its neighbour, never both plus coloured.
 - Sentence case everywhere. No all-caps labels, no wide tracking.
 - Figures that sit in a column or change take `tabular-nums`; in a column they end-align.

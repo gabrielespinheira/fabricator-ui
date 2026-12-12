@@ -102,6 +102,8 @@ ${PIECE} {
   display: inline-block;
   white-space: nowrap;
 }
+[data-slot="text-motion"] [data-by="character"] > [data-slot="text-motion-word"],
+[data-by="word"] > ${PIECE},
 [data-by="line"] > ${PIECE},
 [data-by="text"] > ${PIECE} {
   max-width: 100%;
@@ -192,7 +194,7 @@ ${PIECE} {
 }
 @media (prefers-reduced-motion: reduce) {
   [data-slot="text-motion"] [data-slot="text-motion-pieces"] { display: none; }
-  [data-slot="text-motion"] > .sr-only { position: static; clip-path: none; width: auto; height: auto; white-space: pre-wrap; }
+  [data-slot="text-motion"] > .sr-only { position: static; clip-path: none; width: auto; height: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
   [data-slot="text-motion"]:has(> [data-state="exit"]) { visibility: hidden; }
 }
 @media (scripting: none) {

@@ -29,7 +29,7 @@
   @apply corner-curve gap-(--density-8) rounded-(--radius-control) px-(--density-12) py-(--density-8);
 }
 
-/* 14pt medium in foreground/80 at rest; the lit and the open trigger turn
+/* subtitle medium in foreground/80 at rest; the lit and the open trigger turn
      foreground. */
 .cn-accordion-trigger-text {
   @apply text-start text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground/80;
@@ -47,7 +47,7 @@
      when open, on the move timing: a spring would wobble it. Reduce Motion drops the
      turn. Its stroke thickens when lit and when open. */
 .cn-accordion-trigger-icon {
-  @apply ms-auto mt-0.5 size-(--density-icon-16);
+  @apply ms-auto size-(--density-icon-14);
 }
 
 .cn-accordion-content-text {
@@ -138,7 +138,7 @@
 }
 
 .cn-alert-dialog-title {
-  @apply text-center font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold text-foreground data-[size=default]:sm:text-start;
+  @apply text-center font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground data-[size=default]:sm:text-start;
 }
 
 .cn-alert-dialog-description {
@@ -263,7 +263,7 @@
 }
 
 .cn-alert-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground;
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
 }
 
 .cn-alert-description {
@@ -467,7 +467,7 @@
 
 /* A tablet's large title: the page's anchor on a screen this size. */
 .cn-app-shell-page-title {
-  @apply font-heading text-2xl leading-[1.25] font-semibold tracking-[-0.02em];
+  @apply font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em];
 }
 
 .cn-app-shell-header-actions {
@@ -802,7 +802,7 @@
 }
 
 .cn-audio-player-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground data-[variant=cover]:text-center data-[variant=cover]:text-(length:--type-title-size) data-[variant=cover]:leading-(--type-title-leading) data-[variant=cover]:font-semibold;
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground data-[variant=cover]:text-center data-[variant=cover]:text-(length:--type-title-size) data-[variant=cover]:leading-(--type-title-leading) data-[variant=cover]:font-semibold;
 }
 
 .cn-audio-player-artist {
@@ -955,7 +955,7 @@
 }
 
 .cn-avatar-fallback-text-size-default {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading);
+  @apply text-(length:--type-label-size) leading-(--type-label-leading);
 }
 
 .cn-avatar-fallback-text-size-sm {
@@ -1362,7 +1362,7 @@
 }
 
 .cn-bubble-text {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading);
+  @apply text-(length:--type-body-size) leading-(--type-body-leading);
 }
 
 /* Bubbles leave a fifth of the row free; the ghost reply runs the full width. */
@@ -1693,7 +1693,7 @@
 }
 
 .cn-button-text-size-xs {
-  @apply text-[12px] md:text-[13px];
+  @apply text-[12px] leading-[16px] md:text-[13px] md:leading-[18px];
 }
 
 .cn-button-size-sm {
@@ -1929,7 +1929,7 @@
 
 /* Subtitle size: the node's name is what a person scans the graph for. */
 .cn-canvas-node-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground;
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
 }
 
 .cn-canvas-node-description {
@@ -2258,7 +2258,7 @@
 }
 
 .cn-card-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground data-[size=sm]:text-(length:--type-label-size) data-[size=sm]:leading-(--type-label-leading);
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground data-[size=sm]:text-(length:--type-label-size) data-[size=sm]:leading-(--type-label-leading);
 }
 
 .cn-card-description {
@@ -4040,7 +4040,7 @@
 }
 
 .cn-dialog-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold text-foreground;
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
 }
 
 .cn-dialog-description {
@@ -4160,7 +4160,7 @@
 /* Centred on a drawer that comes from the bottom or top, from the start from md
      up. */
 .cn-drawer-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold text-foreground data-[swipe-axis=y]:text-center data-[swipe-axis=y]:md:text-start;
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground data-[swipe-axis=y]:text-center data-[swipe-axis=y]:md:text-start;
 }
 
 .cn-drawer-description {
@@ -4535,7 +4535,7 @@
 }
 
 .cn-empty-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-normal text-foreground;
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
 }
 
 .cn-empty-description {
@@ -4941,7 +4941,7 @@
 }
 
 .cn-field-legend {
-  @apply mb-1.5 font-medium text-foreground data-[variant=label]:text-(length:--type-body-size) data-[variant=label]:leading-(--type-body-leading) data-[variant=legend]:text-(length:--type-subtitle-size) data-[variant=legend]:leading-(--type-subtitle-leading);
+  @apply mb-1.5 font-medium text-foreground data-[variant=label]:text-(length:--type-label-size) data-[variant=label]:leading-(--type-label-leading) data-[variant=legend]:font-heading data-[variant=legend]:text-(length:--type-subtitle-size) data-[variant=legend]:leading-(--type-subtitle-leading) data-[variant=legend]:font-semibold data-[variant=legend]:tracking-[-0.01em];
 }
 
 .cn-field-group {
@@ -4976,12 +4976,16 @@
      a whole Field is a choice card: framed by a hairline, pressed tint, the active
      step when its control is on. */
 .cn-field-label {
-  @apply corner-curve gap-(--density-8) data-[card=true]:w-full data-[card=true]:flex-col data-[card=true]:items-stretch data-[card=true]:rounded-(--radius-control) data-[card=true]:border data-[card=true]:border-border data-[card=true]:active:bg-hover data-[checked=true]:border-foreground/20 data-[checked=true]:bg-active data-[disabled=true]:opacity-50 data-[orientation=horizontal]:flex-1 sm:data-[orientation=responsive]:self-center;
+  @apply corner-curve gap-(--density-8) data-[card=true]:w-full data-[card=true]:flex-col data-[card=true]:items-stretch data-[card=true]:rounded-(--radius-control) data-[card=true]:border data-[card=true]:border-border data-[card=true]:active:bg-hover data-[checked=true]:border-foreground/20 data-[checked=true]:bg-active data-[orientation=horizontal]:flex-1 sm:data-[orientation=responsive]:self-center;
 }
 
-/* 13pt labels, red inside an invalid field. */
+/* Field labels share the standalone label role. */
 .cn-field-label-text {
   @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+}
+
+.cn-field-label-text-disabled {
+  @apply text-muted-foreground;
 }
 
 .cn-field-label-text-invalid {
@@ -4989,10 +4993,10 @@
 }
 
 .cn-field-title {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground data-[disabled=true]:opacity-50 data-[invalid=true]:text-destructive-text;
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground data-[disabled=true]:text-muted-foreground data-[invalid=true]:text-destructive-text;
 }
 
-/* Captions: 12pt muted. */
+/* Help and validation share their own line height. */
 .cn-field-description {
   @apply text-left text-(length:--type-helper-size) leading-(--type-helper-leading) font-normal text-muted-foreground;
 }
@@ -5164,26 +5168,66 @@
 .cn-file-tree-selection { @apply rounded-(--radius-inner) bg-active corner-curve; }
 
 /* MARK: file-upload */
-.cn-file-upload { @apply gap-(--density-12); }
-.cn-file-upload-description { @apply text-muted-foreground text-(length:--density-text-13); }
-.cn-file-upload-dropzone { @apply rounded-(--radius-surface) bg-muted p-(--density-24) corner-curve; }
-.cn-file-upload-field { @apply relative; }
-.cn-file-upload-item { @apply w-full; }
-.cn-file-upload-item-delete { @apply relative; }
-.cn-file-upload-item-preview { @apply relative; }
-.cn-file-upload-list { @apply gap-(--density-8); }
-.cn-file-upload-media { @apply items-center justify-center; }
-.cn-file-upload-title { @apply font-medium; }
-.cn-file-upload-trigger { @apply relative; }
-.cn-file-upload-chip { @apply relative; }
-.cn-file-upload-chip-icon { @apply relative; }
-.cn-file-upload-chip-name { @apply text-(length:--density-text-12); }
-.cn-file-upload-chip-preview { @apply relative; }
-.cn-file-upload-chip-remove { @apply relative; }
-.cn-file-upload-chips { @apply relative; }
-.cn-file-upload-field-browse { @apply relative; }
-.cn-file-upload-field-icon { @apply relative; }
-.cn-file-upload-field-text { @apply relative; }
+.cn-file-upload {
+  @apply gap-(--density-12);
+}
+.cn-file-upload-description {
+  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+}
+.cn-file-upload-dropzone {
+  @apply corner-curve rounded-(--radius-surface) bg-muted p-(--density-24);
+}
+.cn-file-upload-field {
+  @apply relative;
+}
+.cn-file-upload-item {
+  @apply w-full;
+}
+.cn-file-upload-item-delete {
+  @apply relative;
+}
+.cn-file-upload-item-preview {
+  @apply relative;
+}
+.cn-file-upload-list {
+  @apply gap-(--density-8);
+}
+.cn-file-upload-media {
+  @apply items-center justify-center;
+}
+.cn-file-upload-title {
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em];
+}
+.cn-file-upload-trigger {
+  @apply relative;
+}
+.cn-file-upload-chip {
+  @apply relative;
+}
+.cn-file-upload-chip-icon {
+  @apply relative;
+}
+.cn-file-upload-chip-name {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+}
+.cn-file-upload-chip-preview {
+  @apply relative;
+}
+.cn-file-upload-chip-remove {
+  @apply relative;
+}
+.cn-file-upload-chips {
+  @apply relative;
+}
+.cn-file-upload-field-browse {
+  @apply relative;
+}
+.cn-file-upload-field-icon {
+  @apply relative;
+}
+.cn-file-upload-field-text {
+  @apply relative;
+}
 
 /* MARK: Fluid Hover */
 
@@ -5752,7 +5796,7 @@
      controls turn the frame red. It stacks when an addon is block-aligned, and
      grows when it holds a textarea. */
 .cn-input-group {
-  @apply corner-curve h-(--density-36) rounded-(--radius-control) border border-border bg-transparent data-[disabled=true]:opacity-50 data-[focused=true]:border-foreground/25 data-[focused=true]:bg-card data-[invalid=true]:border-destructive/50 data-[stacked=true]:h-auto data-[stacked=true]:flex-col data-[stacked=true]:items-stretch data-[tall=true]:h-auto;
+  @apply corner-curve h-(--density-36) rounded-(--radius-control) border border-border bg-transparent data-[disabled=true]:bg-hover data-[focused=true]:border-foreground/25 data-[focused=true]:bg-card data-[invalid=true]:border-destructive/50 data-[stacked=true]:h-auto data-[stacked=true]:flex-col data-[stacked=true]:items-stretch data-[tall=true]:h-auto;
 }
 
 .cn-input-group-addon {
@@ -6046,7 +6090,7 @@
 }
 
 .cn-item-description {
-  @apply text-left text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[size=xs]:text-(length:--type-helper-size) data-[size=xs]:leading-(--type-helper-leading);
+  @apply text-start text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[size=xs]:text-(length:--type-helper-size) data-[size=xs]:leading-(--type-helper-leading);
 }
 
 .cn-item-actions {
@@ -6086,7 +6130,7 @@
 }
 
 .cn-kanban-toolbar-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold text-foreground;
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
 }
 
 .cn-kanban-toolbar-end {
@@ -6437,7 +6481,7 @@
 
 /* Tight where the website has leading-none, so descenders keep their room. */
 .cn-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground data-[disabled=true]:opacity-50;
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground data-[disabled=true]:text-muted-foreground;
 }
 
 /* MARK: Line Chart */
@@ -6497,7 +6541,7 @@
 }
 
 .cn-markdown-small-text-size-default {
-  @apply text-[14px] leading-[24px];
+  @apply text-[14px] leading-[26.4px];
 }
 
 .cn-markdown-small-text-size-lg {
@@ -6509,7 +6553,7 @@
      keeps headings close to the body, since it sits in comments and panels.
      Level 5 takes the body's size and level 6 a step under it. */
 .cn-markdown-heading {
-  @apply font-heading leading-[1.25] font-semibold tracking-[-0.02em];
+  @apply font-heading font-semibold tracking-normal data-[level=1]:leading-[1.267] data-[level=1]:tracking-[-0.025em] data-[level=2]:leading-[1.25] data-[level=2]:tracking-[-0.02em] data-[level=3]:leading-[1.25] data-[level=3]:tracking-[-0.015em] data-[level=4]:leading-[1.28] data-[level=4]:tracking-[-0.01em] data-[level=5]:leading-[1.3125] data-[level=6]:leading-[1.357];
 }
 
 .cn-markdown-heading-size-sm {
@@ -6885,7 +6929,7 @@
 }
 
 .cn-message-text {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading);
+  @apply text-(length:--type-body-size) leading-(--type-body-leading);
 }
 
 /* Lifts the avatar to the bubble when a footer row sits under it
@@ -7546,7 +7590,7 @@
 }
 
 .cn-popover-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground;
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
 }
 
 .cn-popover-description {
@@ -7603,7 +7647,7 @@
 }
 
 .cn-preview-rail-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground;
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
 }
 
 .cn-preview-rail-description {
@@ -7945,7 +7989,7 @@
 }
 
 .cn-questionnaire-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold text-foreground;
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
 }
 
 /* Tucked under the title, as on the website. */
@@ -8297,11 +8341,11 @@
 
 /* The focal point, at the start edge of the rows below. */
 .cn-record-view-title {
-  @apply text-xl font-semibold text-foreground;
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
 }
 
 .cn-record-view-title-field {
-  @apply p-0 font-sans text-xl font-semibold text-foreground;
+  @apply p-0 font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
 }
 
 .cn-record-view-columns {
@@ -8353,7 +8397,7 @@
 }
 
 .cn-record-view-message-title {
-  @apply text-center text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground;
+  @apply text-center font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
 }
 
 .cn-record-view-message-text {
@@ -8671,7 +8715,7 @@
 }
 
 .cn-sheet-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold text-foreground;
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
 }
 
 .cn-sheet-description {
@@ -10014,8 +10058,8 @@
 
 /* The body text: Inter in foreground at the default text size. React Native
      doesn't inherit, so every Text carries it and controls override through
-     TextStyle. font-medium and font-semibold pick Inter's 500 and 600 cuts, the
-     closest to the website's 450 and 550. */
+     TextStyle. font-medium and font-semibold pick the same 500 and 600 cuts
+     as the website. */
 .cn-text {
   @apply font-sans text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
 }
@@ -10101,7 +10145,7 @@
 
 /* Two lines, and all of it once the stack is open. */
 .cn-toast-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium;
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-semibold;
 }
 
 /* Three lines, and all of it once open. On its own it is the message, so it
@@ -10301,7 +10345,7 @@
 }
 
 .cn-tool-approval-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground;
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
 }
 
 .cn-tool-approval-tool {
@@ -10834,7 +10878,7 @@
 }
 
 .cn-video-player-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-white;
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-white;
 }
 
 .cn-video-player-center {

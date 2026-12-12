@@ -3,7 +3,7 @@
 /* A button: its density, radius and type. Pressing gives to the press
      scale; the cursor is a hand. Focus is the 1px ring, offset. */
 .cn-hold-button {
-  @apply h-(--density-36) motion-press cursor-pointer gap-(--density-6) rounded-(--radius-control) px-(--density-16) text-(length:--type-action-size) leading-(--type-action-leading) font-[500] transition-[scale,background-color] duration-feedback ease-feedback focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50;
+  @apply h-(--density-36) motion-press cursor-pointer gap-(--density-6) rounded-(--radius-control) px-(--density-16) text-(length:--type-action-size) leading-(--type-action-leading) font-medium transition-[scale,background-color] duration-feedback ease-feedback focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50;
 }
 
 /* At rest the secondary fill; holding pours the primary fill over it. */

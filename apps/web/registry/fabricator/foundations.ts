@@ -41,23 +41,30 @@ export { FABRICATOR_PALETTE, PALETTE_LINKS, SURFACE_PALETTE_LINKS }
 
 // --- Foundations ------------------------------------------------------------
 
+// Apple engines expose a smoothing preference. Other platforms use their
+// own rasterizer. The React package applies this to its own elements only.
+export const TEXT_RENDERING = {
+  "-webkit-font-smoothing": "antialiased",
+  "-moz-osx-font-smoothing": "grayscale",
+  "text-rendering": "optimizeLegibility",
+  "font-kerning": "normal",
+  "font-optical-sizing": "auto",
+}
+
 export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
   cssVars: FABRICATOR_TOKENS,
   css: {
     "@layer base": {
-      // Smooth, even text: grayscale anti-aliasing on macOS (subpixel
-      // rendering makes light-on-dark text look heavy and fringed), kerning
-      // and ligatures, the font's optical sizes, and no faux bold or italic
-      // when a weight is missing. No grey tap flash on touch.
       html: {
-        "-webkit-font-smoothing": "antialiased",
-        "-moz-osx-font-smoothing": "grayscale",
-        "text-rendering": "optimizeLegibility",
-        "font-kerning": "normal",
-        "font-optical-sizing": "auto",
-        "font-synthesis": "none",
+        ...TEXT_RENDERING,
+        "font-synthesis": "style",
         "-webkit-tap-highlight-color": "transparent",
       },
+      // Form controls have their own user-agent text-rendering declaration.
+      ":where(button, input, select, textarea, optgroup, option), ::file-selector-button":
+        {
+          "text-rendering": "inherit",
+        },
       // Native parts (scrollbars, form controls, autofill, the date and
       // colour pickers) follow the theme, not the OS.
       ":root": { "color-scheme": "light" },
@@ -212,21 +219,23 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
     "@utility text-box-trim": {
       "text-box": "trim-both cap alphabetic",
     },
-    // Weights that pair Inter's `wght` with `opsz`, so a label can get
-    // heavier (e.g. when selected) without changing its width. Animate with
-    // `transition-[font-variation-settings]`. Needs a variable Inter with the
-    // optical-size axis; without it only the weight changes.
+    // Set weight on its own axis through CSS. An inherited 'wght' setting
+    // would override font-normal on a nested caption and skip static cuts.
     "@utility weight-normal": {
-      "font-variation-settings": "'wght' 400, 'opsz' 14",
+      "font-weight": "400",
+      "font-variation-settings": "'opsz' 14",
     },
     "@utility weight-medium": {
-      "font-variation-settings": "'wght' 450, 'opsz' 15",
+      "font-weight": FABRICATOR_PALETTE.theme["font-weight-medium"],
+      "font-variation-settings": "'opsz' 16",
     },
     "@utility weight-semibold": {
-      "font-variation-settings": "'wght' 550, 'opsz' 18",
+      "font-weight": FABRICATOR_PALETTE.theme["font-weight-semibold"],
+      "font-variation-settings": "'opsz' 18",
     },
     "@utility weight-bold": {
-      "font-variation-settings": "'wght' 700, 'opsz' 25",
+      "font-weight": "700",
+      "font-variation-settings": "'opsz' 25",
     },
   },
 }
