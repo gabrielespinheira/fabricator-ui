@@ -3,6 +3,7 @@ import { Example, ExampleWrapper } from "@/examples/native/example"
 import { LockIcon } from "@fabricator-ui/icons-react-native"
 import { View } from "react-native"
 
+import { Avatar, AvatarGroup } from "@/registry/native/ui/avatar"
 import { Badge } from "@/registry/native/ui/badge"
 import {
   Folder,
@@ -48,8 +49,15 @@ function FolderExample() {
             <FolderPreview>
               <Sheets count={2} />
               <FolderCover>
-                <Text>MA</Text>
-                <Badge variant="secondary">Updated 2h</Badge>
+                <AvatarGroup>
+                  <Avatar
+                    size="sm"
+                    src="https://github.com/gabrielespinheira.png"
+                    alt="Gabriel Espinheira"
+                  />
+                  <Avatar size="sm" alt="Maya Adams" />
+                </AvatarGroup>
+                <Badge variant="secondary">2h ago</Badge>
               </FolderCover>
             </FolderPreview>
             <FolderTitle>Onboarding</FolderTitle>
@@ -132,7 +140,7 @@ function FolderExample() {
         </View>
       </Example>
       <Example title="Held open">
-        <View className="items-center">
+        <View className="w-full items-center">
           <Folder color="orange" open>
             <FolderPreview>
               <Sheets count={3} />

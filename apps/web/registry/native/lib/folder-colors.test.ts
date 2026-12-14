@@ -65,4 +65,11 @@ describe("getFolderColors", () => {
       FolderColorError
     )
   })
+
+  it("rings parts in the mark's tint, the foreground's in dark", () => {
+    expect(getFolderColors({ ...LIGHT, mark: "#0000ff" }).edge).toBe(
+      "#0000ff3d"
+    )
+    expect(getFolderColors(DARK).edge.slice(-2)).toBe("1f")
+  })
 })

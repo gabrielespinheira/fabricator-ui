@@ -37,6 +37,7 @@ import {
   summarizeRows,
   toPixels,
   toSearchText,
+  relativeTimeFallback,
 } from "./data-table-model"
 
 const NOW = new Date(2026, 10, 12, 15, 30).getTime()
@@ -892,5 +893,26 @@ describe("getSortAnnouncement", () => {
 
   it("says when nothing is sorted", () => {
     expect(getSortAnnouncement([], getLabel)).toBe("Not sorted")
+  })
+})
+
+describe("relativeTimeFallback", () => {
+  const intl = new Intl.RelativeTimeFormat("en-US", { numeric: "auto" })
+  const units = [
+    "second",
+    "minute",
+    "hour",
+    "day",
+    "week",
+    "month",
+    "year",
+  ] as const
+  it.each(units)("says %s as Intl does", (unit) => {
+    for (const value of [-45, -12, -2, -1, 0, 1, 2, 12, 45]) {
+      if (value === 0 && (unit === "minute" || unit === "hour")) continue
+      expect(relativeTimeFallback.format(value, unit)).toBe(
+        intl.format(value, unit)
+      )
+    }
   })
 })

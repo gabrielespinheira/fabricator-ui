@@ -47,10 +47,10 @@
   @apply overflow-visible;
 }
 
-/* The back, the deepest tint (folder-colors), edged by a faint ring as
-     surfaces are. */
+/* The back, the deepest tint (folder-colors), edged by a faint ring in the
+     folder's tint (folder-colors' edge) as surfaces are. */
 .cn-folder-back {
-  @apply overflow-hidden border border-foreground/10;
+  @apply overflow-hidden border;
 }
 
 /* Glass's lining, behind the files, in the front's colour
@@ -64,9 +64,15 @@
   @apply overflow-visible;
 }
 
-/* Sheets of paper with a faint edge and a soft shadow, as on the website. */
+/* Sheets of paper with a faint edge and a soft shadow, as on the website
+     (drawn in folder.tsx, scaled with the folder); what's on a sheet clips
+     to its corners inside. */
 .cn-folder-file {
-  @apply shadow-surface-3;
+  @apply overflow-visible;
+}
+
+.cn-folder-file-content {
+  @apply w-full;
 }
 
 /* A blank sheet: a heading and four lines in the folder's colour. */

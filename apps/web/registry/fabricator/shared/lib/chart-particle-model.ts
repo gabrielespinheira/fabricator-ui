@@ -458,6 +458,134 @@ export function getParticleValueAt({
   return from + (to - from) * share
 }
 
+// --- Packed frames ---------------------------------------------------------------
+
+/**
+ * Numbers per flight in a packed transition: kind (0 move, 1 pour, 2
+ * leave), source, target, fromX, fromY, toX, toY, delay, duration, apex.
+ */
+export const PARTICLE_FLIGHT_STRIDE = 10
+const FLIGHT_KINDS = { move: 0, pour: 1, leave: 2 } as const
+
+/**
+ * A transition's flights as one flat list of numbers, for a renderer that
+ * plays it off the main thread (React Native's UI thread), where an array of
+ * numbers crosses cheaply and objects don't.
+ */
+export function packParticleFlights(transition: ParticleTransition) {
+  const packed: number[] = new Array(
+    transition.flights.length * PARTICLE_FLIGHT_STRIDE
+  )
+  transition.flights.forEach((flight, index) => {
+    const at = index * PARTICLE_FLIGHT_STRIDE
+    packed[at] = FLIGHT_KINDS[flight.kind]
+    packed[at + 1] = flight.source
+    packed[at + 2] = flight.target
+    packed[at + 3] = flight.fromX
+    packed[at + 4] = flight.fromY
+    packed[at + 5] = flight.toX
+    packed[at + 6] = flight.toY
+    packed[at + 7] = flight.delay
+    packed[at + 8] = flight.duration
+    packed[at + 9] = flight.apex
+  })
+  return packed
+}
+
+/** Where `readPackedParticleFrame` writes, reused frame to frame. */
+export type ParticleFrameBuffer = {
+  counts: number[]
+  /** The grains in the air: the first `flying` entries of each list. */
+  x: number[]
+  y: number[]
+  bar: number[]
+  opacity: number[]
+  /** Which flight each is, by its place in the packed list. */
+  flight: number[]
+  flying: number
+}
+
+export function createParticleFrameBuffer(): ParticleFrameBuffer {
+  "worklet"
+  return {
+    counts: [],
+    x: [],
+    y: [],
+    bar: [],
+    opacity: [],
+    flight: [],
+    flying: 0,
+  }
+}
+
+/**
+ * `getParticleFrame` over packed flights, writing into `buffer` instead of
+ * building objects: the same counts and grains, cheap enough to run every
+ * frame on a UI thread. `capacities` holds each bar's glass size.
+ */
+export function readPackedParticleFrame(
+  flights: readonly number[],
+  from: readonly number[],
+  capacities: readonly number[],
+  progress: number,
+  buffer: ParticleFrameBuffer
+) {
+  "worklet"
+  const { counts, x, y, bar, opacity, flight } = buffer
+  const bars = capacities.length
+  counts.length = bars
+  for (let index = 0; index < bars; index++) {
+    counts[index] = Math.min(capacities[index] ?? 0, from[index] ?? 0)
+  }
+  let flying = 0
+  // The list is packed by `packParticleFlights`, whole strides only; the
+  // fallbacks are for the type checker and never read.
+  for (let at = 0; at < flights.length; at += PARTICLE_FLIGHT_STRIDE) {
+    const local = (progress - (flights[at + 7] ?? 0)) / (flights[at + 8] ?? 1)
+    if (local <= 0) continue
+    const kind = flights[at] ?? 0
+    const source = flights[at + 1] ?? -1
+    const target = flights[at + 2] ?? -1
+    const sourceCount = counts[source]
+    if (sourceCount !== undefined) counts[source] = sourceCount - 1
+    if (local >= 1) {
+      const targetCount = counts[target]
+      if (targetCount !== undefined) counts[target] = targetCount + 1
+      continue
+    }
+    const fromX = flights[at + 3] ?? 0
+    const fromY = flights[at + 4] ?? 0
+    const toX = flights[at + 5] ?? 0
+    const toY = flights[at + 6] ?? 0
+    if (kind === 0) {
+      x[flying] = fromX + (toX - fromX) * local
+      y[flying] =
+        fromY +
+        (toY - fromY) * local -
+        (flights[at + 9] ?? 0) * 4 * local * (1 - local)
+      bar[flying] = source
+      opacity[flying] = 1
+    } else if (kind === 1) {
+      const fall = local * local
+      const spread = fall * fall
+      x[flying] = fromX + (toX - fromX) * spread
+      y[flying] = fromY + (toY - fromY) * fall
+      bar[flying] = target
+      opacity[flying] = 1
+    } else {
+      const ease = 1 - (1 - local) * (1 - local)
+      x[flying] = fromX + (toX - fromX) * ease
+      y[flying] = fromY + (toY - fromY) * ease
+      bar[flying] = source
+      opacity[flying] = 1 - local
+    }
+    flight[flying] = at / PARTICLE_FLIGHT_STRIDE
+    flying++
+  }
+  buffer.flying = flying
+  return buffer
+}
+
 /**
  * A glass's grains as one path in fill order, with where each grain starts
  * in it: the first `k` grains are `d.slice(0, offsets[k])` and the empty
@@ -470,20 +598,82 @@ export function getParticleGrainPath(
   grain: ParticleGrain
 ) {
   const offsets = new Uint32Array(bar.capacity + 1)
-  const r = radius.toFixed(2)
-  const size = (radius * 2).toFixed(2)
+  const shape = getGrainShape(radius, grain)
   let d = ""
   for (let index = 0; index < bar.capacity; index++) {
     offsets[index] = d.length
-    const x = readPacked(bar.slots, index * 2)
-    const y = readPacked(bar.slots, index * 2 + 1)
-    d +=
-      grain === "square"
-        ? `M${(x - radius).toFixed(2)} ${(y - radius).toFixed(2)}h${size}v${size}h-${size}z`
-        : `M${(x - radius).toFixed(2)} ${y.toFixed(2)}a${r} ${r} 0 1 0 ${size} 0a${r} ${r} 0 1 0 -${size} 0`
+    d += getGrainCommand(
+      readPacked(bar.slots, index * 2),
+      readPacked(bar.slots, index * 2 + 1),
+      shape
+    )
   }
   offsets[bar.capacity] = d.length
   return { d, offsets }
+}
+
+/**
+ * One grain as a path command: a move to its corner, then the same relative
+ * outline for every grain, so a renderer only formats two numbers a grain.
+ */
+export type GrainShape = { dx: number; dy: number; outline: string }
+
+export function getGrainShape(
+  radius: number,
+  grain: ParticleGrain
+): GrainShape {
+  if (grain === "square") {
+    const size = formatPathNumber(radius * 2)
+    return { dx: -radius, dy: -radius, outline: `h${size}v${size}h-${size}z` }
+  }
+  // A circle as an octagon with flat sides: at a grain's size it strays
+  // from round by under a twelfth of its radius, a fraction of a pixel.
+  // Straight sides fill far faster than arcs where paths are rasterised on
+  // the CPU, and four of them are a single `h` or `v`, so the path is short
+  // to send and parse.
+  const a = formatPathNumber(radius * Math.SQRT1_2 * 2 * Math.sin(Math.PI / 8))
+  const b = formatPathNumber(radius * 2 * Math.sin(Math.PI / 8))
+  const turns = [
+    ["l", `-${a}`, a],
+    ["h", `-${b}`],
+    ["l", `-${a}`, `-${a}`],
+    ["v", `-${b}`],
+    ["l", a, `-${a}`],
+    ["h", b],
+    ["l", a, a],
+  ]
+  const outline = turns
+    .map(([command = "", ...numbers]) => command + joinPathNumbers(numbers))
+    .join("")
+  const start = Math.PI / 8
+  return {
+    dx: Math.cos(start) * radius,
+    dy: Math.sin(start) * radius,
+    outline: `${outline}z`,
+  }
+}
+
+/** A number for a path, as short as it reads: `0.65` is `.65`. */
+function formatPathNumber(value: number) {
+  return Number(value.toFixed(2))
+    .toString()
+    .replace(/^(-?)0\./, "$1.")
+}
+
+/** Numbers in a path, spaced only where the next one doesn't start a new one. */
+function joinPathNumbers(numbers: readonly string[]) {
+  return numbers.reduce(
+    (joined, number, index) =>
+      index > 0 && /^\d/.test(number) ? `${joined} ${number}` : joined + number,
+    ""
+  )
+}
+
+/** A grain centred on `x`, `y`, as a path command. */
+export function getGrainCommand(x: number, y: number, shape: GrainShape) {
+  "worklet"
+  // A tenth of a point is a third of a pixel at 3x: grains sit loose.
+  return `M${(x + shape.dx).toFixed(1)} ${(y + shape.dy).toFixed(1)}${shape.outline}`
 }
 
 /** Loose grains (in flight, or kicked off their slots) as one path. */
@@ -505,6 +695,7 @@ export function getLooseGrainPath(
 // --- Slosh and burst -----------------------------------------------------------
 
 export function createGrainMotion(capacity: number): GrainMotion {
+  "worklet"
   return {
     offsetX: new Float32Array(capacity),
     offsetY: new Float32Array(capacity),
@@ -580,6 +771,7 @@ export function burstGrains({
   layer: number
   random: () => number
 }) {
+  "worklet"
   for (let index = Math.max(0, count - layer); index < count; index++) {
     const velocityX = motion.velocityX[index]
     const velocityY = motion.velocityY[index]
@@ -594,6 +786,7 @@ export function burstGrains({
  * its slot: it lands on the sand and stops falling.
  */
 export function stepGrainMotion(motion: GrainMotion, elapsedSeconds: number) {
+  "worklet"
   const elapsed = Math.min(Math.max(elapsedSeconds, 0), 1 / 30)
   const steps = Math.max(1, Math.ceil(elapsed * 240))
   const step = elapsed / steps
@@ -634,6 +827,7 @@ export function stepGrainMotion(motion: GrainMotion, elapsedSeconds: number) {
 }
 
 export function isGrainMotionAtRest(motion: GrainMotion) {
+  "worklet"
   const { offsetX, offsetY, velocityX, velocityY } = motion
   for (let index = 0; index < offsetX.length; index++) {
     if (offsetX[index] !== 0 || offsetY[index] !== 0) return false
