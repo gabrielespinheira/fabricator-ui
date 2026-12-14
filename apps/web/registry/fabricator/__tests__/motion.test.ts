@@ -12,6 +12,7 @@ import {
   toMotionVars,
   toSpringEasing,
 } from "@/registry/fabricator/motion"
+import { MENU_STAGGER_SPREAD } from "@/registry/fabricator/shared/lib/menu-stagger-model"
 
 const SLOWEST_FIRST = MOTION_SPEED_NAMES
 
@@ -199,6 +200,23 @@ describe("MOTION_CSS", () => {
     ]) {
       expect(MOTION_CSS[`@utility motion-${name}`]).toBeDefined()
     }
+  })
+
+  // Base UI sets data-pressed on a toggle that is on and on the trigger of an
+  // open menu or popover, so only the held state may scale.
+  it("scales a press only while it is held", () => {
+    const press = MOTION_CSS["@utility motion-press"]
+    const selectors = Object.keys(press as object).join(" ")
+    expect(selectors).toContain(":active")
+    expect(selectors).not.toContain("[data-pressed]")
+  })
+
+  it("staggers menu rows by their place in the whole menu, within a spread", () => {
+    const stagger = JSON.stringify(MOTION_CSS["@utility motion-stagger"])
+    expect(stagger).toContain("var(--motion-stagger-index")
+    expect(stagger).toContain("var(--motion-stagger-count")
+    expect(stagger).toContain(`* ${MENU_STAGGER_SPREAD}`)
+    expect(stagger).toContain("prefers-reduced-motion: no-preference")
   })
 })
 

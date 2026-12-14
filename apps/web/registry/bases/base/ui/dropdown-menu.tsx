@@ -4,6 +4,7 @@ import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { cn } from "cn"
 
+import { useMenuStagger } from "@/registry/bases/base/hooks/use-menu-stagger"
 import { useSubmenuAim } from "@/registry/bases/base/hooks/use-submenu-aim"
 import {
   FluidHoverHighlight,
@@ -56,7 +57,9 @@ function DropdownMenuContent({
     highlighted: "[data-highlighted]",
   })
   const submenuAim = useSubmenuAim()
-  const mergedRef = useMergedRef(fluid.attach, submenuAim, ref)
+  const menuStagger = useMenuStagger<HTMLDivElement>()
+  const staggerRef = useMergedRef(menuStagger, ref)
+  const mergedRef = useMergedRef(fluid.attach, submenuAim, staggerRef)
   const density = useDensity()
 
   return (

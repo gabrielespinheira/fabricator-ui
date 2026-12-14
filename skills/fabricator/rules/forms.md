@@ -44,7 +44,7 @@ A hidden label is `<FieldLabel className="sr-only">`; a placeholder is never the
 
 - **Vertical** (default): label above. Forms.
 - **`horizontal`**: label and control side by side at every width. `Switch`, `Checkbox`, `RadioGroupItem`, `ColorPickerPopover`, small buttons.
-- **`responsive`**: stacked on phones, side by side from `@md/field-group`. Controls with a width of their own: `Select`, `Combobox`, `Tabs`, `NumberField`. Needs a `FieldGroup` around it; cap the control with `@md/field-group:max-w-*`.
+- **`responsive`**: stacked on phones, side by side from `@md/field-group`. Controls with a width of their own: `Select`, `Combobox`, `Tabs`, a number `Input`. Needs a `FieldGroup` around it; cap the control with `@md/field-group:max-w-*`.
 
 A `Switch` or `Checkbox` in a `responsive` field stretches on phones and collapses on desktop, so it is always `horizontal`.
 

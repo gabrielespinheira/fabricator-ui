@@ -83,20 +83,6 @@
   @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground;
 }
 
-/* A command sits in a quiet well, wrapped rather than scrolled. */
-.cn-tool-approval-code {
-  @apply border-0 bg-muted;
-}
-
-.cn-tool-approval-code-content {
-  @apply py-(--density-8);
-}
-
-/* Caption mono, as on the website. */
-.cn-tool-approval-code-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
-}
-
 .cn-tool-approval-actions {
   @apply gap-(--density-8);
 }

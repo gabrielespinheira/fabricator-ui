@@ -17,13 +17,6 @@ import {
 } from "@/registry/bases/base/ui/field"
 import { Input } from "@/registry/bases/base/ui/input"
 import {
-  NumberField,
-  NumberFieldDecrement,
-  NumberFieldGroup,
-  NumberFieldIncrement,
-  NumberFieldInput,
-} from "@/registry/bases/base/ui/number-field"
-import {
   Select,
   SelectContent,
   SelectGroup,
@@ -147,13 +140,7 @@ function InputTypes() {
         </Field>
         <Field>
           <FieldLabel htmlFor="input-demo-number">Number</FieldLabel>
-          <NumberField id="input-demo-number" defaultValue={12}>
-            <NumberFieldGroup>
-              <NumberFieldDecrement />
-              <NumberFieldInput />
-              <NumberFieldIncrement />
-            </NumberFieldGroup>
-          </NumberField>
+          <Input id="input-demo-number" type="number" defaultValue={12} />
         </Field>
         <Field>
           <FieldLabel htmlFor="input-demo-date">Date</FieldLabel>

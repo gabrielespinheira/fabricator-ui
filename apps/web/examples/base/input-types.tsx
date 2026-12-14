@@ -21,13 +21,6 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/styles/base-fabricator/ui/input-group"
-import {
-  NumberField,
-  NumberFieldDecrement,
-  NumberFieldGroup,
-  NumberFieldIncrement,
-  NumberFieldInput,
-} from "@/styles/base-fabricator/ui/number-field"
 import { TimeInput } from "@/styles/base-fabricator/ui/time-input"
 
 function PasswordField() {
@@ -87,13 +80,7 @@ export function InputTypes() {
       <PasswordField />
       <Field>
         <FieldLabel htmlFor="input-type-number">Number</FieldLabel>
-        <NumberField id="input-type-number" defaultValue={42} min={0}>
-          <NumberFieldGroup>
-            <NumberFieldDecrement />
-            <NumberFieldInput />
-            <NumberFieldIncrement />
-          </NumberFieldGroup>
-        </NumberField>
+        <Input id="input-type-number" type="number" defaultValue={42} min={0} />
       </Field>
       <Field>
         <FieldLabel htmlFor="input-type-tel">Phone</FieldLabel>

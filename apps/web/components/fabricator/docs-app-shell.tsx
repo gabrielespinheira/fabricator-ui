@@ -116,7 +116,7 @@ export function DocsAppShell({
         brand={
           <Link
             href="/"
-            className="flex h-8 items-center rounded-lg px-2 text-lg font-semibold tracking-tight"
+            className="flex h-8 items-center rounded-lg px-2 text-lg font-semibold tracking-tight group-data-[collapsible=icon]:hidden"
           >
             Fabricator UI
           </Link>

@@ -4,6 +4,7 @@ import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
 
+import { useMenuStagger } from "@/registry/bases/base/hooks/use-menu-stagger"
 import {
   FluidHoverHighlight,
   FluidHoverSelection,
@@ -97,7 +98,8 @@ function SelectContent({
     highlighted: "[data-highlighted]",
     selected: "[data-selected]",
   })
-  const mergedRef = useMergedRef(fluid.attach, ref)
+  const menuStagger = useMenuStagger<HTMLDivElement>()
+  const mergedRef = useMergedRef(fluid.attach, menuStagger, ref)
   const density = useDensity()
 
   return (

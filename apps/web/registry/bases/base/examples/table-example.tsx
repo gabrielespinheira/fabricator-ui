@@ -446,9 +446,11 @@ function TableWithInput() {
             <TableCell>
               <Input
                 type="number"
-                defaultValue="1"
+                steppers="none"
+                defaultValue={1}
+                min={0}
+                aria-label="Quantity"
                 className="h-8 w-20"
-                min="0"
               />
             </TableCell>
             <TableCell>$29.99</TableCell>
@@ -458,9 +460,11 @@ function TableWithInput() {
             <TableCell>
               <Input
                 type="number"
-                defaultValue="2"
+                steppers="none"
+                defaultValue={2}
+                min={0}
+                aria-label="Quantity"
                 className="h-8 w-20"
-                min="0"
               />
             </TableCell>
             <TableCell>$129.99</TableCell>
@@ -470,9 +474,11 @@ function TableWithInput() {
             <TableCell>
               <Input
                 type="number"
-                defaultValue="1"
+                steppers="none"
+                defaultValue={1}
+                min={0}
+                aria-label="Quantity"
                 className="h-8 w-20"
-                min="0"
               />
             </TableCell>
             <TableCell>$49.99</TableCell>

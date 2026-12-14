@@ -774,14 +774,9 @@ function DataTableColumnFilter<TData extends RowData>({
       // Percentages are stored as fractions and typed as whole percents.
       const scale = type === "percent" ? 100 : 1
       const toInput = (value: unknown) =>
-        typeof value === "number"
-          ? String(Math.round(value * scale * 100) / 100)
-          : ""
-      const parse = (text: string) => {
-        if (text.trim() === "") return undefined
-        const number = Number(text)
-        return Number.isFinite(number) ? number / scale : undefined
-      }
+        typeof value === "number" ? Math.round(value * scale * 100) / 100 : null
+      const parse = (value: number | null) =>
+        value === null ? undefined : value / scale
       const bounds = table.options.manualFiltering
         ? undefined
         : column.getFacetedMinMaxValues()
@@ -791,14 +786,12 @@ function DataTableColumnFilter<TData extends RowData>({
           <div className="cn-data-table-filter-inputs flex items-center">
             <Input
               type="number"
-              inputMode="decimal"
+              steppers="none"
               autoFocus
               value={toInput(draft.value)}
               placeholder={between ? "From" : "Value"}
               aria-label={between ? `${label} from` : `${label} value`}
-              onChange={(event) =>
-                update({ ...draft, value: parse(event.target.value) })
-              }
+              onValueChange={(next) => update({ ...draft, value: parse(next) })}
             />
             {between && (
               <>
@@ -807,12 +800,12 @@ function DataTableColumnFilter<TData extends RowData>({
                 </span>
                 <Input
                   type="number"
-                  inputMode="decimal"
+                  steppers="none"
                   value={toInput(draft.to)}
                   placeholder="To"
                   aria-label={`${label} to`}
-                  onChange={(event) =>
-                    update({ ...draft, to: parse(event.target.value) })
+                  onValueChange={(next) =>
+                    update({ ...draft, to: parse(next) })
                   }
                 />
               </>

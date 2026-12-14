@@ -42,6 +42,7 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
   SidebarHeader,
   SidebarRail,
   SidebarTrigger,
@@ -206,7 +207,9 @@ export function OptionShell({
             <SidebarTrigger className="ms-auto group-data-[collapsible=icon]:hidden" />
           )}
         </SidebarHeader>
-        {sidebarTools && <div className="px-2 pb-2">{sidebarTools}</div>}
+        {sidebarTools && (
+          <SidebarGroup className="py-0">{sidebarTools}</SidebarGroup>
+        )}
         <SidebarContent>
           <AppNav
             aria-label={navLabel}
