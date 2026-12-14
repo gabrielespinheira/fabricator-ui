@@ -79,8 +79,8 @@ export function MessageScrollerAnimation() {
 
   return (
     <div className="relative flex flex-col gap-4">
-      <Card className="mx-auto h-140 w-full max-w-sm gap-0">
-        <CardHeader className="border-b">
+      <Card className="mx-auto h-[36rem] w-full max-w-md">
+        <CardHeader>
           <CardTitle>Animation</CardTitle>
           <CardDescription>
             Choose how user messages are animated when they are added to the
@@ -115,10 +115,10 @@ export function MessageScrollerAnimation() {
           ) : (
             <MessageScrollerProvider>
               <MessageScroller>
-                <MessageScrollerViewport>
+                <MessageScrollerViewport aria-label="Animated conversation">
                   <MessageScrollerContent
                     aria-busy={isBusy}
-                    className="p-(--card-spacing)"
+                    className="px-(--card-spacing) py-(--density-8)"
                   >
                     {messages.map((message) => (
                       <MessageAnimated
@@ -136,7 +136,7 @@ export function MessageScrollerAnimation() {
             </MessageScrollerProvider>
           )}
         </CardContent>
-        <CardFooter className="border-t">
+        <CardFooter>
           <Select
             value={presetId}
             onValueChange={(value) => {

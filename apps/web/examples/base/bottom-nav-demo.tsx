@@ -18,7 +18,7 @@ const TABS = [
 export function BottomNavDemo() {
   const [active, setActive] = React.useState("Home")
   return (
-    <BottomNav aria-label="Main">
+    <BottomNav aria-label="App">
       {TABS.map((tab) => (
         <BottomNavItem
           key={tab.label}

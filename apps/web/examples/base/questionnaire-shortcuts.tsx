@@ -1,7 +1,5 @@
 "use client"
 
-// Fabricator: uses Select instead of NativeSelect, which isn't part of the
-// Fabricator library. Everything else matches the upstream demo.
 import * as React from "react"
 import { toast } from "sonner"
 
@@ -36,7 +34,7 @@ const items = [
 type ShortcutMode = React.ComponentProps<typeof Questionnaire>["shortcuts"]
 
 export function QuestionnaireShortcuts() {
-  const [shortcuts, setShortcuts] = React.useState<ShortcutMode>("letters")
+  const [shortcuts, setShortcuts] = React.useState<ShortcutMode>("numbers")
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -44,7 +42,7 @@ export function QuestionnaireShortcuts() {
     const action = new FormData(event.currentTarget).get("action")
 
     toast("Next action selected", {
-      description: `Action: ${action ?? "None"} · Shortcuts: ${shortcuts ?? "none"}`,
+      description: `Action: ${action ?? "None"} · Shortcuts: ${shortcuts || "none"}`,
     })
   }
 
@@ -56,10 +54,10 @@ export function QuestionnaireShortcuts() {
           { label: "Letters", value: "letters" },
           { label: "Numbers", value: "numbers" },
         ]}
-        value={shortcuts ?? "none"}
+        value={shortcuts || "none"}
         onValueChange={(value) =>
           setShortcuts(
-            value === "letters" || value === "numbers" ? value : undefined
+            value === "letters" || value === "numbers" ? value : false
           )
         }
       >

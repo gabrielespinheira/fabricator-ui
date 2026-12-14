@@ -347,6 +347,7 @@ export const NATIVE_RELEASES: Record<string, "new" | "updated"> = {
   "record-view": "updated",
   "resizable": "updated",
   "sankey-chart": "updated",
+  "scroll-area": "updated",
   "segmented-meter": "updated",
   "select": "updated",
   "sheet": "updated",

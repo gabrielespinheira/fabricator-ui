@@ -1,3 +1,17 @@
+/** The page reveals, in the order the docs offer them. */
+export const THEME_TOGGLE_TRANSITIONS = [
+  "circle",
+  "rectangle",
+  "wipe",
+  "square",
+  "diamond",
+  "hexagon",
+  "triangle",
+  "blinds",
+  "fade",
+  "none",
+] as const
+/** `variant` predates `transition`; `circle-blur` is `circle` with `blur`. */
 export const THEME_TOGGLE_VARIANTS = [
   "rectangle",
   "circle",
@@ -7,6 +21,9 @@ export const THEME_TOGGLE_VARIANTS = [
   "diamond",
   "hexagon",
   "triangle",
+  "wipe",
+  "fade",
+  "none",
 ] as const
 export const THEME_TOGGLE_STARTS = [
   "top-left",
@@ -17,6 +34,7 @@ export const THEME_TOGGLE_STARTS = [
   "bottom-up",
   "trigger",
 ] as const
+export type ThemeToggleTransition = (typeof THEME_TOGGLE_TRANSITIONS)[number]
 export type ThemeToggleVariant = (typeof THEME_TOGGLE_VARIANTS)[number]
 export type ThemeToggleStart = (typeof THEME_TOGGLE_STARTS)[number]
 export type ThemeToggleTheme = "light" | "dark"
@@ -109,10 +127,24 @@ export function getThemeToggleReveal(
       hasBlur: false,
     }
   }
-  if (variant === "blinds") {
+  if (variant === "blinds" || variant === "wipe") {
+    const geometry = getThemeToggleGeometry(
+      variant,
+      start,
+      width,
+      height,
+      trigger
+    )
+    const clip = (progress: number) =>
+      geometry.kind === "inset"
+        ? getThemeToggleInset(geometry, progress)
+        : `path('${getThemeTogglePath(geometry, progress)}')`
+    return { from: clip(0), to: clip(1), hasBlur: false }
+  }
+  if (variant === "fade" || variant === "none") {
     return {
-      from: getThemeToggleBlindsClip(origin, width, height, 0),
-      to: getThemeToggleBlindsClip(origin, width, height, 1),
+      from: "inset(0% 0% 0% 0%)",
+      to: "inset(0% 0% 0% 0%)",
       hasBlur: false,
     }
   }
@@ -149,27 +181,6 @@ export function getThemeToggleReveal(
   }
 }
 
-function getThemeToggleBlindsClip(
-  origin: { x: number; y: number },
-  width: number,
-  height: number,
-  progress: number
-) {
-  const strips = Array.from({ length: 12 }, (_, index) => {
-    const left = (index * width) / 12
-    const right = ((index + 1) * width) / 12
-    const anchor = Math.max(left, Math.min(right, origin.x))
-    const delay = (Math.abs(anchor - origin.x) / width) * 0.35
-    const opening = Math.max(0, Math.min(1, (progress - delay) / (1 - delay)))
-    const x = anchor + (left - anchor) * opening
-    const end = anchor + (right - anchor) * opening
-    const top = origin.y * (1 - opening)
-    const bottom = origin.y + (height - origin.y) * opening
-    return `M${x} ${top}L${end} ${top}L${end} ${bottom}L${x} ${bottom}Z`
-  })
-  return `path('${strips.join("")}')`
-}
-
 export function getThemeToggleFrames(
   variant: ThemeToggleVariant,
   start: ThemeToggleStart,
@@ -178,11 +189,14 @@ export function getThemeToggleFrames(
   trigger?: ThemeToggleRectangle
 ) {
   if (variant === "blinds") {
-    const origin = getThemeToggleOrigin(start, width, height, trigger)
-    return Array.from({ length: 25 }, (_, index) => ({
-      clipPath: getThemeToggleBlindsClip(origin, width, height, index / 24),
-      offset: index / 24,
-    }))
+    const geometry = getThemeToggleGeometry(
+      variant,
+      start,
+      width,
+      height,
+      trigger
+    )
+    return getThemeToggleBlindsFrames(geometry)
   }
   const reveal = getThemeToggleReveal(variant, start, width, height, trigger)
   if (variant === "circle-blur") {
@@ -208,10 +222,12 @@ export function getThemeToggleDuration(value: string, scale: number) {
 export const THEME_TOGGLE_PROGRESS = "--fabricator-theme-progress"
 
 type ThemeTogglePoint = { x: number; y: number }
-type ThemeTogglePolygonVariant = Exclude<
-  ThemeToggleVariant,
-  "circle" | "circle-blur" | "blinds"
->
+type ThemeTogglePolygonVariant =
+  | "rectangle"
+  | "square"
+  | "diamond"
+  | "hexagon"
+  | "triangle"
 
 function getThemeTogglePolygon(
   variant: ThemeTogglePolygonVariant,
@@ -286,14 +302,23 @@ export function getThemeToggleShape(
   start: ThemeToggleStart,
   width: number,
   height: number,
-  trigger?: ThemeToggleRectangle
+  trigger?: ThemeToggleRectangle,
+  /** Width of the soft edge in pixels; the legacy variants pick their own. */
+  edge?: number
 ) {
-  if (variant === "blinds") return null
+  if (
+    variant === "blinds" ||
+    variant === "wipe" ||
+    variant === "fade" ||
+    variant === "none"
+  )
+    return null
   const origin = getThemeToggleOrigin(start, width, height, trigger)
   const feather =
-    variant === "circle"
+    edge ??
+    (variant === "circle"
       ? 0
-      : Math.max(16, Math.min(32, Math.min(width, height) * 0.035))
+      : Math.max(16, Math.min(32, Math.min(width, height) * 0.035)))
   if (variant === "circle" || variant === "circle-blur")
     return {
       kind: "circle" as const,
@@ -329,10 +354,18 @@ export function getThemeToggleMask(
   start: ThemeToggleStart,
   width: number,
   height: number,
-  trigger?: ThemeToggleRectangle
+  trigger?: ThemeToggleRectangle,
+  edge?: number
 ) {
   if (variant === "circle-blur") return null
-  const shape = getThemeToggleShape(variant, start, width, height, trigger)
+  const shape = getThemeToggleShape(
+    variant,
+    start,
+    width,
+    height,
+    trigger,
+    edge
+  )
   if (!shape) return null
   if (shape.kind === "circle") {
     const stops = getThemeToggleFadeStops(
@@ -361,4 +394,351 @@ export function getThemeToggleMask(
     return `linear-gradient(${angle}deg, ${stops})`
   })
   return { shape, composite: "intersect", image: gradients.join(", ") }
+}
+
+/** `transition` wins over the older `variant`; `circle-blur` turns blur on. */
+export function getThemeToggleTransition({
+  transition,
+  variant,
+  blur,
+}: {
+  transition?: ThemeToggleTransition
+  variant?: ThemeToggleVariant
+  blur?: boolean
+}): { transition: ThemeToggleTransition; blur: boolean } {
+  const legacy = variant === "circle-blur" ? "circle" : variant
+  return {
+    transition: transition ?? legacy ?? "circle",
+    blur: blur ?? (transition === undefined && variant === "circle-blur"),
+  }
+}
+
+/** The soft edge a blurred reveal draws, in pixels. */
+export function getThemeToggleEdge(width: number, height: number) {
+  return Math.round(Math.max(24, Math.min(64, Math.min(width, height) * 0.06)))
+}
+
+type ThemeToggleInsets = {
+  top: number
+  right: number
+  bottom: number
+  left: number
+}
+
+/**
+ * The covered region, as plain data a Reanimated worklet can read: the web
+ * reveal clips the new theme to it, the native reveal paints it.
+ */
+export type ThemeToggleGeometry =
+  | { kind: "circle"; x: number; y: number; radius: number }
+  | {
+      kind: "polygon"
+      x: number
+      y: number
+      vertices: ThemeTogglePoint[]
+    }
+  | {
+      kind: "inset"
+      width: number
+      height: number
+      from: ThemeToggleInsets
+    }
+  | {
+      kind: "blinds"
+      width: number
+      height: number
+      axis: "x" | "y"
+      slats: { start: number; end: number; anchor: number; delay: number }[]
+    }
+  | { kind: "fill"; width: number; height: number }
+
+export function getThemeToggleGeometry(
+  variant: ThemeToggleVariant,
+  start: ThemeToggleStart,
+  width: number,
+  height: number,
+  trigger?: ThemeToggleRectangle
+): ThemeToggleGeometry {
+  const origin = getThemeToggleOrigin(start, width, height, trigger)
+  if (variant === "circle" || variant === "circle-blur")
+    return {
+      kind: "circle",
+      ...origin,
+      radius: Math.ceil(
+        Math.hypot(
+          Math.max(origin.x, width - origin.x),
+          Math.max(origin.y, height - origin.y)
+        )
+      ),
+    }
+  if (variant === "fade" || variant === "none")
+    return { kind: "fill", width, height }
+  if (variant === "rectangle")
+    return {
+      kind: "inset",
+      width,
+      height,
+      from:
+        start === "bottom-up"
+          ? { top: height, right: 0, bottom: 0, left: 0 }
+          : {
+              top: origin.y,
+              right: width - origin.x,
+              bottom: height - origin.y,
+              left: origin.x,
+            },
+    }
+  if (variant === "wipe") {
+    const none = { top: 0, right: 0, bottom: 0, left: 0 }
+    return {
+      kind: "inset",
+      width,
+      height,
+      from:
+        start === "bottom-up"
+          ? { ...none, top: height }
+          : start === "center"
+            ? { ...none, left: width / 2, right: width / 2 }
+            : origin.x <= width / 2
+              ? { ...none, right: width }
+              : { ...none, left: width },
+    }
+  }
+  if (variant === "blinds") {
+    // Slats run across the page; bottom-up turns them sideways so they rise.
+    const axis = start === "bottom-up" ? "y" : "x"
+    const size = axis === "x" ? width : height
+    const point = axis === "x" ? origin.x : origin.y
+    const count = Math.max(6, Math.min(14, Math.round(size / 96)))
+    return {
+      kind: "blinds",
+      width,
+      height,
+      axis,
+      slats: Array.from({ length: count }, (_, index) => {
+        const slatStart = (index * size) / count
+        const slatEnd = ((index + 1) * size) / count
+        const anchor = Math.max(slatStart, Math.min(slatEnd, point))
+        return {
+          start: slatStart,
+          end: slatEnd,
+          anchor,
+          delay: (Math.abs(anchor - point) / size) * 0.45,
+        }
+      }),
+    }
+  }
+  return {
+    kind: "polygon",
+    ...origin,
+    vertices: getThemeTogglePolygon(variant, origin, width, height, 0).vertices,
+  }
+}
+
+function formatThemeToggleNumber(value: number) {
+  "worklet"
+  return String(Math.round(value * 100) / 100)
+}
+
+function getThemeToggleRectanglePath(
+  left: number,
+  top: number,
+  right: number,
+  bottom: number
+) {
+  "worklet"
+  const f = formatThemeToggleNumber
+  return `M${f(left)} ${f(top)}L${f(right)} ${f(top)}L${f(right)} ${f(bottom)}L${f(left)} ${f(bottom)}Z`
+}
+
+/** The covered region at a progress from 0 to 1, as an SVG path. */
+export function getThemeTogglePath(
+  geometry: ThemeToggleGeometry,
+  progress: number
+) {
+  "worklet"
+  const f = formatThemeToggleNumber
+  if (geometry.kind === "circle") {
+    const radius = geometry.radius * progress
+    return `M${f(geometry.x - radius)} ${f(geometry.y)}a${f(radius)} ${f(radius)} 0 1 0 ${f(radius * 2)} 0a${f(radius)} ${f(radius)} 0 1 0 ${f(-radius * 2)} 0Z`
+  }
+  if (geometry.kind === "polygon") {
+    let path = ""
+    for (let index = 0; index < geometry.vertices.length; index++) {
+      const vertex = geometry.vertices[index]
+      if (!vertex) continue
+      const x = geometry.x + (vertex.x - geometry.x) * progress
+      const y = geometry.y + (vertex.y - geometry.y) * progress
+      path += `${index === 0 ? "M" : "L"}${f(x)} ${f(y)}`
+    }
+    return `${path}Z`
+  }
+  if (geometry.kind === "inset") {
+    const rest = 1 - progress
+    return getThemeToggleRectanglePath(
+      geometry.from.left * rest,
+      geometry.from.top * rest,
+      geometry.width - geometry.from.right * rest,
+      geometry.height - geometry.from.bottom * rest
+    )
+  }
+  if (geometry.kind === "blinds") {
+    let path = ""
+    for (const slat of geometry.slats) {
+      const opening = Math.max(
+        0,
+        Math.min(1, (progress - slat.delay) / (1 - slat.delay))
+      )
+      const from = slat.anchor + (slat.start - slat.anchor) * opening
+      const to = slat.anchor + (slat.end - slat.anchor) * opening
+      path +=
+        geometry.axis === "x"
+          ? getThemeToggleRectanglePath(from, 0, to, geometry.height)
+          : getThemeToggleRectanglePath(0, from, geometry.width, to)
+    }
+    return path
+  }
+  return getThemeToggleRectanglePath(0, 0, geometry.width, geometry.height)
+}
+
+function getThemeToggleInset(
+  geometry: Extract<ThemeToggleGeometry, { kind: "inset" }>,
+  progress: number
+) {
+  const rest = 1 - progress
+  const { top, right, bottom, left } = geometry.from
+  return `inset(${[top, right, bottom, left].map((value) => `${formatThemeToggleNumber(value * rest)}px`).join(" ")})`
+}
+
+function getThemeToggleBlindsFrames(geometry: ThemeToggleGeometry) {
+  return Array.from({ length: 25 }, (_, index) => ({
+    clipPath: `path('${getThemeTogglePath(geometry, index / 24)}')`,
+    offset: index / 24,
+  }))
+}
+
+function getThemeToggleClip(geometry: ThemeToggleGeometry, progress: number) {
+  const f = formatThemeToggleNumber
+  if (geometry.kind === "circle")
+    return `circle(${f(geometry.radius * progress)}px at ${f(geometry.x)}px ${f(geometry.y)}px)`
+  if (geometry.kind === "inset") return getThemeToggleInset(geometry, progress)
+  if (geometry.kind === "polygon")
+    return `polygon(${geometry.vertices
+      .map(
+        (vertex) =>
+          `${f(geometry.x + (vertex.x - geometry.x) * progress)}px ${f(geometry.y + (vertex.y - geometry.y) * progress)}px`
+      )
+      .join(", ")})`
+  return `path('${getThemeTogglePath(geometry, progress)}')`
+}
+
+// Each side that moves fades from clear to opaque over `edge` pixels, and
+// travels past the viewport by that much so the last frame is fully opaque.
+function getThemeToggleInsetMask(
+  geometry: Extract<ThemeToggleGeometry, { kind: "inset" }>,
+  edge: number
+) {
+  const directions = {
+    left: "to right",
+    right: "to left",
+    top: "to bottom",
+    bottom: "to top",
+  } as const
+  const gradients = (Object.keys(directions) as (keyof typeof directions)[])
+    .filter((side) => geometry.from[side] > 0)
+    .map((side) => {
+      const from = geometry.from[side]
+      const position = `calc(${formatThemeToggleNumber(from)}px - var(${THEME_TOGGLE_PROGRESS}, 0) * ${formatThemeToggleNumber(from + edge)}px`
+      const stops = [
+        ["#0000", 0],
+        ["#0002", 0.25],
+        ["#0008", 0.5],
+        ["#000e", 0.75],
+        ["#000", 1],
+      ] as const
+      return `linear-gradient(${directions[side]}, ${stops
+        .map(
+          ([color, at]) =>
+            `${color} ${position} + ${formatThemeToggleNumber(edge * at)}px)`
+        )
+        .join(", ")})`
+    })
+  return { composite: "intersect", image: gradients.join(", ") }
+}
+
+const THEME_TOGGLE_BLUR_FRAMES = [
+  { filter: "blur(0px)" },
+  { filter: "blur(8px)" },
+]
+
+export type ThemeTogglePageAnimation = {
+  /** The incoming theme's snapshot: its starting style and keyframes. */
+  next: { style: string; frames: Record<string, string | number>[] }
+  /** The outgoing theme's snapshot, when it blurs away. */
+  previous?: { frames: Record<string, string | number>[] }
+}
+
+/**
+ * What the snapshots do for a transition. A blurred shape feathers its edge
+ * with an alpha mask; blinds, fade and browsers without animated masks blur
+ * the outgoing theme instead. Crisp shapes clip, which the compositor runs.
+ */
+export function getThemeTogglePageAnimation(
+  transition: ThemeToggleTransition,
+  blur: boolean,
+  start: ThemeToggleStart,
+  width: number,
+  height: number,
+  trigger: ThemeToggleRectangle | undefined,
+  { masks }: { masks: boolean }
+): ThemeTogglePageAnimation | null {
+  if (transition === "none") return null
+  const geometry = getThemeToggleGeometry(
+    transition,
+    start,
+    width,
+    height,
+    trigger
+  )
+  const previous = blur ? { frames: THEME_TOGGLE_BLUR_FRAMES } : undefined
+  if (geometry.kind === "fill")
+    return {
+      next: { style: "opacity: 0;", frames: [{ opacity: 0 }, { opacity: 1 }] },
+      ...(previous && { previous }),
+    }
+  if (geometry.kind === "blinds") {
+    const frames = getThemeToggleBlindsFrames(geometry)
+    return {
+      next: { style: `clip-path: ${frames[0]?.clipPath};`, frames },
+      ...(previous && { previous }),
+    }
+  }
+  if (blur && masks) {
+    const edge = getThemeToggleEdge(width, height)
+    const mask =
+      geometry.kind === "inset"
+        ? getThemeToggleInsetMask(geometry, edge)
+        : getThemeToggleMask(transition, start, width, height, trigger, edge)
+    if (mask)
+      return {
+        next: {
+          style: `mask-image: ${mask.image}; mask-composite: ${mask.composite}; mask-mode: alpha; mask-repeat: no-repeat; mask-size: 100% 100%;`,
+          frames: [
+            { [THEME_TOGGLE_PROGRESS]: "0" },
+            { [THEME_TOGGLE_PROGRESS]: "1" },
+          ],
+        },
+      }
+  }
+  const from = getThemeToggleClip(geometry, 0)
+  return {
+    next: {
+      style: `clip-path: ${from};`,
+      frames: [
+        { clipPath: from },
+        { clipPath: getThemeToggleClip(geometry, 1) },
+      ],
+    },
+    ...(previous && { previous }),
+  }
 }

@@ -5,7 +5,11 @@ import { parseDate } from "chrono-node"
 import { CalendarIcon } from "lucide-react"
 
 import { Calendar } from "@/styles/base-fabricator/ui/calendar"
-import { Field, FieldLabel } from "@/styles/base-fabricator/ui/field"
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@/styles/base-fabricator/ui/field"
 import {
   InputGroup,
   InputGroupAddon,
@@ -24,7 +28,7 @@ function formatDate(date: Date | undefined) {
   }
 
   return date.toLocaleDateString("en-US", {
-    day: "2-digit",
+    day: "numeric",
     month: "long",
     year: "numeric",
   })
@@ -36,25 +40,30 @@ export function DatePickerNaturalLanguage() {
   const [date, setDate] = React.useState<Date | undefined>(
     parseDate(value) || undefined
   )
+  const groupRef = React.useRef<HTMLDivElement>(null)
 
   return (
     <Field className="mx-auto max-w-xs">
-      <FieldLabel htmlFor="date-optional">Schedule Date</FieldLabel>
-      <InputGroup>
+      <FieldLabel htmlFor="date-picker-natural-language">
+        Schedule date
+      </FieldLabel>
+      <InputGroup ref={groupRef}>
         <InputGroupInput
-          id="date-optional"
+          id="date-picker-natural-language"
           value={value}
           placeholder="Tomorrow or next week"
-          onChange={(e) => {
-            setValue(e.target.value)
-            const date = parseDate(e.target.value)
+          aria-describedby="date-picker-natural-language-description"
+          aria-keyshortcuts="Alt+ArrowDown"
+          onChange={(event) => {
+            setValue(event.target.value)
+            const date = parseDate(event.target.value)
             if (date) {
               setDate(date)
             }
           }}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowDown") {
-              e.preventDefault()
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown" && event.altKey) {
+              event.preventDefault()
               setOpen(true)
             }
           }}
@@ -64,20 +73,19 @@ export function DatePickerNaturalLanguage() {
             <PopoverTrigger
               render={
                 <InputGroupButton
-                  id="date-picker"
                   variant="ghost"
                   size="icon-xs"
-                  aria-label="Select date"
+                  aria-label="Choose date"
                 />
               }
             >
               <CalendarIcon />
-              <span className="sr-only">Select date</span>
             </PopoverTrigger>
             <PopoverContent
-              className="w-auto overflow-hidden p-0"
+              aria-label="Choose date"
+              anchor={groupRef}
               align="end"
-              sideOffset={8}
+              className="w-auto overflow-hidden p-0"
             >
               <Calendar
                 mode="single"
@@ -94,10 +102,13 @@ export function DatePickerNaturalLanguage() {
           </Popover>
         </InputGroupAddon>
       </InputGroup>
-      <div className="px-1 text-sm text-muted-foreground">
+      <FieldDescription id="date-picker-natural-language-description">
         Your post will be published on{" "}
-        <span className="font-medium">{formatDate(date)}</span>.
-      </div>
+        <span className="font-medium text-foreground tabular-nums">
+          {formatDate(date)}
+        </span>
+        .
+      </FieldDescription>
     </Field>
   )
 }

@@ -23,13 +23,16 @@ import {
   foldUnchangedLines,
   getFileDiffCounts,
   getFileDiffShare,
+  getFileDiffWordChanges,
   highlightFileDiff,
   isFileDiffTooLarge,
   parsePatch,
   splitFilePath,
+  splitTokensAtRanges,
   toSplitRows,
   type FileDiffChange,
   type FileDiffLine,
+  type FileDiffRange,
 } from "@/registry/fabricator/shared/lib/file-diff-model"
 import {
   getCriticalSpring,
@@ -51,6 +54,7 @@ import {
   AgentDisclosurePanel,
   AgentDisclosureTrigger,
   AgentStatusIcon,
+  useAgentCardRadius,
   useAuxiliaryIconSize,
   useIconSize,
 } from "@/registry/native/ui/agent-status"
@@ -60,10 +64,10 @@ import { SyntaxHighlightTokens } from "@/registry/native/ui/syntax-highlight"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
 // File Diff: an edit the agent made to one file. The header names the file
-// (folder in grey, the name kept whole) with its counts and five squares for
-// the share; the body streams unified rows with both line numbers in soft
-// green and red, coloured in the file's language, and folds away once the
-// edit lands. Long unchanged runs fold into a row that opens in place. A
+// (folder in grey, the path giving way from its start) with its counts and
+// five squares for the share; the body streams unified rows with both line
+// numbers in soft green and red, coloured in the file's language, with the
+// words that changed in a stronger tint, and folds away once the edit lands. Long unchanged runs fold into a row that opens in place. A
 // narrow container always shows unified rows.
 
 type FileDiffView = "unified" | "split"
@@ -128,6 +132,7 @@ function FileDiff({
   ...props
 }: FileDiffProps) {
   const isInGroup = React.use(FileDiffGroupContext)
+  const corners = useAgentCardRadius()
   const separatorSize = useAuxiliaryIconSize(14)
   const iconSize = useIconSize()
   const parsed = React.useMemo(
@@ -230,6 +235,7 @@ function FileDiff({
       onOpenChange={onOpenChange}
       className={cn("cn-file-diff", className)}
       {...props}
+      style={[{ borderRadius: isInGroup ? 0 : corners.card }, props.style]}
     >
       <View
         data-slot="file-diff-header"
@@ -239,12 +245,16 @@ function FileDiff({
           <AgentDisclosureTrigger
             accessibilityLabel={path}
             className="cn-file-diff-trigger flex-1"
+            style={{ borderRadius: corners.row }}
           >
             {row}
             <AgentDisclosureChevron />
           </AgentDisclosureTrigger>
         ) : (
-          <View className="cn-file-diff-trigger min-w-0 flex-1 flex-row items-center">
+          <View
+            className="cn-file-diff-trigger min-w-0 flex-1 flex-row items-center"
+            style={{ borderRadius: corners.row }}
+          >
             {row}
           </View>
         )}
@@ -344,7 +354,7 @@ function FileDiffStats({
     <View
       data-slot="file-diff-stats"
       accessible
-      accessibilityLabel={`${added} lines added, ${removed} removed`}
+      accessibilityLabel={`${added} ${added === 1 ? "line" : "lines"} added, ${removed} removed`}
       className={cn(
         "cn-file-diff-stats shrink-0 flex-row items-center",
         className
@@ -419,6 +429,7 @@ function FileDiffContent({
     () => foldUnchangedLines(lines, { isOpenEnded: isStreaming }),
     [lines, isStreaming]
   )
+  const words = React.useMemo(() => getFileDiffWordChanges(lines), [lines])
   const gutter = String(
     lines.reduce(
       (largest, line) =>
@@ -469,6 +480,7 @@ function FileDiffContent({
                           line={line}
                           gutter={gutter}
                           tokens={tokens.get(line) ?? []}
+                          words={words.get(line)}
                           entering={rowEntering}
                         />
                       )}
@@ -485,6 +497,7 @@ function FileDiffContent({
                       key={`${row.id}-${line.oldNumber}`}
                       line={line}
                       tokens={tokens.get(line) ?? []}
+                      words={words.get(line)}
                       gutter={gutter}
                       entering={rowEntering}
                     />
@@ -529,6 +542,7 @@ function FileDiffContent({
                   key={`${line.kind}-${line.oldNumber}-${line.newNumber}`}
                   line={line}
                   tokens={tokens.get(line) ?? []}
+                  words={words.get(line)}
                   gutter={gutter}
                   entering={rowEntering}
                 />
@@ -625,11 +639,14 @@ function useHasMounted() {
 function FileDiffRow({
   line,
   tokens,
+  words,
   gutter,
   entering,
 }: {
   line: FileDiffLine
   tokens: readonly SyntaxToken[]
+  /** The words that changed against the line this one replaces. */
+  words?: readonly FileDiffRange[]
   gutter: number
   entering: ReturnType<typeof useSurfaceAnimation>["entering"]
 }) {
@@ -656,7 +673,25 @@ function FileDiffRow({
         {SIGNS[line.kind]}
       </Text>
       <Text className="cn-file-diff-code min-w-0 flex-1">
-        {tokens.length > 0 ? <SyntaxHighlightTokens tokens={tokens} /> : " "}
+        {tokens.length === 0 ? (
+          " "
+        ) : words ? (
+          splitTokensAtRanges(tokens, words).map((segment, index) =>
+            segment.isChanged ? (
+              <Text
+                key={index}
+                data-kind={line.kind}
+                className="cn-file-diff-word"
+              >
+                <SyntaxHighlightTokens tokens={segment.tokens} />
+              </Text>
+            ) : (
+              <SyntaxHighlightTokens key={index} tokens={segment.tokens} />
+            )
+          )
+        ) : (
+          <SyntaxHighlightTokens tokens={tokens} />
+        )}
       </Text>
     </Animated.View>
   )
@@ -704,6 +739,7 @@ function FileDiffGroup({
   ...props
 }: FileDiffGroupProps) {
   const iconSize = useIconSize()
+  const corners = useAgentCardRadius()
   const diffs = React.Children.toArray(children).filter(isFileDiffElement)
   const isStreaming = diffs.some((diff) => diff.props.status === "streaming")
   const hasError = diffs.some((diff) => diff.props.status === "error")
@@ -734,12 +770,16 @@ function FileDiffGroup({
       onOpenChange={onOpenChange}
       className={cn("cn-file-diff", className)}
       {...props}
+      style={[{ borderRadius: corners.card }, props.style]}
     >
       <View
         data-slot="file-diff-header"
         className="cn-file-diff-header min-w-0 flex-row items-center"
       >
-        <AgentDisclosureTrigger className="cn-file-diff-trigger flex-1">
+        <AgentDisclosureTrigger
+          className="cn-file-diff-trigger flex-1"
+          style={{ borderRadius: corners.row }}
+        >
           <TextStyle className="cn-file-diff-group-icon">
             <FileDiffIcon size={iconSize} />
           </TextStyle>

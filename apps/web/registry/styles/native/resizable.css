@@ -1,20 +1,32 @@
 /* MARK: Resizable */
 
-  .cn-resizable-panel-group {
-    @apply overflow-hidden;
-  }
+.cn-resizable-panel-group {
+  @apply overflow-hidden;
+}
 
-  /* The target is a finger wide and overlaps the panels: its margins leave only
-     the 1pt line in the layout. */
-  .cn-resizable-handle {
-    @apply z-10 data-[orientation=horizontal]:-mx-[21.5px] data-[orientation=horizontal]:w-11 data-[orientation=vertical]:-my-[21.5px] data-[orientation=vertical]:h-11;
-  }
+/* The target is a finger wide and overlaps the panels: its margins leave only
+     the 1pt line in the layout, or an 8pt gap for `gutter`. */
+.cn-resizable-handle {
+  @apply z-10 data-[orientation=horizontal]:-mx-[21.5px] data-[orientation=horizontal]:w-11 data-[orientation=vertical]:-my-[21.5px] data-[orientation=vertical]:h-11 data-[variant=gutter]:data-[orientation=horizontal]:-mx-[18px] data-[variant=gutter]:data-[orientation=vertical]:-my-[18px];
+}
 
-  /* `orientation` is the group's: panels side by side part with an upright line. */
-  .cn-resizable-handle-line {
-    @apply bg-border data-[dragging=true]:bg-foreground/25 data-[orientation=horizontal]:h-full data-[orientation=horizontal]:w-px data-[orientation=vertical]:h-px data-[orientation=vertical]:w-full;
-  }
+/* `orientation` is the group's: panels side by side part with an upright
+     line. `gutter` hides it until the handle is held. */
+.cn-resizable-handle-line {
+  @apply bg-border data-[orientation=horizontal]:h-full data-[orientation=horizontal]:w-px data-[orientation=vertical]:h-px data-[orientation=vertical]:w-full data-[variant=gutter]:bg-transparent;
+}
 
-  .cn-resizable-handle-icon {
-    @apply bg-border data-[dragging=true]:bg-foreground/25 rounded-full data-[orientation=horizontal]:h-6 data-[orientation=horizontal]:w-1 data-[orientation=vertical]:h-1 data-[orientation=vertical]:w-6;
-  }
+/* The website's 3pt bar over the line, in the primary role while dragging. */
+.cn-resizable-handle-highlight {
+  @apply data-[orientation=horizontal]:h-full data-[orientation=horizontal]:w-0.75 data-[orientation=vertical]:h-0.75 data-[orientation=vertical]:w-full;
+}
+
+.cn-resizable-handle-fill {
+  @apply rounded-full bg-primary;
+}
+
+/* A knob on the line, 8 by 24pt along it: the background colour framed by a
+     border-colour hairline, filled with the primary role while dragging. */
+.cn-resizable-handle-icon {
+  @apply rounded-full border border-border bg-background shadow-xs data-[disabled=true]:opacity-50 data-[dragging=true]:border-primary data-[orientation=horizontal]:h-6 data-[orientation=horizontal]:w-2 data-[orientation=vertical]:h-2 data-[orientation=vertical]:w-6;
+}

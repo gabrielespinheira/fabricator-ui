@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 
 import type { DataTableColumnType } from "./data-table-model"
+import { PHONE_COUNTRIES } from "./phone-model"
 
 // What a property can be. A type is data: its name, how it sorts and filters,
 // the settings people can change, and how its value is read and checked. The
@@ -69,7 +70,13 @@ type PropertySettingField = {
   | { kind: "text"; placeholder?: string; defaultValue?: string }
 )
 
-type PropertyTypeGroup = "basic" | "people" | "media" | "advanced" | "system"
+type PropertyTypeGroup =
+  | "basic"
+  | "time"
+  | "people"
+  | "media"
+  | "advanced"
+  | "system"
 
 /** What a renderer of an app's own type is given. */
 type PropertyRenderProps = {
@@ -123,11 +130,15 @@ const propertyTypes = [
   "title",
   "text",
   "number",
+  "money",
   "select",
   "multi-select",
   "status",
   "date",
+  "date-time",
+  "time",
   "checkbox",
+  "switch",
   "person",
   "files",
   "url",
@@ -162,6 +173,18 @@ const currencies = [
   "INR",
   "MXN",
   "SEK",
+  "NOK",
+  "DKK",
+  "PLN",
+  "CZK",
+  "NZD",
+  "SGD",
+  "HKD",
+  "KRW",
+  "ZAR",
+  "AED",
+  "ILS",
+  "TRY",
 ] as const
 
 /** The colours a colour property starts with: one row of the picker. */
@@ -187,32 +210,69 @@ function getPropertySwatches({ options }: PropertyDefinition) {
     : propertySwatches.map(({ name, hex }) => ({ color: hex, label: name }))
 }
 
+const hourCycleField: PropertySettingField = {
+  id: "hourCycle",
+  label: "Time format",
+  kind: "choice",
+  choices: [
+    { value: "auto", label: "Automatic" },
+    { value: "12", label: "12 hours" },
+    { value: "24", label: "24 hours" },
+  ],
+  defaultValue: "auto",
+}
+
+const dateFormatField: PropertySettingField = {
+  id: "dateFormat",
+  label: "Date format",
+  kind: "choice",
+  choices: [
+    { value: "relative", label: "Relative" },
+    { value: "short", label: "Nov 27" },
+    { value: "long", label: "November 27, 2026" },
+    { value: "numeric", label: "11/27/2026" },
+    { value: "iso", label: "2026-11-27" },
+  ],
+  defaultValue: "relative",
+}
+
 const dateSettings: readonly PropertySettingField[] = [
-  {
-    id: "dateFormat",
-    label: "Date format",
-    kind: "choice",
-    choices: [
-      { value: "relative", label: "Relative" },
-      { value: "short", label: "Nov 27" },
-      { value: "long", label: "November 27, 2026" },
-      { value: "numeric", label: "11/27/2026" },
-      { value: "iso", label: "2026-11-27" },
-    ],
-    defaultValue: "relative",
-  },
-  {
-    id: "hourCycle",
-    label: "Time format",
-    kind: "choice",
-    choices: [
-      { value: "auto", label: "Automatic" },
-      { value: "12", label: "12 hours" },
-      { value: "24", label: "24 hours" },
-    ],
-    defaultValue: "auto",
-    isShown: (read) => read("hasTime") === true,
-  },
+  dateFormatField,
+  { ...hourCycleField, isShown: (read) => read("hasTime") === true },
+]
+
+const dueField: PropertySettingField = {
+  id: "isDue",
+  label: "Warn when overdue",
+  kind: "switch",
+  defaultValue: true,
+}
+
+const decimalsField: PropertySettingField = {
+  id: "decimals",
+  label: "Decimals",
+  kind: "choice",
+  choices: [
+    { value: "auto", label: "Automatic" },
+    { value: "0", label: "None" },
+    { value: "1", label: "1" },
+    { value: "2", label: "2" },
+    { value: "3", label: "3" },
+  ],
+  defaultValue: "auto",
+}
+
+const currencyField: PropertySettingField = {
+  id: "currency",
+  label: "Currency",
+  kind: "choice",
+  choices: currencies.map((code) => ({ value: code, label: code })),
+  defaultValue: "USD",
+}
+
+const limitFields: readonly PropertySettingField[] = [
+  { id: "minimum", label: "Smallest", kind: "number", placeholder: "Any" },
+  { id: "maximum", label: "Largest", kind: "number", placeholder: "Any" },
 ]
 
 const optionSettings: readonly PropertySettingField[] = [
@@ -265,26 +325,10 @@ const builtins: Record<PropertyType, Omit<PropertyTypeDefinition, "type">> = {
         defaultValue: "comma",
       },
       {
-        id: "currency",
-        label: "Currency",
-        kind: "choice",
-        choices: currencies.map((code) => ({ value: code, label: code })),
-        defaultValue: "USD",
+        ...currencyField,
         isShown: (read) => read("numberFormat") === "currency",
       },
-      {
-        id: "decimals",
-        label: "Decimals",
-        kind: "choice",
-        choices: [
-          { value: "auto", label: "Automatic" },
-          { value: "0", label: "None" },
-          { value: "1", label: "1" },
-          { value: "2", label: "2" },
-          { value: "3", label: "3" },
-        ],
-        defaultValue: "auto",
-      },
+      decimalsField,
       {
         id: "unit",
         label: "Unit",
@@ -306,8 +350,40 @@ const builtins: Record<PropertyType, Omit<PropertyTypeDefinition, "type">> = {
         defaultValue: "number",
       },
       { id: "step", label: "Step", kind: "number", min: 0, placeholder: "1" },
-      { id: "minimum", label: "Smallest", kind: "number", placeholder: "Any" },
-      { id: "maximum", label: "Largest", kind: "number", placeholder: "Any" },
+      ...limitFields,
+    ],
+  },
+  money: {
+    name: "Money",
+    description: "An amount in one currency",
+    group: "basic",
+    filterAs: "number",
+    placement: "meta",
+    settings: [
+      currencyField,
+      {
+        id: "currencyDisplay",
+        label: "Show currency as",
+        kind: "choice",
+        choices: [
+          { value: "symbol", label: "Symbol" },
+          { value: "narrowSymbol", label: "Short symbol" },
+          { value: "code", label: "Code" },
+        ],
+        defaultValue: "symbol",
+      },
+      {
+        id: "negative",
+        label: "Negative amounts",
+        kind: "choice",
+        choices: [
+          { value: "minus", label: "Minus sign" },
+          { value: "parentheses", label: "Parentheses" },
+        ],
+        defaultValue: "minus",
+      },
+      decimalsField,
+      ...limitFields,
     ],
   },
   select: {
@@ -349,7 +425,7 @@ const builtins: Record<PropertyType, Omit<PropertyTypeDefinition, "type">> = {
   },
   date: {
     name: "Date",
-    group: "basic",
+    group: "time",
     filterAs: "date",
     placement: "meta",
     settings: [
@@ -361,11 +437,35 @@ const builtins: Record<PropertyType, Omit<PropertyTypeDefinition, "type">> = {
       },
       { id: "hasTime", label: "Time", kind: "switch", defaultValue: false },
       ...dateSettings,
+      dueField,
+    ],
+  },
+  "date-time": {
+    name: "Date & time",
+    description: "A day and a time of it",
+    group: "time",
+    filterAs: "date",
+    placement: "meta",
+    settings: [dateFormatField, hourCycleField, dueField],
+  },
+  time: {
+    name: "Time",
+    description: "A time of day",
+    group: "time",
+    placement: "meta",
+    settings: [
+      hourCycleField,
       {
-        id: "isDue",
-        label: "Warn when overdue",
-        kind: "switch",
-        defaultValue: true,
+        id: "step",
+        label: "Minutes apart",
+        kind: "choice",
+        choices: [
+          { value: "1", label: "1" },
+          { value: "5", label: "5" },
+          { value: "15", label: "15" },
+          { value: "30", label: "30" },
+        ],
+        defaultValue: "5",
       },
     ],
   },
@@ -385,6 +485,12 @@ const builtins: Record<PropertyType, Omit<PropertyTypeDefinition, "type">> = {
         defaultValue: "checkbox",
       },
     ],
+  },
+  switch: {
+    name: "Switch",
+    description: "On or off",
+    group: "basic",
+    filterAs: "boolean",
   },
   person: {
     name: "Person",
@@ -415,6 +521,7 @@ const builtins: Record<PropertyType, Omit<PropertyTypeDefinition, "type">> = {
           { value: "any", label: "Any file" },
           { value: "images", label: "Images" },
           { value: "media", label: "Images and video" },
+          { value: "audio", label: "Audio" },
           { value: "documents", label: "Documents" },
         ],
         defaultValue: "any",
@@ -463,7 +570,32 @@ const builtins: Record<PropertyType, Omit<PropertyTypeDefinition, "type">> = {
     ],
   },
   email: { name: "Email", group: "people", filterAs: "email" },
-  phone: { name: "Phone", group: "people" },
+  phone: {
+    name: "Phone",
+    group: "people",
+    settings: [
+      {
+        id: "defaultCountry",
+        label: "Country",
+        kind: "choice",
+        choices: PHONE_COUNTRIES.map(({ code, name }) => ({
+          value: code,
+          label: name,
+        })),
+        defaultValue: "US",
+      },
+      {
+        id: "display",
+        label: "Show",
+        kind: "choice",
+        choices: [
+          { value: "international", label: "With country code" },
+          { value: "national", label: "Without country code" },
+        ],
+        defaultValue: "international",
+      },
+    ],
+  },
   relation: {
     name: "Relation",
     group: "advanced",
@@ -500,7 +632,7 @@ const builtins: Record<PropertyType, Omit<PropertyTypeDefinition, "type">> = {
   },
   duration: {
     name: "Duration",
-    group: "advanced",
+    group: "time",
     filterAs: "number",
     placement: "meta",
   },
@@ -702,6 +834,7 @@ function formatSetting(
 
 const groupNames: Record<PropertyTypeGroup, string> = {
   basic: "Basic",
+  time: "Date and time",
   people: "People and contact",
   media: "Media",
   advanced: "Advanced",
@@ -712,6 +845,7 @@ const groupNames: Record<PropertyTypeGroup, string> = {
 function groupPropertyTypes(definitions: readonly PropertyTypeDefinition[]) {
   const order: readonly (PropertyTypeGroup | undefined)[] = [
     "basic",
+    "time",
     "people",
     "media",
     "advanced",

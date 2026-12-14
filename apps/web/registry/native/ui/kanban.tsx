@@ -659,7 +659,8 @@ function KanbanGroup<Item>({ board }: KanbanPartProps<Item>) {
   const choices = board.properties.filter(
     (property) =>
       (isChoiceProperty(property, board.types) && !isMultiProperty(property)) ||
-      property.type === "checkbox"
+      property.type === "checkbox" ||
+      property.type === "switch"
   )
   if (choices.length < 2) return null
   return (
@@ -780,6 +781,7 @@ function KanbanOption({
         {label}
       </Text>
       <Switch
+        size="sm"
         accessibilityLabel={label}
         checked={checked}
         onCheckedChange={onCheckedChange}

@@ -276,7 +276,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </div>
             <Label className="flex items-center gap-2 text-sm">
               <span>Unreads</span>
-              <Switch className="shadow-none" />
+              <Switch size="sm" />
             </Label>
           </div>
           <SidebarInput placeholder="Type to search..." />

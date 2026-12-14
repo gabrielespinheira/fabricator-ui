@@ -18,7 +18,8 @@ export function ThemeToggleOrigins() {
           <ThemeToggle
             theme={theme}
             onThemeChange={setTheme}
-            variant="circle-blur"
+            transition="circle"
+            blur
             start={start}
             buttonVariant="secondary"
             aria-label={`Reveal from ${start.replaceAll("-", " ")}`}

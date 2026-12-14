@@ -17,8 +17,10 @@ import {
   AttachmentDescription,
   AttachmentGroup,
   AttachmentMedia,
+  AttachmentPreview,
   AttachmentTitle,
   AttachmentTrigger,
+  type AttachmentFile,
 } from "@/registry/native/ui/attachment"
 import { Spinner } from "@/registry/native/ui/spinner"
 import { Text } from "@/registry/native/ui/text"
@@ -28,9 +30,66 @@ const PHOTO =
 
 const SIZES = ["default", "sm", "xs"] as const
 
+const SITE = "https://fabricator.sharphaw.com"
+
+const FILES: AttachmentFile[] = [
+  {
+    name: "workspace.png",
+    type: "image/png",
+    size: 820_000,
+    src: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=2400&auto=format&fit=crop&q=80",
+    thumbnail:
+      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=300&auto=format&fit=crop&q=80",
+  },
+  {
+    name: "studio-panorama.jpg",
+    type: "image/jpeg",
+    size: 2_100_000,
+    src: "https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=2400&h=900&auto=format&fit=crop&q=80",
+    thumbnail:
+      "https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=300&auto=format&fit=crop&q=80",
+  },
+  {
+    name: "logo.svg",
+    type: "image/svg+xml",
+    size: 4_200,
+    src: `${SITE}/icon.svg`,
+  },
+  {
+    name: "sintel-trailer.mp4",
+    type: "video/mp4",
+    size: 4_400_000,
+    src: `${SITE}/media/sintel-trailer.mp4`,
+    thumbnail: `${SITE}/media/sintel-trailer.jpg`,
+  },
+  {
+    name: "sintel-score.m4a",
+    type: "audio/mp4",
+    size: 820_000,
+    src: `${SITE}/media/sintel-trailer.m4a`,
+    thumbnail: `${SITE}/media/sintel-trailer-cover.jpg`,
+  },
+  {
+    name: "sales-dashboard.pdf",
+    type: "application/pdf",
+    size: 2_400_000,
+    src: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+  },
+  { name: "design-tokens.zip", type: "application/zip", size: 18_300_000 },
+]
+
 function AttachmentExample() {
   return (
     <ExampleWrapper fit>
+      <Example title="Preview" className="items-stretch p-3">
+        <AttachmentPreview>
+          <AttachmentGroup aria-label="Project files">
+            {FILES.map((file) => (
+              <Attachment key={file.name} file={file} />
+            ))}
+          </AttachmentGroup>
+        </AttachmentPreview>
+      </Example>
       <Example title="States" className="items-stretch">
         <Attachment state="idle" className="w-full">
           <AttachmentMedia>

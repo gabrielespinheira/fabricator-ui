@@ -53,10 +53,11 @@ export function ItemDropdown() {
             <DropdownMenuItem key={person.username}>
               <Item size="xs" className="w-full p-2">
                 <ItemMedia>
-                  <Avatar className="size-[--spacing(6.5)]">
-                    <AvatarImage src={person.avatar} />
-                    <AvatarFallback>{person.username.charAt(0)}</AvatarFallback>
-                  </Avatar>
+                  <Avatar
+                    className="size-[--spacing(6.5)]"
+                    src={person.avatar}
+                    alt={person.username}
+                  />
                 </ItemMedia>
                 <ItemContent className="gap-0">
                   <ItemTitle>{person.username}</ItemTitle>

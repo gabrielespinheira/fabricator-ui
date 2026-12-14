@@ -8,7 +8,7 @@ component: true
 
 Message Actions are what a person does with a finished reply, in a row of quiet icon buttons under it. Copy swaps to a check for two seconds. Retry asks again, and once a retry has made a second reply, "2 / 2" steps between them. The thumbs rate the reply; a bad rating asks why in place, with a few reasons to pick. Every button names itself in a tooltip. A reply the person stopped says so with Continue.
 
-Message Actions is part of the Fabricator style. Its buttons and tooltips come from each base's own Button and Tooltip. It sits beside [Message](/docs/components/message) rather than inside it, so Message stays upstream's.
+Its buttons and tooltips come from Button and Tooltip. It's designed with [Message](/docs/components/message): put the row in a `MessageFooter` with the time, and both wait for the pointer together.
 
 ## Installation
 
@@ -84,6 +84,33 @@ import {
 
 Show the row once a reply is done, not while it streams. Give the last reply `reveal="always"` and the ones above it `reveal="hover"`, so a long conversation isn't striped with buttons.
 
+## With Message
+
+Put the actions in a `MessageFooter` with `reveal="hover"`, beside the time. Hovering the message, focusing anything in it, or tapping it on a touch screen shows the row. The row keeps its space while it's hidden, so nothing moves when it shows, and it lingers for a moment after the pointer leaves, so crossing the gap from the bubble to a button never loses it. A menu or popover opened from one of its buttons holds it open.
+
+<ComponentPreview name="message-actions" previewClassName="h-auto" />
+
+```tsx
+<Message align="end">
+  <MessageContent>
+    <MessageBubble>
+      <MessageBubbleContent>{question}</MessageBubbleContent>
+    </MessageBubble>
+    <MessageFooter reveal="hover">
+      <MessageActions>
+        <MessageAction label="Edit" onClick={edit}>
+          <PencilIcon />
+        </MessageAction>
+        <MessageActionCopy text={question} />
+      </MessageActions>
+      <time dateTime="2026-12-13T10:02">10:02 AM</time>
+    </MessageFooter>
+  </MessageContent>
+</Message>
+```
+
+In a message at the end, put the actions before the time, so the time sits on the bubble's outer edge on both sides. The row reaches out by a button's padding on that side, so the outer icon lines up with the bubble.
+
 ## Composition
 
 ```text
@@ -101,7 +128,7 @@ MessageStopped             data-slot="message-stopped"
 
 ### States
 
-A stopped reply keeps its text and ends with a grey "Stopped" and Continue. An interrupted reply keeps its text too, with a destructive Alert and Retry under it. An earlier reply hides its actions until it's hovered or focused; touch screens always show them.
+A stopped reply keeps its text and ends with a grey "Stopped" and Continue. An interrupted reply keeps its text too, with a destructive Alert and Retry under it. An earlier reply hides its actions until it's hovered, focused or tapped.
 
 <ComponentPreview name="message-actions-states" previewClassName="h-auto" />
 
@@ -111,9 +138,9 @@ A stopped reply keeps its text and ends with a grey "Stopped" and Continue. An i
 
 All other props go to the `<div>`.
 
-| Prop     | Type                  | Default    |
-| -------- | --------------------- | ---------- |
-| `reveal` | `"always" \| "hover"` | `"always"` |
+| Prop     | Type                  | Default    | Description                                                                                                   |
+| -------- | --------------------- | ---------- | ------------------------------------------------------------------------------------------------------------- |
+| `reveal` | `"always" \| "hover"` | `"always"` | `hover` keeps the row's space but hides it until the pointer, the focus or a tap is on the Message around it. |
 
 ### MessageActionCopy
 
@@ -179,5 +206,6 @@ An icon button for any other action, named by its tooltip.
 
 - The row is a group named "Message actions", and every icon button has a name, shown in its tooltip.
 - The ratings are toggles with `aria-pressed`. Copy announces "Copied to clipboard", or that the clipboard refused, and the pager announces "Reply 2 of 2" as it moves.
-- A hidden row (`reveal="hover"`) shows as soon as focus enters the reply, so keyboard users reach every action.
+- A hidden row (`reveal="hover"`) shows as soon as focus enters the reply, so keyboard users reach every action. Screen readers read it while it's hidden. On touch screens its buttons can't be pressed until a tap on the message shows it.
+- The row only fades, so reduced motion keeps it as it is: nothing slides or scales.
 - On touch screens each button is a 44px target.

@@ -12,7 +12,8 @@
 // 28px compact and 44px spacious; `px-(--density-16)`, `gap-(--density-6)`,
 // `text-(length:--density-text-13)` and `size-(--density-icon-16)` work the
 // same way, except that a component's own icons are never drawn under 16px:
-// `--density-icon-16` and `-18` are floored there. The small steps may go
+// `--density-icon-16` and `-18` are floored there (the extra-small Button,
+// a fixed 24px floor, pins its own at 14px). The small steps may go
 // below it, for auxiliary icons that serve something else: `--density-icon-14`
 // beside a label (a trailing chevron, a reply's actions, a row's remove) and
 // `--density-icon-12` in a caption-size header or row (a file header's

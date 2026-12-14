@@ -61,7 +61,7 @@ import { Text } from "@/registry/native/ui/text"
 // flat and jump. Accessibility actions step each column.
 
 // Rows tall, as on the website.
-const WHEEL_ROWS = 7
+const WHEEL_ROWS = 5
 // Finger travel before a press turns the drum, in points.
 const DRAG_SLOP = 4
 // Sideways travel that leaves the touch to what's around the wheel.
@@ -159,17 +159,19 @@ function TimeWheelColumn({
   label,
   items,
   value,
+  rowCount,
   isLooping = true,
   onValueChange,
 }: {
   label: string
   items: WheelItem[]
   value: number
+  rowCount: number
   isLooping?: boolean
   onValueChange: (value: number) => void
 }) {
   const rowHeight = parseNumber(useCSSVariable("--density-36"), 36)
-  const height = rowHeight * WHEEL_ROWS
+  const height = rowHeight * rowCount
   const geometry = React.useMemo(
     () => getWheelGeometry(height, rowHeight),
     [height, rowHeight]
@@ -424,6 +426,7 @@ function TimeWheel({
   minTime,
   maxTime,
   label = "Time",
+  rows = WHEEL_ROWS,
   className,
   ...props
 }: Omit<React.ComponentProps<typeof View>, "defaultValue"> & {
@@ -435,6 +438,11 @@ function TimeWheel({
   minTime?: string
   maxTime?: string
   label?: string
+  /**
+   * Rows tall, five by default. The website's wheel takes its parent's
+   * height; a native drum is measured in rows.
+   */
+  rows?: number
 }) {
   const [now] = React.useState(() => getTimeOfDay(new Date()))
   const parts = splitTime(value ?? now)
@@ -501,9 +509,10 @@ function TimeWheel({
         pointerEvents="none"
         data-slot="time-wheel-band"
         className="cn-time-wheel-band absolute inset-x-0"
-        style={{ top: (rowHeight * (WHEEL_ROWS - 1)) / 2, height: rowHeight }}
+        style={{ top: (rowHeight * (rows - 1)) / 2, height: rowHeight }}
       />
       <TimeWheelColumn
+        rowCount={rows}
         label="Hours"
         items={hourItems}
         value={hourCycle === 12 ? hour : parts.hours}
@@ -520,6 +529,7 @@ function TimeWheel({
         }
       />
       <TimeWheelColumn
+        rowCount={rows}
         label="Minutes"
         items={minuteItems}
         value={parts.minutes}
@@ -527,6 +537,7 @@ function TimeWheel({
       />
       {hasSeconds && (
         <TimeWheelColumn
+          rowCount={rows}
           label="Seconds"
           items={secondItems}
           value={parts.seconds}
@@ -535,6 +546,7 @@ function TimeWheel({
       )}
       {hourCycle === 12 && (
         <TimeWheelColumn
+          rowCount={rows}
           label="AM or PM"
           items={meridiemItems}
           value={meridiem === "PM" ? 1 : 0}

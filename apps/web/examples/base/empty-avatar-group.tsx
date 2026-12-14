@@ -1,10 +1,6 @@
 import { PlusIcon } from "lucide-react"
 
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/styles/base-fabricator/ui/avatar"
+import { Avatar, AvatarGroup } from "@/styles/base-fabricator/ui/avatar"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Empty,
@@ -20,29 +16,23 @@ export default function EmptyAvatarGroup() {
     <Empty>
       <EmptyHeader>
         <EmptyMedia>
-          <div className="flex -space-x-2 *:data-[slot=avatar]:size-12 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background">
-            <Avatar>
-              <AvatarImage
-                src="https://github.com/gabrielespinheira.png"
-                alt="@gabrielespinheira"
-              />
-              <AvatarFallback>CN</AvatarFallback>
-            </Avatar>
-            <Avatar>
-              <AvatarImage
-                src="https://github.com/maxleiter.png"
-                alt="@maxleiter"
-              />
-              <AvatarFallback>LR</AvatarFallback>
-            </Avatar>
-            <Avatar>
-              <AvatarImage
-                src="https://github.com/evilrabbit.png"
-                alt="@evilrabbit"
-              />
-              <AvatarFallback>ER</AvatarFallback>
-            </Avatar>
-          </div>
+          <AvatarGroup>
+            <Avatar
+              size="lg"
+              src="https://github.com/gabrielespinheira.png"
+              alt="Gabriel Espinheira"
+            />
+            <Avatar
+              size="lg"
+              src="https://github.com/maxleiter.png"
+              alt="Max Leiter"
+            />
+            <Avatar
+              size="lg"
+              src="https://github.com/evilrabbit.png"
+              alt="Evil Rabbit"
+            />
+          </AvatarGroup>
         </EmptyMedia>
         <EmptyTitle>No Team Members</EmptyTitle>
         <EmptyDescription>

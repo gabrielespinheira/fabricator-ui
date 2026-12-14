@@ -10,7 +10,7 @@
 - Card structure
 - Button has no isPending or isLoading prop
 - Tabs and short single choices
-- Avatar always needs AvatarFallback
+- Avatar always has a fallback: `alt` (initials) or `fallback`
 - AppNav and other links
 - Use existing components instead of custom markup
 
@@ -52,7 +52,7 @@ This applies to all group-based components:
 | `CommandItem`                                              | `CommandGroup`           |
 | `MessageScrollerItem`                                      | `MessageScrollerContent` |
 | `Message` (consecutive, same sender)                       | `MessageGroup`           |
-| `Bubble` (stacked)                                         | `BubbleGroup`            |
+| `MessageBubble` (stacked)                                  | `MessageBubbleGroup`     |
 | `Attachment` (in a row)                                    | `AttachmentGroup`        |
 
 Chat components nest in a fixed order (`MessageScrollerProvider` → `MessageScroller` → `MessageScrollerViewport` → `MessageScrollerContent` → `MessageScrollerItem`). See [chat.md](./chat.md).
@@ -208,16 +208,16 @@ Use `Select` for five or more options or where the full labels would wrap, clip 
 
 ---
 
-## Avatar always needs AvatarFallback
+## Avatar always has a fallback
 
-Always include `AvatarFallback` for when the image fails to load:
+Give an avatar `alt`: it names the person and its initials show until the image loads, or when it fails. Pass `fallback` for other text or a node, and `alt=""` beside the name it shows.
 
 ```tsx
-<Avatar>
-  <AvatarImage src="/avatar.png" alt="User" />
-  <AvatarFallback>JD</AvatarFallback>
-</Avatar>
+<Avatar src="/avatar.png" alt="Jane Doe" />
+<Avatar src={user.avatar} alt="" fallback={user.initials} />
 ```
+
+Compose `AvatarImage` and `AvatarFallback` by hand only to style the fallback (a hue per person) or to pass Base UI's own props.
 
 ---
 

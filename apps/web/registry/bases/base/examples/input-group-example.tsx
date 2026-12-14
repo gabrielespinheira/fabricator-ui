@@ -460,8 +460,8 @@ function InputGroupWithTooltip({
                 </PopoverHeader>
               </PopoverContent>
             </Popover>
-            <InputGroupAddon className="pl-1 text-muted-foreground">
-              https://
+            <InputGroupAddon className="ps-1">
+              <InputGroupText>https://</InputGroupText>
             </InputGroupAddon>
             <InputGroupInput id="input-secure-19" />
             <InputGroupAddon align="inline-end">

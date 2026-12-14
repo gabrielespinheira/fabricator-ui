@@ -4,6 +4,7 @@ import { View, type LayoutChangeEvent } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 
 import { useFeedback } from "@/registry/native/lib/feedback"
+import { StateFill } from "@/registry/native/lib/press-wash"
 import {
   getHandleValue,
   getInitialLayout,
@@ -220,12 +221,15 @@ function ResizablePanel({
 
 function ResizableHandle({
   withHandle,
+  variant = "line",
   className,
   disabled = false,
   accessibilityLabel = "Resize panels",
   ...props
 }: React.ComponentProps<typeof View> & {
   withHandle?: boolean
+  /** `gutter` leaves a gap between panels that hold cards, with no line until it is used. */
+  variant?: "line" | "gutter"
   disabled?: boolean
 }) {
   const group = useResizableGroup()
@@ -244,7 +248,7 @@ function ResizableHandle({
       Gesture.Pan()
         .runOnJS(true)
         .enabled(!isDisabled)
-        .onBegin(() => {
+        .onStart(() => {
           startLayout.current = latest.current.layout
           setIsDragging(true)
           feedback("grab")
@@ -266,11 +270,12 @@ function ResizableHandle({
             )
           )
         })
-        .onEnd(() => latest.current.commit(true))
-        .onFinalize(() => {
-          setIsDragging(false)
+        .onEnd((_, success) => {
+          if (!success) return
+          latest.current.commit(true)
           feedback("drop")
-        }),
+        })
+        .onFinalize(() => setIsDragging(false)),
     [feedback, handleIndex, isDisabled]
   )
 
@@ -298,6 +303,7 @@ function ResizableHandle({
       <View
         data-slot="resizable-handle"
         data-orientation={group.orientation}
+        data-variant={variant}
         collapsable={false}
         accessible
         accessibilityRole="adjustable"
@@ -322,15 +328,28 @@ function ResizableHandle({
       >
         <View
           data-orientation={group.orientation}
-          data-dragging={isDragging}
+          data-variant={variant}
           className="cn-resizable-handle-line"
         />
+        {/* The website's primary bar: it fades in while a finger holds the handle. */}
+        <View
+          pointerEvents="none"
+          data-orientation={group.orientation}
+          className="cn-resizable-handle-highlight absolute"
+        >
+          <StateFill isOn={isDragging} className="cn-resizable-handle-fill" />
+        </View>
         {withHandle && (
           <View
+            data-slot="resizable-handle-icon"
             data-orientation={group.orientation}
             data-dragging={isDragging}
-            className="cn-resizable-handle-icon absolute z-10 shrink-0"
-          />
+            data-disabled={isDisabled}
+            pointerEvents="none"
+            className="cn-resizable-handle-icon absolute z-10 shrink-0 overflow-hidden"
+          >
+            <StateFill isOn={isDragging} className="cn-resizable-handle-fill" />
+          </View>
         )}
       </View>
     </GestureDetector>

@@ -46,6 +46,9 @@ if (process.env.NODE_ENV === "development") {
 const nextConfig = {
   transpilePackages: ["@fabricator-ui/setup"],
   devIndicators: false,
+  // The same dev server opened at 127.0.0.1 (as some tools do) keeps Fast
+  // Refresh instead of a blocked /_next/hmr warning.
+  allowedDevOrigins: ["127.0.0.1"],
   typescript: {
     ignoreBuildErrors: true,
   },

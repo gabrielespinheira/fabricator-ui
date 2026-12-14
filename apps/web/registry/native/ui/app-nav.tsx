@@ -958,6 +958,7 @@ function CustomizeRow({
           </Text>
         </Pressable>
         <Switch
+          size="sm"
           accessibilityLabel={item.label}
           checked={isShown}
           onCheckedChange={setShown}

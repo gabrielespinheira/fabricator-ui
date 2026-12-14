@@ -1,56 +1,43 @@
 "use client"
 
-import * as React from "react"
 import { ImageIcon } from "lucide-react"
 
-import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   FileUpload,
-  FileUploadDescription,
-  FileUploadDropzone,
-  FileUploadMedia,
-  FileUploadTitle,
-  useFileUrl,
+  FileUploadArea,
+  type FileUploadHandler,
 } from "@/styles/base-fabricator/ui/file-upload"
 
-export function FileUploadImage() {
-  const [files, setFiles] = React.useState<File[]>([])
-  const image = files[0]
-  const url = useFileUrl(image)
+const simulateUpload: FileUploadHandler<File> = (
+  _file,
+  { signal, onProgress }
+) =>
+  new Promise((resolve) => {
+    let progress = 0
+    const timer = window.setInterval(() => {
+      progress = Math.min(100, progress + 8 + Math.random() * 12)
+      onProgress(progress)
+      if (progress === 100) {
+        window.clearInterval(timer)
+        resolve(undefined)
+      }
+    }, 160)
+    signal.addEventListener("abort", () => window.clearInterval(timer))
+  })
 
+export function FileUploadImage() {
   return (
     <FileUpload
-      value={files}
-      onValueChange={setFiles}
-      accept="image/*"
-      className="w-full max-w-xs"
+      accept="image/png,image/jpeg,image/webp"
+      maxSize={5 * 1024 * 1024}
+      onUpload={simulateUpload}
+      className="w-full max-w-sm"
     >
-      <FileUploadDropzone
-        aria-label={image ? `Replace ${image.name}` : "Choose a cover image"}
-        className="aspect-video overflow-hidden p-0"
-      >
-        {url ? (
-          <img src={url} alt="" className="size-full object-cover" />
-        ) : (
-          <>
-            <FileUploadMedia>
-              <ImageIcon />
-            </FileUploadMedia>
-            <FileUploadTitle>Cover image</FileUploadTitle>
-            <FileUploadDescription>PNG, JPG or WebP</FileUploadDescription>
-          </>
-        )}
-      </FileUploadDropzone>
-      {image && (
-        <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-sm text-muted-foreground">
-            {image.name}
-          </span>
-          <Button variant="ghost" size="sm" onClick={() => setFiles([])}>
-            Remove
-          </Button>
-        </div>
-      )}
+      <FileUploadArea
+        title="Cover image"
+        icon={<ImageIcon />}
+        className="aspect-video h-auto"
+      />
     </FileUpload>
   )
 }

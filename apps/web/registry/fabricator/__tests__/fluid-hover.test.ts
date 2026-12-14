@@ -5,6 +5,7 @@ import {
   isOwnRegion,
   isUnderPoint,
   pickNearest,
+  refineRect,
 } from "@/registry/fabricator/shared/lib/fluid-hover"
 
 type Box = { top: number; left: number; width: number; height: number }
@@ -172,5 +173,29 @@ describe("isUnderPoint", () => {
 
   it("is false beside it", () => {
     expect(isUnderPoint(list, rows[1], { x: 240, y: 50 })).toBe(false)
+  })
+})
+
+describe("refineRect", () => {
+  const layout = { top: 0, left: 53, width: 66, height: 28 }
+
+  it("takes the subpixel box, so a fill lines up with an outlined item", () => {
+    const fine = { top: 0, left: 53.375, width: 66.46875, height: 28 }
+    expect(refineRect(layout, fine)).toEqual(fine)
+  })
+
+  it("keeps the layout box where a transform moves the item further", () => {
+    // A row mid-way through a drop-in, 3px above its place.
+    const fine = { top: -3, left: 53.4, width: 66.4, height: 28 }
+    expect(refineRect(layout, fine)).toEqual({
+      top: 0,
+      left: 53.4,
+      width: 66.4,
+      height: 28,
+    })
+  })
+
+  it("keeps the layout box when the fine one can't be read", () => {
+    expect(refineRect(layout, null)).toEqual(layout)
   })
 })

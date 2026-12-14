@@ -8,7 +8,7 @@ component: true
 
 <ComponentPreview name="date-picker-date-time" />
 
-Click the field and pick a day from the calendar. With `hasTime`, a time wheel sits beside the calendar, as in the iOS Clock app: the field reads `Nov 12, 2026, 10:30 AM`, and the value is that day at that time. With `granularity="month"` or `"year"`, a grid of twelve months or years takes the calendar's place. For people who'd rather type, `editable` adds a text field that reads `2026-11-12`, `Nov 12, 2026` or `tomorrow at 9pm`.
+Click the field and pick a day from the calendar. With `hasTime`, a time wheel sits beside the calendar, as in the iOS Clock app, with Now, Clear and Done under both: the field shows `Nov 12, 2026` and then `10:30 AM`, a step quieter, and the value is that day at that time. With `granularity="month"` or `"year"`, a grid of twelve months or years takes the calendar's place. For people who'd rather type, `editable` adds a text field that reads `2026-11-12`, `Nov 12, 2026` or `tomorrow at 9pm`.
 
 The `DatePicker` field is part of the Fabricator style. It's composed from [Popover](/docs/components/popover), [Calendar](/docs/components/calendar) and the [Time Input](/docs/components/time-input) wheel, with Fluid Hover on the month and year grid, and framed like every other field, so the focus ring and invalid state match. With `editable`, the field is an [Input Group](/docs/components/input-group).
 
@@ -85,8 +85,11 @@ DatePicker
 ├── PopoverTrigger               the field: the date, or its placeholder
 ├── PopoverContent
 │   ├── Calendar                 one month, single selection
-│   ├── TimeWheel                with `hasTime`: hours, minutes, seconds, AM or PM
-│   └── grid                     instead of both, at a month or year granularity:
+│   ├── time                     with `hasTime`, beside the calendar (under it on phones):
+│   │   ├── "Time"               on the calendar's caption row
+│   │   └── TimeWheel            hours, minutes, seconds, AM or PM
+│   ├── footer                   with `hasTime`: Now, Clear and Done
+│   └── grid                     instead of all of them, at a month or year granularity:
 │                                twelve cells, three to a row, under the page's arrows
 └── input[type=hidden]           with `name`: yyyy-MM-dd, yyyy-MM-ddTHH:mm(:ss), yyyy-MM or yyyy
 ```
@@ -105,7 +108,9 @@ Put it in a `Field` with a `FieldLabel` pointing at its `id`, and a `FieldDescri
 
 ### Date and time
 
-`hasTime` puts a [Time Input](/docs/components/time-input) wheel beside the calendar, as tall as it: hours, minutes, AM or PM on a 12-hour clock, and seconds with `hasSeconds`. It opens on the value's time, or now. Pick a day and turn the wheel: the field shows both and the value follows as each column settles. A new day keeps the time. Enter, Escape or a click elsewhere closes the popover. `step` sets the minutes between the minute wheel's rows (1 by default), and the clock follows the reader's locale unless `hourCycle` fixes one.
+`hasTime` puts a [Time Input](/docs/components/time-input) wheel beside the calendar, under a "Time" caption on the calendar's caption row, and as tall as the days: hours, minutes, AM or PM on a 12-hour clock, and seconds with `hasSeconds`. It opens on the value's time, or now. Pick a day and turn the wheel: the field shows both and the value follows as each column settles. A new day keeps the time. `step` sets the minutes between the minute wheel's rows (1 by default), and the clock follows the reader's locale unless `hourCycle` fixes one.
+
+A footer runs under both. **Now** sets today at the current time, on the minute wheel's step and never past now, and turns the calendar to today; it's off when today is outside `minDate` and `maxDate`. **Clear** empties the field and closes. **Done**, Enter on the wheel, Escape or a click elsewhere closes the popover. Below the `sm` breakpoint the wheel moves under the calendar, four rows tall, so the popover fits a phone.
 
 <ComponentPreview name="date-picker-date-time" />
 
@@ -121,7 +126,7 @@ With `editable`, a month reads `Mar 2028`, `March 2028`, `2028-03`, `3/2028` and
 
 ### Typing
 
-`editable` makes the field a text input with a calendar button, for people who know the date already. The text is read on Enter or when the field loses focus, then rewritten in the display format. With `hasTime`, the time comes after a comma or "at": `Nov 12, 2026, 10:30 AM` or `tomorrow at 9pm`. See [What it reads](#what-it-reads).
+`editable` makes the field a text input with a calendar button, for people who know the date already. The button sits in the field as an [Input Group](/docs/components/input-group) button, its corner concentric with the field's, and the calendar hangs from the field, its end on the field's end. The text is read on Enter or when the field loses focus, then rewritten in the display format. With `hasTime`, the time comes after a comma or "at": `Nov 12, 2026, 10:30 AM` or `tomorrow at 9pm`. See [What it reads](#what-it-reads).
 
 <ComponentPreview name="date-picker-editable" />
 
@@ -188,13 +193,19 @@ A basic date picker component.
 
 ### Range Picker
 
-A date picker component for selecting a range of dates.
+A `Calendar` with `mode="range"` and two months, side by side from `md` and stacked below it. The field writes both ends.
 
 <ComponentPreview name="date-picker-range" />
 
+### Range with Presets
+
+The common ranges in a column beside the calendar: a preset sets the range and turns the calendar to its end, and the preset that matches the range stays lit. On a phone the presets scroll in a row above the calendar.
+
+<ComponentPreview name="date-picker-presets" />
+
 ### Date of Birth
 
-A date picker component for selecting a date of birth. This component includes a dropdown caption layout for date and month selection.
+Month and year dropdowns in the caption (`captionLayout="dropdown"`), so a year decades back is two picks away. `startMonth` and `endMonth` bound the years, and days after today are off.
 
 <ComponentPreview name="date-picker-dob" />
 
@@ -204,9 +215,15 @@ The days from a range calendar, and a start and an end time below them. On a sin
 
 <ComponentPreview name="date-picker-date-time-range" />
 
+### Typed Date
+
+An `InputGroupInput` that reads what's typed, and an `InputGroupButton` that opens the calendar. Pass the group to `PopoverContent`'s `anchor` so the calendar lines up with the field, not the button. Alt+ArrowDown opens it from the keyboard.
+
+<ComponentPreview name="date-picker-input" />
+
 ### Natural Language Picker
 
-This component uses the `chrono-node` library to parse natural language dates.
+The same field, reading dates such as "in 2 days" or "next Friday" with the `chrono-node` library.
 
 <ComponentPreview name="date-picker-natural-language" />
 
@@ -255,23 +272,30 @@ Case and extra spaces don't matter. Years need four digits, so `Nov 12, 26` isn'
 
 ### Data attributes
 
-| Attribute                         | Element                | Present when                      |
-| --------------------------------- | ---------------------- | --------------------------------- |
-| `data-slot="date-picker"`         | root                   | always                            |
-| `data-slot="date-picker-field"`   | the field (a button)   | not `editable`                    |
-| `data-slot="input-group-control"` | the text input         | `editable`                        |
-| `data-slot="date-picker-time"`    | the wheel's column     | open, `hasTime`                   |
-| `data-slot="date-picker-grid"`    | the month or year grid | open, a month or year granularity |
-| `data-slot="date-picker-cell"`    | each month or year     | open, a month or year granularity |
-| `data-current`                    | this month or year     | open, a month or year granularity |
-| `data-slot="popover-content"`     | the calendar's popup   | open                              |
-| `data-slot="date-picker-value"`   | the hidden input       | `name` is set                     |
+| Attribute                             | Element                | Present when                       |
+| ------------------------------------- | ---------------------- | ---------------------------------- |
+| `data-slot="date-picker"`             | root                   | always                             |
+| `data-slot="date-picker-field"`       | the field (a button)   | not `editable`                     |
+| `data-slot="input-group-control"`     | the text input         | `editable`                         |
+| `data-slot="date-picker-field-time"`  | the time in the field  | a value, `hasTime`, not `editable` |
+| `data-slot="date-picker-body"`        | the calendar and time  | open, `hasTime`                    |
+| `data-slot="date-picker-time"`        | the wheel's column     | open, `hasTime`                    |
+| `data-slot="date-picker-time-header"` | the "Time" caption     | open, `hasTime`                    |
+| `data-slot="date-picker-footer"`      | Now, Clear and Done    | open, `hasTime`                    |
+| `data-slot="date-picker-grid"`        | the month or year grid | open, a month or year granularity  |
+| `data-slot="date-picker-cell"`        | each month or year     | open, a month or year granularity  |
+| `data-current`                        | this month or year     | open, a month or year granularity  |
+| `data-slot="popover-content"`         | the calendar's popup   | open                               |
+| `data-slot="date-picker-value"`       | the hidden input       | `name` is set                      |
 
 ## Accessibility
 
 - The field is a button that reports `aria-expanded`. Label it with a `FieldLabel` pointing at its `id`, or `aria-label`; the placeholder isn't a label.
 - Enter, Space or a click opens the calendar on the selected day's month, with focus on that day. Arrow keys move by day and week, Page Up and Page Down by month, Enter or Space picks, and Escape closes.
-- With `hasTime`, Tab moves from the calendar to the wheel, a group named by `timeLabel`. Each column is a `spinbutton` (Hours, Minutes, Seconds, AM or PM): Arrow Up and Down step it, Page Up and Page Down jump five, Home and End go to the ends, and Tab moves to the next column. Enter closes the popover.
+- With `hasTime`, Tab moves from the calendar to the wheel, a group named by `timeLabel`. Each column is a `spinbutton` (Hours, Minutes, Seconds, AM or PM): Arrow Up and Down step it, Page Up and Page Down jump five, Home and End go to the ends, and Tab moves to the next column. Enter closes the popover. After the wheel, Tab reaches Now, Clear and Done. The "Time" caption is hidden from screen readers, which hear the wheel's name.
+- In the field, the time follows the date as its own part, and the field's name is the text it shows, `Nov 12, 2026 10:30 AM`, so voice control finds it by what it reads.
+- On React Native, the read-only field is a button named by its `aria-label` and then the text it shows, such as `Kickoff, Jan 12, 2027 9:30 AM`. Without a label, its name is the text alone.
+- Each calendar day is named with the number it shows, such as `Thursday, November 12, 2026`.
 - At a month or year granularity, the cells are a grid with focus on the selected cell, or this month or year. Left and Right move by one, Up and Down by three, Page Up and Page Down by a page of twelve, Enter or Space picks, and Escape closes. The heading is announced as it changes.
 - Without `hasTime`, picking a day, month or year closes the popover. Closing returns focus to the field.
 - With `editable`, the text input is a plain text field and Alt+ArrowDown opens the calendar (announced through `aria-keyshortcuts`); its button is named by `calendarLabel`. Text that isn't a date sets `aria-invalid`.

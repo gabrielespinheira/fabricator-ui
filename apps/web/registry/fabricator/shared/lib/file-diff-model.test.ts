@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  diffWords,
   foldUnchangedLines,
+  getFileDiffWordChanges,
   getFileDiffCounts,
   getFileDiffShare,
   highlightFileDiff,
@@ -9,9 +11,11 @@ import {
   isFileDiffTooLarge,
   parsePatch,
   splitFilePath,
+  splitTokensAtRanges,
   toSplitRows,
   type FileDiffLine,
 } from "./file-diff-model"
+import { type SyntaxToken } from "./syntax-highlight-model"
 
 const PATCH = [
   "diff --git a/src/agents/runner.ts b/src/agents/runner.ts",
@@ -344,5 +348,115 @@ describe("isFileDiffTooLarge", () => {
   it("is too large past 1,000 changed lines", () => {
     expect(isFileDiffTooLarge({ added: 600, removed: 400 })).toBe(false)
     expect(isFileDiffTooLarge({ added: 600, removed: 401 })).toBe(true)
+  })
+})
+
+describe("diffWords", () => {
+  const text = (line: string, ranges: { start: number; end: number }[]) =>
+    ranges.map(({ start, end }) => line.slice(start, end))
+
+  it("marks the words added between two versions of a line", () => {
+    const before = "  return result"
+    const after = "  return await result"
+    const changes = diffWords(before, after)
+    expect(changes).not.toBeNull()
+    expect(text(after, changes!.added)).toEqual(["await"])
+    expect(changes!.removed).toEqual([])
+  })
+
+  it("marks a replaced word on both sides", () => {
+    const before = "const delay = 250"
+    const after = "const delay = 1000"
+    const changes = diffWords(before, after)!
+    expect(text(before, changes.removed)).toEqual(["250"])
+    expect(text(after, changes.added)).toEqual(["1000"])
+  })
+
+  it("joins neighbouring changed words into one range", () => {
+    const before = "call(task.input)"
+    const after = "call(task.input, { signal })"
+    const changes = diffWords(before, after)!
+    expect(text(after, changes.added)).toEqual([", { signal }"])
+  })
+
+  it("marks nothing when the lines share too little", () => {
+    expect(
+      diffWords("const result = await tool.call(input)", "try {")
+    ).toBeNull()
+  })
+
+  it("marks nothing for identical lines", () => {
+    expect(diffWords("same", "same")).toEqual({ removed: [], added: [] })
+  })
+})
+
+describe("getFileDiffWordChanges", () => {
+  const line = (
+    kind: FileDiffLine["kind"],
+    content: string,
+    number: number
+  ): FileDiffLine => ({
+    kind,
+    content,
+    oldNumber: kind === "added" ? undefined : number,
+    newNumber: kind === "removed" ? undefined : number,
+  })
+
+  it("pairs each removed line with the added line in its place", () => {
+    const lines = [
+      line("context", "function f() {", 1),
+      line("removed", "  const delay = 250", 2),
+      line("removed", "  return delay", 3),
+      line("added", "  const delay = 1000", 2),
+      line("added", "  return delay * 2", 3),
+      line("added", "  // more", 4),
+    ]
+    const changes = getFileDiffWordChanges(lines)
+    expect(changes.get(lines[1]!)).toHaveLength(1)
+    expect(changes.get(lines[3]!)).toHaveLength(1)
+    expect(changes.get(lines[4]!)).toHaveLength(1)
+    expect(changes.has(lines[5]!)).toBe(false)
+    expect(changes.has(lines[0]!)).toBe(false)
+  })
+
+  it("leaves additions with no removed line before them unmarked", () => {
+    const lines = [
+      line("context", "a", 1),
+      line("added", "b", 2),
+      line("removed", "c", 2),
+    ]
+    expect(getFileDiffWordChanges(lines).size).toBe(0)
+  })
+})
+
+describe("splitTokensAtRanges", () => {
+  const token = (content: string, kind: SyntaxToken["kind"] = "plain") => ({
+    content,
+    kind,
+    isStrong: false,
+    isEmphasis: false,
+  })
+
+  it("cuts tokens where a changed range starts and ends", () => {
+    const segments = splitTokensAtRanges(
+      [token("const", "keyword"), token(" delay = "), token("250", "constant")],
+      [{ start: 8, end: 17 }]
+    )
+    expect(
+      segments.map((segment) => [
+        segment.isChanged,
+        segment.tokens.map((t) => `${t.kind}:${t.content}`),
+      ])
+    ).toEqual([
+      [false, ["keyword:const", "plain: de"]],
+      [true, ["plain:lay = ", "constant:250"]],
+    ])
+  })
+
+  it("keeps the tokens whole when nothing changed", () => {
+    const tokens = [token("a"), token("b")]
+    expect(splitTokensAtRanges(tokens, [])).toEqual([
+      { isChanged: false, tokens },
+    ])
   })
 })

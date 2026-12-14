@@ -16,8 +16,16 @@ import { Text } from "@/registry/native/ui/text"
 const GABS = "https://github.com/gabrielespinheira.png"
 const MAX = "https://github.com/maxleiter.png"
 const RABBIT = "https://github.com/evilrabbit.png"
+const VERCEL = "https://github.com/vercel.png"
 
 const SIZES = ["sm", "default", "lg"] as const
+
+const MEMBERS = [
+  { name: "Gabriel Espinheira", src: GABS },
+  { name: "Max Leiter", src: MAX },
+  { name: "Evil Rabbit", src: RABBIT },
+  { name: "Ana Costa" },
+]
 
 function AvatarExample() {
   const [src, setSrc] = React.useState<string | undefined>(GABS)
@@ -26,40 +34,82 @@ function AvatarExample() {
     <ExampleWrapper>
       <Example title="Sizes" className="flex-row items-center">
         {SIZES.map((size) => (
-          <Avatar key={size} size={size}>
-            <AvatarImage src={GABS} alt="@gabrielespinheira" />
-            <AvatarFallback>GE</AvatarFallback>
-          </Avatar>
+          <Avatar key={size} size={size} src={GABS} alt="Gabriel Espinheira" />
         ))}
-      </Example>
-      <Example title="Fallback only" className="flex-row items-center">
         {SIZES.map((size) => (
-          <Avatar key={size} size={size}>
-            <AvatarFallback>GE</AvatarFallback>
+          <Avatar key={size} size={size} alt="Ana Costa" />
+        ))}
+      </Example>
+      <Example title="Fallback" className="flex-row items-center">
+        <Avatar src={MAX} alt="Max Leiter" />
+        <Avatar src="https://fabricator.dev/missing.png" alt="Ana Costa" />
+        <Avatar alt="Ana Costa" fallback="AnC" />
+        <Avatar src="https://fabricator.dev/missing.png" />
+      </Example>
+      <Example title="Shape" className="flex-row items-center">
+        {SIZES.map((size) => (
+          <Avatar
+            key={size}
+            size={size}
+            shape="square"
+            src={VERCEL}
+            alt="Vercel"
+          />
+        ))}
+        <Avatar size="lg" shape="square" alt="Northwind Labs" />
+      </Example>
+      <Example title="Badge" className="flex-row items-center">
+        {SIZES.map((size) => (
+          <Avatar key={size} size={size} src={GABS} alt="Gabriel Espinheira">
+            <AvatarBadge className="bg-success" />
+          </Avatar>
+        ))}
+        {SIZES.map((size) => (
+          <Avatar key={size} size={size} shape="square" alt="Northwind Labs">
+            <AvatarBadge>
+              <CheckIcon />
+            </AvatarBadge>
           </Avatar>
         ))}
       </Example>
-      <Example
-        title="An image that fails, and a slow fallback"
-        className="flex-row items-center"
-      >
-        <Avatar>
-          <AvatarImage src="https://fabricator.dev/missing.png" alt="Missing" />
-          <AvatarFallback>ER</AvatarFallback>
-        </Avatar>
-        <Avatar>
-          <AvatarImage src={RABBIT} alt="@evilrabbit" />
-          <AvatarFallback delay={600}>ER</AvatarFallback>
-        </Avatar>
+      <Example title="Group">
+        {SIZES.map((size) => (
+          <AvatarGroup key={size}>
+            <Avatar size={size} src={GABS} alt="Gabriel Espinheira" />
+            <Avatar size={size} src={MAX} alt="Max Leiter" />
+            <Avatar size={size} src={RABBIT} alt="Evil Rabbit" />
+            <AvatarGroupCount>+3</AvatarGroupCount>
+          </AvatarGroup>
+        ))}
+        <AvatarGroup>
+          <Avatar shape="square" alt="Northwind Labs" />
+          <Avatar shape="square" src={VERCEL} alt="Vercel" />
+          <AvatarGroupCount>
+            <PlusIcon />
+          </AvatarGroupCount>
+        </AvatarGroup>
       </Example>
-      <Example title="Changing the image">
+      <Example title="Group with tooltips (long press)">
+        <AvatarGroup>
+          {MEMBERS.map((member) => (
+            <Avatar
+              key={member.name}
+              src={member.src}
+              alt={member.name}
+              tooltip
+            />
+          ))}
+          <AvatarGroupCount>+3</AvatarGroupCount>
+        </AvatarGroup>
+      </Example>
+      <Example title="Custom composition">
         <Avatar size="lg">
           <AvatarImage
             src={src}
-            alt="@gabrielespinheira"
+            alt="Gabriel Espinheira"
             onLoadingStatusChange={setStatus}
           />
-          <AvatarFallback>GE</AvatarFallback>
+          <AvatarFallback delay={600}>GE</AvatarFallback>
         </Avatar>
         <Text className="text-muted-foreground">Status: {status}</Text>
         <Button
@@ -71,67 +121,6 @@ function AvatarExample() {
         >
           Next image
         </Button>
-      </Example>
-      <Example title="Badge" className="flex-row items-center">
-        {SIZES.map((size) => (
-          <Avatar key={size} size={size}>
-            <AvatarImage src={GABS} alt="@gabrielespinheira" />
-            <AvatarFallback>GE</AvatarFallback>
-            <AvatarBadge>
-              <CheckIcon />
-            </AvatarBadge>
-          </Avatar>
-        ))}
-      </Example>
-      <Example title="Group">
-        {SIZES.map((size) => (
-          <AvatarGroup key={size}>
-            <Avatar size={size}>
-              <AvatarImage src={GABS} alt="@gabrielespinheira" />
-              <AvatarFallback>GE</AvatarFallback>
-            </Avatar>
-            <Avatar size={size}>
-              <AvatarImage src={MAX} alt="@maxleiter" />
-              <AvatarFallback>LR</AvatarFallback>
-            </Avatar>
-            <Avatar size={size}>
-              <AvatarImage src={RABBIT} alt="@evilrabbit" />
-              <AvatarFallback>ER</AvatarFallback>
-            </Avatar>
-            <AvatarGroupCount>+3</AvatarGroupCount>
-          </AvatarGroup>
-        ))}
-        <AvatarGroup>
-          <Avatar>
-            <AvatarFallback>GE</AvatarFallback>
-          </Avatar>
-          <Avatar>
-            <AvatarFallback>LR</AvatarFallback>
-          </Avatar>
-          <AvatarGroupCount>
-            <PlusIcon />
-          </AvatarGroupCount>
-        </AvatarGroup>
-      </Example>
-      <Example title="Group with tooltips (long press)">
-        <AvatarGroup>
-          <Avatar tooltip="Gabriel Espinheira">
-            <AvatarImage src={GABS} alt="" />
-            <AvatarFallback>GE</AvatarFallback>
-          </Avatar>
-          <Avatar tooltip="Max Leiter">
-            <AvatarImage src={MAX} alt="" />
-            <AvatarFallback>ML</AvatarFallback>
-          </Avatar>
-          <Avatar tooltip="Evil Rabbit">
-            <AvatarImage src={RABBIT} alt="" />
-            <AvatarFallback>ER</AvatarFallback>
-          </Avatar>
-          <Avatar tooltip="Ana Costa">
-            <AvatarFallback>AC</AvatarFallback>
-          </Avatar>
-          <AvatarGroupCount>+3</AvatarGroupCount>
-        </AvatarGroup>
       </Example>
     </ExampleWrapper>
   )

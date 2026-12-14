@@ -164,6 +164,15 @@ describe("radius CSS", () => {
     )
   })
 
+  it("inset an input group's small button and keycap by half the height they leave", () => {
+    expect(RADIUS_ROLE_VARS["radius-addon"]).toBe(
+      "max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - max(1.5rem, var(--density-24))) / 2))"
+    )
+    expect(RADIUS_ROLE_VARS["radius-addon-key"]).toBe(
+      "max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - var(--density-20)) / 2))"
+    )
+  })
+
   it("add the inset for tracks around controls", () => {
     expect(RADIUS_ROLE_VARS["radius-wrap"]).toBe(
       "calc(var(--radius-control) + var(--density-4))"
@@ -184,6 +193,19 @@ describe("native radii", () => {
       nested: 8,
       inner: 4,
       wrap: 12,
+      addon: 4,
+      addonKey: 4,
+    })
+  })
+
+  it("keep a Pill frame's small button and keycap concentric", () => {
+    expect(getNativeRadii("pill", DENSITIES.spacious)).toMatchObject({
+      addon: 14,
+      addonKey: 12,
+    })
+    expect(getNativeRadii("pill", DENSITIES.compact)).toMatchObject({
+      addon: 10,
+      addonKey: 8,
     })
   })
 

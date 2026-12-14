@@ -1,7 +1,9 @@
 import * as React from "react"
 import {
   ArrowUpRightIcon,
+  BanknoteIcon,
   CalculatorIcon,
+  CalendarClockIcon,
   CalendarIcon,
   CircleDashedIcon,
   CircleDotIcon,
@@ -21,6 +23,7 @@ import {
   StarIcon,
   TagIcon,
   TimerIcon,
+  ToggleRightIcon,
   TypeIcon,
   UserIcon,
 } from "@fabricator-ui/icons-react-native"
@@ -64,12 +67,16 @@ const typeIcons: Record<string, typeof TypeIcon> = {
   title: TypeIcon,
   text: FileTextIcon,
   number: HashIcon,
+  money: BanknoteIcon,
   select: CircleDotIcon,
   "multi-select": TagIcon,
   status: CircleDashedIcon,
   person: UserIcon,
   date: CalendarIcon,
+  "date-time": CalendarClockIcon,
+  time: ClockIcon,
   checkbox: SquareCheckIcon,
+  switch: ToggleRightIcon,
   url: LinkIcon,
   email: MailIcon,
   phone: PhoneIcon,
@@ -99,6 +106,8 @@ const repeatedIcons = new Set([
   "created-by",
   "edited-time",
   "edited-by",
+  // The same clock as created time.
+  "time",
 ])
 
 /** The icons a person can give a property: one per drawing, then the app's. */

@@ -1,6 +1,6 @@
 ---
 title: Table
-description: A responsive table component.
+description: Rows and columns of data, separated by stripes, with rounded rows that light on hover and join when selected.
 component: true
 ---
 
@@ -101,22 +101,75 @@ Table
 └── TableFooter
 ```
 
+Rows alternate with a faint stripe instead of a rule under each one. The lit row and selected rows take the look's corner and shape, and figures use tabular numbers, so a column of amounts lines up when you align it with `text-end`.
+
+## Selection
+
+Mark a row with `data-state="selected"` and it fills with the active wash. Neighbouring selected rows join into one block, rounded only at its outer corners. A cell whose only child is a checkbox hugs it.
+
+<ComponentPreview name="table-selection" />
+
 ## Footer
 
-Use the `<TableFooter />` component to add a footer to the table.
+Use the `<TableFooter />` component for totals. A default table draws one hairline, above the footer.
 
 <ComponentPreview name="table-footer" />
 
 ## Actions
 
-A table showing actions for each row using a `<DropdownMenu />` component.
+A table showing actions for each row using a `<DropdownMenu />` component. The row keeps its hover fill while its menu is open.
 
 <ComponentPreview name="table-actions" />
+
+## Empty
+
+Put an `<Empty />` in a cell that spans every column. A row holding one has no stripe and never lights.
+
+<ComponentPreview name="table-empty" />
+
+## Lined
+
+`variant="lined"` draws a rule under each row and no stripes, with square rows edge to edge. Use it for ledgers and statements, where rules guide the eye across many figures.
+
+<ComponentPreview name="table-lined" />
+
+## In a card
+
+A table as the content of a `<Card />` sets its rows 8px in from the card's edges, on the card's corner minus that gap, with the first and last columns' text on the card's inset.
+
+<ComponentPreview name="card-table" previewClassName="h-96" />
 
 ## Data Table
 
 You can use the `<Table />` component to build more complex data tables. Combine it with [@tanstack/react-table](https://tanstack.com/table/latest) to create tables with sorting, filtering and pagination.
 
-See the [Data Table](/docs/components/data-table) documentation for more information.
+See the [Data Table](/docs/components/data-table) documentation for a ready-made table with typed columns, filters, virtual rows and loading states.
 
 You can also see an example of a data table in the [Tasks](/examples/tasks) demo.
+
+## API Reference
+
+### Table
+
+The root. It renders the scroll container and the `<table>`, and every other `<table>` prop passes through.
+
+| Prop        | Type                   | Default     |
+| ----------- | ---------------------- | ----------- |
+| `variant`   | `"default" \| "lined"` | `"default"` |
+| `className` | `string`               | -           |
+
+### TableRow
+
+| Prop         | Type         | Default |
+| ------------ | ------------ | ------- |
+| `data-state` | `"selected"` | -       |
+| `className`  | `string`     | -       |
+
+`TableHeader`, `TableBody`, `TableFooter`, `TableHead`, `TableCell` and `TableCaption` render their HTML elements and take their props.
+
+## Accessibility
+
+- The table keeps native table semantics, so screen readers announce rows, columns and headers.
+- A table wider than its container becomes a focusable scroll region, named by its caption, so a keyboard can scroll it sideways.
+- A selected row is shown by its fill and its checkbox; give each checkbox an `aria-label` that names its row.
+- The hover highlight follows the pointer only; controls inside rows keep their own focus rings.

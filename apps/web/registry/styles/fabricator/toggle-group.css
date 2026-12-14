@@ -1,32 +1,36 @@
 /* MARK: Toggle Group */
 
-  /* The group is a fluid hover container (relative isolate): one bg-hover
+/* The group is a fluid hover container (relative isolate): one bg-hover
      highlight glides between items, and in a single-select group the
      pressed item's bg-active background slides between items on the move
-     timing. */
-  .cn-toggle-group {
-    @apply relative isolate rounded-(--radius-control) data-[size=sm]:rounded-(--radius-control) data-[spacing=0]:overflow-hidden;
-  }
+     timing. The group takes its items' density, so the overlays and a joined
+     group's clip draw the items' own corner. Items stay full size while held:
+     the overlays under them don't scale. */
+.cn-toggle-group {
+  @apply relative isolate rounded-(--radius-control) [--motion-press-scale:1] data-[size=lg]:density-spacious data-[size=sm]:density-compact data-[spacing=0]:overflow-hidden;
+}
 
-  /* Items: 36px, px-3, the control corner at the default density; size sm pins them
+/* Items: 36px, px-3, the control corner at the default density; size sm pins them
      to compact (28px, px-2.5). Inside a
      fluid group the items paint no hover background (the highlight does),
      and in a single-select group no pressed background either (the sliding
      selection does). The toggle style map sets those backgrounds with !, so
-     these switches use ! too and win on specificity (React Aria marks the
-     selected item with data-selected). The lit item turns
+     these switches use ! too and win on specificity. The lit item turns
      foreground. Joined groups (spacing 0) square the inner corners; the first
      button is first-of-type, because the group's overlays come before it. */
-  .cn-toggle-group-item {
-    @apply cursor-pointer data-[size=default]:h-(--density-36) data-[size=default]:min-w-(--density-36) data-[size=default]:px-(--density-12) data-[size=sm]:density-compact data-[size=sm]:h-(--density-36) data-[size=sm]:min-w-(--density-36) data-[size=sm]:px-(--density-12) data-fluid-hover-active:text-foreground data-fluid-hover-active:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] group-data-[fluid-hover]/toggle-group:hover:bg-transparent! group-[[data-fluid-hover]:not([data-multiple])]/toggle-group:aria-pressed:bg-transparent! group-[[data-fluid-hover]:not([data-multiple])]/toggle-group:data-[state=on]:bg-transparent! group-[[data-fluid-hover]:not([data-multiple])]/toggle-group:data-pressed:bg-transparent! group-[[data-fluid-hover]:not([data-multiple])]/toggle-group:data-selected:bg-transparent! group-data-[spacing=0]/toggle-group:rounded-none group-data-horizontal/toggle-group:data-[spacing=0]:first-of-type:rounded-s-(--radius-control) group-data-vertical/toggle-group:data-[spacing=0]:first-of-type:rounded-t-(--radius-control) group-data-[spacing=0]/toggle-group:focus-visible:ring-inset group-data-horizontal/toggle-group:data-[spacing=0]:last:rounded-e-(--radius-control) group-data-vertical/toggle-group:data-[spacing=0]:last:rounded-b-(--radius-control);
-  }
+.cn-toggle-group-item {
+  @apply cursor-pointer group-data-[spacing=0]/toggle-group:rounded-none group-data-[fluid-hover]/toggle-group:hover:bg-transparent! group-data-[spacing=0]/toggle-group:focus-visible:ring-inset group-[[data-fluid-hover]:not([data-multiple])]/toggle-group:aria-pressed:bg-transparent! data-fluid-hover-active:text-foreground group-[[data-fluid-hover]:not([data-multiple])]/toggle-group:data-pressed:bg-transparent! data-[size=default]:h-(--density-36) data-[size=default]:min-w-(--density-36) data-[size=default]:px-(--density-12) data-[size=sm]:h-(--density-36) data-[size=sm]:min-w-(--density-36) data-[size=sm]:px-(--density-12) data-[size=sm]:density-compact group-data-horizontal/toggle-group:data-[spacing=0]:last:rounded-e-(--radius-control) group-data-vertical/toggle-group:data-[spacing=0]:last:rounded-b-(--radius-control) group-data-horizontal/toggle-group:data-[spacing=0]:first-of-type:rounded-s-(--radius-control) group-data-vertical/toggle-group:data-[spacing=0]:first-of-type:rounded-t-(--radius-control) group-[[data-fluid-hover]:not([data-multiple])]/toggle-group:data-[state=on]:bg-transparent! group-[[data-fluid-hover]:not([data-multiple])]/toggle-group:data-selected:bg-transparent! data-fluid-hover-active:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+}
 
-  /* Overlays follow the item shape: square inside a joined group, which clips
-     them to its corners. */
-  .cn-toggle-group-selection {
-    @apply group-data-[spacing=0]/toggle-group:rounded-none;
-  }
+/* Overlays follow the item shape: square inside a joined group, which clips
+     them to its corners. Over outline items they keep a transparent border and
+     fill the padding box, as the item does, so the fill meets the border's
+     inner curve. Joined items share one border, so there the overlay drops the
+     leading side. */
+.cn-toggle-group-selection {
+  @apply group-data-[spacing=0]/toggle-group:rounded-none group-data-[variant=outline]/toggle-group:border group-data-[variant=outline]/toggle-group:border-transparent group-data-[variant=outline]/toggle-group:bg-clip-padding group-data-[spacing=0]/toggle-group:group-data-horizontal/toggle-group:border-s-0 group-data-[spacing=0]/toggle-group:group-data-vertical/toggle-group:border-t-0;
+}
 
-  .cn-toggle-group-highlight {
-    @apply group-data-[spacing=0]/toggle-group:rounded-none;
-  }
+.cn-toggle-group-highlight {
+  @apply group-data-[spacing=0]/toggle-group:rounded-none group-data-[variant=outline]/toggle-group:border group-data-[variant=outline]/toggle-group:border-transparent group-data-[variant=outline]/toggle-group:bg-clip-padding group-data-[spacing=0]/toggle-group:group-data-horizontal/toggle-group:border-s-0 group-data-[spacing=0]/toggle-group:group-data-vertical/toggle-group:border-t-0;
+}

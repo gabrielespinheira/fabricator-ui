@@ -100,7 +100,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["tooltip", "avatar-group-parting"],
+      registryDependencies: ["tooltip", "avatar-group-parting", "avatar-model"],
       files: [
         {
           path: "styles/base-fabricator/ui/avatar.tsx",
@@ -256,7 +256,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "carousel-model"],
+      registryDependencies: ["button", "carousel-model", "carousel-nav-model"],
       files: [
         {
           path: "styles/base-fabricator/ui/carousel.tsx",
@@ -354,7 +354,15 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["dialog", "input-group", "fluid-hover"],
+      registryDependencies: [
+        "command-model",
+        "dialog",
+        "fluid-hover",
+        "kbd",
+        "keyboard",
+        "skeleton",
+        "spinner",
+      ],
       files: [
         {
           path: "styles/base-fabricator/ui/command.tsx",
@@ -377,7 +385,12 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["fluid-hover", "density", "submenu-aim"],
+      registryDependencies: [
+        "fluid-hover",
+        "density",
+        "submenu-aim",
+        "menu-stagger",
+      ],
       files: [
         {
           path: "styles/base-fabricator/ui/context-menu.tsx",
@@ -446,7 +459,12 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["fluid-hover", "density", "submenu-aim"],
+      registryDependencies: [
+        "fluid-hover",
+        "density",
+        "submenu-aim",
+        "menu-stagger",
+      ],
       files: [
         {
           path: "styles/base-fabricator/ui/dropdown-menu.tsx",
@@ -536,7 +554,13 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["field-control"],
+      registryDependencies: [
+        "button",
+        "field-control",
+        "input-number-model",
+        "input-type-model",
+        "number-roll",
+      ],
       files: [
         {
           path: "styles/base-fabricator/ui/input.tsx",
@@ -813,7 +837,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["fluid-hover", "density"],
+      registryDependencies: ["fluid-hover", "density", "menu-stagger"],
       files: [
         {
           path: "styles/base-fabricator/ui/select.tsx",
@@ -1232,26 +1256,19 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "use-render"],
+      registryDependencies: [
+        "attachment-model",
+        "audio-player",
+        "button",
+        "dialog",
+        "keyboard",
+        "spinner",
+        "use-render",
+        "video-player",
+      ],
       files: [
         {
           path: "styles/base-fabricator/ui/attachment.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    bubble: {
-      name: "bubble",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["use-render"],
-      files: [
-        {
-          path: "styles/base-fabricator/ui/bubble.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -1264,7 +1281,12 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button"],
+      registryDependencies: [
+        "badge",
+        "button",
+        "spinner",
+        "message-scroller-controls-model",
+      ],
       files: [
         {
           path: "styles/base-fabricator/ui/message-scroller.tsx",
@@ -1280,7 +1302,12 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "fluid-hover"],
+      registryDependencies: [
+        "button",
+        "fluid-hover",
+        "questionnaire-model",
+        "use-render",
+      ],
       files: [
         {
           path: "styles/base-fabricator/ui/questionnaire.tsx",
@@ -1318,7 +1345,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["use-render"],
       files: [
         {
           path: "styles/base-fabricator/ui/message.tsx",
@@ -1730,7 +1757,6 @@ export const Index: Record<string, Record<string, any>> = {
         "user-menu",
         "message-scroller",
         "message",
-        "bubble",
         "attachment",
         "marker",
         "markdown",
@@ -1929,7 +1955,6 @@ export const Index: Record<string, Record<string, any>> = {
         "alert-dialog",
         "message-scroller",
         "message",
-        "bubble",
         "marker",
         "attachment",
         "aspect-ratio",
@@ -2703,7 +2728,6 @@ export const Index: Record<string, Record<string, any>> = {
         "field",
         "input",
         "input-group",
-        "number-field",
         "radio-group",
         "select",
         "dialog",

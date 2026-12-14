@@ -74,3 +74,19 @@ export function pickTextClasses(className: string | undefined) {
     .join(" ")
   return picked || undefined
 }
+
+/**
+ * How each body row is drawn, from the rows' `data-state`: odd rows carry the
+ * stripe (the first row under the header separates it), and neighbouring
+ * selected rows join into one block, so only the run's outer corners round.
+ */
+export function getRowShapes(states: readonly (string | undefined)[]) {
+  return states.map((state, index) => {
+    const isSelected = state === "selected"
+    return {
+      isStriped: index % 2 === 0,
+      joinsAbove: isSelected && states[index - 1] === "selected",
+      joinsBelow: isSelected && states[index + 1] === "selected",
+    }
+  })
+}

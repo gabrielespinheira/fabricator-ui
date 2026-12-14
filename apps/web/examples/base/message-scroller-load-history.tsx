@@ -2,10 +2,7 @@
 
 import * as React from "react"
 import { RotateCwIcon } from "lucide-react"
-import { toast } from "sonner"
 
-import { createChat, getMessageText } from "@/lib/ai"
-import { Bubble, BubbleContent } from "@/styles/base-fabricator/ui/bubble"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
@@ -16,156 +13,259 @@ import {
   CardHeader,
   CardTitle,
 } from "@/styles/base-fabricator/ui/card"
+import {
+  ChatInput,
+  ChatInputActions,
+  ChatInputFooter,
+  ChatInputSubmit,
+  ChatInputTextarea,
+} from "@/styles/base-fabricator/ui/chat-input"
 import { Marker, MarkerContent } from "@/styles/base-fabricator/ui/marker"
-import { Message, MessageContent } from "@/styles/base-fabricator/ui/message"
+import {
+  Message,
+  MessageBubble,
+  MessageBubbleContent,
+  MessageContent,
+} from "@/styles/base-fabricator/ui/message"
 import {
   MessageScroller,
   MessageScrollerButton,
   MessageScrollerContent,
+  MessageScrollerHistory,
   MessageScrollerItem,
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@/styles/base-fabricator/ui/message-scroller"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/styles/base-fabricator/ui/tooltip"
 
-const chat = createChat()
-  .user("Can you summarize the incident channel?")
-  .assistant(
-    "The first alert was a delayed export job. It started backing up around 09:42 UTC and triggered the warning once the retry queue crossed the threshold.\n\nNo customer-facing checkout paths were affected, but exports for larger workspaces were running about 12 minutes behind."
-  )
-  .user("Was checkout affected?")
-  .assistant(
-    "No checkout errors were reported. Payment authorization, order creation, and confirmation emails stayed inside their normal latency bands.\n\nThe only elevated metric was export queue depth, which maps to analytics downloads instead of checkout."
-  )
-  .user("What changed in the last deploy?")
-  .assistant(
-    "Only the export queue worker changed. The deploy moved large CSV jobs onto the shared retry policy, which made each failed attempt hold a worker slot longer than before.\n\nThe app deploy did not include checkout, pricing, or billing API changes."
-  )
-  .user("Do we need to roll back?")
-  .assistant(
-    "Not yet. Queue depth is recovering after we reduced retry concurrency, and the oldest pending job is now under five minutes old.\n\nKeep rollback ready if the queue starts climbing again, but the current trend points toward recovery."
-  )
-  .user("Keep watching for customer-visible issues.")
-  .assistant(
-    "I will watch the queue and support tags for another 15 minutes. I am tracking export failures, delayed download requests, and any support thread that mentions missing reports.\n\nIf those stay quiet through the next batch window, we can close this as an internal degradation."
-  )
+type SupportMessage = {
+  id: string
+  day: string
+  from: "customer" | "agent"
+  text: string
+}
 
-const history = chat.get()
-const INITIAL_VISIBLE_COUNT = 5
+// A support thread over four days, oldest first.
+const THREAD: [day: string, from: SupportMessage["from"], text: string][] = [
+  [
+    "Monday, December 7",
+    "customer",
+    "Hi, our invoices stopped syncing to the accounting app on Friday.",
+  ],
+  [
+    "Monday, December 7",
+    "agent",
+    "Thanks for flagging it. Which workspace is affected?",
+  ],
+  [
+    "Monday, December 7",
+    "customer",
+    "Northwind Studio. It's the only one connected.",
+  ],
+  [
+    "Monday, December 7",
+    "agent",
+    "I can see the connection failing since Friday at 18:20. Did anyone change the accounting app's password?",
+  ],
+  [
+    "Monday, December 7",
+    "customer",
+    "Our finance lead rotated credentials on Friday afternoon.",
+  ],
+  [
+    "Monday, December 7",
+    "agent",
+    "That explains it. Reconnecting from Settings, then Integrations, will refresh the token.",
+  ],
+  [
+    "Tuesday, December 8",
+    "customer",
+    "Reconnected this morning. New invoices sync, but last week's are still missing.",
+  ],
+  [
+    "Tuesday, December 8",
+    "agent",
+    "Invoices created while the connection was down aren't retried on their own. I can queue a backfill for you.",
+  ],
+  [
+    "Tuesday, December 8",
+    "customer",
+    "Yes please. Is there a risk of duplicates?",
+  ],
+  [
+    "Tuesday, December 8",
+    "agent",
+    "No, the backfill skips anything the accounting app already has, matched by invoice number.",
+  ],
+  ["Tuesday, December 8", "customer", "Great, go ahead."],
+  [
+    "Tuesday, December 8",
+    "agent",
+    "Queued. It runs overnight and I'll check the result in the morning.",
+  ],
+  [
+    "Wednesday, December 9",
+    "agent",
+    "The backfill finished: 41 invoices synced, 2 skipped as already present.",
+  ],
+  [
+    "Wednesday, December 9",
+    "customer",
+    "Two of the synced ones show the wrong tax rate.",
+  ],
+  [
+    "Wednesday, December 9",
+    "agent",
+    "Those two use the reduced rate, which isn't mapped in your connection yet. Want me to walk you through the mapping?",
+  ],
+  ["Wednesday, December 9", "customer", "Sure."],
+  [
+    "Wednesday, December 9",
+    "agent",
+    "In Integrations, open the accounting app, then Tax rates. Map Reduced (6%) to the matching rate there and save.",
+  ],
+  [
+    "Wednesday, December 9",
+    "customer",
+    "Done. Do I need to fix the two invoices by hand?",
+  ],
+  [
+    "Wednesday, December 9",
+    "agent",
+    "No, resyncing them picks up the new mapping. I've resynced both.",
+  ],
+  [
+    "Thursday, December 10",
+    "customer",
+    "Both look right now. Can we make sure we hear about a broken connection sooner next time?",
+  ],
+  [
+    "Thursday, December 10",
+    "agent",
+    "Yes. Settings, then Notifications, has an Integration failures alert. It emails the workspace owners within the hour.",
+  ],
+  ["Thursday, December 10", "customer", "Turned on. Thanks for the help!"],
+  [
+    "Thursday, December 10",
+    "agent",
+    "Glad it's sorted. I'll close this ticket, and replying here reopens it.",
+  ],
+]
+
+const MESSAGES: SupportMessage[] = THREAD.map(([day, from, text], index) => ({
+  id: `ticket-${index}`,
+  day,
+  from,
+  text,
+}))
+
+const PAGE_SIZE = 6
+const LATENCY_MS = 900
 
 export function MessageScrollerLoadHistory() {
-  const [demoKey, setDemoKey] = React.useState(0)
-  const [visibleCount, setVisibleCount] = React.useState(INITIAL_VISIBLE_COUNT)
-  const visibleMessages = history.slice(-visibleCount)
-  const canLoadHistory = visibleCount < history.length
+  const [run, setRun] = React.useState(0)
+  const [shownCount, setShownCount] = React.useState(PAGE_SIZE)
+  const [isLoading, setIsLoading] = React.useState(false)
+  const shown = MESSAGES.slice(-shownCount)
+  const hasMore = shownCount < MESSAGES.length
+
+  React.useEffect(() => {
+    if (!isLoading) return
+    const timer = window.setTimeout(() => {
+      setShownCount((count) => Math.min(count + PAGE_SIZE, MESSAGES.length))
+      setIsLoading(false)
+    }, LATENCY_MS)
+    return () => window.clearTimeout(timer)
+  }, [isLoading])
 
   return (
-    <MessageScrollerProvider>
-      <div className="relative flex flex-col gap-4">
-        <Card className="mx-auto h-140 w-full max-w-sm gap-0">
-          <CardHeader className="gap-1 border-b">
-            <CardTitle>Load History</CardTitle>
-            <CardDescription>
-              Prepended messages keep your place.
-            </CardDescription>
-            <CardAction>
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      aria-label="Reset loaded messages"
-                      disabled={visibleCount === INITIAL_VISIBLE_COUNT}
-                      onClick={() => {
-                        setVisibleCount(INITIAL_VISIBLE_COUNT)
-                        setDemoKey((key) => key + 1)
-                      }}
-                    />
-                  }
+    <div className="flex w-full flex-col items-center gap-(--density-16)">
+      <Card className="h-[36rem] w-full max-w-md">
+        <CardHeader>
+          <CardTitle>Invoices not syncing</CardTitle>
+          <CardDescription>Ticket 4821 · Northwind Studio</CardDescription>
+          <CardAction>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Reload the ticket"
+              onClick={() => {
+                setShownCount(PAGE_SIZE)
+                setIsLoading(false)
+                setRun(run + 1)
+              }}
+            >
+              <RotateCwIcon />
+            </Button>
+          </CardAction>
+        </CardHeader>
+        <CardContent className="min-h-0 flex-1 px-0">
+          <MessageScrollerProvider key={run} defaultScrollPosition="end">
+            <MessageScroller>
+              <MessageScrollerViewport aria-label="Ticket conversation">
+                <MessageScrollerHistory
+                  hasMore={hasMore}
+                  loading={isLoading}
+                  onLoad={() => setIsLoading(true)}
                 >
-                  <RotateCwIcon />
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Reset</p>
-                </TooltipContent>
-              </Tooltip>
-            </CardAction>
-          </CardHeader>
-          <CardContent className="flex-1 overflow-hidden p-0">
-            <MessageScroller key={demoKey}>
-              <MessageScrollerViewport>
-                <MessageScrollerContent className="p-(--card-spacing)">
-                  {visibleMessages.map((message) => {
-                    const isUserMessage = message.role === "user"
-
-                    return (
-                      <MessageScrollerItem
-                        key={message.id}
-                        messageId={message.id}
-                      >
-                        <Message align={isUserMessage ? "end" : "start"}>
-                          <MessageContent>
-                            <Bubble variant={isUserMessage ? "muted" : "ghost"}>
-                              <BubbleContent className="space-y-2">
-                                {getMessageText(message)
-                                  .split(/\n\s*\n/)
-                                  .map((paragraph) => paragraph.trim())
-                                  .filter(Boolean)
-                                  .map((paragraph, index) => (
-                                    <p
-                                      key={index}
-                                      className="whitespace-pre-wrap"
-                                    >
-                                      {paragraph}
-                                    </p>
-                                  ))}
-                              </BubbleContent>
-                            </Bubble>
-                          </MessageContent>
-                        </Message>
+                  <Marker className="justify-center">
+                    <MarkerContent>Ticket opened by Dana Reyes</MarkerContent>
+                  </Marker>
+                </MessageScrollerHistory>
+                <MessageScrollerContent className="gap-(--density-12) px-(--card-spacing) py-(--density-8)">
+                  {shown.flatMap((message, index) => [
+                    // Keyed by day, so a separator moves up with its day as
+                    // older messages load instead of being replaced.
+                    message.day !== shown[index - 1]?.day && (
+                      <MessageScrollerItem key={message.day}>
+                        <Marker variant="separator">
+                          <MarkerContent>{message.day}</MarkerContent>
+                        </Marker>
                       </MessageScrollerItem>
-                    )
-                  })}
-                  <MessageScrollerItem scrollAnchor={false}>
-                    <Marker variant="separator">
-                      <MarkerContent>End of Conversation</MarkerContent>
-                    </Marker>
-                  </MessageScrollerItem>
+                    ),
+                    <MessageScrollerItem
+                      key={message.id}
+                      messageId={message.id}
+                    >
+                      <Message
+                        align={message.from === "agent" ? "end" : "start"}
+                      >
+                        <MessageContent>
+                          <MessageBubble
+                            variant={
+                              message.from === "agent" ? "default" : "muted"
+                            }
+                          >
+                            <MessageBubbleContent>
+                              {message.text}
+                            </MessageBubbleContent>
+                          </MessageBubble>
+                        </MessageContent>
+                      </Message>
+                    </MessageScrollerItem>,
+                  ])}
                 </MessageScrollerContent>
               </MessageScrollerViewport>
               <MessageScrollerButton />
             </MessageScroller>
-          </CardContent>
-          <CardFooter className="flex flex-col items-center gap-2 border-t">
-            <Button
-              type="button"
-              disabled={!canLoadHistory}
-              onClick={() => {
-                setVisibleCount(history.length)
-                toast("History loaded", {
-                  description: "Scroll up to see earlier messages.",
-                })
-              }}
-              className="w-full"
-              variant="secondary"
-            >
-              {canLoadHistory ? "Load History" : "History Loaded"}
-            </Button>
-            <p className="text-xs text-muted-foreground">
-              Restore earlier messages while keeping your place.
-            </p>
-          </CardFooter>
-        </Card>
-        <div className="mx-auto max-w-sm px-0.5 text-center text-xs text-balance text-muted-foreground">
-          Click Load History to load the entire conversation
-        </div>
-      </div>
-    </MessageScrollerProvider>
+          </MessageScrollerProvider>
+        </CardContent>
+        <CardFooter className="pt-0">
+          <ChatInput className="w-full">
+            <ChatInputTextarea
+              aria-label="Reply to Dana"
+              placeholder="Reply to Dana"
+            />
+            <ChatInputFooter>
+              <ChatInputActions>
+                <ChatInputSubmit />
+              </ChatInputActions>
+            </ChatInputFooter>
+          </ChatInput>
+        </CardFooter>
+      </Card>
+      <p className="text-center text-(length:--type-caption-size) text-muted-foreground">
+        Scroll up: older messages load above without moving the view.
+      </p>
+    </div>
   )
 }

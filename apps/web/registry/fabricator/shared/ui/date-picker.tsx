@@ -20,6 +20,7 @@ import {
   getDateGridOptions,
   getDateGridTitle,
   getDefaultDateFormat,
+  getNowValue,
   isSameDateGridPage,
   isSameDateValue,
   moveDateCell,
@@ -75,6 +76,8 @@ function DatePickerPanel({
   onDayChange,
   onTimeChange,
   onTimeDone,
+  onNow,
+  onClear,
 }: {
   day: Date | undefined
   time: string | undefined
@@ -91,29 +94,66 @@ function DatePickerPanel({
   onDayChange: (day: Date) => void
   onTimeChange: (time: string) => void
   onTimeDone: () => void
+  /** Sets the value to now and returns it, or nothing outside the range. */
+  onNow: () => Date | undefined
+  onClear: () => void
 }) {
+  // The shown month is held here so "Now" can turn the calendar to today.
+  const [month, setMonth] = React.useState(
+    () => defaultMonth ?? day ?? new Date()
+  )
+  const canPickNow = Boolean(getNowValue(new Date(), { minDate, maxDate }))
   const disabledDays = [
     ...(minDate ? [{ before: minDate }] : []),
     ...(maxDate ? [{ after: maxDate }] : []),
   ]
 
+  const calendar = (
+    <Calendar
+      mode="single"
+      required
+      autoFocus
+      selected={day}
+      month={month}
+      onMonthChange={setMonth}
+      onSelect={onDayChange}
+      locale={locale}
+      disabled={disabledDays}
+      startMonth={minDate}
+      endMonth={maxDate}
+    />
+  )
+
+  if (!hasTime) {
+    return (
+      <div data-slot="date-picker-panel" className="cn-date-picker-panel flex">
+        {calendar}
+      </div>
+    )
+  }
+
   return (
-    <div data-slot="date-picker-panel" className="cn-date-picker-panel flex">
-      <Calendar
-        mode="single"
-        required
-        autoFocus
-        selected={day}
-        defaultMonth={defaultMonth}
-        onSelect={onDayChange}
-        locale={locale}
-        disabled={disabledDays}
-        startMonth={minDate}
-        endMonth={maxDate}
-      />
-      {hasTime && (
-        // The wheel is as tall as the calendar beside it.
-        <div data-slot="date-picker-time" className="cn-date-picker-time flex">
+    <div
+      data-slot="date-picker-panel"
+      className="cn-date-picker-panel flex flex-col"
+    >
+      <div
+        data-slot="date-picker-body"
+        className="cn-date-picker-body flex max-sm:flex-col"
+      >
+        {calendar}
+        <div
+          data-slot="date-picker-time"
+          className="cn-date-picker-time flex flex-col"
+        >
+          {/* The time's caption, on the calendar's caption row. */}
+          <div
+            aria-hidden
+            data-slot="date-picker-time-header"
+            className="cn-date-picker-time-header flex shrink-0 items-center justify-center"
+          >
+            Time
+          </div>
           <TimeWheel
             id={timeListId}
             value={time}
@@ -122,7 +162,7 @@ function DatePickerPanel({
             hasSeconds={hasSeconds}
             step={step}
             label={timeLabel}
-            className="cn-date-picker-time-wheel h-full"
+            className="cn-date-picker-time-wheel min-h-0 flex-1"
             onKeyDown={(event) => {
               if (event.key !== "Enter") return
               event.preventDefault()
@@ -130,7 +170,35 @@ function DatePickerPanel({
             }}
           />
         </div>
-      )}
+      </div>
+      <div
+        data-slot="date-picker-footer"
+        className="cn-date-picker-footer flex items-center"
+      >
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={!canPickNow}
+          onClick={() => {
+            const now = onNow()
+            if (now) setMonth(now)
+          }}
+        >
+          Now
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="ms-auto"
+          disabled={!day}
+          onClick={onClear}
+        >
+          Clear
+        </Button>
+        <Button size="sm" onClick={onTimeDone}>
+          Done
+        </Button>
+      </div>
     </div>
   )
 }
@@ -404,7 +472,6 @@ function DatePicker(
   const [draftTime, setDraftTime] = React.useState<string>()
   const inputRef = React.useRef<HTMLInputElement>(null)
   const groupRef = React.useRef<HTMLDivElement>(null)
-  const triggerRef = React.useRef<HTMLButtonElement>(null)
   const timeListId = React.useId()
   const contentRef = React.useRef<HTMLDivElement>(null)
 
@@ -468,6 +535,29 @@ function DatePicker(
     )
   }
 
+  function pickNow() {
+    const now = getNowValue(new Date(), {
+      hasTime,
+      hasSeconds,
+      step,
+      minDate,
+      maxDate,
+    })
+    if (!now) return undefined
+    setDraftDay(now)
+    setDraftTime(getTimeOfDay(now, { hasSeconds }))
+    commitValue(now)
+    return now
+  }
+
+  function clearValue() {
+    setDraftDay(undefined)
+    setText("")
+    setIsTextInvalid(false)
+    updateValue(undefined)
+    setIsOpen(false)
+  }
+
   function selectTime(time: string) {
     setDraftTime(time)
     // The wheel moves the value as it settles; it stays open for the next
@@ -528,6 +618,8 @@ function DatePicker(
         onDayChange={selectDay}
         onTimeChange={selectTime}
         onTimeDone={() => setIsOpen(false)}
+        onNow={pickNow}
+        onClear={clearValue}
       />
     ) : (
       <DatePickerGrid
@@ -584,9 +676,28 @@ function DatePicker(
               aria-hidden
               className="cn-date-picker-field-icon shrink-0"
             />
-            <span className="truncate">
-              {currentValue ? text : placeholder}
-            </span>
+            {currentValue && hasTime ? (
+              // The time follows the date as its own, quieter part. The space
+              // after the date collapses at the line's end, so it draws
+              // nothing, but keeps the name read out the text people see.
+              <span className="flex min-w-0 items-baseline">
+                <span className="truncate">
+                  {formatDateValue(currentValue, formatOptions)}{" "}
+                </span>
+                <span
+                  data-slot="date-picker-field-time"
+                  className="cn-date-picker-field-time shrink-0"
+                >
+                  {formatTimeValue(getTimeOfDay(currentValue, { hasSeconds }), {
+                    hourCycle,
+                  })}
+                </span>
+              </span>
+            ) : (
+              <span className="truncate">
+                {currentValue ? text : placeholder}
+              </span>
+            )}
           </PopoverTrigger>
           <PopoverContent
             aria-label={calendarLabel}
@@ -658,7 +769,6 @@ function DatePicker(
         <InputGroupAddon align="inline-end">
           <Popover open={isOpen} onOpenChange={changeOpen}>
             <PopoverTrigger
-              ref={triggerRef}
               disabled={disabled}
               render={
                 <InputGroupButton
@@ -679,13 +789,10 @@ function DatePicker(
             </PopoverTrigger>
             <PopoverContent
               aria-label={calendarLabel}
+              // Hang the calendar from the field, its end on the field's end,
+              // not from the button inside it.
+              anchor={groupRef}
               align="end"
-              // Line the calendar up with the field's edge, not the button's.
-              alignOffset={() => {
-                const group = groupRef.current?.getBoundingClientRect()
-                const trigger = triggerRef.current?.getBoundingClientRect()
-                return group && trigger ? trigger.right - group.right : 0
-              }}
               initialFocus={false}
               finalFocus={inputRef}
               className="cn-date-picker-content w-auto overflow-hidden"

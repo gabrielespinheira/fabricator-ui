@@ -55,7 +55,7 @@ An `active:` class snaps, and so does a `data-[state=on]:bg-*` fill. Where a pre
 
 ## Feedback
 
-Controls call `useFeedback()` with the same names as the website's sounds: `feedback("tick")`, `feedback("note", { pitch: noteStep(index) })`. Content that renders only while open calls `useMountFeedback("popup")`, and a surface that stays mounted `useSurfaceFeedback("panel", open)`. Surfaces only sound within a second of a touch, which `FabricatorRoot` notes, so one that opens by itself stays quiet. They do nothing until the app mounts `<SoundEffects />`, and they work inside portals. Which control plays what is in `registry/fabricator/shared/components/sound-effects.tsx`.
+Controls call `useFeedback()` with the same names as the website’s sounds. For tabs, call `const request = useChangeFeedback(value)`, then `request(next)` before changing the value. Only a committed change plays `note`. Set `trackFeedback: false` on the strip to keep movement quiet. Content that renders only while open calls `useMountFeedback("popup")`, and a surface that stays mounted `useSurfaceFeedback("panel", open)`. Surfaces only sound within a second of a touch, which `FabricatorRoot` notes, so one that opens by itself stays quiet. They do nothing until the app mounts `<SoundEffects />`, and they work inside portals. Which control plays what is in `registry/fabricator/shared/components/sound-effects.tsx`.
 
 ## Overlays
 

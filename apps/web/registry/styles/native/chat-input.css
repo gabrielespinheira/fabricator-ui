@@ -3,10 +3,11 @@
 /* A raised card on surface 3 that lifts to surface 4's shadow while the
      field has focus. Its height eases to what it holds on the move timing (in
      the source: a class could only snap), so a growing draft or a row of
-     attachments slides the card open rather than jumping. The pill's corners
-     are set in the source, the website's half a control plus 8, so they stay
-     26pt-round around the round send as the stacked pill grows; the large
-     card has 16pt corners. */
+     attachments slides the card open rather than jumping. Its corners are
+     set in the source, concentric as the website's: the controls take the
+     wrap corner (a step rounder than a Button's, at most a circle), and the
+     card is that corner plus the 8pt around them in the pill and the 10pt
+     around the large card's 32pt buttons, drawn continuous in Squircle. */
 .cn-chat-input {
   @apply corner-curve rounded-(--radius-surface) bg-surface-3 shadow-surface-3 data-[disabled=true]:opacity-60 data-[focused=true]:shadow-surface-4;
 }
@@ -69,11 +70,12 @@
   @apply text-foreground;
 }
 
-/* Files riding along: tiles across the top of the large card, smaller
-     ones nested in the pill's corner above a stacked draft, and thumbnails
-     beside send while the pill's draft is on one line. */
+/* Files riding along: tiles across the top of the large card, 10pt from
+     its edge like the buttons under the field; smaller ones nested 8pt in
+     the pill's corner above a stacked draft, and thumbnails beside send
+     while the pill's draft is on one line. */
 .cn-chat-input-attachments {
-  @apply data-[layout=default]:gap-(--density-8) data-[layout=default]:px-(--density-8) data-[layout=default]:pt-(--density-8) data-[layout=inline]:me-(--density-4) data-[layout=inline]:gap-(--density-6) data-[layout=large]:gap-(--density-8) data-[layout=large]:px-(--density-16) data-[layout=large]:pt-(--density-16);
+  @apply data-[layout=default]:gap-(--density-8) data-[layout=default]:px-(--density-8) data-[layout=default]:pt-(--density-8) data-[layout=inline]:me-(--density-4) data-[layout=inline]:gap-(--density-6) data-[layout=large]:gap-(--density-8) data-[layout=large]:px-(--density-10) data-[layout=large]:pt-(--density-10);
 }
 
 .cn-chat-input-attachment {
@@ -81,10 +83,12 @@
 }
 
 /* Surface 2 with a hairline. An image fills a square; a file is a chip
-     with its icon and name. Uploading dims the image under a spinner (the
-     dimming is in the source, easing on the move timing). */
+     with its icon and name. Every tile takes the controls' wrap corner, the
+     card's corner minus its inset, so the corners stay concentric. Uploading dims
+     the image under a spinner (the dimming is in the source, easing on the
+     move timing). */
 .cn-chat-input-attachment-tile {
-  @apply corner-curve h-(--density-48) rounded-(--radius-control) border border-border bg-surface-2 data-[kind=file]:max-w-48 data-[kind=file]:gap-(--density-8) data-[kind=file]:px-(--density-12) data-[kind=image]:aspect-square data-[layout=default]:h-(--density-40) data-[layout=default]:rounded-(--radius-surface) data-[layout=inline]:h-(--density-36) data-[layout=inline]:rounded-(--radius-surface);
+  @apply corner-curve h-(--density-48) rounded-(--radius-wrap) border border-border bg-surface-2 data-[kind=file]:max-w-48 data-[kind=file]:gap-(--density-8) data-[kind=file]:px-(--density-12) data-[kind=image]:aspect-square data-[layout=default]:h-(--density-40) data-[layout=inline]:h-(--density-36);
 }
 
 .cn-chat-input-attachment-image {
@@ -102,8 +106,11 @@
 /* A small round button on the tile's corner. The website shows it on hover
      and focus; a touch has neither, so it always shows, and its touch target
      reaches 44pt. */
+/* On the tile's corner. Beside send, where the thumbnails fill the pill's
+     height, it sits inside the corner a step smaller, so it never crosses
+     the pill's edge (the website reveals it on hover instead). */
 .cn-chat-input-attachment-remove {
-  @apply -end-1.5 -top-1.5 z-10 size-(--density-20) rounded-full bg-surface-4 shadow-surface-3;
+  @apply -end-1.5 -top-1.5 z-10 size-(--density-20) rounded-full bg-surface-4 shadow-surface-3 data-[layout=inline]:end-0.5 data-[layout=inline]:top-0.5 data-[layout=inline]:size-(--density-16);
 }
 
 .cn-chat-input-attachment-remove-text {
@@ -183,13 +190,16 @@
   @apply gap-(--density-4) data-[layout=default]:p-(--density-8);
 }
 
-/* Controls: round in the pill (a control's height), squares in the large
-     card and popovers (a step smaller); with a label they are pills. In a
+/* Controls: a control's height in the pill and a step smaller in the large
+     card and popovers, on the wrap corner inside the card (a step rounder
+     than a Button's; a corner past half the height draws a circle), so they
+     are round in Pill and squircles in Squircle, concentric with the card; with a label they
+     widen. In a
      tray they are compact, with 12pt text and 14pt icons, so the row's text
      leads. A toggle that's on holds the active fill. A size you pass keeps
      the Button's own. */
 .cn-chat-input-button {
-  @apply corner-curve data-[place=pill]:rounded-full data-[place=tray]:rounded-(--radius-inner) data-[pressed=true]:bg-active data-[shape=pill]:h-(--density-32) data-[shape=pill]:w-auto data-[shape=pill]:gap-(--density-6) data-[shape=pill]:px-(--density-8) data-[place=pill]:data-[shape=pill]:h-(--density-36) data-[place=pill]:data-[shape=pill]:px-(--density-10) data-[place=tray]:data-[shape=pill]:h-(--density-24) data-[place=tray]:data-[shape=pill]:gap-(--density-4) data-[place=tray]:data-[shape=pill]:px-(--density-6) data-[shape=square]:size-(--density-32) data-[place=pill]:data-[shape=square]:size-(--density-36) data-[place=tray]:data-[shape=square]:size-(--density-24);
+  @apply corner-curve data-[inside=true]:data-[place=card]:rounded-(--radius-wrap) data-[place=pill]:rounded-(--radius-wrap) data-[place=tray]:rounded-(--radius-inner) data-[pressed=true]:bg-active data-[shape=pill]:h-(--density-32) data-[shape=pill]:w-auto data-[shape=pill]:gap-(--density-6) data-[shape=pill]:px-(--density-8) data-[place=pill]:data-[shape=pill]:h-(--density-36) data-[place=pill]:data-[shape=pill]:px-(--density-10) data-[place=tray]:data-[shape=pill]:h-(--density-24) data-[place=tray]:data-[shape=pill]:gap-(--density-4) data-[place=tray]:data-[shape=pill]:px-(--density-6) data-[shape=square]:size-(--density-32) data-[place=pill]:data-[shape=square]:size-(--density-36) data-[place=tray]:data-[shape=square]:size-(--density-24);
 }
 
 .cn-chat-input-button-wash {
@@ -197,7 +207,11 @@
 }
 
 .cn-chat-input-button-wash-pill {
-  @apply rounded-full;
+  @apply corner-curve rounded-(--radius-wrap);
+}
+
+.cn-chat-input-button-wash-card {
+  @apply corner-curve rounded-(--radius-wrap);
 }
 
 .cn-chat-input-button-wash-tray {
@@ -249,15 +263,15 @@
   @apply text-foreground/15;
 }
 
-/* Send: round in the pill, a square in the large card, the primary fill
+/* Send: on the control corner like the buttons beside it, the primary fill
      whenever it does something, secondary while there is nothing to send,
      when it doesn't fade but mutes its glyph. Its glyphs share one cell and
-     trade places with a fade and a scale on the feedback timing (in the
-     source): the arrow to send or queue; the audio lines to start voice
+     trade places with a fade and a scale from 60% on the feedback timing
+     (in the source), taking the lit stroke on the fill: the arrow to send or queue; the audio lines to start voice
      chat, an X to end it; the stop square while a reply streams, and the
      spinner while one is on its way that it can't stop. */
 .cn-chat-input-submit {
-  @apply disabled:opacity-100 data-[place=card]:size-(--density-32) data-[place=pill]:rounded-full;
+  @apply corner-curve rounded-(--radius-wrap) disabled:opacity-100 data-[place=card]:size-(--density-32);
 }
 
 .cn-chat-input-submit-text-muted {

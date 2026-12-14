@@ -63,6 +63,12 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
         {
           "text-rendering": "inherit",
         },
+      // Chrome paints a caret in a field it hasn't focused when a click
+      // focuses a container around it (a tab panel, a dialog) and leaves the
+      // selection beside the field. Only the focused field shows one.
+      ":where(input, textarea):not(:focus)": {
+        "caret-color": "transparent",
+      },
       // Native parts (scrollbars, form controls, autofill, the date and
       // colour pickers) follow the theme, not the OS.
       ":root": { "color-scheme": "light" },
@@ -134,7 +140,7 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
           "background-color": "Canvas !important",
           outline: "1px solid CanvasText !important",
         },
-        "[data-slot=switch]:is([data-checked], [data-state=checked], [data-selected]), [data-slot=slider-range], [data-slot=progress-indicator]":
+        "[data-slot=switch]:is([data-checked], [data-state=checked], [data-selected], :checked), [data-slot=slider-range], [data-slot=progress-indicator]":
           {
             "forced-color-adjust": "none !important",
             "background-color": "Highlight !important",
@@ -142,10 +148,10 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
         "[data-slot=switch-thumb]": {
           "forced-color-adjust": "none !important",
         },
-        "[data-slot=switch-thumb]::before": {
+        "[data-slot=switch-thumb]::before, input[data-slot=switch]::before": {
           "background-color": "CanvasText !important",
         },
-        "[data-slot=switch]:is([data-checked], [data-state=checked], [data-selected]) [data-slot=switch-thumb]::before":
+        "[data-slot=switch]:is([data-checked], [data-state=checked], [data-selected]) [data-slot=switch-thumb]::before, input[data-slot=switch]:checked::before":
           { "background-color": "HighlightText !important" },
         "[data-slot=slider-track], [data-slot=progress-track], [data-slot=progress]:not(:has([data-slot=progress-track]))":
           { outline: "1px solid CanvasText !important" },

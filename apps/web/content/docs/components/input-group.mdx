@@ -62,6 +62,10 @@ import {
 </InputGroup>
 ```
 
+For one icon, text, keycap or spinner at an end, `Input` takes `startAddon`
+and `endAddon` and draws this same frame, with no group to compose. See
+[Addons](/docs/components/input#addons) on the Input page.
+
 ## Composition
 
 Use the following composition to build an `InputGroup`:
@@ -111,13 +115,16 @@ Use `align="block-end"` to position the addon below the input.
 ## Sizes
 
 The group takes its height from the density, and every addon follows it:
-icons and text sit as far from the side as from the top, and inline buttons and
-keycaps keep the same inset above, below and beside them. Set `data-density` or
-a `density-compact` / `density-spacious` class on the group or any parent.
+icons and text sit as far from the side as from the top, and buttons, badges,
+selects and keycaps keep the same inset above, below and beside them, with
+corners concentric with the frame's. Everything inside shares the value's
+centre line, so text addons read on one line with it. Two addons on the same
+side sit at the gap of one. Set `data-density` or a `density-compact` /
+`density-spacious` class on the group or any parent.
 
 <ComponentPreview
   name="input-group-sizes"
-  previewClassName="h-auto p-6 sm:p-10 *:max-w-xs"
+  previewClassName="h-auto p-6 sm:p-10"
 />
 
 ## Icon
@@ -125,6 +132,10 @@ a `density-compact` / `density-spacious` class on the group or any parent.
 <ComponentPreview name="input-group-icon" previewClassName="h-80" />
 
 ## Text
+
+Text in an inline addon takes the input's size and lines up with the value.
+Bare text is set as `InputGroupText` for you; use the component yourself to add
+an icon beside the text or a class.
 
 <ComponentPreview name="input-group-text" previewClassName="h-80" />
 
@@ -143,6 +154,17 @@ a `density-compact` / `density-spacious` class on the group or any parent.
 ## Spinner
 
 <ComponentPreview name="input-group-spinner" previewClassName="h-80" />
+
+## Disabled and invalid
+
+A disabled control greys the frame, fades its addons and disables each
+`InputGroupButton` beside it; pass `disabled={false}` to keep one enabled.
+`aria-invalid` on the control turns the whole frame red.
+
+<ComponentPreview
+  name="input-group-states"
+  previewClassName="h-auto p-6 sm:p-10"
+/>
 
 ## Textarea
 
@@ -201,7 +223,9 @@ Displays icons, text, buttons, or other content alongside inputs.
 
 **For `<InputGroupInput />`, use the `inline-start` or `inline-end` alignment. For `<InputGroupTextarea />`, use the `block-start` or `block-end` alignment.**
 
-The `InputGroupAddon` component can have multiple `InputGroupButton` components and icons.
+The `InputGroupAddon` component can hold several items: icons, text, keycaps,
+spinners, badges, a `SelectTrigger` and `InputGroupButton`s. A click on the
+addon, outside a button, focuses the control.
 
 ```tsx
 <InputGroupAddon>
@@ -212,7 +236,8 @@ The `InputGroupAddon` component can have multiple `InputGroupButton` components 
 
 ### InputGroupButton
 
-Displays buttons within input groups.
+Displays buttons within input groups. It is disabled while the group's control
+is, unless it sets `disabled` itself.
 
 | Prop        | Type                                                                          | Default   |
 | ----------- | ----------------------------------------------------------------------------- | --------- |

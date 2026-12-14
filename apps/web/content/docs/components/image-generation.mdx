@@ -6,11 +6,11 @@ component: true
 
 <ComponentPreview name="image-generation-demo" previewClassName="h-auto" />
 
-Image Generation shows an image a model is making, in the space the finished image will take. Its width and height reserve the shape from the start, so the reply never jumps. A queued image says where it is in line. While it generates, a field of dots breathes and a thin bar fills when the provider reports progress. A partial image appears blurred and sharpens as it refines, then the result fades in with Download and Full screen over it. A failed image says why and offers Try again. The status line names each stage, with the prompt in grey under it.
+Image Generation shows an image a model is making, in the space the finished image will take. Its width and height reserve the shape from the start, so the reply never jumps. A queued image says where it is in line. While it generates, a field of dots drifts with a slow light and bends under the pointer: move over it and the dots swell and part around it. When the provider reports progress, the rows the front has passed stay lit. A partial image appears blurred and sharpens as it refines, then the result opens out of the field from where the pointer was. Copy, Download, Regenerate and Full screen sit over the finished image, and clicking it opens [Attachment](/docs/components/attachment)'s preview. A failed image says why and offers Try again, and a stopped one offers Generate again. The status line names each stage, with Stop while it works and the prompt in grey under it.
 
 `ImageGenerationGrid` lays out up to four options from one prompt. Each slot arrives on its own. Opening one shows it large with Use in chat, Download and Regenerate this one, and thumbnails to switch between them.
 
-Image Generation is part of the Fabricator style. Its viewer is built on Dialog; the rest is HTML.
+Image Generation is part of the Fabricator style. The field draws on a canvas, the preview is Attachment's, and the rest is HTML.
 
 ## Installation
 
@@ -33,8 +33,8 @@ npx fabricator-ui@latest add image-generation
 <Steps className="mb-0 pt-2">
 
 <Step>
-  Install Button and Dialog, then copy and paste the following code into your
-  project.
+  Install Attachment and Button, then copy and paste the following code into
+  your project.
 </Step>
 
 <ComponentSource
@@ -75,10 +75,12 @@ npx fabricator-ui@latest add image-generation
 ```tsx
 import {
   ImageGeneration,
-  ImageGenerationAction,
   ImageGenerationActions,
+  ImageGenerationCopy,
+  ImageGenerationDownload,
   ImageGenerationExpand,
   ImageGenerationMedia,
+  ImageGenerationRegenerate,
   ImageGenerationStatus,
 } from "@/components/ui/image-generation"
 ```
@@ -98,17 +100,23 @@ import {
     onRetry={retry}
   >
     <ImageGenerationActions>
-      <ImageGenerationAction label="Download" onClick={download}>
-        <DownloadIcon />
-      </ImageGenerationAction>
+      <ImageGenerationCopy />
+      <ImageGenerationDownload />
+      <ImageGenerationRegenerate onRegenerate={regenerate} />
       <ImageGenerationExpand />
     </ImageGenerationActions>
   </ImageGenerationMedia>
-  <ImageGenerationStatus position={job.queuePosition} duration={job.took} />
+  <ImageGenerationStatus
+    position={job.queuePosition}
+    duration={job.took}
+    onCancel={cancel}
+  />
 </ImageGeneration>
 ```
 
-`status` moves through `queued`, `generating`, `refining` and `complete`, or ends at `error`. Pass `progress` from 0 to 1 when the provider reports it; without it the field breathes alone. Pass `preview` with a partial image while it refines, then `src` when it's done.
+`status` moves through `queued`, `generating`, `refining` and `complete`, or ends at `error` or `cancelled`. Pass `progress` from 0 to 1 when the provider reports it; without it the field drifts alone. Pass `preview` with a partial image while it refines, then `src` when it's done. `onRetry` offers Try again on a failed image and Generate again on a stopped one.
+
+`ImageGenerationDownload` fetches the image and saves it under a name made from the prompt, or opens it when the host doesn't allow reading it; pass `onDownload` to save it your own way. `ImageGenerationCopy` puts it on the clipboard as a PNG, which needs the image's host to allow cross-origin reads. `ImageGenerationAction` takes any other icon and label.
 
 For several options from one prompt:
 
@@ -134,11 +142,16 @@ import { ImageGenerationGrid } from "@/components/ui/image-generation"
 ```text
 ImageGeneration                data-slot="image-generation"
 ├── ImageGenerationMedia       data-slot="image-generation-media"
+│   ├── canvas                 the field, while it works
+│   ├── Attachment             the finished image, opens the preview
 │   ├── div                    role="progressbar" (with progress)
 │   └── ImageGenerationActions
+│       ├── ImageGenerationCopy
+│       ├── ImageGenerationDownload
+│       ├── ImageGenerationRegenerate
 │       ├── ImageGenerationAction
-│       └── ImageGenerationExpand   opens the viewer (Dialog)
-└── ImageGenerationStatus      role="status"
+│       └── ImageGenerationExpand   opens Attachment's preview
+└── ImageGenerationStatus      role="status", with Stop
 
 ImageGenerationGrid            data-slot="image-generation-grid"
 ├── div                        role="group" (the slots, or the opened image)
@@ -150,7 +163,7 @@ ImageGenerationGrid            data-slot="image-generation-grid"
 
 ### States
 
-Queued says where it is in line. Refining shows the partial image blurred. A finished image says how long it took. A failed one says why and offers Try again. `size="fluid"` fills its container, here at 1792 × 1024.
+Queued says where it is in line. Generating at 42% lights the rows above its front. Refining shows the partial image blurred. A finished image says how long it took. A failed one says why and offers Try again, and a stopped one keeps its place with Generate again. `size="fluid"` fills its container, here at 1792 × 1024: move the pointer over it.
 
 <ComponentPreview name="image-generation-states" previewClassName="h-auto" />
 
@@ -162,20 +175,22 @@ Four options from one prompt, arriving on their own clocks. The last fails on th
 
 ## Motion
 
-While the image works, a pulse travels out from the centre of the dot field along diamond rings, lighting and nudging out the dots it passes, a few reveals long. It runs dimmer and slower while the image is queued, and keeps going over a partial image as it refines. The progress bar and the blur on a partial image ease on the move timing, and the finished image fades in over the field and the preview before they go. Actions fade in on hover or focus on the feedback timing; on touch they stay shown. Reduce Motion and motion off hold the field still, and it stops drawing off screen.
+While the image works, a slow light drifts across the dot field, a full loop every few reveal timings. The pointer bends it: dots within about a third of the box swell, light up and part around the pointer, easing after it and settling when it leaves. With progress, the front eases down the field and the rows above it stay lit. The field runs dimmer and slower while the image is queued, quieter over a partial image, and still and faint once stopped. When the image arrives, it opens out of the field in a soft circle from where the pointer last was, or from the centre, over a little more than one reveal timing, settling from a slight zoom while lit dots ride the circle's rim. An image already done when it appears fades in on the move timing. The progress pill and the blur on a partial image ease on the move timing. Actions and the size fade in on hover or focus on the feedback timing; on touch the actions stay shown.
+
+The field draws on one canvas with no layout reads while it plays, and stops off screen and in a hidden tab. Reduce Motion and motion off hold the light still, and the pointer only lights the dots under it; the finished image then fades in.
 
 ## API Reference
 
 ### ImageGeneration
 
-| Prop       | Type                                                              | Default     |
-| ---------- | ----------------------------------------------------------------- | ----------- |
-| `status`   | `"queued" \| "generating" \| "refining" \| "complete" \| "error"` |             |
-| `prompt`   | `string`                                                          |             |
-| `width`    | `number`                                                          |             |
-| `height`   | `number`                                                          |             |
-| `progress` | `number`                                                          |             |
-| `size`     | `"compact" \| "fluid"`                                            | `"compact"` |
+| Prop       | Type                                                                             | Default     |
+| ---------- | -------------------------------------------------------------------------------- | ----------- |
+| `status`   | `"queued" \| "generating" \| "refining" \| "complete" \| "error" \| "cancelled"` |             |
+| `prompt`   | `string`                                                                         |             |
+| `width`    | `number`                                                                         |             |
+| `height`   | `number`                                                                         |             |
+| `progress` | `number`                                                                         |             |
+| `size`     | `"compact" \| "fluid"`                                                           | `"compact"` |
 
 ### ImageGenerationMedia
 
@@ -188,17 +203,25 @@ While the image works, a pulse travels out from the centre of the dot field alon
 | `onRetry`  | `() => void` |            |
 | `children` | `ReactNode`  |            |
 
-### ImageGenerationAction, ImageGenerationExpand
+### Actions
 
-`ImageGenerationAction` is an icon button that takes a `label`, its accessible name. `ImageGenerationExpand` is one labelled "Full screen" that opens the image in a dialog.
+`ImageGenerationAction` is an icon button that takes a `label`, its accessible name. The others are ready-made ones, each with an optional `label`:
+
+| Part                        | Prop           | Type         | Does                                          |
+| --------------------------- | -------------- | ------------ | --------------------------------------------- |
+| `ImageGenerationCopy`       | `onCopied`     | `() => void` | Copies the image as a PNG, with a check       |
+| `ImageGenerationDownload`   | `onDownload`   | `() => void` | Saves the image, or runs `onDownload` instead |
+| `ImageGenerationRegenerate` | `onRegenerate` | `() => void` | Asks for another take                         |
+| `ImageGenerationExpand`     |                |              | Opens the image in Attachment's preview       |
 
 ### ImageGenerationStatus
 
-| Prop         | Type      | Default |
-| ------------ | --------- | ------- |
-| `position`   | `number`  |         |
-| `duration`   | `number`  |         |
-| `hidePrompt` | `boolean` | `false` |
+| Prop         | Type         | Default |
+| ------------ | ------------ | ------- |
+| `position`   | `number`     |         |
+| `duration`   | `number`     |         |
+| `hidePrompt` | `boolean`    | `false` |
+| `onCancel`   | `() => void` |         |
 
 ### ImageGenerationGrid
 
@@ -223,10 +246,10 @@ type ImageGenerationGridImage = {
 }
 ```
 
-`lib/image-generation-model` holds the wording and keyboard logic: `getImageGenerationLabel`, `summarizeImageGrid`, `formatImageQueuePosition`, `formatImageSize` and `moveImageGridIndex`.
+`lib/image-generation-model` holds the wording, keyboard and field logic: `getImageGenerationLabel`, `summarizeImageGrid`, `formatImageQueuePosition`, `formatImageSize`, `getImageFileName`, `isImageGenerationWorking`, `moveImageGridIndex`, and the field's `getImageFieldDot`, `getImageFieldLens`, `getImageFieldFlow`, `getImageFieldFront` and `getImageFieldRevealRadius`.
 
 ## Accessibility
 
-The image is named by its `alt`, or the prompt. The status line is a polite live region, so each stage is announced once; the dot field and badges are hidden from screen readers. Progress is a progressbar named "Image progress". Actions are buttons with labels and show on focus as well as hover.
+The image is named by its `alt`, or the prompt, and opens the preview from a button named "Open" and the name; focus comes back to it when the preview closes. The status line is a polite live region, so each stage is announced once; the dot field and badges are hidden from screen readers. Progress is a progressbar named "Image progress". Actions are buttons with labels and show on focus as well as hover. Copy says "Copied" or "Couldn't copy" in its label and announces it.
 
 In the grid, the slots are one tab stop: arrows move between them (mirrored right to left), Home and End jump to the ends. Enter opens a finished image or retries a failed one, and D downloads. In an opened image, arrows step through the finished ones, D downloads and Esc returns to the slot it came from. The summary ("2 of 4 ready") is announced as images arrive.

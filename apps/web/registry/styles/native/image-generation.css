@@ -25,6 +25,17 @@
   @apply size-full;
 }
 
+/* The finished image is an attachment with no box of its own (it lays
+     out as its children), so a tap on the picture opens Attachment's
+     preview. */
+.cn-image-generation-attachment {
+  @apply border-0 bg-transparent p-0;
+}
+
+.cn-image-generation-open {
+  @apply rounded-[inherit];
+}
+
 .cn-image-generation-error {
   @apply gap-(--density-6) p-(--density-16);
 }
@@ -52,7 +63,7 @@
 }
 
 .cn-image-generation-badge-text {
-  @apply font-mono text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-white;
+  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-white;
 }
 
 .cn-image-generation-size {
@@ -67,16 +78,17 @@
   @apply font-sans;
 }
 
+/* A hairline pill inside the bottom edge, clear of the corners. */
 .cn-image-generation-progress {
-  @apply h-0.5 bg-foreground/8;
+  @apply start-(--density-12) end-(--density-12) bottom-(--density-10) z-20 h-0.5 overflow-hidden rounded-full bg-foreground/10;
 }
 
 .cn-image-generation-progress-indicator {
-  @apply bg-foreground;
+  @apply rounded-full bg-foreground/70;
 }
 
 .cn-image-generation-actions {
-  @apply end-(--density-8) bottom-(--density-8) z-10 gap-(--density-4);
+  @apply end-(--density-8) bottom-(--density-8) z-20 gap-(--density-4);
 }
 
 .cn-image-generation-action {
@@ -105,6 +117,11 @@
 
 .cn-image-generation-status-meta {
   @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
+
+/* Stop's label lines up with the box's edge. */
+.cn-image-generation-cancel {
+  @apply -me-(--density-6) shrink-0;
 }
 
 .cn-image-generation-prompt {
@@ -136,7 +153,7 @@
 }
 
 .cn-image-generation-slot-retry {
-  @apply bottom-(--density-12);
+  @apply mt-(--density-2);
 }
 
 .cn-image-generation-grid-opened {
@@ -144,7 +161,7 @@
 }
 
 .cn-image-generation-grid-actions {
-  @apply inset-x-(--density-8) bottom-(--density-8) z-10 gap-(--density-4);
+  @apply inset-x-(--density-8) bottom-(--density-8) z-20 gap-(--density-4);
 }
 
 /* The one primary action: white on the picture. */
@@ -178,16 +195,4 @@
 
 .cn-image-generation-grid-summary {
   @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
-}
-
-/* MARK: Image Generation Viewer */
-
-/* The top clears the close button, which would lose its contrast on a
-     bright picture. */
-.cn-image-generation-viewer {
-  @apply max-w-[96%] p-(--density-8) pt-(--density-40);
-}
-
-.cn-image-generation-viewer-image {
-  @apply w-full rounded-(--radius-inner);
 }

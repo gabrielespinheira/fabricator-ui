@@ -70,9 +70,10 @@
   @apply text-inherit;
 }
 
-/* A table reaches the card's edges with its text on the inset, so its hover
-     wash spans the card, and a table that ends the card meets its bottom
-     corner. An item list's rows sit 8px from the card's edges on the card
+/* A table's rows sit 8px from the card's edges on the card corner minus
+     that gap, as an item list's do, with their text on the inset; a table
+     that ends the card keeps the same 8px to its bottom edge. A lined table
+     keeps its square rows. An item list's rows sit 8px from the card's edges on the card
      corner minus that gap, so their wash nests in the card, while each icon
      stays on the inset and steps up to the 18px icon. A Segmented Meter under a CardValue keeps its label and
      total for screen readers only, since the value already shows them.
@@ -83,7 +84,7 @@
      :has() restyles every element in the page that its last compound could
      match, on every insert. */
 .cn-card-content {
-  @apply px-(--card-spacing) group-data-[variant=tray]/card:rounded-(--radius-card-inner) group-data-[variant=tray]/card:bg-card group-data-[variant=tray]/card:p-[calc(var(--card-spacing)-var(--density-4))] group-data-[variant=tray]/card:shadow-surface-2 group-data-[variant=tray]/card:last:mb-0 has-[>[data-slot=item-group]]:px-(--density-8) has-[>[data-slot=table-container]]:px-0 last:has-[>[data-slot=table-container]]:-mb-(--card-spacing) [&>[data-slot=card-value]~[data-slot=segmented-meter]_[data-slot=segmented-meter-header]]:sr-only [&>[data-slot=item-group]_[data-slot=item-media][data-variant=icon]>svg:not([class*='size-'])]:size-(--density-icon-18) [&>[data-slot=item-group]_[data-slot=item-media][data-variant=icon]>svg[fill=none]:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-18)] [&>[data-slot=item-group]_[data-slot=item]]:rounded-[max(var(--radius-mark),calc(var(--radius-card)-var(--density-8)))] [&>[data-slot=item-group]_[data-slot=item]]:px-[calc(var(--card-spacing)-var(--density-8))] [&>[data-slot=table-container]_tr>*:first-child]:ps-(--card-spacing) [&>[data-slot=table-container]_tr>*:last-child]:pe-(--card-spacing) [:where(&_:is(button,a,input,label,[role=switch],[tabindex]):not([data-slot=card-link]))]:[position:var(--card-control-position,revert-layer)] [:where(&_:is(button,a,input,label,[role=switch],[tabindex]):not([data-slot=card-link]))]:[z-index:var(--card-control-z,revert-layer)];
+  @apply px-(--card-spacing) group-data-[variant=tray]/card:rounded-(--radius-card-inner) group-data-[variant=tray]/card:bg-card group-data-[variant=tray]/card:p-[calc(var(--card-spacing)-var(--density-4))] group-data-[variant=tray]/card:shadow-surface-2 group-data-[variant=tray]/card:last:mb-0 has-[>[data-slot=item-group]]:px-(--density-8) has-[>[data-slot=table-container]]:px-(--density-8) last:has-[>[data-slot=table-container]]:-mb-[calc(var(--card-spacing)-var(--density-8))] [&>[data-slot=card-value]~[data-slot=segmented-meter]_[data-slot=segmented-meter-header]]:sr-only [&>[data-slot=item-group]_[data-slot=item-media][data-variant=icon]>svg:not([class*='size-'])]:size-(--density-icon-18) [&>[data-slot=item-group]_[data-slot=item-media][data-variant=icon]>svg[fill=none]:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-18)] [&>[data-slot=item-group]_[data-slot=item]]:rounded-[max(var(--radius-mark),calc(var(--radius-card)-var(--density-8)))] [&>[data-slot=item-group]_[data-slot=item]]:px-[calc(var(--card-spacing)-var(--density-8))] [&>[data-slot=table-container]_tr>*:first-child]:ps-[calc(var(--card-spacing)-var(--density-8))] [&>[data-slot=table-container]_tr>*:last-child]:pe-[calc(var(--card-spacing)-var(--density-8))] [&>[data-slot=table-container]:not([data-variant=lined])]:[--table-row-radius:max(var(--radius-mark),calc(var(--radius-card)-var(--density-8)))] [:where(&_:is(button,a,input,label,[role=switch],[tabindex]):not([data-slot=card-link]))]:[position:var(--card-control-position,revert-layer)] [:where(&_:is(button,a,input,label,[role=switch],[tabindex]):not([data-slot=card-link]))]:[z-index:var(--card-control-z,revert-layer)];
 }
 
 /* The metric role: the largest text on the card, semibold, tabular. A

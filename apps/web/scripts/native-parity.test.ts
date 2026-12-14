@@ -61,6 +61,15 @@ describe("readComponentShape", () => {
     expect(shape.placeholders).toContain("cn-thing-variant-ghost")
   })
 
+  it("reads slots a part sets through its render state", () => {
+    const shape = readComponentShape(`
+      function ThingTitle(props) {
+        return useRender({ defaultTagName: "h3", props, state: { slot: "thing-title" } })
+      }
+    `)
+    expect(shape.slots).toEqual(["thing-title"])
+  })
+
   it("leaves out the CLI's install-time markers", () => {
     expect(
       readComponentShape('const a = "cn-rtl-flip cn-x"').placeholders

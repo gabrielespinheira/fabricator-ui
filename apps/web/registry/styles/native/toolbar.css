@@ -24,6 +24,36 @@
   @apply rounded-(--radius-wrap) bg-foreground p-(--density-4) shadow-surface-3;
 }
 
+/* A row's items scroll inside it once they run past the bar; the viewport
+     hugs them until then and never grows past the bar. */
+.cn-toolbar-viewport {
+  @apply min-w-0 shrink grow;
+}
+
+.cn-toolbar-content {
+  @apply gap-(--density-4);
+}
+
+/* Where items run past an edge they dissolve into the bar's fill over 24pt,
+     on the website's curve. React Native has no mask, so it's a gradient in
+     that fill: the surface, the inverted fill, or for the ghost bar what's
+     behind it. */
+.cn-toolbar-fade {
+  @apply inset-y-0 w-(--density-24) data-[edge=end]:right-0 data-[edge=start]:left-0;
+}
+
+.cn-toolbar-fade-color-variant-default {
+  @apply text-surface-3;
+}
+
+.cn-toolbar-fade-color-variant-ghost {
+  @apply text-background;
+}
+
+.cn-toolbar-fade-color-variant-inverted {
+  @apply text-foreground;
+}
+
 /* Sizes pin a density in the source (sm compact, lg spacious); items sit a
      small step apart. */
 .cn-toolbar-size-sm {

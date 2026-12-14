@@ -560,17 +560,18 @@
 
 /* The days the calendar shows: a band behind the days, under the day
      buttons, with round ends on the first and last day and at each week's
-     edges, so a month reads as a pill per week. */
+     edges, so a month reads as a pill per week. It insets as the
+     Calendar's range band does, so its ends meet the days' corners. */
 .cn-event-calendar-mini-month-in-view {
-  @apply relative before:absolute before:inset-0 before:bg-hover;
+  @apply relative before:absolute before:inset-x-0 before:inset-y-[calc(var(--cell-gap)/2)] before:bg-hover;
 }
 
 .cn-event-calendar-mini-month-in-view-start {
-  @apply before:rounded-s-(--cell-radius);
+  @apply before:start-[calc(var(--cell-gap)/2)] before:rounded-s-(--cell-radius);
 }
 
 .cn-event-calendar-mini-month-in-view-end {
-  @apply before:rounded-e-(--cell-radius);
+  @apply before:end-[calc(var(--cell-gap)/2)] before:rounded-e-(--cell-radius);
 }
 
 .cn-event-calendar-sources {

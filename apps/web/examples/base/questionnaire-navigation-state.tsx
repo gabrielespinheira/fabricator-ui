@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import type { QuestionnaireItemStatus } from "@shadcn/react/questionnaire"
 import { toast } from "sonner"
 
 import {
@@ -17,6 +16,7 @@ import {
   QuestionnaireProgress,
   QuestionnaireSubmit,
   QuestionnaireTitle,
+  type QuestionnaireItemStatus,
 } from "@/styles/base-fabricator/ui/questionnaire"
 
 const items = [

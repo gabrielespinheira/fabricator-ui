@@ -8,8 +8,9 @@
   @apply corner-curve h-(--density-36) rounded-(--radius-control) border border-border bg-transparent data-[disabled=true]:bg-hover data-[focused=true]:border-foreground/25 data-[focused=true]:bg-card data-[invalid=true]:border-destructive/50 data-[stacked=true]:h-auto data-[stacked=true]:flex-col data-[stacked=true]:items-stretch data-[tall=true]:h-auto;
 }
 
+/* Addons fade with a disabled control, as on the website. */
 .cn-input-group-addon {
-  @apply h-auto gap-(--density-8) py-(--density-6);
+  @apply h-auto gap-(--density-8) py-(--density-6) data-[disabled=true]:opacity-50;
 }
 
 /* Addons take their size from the density. They wake to foreground
@@ -18,16 +19,27 @@
   @apply text-(length:--type-body-size) leading-(--type-body-leading) font-normal text-muted-foreground;
 }
 
+/* Inline addons take the input's text size, so a prefix such as https://
+     reads as part of the value, as on the website. */
+.cn-input-group-addon-text-inline {
+  @apply text-(length:--type-input-size) leading-(--type-input-leading);
+}
+
 .cn-input-group-addon-text-focused {
   @apply text-foreground;
 }
 
+/* Inline addons sit as far from the side as their content sits from the
+     top: icons and text 10pt in, a 24pt button --density-6, a 28pt button
+     --density-4, which is (frame - content) / 2 at every density. The addon
+     nearer the input in a pair on one side (data-joined) sits at the gap of
+     one. */
 .cn-input-group-addon-align-inline-start {
-  @apply ps-(--density-10);
+  @apply ps-(--density-10) data-[content=button]:ps-(--density-6) data-[content=button-sm]:ps-(--density-4) data-[joined=true]:ps-(--density-8);
 }
 
 .cn-input-group-addon-align-inline-end {
-  @apply pe-(--density-10);
+  @apply pe-(--density-10) data-[content=button]:pe-(--density-6) data-[content=button-sm]:pe-(--density-4) data-[joined=true]:pe-(--density-8);
 }
 
 .cn-input-group-addon-align-block-start {
@@ -38,21 +50,34 @@
   @apply px-(--density-10) pb-(--density-8);
 }
 
+/* Button's default size holds a 36pt minimum height; an addon's buttons are
+     24pt and 28pt, so they drop it, or they'd fill the frame. */
 .cn-input-group-button {
-  @apply gap-(--density-6);
+  @apply min-h-0 gap-(--density-6);
 }
 
 .cn-input-group-button-text {
   @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
 }
 
-/* The pressed wash follows the inline button's smaller corners. */
+/* The pressed wash follows the button's corner: --radius-addon for the 24pt
+     sizes, --radius-inner for the 28pt ones. Both are the frame's corner
+     minus the button's inset, so the curves stay concentric. */
 .cn-input-group-button-wash {
-  @apply corner-curve rounded-(--radius-inner);
+  @apply corner-curve rounded-(--radius-addon);
+}
+
+.cn-input-group-button-wash-sm {
+  @apply rounded-(--radius-inner);
+}
+
+/* A disabled control already fades the addon around the button. */
+.cn-input-group-button-group-disabled {
+  @apply disabled:opacity-100;
 }
 
 .cn-input-group-button-size-xs {
-  @apply corner-curve h-(--density-24) gap-1 rounded-(--radius-inner) px-(--density-8);
+  @apply corner-curve h-(--density-24) gap-1 rounded-(--radius-addon) px-(--density-8);
 }
 
 .cn-input-group-button-size-sm {
@@ -60,7 +85,7 @@
 }
 
 .cn-input-group-button-size-icon-xs {
-  @apply corner-curve size-(--density-24) rounded-(--radius-inner) p-0;
+  @apply corner-curve size-(--density-24) rounded-(--radius-addon) p-0;
 }
 
 .cn-input-group-button-size-icon-sm {
@@ -71,8 +96,9 @@
   @apply gap-(--density-8);
 }
 
+/* Text takes its addon's size. */
 .cn-input-group-text-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-muted-foreground;
 }
 
 /* The control drops its own frame and fills; the group draws both. It fits

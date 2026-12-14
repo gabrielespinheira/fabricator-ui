@@ -30,6 +30,7 @@ type ControlState = { isInvalid: boolean; isDisabled: boolean }
 type InputGroupContextValue = {
   isFocused: boolean
   isStacked: boolean
+  isDisabled: boolean
   focusControl: () => void
   registerControl: (control: TextInputRef | null) => void
   setIsFocused: (isFocused: boolean) => void
@@ -105,6 +106,25 @@ function getChildOrder(child: React.ReactNode) {
   return align.endsWith("start") ? -1 : 1
 }
 
+/**
+ * Two addons on one side sit at the gap of one: the one nearer the input
+ * (`data-joined`) trades its outer inset for that gap, as the website's
+ * sibling rules do.
+ */
+function joinAdjacentAddons(children: React.ReactNode[]) {
+  return children.map((child, index) => {
+    const align = getAddonAlign(child)
+    const isJoined =
+      (align === "inline-start" &&
+        getAddonAlign(children[index - 1]) === "inline-start") ||
+      (align === "inline-end" &&
+        getAddonAlign(children[index + 1]) === "inline-end")
+    return isJoined && React.isValidElement<{ "data-joined"?: boolean }>(child)
+      ? React.cloneElement(child, { "data-joined": true })
+      : child
+  })
+}
+
 function InputGroup({
   className,
   children,
@@ -127,6 +147,7 @@ function InputGroup({
     () => ({
       isFocused,
       isStacked,
+      isDisabled: controlState.isDisabled,
       setIsFocused,
       setControlState,
       focusControl: () => controlRef.current?.focus(),
@@ -134,7 +155,7 @@ function InputGroup({
         controlRef.current = control
       },
     }),
-    [isFocused, isStacked]
+    [isFocused, isStacked, controlState.isDisabled]
   )
   return (
     <InputGroupContext value={context}>
@@ -154,7 +175,9 @@ function InputGroup({
           {...props}
         >
           {renderTextChildren(
-            [...childList].sort((a, b) => getChildOrder(a) - getChildOrder(b))
+            joinAdjacentAddons(
+              [...childList].sort((a, b) => getChildOrder(a) - getChildOrder(b))
+            )
           )}
         </View>
       </ButtonJoinedContext>
@@ -181,6 +204,61 @@ const inputGroupAddonVariants = cva(
   }
 )
 
+/**
+ * What an inline addon holds decides its side inset, as the website's
+ * `has-[>button]` rules do: (frame - content) / 2, which is --density-6 for a
+ * 24pt button and --density-4 for a 28pt one at every density.
+ */
+type AddonChildProps = { size?: string | null; render?: React.ReactNode }
+
+// Marked rather than compared: an app can load this module twice (the
+// compiled registry beside its source), and then `type === InputGroupButton`
+// misses the other copy's buttons.
+function isInputGroupButton(node: React.ReactNode) {
+  return (
+    React.isValidElement(node) &&
+    typeof node.type === "function" &&
+    "inputGroupButton" in node.type
+  )
+}
+
+/** The button an addon holds: itself, or a trigger's `render` (a popover's). */
+function getAddonButton(child: React.ReactNode) {
+  if (!React.isValidElement<AddonChildProps>(child)) return undefined
+  if (isInputGroupButton(child)) return child
+  const { render } = child.props
+  if (isInputGroupButton(render)) {
+    return render as React.ReactElement<AddonChildProps>
+  }
+  return undefined
+}
+
+function getAddonContent(children: React.ReactNode) {
+  let content: "button" | "button-sm" | undefined
+  React.Children.forEach(children, (child) => {
+    const button = getAddonButton(child)
+    if (!button) return
+    const size = button.props.size ?? "xs"
+    if (size === "sm" || size === "icon-sm") content = "button-sm"
+    else content ??= "button"
+  })
+  return content
+}
+
+// Inline addon text is the input's size, so a prefix reads as part of the
+// value; block addons hold captions at the body size.
+const inputGroupAddonTextVariants = cva("cn-input-group-addon-text", {
+  variants: {
+    align: {
+      "inline-start": "cn-input-group-addon-text-inline",
+      "inline-end": "cn-input-group-addon-text-inline",
+      "block-start": "",
+      "block-end": "",
+    },
+  },
+  defaultVariants: { align: "inline-start" },
+})
+
 function InputGroupAddon({
   className,
   align = "inline-start",
@@ -204,6 +282,8 @@ function InputGroupAddon({
       role="group"
       data-slot="input-group-addon"
       data-align={align}
+      data-content={getAddonContent(children)}
+      data-disabled={group?.isDisabled ?? false}
       // Not one accessible element: a button inside must stay reachable.
       accessible={false}
       className={cn(inputGroupAddonVariants({ align }), className)}
@@ -214,11 +294,18 @@ function InputGroupAddon({
       {...props}
     >
       {isFocused ? (
-        <TextStyle className="cn-input-group-addon-text cn-input-group-addon-text-focused">
+        <TextStyle
+          className={cn(
+            inputGroupAddonTextVariants({ align }),
+            "cn-input-group-addon-text-focused"
+          )}
+        >
           {content}
         </TextStyle>
       ) : (
-        <TextStyle className="cn-input-group-addon-text">{content}</TextStyle>
+        <TextStyle className={inputGroupAddonTextVariants({ align })}>
+          {content}
+        </TextStyle>
       )}
     </Pressable>
   )
@@ -241,13 +328,22 @@ const inputGroupButtonVariants = cva(
   }
 )
 
+// The addon already fades with a disabled control; the button doesn't fade
+// again on top of it. Classes chosen at runtime are cva() calls without
+// variants, so they compile and don't read as public props.
+const inputGroupButtonGroupDisabledClasses = cva(
+  "cn-input-group-button-group-disabled"
+)
+
 const inputGroupButtonWashVariants = cva("cn-input-group-button-wash")
+const inputGroupButtonWashSmClasses = cva("cn-input-group-button-wash-sm")
 
 function InputGroupButton({
   className,
   type: _type = "button",
   variant = "ghost",
   size = "xs",
+  disabled,
   children,
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "size"> &
@@ -262,13 +358,23 @@ function InputGroupButton({
     isSmall ? 28 : 24
   )
   const slop = getTouchSlop(height)
+  const isGroupDisabled = React.use(InputGroupContext)?.isDisabled ?? false
   return (
     <Button
       data-size={resolvedSize}
       variant={variant}
       hitSlop={slop}
-      washClassName={inputGroupButtonWashVariants()}
-      className={cn(inputGroupButtonVariants({ size }), className)}
+      disabled={disabled ?? isGroupDisabled}
+      washClassName={
+        isSmall
+          ? cn(inputGroupButtonWashVariants(), inputGroupButtonWashSmClasses())
+          : inputGroupButtonWashVariants()
+      }
+      className={cn(
+        inputGroupButtonVariants({ size }),
+        isGroupDisabled ? inputGroupButtonGroupDisabledClasses() : undefined,
+        className
+      )}
       {...props}
     >
       <TextStyle className="cn-input-group-button-text">
@@ -278,6 +384,8 @@ function InputGroupButton({
   )
 }
 
+InputGroupButton.inputGroupButton = true
+
 function InputGroupText({
   className,
   children,
@@ -286,6 +394,7 @@ function InputGroupText({
   return (
     <TextStyle className="cn-input-group-text-text">
       <View
+        data-slot="input-group-text"
         className={cn("cn-input-group-text flex-row items-center", className)}
         {...props}
       >
@@ -393,7 +502,7 @@ function InputSearch({
   ...props
 }: Omit<
   React.ComponentProps<typeof InputGroupInput>,
-  "value" | "defaultValue" | "children"
+  "value" | "defaultValue" | "onValueChange" | "onValueCommitted" | "children"
 > & {
   /** The search text. Controlled. */
   value?: string

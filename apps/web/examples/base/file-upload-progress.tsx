@@ -1,113 +1,85 @@
 "use client"
 
-import * as React from "react"
-import { CheckIcon, XIcon } from "lucide-react"
-
-import {
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
-  AttachmentTitle,
-} from "@/styles/base-fabricator/ui/attachment"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   FileUpload,
-  FileUploadDescription,
-  FileUploadDropzone,
-  FileUploadItem,
-  FileUploadItemDelete,
-  FileUploadItemPreview,
-  FileUploadList,
-  FileUploadMedia,
-  FileUploadTitle,
-  formatFileSize,
+  FileUploadArea,
+  useFileUpload,
+  type FileUploadError,
+  type FileUploadHandler,
 } from "@/styles/base-fabricator/ui/file-upload"
-import { Spinner } from "@/styles/base-fabricator/ui/spinner"
 
-// Stands in for a real upload: every file gains a random step each tick.
-function useSimulatedUpload(files: File[]) {
-  const [progress, setProgress] = React.useState(() => new Map<File, number>())
+// Stands in for a real upload. A file with "draft" in its name fails until
+// it's retried once.
+const attempts = new Map<string, number>()
 
-  React.useEffect(() => {
-    const interval = window.setInterval(() => {
-      setProgress((current) => {
-        const pending = files.filter((file) => (current.get(file) ?? 0) < 100)
-        if (pending.length === 0) return current
-        const next = new Map(current)
-        for (const file of pending) {
-          const step = 8 + Math.round(Math.random() * 14)
-          next.set(file, Math.min(100, (current.get(file) ?? 0) + step))
-        }
-        return next
-      })
-    }, 300)
-    return () => window.clearInterval(interval)
-  }, [files])
+const simulateUpload: FileUploadHandler<File> = (
+  file,
+  { signal, onProgress }
+) =>
+  new Promise((resolve, reject) => {
+    const attempt = (attempts.get(file.name) ?? 0) + 1
+    attempts.set(file.name, attempt)
+    const fails = file.name.includes("draft") && attempt === 1
+    let progress = 0
+    const timer = window.setInterval(() => {
+      progress = Math.min(100, progress + 4 + Math.random() * 10)
+      if (fails && progress > 40) {
+        window.clearInterval(timer)
+        reject(new Error("The server timed out"))
+        return
+      }
+      onProgress(progress)
+      if (progress === 100) {
+        window.clearInterval(timer)
+        resolve({ url: `https://files.example.com/${file.name}` })
+      }
+    }, 200)
+    signal.addEventListener("abort", () => window.clearInterval(timer))
+  })
 
-  return progress
+function sampleFile(name: string, type: string, kilobytes: number) {
+  return new File([new Uint8Array(kilobytes * 1024)], name, { type })
+}
+
+function AddSampleFiles() {
+  const { addFiles, isDisabled } = useFileUpload()
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      disabled={isDisabled}
+      className="self-start"
+      onClick={() =>
+        addFiles([
+          sampleFile("brand-guidelines.pdf", "application/pdf", 1840),
+          sampleFile("launch-plan-draft.pdf", "application/pdf", 620),
+          sampleFile("pricing.csv", "text/csv", 48),
+          sampleFile("keynote-recording.mov", "video/quicktime", 12_400),
+        ])
+      }
+    >
+      Add sample files
+    </Button>
+  )
 }
 
 export function FileUploadProgress() {
-  const [files, setFiles] = React.useState<File[]>([])
-  const progress = useSimulatedUpload(files)
-
   return (
     <FileUpload
-      value={files}
-      onValueChange={setFiles}
       multiple
+      maxSize={10 * 1024 * 1024}
+      onUpload={simulateUpload}
+      onUploadComplete={(file, result) =>
+        console.info("Stored", file.name, result)
+      }
+      onError={(error: FileUploadError) =>
+        console.warn(`${error.file.name}: ${error.reason}`, error.message)
+      }
       className="w-full max-w-md"
     >
-      <FileUploadDropzone>
-        <FileUploadMedia />
-        <FileUploadTitle>Upload to the shared drive</FileUploadTitle>
-        <FileUploadDescription>
-          Files upload as soon as you add them
-        </FileUploadDescription>
-      </FileUploadDropzone>
-      {files.length > 0 && (
-        <FileUploadList aria-label="Uploads">
-          {files.map((file) => {
-            const percent = progress.get(file) ?? 0
-            const isDone = percent >= 100
-
-            return (
-              <FileUploadItem
-                key={`${file.name}-${file.lastModified}`}
-                file={file}
-                state={isDone ? "done" : "uploading"}
-              >
-                {isDone ? (
-                  <FileUploadItemPreview>
-                    <CheckIcon />
-                  </FileUploadItemPreview>
-                ) : (
-                  <AttachmentMedia>
-                    <Spinner />
-                  </AttachmentMedia>
-                )}
-                <AttachmentContent>
-                  <AttachmentTitle>{file.name}</AttachmentTitle>
-                  <AttachmentDescription>
-                    {isDone
-                      ? `Uploaded · ${formatFileSize(file.size)}`
-                      : `Uploading · ${percent}%`}
-                  </AttachmentDescription>
-                </AttachmentContent>
-                <AttachmentActions>
-                  <FileUploadItemDelete
-                    aria-label={
-                      isDone ? `Remove ${file.name}` : `Cancel ${file.name}`
-                    }
-                  >
-                    <XIcon />
-                  </FileUploadItemDelete>
-                </AttachmentActions>
-              </FileUploadItem>
-            )
-          })}
-        </FileUploadList>
-      )}
+      <AddSampleFiles />
+      <FileUploadArea />
     </FileUpload>
   )
 }

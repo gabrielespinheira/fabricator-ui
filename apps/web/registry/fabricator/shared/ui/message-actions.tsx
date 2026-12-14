@@ -30,8 +30,9 @@ function MessageActions({
   ...props
 }: React.ComponentProps<"div"> & {
   /**
-   * `hover` keeps the row out of sight until the pointer or the focus is on
-   * the Message around it, for replies above the last. Touch always shows it.
+   * `hover` keeps the row in its place but out of sight until the pointer
+   * or the focus is on the Message around it, or a tap on touch, for replies
+   * above the last. Nothing moves when it shows.
    */
   reveal?: MessageActionsReveal
 }) {

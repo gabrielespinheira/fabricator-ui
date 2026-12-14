@@ -462,14 +462,6 @@ export const Components: Record<string, any> = {
       ) || "attachment"
     return { default: mod.default || mod[exportName] }
   }),
-  bubble: React.lazy(async () => {
-    const mod = await import("@/registry/bases/base/ui/bubble")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "bubble"
-    return { default: mod.default || mod[exportName] }
-  }),
   "message-scroller": React.lazy(async () => {
     const mod = await import("@/registry/bases/base/ui/message-scroller")
     const exportName =
@@ -1026,14 +1018,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "attachment-example"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "bubble-example": React.lazy(async () => {
-    const mod = await import("@/registry/bases/base/examples/bubble-example")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "bubble-example"
     return { default: mod.default || mod[exportName] }
   }),
   "message-scroller-example": React.lazy(async () => {

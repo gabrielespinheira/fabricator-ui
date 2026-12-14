@@ -13,20 +13,19 @@ import { cn } from "cn"
 import { Pressable, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
+import { getInitials } from "@/registry/fabricator/shared/lib/avatar-model"
 import {
   getThemePreference,
   THEME_PREFERENCES,
   type ThemePreference,
   type ThemeToggleStart,
+  type ThemeToggleTransition,
   type ThemeToggleVariant,
 } from "@/registry/fabricator/shared/lib/theme-toggle-model"
 import { MenuSheet } from "@/registry/native/lib/menu-sheet"
+import { MenuStaggerView } from "@/registry/native/lib/menu-stagger"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/registry/native/ui/avatar"
+import { Avatar } from "@/registry/native/ui/avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -50,25 +49,19 @@ type UserMenuUser = {
   avatarUrl?: string
 }
 
-function getInitials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("")
-}
-
 function UserAvatar({ user }: { user: UserMenuUser }) {
   return (
-    <Avatar data-slot="user-menu-avatar" className="cn-user-menu-avatar">
-      {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt="" /> : null}
-      <AvatarFallback>
+    <Avatar
+      data-slot="user-menu-avatar"
+      className="cn-user-menu-avatar"
+      src={user.avatarUrl}
+      alt=""
+      fallback={
         <Text className="cn-user-menu-avatar-text">
           {getInitials(user.name)}
         </Text>
-      </AvatarFallback>
-    </Avatar>
+      }
+    />
   )
 }
 
@@ -223,6 +216,8 @@ type UserMenuThemeProps = {
   theme: string | undefined
   onThemeChange: (theme: ThemePreference) => void
   /** Accepted for parity: the app's theme changes at once, without a reveal. */
+  transition?: ThemeToggleTransition
+  blur?: boolean
   variant?: ThemeToggleVariant
   start?: ThemeToggleStart
   /** Translates the row's label and the tabs' names. */
@@ -240,46 +235,49 @@ function UserMenuTheme({
 }: UserMenuThemeProps) {
   const names = { ...THEME_LABELS, ...labels }
   const value = theme === undefined ? undefined : getThemePreference(theme)
+  // One row in the menu's stagger, tabs included.
   return (
-    <View
-      data-slot="user-menu-theme"
-      data-value={value}
-      className={cn("cn-user-menu-theme flex-row items-center", className)}
-    >
-      <TextStyle className="cn-user-menu-theme-label-text">
-        <View
-          data-slot="user-menu-theme-label"
-          className="cn-user-menu-theme-label min-w-0 flex-1 flex-row items-center"
-        >
-          <PaletteIcon />
-          <Text numberOfLines={1}>{names.theme}</Text>
-        </View>
-      </TextStyle>
-      <Tabs
-        value={value ?? ""}
-        onValueChange={(next) => {
-          const preference = getThemePreference(next)
-          if (preference && preference !== value) onThemeChange(preference)
-        }}
+    <MenuStaggerView>
+      <View
+        data-slot="user-menu-theme"
+        data-value={value}
+        className={cn("cn-user-menu-theme flex-row items-center", className)}
       >
-        <TabsList aria-label={names.theme}>
-          {THEME_PREFERENCES.map((preference) => {
-            const Icon = THEME_ICONS[preference]
-            return (
-              <TabsTrigger
-                key={preference}
-                data-slot="user-menu-theme-item"
-                value={preference}
-                accessibilityLabel={names[preference]}
-                className="cn-user-menu-theme-item"
-              >
-                <Icon />
-              </TabsTrigger>
-            )
-          })}
-        </TabsList>
-      </Tabs>
-    </View>
+        <TextStyle className="cn-user-menu-theme-label-text">
+          <View
+            data-slot="user-menu-theme-label"
+            className="cn-user-menu-theme-label min-w-0 flex-1 flex-row items-center"
+          >
+            <PaletteIcon />
+            <Text numberOfLines={1}>{names.theme}</Text>
+          </View>
+        </TextStyle>
+        <Tabs
+          value={value ?? ""}
+          onValueChange={(next) => {
+            const preference = getThemePreference(next)
+            if (preference && preference !== value) onThemeChange(preference)
+          }}
+        >
+          <TabsList aria-label={names.theme}>
+            {THEME_PREFERENCES.map((preference) => {
+              const Icon = THEME_ICONS[preference]
+              return (
+                <TabsTrigger
+                  key={preference}
+                  data-slot="user-menu-theme-item"
+                  value={preference}
+                  accessibilityLabel={names[preference]}
+                  className="cn-user-menu-theme-item"
+                >
+                  <Icon />
+                </TabsTrigger>
+              )
+            })}
+          </TabsList>
+        </Tabs>
+      </View>
+    </MenuStaggerView>
   )
 }
 

@@ -1,10 +1,6 @@
 "use client"
 
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/styles/base-fabricator/ui/avatar"
+import { Avatar } from "@/styles/base-fabricator/ui/avatar"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   DropdownMenu,
@@ -21,13 +17,10 @@ export function AvatarDropdown() {
       <DropdownMenuTrigger
         render={<Button variant="ghost" size="icon" className="rounded-full" />}
       >
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/gabrielespinheira.png"
-            alt="@gabrielespinheira"
-          />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
+        <Avatar
+          src="https://github.com/gabrielespinheira.png"
+          alt="Gabriel Espinheira"
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-32">
         <DropdownMenuGroup>

@@ -1,9 +1,10 @@
 /* MARK: Bottom Nav */
 
 /* A floating bar of tabs: surface 3 with its shadow, a full pill around a
-     6px inset, the tabs 4px apart. */
+     6px inset, the tabs 4px apart. Tabs are 44px, the smallest touch target
+     a phone asks for, with a 22px icon, so the bar stands 56px. */
 .cn-bottom-nav {
-  @apply w-fit gap-1 rounded-full bg-surface-3 p-1.5 shadow-surface-3;
+  @apply w-fit gap-1 rounded-full bg-surface-3 p-1.5 shadow-surface-3 [--bottom-nav-icon:calc(var(--density-icon-18)+var(--density-4))] [--bottom-nav-item:calc(var(--density-40)+var(--density-4))];
 }
 
 /* The current tab's pill: one bg-active pill that slides between tabs on
@@ -12,29 +13,42 @@
   @apply rounded-full;
 }
 
-/* A tab: a pill the height of a large control, at least as wide as it is
-     tall so an icon alone sits in a circle. Muted at rest, foreground on
-     hover and when current. Focus is the 1px ring. */
+/* A tab: a pill whose padding makes an icon alone a centred circle. When
+     the bar runs out of room the other tabs narrow first, down to 2px each
+     side of their icons, then the current tab's name ends in an ellipsis
+     (the order is in source). Muted at rest, foreground on hover and when
+     current. Focus is the 1px ring. */
 .cn-bottom-nav-item {
-  @apply h-(--density-40) min-w-(--density-40) cursor-pointer justify-center rounded-full px-(--density-12) text-muted-foreground transition-colors duration-feedback ease-feedback hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring data-active:text-foreground;
+  @apply h-(--bottom-nav-item) min-w-[calc(var(--bottom-nav-icon)+var(--density-4))] cursor-pointer justify-center rounded-full px-[calc((var(--bottom-nav-item)-var(--bottom-nav-icon))/2)] text-muted-foreground transition-colors duration-feedback ease-feedback hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring data-active:text-foreground;
 }
 
-/* A 20px icon. Pressing squashes it; letting go pops it back on the pop
-     spring, so picking a tab lands with a bounce. The current tab's icon is
-     drawn heavier. */
+/* A 22px icon at the stroke Fabricator Icons picks for that size, a quarter
+     unit heavier when current. Pressing squashes it; letting go pops it back
+     on the pop spring, so picking a tab lands with a bounce. */
 .cn-bottom-nav-icon {
-  @apply transition-[scale] duration-pop-spring ease-pop-spring group-active/bottom-nav-item:scale-85 group-active/bottom-nav-item:duration-feedback group-active/bottom-nav-item:ease-feedback motion-reduce:scale-100 [&_svg]:[stroke-width:1.9] [&_svg]:transition-[stroke-width] group-data-active/bottom-nav-item:[&_svg]:[stroke-width:2.15] [&_svg:not([class*='size-'])]:size-[calc(var(--density-icon-16)+4px)];
+  @apply size-(--bottom-nav-icon) transition-[scale] duration-pop-spring ease-pop-spring group-active/bottom-nav-item:scale-85 group-active/bottom-nav-item:duration-feedback group-active/bottom-nav-item:ease-feedback motion-reduce:scale-100 [&_svg]:[stroke-width:1.82] [&_svg]:transition-[stroke-width] [&_svg]:duration-feedback group-data-active/bottom-nav-item:[&_svg]:[stroke-width:2.07] [&_svg:not([class*='size-'])]:size-full;
+}
+
+/* A count or a dot on the icon's top end corner, in the destructive fill
+     with a ring of the bar's surface so it reads as cut out of the icon. A
+     count grows away from the icon as its digits do. */
+.cn-bottom-nav-badge {
+  @apply start-[calc(100%-var(--density-10))] top-[calc(var(--density-4)*-1)] h-(--density-16) min-w-(--density-16) rounded-full bg-destructive px-(--density-4) text-(length:--density-text-11) leading-none font-semibold text-destructive-foreground tabular-nums ring-2 ring-surface-3 data-[badge=dot]:start-[calc(100%-var(--density-8))] data-[badge=dot]:top-0 data-[badge=dot]:size-(--density-8) data-[badge=dot]:min-w-0 data-[badge=dot]:px-0;
 }
 
 /* The name opens to its width on the soft spring as the tab becomes
      current, and closes as another does, so the tabs trade room. It stays in
      the page for screen readers while closed. */
 .cn-bottom-nav-label-frame {
-  @apply grid-cols-[0fr] opacity-0 transition-[grid-template-columns,opacity,margin] duration-soft-spring ease-soft-spring group-data-active/bottom-nav-item:ms-(--density-8) group-data-active/bottom-nav-item:grid-cols-[1fr] group-data-active/bottom-nav-item:opacity-100 motion-reduce:transition-none;
+  @apply grid-cols-[minmax(0,0fr)] opacity-0 transition-[grid-template-columns,opacity] duration-soft-spring ease-soft-spring group-data-active/bottom-nav-item:grid-cols-[minmax(0,1fr)] group-data-active/bottom-nav-item:opacity-100 motion-reduce:transition-none;
 }
 
-/* 14px medium, trimmed to its cap height so it centres on the icon rather
-     than riding on its line box. */
+/* 14px medium, trimmed to its cap height so it centres on the icon, with
+     descenders free to hang below the trim. 8px before it and 4px after, so
+     the pill's end balances the icon's side, inside the frame so a squeezed
+     name leaves no gap behind. It clips only sideways while it opens; once
+     open, a name too long for the bar ends in an ellipsis (switched on after
+     the opening spring, so no ellipsis flickers past). */
 .cn-bottom-nav-label {
-  @apply min-w-0 text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium [text-box:trim-both_cap_alphabetic];
+  @apply ps-(--density-8) pe-(--density-4) text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-clip transition-[text-overflow] transition-discrete duration-0 text-box-trim group-data-active/bottom-nav-item:text-ellipsis group-data-active/bottom-nav-item:delay-(--transition-duration-soft-spring) motion-reduce:delay-0!;
 }

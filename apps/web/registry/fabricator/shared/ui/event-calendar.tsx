@@ -850,6 +850,7 @@ function EventCalendarSettings<TData>({
             <FieldLabel htmlFor={`${id}-weekends`}>Show weekends</FieldLabel>
             <Switch
               id={`${id}-weekends`}
+              size="sm"
               checked={settings.showWeekends}
               onCheckedChange={(checked) =>
                 setSettings({ showWeekends: checked })
@@ -860,6 +861,7 @@ function EventCalendarSettings<TData>({
             <FieldLabel htmlFor={`${id}-weeks`}>Show week numbers</FieldLabel>
             <Switch
               id={`${id}-weeks`}
+              size="sm"
               checked={settings.showWeekNumbers}
               onCheckedChange={(checked) =>
                 setSettings({ showWeekNumbers: checked })

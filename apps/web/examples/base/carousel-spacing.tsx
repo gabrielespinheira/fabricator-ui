@@ -4,9 +4,8 @@ import { Card, CardContent } from "@/styles/base-fabricator/ui/card"
 import {
   Carousel,
   CarouselContent,
+  CarouselDots,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
 } from "@/styles/base-fabricator/ui/carousel"
 
 export default function CarouselSpacing() {
@@ -18,15 +17,16 @@ export default function CarouselSpacing() {
             <div className="p-1">
               <Card>
                 <CardContent className="flex aspect-square items-center justify-center p-6">
-                  <span className="text-2xl font-semibold">{index + 1}</span>
+                  <span className="text-2xl font-semibold text-foreground">
+                    {index + 1}
+                  </span>
                 </CardContent>
               </Card>
             </div>
           </CarouselItem>
         ))}
       </CarouselContent>
-      <CarouselPrevious />
-      <CarouselNext />
+      <CarouselDots />
     </Carousel>
   )
 }

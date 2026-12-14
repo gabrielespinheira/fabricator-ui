@@ -134,7 +134,7 @@
      arrows wind back or forward a little while pressed, and the speed shows
      as a number whose new value rises in on the popup timing. */
 .cn-audio-player-control {
-  @apply size-(--density-36) rounded-full active:bg-active disabled:opacity-50 data-[control=speed]:w-auto data-[control=speed]:min-w-(--density-36) data-[control=speed]:px-(--density-8) data-[pill=true]:min-w-(--density-28) data-[pill=true]:bg-hover data-[variant=compact]:size-(--density-28);
+  @apply size-(--density-36) rounded-full active:bg-active disabled:opacity-50 data-[control=speed]:w-auto data-[control=speed]:min-w-(--density-36) data-[control=speed]:px-(--density-8) data-[pill=true]:min-w-(--density-28) data-[pill=true]:bg-hover data-[variant=compact]:size-(--density-28) data-[variant=compact]:data-[pill=true]:w-auto;
 }
 
 .cn-audio-player-control-text {

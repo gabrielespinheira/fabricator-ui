@@ -2,9 +2,10 @@
 
 /* A hairline frame, transparent at rest, lifted to the card surface on
      focus. Invalid turns the frame red. It gives way in a row, as on the website,
-     and never below its height. */
+     and never below its height. No line height: iOS draws a single-line field's
+     text at the bottom of one, below centre. Without it the field centres. */
 .cn-input {
-  @apply corner-curve h-(--density-36) min-h-(--density-36) shrink rounded-(--radius-control) border border-border bg-transparent px-(--density-10) py-1 font-sans text-(length:--type-input-size) leading-(--type-input-leading) text-foreground data-[invalid=true]:border-destructive/50;
+  @apply corner-curve h-(--density-36) min-h-(--density-36) shrink rounded-(--radius-control) border border-border bg-transparent px-(--density-10) py-0 font-sans text-(length:--type-input-size) text-foreground data-[invalid=true]:border-destructive/50;
 }
 
 /* The frame's colours at rest and in focus: it eases between them on the feedback
@@ -16,4 +17,71 @@
 
 .cn-input-focus {
   @apply border-foreground/25 bg-card;
+}
+
+/* MARK: Input Number */
+
+/* type="number" is Input's frame with steppers in its addons, so it takes the
+     input's height, corner and states at every density, as on the website.
+     Digits keep one width, so the value doesn't shift as it steps. */
+.cn-input-number {
+  @apply tabular-nums;
+}
+
+/* Each stepper's addon insets its 24pt button (frame - 24) / 2 from the side,
+     so the button's corner is concentric with the frame's. */
+.cn-input-number-addon {
+  @apply shrink-0;
+}
+
+/* Stacked, the chevrons share one column inset --density-4 from the top, end
+     and bottom of the frame, as on the website. */
+.cn-input-number-stack {
+  @apply h-full py-(--density-4) pe-(--density-4);
+}
+
+/* Ghost icon buttons, muted at rest; a press takes the pressed wash, and at
+     min or max the stepper turns disabled and dims. Stacked, the two
+     chevrons make one quiet segment, as on the website: each half carries
+     the hover wash at rest, so the column reads as a tile split by a
+     hairline, and its outer corners are the control corner minus the
+     column's inset, concentric with the frame. A press lays the pressed
+     wash over the fill. A half that can't step keeps its fill and only its
+     chevron fades. The column is 32pt wide, the website's width on a
+     coarse pointer. Each half drops the Button's control-height minimum, so
+     the two share the frame's height. */
+.cn-input-number-decrement {
+  @apply text-muted-foreground data-[steppers=stacked]:h-auto data-[steppers=stacked]:min-h-0 data-[steppers=stacked]:w-(--density-32) data-[steppers=stacked]:flex-1 data-[steppers=stacked]:rounded-t-none data-[steppers=stacked]:rounded-b-(--radius-inner) data-[steppers=stacked]:border-t data-[steppers=stacked]:border-t-border data-[steppers=stacked]:bg-hover data-[steppers=stacked]:disabled:opacity-100;
+}
+
+.cn-input-number-increment {
+  @apply text-muted-foreground data-[steppers=stacked]:h-auto data-[steppers=stacked]:min-h-0 data-[steppers=stacked]:w-(--density-32) data-[steppers=stacked]:flex-1 data-[steppers=stacked]:rounded-t-(--radius-inner) data-[steppers=stacked]:rounded-b-none data-[steppers=stacked]:bg-hover data-[steppers=stacked]:disabled:opacity-100;
+}
+
+/* The pressed wash follows each chevron's corners. */
+.cn-input-number-increment-wash {
+  @apply corner-curve rounded-t-(--radius-inner) rounded-b-none;
+}
+.cn-input-number-decrement-wash {
+  @apply corner-curve rounded-t-none rounded-b-(--radius-inner);
+}
+
+/* A stacked chevron fades alone when its half can't step, and wakes to
+     foreground while the field has focus. */
+.cn-input-number-stacked-icon {
+  @apply items-center justify-center;
+}
+
+.cn-input-number-stacked-icon-dim {
+  @apply opacity-35;
+}
+
+.cn-input-number-stacked-focused {
+  @apply text-foreground;
+}
+
+/* A scrubbing start addon drags the value; it sits at its own width so a
+     drag beside it scrolls the page. */
+.cn-input-scrub-area {
+  @apply data-[scrubbing=true]:opacity-80;
 }

@@ -5,10 +5,8 @@ import {
 import {
   Avatar,
   AvatarBadge,
-  AvatarFallback,
   AvatarGroup,
   AvatarGroupCount,
-  AvatarImage,
 } from "@/registry/bases/base/ui/avatar"
 import { Button } from "@/registry/bases/base/ui/button"
 import {
@@ -39,38 +37,25 @@ function AvatarSizes() {
   return (
     <Example title="Sizes">
       <div className="flex flex-wrap items-center gap-2">
-        <Avatar size="sm">
-          <AvatarImage
-            src="https://github.com/gabrielespinheira.png"
-            alt="@gabrielespinheira"
-          />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/gabrielespinheira.png"
-            alt="@gabrielespinheira"
-          />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-        <Avatar size="lg">
-          <AvatarImage
-            src="https://github.com/gabrielespinheira.png"
-            alt="@gabrielespinheira"
-          />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
+        <Avatar
+          size="sm"
+          src="https://github.com/gabrielespinheira.png"
+          alt="Gabriel Espinheira"
+        />
+        <Avatar
+          src="https://github.com/gabrielespinheira.png"
+          alt="Gabriel Espinheira"
+        />
+        <Avatar
+          size="lg"
+          src="https://github.com/gabrielespinheira.png"
+          alt="Gabriel Espinheira"
+        />
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Avatar size="sm">
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-        <Avatar>
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-        <Avatar size="lg">
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
+        <Avatar size="sm" alt="Ana Costa" />
+        <Avatar alt="Ana Costa" />
+        <Avatar size="lg" alt="Ana Costa" />
       </div>
     </Example>
   )
@@ -80,42 +65,32 @@ function AvatarWithBadge() {
   return (
     <Example title="Badge">
       <div className="flex flex-wrap items-center gap-2">
-        <Avatar size="sm">
-          <AvatarImage
-            src="https://github.com/jorgezreik.png"
-            alt="@jorgezreik"
-          />
-          <AvatarFallback>JZ</AvatarFallback>
+        <Avatar
+          size="sm"
+          src="https://github.com/jorgezreik.png"
+          alt="Jorge Zreik"
+        >
           <AvatarBadge />
         </Avatar>
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/jorgezreik.png"
-            alt="@jorgezreik"
-          />
-          <AvatarFallback>JZ</AvatarFallback>
+        <Avatar src="https://github.com/jorgezreik.png" alt="Jorge Zreik">
           <AvatarBadge />
         </Avatar>
-        <Avatar size="lg">
-          <AvatarImage
-            src="https://github.com/jorgezreik.png"
-            alt="@jorgezreik"
-          />
-          <AvatarFallback>JZ</AvatarFallback>
+        <Avatar
+          size="lg"
+          src="https://github.com/jorgezreik.png"
+          alt="Jorge Zreik"
+        >
           <AvatarBadge />
         </Avatar>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Avatar size="sm">
-          <AvatarFallback>JZ</AvatarFallback>
+        <Avatar size="sm" alt="Jorge Zreik">
           <AvatarBadge />
         </Avatar>
-        <Avatar>
-          <AvatarFallback>JZ</AvatarFallback>
+        <Avatar alt="Jorge Zreik">
           <AvatarBadge />
         </Avatar>
-        <Avatar size="lg">
-          <AvatarFallback>JZ</AvatarFallback>
+        <Avatar size="lg" alt="Jorge Zreik">
           <AvatarBadge />
         </Avatar>
       </div>
@@ -127,12 +102,11 @@ function AvatarWithBadgeIcon() {
   return (
     <Example title="Badge with Icon">
       <div className="flex flex-wrap items-center gap-2">
-        <Avatar size="sm">
-          <AvatarImage
-            src="https://github.com/pranathip.png"
-            alt="@pranathip"
-          />
-          <AvatarFallback>PP</AvatarFallback>
+        <Avatar
+          size="sm"
+          src="https://github.com/pranathip.png"
+          alt="Pranathi Peri"
+        >
           <AvatarBadge>
             <IconPlaceholder
               lucide="PlusIcon"
@@ -143,12 +117,7 @@ function AvatarWithBadgeIcon() {
             />
           </AvatarBadge>
         </Avatar>
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/pranathip.png"
-            alt="@pranathip"
-          />
-          <AvatarFallback>PP</AvatarFallback>
+        <Avatar src="https://github.com/pranathip.png" alt="Pranathi Peri">
           <AvatarBadge>
             <IconPlaceholder
               lucide="PlusIcon"
@@ -159,12 +128,11 @@ function AvatarWithBadgeIcon() {
             />
           </AvatarBadge>
         </Avatar>
-        <Avatar size="lg">
-          <AvatarImage
-            src="https://github.com/pranathip.png"
-            alt="@pranathip"
-          />
-          <AvatarFallback>PP</AvatarFallback>
+        <Avatar
+          size="lg"
+          src="https://github.com/pranathip.png"
+          alt="Pranathi Peri"
+        >
           <AvatarBadge>
             <IconPlaceholder
               lucide="PlusIcon"
@@ -177,8 +145,7 @@ function AvatarWithBadgeIcon() {
         </Avatar>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Avatar size="sm">
-          <AvatarFallback>PP</AvatarFallback>
+        <Avatar size="sm" alt="Pranathi Peri">
           <AvatarBadge>
             <IconPlaceholder
               lucide="CheckIcon"
@@ -189,8 +156,7 @@ function AvatarWithBadgeIcon() {
             />
           </AvatarBadge>
         </Avatar>
-        <Avatar>
-          <AvatarFallback>PP</AvatarFallback>
+        <Avatar alt="Pranathi Peri">
           <AvatarBadge>
             <IconPlaceholder
               lucide="CheckIcon"
@@ -201,8 +167,7 @@ function AvatarWithBadgeIcon() {
             />
           </AvatarBadge>
         </Avatar>
-        <Avatar size="lg">
-          <AvatarFallback>PP</AvatarFallback>
+        <Avatar size="lg" alt="Pranathi Peri">
           <AvatarBadge>
             <IconPlaceholder
               lucide="CheckIcon"
@@ -222,73 +187,46 @@ function AvatarGroupExample() {
   return (
     <Example title="Group">
       <AvatarGroup>
-        <Avatar size="sm">
-          <AvatarImage
-            src="https://github.com/gabrielespinheira.png"
-            alt="@gabrielespinheira"
-          />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-        <Avatar size="sm">
-          <AvatarImage
-            src="https://github.com/maxleiter.png"
-            alt="@maxleiter"
-          />
-          <AvatarFallback>LR</AvatarFallback>
-        </Avatar>
-        <Avatar size="sm">
-          <AvatarImage
-            src="https://github.com/evilrabbit.png"
-            alt="@evilrabbit"
-          />
-          <AvatarFallback>ER</AvatarFallback>
-        </Avatar>
+        <Avatar
+          size="sm"
+          src="https://github.com/gabrielespinheira.png"
+          alt="Gabriel Espinheira"
+        />
+        <Avatar
+          size="sm"
+          src="https://github.com/maxleiter.png"
+          alt="Max Leiter"
+        />
+        <Avatar
+          size="sm"
+          src="https://github.com/evilrabbit.png"
+          alt="Evil Rabbit"
+        />
       </AvatarGroup>
       <AvatarGroup>
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/gabrielespinheira.png"
-            alt="@gabrielespinheira"
-          />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/maxleiter.png"
-            alt="@maxleiter"
-          />
-          <AvatarFallback>LR</AvatarFallback>
-        </Avatar>
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/evilrabbit.png"
-            alt="@evilrabbit"
-          />
-          <AvatarFallback>ER</AvatarFallback>
-        </Avatar>
+        <Avatar
+          src="https://github.com/gabrielespinheira.png"
+          alt="Gabriel Espinheira"
+        />
+        <Avatar src="https://github.com/maxleiter.png" alt="Max Leiter" />
+        <Avatar src="https://github.com/evilrabbit.png" alt="Evil Rabbit" />
       </AvatarGroup>
       <AvatarGroup>
-        <Avatar size="lg">
-          <AvatarImage
-            src="https://github.com/gabrielespinheira.png"
-            alt="@gabrielespinheira"
-          />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-        <Avatar size="lg">
-          <AvatarImage
-            src="https://github.com/maxleiter.png"
-            alt="@maxleiter"
-          />
-          <AvatarFallback>LR</AvatarFallback>
-        </Avatar>
-        <Avatar size="lg">
-          <AvatarImage
-            src="https://github.com/evilrabbit.png"
-            alt="@evilrabbit"
-          />
-          <AvatarFallback>ER</AvatarFallback>
-        </Avatar>
+        <Avatar
+          size="lg"
+          src="https://github.com/gabrielespinheira.png"
+          alt="Gabriel Espinheira"
+        />
+        <Avatar
+          size="lg"
+          src="https://github.com/maxleiter.png"
+          alt="Max Leiter"
+        />
+        <Avatar
+          size="lg"
+          src="https://github.com/evilrabbit.png"
+          alt="Evil Rabbit"
+        />
       </AvatarGroup>
     </Example>
   )
@@ -298,75 +236,48 @@ function AvatarGroupWithCount() {
   return (
     <Example title="Group with Count">
       <AvatarGroup>
-        <Avatar size="sm">
-          <AvatarImage
-            src="https://github.com/gabrielespinheira.png"
-            alt="@gabrielespinheira"
-          />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-        <Avatar size="sm">
-          <AvatarImage
-            src="https://github.com/maxleiter.png"
-            alt="@maxleiter"
-          />
-          <AvatarFallback>LR</AvatarFallback>
-        </Avatar>
-        <Avatar size="sm">
-          <AvatarImage
-            src="https://github.com/evilrabbit.png"
-            alt="@evilrabbit"
-          />
-          <AvatarFallback>ER</AvatarFallback>
-        </Avatar>
+        <Avatar
+          size="sm"
+          src="https://github.com/gabrielespinheira.png"
+          alt="Gabriel Espinheira"
+        />
+        <Avatar
+          size="sm"
+          src="https://github.com/maxleiter.png"
+          alt="Max Leiter"
+        />
+        <Avatar
+          size="sm"
+          src="https://github.com/evilrabbit.png"
+          alt="Evil Rabbit"
+        />
         <AvatarGroupCount>+3</AvatarGroupCount>
       </AvatarGroup>
       <AvatarGroup>
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/gabrielespinheira.png"
-            alt="@gabrielespinheira"
-          />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/maxleiter.png"
-            alt="@maxleiter"
-          />
-          <AvatarFallback>LR</AvatarFallback>
-        </Avatar>
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/evilrabbit.png"
-            alt="@evilrabbit"
-          />
-          <AvatarFallback>ER</AvatarFallback>
-        </Avatar>
+        <Avatar
+          src="https://github.com/gabrielespinheira.png"
+          alt="Gabriel Espinheira"
+        />
+        <Avatar src="https://github.com/maxleiter.png" alt="Max Leiter" />
+        <Avatar src="https://github.com/evilrabbit.png" alt="Evil Rabbit" />
         <AvatarGroupCount>+3</AvatarGroupCount>
       </AvatarGroup>
       <AvatarGroup>
-        <Avatar size="lg">
-          <AvatarImage
-            src="https://github.com/gabrielespinheira.png"
-            alt="@gabrielespinheira"
-          />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-        <Avatar size="lg">
-          <AvatarImage
-            src="https://github.com/maxleiter.png"
-            alt="@maxleiter"
-          />
-          <AvatarFallback>LR</AvatarFallback>
-        </Avatar>
-        <Avatar size="lg">
-          <AvatarImage
-            src="https://github.com/evilrabbit.png"
-            alt="@evilrabbit"
-          />
-          <AvatarFallback>ER</AvatarFallback>
-        </Avatar>
+        <Avatar
+          size="lg"
+          src="https://github.com/gabrielespinheira.png"
+          alt="Gabriel Espinheira"
+        />
+        <Avatar
+          size="lg"
+          src="https://github.com/maxleiter.png"
+          alt="Max Leiter"
+        />
+        <Avatar
+          size="lg"
+          src="https://github.com/evilrabbit.png"
+          alt="Evil Rabbit"
+        />
         <AvatarGroupCount>+3</AvatarGroupCount>
       </AvatarGroup>
     </Example>
@@ -377,27 +288,21 @@ function AvatarGroupWithIconCount() {
   return (
     <Example title="Group with Icon Count">
       <AvatarGroup>
-        <Avatar size="sm">
-          <AvatarImage
-            src="https://github.com/gabrielespinheira.png"
-            alt="@gabrielespinheira"
-          />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-        <Avatar size="sm">
-          <AvatarImage
-            src="https://github.com/maxleiter.png"
-            alt="@maxleiter"
-          />
-          <AvatarFallback>LR</AvatarFallback>
-        </Avatar>
-        <Avatar size="sm">
-          <AvatarImage
-            src="https://github.com/evilrabbit.png"
-            alt="@evilrabbit"
-          />
-          <AvatarFallback>ER</AvatarFallback>
-        </Avatar>
+        <Avatar
+          size="sm"
+          src="https://github.com/gabrielespinheira.png"
+          alt="Gabriel Espinheira"
+        />
+        <Avatar
+          size="sm"
+          src="https://github.com/maxleiter.png"
+          alt="Max Leiter"
+        />
+        <Avatar
+          size="sm"
+          src="https://github.com/evilrabbit.png"
+          alt="Evil Rabbit"
+        />
         <AvatarGroupCount>
           <IconPlaceholder
             lucide="PlusIcon"
@@ -409,27 +314,12 @@ function AvatarGroupWithIconCount() {
         </AvatarGroupCount>
       </AvatarGroup>
       <AvatarGroup>
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/gabrielespinheira.png"
-            alt="@gabrielespinheira"
-          />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/maxleiter.png"
-            alt="@maxleiter"
-          />
-          <AvatarFallback>LR</AvatarFallback>
-        </Avatar>
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/evilrabbit.png"
-            alt="@evilrabbit"
-          />
-          <AvatarFallback>ER</AvatarFallback>
-        </Avatar>
+        <Avatar
+          src="https://github.com/gabrielespinheira.png"
+          alt="Gabriel Espinheira"
+        />
+        <Avatar src="https://github.com/maxleiter.png" alt="Max Leiter" />
+        <Avatar src="https://github.com/evilrabbit.png" alt="Evil Rabbit" />
         <AvatarGroupCount>
           <IconPlaceholder
             lucide="PlusIcon"
@@ -441,27 +331,21 @@ function AvatarGroupWithIconCount() {
         </AvatarGroupCount>
       </AvatarGroup>
       <AvatarGroup>
-        <Avatar size="lg">
-          <AvatarImage
-            src="https://github.com/gabrielespinheira.png"
-            alt="@gabrielespinheira"
-          />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-        <Avatar size="lg">
-          <AvatarImage
-            src="https://github.com/maxleiter.png"
-            alt="@maxleiter"
-          />
-          <AvatarFallback>LR</AvatarFallback>
-        </Avatar>
-        <Avatar size="lg">
-          <AvatarImage
-            src="https://github.com/evilrabbit.png"
-            alt="@evilrabbit"
-          />
-          <AvatarFallback>ER</AvatarFallback>
-        </Avatar>
+        <Avatar
+          size="lg"
+          src="https://github.com/gabrielespinheira.png"
+          alt="Gabriel Espinheira"
+        />
+        <Avatar
+          size="lg"
+          src="https://github.com/maxleiter.png"
+          alt="Max Leiter"
+        />
+        <Avatar
+          size="lg"
+          src="https://github.com/evilrabbit.png"
+          alt="Evil Rabbit"
+        />
         <AvatarGroupCount>
           <IconPlaceholder
             lucide="PlusIcon"
@@ -483,27 +367,21 @@ function AvatarInEmpty() {
         <EmptyHeader>
           <EmptyMedia>
             <AvatarGroup>
-              <Avatar size="lg">
-                <AvatarImage
-                  src="https://github.com/gabrielespinheira.png"
-                  alt="@gabrielespinheira"
-                />
-                <AvatarFallback>CN</AvatarFallback>
-              </Avatar>
-              <Avatar size="lg">
-                <AvatarImage
-                  src="https://github.com/maxleiter.png"
-                  alt="@maxleiter"
-                />
-                <AvatarFallback>LR</AvatarFallback>
-              </Avatar>
-              <Avatar size="lg">
-                <AvatarImage
-                  src="https://github.com/evilrabbit.png"
-                  alt="@evilrabbit"
-                />
-                <AvatarFallback>ER</AvatarFallback>
-              </Avatar>
+              <Avatar
+                size="lg"
+                src="https://github.com/gabrielespinheira.png"
+                alt="Gabriel Espinheira"
+              />
+              <Avatar
+                size="lg"
+                src="https://github.com/maxleiter.png"
+                alt="Max Leiter"
+              />
+              <Avatar
+                size="lg"
+                src="https://github.com/evilrabbit.png"
+                alt="Evil Rabbit"
+              />
               <AvatarGroupCount>
                 <IconPlaceholder
                   lucide="PlusIcon"

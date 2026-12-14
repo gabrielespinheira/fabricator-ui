@@ -2,15 +2,25 @@ import * as React from "react"
 import { ArrowDownIcon, ArrowUpIcon } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
+import { LinearGradient } from "expo-linear-gradient"
 import { FlatList, View, type FlatListProps } from "react-native"
 import Animated, {
+  makeMutable,
   ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
+  type SharedValue,
 } from "react-native-reanimated"
-import { useCSSVariable } from "uniwind"
+import { useCSSVariable, useResolveClassNames } from "uniwind"
 
+import {
+  countUnreadMessages,
+  formatUnreadCount,
+  getSeenMessageId,
+  getUnreadLabel,
+  shouldLoadEarlier,
+} from "@/registry/fabricator/shared/lib/message-scroller-controls-model"
 import {
   createScrollerStore,
   getMessageIndex,
@@ -22,8 +32,16 @@ import {
 import { useMotion } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import {
+  getEdgeFade,
+  getFadeOpacity,
+  pickFadeColor,
+} from "@/registry/native/lib/scroll-fade-model"
+import { useSurfaceColor } from "@/registry/native/lib/surface-color"
+import { Badge } from "@/registry/native/ui/badge"
 import { Button } from "@/registry/native/ui/button"
-import { renderTextChildren } from "@/registry/native/ui/text"
+import { Spinner } from "@/registry/native/ui/spinner"
+import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 // The website's parts on an inverted FlatList: the newest message is offset 0,
 // so the list stays on it as messages arrive and as the last one grows.
@@ -83,6 +101,12 @@ function createScrollerState({
     startSettle: { current: null as number | null },
     items: NO_ITEMS,
     metrics: { offset: 0, contentSize: 0, viewportSize: 0 },
+    // How far each edge is from the content's own: the fades grow with it.
+    // Written on scroll without a render.
+    edgeDistance: {
+      start: makeMutable(0),
+      end: makeMutable(0),
+    },
     config: {
       autoScroll,
       defaultScrollPosition,
@@ -99,6 +123,11 @@ function createScrollerState({
         a.currentAnchorId === b.currentAnchorId &&
         a.visibleMessageIds.join() === b.visibleMessageIds.join()
     ),
+    // What MessageScrollerHistory asked for: the list draws it past its far end.
+    history: createScrollerStore<MessageScrollerHistoryConfig | null>(
+      null,
+      Object.is
+    ),
     // Waiting to jump to a position other than the end: nothing shows until then.
     isPending: createScrollerStore<boolean>(
       defaultScrollPosition !== "end",
@@ -108,6 +137,15 @@ function createScrollerState({
 }
 
 type ScrollerState = ReturnType<typeof createScrollerState>
+
+type MessageScrollerHistoryConfig = {
+  hasMore: boolean
+  loading: boolean
+  autoLoad: boolean
+  onLoad?: () => void
+  className?: string
+  children?: React.ReactNode
+}
 
 const MessageScrollerContext = React.createContext<ScrollerState | null>(null)
 
@@ -207,6 +245,18 @@ function useMessageScrollerVisibility() {
   return React.useSyncExternalStore(subscribe, visibility.get)
 }
 
+/**
+ * How many of `messageIds` arrived after the reader left the end, as on the
+ * website. Older messages loaded above never count.
+ */
+function useMessageScrollerUnread(messageIds: readonly string[]) {
+  const { end } = useMessageScrollerScrollable()
+  const [seenId, setSeenId] = React.useState(() => messageIds.at(-1))
+  const nextSeenId = getSeenMessageId({ messageIds, seenId, atEnd: !end })
+  if (nextSeenId !== seenId) setSeenId(nextSeenId)
+  return countUnreadMessages(messageIds, nextSeenId)
+}
+
 function MessageScrollerProvider({
   children,
   autoScroll,
@@ -283,13 +333,77 @@ function MessageScrollerViewport({
       role={role}
       aria-label={ariaLabel}
       className={cn(
-        "cn-message-scroller-viewport size-full min-h-0 min-w-0",
+        "cn-message-scroller-viewport relative size-full min-h-0 min-w-0",
         className
       )}
       {...props}
     >
       {renderTextChildren(children)}
+      <MessageScrollerFades />
     </View>
+  )
+}
+
+const fadeColorVariants = cva("cn-message-scroller-fade-color")
+
+function MessageScrollerFade({
+  edge,
+  color,
+  distance,
+  size,
+}: {
+  edge: "start" | "end"
+  color: string
+  distance: SharedValue<number>
+  size: number
+}) {
+  const style = useAnimatedStyle(() => ({
+    height: size,
+    opacity: getFadeOpacity(distance.value, size),
+  }))
+  return (
+    <Animated.View
+      pointerEvents="none"
+      aria-hidden
+      data-edge={edge}
+      className="cn-message-scroller-fade absolute"
+      style={style}
+    >
+      <LinearGradient
+        {...getEdgeFade({ color, edge })}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={{ flex: 1 }}
+      />
+    </Animated.View>
+  )
+}
+
+/**
+ * Both edges fade as the conversation scrolls under them, as on the website,
+ * painted in the colour behind the list (a Card's, else the page's).
+ */
+function MessageScrollerFades() {
+  const { edgeDistance } = useScrollerState()
+  const { color: themeColor } = useResolveClassNames(fadeColorVariants())
+  const color = pickFadeColor({ surface: useSurfaceColor(), theme: themeColor })
+  // 64px, as on the website.
+  const size = parseNumber(useCSSVariable("--density-32"), 32) * 2
+  return (
+    <>
+      <MessageScrollerFade
+        edge="start"
+        color={color}
+        distance={edgeDistance.start}
+        size={size}
+      />
+      <MessageScrollerFade
+        edge="end"
+        color={color}
+        distance={edgeDistance.end}
+        size={size}
+      />
+    </>
   )
 }
 
@@ -331,6 +445,7 @@ function MessageScrollerContent({
   onScrollBeginDrag,
   onContentSizeChange,
   onLayout,
+  onEndReached,
   ...props
 }: Omit<
   React.ComponentProps<typeof FlatList<MessageElement>>,
@@ -342,11 +457,24 @@ function MessageScrollerContent({
   spacerClassName?: string
 }) {
   const state = useScrollerState()
+  const subscribeToHistory = React.useCallback(
+    (listener: () => void) => state.history.subscribe(listener),
+    [state]
+  )
+  const history = React.useSyncExternalStore(
+    subscribeToHistory,
+    state.history.get
+  )
   const items = React.useMemo(() => toMessageElements(children), [children])
   const data = React.useMemo(() => [...items].reverse(), [items])
   state.items = items
 
   const updateEdges = () => {
+    const { offset, contentSize, viewportSize } = state.metrics
+    state.edgeDistance.start.set(
+      Math.max(0, contentSize - viewportSize - offset)
+    )
+    state.edgeDistance.end.set(Math.max(0, offset))
     state.scrollable.set(
       getScrollableEdges({
         ...state.metrics,
@@ -447,6 +575,22 @@ function MessageScrollerContent({
         updateEdges()
         onLayout?.(event)
       }}
+      // The far end of the inverted list is the start of the conversation.
+      ListFooterComponent={
+        history ? <MessageScrollerHistoryRow {...history} /> : undefined
+      }
+      onEndReachedThreshold={1}
+      onEndReached={(info) => {
+        onEndReached?.(info)
+        if (!history?.autoLoad) return
+        const isReady = shouldLoadEarlier({
+          isNear: true,
+          hasMore: history.hasMore,
+          loading: history.loading,
+          isPositioning: state.isPending.get(),
+        })
+        if (isReady) history.onLoad?.()
+      }}
       onScrollToIndexFailed={({ index, averageItemLength }) => {
         // Not laid out yet: get close, and the list measures it on the way.
         state.listRef.current?.scrollToOffset({
@@ -457,6 +601,80 @@ function MessageScrollerContent({
       contentContainerClassName={messageScrollerContentVariants({ className })}
       {...props}
     />
+  )
+}
+
+/**
+ * Loads older messages: a button, and on its own as the reader nears the
+ * start. Place it before `MessageScrollerContent`, as on the website; the
+ * list draws it above the first message.
+ */
+function MessageScrollerHistory({
+  hasMore = true,
+  loading = false,
+  autoLoad = true,
+  onLoad,
+  className,
+  children,
+}: {
+  hasMore?: boolean
+  loading?: boolean
+  autoLoad?: boolean
+  onLoad?: () => void
+  className?: string
+  children?: React.ReactNode
+}) {
+  const { history } = useScrollerState()
+  React.useEffect(() => {
+    history.set({ hasMore, loading, autoLoad, onLoad, className, children })
+  }, [history, hasMore, loading, autoLoad, onLoad, className, children])
+  React.useEffect(() => () => history.set(null), [history])
+  return null
+}
+
+function MessageScrollerHistoryRow({
+  hasMore,
+  loading,
+  onLoad,
+  className,
+  children,
+}: MessageScrollerHistoryConfig) {
+  const state = loading ? "loading" : hasMore ? "idle" : "end"
+  if (state === "end" && children === undefined) return null
+  return (
+    <View
+      data-slot="message-scroller-history"
+      data-state={state}
+      className={cn(
+        "cn-message-scroller-history items-center justify-center",
+        className
+      )}
+    >
+      {state === "end" ? (
+        renderTextChildren(children)
+      ) : (
+        <TextStyle className="cn-message-scroller-history-text">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="cn-message-scroller-history-button"
+            aria-busy={loading}
+            accessibilityLabel={
+              loading ? "Loading earlier messages" : "Load earlier messages"
+            }
+            accessibilityLiveRegion="polite"
+            onPress={() => {
+              if (!loading) onLoad?.()
+            }}
+          >
+            {loading ? <Spinner aria-hidden /> : <ArrowUpIcon aria-hidden />}
+            <Text>
+              {loading ? "Loading earlier messages" : "Load earlier messages"}
+            </Text>
+          </Button>
+        </TextStyle>
+      )}
+    </View>
   )
 }
 
@@ -492,14 +710,18 @@ function MessageScrollerButton({
   children,
   render,
   variant = "secondary",
-  size = "icon-sm",
+  size = "icon",
+  unreadCount = 0,
   onPress,
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "render" | "asChild"> &
   Pick<RenderProps, "render"> & {
     direction?: "start" | "end"
     behavior?: ScrollBehavior
+    /** New messages below, shown on the end button as a count. */
+    unreadCount?: number
   }) {
+  const count = direction === "end" ? Math.max(0, Math.floor(unreadCount)) : 0
   const scroller = useMessageScroller()
   const scrollable = useMessageScrollerScrollable()
   const isActive = direction === "start" ? scrollable.start : scrollable.end
@@ -534,8 +756,8 @@ function MessageScrollerButton({
     "data-variant": variant,
     "data-size": size,
     "data-active": isActive,
-    accessibilityLabel:
-      direction === "end" ? "Scroll to end" : "Scroll to start",
+    "data-unread": count > 0,
+    accessibilityLabel: getUnreadLabel(direction, count),
     className: cn("cn-message-scroller-button", className),
     washClassName: messageScrollerButtonWashVariants(),
     disabled: !isActive,
@@ -562,11 +784,25 @@ function MessageScrollerButton({
       className="absolute inset-x-0 items-center data-[direction=end]:bottom-4 data-[direction=start]:top-4"
       style={style}
     >
-      {renderSlot({ render }, shared, content) ?? (
-        <Button variant={variant} size={size} {...shared}>
-          {content}
-        </Button>
-      )}
+      <View className="relative">
+        {renderSlot({ render }, shared, content) ?? (
+          <Button variant={variant} size={size} {...shared}>
+            {content}
+          </Button>
+        )}
+        {count > 0 && (
+          <Badge
+            aria-hidden
+            data-slot="message-scroller-button-count"
+            className="cn-message-scroller-button-count absolute"
+            pointerEvents="none"
+          >
+            <TextStyle className="cn-message-scroller-button-count-text">
+              <Text>{formatUnreadCount(count)}</Text>
+            </TextStyle>
+          </Badge>
+        )}
+      </View>
     </Animated.View>
   )
 }
@@ -577,8 +813,10 @@ export {
   MessageScrollerViewport,
   MessageScrollerContent,
   MessageScrollerItem,
+  MessageScrollerHistory,
   MessageScrollerButton,
   useMessageScroller,
   useMessageScrollerScrollable,
+  useMessageScrollerUnread,
   useMessageScrollerVisibility,
 }

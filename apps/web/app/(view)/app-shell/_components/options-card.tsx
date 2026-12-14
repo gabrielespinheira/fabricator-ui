@@ -106,6 +106,7 @@ export function OptionSwitch({
     <SettingRow label={label} note={note} htmlFor={id} isDisabled={disabled}>
       <Switch
         id={id}
+        size="sm"
         checked={checked}
         disabled={disabled}
         onCheckedChange={onChange}

@@ -1,22 +1,25 @@
 /* MARK: Time Input */
 
 /* An Input Group: the frame, focus, invalid and disabled states are the
-     group's. Times line up in tabular figures; the clock opens the wheel. */
+     group's. Times line up in tabular figures, so the text holds its width
+     while typing; the clock opens the wheel, except on a disabled field. */
 .cn-time-input {
-  @apply [&_[data-slot=input-group-addon]]:cursor-pointer [&_[data-slot=input-group-control]]:tabular-nums;
+  @apply [&_[data-slot=input-group-addon]]:cursor-pointer data-disabled:[&_[data-slot=input-group-addon]]:cursor-not-allowed [&_[data-slot=input-group-control]]:tabular-nums;
 }
 
-/* The popover holds only the wheel. */
+/* The popover holds only the wheel, padded as the Date Picker's time column
+     is, so the band ends as far from the popup's edge and both wheels match. */
 .cn-time-input-content {
-  @apply w-auto gap-0 p-1;
+  @apply w-auto gap-0 p-(--density-12);
 }
 
 /* MARK: Time Range Input */
 
 /* Start, an arrow, end and the duration on one line; the fields fit a
-     time, not the row. */
+     time, not the row. Where the row runs out, as on a phone, the duration
+     wraps under the fields, as on React Native. */
 .cn-time-range-input {
-  @apply gap-(--density-8) *:data-[slot=time-input]:w-36;
+  @apply flex-wrap gap-x-(--density-8) gap-y-(--density-4) *:data-[slot=time-input]:w-36;
 }
 
 .cn-time-range-input-separator {

@@ -9,7 +9,6 @@ import {
   FileTextIcon,
   SquareDashedIcon,
 } from "@fabricator-ui/icons"
-import { cn } from "cn"
 import { useDocsSearch } from "fumadocs-core/search/client"
 
 import { trackEvent } from "@/lib/events"
@@ -19,20 +18,28 @@ import { SearchIcon } from "@/lib/site-icons"
 import { type source } from "@/lib/source"
 import { useConfig } from "@/hooks/use-config"
 import { copyToClipboardWithMeta } from "@/components/copy-button"
+import { useShortcutLabel } from "@/styles/base-fabricator/ui/app-shell"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Command,
   CommandDialog,
   CommandEmpty,
+  CommandFooter,
   CommandGroup,
   CommandInput,
   CommandItem,
   CommandList,
+  CommandLoading,
   CommandShortcut,
 } from "@/styles/base-fabricator/ui/command"
 import { Kbd, KbdGroup } from "@/styles/base-fabricator/ui/kbd"
 import { Separator } from "@/styles/base-fabricator/ui/separator"
-import { Spinner } from "@/styles/base-fabricator/ui/spinner"
+import {
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/styles/base-fabricator/ui/sidebar"
 
 type Block = { name: string; description: string; categories: string[] }
 
@@ -60,16 +67,16 @@ export function CommandMenu({
   blocks?: Block[]
   navItems?: { href: string; label: string }[]
   /**
-   * icon: the site header button. pill: a wide search button.
-   * sidebar: the docs sidebar row. search: the
-   * top bar's collapsible Search field, which hands its text to the dialog.
+   * icon: the site header button. sidebar: the docs sidebar's row, built
+   * from Sidebar parts.
    */
-  trigger?: "default" | "pill" | "sidebar" | "icon"
+  trigger?: "default" | "sidebar" | "icon"
 }) {
   const router = useRouter()
   const [config] = useConfig()
   const [open, setOpen] = React.useState(false)
   const triggerRef = React.useRef<HTMLButtonElement>(null)
+  const shortcutLabel = useShortcutLabel({ keys: "mod+k" })
   const [inputValue, setInputValue] = React.useState("")
   const [renderDelayedGroups, setRenderDelayedGroups] = React.useState(false)
   const [highlighted, setHighlighted] = React.useState("")
@@ -371,40 +378,25 @@ export function CommandMenu({
           <span className="inline-flex xl:hidden">Search...</span>
         </Button>
       ) : (
-        <button
-          type="button"
-          data-trigger={trigger}
-          className={cn(
-            "group/search flex items-center gap-2.5 text-muted-foreground outline-none select-none focus-visible:ring-1 focus-visible:ring-focus-ring",
-            trigger === "pill" &&
-              "h-12 w-60 rounded-full bg-muted px-4 text-[15px] transition-colors duration-move ease-move hover:bg-active",
-            trigger === "sidebar" &&
-              "h-8 w-full rounded-lg px-2 text-[13px] transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground"
-          )}
-          ref={triggerRef}
-          onClick={() => setOpen(true)}
-        >
-          <svg
-            aria-hidden
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={cn(
-              "shrink-0",
-              trigger === "pill" ? "size-4.5" : "size-3.5"
+        // A Sidebar row, so it follows the rows below it: height, density,
+        // type, hover, focus and the icon rail's tooltip.
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              ref={triggerRef}
+              icon={SearchIcon}
+              tooltip="Search"
+              onClick={() => setOpen(true)}
+            >
+              <span>Search</span>
+            </SidebarMenuButton>
+            {shortcutLabel && (
+              <SidebarMenuBadge>
+                <Kbd>{shortcutLabel}</Kbd>
+              </SidebarMenuBadge>
             )}
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-          <span className="flex-1 text-start">Search</span>
-          <kbd className="pointer-events-none rounded-md bg-foreground/8 px-1.5 font-sans text-[11px] leading-5 font-medium text-foreground/80">
-            ⌘K
-          </kbd>
-        </button>
+          </SidebarMenuItem>
+        </SidebarMenu>
       )}
       <CommandDialog
         open={open}
@@ -417,23 +409,19 @@ export function CommandMenu({
           filter={commandFilter}
           value={highlighted}
           onValueChange={setHighlighted}
+          loading={query.isLoading}
         >
-          <div className="relative">
-            <CommandInput
-              placeholder="Search documentation..."
-              value={inputValue}
-              onValueChange={(value) => {
-                setInputValue(value)
-                handleSearchChange(value)
-              }}
-            />
-            {query.isLoading && (
-              <Spinner className="pointer-events-none absolute end-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            )}
-          </div>
-          <CommandList className="max-h-96 min-h-80">
-            <CommandEmpty>
-              {query.isLoading ? "Searching..." : "No results found."}
+          <CommandInput
+            placeholder="Search documentation..."
+            value={inputValue}
+            onValueChange={(value) => {
+              setInputValue(value)
+              handleSearchChange(value)
+            }}
+          />
+          <CommandList className="min-h-80">
+            <CommandEmpty description="Try a component name, such as Button or Dialog.">
+              No results found
             </CommandEmpty>
             {navItemsSection}
             {renderDelayedGroups ? (
@@ -447,8 +435,9 @@ export function CommandMenu({
                 />
               </>
             ) : null}
+            <CommandLoading rows={2} />
           </CommandList>
-          <div className="flex h-10 items-center gap-3 border-t border-border/60 px-3 text-[12px] text-muted-foreground">
+          <CommandFooter hints={false} className="gap-3">
             <div className="flex items-center gap-2">
               <Kbd>
                 <CornerDownLeftIcon />
@@ -470,7 +459,7 @@ export function CommandMenu({
                 </div>
               </>
             )}
-          </div>
+          </CommandFooter>
         </Command>
       </CommandDialog>
     </>

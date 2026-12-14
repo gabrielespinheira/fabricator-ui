@@ -194,12 +194,13 @@ function AgendaRow({
         >
           <AvatarGroup>
             {guests.slice(0, MAX_AVATARS).map((guest) => (
-              <Avatar key={guest.id} size="sm">
-                {guest.avatar ? (
-                  <AvatarImage src={guest.avatar} alt="" />
-                ) : null}
-                <AvatarFallback>{guest.initials}</AvatarFallback>
-              </Avatar>
+              <Avatar
+                key={guest.id}
+                size="sm"
+                src={guest.avatar}
+                alt=""
+                fallback={guest.initials}
+              />
             ))}
             {more > 0 ? <AvatarGroupCount>+{more}</AvatarGroupCount> : null}
           </AvatarGroup>

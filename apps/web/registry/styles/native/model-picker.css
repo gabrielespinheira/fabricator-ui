@@ -1,7 +1,21 @@
 /* MARK: Model Picker */
 
-/* The panel inside a popover (give the popover p-1 and no gap): 13pt rows on
-     the popover's own surface. It scrolls past 512pt or 60% of the screen, which
+/* One grid runs through every part, as on the website: an icon column a row
+     padding in (--density-8, 16pt wide) and a text column a second row padding
+     past it. Icons, logos and the back chevron sit in the first; names,
+     labels and captions start at the second; checks, metas and the effort's
+     level end a row padding from the far edge. */
+
+/* The Popover the picker sits in (modelPickerContentVariants), as on the
+     website: a corner a density step rounder than a popover's and a
+     --density-6 inset. Rows, tiles and the back row take that corner less the
+     inset, so they are concentric with it. */
+.cn-model-picker-content {
+  @apply gap-0 rounded-[calc(var(--radius-surface)+var(--density-4))] p-(--density-6);
+}
+
+/* The panel inside that popover: 13pt rows on the popover's own surface. It
+     scrolls past 512pt or 60% of the screen, which
      registry/native/ui/model-picker.tsx sets from the window. */
 .cn-model-picker {
   @apply bg-transparent;
@@ -11,22 +25,60 @@
   @apply text-(length:--type-body-size) leading-(--type-body-leading);
 }
 
+/* A plain caption starts at the icon column; a ModelPickerBack fills the row
+     and pads itself, so the source leaves the header's padding to it. */
 .cn-model-picker-header {
-  @apply h-(--density-36) gap-0.5 px-1;
+  @apply h-(--density-36) gap-0.5 px-(--density-8);
 }
 
 .cn-model-picker-header-text {
   @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
 }
 
+/* The back row: a full-width target, the chevron in the icon column and the
+     view's name in the text column, washing like a menu row when pressed. */
+.cn-model-picker-back {
+  @apply corner-curve -mx-(--density-8) gap-(--density-8) rounded-[calc(var(--radius-surface)+var(--density-4)-var(--density-6))] px-(--density-8) disabled:opacity-50;
+}
+
+.cn-model-picker-back-wash {
+  @apply bg-hover;
+}
+
+.cn-model-picker-back-icon {
+  @apply text-muted-foreground;
+}
+
+.cn-model-picker-back-text {
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+}
+
+/* A button that opens another view: ghost, its leading icon pulled into the
+     icon column, its name in the text column and a 14pt chevron after it. */
+.cn-model-picker-view-trigger {
+  @apply corner-curve -ms-(--density-6) h-(--density-28) gap-(--density-8) rounded-(--radius-control) ps-(--density-6) pe-(--density-4) disabled:opacity-50;
+}
+
+.cn-model-picker-view-trigger-wash {
+  @apply bg-hover;
+}
+
+.cn-model-picker-view-trigger-text {
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+}
+
+.cn-model-picker-view-trigger-icon {
+  @apply -ms-(--density-4) text-muted-foreground;
+}
+
 /* Routing tiles share a row: a soft fill that lifts to the hover fill and
      foreground while pressed and once selected or switched on. */
 .cn-model-picker-routes {
-  @apply gap-1 pb-(--density-8);
+  @apply gap-0.5 pb-(--density-8);
 }
 
 .cn-model-picker-route {
-  @apply corner-curve gap-0.5 rounded-(--radius-control) bg-hover/60 px-(--density-10) py-(--density-8) disabled:opacity-50;
+  @apply corner-curve gap-0.5 rounded-[calc(var(--radius-surface)+var(--density-4)-var(--density-6))] bg-hover/60 px-(--density-8) py-(--density-8) disabled:opacity-50;
 }
 
 /* The lift, as layers that ease under the tile's content: 40% of the hover
@@ -49,17 +101,19 @@
 
 /* Icons take the label's colour at 16pt with a 1.5 stroke, from the source. */
 .cn-model-picker-route-label {
-  @apply gap-(--density-6);
+  @apply gap-(--density-8);
 }
 
+/* Under the label, in the text column. */
 .cn-model-picker-route-caption {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply ps-[calc(var(--density-8)+var(--density-icon-16))] text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
 }
 
 /* A provider's models under its label. React Native can't pin a header
-     inside a group, so the label scrolls with its models. */
+     inside a group, so the label scrolls with its models. Rows stand 2pt
+     apart, so a pressed row's fill never meets the selected one's. */
 .cn-model-picker-group {
-  @apply pb-(--density-6);
+  @apply gap-0.5 pb-(--density-6);
 }
 
 .cn-model-picker-group-label {
@@ -72,9 +126,9 @@
 
 /* Menu rows, their names lined up under the provider's: muted until lit, the
      model in use tinted with a check at the end. Rows keep the 44pt touch
-     target on small screens and take the density's height from sm up. */
+     target on small screens and take a menu item's height from sm up. */
 .cn-model-picker-item {
-  @apply corner-curve gap-(--density-8) rounded-(--radius-control) ps-(--density-32) pe-(--density-8) disabled:opacity-50 sm:min-h-(--density-32);
+  @apply corner-curve gap-(--density-8) rounded-[calc(var(--radius-surface)+var(--density-4)-var(--density-6))] ps-[calc(var(--density-8)*2+var(--density-icon-16))] pe-(--density-8) disabled:opacity-50 sm:min-h-(--density-36);
 }
 
 /* The model in use, easing in under the row's content. */
@@ -120,7 +174,7 @@
      white knob at 24pt, 2pt proud of the rail; it steps between levels on the
      feedback timing and gives a little under a finger. */
 .cn-model-picker-effort {
-  @apply gap-1 px-(--density-8) pt-0.5 pb-(--density-10);
+  @apply gap-(--density-4) px-(--density-8) pt-0.5 pb-(--density-10);
 }
 
 .cn-model-picker-effort-label {
@@ -164,9 +218,56 @@
   @apply size-(--density-24) rounded-full border border-black/5 bg-white shadow-surface-3;
 }
 
+/* Energy over the upper levels, as on the website: the source runs a sheen
+     across the fill from energy 1, a glow breathing under it from 2 (the fill's
+     colour with a shadow of it), and at 3 a halo ringing out from the thumb
+     and five short comets streaming along the fill into it. The loops run on the reveal timing;
+     Reduce Motion keeps the glow still and drops the rest. */
+.cn-model-picker-effort-glow {
+  @apply h-(--density-20) rounded-full;
+}
+
+.cn-model-picker-effort-sheen {
+  @apply rounded-full;
+}
+
+.cn-model-picker-effort-halo {
+  @apply rounded-full border-2;
+}
+
+.cn-model-picker-effort-spark {
+  @apply -mt-px h-0.5 w-(--density-10) overflow-hidden rounded-full;
+}
+
+/* The trigger's meter: a 14pt-tall bar per level rising left to right, the
+     reached ones in the effort's colour (set by the source) or a darker
+     neutral before a level is chosen. */
+.cn-model-picker-effort-meter {
+  @apply gap-(--density-6);
+}
+
+.cn-model-picker-effort-meter-bars {
+  @apply h-(--density-icon-14) gap-0.5;
+}
+
+.cn-model-picker-effort-meter-bar {
+  @apply w-0.75 rounded-full bg-foreground/20 data-[reached=true]:bg-foreground/55;
+}
+
+.cn-model-picker-effort-meter-label {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
+
 /* A setting under the panel, ruled off from what's above. */
 .cn-model-picker-setting {
-  @apply -mx-1 mt-1 gap-(--density-8) border-t border-border/60 ps-(--density-12) pe-1 pt-(--density-6) pb-0.5;
+  @apply -mx-(--density-6) mt-1 min-h-(--density-36) gap-(--density-8) border-t border-border/60 ps-[calc(var(--density-8)+var(--density-6))] pe-(--density-8) pt-(--density-4) pb-0.5;
+}
+
+/* The footer under the scroll, ruled off across the popover. Its effort
+     keeps its own padding, so the footer starts closer and reaches into the
+     popover's inset below to match the website's spacing. */
+.cn-model-picker-footer {
+  @apply -mx-(--density-6) mt-(--density-4) -mb-(--density-6) border-t border-border/60 px-(--density-6) pt-(--density-6);
 }
 
 .cn-model-picker-setting-label {

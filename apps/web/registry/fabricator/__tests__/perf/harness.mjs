@@ -111,11 +111,13 @@ export async function bundleFixture(
             build.onResolve({ filter: /^react-dom\/client$/ }, () => ({
               path: Bun.resolveSync("react-dom/profiling", web),
             }))
+            // Docs examples too: one written since HEAD imports what HEAD's
+            // registry doesn't export.
             if (baseline)
               build.onLoad(
                 {
                   filter:
-                    /\/apps\/web\/registry\/(?!fabricator\/__tests__\/).*\.tsx?$/,
+                    /\/apps\/web\/(?:registry\/(?!fabricator\/__tests__\/)|examples\/).*\.tsx?$/,
                 },
                 ({ path: file }) => {
                   const contents = readAtHead(file)

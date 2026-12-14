@@ -63,6 +63,7 @@ describe("getNativeCssVariables", () => {
       "--muted-foreground": "#666666",
       "--hover": "rgba(0, 0, 0, 0.04)",
       "--active": "rgba(0, 0, 0, 0.07)",
+      "--skeleton-edge": "rgba(0, 0, 0, 0.06)",
       "--border": "rgba(23, 23, 23, 0.12)",
     })
   })
@@ -76,6 +77,7 @@ describe("getNativeCssVariables", () => {
       "--primary-foreground": "#171717",
       "--muted-foreground": "#bababa",
       "--hover": "rgba(255, 255, 255, 0.06)",
+      "--skeleton-edge": "rgba(255, 255, 255, 0.08)",
       "--border": "rgba(245, 245, 245, 0.12)",
     })
   })
@@ -186,6 +188,13 @@ describe("getNativeCssVariables", () => {
     expect(
       getNativeCssVariables("light", look({ radius: "squircle" }))
     ).toMatchObject({ "--radius-surface": 14, "--corner-curve": "continuous" })
+  })
+
+  // Drawer reads it for its float; a theme without it makes Uniwind warn.
+  it("sets the drawer's inset to the website's 8px", () => {
+    expect(getNativeCssVariables("light", DEFAULT_LOOK)).toMatchObject({
+      "--drawer-inset": 8,
+    })
   })
 
   it("sets the density's sizes as numbers", () => {

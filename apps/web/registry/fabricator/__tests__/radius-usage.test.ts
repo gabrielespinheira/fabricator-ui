@@ -24,7 +24,8 @@ const ROLE =
 // scale with the text; the one-line Chat Input is a capsule around round
 // buttons in every shape; File Diff's share squares are keys like a chart's;
 // the page revealed behind the phone sidebar takes
-// a phone screen's corner. Device's windows, tabs and favicons picture the
+// a phone screen's corner; a tooltip arrow's tip is 8px wide in every shape,
+// where even the smallest role would round it off. Device's windows, tabs and favicons picture the
 // operating system's, so they keep its corners, scaled with the window.
 const ALLOWED = new Set([
   "cn-device-body data-[variant=safari]:rounded-[calc(10*var(--device-px))]",
@@ -39,6 +40,7 @@ const ALLOWED = new Set([
   "cn-chart-legend-key data-[shape=square]:rounded-[2px]",
   "cn-donut-chart-list-key rounded-[2px]",
   "cn-file-diff-square rounded-[2px]",
+  "cn-tooltip-arrow rounded-[2px]",
   "cn-folder-back rounded-[5cqw]",
   "cn-folder-file rounded-[2.5cqw]",
   "cn-markdown-code rounded-[0.3em]",

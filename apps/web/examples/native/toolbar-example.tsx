@@ -6,11 +6,13 @@ import {
   AlignRightIcon,
   ArrowUpIcon,
   BoldIcon,
+  BracesIcon,
   ChevronDownIcon,
   ChevronUpIcon,
   ItalicIcon,
   LightbulbIcon,
   LinkIcon,
+  ListIcon,
   Maximize2Icon,
   MessageCircleIcon,
   MessageCirclePlusIcon,
@@ -27,6 +29,7 @@ import {
   ZoomInIcon,
   ZoomOutIcon,
 } from "@fabricator-ui/icons-react-native"
+import { View } from "react-native"
 
 import { Text } from "@/registry/native/ui/text"
 import {
@@ -282,6 +285,53 @@ function ToolbarExample() {
             </ToolbarButton>
           </Toolbar>
         ))}
+      </Example>
+      <Example title="Overflow">
+        <View className="w-full max-w-64">
+          <Toolbar accessibilityLabel="Formatting">
+            <ToolbarGroup>
+              <ToolbarButton size="icon" accessibilityLabel="Add comment">
+                <MessageCircleIcon />
+              </ToolbarButton>
+              <ToolbarButton size="icon" accessibilityLabel="Add reaction">
+                <SmilePlusIcon />
+              </ToolbarButton>
+            </ToolbarGroup>
+            <ToolbarSeparator />
+            <ToolbarToggleGroup multiple defaultValue={["bold"]}>
+              <ToolbarToggleItem
+                value="bold"
+                size="icon"
+                accessibilityLabel="Bold"
+              >
+                <BoldIcon />
+              </ToolbarToggleItem>
+              <ToolbarToggleItem
+                value="italic"
+                size="icon"
+                accessibilityLabel="Italic"
+              >
+                <ItalicIcon />
+              </ToolbarToggleItem>
+              <ToolbarToggleItem
+                value="code"
+                size="icon"
+                accessibilityLabel="Code"
+              >
+                <BracesIcon />
+              </ToolbarToggleItem>
+            </ToolbarToggleGroup>
+            <ToolbarSeparator />
+            <ToolbarGroup>
+              <ToolbarButton size="icon" accessibilityLabel="Bulleted list">
+                <ListIcon />
+              </ToolbarButton>
+              <ToolbarButton size="icon" accessibilityLabel="Insert link">
+                <LinkIcon />
+              </ToolbarButton>
+            </ToolbarGroup>
+          </Toolbar>
+        </View>
       </Example>
       <Example title="Disabled">
         <Toolbar accessibilityLabel="Editing">

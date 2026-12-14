@@ -1,10 +1,28 @@
 /* MARK: Syntax Highlight */
 
-/* The website's raised panel: surface 2 with a hairline edge, the surface corner.
-     The colours are the same --syntax-* tokens, resolved for the look by
-     native-theme.ts. */
+/* The surface corner, like Card. The colours are the same --syntax-*
+     tokens, resolved for the look by native-theme.ts. */
 .cn-syntax-highlight {
-  @apply corner-curve rounded-(--radius-surface) border border-border/60 bg-surface-2;
+  @apply corner-curve rounded-(--radius-surface);
+}
+
+/* Code people read: the website's raised panel, surface 2 with a hairline
+     edge. */
+.cn-syntax-highlight-variant-default {
+  @apply border border-border/60 bg-surface-2;
+}
+
+/* Code a component reports: the website's quiet well in caption mono, Copy
+     in its corner. */
+.cn-syntax-highlight-variant-well {
+  @apply bg-muted;
+}
+
+/* The same caption mono with no fill and no inset, for code on a surface
+     that already carries one, as on the website. Square, so the corner never
+     clips the first characters. */
+.cn-syntax-highlight-variant-plain {
+  @apply rounded-none bg-transparent;
 }
 
 .cn-syntax-highlight-header {
@@ -32,6 +50,11 @@
   @apply shrink-0;
 }
 
+/* Straight inside a well, Copy waits in the top corner on the well's fill. */
+.cn-syntax-highlight-copy-corner {
+  @apply end-(--density-4) top-(--density-4) bg-muted;
+}
+
 /* Copy's icon is muted, and turns to the success colour with its check. */
 .cn-syntax-highlight-copy-icon {
   @apply text-muted-foreground;
@@ -45,9 +68,25 @@
   @apply py-(--density-12);
 }
 
+.cn-syntax-highlight-content-variant-well {
+  @apply py-(--density-10);
+}
+
+.cn-syntax-highlight-content-variant-plain {
+  @apply py-0;
+}
+
 /* 14pt mono on a relaxed line height, the website's code text. */
 .cn-syntax-highlight-content-text {
   @apply font-mono text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+}
+
+.cn-syntax-highlight-content-text-variant-well {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+}
+
+.cn-syntax-highlight-content-text-variant-plain {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
 }
 
 .cn-syntax-highlight-code {
@@ -56,9 +95,9 @@
 
 /* A 2pt start edge, clear until the line is marked: highlighted lines take
      the active fill and a foreground edge, added and removed lines their
-     status's soft fill and edge. */
+     status's soft fill and edge. Plain code drops the edge and the inset. */
 .cn-syntax-highlight-line {
-  @apply gap-(--density-16) border-s-2 border-transparent ps-(--density-14) pe-(--density-16) data-[diff=deleted]:border-destructive data-[diff=deleted]:bg-destructive/12 data-[diff=inserted]:border-success data-[diff=inserted]:bg-success/12 data-[highlighted=true]:border-foreground/40 data-[highlighted=true]:bg-active;
+  @apply gap-(--density-16) border-s-2 border-transparent ps-(--density-14) pe-(--density-16) data-[diff=deleted]:border-destructive data-[diff=deleted]:bg-destructive/12 data-[diff=inserted]:border-success data-[diff=inserted]:bg-success/12 data-[highlighted=true]:border-foreground/40 data-[highlighted=true]:bg-active data-[variant=plain]:border-s-0 data-[variant=plain]:ps-0 data-[variant=plain]:pe-0;
 }
 
 /* No in-data-* here: a number takes its line's marks as its own props. */
@@ -68,6 +107,18 @@
 
 .cn-syntax-highlight-line-content {
   @apply text-foreground;
+}
+
+/* In a well with Copy in its corner, the first line ends before the
+     button. */
+.cn-syntax-highlight-line-before-copy {
+  @apply pe-(--density-40);
+}
+
+/* While the code streams, a block caret sits where the next character
+     lands. */
+.cn-syntax-highlight-caret {
+  @apply text-foreground/50;
 }
 
 /* MARK: Syntax Highlight tokens */

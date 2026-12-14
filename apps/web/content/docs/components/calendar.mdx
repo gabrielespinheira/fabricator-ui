@@ -75,6 +75,8 @@ See the [React DayPicker](https://react-day-picker.js.org) documentation for mor
 
 The `Calendar` component is built on top of [React DayPicker](https://react-day-picker.js.org).
 
+Days sit on a square grid that follows the density, each a square 2px from its neighbours. A chosen day takes the primary fill and today the active wash. A range draws one band behind its days, rounded like a day at the range's ends and at each week's edges, in your look's corner and shape. The month and year dropdowns use [Select](/docs/components/select), and the arrow keys move between days.
+
 ## Date Picker
 
 You can use the `<Calendar>` component to build a date picker. See the [Date Picker](/docs/components/date-picker) page for more information.
@@ -115,13 +117,28 @@ A basic calendar component. We used `className="rounded-lg border"` to style the
 
 ## Range Calendar
 
-Use the `mode="range"` prop to enable range selection.
+Use the `mode="range"` prop to enable range selection. With `numberOfMonths`, months sit side by side from the `md` breakpoint and stack below it.
 
-<ComponentPreview name="calendar-range" previewClassName="h-[36rem] md:h-96" />
+<ComponentPreview
+  name="calendar-range"
+  previewClassName="h-[42rem] md:h-[26rem]"
+/>
+
+## Multiple Dates
+
+Use `mode="multiple"` to pick several days. `min` and `max` limit how many.
+
+<ComponentPreview name="calendar-multiple" previewClassName="h-[26rem]" />
+
+## Footer
+
+The `footer` prop renders under the grid, inset to the days' edge, and screen readers announce it when it changes. Use it to say what the selection means or what to pick next.
+
+<ComponentPreview name="calendar-footer" previewClassName="h-[28rem]" />
 
 ## Month and Year Selector
 
-Use `captionLayout="dropdown"` to show month and year dropdowns.
+Use `captionLayout="dropdown"` to show month and year dropdowns, or `"dropdown-months"` and `"dropdown-years"` for one of them. They read as the caption until pointed at, and open a [Select](/docs/components/select) list. Set `startMonth` and `endMonth` to bound the years.
 
 <ComponentPreview name="calendar-caption" previewClassName="h-96" />
 
@@ -146,7 +163,7 @@ Use `captionLayout="dropdown"` to show month and year dropdowns.
   className="**:[.preview]:h-[560px]"
 />
 
-You can customize the size of calendar cells using the `--cell-size` CSS variable. You can also make it responsive by using breakpoint-specific values:
+Each cell is `--cell-size` square (the 36 step of the density by default), and a day fills it less `--cell-gap` (the 2 step). `--cell-radius` sets the corner of days, month buttons and the range band's ends; it is your look's control corner by default. You can make the size responsive with breakpoint-specific values:
 
 ```tsx showLineNumbers
 <Calendar
@@ -170,9 +187,13 @@ Or use fixed values:
 
 ## Week Numbers
 
-Use `showWeekNumber` to show week numbers.
+Use `showWeekNumber` to show week numbers in a muted column before the days.
 
 <ComponentPreview name="calendar-week-numbers" previewClassName="h-96" />
+
+## Accessibility
+
+- Each day is a button named with the number it shows, in the calendar's locale: `Friday, December 18, 2026`, with `Today` before it and `selected` after it when they apply. Voice control finds a day by the number people see. Pass `labels={{ labelDayButton }}` to name days your own way.
 
 ## API Reference
 

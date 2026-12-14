@@ -1,11 +1,7 @@
 import { WebhookIcon } from "@fabricator-ui/icons"
 import { GithubIcon } from "@fabricator-ui/icons/brands"
 
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/styles/base-fabricator/ui/avatar"
+import { Avatar } from "@/styles/base-fabricator/ui/avatar"
 import {
   Card,
   CardDescription,
@@ -41,13 +37,10 @@ export function CardMediaExample() {
       <Card>
         <CardHeader>
           <CardMedia>
-            <Avatar>
-              <AvatarImage
-                src="https://github.com/gabrielespinheira.png"
-                alt="Gabriel"
-              />
-              <AvatarFallback>GE</AvatarFallback>
-            </Avatar>
+            <Avatar
+              src="https://github.com/gabrielespinheira.png"
+              alt="Gabriel Espinheira"
+            />
           </CardMedia>
           <CardTitle>Gabriel Espinheira</CardTitle>
           <CardDescription>Owner · Lisbon</CardDescription>

@@ -1,6 +1,7 @@
-import { Bubble, BubbleContent } from "@/styles/base-fabricator/ui/bubble"
 import {
   Message,
+  MessageBubble,
+  MessageBubbleContent,
   MessageContent,
   MessageFooter,
   MessageHeader,
@@ -12,19 +13,21 @@ export function MessageHeaderFooterDemo() {
       <Message>
         <MessageContent>
           <MessageHeader>Olivia</MessageHeader>
-          <Bubble variant="muted">
-            <BubbleContent>I already checked the logs.</BubbleContent>
-          </Bubble>
+          <MessageBubble variant="muted">
+            <MessageBubbleContent>
+              I already checked the logs.
+            </MessageBubbleContent>
+          </MessageBubble>
         </MessageContent>
       </Message>
       <Message align="end">
         <MessageContent>
-          <Bubble>
-            <BubbleContent>
+          <MessageBubble>
+            <MessageBubbleContent>
               Send the report to the team. Ping @gabrielespinheira if you need
               help.
-            </BubbleContent>
-          </Bubble>
+            </MessageBubbleContent>
+          </MessageBubble>
           <MessageFooter>
             <div>
               Read <span className="font-normal">Yesterday</span>

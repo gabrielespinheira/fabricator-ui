@@ -1,16 +1,42 @@
 /* MARK: Message Scroller */
 
-  /* Thin, low-contrast scrollbar (overlay 8%, 12% while the pointer is over
-     the conversation); the bottom scroll-fade stays inline. */
-  .cn-message-scroller-viewport {
-    @apply scrollbar-track-transparent scrollbar-thumb-[rgb(var(--overlay)/0.08)] hover:scrollbar-thumb-[rgb(var(--overlay)/0.12)];
-  }
+/* Thin, low-contrast scrollbar (overlay 8%, 12% while the pointer is over
+     the conversation). Both edges fade as the conversation scrolls under
+     them, over 64px (a fifth of a short view), so a message cut at the edge
+     has dissolved before it reaches a header or a composer. */
+.cn-message-scroller-viewport {
+  @apply scrollbar-thumb-[rgb(var(--overlay)/0.08)] scrollbar-track-transparent [--scroll-fade-size:min(20%,calc(var(--density-32)*2))] hover:scrollbar-thumb-[rgb(var(--overlay)/0.12)];
+}
 
-  .cn-message-scroller-content {
-    @apply gap-5;
-  }
+/* The keyboard focus ring, inset so a frame's edge doesn't cut it, with the
+     control corner. */
+.cn-message-scroller-focus-ring {
+  @apply z-10 rounded-(--radius-control) ring-2 ring-focus-ring transition-opacity duration-feedback ease-feedback ring-inset;
+}
 
-  /* Floating jump button: a raised round chip on surface 3. */
-  .cn-message-scroller-button {
-    @apply cursor-pointer shadow-surface-3 rounded-full border-0 duration-popup! ease-enter! data-[active=false]:scale-(--motion-popup-scale)! data-[active=false]:duration-popup-exit! data-[active=false]:ease-exit!;
-  }
+.cn-message-scroller-content {
+  @apply gap-(--density-20);
+}
+
+/* The row above the first message: one control height, so the load
+     button, its spinner and the start marker swap without a jump. */
+.cn-message-scroller-history {
+  @apply min-h-(--density-48) px-(--density-16) pt-(--density-8) text-muted-foreground;
+}
+
+.cn-message-scroller-history-button {
+  @apply text-muted-foreground hover:text-foreground aria-disabled:cursor-default aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground;
+}
+
+/* Floating jump button: a round chip raised to surface 4, so it reads over
+     a card of the same colour as the page. */
+.cn-message-scroller-button {
+  @apply cursor-pointer rounded-full border-0 bg-surface-4! shadow-surface-4 duration-popup! ease-enter! hover:bg-surface-5! data-[active=false]:scale-(--motion-popup-scale)! data-[active=false]:duration-popup-exit! data-[active=false]:ease-exit!;
+}
+
+/* New messages below: a primary count on the chip's top end corner, ringed
+     in the page colour so it reads as cut out of the chip. It pops in from
+     the corner. */
+.cn-message-scroller-button-count {
+  @apply start-[calc(100%-var(--density-14))] top-[calc(var(--density-6)*-1)] min-h-(--density-20)! min-w-(--density-20) justify-center rounded-full! border-0 bg-primary! px-(--density-6)! text-(length:--density-text-11)! leading-none! font-semibold text-primary-foreground! tabular-nums ring-2 ring-background transition-[scale,opacity] duration-popup ease-enter motion-reduce:transition-none starting:scale-50 starting:opacity-0;
+}

@@ -17,6 +17,46 @@
   @apply data-[open=true]:bg-active;
 }
 
+/* The date beside its time, the time a step quieter; muted while it asks for
+     a date. */
+.cn-date-picker-field-text {
+  @apply text-start text-(length:--type-input-size) leading-(--type-input-leading) font-normal tabular-nums data-[placeholder=true]:text-muted-foreground;
+}
+
+.cn-date-picker-field-time {
+  @apply text-(length:--type-input-size) leading-(--type-input-leading) font-normal text-muted-foreground tabular-nums;
+}
+
+/* With a time: the calendar and the time over a footer. */
+.cn-date-picker-panel {
+  @apply items-stretch;
+}
+
+.cn-date-picker-body {
+  @apply items-stretch;
+}
+
+/* The time column, padded as the calendar is: under it on a phone, a
+     hairline above; beside it on a tablet, a hairline between. */
+.cn-date-picker-time {
+  @apply border-t border-border/60 px-(--density-12) pt-(--density-8) pb-(--density-12) data-[wide=true]:border-t-0 data-[wide=true]:border-l data-[wide=true]:pt-(--density-12);
+}
+
+/* "Time" on the calendar's caption row, in the caption's type. */
+.cn-date-picker-time-header {
+  @apply mb-(--density-8) h-(--density-36) text-center text-(length:--type-label-size) leading-(--density-36) font-medium text-foreground;
+}
+
+/* The wheel's columns centre under the caption, as wide as the column. */
+.cn-date-picker-time-wheel {
+  @apply self-stretch;
+}
+
+/* Now at the start, Clear and Done at the end, under a hairline. */
+.cn-date-picker-footer {
+  @apply gap-(--density-6) border-t border-border/60 p-(--density-10);
+}
+
 /* The calendar brings its own padding, and sets the popup's width. */
 .cn-date-picker-content {
   @apply w-auto p-0;

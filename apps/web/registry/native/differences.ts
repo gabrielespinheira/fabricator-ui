@@ -24,11 +24,11 @@ export const NATIVE_DIFFERENCES: Record<
 > = {
   "data-table": {
     tier: "engine",
-    note: "Use the same column helper and useDataTable hook. Give DataTableContent a bounded height. Swipe across the virtual list, tap a header to sort and hold it for filtering. Selection, paging and edits use the shared state. Pinned columns keep their order but scroll with the other columns. Native has no drag handles, hover menus or column resizing.",
+    note: "Use the same column helper and useDataTable hook. Give DataTableContent a bounded height. Tap a header for its sheet: sort, the filter its type offers, and hide. The sliders at the header's end set lines, stripes, row numbers, totals, density and visible columns. Hold a row to start a selection. Pinned columns hold their edge while the others scroll. Text and number cells edit in place; statuses, people and tags edit from a sheet. Native has no drag handles, hover menus or column resizing.",
   },
   "date-picker": {
     tier: "touch",
-    note: "Tap the field to open the calendar. With `editable`, type a date and optional time. With `hasTime`, adjust the wheel below the calendar. Month and year fields use the grid alone.",
+    note: "Tap the field to open the calendar. With `editable`, type a date and optional time. With `hasTime`, turn the wheel under the calendar on a phone or beside it on a tablet, then tap Now, Clear or Done. Month and year fields use the grid alone.",
   },
   "file-diff": {
     tier: "same",
@@ -36,7 +36,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "event-calendar": {
     tier: "engine",
-    note: "The native scheduler renders `renderDraftNotice` in the quick-create form. The web engine options in `fullCalendar` and direct FullCalendar API access are web-only.",
+    note: "Hold an event to pick it up, then drag it to move it or drag an edge to resize it: it shows the times it will drop at and ticks at each step. The native scheduler renders `renderDraftNotice` in the quick-create form. The web engine options in `fullCalendar` and direct FullCalendar API access are web-only.",
   },
   properties: {
     tier: "touch",
@@ -99,7 +99,7 @@ export const NATIVE_DIFFERENCES: Record<
   delta: SAME,
   "theme-toggle": {
     tier: "engine",
-    note: "Button variants, sizes, labels and the animated sun/moon swap with a transient blur use native views. Theme ownership stays in the app. Full-screen snapshot reveals are not implemented yet: variant and start are accepted for API parity, while the app's theme changes immediately. Reduced motion disables icon motion.",
+    note: "Button variants, sizes, labels and the sun and moon's quarter turn use native views. React Native can't snapshot the screen, so the reveal paints the next theme's background in the transition's shape from the button, switches the app's theme once it covers the screen, then fades away. `fade` fills the screen with that colour; `blur` blurs the screen under the sweep with a native blur view. Reduced motion and `none` switch at once.",
   },
 
   "color-picker": {
@@ -112,7 +112,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "file-upload": {
     tier: "touch",
-    note: "Files are URI assets with name, type and size. The host supplies onPick or FileUploadPickerProvider; validation, rejection reasons, controlled values, chips, previews and removal share the web rules. Browser drag/drop, hidden inputs and HTML forms have no native equivalent. The component does not send files to a server.",
+    note: "Files are URI assets with name, type and size. The host supplies onPick or FileUploadPickerProvider, and a cancelled pick that resolves empty, null or undefined adds nothing. Validation, rejection reasons, `onUpload` progress, Retry, `onError`, controlled values, FileUploadArea, chips, previews and removal share the web rules and model. Announcements go through the platform's accessibility API. Browser drag/drop, hidden inputs and HTML forms have no native equivalent, so the area's empty title says Choose files without the drop.",
   },
   folder: {
     tier: "touch",
@@ -132,7 +132,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "image-generation": {
     tier: "touch",
-    note: "The actions over a finished image always show, since there's no hover to find them. A grid opens an image on tap and switches with its thumbnails; there are no arrow keys, D or Esc, and \"All images\" goes back. A failed slot's Retry is its own button. The dot field draws in SVG and breathes as Skeleton does, the partial image blurs with the image's own `blurRadius`, and the full-screen view is a Dialog. Each stage and the grid's summary are announced once.",
+    note: "The actions and the size over a finished image follow the stage rather than hover: actions always show on a finished image and the size only while it works. A tap on the image or Expand opens Attachment's preview, without the flight from the image. A grid opens an image on tap and switches with its thumbnails; there are no arrow keys, D or Esc, and \"All images\" goes back. A failed or stopped slot's Retry is its own button. The dot field is the simpler placeholder: drawn in SVG, a pulse travels out from the centre along diamond rings, with no drifting light, progress front or reaction to a finger, and the finished image fades in instead of opening out of the field. The partial image blurs with the image's own `blurRadius`. Copy puts the image on the clipboard through expo-clipboard; Download opens it, where the system offers to save it, unless `onDownload` handles it. Each stage and the grid's summary are announced once.",
   },
   rating: {
     tier: "touch",
@@ -141,10 +141,6 @@ export const NATIVE_DIFFERENCES: Record<
   "preview-rail": {
     tier: "touch",
     note: "A finger scrubs the rail: a press lights the tick under it and shows its card, a drag moves the light with a tick on each step, and lifting on the rail chooses the lit item. An `href` with a scheme opens through `Linking`; in-page anchors and paths have nowhere to go in an app, so navigate from `onValueChange`. Screen readers activate a tick with a double tap and hear its description as a hint. There's no hover or keyboard.",
-  },
-  "number-field": {
-    tier: "touch",
-    note: "A decimal keyboard and touch steppers use the same clamping, locale parsing, formatting, fractional steps and bounds. Browser keyboard shortcuts and pointer scrubbing have no native equivalent. A stepped value changes in place: the website rolls its input's text, and a native text input can't move inside its frame.",
   },
   "time-input": {
     tier: "touch",
@@ -178,7 +174,6 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "same",
     note: "Links are pressables: use `onPress` or `render`.",
   },
-  bubble: SAME,
   button: {
     tier: "same",
     note: "`onPress` replaces `onClick`. Small sizes keep a 44pt target through `hitSlop`.",
@@ -242,8 +237,8 @@ export const NATIVE_DIFFERENCES: Record<
     note: "A long press opens it; a tap still goes through to the trigger.",
   },
   input: {
-    tier: "same",
-    note: "`onChangeText` is the usual way to read a value, as with any `TextInput`.",
+    tier: "touch",
+    note: '`onChangeText` is the usual way to read a text value, as with any `TextInput`. `type="number"` opens a decimal keyboard and steps with touch steppers, with the same clamping, locale parsing, formatting, fractional steps and bounds; typing commits on blur or return. Browser keyboard shortcuts (arrows, PageUp and PageDown, the mouse wheel) have no native equivalent, a scrubbing start addon follows a finger instead of a locked pointer, and a stepped value changes in place: the website rolls its text, and a native text input can\'t move inside its frame.',
   },
   "input-group": SAME,
   "hold-button": {
@@ -256,7 +251,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   stepper: {
     tier: "same",
-    note: "It measures its own width where the website asks its container: under 576pt the current step keeps its words and takes two parts of the row to the others' one, where the website gives it its own width. The ring snaps between states; the fill, the pop and the check's draw are animated.",
+    note: "It measures its own width where the website asks its container: under 576pt a horizontal stepper keeps only the current step's words, and that step takes three parts of the row to the others' one. The widening snaps, where the website eases it; the bars' sweep, the marks' fills and the check's draw are animated. `StepperTrigger` is a Pressable with a pressed wash and a tap haptic; the website's hover and focus ring have no touch equivalent.",
   },
   "segmented-meter": {
     tier: "same",
@@ -304,7 +299,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "model-picker": {
     tier: "touch",
-    note: "The effort slider takes a tap or a drag along its rail, previewing each level it crosses and taking the one under the finger when it lifts; a screen reader steps it with increment and decrement in place of the arrow keys. Model rows are 44pt tall on phones. A provider's label scrolls with its models instead of staying pinned, and `ModelPicker` is a scroll view that stops at 512pt or 60% of the screen. `onPress` replaces `onClick`, and a selected row or tile reports itself selected in place of `aria-current`.",
+    note: "The effort slider takes a tap or a drag along its rail, previewing each level it crosses and taking the one under the finger when it lifts; a screen reader steps it with increment and decrement in place of the arrow keys. Model rows are 44pt tall on phones. A provider's label scrolls with its models instead of staying pinned, and `ModelPicker` is a scroll view that stops at 512pt or 60% of the screen. `onPress` replaces `onClick`, and a selected row or tile reports itself selected in place of `aria-current`. The website's keyboard (arrows, type-ahead, Right into a view and Left, Backspace or Escape back) and its focus moves between views have no touch counterpart. A `ModelPickerFooter` sits under the scroll view instead of sticking inside it, and `modelPickerContentVariants` assumes its own inset, so give the Popover those classes rather than `p-1`. The effort's glow is the fill's colour with a shadow of it, and the trigger meter's bars ripple without the glow behind them.",
   },
   "navigation-menu": {
     tier: "touch",
@@ -321,7 +316,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   questionnaire: {
     tier: "same",
-    note: "Each choice's chip shows its letter or number on every screen size, as a label rather than a key to press. With `advanceOnSelect`, a tap on a single choice moves on. The website's arrow over the chip, a pointer cue, isn't drawn.",
+    note: "Each choice's keycap shows its number on every screen size, as a label rather than a key to press. With `advanceOnSelect`, a tap on a single choice moves on. The website's keyboard (arrows, number keys, Enter, Escape), its ↵ hint on Next, the arrow over the mark and the slide between questions have no touch counterpart.",
   },
   "radio-group": SAME,
   resizable: {
@@ -387,7 +382,7 @@ export const NATIVE_DIFFERENCES: Record<
   "toggle-group": SAME,
   toolbar: {
     tier: "touch",
-    note: "Items are pressed rather than reached with the arrow keys: the website's one Tab stop with arrow keys between items has no touch equivalent, so VoiceOver and TalkBack move through each item in turn and read the toolbar's name. A toggle group lights its highlight under the finger and follows a drag along it. `ToolbarLink` opens its `href` with the system's handler. `ToolbarInput` takes `onChangeText`, as `TextInput` does.",
+    note: "Items are pressed rather than reached with the arrow keys: the website's one Tab stop with arrow keys between items has no touch equivalent, so VoiceOver and TalkBack move through each item in turn and read the toolbar's name. A toggle group lights its highlight under the finger and follows a drag along it. `ToolbarLink` opens its `href` with the system's handler. `ToolbarInput` takes `onChangeText`, as `TextInput` does. A row wider than the screen scrolls sideways with its edges faded, as on the website; a vertical toolbar doesn't scroll.",
   },
   tooltip: {
     tier: "touch",

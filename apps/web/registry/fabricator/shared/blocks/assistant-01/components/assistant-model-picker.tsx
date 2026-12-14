@@ -7,17 +7,20 @@ import {
   ASSISTANT_PROVIDERS,
   findAssistantModel,
 } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-models"
-import { Button } from "@/registry/bases/__base__/ui/button"
 import { ChatInputButton } from "@/registry/bases/__base__/ui/chat-input"
 import {
   ModelPicker,
+  ModelPickerBack,
   ModelPickerEffort,
+  ModelPickerEffortMeter,
   ModelPickerGroup,
   ModelPickerGroupLabel,
   ModelPickerHeader,
   ModelPickerItem,
   ModelPickerItemMeta,
   ModelPickerItemName,
+  ModelPickerViewTrigger,
+  modelPickerContentVariants,
 } from "@/registry/bases/__base__/ui/model-picker"
 import {
   Popover,
@@ -57,7 +60,7 @@ export function AssistantModelPicker({
       <PopoverTrigger
         render={
           <ChatInputButton
-            aria-label={`Model: ${model.label}${effort ? `, ${effort} effort` : ""}`}
+            aria-label={`Model: ${model.label}, ${ASSISTANT_EFFORTS.find((level) => level.value === effort)?.label ?? "Default"} effort`}
           />
         }
       >
@@ -65,60 +68,36 @@ export function AssistantModelPicker({
         <span className="text-foreground @max-md/chat-input:hidden">
           {model.short}
         </span>
-        {effort && (
-          <span className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground @max-md/chat-input:hidden">
-            {effort}
-          </span>
-        )}
+        <ModelPickerEffortMeter levels={ASSISTANT_EFFORTS} value={effort} />
       </PopoverTrigger>
       <PopoverContent
+        aria-label="Model and effort"
         side="top"
         align="end"
         sideOffset={10}
-        className="w-80 gap-0 bg-surface-5 p-1 shadow-surface-5"
+        className={modelPickerContentVariants({
+          className: "w-80 bg-surface-5 shadow-surface-5",
+        })}
       >
         {view === "effort" ? (
-          <ModelPickerEffort
-            levels={ASSISTANT_EFFORTS}
-            value={effort}
-            onValueChange={onEffortChange}
-          >
-            <Button
-              variant="ghost"
-              size="sm"
-              className="-ms-1.5 text-foreground"
-              onClick={() => setView("models")}
+          <ModelPicker>
+            <ModelPickerEffort
+              levels={ASSISTANT_EFFORTS}
+              value={effort}
+              onValueChange={onEffortChange}
             >
-              <ProviderIcon color="brand" />
-              {model.label}
-              <IconPlaceholder
-                lucide="ChevronRightIcon"
-                tabler="IconChevronRight"
-                hugeicons="ArrowRight01Icon"
-                phosphor="CaretRightIcon"
-                remixicon="RiArrowRightSLine"
-                data-icon="inline-end"
-              />
-            </Button>
-          </ModelPickerEffort>
+              <ModelPickerViewTrigger onClick={() => setView("models")}>
+                <ProviderIcon color="brand" />
+                <span>{model.label}</span>
+              </ModelPickerViewTrigger>
+            </ModelPickerEffort>
+          </ModelPicker>
         ) : (
           <ModelPicker className="max-h-80">
             <ModelPickerHeader>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label="Back to effort"
-                onClick={() => setView("effort")}
-              >
-                <IconPlaceholder
-                  lucide="ChevronLeftIcon"
-                  tabler="IconChevronLeft"
-                  hugeicons="ArrowLeft01Icon"
-                  phosphor="CaretLeftIcon"
-                  remixicon="RiArrowLeftSLine"
-                />
-              </Button>
-              Select model
+              <ModelPickerBack onClick={() => setView("effort")}>
+                Select model
+              </ModelPickerBack>
             </ModelPickerHeader>
             {ASSISTANT_PROVIDERS.map((entry) => (
               <ModelPickerGroup key={entry.id}>

@@ -254,7 +254,7 @@ function AppSidebar({ onNavigate }: { onNavigate: (title: string) => void }) {
               </Text>
               <View className="flex-row items-center gap-2">
                 <Label>Unreads</Label>
-                <Switch accessibilityLabel="Unreads" />
+                <Switch size="sm" accessibilityLabel="Unreads" />
               </View>
             </View>
             <SidebarInput

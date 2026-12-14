@@ -49,11 +49,6 @@
       "reviewed": "2026-12-08"
     },
     {
-      "name": "command",
-      "reason": "Every example needs React state, hooks or event handlers. command-demo also renders Calendar through a path outside the registry.",
-      "reviewed": "2026-12-08"
-    },
-    {
       "name": "context-window",
       "reason": "Every example needs React state, hooks or event handlers.",
       "reviewed": "2026-12-08"
@@ -180,11 +175,6 @@
     },
     {
       "name": "status-bar",
-      "reason": "Every example needs React state, hooks or event handlers.",
-      "reviewed": "2026-12-08"
-    },
-    {
-      "name": "stepper",
       "reason": "Every example needs React state, hooks or event handlers.",
       "reviewed": "2026-12-08"
     },

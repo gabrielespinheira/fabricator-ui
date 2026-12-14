@@ -57,7 +57,7 @@ export function KitchenIsland() {
         <CardTitle>Kitchen Island</CardTitle>
         <CardDescription>Hue Color Ambient</CardDescription>
         <CardAction>
-          <Switch checked={enabled} onCheckedChange={setEnabled} />
+          <Switch size="lg" checked={enabled} onCheckedChange={setEnabled} />
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">

@@ -255,7 +255,7 @@ describe("docs pagination", () => {
     { slug: "badge", title: "Badge" },
     { slug: "bot-face", title: "BotFace" },
     { slug: "breadcrumb", title: "Breadcrumb" },
-    { slug: "bubble", title: "Bubble" },
+    { slug: "chat-input", title: "Chat Input" },
     { slug: "attachment", title: "Attachment" },
     { slug: "button", title: "Button" },
   ]
@@ -274,7 +274,7 @@ describe("docs pagination", () => {
   it("follows the sidebar's alphabetical order within a category", () => {
     expect(getDocsNeighbours(pages, "/docs/components/bot-face")).toEqual({
       previous: { url: "/docs/components/attachment", title: "Attachment" },
-      next: { url: "/docs/components/bubble", title: "Bubble" },
+      next: { url: "/docs/components/chat-input", title: "Chat Input" },
     })
   })
 
@@ -290,7 +290,7 @@ describe("docs pagination", () => {
       previous: undefined,
       next: { url: "/docs/components/badge", title: "Badge" },
     })
-    expect(getDocsNeighbours(pages, "/docs/components/bubble")).toEqual({
+    expect(getDocsNeighbours(pages, "/docs/components/chat-input")).toEqual({
       previous: { url: "/docs/components/bot-face", title: "BotFace" },
       next: { url: "/docs/installation", title: "Installation" },
     })

@@ -1,11 +1,6 @@
 "use client"
 
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarGroup,
-  AvatarImage,
-} from "@/registry/bases/base/ui/avatar"
+import { Avatar, AvatarGroup } from "@/registry/bases/base/ui/avatar"
 import { Button } from "@/registry/bases/base/ui/button"
 import { Card, CardContent } from "@/registry/bases/base/ui/card"
 import {
@@ -25,27 +20,21 @@ export function NoTeamMembers() {
           <EmptyHeader>
             <EmptyMedia>
               <AvatarGroup>
-                <Avatar size="lg">
-                  <AvatarImage
-                    src="https://github.com/gabrielespinheira.png"
-                    alt="@gabrielespinheira"
-                  />
-                  <AvatarFallback>CN</AvatarFallback>
-                </Avatar>
-                <Avatar size="lg">
-                  <AvatarImage
-                    src="https://github.com/maxleiter.png"
-                    alt="@maxleiter"
-                  />
-                  <AvatarFallback>LR</AvatarFallback>
-                </Avatar>
-                <Avatar size="lg">
-                  <AvatarImage
-                    src="https://github.com/evilrabbit.png"
-                    alt="@evilrabbit"
-                  />
-                  <AvatarFallback>ER</AvatarFallback>
-                </Avatar>
+                <Avatar
+                  size="lg"
+                  src="https://github.com/gabrielespinheira.png"
+                  alt="Gabriel Espinheira"
+                />
+                <Avatar
+                  size="lg"
+                  src="https://github.com/maxleiter.png"
+                  alt="Max Leiter"
+                />
+                <Avatar
+                  size="lg"
+                  src="https://github.com/evilrabbit.png"
+                  alt="Evil Rabbit"
+                />
               </AvatarGroup>
             </EmptyMedia>
             <EmptyTitle>No Team Members</EmptyTitle>

@@ -62,6 +62,42 @@ const typeIcons: PropertyIconMap = {
       remixicon="RiHashtag"
     />
   ),
+  money: (
+    <IconPlaceholder
+      lucide="BanknoteIcon"
+      tabler="IconCash"
+      hugeicons="Money03Icon"
+      phosphor="MoneyIcon"
+      remixicon="RiMoneyDollarCircleLine"
+    />
+  ),
+  "date-time": (
+    <IconPlaceholder
+      lucide="CalendarClockIcon"
+      tabler="IconCalendarTime"
+      hugeicons="Calendar03Icon"
+      phosphor="CalendarDotsIcon"
+      remixicon="RiCalendarScheduleLine"
+    />
+  ),
+  time: (
+    <IconPlaceholder
+      lucide="ClockIcon"
+      tabler="IconClock"
+      hugeicons="Clock01Icon"
+      phosphor="ClockIcon"
+      remixicon="RiTimeLine"
+    />
+  ),
+  switch: (
+    <IconPlaceholder
+      lucide="ToggleRightIcon"
+      tabler="IconToggleRight"
+      hugeicons="ToggleOnIcon"
+      phosphor="ToggleRightIcon"
+      remixicon="RiToggleLine"
+    />
+  ),
   select: (
     <IconPlaceholder
       lucide="CircleDotIcon"
@@ -280,6 +316,8 @@ const repeatedIcons = new Set([
   "created-by",
   "edited-time",
   "edited-by",
+  // The same clock as created time.
+  "time",
 ])
 
 /** A property's own icon, or its type's. */

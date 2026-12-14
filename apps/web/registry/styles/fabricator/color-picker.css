@@ -1,121 +1,131 @@
 /* MARK: Color Picker */
 
-/* A card 336px wide at the default density (295 compact, 377 spacious:
-     text shrinks less than the spacing, so the width follows both), wide
-     enough for the format, three fields and the eyedropper in one row.
-     Surface 2 with its shadow ring, the surface corner, 12px inset.
+/* A card 300px wide at the default density (279 compact, 321 spacious:
+     the fields' text keeps its size at every density, so the width follows
+     the density only in part), enough for the format menu, three channels
+     and alpha in one row. Surface 2 with
+     its shadow ring, the surface corner, 12px inset, 10px between rows.
      Inside a popover the popup is the card, so the panel drops its own.
      --color-picker-checker paints the squares behind translucent colors:
      the foreground at 14% over the surface, so it follows the theme. */
 .cn-color-picker {
-  @apply w-[calc(152px+var(--density-36)*5.125)] gap-(--density-8) rounded-(--radius-surface) bg-card p-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) text-card-foreground shadow-surface-2 [--color-picker-checker:color-mix(in_oklab,var(--foreground)_14%,transparent)] in-data-[slot=popover-content]:w-[calc(152px+var(--density-36)*5.125-var(--density-12)*2)] in-data-[slot=popover-content]:bg-transparent in-data-[slot=popover-content]:p-0 in-data-[slot=popover-content]:shadow-none data-[size=lg]:density-spacious data-[size=sm]:density-compact;
+  @apply w-[calc(204px+var(--density-36)*8/3)] gap-(--density-10) rounded-(--radius-surface) bg-card p-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) text-card-foreground shadow-surface-2 [--color-picker-checker:color-mix(in_oklab,var(--foreground)_14%,transparent)] in-data-[slot=popover-content]:w-[calc(204px+var(--density-36)*8/3-var(--density-12)*2)] in-data-[slot=popover-content]:bg-transparent in-data-[slot=popover-content]:p-0 in-data-[slot=popover-content]:shadow-none data-[size=lg]:density-spacious data-[size=sm]:density-compact;
 }
 
 /* The HSV plane at the current hue: black rising over white to the pure
-     hue. the control corner, like the fields and the select below it (the card's
-     radius less its inset left only 2px). The pointer hides; a hollow ring
-     previews where a press lands. */
+     hue, 8:5, with the control corner like the fields below it. A hairline
+     keeps its edge where the plane meets a white card. The pointer hides; a
+     hollow ring previews where a press lands. */
 .cn-color-picker-area {
-  @apply aspect-[8/5] cursor-none rounded-(--radius-control) bg-[linear-gradient(to_top,#000,transparent),linear-gradient(to_right,#fff,var(--color-picker-hue))] focus-visible:ring-2 focus-visible:ring-focus-ring;
+  @apply aspect-[8/5] cursor-none rounded-(--radius-control) bg-[linear-gradient(to_top,#000,transparent),linear-gradient(to_right,#fff,var(--color-picker-hue))] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_10%,transparent)] focus-visible:ring-2 focus-visible:ring-focus-ring;
 }
 
-/* The thumb is the color itself, ringed white then black, so it reads on
-     light and dark alike. It moves with the pointer, never behind it. */
+/* The thumb is the color itself, ringed white then dark, so it reads on
+     the white corner and the black edge alike. It grows a step while
+     dragged, so the finger or pointer never hides where it is. */
 .cn-color-picker-area-thumb {
-  @apply size-[calc(var(--density-icon-16)+2px)] -translate-1/2 rounded-full border-2 border-white bg-(--color-picker-color) shadow-[0_0_0_1px_rgb(0_0_0/0.4),0_1px_3px_rgb(0_0_0/0.3)];
+  @apply size-(--density-icon-16) -translate-1/2 rounded-full border-2 border-white bg-(--color-picker-color) shadow-[0_0_0_1px_rgb(0_0_0/0.35),0_1px_3px_rgb(0_0_0/0.3)] transition-[width,height] duration-feedback ease-feedback in-data-dragging:size-[calc(var(--density-icon-16)+4px)];
 }
 
 .cn-color-picker-area-cursor {
-  @apply size-[calc(var(--density-icon-16)+2px)] -translate-1/2 rounded-full border-2 border-white/60 shadow-[0_0_0_1px_rgb(0_0_0/0.2)];
+  @apply size-(--density-icon-16) -translate-1/2 rounded-full border-2 border-white/60 shadow-[0_0_0_1px_rgb(0_0_0/0.2)];
+}
+
+/* The eyedropper and the two sliders: the eyedropper picks a whole color,
+     so it leads the row as a quiet icon, the sliders fill the rest. */
+.cn-color-picker-tools {
+  @apply gap-(--density-8);
 }
 
 .cn-color-picker-sliders {
-  @apply gap-(--density-6);
+  @apply gap-(--density-8);
 }
 
-/* Hue and alpha are Sliders: the gradient is the track, so the range
-     fill hides, and the knob takes the color under it with a white edge. The
-     rail stays the icon size plus 2px and the knob the icon size, inside it,
-     where a plain Slider's is smaller and its knob overhangs.
-     A hairline keeps each rail's edge when its color matches the card. */
+/* Hue and alpha are Sliders: the gradient is the track, so the range fill
+     hides. A 12px rail with a 16px knob that overhangs it by 2px, the color
+     under it with a white edge and a dark hairline, so it reads on yellow and
+     on black. A hairline keeps each rail's edge when its color matches the
+     card. */
 .cn-color-picker-hue {
-  @apply [&_[data-slot=slider-range]]:hidden [&_[data-slot=slider-thumb]]:size-(--density-icon-16) [&_[data-slot=slider-thumb]]:border-2 [&_[data-slot=slider-thumb]]:border-white [&_[data-slot=slider-thumb]]:bg-(--color-picker-thumb) [&_[data-slot=slider-thumb]]:shadow-[0_0_0_1px_rgb(0_0_0/0.25),0_1px_2px_rgb(0_0_0/0.2)] [&_[data-slot=slider-track]]:border-0 [&_[data-slot=slider-track]]:bg-[linear-gradient(to_right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)] [&_[data-slot=slider-track]]:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,transparent)] [&_[data-slot=slider-track]]:[--slider-track-size:calc(var(--density-icon-16)+2px)];
+  @apply [&_[data-slot=slider-range]]:hidden [&_[data-slot=slider-thumb]]:size-(--density-icon-16) [&_[data-slot=slider-thumb]]:border-2 [&_[data-slot=slider-thumb]]:border-white [&_[data-slot=slider-thumb]]:bg-(--color-picker-thumb) [&_[data-slot=slider-thumb]]:shadow-[0_0_0_1px_rgb(0_0_0/0.3),0_1px_2px_rgb(0_0_0/0.2)] [&_[data-slot=slider-track]]:border-0 [&_[data-slot=slider-track]]:bg-[linear-gradient(to_right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)] [&_[data-slot=slider-track]]:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,transparent)] [&_[data-slot=slider-track]]:[--slider-track-size:calc(var(--density-icon-14)-2px)];
 }
 
 /* Transparent to the opaque color, over an 8px checker. */
 .cn-color-picker-alpha {
-  @apply [&_[data-slot=slider-range]]:hidden [&_[data-slot=slider-thumb]]:size-(--density-icon-16) [&_[data-slot=slider-thumb]]:border-2 [&_[data-slot=slider-thumb]]:border-white [&_[data-slot=slider-thumb]]:bg-(--color-picker-thumb) [&_[data-slot=slider-thumb]]:shadow-[0_0_0_1px_rgb(0_0_0/0.25),0_1px_2px_rgb(0_0_0/0.2)] [&_[data-slot=slider-track]]:border-0 [&_[data-slot=slider-track]]:bg-[linear-gradient(to_right,transparent,var(--color-picker-opaque)),conic-gradient(var(--color-picker-checker)_0_25%,transparent_0_50%,var(--color-picker-checker)_0_75%,transparent_0)] [&_[data-slot=slider-track]]:bg-size-[100%_100%,8px_8px] [&_[data-slot=slider-track]]:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,transparent)] [&_[data-slot=slider-track]]:[--slider-track-size:calc(var(--density-icon-16)+2px)];
+  @apply [&_[data-slot=slider-range]]:hidden [&_[data-slot=slider-thumb]]:size-(--density-icon-16) [&_[data-slot=slider-thumb]]:border-2 [&_[data-slot=slider-thumb]]:border-white [&_[data-slot=slider-thumb]]:bg-(--color-picker-thumb) [&_[data-slot=slider-thumb]]:shadow-[0_0_0_1px_rgb(0_0_0/0.3),0_1px_2px_rgb(0_0_0/0.2)] [&_[data-slot=slider-track]]:border-0 [&_[data-slot=slider-track]]:bg-[linear-gradient(to_right,transparent,var(--color-picker-opaque)),conic-gradient(var(--color-picker-checker)_0_25%,transparent_0_50%,var(--color-picker-checker)_0_75%,transparent_0)] [&_[data-slot=slider-track]]:bg-size-[100%_100%,8px_8px] [&_[data-slot=slider-track]]:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,transparent)] [&_[data-slot=slider-track]]:[--slider-track-size:calc(var(--density-icon-14)-2px)];
 }
 
-/* Each slider with its value beside it (degrees, percent), 12px apart:
-     a React Aria knob centres on its value, so at the end it reaches half
-     its width past the rail. */
 .cn-color-picker-slider-row {
-  @apply gap-(--density-12);
+  @apply gap-0;
 }
 
-/* Every value and code in the picker is set in the mono font, so each
-     character is 1ch: a fixed 4ch fits "100%" and "360°", and nothing
-     shifts or resizes as the value changes (tabular figures alone leave
-     hex letters and "%" their own widths). */
+/* The values now live in the hue and alpha fields, so the sliders take the
+     full row; the element stays for code that reads it. */
 .cn-color-picker-slider-value {
-  @apply w-[4ch] text-end font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) whitespace-nowrap text-muted-foreground;
+  @apply hidden;
 }
 
-/* One row: the format select at its own width, the fields filling the
-     rest, then the eyedropper. Below md inputs set 16px text (so iOS
-     doesn't zoom on focus), too wide for one row, so the fields wrap onto
-     a line of their own and the select takes the first. */
+/* One row: the format menu at a fixed width, then the fields. When the
+     fields can't fit beside it (below md they set 16px text, so iOS doesn't
+     zoom on focus) they take the line below, and the menu heads them. */
 .cn-color-picker-controls {
-  @apply gap-(--density-6) max-md:flex-wrap;
+  @apply flex-wrap gap-(--density-4);
 }
 
-/* As wide as "OKLCH" needs (its text in em, its insets and chevron in
-     the density), whichever format shows, so the fields never resize. */
+/* A quiet menu, as an Input Group's select addon is: no frame, the caption
+     size, washed on hover and while open. As wide as "OKLCH" needs whichever
+     format shows, so the fields never resize. */
 .cn-color-picker-format {
-  @apply w-[calc(3.6em+var(--density-40))] shrink-0 max-md:flex-1;
+  @apply h-(--density-32) w-[calc(3.5em+var(--density-icon-14)+var(--density-4)*3)] shrink-0 gap-(--density-4) bg-transparent pr-(--density-4) pl-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium ring-0 hover:bg-hover focus-visible:ring-1 aria-expanded:bg-active *:data-[slot=select-value]:flex-1;
 }
 
 .cn-color-picker-eyedropper {
   @apply text-muted-foreground hover:text-foreground;
 }
 
-/* Three channels, or the hex field alone. Alpha is the slider's. */
+/* The format's channels then alpha, or hex then alpha. It never shrinks
+     below its fields' own widths (the component sets their characters and
+     count), so it wraps whole instead. */
 .cn-color-picker-fields {
-  @apply min-w-0 flex-1 gap-(--density-4) max-md:order-last max-md:basis-full;
+  @apply shrink-0 grow basis-[calc(var(--color-picker-fields-chars)*1ch+var(--color-picker-fields-count)*(1ch+var(--density-6)+var(--density-4)*2+2px)+(var(--color-picker-fields-count)-1)*var(--density-4))] gap-(--density-4) font-mono text-base md:text-(length:--type-caption-size);
 }
 
-/* An Input Group, so it frames, hovers and focuses like every field. While
-     its letter is dragged, it holds the hover tint. */
+/* An Input Group 32px tall, so it frames, hovers and focuses like every
+     field. Each starts as wide as its widest value (its characters in the
+     mono font, the letter and the insets) and the row's spare width is
+     shared out, so "0.40" never clips while "#" and six digits get their
+     room. While its letter is dragged, it holds the hover tint. */
 .cn-color-picker-field {
-  @apply min-w-0 data-scrubbing:bg-muted/50;
+  @apply h-(--density-32) min-w-0 shrink grow basis-[calc((var(--color-picker-field-chars)+1)*1ch+var(--density-6)+var(--density-4)*2+2px)] font-mono text-base data-scrubbing:bg-muted/50 md:text-(length:--type-caption-size);
 }
 
-/* The letter names the channel and scrubs it sideways. Field and letter
-     sit closer to the frame than a full-size field's, so four fit a row;
-     they override the Input Group's addon insets. Letter and value share
-     one line box as tall as the field: an input places its text 1px lower
-     than a padded addon would, so equal line boxes are what line them up. */
+/* The letter names the channel and scrubs it sideways; muted, in the sans
+     caption, close to the frame. Letter and value share one line box as tall
+     as the field, so they line up. */
 .cn-color-picker-field-label {
-  @apply self-stretch py-0 pl-(--density-6)! leading-(--density-36) font-medium data-scrubbable:cursor-ew-resize;
+  @apply self-stretch py-0 ps-(--density-6)! pe-0! font-sans text-(length:--type-caption-size)! leading-(--density-32) font-medium text-muted-foreground data-scrubbable:cursor-ew-resize;
 }
 
-/* Mono, so a value doesn't shift as it changes. */
+/* Mono and tabular, so a value doesn't shift as it changes. At least 4px
+     after the letter, so compact never sets the two side by side. */
 .cn-color-picker-field-input {
-  @apply min-w-0 py-0! pr-(--density-4) pl-(--density-4)! font-mono leading-(--density-36);
+  @apply h-full min-w-0 py-0! ps-[max(var(--density-4),--spacing(1))]! pe-(--density-4)! font-mono text-base leading-(--density-32) tabular-nums md:text-(length:--type-caption-size);
 }
 
-/* The cells tile with no gap and overhang the strip by their 4px inset,
-     so the swatches line up with the fields above. One hover glides
-     between them. */
+/* One row that never wraps: past the panel's width it scrolls sideways,
+     with the edges fading and no scrollbar. The cells tile with no gap and
+     overhang the row by their 4px inset, so the swatches line up with the
+     fields above. One hover glides between them. */
 .cn-color-picker-swatches {
-  @apply -m-(--density-4);
+  @apply -m-(--density-4) scroll-fade-x scrollbar-none;
 }
 
-/* A cell 4px around its swatch. Selected, a foreground band 2px in frames
-     the swatch, so no swatch color can hide the selection. */
+/* A cell 4px around its swatch. Hover is the gliding wash behind the
+     cells; selected, a foreground band 2px in frames the swatch, so no
+     swatch color can hide the selection; focus is the blue ring inside the
+     cell, so the scrolling row never clips it. */
 .cn-color-picker-swatch {
-  @apply size-(--density-32) cursor-pointer rounded-(--radius-control) p-(--density-4) [--color-picker-checker:color-mix(in_oklab,var(--foreground)_14%,transparent)] before:absolute before:inset-0.5 before:rounded-[calc(var(--radius-control)-2px)] before:bg-foreground before:opacity-0 before:transition-opacity before:duration-feedback before:ease-feedback focus-visible:ring-1 focus-visible:ring-focus-ring aria-pressed:before:opacity-100;
+  @apply size-(--density-28) shrink-0 cursor-pointer rounded-(--radius-control) p-(--density-4) [--color-picker-checker:color-mix(in_oklab,var(--foreground)_14%,transparent)] before:absolute before:inset-0.5 before:rounded-[calc(var(--radius-control)-2px)] before:bg-foreground before:opacity-0 before:transition-opacity before:duration-feedback before:ease-feedback focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-inset aria-pressed:before:opacity-100;
 }
 
 /* The color over the checker, with a hairline so white and near-clear
@@ -130,7 +140,7 @@
 }
 
 /* The popover's trigger: an outline button with the tile, the hex value
-     and an optional label. */
+     with its "#" and an optional label. */
 .cn-color-picker-trigger {
   @apply font-normal;
 }

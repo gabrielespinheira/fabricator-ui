@@ -16,3 +16,9 @@
 .cn-tooltip-text {
   @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-background;
 }
+
+/* With `arrow`: a square turned 45° with a soft tip, half outside the chip. The
+     component turns it and places it on the edge facing the trigger. */
+.cn-tooltip-arrow {
+  @apply absolute size-2 rounded-[2px] bg-foreground;
+}

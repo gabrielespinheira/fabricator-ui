@@ -11,15 +11,29 @@ import {
 } from "@/registry/bases/__base__/lib/fluid-hover"
 
 // Fabricator override of the upstream table: the container is a fluid hover
-// container (a table can't hold the overlay), so one square highlight glides
-// between body rows. The pointer lights a row only while it is over the
-// body; the header, footer and caption switch it off. While the table is
-// wider than the container, the container is a focusable region named by
-// the caption, so a keyboard can scroll it.
+// container (a table can't hold the overlay), so one highlight glides between
+// body rows, rounded like the rows' fills. The pointer lights a row only while
+// it is over the body; the header, footer and caption switch it off, and a row
+// holding an Empty never lights. While the table is wider than the container,
+// the container is a focusable region named by the caption, so a keyboard can
+// scroll it.
 const ROW = "tbody > tr"
+const UNLIT_ROW =
+  '[data-disabled], [aria-disabled="true"], :disabled, :has(> td > [data-slot=empty])'
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
-  const fluid = useFluidHover<HTMLDivElement>({ items: ROW, gapClick: false })
+function Table({
+  className,
+  variant = "default",
+  ...props
+}: React.ComponentProps<"table"> & {
+  /** `default` separates rows with stripes; `lined` with a rule under each. */
+  variant?: "default" | "lined"
+}) {
+  const fluid = useFluidHover<HTMLDivElement>({
+    items: ROW,
+    disabled: UNLIT_ROW,
+    gapClick: false,
+  })
   const region = useScrollRegion<HTMLDivElement>()
   const containerRef = useMergedRef(fluid.attach, region.ref)
 
@@ -27,6 +41,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
     <div
       ref={containerRef}
       data-slot="table-container"
+      data-variant={variant}
       className="cn-table-container"
       {...region.props}
       {...fluid.props}
@@ -41,6 +56,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
       <FluidHoverHighlight hover={fluid.hover} className="cn-table-highlight" />
       <table
         data-slot="table"
+        data-variant={variant}
         className={cn("cn-table", className)}
         {...props}
       />
@@ -82,7 +98,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   return (
     <tr
       data-slot="table-row"
-      className={cn("cn-table-row has-aria-expanded:bg-muted/50", className)}
+      className={cn("cn-table-row", className)}
       {...props}
     />
   )

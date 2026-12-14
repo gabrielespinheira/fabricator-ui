@@ -100,7 +100,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["tooltip", "avatar-group-parting"],
+      registryDependencies: ["tooltip", "avatar-group-parting", "avatar-model"],
       files: [
         {
           path: "registry/bases/base/ui/avatar.tsx",
@@ -256,7 +256,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "carousel-model"],
+      registryDependencies: ["button", "carousel-model", "carousel-nav-model"],
       files: [
         {
           path: "registry/bases/base/ui/carousel.tsx",
@@ -376,7 +376,15 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["dialog", "input-group", "fluid-hover"],
+      registryDependencies: [
+        "command-model",
+        "dialog",
+        "fluid-hover",
+        "kbd",
+        "keyboard",
+        "skeleton",
+        "spinner",
+      ],
       files: [
         {
           path: "registry/bases/base/ui/command.tsx",
@@ -399,7 +407,12 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["fluid-hover", "density", "submenu-aim"],
+      registryDependencies: [
+        "fluid-hover",
+        "density",
+        "submenu-aim",
+        "menu-stagger",
+      ],
       files: [
         {
           path: "registry/bases/base/ui/context-menu.tsx",
@@ -468,7 +481,12 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["fluid-hover", "density", "submenu-aim"],
+      registryDependencies: [
+        "fluid-hover",
+        "density",
+        "submenu-aim",
+        "menu-stagger",
+      ],
       files: [
         {
           path: "registry/bases/base/ui/dropdown-menu.tsx",
@@ -558,7 +576,13 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["field-control"],
+      registryDependencies: [
+        "button",
+        "field-control",
+        "input-number-model",
+        "input-type-model",
+        "number-roll",
+      ],
       files: [
         {
           path: "registry/bases/base/ui/input.tsx",
@@ -858,7 +882,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["fluid-hover", "density"],
+      registryDependencies: ["fluid-hover", "density", "menu-stagger"],
       files: [
         {
           path: "registry/bases/base/ui/select.tsx",
@@ -1299,26 +1323,19 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "use-render"],
+      registryDependencies: [
+        "attachment-model",
+        "audio-player",
+        "button",
+        "dialog",
+        "keyboard",
+        "spinner",
+        "use-render",
+        "video-player",
+      ],
       files: [
         {
           path: "registry/bases/base/ui/attachment.tsx",
-          type: "registry:ui",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
-    bubble: {
-      name: "bubble",
-      title: "undefined",
-      description: "",
-      type: "registry:ui",
-      registryDependencies: ["use-render"],
-      files: [
-        {
-          path: "registry/bases/base/ui/bubble.tsx",
           type: "registry:ui",
           target: "",
         },
@@ -1331,7 +1348,12 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button"],
+      registryDependencies: [
+        "badge",
+        "button",
+        "spinner",
+        "message-scroller-controls-model",
+      ],
       files: [
         {
           path: "registry/bases/base/ui/message-scroller.tsx",
@@ -1347,7 +1369,12 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "fluid-hover"],
+      registryDependencies: [
+        "button",
+        "fluid-hover",
+        "questionnaire-model",
+        "use-render",
+      ],
       files: [
         {
           path: "registry/bases/base/ui/questionnaire.tsx",
@@ -1385,7 +1412,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["use-render"],
       files: [
         {
           path: "registry/bases/base/ui/message.tsx",
@@ -2580,29 +2607,6 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: undefined,
     },
-    "bubble-example": {
-      name: "bubble-example",
-      title: "Bubble",
-      description: "",
-      type: "registry:example",
-      registryDependencies: [
-        "bubble",
-        "button",
-        "collapsible",
-        "example",
-        "marker",
-        "sonner",
-      ],
-      files: [
-        {
-          path: "registry/bases/base/examples/bubble-example.tsx",
-          type: "registry:example",
-          target: "",
-        },
-      ],
-      categories: undefined,
-      meta: undefined,
-    },
     "message-scroller-example": {
       name: "message-scroller-example",
       title: "Message Scroller",
@@ -2610,7 +2614,6 @@ export const Index: Record<string, Record<string, any>> = {
       type: "registry:example",
       registryDependencies: [
         "attachment",
-        "bubble",
         "button",
         "card",
         "example",
@@ -2681,7 +2684,17 @@ export const Index: Record<string, Record<string, any>> = {
       title: "Message",
       description: "",
       type: "registry:example",
-      registryDependencies: ["bubble", "message", "button", "example"],
+      registryDependencies: [
+        "attachment",
+        "avatar",
+        "button",
+        "collapsible",
+        "example",
+        "marker",
+        "message",
+        "sonner",
+        "spinner",
+      ],
       files: [
         {
           path: "registry/bases/base/examples/message-example.tsx",

@@ -1,6 +1,9 @@
 /* MARK: Skeleton */
 
-  /* The hover fill, so it reads on any surface in both themes. */
-  .cn-skeleton {
-    @apply bg-hover rounded-(--radius-inner) corner-curve;
-  }
+/* The hover fill, so it reads on any surface in both themes, with the
+     website's hairline on its top and left edges in --skeleton-edge (a
+     shade darker in light, a touch lighter in dark). Borders sit inside the
+     box in React Native, so the size doesn't change. */
+.cn-skeleton {
+  @apply corner-curve rounded-(--radius-inner) border-t border-l border-skeleton-edge bg-hover;
+}

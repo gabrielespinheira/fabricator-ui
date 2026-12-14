@@ -9,6 +9,7 @@ import {
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
+  InputGroupText,
 } from "@/styles/base-fabricator/ui/input-group"
 import {
   Popover,
@@ -24,7 +25,8 @@ export default function InputGroupButtonExample() {
     <div className="grid w-full max-w-sm gap-6">
       <InputGroup>
         <InputGroupInput
-          placeholder="https://github.com/gabrielespinheira"
+          aria-label="Profile link"
+          defaultValue="https://github.com/gabrielespinheira"
           readOnly
         />
         <InputGroupAddon align="inline-end">
@@ -40,29 +42,38 @@ export default function InputGroupButtonExample() {
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
-      <InputGroup className="[--radius:9999px]">
-        <Popover>
-          <PopoverTrigger render={<InputGroupAddon />}>
-            <InputGroupButton variant="secondary" size="icon-xs">
+      <InputGroup>
+        <InputGroupAddon>
+          <Popover>
+            <PopoverTrigger
+              render={
+                <InputGroupButton
+                  variant="secondary"
+                  size="icon-xs"
+                  aria-label="Connection details"
+                />
+              }
+            >
               <InfoIcon />
-            </InputGroupButton>
-          </PopoverTrigger>
-          <PopoverContent
-            align="start"
-            className="flex flex-col gap-1 rounded-xl text-sm"
-          >
-            <p className="font-medium">Your connection is not secure.</p>
-            <p>You should not enter any sensitive information on this site.</p>
-          </PopoverContent>
-        </Popover>
-        <InputGroupAddon className="pl-1.5 text-muted-foreground">
-          https://
+            </PopoverTrigger>
+            <PopoverContent align="start" className="flex flex-col gap-1">
+              <p className="font-medium">Your connection is not secure.</p>
+              <p>
+                You should not enter any sensitive information on this site.
+              </p>
+            </PopoverContent>
+          </Popover>
+          <InputGroupText>https://</InputGroupText>
         </InputGroupAddon>
-        <InputGroupInput id="input-secure-19" />
+        <InputGroupInput id="input-secure-19" aria-label="Website" />
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             onClick={() => setIsFavorite(!isFavorite)}
             size="icon-xs"
+            aria-label={
+              isFavorite ? "Remove from favorites" : "Add to favorites"
+            }
+            aria-pressed={isFavorite}
           >
             <StarIcon
               data-favorite={isFavorite}
@@ -72,7 +83,7 @@ export default function InputGroupButtonExample() {
         </InputGroupAddon>
       </InputGroup>
       <InputGroup>
-        <InputGroupInput placeholder="Type to search..." />
+        <InputGroupInput placeholder="Type to search..." aria-label="Search" />
         <InputGroupAddon align="inline-end">
           <InputGroupButton variant="secondary">Search</InputGroupButton>
         </InputGroupAddon>

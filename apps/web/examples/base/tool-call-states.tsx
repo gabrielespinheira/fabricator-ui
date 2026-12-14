@@ -21,20 +21,27 @@ const BUILD_LOG = [
 export function ToolCallStates() {
   const [startedAt] = React.useState(() => Date.now() - 4200)
   return (
-    <div className="flex w-full max-w-xl flex-col gap-2">
-      <ToolCall status="pending" title="Waiting to search" tool="grep" />
+    <div className="flex w-full max-w-xl flex-col gap-1">
+      <ToolCall
+        status="pending"
+        kind="search"
+        title="Waiting to search"
+        tool="grep"
+      />
       <ToolCall
         kind="terminal"
         status="running"
         title="Installing dependencies"
-        tool="terminal.run"
+        tool="bun install"
+        progress="412 of 1,280 packages"
         startedAt={startedAt}
+        onStop={() => {}}
       />
       <ToolCall
         kind="terminal"
         status="success"
         title="Ran accessibility tests"
-        tool="terminal.run"
+        tool="bun test"
         startedAt={0}
         endedAt={6100}
       />
@@ -42,7 +49,7 @@ export function ToolCallStates() {
         kind="terminal"
         status="error"
         title="Build failed"
-        tool="terminal.run"
+        tool="bun run build"
         result="Exit 1"
         startedAt={0}
         endedAt={9400}
@@ -54,9 +61,16 @@ export function ToolCallStates() {
         kind="terminal"
         status="cancelled"
         title="Watching for changes"
-        tool="terminal.run"
+        tool="bun run dev"
         startedAt={0}
         endedAt={130_000}
+      />
+      <ToolCall
+        kind="terminal"
+        status="cancelled"
+        approval="denied"
+        title="Delete the build cache"
+        tool="rm -rf .cache"
       />
     </div>
   )

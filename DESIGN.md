@@ -101,7 +101,7 @@ Most of what makes a screen feel finished is already in the components. Use it; 
 The page, the surfaces and the text are neutral, and so is the main action: until a project picks a brand hue, primary is the text colour itself, near black in light mode and near white in dark.
 
 - **Text has two steps.** The foreground for headings, values and labels people act on; the muted grey for descriptions, captions, metadata, placeholders, resting navigation and the icon beside a label. A third level comes from size or weight, never a third grey.
-- **No dividing lines.** Space groups and separates, and a surface lifts what must stand apart (see [Separating without lines](#separating-without-lines)). The only lines are the few a component draws to be read: a table's faint row rules, a field's frame, the focus ring.
+- **No dividing lines.** Space groups and separates, and a surface lifts what must stand apart (see [Separating without lines](#separating-without-lines)). The only lines are the few a component draws to be read: a table's footer rule, a field's frame, the focus ring.
 - **Hover and selection are washes:** a faint translucent wash under the pointer, a stronger one for pressed or selected, with no coloured edge or text.
 - **Focus is one blue ring** in both themes and every palette.
 
@@ -208,7 +208,7 @@ Layouts never draw a line to part things. Reach for these in order and stop at t
 3. **Alignment.** Things that share a start edge and a size read as one set; a different edge or size reads as another.
 4. **A surface.** Lift what must stand apart: a `Card` on the page, the main column and panels on the App Shell's frame, a muted well inside a card (the faint wash a surface's children sit on, such as `Item variant="muted"`). A step of the ladder separates more clearly, and more quietly, than a line.
 
-So no `Separator` between sections, no border on a column or panel, no rule between settings rows, stat cards or list items, no bar between toolbar groups, no divider under a card's header. Only components keep the lines they need to be read: a table's faint row rules, a field's frame, a menu's group separators.
+So no `Separator` between sections, no border on a column or panel, no rule between settings rows, stat cards or list items, no bar between toolbar groups, no divider under a card's header. Only components keep the lines they need to be read: a table's footer rule, a field's frame, a menu's group separators.
 
 ### Scrolling edges
 
@@ -487,8 +487,8 @@ Every text field is a question the person must answer from memory. Replace it wh
 
 | The answer is                            | Use                                                                  |
 | ---------------------------------------- | -------------------------------------------------------------------- |
-| On or off, applied at once               | `Switch`                                                             |
-| Yes or no, sent with a form              | `Checkbox`                                                           |
+| On or off, applied at once               | `Switch`; `sm` in menus and table rows, `lg` when it leads a card    |
+| Yes or no, sent with a form              | `Checkbox`, or `Input type="checkbox"` in a form that posts          |
 | One of two to four settings on one line  | Single-select `ToggleGroup` with a shared track                      |
 | One of a few that need a sentence each   | Choice cards: a `RadioGroup` of horizontal `Field`s                  |
 | Five or more, or labels that do not fit  | `Select`                                                             |
@@ -496,7 +496,7 @@ Every text field is a question the person must answer from memory. Replace it wh
 | Several of many (tags, people, regions)  | `MultiSelect`, chips in the field                                    |
 | Several independent options              | `Checkbox`es in a `FieldSet`, or switch choice cards                 |
 | A level, an amount or a share in a range | `Slider`, value shown; `showSteps` for stops; two thumbs for a range |
-| An exact number                          | `NumberField` with steppers; `format` for currency, percent, units   |
+| An exact number                          | `Input type="number"`; `steppers`, `format` for currency, percent, units |
 | A score                                  | `Rating`                                                             |
 | A date, a month or a year                | `DatePicker` (`granularity`; `editable` reads "tomorrow at 9pm")     |
 | A time or a span on one day              | `TimeInput`, `TimeRangeInput`                                        |
@@ -504,7 +504,7 @@ Every text field is a question the person must answer from memory. Replace it wh
 | A colour                                 | `ColorPicker`, with the brand's `swatches` first                     |
 | A file or an image                       | `FileUploadDropzone`; `FileUploadField` in a form, with previews     |
 | A one-time code                          | `InputOTP`                                                           |
-| A URL, a price, a handle, a size         | `InputGroup`, the fixed part as an addon: "https://", "$", "@"       |
+| A URL, a price, a handle, a size         | `InputGroup`, the fixed part in `InputGroupText`: "https://", "$"    |
 | Something only the person can write      | `Input`, `Textarea`, or `Editor` for formatted text                  |
 
 **Views and settings.** Choose by what changes when someone selects a label.
@@ -531,7 +531,7 @@ Keep every label visible. Use `Select` where the full labels, including translat
 
 A stack of setting cards in one column (`size="sm"`), one per subject, in the order people need them.
 
-- **Each card** has a title and a sentence, then one-line fields: name and one-line description at the start, the smallest fitting control at the end. `Field orientation="responsive"` for `ToggleGroup`, a `Select`, a `NumberField` or a `Slider` with its value, which stack on phones; `"horizontal"` for a `Switch` or a `ColorPicker` swatch, which stay beside their label at every width. Rows are parted by space; a text setting sits under its label at full width.
+- **Each card** has a title and a sentence, then one-line fields: name and one-line description at the start, the smallest fitting control at the end. `Field orientation="responsive"` for `ToggleGroup`, a `Select`, a number `Input` or a `Slider` with its value, which stack on phones; `"horizontal"` for a `Switch` or a `ColorPicker` swatch, which stay beside their label at every width. Rows are parted by space; a text setting sits under its label at full width.
 - **Switches and choices save at once,** with a quiet "Saved" toast and Undo when it matters. A card with text fields has its own Save in its footer, enabled once something changed.
 - **Choice cards** for settings that change how the product behaves, each with its consequence. Many subjects become pages in a sidebar group or vertical `Tabs`.
 - **The danger zone** is the last card, with a destructive button that opens an `AlertDialog` naming what is lost.
@@ -577,12 +577,12 @@ The library covers most of what a product needs, so a screen is mostly a matter 
 
 - **Actions:** `Button`, `ButtonGroup`, `Toggle`; `Toolbar` for the commands on what's in view (formatting over a document, zoom over a canvas, find, a selection's actions), raised over content, `ghost` in a card or header, `inverted` for a selection bar; `DropdownMenu`, `ContextMenu`; `Command` in a `CommandDialog`; `HoldButton` for one action worth a second thought without a dialog, `SlideToConfirm` for a commit on a touch screen.
 - **Overlays:** `Dialog`, `AlertDialog`, `Sheet`, `Drawer` on phones, `Popover`, `HoverCard`, `Tooltip`.
-- **Frame:** `AppShell`, `AppNav`, `Sidebar`, `TabStrip`, `WorkspaceSwitcher`, `UserMenu`, `NavigationMenu` on websites, `Breadcrumb`, `Pagination`, `PreviewRail`, `Stepper` for a flow done in steps, `BottomNav` for a phone web app outside the App Shell.
+- **Frame:** `AppShell`, `AppNav`, `Sidebar`, `TabStrip`, `WorkspaceSwitcher`, `UserMenu`, `ThemeToggle` for light and dark in a header, `NavigationMenu` on websites, `Breadcrumb`, `Pagination`, `PreviewRail`, `Stepper` for a flow done in steps, `BottomNav` for a phone web app outside the App Shell.
 - **Records:** `Card`, `ItemGroup`, `Table`, `DataTable`, `EventCalendar`, `FileTree`, `Folder`, `Badge`, `Avatar`, `AvatarGroup`, `Kbd`, `SyntaxHighlight`.
 - **Graphs:** `Canvas` for things people connect and arrange: workflow editors, flowcharts, schemas, maps of a system; `mode="view"` to explore one, `mode="static"` for a diagram in a page.
 - **Charts:** [Choosing a widget](#choosing-a-widget), plus `PieChart`, `RadarChart`, `Treemap`, `CandlestickChart`, `BumpChart`, `SankeyChart`.
 - **Feedback and structure:** `Alert`, toasts, `Progress`, `SegmentedMeter` for one limit split into parts, `MorphIsland` for one live activity, `PasswordStrength` under a new password, `Spinner`, `Skeleton`, `Empty`, `Accordion`, `Collapsible`, `Resizable`, `ScrollArea`.
-- **Media and chat:** `AudioPlayer`, `VideoPlayer`, `ImageCompare`, `Device` for a screenshot, video or live demo shown in a browser, window or phone, `AspectRatio`, `Carousel`; `MessageScroller`, `Message`, `Bubble`, `Attachment`, `Marker`, `ChatInput`, `ModelPicker`, `Questionnaire`, `BotFace`.
+- **Media and chat:** `AudioPlayer`, `VideoPlayer`, `ImageCompare`, `Device` for a screenshot, video or live demo shown in a browser, window or phone, `AspectRatio`, `Carousel`; `MessageScroller`, `Message` (with `MessageBubble`), `Attachment`, `Marker`, `ChatInput`, `ModelPicker`, `Questionnaire`, `BotFace`.
 - **Words in motion:** `TextMotion` for a website headline that plays in, `TextMotionGroup` for a headline and lead in sequence, `TextMotionRotate` for a word that cycles.
 - **Components in motion:** `Blueprint` sketches a component into place on a website (a hero's product, a feature grid in a `BlueprintGroup`), or holds its sketch with `loading` on the first load of a showcase panel. Product screens keep their skeletons.
 
@@ -611,7 +611,7 @@ The library covers most of what a product needs, so a screen is mostly a matter 
 
 ### Data display
 
-- **Table:** the name first, in the foreground with its avatar or logo; other cells grey; numbers end-aligned and tabular; statuses as `Badge`s; row actions in a ghost "More" menu; faint row rules and no column lines. A few records in a card read better as `Item`s.
+- **Table:** the name first, in the foreground with its avatar or logo; other cells grey; numbers end-aligned and tabular; statuses as `Badge`s; row actions in a ghost "More" menu; striped rows and no column lines (`variant="lined"` for ledgers dense with figures). A few records in a card read better as `Item`s.
 - **DataTable** when people work the records: typed columns, the full column, a height, more rows on scroll. A row opens its record; the name is the link.
 - **Badge** colour is what the state asks: success done, info under way, warning late or soon, destructive failed, outline no urgency. **Metadata** is pairs of a grey label and a foreground value.
 

@@ -9,7 +9,7 @@ export function ToggleOutline() {
         <ItalicIcon />
         Italic
       </Toggle>
-      <Toggle variant="outline" aria-label="Toggle bold">
+      <Toggle variant="outline" aria-label="Toggle bold" defaultPressed>
         <BoldIcon />
         Bold
       </Toggle>

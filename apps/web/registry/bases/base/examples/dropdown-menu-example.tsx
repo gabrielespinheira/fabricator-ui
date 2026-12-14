@@ -614,13 +614,10 @@ function DropdownMenuWithAvatar() {
               />
             }
           >
-            <Avatar>
-              <AvatarImage
-                src="https://github.com/gabrielespinheira.png"
-                alt="@gabrielespinheira"
-              />
-              <AvatarFallback className="rounded-lg">CN</AvatarFallback>
-            </Avatar>
+            <Avatar
+              src="https://github.com/gabrielespinheira.png"
+              alt="Gabriel Espinheira"
+            />
             <div className="grid flex-1 text-left text-sm leading-tight">
               <span className="truncate font-semibold">Gabriel</span>
               <span className="truncate text-xs text-muted-foreground">
@@ -646,13 +643,10 @@ function DropdownMenuWithAvatar() {
               <Button variant="ghost" size="icon" className="rounded-full" />
             }
           >
-            <Avatar>
-              <AvatarImage
-                src="https://github.com/gabrielespinheira.png"
-                alt="@gabrielespinheira"
-              />
-              <AvatarFallback>LR</AvatarFallback>
-            </Avatar>
+            <Avatar
+              src="https://github.com/gabrielespinheira.png"
+              alt="Gabriel Espinheira"
+            />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" side="top">
             {menuContent}

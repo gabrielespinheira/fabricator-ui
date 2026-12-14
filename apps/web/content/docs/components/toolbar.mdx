@@ -117,7 +117,7 @@ Toolbar
 
 ### Labels
 
-Give a button an icon and a label for a command that needs its word. Mark the icon `data-icon="inline-start"`, or `inline-end` for one after the label, and it sits a step closer to the edge.
+Give a button an icon and a label for a command that needs its word. Mark the icon `data-icon="inline-start"`, or `inline-end` for one after the label, and it sits a step closer to the edge. A trailing icon, such as a menu's chevron, is a step smaller, as on Button.
 
 <ComponentPreview name="toolbar-labels" />
 
@@ -156,6 +156,12 @@ A menu's trigger renders a `ToolbarButton`, so it stays in the toolbar's arrow-k
 The toolbar follows the [density](/docs/foundations/density) of its region. `size="sm"` pins it to compact and `size="lg"` to spacious.
 
 <ComponentPreview name="toolbar-sizes" />
+
+### Overflow
+
+A toolbar never grows past its container. When its items don't fit, it scrolls along its axis, and the items dissolve into the bar's fill at the edge they run past. Arrow keys scroll the focused item clear of the fade. Give a bar that must show every command room for all of them, or move the rare ones into a menu.
+
+<ComponentPreview name="toolbar-overflow" />
 
 ### Disabled
 

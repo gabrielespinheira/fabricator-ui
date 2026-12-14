@@ -42,10 +42,7 @@ export function ItemGroupExample() {
       {people.map((person, index) => (
         <Item key={person.username} variant="outline">
           <ItemMedia>
-            <Avatar>
-              <AvatarImage src={person.avatar} />
-              <AvatarFallback>{person.username.charAt(0)}</AvatarFallback>
-            </Avatar>
+            <Avatar src={person.avatar} alt={person.username} />
           </ItemMedia>
           <ItemContent className="gap-1">
             <ItemTitle>{person.username}</ItemTitle>

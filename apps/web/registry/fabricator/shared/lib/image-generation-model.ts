@@ -9,6 +9,7 @@ const IMAGE_GENERATION_STATUSES = [
   "refining",
   "complete",
   "error",
+  "cancelled",
 ] as const
 
 type ImageGenerationStatus = (typeof IMAGE_GENERATION_STATUSES)[number]
@@ -19,6 +20,12 @@ const AGENT_STATUS: Record<ImageGenerationStatus, AgentStatus> = {
   refining: "running",
   complete: "success",
   error: "error",
+  cancelled: "cancelled",
+}
+
+/** Waiting in line, generating or refining: the field plays. */
+function isImageGenerationWorking(status: ImageGenerationStatus) {
+  return status === "queued" || status === "generating" || status === "refining"
 }
 
 /** The agent status an image's stage reads as: both working stages run. */
@@ -41,6 +48,30 @@ function formatOrdinal(value: number) {
   return `${value}th`
 }
 
+const IMAGE_EXTENSIONS: Record<string, string> = {
+  png: "png",
+  jpg: "jpg",
+  jpeg: "jpg",
+  webp: "webp",
+  gif: "gif",
+  avif: "avif",
+}
+
+/** A download's file name: the prompt as a slug, with the source's extension (png when unknown). */
+function getImageFileName(prompt: string | undefined, src: string) {
+  const slug = (prompt ?? "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60)
+    .replace(/-+$/, "")
+  const fromData = src.match(/^data:image\/([a-z+]+)/i)?.[1]
+  const fromPath = src.split(/[?#]/)[0]?.match(/\.([a-z0-9]+)$/i)?.[1]
+  const extension =
+    IMAGE_EXTENSIONS[(fromData ?? fromPath ?? "").toLowerCase()] ?? "png"
+  return `${slug || "generated-image"}.${extension}`
+}
+
 /** "Next in line", "2nd in line". */
 function formatImageQueuePosition(position: number) {
   return position === 1 ? "Next in line" : `${formatOrdinal(position)} in line`
@@ -51,6 +82,7 @@ const LABELS: Record<Exclude<ImageGenerationStatus, "complete">, string> = {
   generating: "Generating",
   refining: "Refining details",
   error: "Couldn't generate this image",
+  cancelled: "Stopped",
 }
 
 /** The status line's words, "Done in 14s" once a finished image says how long it took. */
@@ -96,9 +128,9 @@ function moveImageGridIndex(
   return next >= 0 && next < count ? next : index
 }
 
-/** Every slot is done or failed: Regenerate can run. */
+/** Every slot is done, failed or stopped: Regenerate can run. */
 function isImageGridSettled(statuses: readonly ImageGenerationStatus[]) {
-  return statuses.every((status) => status === "complete" || status === "error")
+  return statuses.every((status) => !isImageGenerationWorking(status))
 }
 
 function countImages(count: number) {
@@ -113,11 +145,13 @@ function summarizeImageGrid(
   const ready = statuses.filter((status) => status === "complete").length
   if (!isImageGridSettled(statuses))
     return `${ready} of ${statuses.length} ready`
-  const failed = statuses.length - ready
+  const failed = statuses.filter((status) => status === "error").length
+  const stopped = statuses.filter((status) => status === "cancelled").length
   const parts = [
     ready > 0 ? countImages(ready) : null,
     failed > 0 ? `${failed} failed` : null,
-    failed === 0 && duration !== undefined
+    stopped > 0 ? `${stopped} stopped` : null,
+    ready === statuses.length && duration !== undefined
       ? formatAgentDuration(duration)
       : null,
   ]
@@ -190,21 +224,154 @@ function getImageFieldPeriod(reveal: string, scale: string) {
   return getImageFieldPulse(milliseconds * factor)
 }
 
+// The web field: the same dots, lit by a slow drifting light, developed
+// above a front that follows the progress, and bent by the pointer, which
+// swells and pushes away the dots under it. A finished image opens out of
+// the field in a soft circle from where the pointer last was.
+
+/** How strongly the pointer holds a dot `distance` away, 1 under it to 0 at `reach`. */
+function getImageFieldLens(distance: number, reach: number) {
+  if (!(reach > 0) || distance >= reach) return 0
+  const t = 1 - distance / reach
+  return t * t * (3 - 2 * t)
+}
+
+/**
+ * The drifting light, 0 to 1, at a point (in px) and a time (in loops): two
+ * slow waves, one bent by the other, so bands of light wander across the
+ * field without repeating in an obvious way.
+ */
+function getImageFieldFlow(x: number, y: number, time: number) {
+  const angle = time * Math.PI * 2
+  const warp = Math.sin(y * 0.021 + angle * 0.5) * 1.6
+  const wave =
+    Math.sin(x * 0.017 + y * 0.009 + warp - angle) * 0.6 +
+    Math.sin(x * -0.011 + y * 0.019 + angle * 0.75) * 0.4
+  return Math.min(1, Math.max(0, wave * 0.5 + 0.5))
+}
+
+/**
+ * Where a row sits against the progress front: `developed` is 1 for rows
+ * the front has passed, and `edge` lights the band the front is on. Both
+ * are 0 without progress.
+ */
+function getImageFieldFront(
+  y: number,
+  height: number,
+  progress: number | undefined,
+  gap: number
+) {
+  if (progress === undefined) return { developed: 0, edge: 0 }
+  const front = Math.min(1, Math.max(0, progress)) * height
+  const band = Math.max(gap * 2.5, 1)
+  return {
+    developed:
+      y < front - band
+        ? 1
+        : y > front + band
+          ? 0
+          : 0.5 - (y - front) / (band * 2),
+    edge: Math.exp(-(((y - front) / band) ** 2)),
+  }
+}
+
+type ImageFieldPointer = { x: number; y: number; presence: number }
+
+/**
+ * One dot of the field, where it draws, how big and how lit. `time` is in
+ * loops of the drifting light; `strength` quiets the whole field (queued,
+ * over a preview). `isStill` keeps dots in place, for Reduce Motion: the
+ * pointer then only lights them.
+ */
+function getImageFieldDot({
+  x,
+  y,
+  time,
+  strength,
+  pointer,
+  reach,
+  gap,
+  height,
+  progress,
+  isStill = false,
+}: {
+  x: number
+  y: number
+  time: number
+  strength: number
+  pointer: ImageFieldPointer | null
+  reach: number
+  gap: number
+  height: number
+  progress?: number
+  isStill?: boolean
+}) {
+  const flow = getImageFieldFlow(x, y, time) ** 2
+  const front = getImageFieldFront(y, height, progress, gap)
+  let alpha =
+    0.12 + (flow * 0.4 + front.developed * 0.06 + front.edge * 0.24) * strength
+  let radius = 0.75 + (flow * 0.4 + front.edge * 0.3) * strength
+  let drawX = x
+  let drawY = y
+  if (pointer && pointer.presence > 0) {
+    const dx = x - pointer.x
+    const dy = y - pointer.y
+    const distance = Math.hypot(dx, dy)
+    const lens = getImageFieldLens(distance, reach) * pointer.presence
+    if (lens > 0) {
+      alpha += lens * 0.45 * Math.max(strength, 0.6)
+      radius += lens * 0.85
+      if (!isStill && distance > 0) {
+        const push = lens * gap * 0.9
+        drawX += (dx / distance) * push
+        drawY += (dy / distance) * push
+      }
+    }
+  }
+  return { x: drawX, y: drawY, radius, alpha: Math.min(1, alpha) }
+}
+
+/** How far a reveal starting at a point must open to clear the farthest corner, past a soft edge. */
+function getImageFieldRevealRadius(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  feather: number
+) {
+  return (
+    Math.max(
+      Math.hypot(x, y),
+      Math.hypot(width - x, y),
+      Math.hypot(x, height - y),
+      Math.hypot(width - x, height - y)
+    ) + feather
+  )
+}
+
 export {
   formatImageQueuePosition,
   formatImageSize,
+  getImageFileName,
+  getImageFieldDot,
+  getImageFieldFlow,
+  getImageFieldFront,
   getImageFieldGlow,
+  getImageFieldLens,
   getImageFieldLight,
   getImageFieldPeriod,
   getImageFieldPulse,
   getImageFieldReach,
+  getImageFieldRevealRadius,
   getImageFieldRing,
   getImageGenerationLabel,
   getImageGridColumns,
   IMAGE_GENERATION_STATUSES,
+  isImageGenerationWorking,
   isImageGridSettled,
   moveImageGridIndex,
   summarizeImageGrid,
   toImageAgentStatus,
+  type ImageFieldPointer,
   type ImageGenerationStatus,
 }

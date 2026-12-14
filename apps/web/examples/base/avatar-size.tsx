@@ -1,33 +1,23 @@
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/styles/base-fabricator/ui/avatar"
+import { Avatar } from "@/styles/base-fabricator/ui/avatar"
 
 export function AvatarSizeExample() {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Avatar size="sm">
-        <AvatarImage
-          src="https://github.com/gabrielespinheira.png"
-          alt="@gabrielespinheira"
-        />
-        <AvatarFallback>CN</AvatarFallback>
-      </Avatar>
-      <Avatar>
-        <AvatarImage
-          src="https://github.com/gabrielespinheira.png"
-          alt="@gabrielespinheira"
-        />
-        <AvatarFallback>CN</AvatarFallback>
-      </Avatar>
-      <Avatar size="lg">
-        <AvatarImage
-          src="https://github.com/gabrielespinheira.png"
-          alt="@gabrielespinheira"
-        />
-        <AvatarFallback>CN</AvatarFallback>
-      </Avatar>
+    <div className="flex flex-col items-center gap-4">
+      <div className="flex flex-wrap items-center gap-3">
+        {(["sm", "default", "lg"] as const).map((size) => (
+          <Avatar
+            key={size}
+            size={size}
+            src="https://github.com/gabrielespinheira.png"
+            alt="Gabriel Espinheira"
+          />
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        {(["sm", "default", "lg"] as const).map((size) => (
+          <Avatar key={size} size={size} alt="Ana Costa" />
+        ))}
+      </div>
     </div>
   )
 }

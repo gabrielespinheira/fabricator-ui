@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest"
 import {
   buildParsedColor,
   formatColor,
+  getAlphaField,
   getAreaValueFromPoint,
   getChannelFields,
+  getHexLabel,
   getHexText,
   getInitialColorState,
   getScrubbedValue,
@@ -13,9 +15,12 @@ import {
   nudgeArea,
   parseChannelText,
   parseColor,
+  getRevealScroll,
+  readHexFieldText,
   setColorChannel,
   setColorFromRgba,
   stepChannelValue,
+  stripHexPrefix,
   type ColorState,
 } from "@/registry/fabricator/shared/lib/color-model"
 
@@ -187,6 +192,31 @@ describe("getChannelFields", () => {
   it("lists no channels for hex, which has its own field", () => {
     expect(getChannelFields(stateOf("#6b97ff80"), "hex")).toEqual([])
   })
+
+  it("gives each channel the characters its widest value needs", () => {
+    const chars = (format: "rgb" | "hsl" | "oklch") =>
+      getChannelFields(stateOf("#ff0000"), format).map((field) => field.chars)
+    expect(chars("rgb")).toEqual([3, 3, 3])
+    expect(chars("hsl")).toEqual([3, 3, 3])
+    expect(chars("oklch")).toEqual([3, 4, 3])
+  })
+})
+
+describe("getAlphaField", () => {
+  it("shows alpha as a whole percent with the letter A", () => {
+    expect(getAlphaField(stateOf("#6b97ff80"))).toMatchObject({
+      channel: "alpha",
+      label: "Alpha",
+      shortLabel: "A",
+      value: 50,
+      min: 0,
+      max: 100,
+      wrap: false,
+      chars: 3,
+      step: 1,
+      shiftStep: 10,
+    })
+  })
 })
 
 describe("setColorChannel", () => {
@@ -225,6 +255,13 @@ describe("setColorChannel", () => {
   it("keeps alpha when a channel changes", () => {
     const next = setColorChannel(stateOf("#ffffff80"), "red", 0)
     expect(next.hsva.a).toBeCloseTo(128 / 255)
+  })
+
+  it("sets alpha from a percent and keeps the held OKLCH hue", () => {
+    const state: ColorState = { ...stateOf("#808080"), oklchHue: 145 }
+    const next = setColorChannel(state, "alpha", 25)
+    expect(next.hsva).toEqual({ ...state.hsva, a: 0.25 })
+    expect(next.oklchHue).toBe(145)
   })
 
   it("drops the held OKLCH hue on an RGB edit", () => {
@@ -367,5 +404,48 @@ describe("isColorFormat", () => {
     expect(["hex", "rgb", "hsl", "oklch"].every(isColorFormat)).toBe(true)
     expect(isColorFormat("cmyk")).toBe(false)
     expect(isColorFormat(null)).toBe(false)
+  })
+})
+
+describe("stripHexPrefix", () => {
+  it("drops leading # and spaces, so a pasted #RRGGBB shows its digits", () => {
+    expect(stripHexPrefix("#6B97FF")).toBe("6B97FF")
+    expect(stripHexPrefix("  ##abc ")).toBe("abc ")
+    expect(stripHexPrefix("tomato")).toBe("tomato")
+  })
+})
+
+describe("readHexFieldText", () => {
+  it("adds # to bare hex digits and leaves other colors as typed", () => {
+    expect(readHexFieldText(" 6b97ff ")).toBe("#6b97ff")
+    expect(readHexFieldText("#fff")).toBe("#fff")
+    expect(readHexFieldText("##fff")).toBe("#fff")
+    expect(readHexFieldText("tomato")).toBe("tomato")
+    expect(readHexFieldText("rgb(0 0 0)")).toBe("rgb(0 0 0)")
+  })
+})
+
+describe("getHexLabel", () => {
+  it("writes # and six uppercase digits for any readable color", () => {
+    expect(getHexLabel("#6b97ff")).toBe("#6B97FF")
+    expect(getHexLabel("rgb(107, 151, 255, 0.5)")).toBe("#6B97FF")
+    expect(getHexLabel("oklch(62.8% 0.258 29.2)")).toBe("#FF0000")
+  })
+
+  it("returns null for a value it can't read", () => {
+    expect(getHexLabel("tomato")).toBeNull()
+  })
+})
+
+describe("getRevealScroll", () => {
+  const view = { scroll: 40, size: 200 }
+
+  it("keeps the scroll when the item is already in view", () => {
+    expect(getRevealScroll({ start: 60, size: 28 }, view)).toBe(40)
+  })
+
+  it("scrolls the least that brings the item in at either end", () => {
+    expect(getRevealScroll({ start: 20, size: 28 }, view)).toBe(20)
+    expect(getRevealScroll({ start: 250, size: 28 }, view)).toBe(78)
   })
 })

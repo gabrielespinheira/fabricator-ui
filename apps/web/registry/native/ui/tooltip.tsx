@@ -1,7 +1,7 @@
 import * as React from "react"
 import * as TooltipPrimitive from "@rn-primitives/tooltip"
 import { cn } from "cn"
-import { Pressable } from "react-native"
+import { Pressable, useWindowDimensions, View } from "react-native"
 import Animated from "react-native-reanimated"
 
 import { useSurfaceAnimation } from "@/registry/native/lib/motion"
@@ -11,11 +11,18 @@ import {
   useTriggerOpen,
 } from "@/registry/native/lib/overlay-model"
 import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import {
+  getTooltipPlacement,
+  TOOLTIP_ARROW_SIDE_OFFSET,
+  TOOLTIP_ARROW_SIZE,
+  TOOLTIP_SIDE_OFFSET,
+} from "@/registry/native/lib/tooltip-model"
 import { DensityScope, useDensity } from "@/registry/native/ui/density"
 import { renderTextChildren, TextStyle } from "@/registry/native/ui/text"
 
 type TooltipContextValue = {
   triggerRef: React.RefObject<TooltipPrimitive.TriggerRef | null>
+  isOpen: boolean
   hint: string | undefined
   setHint: (hint: string | undefined) => void
 }
@@ -61,8 +68,13 @@ function Tooltip({
   })
   const [hint, setHint] = React.useState<string>()
   const context = React.useMemo(
-    () => ({ triggerRef: trigger.triggerRef, hint, setHint }),
-    [hint, trigger.triggerRef]
+    () => ({
+      triggerRef: trigger.triggerRef,
+      isOpen: trigger.isOpen,
+      hint,
+      setHint,
+    }),
+    [hint, trigger.isOpen, trigger.triggerRef]
   )
   return (
     <TooltipContext value={context}>
@@ -133,27 +145,75 @@ function TooltipTrigger({
   )
 }
 
+type TriggerBox = {
+  pageX: number
+  pageY: number
+  width: number
+  height: number
+}
+type ContentBox = { width: number; height: number }
+
+// Half the arrow sits outside the tooltip, its middle on the edge facing the trigger.
+const ARROW_EDGE = -TOOLTIP_ARROW_SIZE / 2
+const HIDDEN = { position: "absolute", opacity: 0, zIndex: -1 } as const
+
 function TooltipContent({
   className,
   side = "top",
-  sideOffset = 4,
+  arrow = false,
+  sideOffset = arrow ? TOOLTIP_ARROW_SIDE_OFFSET : TOOLTIP_SIDE_OFFSET,
   align = "center",
   alignOffset = 0,
   insets = COLLISION_INSETS,
   children,
+  onLayout,
+  style,
   ...props
-}: TooltipPrimitive.ContentProps) {
+}: TooltipPrimitive.ContentProps & {
+  /** Points at the trigger with a small arrow. */
+  arrow?: boolean
+}) {
   const density = useDensity()
-  const { setHint } = useTooltip()
-  // The primitive draws `left` and `right` on top, and clamps rather than flips.
+  const { setHint, triggerRef, isOpen } = useTooltip()
+  const screen = useWindowDimensions()
+  const [trigger, setTrigger] = React.useState<TriggerBox | null>(null)
+  const [content, setContent] = React.useState<ContentBox | null>(null)
+  // The primitive draws `left` and `right` on top and clamps rather than flips,
+  // so the tooltip places itself, the way the website's positioner does.
+  // Measured each time it opens: this part stays mounted while closed, so a
+  // position taken once went stale as soon as the page scrolled, and the
+  // tooltip landed at the screen's edge.
+  React.useLayoutEffect(() => {
+    if (!isOpen) {
+      setTrigger(null)
+      return
+    }
+    triggerRef.current?.measureInWindow((pageX, pageY, width, height) => {
+      setTrigger({ pageX, pageY, width, height })
+    })
+  }, [isOpen, triggerRef])
+  const placement =
+    trigger && content
+      ? getTooltipPlacement({
+          side,
+          align,
+          sideOffset,
+          alignOffset,
+          trigger,
+          content,
+          screen,
+          insets,
+        })
+      : null
   const { entering, exiting, origin } = useSurfaceAnimation("tooltip", {
-    side: side === "bottom" ? "bottom" : "top",
+    side: placement?.side ?? side,
     align,
   })
   const text = getTextContent(children)
   React.useEffect(() => {
     setHint(text || undefined)
   }, [setHint, text])
+  const isVertical = placement?.side === "top" || placement?.side === "bottom"
   return (
     <TooltipPrimitive.Portal>
       <DensityScope density={density}>
@@ -164,12 +224,35 @@ function TooltipContent({
             align={align}
             alignOffset={alignOffset}
             insets={insets}
+            disablePositioningStyle
+            onLayout={(event) => {
+              const { width, height } = event.nativeEvent.layout
+              setContent((box) =>
+                box?.width === width && box.height === height
+                  ? box
+                  : { width, height }
+              )
+              onLayout?.(event)
+            }}
+            style={{
+              ...(placement
+                ? {
+                    position: "absolute",
+                    top: placement.top,
+                    left: placement.left,
+                  }
+                : HIDDEN),
+              ...style,
+            }}
             {...props}
           >
+            {/* Measured hidden first, then mounted again where it lands, so it
+                grows from the side it actually opens on. */}
             <Animated.View
+              key={placement ? placement.side : "measuring"}
               data-slot="tooltip-content"
-              entering={entering}
-              exiting={exiting}
+              entering={placement ? entering : undefined}
+              exiting={placement ? exiting : undefined}
               style={origin}
               className={cn(
                 "cn-tooltip-content cn-tooltip-content-logical max-w-xs flex-row items-center bg-foreground",
@@ -179,6 +262,22 @@ function TooltipContent({
               <TextStyle className="cn-tooltip-text">
                 {renderTextChildren(children)}
               </TextStyle>
+              {arrow && placement ? (
+                <View
+                  pointerEvents="none"
+                  className="cn-tooltip-arrow"
+                  style={{
+                    transform: [{ rotate: "45deg" }],
+                    ...(isVertical
+                      ? { left: placement.arrowOffset }
+                      : { top: placement.arrowOffset }),
+                    ...(placement.side === "top" && { bottom: ARROW_EDGE }),
+                    ...(placement.side === "bottom" && { top: ARROW_EDGE }),
+                    ...(placement.side === "left" && { right: ARROW_EDGE }),
+                    ...(placement.side === "right" && { left: ARROW_EDGE }),
+                  }}
+                />
+              ) : null}
             </Animated.View>
           </TooltipPrimitive.Content>
         </TooltipPrimitive.Overlay>

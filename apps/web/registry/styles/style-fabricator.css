@@ -2024,18 +2024,24 @@
 }
 
 /* The viewport reaches a gutter past the carousel along its axis
-     (--carousel-fade-size, 16px by default, 0 to turn it off), so a slide
+     (--carousel-fade-size, 24px by default, 0 to turn it off), so a slide
      leaving dissolves there instead of being cut at the carousel's edge, and
-     a slide at rest keeps its shadow. The fade is one eased mask on the
-     viewport, the scroll fades' smoothstep ramp, and an edge only fades while
-     content waits past it (data-fade-start, data-fade-end): the first and last
+     a slide at rest keeps its shadow. In the gutter a slide fades on the
+     scroll fades' eased ramp (scroll-fade-edges) and goes out of focus under
+     a blur strip (carousel-blur), and an edge only does either while content
+     waits past it (data-fade-start, data-fade-end): the first and last
      positions keep their outer edge solid. A sideways gutter narrows to the
      room before the window's edge (--carousel-fade-room, measured), so it
-     never scrolls the page. Each edge's strength eases in and
-     out on the move timing, so passing the first slide never pops. A pointer
-     grabs what it can drag, and a drag selects no text. */
+     never scrolls the page. Each edge eases in and out on the move timing,
+     so passing the first slide never pops. A pointer grabs what it can drag,
+     and a drag selects no text. */
 .cn-carousel-content {
-  @apply [mask-image:linear-gradient(var(--carousel-fade-direction),rgb(0_0_0/calc(1_-_var(--scroll-fade-s-strength)_*_1))_0,rgb(0_0_0/calc(1_-_var(--scroll-fade-s-strength)_*_0.957))_calc(var(--_carousel-fade)_*_0.125),rgb(0_0_0/calc(1_-_var(--scroll-fade-s-strength)_*_0.844))_calc(var(--_carousel-fade)_*_0.25),rgb(0_0_0/calc(1_-_var(--scroll-fade-s-strength)_*_0.684))_calc(var(--_carousel-fade)_*_0.375),rgb(0_0_0/calc(1_-_var(--scroll-fade-s-strength)_*_0.5))_calc(var(--_carousel-fade)_*_0.5),rgb(0_0_0/calc(1_-_var(--scroll-fade-s-strength)_*_0.316))_calc(var(--_carousel-fade)_*_0.625),rgb(0_0_0/calc(1_-_var(--scroll-fade-s-strength)_*_0.156))_calc(var(--_carousel-fade)_*_0.75),rgb(0_0_0/calc(1_-_var(--scroll-fade-s-strength)_*_0.043))_calc(var(--_carousel-fade)_*_0.875),#000_var(--_carousel-fade),#000_calc(100%_-_var(--_carousel-fade)),rgb(0_0_0/calc(1_-_var(--scroll-fade-e-strength)_*_0.043))_calc(100%_-_var(--_carousel-fade)_*_0.875),rgb(0_0_0/calc(1_-_var(--scroll-fade-e-strength)_*_0.156))_calc(100%_-_var(--_carousel-fade)_*_0.75),rgb(0_0_0/calc(1_-_var(--scroll-fade-e-strength)_*_0.316))_calc(100%_-_var(--_carousel-fade)_*_0.625),rgb(0_0_0/calc(1_-_var(--scroll-fade-e-strength)_*_0.5))_calc(100%_-_var(--_carousel-fade)_*_0.5),rgb(0_0_0/calc(1_-_var(--scroll-fade-e-strength)_*_0.684))_calc(100%_-_var(--_carousel-fade)_*_0.375),rgb(0_0_0/calc(1_-_var(--scroll-fade-e-strength)_*_0.844))_calc(100%_-_var(--_carousel-fade)_*_0.25),rgb(0_0_0/calc(1_-_var(--scroll-fade-e-strength)_*_0.957))_calc(100%_-_var(--_carousel-fade)_*_0.125),rgb(0_0_0/calc(1_-_var(--scroll-fade-e-strength)_*_1))_100%)] [transition-property:--scroll-fade-s-strength,--scroll-fade-e-strength] duration-move ease-move [--_carousel-fade:min(var(--carousel-fade-size,calc(var(--spacing)*4)),var(--carousel-fade-room,100vw))] [--carousel-fade-direction:to_right] data-dragging:cursor-grabbing data-dragging:select-none data-fade-end:[--scroll-fade-e-strength:1] data-fade-start:[--scroll-fade-s-strength:1] data-[orientation=horizontal]:-mx-(--_carousel-fade) data-[orientation=horizontal]:px-(--_carousel-fade) data-[orientation=vertical]:-my-(--_carousel-fade) data-[orientation=vertical]:py-(--_carousel-fade) data-[orientation=vertical]:[--carousel-fade-direction:to_bottom] rtl:[--carousel-fade-direction:to_left] pointer-fine:data-draggable:cursor-grab;
+  @apply relative scroll-fade-edges [transition-property:--scroll-fade-t-strength,--scroll-fade-b-strength,--scroll-fade-s-strength,--scroll-fade-e-strength] duration-move ease-move [--_carousel-fade:min(var(--carousel-fade-size,calc(var(--spacing)*6)),var(--carousel-fade-room,100vw))] [--scroll-fade-size:var(--_carousel-fade)] data-dragging:cursor-grabbing data-dragging:select-none data-[orientation=horizontal]:-mx-(--_carousel-fade) data-[orientation=horizontal]:px-(--_carousel-fade) data-[orientation=horizontal]:data-fade-end:[--scroll-fade-e-strength:1] data-[orientation=horizontal]:data-fade-start:[--scroll-fade-s-strength:1] data-[orientation=vertical]:-my-(--_carousel-fade) data-[orientation=vertical]:py-(--_carousel-fade) data-[orientation=vertical]:data-fade-end:[--scroll-fade-b-strength:1] data-[orientation=vertical]:data-fade-start:[--scroll-fade-t-strength:1] pointer-fine:data-draggable:cursor-grab data-fade-end:[&>[data-edge=bottom]]:visible data-fade-end:[&>[data-edge=bottom]]:[--edge-blur-opacity:1] data-fade-end:[&>[data-edge=end]]:visible data-fade-end:[&>[data-edge=end]]:[--edge-blur-opacity:1] data-fade-start:[&>[data-edge=start]]:visible data-fade-start:[&>[data-edge=start]]:[--edge-blur-opacity:1] data-fade-start:[&>[data-edge=top]]:visible data-fade-start:[&>[data-edge=top]]:[--edge-blur-opacity:1] [&>[data-slot=carousel-blur]]:invisible [&>[data-slot=carousel-blur]]:[--edge-blur-opacity:0];
+}
+
+/* A blur strip over the gutter at one edge, as deep as the fade. */
+.cn-carousel-blur {
+  @apply data-[edge=bottom]:edge-blur-b data-[edge=end]:edge-blur-e data-[edge=start]:edge-blur-s data-[edge=top]:edge-blur-t;
 }
 
 /* Round arrow buttons (outline icon-sm buttons in the component). */
@@ -9461,29 +9467,44 @@
 
 /* MARK: Scroll Area */
 
-  /* A 10px hit track; the visible part is the thumb. Radix mounts the
+/* A 10px hit track; the visible part is the thumb. Radix mounts the
      scrollbar on hover/scroll and unmounts it after its hide delay, so it
      fades in and out with keyframes. */
-  .cn-scroll-area-scrollbar {
-    @apply data-horizontal:h-2.5 data-horizontal:flex-col data-vertical:h-full data-vertical:w-2.5 data-[state=visible]:animate-in data-[state=visible]:fade-in-0 data-[state=visible]:duration-feedback data-[state=hidden]:animate-out data-[state=hidden]:fade-out-0 data-[state=hidden]:duration-feedback-exit data-[state=hidden]:ease-exit;
-  }
+.cn-scroll-area-scrollbar {
+  @apply data-[state=hidden]:animate-out data-[state=hidden]:duration-feedback-exit data-[state=hidden]:ease-exit data-[state=hidden]:fade-out-0 data-[state=visible]:animate-in data-[state=visible]:duration-feedback data-[state=visible]:fade-in-0 data-horizontal:h-2.5 data-horizontal:flex-col data-vertical:h-full data-vertical:w-2.5;
+}
 
-  /* Thin overlay-tinted thumb: 4px at rest, 6px while the pointer is on
+/* Thin overlay-tinted thumb: 4px at rest, 6px while the pointer is on
      the track, 8% → 12% → 16% (dragging). Base UI keeps the scrollbar
      mounted, so the thumb itself fades in (move timing) while the area is
      hovered or scrolling and out (move exit, after a move delay so it
      narrows back first).
      The colours are important to beat the component's inline bg-border. */
-  .cn-scroll-area-thumb {
-    @apply rounded-full bg-[rgb(var(--overlay)/0.08)]! opacity-0 [transition:opacity_calc(var(--motion-move-exit)*var(--motion-scale,1))_var(--motion-ease-exit)_calc(var(--motion-move)*var(--motion-scale,1)),background-color_calc(var(--motion-move)*var(--motion-scale,1)),max-width_calc(var(--motion-move)*var(--motion-scale,1)),max-height_calc(var(--motion-move)*var(--motion-scale,1))] in-[[data-slot=scroll-area-scrollbar]:hover]:bg-[rgb(var(--overlay)/0.12)]! active:bg-[rgb(var(--overlay)/0.16)]! in-[[data-slot=scroll-area-scrollbar][data-orientation=vertical]]:mx-auto in-[[data-slot=scroll-area-scrollbar][data-orientation=vertical]]:max-w-1 in-[[data-slot=scroll-area-scrollbar][data-orientation=vertical]:hover]:max-w-1.5 in-[[data-slot=scroll-area-scrollbar][data-orientation=horizontal]]:my-auto in-[[data-slot=scroll-area-scrollbar][data-orientation=horizontal]]:max-h-1 in-[[data-slot=scroll-area-scrollbar][data-orientation=horizontal]:hover]:max-h-1.5 data-[state=visible]:opacity-100 in-[[data-slot=scroll-area-scrollbar][data-hovering]]:opacity-100 in-[[data-slot=scroll-area-scrollbar][data-scrolling]]:opacity-100 in-[[data-slot=scroll-area-scrollbar][data-hovering]]:[transition:opacity_calc(var(--motion-move)*var(--motion-scale,1))_var(--motion-ease-enter),background-color_calc(var(--motion-move)*var(--motion-scale,1)),max-width_calc(var(--motion-move)*var(--motion-scale,1)),max-height_calc(var(--motion-move)*var(--motion-scale,1))] in-[[data-slot=scroll-area-scrollbar][data-scrolling]]:[transition:opacity_calc(var(--motion-move)*var(--motion-scale,1))_var(--motion-ease-enter),background-color_calc(var(--motion-move)*var(--motion-scale,1)),max-width_calc(var(--motion-move)*var(--motion-scale,1)),max-height_calc(var(--motion-move)*var(--motion-scale,1))];
-  }
+.cn-scroll-area-thumb {
+  @apply rounded-full bg-[rgb(var(--overlay)/0.08)]! opacity-0 [transition:opacity_calc(var(--motion-move-exit)*var(--motion-scale,1))_var(--motion-ease-exit)_calc(var(--motion-move)*var(--motion-scale,1)),background-color_calc(var(--motion-move)*var(--motion-scale,1)),max-width_calc(var(--motion-move)*var(--motion-scale,1)),max-height_calc(var(--motion-move)*var(--motion-scale,1))] active:bg-[rgb(var(--overlay)/0.16)]! in-[[data-slot=scroll-area-scrollbar]:hover]:bg-[rgb(var(--overlay)/0.12)]! in-[[data-slot=scroll-area-scrollbar][data-hovering]]:opacity-100 in-[[data-slot=scroll-area-scrollbar][data-hovering]]:[transition:opacity_calc(var(--motion-move)*var(--motion-scale,1))_var(--motion-ease-enter),background-color_calc(var(--motion-move)*var(--motion-scale,1)),max-width_calc(var(--motion-move)*var(--motion-scale,1)),max-height_calc(var(--motion-move)*var(--motion-scale,1))] in-[[data-slot=scroll-area-scrollbar][data-orientation=horizontal]]:my-auto in-[[data-slot=scroll-area-scrollbar][data-orientation=horizontal]]:max-h-1 in-[[data-slot=scroll-area-scrollbar][data-orientation=horizontal]:hover]:max-h-1.5 in-[[data-slot=scroll-area-scrollbar][data-orientation=vertical]]:mx-auto in-[[data-slot=scroll-area-scrollbar][data-orientation=vertical]]:max-w-1 in-[[data-slot=scroll-area-scrollbar][data-orientation=vertical]:hover]:max-w-1.5 in-[[data-slot=scroll-area-scrollbar][data-scrolling]]:opacity-100 in-[[data-slot=scroll-area-scrollbar][data-scrolling]]:[transition:opacity_calc(var(--motion-move)*var(--motion-scale,1))_var(--motion-ease-enter),background-color_calc(var(--motion-move)*var(--motion-scale,1)),max-width_calc(var(--motion-move)*var(--motion-scale,1)),max-height_calc(var(--motion-move)*var(--motion-scale,1))] data-[state=visible]:opacity-100;
+}
 
-  /* Edges fade out where there is more to scroll (a scroll-driven mask from
-     shadcn/tailwind.css): the fade appears once you scroll away from an
-     edge and disappears when you reach it. */
-  .cn-scroll-area-viewport {
-    @apply scroll-fade;
-  }
+/* Each edge's blur strip shows while there is more to scroll past it, read
+     from the root's overflow (a child selector, so a scroll area nested in
+     another reads its own). The fade and its blur share one depth, 24% of
+     the area up to 64px: deeper than a bare fade, so content has room to go
+     out of focus before it is gone. */
+.cn-scroll-area {
+  @apply [--scroll-fade-size:min(24%,calc(var(--spacing)*16))] data-overflow-y-end:[&>[data-edge=bottom]]:visible data-overflow-y-end:[&>[data-edge=bottom]]:[--edge-blur-opacity:1] data-overflow-x-end:[&>[data-edge=end]]:visible data-overflow-x-end:[&>[data-edge=end]]:[--edge-blur-opacity:1] data-overflow-x-start:[&>[data-edge=start]]:visible data-overflow-x-start:[&>[data-edge=start]]:[--edge-blur-opacity:1] data-overflow-y-start:[&>[data-edge=top]]:visible data-overflow-y-start:[&>[data-edge=top]]:[--edge-blur-opacity:1] [&>[data-slot=scroll-area-blur]]:invisible [&>[data-slot=scroll-area-blur]]:[--edge-blur-opacity:0];
+}
+
+/* Edges dissolve where there is more to scroll: content fades on the
+     scroll fades' eased ramp and goes out of focus under a blur strip
+     (scroll-area-blur) as it reaches the edge. Both follow Base UI's
+     overflow attributes, so every browser shows a fade only where content
+     waits, and each edge eases in and out on the move timing. */
+.cn-scroll-area-viewport {
+  @apply scroll-fade-edges transition-[color,box-shadow,--scroll-fade-t-strength,--scroll-fade-b-strength,--scroll-fade-s-strength,--scroll-fade-e-strength]! duration-move ease-move data-overflow-x-end:[--scroll-fade-e-strength:1] data-overflow-x-start:[--scroll-fade-s-strength:1] data-overflow-y-end:[--scroll-fade-b-strength:1] data-overflow-y-start:[--scroll-fade-t-strength:1];
+}
+
+.cn-scroll-area-blur {
+  @apply data-[edge=bottom]:edge-blur-b data-[edge=end]:edge-blur-e data-[edge=start]:edge-blur-s data-[edge=top]:edge-blur-t;
+}
 
 /* MARK: Segmented Meter */
 

@@ -148,3 +148,62 @@ export function getNextSnapSize(
   }
   return nearest
 }
+
+/** How the page behind a drawer is covered: a scrim that fades, one that doesn't, or none. */
+export type DrawerOverlay = "fade" | "static" | "none"
+
+/**
+ * The overlay a drawer draws. It only changes the look: a modal drawer without
+ * one still closes on an outside press, and a non-modal drawer leaves the page
+ * usable under one.
+ */
+export function getDrawerOverlay(
+  overlay: DrawerOverlay | undefined,
+  modal: boolean | "trap-focus"
+): DrawerOverlay {
+  return overlay ?? (modal === true ? "fade" : "none")
+}
+
+/**
+ * The scrim's opacity. `fade` is the panel's own fade (Reduce Motion animates
+ * it), `travelled` how far the panel is toward closed, from 0 to 1, and
+ * `shown` whether the sheet is open, as 1 or 0.
+ */
+export function getOverlayOpacity(
+  overlay: DrawerOverlay,
+  { fade, travelled, shown }: { fade: number; travelled: number; shown: number }
+) {
+  "worklet"
+  if (overlay === "none") return 0
+  if (overlay === "static") return shown
+  return fade * (1 - travelled)
+}
+
+type Edges = { top: number; right: number; bottom: number; left: number }
+
+/**
+ * Margins that float a sheet `inset` from the edges it meets, and the padding
+ * that keeps its content out of the safe areas past them. The free edge gets
+ * neither: the sheet's size sets where it ends.
+ */
+export function getFloatingFrame(side: SheetSide, inset: number, safe: Edges) {
+  const meets: Record<keyof Edges, boolean> = {
+    top: side !== "bottom",
+    right: side !== "left",
+    bottom: side !== "top",
+    left: side !== "right",
+  }
+  const margin = (edge: keyof Edges) => (meets[edge] ? inset : 0)
+  const padding = (edge: keyof Edges) =>
+    meets[edge] ? Math.max(0, safe[edge] - inset) : 0
+  return {
+    marginTop: margin("top"),
+    marginRight: margin("right"),
+    marginBottom: margin("bottom"),
+    marginLeft: margin("left"),
+    paddingTop: padding("top"),
+    paddingRight: padding("right"),
+    paddingBottom: padding("bottom"),
+    paddingLeft: padding("left"),
+  }
+}

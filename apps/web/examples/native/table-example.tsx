@@ -82,6 +82,26 @@ function TableExample() {
         </Table>
         <Text className="text-muted-foreground">{lastPressed}</Text>
       </Example>
+      <Example title="Lined" className="items-stretch">
+        <Table variant="lined">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Invoice</TableHead>
+              <TableHead>Method</TableHead>
+              <TableHead className="text-right">Amount</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {INVOICES.map((invoice) => (
+              <TableRow key={invoice.id}>
+                <TableCell className="font-medium">{invoice.id}</TableCell>
+                <TableCell>{invoice.method}</TableCell>
+                <TableCell className="text-right">{invoice.total}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Example>
       <Example
         title="Wider than the screen, it scrolls"
         className="items-stretch"

@@ -6,8 +6,12 @@ import { motion, useReducedMotion } from "motion/react"
 
 import type { MessageAnimationPreset } from "@/lib/message-animations"
 import { MESSAGE_ANIMATIONS } from "@/lib/message-animations"
-import { Bubble, BubbleContent } from "@/styles/base-fabricator/ui/bubble"
-import { Message, MessageContent } from "@/styles/base-fabricator/ui/message"
+import {
+  Message,
+  MessageBubble,
+  MessageBubbleContent,
+  MessageContent,
+} from "@/styles/base-fabricator/ui/message"
 import { MessageScrollerItem } from "@/styles/base-fabricator/ui/message-scroller"
 
 type MessageAnimatedPart = {
@@ -37,9 +41,9 @@ function MessageAnimated({
   "animate" | "children" | "exit" | "initial" | "messageId" | "variants"
 > & {
   animationPreset?: MessageAnimationPreset
-  assistantVariant?: React.ComponentProps<typeof Bubble>["variant"]
+  assistantVariant?: React.ComponentProps<typeof MessageBubble>["variant"]
   message: MessageAnimatedMessage
-  userVariant?: React.ComponentProps<typeof Bubble>["variant"]
+  userVariant?: React.ComponentProps<typeof MessageBubble>["variant"]
 }) {
   const shouldReduceMotion = useReducedMotion()
   const isUserMessage = message.role === "user"
@@ -85,9 +89,9 @@ function MessageAnimatedRow({
   assistantVariant,
   userVariant,
 }: {
-  assistantVariant: React.ComponentProps<typeof Bubble>["variant"]
+  assistantVariant: React.ComponentProps<typeof MessageBubble>["variant"]
   message: MessageAnimatedMessage
-  userVariant: React.ComponentProps<typeof Bubble>["variant"]
+  userVariant: React.ComponentProps<typeof MessageBubble>["variant"]
 }) {
   const isUserMessage = message.role === "user"
   const parts = getMessageAnimatedContentParts(message)
@@ -126,11 +130,11 @@ function MessageAnimatedRow({
           }
 
           return (
-            <Bubble
+            <MessageBubble
               key={part.key}
               variant={isUserMessage ? userVariant : assistantVariant}
             >
-              <BubbleContent className="space-y-2">
+              <MessageBubbleContent className="space-y-2">
                 {paragraphs.map((paragraph, paragraphIndex) => (
                   <p
                     key={`${part.key}-${paragraphIndex}`}
@@ -139,8 +143,8 @@ function MessageAnimatedRow({
                     {paragraph}
                   </p>
                 ))}
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
           )
         })}
       </MessageContent>

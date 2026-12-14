@@ -1,56 +1,106 @@
 /* MARK: Stepper */
 
-/* Steps share the row; each takes the room up to the next, where its line
-     runs. The last one takes only its own width.
-     Under 36rem (a phone, a card) four labelled steps would each truncate to
-     a letter, so only the current step keeps its words: every step starts
-     from its own width, the current one is widest, and the lines share what
-     is left. Its words fade in as the step moves. */
+/* No line joins the steps: progress reads from the marks and the words.
+     Steps share a row in equal parts, or stack in a column whose marks line
+     up down its start edge, so the column reads as one sequence. With
+     `track` each step also draws a bar, and the bars and the short gaps
+     between them read as one track cut at each step. */
 .cn-stepper {
-  @apply w-full gap-(--density-8);
+  @apply w-full gap-(--density-8) data-[orientation=vertical]:gap-(--density-8) data-[orientation=vertical]:data-track:gap-(--density-6);
 }
 
+/* A step's mark sits at its start and its words beside it, the title
+     centred on the mark and the description under the title. With a track,
+     the step pads a gap under its bar (beside it, vertical), so every mark
+     lines up with its bar's start.
+     Under 36rem (a phone, a card) four labelled steps would each wrap to a
+     word a line, so a horizontal stepper keeps only the current step's
+     words, and that step widens to three parts on the move timing while the
+     others keep their mark. */
 .cn-stepper-item {
-  @apply flex-1 items-center gap-(--density-8) last:flex-none @max-xl/stepper:flex-auto @max-xl/stepper:last:flex-initial;
+  @apply gap-(--density-8) transition-[flex-grow,opacity] duration-move ease-move group-data-track/stepper:group-data-[orientation=horizontal]/stepper:pt-[calc(var(--density-4)+var(--density-10))] group-data-[orientation=vertical]/stepper:py-(--density-6) group-data-track/stepper:group-data-[orientation=vertical]/stepper:ps-[calc(var(--density-4)+var(--density-12))] motion-reduce:transition-none @max-xl/stepper:group-data-[orientation=horizontal]/stepper:data-[state=current]:has-data-[slot=stepper-content]:grow-3 data-disabled:opacity-50;
 }
 
-/* A round mark the height of a small control. Upcoming: a hairline ring
-     and the muted step number, a little smaller. Current: the primary ring
-     around the number, popping up to size on the pop spring. Complete: the
-     primary fill, the number giving way to a check that draws itself just
-     after the fill lands. Colours change on the feedback timing. */
+/* The bar, with `track`: a hairline-weight track in the border colour, the
+     height of the density's smallest step, so it stays a line beside the
+     words. */
+.cn-stepper-track {
+  @apply rounded-full bg-border group-data-[orientation=horizontal]/stepper:h-(--density-4) group-data-[orientation=vertical]/stepper:w-(--density-4);
+}
+
+/* Reached steps (finished and current) fill with the primary colour from
+     their start on the soft spring, so moving on sweeps the next bar in and
+     going back draws it out. A step with an error fills destructive, at any
+     place in the flow. */
+.cn-stepper-track-fill {
+  @apply rounded-full bg-primary transition-[scale,background-color] duration-[calc(var(--motion-spring-soft-duration)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] ease-[var(--motion-ease-soft-spring),var(--motion-ease-feedback)] group-data-invalid/stepper-item:scale-100! group-data-invalid/stepper-item:bg-destructive group-data-[orientation=horizontal]/stepper:origin-left group-data-[orientation=horizontal]/stepper:scale-x-0 group-data-[orientation=vertical]/stepper:origin-top group-data-[orientation=vertical]/stepper:scale-y-0 group-data-[state=complete]/stepper-item:scale-100! group-data-[state=current]/stepper-item:scale-100! motion-reduce:transition-none;
+}
+
+/* The whole step is the target: its wash and focus ring reach round the
+     mark and the words (and over the bar, with a track), a control's corner out from them, and sit under
+     the step's content. The wash is the neutral hover and pressed steps;
+     focus is the one blue ring. A trigger that can't move the stepper (a
+     step not reached yet) takes no pointer and no wash. */
+.cn-stepper-trigger {
+  @apply cursor-pointer gap-(--density-8) after:absolute after:-inset-x-(--density-6) after:-top-(--density-6) after:-bottom-(--density-6) after:-z-1 after:rounded-(--radius-control) after:transition-[background-color,box-shadow] after:duration-feedback after:ease-feedback hover:after:bg-hover focus-visible:after:ring-1 focus-visible:after:ring-ring active:after:bg-active disabled:pointer-events-none;
+}
+
+/* A round mark centred on the title's first line, whatever the density's
+     line and mark sizes. Upcoming: a hairline ring and the muted number.
+     Current: the strongest step, a solid primary fill. Complete: a soft
+     primary wash with a check that draws itself just after the colour lands,
+     quieter than the current step. Error: a solid destructive fill with an
+     exclamation mark, so the colour never carries it alone. Colours change
+     on the feedback timing. */
 .cn-stepper-indicator {
-  @apply size-(--density-28) scale-90 rounded-full text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground tabular-nums ring-1 ring-border transition-[background-color,color,box-shadow,scale] duration-[calc(var(--motion-feedback)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1)),calc(var(--motion-spring-pop-duration)*var(--motion-scale,1))] ease-[var(--motion-ease-feedback),var(--motion-ease-feedback),var(--motion-ease-feedback),var(--motion-ease-pop-spring)] ring-inset group-data-[state=complete]/stepper-item:scale-100 group-data-[state=complete]/stepper-item:bg-primary group-data-[state=complete]/stepper-item:text-primary-foreground group-data-[state=complete]/stepper-item:ring-0 group-data-[state=current]/stepper-item:scale-100 group-data-[state=current]/stepper-item:text-foreground group-data-[state=current]/stepper-item:ring-2 group-data-[state=current]/stepper-item:ring-primary motion-reduce:scale-100;
+  @apply my-[calc((var(--type-body-leading)-var(--density-24))/2)] size-(--density-24) rounded-full text-(length:--type-caption-size) leading-none font-medium text-muted-foreground tabular-nums ring-1 ring-border transition-[background-color,color,box-shadow] duration-feedback ease-feedback ring-inset group-data-[state=complete]/stepper-item:bg-primary/12 group-data-[state=complete]/stepper-item:text-primary group-data-[state=complete]/stepper-item:ring-0 group-data-[state=current]/stepper-item:bg-primary group-data-[state=current]/stepper-item:text-primary-foreground group-data-[state=current]/stepper-item:ring-0 data-[mark=error]:bg-destructive! data-[mark=error]:text-destructive-foreground! data-[mark=error]:ring-0!;
 }
 
+/* The number, or an icon given as children at the auxiliary size. It gives
+     way to the check or the error mark. */
 .cn-stepper-number {
-  @apply transition-opacity duration-feedback ease-feedback group-data-[state=complete]/stepper-item:opacity-0;
+  @apply transition-opacity duration-feedback ease-feedback group-data-[mark=check]/stepper-indicator:opacity-0 group-data-[mark=error]/stepper-indicator:opacity-0 [&_svg]:size-(--density-icon-12) [&_svg]:[stroke-width:var(--density-icon-stroke-12)];
 }
 
 /* The check's path has pathLength 1: a 1-long dash and a 2-long gap,
      offset by 1, hide it; offset 0 draws it from its start. */
 .cn-stepper-check {
-  @apply size-(--density-icon-14) stroke-[3] [&_path]:transition-[stroke-dashoffset] [&_path]:duration-move [&_path]:ease-enter [&_path]:[stroke-dasharray:1_2] [&_path]:[stroke-dashoffset:1] group-data-[state=complete]/stepper-item:[&_path]:delay-feedback group-data-[state=complete]/stepper-item:[&_path]:[stroke-dashoffset:0] motion-reduce:[&_path]:transition-none;
+  @apply size-(--density-icon-12) stroke-[3] [&_path]:transition-[stroke-dashoffset] [&_path]:duration-move [&_path]:ease-enter [&_path]:[stroke-dasharray:1_2] [&_path]:[stroke-dashoffset:1] group-data-[mark=check]/stepper-indicator:[&_path]:delay-feedback group-data-[mark=check]/stepper-indicator:[&_path]:[stroke-dashoffset:0] motion-reduce:[&_path]:transition-none;
 }
 
+.cn-stepper-check-frame {
+  @apply pointer-events-none;
+}
+
+/* The error mark fades in with the fill. */
+.cn-stepper-error-mark {
+  @apply size-(--density-icon-12) stroke-[3];
+}
+
+.cn-stepper-error-frame {
+  @apply pointer-events-none opacity-0 transition-opacity duration-feedback ease-feedback group-data-[mark=error]/stepper-indicator:opacity-100;
+}
+
+/* Words stack two pixels apart. In a row each step owns a column, so long
+     words wrap to two lines there, never into the next step; a column gives
+     them all the lines they need. */
 .cn-stepper-content {
-  @apply gap-0.5 @max-xl/stepper:transition-opacity @max-xl/stepper:duration-feedback @max-xl/stepper:ease-feedback @max-xl/stepper:group-data-[state=complete]/stepper-item:hidden @max-xl/stepper:group-data-[state=upcoming]/stepper-item:hidden @max-xl/stepper:starting:opacity-0;
+  @apply gap-0.5 group-data-[orientation=horizontal]/stepper:pe-(--density-8) @max-xl/stepper:transition-opacity @max-xl/stepper:duration-feedback @max-xl/stepper:ease-feedback @max-xl/stepper:group-data-[orientation=horizontal]/stepper:pe-0 @max-xl/stepper:group-data-[orientation=horizontal]/stepper:group-data-[state=complete]/stepper-item:hidden @max-xl/stepper:group-data-[orientation=horizontal]/stepper:group-data-[state=upcoming]/stepper-item:hidden @max-xl/stepper:starting:opacity-0;
 }
 
+/* Upcoming titles are muted; reached ones are the foreground; an error is
+     destructive text. A trigger's hover lifts a muted title, as a ghost
+     control's label does. */
 .cn-stepper-title {
-  @apply truncate text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-muted-foreground transition-colors duration-feedback ease-feedback group-data-[state=complete]/stepper-item:text-foreground group-data-[state=current]/stepper-item:text-foreground;
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium wrap-break-word text-muted-foreground transition-colors duration-feedback ease-feedback group-hover/stepper-trigger:text-foreground group-data-invalid/stepper-item:text-destructive-text! group-data-[orientation=horizontal]/stepper:line-clamp-2 group-data-[state=complete]/stepper-item:text-foreground group-data-[state=current]/stepper-item:text-foreground;
 }
 
+/* A step with an error says what went wrong in its description. */
 .cn-stepper-description {
-  @apply truncate text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) wrap-break-word text-muted-foreground group-data-invalid/stepper-item:text-destructive-text group-data-[orientation=horizontal]/stepper:line-clamp-2;
 }
 
-/* The line to the next step: a hairline track that fills with the primary
-     colour from its start on the soft spring once the step is complete. */
+/* Kept for older steppers: the marks carry the progress now. */
 .cn-stepper-separator {
-  @apply h-0.5 min-w-(--density-16) flex-1 rounded-full bg-border;
-}
-
-.cn-stepper-separator-fill {
-  @apply origin-left scale-x-0 rounded-full bg-primary transition-[scale] duration-soft-spring ease-soft-spring group-data-[state=complete]/stepper-item:scale-x-100 motion-reduce:transition-none;
+  @apply hidden;
 }

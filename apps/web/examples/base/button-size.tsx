@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon } from "lucide-react"
+import { ArrowUpRightIcon, PlusIcon } from "@fabricator-ui/icons"
 
 import { Button } from "@/styles/base-fabricator/ui/button"
 
@@ -7,6 +7,7 @@ export default function ButtonSize() {
     <div className="flex flex-col items-start gap-8 sm:flex-row">
       <div className="flex items-start gap-2">
         <Button size="xs" variant="outline">
+          <PlusIcon data-icon="inline-start" />
           Extra Small
         </Button>
         <Button size="icon-xs" aria-label="Submit" variant="outline">
@@ -15,6 +16,7 @@ export default function ButtonSize() {
       </div>
       <div className="flex items-start gap-2">
         <Button size="sm" variant="outline">
+          <PlusIcon data-icon="inline-start" />
           Small
         </Button>
         <Button size="icon-sm" aria-label="Submit" variant="outline">
@@ -22,13 +24,17 @@ export default function ButtonSize() {
         </Button>
       </div>
       <div className="flex items-start gap-2">
-        <Button variant="outline">Default</Button>
+        <Button variant="outline">
+          <PlusIcon data-icon="inline-start" />
+          Default
+        </Button>
         <Button size="icon" aria-label="Submit" variant="outline">
           <ArrowUpRightIcon />
         </Button>
       </div>
       <div className="flex items-start gap-2">
         <Button variant="outline" size="lg">
+          <PlusIcon data-icon="inline-start" />
           Large
         </Button>
         <Button size="icon-lg" aria-label="Submit" variant="outline">

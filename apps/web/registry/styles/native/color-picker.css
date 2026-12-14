@@ -1,25 +1,78 @@
 /* MARK: color-picker */
-.cn-color-picker { @apply gap-(--density-12); }
-.cn-color-picker-area { @apply h-40 rounded-(--radius-control) overflow-hidden corner-curve; }
-.cn-color-picker-area-thumb { @apply size-4 rounded-full border-2 border-white; }
-.cn-color-picker-controls { @apply relative; }
-.cn-color-picker-field { @apply gap-(--density-4); }
-.cn-color-picker-field-input { @apply relative; }
-.cn-color-picker-field-label { @apply text-muted-foreground text-(length:--density-text-12); }
-.cn-color-picker-fields { @apply gap-(--density-8); }
-.cn-color-picker-format { @apply relative; }
-.cn-color-picker-popover-content { @apply min-w-64; }
-.cn-color-picker-slider-row { @apply gap-(--density-4); }
-.cn-color-picker-sliders { @apply relative; }
-.cn-color-picker-swatch { @apply rounded-(--radius-control) corner-curve; }
-.cn-color-picker-swatch-color { @apply rounded-(--radius-inner) corner-curve; }
-.cn-color-picker-swatches { @apply gap-(--density-4); }
-.cn-color-picker-trigger { @apply relative; }
-.cn-color-picker-trigger-label { @apply relative; }
-.cn-color-picker-trigger-value { @apply text-muted-foreground text-(length:--density-text-12); }
-.cn-color-tile { @apply size-6 rounded-(--radius-inner) corner-curve; }
-.cn-color-picker-alpha { @apply relative; }
-.cn-color-picker-content { @apply relative; }
-.cn-color-picker-hue { @apply relative; }
-.cn-color-picker-remove { @apply relative; }
-.cn-color-picker-slider-value { @apply text-(length:--density-text-12) text-muted-foreground; }
+.cn-color-picker {
+  @apply gap-(--density-10);
+}
+.cn-color-picker-area {
+  @apply corner-curve h-36 overflow-hidden rounded-(--radius-control);
+}
+.cn-color-picker-area-thumb {
+  @apply size-4 rounded-full border-2 border-white;
+}
+.cn-color-picker-tools {
+  @apply gap-(--density-8);
+}
+.cn-color-picker-controls {
+  @apply gap-(--density-6);
+}
+/* Each field starts at its value's width; the letter sits close to the frame. */
+.cn-color-picker-field {
+  @apply corner-curve;
+}
+.cn-color-picker-field-input {
+  @apply ps-(--density-4) pe-(--density-4) font-mono;
+}
+.cn-color-picker-field-label {
+  @apply ps-(--density-8) pe-0;
+}
+.cn-color-picker-fields {
+  @apply gap-(--density-4);
+}
+.cn-color-picker-format {
+  @apply relative;
+}
+.cn-color-picker-popover-content {
+  @apply min-w-64;
+}
+.cn-color-picker-slider-row {
+  @apply gap-(--density-12);
+}
+.cn-color-picker-sliders {
+  @apply gap-(--density-4);
+}
+/* One row that scrolls sideways; a 44pt cell keeps each swatch easy to tap. */
+.cn-color-picker-swatch {
+  @apply corner-curve rounded-(--radius-control);
+}
+.cn-color-picker-swatch-color {
+  @apply corner-curve rounded-(--radius-inner);
+}
+.cn-color-picker-swatches {
+  @apply grow-0;
+}
+.cn-color-picker-trigger {
+  @apply relative;
+}
+.cn-color-picker-trigger-label {
+  @apply text-muted-foreground;
+}
+.cn-color-picker-trigger-value {
+  @apply font-mono;
+}
+.cn-color-tile {
+  @apply corner-curve size-6 rounded-(--radius-inner);
+}
+.cn-color-picker-alpha {
+  @apply relative;
+}
+.cn-color-picker-content {
+  @apply relative;
+}
+.cn-color-picker-hue {
+  @apply relative;
+}
+.cn-color-picker-remove {
+  @apply relative;
+}
+.cn-color-picker-slider-value {
+  @apply font-mono text-(length:--density-text-12) text-muted-foreground;
+}

@@ -43,7 +43,6 @@ export function QuestionnaireFreeform() {
     <Questionnaire
       className="mx-auto max-w-md"
       items={items}
-      shortcuts="letters"
       onSubmit={handleSubmit}
     >
       <QuestionnaireItem name="approach" required>

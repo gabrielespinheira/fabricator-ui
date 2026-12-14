@@ -11,7 +11,7 @@ import {
   PlusIcon,
   Trash2Icon,
 } from "@fabricator-ui/icons-react-native"
-import { ScrollView, View } from "react-native"
+import { Pressable, ScrollView, View } from "react-native"
 
 import { usePropertyTypes } from "@/registry/fabricator/shared/hooks/use-property-types"
 import { PALETTE_COLORS } from "@/registry/fabricator/shared/lib/palette-model"
@@ -49,6 +49,7 @@ import { DrawerTitle } from "@/registry/native/ui/drawer"
 import { Input } from "@/registry/native/ui/input"
 import { Switch } from "@/registry/native/ui/switch"
 import { Text } from "@/registry/native/ui/text"
+import { Textarea } from "@/registry/native/ui/textarea"
 
 // What a property is and how it behaves, the website's panel in a sheet. The
 // rows come from the type's own list of settings.
@@ -74,6 +75,8 @@ type PropertySettingsProps = {
   onMoveDown?: () => void
   onDuplicate?: () => void
   onRemove?: () => void
+  /** The panel it opens on, such as the options from a picker. */
+  initialPanel?: "options"
 }
 
 type Panel =
@@ -105,9 +108,12 @@ function PropertySettings({
   onMoveDown,
   onDuplicate,
   onRemove,
+  initialPanel,
 }: PropertySettingsProps) {
   const types = usePropertyTypes()
-  const [panel, setPanel] = React.useState<Panel>({ id: "root" })
+  const [panel, setPanel] = React.useState<Panel>({
+    id: initialPanel ?? "root",
+  })
   const back = () => setPanel({ id: "root" })
   const canEdit = !property.isSystem && !property.isReadOnly
   const definition = types.get(property.type)
@@ -151,10 +157,13 @@ function PropertySettings({
             />
           </View>
           {!property.isSystem && (
-            <Input
+            <Textarea
               key={property.description ?? ""}
               accessibilityLabel="Property description"
               placeholder="Add a description"
+              numberOfLines={3}
+              submitBehavior="blurAndSubmit"
+              className="cn-properties-description"
               defaultValue={property.description ?? ""}
               onEndEditing={(event) => {
                 const text = event.nativeEvent.text.trim()
@@ -394,8 +403,13 @@ function PropertySettingSwitch({
   checked: boolean
   onCheckedChange: (checked: boolean) => void
 }) {
+  // The whole row toggles; screen readers reach the switch itself.
   return (
-    <View className="cn-properties-setting flex-row items-center">
+    <Pressable
+      accessible={false}
+      className="cn-properties-setting flex-row items-center"
+      onPress={() => onCheckedChange(!checked)}
+    >
       <Text numberOfLines={1} className="cn-properties-sheet-text flex-1">
         {label}
       </Text>
@@ -404,7 +418,7 @@ function PropertySettingSwitch({
         checked={checked}
         onCheckedChange={onCheckedChange}
       />
-    </View>
+    </Pressable>
   )
 }
 

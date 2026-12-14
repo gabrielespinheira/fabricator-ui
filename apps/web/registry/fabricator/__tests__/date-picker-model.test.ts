@@ -9,6 +9,7 @@ import {
   formatIsoDateTime,
   getDateGridOptions,
   getDateGridTitle,
+  getNowValue,
   isDateInRange,
   isSameDateGridPage,
   isSameDateValue,
@@ -204,6 +205,48 @@ describe("setDateTime", () => {
   it("puts the time on the day, keeping the day", () => {
     const date = setDateTime(new Date(2026, 10, 12, 8, 5, 30), "14:45")
     expect(date).toEqual(new Date(2026, 10, 12, 14, 45))
+  })
+})
+
+describe("getNowValue", () => {
+  const now = new Date(2026, 10, 12, 10, 37, 45)
+
+  it("is today at the start of the day without a time", () => {
+    expect(getNowValue(now)).toEqual(new Date(2026, 10, 12))
+  })
+
+  it("is now to the minute with a time", () => {
+    expect(getNowValue(now, { hasTime: true })).toEqual(
+      new Date(2026, 10, 12, 10, 37)
+    )
+  })
+
+  it("keeps the seconds with a seconds wheel", () => {
+    expect(getNowValue(now, { hasTime: true, hasSeconds: true })).toEqual(now)
+  })
+
+  it("lands on the minute wheel's step, never past now", () => {
+    expect(getNowValue(now, { hasTime: true, step: 15 })).toEqual(
+      new Date(2026, 10, 12, 10, 30)
+    )
+    expect(
+      getNowValue(new Date(2026, 10, 12, 23, 59), { hasTime: true, step: 15 })
+    ).toEqual(new Date(2026, 10, 12, 23, 45))
+  })
+
+  it("is nothing when today is outside the range", () => {
+    expect(getNowValue(now, { minDate: new Date(2026, 10, 13) })).toBe(
+      undefined
+    )
+    expect(getNowValue(now, { maxDate: new Date(2026, 10, 11) })).toBe(
+      undefined
+    )
+    expect(
+      getNowValue(now, {
+        minDate: new Date(2026, 10, 12, 18),
+        maxDate: new Date(2026, 10, 12, 19),
+      })
+    ).toEqual(new Date(2026, 10, 12))
   })
 })
 

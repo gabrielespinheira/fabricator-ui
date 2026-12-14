@@ -1,28 +1,61 @@
 /* MARK: Message Scroller */
 
-  .cn-message-scroller {
-    @apply flex-1;
-  }
+.cn-message-scroller {
+  @apply flex-1;
+}
 
-  /* Hidden until it has jumped to its opening position. */
-  .cn-message-scroller-viewport {
-    @apply data-[pending-scroll=true]:opacity-0;
-  }
+/* Hidden until it has jumped to its opening position. */
+.cn-message-scroller-viewport {
+  @apply data-[pending-scroll=true]:opacity-0;
+}
 
-  .cn-message-scroller-content {
-    @apply gap-5;
-  }
+/* The edge fades, painted over the list in the colour behind it. */
+.cn-message-scroller-fade {
+  @apply inset-x-0 data-[edge=end]:bottom-0 data-[edge=start]:top-0;
+}
 
-  .cn-message-scroller-item {
-    @apply w-full;
-  }
+.cn-message-scroller-fade-color {
+  @apply text-background;
+}
 
-  /* Floating jump button: a raised round chip on surface 3. */
-  .cn-message-scroller-button {
-    @apply shadow-surface-3 bg-background rounded-full border-0;
-  }
+.cn-message-scroller-content {
+  @apply gap-(--density-20);
+}
 
-  /* Pressed is the muted fill, a wash that follows the round chip. */
-  .cn-message-scroller-button-wash {
-    @apply bg-muted rounded-full;
-  }
+/* The row above the first message, one control height as on the website. */
+.cn-message-scroller-history {
+  @apply min-h-(--density-48) px-(--density-16) pt-(--density-8);
+}
+
+.cn-message-scroller-history-text {
+  @apply text-muted-foreground;
+}
+
+.cn-message-scroller-history-button {
+  @apply gap-(--density-6);
+}
+
+.cn-message-scroller-item {
+  @apply w-full;
+}
+
+/* Floating jump button: a round chip raised to surface 4, so it reads over
+     a card of the same colour as the page. */
+.cn-message-scroller-button {
+  @apply rounded-full border-0 bg-surface-4 shadow-surface-4;
+}
+
+/* New messages below: a primary count on the chip's top end corner, ringed
+     in the page colour. */
+.cn-message-scroller-button-count {
+  @apply end-[-6px] -top-1.5 min-h-5 min-w-5 self-auto rounded-full border-2 border-background bg-primary px-1.5;
+}
+
+.cn-message-scroller-button-count-text {
+  @apply text-[11px] leading-none font-semibold text-primary-foreground tabular-nums;
+}
+
+/* Pressed is the muted fill, a wash that follows the round chip. */
+.cn-message-scroller-button-wash {
+  @apply rounded-full bg-muted;
+}

@@ -1,20 +1,10 @@
 "use client"
 
-// Fabricator: the composer is the Chat Input instead of an Input Group.
-// Everything else matches the upstream demo.
+import * as React from "react"
 import { useChat } from "@ai-sdk/react"
-import {
-  GlobeIcon,
-  ImageIcon,
-  MessageCircleDashedIcon,
-  PaperclipIcon,
-  PlusIcon,
-  RotateCwIcon,
-  TelescopeIcon,
-} from "lucide-react"
+import { PaperclipIcon, SquarePenIcon } from "lucide-react"
 
 import { createChat, getMessageText } from "@/lib/ai"
-import { MessageAnimated } from "@/components/message-animated"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
@@ -34,134 +24,213 @@ import {
   ChatInputTextarea,
   ChatInputTools,
 } from "@/styles/base-fabricator/ui/chat-input"
+import { Marker, MarkerContent } from "@/styles/base-fabricator/ui/marker"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/styles/base-fabricator/ui/dropdown-menu"
+  Message,
+  MessageBubble,
+  MessageBubbleContent,
+  MessageContent,
+  MessageFooter,
+} from "@/styles/base-fabricator/ui/message"
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/styles/base-fabricator/ui/empty"
+  MessageActionCopy,
+  MessageActionFeedback,
+  MessageActionRetry,
+  MessageActions,
+} from "@/styles/base-fabricator/ui/message-actions"
 import {
   MessageScroller,
   MessageScrollerButton,
   MessageScrollerContent,
+  MessageScrollerItem,
   MessageScrollerProvider,
   MessageScrollerViewport,
+  useMessageScrollerUnread,
 } from "@/styles/base-fabricator/ui/message-scroller"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/styles/base-fabricator/ui/tooltip"
 
 const chat = createChat()
-  .user(
-    "I'm building a chat for our app and the scroll behavior is driving me nuts. Every time the AI streams a reply, the whole thread jumps around."
-  )
-  .sleep(1000)
+  .user("Our onboarding drop-off doubled last week. Where should I look first?")
   .assistant(
-    "That's the classic streaming scroll problem. Wrap your message list in `MessageScroller` and turn on `autoScroll` — the viewport pins to the bottom as tokens arrive, so users always see the latest text land in place.\n\nThe important part: it only auto-scrolls while the reader is already at the bottom. The moment they scroll up to read something earlier, auto-scroll backs off and their position is preserved. You get smooth streaming without fighting the user's intent."
+    "Start with the step that changed. Last week's release moved the workspace invite from step 4 to step 2, and that's where most of the new drop-off sits: 38% of sign-ups now leave on the invite screen, up from 17%.\n\nThe rest of the funnel held steady, so the release is the likely cause rather than a change in who is signing up."
   )
-  .user(
-    "Okay, but when someone sends a new message the view still feels jarring — like the whole conversation reloads from the top."
-  )
-  .sleep(1000)
+  .user("Is it everyone, or a specific kind of account?")
   .assistant(
-    "MessageScrollerItem fixes that with turn anchoring. Set `scrollAnchor` on the turn that should settle near the top instead of blindly snapping to the document bottom.\n\nIt also leaves a small peek of the previous exchange visible above the anchor, so context isn't lost. The reply starts in view without that disorienting jump you get from a plain overflow container."
+    "Mostly solo accounts. Teams of three or more still finish at the same rate, because they arrive with someone to invite.\n\nSolo sign-ups hit an invite screen with nobody to add, and the only way forward is a small Skip link under the form."
   )
-  .user(
-    "And if they've scrolled up to re-read an older answer? I don't want to yank them back down."
-  )
-  .sleep(1000)
+  .user("What would you change?")
+  .sleep(900)
   .assistant(
-    "You won't. Auto-scroll only runs when the viewport is already pinned to the bottom, so scrolling up is a deliberate opt-out — their place in the thread stays put even as new tokens keep arriving below.\n\nWhen there is content they haven't seen yet, `MessageScrollerButton` appears at the bottom of the viewport. One tap jumps them back to the newest message and re-engages auto-scroll. Same pattern as Slack or iMessage: quiet when you're caught up, helpful when you're not."
+    'Ask before you invite. Add one question after sign-up, "Who will use this workspace?", with two answers: just me, or my team.\n\nJust me skips the invite step entirely and goes straight to a starter project. My team keeps the current flow, since those accounts already finish it.\n\nShip it behind a flag to half of new sign-ups and compare completion after a week. If solo completion recovers to the old 83%, roll it out to everyone and remove the Skip link, which is only there to rescue people from the wrong screen.'
   )
-  .user("Last one — does this work with assistive tech?")
-  .sleep(1000)
+  .user("Can you draft the copy for that question?")
+  .sleep(900)
   .assistant(
-    '`MessageScrollerContent` sets `role="log"` and `aria-relevant="additions"` by default, so screen readers announce new messages as they stream in.\n\nThe scroll button is a real `<button>` with an sr-only label, and it\'s removed from the tab order when you\'re already at the bottom — no ghost focus stops.'
+    "Title: Who will use this workspace?\n\nJust me: I'm exploring on my own for now.\n\nMy team: I'll invite people to work with me.\n\nKeep the answers short enough to read at a glance, and make neither one the default, so nobody lands on the invite screen by accident."
   )
-const initialMessages = chat.get(0)
-const transport = chat.transport({ delayMs: 20 })
+
+const initialMessages = chat.get(4)
+const transport = chat.transport({ delayMs: 24 })
+
+type ChatMessage = (typeof initialMessages)[number]
+
+function Paragraphs({ text }: { text: string }) {
+  return text
+    .split(/\n\s*\n/)
+    .filter(Boolean)
+    .map((paragraph) => <p key={paragraph}>{paragraph}</p>)
+}
+
+// Every turn keeps a row of actions under it, shown on hover or focus, so
+// the gap between turns reads the same both ways. The latest reply keeps its
+// actions in view, so nothing sits empty above the composer.
+function Prompt({ message }: { message: ChatMessage }) {
+  const text = getMessageText(message)
+  return (
+    <Message align="end">
+      <MessageContent>
+        <MessageBubble>
+          <MessageBubbleContent>{text}</MessageBubbleContent>
+        </MessageBubble>
+        <MessageFooter reveal="hover">
+          <MessageActions>
+            <MessageActionCopy text={text} />
+          </MessageActions>
+        </MessageFooter>
+      </MessageContent>
+    </Message>
+  )
+}
+
+function Reply({
+  message,
+  isStreaming,
+  isLatest,
+  onRetry,
+}: {
+  message: ChatMessage
+  isStreaming: boolean
+  isLatest: boolean
+  onRetry: () => void
+}) {
+  const [feedback, setFeedback] = React.useState<"good" | "bad" | null>(null)
+  const text = getMessageText(message)
+  return (
+    <Message align="start">
+      <MessageContent>
+        <MessageBubble variant="ghost">
+          <MessageBubbleContent className="space-y-(--density-8)">
+            <Paragraphs text={text} />
+          </MessageBubbleContent>
+        </MessageBubble>
+        {!isStreaming && (
+          <MessageFooter reveal={isLatest ? "always" : "hover"}>
+            <MessageActions>
+              <MessageActionCopy text={text} />
+              <MessageActionRetry onRetry={onRetry} />
+              <MessageActionFeedback
+                value={feedback}
+                onValueChange={setFeedback}
+              />
+            </MessageActions>
+          </MessageFooter>
+        )}
+      </MessageContent>
+    </Message>
+  )
+}
+
+function Transcript({
+  messages,
+  status,
+  onRetry,
+}: {
+  messages: ChatMessage[]
+  status: string
+  onRetry: () => void
+}) {
+  const replyIds = messages
+    .filter((message) => message.role === "assistant")
+    .map((message) => message.id)
+  const unreadCount = useMessageScrollerUnread(replyIds)
+  const lastMessage = messages.at(-1)
+
+  return (
+    <MessageScroller>
+      <MessageScrollerViewport aria-label="Conversation with the assistant">
+        <MessageScrollerContent
+          aria-busy={status === "streaming" || status === "submitted"}
+          className="px-(--card-spacing) py-(--density-8)"
+        >
+          {messages.map((message) => (
+            <MessageScrollerItem
+              key={message.id}
+              messageId={message.id}
+              scrollAnchor={message.role === "user"}
+              // Rows are painted on their own, so they reach into the gutter:
+              // focus rings on the actions would be cut at the text's edge.
+              className="-mx-(--density-8) px-(--density-8)"
+            >
+              {message.role === "user" ? (
+                <Prompt message={message} />
+              ) : (
+                <Reply
+                  message={message}
+                  isStreaming={
+                    status === "streaming" && message.id === lastMessage?.id
+                  }
+                  isLatest={message.id === lastMessage?.id}
+                  onRetry={onRetry}
+                />
+              )}
+            </MessageScrollerItem>
+          ))}
+          {status === "submitted" && (
+            <MessageScrollerItem>
+              <Marker role="status">
+                <MarkerContent className="shimmer">Thinking…</MarkerContent>
+              </Marker>
+            </MessageScrollerItem>
+          )}
+        </MessageScrollerContent>
+      </MessageScrollerViewport>
+      <MessageScrollerButton unreadCount={unreadCount} />
+    </MessageScroller>
+  )
+}
 
 export function MessageScrollerDemo() {
-  const { messages, sendMessage, status, setMessages, stop } = useChat({
-    messages: initialMessages,
-    transport,
-  })
+  const { messages, sendMessage, status, setMessages, stop, regenerate } =
+    useChat({ messages: initialMessages, transport })
   const nextMessage = chat.next(messages)
   const isBusy = status === "submitted" || status === "streaming"
 
   return (
-    <MessageScrollerProvider>
-      <div className="relative flex flex-col gap-4">
-        <Card className="mx-auto h-140 w-full max-w-sm gap-0">
-          <CardHeader className="gap-1 border-b">
-            <CardTitle>New Chat</CardTitle>
-            <CardDescription>How can I help you today?</CardDescription>
+    <MessageScrollerProvider autoScroll defaultScrollPosition="last-anchor">
+      <div className="flex w-full flex-col items-center gap-(--density-16)">
+        <Card className="h-[36rem] w-full max-w-md">
+          <CardHeader>
+            <CardTitle>Onboarding drop-off</CardTitle>
+            <CardDescription>Product analytics</CardDescription>
             <CardAction>
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      aria-label="Reset conversation"
-                      onClick={() => setMessages(initialMessages)}
-                      disabled={isBusy}
-                    />
-                  }
-                >
-                  <RotateCwIcon />
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Reset</p>
-                </TooltipContent>
-              </Tooltip>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="New conversation"
+                disabled={isBusy}
+                onClick={() => setMessages(initialMessages)}
+              >
+                <SquarePenIcon />
+              </Button>
             </CardAction>
           </CardHeader>
-          <CardContent className="flex-1 overflow-hidden p-0">
-            {messages.length === 0 ? (
-              <Empty className="h-full">
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <MessageCircleDashedIcon />
-                  </EmptyMedia>
-                  <EmptyTitle>Morning, Gabriel!</EmptyTitle>
-                  <EmptyDescription>
-                    What are we working on today? Press send to start a new
-                    conversation
-                  </EmptyDescription>
-                </EmptyHeader>
-              </Empty>
-            ) : (
-              <MessageScroller>
-                <MessageScrollerViewport>
-                  <MessageScrollerContent
-                    aria-busy={isBusy}
-                    className="p-(--card-spacing)"
-                  >
-                    {messages.map((message) => (
-                      <MessageAnimated
-                        key={message.id}
-                        message={message}
-                        scrollAnchor={message.role === "user"}
-                      />
-                    ))}
-                  </MessageScrollerContent>
-                </MessageScrollerViewport>
-                <MessageScrollerButton />
-              </MessageScroller>
-            )}
+          <CardContent className="min-h-0 flex-1 px-0">
+            <Transcript
+              messages={messages}
+              status={status}
+              onRetry={() => void regenerate()}
+            />
           </CardContent>
-          <CardFooter className="flex-col gap-2">
+          <CardFooter className="pt-0">
             <ChatInput
               className="w-full"
               status={status}
@@ -174,41 +243,15 @@ export function MessageScrollerDemo() {
             >
               <ChatInputTextarea
                 readOnly
-                placeholder="No messages queued. Reset the conversation."
+                aria-label="Message"
+                placeholder="That's the whole script. Start a new conversation."
                 className="max-h-17"
               />
               <ChatInputFooter>
                 <ChatInputTools>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
-                      render={<ChatInputButton aria-label="Add files" />}
-                    >
-                      <PlusIcon />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      align="start"
-                      side="top"
-                      className="w-44 bg-surface-5 shadow-surface-5"
-                    >
-                      <DropdownMenuItem>
-                        <PaperclipIcon />
-                        Add Photos & Files
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem>
-                        <ImageIcon />
-                        Create Image
-                      </DropdownMenuItem>
-                      <DropdownMenuItem>
-                        <TelescopeIcon />
-                        Deep Research
-                      </DropdownMenuItem>
-                      <DropdownMenuItem>
-                        <GlobeIcon />
-                        Web Search
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <ChatInputButton aria-label="Attach files">
+                    <PaperclipIcon />
+                  </ChatInputButton>
                 </ChatInputTools>
                 <ChatInputActions>
                   <ChatInputSubmit />
@@ -217,9 +260,9 @@ export function MessageScrollerDemo() {
             </ChatInput>
           </CardFooter>
         </Card>
-        <div className="px-0.5 text-center text-xs text-muted-foreground">
-          Demo is read only. Press send to send messages.
-        </div>
+        <p className="text-center text-(length:--type-caption-size) text-muted-foreground">
+          Press send for the next message. Scroll up while it streams.
+        </p>
       </div>
     </MessageScrollerProvider>
   )

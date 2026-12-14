@@ -2,85 +2,114 @@
 
 import * as React from "react"
 import {
-  Calculator,
-  Calendar,
-  CreditCard,
-  Settings,
-  Smile,
-  User,
+  AppWindowIcon,
+  CalendarIcon,
+  FilePlusIcon,
+  FolderOpenIcon,
+  MailIcon,
+  MusicIcon,
+  NotebookPenIcon,
+  SearchIcon,
+  SettingsIcon,
+  ShareIcon,
 } from "lucide-react"
 
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   CommandDialog,
   CommandEmpty,
+  CommandFooter,
   CommandGroup,
   CommandInput,
   CommandItem,
+  CommandItemContent,
+  CommandItemDescription,
+  CommandItemIcon,
+  CommandItemTitle,
   CommandList,
-  CommandSeparator,
   CommandShortcut,
 } from "@/styles/base-fabricator/ui/command"
+import { Kbd, KbdGroup } from "@/styles/base-fabricator/ui/kbd"
+
+const apps = [
+  { name: "Calendar", detail: "Three events today", icon: CalendarIcon },
+  { name: "Mail", detail: "12 unread", icon: MailIcon },
+  { name: "Notes", detail: "Edited 5 minutes ago", icon: NotebookPenIcon },
+  { name: "Music", detail: "Paused", icon: MusicIcon },
+]
+
+const actions = [
+  { name: "New document", keys: ["⌘", "N"], icon: FilePlusIcon },
+  { name: "Open file", keys: ["⌘", "O"], icon: FolderOpenIcon },
+  { name: "Share", keys: ["⌘", "⇧", "S"], icon: ShareIcon },
+  { name: "Settings", keys: ["⌘", ","], icon: SettingsIcon },
+]
 
 export function CommandDialogDemo() {
   const [open, setOpen] = React.useState(false)
 
   React.useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key === "j" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault()
+    const down = (event: KeyboardEvent) => {
+      if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault()
         setOpen((open) => !open)
       }
     }
-
     document.addEventListener("keydown", down)
     return () => document.removeEventListener("keydown", down)
   }, [])
 
   return (
     <>
-      <p className="text-sm text-muted-foreground">
-        Press{" "}
-        <kbd className="pointer-events-none inline-flex h-5 items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100 select-none">
-          <span className="text-xs">⌘</span>J
-        </kbd>
-      </p>
-      <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandInput placeholder="Type a command or search..." />
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        <SearchIcon data-icon="inline-start" />
+        Open launcher
+        <KbdGroup className="ms-2">
+          <Kbd>⌘</Kbd>
+          <Kbd>K</Kbd>
+        </KbdGroup>
+      </Button>
+      <CommandDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Launcher"
+        description="Open an app or run an action"
+      >
+        <CommandInput placeholder="Search apps and actions..." />
         <CommandList>
-          <CommandEmpty>No results found.</CommandEmpty>
-          <CommandGroup heading="Suggestions">
-            <CommandItem>
-              <Calendar />
-              <span>Calendar</span>
-            </CommandItem>
-            <CommandItem>
-              <Smile />
-              <span>Search Emoji</span>
-            </CommandItem>
-            <CommandItem>
-              <Calculator />
-              <span>Calculator</span>
-            </CommandItem>
+          <CommandEmpty description="Try an app name such as Mail or Notes.">
+            Nothing matches that search
+          </CommandEmpty>
+          <CommandGroup heading="Apps">
+            {apps.map((app) => (
+              <CommandItem key={app.name} onSelect={() => setOpen(false)}>
+                <CommandItemIcon>
+                  <app.icon />
+                </CommandItemIcon>
+                <CommandItemContent>
+                  <CommandItemTitle>{app.name}</CommandItemTitle>
+                  <CommandItemDescription>{app.detail}</CommandItemDescription>
+                </CommandItemContent>
+                <CommandShortcut>Application</CommandShortcut>
+              </CommandItem>
+            ))}
           </CommandGroup>
-          <CommandSeparator />
-          <CommandGroup heading="Settings">
-            <CommandItem>
-              <User />
-              <span>Profile</span>
-              <CommandShortcut>⌘P</CommandShortcut>
-            </CommandItem>
-            <CommandItem>
-              <CreditCard />
-              <span>Billing</span>
-              <CommandShortcut>⌘B</CommandShortcut>
-            </CommandItem>
-            <CommandItem>
-              <Settings />
-              <span>Settings</span>
-              <CommandShortcut>⌘S</CommandShortcut>
-            </CommandItem>
+          <CommandGroup heading="Actions">
+            {actions.map((action) => (
+              <CommandItem key={action.name} onSelect={() => setOpen(false)}>
+                <CommandItemIcon>
+                  <action.icon />
+                </CommandItemIcon>
+                <CommandItemTitle>{action.name}</CommandItemTitle>
+                <CommandShortcut keys={action.keys} />
+              </CommandItem>
+            ))}
           </CommandGroup>
         </CommandList>
+        <CommandFooter>
+          <AppWindowIcon className="size-(--density-icon-14)" />
+          Launcher
+        </CommandFooter>
       </CommandDialog>
     </>
   )

@@ -1,8 +1,4 @@
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/styles/base-fabricator/ui/avatar"
+import { Avatar } from "@/styles/base-fabricator/ui/avatar"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Empty,
@@ -18,10 +14,11 @@ export default function EmptyAvatar() {
     <Empty>
       <EmptyHeader>
         <EmptyMedia variant="default">
-          <Avatar className="size-12">
-            <AvatarImage src="https://github.com/gabrielespinheira.png" />
-            <AvatarFallback>LR</AvatarFallback>
-          </Avatar>
+          <Avatar
+            className="size-12"
+            src="https://github.com/gabrielespinheira.png"
+            alt="Gabriel Espinheira"
+          />
         </EmptyMedia>
         <EmptyTitle>User Offline</EmptyTitle>
         <EmptyDescription>

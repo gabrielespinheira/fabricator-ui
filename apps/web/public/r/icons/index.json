@@ -183,7 +183,7 @@
     "lucide": "Moon",
     "radix": "MoonIcon",
     "tabler": "IconMoon",
-    "hugeicons": "MoonIcon",
+    "hugeicons": "Moon02Icon",
     "phosphor": "MoonIcon",
     "remixicon": "RiMoonLine"
   },
@@ -420,6 +420,13 @@
     "phosphor": "ProhibitIcon",
     "remixicon": "RiForbidLine"
   },
+  "BanknoteIcon": {
+    "lucide": "BanknoteIcon",
+    "tabler": "IconCash",
+    "hugeicons": "Money03Icon",
+    "phosphor": "MoneyIcon",
+    "remixicon": "RiMoneyDollarCircleLine"
+  },
   "BellIcon": {
     "lucide": "BellIcon",
     "tabler": "IconNotification",
@@ -602,12 +609,26 @@
     "phosphor": "CheckCircleIcon",
     "remixicon": "RiCheckboxCircleLine"
   },
+  "ChevronsDownIcon": {
+    "lucide": "ChevronsDownIcon",
+    "tabler": "IconChevronsDown",
+    "hugeicons": "ArrowDownDoubleIcon",
+    "phosphor": "CaretDoubleDownIcon",
+    "remixicon": "RiArrowDownDoubleLine"
+  },
   "ChevronsLeftIcon": {
     "lucide": "ChevronsLeftIcon",
     "tabler": "IconChevronsLeft",
     "hugeicons": "ArrowLeftDoubleIcon",
     "phosphor": "CaretDoubleLeftIcon",
     "remixicon": "RiSkipLeftLine"
+  },
+  "ChevronsLeftRightIcon": {
+    "lucide": "ChevronsLeftRightIcon",
+    "tabler": "IconArrowsHorizontal",
+    "hugeicons": "ArrowHorizontalIcon",
+    "phosphor": "ArrowsHorizontalIcon",
+    "remixicon": "RiArrowLeftRightLine"
   },
   "ChevronsRightIcon": {
     "lucide": "ChevronsRightIcon",
@@ -742,6 +763,13 @@
     "phosphor": "CommandIcon",
     "remixicon": "RiCommandLine"
   },
+  "CompassIcon": {
+    "lucide": "CompassIcon",
+    "tabler": "IconCompass",
+    "hugeicons": "Compass01Icon",
+    "phosphor": "CompassIcon",
+    "remixicon": "RiCompass3Line"
+  },
   "ContainerIcon": {
     "lucide": "ContainerIcon",
     "tabler": "IconBox",
@@ -867,6 +895,13 @@
     "hugeicons": "FileEditIcon",
     "phosphor": "NotePencilIcon",
     "remixicon": "RiDraftLine"
+  },
+  "FilePenLineIcon": {
+    "lucide": "FilePenLineIcon",
+    "tabler": "IconFilePencil",
+    "hugeicons": "FileEditIcon",
+    "phosphor": "PencilSimpleLineIcon",
+    "remixicon": "RiFileEditLine"
   },
   "FileSearchIcon": {
     "lucide": "FileSearchIcon",
@@ -1197,6 +1232,13 @@
     "phosphor": "LifebuoyIcon",
     "remixicon": "RiLifebuoyLine"
   },
+  "LightbulbIcon": {
+    "lucide": "LightbulbIcon",
+    "tabler": "IconBulb",
+    "hugeicons": "BulbIcon",
+    "phosphor": "LightbulbIcon",
+    "remixicon": "RiLightbulbLine"
+  },
   "LinkIcon": {
     "lucide": "LinkIcon",
     "tabler": "IconLink",
@@ -1498,6 +1540,13 @@
     "phosphor": "PlayIcon",
     "remixicon": "RiPlayFill"
   },
+  "PlugIcon": {
+    "lucide": "PlugIcon",
+    "tabler": "IconPlug",
+    "hugeicons": "PlugSocketIcon",
+    "phosphor": "PlugIcon",
+    "remixicon": "RiPlugLine"
+  },
   "PlusCircleIcon": {
     "lucide": "PlusCircleIcon",
     "tabler": "IconCirclePlus",
@@ -1610,6 +1659,13 @@
     "phosphor": "ScissorsIcon",
     "remixicon": "RiScissorsLine"
   },
+  "SearchXIcon": {
+    "lucide": "SearchXIcon",
+    "tabler": "IconSearchOff",
+    "hugeicons": "SearchRemoveIcon",
+    "phosphor": "MagnifyingGlassMinusIcon",
+    "remixicon": "RiSearchLine"
+  },
   "SendIcon": {
     "lucide": "SendIcon",
     "tabler": "IconSend",
@@ -1644,6 +1700,13 @@
     "hugeicons": "Share01Icon",
     "phosphor": "ShareIcon",
     "remixicon": "RiShareLine"
+  },
+  "ShieldAlertIcon": {
+    "lucide": "ShieldAlertIcon",
+    "tabler": "IconShieldExclamation",
+    "hugeicons": "SecurityWarningIcon",
+    "phosphor": "ShieldWarningIcon",
+    "remixicon": "RiShieldLine"
   },
   "ShieldCheckIcon": {
     "lucide": "ShieldCheckIcon",
@@ -1813,6 +1876,13 @@
     "phosphor": "QuotesIcon",
     "remixicon": "RiDoubleQuotesL"
   },
+  "TextSearchIcon": {
+    "lucide": "TextSearchIcon",
+    "tabler": "IconFileSearch",
+    "hugeicons": "FileSearchIcon",
+    "phosphor": "MagnifyingGlassIcon",
+    "remixicon": "RiFileSearchLine"
+  },
   "ThermometerIcon": {
     "lucide": "ThermometerIcon",
     "tabler": "IconThermometer",
@@ -1840,6 +1910,13 @@
     "hugeicons": "Clock03Icon",
     "phosphor": "TimerIcon",
     "remixicon": "RiTimerLine"
+  },
+  "ToggleRightIcon": {
+    "lucide": "ToggleRightIcon",
+    "tabler": "IconToggleRight",
+    "hugeicons": "ToggleOnIcon",
+    "phosphor": "ToggleRightIcon",
+    "remixicon": "RiToggleLine"
   },
   "Trash2Icon": {
     "lucide": "Trash2Icon",

@@ -55,10 +55,10 @@ export function FinanceTransactionsCard({
           <FinanceCardLink href="/transactions">View all</FinanceCardLink>
         </CardAction>
       </CardHeader>
-      <CardContent className="-mb-(--card-spacing) px-0">
+      <CardContent className="-mb-[calc(var(--card-spacing)-var(--density-8))] px-(--density-8)">
         <Table
           aria-label="Recent transactions"
-          className="[&_tr>*:first-child]:ps-(--card-spacing) [&_tr>*:last-child]:pe-(--card-spacing)"
+          className="[&_tr>*:first-child]:ps-[calc(var(--card-spacing)-var(--density-8))] [&_tr>*:last-child]:pe-[calc(var(--card-spacing)-var(--density-8))]"
         >
           <FinanceTransactionTableHeader />
           <TableBody>

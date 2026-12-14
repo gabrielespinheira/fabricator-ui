@@ -1,24 +1,30 @@
 /* MARK: Toggle Group */
 
-  /* A press lights one bg-hover highlight, and in a single-select group the
+/* A press lights one bg-hover highlight, and in a single-select group the
      pressed item's bg-active background slides between items on the move timing.
      A joined group (spacing 0) clips the overlays and items to its corners. */
-  .cn-toggle-group {
-    @apply rounded-(--radius-control) data-[spacing=0]:overflow-hidden corner-curve;
-  }
+.cn-toggle-group {
+  @apply corner-curve rounded-(--radius-control) data-[spacing=0]:overflow-hidden;
+}
 
-  /* Items: 36pt, px-3, the control corner at the default density; size sm pins them to
+/* Items: 36pt, px-3, the control corner at the default density; size sm pins them to
      compact. The highlight paints the pressed fill, and in a single-select group
-     the sliding selection paints the on fill. Joined items square their corners
-     and share their outlines. */
-  .cn-toggle-group-item {
-    @apply h-(--density-36) min-w-(--density-36) px-(--density-12) data-[spacing=0]:rounded-none data-[spacing=0]:data-[variant=outline]:data-[first=false]:data-[orientation=horizontal]:border-s-0 data-[spacing=0]:data-[variant=outline]:data-[first=false]:data-[orientation=vertical]:border-t-0;
-  }
+     the sliding selection paints the on fill, so items keep their size while
+     held. Joined items square their corners and share their outlines. */
+.cn-toggle-group-item {
+  @apply h-(--density-36) min-w-(--density-36) px-(--density-12) data-[spacing=0]:rounded-none data-[spacing=0]:data-[variant=outline]:data-[first=false]:data-[orientation=horizontal]:border-s-0 data-[spacing=0]:data-[variant=outline]:data-[first=false]:data-[orientation=vertical]:border-t-0;
+}
 
-  .cn-toggle-group-selection {
-    @apply bg-active rounded-(--radius-control) data-[spacing=0]:rounded-none corner-curve;
-  }
+/* A joined item's own fill (multiple selection) squares off with it; the
+     group's clip rounds the outer corners. */
+.cn-toggle-group-item-fill-joined {
+  @apply rounded-none;
+}
 
-  .cn-toggle-group-highlight {
-    @apply bg-hover rounded-(--radius-control) data-[spacing=0]:rounded-none corner-curve;
-  }
+.cn-toggle-group-selection {
+  @apply corner-curve rounded-(--radius-control) bg-active data-[spacing=0]:rounded-none;
+}
+
+.cn-toggle-group-highlight {
+  @apply corner-curve rounded-(--radius-control) bg-hover data-[spacing=0]:rounded-none;
+}

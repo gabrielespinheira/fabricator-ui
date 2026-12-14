@@ -313,6 +313,34 @@ function getDateGridOptions(
 }
 
 /**
+ * What a picker's "now" (or "today") button sets: today at the start of the
+ * day, or with `hasTime` now, its minutes floored to the wheel's `step` so the
+ * wheel can show it and it never runs into the next day, its seconds kept only
+ * with `hasSeconds`. Nothing when today is outside `minDate` and `maxDate`.
+ */
+function getNowValue(
+  now: Date,
+  {
+    hasTime = false,
+    hasSeconds = false,
+    step = 1,
+    minDate,
+    maxDate,
+  }: DateRange & { hasTime?: boolean; hasSeconds?: boolean; step?: number } = {}
+) {
+  if (!isDateInRange(now, { minDate, maxDate })) return undefined
+  const value = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  if (!hasTime) return value
+  const safeStep = Math.max(1, Math.round(step))
+  value.setHours(
+    now.getHours(),
+    Math.floor(now.getMinutes() / safeStep) * safeStep,
+    hasSeconds ? now.getSeconds() : 0
+  )
+  return value
+}
+
+/**
  * What the field holds once the text is committed (blur or Enter). A date is
  * rewritten in the display format. Text that isn't a date stays as typed and a
  * date outside the range is rewritten; both leave no value and mark the field
@@ -370,6 +398,7 @@ export {
   getDateGridOptions,
   getDateGridTitle,
   getDefaultDateFormat,
+  getNowValue,
   isDateInRange,
   isSameDateGridPage,
   isSameDateValue,

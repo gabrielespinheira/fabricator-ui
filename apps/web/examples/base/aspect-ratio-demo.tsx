@@ -42,6 +42,7 @@ export default function AspectRatioDemo() {
               alt="A rowing boat on a turquoise mountain lake"
               fill
               sizes="384px"
+              loading="eager"
               className="object-cover"
             />
           </AspectRatio>

@@ -1,12 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { DownloadIcon } from "@fabricator-ui/icons"
 
 import {
   ImageGeneration,
-  ImageGenerationAction,
   ImageGenerationActions,
+  ImageGenerationCopy,
+  ImageGenerationDownload,
   ImageGenerationExpand,
   ImageGenerationMedia,
   ImageGenerationStatus,
@@ -22,7 +22,7 @@ export function ImageGenerationStates() {
   const [attempts, setAttempts] = React.useState(0)
 
   return (
-    <div className="grid w-full gap-8 sm:grid-cols-2">
+    <div className="grid w-full gap-x-6 gap-y-8 sm:grid-cols-2">
       <ImageGeneration
         status="queued"
         prompt={PROMPT}
@@ -31,6 +31,16 @@ export function ImageGenerationStates() {
       >
         <ImageGenerationMedia />
         <ImageGenerationStatus position={2} />
+      </ImageGeneration>
+      <ImageGeneration
+        status="generating"
+        progress={0.42}
+        prompt={PROMPT}
+        width={1024}
+        height={1024}
+      >
+        <ImageGenerationMedia />
+        <ImageGenerationStatus />
       </ImageGeneration>
       <ImageGeneration
         status="refining"
@@ -49,9 +59,8 @@ export function ImageGenerationStates() {
       >
         <ImageGenerationMedia src={IMAGE}>
           <ImageGenerationActions>
-            <ImageGenerationAction label="Download">
-              <DownloadIcon />
-            </ImageGenerationAction>
+            <ImageGenerationCopy />
+            <ImageGenerationDownload />
             <ImageGenerationExpand />
           </ImageGenerationActions>
         </ImageGenerationMedia>
@@ -71,6 +80,15 @@ export function ImageGenerationStates() {
           }
           onRetry={() => setAttempts((count) => count + 1)}
         />
+        <ImageGenerationStatus />
+      </ImageGeneration>
+      <ImageGeneration
+        status="cancelled"
+        prompt={PROMPT}
+        width={1024}
+        height={1024}
+      >
+        <ImageGenerationMedia onRetry={() => {}} />
         <ImageGenerationStatus />
       </ImageGeneration>
       <ImageGeneration

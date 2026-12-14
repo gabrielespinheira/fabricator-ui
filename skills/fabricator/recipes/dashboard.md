@@ -379,6 +379,6 @@ Before calling a dashboard done, look at the running page:
 - Inside each card, the title, the headline value, a list's icons and a table's first column start on the inset; a table's last column ends on it.
 - Gutters continue down the page: every row uses the page's one rhythm (quarters or thirds).
 - At a 390px width no stat label or value is cut off, and the KPI row is two by two.
-- No line parts anything in the layout: the gutter parts the cards, space parts the bands, and only a table keeps its faint row rules.
+- No line parts anything in the layout: the gutter parts the cards, space parts the bands, and a table separates its rows with stripes.
 - In both themes, the only colours are chart series, deltas and status badges.
 - No console errors: a `Button` rendered as a link needs `nativeButton={false}`, which is why the recipes style links with `buttonVariants` instead.

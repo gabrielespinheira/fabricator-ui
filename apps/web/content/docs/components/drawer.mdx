@@ -148,7 +148,7 @@ The drawer exposes CSS variables for style-level customization. Set the sizing v
 
 | Variable                       | Default                | Description                                                             |
 | ------------------------------ | ---------------------- | ----------------------------------------------------------------------- |
-| `--drawer-inset`               | `0px`                  | Floats the drawer from the viewport edges.                              |
+| `--drawer-inset`               | `0.5rem`               | Floats the drawer from the viewport edges. Set `0px` to attach it.      |
 | `--drawer-bleed-background`    | `var(--color-popover)` | Fills the gap behind the drawer on swipe overshoot.                     |
 | `--drawer-overlay-min-opacity` | `0`                    | Minimum overlay opacity. Defaults to `0.5` when snap points are active. |
 
@@ -170,6 +170,38 @@ Use the `swipeDirection` prop to set the side of the drawer.
 Available options are `up`, `right`, `down`, and `left`.
 
 <ComponentPreview name="drawer-sides" />
+
+## Inset
+
+The drawer floats 8px from the edges it meets, with the panel corner of your style on all four corners, Squircle included. On phones, padding keeps its content clear of the safe areas, such as the home indicator and the notch. Set `--drawer-inset` on `DrawerContent` to change the gap. At `0px` the drawer attaches to the screen edge and the corners on that edge square up.
+
+<ComponentPreview name="drawer-inset" />
+
+```tsx
+<DrawerContent className="[--drawer-inset:0px]">
+```
+
+To change it for every drawer, set the variable in your global styles.
+
+```css
+:root {
+  --drawer-inset: 0px;
+}
+```
+
+## Overlay
+
+Use the `overlay` prop on `Drawer` to choose what covers the page.
+
+| Value    | Behavior                                                                  |
+| -------- | ------------------------------------------------------------------------- |
+| `fade`   | The default on a modal drawer. Fades in and out, and clears as you swipe. |
+| `static` | Shows and hides at once, and holds while you swipe.                       |
+| `none`   | No overlay. The default when `modal` is `false` or `"trap-focus"`.        |
+
+The overlay changes only the look. Modality stays with `modal`: a modal drawer with `overlay="none"` still locks page scroll, keeps focus inside, and closes on a press outside without passing that press to the page. For a drawer that leaves the page usable, set `modal={false}`. A non-modal drawer given an overlay lets presses through it.
+
+<ComponentPreview name="drawer-overlay" />
 
 ## Swipe Handle
 

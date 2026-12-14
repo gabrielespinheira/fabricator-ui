@@ -632,6 +632,7 @@ function EventCalendarSettings<TData>({
           <Field orientation="horizontal">
             <FieldLabel>Show weekends</FieldLabel>
             <Switch
+              size="sm"
               accessibilityLabel="Show weekends"
               checked={settings.showWeekends}
               onCheckedChange={(checked) =>
@@ -642,6 +643,7 @@ function EventCalendarSettings<TData>({
           <Field orientation="horizontal">
             <FieldLabel>Show week numbers</FieldLabel>
             <Switch
+              size="sm"
               accessibilityLabel="Show week numbers"
               checked={settings.showWeekNumbers}
               onCheckedChange={(checked) =>
@@ -1027,7 +1029,7 @@ function EventCalendarEventDetails<TData>({
             <Button
               variant="ghost"
               size="icon-sm"
-              data-sound="thud"
+              data-sound="none"
               accessibilityLabel="Delete event"
               onPress={() => {
                 onClose?.()

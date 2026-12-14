@@ -21,3 +21,18 @@ export function applyDataVariants(
     })
     .join(" ")
 }
+
+/**
+ * `applyDataVariants` for a wrapper that has no element of its own, such as
+ * `TextStyle`: with no `data-*` attribute to go by, the class stays as written.
+ */
+export function resolveDataVariants(
+  className: string,
+  props: Record<string, unknown>
+) {
+  const attributes = Object.fromEntries(
+    Object.entries(props).filter(([name]) => name.startsWith("data-"))
+  )
+  if (Object.keys(attributes).length === 0) return className
+  return applyDataVariants(className, attributes)
+}

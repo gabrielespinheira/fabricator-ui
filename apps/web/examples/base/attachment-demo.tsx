@@ -1,82 +1,83 @@
-import { FileCodeIcon, XIcon } from "lucide-react"
+"use client"
 
 import {
   Attachment,
-  AttachmentAction,
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentDescription,
   AttachmentGroup,
-  AttachmentMedia,
-  AttachmentTitle,
+  AttachmentPreview,
+  type AttachmentFile,
 } from "@/styles/base-fabricator/ui/attachment"
-import { Spinner } from "@/styles/base-fabricator/ui/spinner"
+import {
+  Message,
+  MessageBubble,
+  MessageBubbleContent,
+  MessageContent,
+} from "@/styles/base-fabricator/ui/message"
 
-const images = [
+const shared: AttachmentFile[] = [
   {
     name: "workspace.png",
-    meta: "PNG · 820 KB",
-    src: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80",
-    alt: "Workspace",
+    type: "image/png",
+    size: 820_000,
+    src: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1600&auto=format&fit=crop&q=80",
+    thumbnail:
+      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=300&auto=format&fit=crop&q=80",
   },
   {
     name: "desk-reference.jpg",
-    meta: "JPG · 1.1 MB",
-    src: "https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=900&auto=format&fit=crop&q=80",
-    alt: "Desk",
+    type: "image/jpeg",
+    size: 1_100_000,
+    src: "https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=1600&auto=format&fit=crop&q=80",
+    thumbnail:
+      "https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=300&auto=format&fit=crop&q=80",
   },
   {
     name: "office-reference.jpg",
-    meta: "JPG · 940 KB",
-    src: "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=80",
-    alt: "Office",
+    type: "image/jpeg",
+    size: 940_000,
+    src: "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=1600&auto=format&fit=crop&q=80",
+    thumbnail:
+      "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=300&auto=format&fit=crop&q=80",
   },
 ]
 
+const reply: AttachmentFile = {
+  name: "sales-dashboard.pdf",
+  type: "application/pdf",
+  size: 2_400_000,
+  src: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+}
+
 export function AttachmentDemo() {
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-col gap-3 py-12">
-      <AttachmentGroup>
-        {images.map((image) => (
-          <Attachment key={image.name} orientation="vertical">
-            <AttachmentMedia variant="image">
-              <img src={image.src} alt={image.alt} />
-            </AttachmentMedia>
-            <AttachmentContent>
-              <AttachmentTitle>{image.name}</AttachmentTitle>
-              <AttachmentDescription>{image.meta}</AttachmentDescription>
-            </AttachmentContent>
-          </Attachment>
-        ))}
-      </AttachmentGroup>
-      <Attachment state="uploading" className="w-full">
-        <AttachmentMedia>
-          <Spinner />
-        </AttachmentMedia>
-        <AttachmentContent>
-          <AttachmentTitle>sales-dashboard.pdf</AttachmentTitle>
-          <AttachmentDescription>Uploading · 64%</AttachmentDescription>
-        </AttachmentContent>
-        <AttachmentActions>
-          <AttachmentAction aria-label="Cancel upload">
-            <XIcon />
-          </AttachmentAction>
-        </AttachmentActions>
-      </Attachment>
-      <Attachment className="w-full">
-        <AttachmentMedia>
-          <FileCodeIcon />
-        </AttachmentMedia>
-        <AttachmentContent>
-          <AttachmentTitle>message-renderer.tsx</AttachmentTitle>
-          <AttachmentDescription>TypeScript · 12 KB</AttachmentDescription>
-        </AttachmentContent>
-        <AttachmentActions>
-          <AttachmentAction aria-label="Remove message-renderer.tsx">
-            <XIcon />
-          </AttachmentAction>
-        </AttachmentActions>
-      </Attachment>
-    </div>
+    <AttachmentPreview>
+      <div className="flex w-full max-w-md flex-col gap-6 py-10">
+        <Message align="end">
+          <MessageContent>
+            <AttachmentGroup aria-label="Shared images" className="self-end">
+              {shared.map((file) => (
+                <Attachment key={file.name} file={file} />
+              ))}
+            </AttachmentGroup>
+            <MessageBubble>
+              <MessageBubbleContent>
+                Three references for the cover. Can you pull them into the
+                dashboard PDF?
+              </MessageBubbleContent>
+            </MessageBubble>
+          </MessageContent>
+        </Message>
+        <Message>
+          <MessageContent>
+            <MessageBubble variant="muted">
+              <MessageBubbleContent>
+                Done. The first one is the cover; the other two sit in the
+                appendix.
+              </MessageBubbleContent>
+            </MessageBubble>
+            <Attachment file={reply} />
+          </MessageContent>
+        </Message>
+      </div>
+    </AttachmentPreview>
   )
 }

@@ -7,7 +7,7 @@ import {
 
 export function DatePickerYear() {
   return (
-    <Field className="max-w-52">
+    <Field className="max-w-64">
       <FieldLabel htmlFor="date-picker-year">Graduation year</FieldLabel>
       <DatePicker
         id="date-picker-year"

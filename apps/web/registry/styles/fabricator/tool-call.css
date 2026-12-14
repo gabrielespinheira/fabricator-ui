@@ -5,34 +5,86 @@
   @apply text-(length:--type-body-size) leading-(--type-body-leading);
 }
 
+/* The header reaches out by the row's padding, so the icon lines up with the
+     reply's text while the hover fill and focus ring have room. */
 .cn-tool-call-header {
-  @apply gap-(--density-4);
+  @apply -mx-(--density-8);
 }
 
-/* The header row: muted, lighting up to foreground on hover like a
-     Marker. It reaches out by its padding so the icon lines up with the
-     reply's text while the focus ring has room. */
+/* The agent card's 32px row, on its concentric corner: muted until hovered,
+     then a hover fill and the foreground, on the feedback timing. Icon,
+     words, meta and chevron share one vertical centre. */
 .cn-tool-call-trigger {
-  @apply -mx-(--density-4) min-h-(--density-28) gap-(--density-8) px-(--density-4) text-muted-foreground transition-colors duration-feedback ease-feedback [button]:hover:text-foreground;
+  @apply min-h-(--density-32) gap-(--density-8) rounded-(--agent-card-row-radius) px-(--density-8) text-muted-foreground transition-colors duration-feedback ease-feedback [button]:enabled:hover:bg-hover [button]:enabled:hover:text-foreground [button]:enabled:active:bg-active;
 }
 
+/* The leading 16px slot. A new mark (the kind's icon, a spinner, a cross,
+     the approval shield) pops in on the move timing as the state changes. */
 .cn-tool-call-icon {
-  @apply [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+  @apply size-(--density-icon-16) animate-in items-center justify-center duration-move ease-move fade-in-0 zoom-in-75 data-[mark=approval]:text-warning-text motion-reduce:zoom-in-100 [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
-/* The work in words. It shimmers while running and is struck through
-     once cancelled, so the state reads without the icon. */
+/* An MCP server's monogram in the icon's place: neutral, so the work keeps
+     the colour. */
+.cn-tool-call-monogram {
+  @apply size-(--density-icon-16) rounded-(--radius-mark) bg-muted font-mono text-(length:--type-mark-size) leading-none font-semibold text-muted-foreground;
+}
+
+/* The work in words. Running, it is muted with the foreground sweeping
+     through it, so the light reads in both themes, and it settles into the
+     foreground. Cancelled work is struck through, so the state reads without
+     the icon. */
 .cn-tool-call-title {
-  @apply font-medium text-foreground data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:line-through data-[status=cancelled]:decoration-foreground/30;
+  @apply font-medium text-foreground data-live:text-muted-foreground data-live:[--shimmer-color:var(--foreground)] data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:line-through data-[status=cancelled]:decoration-foreground/30;
 }
 
-/* In a narrow container the tool name and meta give way to the title. */
+/* A sentence: the verb quiet, the target in the foreground. */
+.cn-tool-call-phrase {
+  @apply gap-(--density-6) data-[status=cancelled]:line-through data-[status=cancelled]:decoration-foreground/30;
+}
+
+.cn-tool-call-verb {
+  @apply text-muted-foreground data-live:[--shimmer-color:var(--foreground)];
+}
+
+.cn-tool-call-target {
+  @apply gap-(--density-6);
+}
+
+/* What it touched reads first: a file's name, a command's program, a URL's
+     host. Code is caption mono. */
+.cn-tool-call-target-primary {
+  @apply font-medium text-foreground in-[[data-slot=tool-call-target][data-kind=code]]:font-mono in-[[data-slot=tool-call-target][data-kind=code]]:text-(length:--type-caption-size) in-[[data-slot=tool-call-target][data-kind=code]]:leading-(--type-caption-leading);
+}
+
+/* Then the rest, quieter. It gives way first, and on a narrow line a
+     folder, path or aside hides; a command keeps its arguments. */
+.cn-tool-call-target-secondary {
+  @apply shrink-[100] text-muted-foreground in-[[data-slot=tool-call-target][data-kind=code]]:font-mono in-[[data-slot=tool-call-target][data-kind=code]]:text-(length:--type-caption-size) in-[[data-slot=tool-call-target][data-kind=code]]:leading-(--type-caption-leading) not-in-[[data-slot=tool-call-target][data-kind=code]]:@max-md/tool-call:hidden;
+}
+
+.cn-tool-call-suffix {
+  @apply shrink-[100] text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums @max-md/tool-call:hidden;
+}
+
+/* In a narrow container the tool name, server and meta give way to the
+     title. */
 .cn-tool-call-tool {
   @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) @max-md/tool-call:hidden;
 }
 
+.cn-tool-call-server {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) before:me-(--density-6) before:content-['·'] @max-md/tool-call:hidden;
+}
+
 .cn-tool-call-meta {
   @apply gap-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) @max-md/tool-call:hidden;
+}
+
+/* What a long call reports while it runs: caption, shimmering like the
+     title. */
+.cn-tool-call-progress {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground [--shimmer-color:var(--foreground)] @max-sm/tool-call:hidden;
 }
 
 .cn-tool-call-method-row {
@@ -48,22 +100,44 @@
   @apply font-mono;
 }
 
-/* Status, result and duration at the end, in caption size; a failure
-     colours its text, never the row. */
+/* Approval, counts, result and duration at the end, in caption size and
+     tabular figures, so a ticking clock keeps its width. A failure colours
+     its text, never the row. */
 .cn-tool-call-status {
-  @apply gap-(--density-4) ps-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) data-[status=error]:text-destructive-text;
+  @apply gap-(--density-6) ps-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) whitespace-nowrap tabular-nums data-[status=error]:text-destructive-text;
+}
+
+/* On a narrow line the shield says it alone; its name stays for screen
+     readers. */
+.cn-tool-call-approval-label {
+  @apply font-medium in-data-[approval=requested]:text-warning-text @max-md/tool-call:in-data-[approval=requested]:sr-only;
+}
+
+.cn-tool-call-dot {
+  @apply opacity-60;
+}
+
+.cn-tool-call-result {
+  @apply data-[tone=error]:text-destructive-text data-[tone=success]:text-success-text data-[tone=warning]:text-warning-text;
 }
 
 .cn-tool-call-duration {
   @apply whitespace-nowrap;
 }
 
-.cn-tool-call-action {
-  @apply text-muted-foreground hover:text-foreground;
+/* Stop's place in the row, before the chevron. Once the call settles it
+     folds to nothing on the move timing, so the meta glides to the end
+     instead of jumping. */
+.cn-tool-call-stop-space {
+  @apply -ms-(--density-8) w-0 transition-[width,margin] duration-move ease-move data-shown:ms-0 data-shown:w-(--density-24) motion-reduce:transition-none;
 }
 
-/* The body lines up under the title: the trigger's padding, the icon and
-     the gap after it. */
+/* Stop sits over that place, centred on the row, and fades with it. */
+.cn-tool-call-stop {
+  @apply end-(--density-8) top-1/2 -translate-y-1/2 text-muted-foreground opacity-0 transition-opacity duration-move ease-move hover:text-foreground in-data-collapsible:end-[calc(var(--density-8)*2+var(--density-icon-12))] data-shown:opacity-100 motion-reduce:transition-none;
+}
+
+/* The body lines up under the title: the icon and the gap after it. */
 .cn-tool-call-body {
   @apply gap-(--density-8) ps-[calc(var(--density-icon-16)+var(--density-8))] pt-(--density-4) pb-(--density-8);
 }
@@ -72,25 +146,35 @@
   @apply gap-(--density-4);
 }
 
-/* Output sits in a quiet well rather than a raised panel, in caption mono,
-     so a running command reads as part of the reply. */
-.cn-tool-call-output-code {
-  @apply bg-muted ring-0;
-}
-
-/* Capped at 168px; it scrolls and fades at its edges beyond that. */
+/* Output, input and bodies sit in Syntax Highlight's well rather than its
+     raised panel, so a running command reads as part of the reply; the well
+     brings the caption mono, the streaming caret and Copy in its corner.
+     Capped at 168px; it scrolls and fades at its edges beyond that. As lines
+     stream in, the well eases to its new height on the move timing. */
 .cn-tool-call-output-content {
-  @apply max-h-42 py-(--density-10) text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply max-h-42 transition-[height] duration-follow-spring ease-follow-spring motion-reduce:transition-none;
 }
 
-/* Copy waits in the corner, shown on hover with a fine pointer and always
-     on touch and focus. */
-.cn-tool-call-copy {
-  @apply end-(--density-4) top-(--density-4) bg-muted transition-opacity duration-feedback ease-feedback focus-visible:opacity-100 data-copied:opacity-100 pointer-fine:opacity-0 pointer-fine:in-[[data-slot=tool-call-output]:hover]:opacity-100;
+/* Before the first line arrives: the caret and a shimmering note, at the
+     well's height for one line and its 16px inset, so the first line replaces
+     it in place with its caret where the note's was. */
+.cn-tool-call-output-waiting {
+  @apply min-h-[calc(var(--type-caption-leading)+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground [--shimmer-color:var(--foreground)];
 }
 
+/* Syntax Highlight's streaming caret, before there is a line to hold it. */
+.cn-tool-call-caret {
+  @apply inline-block h-[1.1em] w-[0.55em] shrink-0 animate-pulse bg-foreground/50 motion-reduce:animate-none;
+}
+
+/* Show all and the note reach out by their padding, so their words line up
+     with the well's edge. */
 .cn-tool-call-show-all {
-  @apply text-muted-foreground;
+  @apply -ms-(--density-8) text-muted-foreground;
+}
+
+.cn-tool-call-note {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
 }
 
 .cn-tool-call-actions {
@@ -109,11 +193,71 @@
   @apply gap-(--density-4);
 }
 
+/* Arguments as label and value rows on the well: labels in a column as wide
+     as the longest, values beside them, each value clamped to four lines.
+     Under the container's small width each value drops under its label. */
+.cn-tool-call-arguments {
+  @apply grid-cols-[auto_minmax(0,1fr)] gap-x-(--density-16) gap-y-(--density-6) rounded-(--radius-surface) bg-muted px-(--density-12) py-(--density-10) @max-sm/tool-call:grid-cols-1;
+}
+
+.cn-tool-call-argument {
+  @apply col-span-full grid-cols-subgrid items-baseline gap-y-(--density-2);
+}
+
+.cn-tool-call-argument-label {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
+
+.cn-tool-call-argument-value {
+  @apply line-clamp-4 font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) wrap-anywhere text-foreground;
+}
+
+/* Prose in the body, a step quieter than the reply. While it streams only
+     its last three lines show, the older ones fading out above them. */
+.cn-tool-call-text {
+  @apply text-pretty text-muted-foreground data-streaming:max-h-[3lh] data-streaming:justify-end data-streaming:overflow-hidden data-streaming:[mask-image:linear-gradient(to_bottom,transparent,rgb(0_0_0/0.5)_30%,black_80%)];
+}
+
+.cn-tool-call-text-content {
+  @apply flex flex-col gap-(--density-8);
+}
+
+/* Nested calls hang from a hairline rail that drops from the parent's icon
+     centre; their own icons line up with its title. */
+.cn-tool-call-children {
+  @apply before:absolute before:inset-y-(--density-2) before:-start-[calc(var(--density-icon-16)/2+var(--density-8))] before:w-px before:bg-border;
+}
+
+/* The question in the body: what it asks, then its answers, on the well with
+     a warning hairline, so it reads as waiting on the person. In a narrow
+     container the answers take the full width. */
+.cn-tool-call-approval {
+  @apply gap-x-(--density-12) gap-y-(--density-8) rounded-(--radius-surface) bg-muted p-(--density-8) ps-(--density-12) ring-1 ring-warning/30 ring-inset;
+}
+
+.cn-tool-call-approval-text {
+  @apply min-w-[min(100%,12rem)] text-pretty text-foreground;
+}
+
+.cn-tool-call-approval-actions {
+  @apply ms-auto gap-(--density-6) *:whitespace-nowrap @max-sm/tool-call-approval:w-full @max-sm/tool-call-approval:*:flex-auto;
+}
+
+.cn-tool-call-deny {
+  @apply text-muted-foreground;
+}
+
 .cn-tool-call-summary {
   @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
 }
 
-/* Calls inside a group sit under its title, close together. */
+/* Calls inside a group sit under its title, on the rail. */
 .cn-tool-call-group-body {
   @apply ps-[calc(var(--density-icon-16)+var(--density-8))] pb-(--density-4);
+}
+
+/* "3 earlier": a quiet row with a hairline running out, that shows the
+     calls a running group keeps behind its live edge. */
+.cn-tool-call-earlier {
+  @apply -mx-(--density-8) min-h-(--density-28) gap-(--density-8) rounded-(--agent-card-row-radius) px-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums transition-colors duration-feedback ease-feedback outline-none after:h-px after:flex-1 after:bg-border hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring [&_svg]:mx-[calc((var(--density-icon-16)-var(--density-icon-12))/2)] [&_svg]:size-(--density-icon-12) [&_svg]:[stroke-width:var(--density-icon-stroke-12)];
 }

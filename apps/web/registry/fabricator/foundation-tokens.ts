@@ -107,6 +107,7 @@ export const FABRICATOR_TOKENS: CssVars = {
     "color-selected": "var(--selected)",
     "color-tint": "var(--tint)",
     "color-tint-hover": "var(--tint-hover)",
+    "color-skeleton-edge": "var(--skeleton-edge)",
     // Every colour role's text, border and surface ladder, and the status
     // fills (info, success, warning) with their foregrounds.
     ...ROLE_CSS_VARS.theme,
@@ -145,6 +146,8 @@ export const FABRICATOR_TOKENS: CssVars = {
     selected: tintedCss(TINTED_NEUTRALS.light.selected),
     tint: "oklch(0 0 0 / 0.08)",
     "tint-hover": "oklch(0 0 0 / 0.065)",
+    // A Skeleton's top and left hairline: a shade darker than its fill.
+    "skeleton-edge": "oklch(0 0 0 / 0.06)",
     ...ROLE_CSS_VARS.light,
     ...SYNTAX_CSS_VARS.light,
     ...CHART_CSS_VARS.light,
@@ -172,6 +175,8 @@ export const FABRICATOR_TOKENS: CssVars = {
     selected: tintedCss(TINTED_NEUTRALS.dark.selected),
     tint: "oklch(1 0 0 / 0.25)",
     "tint-hover": "oklch(1 0 0 / 0.2)",
+    // A touch lighter than the fill, a lit edge on the dark surface.
+    "skeleton-edge": "oklch(1 0 0 / 0.08)",
     ...ROLE_CSS_VARS.dark,
     ...SYNTAX_CSS_VARS.dark,
     ...CHART_CSS_VARS.dark,

@@ -60,8 +60,23 @@ export function FramePreview({
   const [scale, setScale] = React.useState(1)
   const [height, setHeight] = React.useState<number>()
   const [isReady, setReady] = React.useState(false)
+  // A browser loads a hidden iframe at once, whatever its `loading`, so the
+  // frame gets its page once it is laid out, and keeps it.
+  const [isShown, setShown] = React.useState(false)
   // A new element each render; the effects only care whether there is one.
   const hasPlaceholder = placeholder != null
+
+  React.useEffect(() => {
+    const frame = frameRef.current
+    if (!frame) return
+    const observer = new ResizeObserver(() => {
+      if (frame.offsetWidth === 0) return
+      setShown(true)
+      observer.disconnect()
+    })
+    observer.observe(frame)
+    return () => observer.disconnect()
+  }, [])
 
   React.useEffect(() => {
     const frame = frameRef.current
@@ -128,7 +143,7 @@ export function FramePreview({
     return (
       <iframe
         ref={frameRef}
-        src={src}
+        src={isShown ? src : undefined}
         title={title}
         loading="lazy"
         className="block w-full bg-background"
@@ -149,7 +164,7 @@ export function FramePreview({
       >
         <iframe
           ref={frameRef}
-          src={src}
+          src={isShown ? src : undefined}
           title={title}
           loading="lazy"
           className="block size-full bg-background"

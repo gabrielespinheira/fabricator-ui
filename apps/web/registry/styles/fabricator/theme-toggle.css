@@ -2,9 +2,11 @@
 .cn-theme-toggle-icon {
   @apply size-(--density-icon-16) group-data-[ready=false]/theme-toggle:invisible;
 }
+/* The icon leaving turns away on the quicker exit; the one arriving lands on
+   the pop spring, so the swap reads as one turn of a dial. */
 .cn-theme-toggle-sun {
-  @apply transition-[opacity,transform,filter] duration-move ease-enter group-data-[theme=dark]/theme-toggle:rotate-45 group-data-[theme=dark]/theme-toggle:scale-25 group-data-[theme=dark]/theme-toggle:opacity-0 group-data-[theme=dark]/theme-toggle:blur-[2px] motion-reduce:transition-none;
+  @apply transition-[opacity,transform,filter] duration-pop-spring ease-pop-spring group-data-[theme=dark]/theme-toggle:scale-50 group-data-[theme=dark]/theme-toggle:rotate-90 group-data-[theme=dark]/theme-toggle:opacity-0 group-data-[theme=dark]/theme-toggle:blur-[2px] group-data-[theme=dark]/theme-toggle:duration-move-exit group-data-[theme=dark]/theme-toggle:ease-exit motion-reduce:transition-none;
 }
 .cn-theme-toggle-moon {
-  @apply -rotate-45 scale-25 opacity-0 blur-[2px] transition-[opacity,transform,filter] duration-move ease-enter group-data-[theme=dark]/theme-toggle:rotate-0 group-data-[theme=dark]/theme-toggle:scale-100 group-data-[theme=dark]/theme-toggle:opacity-100 group-data-[theme=dark]/theme-toggle:blur-none motion-reduce:transition-none;
+  @apply scale-50 -rotate-90 opacity-0 blur-[2px] transition-[opacity,transform,filter] duration-move-exit ease-exit group-data-[theme=dark]/theme-toggle:scale-100 group-data-[theme=dark]/theme-toggle:rotate-0 group-data-[theme=dark]/theme-toggle:opacity-100 group-data-[theme=dark]/theme-toggle:blur-none group-data-[theme=dark]/theme-toggle:duration-pop-spring group-data-[theme=dark]/theme-toggle:ease-pop-spring motion-reduce:transition-none;
 }

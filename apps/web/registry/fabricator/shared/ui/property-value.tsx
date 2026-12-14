@@ -7,6 +7,7 @@ import { cn } from "cn"
 
 import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
 import {
+  formatPropertyClock,
   formatPropertyDateValue,
   formatPropertyLink,
   formatPropertyNumber,
@@ -18,6 +19,7 @@ import {
   hasPropertyValue,
   isPropertyOverdue,
   readPropertyFiles,
+  readPropertyTime,
   toPropertyDate,
 } from "@/registry/bases/__base__/lib/property-model"
 import {
@@ -127,6 +129,7 @@ function drawValue(
       ) : null
     }
     case "date":
+    case "date-time":
     case "created-time":
     case "edited-time":
       return toPropertyDate(value) ? (
@@ -151,6 +154,46 @@ function drawValue(
       ) : variant === "card" ? null : (
         "No"
       )
+    case "switch":
+      return value === true ? (
+        variant === "card" ? (
+          <>
+            <PropertyIcon property={property} />
+            {property.name}
+          </>
+        ) : (
+          <PropertySwitchMark checked />
+        )
+      ) : variant === "card" ? null : (
+        <PropertySwitchMark checked={false} />
+      )
+    case "time":
+      return readPropertyTime(value) ? (
+        <span className="cn-properties-date inline-flex items-center tabular-nums">
+          <IconPlaceholder
+            lucide="ClockIcon"
+            tabler="IconClock"
+            hugeicons="Clock01Icon"
+            phosphor="ClockIcon"
+            remixicon="RiTimeLine"
+          />
+          <span className="truncate">
+            {formatPropertyClock(property, value)}
+          </span>
+        </span>
+      ) : null
+    case "money":
+      return typeof value === "number" ? (
+        <span
+          data-negative={value < 0 || undefined}
+          className="cn-properties-number cn-properties-money inline-flex min-w-0 items-center tabular-nums"
+        >
+          {variant === "card" && <PropertyIcon property={property} />}
+          <span className="truncate">
+            {formatPropertyNumber(property, value)}
+          </span>
+        </span>
+      ) : null
     case "rating":
       return typeof value === "number" ? (
         <Rating
@@ -222,6 +265,22 @@ function drawLink(
     >
       {text}
     </a>
+  )
+}
+
+/** A switch drawn, not pressed: a value that can't be changed here. */
+function PropertySwitchMark({ checked }: { checked: boolean }) {
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        data-checked={checked || undefined}
+        className="cn-properties-switch inline-flex shrink-0 items-center"
+      >
+        <span className="cn-properties-switch-thumb block" />
+      </span>
+      <span className="truncate">{checked ? "On" : "Off"}</span>
+    </>
   )
 }
 
@@ -386,7 +445,7 @@ function PropertyDate({
   variant: "row" | "card"
 }) {
   const now = useToday()
-  const isOwn = property.type === "date"
+  const isOwn = property.type === "date" || property.type === "date-time"
   const isOverdue =
     isOwn &&
     readSwitchSetting(property, "isDue") &&

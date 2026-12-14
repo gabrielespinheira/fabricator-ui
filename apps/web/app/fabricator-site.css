@@ -269,8 +269,7 @@ html.dark:root {
   --code-highlight: var(--surface-3);
 }
 
-/* Upstream's chat demos (Bubble, Message, Attachment, Marker, Message
-   Scroller) wrap their previews in the legacy `.theme-blue`, which hard-codes
+/* Upstream's chat demos (Message, Attachment, Marker, Message Scroller) wrap their previews in the legacy `.theme-blue`, which hard-codes
    a neutral palette with a blue primary. Take every token from the page
    instead, so those previews follow the Fabricator palette, the surface tint,
    the colour roles and the radius setting. `inherit` takes the computed value

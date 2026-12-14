@@ -1,17 +1,29 @@
 /* MARK: Calendar */
 
-/* 32pt day cells with the control corner highlights, 13pt numerals. A cell grows past
-     32pt when the calendar is given a wider box: on a phone, `w-full` makes the
-     days finger-sized. */
+/* 36-step day cells with the control corner, 13pt numerals, as on the web. Each
+     day is inset 1pt, so days sit 2pt apart both ways. A cell grows past 36pt when
+     the calendar is given a wider box: on a phone, `w-full` makes the days
+     finger-sized. */
 .cn-calendar {
   @apply p-(--density-12) md:max-w-full;
+}
+
+/* Months side by side from md, stacked below it. */
+.cn-calendar-months {
+  @apply gap-(--density-16) md:gap-(--density-24);
+}
+
+/* The month buttons sit on the first and last day columns, inset as the
+     days are. */
+.cn-calendar-nav {
+  @apply h-(--density-36) px-px;
 }
 
 /* A tablet has room to spare, and a square day would take all of it: a month keeps
      to seven 40-step days, however wide its box, and fits itself to a narrower one.
      Given `w-full` it spreads out, and its rows stop at the 48-step. */
 .cn-calendar-month {
-  @apply md:data-[stretched=false]:w-[calc(var(--density-40)*7)] md:data-[stretched=false]:max-w-full md:data-[stretched=false]:shrink;
+  @apply gap-(--density-8) md:data-[stretched=false]:w-[calc(var(--density-40)*7)] md:data-[stretched=false]:max-w-full md:data-[stretched=false]:shrink;
 }
 
 .cn-calendar-text {
@@ -23,24 +35,25 @@
 }
 
 .cn-calendar-month-caption {
-  @apply h-(--density-32) px-(--density-32);
+  @apply h-(--density-36) px-(--density-36);
 }
 
-/* Month and year pickers: framed like an input. */
+/* Month and year read as the caption: frameless, medium weight, with the active
+     wash while pressed. */
 .cn-calendar-dropdowns {
-  @apply h-(--density-32) gap-1.5;
+  @apply h-(--density-36) gap-(--density-2);
 }
 
 .cn-calendar-dropdown-root {
-  @apply corner-curve rounded-(--radius-control) border border-border active:bg-active;
+  @apply corner-curve rounded-(--radius-control) active:bg-active;
 }
 
 .cn-calendar-caption-label {
-  @apply h-(--density-28) pr-(--density-6) pl-(--density-8);
+  @apply h-(--density-32) gap-(--density-4) pr-(--density-6) pl-(--density-8);
 }
 
 .cn-calendar-caption-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
 }
 
 .cn-calendar-caption-icon {
@@ -48,7 +61,7 @@
 }
 
 .cn-calendar-caption {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
 }
 
 .cn-calendar-options {
@@ -56,7 +69,7 @@
 }
 
 .cn-calendar-weekday {
-  @apply min-w-(--density-32) flex-1;
+  @apply h-(--density-24) min-w-(--density-36) flex-1 items-center justify-center;
 }
 
 .cn-calendar-weekday-text {
@@ -64,17 +77,26 @@
 }
 
 .cn-calendar-week-number {
-  @apply w-(--density-32);
+  @apply w-(--density-36);
 }
 
-/* Today, and a range's middle and ends, are the active step: they read in dark
-     mode too. The range runs edge to edge between its rounded ends. */
+/* A day's cell holds its button, inset 1pt, and the range band behind it. */
 .cn-calendar-day {
-  @apply corner-curve min-w-(--density-32) rounded-(--radius-control) data-[range-end=true]:rounded-l-none data-[range-end=true]:bg-active data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-active data-[range-start=true]:rounded-r-none data-[range-start=true]:bg-active data-[today=true]:bg-active md:data-[stretched=true]:max-h-(--density-48);
+  @apply min-w-(--density-36) p-px md:data-[stretched=true]:max-h-(--density-48);
 }
 
+/* The range band: the active wash, as tall as a day, edge to edge between days
+     in a week, its ends rounded like a day where a run starts and ends (at the
+     range's ends, each week's edges and a hidden month edge). Physical
+     sides: React Native swaps left and right in RTL. */
+.cn-calendar-range-band {
+  @apply corner-curve inset-x-0 inset-y-px bg-active data-[band-end=true]:right-px data-[band-end=true]:rounded-r-(--radius-control) data-[band-start=true]:left-px data-[band-start=true]:rounded-l-(--radius-control);
+}
+
+/* Today is the active step; a chosen day and a range's ends take the primary
+     fill. A range's middle stays clear over its band. */
 .cn-calendar-day-button {
-  @apply corner-curve h-auto min-w-(--density-32) gap-1 rounded-(--radius-control) border-0 data-[range-end=true]:bg-primary data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-transparent data-[range-start=true]:bg-primary data-[selected-single=true]:bg-primary md:aspect-auto md:h-full;
+  @apply corner-curve h-auto min-w-0 gap-1 rounded-(--radius-control) border-0 data-[range-end=true]:bg-primary data-[range-middle=true]:bg-transparent data-[range-start=true]:bg-primary data-[selected-single=true]:bg-primary data-[today=true]:bg-active md:aspect-auto md:h-full;
 }
 
 /* Pressed, under the numeral and easing in and out: the next interaction step, as
@@ -97,9 +119,10 @@
 /* Numerals: foreground, muted outside the month and when disabled, in the
      primary's foreground on its fill. */
 .cn-calendar-day-button-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-normal text-foreground data-[disabled=true]:text-muted-foreground data-[outside=true]:text-muted-foreground data-[range-end=true]:text-primary-foreground data-[range-start=true]:text-primary-foreground data-[selected-single=true]:text-primary-foreground;
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-normal text-foreground tabular-nums data-[disabled=true]:text-muted-foreground data-[outside=true]:text-muted-foreground data-[range-end=true]:text-primary-foreground data-[range-start=true]:text-primary-foreground data-[selected-single=true]:text-primary-foreground data-[today=true]:font-medium;
 }
 
+/* Under the grid, inset to the days' edge. */
 .cn-calendar-footer {
-  @apply mt-(--density-12);
+  @apply mt-(--density-8) px-px;
 }

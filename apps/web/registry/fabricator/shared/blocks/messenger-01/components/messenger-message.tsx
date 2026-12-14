@@ -3,7 +3,6 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import { MessengerAvatar } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-avatar"
 import {
   MessengerMessageMenu,
   MessengerMessageToolbar,
@@ -32,7 +31,6 @@ import {
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
   Message,
-  MessageAvatar,
   MessageContent,
   MessageFooter,
   MessageHeader,
@@ -116,7 +114,7 @@ export function MessengerMessage({
   people: Person[]
   position: RunPosition
   isTabStop: boolean
-  /** In a group, people get a name over their run and a picture at its foot. */
+  /** In a group, people get their name over their run. */
   showsSender: boolean
   receipt: string | undefined
   timeFormat: TimeFormat
@@ -170,7 +168,8 @@ export function MessengerMessage({
             return
           event.preventDefault()
           const row = event.currentTarget
-          const anchor = row.querySelector('[data-slot="bubble"]') ?? row
+          const anchor =
+            row.querySelector('[data-slot="message-bubble"]') ?? row
           const { left, bottom } = anchor.getBoundingClientRect()
           row.dispatchEvent(
             new MouseEvent("contextmenu", {
@@ -183,16 +182,6 @@ export function MessengerMessage({
         }}
         className="rounded-(--radius-control) outline-none focus-visible:ring-1 focus-visible:ring-ring"
       >
-        {showsSender && (
-          <MessageAvatar
-            aria-hidden
-            className="group-has-data-[slot=bubble-reactions]/message:-translate-y-[calc(var(--density-24)+var(--density-20))]!"
-          >
-            {isLast && (
-              <MessengerAvatar name={senderName} src={sender?.avatar} />
-            )}
-          </MessageAvatar>
-        )}
         <MessageContent>
           {showsSender && isFirst && (
             <MessageHeader>{senderName}</MessageHeader>
@@ -201,7 +190,6 @@ export function MessengerMessage({
             message={message}
             original={original}
             people={people}
-            position={position}
             senderName={senderName}
             onReact={react}
             onOpenPhoto={handlers.onOpenPhoto}

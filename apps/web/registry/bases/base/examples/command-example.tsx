@@ -12,10 +12,17 @@ import {
   Command,
   CommandDialog,
   CommandEmpty,
+  CommandFooter,
   CommandGroup,
   CommandInput,
   CommandItem,
+  CommandItemContent,
+  CommandItemDescription,
+  CommandItemIcon,
+  CommandItemTitle,
   CommandList,
+  CommandLoading,
+  CommandPage,
   CommandSeparator,
   CommandShortcut,
 } from "@/registry/bases/base/ui/command"
@@ -25,6 +32,9 @@ export default function CommandExample() {
   return (
     <ExampleWrapper>
       <CommandInline />
+      <CommandPages />
+      <CommandLoadingState />
+      <CommandSmall />
       <CommandBasic />
       <CommandWithShortcuts />
       <CommandWithGroups />
@@ -585,6 +595,153 @@ function CommandManyItems() {
           </Command>
         </CommandDialog>
       </div>
+    </Example>
+  )
+}
+
+const THEMES = [
+  {
+    name: "Light",
+    icon: (
+      <IconPlaceholder
+        lucide="SunIcon"
+        tabler="IconSun"
+        hugeicons="Sun03Icon"
+        phosphor="SunIcon"
+        remixicon="RiSunLine"
+      />
+    ),
+  },
+  {
+    name: "Dark",
+    icon: (
+      <IconPlaceholder
+        lucide="MoonIcon"
+        tabler="IconMoon"
+        hugeicons="Moon02Icon"
+        phosphor="MoonIcon"
+        remixicon="RiMoonLine"
+      />
+    ),
+  },
+  {
+    name: "System",
+    icon: (
+      <IconPlaceholder
+        lucide="MonitorIcon"
+        tabler="IconDeviceDesktop"
+        hugeicons="ComputerIcon"
+        phosphor="MonitorIcon"
+        remixicon="RiComputerLine"
+      />
+    ),
+  },
+]
+
+const PALETTE_ICON = (
+  <IconPlaceholder
+    lucide="PaletteIcon"
+    tabler="IconPalette"
+    hugeicons="PaintBoardIcon"
+    phosphor="PaletteIcon"
+    remixicon="RiPaletteLine"
+  />
+)
+
+function CommandPages() {
+  const [theme, setTheme] = React.useState("System")
+
+  return (
+    <Example title="Sub-commands">
+      <Card className="w-full p-0">
+        <CardContent className="p-0">
+          <Command>
+            <CommandInput placeholder="Type a command..." />
+            <CommandList>
+              <CommandEmpty description="Try theme or profile.">
+                No matching commands
+              </CommandEmpty>
+              <CommandGroup heading="Preferences">
+                <CommandItem page="theme">
+                  <CommandItemIcon>{PALETTE_ICON}</CommandItemIcon>
+                  <CommandItemContent>
+                    <CommandItemTitle>Change theme</CommandItemTitle>
+                    <CommandItemDescription>{theme}</CommandItemDescription>
+                  </CommandItemContent>
+                </CommandItem>
+                <CommandItem>
+                  <CommandItemIcon>
+                    <IconPlaceholder
+                      lucide="UserIcon"
+                      tabler="IconUser"
+                      hugeicons="UserIcon"
+                      phosphor="UserIcon"
+                      remixicon="RiUserLine"
+                    />
+                  </CommandItemIcon>
+                  <CommandItemTitle>Profile</CommandItemTitle>
+                  <CommandShortcut keys={["⌘", "P"]} />
+                </CommandItem>
+              </CommandGroup>
+              <CommandPage name="theme" title="Theme" icon={PALETTE_ICON}>
+                {THEMES.map((item) => (
+                  <CommandItem
+                    key={item.name}
+                    data-checked={theme === item.name}
+                    onSelect={() => setTheme(item.name)}
+                  >
+                    <CommandItemIcon>{item.icon}</CommandItemIcon>
+                    <CommandItemTitle>{item.name}</CommandItemTitle>
+                  </CommandItem>
+                ))}
+              </CommandPage>
+            </CommandList>
+            <CommandFooter />
+          </Command>
+        </CardContent>
+      </Card>
+    </Example>
+  )
+}
+
+function CommandLoadingState() {
+  return (
+    <Example title="Loading">
+      <Card className="w-full p-0">
+        <CardContent className="p-0">
+          <Command loading shouldFilter={false}>
+            <CommandInput placeholder="Search docs..." defaultValue="release" />
+            <CommandList>
+              <CommandLoading />
+              <CommandEmpty>No results</CommandEmpty>
+            </CommandList>
+            <CommandFooter>Searching...</CommandFooter>
+          </Command>
+        </CardContent>
+      </Card>
+    </Example>
+  )
+}
+
+function CommandSmall() {
+  return (
+    <Example title="Small">
+      <Card className="w-full p-0">
+        <CardContent className="p-0">
+          <Command size="sm">
+            <CommandInput placeholder="Pick a theme..." />
+            <CommandList>
+              <CommandEmpty>No themes</CommandEmpty>
+              {THEMES.map((item) => (
+                <CommandItem key={item.name}>
+                  {item.icon}
+                  <span>{item.name}</span>
+                </CommandItem>
+              ))}
+            </CommandList>
+          </Command>
+        </CardContent>
+      </Card>
     </Example>
   )
 }

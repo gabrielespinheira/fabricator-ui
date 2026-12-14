@@ -2,7 +2,6 @@
 
 import * as React from "react"
 
-import { MessengerAvatar } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-avatar"
 import { ChatIcon } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-icons"
 import {
   MessengerMessage,
@@ -30,7 +29,6 @@ import {
 import { Marker, MarkerContent } from "@/registry/bases/__base__/ui/marker"
 import {
   Message,
-  MessageAvatar,
   MessageContent,
   MessageGroup,
 } from "@/registry/bases/__base__/ui/message"
@@ -182,11 +180,6 @@ function TranscriptRows({
       {typist && (
         <MessageScrollerItem className={ITEM_ROOM}>
           <Message align="start">
-            {isGroup && (
-              <MessageAvatar aria-hidden>
-                <MessengerAvatar name={typist.name} src={typist.avatar} />
-              </MessageAvatar>
-            )}
             <MessageContent className="justify-center">
               <Marker role="status">
                 <MarkerContent className="shimmer">
@@ -212,8 +205,6 @@ export function MessengerTranscript(props: TranscriptProps) {
       <MessageScroller className="@container/transcript min-h-0 flex-1">
         <MessageScrollerViewport
           aria-label={`Messages with ${props.conversation.title}`}
-          // Both edges: the viewport fades its foot alone.
-          className="scroll-fade! [--scroll-fade-mask:var(--scroll-fade-block)]!"
         >
           <TranscriptRows {...props} />
         </MessageScrollerViewport>

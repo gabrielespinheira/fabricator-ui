@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/registry/bases/base/ui/card"
 import {
   Carousel,
   CarouselContent,
+  CarouselDots,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
@@ -24,7 +25,7 @@ export default function CarouselExample() {
 function CarouselBasic() {
   return (
     <Example title="Basic">
-      <Carousel className="mx-auto max-w-xs sm:max-w-sm">
+      <Carousel className="mx-auto w-full max-w-xs sm:max-w-sm">
         <CarouselContent>
           {Array.from({ length: 5 }).map((_, index) => (
             <CarouselItem key={index}>
@@ -38,8 +39,7 @@ function CarouselBasic() {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="hidden sm:inline-flex" />
-        <CarouselNext className="hidden sm:inline-flex" />
+        <CarouselDots />
       </Carousel>
     </Example>
   )
@@ -47,9 +47,9 @@ function CarouselBasic() {
 
 function CarouselMultiple() {
   return (
-    <Example title="Multiple">
+    <Example title="Multiple, with arrows">
       <Carousel
-        className="mx-auto max-w-xs sm:max-w-sm"
+        className="mx-auto w-full max-w-xs sm:max-w-sm"
         opts={{
           align: "start",
         }}
@@ -67,6 +67,7 @@ function CarouselMultiple() {
             </CarouselItem>
           ))}
         </CarouselContent>
+        <CarouselDots />
         <CarouselPrevious className="hidden sm:inline-flex" />
         <CarouselNext className="hidden sm:inline-flex" />
       </Carousel>
@@ -77,7 +78,7 @@ function CarouselMultiple() {
 function CarouselWithGap() {
   return (
     <Example title="With Gap">
-      <Carousel className="mx-auto max-w-xs sm:max-w-sm">
+      <Carousel className="mx-auto w-full max-w-xs sm:max-w-sm">
         <CarouselContent className="-ml-1">
           {Array.from({ length: 5 }).map((_, index) => (
             <CarouselItem key={index} className="pl-1 md:basis-1/2">
@@ -91,8 +92,7 @@ function CarouselWithGap() {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="hidden sm:inline-flex" />
-        <CarouselNext className="hidden sm:inline-flex" />
+        <CarouselDots />
       </Carousel>
     </Example>
   )

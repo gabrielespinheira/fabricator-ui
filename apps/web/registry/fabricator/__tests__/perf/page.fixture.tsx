@@ -9,8 +9,6 @@ import * as demo5 from "@/examples/base/avatar-demo"
 import * as demo6 from "@/examples/base/badge-demo"
 import * as demo7 from "@/examples/base/bottom-nav-demo"
 import * as demo8 from "@/examples/base/breadcrumb-demo"
-import * as demo9 from "@/examples/base/bubble-demo"
-import * as demo10 from "@/examples/base/bubble-group-demo"
 import * as demo11 from "@/examples/base/button-demo"
 import * as demo12 from "@/examples/base/button-group-demo"
 import * as demo13 from "@/examples/base/calendar-demo"
@@ -40,18 +38,19 @@ import * as demo36 from "@/examples/base/hover-card-demo"
 import * as demo37 from "@/examples/base/image-compare-demo"
 import * as demo38 from "@/examples/base/input-demo"
 import * as demo39 from "@/examples/base/input-group-demo"
+import * as demo52 from "@/examples/base/input-number"
 import * as demo40 from "@/examples/base/input-otp-demo"
 import * as demo41 from "@/examples/base/item-demo"
 import * as demo42 from "@/examples/base/kbd-demo"
 import * as demo43 from "@/examples/base/label-demo"
 import * as demo44 from "@/examples/base/markdown-demo"
 import * as demo45 from "@/examples/base/message-actions-demo"
+import * as demo10 from "@/examples/base/message-bubble-group"
 import * as demo46 from "@/examples/base/message-demo"
 import * as demo47 from "@/examples/base/message-scroller-demo"
 import * as demo48 from "@/examples/base/model-picker-demo"
 import * as demo49 from "@/examples/base/multi-select-demo"
 import * as demo51 from "@/examples/base/navigation-menu-demo"
-import * as demo52 from "@/examples/base/number-field-demo"
 import * as demo53 from "@/examples/base/pagination-demo"
 import * as demo54 from "@/examples/base/password-strength-demo"
 import * as demo55 from "@/examples/base/popover-demo"
@@ -106,7 +105,6 @@ const modules = [
   demo6,
   demo7,
   demo8,
-  demo9,
   demo10,
   demo11,
   demo12,

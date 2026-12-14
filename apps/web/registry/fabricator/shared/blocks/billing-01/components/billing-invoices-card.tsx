@@ -89,10 +89,10 @@ export function BillingInvoicesCard({
         </CardContent>
       )}
       {!isLoading && invoices.length > 0 && (
-        <CardContent className="-mb-(--card-spacing) px-0">
+        <CardContent className="-mb-[calc(var(--card-spacing)-var(--density-8))] px-(--density-8)">
           <Table
             aria-label="Invoices"
-            className="[&_tr>*:first-child]:ps-(--card-spacing) [&_tr>*:last-child]:pe-[calc(var(--card-spacing)-var(--density-6))]"
+            className="[&_tr>*:first-child]:ps-[calc(var(--card-spacing)-var(--density-8))] [&_tr>*:last-child]:pe-[calc(var(--card-spacing)-var(--density-6)-var(--density-8))]"
           >
             <BillingInvoiceTableHeader />
             <TableBody>

@@ -1136,6 +1136,7 @@ function CustomizeRow({
         </label>
         <Switch
           id={switchId}
+          size="sm"
           aria-label={item.label}
           checked={!preferences.hidden.includes(item.id)}
           onCheckedChange={(checked) =>

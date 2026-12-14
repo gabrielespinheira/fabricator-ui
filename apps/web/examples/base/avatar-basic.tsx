@@ -1,17 +1,10 @@
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/styles/base-fabricator/ui/avatar"
+import { Avatar } from "@/styles/base-fabricator/ui/avatar"
 
 export default function AvatarDemo() {
   return (
-    <Avatar>
-      <AvatarImage
-        src="https://github.com/gabrielespinheira.png"
-        alt="@gabrielespinheira"
-      />
-      <AvatarFallback>CN</AvatarFallback>
-    </Avatar>
+    <Avatar
+      src="https://github.com/gabrielespinheira.png"
+      alt="Gabriel Espinheira"
+    />
   )
 }

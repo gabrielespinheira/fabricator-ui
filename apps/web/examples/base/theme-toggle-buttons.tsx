@@ -27,7 +27,6 @@ export function ThemeToggleButtons() {
             key={buttonVariant}
             theme={theme}
             onThemeChange={setTheme}
-            variant="circle-blur"
             buttonVariant={buttonVariant}
             aria-label={`${buttonVariant} theme button`}
           />

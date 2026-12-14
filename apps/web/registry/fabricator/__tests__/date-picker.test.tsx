@@ -38,7 +38,12 @@ describe.each(BASES)("%s date picker", (_, { DatePicker }) => {
       />
     )
 
-    expect(html).toContain("Nov 12, 2026, 10:30 AM")
+    // The time follows the date as its own part. A space between them is
+    // part of the text, so the name read out is the text people see.
+    expect(html).toMatch(
+      /Nov 12, 2026 <\/span><span[^>]*data-slot="date-picker-field-time"[^>]*>10:30\sAM</u
+    )
+    expect(html).not.toContain("sr-only")
     expect(html).toMatch(/name="starts"[^>]*value="2026-11-12T10:30"/)
   })
 

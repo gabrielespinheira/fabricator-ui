@@ -23,7 +23,7 @@ function formatDate(date: Date | undefined) {
   }
 
   return date.toLocaleDateString("en-US", {
-    day: "2-digit",
+    day: "numeric",
     month: "long",
     year: "numeric",
   })
@@ -38,31 +38,31 @@ function isValidDate(date: Date | undefined) {
 
 export function DatePickerInput() {
   const [open, setOpen] = React.useState(false)
-  const [date, setDate] = React.useState<Date | undefined>(
-    new Date("2025-06-01")
-  )
+  const [date, setDate] = React.useState<Date | undefined>(new Date(2025, 5, 1))
   const [month, setMonth] = React.useState<Date | undefined>(date)
   const [value, setValue] = React.useState(formatDate(date))
+  const groupRef = React.useRef<HTMLDivElement>(null)
 
   return (
-    <Field className="mx-auto w-48">
-      <FieldLabel htmlFor="date-required">Subscription Date</FieldLabel>
-      <InputGroup>
+    <Field className="mx-auto max-w-60">
+      <FieldLabel htmlFor="date-picker-input">Subscription date</FieldLabel>
+      <InputGroup ref={groupRef}>
         <InputGroupInput
-          id="date-required"
+          id="date-picker-input"
           value={value}
-          placeholder="June 01, 2025"
-          onChange={(e) => {
-            const date = new Date(e.target.value)
-            setValue(e.target.value)
+          placeholder="June 1, 2025"
+          aria-keyshortcuts="Alt+ArrowDown"
+          onChange={(event) => {
+            const date = new Date(event.target.value)
+            setValue(event.target.value)
             if (isValidDate(date)) {
               setDate(date)
               setMonth(date)
             }
           }}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowDown") {
-              e.preventDefault()
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown" && event.altKey) {
+              event.preventDefault()
               setOpen(true)
             }
           }}
@@ -72,21 +72,19 @@ export function DatePickerInput() {
             <PopoverTrigger
               render={
                 <InputGroupButton
-                  id="date-picker"
                   variant="ghost"
                   size="icon-xs"
-                  aria-label="Select date"
+                  aria-label="Choose date"
                 />
               }
             >
               <CalendarIcon />
-              <span className="sr-only">Select date</span>
             </PopoverTrigger>
             <PopoverContent
-              className="w-auto overflow-hidden p-0"
+              aria-label="Choose date"
+              anchor={groupRef}
               align="end"
-              alignOffset={-8}
-              sideOffset={10}
+              className="w-auto overflow-hidden p-0"
             >
               <Calendar
                 mode="single"
