@@ -76,12 +76,12 @@ import { writeProjectDocs } from "./project-docs"
 import { writeSkill } from "./skill"
 import {
   buildBiomeConfig,
+  buildExpoEslintConfig,
   buildFixCommand,
   buildReactEslintConfig,
   buildRootToolingScripts,
   buildViteConfig,
   getRegistryPaths,
-  EXPO_ESLINT_CONFIG,
   EXPO_ESLINT_DEPENDENCIES,
   getRootToolingDevDependencies,
   PRETTIER_CONFIG,
@@ -699,7 +699,10 @@ function completeEslintAndPrettier(context: SetupContext) {
   }
   if (hasExpoApp(setup)) {
     // Expo's template runs `expo lint`, which asks to install ESLint first.
-    writeFileSync(path.join(mobileDir, "eslint.config.js"), EXPO_ESLINT_CONFIG)
+    writeFileSync(
+      path.join(mobileDir, "eslint.config.js"),
+      buildExpoEslintConfig(setup.distribution === "source")
+    )
     updateJsonFile(path.join(mobileDir, "package.json"), (pkg) =>
       withPackages(pkg, EXPO_ESLINT_DEPENDENCIES)
     )

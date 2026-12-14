@@ -268,13 +268,20 @@ export default defineConfig({
 `
 }
 
-/** What `expo lint` would write: Expo's flat config. */
-export const EXPO_ESLINT_CONFIG = `// https://docs.expo.dev/guides/using-eslint/
+/** Expo's flat config, leaving installed registry files to the registry. */
+export function buildExpoEslintConfig(hasSource: boolean) {
+  const registryPaths = getRegistryPaths({
+    hasWebSource: false,
+    hasExpoSource: hasSource,
+  }).map((registryPath) => path.posix.relative("apps/mobile", registryPath))
+  const ignores = ["dist/*", ...registryPaths]
+  return `// https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require("eslint/config")
 const expoConfig = require("eslint-config-expo/flat")
 
-module.exports = defineConfig([expoConfig, { ignores: ["dist/*"] }])
+module.exports = defineConfig([expoConfig, { ignores: ${JSON.stringify(ignores)} }])
 `
+}
 
 export const EXPO_ESLINT_DEPENDENCIES = {
   eslint: TOOLING_VERSIONS.expoEslint,
