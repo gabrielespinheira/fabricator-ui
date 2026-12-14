@@ -516,7 +516,7 @@ export function FeaturesBento() {
       <Tile
         title="Scroll fade"
         description="Edges dissolve where more content waits. One class, no JavaScript."
-        href="/docs/utils/scroll-fade"
+        href="/docs/foundations/scroll#fading-edges"
       >
         <ScrollFadeDemo />
       </Tile>

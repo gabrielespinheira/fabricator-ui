@@ -139,7 +139,7 @@ export const FEATURES = [
   {filters}
 </div>`,
     language: "tsx",
-    docs: { href: "/docs/utils/scroll-fade", label: "scroll-fade" },
+    docs: { href: "/docs/foundations/scroll#fading-edges", label: "Scroll" },
   },
   {
     id: "blueprint",
