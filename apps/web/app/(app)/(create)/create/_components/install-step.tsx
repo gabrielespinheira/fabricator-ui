@@ -492,47 +492,43 @@ export function SetupSummary({
               )?.label
             }
           </SummaryRow>
-          {isPackage ? null : (
-            <SummaryRow label="Sound">{setup.sound ? "On" : "Off"}</SummaryRow>
+          <SummaryRow label="Sound">{setup.sound ? "On" : "Off"}</SummaryRow>
+        </SummaryCard>
+        <SummaryCard title="App Shell" onEdit={() => onEdit("shell")}>
+          {setup.appShell ? (
+            <>
+              <SummaryRow label="Sidebar">
+                {
+                  SIDEBAR_VARIANT_CHOICES.find(
+                    ({ value }) => value === setup.shell.variant
+                  )?.label
+                }
+              </SummaryRow>
+              <SummaryRow label="Collapse">
+                {
+                  SIDEBAR_COLLAPSE_CHOICES.find(
+                    ({ value }) => value === setup.shell.collapse
+                  )?.label
+                }
+              </SummaryRow>
+              <SummaryRow label="Tabs">
+                {
+                  TAB_PLACEMENT_CHOICES.find(
+                    ({ value }) => value === setup.shell.tabs
+                  )?.label
+                }
+              </SummaryRow>
+              <SummaryRow label="Right panel">
+                {setup.shell.panel ? "On" : "Off"}
+              </SummaryRow>
+              <SummaryRow label="Status bar">
+                {setup.shell.status ? "On" : "Off"}
+              </SummaryRow>
+            </>
+          ) : (
+            <SummaryRow label="In your project">No</SummaryRow>
           )}
         </SummaryCard>
-        {!isPackage ? (
-          <SummaryCard title="App Shell" onEdit={() => onEdit("shell")}>
-            {setup.appShell ? (
-              <>
-                <SummaryRow label="Sidebar">
-                  {
-                    SIDEBAR_VARIANT_CHOICES.find(
-                      ({ value }) => value === setup.shell.variant
-                    )?.label
-                  }
-                </SummaryRow>
-                <SummaryRow label="Collapse">
-                  {
-                    SIDEBAR_COLLAPSE_CHOICES.find(
-                      ({ value }) => value === setup.shell.collapse
-                    )?.label
-                  }
-                </SummaryRow>
-                <SummaryRow label="Tabs">
-                  {
-                    TAB_PLACEMENT_CHOICES.find(
-                      ({ value }) => value === setup.shell.tabs
-                    )?.label
-                  }
-                </SummaryRow>
-                <SummaryRow label="Right panel">
-                  {setup.shell.panel ? "On" : "Off"}
-                </SummaryRow>
-                <SummaryRow label="Status bar">
-                  {setup.shell.status ? "On" : "Off"}
-                </SummaryRow>
-              </>
-            ) : (
-              <SummaryRow label="In your project">No</SummaryRow>
-            )}
-          </SummaryCard>
-        ) : null}
         <SummaryCard title="Extras" onEdit={() => onEdit("extras")}>
           {hasWebApp(apps) ? (
             <SummaryRow label="Primitives">

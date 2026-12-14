@@ -30,11 +30,19 @@ export function DeviceBrowsers() {
       {WINDOWS.map(({ variant, url, title, block, alt }) => (
         <Device key={variant} variant={variant} url={url} title={title}>
           <img
+            width={2560}
+            height={1440}
+            loading="lazy"
+            decoding="async"
             src={`/blocks/${block}-light.webp`}
             alt={alt}
             className="block w-full dark:hidden"
           />
           <img
+            width={2560}
+            height={1440}
+            loading="lazy"
+            decoding="async"
             src={`/blocks/${block}-dark.webp`}
             alt={alt}
             className="hidden w-full dark:block"

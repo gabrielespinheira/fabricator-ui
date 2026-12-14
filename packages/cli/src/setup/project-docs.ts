@@ -17,7 +17,7 @@ import {
   REACT_NATIVE_PACKAGE,
   REACT_NATIVE_PACKAGE_STYLES,
   REACT_PACKAGE,
-  REACT_PACKAGE_STYLES,
+  REACT_PACKAGE_TAILWIND,
   type PackageManager,
   type ProjectSetup,
 } from "@fabricator-ui/setup"
@@ -162,7 +162,7 @@ function renderComponentDocs(
       "Read [DESIGN.md](DESIGN.md) before changing a screen.",
       ...(hasWebApp(setup)
         ? [
-            `The React renderer uses \`${REACT_PACKAGE}\` in \`apps/web\` and loads \`${REACT_PACKAGE_STYLES}\` once.`,
+            `The React renderer uses \`${REACT_PACKAGE}\` in \`apps/web\`. Each component loads its own CSS; the app stylesheet imports \`${REACT_PACKAGE_TAILWIND}\` after Tailwind so the app's own classes reach the theme. \`add\` lists what the installed package exports.`,
             `\`\`\`tsx\nimport { Button } from "${REACT_PACKAGE}/button"\n\`\`\``,
           ]
         : []),

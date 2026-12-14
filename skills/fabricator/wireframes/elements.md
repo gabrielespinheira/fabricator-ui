@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.11.0: 724 elements from 125 components, and 46 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.11.0: 733 elements from 125 components, and 46 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -266,8 +266,66 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### scroll-area
 
+- `<fab-scroll>` `smooth` boolean, `page` boolean, `fade` "blur" | "false" | "true", `horizontal` boolean, `scrollbar` boolean.
 - `<fab-scroll-area>` `overflow-edge-threshold` json, `render` slot.
 - `<fab-scroll-bar>` `orientation` "horizontal" | "vertical", `keep-mounted` boolean, `render` slot.
+
+```html
+<fab-scroll horizontal fade="blur" aria-label="Ink palettes" class="w-full max-w-96 rounded-xl bg-surface-3 shadow-surface-3">
+  <div class="flex w-max gap-4 p-4">
+    <figure>
+      <div class="flex h-40 w-32 flex-col overflow-hidden rounded-md">
+        <div class="flex-1" style="background-color: #FFE4BA"></div>
+        <div class="flex-1" style="background-color: #FFB568"></div>
+        <div class="flex-1" style="background-color: #F57037"></div>
+        <div class="flex-1" style="background-color: #C03927"></div>
+        <div class="flex-1" style="background-color: #71202B"></div>
+      </div>
+      <figcaption class="pt-2 text-sm font-medium">Persimmon</figcaption>
+    </figure>
+    <figure>
+      <div class="flex h-40 w-32 flex-col overflow-hidden rounded-md">
+        <div class="flex-1" style="background-color: #D8F7D6"></div>
+        <div class="flex-1" style="background-color: #85DFC2"></div>
+        <div class="flex-1" style="background-color: #2AB1A1"></div>
+        <div class="flex-1" style="background-color: #127983"></div>
+        <div class="flex-1" style="background-color: #153753"></div>
+      </div>
+      <figcaption class="pt-2 text-sm font-medium">Lagoon</figcaption>
+    </figure>
+    <figure>
+      <div class="flex h-40 w-32 flex-col overflow-hidden rounded-md">
+        <div class="flex-1" style="background-color: #F5DAFC"></div>
+        <div class="flex-1" style="background-color: #CEADFA"></div>
+        <div class="flex-1" style="background-color: #9B7CF5"></div>
+        <div class="flex-1" style="background-color: #6842C4"></div>
+        <div class="flex-1" style="background-color: #30265F"></div>
+      </div>
+      <figcaption class="pt-2 text-sm font-medium">Wisteria</figcaption>
+    </figure>
+    <figure>
+      <div class="flex h-40 w-32 flex-col overflow-hidden rounded-md">
+        <div class="flex-1" style="background-color: #F3F4BF"></div>
+        <div class="flex-1" style="background-color: #C0D673"></div>
+        <div class="flex-1" style="background-color: #82AA57"></div>
+        <div class="flex-1" style="background-color: #447152"></div>
+        <div class="flex-1" style="background-color: #1C4438"></div>
+      </div>
+      <figcaption class="pt-2 text-sm font-medium">Moss</figcaption>
+    </figure>
+    <figure>
+      <div class="flex h-40 w-32 flex-col overflow-hidden rounded-md">
+        <div class="flex-1" style="background-color: #FFDDDC"></div>
+        <div class="flex-1" style="background-color: #FEA6A7"></div>
+        <div class="flex-1" style="background-color: #E76480"></div>
+        <div class="flex-1" style="background-color: #A52862"></div>
+        <div class="flex-1" style="background-color: #47163A"></div>
+      </div>
+      <figcaption class="pt-2 text-sm font-medium">Berry</figcaption>
+    </figure>
+  </div>
+</fab-scroll>
+```
 
 ### separator
 
@@ -450,14 +508,16 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 ### app-nav
 
 - `<fab-app-nav>` `groups` json (required), `pathname` string, `active-id` string, `preferences` json, `default-preferences` json, `customizable` boolean, `pinned-label` string.
-- `<fab-app-nav-bottom-bar>` `groups` json (required), `pathname` string, `active-id` string.
+- `<fab-app-nav-bottom-bar>` `labels` "active" | "always" | "never", `minimize` "never" | "scroll", `groups` json (required), `pathname` string, `active-id` string, `more` boolean, `search` slot.
 - `<fab-app-nav-customize>` `groups` json (required), `preferences` json (required), `label` string, `title` string, `description` string.
 
 ### app-shell
 
-- `<fab-app-shell>` `open` boolean, `default-open` boolean, `persist` boolean, `shortcut` string, `peek` "click" | "hover" | "none", `width-mobile` string, `mobile-sidebar` "reveal" | "sheet", `storage-key` string, `storage` json, `default-layout` json, `sidebar-width` string, `window` json, `titlebar` slot, `breakpoints` json, `min-main-width` number, `shortcut-scope` "focus" | "window".
-- `<fab-app-shell-bottom-nav>`
-- `<fab-app-shell-bottom-nav-item>` `render` slot, `icon` slot, `label` string (required), `is-active` boolean.
+- `<fab-app-shell>` `open` boolean, `default-open` boolean, `persist` boolean, `shortcut` string, `peek` "click" | "hover" | "none", `width-mobile` string, `mobile-nav` "bottom" | "sidebar", `mobile-sidebar` "drawer" | "reveal" | "sheet", `storage-key` string, `storage` json, `default-layout` json, `sidebar-width` string, `window` json, `titlebar` slot, `breakpoints` json, `min-main-width` number, `shortcut-scope` "focus" | "window".
+- `<fab-app-shell-bottom-bar>` `labels` "active" | "always" | "never".
+- `<fab-app-shell-bottom-nav>` `labels` "active" | "always" | "never", `minimize` "never" | "scroll".
+- `<fab-app-shell-bottom-nav-item>` `render` slot, `badge` string, `icon` slot, `label` string (required), `is-active` boolean.
+- `<fab-app-shell-bottom-nav-more>` `active` boolean, `badge` string, `label` string, `icon` slot.
 - `<fab-app-shell-breadcrumb>` `items` json (required), `max-items` number. No children.
 - `<fab-app-shell-content>` `size` "lg" | "md" | "sm".
 - `<fab-app-shell-header>` `trigger` "always" | "auto" | "never".
@@ -511,7 +571,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-sidebar-menu-sub>` `open` boolean.
 - `<fab-sidebar-menu-sub-button>` `render` slot, `size` "md" | "sm", `is-active` boolean, `icon` json.
 - `<fab-sidebar-menu-sub-item>`
-- `<fab-sidebar-provider>` `default-open` boolean, `open` boolean, `persist` boolean, `shortcut` string, `peek` "click" | "hover" | "none", `width` string, `width-mobile` string, `mobile-sidebar` "reveal" | "sheet".
+- `<fab-sidebar-provider>` `default-open` boolean, `open` boolean, `persist` boolean, `shortcut` string, `peek` "click" | "hover" | "none", `width` string, `width-mobile` string, `mobile-sidebar` "drawer" | "reveal" | "sheet".
 - `<fab-sidebar-rail>`
 - `<fab-sidebar-separator>` `orientation` "horizontal" | "vertical", `render` slot.
 - `<fab-sidebar-toggle-icon>` `open` boolean (required), `side` "left" | "right" (required).
@@ -661,12 +721,6 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 ### aspect-ratio
 
 - `<fab-aspect-ratio>` `ratio` number (required).
-
-### bottom-nav
-
-- `<fab-bottom-nav>`
-- `<fab-bottom-nav-item>` `active` boolean, `icon` slot (required), `label` string (required), `badge` string.
-- `<fab-bottom-nav-link>` `active` boolean, `icon` slot (required), `label` string (required), `badge` string.
 
 ### breadcrumb
 
@@ -2020,7 +2074,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 ### donut-chart
 
 - `<fab-chart-pie-plot>` `variant` "donut" | "pie" (required), `data` json (required), `name-key` string, `value-key` string, `config` json, `label` string (required), `labels` boolean, `center-label` string, `list` boolean, `legend` boolean, `tooltip` boolean, `animate` boolean, `loading` boolean, `empty` slot.
-- `<fab-donut-chart>` `data` json (required), `label` string (required), `legend` boolean, `animate` boolean, `list` boolean, `tooltip` boolean, `config` json, `loading` boolean, `empty` slot, `labels` boolean, `name-key` string, `value-key` string, `center-label` string.
+- `<fab-donut-chart>` `data` json (required), `label` string (required), `legend` boolean, `animate` boolean, `labels` boolean, `list` boolean, `tooltip` boolean, `config` json, `loading` boolean, `empty` slot, `name-key` string, `value-key` string, `center-label` string.
 
 ### funnel-chart
 
@@ -2056,7 +2110,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### pie-chart
 
-- `<fab-pie-chart>` `data` json (required), `label` string (required), `legend` boolean, `animate` boolean, `tooltip` boolean, `config` json, `loading` boolean, `empty` slot, `labels` boolean, `name-key` string, `value-key` string. No children.
+- `<fab-pie-chart>` `data` json (required), `label` string (required), `legend` boolean, `animate` boolean, `labels` boolean, `tooltip` boolean, `config` json, `loading` boolean, `empty` slot, `name-key` string, `value-key` string. No children.
 
 ```html
 <fab-pie-chart data='[{"name":"Email","value":412},{"name":"Chat","value":318},{"name":"Phone","value":126},{"name":"Community","value":74}]' label="Support tickets by channel" labels></fab-pie-chart>
@@ -2501,6 +2555,18 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-blueprint>` `trigger` "mount" | "view", `order` number, `loading` boolean.
 - `<fab-blueprint-group>` `trigger` "mount" | "view".
 
+### bottom-nav
+
+- `<fab-bottom-nav>` `labels` "active" | "always" | "never", `minimized` boolean.
+- `<fab-bottom-nav-accessory>`
+- `<fab-bottom-nav-action>` `render` slot, `icon` slot, `label` string (required), `show-label` boolean, `badge` string, `prominent` boolean, `pending` boolean.
+- `<fab-bottom-nav-group>`
+- `<fab-bottom-nav-item>` `active` boolean, `icon` slot (required), `label` string (required), `badge` string.
+- `<fab-bottom-nav-link>` `active` boolean, `icon` slot (required), `label` string (required), `badge` string, `render` slot.
+- `<fab-bottom-nav-search>` `label` string, `placeholder` string, `value` string, `default-value` string, `open` boolean, `default-open` boolean.
+- `<fab-bottom-nav-spacer>`
+- `<fab-bottom-nav-tabs>`
+
 ### canvas
 
 - `<fab-canvas>` `nodes` json, `default-nodes` json, `edges` json, `default-edges` json, `allow-cycles` boolean, `allow-self-loops` boolean, `edge-defaults` json, `node-types` json, `edge-types` json, `mode` "edit" | "static" | "view", `pan-on` "drag" | "scroll", `background` "cross" | "dots" | "lines" | "none", `grid-size` number, `snap-to-grid` boolean, `guides` boolean, `fit-view` json, `min-zoom` number, `max-zoom` number, `viewport` json, `default-viewport` json, `library` json, `history` json, `clipboard` json, `loading` boolean, `error` slot, `disabled` boolean, `label` string, `labels` json, `size` "default" | "sm", `react-flow` json.
@@ -2566,8 +2632,8 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 ```html
 <div class="relative w-full max-w-3xl pe-[12%] pb-[8%]">
   <fab-device variant="safari" url="acme.com/dashboard">
-    <img src="https://fabricator.sharphaw.com/blocks/finance-01-light.webp" alt="The Acme finance dashboard" class="block w-full dark:hidden">
-    <img src="https://fabricator.sharphaw.com/blocks/finance-01-dark.webp" alt="The Acme finance dashboard" class="hidden w-full dark:block">
+    <img width="2560" height="1440" loading="lazy" decoding="async" src="https://fabricator.sharphaw.com/blocks/finance-01-light.webp" alt="The Acme finance dashboard" class="block w-full dark:hidden">
+    <img width="2560" height="1440" loading="lazy" decoding="async" src="https://fabricator.sharphaw.com/blocks/finance-01-dark.webp" alt="The Acme finance dashboard" class="hidden w-full dark:block">
   </fab-device>
   <fab-device variant="iphone" class="absolute end-0 bottom-0 w-[30%]">
     <div class="flex h-full flex-col gap-[4cqw] px-[5cqw] pt-(--device-inset-top) pb-(--device-inset-bottom)">

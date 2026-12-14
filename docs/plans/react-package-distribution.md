@@ -1,6 +1,6 @@
 # Opt-in React package distribution
 
-**Status** Implemented locally for the Base UI preview. Publishing and fresh package-manager qualification are release gates.
+**Status** Implemented locally. On 2026-12-14 the preview's 12 components became the whole catalog: every component, hook and lib item on web (172 items) and native (157), with the App Shell and sounds in package setups and per-component CSS in ordered cascade layers. Where this plan says package setup omits the App Shell or sounds, or lists the 12-component preview, the [registry](../REGISTRY.md) and [CLI](../CLI.md) docs now own the behaviour. Publishing and fresh package-manager qualification are release gates.
 
 ## Product contract
 

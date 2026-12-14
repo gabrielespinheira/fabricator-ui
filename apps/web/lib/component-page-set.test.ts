@@ -38,6 +38,7 @@ describe("component catalog", () => {
               "time-wheel",
               "text",
               "blueprint",
+              "scroll-area",
             ].includes(item.name)
         )
         .map((item) => item.name)
@@ -47,6 +48,7 @@ describe("component catalog", () => {
 
   it("preserves compatibility installs without component pages", () => {
     for (const name of [
+      "scroll-area",
       "density",
       "blueprint",
       "sonner",
@@ -57,7 +59,11 @@ describe("component catalog", () => {
     ]) {
       expect(pages).not.toContain(name)
       expect(native.some((item) => item.name === name)).toBe(true)
-      if (["density", "blueprint", "sonner", "direction"].includes(name))
+      if (
+        ["density", "blueprint", "scroll-area", "sonner", "direction"].includes(
+          name
+        )
+      )
         expect(web.some((item) => item.name === name)).toBe(true)
     }
   })

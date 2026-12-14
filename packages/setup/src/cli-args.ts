@@ -99,14 +99,12 @@ function createArgs(setup: ProjectSetup) {
       ? ["--runner", setup.runner]
       : []),
     ...sharedFlags(setup),
-    ...(setup.distribution === "package"
-      ? []
-      : setup.appShell
-        ? Object.keys(setup.shell).length > 0
-          ? ["--shell", writeKeyValues(setup.shell)]
-          : []
-        : ["--no-shell"]),
-    ...(setup.sound || setup.distribution === "package" ? [] : ["--no-sounds"]),
+    ...(setup.appShell
+      ? Object.keys(setup.shell).length > 0
+        ? ["--shell", writeKeyValues(setup.shell)]
+        : []
+      : ["--no-shell"]),
+    ...(setup.sound ? [] : ["--no-sounds"]),
     ...(setup.components === "all" ? ["--all"] : []),
     ...assistantFlags(setup),
     "--yes",

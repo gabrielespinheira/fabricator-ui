@@ -12,7 +12,7 @@ import {
   REACT_NATIVE_PACKAGE,
   REACT_NATIVE_PACKAGE_STYLES,
   REACT_PACKAGE,
-  REACT_PACKAGE_STYLES,
+  REACT_PACKAGE_TAILWIND,
 } from "./react-package"
 import {
   ASSISTANT_VALUES,
@@ -92,7 +92,7 @@ function buildStep(setup: ProjectSetup, cli: (args: string) => string) {
     return [
       ...(setup.project === "existing" || hasWebApp(setup)
         ? [
-            `In the React renderer, use \`${REACT_PACKAGE}/<component>\` and load \`${REACT_PACKAGE_STYLES}\` once.`,
+            `In the React renderer, import components from \`${REACT_PACKAGE}/<component>\`: each loads its own CSS. Style your own markup with Tailwind; the app's stylesheet imports \`${REACT_PACKAGE_TAILWIND}\` for Fabricator's tokens and utilities.`,
           ]
         : []),
       ...(setup.project === "existing" || hasExpoApp(setup)
@@ -103,6 +103,13 @@ function buildStep(setup: ProjectSetup, cli: (args: string) => string) {
       ...(hasTauriMobile(setup)
         ? [
             "The Tauri mobile host loads the Vite app from apps/web. Install UI components in apps/web.",
+          ]
+        : []),
+      ...(setup.appShell
+        ? [
+            setup.project === "existing"
+              ? "Replace the App Shell's sample navigation with this project's real pages."
+              : "Ask me what the app is for, then replace the App Shell's sample navigation with real pages.",
           ]
         : []),
       "Update component versions through the package manager.",

@@ -814,7 +814,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["pointer-focus", "smooth-scroll"],
       files: [
         {
           path: "styles/base-fabricator/ui/scroll-area.tsx",
@@ -825,7 +825,7 @@ export const Index: Record<string, Record<string, any>> = {
       categories: undefined,
       meta: {
         links: {
-          docs: "https://fabricator.sharphaw.com/docs/components/scroll-area",
+          docs: "https://fabricator.sharphaw.com/docs/foundations/scroll",
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/scroll-area-example.tsx",
           api: "https://base-ui.com/react/components/scroll-area.md",
@@ -908,6 +908,7 @@ export const Index: Record<string, Record<string, any>> = {
       type: "registry:ui",
       registryDependencies: [
         "button",
+        "drawer",
         "input",
         "separator",
         "sheet",
@@ -1438,9 +1439,9 @@ export const Index: Record<string, Record<string, any>> = {
       name: "app-shell-05",
       title: "App Shell 05",
       description:
-        "Mobile first: a tab bar and a floating primary action on phones, and a message that swaps in over the list.",
+        "Mobile first: a bottom bar with tabs, search and the primary action on phones, and a selection whose actions take the bar, and a message that swaps in over the list.",
       type: "registry:block",
-      registryDependencies: ["app-shell", "app-nav"],
+      registryDependencies: ["app-shell", "app-nav", "bottom-nav"],
       files: [
         {
           path: "styles/base-fabricator/blocks/app-shell-05/page.tsx",

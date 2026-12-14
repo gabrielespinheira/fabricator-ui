@@ -154,7 +154,10 @@ function webAppComponents(setup: ProjectSetup): Draft[] {
   return folderPath(WEB_COMPONENTS_DIRS[setup.framework], [
     ...(setup.appShell ? [file("app-shell-layout.tsx")] : []),
     ...(setup.appShell && hasShellRoot ? [file("app-shell-root.tsx")] : []),
-    ...(setup.sound ? [file("sound-effects.tsx")] : []),
+    // A package install imports the sounds from the package.
+    ...(setup.sound && setup.distribution === "source"
+      ? [file("sound-effects.tsx")]
+      : []),
   ])
 }
 
@@ -258,6 +261,12 @@ function mobileApp(setup: ProjectSetup): Draft {
                   name: "app",
                   children: [file("_layout.tsx"), file("index.tsx")],
                 },
+                ...folderPath(
+                  "components",
+                  setup.appShell
+                    ? [file("app-shell-layout.tsx"), file("app-shell-root.tsx")]
+                    : []
+                ),
               ],
             },
           ]

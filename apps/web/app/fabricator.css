@@ -699,46 +699,31 @@ html[data-radius="pill"]:root {
   }
   @media (pointer: fine) {
     * {
-      scrollbar-width: thin;
-      scrollbar-color: rgb(var(--overlay) / 0.08) transparent;
+      --scrollbar-thumb: rgb(var(--overlay) / 0.5);
+      --scrollbar-track: transparent;
+      scrollbar-width: auto;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     }
-    ::-webkit-scrollbar {
-      width: 10px;
-      height: 10px;
-    }
-    ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background-color: rgb(var(--overlay) / 0.08);
-      border: 3px solid transparent;
-      background-clip: content-box;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:vertical {
-      border-left-width: 1px;
-      border-right-width: 5px;
-    }
-    ::-webkit-scrollbar-thumb:horizontal {
-      border-top-width: 1px;
-      border-bottom-width: 5px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background-color: rgb(var(--overlay) / 0.12);
-    }
-    ::-webkit-scrollbar-thumb:active {
-      background-color: rgb(var(--overlay) / 0.16);
+    @supports not (scrollbar-color: auto) {
+      ::-webkit-scrollbar {
+        width: var(--density-12);
+        height: var(--density-12);
+      }
+      ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner {
+        background: var(--scrollbar-track);
+      }
+      ::-webkit-scrollbar-thumb {
+        background-color: var(--scrollbar-thumb);
+        border: var(--density-2) solid transparent;
+        background-clip: content-box;
+        border-radius: var(--radius-full, 9999px);
+      }
     }
   }
   @media (pointer: fine) and (prefers-contrast: more) {
     * {
-      scrollbar-color: rgb(var(--overlay) / 0.55) rgb(var(--overlay) / 0.06);
-    }
-    ::-webkit-scrollbar-track {
-      background: rgb(var(--overlay) / 0.06);
-    }
-    ::-webkit-scrollbar-thumb, ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active {
-      background-color: rgb(var(--overlay) / 0.55);
+      --scrollbar-thumb: var(--foreground);
+      --scrollbar-track: var(--background);
     }
   }
   @media (forced-colors: active) {
@@ -1999,80 +1984,205 @@ html[data-radius="pill"]:root {
   inset-inline: 0;
   height: var(--edge-blur-size, var(--scroll-fade-size, min(16%, calc(var(--spacing) * 14))));
   pointer-events: none;
-  border-radius: inherit;
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    inset-inline: 0;
-    height: 100%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.0625));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.0625));
-    opacity: var(--edge-blur-opacity, 1);
-    visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
-  }
   & > :nth-child(1) {
     position: absolute;
     top: 0;
     inset-inline: 0;
-    height: 83.33%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.0891));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.0891));
-    opacity: var(--edge-blur-opacity, 1);
+    height: 83.52%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.0833) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0833));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0833));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
   & > :nth-child(2) {
     position: absolute;
     top: 0;
     inset-inline: 0;
-    height: 66.67%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.1552));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.1552));
-    opacity: var(--edge-blur-opacity, 1);
+    height: 80.89%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.0715) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0715));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0715));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
   & > :nth-child(3) {
     position: absolute;
     top: 0;
     inset-inline: 0;
-    height: 50%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.27));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.27));
-    opacity: var(--edge-blur-opacity, 1);
+    height: 77.79%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.0944) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0944));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0944));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
   & > :nth-child(4) {
     position: absolute;
     top: 0;
     inset-inline: 0;
-    height: 33.33%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.4701));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.4701));
-    opacity: var(--edge-blur-opacity, 1);
+    height: 74.13%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.1242) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.1242));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.1242));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
-  &::after {
-    content: "";
+  & > :nth-child(5) {
     position: absolute;
     top: 0;
     inset-inline: 0;
-    height: 16.669999999999998%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.8186));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.8186));
-    opacity: var(--edge-blur-opacity, 1);
+    height: 69.76%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.1639) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.1639));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.1639));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(6) {
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    height: 64.5%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.2158) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.2158));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.2158));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(7) {
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    height: 58.04%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.2845) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.2845));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.2845));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(8) {
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    height: 49.9%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.375) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.375));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.375));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(9) {
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    height: 39.11%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.4942) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.4942));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.4942));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(10) {
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    height: 22.49%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.6514) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.6514));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.6514));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
 }
 @utility edge-blur-b {
@@ -2081,80 +2191,205 @@ html[data-radius="pill"]:root {
   inset-inline: 0;
   height: var(--edge-blur-size, var(--scroll-fade-size, min(16%, calc(var(--spacing) * 14))));
   pointer-events: none;
-  border-radius: inherit;
-  &::before {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    inset-inline: 0;
-    height: 100%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.0625));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.0625));
-    opacity: var(--edge-blur-opacity, 1);
-    visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
-  }
   & > :nth-child(1) {
     position: absolute;
     bottom: 0;
     inset-inline: 0;
-    height: 83.33%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.0891));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.0891));
-    opacity: var(--edge-blur-opacity, 1);
+    height: 83.52%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.0833) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0833));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0833));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
   & > :nth-child(2) {
     position: absolute;
     bottom: 0;
     inset-inline: 0;
-    height: 66.67%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.1552));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.1552));
-    opacity: var(--edge-blur-opacity, 1);
+    height: 80.89%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.0715) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0715));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0715));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
   & > :nth-child(3) {
     position: absolute;
     bottom: 0;
     inset-inline: 0;
-    height: 50%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.27));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.27));
-    opacity: var(--edge-blur-opacity, 1);
+    height: 77.79%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.0944) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0944));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0944));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
   & > :nth-child(4) {
     position: absolute;
     bottom: 0;
     inset-inline: 0;
-    height: 33.33%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.4701));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.4701));
-    opacity: var(--edge-blur-opacity, 1);
+    height: 74.13%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.1242) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.1242));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.1242));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
-  &::after {
-    content: "";
+  & > :nth-child(5) {
     position: absolute;
     bottom: 0;
     inset-inline: 0;
-    height: 16.669999999999998%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.8186));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.8186));
-    opacity: var(--edge-blur-opacity, 1);
+    height: 69.76%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.1639) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.1639));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.1639));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(6) {
+    position: absolute;
+    bottom: 0;
+    inset-inline: 0;
+    height: 64.5%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.2158) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.2158));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.2158));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(7) {
+    position: absolute;
+    bottom: 0;
+    inset-inline: 0;
+    height: 58.04%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.2845) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.2845));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.2845));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(8) {
+    position: absolute;
+    bottom: 0;
+    inset-inline: 0;
+    height: 49.9%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.375) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.375));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.375));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(9) {
+    position: absolute;
+    bottom: 0;
+    inset-inline: 0;
+    height: 39.11%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.4942) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.4942));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.4942));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(10) {
+    position: absolute;
+    bottom: 0;
+    inset-inline: 0;
+    height: 22.49%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      inset-inline: 0;
+      height: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.6514) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.6514));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.6514));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
 }
 @utility edge-blur-s {
@@ -2163,80 +2398,205 @@ html[data-radius="pill"]:root {
   inset-block: 0;
   width: var(--edge-blur-size, var(--scroll-fade-size, min(16%, calc(var(--spacing) * 14))));
   pointer-events: none;
-  border-radius: inherit;
-  &::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 0;
-    inset-block: 0;
-    width: 100%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.0625));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.0625));
-    opacity: var(--edge-blur-opacity, 1);
-    visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
-  }
   & > :nth-child(1) {
     position: absolute;
     inset-inline-start: 0;
     inset-block: 0;
-    width: 83.33%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.0891));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.0891));
-    opacity: var(--edge-blur-opacity, 1);
+    width: 83.52%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.0833) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0833));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0833));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
   & > :nth-child(2) {
     position: absolute;
     inset-inline-start: 0;
     inset-block: 0;
-    width: 66.67%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.1552));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.1552));
-    opacity: var(--edge-blur-opacity, 1);
+    width: 80.89%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.0715) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0715));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0715));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
   & > :nth-child(3) {
     position: absolute;
     inset-inline-start: 0;
     inset-block: 0;
-    width: 50%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.27));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.27));
-    opacity: var(--edge-blur-opacity, 1);
+    width: 77.79%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.0944) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0944));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0944));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
   & > :nth-child(4) {
     position: absolute;
     inset-inline-start: 0;
     inset-block: 0;
-    width: 33.33%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.4701));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.4701));
-    opacity: var(--edge-blur-opacity, 1);
+    width: 74.13%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.1242) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.1242));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.1242));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
-  &::after {
-    content: "";
+  & > :nth-child(5) {
     position: absolute;
     inset-inline-start: 0;
     inset-block: 0;
-    width: 16.669999999999998%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.8186));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.8186));
-    opacity: var(--edge-blur-opacity, 1);
+    width: 69.76%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.1639) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.1639));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.1639));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(6) {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block: 0;
+    width: 64.5%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.2158) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.2158));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.2158));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(7) {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block: 0;
+    width: 58.04%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.2845) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.2845));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.2845));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(8) {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block: 0;
+    width: 49.9%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.375) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.375));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.375));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(9) {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block: 0;
+    width: 39.11%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.4942) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.4942));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.4942));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(10) {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block: 0;
+    width: 22.49%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.6514) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.6514));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.6514));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
 }
 @utility edge-blur-e {
@@ -2245,80 +2605,205 @@ html[data-radius="pill"]:root {
   inset-block: 0;
   width: var(--edge-blur-size, var(--scroll-fade-size, min(16%, calc(var(--spacing) * 14))));
   pointer-events: none;
-  border-radius: inherit;
-  &::before {
-    content: "";
-    position: absolute;
-    inset-inline-end: 0;
-    inset-block: 0;
-    width: 100%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.0625));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.0625));
-    opacity: var(--edge-blur-opacity, 1);
-    visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
-  }
   & > :nth-child(1) {
     position: absolute;
     inset-inline-end: 0;
     inset-block: 0;
-    width: 83.33%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.0891));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.0891));
-    opacity: var(--edge-blur-opacity, 1);
+    width: 83.52%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.0833) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0833));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0833));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
   & > :nth-child(2) {
     position: absolute;
     inset-inline-end: 0;
     inset-block: 0;
-    width: 66.67%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.1552));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.1552));
-    opacity: var(--edge-blur-opacity, 1);
+    width: 80.89%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.0715) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0715));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0715));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
   & > :nth-child(3) {
     position: absolute;
     inset-inline-end: 0;
     inset-block: 0;
-    width: 50%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.27));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.27));
-    opacity: var(--edge-blur-opacity, 1);
+    width: 77.79%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.0944) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0944));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.0944));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
   & > :nth-child(4) {
     position: absolute;
     inset-inline-end: 0;
     inset-block: 0;
-    width: 33.33%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.4701));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.4701));
-    opacity: var(--edge-blur-opacity, 1);
+    width: 74.13%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.1242) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.1242));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.1242));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
-  &::after {
-    content: "";
+  & > :nth-child(5) {
     position: absolute;
     inset-inline-end: 0;
     inset-block: 0;
-    width: 16.669999999999998%;
-    border-radius: inherit;
-    -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.8186));
-    backdrop-filter: blur(calc(var(--edge-blur-radius, 8px) * 0.8186));
-    opacity: var(--edge-blur-opacity, 1);
+    width: 69.76%;
+    overflow: hidden;
     visibility: inherit;
-    transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.1639) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.1639));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.1639));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(6) {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block: 0;
+    width: 64.5%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.2158) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.2158));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.2158));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(7) {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block: 0;
+    width: 58.04%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.2845) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.2845));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.2845));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(8) {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block: 0;
+    width: 49.9%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.375) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.375));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.375));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(9) {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block: 0;
+    width: 39.11%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.4942) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.4942));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.4942));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
+  }
+  & > :nth-child(10) {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block: 0;
+    width: 22.49%;
+    overflow: hidden;
+    visibility: inherit;
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block: 0;
+      width: calc(100% + calc(var(--edge-blur-radius, 10px) * 0.6514) * 3);
+      -webkit-backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.6514));
+      backdrop-filter: blur(calc(var(--edge-blur-radius, 10px) * 0.6514));
+      opacity: var(--edge-blur-opacity, 1);
+      visibility: inherit;
+      transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
+    }
   }
 }
 @utility scroll-fade-inset-t-* {

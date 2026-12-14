@@ -110,6 +110,7 @@ export { DialogContent };
 - Controlled and uncontrolled both work: `value`, `defaultValue`, `onValueChange`, plus `onValueCommitted` where a drag ends.
 - Open the file with a short comment on what the component is and which WAI-ARIA pattern it follows when it isn't obvious.
 - Registry files import each other as `@/registry/bases/base/ui/<name>`; the build and CLI rewrite it.
+- The same source ships in `@fabricator-ui/react` and `@fabricator-ui/react-native` ([REGISTRY.md](docs/REGISTRY.md)): a new `ui`, `component`, `hook` or `lib` item is packaged automatically. Keep it package-safe: write classes where the build sees them (`className`, `cn()`, `cva()`, or a `const` that reaches one), never assemble class names from fragments, and select other elements by `data-slot`, not by a utility class. `react:build` fails on a class string it can't prefix.
 
 ## Placeholders and style maps
 
@@ -328,7 +329,7 @@ The cursor says what a press will do, set in the style map: `pointer` on anythin
 ### Icons, scrollbars, rendering, sounds
 
 - **Icons:** registry source uses `<IconPlaceholder lucide="…" tabler="…" hugeicons="…" phosphor="…" remixicon="…" />` with all five filled; the CLI swaps in the project's library. Size by job, each with its matching `--density-icon-stroke-<step>`: `--density-icon-16` for icons that name an action or thing; `--density-icon-14` for auxiliary icons beside a label (a trailing chevron, a reply's actions, a row's remove), which a Button draws by itself for `data-icon="inline-end"`; `--density-icon-12` for auxiliary icons in caption-size headers and rows (disclosure chevrons, open in new tab). A `size="sm"` button pins compact, whose 14 step is 12px, so a region that wants 14 captures the token on its own container (Message Actions does). A component owns its icon slot, and a nested control owns its own. Pair any CSS size override with the stroke from the same step, including responsive overrides. Keep a chip or tab close mark at step 12 inside a target of at least 24px. Use matching steps for opposite pagination arrows. Preserve caller sizing and stroke utilities. Use `data-icon="inline-start" | "inline-end"` with logical padding. Icon props take components (`icon={CheckIcon}`).
-- **Scrollbars:** a region that scrolls uses `ScrollArea` or `scroll-fade` / `scroll-fade-x` on its edges; `no-scrollbar` hides a strip's bar. Touch keeps native scrolling.
+- **Scroll:** use `<Scroll fade>` from `scroll-area` for independent regions, or `scroll-fade` / `scroll-fade-x` on an existing viewport. Keep the scrollbar unless another affordance makes scrolling clear. Wheel smoothing is opt-in. Touch keeps native scrolling. See [Scroll](apps/web/content/docs/foundations/scroll.mdx).
 - **Rendering:** no half-pixel transforms at rest (centre dialogs with `inset-0 m-auto h-fit`, not `translate(-50%)`); measure positions in whole pixels (`offsetTop`).
 - **Sounds and haptics:** `<SoundEffects />` picks a sound from `data-slot`, the ARIA role or `data-sound`, so a component that uses standard slots and roles needs nothing. Play one cue per change. Tab selection uses a fixed `note` after the value changes. Button size and direction never change pitch. The app owns asynchronous outcomes, including `thud` after deletion. Silence redundant triggers with `data-sound="none"` and toasts with `data: { sound: "none" }`. Add recipes to `sound-recipes.ts` with an optional haptic in `sounds-model.ts`.
 
@@ -429,4 +430,5 @@ Report each applicable line as passed, or name what wasn't run and why.
 - [ ] The native item follows, or a dated `parity-exceptions.json` entry explains why; `bun run native:parity` passes and the demo was checked on the iOS Simulator and Android Emulator ([PLATFORMS.md](docs/PLATFORMS.md#done-when)).
 - [ ] A new component has a group and, unless the homepage leaves its kind out, a catalog card ([COMPONENT-GROUPS.md](docs/COMPONENT-GROUPS.md#adding-a-component)).
 - [ ] A new component or variant appears where [`DESIGN.md`](DESIGN.md) chooses between components, keeping it within one agent read (about 25,000 tokens).
+- [ ] `bun run --cwd apps/web react:build` and `react:size` pass; a new export's size is recorded with `react:size --update`, and `react-native:build` ran.
 - [ ] A changed foundation rule is updated in this file; a user-visible change has a section in `apps/web/content/docs/changelog/unreleased.mdx` and its slug in that page's `new` or `updated` frontmatter.

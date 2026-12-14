@@ -4,7 +4,8 @@ import { cn } from "cn"
 import { LinearGradient } from "expo-linear-gradient"
 import { ScrollView, View } from "react-native"
 import Animated, {
-  useAnimatedScrollHandler,
+  useAnimatedRef,
+  useScrollOffset,
   useAnimatedStyle,
   useSharedValue,
   type SharedValue,
@@ -15,6 +16,7 @@ import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import {
   getEdgeFade,
   getFadeOpacity,
+  getIndicatorStyle,
   pickFadeColor,
 } from "@/registry/native/lib/scroll-fade-model"
 import { useSurfaceColor } from "@/registry/native/lib/surface-color"
@@ -37,18 +39,25 @@ function EdgeFade({
   edge,
   isHorizontal,
   color,
-  distance,
+  offset,
+  viewport,
+  content,
   size,
 }: {
   edge: "start" | "end"
   isHorizontal: boolean
   color: string
-  distance: SharedValue<number>
+  offset: SharedValue<number>
+  viewport: SharedValue<number>
+  content: SharedValue<number>
   size: number
 }) {
-  const style = useAnimatedStyle(() => ({
-    opacity: getFadeOpacity(distance.value, size),
-  }))
+  const style = useAnimatedStyle(() => {
+    const limit = Math.max(0, content.get() - viewport.get())
+    const position = Math.min(limit, Math.max(0, offset.get()))
+    const distance = edge === "start" ? position : limit - position
+    return { opacity: getFadeOpacity(distance, size) }
+  })
   const towards = isHorizontal ? { x: 1, y: 0 } : { x: 0, y: 1 }
   return (
     <Animated.View
@@ -68,7 +77,20 @@ function EdgeFade({
   )
 }
 
-function ScrollArea({
+function ScrollArea(
+  props: React.ComponentProps<typeof ScrollView> & {
+    fadeColor?: string
+  }
+) {
+  return <Scroll {...props} fade />
+}
+
+function Scroll({
+  ref,
+  fade = false,
+  smooth = false,
+  page = false,
+  scrollbar = true,
   className,
   children,
   horizontal,
@@ -76,7 +98,17 @@ function ScrollArea({
   onLayout,
   onContentSizeChange,
   ...props
-}: Omit<React.ComponentProps<typeof ScrollView>, "onScroll"> & {
+}: React.ComponentProps<typeof ScrollView> & {
+  /** Scroll along the inline axis. */
+  horizontal?: boolean
+  /** Use the available screen height. */
+  page?: boolean
+  /** Native momentum handles touch even when wheel easing is requested. */
+  smooth?: boolean
+  /** Native paints both fade choices with a surface gradient. */
+  fade?: boolean | "blur"
+  /** Show the platform scroll indicator. */
+  scrollbar?: boolean
   /** What's behind the area: the fade paints over the content in this colour. Defaults to the surface it sits on (a Card's), then the page. */
   fadeColor?: string
 }) {
@@ -92,49 +124,49 @@ function ScrollArea({
   const isHorizontal = Boolean(horizontal ?? hasHorizontalBar)
 
   const { color: themeColor } = useResolveClassNames(fadeColorVariants())
+  const { backgroundColor } = useResolveClassNames(className ?? "")
+  const surface = useSurfaceColor()
   const color = pickFadeColor({
     explicit: fadeColor,
-    surface: useSurfaceColor(),
+    surface: typeof backgroundColor === "string" ? backgroundColor : surface,
     theme: themeColor,
   })
   const fadeSize = parseNumber(useCSSVariable("--density-24"), 24)
 
-  const offset = useSharedValue(0)
+  // Observe the native offset directly so onScroll remains available and
+  // toggling a fade never needs a synchronous read from the UI thread.
+  const scrollRef = useAnimatedRef<ScrollView>()
+  React.useImperativeHandle(ref, () => scrollRef.current!, [scrollRef])
+  const offset = useScrollOffset(scrollRef)
   const viewport = useSharedValue(0)
   const content = useSharedValue(0)
-  const fromStart = useSharedValue(0)
-  const toEnd = useSharedValue(0)
-
-  const updateEdges = (nextOffset: number) => {
-    "worklet"
-    fromStart.set(nextOffset)
-    toEnd.set(content.get() - viewport.get() - nextOffset)
-  }
-  const onScroll = useAnimatedScrollHandler((event) => {
-    offset.set(isHorizontal ? event.contentOffset.x : event.contentOffset.y)
-    updateEdges(offset.get())
-  })
 
   return (
     <View
       data-slot="scroll-area"
-      className={cn("cn-scroll-area relative overflow-hidden", className)}
+      className={cn(
+        "cn-scroll-area relative overflow-hidden",
+        page && "flex-1",
+        className
+      )}
     >
       <Animated.ScrollView
         data-slot="scroll-area-viewport"
         horizontal={isHorizontal}
         scrollEventThrottle={16}
         nestedScrollEnabled
-        onScroll={onScroll}
+        indicatorStyle={getIndicatorStyle(color)}
+        showsVerticalScrollIndicator={scrollbar}
+        showsHorizontalScrollIndicator={scrollbar}
+        decelerationRate={smooth ? "normal" : undefined}
+        ref={scrollRef}
         onLayout={(event) => {
           const { width, height } = event.nativeEvent.layout
           viewport.set(isHorizontal ? width : height)
-          updateEdges(offset.get())
           onLayout?.(event)
         }}
         onContentSizeChange={(width, height) => {
           content.set(isHorizontal ? width : height)
-          updateEdges(offset.get())
           onContentSizeChange?.(width, height)
         }}
         // A height of 100% of nothing lets a sideways area run away down the page.
@@ -146,22 +178,21 @@ function ScrollArea({
       >
         {renderTextChildren(parts.filter((part) => !isScrollBar(part)))}
       </Animated.ScrollView>
-      <EdgeFade
-        edge="start"
-        isHorizontal={isHorizontal}
-        color={color}
-        distance={fromStart}
-        size={fadeSize}
-      />
-      <EdgeFade
-        edge="end"
-        isHorizontal={isHorizontal}
-        color={color}
-        distance={toEnd}
-        size={fadeSize}
-      />
+      {fade &&
+        (["start", "end"] as const).map((edge) => (
+          <EdgeFade
+            key={edge}
+            edge={edge}
+            isHorizontal={isHorizontal}
+            color={color}
+            offset={offset}
+            viewport={viewport}
+            content={content}
+            size={fadeSize}
+          />
+        ))}
     </View>
   )
 }
 
-export { ScrollArea, ScrollBar }
+export { Scroll, ScrollArea, ScrollBar }

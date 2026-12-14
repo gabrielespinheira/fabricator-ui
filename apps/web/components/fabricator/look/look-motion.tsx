@@ -135,7 +135,7 @@ export function SoundField() {
 export function LookMotionFields({
   isSourceOnlyHidden = false,
 }: {
-  /** Leaves out the spinner and sound, which a package install doesn't set. */
+  /** Leaves out the spinner, which a package install doesn't set. */
   isSourceOnlyHidden?: boolean
 }) {
   return (
@@ -143,7 +143,7 @@ export function LookMotionFields({
       <SpeedField />
       {isSourceOnlyHidden ? null : <SpinnerField />}
       <LoaderField />
-      {isSourceOnlyHidden ? null : <SoundField />}
+      <SoundField />
     </>
   )
 }

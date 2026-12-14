@@ -52,4 +52,47 @@ export const Dialog = ({ className }) => <Button data-slot="dialog" className={c
       )
     ).toThrow("site-icons")
   })
+
+  it("prefixes constants that reach a class list", () => {
+    const { content, candidates } = transformPackageSource(
+      "ui/table.tsx",
+      `const WIDTHS = ["w-1/2", "w-2/3"]
+const hidden = "sr-only fixed"
+const label = "Open"
+export const Cell = ({ i, on }) => <td className={cn(on && hidden, WIDTHS[i])} title={label} />`,
+      new Set(["ui/table.tsx"])
+    )
+    expect(content).toContain('["fab:w-1/2", "fab:w-2/3"]')
+    expect(content).toContain('const hidden = "fab:sr-only fab:fixed"')
+    expect(content).toContain('const label = "Open"')
+    expect(candidates).toContain("fab:sr-only")
+  })
+
+  it("adds extensions to relative imports on the web", () => {
+    const { content } = transformPackageSource(
+      "lib/audio-model.ts",
+      'import { seek } from "./video-model"',
+      new Set(["lib/audio-model.ts", "lib/video-model.ts"])
+    )
+    expect(content).toBe('import { seek } from "./video-model.js"')
+  })
+
+  it("points selectors at the prefixed utility class", () => {
+    const { content, candidates } = transformPackageSource(
+      "ui/field.tsx",
+      'const css = `[data-slot="x"] > .sr-only { position: static; }`\nexport const Field = () => <div className="[&>.sr-only]:w-auto" />',
+      new Set(["ui/field.tsx"])
+    )
+    expect(content).toContain(`[data-slot="x"] > [class~='fab:sr-only'] {`)
+    expect(candidates).toEqual(["fab:[&>[class~='fab:sr-only']]:w-auto"])
+    expect(content).toContain(`"fab:[&>[class~='fab:sr-only']]:w-auto"`)
+  })
+
+  it("leaves native classes for Uniwind", () => {
+    const source =
+      'export const Box = () => <View className={cn("flex-1", "p-2")} />'
+    expect(
+      transformPackageSource("ui/box.tsx", source, new Set(), "native").content
+    ).toBe(source)
+  })
 })

@@ -271,36 +271,16 @@ export function SetupWizard({
             />
           </TabsContent>
           <TabsContent value="shell">
-            {isPackage ? (
-              <div className="flex flex-col gap-4">
-                <p className="text-[13px] text-muted-foreground">
-                  The App Shell starter is available with Copy into project.
-                </p>
-                <Button
-                  variant="outline"
-                  className="self-start"
-                  onClick={() => setStep("project")}
-                >
-                  Change install method
-                </Button>
-                <StepFooter
-                  onBack={() => setStep("look")}
-                  onNext={() => setStep("extras")}
-                  nextLabel="Next: extras"
-                />
-              </div>
-            ) : (
-              <ShellControls
-                options={shell}
-                onOptionsChange={setShell}
-                isIncluded={choices.appShell}
-                onIncludedChange={(appShell) => setChoices({ appShell })}
-                project={shellProject}
-                hasTauriMobile={isTauriMobile}
-                onBack={() => setStep("look")}
-                onNext={() => setStep("extras")}
-              />
-            )}
+            <ShellControls
+              options={shell}
+              onOptionsChange={setShell}
+              isIncluded={choices.appShell}
+              onIncludedChange={(appShell) => setChoices({ appShell })}
+              project={shellProject}
+              hasTauriMobile={isTauriMobile}
+              onBack={() => setStep("look")}
+              onNext={() => setStep("extras")}
+            />
           </TabsContent>
           <TabsContent value="extras">
             <ExtrasControls
@@ -333,7 +313,7 @@ export function SetupWizard({
         </aside>
         <div className="min-w-0 flex-1 lg:sticky lg:top-6">
           {/* Kept mounted past these steps, so coming back doesn't reload it. */}
-          {!isPackage ? (
+          {!isPackage || step !== "look" ? (
             <section
               aria-label="Preview"
               className={cn(
@@ -381,9 +361,6 @@ export function SetupWizard({
                 options={previewOptions}
                 size={size}
                 desktop={desktop}
-                hasNativeTabBar={
-                  project.hasMobile && !isTauriMobile && size === "phone"
-                }
                 windowTitle={projectName(projectSetup)}
                 className={hasShellPreview ? undefined : "hidden"}
               />

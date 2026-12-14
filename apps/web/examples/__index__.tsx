@@ -85,6 +85,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "app-nav-demo",
       filePath: "examples/base/app-nav-demo.tsx",
     },
+    "app-shell-bottom-bar-example": {
+      name: "app-shell-bottom-bar-example",
+      filePath: "examples/base/app-shell-bottom-bar-example.tsx",
+    },
     "app-shell-bottom-nav-example": {
       name: "app-shell-bottom-nav-example",
       filePath: "examples/base/app-shell-bottom-nav-example.tsx",
@@ -92,6 +96,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "app-shell-bottom-nav-item-example": {
       name: "app-shell-bottom-nav-item-example",
       filePath: "examples/base/app-shell-bottom-nav-item-example.tsx",
+    },
+    "app-shell-bottom-nav-more-example": {
+      name: "app-shell-bottom-nav-more-example",
+      filePath: "examples/base/app-shell-bottom-nav-more-example.tsx",
     },
     "app-shell-breadcrumb-example": {
       name: "app-shell-breadcrumb-example",
@@ -377,6 +385,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bot-face-states",
       filePath: "examples/base/bot-face-states.tsx",
     },
+    "bottom-nav-accessory": {
+      name: "bottom-nav-accessory",
+      filePath: "examples/base/bottom-nav-accessory.tsx",
+    },
+    "bottom-nav-actions": {
+      name: "bottom-nav-actions",
+      filePath: "examples/base/bottom-nav-actions.tsx",
+    },
     "bottom-nav-badge": {
       name: "bottom-nav-badge",
       filePath: "examples/base/bottom-nav-badge.tsx",
@@ -385,13 +401,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bottom-nav-demo",
       filePath: "examples/base/bottom-nav-demo.tsx",
     },
-    "bottom-nav-full-width": {
-      name: "bottom-nav-full-width",
-      filePath: "examples/base/bottom-nav-full-width.tsx",
+    "bottom-nav-icons": {
+      name: "bottom-nav-icons",
+      filePath: "examples/base/bottom-nav-icons.tsx",
+    },
+    "bottom-nav-labels": {
+      name: "bottom-nav-labels",
+      filePath: "examples/base/bottom-nav-labels.tsx",
     },
     "bottom-nav-links": {
       name: "bottom-nav-links",
       filePath: "examples/base/bottom-nav-links.tsx",
+    },
+    "bottom-nav-scenes": {
+      name: "bottom-nav-scenes",
+      filePath: "examples/base/bottom-nav-scenes.tsx",
     },
     "breadcrumb-basic": {
       name: "breadcrumb-basic",
@@ -2365,6 +2389,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "sankey-chart-demo",
       filePath: "examples/base/sankey-chart-demo.tsx",
     },
+    "scroll-area-controls": {
+      name: "scroll-area-controls",
+      filePath: "examples/base/scroll-area-controls.tsx",
+    },
     "scroll-area-demo": {
       name: "scroll-area-demo",
       filePath: "examples/base/scroll-area-demo.tsx",
@@ -3341,6 +3369,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "app-nav-demo",
       filePath: "examples/__styles__/base-fabricator/app-nav-demo.tsx",
     },
+    "app-shell-bottom-bar-example": {
+      name: "app-shell-bottom-bar-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-bottom-bar-example.tsx",
+    },
     "app-shell-bottom-nav-example": {
       name: "app-shell-bottom-nav-example",
       filePath:
@@ -3350,6 +3383,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "app-shell-bottom-nav-item-example",
       filePath:
         "examples/__styles__/base-fabricator/app-shell-bottom-nav-item-example.tsx",
+    },
+    "app-shell-bottom-nav-more-example": {
+      name: "app-shell-bottom-nav-more-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-bottom-nav-more-example.tsx",
     },
     "app-shell-breadcrumb-example": {
       name: "app-shell-breadcrumb-example",
@@ -3654,6 +3692,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bot-face-states",
       filePath: "examples/__styles__/base-fabricator/bot-face-states.tsx",
     },
+    "bottom-nav-accessory": {
+      name: "bottom-nav-accessory",
+      filePath: "examples/__styles__/base-fabricator/bottom-nav-accessory.tsx",
+    },
+    "bottom-nav-actions": {
+      name: "bottom-nav-actions",
+      filePath: "examples/__styles__/base-fabricator/bottom-nav-actions.tsx",
+    },
     "bottom-nav-badge": {
       name: "bottom-nav-badge",
       filePath: "examples/__styles__/base-fabricator/bottom-nav-badge.tsx",
@@ -3662,13 +3708,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bottom-nav-demo",
       filePath: "examples/__styles__/base-fabricator/bottom-nav-demo.tsx",
     },
-    "bottom-nav-full-width": {
-      name: "bottom-nav-full-width",
-      filePath: "examples/__styles__/base-fabricator/bottom-nav-full-width.tsx",
+    "bottom-nav-icons": {
+      name: "bottom-nav-icons",
+      filePath: "examples/__styles__/base-fabricator/bottom-nav-icons.tsx",
+    },
+    "bottom-nav-labels": {
+      name: "bottom-nav-labels",
+      filePath: "examples/__styles__/base-fabricator/bottom-nav-labels.tsx",
     },
     "bottom-nav-links": {
       name: "bottom-nav-links",
       filePath: "examples/__styles__/base-fabricator/bottom-nav-links.tsx",
+    },
+    "bottom-nav-scenes": {
+      name: "bottom-nav-scenes",
+      filePath: "examples/__styles__/base-fabricator/bottom-nav-scenes.tsx",
     },
     "breadcrumb-basic": {
       name: "breadcrumb-basic",
@@ -5723,6 +5777,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "sankey-chart-demo": {
       name: "sankey-chart-demo",
       filePath: "examples/__styles__/base-fabricator/sankey-chart-demo.tsx",
+    },
+    "scroll-area-controls": {
+      name: "scroll-area-controls",
+      filePath: "examples/__styles__/base-fabricator/scroll-area-controls.tsx",
     },
     "scroll-area-demo": {
       name: "scroll-area-demo",

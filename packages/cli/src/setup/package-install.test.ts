@@ -27,7 +27,7 @@ function app() {
 }
 
 describe("package CSS setup", () => {
-  it("wires the imported stylesheet once and preserves app CSS", () => {
+  it("puts the Tailwind theme after Tailwind, once, and preserves app CSS", () => {
     const root = app()
     const main = path.join(root, "src/main.tsx")
     const css = path.join(root, "src/index.css")
@@ -41,13 +41,24 @@ describe("package CSS setup", () => {
     expect(wirePackageStyles(root, "vite", look)).toEqual([])
     const after = readFileSync(css, "utf8")
     expect(after).toBe(
-      '@charset "UTF-8";\n@import "@fabricator-ui/react/styles.css";\n@import "./fabricator-theme.css";\n@import "tailwindcss";\nbody { color: red; }\n'
+      '@charset "UTF-8";\n@import "tailwindcss";\n@import "@fabricator-ui/react/tailwind.css";\n@import "./fabricator-theme.css";\nbody { color: red; }\n'
     )
     expect(
       readFileSync(path.join(root, "src/fabricator-theme.css"), "utf8")
     ).toBe(look)
     expect(wirePackageStyles(root, "vite", look)).toEqual([])
     expect(readFileSync(css, "utf8")).toBe(after)
+  })
+
+  it("loads the compiled base in an app without Tailwind", () => {
+    const root = app()
+    const css = path.join(root, "src/index.css")
+    writeFileSync(path.join(root, "src/main.tsx"), 'import "./index.css"\n')
+    writeFileSync(css, "body { color: red; }\n")
+    expect(wirePackageStyles(root, "vite", "")).toEqual([])
+    expect(readFileSync(css, "utf8")).toBe(
+      '@import "@fabricator-ui/react/styles.css";\nbody { color: red; }\n'
+    )
   })
 
   it("prints the import when the entry and stylesheet are unknown", () => {

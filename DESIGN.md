@@ -216,14 +216,15 @@ Content that scrolls never stops at a hard line. Where it leaves view it dissolv
 
 | Where content scrolls                                                                               | Use                                                                                                            |
 | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| A region that scrolls on its own: a list, a panel, a sidebar, code, a strip of chips or tabs        | `ScrollArea`, or `scroll-fade` (`scroll-fade-x` sideways) on the scroller                                      |
+| A region that scrolls on its own: a list, a panel, a sidebar, code, a strip of chips or tabs        | `<Scroll fade>`, or `scroll-fade` (`scroll-fade-x` sideways) on the scroller                                      |
 | Under a sticky header, footer, composer or pinned column inside that scroller                       | `scroll-fade` plus `scroll-fade-inset-{t,b,s,e}-<n>`, the sticky part's size, so it stays solid                |
 | Under a fixed header, bottom bar or floating composer on the page itself, or an unmaskable scroller | `sticky-fade-b` on a header, `sticky-fade-t` on a footer or composer, `sticky-fade-e` on a pinned start column |
 | One edge only ever has more: a log from the top, a chat from the bottom                             | `scroll-fade-t` or `scroll-fade-b`                                                                             |
 
+- **Keep scrolling native by default.** Use `<Scroll smooth>` to ease wheel input in a panel or `<Scroll page smooth>` around document content. Leave touch, keyboard and reduced motion to the platform.
 - **The fade replaces the line.** A sticky part over a faded scroller has no border or shadow under it.
 - **Fade the content, not the frame.** The card's surface and edge go on a wrapper and the fade on the scroller inside it. `sticky-fade-*` fades the sticky part's own background, so it is the surface it sits on, never black or the page's colour.
-- **Keep the default depth.** It scales with the scroller up to 56px. Set one only on a strip under 40px tall (`scroll-fade-6`).
+- **Keep the default depth.** It scales with the scroller up to 64px for `Scroll` and 56px for CSS utilities. Set one only on a strip under 40px tall (`scroll-fade-6`).
 - **Apply it freely.** A scroller whose content fits shows no fade.
 - **A mask fades everything in the scroller,** sticky parts included, until they have an inset. Popups are portalled, so they never fade.
 
@@ -275,7 +276,7 @@ Every part of a screen has a component made to hold it. Reach for it before a pl
 | Nothing to show yet                              | `Empty`, with an icon, a title, a sentence and an action          |
 | Media at a fixed shape                           | `AspectRatio`                                                     |
 | A product shot on a website                      | A `Device`: Safari, Chrome, Windows, iPhone, iPad or Android      |
-| A region that scrolls on its own                 | `ScrollArea`                                                      |
+| A region that scrolls on its own                 | `<Scroll fade>`                                                    |
 | Panes the person sizes                           | `Resizable`                                                       |
 
 ### The app frame
@@ -286,7 +287,8 @@ Apps live in the `AppShell`. It replaces a hand-built sidebar, header and panel 
 - **Header:** the breadcrumb, the page's actions (`AppShellHeaderActions`) with the primary action when the page has one, [the page menu](#the-page-menu), and the panel trigger. Once the `AppShellPageTitle` scrolls away, the header shows it.
 - **Content:** the page, the one thing that scrolls.
 - **Side panels:** details, activity, an inspector, which the person opens, resizes and closes. They dock while there is room, float when there isn't, and become a bottom drawer on phones.
-- **Optional rows:** a `TabStrip` of open documents above the header, a status bar for what is true of the whole workspace, a bottom nav on phones.
+- **Bottom bar on phones:** the app's main places as tabs, a More tab that opens the whole sidebar as a drawer, search when it is a main place, and the primary action at the end. A page with its own actions (a selection, a checkout) swaps them in while it shows, so a phone never has a second bar or a floating button.
+- **Optional rows:** a `TabStrip` of open documents above the header, and a status bar for what is true of the whole workspace.
 
 ### Page anatomy
 
@@ -316,7 +318,7 @@ The ellipsis at the end of the header (`menu` on `AppShellHeaderActions`) holds 
 
 ### Responsive
 
-Design the phone first and widen it. Components adapt to their room: the App Shell rearranges itself by its own width (on phones the sidebar sits behind the page, actions fold into one menu and the primary action floats), and responsive fields stack. Some changes are yours: a `Dialog` becomes a bottom `Drawer`, and a table folds its columns under the name.
+Design the phone first and widen it. Components adapt to their room: the App Shell rearranges itself by its own width (on phones a bottom bar holds the main places and the primary action, the sidebar opens from its More tab, and actions fold into one menu), and responsive fields stack. Some changes are yours: a `Dialog` becomes a bottom `Drawer`, and a table folds its columns under the name.
 
 ## Elevation & Depth
 
@@ -577,11 +579,11 @@ The library covers most of what a product needs, so a screen is mostly a matter 
 
 - **Actions:** `Button`, `ButtonGroup`, `Toggle`; `Toolbar` for the commands on what's in view (formatting over a document, zoom over a canvas, find, a selection's actions), raised over content, `ghost` in a card or header, `inverted` for a selection bar; `DropdownMenu`, `ContextMenu`; `Command` in a `CommandDialog`; `HoldButton` for one action worth a second thought without a dialog, `SlideToConfirm` for a commit on a touch screen.
 - **Overlays:** `Dialog`, `AlertDialog`, `Sheet`, `Drawer` on phones, `Popover`, `HoverCard`, `Tooltip`.
-- **Frame:** `AppShell`, `AppNav`, `Sidebar`, `TabStrip`, `WorkspaceSwitcher`, `UserMenu`, `ThemeToggle` for light and dark in a header, `NavigationMenu` on websites, `Breadcrumb`, `Pagination`, `PreviewRail`, `Stepper` for a flow done in steps, `BottomNav` for a phone web app outside the App Shell.
+- **Frame:** `AppShell`, `AppNav`, `Sidebar`, `TabStrip`, `WorkspaceSwitcher`, `UserMenu`, `ThemeToggle` for light and dark in a header, `NavigationMenu` on websites, `Breadcrumb`, `Pagination`, `PreviewRail`, `Stepper` for a flow done in steps, `BottomNav` for a phone's bar of tabs, search and page actions (the App Shell places it as `AppNavBottomBar` and `AppShellBottomBar`).
 - **Records:** `Card`, `ItemGroup`, `Table`, `DataTable`, `EventCalendar`, `FileTree`, `Folder`, `Badge`, `Avatar`, `AvatarGroup`, `Kbd`, `SyntaxHighlight`.
 - **Graphs:** `Canvas` for things people connect and arrange: workflow editors, flowcharts, schemas, maps of a system; `mode="view"` to explore one, `mode="static"` for a diagram in a page.
 - **Charts:** [Choosing a widget](#choosing-a-widget), plus `PieChart`, `RadarChart`, `Treemap`, `CandlestickChart`, `BumpChart`, `SankeyChart`.
-- **Feedback and structure:** `Alert`, toasts, `Progress`, `SegmentedMeter` for one limit split into parts, `MorphIsland` for one live activity, `PasswordStrength` under a new password, `Spinner`, `Skeleton`, `Empty`, `Accordion`, `Collapsible`, `Resizable`, `ScrollArea`.
+- **Feedback and structure:** `Alert`, toasts, `Progress`, `SegmentedMeter` for one limit split into parts, `MorphIsland` for one live activity, `PasswordStrength` under a new password, `Spinner`, `Skeleton`, `Empty`, `Accordion`, `Collapsible`, `Resizable`, `Scroll`.
 - **Media and chat:** `AudioPlayer`, `VideoPlayer`, `ImageCompare`, `Device` for a screenshot, video or live demo shown in a browser, window or phone, `AspectRatio`, `Carousel`; `MessageScroller`, `Message` (with `MessageBubble`), `Attachment`, `Marker`, `ChatInput`, `ModelPicker`, `Questionnaire`, `BotFace`.
 - **Words in motion:** `TextMotion` for a website headline that plays in, `TextMotionGroup` for a headline and lead in sequence, `TextMotionRotate` for a word that cycles.
 - **Components in motion:** `Blueprint` sketches a component into place on a website (a hero's product, a feature grid in a `BlueprintGroup`), or holds its sketch with `loading` on the first load of a showcase panel. Product screens keep their skeletons.
@@ -644,7 +646,7 @@ The cursor says what a press will do, on the web and in desktop windows. Compone
 
 Start from the closest pattern, install its block when there is one, and remove what the product doesn't need.
 
-- **Blocks:** `app-shell-01` (workspace app with a Details panel), `app-shell-02` (workbench with document tabs and a status bar), `app-shell-03` (classic SaaS: team switcher on top, the person's menu at the bottom, an icon rail), `app-shell-04` (desktop app in a translucent window), `app-shell-05` (mobile first, with a bottom nav), the screens `sign-in-01`, `sign-up-01`, `forgot-password-01`, `finance-01` (a dashboard), `assistant-01` (AI chat), `messenger-01`, `mail-01`, `calendar-app-01` and `board-01` (a ticket board), `login-01` … `login-05`, `signup-01` … `signup-05`, `sidebar-01` … `sidebar-16`. The App Shell blocks fill their content with placeholders; build the content from this guide and the skill's recipes, or from the screen blocks, which are finished pages.
+- **Blocks:** `app-shell-01` (workspace app with a Details panel), `app-shell-02` (workbench with document tabs and a status bar), `app-shell-03` (classic SaaS: team switcher on top, the person's menu at the bottom, an icon rail), `app-shell-04` (desktop app in a translucent window), `app-shell-05` (mobile first: a bottom bar with search, and a selection whose actions take the bar), the screens `sign-in-01`, `sign-up-01`, `forgot-password-01`, `finance-01` (a dashboard), `assistant-01` (AI chat), `messenger-01`, `mail-01`, `calendar-app-01` and `board-01` (a ticket board), `login-01` … `login-05`, `signup-01` … `signup-05`, `sidebar-01` … `sidebar-16`. The App Shell blocks fill their content with placeholders; build the content from this guide and the skill's recipes, or from the screen blocks, which are finished pages.
 - **Pick by what the screen is about:** the state of things ([Dashboards](#dashboards)); many records ([List](#list)); one record ([Detail](#detail)); a queue ([List and detail](#list-and-detail)); preferences ([Settings](#settings)); one record to make or change ([Create and edit](#create-and-edit)); something to configure before it goes live ([Setup](#setup)); a long task ([Multi-step flow](#multi-step-flow)); a product feature ([SaaS features](#saas-features)); open documents ([Workbench](#workbench)); one document ([Document](#document)); a conversation ([Chat](#chat)); getting in ([Sign in](#sign-in-and-sign-up)); selling the product ([Website](#website)).
 
 ### List

@@ -26,11 +26,19 @@ export function DeviceDemo() {
     <div className="relative w-full max-w-3xl pe-[12%] pb-[8%]">
       <Device variant="safari" url="acme.com/dashboard">
         <img
+          width={2560}
+          height={1440}
+          loading="lazy"
+          decoding="async"
           src="/blocks/finance-01-light.webp"
           alt="The Acme finance dashboard"
           className="block w-full dark:hidden"
         />
         <img
+          width={2560}
+          height={1440}
+          loading="lazy"
+          decoding="async"
           src="/blocks/finance-01-dark.webp"
           alt="The Acme finance dashboard"
           className="hidden w-full dark:block"

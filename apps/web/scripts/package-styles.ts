@@ -1,8 +1,15 @@
 // The compiled stylesheet of the npm distributions: @fabricator-ui/react and
 // @fabricator-ui/html. Same tokens, foundations and utilities as the registry.
 
+import { existsSync } from "node:fs"
+import { readFile } from "node:fs/promises"
+import { createRequire } from "node:module"
 import path from "node:path"
-import { compile, optimize } from "@tailwindcss/node"
+import {
+  __unstable__loadDesignSystem,
+  compile,
+  optimize,
+} from "@tailwindcss/node"
 
 import type { CssObject } from "@/registry/fabricator/css-object"
 import {
@@ -80,14 +87,28 @@ export function getUtilitiesCss() {
   return renderCss(getFoundations().utilities)
 }
 
-/**
- * Package-prefixed styles for the given candidates. Without `pageBase`, it
- * resets only the package's own elements, for apps that bring their own base.
- */
-export async function buildPackageStyles(
-  candidates: string[],
-  options: { pageBase?: CssObject } = {}
-) {
+/** Tailwind's prefixed theme, utilities and variants: the part every package stylesheet compiles. */
+function utilityImports() {
+  return [
+    `@import "tailwindcss/theme.css" layer(theme) prefix(${PACKAGE_CLASS_PREFIX});`,
+    `@import "tailwindcss/utilities.css" layer(components) prefix(${PACKAGE_CLASS_PREFIX}) source(none);`,
+    '@import "tw-animate-css";',
+    '@import "shadcn/tailwind.css";',
+    "@custom-variant dark (&:where(.dark, .dark *));",
+    getThemeCss(),
+  ]
+}
+
+async function compileStyles(input: string[], candidates: string[]) {
+  const compiler = await compile(input.join("\n"), {
+    base: web,
+    onDependency() {},
+  })
+  return optimize(compiler.build(candidates), { minify: true }).code
+}
+
+/** The tokens, modes and resets, without utilities. Without `pageBase`, it resets only the package's own elements. */
+function baseRules(options: { pageBase?: CssObject } = {}) {
   const { cssVars } = FABRICATOR_FOUNDATIONS
   const { base, motion, rules } = getFoundations()
   const scope = `:where([class^="${PACKAGE_CLASS_PREFIX}:"], [class*=" ${PACKAGE_CLASS_PREFIX}:"])`
@@ -95,56 +116,314 @@ export async function buildPackageStyles(
     options.pageBase && typeof base === "object"
       ? { ...base, ...options.pageBase }
       : undefined
-  const compiler = await compile(
+  return {
+    pageBase,
+    css: renderCss({
+      "@layer base": {
+        ":where(:root)": variables({
+          ...cssVars.light,
+          ...FABRICATOR_PALETTE.light,
+        }),
+        ":where(.dark)": variables({
+          ...cssVars.dark,
+          ...FABRICATOR_PALETTE.dark,
+        }),
+        ...(pageBase ?? {
+          [scope]: {
+            ...TEXT_RENDERING,
+            "box-sizing": "border-box",
+            border: "0 solid var(--border)",
+            "outline-color": "var(--ring)",
+          },
+          [`:where(button, input, select, textarea)${scope}`]: {
+            font: "inherit",
+            "font-kerning": "normal",
+            "font-optical-sizing": "auto",
+            color: "inherit",
+            margin: "0",
+            padding: "0",
+            background: "transparent",
+          },
+          ...(typeof motion === "object" && {
+            "@media (prefers-reduced-motion: reduce)": {
+              [`${scope}, ${scope}::before, ${scope}::after`]: motion,
+            },
+          }),
+        }),
+        ...rules,
+      },
+    }),
+  }
+}
+
+/**
+ * Package-prefixed styles for the given candidates, with the tokens and
+ * resets: one stylesheet for the whole set.
+ */
+export async function buildPackageStyles(
+  candidates: string[],
+  options: { pageBase?: CssObject } = {}
+) {
+  const { pageBase, css } = baseRules(options)
+  const [theme, utilities, ...rest] = utilityImports()
+  const optimized = await compileStyles(
     [
       CSS_LAYER_ORDER,
-      `@import "tailwindcss/theme.css" layer(theme) prefix(${PACKAGE_CLASS_PREFIX});`,
+      theme!,
       ...(pageBase ? ['@import "tailwindcss/preflight.css" layer(base);'] : []),
-      `@import "tailwindcss/utilities.css" layer(components) prefix(${PACKAGE_CLASS_PREFIX}) source(none);`,
-      '@import "tw-animate-css";',
-      '@import "shadcn/tailwind.css";',
-      "@custom-variant dark (&:where(.dark, .dark *));",
-      getThemeCss(),
-      renderCss({
-        "@layer base": {
-          ":where(:root)": variables({
-            ...cssVars.light,
-            ...FABRICATOR_PALETTE.light,
-          }),
-          ":where(.dark)": variables({
-            ...cssVars.dark,
-            ...FABRICATOR_PALETTE.dark,
-          }),
-          ...(pageBase ?? {
-            [scope]: {
-              ...TEXT_RENDERING,
-              "box-sizing": "border-box",
-              border: "0 solid var(--border)",
-              "outline-color": "var(--ring)",
-            },
-            [`:where(button, input, select, textarea)${scope}`]: {
-              font: "inherit",
-              "font-kerning": "normal",
-              "font-optical-sizing": "auto",
-              color: "inherit",
-              margin: "0",
-              padding: "0",
-              background: "transparent",
-            },
-            ...(typeof motion === "object" && {
-              "@media (prefers-reduced-motion: reduce)": {
-                [`${scope}, ${scope}::before, ${scope}::after`]: motion,
-              },
-            }),
-          }),
-          ...rules,
-        },
-      }),
+      utilities!,
+      ...rest,
+      css,
       getUtilitiesCss(),
-    ].join("\n"),
-    { base: web, onDependency() {} }
+    ],
+    candidates
   )
-  const optimized = optimize(compiler.build(candidates), { minify: true }).code
   // Keep the layer order explicit for an app that compiles this CSS with Tailwind again.
   return `${CSS_LAYER_ORDER}\n${optimized}`
+}
+
+/** A stylesheet's top-level statements and blocks, comments dropped. */
+export function splitTopLevel(css: string) {
+  const statements: string[] = []
+  let depth = 0
+  let start = 0
+  let quote = ""
+  for (let index = 0; index < css.length; index++) {
+    const char = css[index]
+    if (quote) {
+      if (char === "\\") index++
+      else if (char === quote) quote = ""
+      continue
+    }
+    // Selectors escape quotes and braces: `.\[class\^\=\'size-\'\]`.
+    if (char === "\\") index++
+    else if (char === '"' || char === "'") quote = char
+    else if (char === "/" && css[index + 1] === "*") {
+      const end = css.indexOf("*/", index + 2)
+      if (depth === 0) start = end + 2
+      index = end + 1
+    } else if (char === "{") depth++
+    else if (char === "}") {
+      depth--
+      if (depth === 0) {
+        statements.push(css.slice(start, index + 1).trim())
+        start = index + 1
+      }
+    } else if (char === ";" && depth === 0) {
+      statements.push(css.slice(start, index + 1).trim())
+      start = index + 1
+    }
+  }
+  return statements.filter(Boolean)
+}
+
+/** Global rules every utility shares: registered properties, their fallbacks, theme variables and keyframes. */
+function isShared(statement: string) {
+  return (
+    statement.startsWith("@property ") ||
+    statement.startsWith("@layer properties{") ||
+    statement.startsWith("@layer theme{") ||
+    statement.startsWith("@keyframes ")
+  )
+}
+
+// Longhands that override a shorthand, and alternatives that set one box: a
+// layer never holds two of them from different utilities.
+const PROPERTY_FAMILIES: Record<string, string> = {
+  top: "inset",
+  right: "inset",
+  bottom: "inset",
+  left: "inset",
+  width: "size",
+  height: "size",
+  "row-gap": "gap",
+  "column-gap": "gap",
+  "align-items": "items",
+  "justify-items": "items",
+  "place-items": "items",
+  "align-content": "content",
+  "justify-content": "content",
+  "place-content": "content",
+  "align-self": "self",
+  "justify-self": "self",
+  "place-self": "self",
+}
+
+function propertyFamily(property: string) {
+  if (property.startsWith("--")) return property
+  const vendorless = property.replace(/^-(?:webkit|moz|ms)-/, "")
+  return (
+    PROPERTY_FAMILIES[vendorless] ??
+    (/^(?:min|max)-(?:width|height|inline-size|block-size)$/.test(vendorless)
+      ? "size"
+      : (vendorless.split("-")[0] ?? vendorless))
+  )
+}
+
+const DESCRIPTORS = new Set(["syntax", "inherits", "initial-value"])
+
+function declaredProperties(css: string) {
+  return [
+    ...new Set(
+      [...css.matchAll(/(?:^|[{;\s])(--[\w-]+|-?[a-z][a-z-]*)\s*:(?!:)/g)]
+        .map((match) => match[1] ?? "")
+        .filter((property) => property && !DESCRIPTORS.has(property))
+    ),
+  ].sort()
+}
+
+/** The variants before a utility: `md:hover:px-2` → `md:hover`, ignoring colons in brackets. */
+function variantsOf(candidate: string) {
+  const parts: string[] = []
+  let depth = 0
+  let current = ""
+  for (const char of candidate) {
+    if (char === "[" || char === "(") depth++
+    if (char === "]" || char === ")") depth--
+    if (char === ":" && depth === 0) {
+      parts.push(current)
+      current = ""
+    } else current += char
+  }
+  return parts.slice(1).join(":")
+}
+
+function layerName(prefix: string, index: number) {
+  return `${prefix}${index.toString(36)}`
+}
+
+/**
+ * The package's stylesheets. `base` holds the tokens, modes, resets, theme
+ * variables, keyframes and registered properties once; each source file gets
+ * only its own utilities, so an app's CSS follows the components it imports.
+ *
+ * Files load in whatever order an app imports them, and a rule repeated in a
+ * later file would beat one it should lose to (`hidden` over `md:block`). So
+ * every utility sits in a layer, `components.<layer>`, in Tailwind's own class
+ * order; a layer holds rules that can't set the same property, and the base
+ * declares the layers' order once.
+ */
+export async function buildPackageStylesheets(
+  files: ReadonlyMap<string, readonly string[]>
+) {
+  const all = [...new Set([...files.values()].flat())].sort()
+  const system = await __unstable__loadDesignSystem(
+    [...utilityImports(), getUtilitiesCss()].join("\n"),
+    { base: web }
+  )
+  const ordered = system
+    .getClassOrder(all)
+    .filter((entry): entry is [string, bigint] => entry[1] !== null)
+    .sort(([, left], [, right]) => (left < right ? -1 : left > right ? 1 : 0))
+    .map(([candidate]) => candidate)
+  const rules = system.candidatesToCss(ordered)
+  // Important declarations reverse layer order, so important utilities get
+  // their own layers, declared last to first.
+  const layerOf = new Map<string, string>()
+  const ruleOf = new Map<string, string>()
+  const sequences = {
+    normal: { prefix: "l", count: 0, families: new Map<string, string>() },
+    important: { prefix: "i", count: 0, families: new Map<string, string>() },
+  }
+  ordered.forEach((candidate, index) => {
+    // The utility without its registered properties: those live in the base.
+    const css = (rules[index] ?? "")
+      .replace(/@property[^{]+\{[^}]*\}/g, "")
+      .trim()
+    if (!css) return
+    const sequence = css.includes("!important")
+      ? sequences.important
+      : sequences.normal
+    const properties = declaredProperties(css)
+    const group = `${variantsOf(candidate)}|${properties.join(",")}`
+    if (
+      sequence.count === 0 ||
+      properties.some((property) => {
+        const owner = sequence.families.get(propertyFamily(property))
+        return owner !== undefined && owner !== group
+      })
+    ) {
+      sequence.count++
+      sequence.families = new Map()
+    }
+    for (const property of properties)
+      sequence.families.set(propertyFamily(property), group)
+    layerOf.set(candidate, layerName(sequence.prefix, sequence.count - 1))
+    ruleOf.set(candidate, css)
+  })
+
+  const stylesheets = new Map<string, string>()
+  for (const [file, candidates] of files) {
+    const own = new Set(candidates)
+    const blocks: string[] = []
+    let current = ""
+    let body: string[] = []
+    for (const candidate of ordered) {
+      const name = layerOf.get(candidate)
+      if (!own.has(candidate) || !name) continue
+      if (name !== current && body.length) {
+        blocks.push(`@layer ${current}{${body.join("\n")}}`)
+        body = []
+      }
+      current = name
+      body.push(ruleOf.get(candidate) ?? "")
+    }
+    if (body.length) blocks.push(`@layer ${current}{${body.join("\n")}}`)
+    if (blocks.length === 0) continue
+    const css = optimize(`@layer components{${blocks.join("\n")}}`, {
+      minify: true,
+    }).code
+    stylesheets.set(file, `${CSS_LAYER_ORDER}\n${css}`)
+  }
+
+  const shared = splitTopLevel(await buildPackageStyles(all)).filter(isShared)
+  const base = splitTopLevel(await buildPackageStyles([])).filter(
+    (statement) => !isShared(statement)
+  )
+  const [order, ...rest] = base
+  const layers = [
+    ...Array.from({ length: sequences.normal.count }, (_, index) =>
+      layerName("l", index)
+    ),
+    ...Array.from({ length: sequences.important.count }, (_, index) =>
+      layerName("i", sequences.important.count - 1 - index)
+    ),
+  ]
+  return {
+    base: [
+      order,
+      `@layer components{@layer ${layers.join(",")};}`,
+      ...shared,
+      ...rest,
+    ].join("\n"),
+    files: stylesheets,
+    layers: layers.length,
+  }
+}
+
+/**
+ * Fabricator's theme for an app's own Tailwind: the token utilities
+ * (`bg-primary`, `rounded-lg`), the Fabricator utilities (`motion-press`,
+ * `type-body`) and the variants the components use. Self-contained, so the app
+ * needs no other Fabricator CSS dependency.
+ */
+export async function buildPackageTailwindTheme() {
+  const require = createRequire(path.join(web, "package.json"))
+  const read = (specifier: string) =>
+    readFile(require.resolve(specifier), "utf8")
+  // tw-animate-css exports its CSS under the `style` condition only.
+  const animate = (require.resolve.paths("tw-animate-css") ?? [])
+    .map((directory) =>
+      path.join(directory, "tw-animate-css/dist/tw-animate.css")
+    )
+    .find((filename) => existsSync(filename))
+  if (!animate) throw new Error("tw-animate-css is not installed in apps/web")
+  return [
+    '/* Fabricator UI for your app\'s Tailwind: @import "tailwindcss"; then this file. */',
+    "@custom-variant dark (&:where(.dark, .dark *));",
+    await read("shadcn/tailwind.css"),
+    await readFile(animate, "utf8"),
+    getThemeCss(),
+    getUtilitiesCss(),
+  ].join("\n")
 }

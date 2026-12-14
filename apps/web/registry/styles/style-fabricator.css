@@ -469,12 +469,6 @@
   @apply w-max! max-w-80 min-w-56;
 }
 
-/* The phone's primary action: a round button above the content, clear
-     of the tab bar when the main column has one. */
-.cn-app-shell-fab {
-  @apply end-(--density-16) bottom-(--density-16) rounded-full shadow-surface-4 in-[[data-app-shell-main]:has(>[data-slot=app-shell-bottom-nav])]:bottom-[calc(var(--density-48)+var(--density-16)+env(safe-area-inset-bottom))];
-}
-
 .cn-app-shell-kbd {
   @apply ms-(--density-6);
 }
@@ -594,17 +588,20 @@
   @apply not-data-view:aria-expanded:not-hover:bg-transparent not-data-view:aria-expanded:not-hover:text-muted-foreground data-view:data-open:bg-active data-view:data-open:text-foreground;
 }
 
-/* The phone tab bar: icon over label, above the home indicator. */
+/* The phone's bottom bar: the shell's one bar, floating 12px in from the
+     edges and clear of the home indicator, the page fading to the main
+     column's colour under it. Something that covers the page (a swap panel)
+     slides it away; with reduced motion it fades where it is. */
 .cn-app-shell-bottom-nav {
-  @apply border-t border-border bg-(--app-shell-main) pb-[env(safe-area-inset-bottom)];
+  @apply px-(--density-12) pb-[max(calc(env(safe-area-inset-bottom)-var(--density-4)),var(--density-12))] transition-[translate,opacity] duration-soft-spring ease-soft-spring data-hidden:translate-y-[calc(100%+var(--density-16))] data-hidden:opacity-0 motion-reduce:translate-y-0! motion-reduce:transition-[opacity] motion-reduce:duration-feedback motion-reduce:ease-feedback;
 }
 
-.cn-app-shell-bottom-nav-item {
-  @apply min-h-(--density-48) cursor-pointer gap-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground transition-colors duration-feedback ease-feedback outline-none hover:text-foreground focus-visible:text-foreground aria-[current=page]:weight-semibold aria-[current=page]:text-foreground [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)] aria-[current=page]:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+.cn-app-shell-bottom-nav-fade {
+  @apply pointer-events-none bg-linear-to-t from-(--app-shell-main) from-35% to-transparent;
 }
 
-.cn-app-shell-bottom-nav-label {
-  @apply max-w-full px-(--density-4);
+.cn-app-shell-bottom-nav-bar {
+  @apply max-w-full;
 }
 
 /* MARK: Area Chart */
@@ -1234,57 +1231,177 @@
 
 /* MARK: Bottom Nav */
 
-/* A floating bar of tabs: surface 3 with its shadow, a full pill around a
-     6px inset, the tabs 4px apart. Tabs are 44px, the smallest touch target
-     a phone asks for, with a 22px icon, so the bar stands 56px. */
+/* The plane: clusters in a row, an accessory above them. Sized like the
+     rest of the system: tabs and actions are 40px controls around the 18px
+     icon, a capsule's 4px inset makes the bar 48px, names use the label type,
+     and clusters keep 8px apart. Corners follow the look's shape, a third
+     rounder than a control's, as a floating bar reads softer: the control
+     corner worked out for the bar's own 40px controls (Squircle stays a
+     superellipse), capped at a capsule so Pill is exact, and capsules that
+     corner plus their inset, so the two stay concentric. */
 .cn-bottom-nav {
-  @apply w-fit gap-1 rounded-full bg-surface-3 p-1.5 shadow-surface-3 [--bottom-nav-icon:calc(var(--density-icon-18)+var(--density-4))] [--bottom-nav-item:calc(var(--density-40)+var(--density-4))];
+  @apply w-full gap-(--bottom-nav-gap) [--bottom-nav-beat:var(--transition-duration-feedback-exit)] [--bottom-nav-gap:var(--density-8)] [--bottom-nav-height:calc(var(--bottom-nav-item)+var(--bottom-nav-inset)*2)] [--bottom-nav-icon-stroke:var(--density-icon-stroke-18)] [--bottom-nav-icon:var(--density-icon-18)] [--bottom-nav-inset:var(--density-4)] [--bottom-nav-item:var(--density-40)] [--bottom-nav-radius:min(calc((var(--bottom-nav-item)*var(--radius-control-ratio,0)+var(--radius-control-base,0px))*var(--radius-corner-scale,1)*1.3),calc(var(--bottom-nav-item)/2))] [--bottom-nav-wrap-radius:calc(var(--bottom-nav-radius)+var(--bottom-nav-inset))];
 }
 
-/* The current tab's pill: one bg-active pill that slides between tabs on
-     the selection springs and stretches as it goes. */
+/* One cluster sits in the middle; more spread to the edges, so search and
+     page actions take the trailing end. The row lets presses through between
+     its clusters, to a minimized accessory under it. */
+.cn-bottom-nav-row {
+  @apply pointer-events-none min-w-0 justify-center gap-(--bottom-nav-gap) data-[layout=spread]:justify-between;
+}
+
+/* A cluster's width is a grid track: one that arrives grows from nothing on
+     the soft spring as it fades in and scales up from 90%, so the capsules
+     beside it make room as it does; one that search hides folds back the
+     same way. One that leaves fades and shrinks where it was, out of the
+     layout, while the next scene takes its place. Search grows into the room
+     the others give up, and gives way before the folded tab does. Reduced
+     motion keeps the fade alone. */
+.cn-bottom-nav-cluster {
+  @apply pointer-events-auto shrink-0 grid-cols-[minmax(0,1fr)] transition-[grid-template-columns,opacity,scale,flex-grow] duration-soft-spring ease-soft-spring data-grow:shrink data-grow:grow data-hidden:pointer-events-none data-hidden:scale-90 data-hidden:grid-cols-[minmax(0,0fr)] data-hidden:opacity-0 data-leaving:pointer-events-none data-leaving:scale-90 data-leaving:opacity-0 data-leaving:duration-move-exit data-leaving:ease-exit data-[part=tabs]:shrink in-data-[mode=search]:data-[part=tabs]:shrink-0 motion-reduce:scale-100! motion-reduce:transition-[opacity] motion-reduce:duration-feedback motion-reduce:ease-feedback starting:scale-90 starting:grid-cols-[minmax(0,0fr)] starting:opacity-0;
+}
+
+/* A capsule: surface 3 with its shadow, on the wrapping corner around a
+     4px inset, its items 2px apart. A prominent action alone fills its
+     capsule with the primary colour. */
+.cn-bottom-nav-capsule {
+  @apply min-h-(--bottom-nav-height) gap-(--density-2) rounded-(--bottom-nav-wrap-radius) bg-surface-3 p-(--bottom-nav-inset) shadow-surface-3 transition-[gap] duration-soft-spring ease-soft-spring data-prominent:bg-primary data-prominent:text-primary-foreground;
+}
+
+/* Actions that belong together, in one capsule. */
+.cn-bottom-nav-group {
+  @apply min-w-0;
+}
+
+/* Folded into the current tab, the tabs drop their gaps with their
+     neighbours. Unfolding beside an accessory, they wait a beat while it
+     lifts out of their way. */
+.cn-bottom-nav-tabs {
+  @apply in-data-unfolding:delay-(--bottom-nav-beat) data-collapsed:gap-0;
+}
+
+/* The current tab's highlight: one bg-active shape on the tab's corner
+     that slides between tabs on the selection springs and stretches as it
+     goes. */
 .cn-bottom-nav-selection {
-  @apply rounded-full;
+  @apply rounded-(--bottom-nav-radius);
 }
 
-/* A tab: a pill whose padding makes an icon alone a centred circle. When
-     the bar runs out of room the other tabs narrow first, down to 2px each
-     side of their icons, then the current tab's name ends in an ellipsis
-     (the order is in source). Muted at rest, foreground on hover and when
-     current. Focus is the 1px ring. */
+/* A tab: a control whose padding makes an icon alone a centred square. When
+     the bar runs out of room the other tabs narrow first, down to 8px each
+     side of their icons so a badge stays clear of the next icon, then the
+     current tab's name ends in an ellipsis (the order is in source). Muted at
+     rest, foreground on hover and when current. Focus is the 1px ring.
+     Folded, every tab but the current one narrows to nothing from its own
+     width (an icon's square), so the fold keeps pace with what moves in
+     beside it, and leaves the tab order. With every name shown the name sits under the icon and the
+     tabs share the width. */
 .cn-bottom-nav-item {
-  @apply h-(--bottom-nav-item) min-w-[calc(var(--bottom-nav-icon)+var(--density-4))] cursor-pointer justify-center rounded-full px-[calc((var(--bottom-nav-item)-var(--bottom-nav-icon))/2)] text-muted-foreground transition-colors duration-feedback ease-feedback hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring data-active:text-foreground;
+  @apply h-(--bottom-nav-item) max-w-48 min-w-[calc(var(--bottom-nav-icon)+var(--density-16))] cursor-pointer justify-center rounded-(--bottom-nav-radius) px-[calc((var(--bottom-nav-item)-var(--bottom-nav-icon))/2)] text-muted-foreground transition-[color,max-width,min-width,padding,opacity,visibility] transition-discrete duration-soft-spring ease-soft-spring hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring in-data-collapsed:not-data-active:invisible in-data-collapsed:not-data-active:max-w-0! in-data-collapsed:not-data-active:min-w-0 in-data-collapsed:not-data-active:px-0 in-data-collapsed:not-data-active:opacity-0 in-data-unfolding:delay-(--bottom-nav-beat) in-data-[labels=active]:not-data-active:max-w-(--bottom-nav-item) in-data-[labels=always]:h-auto in-data-[labels=always]:min-h-(--bottom-nav-item) in-data-[labels=always]:min-w-16 in-data-[labels=always]:flex-auto in-data-[labels=always]:flex-col in-data-[labels=always]:gap-(--density-2) in-data-[labels=always]:px-(--density-4) in-data-[labels=always]:py-(--density-4) in-data-[labels=never]:max-w-(--bottom-nav-item) motion-reduce:transition-[color,opacity,visibility] motion-reduce:duration-feedback motion-reduce:ease-feedback data-active:text-foreground;
 }
 
-/* A 22px icon at the stroke Fabricator Icons picks for that size, a quarter
-     unit heavier when current. Pressing squashes it; letting go pops it back
-     on the pop spring, so picking a tab lands with a bounce. */
+/* The 18px icon at its density stroke, a quarter unit heavier when
+     current. Pressing squashes it; letting go pops it back on the pop
+     spring, so picking a tab lands with a bounce. A badge cuts a 2px gap
+     out of the icon around its near end, so it reads apart from the icon on
+     any fill under it: the bar, the highlight or the primary colour. */
 .cn-bottom-nav-icon {
-  @apply size-(--bottom-nav-icon) transition-[scale] duration-pop-spring ease-pop-spring group-active/bottom-nav-item:scale-85 group-active/bottom-nav-item:duration-feedback group-active/bottom-nav-item:ease-feedback motion-reduce:scale-100 [&_svg]:[stroke-width:1.82] [&_svg]:transition-[stroke-width] [&_svg]:duration-feedback group-data-active/bottom-nav-item:[&_svg]:[stroke-width:2.07] [&_svg:not([class*='size-'])]:size-full;
+  @apply size-(--bottom-nav-icon) transition-[scale] duration-pop-spring ease-pop-spring group-active/bottom-nav-item:scale-85 group-active/bottom-nav-item:duration-feedback group-active/bottom-nav-item:ease-feedback motion-reduce:scale-100 [&_svg]:[stroke-width:var(--bottom-nav-icon-stroke)] [&_svg]:transition-[stroke-width] [&_svg]:duration-feedback group-data-active/bottom-nav-item:[&_svg]:[stroke-width:calc(var(--bottom-nav-icon-stroke)+0.25)] [&_svg:not([class*='size-'])]:size-full has-data-[badge=count]:[&>svg]:[mask-image:radial-gradient(circle_at_calc(100%+var(--density-2))_0,transparent_var(--density-10),#000_calc(var(--density-10)+0.5px))] has-data-[badge=dot]:[&>svg]:[mask-image:radial-gradient(circle_at_calc(100%-var(--density-2))_var(--density-2),transparent_var(--density-6),#000_calc(var(--density-6)+0.5px))];
 }
 
-/* A count or a dot on the icon's top end corner, in the destructive fill
-     with a ring of the bar's surface so it reads as cut out of the icon. A
-     count grows away from the icon as its digits do. */
+/* A count or a dot on the icon's top end corner, in the destructive fill.
+     It overlaps the icon by 6px across and 8px down (a dot by 6px each
+     way), so the icon keeps its shape, and grows away from it as its
+     digits do. Arriving, and when the count changes, it pops from half its
+     size as it fades in. */
 .cn-bottom-nav-badge {
-  @apply start-[calc(100%-var(--density-10))] top-[calc(var(--density-4)*-1)] h-(--density-16) min-w-(--density-16) rounded-full bg-destructive px-(--density-4) text-(length:--density-text-11) leading-none font-semibold text-destructive-foreground tabular-nums ring-2 ring-surface-3 data-[badge=dot]:start-[calc(100%-var(--density-8))] data-[badge=dot]:top-0 data-[badge=dot]:size-(--density-8) data-[badge=dot]:min-w-0 data-[badge=dot]:px-0;
+  @apply start-[calc(100%-var(--density-6))] top-[calc(var(--density-8)*-1)] h-(--density-16) min-w-(--density-16) rounded-full bg-destructive px-(--density-4) text-(length:--density-text-11) leading-none font-semibold text-destructive-foreground tabular-nums transition-[scale,opacity] duration-pop-spring ease-pop-spring data-[badge=dot]:start-[calc(100%-var(--density-6))] data-[badge=dot]:top-[calc(var(--density-2)*-1)] data-[badge=dot]:size-(--density-8) data-[badge=dot]:min-w-0 data-[badge=dot]:px-0 motion-reduce:transition-[opacity] motion-reduce:duration-feedback motion-reduce:ease-feedback starting:scale-50 starting:opacity-0 motion-reduce:starting:scale-100;
 }
 
 /* The name opens to its width on the soft spring as the tab becomes
      current, and closes as another does, so the tabs trade room. It stays in
-     the page for screen readers while closed. */
+     the page for screen readers while closed, and closes while the tabs are
+     folded. Every name shows with `labels="always"`, none with `never`. */
 .cn-bottom-nav-label-frame {
-  @apply grid-cols-[minmax(0,0fr)] opacity-0 transition-[grid-template-columns,opacity] duration-soft-spring ease-soft-spring group-data-active/bottom-nav-item:grid-cols-[minmax(0,1fr)] group-data-active/bottom-nav-item:opacity-100 motion-reduce:transition-none;
+  @apply grid-cols-[minmax(0,0fr)] opacity-0 transition-[grid-template-columns,opacity] duration-soft-spring ease-soft-spring group-data-active/bottom-nav-item:grid-cols-[minmax(0,1fr)] group-data-active/bottom-nav-item:opacity-100 in-data-collapsed:grid-cols-[minmax(0,0fr)]! in-data-collapsed:opacity-0! in-data-unfolding:delay-(--bottom-nav-beat) in-data-[labels=always]:grid-cols-[minmax(0,1fr)] in-data-[labels=always]:opacity-100 in-data-[labels=never]:grid-cols-[minmax(0,0fr)]! in-data-[labels=never]:opacity-0! motion-reduce:transition-[opacity] motion-reduce:duration-feedback motion-reduce:ease-feedback;
 }
 
-/* 14px medium, trimmed to its cap height so it centres on the icon, with
-     descenders free to hang below the trim. 8px before it and 4px after, so
-     the pill's end balances the icon's side, inside the frame so a squeezed
-     name leaves no gap behind. It clips only sideways while it opens; once
+/* The label type, medium, trimmed to its cap height so it centres on the
+     icon, with descenders free to hang below the trim. 6px before it and 2px
+     after, so the tab's end balances the icon's side, inside the frame so a
+     squeezed name leaves no gap behind; past a count, the badge's room
+     comes first. It clips only sideways while it opens; once
      open, a name too long for the bar ends in an ellipsis (switched on after
-     the opening spring, so no ellipsis flickers past). */
+     the opening spring and off as the tabs fold, so no ellipsis flickers
+     past). Under the icon it is
+     the 11px caption, centred. */
 .cn-bottom-nav-label {
-  @apply ps-(--density-8) pe-(--density-4) text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-clip transition-[text-overflow] transition-discrete duration-0 text-box-trim group-data-active/bottom-nav-item:text-ellipsis group-data-active/bottom-nav-item:delay-(--transition-duration-soft-spring) motion-reduce:delay-0!;
+  @apply ps-(--density-6) pe-(--density-2) text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-clip transition-[text-overflow] transition-discrete duration-0 text-box-trim group-data-active/bottom-nav-item:text-ellipsis group-data-active/bottom-nav-item:delay-(--transition-duration-soft-spring) in-data-collapsed:text-clip! in-data-collapsed:delay-0! in-data-[labels=always]:px-0 in-data-[labels=always]:text-center in-data-[labels=always]:text-(length:--density-text-11) in-data-[labels=always]:text-ellipsis motion-reduce:delay-0!;
+}
+
+/* Room for a count before the name: an invisible copy of the count, as
+     wide as the badge however many digits it has, pulled back over the
+     icon by the badge's overlap, so the name starts 4px past it. Under the
+     icon the name needs none. */
+.cn-bottom-nav-badge-room {
+  @apply invisible -ms-(--density-8) inline-block h-0 min-w-(--density-16) overflow-hidden px-(--density-4) align-top text-(length:--density-text-11) font-semibold tabular-nums in-data-[labels=always]:hidden;
+}
+
+/* An action: the tab's square, in the foreground, with the hover wash and a
+     squash on press. A named action widens to its label; a prominent one
+     takes the primary colour. Pending, it waits on a spinner in its icon's
+     place and takes no presses. */
+.cn-bottom-nav-action {
+  @apply h-(--bottom-nav-item) min-w-(--bottom-nav-item) cursor-pointer gap-(--density-6) rounded-(--bottom-nav-radius) px-[calc((var(--bottom-nav-item)-var(--bottom-nav-icon))/2)] text-(length:--type-action-size) leading-(--type-action-leading) font-medium text-foreground transition-[background-color,color,scale] duration-feedback ease-feedback hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring active:scale-96 disabled:cursor-default disabled:opacity-50 in-data-prominent:hover:bg-primary-foreground/10 data-label:px-(--density-14) data-pending:opacity-100 data-prominent:bg-primary data-prominent:text-primary-foreground data-prominent:hover:bg-primary/90 motion-reduce:active:scale-100;
+}
+
+/* The action's 18px icon, at the tab's stroke, cut out under a badge as
+     a tab's is. */
+.cn-bottom-nav-action-icon {
+  @apply size-(--bottom-nav-icon) [&_svg]:[stroke-width:var(--bottom-nav-icon-stroke)] [&_svg:not([class*='size-'])]:size-full has-data-[badge=count]:[&>svg]:[mask-image:radial-gradient(circle_at_calc(100%+var(--density-2))_0,transparent_var(--density-10),#000_calc(var(--density-10)+0.5px))] has-data-[badge=dot]:[&>svg]:[mask-image:radial-gradient(circle_at_calc(100%-var(--density-2))_var(--density-2),transparent_var(--density-6),#000_calc(var(--density-6)+0.5px))];
+}
+
+.cn-bottom-nav-spacer {
+  @apply min-w-0;
+}
+
+/* Search: a button of its own that grows into a field. The field opens to the row's
+     free width on the soft spring as the tabs fold, and the close button
+     follows it in. */
+.cn-bottom-nav-search {
+  @apply gap-0;
+}
+
+.cn-bottom-nav-search-trigger {
+  @apply group-data-open/bottom-nav-search:cursor-text group-data-open/bottom-nav-search:text-muted-foreground group-data-open/bottom-nav-search:hover:bg-transparent;
+}
+
+.cn-bottom-nav-search-field {
+  @apply invisible grid-cols-[minmax(0,0fr)] opacity-0 transition-[grid-template-columns,opacity,visibility] transition-discrete duration-soft-spring ease-soft-spring group-data-open/bottom-nav-search:visible group-data-open/bottom-nav-search:grid-cols-[minmax(0,1fr)] group-data-open/bottom-nav-search:opacity-100 group-data-open/bottom-nav-search:transition-[grid-template-columns,opacity] motion-reduce:transition-[opacity,visibility] motion-reduce:duration-feedback motion-reduce:ease-feedback motion-reduce:group-data-open/bottom-nav-search:transition-[opacity];
+}
+
+/* 16px, so iOS Safari doesn't zoom in on focus. */
+.cn-bottom-nav-search-input {
+  @apply h-(--bottom-nav-item) text-base text-foreground placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none;
+}
+
+/* The close button slides in beside the field at full height, settling
+     from 90% as it fades in. */
+.cn-bottom-nav-search-close {
+  @apply invisible h-(--bottom-nav-item) w-0 scale-90 cursor-pointer rounded-(--bottom-nav-radius) text-muted-foreground opacity-0 transition-[width,scale,opacity,visibility,background-color] transition-discrete duration-soft-spring ease-soft-spring group-data-open/bottom-nav-search:visible group-data-open/bottom-nav-search:w-(--bottom-nav-item) group-data-open/bottom-nav-search:scale-100 group-data-open/bottom-nav-search:opacity-100 group-data-open/bottom-nav-search:transition-[width,scale,opacity,background-color] hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring motion-reduce:scale-100 motion-reduce:transition-[opacity,visibility,background-color] motion-reduce:duration-feedback motion-reduce:ease-feedback [&_svg:not([class*='size-'])]:size-(--density-icon-16) [&_svg:not([class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
+}
+
+/* The accessory: a capsule as wide as the bar and as tall as its
+     capsules, concentric with them. Search hides it. Minimized, it morphs
+     into the row: its margins draw it in from the start past the folded
+     tab, from the end past whatever stays there, and down onto the row, all
+     on the soft spring, so its box (and what it holds) reshapes in one
+     motion while the bar's height closes over it. It narrows a beat (the
+     feedback exit time) before it drops, so it lands beside the folding
+     tabs rather than on them, and expanding lifts it a beat before it
+     widens. */
+.cn-bottom-nav-accessory {
+  @apply min-h-(--bottom-nav-height) gap-(--density-8) rounded-(--bottom-nav-wrap-radius) bg-surface-3 px-(--density-8) shadow-surface-3 transition-[margin-inline-start,margin-inline-end,margin-bottom,opacity,scale] [transition-delay:var(--bottom-nav-across-delay),var(--bottom-nav-across-delay),var(--bottom-nav-down-delay),var(--bottom-nav-down-delay),var(--bottom-nav-down-delay)] duration-soft-spring ease-soft-spring [--bottom-nav-accessory-shift:calc(var(--bottom-nav-height)+var(--bottom-nav-gap))] [--bottom-nav-across-delay:var(--bottom-nav-beat)] [--bottom-nav-down-delay:calc(var(--bottom-nav-beat)*0)] data-[mode=minimized]:ms-(--bottom-nav-accessory-shift) data-[mode=minimized]:me-[var(--bottom-nav-accessory-end,0px)] data-[mode=minimized]:-mb-(--bottom-nav-accessory-shift) data-[mode=minimized]:[--bottom-nav-across-delay:calc(var(--bottom-nav-beat)*0)] data-[mode=minimized]:[--bottom-nav-down-delay:var(--bottom-nav-beat)] data-[mode=search]:pointer-events-none data-[mode=search]:scale-90 data-[mode=search]:opacity-0 motion-reduce:scale-100! motion-reduce:transition-[opacity] motion-reduce:delay-0! motion-reduce:duration-feedback motion-reduce:ease-feedback starting:scale-90 starting:opacity-0;
 }
 
 /* MARK: Breadcrumb */
@@ -4081,45 +4198,45 @@
 
 /* MARK: Device */
 
-  /* A container the parts size against: handhelds measure everything in
+/* A container the parts size against: handhelds measure everything in
      shares of the device's width (cqw, from device-model.ts), so a phone
      drawn at 240px and one at 400px are the same phone. It is isolated so
      the side buttons can tuck behind the body without dropping behind the
      page. */
-  .cn-device {
-    @apply w-full;
-  }
+.cn-device {
+  @apply w-full;
+}
 
-  /* Windows fit their container and take their content's height. */
-  .cn-device-variant-safari {
-    @apply min-w-0;
-  }
+/* Windows fit their container and take their content's height. */
+.cn-device-variant-safari {
+  @apply min-w-0;
+}
 
-  .cn-device-variant-chrome {
-    @apply min-w-0;
-  }
+.cn-device-variant-chrome {
+  @apply min-w-0;
+}
 
-  .cn-device-variant-windows {
-    @apply min-w-0;
-  }
+.cn-device-variant-windows {
+  @apply min-w-0;
+}
 
-  /* Handhelds keep the real device's shape, and a width that reads as the
+/* Handhelds keep the real device's shape, and a width that reads as the
      device beside other content: a phone about as wide as a phone held at
      arm's length on a laptop, the tablet a little under half a page. Set a
      width or max-width to resize one. */
-  .cn-device-variant-iphone {
-    @apply aspect-(--device-aspect) max-w-[20rem];
-  }
+.cn-device-variant-iphone {
+  @apply aspect-(--device-aspect) max-w-[20rem];
+}
 
-  .cn-device-variant-ipad {
-    @apply aspect-(--device-aspect) max-w-[44rem];
-  }
+.cn-device-variant-ipad {
+  @apply aspect-(--device-aspect) max-w-[44rem];
+}
 
-  .cn-device-variant-android {
-    @apply aspect-(--device-aspect) max-w-[20rem];
-  }
+.cn-device-variant-android {
+  @apply aspect-(--device-aspect) max-w-[20rem];
+}
 
-  /* The frame. Windows are a raised surface with the system's own corner,
+/* The frame. Windows are a raised surface with the system's own corner,
      scaled with the chrome: macOS draws 10px, Windows 11 8px. They picture
      the system's windows, so they keep those corners in every shape.
      Handhelds draw their hardware: a black bezel inside a thin metal band,
@@ -4134,170 +4251,195 @@
      96px so the controls still fit. --device-px is one of those pixels;
      every size below is a count of them, measured from macOS 15 and
      Windows 11. */
-  .cn-device-body {
-    @apply [--device-tab-target:24px] text-foreground [--device-px:min(clamp(0.5px,calc(100cqw/1280),1px),calc(100cqw/192))] data-[variant=safari]:rounded-[calc(10*var(--device-px))] data-[variant=safari]:bg-surface-3 data-[variant=safari]:shadow-surface-5 data-[variant=chrome]:rounded-[calc(10*var(--device-px))] data-[variant=chrome]:bg-surface-3 data-[variant=chrome]:shadow-surface-5 data-[variant=windows]:rounded-[calc(8*var(--device-px))] data-[variant=windows]:bg-surface-3 data-[variant=windows]:shadow-surface-5 data-[variant=iphone]:rounded-(--device-radius) data-[variant=iphone]:bg-black data-[variant=iphone]:p-(--device-bezel) data-[variant=iphone]:shadow-[inset_0_0_0_calc(var(--device-bezel)*0.22)_#5b5b60,inset_0_0_0_calc(var(--device-bezel)*0.34)_#1c1c1e,0_calc(var(--device-bezel)*1.5)_calc(var(--device-bezel)*5)_calc(var(--device-bezel)*-1.5)_rgb(0_0_0/0.35)] data-[variant=android]:rounded-(--device-radius) data-[variant=android]:bg-black data-[variant=android]:p-(--device-bezel) data-[variant=android]:shadow-[inset_0_0_0_calc(var(--device-bezel)*0.26)_#4b4d51,inset_0_0_0_calc(var(--device-bezel)*0.38)_#18191b,0_calc(var(--device-bezel)*1.5)_calc(var(--device-bezel)*5)_calc(var(--device-bezel)*-1.5)_rgb(0_0_0/0.35)] data-[variant=ipad]:rounded-(--device-radius) data-[variant=ipad]:bg-black data-[variant=ipad]:p-(--device-bezel) data-[variant=ipad]:shadow-[inset_0_0_0_calc(var(--device-bezel)*0.1)_#55565a,inset_0_0_0_calc(var(--device-bezel)*0.16)_#1c1c1e,0_calc(var(--device-bezel)*0.6)_calc(var(--device-bezel)*2)_calc(var(--device-bezel)*-0.6)_rgb(0_0_0/0.35)];
-  }
+.cn-device-body {
+  @apply text-foreground [--device-px:min(clamp(0.5px,calc(100cqw/1280),1px),calc(100cqw/192))] [--device-tab-target:24px] data-[variant=android]:rounded-(--device-radius) data-[variant=android]:bg-black data-[variant=android]:p-(--device-bezel) data-[variant=android]:shadow-[inset_0_0_0_calc(var(--device-bezel)*0.26)_#4b4d51,inset_0_0_0_calc(var(--device-bezel)*0.38)_#18191b,0_calc(var(--device-bezel)*1.5)_calc(var(--device-bezel)*5)_calc(var(--device-bezel)*-1.5)_rgb(0_0_0/0.35)] data-[variant=chrome]:rounded-[calc(10*var(--device-px))] data-[variant=chrome]:bg-surface-3 data-[variant=chrome]:shadow-surface-5 data-[variant=ipad]:rounded-(--device-radius) data-[variant=ipad]:bg-black data-[variant=ipad]:p-(--device-bezel) data-[variant=ipad]:shadow-[inset_0_0_0_calc(var(--device-bezel)*0.1)_#55565a,inset_0_0_0_calc(var(--device-bezel)*0.16)_#1c1c1e,0_calc(var(--device-bezel)*0.6)_calc(var(--device-bezel)*2)_calc(var(--device-bezel)*-0.6)_rgb(0_0_0/0.35)] data-[variant=iphone]:rounded-(--device-radius) data-[variant=iphone]:bg-black data-[variant=iphone]:p-(--device-bezel) data-[variant=iphone]:shadow-[inset_0_0_0_calc(var(--device-bezel)*0.22)_#5b5b60,inset_0_0_0_calc(var(--device-bezel)*0.34)_#1c1c1e,0_calc(var(--device-bezel)*1.5)_calc(var(--device-bezel)*5)_calc(var(--device-bezel)*-1.5)_rgb(0_0_0/0.35)] data-[variant=safari]:rounded-[calc(10*var(--device-px))] data-[variant=safari]:bg-surface-3 data-[variant=safari]:shadow-surface-5 data-[variant=windows]:rounded-[calc(8*var(--device-px))] data-[variant=windows]:bg-surface-3 data-[variant=windows]:shadow-surface-5;
+}
 
-  /* What's shown sits on the page's colour. On a handheld the screen's
+/* What's shown sits on the page's colour. On a handheld the screen's
      corner is the body's minus the bezel, so the two stay concentric. */
-  .cn-device-screen {
-    @apply bg-background text-foreground data-[variant=iphone]:rounded-(--device-screen-radius) data-[variant=ipad]:rounded-(--device-screen-radius) data-[variant=android]:rounded-(--device-screen-radius);
-  }
+.cn-device-screen {
+  @apply bg-background text-foreground data-[variant=android]:rounded-(--device-screen-radius) data-[variant=ipad]:rounded-(--device-screen-radius) data-[variant=iphone]:rounded-(--device-screen-radius);
+}
 
-  /* MARK: Device hardware */
+/* MARK: Device hardware */
 
-  /* Buttons stand out from the body's edge by their depth and tuck under it
+/* Buttons stand out from the body's edge by their depth and tuck under it
      a little, a metal a step lighter than the band. */
-  .cn-device-button {
-    @apply -z-10 rounded-full bg-[linear-gradient(to_right,#2c2c2e,#6b6b70_45%,#3a3a3c)] data-[side=start]:top-(--device-button-offset) data-[side=start]:left-[calc(var(--device-button-depth)*-1)] data-[side=start]:h-(--device-button-length) data-[side=start]:w-[calc(var(--device-button-depth)*2)] data-[side=end]:top-(--device-button-offset) data-[side=end]:right-[calc(var(--device-button-depth)*-1)] data-[side=end]:h-(--device-button-length) data-[side=end]:w-[calc(var(--device-button-depth)*2)] data-[side=top]:top-[calc(var(--device-button-depth)*-1)] data-[side=top]:left-(--device-button-offset) data-[side=top]:h-[calc(var(--device-button-depth)*2)] data-[side=top]:w-(--device-button-length) data-[side=top]:bg-[linear-gradient(to_bottom,#2c2c2e,#6b6b70_45%,#3a3a3c)];
-  }
+.cn-device-button {
+  @apply -z-10 rounded-full bg-[linear-gradient(to_right,#2c2c2e,#6b6b70_45%,#3a3a3c)] data-[side=end]:top-(--device-button-offset) data-[side=end]:right-[calc(var(--device-button-depth)*-1)] data-[side=end]:h-(--device-button-length) data-[side=end]:w-[calc(var(--device-button-depth)*2)] data-[side=start]:top-(--device-button-offset) data-[side=start]:left-[calc(var(--device-button-depth)*-1)] data-[side=start]:h-(--device-button-length) data-[side=start]:w-[calc(var(--device-button-depth)*2)] data-[side=top]:top-[calc(var(--device-button-depth)*-1)] data-[side=top]:left-(--device-button-offset) data-[side=top]:h-[calc(var(--device-button-depth)*2)] data-[side=top]:w-(--device-button-length) data-[side=top]:bg-[linear-gradient(to_bottom,#2c2c2e,#6b6b70_45%,#3a3a3c)];
+}
 
-  /* Centred across the top. iPhone's Dynamic Island is a black capsule over
+/* Centred across the top. iPhone's Dynamic Island is a black capsule over
      the screen; the iPad's a lens in the bezel. Android's punch hole sits on
      the status bar's middle line, level with the clock: a black ring around
      a dark blue lens with a small highlight up and to the left, and a
      hairline of light around the cut so it reads as glass in the screen,
      not a dot drawn on it. */
-  .cn-device-camera {
-    @apply inset-x-0 top-(--device-camera-top) mx-auto h-(--device-camera-height) w-(--device-camera-width) rounded-full bg-black data-[shape=dot]:bg-[radial-gradient(circle_at_35%_35%,#2f3a4f,#0b0c10_65%)] data-[shape=hole]:bg-[radial-gradient(circle_at_36%_32%,rgb(170_195_255/0.55)_0,transparent_14%),radial-gradient(circle,#1e2638_0,#111723_30%,#05070b_48%,#000_62%)] data-[shape=hole]:shadow-[0_0_0_calc(var(--device-camera-width)*0.06)_rgb(255_255_255/0.08)];
-  }
+.cn-device-camera {
+  @apply inset-x-0 top-(--device-camera-top) mx-auto h-(--device-camera-height) w-(--device-camera-width) rounded-full bg-black data-[shape=dot]:bg-[radial-gradient(circle_at_35%_35%,#2f3a4f,#0b0c10_65%)] data-[shape=hole]:bg-[radial-gradient(circle_at_36%_32%,rgb(170_195_255/0.55)_0,transparent_14%),radial-gradient(circle,#1e2638_0,#111723_30%,#05070b_48%,#000_62%)] data-[shape=hole]:shadow-[0_0_0_calc(var(--device-camera-width)*0.06)_rgb(255_255_255/0.08)];
+}
 
-  /* The clock and the signal, Wi-Fi and battery glyphs, over the content
+/* The clock and the signal, Wi-Fi and battery glyphs, over the content
      and in its text colour, sized and spaced from the device's width like
      the rest of the hardware. iPhone centres each in an ear either side of
      the island; Android and the iPad push them to the screen's edges. */
-  .cn-device-status-bar {
-    @apply h-(--device-status-height) text-(length:--device-status-text) leading-none font-semibold text-foreground tabular-nums gap-(--device-status-gap) px-(--device-status-inset) data-[variant=ipad]:justify-between data-[variant=android]:justify-between data-[variant=android]:font-medium;
-  }
+.cn-device-status-bar {
+  @apply h-(--device-status-height) gap-(--device-status-gap) px-(--device-status-inset) text-(length:--device-status-text) leading-none font-semibold text-foreground tabular-nums data-[variant=android]:justify-between data-[variant=android]:font-medium data-[variant=ipad]:justify-between;
+}
 
-  .cn-device-status-time {
-    @apply in-data-[variant=iphone]:flex-1 in-data-[variant=iphone]:text-center;
-  }
+.cn-device-status-time {
+  @apply in-data-[variant=iphone]:flex-1 in-data-[variant=iphone]:text-center;
+}
 
-  /* Apple's glyphs are a little shorter than the clock's capitals and the
+/* Apple's glyphs are a little shorter than the clock's capitals and the
      battery as tall as them; Android's sit larger beside its lighter
      clock, as a Pixel draws them. */
-  .cn-device-status-icons {
-    @apply gap-[0.3em] in-data-[variant=iphone]:flex-1 in-data-[variant=iphone]:justify-center [&_svg]:h-[0.66em] [&_svg]:w-auto [&_svg]:shrink-0 [&_svg[data-glyph=battery]]:h-[0.8em] in-data-[variant=android]:gap-[0.4em] in-data-[variant=android]:[&_svg]:h-[0.86em] in-data-[variant=android]:[&_svg[data-glyph=battery]]:h-[0.9em];
-  }
+.cn-device-status-icons {
+  @apply gap-[0.3em] in-data-[variant=android]:gap-[0.4em] in-data-[variant=iphone]:flex-1 in-data-[variant=iphone]:justify-center [&_svg]:h-[0.66em] [&_svg]:w-auto [&_svg]:shrink-0 in-data-[variant=android]:[&_svg]:h-[0.86em] [&_svg[data-glyph=battery]]:h-[0.8em] in-data-[variant=android]:[&_svg[data-glyph=battery]]:h-[0.9em];
+}
 
-  /* The home indicator: a capsule at the foot of the screen in the text
+/* The home indicator: a capsule at the foot of the screen in the text
      colour, as iOS and Android's gesture bar draw it. */
-  .cn-device-home-indicator {
-    @apply inset-x-0 bottom-(--device-indicator-bottom) mx-auto h-(--device-indicator-height) w-(--device-indicator-width) rounded-full bg-foreground/85;
-  }
+.cn-device-home-indicator {
+  @apply inset-x-0 bottom-(--device-indicator-bottom) mx-auto h-(--device-indicator-height) w-(--device-indicator-width) rounded-full bg-foreground/85;
+}
 
-  /* MARK: Device toolbars */
+/* MARK: Device toolbars */
 
-  /* macOS's close, minimise and zoom: 12px, 8px apart, in their own red,
+/* macOS's close, minimise and zoom: 12px, 8px apart, in their own red,
      yellow and green in both themes, as they picture the system's
      controls. */
-  .cn-device-traffic-lights {
-    @apply gap-[calc(8*var(--device-px))] *:size-[calc(12*var(--device-px))] *:rounded-full *:ring-1 *:ring-black/10 *:ring-inset [&>span:nth-child(1)]:bg-[#ff5f57] [&>span:nth-child(2)]:bg-[#febc2e] [&>span:nth-child(3)]:bg-[#28c840];
-  }
+.cn-device-traffic-lights {
+  @apply gap-[calc(8*var(--device-px))] *:size-[calc(12*var(--device-px))] *:rounded-full *:ring-1 *:ring-black/10 *:ring-inset [&>span:nth-child(1)]:bg-[#ff5f57] [&>span:nth-child(2)]:bg-[#febc2e] [&>span:nth-child(3)]:bg-[#28c840];
+}
 
-  /* Safari's single 52px row: a faint wash sets it off the page as a step,
-     not a line. The address sits in the middle column, centred on the
-     window when the side actions fit. In compact windows it sits next to
-     the traffic lights and uses the remaining width. Chrome's second row, under
-     its tab strip, is the window's surface with a hairline under it, as
-     Chrome draws it. Icons rest muted. */
-  .cn-device-toolbar {
-    @apply text-muted-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[calc(16*var(--device-px))] [&_svg]:[stroke-width:var(--density-icon-stroke-16)] data-[variant=safari]:h-[calc(52*var(--device-px))] data-[variant=safari]:grid-cols-[auto_minmax(0,1fr)] @md/device:data-[variant=safari]:grid-cols-[minmax(calc(164*var(--device-px)),1fr)_minmax(0,calc(480*var(--device-px)))_minmax(calc(164*var(--device-px)),1fr)] data-[variant=safari]:gap-[calc(12*var(--device-px))] data-[variant=safari]:bg-hover data-[variant=safari]:px-[calc(20*var(--device-px))] data-[variant=chrome]:h-[calc(44*var(--device-px))] data-[variant=chrome]:gap-[calc(10*var(--device-px))] data-[variant=chrome]:border-b data-[variant=chrome]:border-border/60 data-[variant=chrome]:px-[calc(12*var(--device-px))];
-  }
+/* Safari's single 52px row on the window's surface, a hairline under it.
+     The address sits in the middle column, centred on the window when the
+     side actions fit; in compact windows it sits next to the traffic
+     lights and takes the remaining width. Chrome's second row, under its
+     tab strip, is the window's surface with a hairline under it, as Chrome
+     draws it. The browsers' glyphs sit in 20px squares and rest muted; they
+     draw their own lines, so the density's icon stroke stays off them. */
+.cn-device-toolbar {
+  @apply border-b border-border/60 text-muted-foreground data-[variant=chrome]:h-[calc(44*var(--device-px))] data-[variant=chrome]:gap-[calc(12*var(--device-px))] data-[variant=chrome]:px-[calc(12*var(--device-px))] data-[variant=safari]:h-[calc(52*var(--device-px))] data-[variant=safari]:grid-cols-[auto_minmax(0,1fr)] data-[variant=safari]:gap-[calc(12*var(--device-px))] data-[variant=safari]:px-[calc(20*var(--device-px))] @md/device:data-[variant=safari]:grid-cols-[minmax(calc(176*var(--device-px)),1fr)_minmax(0,calc(480*var(--device-px)))_minmax(calc(176*var(--device-px)),1fr)] [&_[data-glyph]]:size-[calc(20*var(--device-px))] [&_svg]:shrink-0;
+}
 
-  .cn-device-toolbar-start {
-    @apply gap-[calc(24*var(--device-px))];
-  }
+.cn-device-toolbar-start {
+  @apply gap-[calc(24*var(--device-px))];
+}
 
-  /* History, sharing and tabs are there to make it read as the browser; a
-     window narrower than a tablet drops them and keeps the address. */
-  .cn-device-toolbar-actions {
-    @apply hidden gap-[calc(20*var(--device-px))] @md/device:flex;
-  }
+/* History, sharing and tabs are there to make it read as the browser; a
+     window narrower than a tablet drops them and keeps the address. Safari
+     spaces its glyphs 16px apart, Chrome 12px. */
+.cn-device-toolbar-actions {
+  @apply hidden gap-[calc(16*var(--device-px))] in-data-[variant=chrome]:gap-[calc(12*var(--device-px))] @md/device:flex;
+}
 
-  /* Safari's address field sits back on the page's colour with the address
-     centred; Chrome's omnibox is a capsule on a wash with it at the start.
+/* Safari's back and forward sit close, as one control. */
+.cn-device-toolbar-history {
+  @apply gap-[calc(8*var(--device-px))];
+}
+
+/* Safari's address field is a step off the toolbar, the address centred;
+     Chrome's omnibox a capsule on the same step, the address at its start.
      The host is in the text colour, the rest of the address muted. */
-  .cn-device-address {
-    @apply gap-[calc(6*var(--device-px))] text-[length:calc(13*var(--device-px))] text-muted-foreground [&_[data-slot=device-address-icon]]:size-[calc(13*var(--device-px))] data-[variant=safari]:h-[calc(30*var(--device-px))] data-[variant=safari]:rounded-(--radius-control) data-[variant=safari]:bg-background data-[variant=safari]:px-[calc(10*var(--device-px))] data-[variant=chrome]:h-[calc(32*var(--device-px))] data-[variant=chrome]:flex-1 data-[variant=chrome]:rounded-full data-[variant=chrome]:bg-active data-[variant=chrome]:px-[calc(14*var(--device-px))] data-[variant=chrome]:text-[length:calc(14*var(--device-px))] data-[variant=chrome]:[&_[data-slot=device-address-icon]]:size-[calc(15*var(--device-px))];
-  }
+.cn-device-address {
+  @apply gap-[calc(6*var(--device-px))] bg-active text-[length:calc(13*var(--device-px))] text-muted-foreground data-[variant=chrome]:h-[calc(34*var(--device-px))] data-[variant=chrome]:flex-1 data-[variant=chrome]:rounded-full data-[variant=chrome]:px-[calc(12*var(--device-px))] data-[variant=chrome]:text-[length:calc(14*var(--device-px))] data-[variant=safari]:h-[calc(32*var(--device-px))] data-[variant=safari]:rounded-[calc(8*var(--device-px))] data-[variant=safari]:px-[calc(10*var(--device-px))] data-[variant=safari]:[&_[data-glyph=safariLock]]:size-[calc(13*var(--device-px))] [&_[data-slot=device-address-icon]]:size-[calc(16*var(--device-px))] data-[variant=chrome]:[&_[data-slot=device-address-icon]]:size-[calc(18*var(--device-px))];
+}
 
-  .cn-device-address-text {
-    @apply in-data-[variant=safari]:text-center in-data-[variant=chrome]:text-foreground/80;
-  }
+.cn-device-address-text {
+  @apply in-data-[variant=chrome]:text-foreground/80 in-data-[variant=safari]:text-center;
+}
 
-  .cn-device-address-host {
-    @apply text-foreground;
-  }
+.cn-device-address-host {
+  @apply text-foreground;
+}
 
-  /* MARK: Device tabs */
+/* MARK: Device tabs */
 
-  /* Chrome's 40px tab strip is a step darker than the toolbar in both
+/* Chrome's 38px tab strip is a step darker than the toolbar in both
      themes: a pressed wash in light, the page's level under the window's
-     surface in dark, where the wash would lighten it. */
-  .cn-device-tab-strip {
-    @apply h-[calc(40*var(--device-px))] has-data-[slot=device-tabs]:min-h-[calc(var(--device-tab-target)+6*var(--device-px))] gap-[calc(18*var(--device-px))] bg-active ps-[calc(16*var(--device-px))] dark:bg-background;
-  }
+     surface in dark, where the wash would lighten it. Tabs scale with the
+     rest of the chrome, so a small window keeps the browser's proportions. */
+.cn-device-tab-strip {
+  @apply h-[calc(38*var(--device-px))] gap-[calc(10*var(--device-px))] bg-active ps-[calc(16*var(--device-px))] dark:bg-background;
+}
 
-  /* Safari's tab bar under its toolbar, on the same wash: tabs share its
-     width equally. */
-  .cn-device-tab-bar {
-    @apply h-[calc(32*var(--device-px))] min-h-[calc(var(--device-tab-target)+6*var(--device-px))] bg-hover px-[calc(8*var(--device-px))] pb-[calc(6*var(--device-px))];
-  }
+/* Safari's 28px tab bar under its toolbar, a step darker like Chrome's
+     strip, a hairline under it. It rides up over the toolbar's hairline so
+     the open tab can join the toolbar; the others draw that line again. */
+.cn-device-tab-bar {
+  @apply -mt-px h-[calc(28*var(--device-px))] border-b border-border/60 bg-active dark:bg-background;
+}
 
-  /* Chrome's tabs sit on the strip's floor and Safari's fill the tab bar.
-     Interactive tabs keep a 24px target and scroll when they run out of room. */
-  .cn-device-tabs {
-    @apply overflow-x-auto [scrollbar-width:none] data-[variant=chrome]:items-end data-[variant=chrome]:self-stretch data-[variant=safari]:h-full data-[variant=safari]:flex-1 data-[variant=safari]:items-center data-[variant=safari]:gap-[calc(6*var(--device-px))];
-  }
+/* Chrome's tabs sit on the strip's floor, padded so the open tab's feet
+     stay in view; Safari's share the tab bar equally. Tabs keep the chrome's
+     height, which can be under 24px in a small window, but never get
+     narrower than 24px; nothing else you can press sits above or below
+     them, so each keeps a 24px target by its spacing (WCAG 2.5.8). They
+     scroll when they run out of room. */
+.cn-device-tabs {
+  @apply [scrollbar-width:none] overflow-x-auto data-[variant=chrome]:items-end data-[variant=chrome]:self-stretch data-[variant=chrome]:px-[calc(8*var(--device-px))] data-[variant=safari]:flex-1;
+}
 
-  /* A tab: favicon and title in 12px text, muted until it's open. Pressing
-     one opens it; it takes the hand cursor, the hover wash and the focus
-     ring inside its edge.
-     Chrome's open tab is the toolbar's colour and flows into it through
-     concave feet either side, Chrome's shape, its title beside the favicon
-     and the close mark at its end; the
-     others are clear on the strip, 240px wide until they have to shrink.
-     Safari's open tab is a lifted card on the page's colour, the others
-     clear, all centred on their share of the bar. */
-  .cn-device-tab {
-    @apply gap-[calc(8*var(--device-px))] text-[length:calc(12*var(--device-px))] text-foreground/80 outline-none transition-colors duration-feedback ease-feedback focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset data-active:text-foreground not-data-active:cursor-pointer [&>svg]:size-[calc(14*var(--device-px))] [&>svg]:shrink-0 [&>svg]:[stroke-width:var(--density-icon-stroke-14)] data-[variant=chrome]:h-[calc(34*var(--device-px))] data-[variant=chrome]:w-[calc(240*var(--device-px))] data-[variant=chrome]:max-w-[45%] data-[variant=chrome]:min-w-[calc(40*var(--device-px))] data-[variant=chrome]:shrink data-[variant=chrome]:[&>svg:last-child]:ms-auto data-[variant=chrome]:[&>svg:last-child]:hidden @md/device:data-[variant=chrome]:[&>svg:last-child]:block @md/device:data-[variant=chrome]:min-w-[calc(70*var(--device-px))] data-[variant=chrome]:rounded-t-[calc(8*var(--device-px))] data-[variant=chrome]:px-[calc(12*var(--device-px))] data-[variant=chrome]:[--device-tab-fill:transparent] data-[variant=chrome]:data-active:[--device-tab-fill:var(--surface-3)] data-[variant=chrome]:bg-(--device-tab-fill) data-[variant=chrome]:before:absolute data-[variant=chrome]:before:right-full data-[variant=chrome]:before:bottom-0 data-[variant=chrome]:before:size-[calc(8*var(--device-px))] data-[variant=chrome]:before:bg-[radial-gradient(circle_at_0_0,transparent_calc(8*var(--device-px)-0.5px),var(--device-tab-fill)_calc(8*var(--device-px)))] data-[variant=chrome]:after:absolute data-[variant=chrome]:after:bottom-0 data-[variant=chrome]:after:left-full data-[variant=chrome]:after:size-[calc(8*var(--device-px))] data-[variant=chrome]:after:bg-[radial-gradient(circle_at_100%_0,transparent_calc(8*var(--device-px)-0.5px),var(--device-tab-fill)_calc(8*var(--device-px)))] data-[variant=chrome]:not-data-active:hover:bg-hover in-data-[slot=device-tabs]:min-h-(--device-tab-target) in-data-[slot=device-tabs]:max-w-none in-data-[slot=device-tabs]:min-w-[max(var(--device-tab-target),calc(40*var(--device-px)))] @md/device:in-data-[slot=device-tabs]:data-[variant=chrome]:min-w-[calc(70*var(--device-px))] data-[variant=safari]:h-[calc(26*var(--device-px))] data-[variant=safari]:flex-1 data-[variant=safari]:basis-0 data-[variant=safari]:justify-center data-[variant=safari]:rounded-[calc(6*var(--device-px))] data-[variant=safari]:px-[calc(10*var(--device-px))] data-[variant=safari]:not-data-active:hover:bg-hover data-[variant=safari]:data-active:bg-background data-[variant=safari]:data-active:shadow-surface-2;
-  }
+/* A tab: favicon and title in 12px text, muted until it's open. Pressing
+     one opens it; it takes the hand cursor and the focus ring inside its
+     edge.
+     Chrome's open tab is the toolbar's colour with a 10px top corner and
+     flows into the toolbar through concave feet either side. The others are
+     clear on the strip, 240px wide until they have to shrink, with a
+     hairline between them that gives way beside the open tab and under the
+     pointer, where a lighter rounded wash comes up. Long titles fade out
+     before the close mark, as Chrome draws them.
+     Safari's tabs are flat and fill the bar, divided by hairlines. The open
+     one is the toolbar's colour, so it reads as part of it; the others take
+     a wash under the pointer and a close mark at their start. Titles are
+     centred and end in an ellipsis. */
+.cn-device-tab {
+  @apply isolate gap-[calc(8*var(--device-px))] text-start text-[length:calc(12*var(--device-px))] text-foreground/80 transition-colors duration-feedback ease-feedback outline-none not-data-active:cursor-pointer not-data-active:after:absolute not-data-active:after:start-0 not-data-active:after:w-px not-data-active:after:bg-border not-data-active:after:transition-opacity not-data-active:after:duration-feedback first:after:opacity-0 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset in-data-[slot=device-tabs]:min-w-[max(var(--device-tab-target),calc(40*var(--device-px)))] data-[variant=chrome]:h-[calc(32*var(--device-px))] data-[variant=chrome]:w-[calc(240*var(--device-px))] data-[variant=chrome]:max-w-[45%] data-[variant=chrome]:min-w-[calc(40*var(--device-px))] data-[variant=chrome]:shrink data-[variant=chrome]:rounded-t-[calc(10*var(--device-px))] data-[variant=chrome]:px-[calc(12*var(--device-px))] data-[variant=chrome]:not-data-active:before:absolute data-[variant=chrome]:not-data-active:before:inset-x-[calc(2*var(--device-px))] data-[variant=chrome]:not-data-active:before:top-0 data-[variant=chrome]:not-data-active:before:bottom-[calc(4*var(--device-px))] data-[variant=chrome]:not-data-active:before:-z-10 data-[variant=chrome]:not-data-active:before:rounded-[calc(8*var(--device-px))] data-[variant=chrome]:not-data-active:before:bg-surface-3/60 data-[variant=chrome]:not-data-active:before:opacity-0 data-[variant=chrome]:not-data-active:before:transition-opacity data-[variant=chrome]:not-data-active:before:duration-feedback data-[variant=chrome]:not-data-active:after:top-1/2 data-[variant=chrome]:not-data-active:after:h-[calc(18*var(--device-px))] data-[variant=chrome]:not-data-active:after:-translate-y-[calc(50%+2*var(--device-px))] data-[variant=chrome]:not-data-active:hover:before:opacity-100 data-[variant=chrome]:not-data-active:hover:after:opacity-0 in-data-[slot=device-tabs]:data-[variant=chrome]:max-w-none data-[variant=safari]:h-full data-[variant=safari]:flex-1 data-[variant=safari]:basis-0 data-[variant=safari]:justify-center data-[variant=safari]:px-[calc(24*var(--device-px))] data-[variant=safari]:not-data-active:shadow-[inset_0_1px_0_color-mix(in_oklab,var(--border)_60%,transparent)] data-[variant=safari]:not-data-active:after:top-1/2 data-[variant=safari]:not-data-active:after:h-[calc(14*var(--device-px))] data-[variant=safari]:not-data-active:after:-translate-y-1/2 data-[variant=safari]:not-data-active:hover:bg-hover @md/device:data-[variant=chrome]:min-w-[calc(70*var(--device-px))] @md/device:in-data-[slot=device-tabs]:data-[variant=chrome]:min-w-[calc(70*var(--device-px))] data-active:text-foreground data-[variant=chrome]:data-active:bg-surface-3 data-[variant=chrome]:data-active:before:absolute data-[variant=chrome]:data-active:before:right-full data-[variant=chrome]:data-active:before:bottom-0 data-[variant=chrome]:data-active:before:size-[calc(8*var(--device-px))] data-[variant=chrome]:data-active:before:bg-[radial-gradient(circle_at_0_0,transparent_calc(8*var(--device-px)-0.5px),var(--surface-3)_calc(8*var(--device-px)))] data-[variant=chrome]:data-active:after:absolute data-[variant=chrome]:data-active:after:bottom-0 data-[variant=chrome]:data-active:after:left-full data-[variant=chrome]:data-active:after:size-[calc(8*var(--device-px))] data-[variant=chrome]:data-active:after:bg-[radial-gradient(circle_at_100%_0,transparent_calc(8*var(--device-px)-0.5px),var(--surface-3)_calc(8*var(--device-px)))] data-[variant=safari]:data-active:bg-surface-3 [&>[data-slot=device-tab-close]]:size-[calc(16*var(--device-px))] [&>[data-slot=device-tab-close]]:shrink-0 [&>[data-slot=device-tab-close]]:text-muted-foreground data-[variant=chrome]:[&>[data-slot=device-tab-close]]:ms-auto data-[variant=chrome]:[&>[data-slot=device-tab-close]]:hidden data-[variant=safari]:[&>[data-slot=device-tab-close]]:absolute data-[variant=safari]:[&>[data-slot=device-tab-close]]:start-[calc(6*var(--device-px))] data-[variant=safari]:[&>[data-slot=device-tab-close]]:opacity-0 data-[variant=safari]:[&>[data-slot=device-tab-close]]:transition-opacity data-[variant=safari]:[&>[data-slot=device-tab-close]]:duration-feedback @md/device:data-[variant=chrome]:[&>[data-slot=device-tab-close]]:block @md/device:data-[variant=safari]:hover:[&>[data-slot=device-tab-close]]:opacity-100 data-[variant=chrome]:data-active:[&>[data-slot=device-tab-close]]:text-foreground/70 data-[variant=chrome]:[:hover+&]:after:opacity-0 [[data-active]+&]:after:opacity-0;
+}
 
-  /* The favicon's square: 16px, an icon drawn muted, a picture filling it. */
-  .cn-device-tab-icon {
-    @apply size-[calc(16*var(--device-px))] text-muted-foreground [&_img]:size-full [&_img]:rounded-[calc(3*var(--device-px))] [&_svg]:size-full [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
-  }
+/* Chrome fades a long title out before the close mark; Safari ends it in
+     an ellipsis. */
+.cn-device-tab-title {
+  @apply truncate in-data-[variant=chrome]:flex-1 in-data-[variant=chrome]:[mask-image:linear-gradient(to_right,#000_calc(100%-16*var(--device-px)),transparent)] in-data-[variant=chrome]:text-clip;
+}
 
-  /* An open tab's page fills the screen. The focus ring is an outline,
+/* The favicon's square: 16px, an icon drawn muted, a picture filling it.
+     An icon of yours takes the density's stroke; the browser's own globe
+     keeps its line. */
+.cn-device-tab-icon {
+  @apply size-[calc(16*var(--device-px))] text-muted-foreground [&_img]:size-full [&_img]:rounded-[calc(3*var(--device-px))] [&_svg]:size-full [&_svg:not([data-glyph])]:[stroke-width:var(--density-icon-stroke-16)];
+}
+
+/* An open tab's page fills the screen. The focus ring is an outline,
      which draws over a picture that fills the panel. */
-  .cn-device-panel {
-    @apply size-full outline-none focus-visible:not-data-pointer-focus:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring;
-  }
+.cn-device-panel {
+  @apply size-full outline-none focus-visible:-outline-offset-1 focus-visible:outline-ring focus-visible:not-data-pointer-focus:outline-1;
+}
 
-  .cn-device-tab-new {
-    @apply hidden @md/device:flex size-[calc(28*var(--device-px))] shrink-0 justify-center self-center text-muted-foreground [&_svg]:size-[calc(16*var(--device-px))] [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
-  }
+.cn-device-tab-new {
+  @apply hidden size-[calc(28*var(--device-px))] shrink-0 justify-center self-center text-muted-foreground @md/device:flex [&_svg]:size-[calc(20*var(--device-px))];
+}
 
-  /* The profile picture's place: a circle tinted with the primary colour. */
-  .cn-device-profile {
-    @apply size-[calc(22*var(--device-px))] shrink-0 rounded-full bg-primary/20 ring-1 ring-primary/30 ring-inset;
-  }
+/* The profile picture's place: a circle tinted with the primary colour. */
+.cn-device-profile {
+  @apply size-[calc(22*var(--device-px))] shrink-0 rounded-full bg-primary/20 ring-1 ring-primary/30 ring-inset;
+}
 
-  /* MARK: Device title bar */
+/* MARK: Device title bar */
 
-  /* Windows 11's 32px title bar: the app's icon in the primary colour, its
+/* Windows 11's 32px title bar: the app's icon in the primary colour, its
      title in 12px text, and the caption buttons at the full height of the
      bar, each 46px wide. Their glyphs are 10px hairlines that stay one
      pixel at any size. */
-  .cn-device-title-bar {
-    @apply h-[calc(32*var(--device-px))] gap-[calc(10*var(--device-px))] ps-[calc(12*var(--device-px))] text-[length:calc(12*var(--device-px))] text-foreground [&>svg]:size-[calc(16*var(--device-px))] [&>svg]:shrink-0 [&>svg]:text-primary [&>svg]:[stroke-width:var(--density-icon-stroke-16)];
-  }
+.cn-device-title-bar {
+  @apply h-[calc(32*var(--device-px))] gap-[calc(10*var(--device-px))] ps-[calc(12*var(--device-px))] text-[length:calc(12*var(--device-px))] text-foreground [&>svg]:size-[calc(16*var(--device-px))] [&>svg]:shrink-0 [&>svg]:text-primary;
+}
 
-  .cn-device-window-controls {
-    @apply *:w-[calc(46*var(--device-px))] [&_svg]:size-[calc(10*var(--device-px))] [&_path]:[vector-effect:non-scaling-stroke];
-  }
+.cn-device-window-controls {
+  @apply *:w-[calc(46*var(--device-px))] [&_path]:[vector-effect:non-scaling-stroke] [&_svg]:size-[calc(10*var(--device-px))];
+}
 
 /* MARK: Dialog */
 
@@ -9467,21 +9609,16 @@
 
 /* MARK: Scroll Area */
 
-/* A 10px hit track; the visible part is the thumb. Radix mounts the
-     scrollbar on hover/scroll and unmounts it after its hide delay, so it
-     fades in and out with keyframes. */
+/* Keep a generous hit track around a narrow thumb. Only the thumb changes
+   width, so hovering and dragging never move content or the hit target. */
 .cn-scroll-area-scrollbar {
-  @apply data-[state=hidden]:animate-out data-[state=hidden]:duration-feedback-exit data-[state=hidden]:ease-exit data-[state=hidden]:fade-out-0 data-[state=visible]:animate-in data-[state=visible]:duration-feedback data-[state=visible]:fade-in-0 data-horizontal:h-2.5 data-horizontal:flex-col data-vertical:h-full data-vertical:w-2.5;
+  @apply pointer-coarse:pointer-events-none data-horizontal:h-(--density-12) data-horizontal:flex-col data-vertical:w-(--density-12);
 }
 
-/* Thin overlay-tinted thumb: 4px at rest, 6px while the pointer is on
-     the track, 8% → 12% → 16% (dragging). Base UI keeps the scrollbar
-     mounted, so the thumb itself fades in (move timing) while the area is
-     hovered or scrolling and out (move exit, after a move delay so it
-     narrows back first).
-     The colours are important to beat the component's inline bg-border. */
+/* Mirror the native thumb on the nearest surface. Target only the immediate
+   track so hovering an outer region never reveals nested scrollbars. */
 .cn-scroll-area-thumb {
-  @apply rounded-full bg-[rgb(var(--overlay)/0.08)]! opacity-0 [transition:opacity_calc(var(--motion-move-exit)*var(--motion-scale,1))_var(--motion-ease-exit)_calc(var(--motion-move)*var(--motion-scale,1)),background-color_calc(var(--motion-move)*var(--motion-scale,1)),max-width_calc(var(--motion-move)*var(--motion-scale,1)),max-height_calc(var(--motion-move)*var(--motion-scale,1))] active:bg-[rgb(var(--overlay)/0.16)]! in-[[data-slot=scroll-area-scrollbar]:hover]:bg-[rgb(var(--overlay)/0.12)]! in-[[data-slot=scroll-area-scrollbar][data-hovering]]:opacity-100 in-[[data-slot=scroll-area-scrollbar][data-hovering]]:[transition:opacity_calc(var(--motion-move)*var(--motion-scale,1))_var(--motion-ease-enter),background-color_calc(var(--motion-move)*var(--motion-scale,1)),max-width_calc(var(--motion-move)*var(--motion-scale,1)),max-height_calc(var(--motion-move)*var(--motion-scale,1))] in-[[data-slot=scroll-area-scrollbar][data-orientation=horizontal]]:my-auto in-[[data-slot=scroll-area-scrollbar][data-orientation=horizontal]]:max-h-1 in-[[data-slot=scroll-area-scrollbar][data-orientation=horizontal]:hover]:max-h-1.5 in-[[data-slot=scroll-area-scrollbar][data-orientation=vertical]]:mx-auto in-[[data-slot=scroll-area-scrollbar][data-orientation=vertical]]:max-w-1 in-[[data-slot=scroll-area-scrollbar][data-orientation=vertical]:hover]:max-w-1.5 in-[[data-slot=scroll-area-scrollbar][data-scrolling]]:opacity-100 in-[[data-slot=scroll-area-scrollbar][data-scrolling]]:[transition:opacity_calc(var(--motion-move)*var(--motion-scale,1))_var(--motion-ease-enter),background-color_calc(var(--motion-move)*var(--motion-scale,1)),max-width_calc(var(--motion-move)*var(--motion-scale,1)),max-height_calc(var(--motion-move)*var(--motion-scale,1))] data-[state=visible]:opacity-100;
+  @apply rounded-full bg-[rgb(var(--overlay)/0.5)] opacity-0 transition-[opacity,background-color,max-width,max-height] duration-move ease-move active:bg-[rgb(var(--overlay)/0.8)]! contrast-more:bg-foreground contrast-more:opacity-100 forced-colors:bg-[CanvasText] forced-colors:opacity-100 forced-colors:forced-color-adjust-none [[data-hovering]>&]:opacity-100 [[data-orientation=horizontal]:hover>&]:max-h-(--density-6) [[data-orientation=horizontal]>&]:my-auto [[data-orientation=horizontal]>&]:max-h-(--density-4) [[data-orientation=vertical]:hover>&]:max-w-(--density-6) [[data-orientation=vertical]>&]:mx-auto [[data-orientation=vertical]>&]:max-w-(--density-4) [[data-scrolling]>&]:opacity-100 [[data-slot=scroll-area-scrollbar]:hover>&]:bg-[rgb(var(--overlay)/0.65)];
 }
 
 /* Each edge's blur strip shows while there is more to scroll past it, read
@@ -9490,7 +9627,7 @@
      the area up to 64px: deeper than a bare fade, so content has room to go
      out of focus before it is gone. */
 .cn-scroll-area {
-  @apply [--scroll-fade-size:min(24%,calc(var(--spacing)*16))] data-overflow-y-end:[&>[data-edge=bottom]]:visible data-overflow-y-end:[&>[data-edge=bottom]]:[--edge-blur-opacity:1] data-overflow-x-end:[&>[data-edge=end]]:visible data-overflow-x-end:[&>[data-edge=end]]:[--edge-blur-opacity:1] data-overflow-x-start:[&>[data-edge=start]]:visible data-overflow-x-start:[&>[data-edge=start]]:[--edge-blur-opacity:1] data-overflow-y-start:[&>[data-edge=top]]:visible data-overflow-y-start:[&>[data-edge=top]]:[--edge-blur-opacity:1] [&>[data-slot=scroll-area-blur]]:invisible [&>[data-slot=scroll-area-blur]]:[--edge-blur-opacity:0];
+  @apply outline-offset-2 outline-ring [--scroll-fade-size:min(24%,calc(var(--spacing)*16))] has-[>[data-slot=scroll-area-viewport]:focus-visible:not([data-pointer-focus])]:outline-2 data-overflow-y-end:[&>[data-edge=bottom]]:visible data-overflow-y-end:[&>[data-edge=bottom]]:[--edge-blur-opacity:1] data-overflow-x-end:[&>[data-edge=end]]:visible data-overflow-x-end:[&>[data-edge=end]]:[--edge-blur-opacity:1] data-overflow-x-start:[&>[data-edge=start]]:visible data-overflow-x-start:[&>[data-edge=start]]:[--edge-blur-opacity:1] data-overflow-y-start:[&>[data-edge=top]]:visible data-overflow-y-start:[&>[data-edge=top]]:[--edge-blur-opacity:1] [&>[data-slot=scroll-area-blur]]:invisible [&>[data-slot=scroll-area-blur]]:[--edge-blur-opacity:0];
 }
 
 /* Edges dissolve where there is more to scroll: content fades on the
@@ -9499,7 +9636,7 @@
      overflow attributes, so every browser shows a fade only where content
      waits, and each edge eases in and out on the move timing. */
 .cn-scroll-area-viewport {
-  @apply scroll-fade-edges transition-[color,box-shadow,--scroll-fade-t-strength,--scroll-fade-b-strength,--scroll-fade-s-strength,--scroll-fade-e-strength]! duration-move ease-move data-overflow-x-end:[--scroll-fade-e-strength:1] data-overflow-x-start:[--scroll-fade-s-strength:1] data-overflow-y-end:[--scroll-fade-b-strength:1] data-overflow-y-start:[--scroll-fade-t-strength:1];
+  @apply transition-[--scroll-fade-t-strength,--scroll-fade-b-strength,--scroll-fade-s-strength,--scroll-fade-e-strength]! duration-move ease-move outline-none data-fade:scroll-p-(--scroll-fade-size) data-fade:scroll-fade-edges data-fade:data-overflow-x-end:[--scroll-fade-e-strength:1] data-fade:data-overflow-x-start:[--scroll-fade-s-strength:1] data-fade:data-overflow-y-end:[--scroll-fade-b-strength:1] data-fade:data-overflow-y-start:[--scroll-fade-t-strength:1];
 }
 
 .cn-scroll-area-blur {
@@ -9744,6 +9881,12 @@
 }
 
 /* The revealed sidebar: behind the page, drifting a little as it uncovers. */
+/* The phone sidebar as a bottom drawer: the sidebar's own colours, as tall
+     as its rows up to the drawer's limit, its content scrolling inside. */
+.cn-sidebar-drawer {
+  @apply [--drawer-bleed-background:var(--sidebar)];
+}
+
 .cn-sidebar-reveal {
   @apply z-0 w-(--sidebar-reveal-width) [transform:translateX(calc(var(--sidebar-reveal-width)*var(--sidebar-reveal-direction)*-0.12*(1-var(--sidebar-reveal-amount))))] opacity-(--sidebar-reveal-opacity) transition-[transform,opacity] duration-sheet-exit ease-drawer [--sidebar-reveal-amount:0] [--sidebar-reveal-opacity:calc(0.5+0.5*var(--sidebar-reveal-amount))] group-data-reveal-dragging/sidebar-wrapper:transition-none data-[side=left]:start-0 data-[side=right]:end-0 motion-reduce:transition-none data-open:duration-sheet data-open:[--sidebar-reveal-amount:var(--sidebar-reveal-progress,1)];
 }

@@ -58,7 +58,7 @@ export function LookControls({
     <div className="flex flex-col gap-4">
       <p className="text-[13px] leading-relaxed text-muted-foreground">
         {isPackage
-          ? "Your colours, surface, radius, density, motion and loader become CSS variable overrides in your app."
+          ? "Your colours, surface, radius, density, motion and loader become CSS variable overrides in your app, and sound turns on the App Shell's sound effects."
           : "Change anything and the app beside it follows. Your colours, surface, radius, density, motion, loader, icons, spinner and sound go into the install command."}
       </p>
       <LookSection title="Colour">
