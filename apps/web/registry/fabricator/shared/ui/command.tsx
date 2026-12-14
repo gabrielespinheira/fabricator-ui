@@ -316,6 +316,7 @@ function CommandDialog({
       {...props}
     >
       <DialogContent
+        data-command-dialog=""
         className={cn(
           "cn-command-dialog group/command-dialog overflow-hidden p-0",
           className

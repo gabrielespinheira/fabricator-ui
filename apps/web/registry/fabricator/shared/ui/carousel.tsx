@@ -40,6 +40,8 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 const OWN_TARGET =
   '[data-slot="carousel-item"], [data-slot="carousel-previous"], [data-slot="carousel-next"]'
 const SLIDE_LABEL = "data-carousel-label"
+// Each blur strip's ten bands.
+const BLUR_BANDS = Array.from({ length: 10 }, (_, index) => index)
 const ARROW = {
   previous: '[data-slot="carousel-previous"]',
   next: '[data-slot="carousel-next"]',
@@ -429,11 +431,9 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
           data-edge={edge}
           className="cn-carousel-blur"
         >
-          {/* Four of its six blur bands; its ::before and ::after are the rest. */}
-          <span />
-          <span />
-          <span />
-          <span />
+          {BLUR_BANDS.map((band) => (
+            <span key={band} />
+          ))}
         </span>
       ))}
     </div>

@@ -310,63 +310,71 @@ function toSurfaceFadeUtility(edge: Edge): CssObject {
 
 // The edge blur: a strip laid over a scroller's edge that blurs what passes
 // under it, more toward the edge, so content goes out of focus as it
-// dissolves instead of only dimming. It is six bands of backdrop blur, each
-// reaching less far from the edge than the last and blurring what the ones
-// before left, so the blur builds in steps (BLUR_STEPS) to all of
-// `--edge-blur-radius` (8px) at the edge; the scroll fade under the strip
-// hides the steps.
+// dissolves instead of only dimming. It is ten bands of backdrop blur, each
+// reaching less far from the edge than the last and blurring what the
+// ones before left, so the blur builds in steps (BLUR_STEPS) to all of
+// `--edge-blur-radius` (10px) near the edge. Each band starts where the fade
+// has hidden as much of the content as the band blurs it, so content keeps
+// its focus while it is still solid and loses it as it dissolves, and the
+// steps are fine enough that no band's boundary cuts a line through text.
 //
 // Bands, not one masked blur: a backdrop blur with a mask loses the mask
 // under a squircle clip (any rounded `overflow: hidden` ancestor with
 // `corner-shape`), and inside a filtered or masked ancestor it paints the
 // content sharp over the blur. Plain bands draw the same in every context.
 //
-// The strip is a container with four empty children: its ::before, the four
-// children and its ::after are the bands, lightest to strongest. Neither the
-// strip nor a band may hold another blur, and the strip takes no opacity,
-// filter or mask, which would cut the bands off from what is behind them. A
+// The strip is a container with ten empty children, the bands, lightest
+// to strongest. Neither the strip nor a band may hold another blur, and the
+// strip takes no opacity, filter or mask, which would cut the bands off from
+// what is behind them. Each band clips a longer blur on its ::before, and
+// stays square: in Chrome a backdrop blur inside a rounded `overflow:
+// hidden` parent draws nothing. A
 // component shows it with `--edge-blur-opacity` (0 to 1, eased on the move
 // timing) and hides it with `visibility: hidden`, which stops the bands
 // painting at all; both ease together, so it fades out before it hides. It
 // is as deep as the scroll fade beside it (`--edge-blur-size` overrides).
 
 const BLUR_SIZE = `var(--edge-blur-size, var(--scroll-fade-size, ${DEFAULT_SIZE}))`
-const BLUR_RADIUS = "var(--edge-blur-radius, 8px)"
+const BLUR_RADIUS = "var(--edge-blur-radius, 10px)"
 const BLUR_TIMING =
   "calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease)"
 
 // How much of `--edge-blur-radius` content has under each band, inner band
-// first: 1/16 of it to all of it, each step the same ratio (about 1.74), so no
-// boundary between bands is a bigger jump than another. Doubling steps showed
-// lines in photos; finer steps cost more layers for little.
-const BLUR_STEPS = Array.from({ length: 6 }, (_, index) =>
-  Number((16 ** ((index - 5) / 5)).toFixed(4))
+// first: 1/12 of it (under a pixel) to all of it, each step the same ratio
+// (about 1.32), so no boundary between bands is a bigger jump than another.
+// Six bands (1.74 a step) cut lines through text and left faded text sharp;
+// fourteen looked no smoother, and under a squircle clip Chrome at 2x drops
+// the scroller's content once one area shows 28 bands (both edges at 14).
+const BLUR_BAND_COUNT = 10
+const BLUR_STEPS = Array.from({ length: BLUR_BAND_COUNT }, (_, index) =>
+  Number(
+    (12 ** ((index - (BLUR_BAND_COUNT - 1)) / (BLUR_BAND_COUNT - 1))).toFixed(4)
+  )
 )
+
+/** Where the fade ramp (getFadeRamp) reaches `alpha`, from the edge in. */
+function getFadeDepth(alpha: number) {
+  return 0.5 - Math.sin(Math.asin(1 - 2 * alpha) / 3)
+}
 
 /**
  * The bands, lightest first: how far each reaches from the edge (a share of
- * the strip) and how much of `--edge-blur-radius` it adds. Blurs stack as the
- * root of their squares' sum, so each adds what takes the total from the
- * step before to its own.
+ * the strip) and how much of `--edge-blur-radius` it adds. A band reaches to
+ * where the fade hides as much of the content as the band's step blurs it,
+ * taken halfway to the next step so the boundaries split the difference.
+ * Blurs stack as the root of their squares' sum, so each adds what takes the
+ * total from the step before to its own.
  */
 export function getEdgeBlurBands(steps = BLUR_STEPS) {
+  const ratio = Math.sqrt(steps[1]! / steps[0]!)
   return steps.map((total, index) => {
     const before = steps[index - 1] ?? 0
     return {
-      reach: Number(((steps.length - index) / steps.length).toFixed(4)),
+      reach: Number(getFadeDepth(1 - total / ratio).toFixed(4)),
       share: Number(Math.sqrt(total ** 2 - before ** 2).toFixed(4)),
     }
   })
 }
-
-const BAND_SELECTORS = [
-  "&::before",
-  "& > :nth-child(1)",
-  "& > :nth-child(2)",
-  "& > :nth-child(3)",
-  "& > :nth-child(4)",
-  "&::after",
-]
 
 const BLUR_EDGES: Record<
   Edge,
@@ -397,24 +405,32 @@ function toEdgeBlurUtility(edge: Edge): CssObject {
     position: "absolute",
     ...place,
     "pointer-events": "none",
-    // Round with the scroller, so a corner's border never goes under it.
-    "border-radius": "inherit",
     ...Object.fromEntries(
       getEdgeBlurBands().map(({ reach, share }, index) => {
-        const blur = `blur(calc(${BLUR_RADIUS} * ${share}))`
+        const radius = `calc(${BLUR_RADIUS} * ${share})`
+        const blur = `blur(${radius})`
         return [
-          BAND_SELECTORS[index]!,
+          `& > :nth-child(${index + 1})`,
           {
-            ...(BAND_SELECTORS[index]!.startsWith("&::") && { content: '""' }),
             position: "absolute",
             ...band,
-            [length]: `${reach * 100}%`,
-            "border-radius": "inherit",
-            "-webkit-backdrop-filter": blur,
-            "backdrop-filter": blur,
-            opacity: "var(--edge-blur-opacity, 1)",
+            [length]: `${Number((reach * 100).toFixed(2))}%`,
+            overflow: "hidden",
             visibility: "inherit",
-            transition: `opacity ${BLUR_TIMING}, visibility ${BLUR_TIMING}`,
+            // The blur runs three of its radii past the band's inner side
+            // and the band clips it, so it reads real content there. Cut at
+            // the band, it mirrors its own edge into a streak.
+            "&::before": {
+              content: '""',
+              position: "absolute",
+              ...band,
+              [length]: `calc(100% + ${radius} * 3)`,
+              "-webkit-backdrop-filter": blur,
+              "backdrop-filter": blur,
+              opacity: "var(--edge-blur-opacity, 1)",
+              visibility: "inherit",
+              transition: `opacity ${BLUR_TIMING}, visibility ${BLUR_TIMING}`,
+            },
           },
         ]
       })
