@@ -164,11 +164,6 @@
       "reviewed": "2026-12-08"
     },
     {
-      "name": "scroll-area",
-      "reason": "Examples need state or render next/image.",
-      "reviewed": "2026-12-08"
-    },
-    {
       "name": "segmented-meter",
       "reason": "Every example needs React state, hooks or event handlers.",
       "reviewed": "2026-12-08"
