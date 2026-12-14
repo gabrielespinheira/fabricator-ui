@@ -47,7 +47,6 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   alert: "Layout",
   "alert-dialog": "Layout",
   "aspect-ratio": "Layout",
-  "bottom-nav": "Layout",
   breadcrumb: "Layout",
   card: "Layout",
   carousel: "Layout",
@@ -135,6 +134,7 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "tool-call": "AI",
   // Advanced
   "audio-player": "Advanced",
+  "bottom-nav": "Advanced",
   canvas: "Advanced",
   "data-table": "Advanced",
   device: "Advanced",

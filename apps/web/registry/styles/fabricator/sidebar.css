@@ -72,6 +72,12 @@
 }
 
 /* The revealed sidebar: behind the page, drifting a little as it uncovers. */
+/* The phone sidebar as a bottom drawer: the sidebar's own colours, as tall
+     as its rows up to the drawer's limit, its content scrolling inside. */
+.cn-sidebar-drawer {
+  @apply [--drawer-bleed-background:var(--sidebar)];
+}
+
 .cn-sidebar-reveal {
   @apply z-0 w-(--sidebar-reveal-width) [transform:translateX(calc(var(--sidebar-reveal-width)*var(--sidebar-reveal-direction)*-0.12*(1-var(--sidebar-reveal-amount))))] opacity-(--sidebar-reveal-opacity) transition-[transform,opacity] duration-sheet-exit ease-drawer [--sidebar-reveal-amount:0] [--sidebar-reveal-opacity:calc(0.5+0.5*var(--sidebar-reveal-amount))] group-data-reveal-dragging/sidebar-wrapper:transition-none data-[side=left]:start-0 data-[side=right]:end-0 motion-reduce:transition-none data-open:duration-sheet data-open:[--sidebar-reveal-amount:var(--sidebar-reveal-progress,1)];
 }

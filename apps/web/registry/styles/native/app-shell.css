@@ -114,12 +114,6 @@
   @apply gap-(--density-4);
 }
 
-/* The phone's primary action: a round button above the content. Its distance
-     from the bottom clears the tab bar when the column has one, in a style. */
-.cn-app-shell-fab {
-  @apply right-(--density-16) rounded-full shadow-surface-4;
-}
-
 .cn-app-shell-content {
   @apply min-h-0;
 }
@@ -217,15 +211,12 @@
   @apply data-[phone=true]:-mr-(--density-4) data-[selected=true]:bg-active;
 }
 
-/* The phone tab bar: icon over label, above the home indicator. */
-/* The flat bar is a row under the page, with the page's hairline. */
+/* The phone's bottom bar: one for the whole app, over the page's end. Its
+     place on the screen is in source: floating, its capsules sit 12pt in from
+     the edges and partly in the home indicator's space; docked, it spans the
+     bottom edge. */
 .cn-app-shell-bottom-nav {
-  @apply bg-app-shell-main border-t border-border;
-}
-
-/* The floating bar is a capsule over the page, on the sidebar's colours. */
-.cn-app-shell-bottom-nav-floating {
-  @apply inset-x-(--density-16) z-20;
+  @apply bg-transparent;
 }
 
 /* The page quiets under the floating bar, toward the main column's colour. */
@@ -233,48 +224,7 @@
   @apply text-app-shell-main;
 }
 
-.cn-app-shell-bottom-nav-capsule {
-  @apply bg-app-shell-frame shadow-surface-3;
-}
-
-/* A little room around the tabs, so the highlight has an edge of its own. */
-.cn-app-shell-bottom-nav-track {
-  @apply data-[variant=flat]:px-(--density-4) data-[variant=flat]:pt-(--density-4);
-}
-
-/* Padding belongs inside the selection pill, around the icon and label. The
-     capsule measures this row instead of clipping larger text to a fixed height. */
-.cn-app-shell-bottom-nav-item {
-  @apply min-h-(--density-40) min-w-0 gap-(--density-4) data-[variant=floating]:py-(--density-6);
-}
-
-/* The current tab's pill slides on the move timing. */
-.cn-app-shell-bottom-nav-selection {
-  @apply rounded-full bg-active data-[material=true]:bg-foreground/10;
-}
-
-.cn-app-shell-bottom-nav-highlight {
-  @apply corner-curve rounded-(--radius-control) data-[variant=floating]:rounded-full data-[variant=floating]:bg-hover/60;
-}
-
-.cn-app-shell-bottom-nav-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
-}
-
-/* Material already softens the backdrop. Solid ink stays legible as the page
-     changes behind it; the pill and icon stroke carry the selected state. */
-.cn-app-shell-bottom-nav-text-material {
-  @apply text-foreground;
-}
-
-.cn-app-shell-bottom-nav-text-lit {
-  @apply text-foreground;
-}
-
-.cn-app-shell-bottom-nav-text-active {
-  @apply text-foreground;
-}
-
-.cn-app-shell-bottom-nav-label {
-  @apply self-stretch px-(--density-4) text-center leading-(--type-caption-leading);
+/* Docked, the bar takes the main column's colour, with the page's hairline. */
+.cn-app-shell-bottom-nav-bar {
+  @apply data-[variant=docked]:bg-app-shell-main;
 }

@@ -28,6 +28,12 @@
   @apply text-(length:--type-body-size) leading-(--type-body-leading) text-sidebar-foreground;
 }
 
+/* The phone sidebar as a bottom drawer: the sidebar's colours, rounded at
+     the top like every drawer, as tall as its rows up to 85% of the screen. */
+.cn-sidebar-drawer {
+  @apply corner-curve rounded-t-(--radius-panel) bg-sidebar shadow-surface-3;
+}
+
 /* The phone's sidebar as a sheet: the panel's fill runs under the status bar. */
 .cn-sidebar-sheet {
   @apply bg-sidebar shadow-surface-3;

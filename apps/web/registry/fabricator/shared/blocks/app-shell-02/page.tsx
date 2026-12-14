@@ -2,7 +2,11 @@
 
 import * as React from "react"
 
-import { AppNav, type AppNavGroup } from "@/registry/bases/__base__/ui/app-nav"
+import {
+  AppNav,
+  AppNavBottomBar,
+  type AppNavGroup,
+} from "@/registry/bases/__base__/ui/app-nav"
 import {
   AppShell,
   AppShellContent,
@@ -39,8 +43,34 @@ const groups: AppNavGroup[] = [
   {
     id: "main",
     items: [
-      { id: "dashboard", label: "Dashboard", href: "/" },
-      { id: "calendar", label: "Calendar", href: "/calendar" },
+      {
+        id: "dashboard",
+        label: "Dashboard",
+        href: "/",
+        icon: (
+          <IconPlaceholder
+            lucide="LayoutDashboardIcon"
+            tabler="IconLayoutDashboard"
+            hugeicons="DashboardSquare01Icon"
+            phosphor="SquaresFourIcon"
+            remixicon="RiDashboardLine"
+          />
+        ),
+      },
+      {
+        id: "calendar",
+        label: "Calendar",
+        href: "/calendar",
+        icon: (
+          <IconPlaceholder
+            lucide="CalendarIcon"
+            tabler="IconCalendar"
+            hugeicons="Calendar01Icon"
+            phosphor="CalendarIcon"
+            remixicon="RiCalendarLine"
+          />
+        ),
+      },
     ],
   },
   {
@@ -155,6 +185,7 @@ export default function Page() {
             {tabs.activeId ? documents[tabs.activeId] : "No open documents"}
           </h1>
         </AppShellContent>
+        <AppNavBottomBar groups={groups} pathname="/p/fabricator" />
       </AppShellMain>
       <AppShellPanel
         id="resources"

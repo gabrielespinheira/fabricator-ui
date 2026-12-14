@@ -11,6 +11,7 @@ const PREFIXES = "base|radix|aria|native"
  * @type {{ name: string, to: string, permanent?: boolean }[]}
  */
 const ALIASES = [
+  { name: "scroll-area", to: "/docs/foundations/scroll" },
   { name: "sonner", to: "/docs/components/toast" },
   { name: "direction", to: "/docs" },
   { name: "time-wheel", to: "/docs/components/time-input" },

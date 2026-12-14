@@ -706,6 +706,7 @@ export const ui: Registry["items"] = [
   {
     name: "scroll-area",
     type: "registry:ui",
+    registryDependencies: ["pointer-focus", "smooth-scroll"],
     files: [
       {
         path: "ui/scroll-area.tsx",
@@ -714,7 +715,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/scroll-area",
+        docs: "https://fabricator.sharphaw.com/docs/foundations/scroll",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/scroll-area-example.tsx",
         api: "https://base-ui.com/react/components/scroll-area.md",
@@ -783,6 +784,7 @@ export const ui: Registry["items"] = [
     dependencies: ["@fabricator-ui/icons"],
     registryDependencies: [
       "button",
+      "drawer",
       "input",
       "separator",
       "sheet",

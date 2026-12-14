@@ -42,7 +42,7 @@ function EdgeFade({
   offset,
   viewport,
   content,
-  size,
+  reveal,
 }: {
   edge: "start" | "end"
   isHorizontal: boolean
@@ -50,13 +50,13 @@ function EdgeFade({
   offset: SharedValue<number>
   viewport: SharedValue<number>
   content: SharedValue<number>
-  size: number
+  reveal: number
 }) {
   const style = useAnimatedStyle(() => {
     const limit = Math.max(0, content.get() - viewport.get())
     const position = Math.min(limit, Math.max(0, offset.get()))
     const distance = edge === "start" ? position : limit - position
-    return { opacity: getFadeOpacity(distance, size) }
+    return { opacity: getFadeOpacity(distance, reveal) }
   })
   const towards = isHorizontal ? { x: 1, y: 0 } : { x: 0, y: 1 }
   return (
@@ -131,7 +131,7 @@ function Scroll({
     surface: typeof backgroundColor === "string" ? backgroundColor : surface,
     theme: themeColor,
   })
-  const fadeSize = parseNumber(useCSSVariable("--density-24"), 24)
+  const fadeReveal = parseNumber(useCSSVariable("--density-24"), 24)
 
   // Observe the native offset directly so onScroll remains available and
   // toggling a fade never needs a synchronous read from the UI thread.
@@ -188,7 +188,7 @@ function Scroll({
             offset={offset}
             viewport={viewport}
             content={content}
-            size={fadeSize}
+            reveal={fadeReveal}
           />
         ))}
     </View>

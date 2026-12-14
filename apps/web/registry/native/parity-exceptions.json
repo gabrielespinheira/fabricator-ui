@@ -1,5 +1,12 @@
 [
   {
+    "item": "bottom-nav",
+    "kind": "placeholder",
+    "name": "cn-bottom-nav-badge-room",
+    "reason": "The website makes room for a count before a tab's name with an invisible copy of the count. Native measures the badge and starts the name past it, so there is no element to style.",
+    "date": "2026-12-14"
+  },
+  {
     "item": "questionnaire",
     "kind": "slot",
     "name": "questionnaire-key",
@@ -2370,6 +2377,20 @@
     "kind": "placeholder",
     "name": "cn-carousel-blur",
     "reason": "Styles the website's edge blur strips (carousel-blur), which React Native doesn't draw.",
+    "date": "2026-12-14"
+  },
+  {
+    "item": "app-shell",
+    "kind": "slot",
+    "name": "app-shell-bottom-clearance",
+    "reason": "The website ends the page with a spacer as tall as the bottom bar's clearance. React Native pads the scroller's content by the same amount instead, so there is no element to name.",
+    "date": "2026-12-14"
+  },
+  {
+    "item": "app-shell",
+    "kind": "slot",
+    "name": "app-shell-bottom-nav-fade",
+    "reason": "The website fades the page under a floating bar with a masked element. React Native draws the same curve with the edge-fade gradient (`BottomNavFade`), which takes no slot.",
     "date": "2026-12-14"
   }
 ]

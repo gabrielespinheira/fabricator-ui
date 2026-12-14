@@ -1238,9 +1238,11 @@
      rounder than a control's, as a floating bar reads softer: the control
      corner worked out for the bar's own 40px controls (Squircle stays a
      superellipse), capped at a capsule so Pill is exact, and capsules that
-     corner plus their inset, so the two stay concentric. */
+     corner plus their inset, so the two stay concentric. With every name
+     under its icon the bar's controls are 48px, so the bar stands 56px and
+     its search, actions and corners grow with the tabs. */
 .cn-bottom-nav {
-  @apply w-full gap-(--bottom-nav-gap) [--bottom-nav-beat:var(--transition-duration-feedback-exit)] [--bottom-nav-gap:var(--density-8)] [--bottom-nav-height:calc(var(--bottom-nav-item)+var(--bottom-nav-inset)*2)] [--bottom-nav-icon-stroke:var(--density-icon-stroke-18)] [--bottom-nav-icon:var(--density-icon-18)] [--bottom-nav-inset:var(--density-4)] [--bottom-nav-item:var(--density-40)] [--bottom-nav-radius:min(calc((var(--bottom-nav-item)*var(--radius-control-ratio,0)+var(--radius-control-base,0px))*var(--radius-corner-scale,1)*1.3),calc(var(--bottom-nav-item)/2))] [--bottom-nav-wrap-radius:calc(var(--bottom-nav-radius)+var(--bottom-nav-inset))];
+  @apply w-full gap-(--bottom-nav-gap) [--bottom-nav-beat:var(--transition-duration-feedback-exit)] [--bottom-nav-gap:var(--density-8)] [--bottom-nav-height:calc(var(--bottom-nav-item)+var(--bottom-nav-inset)*2)] [--bottom-nav-icon-stroke:var(--density-icon-stroke-18)] [--bottom-nav-icon:var(--density-icon-18)] [--bottom-nav-inset:var(--density-4)] [--bottom-nav-item:var(--density-40)] [--bottom-nav-radius:min(calc((var(--bottom-nav-item)*var(--radius-control-ratio,0)+var(--radius-control-base,0px))*var(--radius-corner-scale,1)*1.3),calc(var(--bottom-nav-item)/2))] [--bottom-nav-wrap-radius:calc(var(--bottom-nav-radius)+var(--bottom-nav-inset))] data-[labels=always]:[--bottom-nav-item:var(--density-48)];
 }
 
 /* One cluster sits in the middle; more spread to the edges, so search and
@@ -1294,10 +1296,11 @@
      rest, foreground on hover and when current. Focus is the 1px ring.
      Folded, every tab but the current one narrows to nothing from its own
      width (an icon's square), so the fold keeps pace with what moves in
-     beside it, and leaves the tab order. With every name shown the name sits under the icon and the
-     tabs share the width. */
+     beside it, and leaves the tab order. With every name shown the name sits
+     4px under the icon, centred in the 48px tab with 8px sides, and the tabs
+     share the width, 72px at least. */
 .cn-bottom-nav-item {
-  @apply h-(--bottom-nav-item) max-w-48 min-w-[calc(var(--bottom-nav-icon)+var(--density-16))] cursor-pointer justify-center rounded-(--bottom-nav-radius) px-[calc((var(--bottom-nav-item)-var(--bottom-nav-icon))/2)] text-muted-foreground transition-[color,max-width,min-width,padding,opacity,visibility] transition-discrete duration-soft-spring ease-soft-spring hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring in-data-collapsed:not-data-active:invisible in-data-collapsed:not-data-active:max-w-0! in-data-collapsed:not-data-active:min-w-0 in-data-collapsed:not-data-active:px-0 in-data-collapsed:not-data-active:opacity-0 in-data-unfolding:delay-(--bottom-nav-beat) in-data-[labels=active]:not-data-active:max-w-(--bottom-nav-item) in-data-[labels=always]:h-auto in-data-[labels=always]:min-h-(--bottom-nav-item) in-data-[labels=always]:min-w-16 in-data-[labels=always]:flex-auto in-data-[labels=always]:flex-col in-data-[labels=always]:gap-(--density-2) in-data-[labels=always]:px-(--density-4) in-data-[labels=always]:py-(--density-4) in-data-[labels=never]:max-w-(--bottom-nav-item) motion-reduce:transition-[color,opacity,visibility] motion-reduce:duration-feedback motion-reduce:ease-feedback data-active:text-foreground;
+  @apply h-(--bottom-nav-item) max-w-48 min-w-[calc(var(--bottom-nav-icon)+var(--density-16))] cursor-pointer justify-center rounded-(--bottom-nav-radius) px-[calc((var(--bottom-nav-item)-var(--bottom-nav-icon))/2)] text-muted-foreground transition-[color,max-width,min-width,padding,opacity,visibility] transition-discrete duration-soft-spring ease-soft-spring hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring in-data-collapsed:not-data-active:invisible in-data-collapsed:not-data-active:max-w-0! in-data-collapsed:not-data-active:min-w-0 in-data-collapsed:not-data-active:px-0 in-data-collapsed:not-data-active:opacity-0 in-data-unfolding:delay-(--bottom-nav-beat) in-data-[labels=active]:not-data-active:max-w-(--bottom-nav-item) in-data-[labels=always]:h-auto in-data-[labels=always]:min-h-(--bottom-nav-item) in-data-[labels=always]:min-w-18 in-data-[labels=always]:flex-auto in-data-[labels=always]:flex-col in-data-[labels=always]:gap-(--density-4) in-data-[labels=always]:px-(--density-8) in-data-[labels=always]:py-(--density-4) in-data-[labels=never]:max-w-(--bottom-nav-item) motion-reduce:transition-[color,opacity,visibility] motion-reduce:duration-feedback motion-reduce:ease-feedback data-active:text-foreground;
 }
 
 /* The 18px icon at its density stroke, a quarter unit heavier when
@@ -3181,10 +3184,11 @@
 /* The palette: wider than a dialog (40rem), anchored by its top so the
      search never moves while the results under it grow and shrink. It opens
      as the search alone, fading in without a zoom, and the list and footer
-     unroll below it (their rules); closing rolls them up first, then fades.
+     unroll below it. On close the panel and scrim fade together as the
+     results fold up. Transitions can reverse mid-fade without restarting.
      Close to the top on a phone, where the keyboard takes the bottom half. */
 .cn-command-dialog {
-  @apply top-[clamp(var(--density-16),14dvh,8rem)]! bottom-auto! mt-0! rounded-(--radius-surface)! [--tw-duration:calc(var(--motion-popup)*var(--motion-scale,1))]! [--tw-enter-scale:1]! [--tw-exit-scale:1]! sm:max-w-[40rem] data-closed:[animation-delay:calc(var(--motion-disclosure-exit)*var(--motion-scale,1)*0.6)] motion-reduce:data-closed:[animation-delay:initial];
+  @apply top-[clamp(var(--density-16),14dvh,8rem)]! bottom-auto! mt-0! animate-none! rounded-(--radius-surface)! transition-opacity data-ending-style:opacity-0 data-ending-style:ease-move data-starting-style:opacity-0 sm:max-w-[40rem];
 }
 
 .cn-command-input-wrapper {
@@ -3235,7 +3239,7 @@
      is the palette unrolling under the search. Reduce Motion keeps the
      fades and drops the growth and the slide. */
 .cn-command-list {
-  @apply relative isolate box-content no-scrollbar h-[min(var(--cmdk-list-height),min(26rem,60dvh))] max-h-[min(26rem,60dvh)] scroll-py-(--density-8) overscroll-contain border-t border-border/60 p-(--density-8) transition-[height,padding] duration-disclosure ease-move outline-none [interpolate-size:allow-keywords] group-data-ending-style/command-dialog:h-0 group-data-ending-style/command-dialog:border-t-0 group-data-ending-style/command-dialog:py-0 group-data-ending-style/command-dialog:duration-disclosure-exit group-data-ending-style/command-dialog:ease-exit group-data-starting-style/command-dialog:h-0 group-data-starting-style/command-dialog:border-t-0 group-data-starting-style/command-dialog:py-0 motion-reduce:transition-none [&>[cmdk-list-sizer]]:transition-[opacity,translate] [&>[cmdk-list-sizer]]:duration-disclosure [&>[cmdk-list-sizer]]:ease-enter group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:duration-disclosure-exit group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 motion-safe:group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-8) motion-safe:group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-12);
+  @apply relative isolate box-content no-scrollbar h-[min(var(--cmdk-list-height),min(26rem,60dvh))] max-h-[min(26rem,60dvh)] scroll-py-(--density-8) overscroll-contain border-t border-border/60 p-(--density-8) transition-[height,padding] duration-disclosure ease-move outline-none [interpolate-size:allow-keywords] group-data-ending-style/command-dialog:duration-disclosure-exit group-data-ending-style/command-dialog:ease-exit motion-safe:group-data-ending-style/command-dialog:h-0 motion-safe:group-data-ending-style/command-dialog:border-t-0 motion-safe:group-data-ending-style/command-dialog:py-0 motion-safe:group-data-starting-style/command-dialog:h-0 motion-safe:group-data-starting-style/command-dialog:border-t-0 motion-safe:group-data-starting-style/command-dialog:py-0 motion-reduce:transition-none [&>[cmdk-list-sizer]]:transition-[opacity,translate] [&>[cmdk-list-sizer]]:duration-disclosure [&>[cmdk-list-sizer]]:ease-enter group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:duration-disclosure-exit group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 motion-safe:group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-8) motion-safe:group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-12);
 }
 
 /* No results: a tile with the search icon, the message in foreground and a
@@ -4443,11 +4447,11 @@
 
 /* MARK: Dialog */
 
-/* Scrim: 40% black (80% in dark), no blur. Fades on the dialog timing so
-     it lands with the panel; next to the command palette (data-motion=off
-     on the panel) it appears at once. */
+/* The palette uses a reversible fade. Keep its scrim transparent through
+     unmount, even on a quick reversal. Base UI inserts a focus guard
+     between the scrim and panel, so match a following sibling. */
 .cn-dialog-overlay {
-  @apply bg-black/40 motion-scrim has-[+[data-motion=off]]:[--motion-scale:0] dark:bg-black/80 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
+  @apply bg-black/40 motion-scrim has-[+[data-motion=off]]:[--motion-scale:0] has-[~[data-command-dialog]]:animate-none! has-[~[data-command-dialog]]:transition-opacity has-[~[data-command-dialog]]:data-ending-style:opacity-0 has-[~[data-command-dialog]]:data-ending-style:ease-move has-[~[data-command-dialog]]:data-starting-style:opacity-0 dark:bg-black/80 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
 }
 
 /* Panel: surface 5 with its shadow ring (no border), the surface corner, p-6.
@@ -9621,13 +9625,11 @@
   @apply rounded-full bg-[rgb(var(--overlay)/0.5)] opacity-0 transition-[opacity,background-color,max-width,max-height] duration-move ease-move active:bg-[rgb(var(--overlay)/0.8)]! contrast-more:bg-foreground contrast-more:opacity-100 forced-colors:bg-[CanvasText] forced-colors:opacity-100 forced-colors:forced-color-adjust-none [[data-hovering]>&]:opacity-100 [[data-orientation=horizontal]:hover>&]:max-h-(--density-6) [[data-orientation=horizontal]>&]:my-auto [[data-orientation=horizontal]>&]:max-h-(--density-4) [[data-orientation=vertical]:hover>&]:max-w-(--density-6) [[data-orientation=vertical]>&]:mx-auto [[data-orientation=vertical]>&]:max-w-(--density-4) [[data-scrolling]>&]:opacity-100 [[data-slot=scroll-area-scrollbar]:hover>&]:bg-[rgb(var(--overlay)/0.65)];
 }
 
-/* Each edge's blur strip shows while there is more to scroll past it, read
-     from the root's overflow (a child selector, so a scroll area nested in
-     another reads its own). The fade and its blur share one depth, 24% of
-     the area up to 64px: deeper than a bare fade, so content has room to go
-     out of focus before it is gone. */
+/* Fade first, then soften detail nearer the edge. Resolve the settings
+   on the frame and apply them to its strips only, so a nested carousel
+   keeps its own blur. Clip the strips to the frame's rounded corners. */
 .cn-scroll-area {
-  @apply outline-offset-2 outline-ring [--scroll-fade-size:min(24%,calc(var(--spacing)*16))] has-[>[data-slot=scroll-area-viewport]:focus-visible:not([data-pointer-focus])]:outline-2 data-overflow-y-end:[&>[data-edge=bottom]]:visible data-overflow-y-end:[&>[data-edge=bottom]]:[--edge-blur-opacity:1] data-overflow-x-end:[&>[data-edge=end]]:visible data-overflow-x-end:[&>[data-edge=end]]:[--edge-blur-opacity:1] data-overflow-x-start:[&>[data-edge=start]]:visible data-overflow-x-start:[&>[data-edge=start]]:[--edge-blur-opacity:1] data-overflow-y-start:[&>[data-edge=top]]:visible data-overflow-y-start:[&>[data-edge=top]]:[--edge-blur-opacity:1] [&>[data-slot=scroll-area-blur]]:invisible [&>[data-slot=scroll-area-blur]]:[--edge-blur-opacity:0];
+  @apply overflow-clip outline-offset-2 outline-ring [--_scroll-blur-radius:var(--edge-blur-radius,var(--spacing))] [--_scroll-blur-size:var(--edge-blur-size,calc(var(--scroll-fade-size)*0.75))] [--scroll-fade-size:min(30%,calc(var(--spacing)*28))] has-[>[data-slot=scroll-area-viewport]:focus-visible:not([data-pointer-focus])]:outline-2 data-overflow-y-end:[&>[data-edge=bottom]]:visible data-overflow-y-end:[&>[data-edge=bottom]]:[--edge-blur-opacity:1] data-overflow-x-end:[&>[data-edge=end]]:visible data-overflow-x-end:[&>[data-edge=end]]:[--edge-blur-opacity:1] data-overflow-x-start:[&>[data-edge=start]]:visible data-overflow-x-start:[&>[data-edge=start]]:[--edge-blur-opacity:1] data-overflow-y-start:[&>[data-edge=top]]:visible data-overflow-y-start:[&>[data-edge=top]]:[--edge-blur-opacity:1] [&>[data-slot=scroll-area-blur]]:invisible [&>[data-slot=scroll-area-blur]]:[--edge-blur-opacity:0];
 }
 
 /* Edges dissolve where there is more to scroll: content fades on the
@@ -9639,8 +9641,11 @@
   @apply transition-[--scroll-fade-t-strength,--scroll-fade-b-strength,--scroll-fade-s-strength,--scroll-fade-e-strength]! duration-move ease-move outline-none data-fade:scroll-p-(--scroll-fade-size) data-fade:scroll-fade-edges data-fade:data-overflow-x-end:[--scroll-fade-e-strength:1] data-fade:data-overflow-x-start:[--scroll-fade-s-strength:1] data-fade:data-overflow-y-end:[--scroll-fade-b-strength:1] data-fade:data-overflow-y-start:[--scroll-fade-t-strength:1];
 }
 
+/* Keep the blur from sampling the page through the frame's corners.
+   The mask finishes the fade alone at the rim. Each band is clipped
+   independently, so its inset also shrinks when the strip is narrow. */
 .cn-scroll-area-blur {
-  @apply data-[edge=bottom]:edge-blur-b data-[edge=end]:edge-blur-e data-[edge=start]:edge-blur-s data-[edge=top]:edge-blur-t;
+  @apply [--_blur-inset:min(40%,calc(var(--edge-blur-radius)*3))] [--edge-blur-radius:var(--_scroll-blur-radius)] [--edge-blur-size:var(--_scroll-blur-size)] data-[edge=bottom]:edge-blur-b data-[edge=end]:edge-blur-e data-[edge=start]:edge-blur-s data-[edge=top]:edge-blur-t data-[edge=bottom]:[&>span::before]:bottom-(--_blur-inset)! data-[edge=end]:[&>span::before]:[inset-inline-end:var(--_blur-inset)]! data-[edge=start]:[&>span::before]:[inset-inline-start:var(--_blur-inset)]! data-[edge=top]:[&>span::before]:top-(--_blur-inset)!;
 }
 
 /* MARK: Segmented Meter */

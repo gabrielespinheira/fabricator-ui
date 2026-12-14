@@ -219,7 +219,7 @@ export function PageFrame({ trail, actions, primaryAction, menu, menuLabel, size
           {panel && <AppShellPanelTrigger panel={panel.id} />}
         </AppShellHeader>
         <AppShellContent size={size}>
-          <div className="@container flex flex-col gap-(--density-24) in-data-[size=phone]:pb-20">{children}</div>
+          <div className="@container flex flex-col gap-(--density-24)">{children}</div>
         </AppShellContent>
         <AppNavBottomBar groups={getNavigation(navigation)} pathname={pathname} renderLink={renderNavLink} />
       </AppShellMain>

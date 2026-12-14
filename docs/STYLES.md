@@ -69,6 +69,8 @@ How placeholders look while content loads: `skeleton` (default) or `blueprint`. 
 
 `Scroll` and the compatibility `ScrollArea` share the Base UI frame. The frame carries the surface and keyboard outline, and the viewport carries the optional mask. `fade` alone adds no blur elements. `fade="blur"` and the original `ScrollArea` mount the bands below. `Scroll page` keeps the document scroll container. Wheel easing lives in `shared/lib/smooth-scroll.ts` and follows the local move token, motion scale and reduced motion.
 
+Scroll fades cover 30% of the scroll axis, capped at 28 spacing units (112px by default) on web and React Native. On web the optional blur covers the outer three quarters of that ramp and peaks at one spacing unit. Resolve `--edge-blur-size` and `--edge-blur-radius` on the frame and apply them only to the blur strips so nested components keep their own defaults. The frame clips the strips to its corners.
+
 Native browser scrollbars keep their platform width. On fine pointers the thumb uses the nearest overlay and a transparent track, switching to foreground on background at higher contrast. Region tracks and thumbs use density steps. On React Native the indicator follows the resolved fade surface.
 
 ### Scroll fades

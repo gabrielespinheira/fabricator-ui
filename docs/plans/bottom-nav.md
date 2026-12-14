@@ -1,6 +1,6 @@
 # Bottom Nav: plan
 
-Status: proposed (2026-12-11). Nothing is built. Decisions that need you are in §12, each with a pick.
+Status: built (2026-12-14), on web and React Native, with the picks in §12. What differs from this plan is in [As built](#as-built).
 
 Phones get one bottom bar, drawn by Fabricator UI, the same on iOS, Android and mobile web. It replaces the phone sidebar menu as the App Shell's default navigation, and it grows from a row of tabs into a bar that adapts to the page: tabs, a search that splits off, page actions that take the tabs' place, an accessory above it, all morphing on one floating plane.
 
@@ -353,3 +353,33 @@ One run, tests first for the model and behaviour, styling after. Progress goes o
 - **Keyboard and safe areas on mobile web** differ by browser. `visualViewport` covers Safari and Chrome; in-app browsers get the plain fallback of hiding the bar while a field has focus.
 - **Simulators.** Two agent simulators at most, and this needs iOS and Android together, so native checks are planned as one sitting.
 - **iOS 26 behaviours quoted from memory** (§3). Read the current SDK docs before fixing thresholds.
+
+---
+
+## As built
+
+Built on 2026-12-14 with every pick in §12. Where the result differs from the sections above:
+
+- **Page scenes.** `AppShellBottomBar` declares a page's scene, and the shell's host draws the newest one over the tabs. There is no `useAppShellBottomBar` hook and no web claim consumer: the Editor's keyboard bar keeps the native claim it already had, and the host hides while a claim holds.
+- **Fit.** When the bar runs short of room, `getBottomNavFit` only collapses the tabs to the current one. Search isn't folded into More.
+- **More.** The drawer holds the whole sidebar, every row, not only the places the tabs leave out.
+- **Morph.** Clusters arrive and leave (scale and fade, a spring layout move for the ones that stay). An item doesn't morph by id from one cluster into another.
+- **Search.** Browser back doesn't close an open search; Escape and the close button do, and focus returns to the trigger.
+- **Accessory.** The minimized move is a FLIP translate on web.
+- **Native layout.** `getFloatingNavMetrics`, `getFabBottom` and `getFabClearance` are replaced by `getBottomBarFrame`. Native `useBottomNavScroll` returns an `onScroll` to pass to the list, where the web watches the scroller itself (a documented difference).
+- **`capsule`.** Deprecated and ignored, not kept as a material slot. Native `variant` is deprecated too and ignored, `flat` included.
+- **Options.** `mobileNav` isn't a separate option: the layouts derive it from `bottomNav` (`"sidebar"` when off), and `mobileSidebar` follows (`"drawer"` with the bar, `"reveal"` without).
+- **Native demo.** The glass and `nativeTabs` path is removed from `app.tsx`. `src/shell/native-bottom-nav.tsx` and `src/shell/glass.ts` are deleted, with the `react-native-bottom-tabs` and `expo-glass-effect` dependencies.
+- **Blocks.** `app-shell-01`, `-02`, `-03` and `-05` place `AppNavBottomBar` on web and native; `-02` gained icons on its two top-level items so it has tabs. `-04` is a desktop window whose nav has no icons, so it keeps the header toggle. `-05` adds search and a selection scene (Done, Mark as read, Archive). A scene declared inside a swap panel doesn't show: the web bar slides away while a swap panel covers the page, and React Native opens the swap panel as a modal sheet, so the selection lives on the list.
+- **Native, found in the simulator.** An open search rises only by as much as the keyboard covers, measured from where the bar sits (`useKeyboardLift`), so a bar mid-screen stays put; `KeyboardStickyView` lifted it by the keyboard's full height. An open search stretches to its container, minimized moves the accessory inline between the folded tab and the rest, and the More drawer has a set height (85% of the window) so the sidebar's rows have room to scroll.
+- **Skill.** `probe.js` no longer requires the bottom nav inside `AppShellMain`, since the shell draws the bar; it flags a second bar instead.
+- **No docked variant.** The docked bar was built and then removed (2026-12-14): it didn't read as the same component. `variant` is gone from `BottomNav`, `AppShellBottomNav`, `AppShellBottomBar` and `AppNavBottomBar`, and `bottomNavStyle` from the App Shell options. `labels="always"` still sets every name under its icon on the floating bar.
+- **Sizing.** Items and actions are 40px (`--density-40`) around the 18px icon (`--density-icon-18`, its density stroke), the capsule inset is 4px so a capsule stands 48px, names use the label type and action text the action type, as Button and Tabs do. Native keeps 44pt touch through `getTouchSlop`.
+- **Motion pass.** Clusters arrive and leave from 90%, native exits on the exit curve, badges pop from half size and again on a new count (native too), the search close button opens by width, and Reduce Motion keeps the fades.
+- **Composition.** A wrapper of a part declares it with a static `bottomNavPart`, and `useBottomNav()` returns `labels` as well as `mode` and `expand`.
+- **Docs.** Bottom Nav moved from Layout to Advanced, with a reference page per part under `/docs/advanced/bottom-nav/` (tabs, search, actions, accessory, minimize, scenes, custom parts) and a scenes example on web and native.
+- **Shape.** The bar draws no pills: corners follow the look's shape (`--bottom-nav-radius`, the control corner worked out for 40px controls, and the capsule's corner that plus its inset), so Squircle draws superellipses, Rounded rounded corners and Pill exact capsules. Native scales `--radius-control` by `--density-40 / --density-36` with `corner-curve`. Badges stay round. Both scale that corner by 1.3 for a softer floating bar; the web caps it at half the item with `min()`, native leaves it to the view's own radius limit.
+- **Accessory morph.** Minimized, the accessory stays in the column and moves on its margins (start: folded capsule plus gap; end: measured from the trailing clusters' layout offsets; bottom: minus the capsule plus gap), so its frame reshapes and its content reflows instead of a translate. Web transitions the margin longhands with per-property delays (lanes in `--bottom-nav-across-delay` and `--bottom-nav-down-delay`, since the motion test bans literal times). Native drives the side margins from a Reanimated spring and drops on `translateY`, keeping the bar's height: any change to the nav's height, even one at the end, makes the row's clusters run their `LinearTransition` (they dipped 20 to 60pt in recordings), so the minimized bar keeps an empty line that passes presses through (`pointerEvents="box-none"`). It narrows a beat (the feedback exit time, 100ms at normal speed: `--bottom-nav-beat`, `useAccessoryBeat`) before it drops and lifts a beat before it widens; the tabs hold their fold for that beat on the way back (web `data-unfolding` for one commit, native `useHeldFold`). The row passes presses through to it. Non-current tabs fold from a 40px `max-width`, not 192px, so the fold keeps pace.
+- **Badges.** Overlap the icon 6px across and 8px down. Web cuts a 2px gap out of the icon with a radial `mask-image` around the badge's near cap (independent of the badge's width); native draws a 2pt ring in the colour under it (surface, highlight wash or primary), inside a wide anchor so counts aren't clipped to the icon's width. The name starts 4px past a count: web through an invisible copy of the count in the label, native from the badge's measured width.
+- **Icons only.** `labels="never"`, with `bottom-nav-icons` as its example.
+- **Every name.** `labels="always"` sets `--bottom-nav-item` to 48px on the nav, so the bar stands 56px and search, actions, the accessory and the corners follow; tabs get 4px between icon and name, 8px sides and a 72px minimum. Native passes `data-labels` to every capsule and control and reads `--density-48` for touch slop and the accessory's drop.

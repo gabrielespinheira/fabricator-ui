@@ -5,6 +5,7 @@ import {
   getEdgeFade,
   getFadeOpacity,
   getHeaderFade,
+  getIndicatorStyle,
   pickFadeColor,
   withAlpha,
 } from "@/registry/native/lib/scroll-fade-model"
@@ -44,6 +45,12 @@ describe("pickFadeColor", () => {
   it("paints nothing when no colour resolves", () => {
     expect(pickFadeColor({ theme: undefined })).toBe("transparent")
   })
+})
+
+it("contrasts indicators with the resolved surface", () => {
+  expect(getIndicatorStyle("#fff")).toBe("black")
+  expect(getIndicatorStyle("rgb(22, 24, 25)")).toBe("white")
+  expect(getIndicatorStyle("transparent")).toBe("default")
 })
 
 describe("getEdgeFade", () => {

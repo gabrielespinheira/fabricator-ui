@@ -16,7 +16,6 @@ import {
 function loadShellPreviewOptions(query: string) {
   const {
     desktop: _desktop,
-    nativeTabBar: _nativeTabBar,
     panelOpen: _panelOpen,
     ...options
   } = loadWithRuntime(query)
@@ -30,20 +29,8 @@ describe("the preview's address", () => {
     expect(loadWithRuntime(query).desktop).toBe("tauri")
   })
 
-  it("says when the tab bar stands for a React Native app's", () => {
-    const query = getShellPreviewQuery(DEFAULT_PLAYGROUND_OPTIONS, null, true)
-    expect(query).toBe("?nativeTabBar=true")
-    expect(loadWithRuntime(query).nativeTabBar).toBe(true)
-    expect(loadWithRuntime("").nativeTabBar).toBe(false)
-  })
-
   it("says when the panel starts open, closed unless asked", () => {
-    const query = getShellPreviewQuery(
-      DEFAULT_PLAYGROUND_OPTIONS,
-      null,
-      false,
-      true
-    )
+    const query = getShellPreviewQuery(DEFAULT_PLAYGROUND_OPTIONS, null, true)
     expect(query).toBe("?panelOpen=true")
     expect(loadWithRuntime(query).panelOpen).toBe(true)
     expect(loadWithRuntime("").panelOpen).toBe(false)

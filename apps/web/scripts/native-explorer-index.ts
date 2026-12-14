@@ -267,7 +267,10 @@ async function readReferencePages(docs: string): Promise<ReferencePage[]> {
  * Demos of items documented on a foundation's page rather than a component
  * page, with the title the explorer shows.
  */
-const FOUNDATION_DEMO_TITLES: [string, string][] = [["blueprint", "Blueprint"]]
+const FOUNDATION_DEMO_TITLES: [string, string][] = [
+  ["blueprint", "Blueprint"],
+  ["scroll-area", "Scroll"],
+]
 
 /** Reads what the catalog is built from, under apps/web. */
 export async function collectNativeExplorerInputs(

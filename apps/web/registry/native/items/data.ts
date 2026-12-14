@@ -597,7 +597,7 @@ export const dataItems: Registry["items"] = [
     name: "scroll-area",
     type: "registry:ui",
     title: "Scroll Area",
-    description: "Native scrolling with its edges faded.",
+    description: "Scroll views with optional edge fades and native indicators.",
     dependencies: [
       "class-variance-authority",
       "cn",
@@ -611,7 +611,11 @@ export const dataItems: Registry["items"] = [
       { path: "lib/scroll-fade-model.ts", type: "registry:lib" },
       { path: "lib/surface-color.tsx", type: "registry:lib" },
     ],
-    meta: docs("scroll-area"),
+    meta: {
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/foundations/scroll",
+      },
+    },
   },
   {
     name: "message-scroller",

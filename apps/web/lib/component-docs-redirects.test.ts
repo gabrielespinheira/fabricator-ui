@@ -90,6 +90,7 @@ describe("component docs redirects", () => {
   })
 
   it.each([
+    ["scroll-area", "/docs/foundations/scroll"],
     ["sonner", "/docs/components/toast"],
     ["direction", "/docs"],
     ["time-wheel", "/docs/components/time-input"],

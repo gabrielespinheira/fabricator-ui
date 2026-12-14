@@ -196,6 +196,68 @@ export function getMobileTabItems<TIcon>(groups: NavGroup<TIcon>[]) {
   )
 }
 
+// Bottom nav tabs
+
+/** The id of the tab that opens everything the tabs leave out. */
+export const BOTTOM_NAV_MORE_ID = "bottom-nav-more"
+
+/** A phone holds five tabs; a sixth folds them into four and More. */
+export const BOTTOM_NAV_MAX_TABS = 5
+
+/** With nothing marked `mobile: "tab"`, this many items become tabs. */
+const AUTOMATIC_TABS = 4
+
+/**
+ * The tabs a phone shows and the items only More reaches. Items marked
+ * `mobile: "tab"` (at any depth) are the tabs. With none marked, the first
+ * four top-level items that have an icon and aren't kept off phones are, so
+ * a navigation nobody prepared for phones still gets a useful bar.
+ */
+export function getBottomNavTabs<TIcon>(
+  groups: NavGroup<TIcon>[],
+  { max = BOTTOM_NAV_MAX_TABS }: { max?: number } = {}
+): { tabs: NavItem<TIcon>[]; overflow: NavItem<TIcon>[] } {
+  const topLevel = groups.flatMap((group) => group.items)
+  const marked = flattenItems(topLevel).filter((item) => item.mobile === "tab")
+  if (marked.length > 0) {
+    if (marked.length <= max) return { tabs: marked, overflow: [] }
+    return { tabs: marked.slice(0, max - 1), overflow: marked.slice(max - 1) }
+  }
+  const eligible = topLevel.filter(
+    (item) =>
+      item.icon !== undefined &&
+      !item.disabled &&
+      item.mobile !== "menu" &&
+      item.mobile !== "hidden"
+  )
+  return {
+    tabs: eligible.slice(0, AUTOMATIC_TABS),
+    overflow: eligible.slice(AUTOMATIC_TABS),
+  }
+}
+
+/**
+ * The tab to light: the one holding the page, else More for a page only More
+ * reaches, else the last lit tab (a page outside the navigation, such as a
+ * record opened from a list, keeps where it came from).
+ */
+export function getActiveBottomNavTab<TIcon>({
+  tabs,
+  activeId,
+  hasMore,
+  previous = null,
+}: {
+  tabs: NavItem<TIcon>[]
+  activeId: string | null
+  hasMore: boolean
+  previous?: string | null
+}) {
+  const tab = tabs.find((entry) => containsNavItem(entry, activeId))
+  if (tab) return tab.id
+  if (activeId !== null && hasMore) return BOTTOM_NAV_MORE_ID
+  return previous
+}
+
 /** What a row says on the rail: its label, and the badge there's no room for. */
 export function getNavRailLabel<TIcon>({
   label,

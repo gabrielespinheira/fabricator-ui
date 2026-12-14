@@ -195,17 +195,17 @@ const nextConfig = {
         destination: "/docs/foundations/density.md",
         permanent: true,
       },
-      // Scrollbars moved from Foundations to Utilities.
-      {
-        source: "/docs/foundations/scrollbars",
-        destination: "/docs/utils/scrollbars",
-        permanent: true,
-      },
-      {
-        source: "/docs/foundations/scrollbars.md",
-        destination: "/docs/utils/scrollbars.md",
-        permanent: true,
-      },
+      ...[
+        "utils/scroll-fade",
+        "utils/scrollbars",
+        "foundations/scrollbars",
+      ].flatMap((slug) =>
+        ["", ".md"].map((suffix) => ({
+          source: `/docs/${slug}${suffix}`,
+          destination: `/docs/foundations/scroll${suffix}`,
+          permanent: true,
+        }))
+      ),
       // RTL isn't part of Fabricator UI.
       {
         source: "/docs/rtl",

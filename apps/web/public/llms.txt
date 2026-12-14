@@ -21,6 +21,7 @@ The Fabricator design language rests on these systems, shipped in the `foundatio
 - [Fluid Hover](https://fabricator.sharphaw.com/docs/foundations/fluid-hover.md): One highlight that glides to the item nearest the pointer, so a list never blinks between rows.
 - [Density](https://fabricator.sharphaw.com/docs/foundations/density.md): Choose Compact, Default or Spacious in theme settings. Override the density for a region when needed.
 - [Radius](https://fabricator.sharphaw.com/docs/foundations/radius.md): Rounded, Squircle or Pill. Every corner comes from its role and the control height, and layers stay concentric.
+- [Scroll](https://fabricator.sharphaw.com/docs/foundations/scroll.md): Scroll regions and pages, fading edges, smooth wheel input and scrollbars.
 - [Loader](https://fabricator.sharphaw.com/docs/foundations/loader.md): How placeholders look while content loads: Skeleton pulses quietly; Blueprint traces the placeholders of base components with a pen. Also the Blueprint component, which sketches a component into place and holds the sketch while it loads, and how to keep the layout still when the data lands.
 - [Sounds](https://fabricator.sharphaw.com/docs/foundations/sounds.md): Short, quiet interface sounds synthesized in the browser, on by default.
 
@@ -75,7 +76,6 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Kbd](https://fabricator.sharphaw.com/docs/components/kbd.md): Used to display textual user input from keyboard.
 - [Progress](https://fabricator.sharphaw.com/docs/components/progress.md): Displays an indicator showing the completion progress of a task, typically displayed as a progress bar.
 - [Resizable](https://fabricator.sharphaw.com/docs/components/resizable.md): Accessible resizable panel groups and layouts with keyboard support.
-- [Scroll Area](https://fabricator.sharphaw.com/docs/components/scroll-area.md): Augments native scroll functionality for custom, cross-browser styling.
 - [Separator](https://fabricator.sharphaw.com/docs/components/separator.md): Visually or semantically separates content.
 - [Spinner](https://fabricator.sharphaw.com/docs/components/spinner.md): Twenty-two loading animations, from dot matrices to bouncing dots and turning tiles.
 - [Table](https://fabricator.sharphaw.com/docs/components/table.md): A responsive table component.
@@ -99,7 +99,6 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Alert](https://fabricator.sharphaw.com/docs/components/alert.md): Displays a callout for user attention.
 - [Alert Dialog](https://fabricator.sharphaw.com/docs/components/alert-dialog.md): A modal dialog that interrupts the user with important content and expects a response.
 - [Aspect Ratio](https://fabricator.sharphaw.com/docs/components/aspect-ratio.md): Displays content within a desired ratio, and glides to a new one when it changes.
-- [Bottom Nav](https://fabricator.sharphaw.com/docs/components/bottom-nav.md): A phone app's tab bar: the current tab opens into a pill with its name.
 - [Breadcrumb](https://fabricator.sharphaw.com/docs/components/breadcrumb.md): Displays the path to the current resource using a hierarchy of links.
 - [Card](https://fabricator.sharphaw.com/docs/components/card.md): One discrete thing on a surface, such as a metric, a chart, a record or a plan, with a header, its value and a footer.
 - [Carousel](https://fabricator.sharphaw.com/docs/components/carousel.md): A carousel with motion and swipe built using Embla.
@@ -195,6 +194,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 ### Advanced
 
 - [Audio Player](https://fabricator.sharphaw.com/docs/components/audio-player.md): An audio file on a card with its waveform, skip, speed and volume, a cover variant for music and a compact one for voice messages.
+- [Bottom Nav](https://fabricator.sharphaw.com/docs/components/bottom-nav.md): A phone app's bottom bar that adapts to the page: tabs, a search that splits off, capsules of actions and an accessory.
 - [Canvas](https://fabricator.sharphaw.com/docs/components/canvas.md): An infinite, zoomable surface of nodes and connections for workflow editors, diagrams and node-based tools, on React Flow.
 - [Data Table](https://fabricator.sharphaw.com/docs/components/data-table.md): Typed columns, sorting, Notion-style filters, cells that edit in place, and ten thousand rows that load as you scroll, on TanStack Table.
 - [Device](https://fabricator.sharphaw.com/docs/components/device.md): A device around anything you want to show. Safari, Chrome and Windows windows, and an iPhone, iPad and Android phone drawn in their real proportions.
@@ -213,8 +213,10 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 
 ## App Shell references
 
-- [AppShellBottomNavItem](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav-item.md): A labelled phone navigation destination with an optional icon and selected state.
-- [AppShellBottomNav](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav.md): A phone-only navigation bar with slots for app destinations.
+- [AppShellBottomBar](https://fabricator.sharphaw.com/docs/app-shell/bottom-bar.md): A page's own bottom bar on phones, which takes the tabs' place while the page is open.
+- [AppShellBottomNavItem](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav-item.md): A tab of the phone's bottom bar, a place in the app, with an optional badge.
+- [AppShellBottomNavMore](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav-more.md): The bottom bar's More tab, which opens the sidebar as a drawer for everything the tabs leave out.
+- [AppShellBottomNav](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav.md): The phone's bottom bar of app destinations, drawn once by the shell for the whole app.
 - [AppShellBreadcrumb](https://fabricator.sharphaw.com/docs/app-shell/breadcrumb.md): A responsive navigation trail that can take over the page title as the content scrolls.
 - [AppShellContent](https://fabricator.sharphaw.com/docs/app-shell/content.md): The main page scroller, with optional reading widths and scroll state shared with the header.
 - [AppShellHeaderActions](https://fabricator.sharphaw.com/docs/app-shell/header-actions.md): Responsive page actions, an optional primary action, and a menu for page options.
@@ -258,8 +260,6 @@ Whole screens built from the components, installed as a page with its parts: `np
 
 ## Utilities
 
-- [scroll-fade](https://fabricator.sharphaw.com/docs/utils/scroll-fade.md): Utilities for adding a fade effect to the edges of a scroll container.
-- [Scrollbars](https://fabricator.sharphaw.com/docs/utils/scrollbars.md): A thin scrollbar that stays out of the way but is there when you need it.
 - [shimmer](https://fabricator.sharphaw.com/docs/utils/shimmer.md): Utilities for adding a shimmer effect to text elements.
 
 ## Schemas
@@ -272,6 +272,13 @@ Whole screens built from the components, installed as a page with its parts: `np
 
 - [Audio Player controls](https://fabricator.sharphaw.com/docs/advanced/audio-player/controls.md): Configure playback, speed, artwork, and a layout that fits the recording.
 - [Audio Player waveform](https://fabricator.sharphaw.com/docs/advanced/audio-player/waveform.md): Supply precomputed audio peaks and choose when the seek bar shows them.
+- [Bottom Nav accessory](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/accessory.md): Keep something true across pages above the bar, such as a mini player, an upload or a call.
+- [Bottom Nav actions](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/actions.md): Put a page's own commands under the thumb: icon actions, text buttons, a primary action and capsules of actions.
+- [useBottomNav](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/custom-parts.md): Build parts of your own that the bar sorts into clusters and that follow its mode.
+- [Bottom Nav minimize](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/minimize.md): Fold the tabs into the current one while a page scrolls down, and bring them back on the way up.
+- [Bottom Nav scenes](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/scenes.md): Swap what the bar holds for a selection, a basket or a detail page, and let it reshape instead of being replaced.
+- [Bottom Nav search](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/search.md): Split search off from the tabs as a circle that opens into a field, with the results left to the page.
+- [Bottom Nav tabs](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/tabs.md): Put an app's places in the bar: tabs that switch a view or go to a page, with names, badges and a second press.
 - [Canvas connections](https://fabricator.sharphaw.com/docs/advanced/canvas/connections.md): Typed handles, connection rules with reasons, keyboard and menu connect, and connections that wait on a server.
 - [Canvas controller](https://fabricator.sharphaw.com/docs/advanced/canvas/controller.md): Drive the canvas from code: the graph, selection, viewport, undo, the clipboard and layout.
 - [Canvas feedback](https://fabricator.sharphaw.com/docs/advanced/canvas/feedback.md): Empty, loading and failed canvases, changes waiting on a server, run status and problems.

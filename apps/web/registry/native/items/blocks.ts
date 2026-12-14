@@ -510,11 +510,12 @@ export const blockItems: Registry["items"] = [
     type: "registry:block",
     title: "App Shell 05",
     description:
-      "Mobile first: a tab bar and a floating primary action on phones, and a message that swaps in over the list.",
+      "Mobile first: a bottom bar with tabs, search and the primary action on phones, and a selection whose actions take the bar, and a message that swaps in over the list.",
     dependencies: ["@fabricator-ui/icons-react-native"],
     registryDependencies: [
       "@fabricator/app-nav",
       "@fabricator/app-shell",
+      "@fabricator/bottom-nav",
       "@fabricator/sidebar",
       "@fabricator/text",
     ],

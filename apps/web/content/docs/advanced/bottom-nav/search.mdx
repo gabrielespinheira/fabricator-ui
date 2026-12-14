@@ -1,0 +1,44 @@
+---
+title: "Bottom Nav search"
+description: "Split search off from the tabs as a button that opens into a field, with the results left to the page."
+---
+
+`BottomNavSearch` is a button of its own at the trailing end of the bar. Pressed, it opens into a field along the row while the tabs fold into the current one, and on a phone the bar rides the keyboard. The close button clears the field, then closes it; Escape closes it from anywhere in it, and pressing the folded tab closes it too. Closing returns focus to the button.
+
+```tsx
+const [query, setQuery] = React.useState("")
+
+<BottomNav aria-label="Main">
+  <BottomNavLink href="/" label="Home" icon={<HomeIcon />} active />
+  <BottomNavLink href="/library" label="Library" icon={<LibraryIcon />} />
+  <BottomNavSearch label="Search library" value={query} onValueChange={setQuery} />
+</BottomNav>
+```
+
+`label` names the button, the field and the `role="search"` region; `placeholder` defaults to it. The field's text is 16px so iOS Safari doesn't zoom in on focus.
+
+## Results
+
+The results are the page's. Filter as the value changes with `onValueChange`, or run a search on Enter with `onSubmit`. Show the results in the page above the bar, and leave the field open while someone reads them.
+
+## Open from the page
+
+`open` and `onOpenChange` control it, so a page can open search from its own button or a shortcut. Opened that way, the field takes focus once it shows.
+
+```tsx
+const [isSearching, setIsSearching] = React.useState(false)
+
+<BottomNavSearch open={isSearching} onOpenChange={setIsSearching} />
+```
+
+## API
+
+| Prop                                     | Type                      | Default    |
+| ---------------------------------------- | ------------------------- | ---------- |
+| `label`                                  | `string`                  | `"Search"` |
+| `placeholder`                            | `string`                  | `label`    |
+| `value`, `defaultValue`, `onValueChange` | `string`                  |            |
+| `open`, `defaultOpen`, `onOpenChange`    | `boolean`                 | `false`    |
+| `onSubmit`                               | `(value: string) => void` |            |
+
+It renders a `div` with `role="search"` and `data-slot="bottom-nav-search"`, `data-open` while open, taking a `div`'s props.

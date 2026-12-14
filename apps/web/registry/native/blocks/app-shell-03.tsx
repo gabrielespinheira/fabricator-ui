@@ -9,6 +9,7 @@ import { View } from "react-native"
 
 import {
   AppNav,
+  AppNavBottomBar,
   type AppNavGroup,
   type AppNavItem,
 } from "@/registry/native/ui/app-nav"
@@ -142,6 +143,11 @@ function AppShell03({
             <View className="min-h-96 rounded-xl bg-muted/50" />
           </View>
         </AppShellContent>
+        <AppNavBottomBar
+          groups={groups}
+          pathname={pathname}
+          onNavigate={onNavigate}
+        />
       </AppShellMain>
     </AppShell>
   )

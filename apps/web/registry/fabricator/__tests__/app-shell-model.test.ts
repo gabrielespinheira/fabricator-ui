@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest"
 
 import {
   activateTab,
+  BOTTOM_NAV_MORE_ID,
+  getActiveBottomNavTab,
+  getBottomNavTabs,
   APP_SHELL_CONTENT_WIDTHS,
   applyNavPreferences,
   closeOtherTabs,
@@ -1148,5 +1151,134 @@ describe("hasWindowTitlebar", () => {
     expect(hasWindowTitlebar({ controls: "macos" })).toBe(false)
     expect(hasWindowTitlebar({ controls: "none" })).toBe(false)
     expect(hasWindowTitlebar(undefined)).toBe(false)
+  })
+})
+
+// MARK: Bottom nav tabs
+
+const tabIcon = "icon"
+
+function tabItem(id: string, extra: Record<string, unknown> = {}) {
+  return { id, label: id, href: `/${id}`, icon: tabIcon, ...extra }
+}
+
+const tabIds = (items: { id: string }[]) => items.map((entry) => entry.id)
+
+describe("getBottomNavTabs", () => {
+  it("takes the items marked as tabs, at any depth", () => {
+    const groups: NavGroup<string>[] = [
+      {
+        id: "main",
+        items: [
+          tabItem("home", { mobile: "tab" }),
+          tabItem("projects", {
+            children: [tabItem("board", { mobile: "tab" })],
+          }),
+          tabItem("inbox", { mobile: "tab" }),
+        ],
+      },
+    ]
+    const { tabs, overflow } = getBottomNavTabs(groups)
+    expect(tabIds(tabs)).toEqual(["home", "board", "inbox"])
+    expect(overflow).toEqual([])
+  })
+
+  it("folds marked tabs past five into More, keeping four", () => {
+    const groups: NavGroup<string>[] = [
+      {
+        id: "main",
+        items: ["a", "b", "c", "d", "e", "f"].map((id) =>
+          tabItem(id, { mobile: "tab" })
+        ),
+      },
+    ]
+    const { tabs, overflow } = getBottomNavTabs(groups)
+    expect(tabIds(tabs)).toEqual(["a", "b", "c", "d"])
+    expect(tabIds(overflow)).toEqual(["e", "f"])
+  })
+
+  it("keeps exactly five marked tabs without a More", () => {
+    const groups: NavGroup<string>[] = [
+      {
+        id: "main",
+        items: ["a", "b", "c", "d", "e"].map((id) =>
+          tabItem(id, { mobile: "tab" })
+        ),
+      },
+    ]
+    expect(tabIds(getBottomNavTabs(groups).tabs)).toHaveLength(5)
+    expect(getBottomNavTabs(groups).overflow).toEqual([])
+  })
+
+  it("picks the first four top-level items with icons when none is marked", () => {
+    const groups: NavGroup<string>[] = [
+      {
+        id: "main",
+        items: [
+          tabItem("home"),
+          { id: "plain", label: "No icon", href: "/plain" },
+          tabItem("menu-only", { mobile: "menu" }),
+          tabItem("gone", { mobile: "hidden" }),
+          tabItem("off", { disabled: true }),
+          tabItem("inbox"),
+        ],
+      },
+      { id: "work", items: [tabItem("projects"), tabItem("reports")] },
+      { id: "end", items: [tabItem("settings")] },
+    ]
+    const { tabs, overflow } = getBottomNavTabs(groups)
+    expect(tabIds(tabs)).toEqual(["home", "inbox", "projects", "reports"])
+    expect(tabIds(overflow)).toEqual(["settings"])
+  })
+
+  it("has no tabs for navigation without icons or marks", () => {
+    const groups: NavGroup<string>[] = [
+      { id: "main", items: [{ id: "a", label: "A", href: "/a" }] },
+    ]
+    expect(getBottomNavTabs(groups)).toEqual({ tabs: [], overflow: [] })
+  })
+})
+
+describe("getActiveBottomNavTab", () => {
+  const tabs = [
+    tabItem("home"),
+    tabItem("projects", { children: [tabItem("board")] }),
+  ]
+
+  it("lights the tab holding the page", () => {
+    expect(
+      getActiveBottomNavTab({ tabs, activeId: "board", hasMore: true })
+    ).toBe("projects")
+  })
+
+  it("lights More for a page that only More reaches", () => {
+    expect(
+      getActiveBottomNavTab({ tabs, activeId: "settings", hasMore: true })
+    ).toBe(BOTTOM_NAV_MORE_ID)
+  })
+
+  it("keeps the last tab for a page outside the navigation", () => {
+    expect(
+      getActiveBottomNavTab({
+        tabs,
+        activeId: null,
+        hasMore: true,
+        previous: "home",
+      })
+    ).toBe("home")
+    expect(
+      getActiveBottomNavTab({ tabs, activeId: null, hasMore: false })
+    ).toBeNull()
+  })
+
+  it("keeps the last tab when nothing reaches the page", () => {
+    expect(
+      getActiveBottomNavTab({
+        tabs,
+        activeId: "settings",
+        hasMore: false,
+        previous: "projects",
+      })
+    ).toBe("projects")
   })
 })

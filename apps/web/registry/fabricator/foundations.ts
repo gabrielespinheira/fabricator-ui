@@ -73,49 +73,36 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
       // colour pickers) follow the theme, not the OS.
       ":root": { "color-scheme": "light" },
       ".dark": { "color-scheme": "dark" },
-      // Thin, low-contrast scrollbars that darken on hover. Fine pointers
-      // only: touch devices keep their native overlay scrollbars.
+      // Use the nearest surface's overlay and the user's native hit width.
+      // Standard scrollbar properties suppress WebKit pseudo-elements.
       "@media (pointer: fine)": {
         "*": {
-          "scrollbar-width": "thin",
-          "scrollbar-color": "rgb(var(--overlay) / 0.08) transparent",
+          "--scrollbar-thumb": "rgb(var(--overlay) / 0.5)",
+          "--scrollbar-track": "transparent",
+          "scrollbar-width": "auto",
+          "scrollbar-color": "var(--scrollbar-thumb) var(--scrollbar-track)",
         },
-        "::-webkit-scrollbar": { width: "10px", height: "10px" },
-        "::-webkit-scrollbar-track, ::-webkit-scrollbar-corner": {
-          background: "transparent",
-        },
-        "::-webkit-scrollbar-thumb": {
-          "background-color": "rgb(var(--overlay) / 0.08)",
-          border: "3px solid transparent",
-          "background-clip": "content-box",
-          "border-radius": "9999px",
-        },
-        "::-webkit-scrollbar-thumb:vertical": {
-          "border-left-width": "1px",
-          "border-right-width": "5px",
-        },
-        "::-webkit-scrollbar-thumb:horizontal": {
-          "border-top-width": "1px",
-          "border-bottom-width": "5px",
-        },
-        "::-webkit-scrollbar-thumb:hover": {
-          "background-color": "rgb(var(--overlay) / 0.12)",
-        },
-        "::-webkit-scrollbar-thumb:active": {
-          "background-color": "rgb(var(--overlay) / 0.16)",
+        "@supports not (scrollbar-color: auto)": {
+          "::-webkit-scrollbar": {
+            width: "var(--density-12)",
+            height: "var(--density-12)",
+          },
+          "::-webkit-scrollbar-track, ::-webkit-scrollbar-corner": {
+            background: "var(--scrollbar-track)",
+          },
+          "::-webkit-scrollbar-thumb": {
+            "background-color": "var(--scrollbar-thumb)",
+            border: "var(--density-2) solid transparent",
+            "background-clip": "content-box",
+            "border-radius": "var(--radius-full, 9999px)",
+          },
         },
       },
-      // Asked for more contrast: a thumb you can find and a visible track.
       "@media (pointer: fine) and (prefers-contrast: more)": {
         "*": {
-          "scrollbar-color":
-            "rgb(var(--overlay) / 0.55) rgb(var(--overlay) / 0.06)",
+          "--scrollbar-thumb": "var(--foreground)",
+          "--scrollbar-track": "var(--background)",
         },
-        "::-webkit-scrollbar-track": {
-          background: "rgb(var(--overlay) / 0.06)",
-        },
-        "::-webkit-scrollbar-thumb, ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active":
-          { "background-color": "rgb(var(--overlay) / 0.55)" },
       },
       // Forced colours (Windows contrast themes) drop every box-shadow, so
       // shadow rings, focus rings and tinted fills vanish. Draw edges with

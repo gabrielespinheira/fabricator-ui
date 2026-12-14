@@ -1,0 +1,35 @@
+---
+title: AppShellBottomBar
+description: A page's own bottom bar on phones, which takes the tabs' place while the page is open.
+---
+
+<ComponentPreview
+  name="app-shell-bottom-bar-example"
+  type="frame"
+  previewClassName="h-48"
+/>
+
+Some pages need their actions under the thumb more than they need the tabs: a detail page's favourite and share, a selection's bulk actions, a flow's Continue. Render `AppShellBottomBar` in that page and the shell's bar reshapes from the tabs into it, then back when the page closes. The bar persists through the change: the clusters that stay move, the ones that go shrink away and the new ones grow in.
+
+## Usage
+
+Install `app-shell` and `bottom-nav`, then import `AppShellBottomBar` from `@/components/ui/app-shell` and its parts from `@/components/ui/bottom-nav`.
+
+```tsx
+<AppShellBottomBar aria-label="Project actions">
+  <BottomNavAction icon={<ArrowLeftIcon />} label="Back" onClick={goBack} />
+  <BottomNavSpacer />
+  <BottomNavGroup>
+    <BottomNavAction icon={<StarIcon />} label="Favourite" />
+    <BottomNavAction icon={<ShareIcon />} label="Share" />
+  </BottomNavGroup>
+</AppShellBottomBar>
+```
+
+## API reference
+
+- Children are [Bottom Nav](/docs/components/bottom-nav) parts: `BottomNavGroup`, `BottomNavAction`, `BottomNavSearch` and `BottomNavSpacer`.
+- `labels` works as on [AppShellBottomNav](/docs/app-shell/bottom-nav). The bar is a `nav` named `"Page actions"` by default.
+- While a page bar is open, the header's primary action leaves the bar: the page's bar says what its actions are. Give it the page's own primary action as a `prominent` `BottomNavAction`.
+- It hides at tablet widths, where the page's actions belong in its header.
+- Render it in the main column. A panel with `mobile="swap"` covers the page and the bar slides away under it, so a page bar declared there doesn't show; put that screen's actions in the panel.

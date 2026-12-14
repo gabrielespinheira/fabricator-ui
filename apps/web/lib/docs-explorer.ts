@@ -39,6 +39,8 @@ const APP_SHELL_REFERENCES = [
   "panel-view",
   "bottom-nav",
   "bottom-nav-item",
+  "bottom-nav-more",
+  "bottom-bar",
   "status-bar",
   "titlebar",
   "icon-slot",

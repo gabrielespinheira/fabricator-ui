@@ -1,24 +1,43 @@
 import * as React from "react"
-import { IconProvider } from "@fabricator-ui/icons-react-native"
+import {
+  IconProvider,
+  SearchIcon,
+  XIcon,
+} from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
 import {
   Pressable,
+  TextInput,
+  useWindowDimensions,
   View,
   type GestureResponderEvent,
   type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from "react-native"
+import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller"
 import Animated, {
+  Easing,
+  FadeIn,
+  FadeOut,
+  LinearTransition,
   runOnJS,
+  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
+  withDelay,
   withSpring,
   withTiming,
+  type EntryExitAnimationFunction,
 } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
 import {
+  BOTTOM_NAV_SCROLL_START,
   getBottomNavBadge,
+  trackBottomNavScroll,
   type BottomNavBadge,
+  type BottomNavMode,
 } from "@/registry/fabricator/shared/lib/bottom-nav-model"
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import { useChangeFeedback, useFeedback } from "@/registry/native/lib/feedback"
@@ -32,29 +51,545 @@ import {
 import { getEmphasisStroke } from "@/registry/native/lib/icon-stroke"
 import { useMotion, useMotionSprings } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
+import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { Spinner } from "@/registry/native/ui/spinner"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
-// Bottom Nav: a phone app's tab bar, for a screen that draws its own rather
-// than the App Shell's. The current tab opens to show its name on a pill that
-// slides between tabs, the others close to their icons, and the icon pops as
-// it is picked. Names stay readable to screen readers when closed. Tabs are
+// Bottom Nav: a phone app's bottom bar. One floating plane holds clusters:
+// tabs (BottomNavTabs, or tabs placed straight in the bar), capsules of
+// actions (BottomNavGroup), a search that splits off and opens into a field
+// (BottomNavSearch) and an accessory above it (BottomNavAccessory). The plane
+// adapts to the screen: search folds the tabs into the current one, a
+// minimized bar does the same while the page scrolls, and clusters that
+// arrive or leave grow and shrink in place on the soft spring (Reanimated's
+// layout animations), so a screen that swaps the tabs for its own actions
+// reshapes the bar instead of replacing it.
+//
+// In a tab, the current one opens to show its name on a highlight that slides
+// between tabs, the others close to their icons, and the icon pops as it is
+// picked. Names stay readable to screen readers when closed. Tabs are
 // buttons (BottomNavItem) or links (BottomNavLink, which leaves navigation to
 // the app's router); mark the current one with `active`.
 
+// MARK: Context
+
+type BottomNavLabels = "active" | "always" | "never"
+
+type AnimatedViewProps = React.ComponentProps<typeof Animated.View>
+
+type ClusterMotion = {
+  layout?: LinearTransition
+  entering?: AnimatedViewProps["entering"]
+  exiting?: AnimatedViewProps["exiting"]
+}
+
+type BottomNavContextValue = {
+  labels: BottomNavLabels
+  mode: BottomNavMode
+  /** Back to the full bar: closes search, or ends a minimize. */
+  expand: () => void
+  /** Search tells the bar it opened or closed, and how to close it. */
+  reportSearch: (isOpen: boolean, close: () => void) => () => void
+  motion: ClusterMotion
+  /** The tabs are folded into the current one (held a beat on unfolding). */
+  isFolded: boolean
+  /** How far a minimized accessory stops short of the row's end. */
+  accessoryEnd: number
+}
+
+const BottomNavContext = React.createContext<BottomNavContextValue | null>(null)
 const BottomNavKeyContext = React.createContext<string | undefined>(undefined)
+/** Whether the tabs around a tab are folded into the current one. */
+const BottomNavTabsContext = React.createContext(false)
+
+/**
+ * The bar around a part: its mode, which tab names show, and a way back to
+ * the full bar. For parts of your own, such as a tab that renders a menu.
+ */
+function useBottomNav() {
+  const context = React.use(BottomNavContext)
+  return {
+    mode: context?.mode ?? "expanded",
+    labels: context?.labels ?? "active",
+    expand: context?.expand ?? (() => {}),
+  }
+}
+
+/** The web's exit curve (`--motion-ease-exit`): fast out, gentle stop. */
+const EXIT_EASING = Easing.bezier(0.23, 1, 0.32, 1)
+
+/**
+ * The clusters' motion on the soft spring: what arrives grows from 90% as it
+ * fades in, what leaves shrinks and fades on the exit curve, and what moves
+ * or resizes springs to its new frame. Reduce Motion keeps the fades alone;
+ * motion off leaves all of it out.
+ */
+function useClusterMotion(): ClusterMotion {
+  const { springs, isReduced } = useMotionSprings()
+  return React.useMemo(() => {
+    if (!springs) return {}
+    if (isReduced) {
+      return { entering: FadeIn.duration(150), exiting: FadeOut.duration(150) }
+    }
+    const { stiffness, damping } = springs.soft
+    const config = { stiffness, damping, mass: 1 }
+    const entering: EntryExitAnimationFunction = () => {
+      "worklet"
+      return {
+        initialValues: { opacity: 0, transform: [{ scale: 0.9 }] },
+        animations: {
+          opacity: withSpring(1, config),
+          transform: [{ scale: withSpring(1, config) }],
+        },
+      }
+    }
+    const exiting: EntryExitAnimationFunction = () => {
+      "worklet"
+      const timing = { duration: 160, easing: EXIT_EASING }
+      return {
+        initialValues: { opacity: 1, transform: [{ scale: 1 }] },
+        animations: {
+          opacity: withTiming(0, timing),
+          transform: [{ scale: withTiming(0.9, timing) }],
+        },
+      }
+    }
+    return {
+      layout: LinearTransition.springify()
+        .stiffness(stiffness)
+        .damping(damping)
+        .mass(1),
+      entering,
+      exiting,
+    }
+  }, [springs, isReduced])
+}
+
+/**
+ * A badge pops from half its size as it fades in, on the pop spring, and
+ * again whenever its count changes. Reduce Motion fades it in.
+ */
+function useBadgeEntering(): AnimatedViewProps["entering"] {
+  const { springs, isReduced } = useMotionSprings()
+  return React.useMemo(() => {
+    if (!springs) return undefined
+    if (isReduced) return FadeIn.duration(150)
+    const config = { ...springs.pop, mass: 1 }
+    const entering: EntryExitAnimationFunction = () => {
+      "worklet"
+      return {
+        initialValues: { opacity: 0, transform: [{ scale: 0.5 }] },
+        animations: {
+          opacity: withSpring(1, config),
+          transform: [{ scale: withSpring(1, config) }],
+        },
+      }
+    }
+    return entering
+  }, [springs, isReduced])
+}
+
+/**
+ * The beat between a minimized accessory's moves (the feedback exit time):
+ * it narrows before it drops, and lifts before it widens, while the tabs
+ * wait for it to clear.
+ */
+function useAccessoryBeat() {
+  return useMotion("feedback").exitMs
+}
+
+/**
+ * Folds at once, and unfolds `holdMs` later, so what has to clear the
+ * unfolding tabs moves first.
+ */
+function useHeldFold(isFolded: boolean, holdMs: number) {
+  const [isHeld, setIsHeld] = React.useState(false)
+  const [wasFolded, setWasFolded] = React.useState(isFolded)
+  if (wasFolded !== isFolded) {
+    setWasFolded(isFolded)
+    setIsHeld(!isFolded && holdMs > 0)
+  }
+  React.useEffect(() => {
+    if (!isHeld) return
+    const timer = setTimeout(() => setIsHeld(false), holdMs)
+    return () => clearTimeout(timer)
+  }, [isHeld, holdMs])
+  return isFolded || isHeld
+}
+
+// MARK: Parts
+
+type BottomNavPart =
+  | "tabs"
+  | "group"
+  | "action"
+  | "search"
+  | "spacer"
+  | "accessory"
+
+/**
+ * A component that renders a part says which with a static `bottomNavPart`,
+ * so the bar sorts it as one: `CartActions.bottomNavPart = "group"`.
+ * Anything else counts as a tab.
+ */
+type PartComponent = { bottomNavPart?: BottomNavPart }
+
+function getPart(node: React.ReactNode): BottomNavPart | null {
+  if (!React.isValidElement(node)) return null
+  const type = node.type as PartComponent | string
+  return typeof type === "string" ? null : (type.bottomNavPart ?? null)
+}
+
+type Cluster = {
+  key: string
+  part: BottomNavPart
+  element: React.ReactNode
+  isProminent?: boolean
+}
+
+/**
+ * Sorts the bar's children into clusters, as on the website: tabs placed
+ * straight in the bar (or anything that isn't a part) share one tabs
+ * capsule, and a lone action gets a capsule of its own. A key on a part keeps
+ * it the same cluster when the scene around it changes.
+ */
+function getClusters(children: React.ReactNode) {
+  const clusters: Cluster[] = []
+  const accessories: Cluster[] = []
+  const counts = new Map<BottomNavPart, number>()
+  let looseTabs: React.ReactNode[] | null = null
+  const nextKey = (part: BottomNavPart, node: React.ReactNode) => {
+    const key = React.isValidElement(node) ? node.key : null
+    if (key?.startsWith(".$")) return key.slice(2)
+    const index = counts.get(part) ?? 0
+    counts.set(part, index + 1)
+    return `${part}-${index}`
+  }
+  for (const child of React.Children.toArray(children)) {
+    const part = getPart(child)
+    if (part === null) {
+      if (!looseTabs) {
+        looseTabs = []
+        clusters.push({
+          key: nextKey("tabs", null),
+          part: "tabs",
+          element: null,
+        })
+      }
+      looseTabs.push(child)
+      continue
+    }
+    if (part === "accessory") {
+      accessories.push({ key: nextKey(part, child), part, element: child })
+      continue
+    }
+    const props = (child as React.ReactElement<{ prominent?: boolean }>).props
+    clusters.push({
+      key: nextKey(part, child),
+      part,
+      element: child,
+      isProminent: part === "action" ? props.prominent : undefined,
+    })
+  }
+  const tabs = looseTabs
+  return {
+    clusters: clusters.map((cluster) =>
+      cluster.part === "tabs" && cluster.element === null
+        ? { ...cluster, element: <BottomNavTabs>{tabs}</BottomNavTabs> }
+        : cluster
+    ),
+    accessories,
+  }
+}
+
+// MARK: BottomNav
+
+/**
+ * Keeps an open search above the keyboard: the bar rises only by as much as
+ * the keyboard would cover, measured from where it sits as search opens, so a
+ * bar in the middle of a screen stays put.
+ */
+function useKeyboardLift({
+  isEnabled,
+  fallback,
+  gap,
+}: {
+  isEnabled: boolean
+  fallback: number
+  gap: number
+}) {
+  const ref = React.useRef<React.ComponentRef<typeof Animated.View>>(null)
+  const { height: windowHeight } = useWindowDimensions()
+  const { height: keyboard } = useReanimatedKeyboardAnimation()
+  const clearance = useSharedValue(fallback)
+  const isWanted = useSharedValue(false)
+  // Stays on after search closes until the keyboard is down, so the bar
+  // rides it back instead of dropping under it.
+  const isActive = useSharedValue(false)
+  React.useLayoutEffect(() => {
+    isWanted.value = isEnabled
+    if (!isEnabled) {
+      if (keyboard.value >= 0) isActive.value = false
+      return
+    }
+    isActive.value = true
+    ref.current?.measureInWindow((_x, y, _width, height) => {
+      if (height > 0) clearance.value = Math.max(windowHeight - (y + height), 0)
+    })
+  }, [isEnabled, windowHeight, keyboard, isWanted, isActive, clearance])
+  useAnimatedReaction(
+    () => keyboard.value,
+    (value) => {
+      if (value >= 0 && !isWanted.value) isActive.value = false
+    }
+  )
+  const style = useAnimatedStyle(() => ({
+    transform: [
+      {
+        // `keyboard` runs from 0 to minus the keyboard's height.
+        translateY: isActive.value
+          ? Math.min(keyboard.value + clearance.value - gap, 0)
+          : 0,
+      },
+    ],
+  }))
+  return { ref, style }
+}
 
 function BottomNav({
+  labels = "active",
+  minimized = false,
+  onMinimizedChange,
+  keyboardOffset = 0,
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof View> & {
+  className?: string
+  /**
+   * Tab names: `active` opens the current tab's, `always` sets every name
+   * under its icon, `never` keeps them for screen readers only.
+   */
+  labels?: BottomNavLabels
+  /** The tabs fold into the current one, as while a screen scrolls down. */
+  minimized?: boolean
+  /** Asked to leave the minimized state: the folded tab was pressed. */
+  onMinimizedChange?: (minimized: boolean) => void
+  /**
+   * How far the bar sits above the screen's bottom edge. The bar measures it
+   * as search opens; this is the fallback until it can.
+   */
+  keyboardOffset?: number
+}) {
+  const [isSearchOpen, setIsSearchOpen] = React.useState(false)
+  const closeSearch = React.useRef<(() => void) | null>(null)
+  const reportSearch = React.useCallback(
+    (isOpen: boolean, close: () => void) => {
+      closeSearch.current = close
+      setIsSearchOpen(isOpen)
+      return () => {
+        if (closeSearch.current === close) closeSearch.current = null
+        setIsSearchOpen(false)
+      }
+    },
+    []
+  )
+  const mode: BottomNavMode = isSearchOpen
+    ? "search"
+    : minimized
+      ? "minimized"
+      : "expanded"
+  const latestMinimizedChange = React.useRef(onMinimizedChange)
+  React.useLayoutEffect(() => {
+    latestMinimizedChange.current = onMinimizedChange
+  })
+  const expand = React.useCallback(() => {
+    if (closeSearch.current) {
+      closeSearch.current()
+      return
+    }
+    latestMinimizedChange.current?.(false)
+  }, [])
+  const motion = useClusterMotion()
+  const gap = parseNumber(useCSSVariable("--density-8"), 8)
+  const lift = useKeyboardLift({
+    isEnabled: mode === "search",
+    fallback: keyboardOffset,
+    gap,
+  })
+  const { clusters, accessories } = getClusters(children)
+  const hasAccessory = accessories.length > 0
+  const beat = useAccessoryBeat()
+  const isFolded = useHeldFold(
+    mode !== "expanded",
+    hasAccessory && motion.layout ? beat : 0
+  )
+  // A minimized accessory stops short of the clusters that stay at the end,
+  // read from their layout frames (not where they are drawn mid-move).
+  const [accessoryEnd, setAccessoryEnd] = React.useState(0)
+  const frames = React.useRef({
+    row: 0,
+    starts: new Map<string, number>(),
+    trailing: [] as string[],
+  })
+  const updateAccessoryEnd = React.useCallback(() => {
+    const { row, starts, trailing } = frames.current
+    const lefts = trailing.flatMap((key) => {
+      const start = starts.get(key)
+      return start === undefined ? [] : [start]
+    })
+    const end = lefts.length > 0 ? row - Math.min(...lefts) + gap : 0
+    setAccessoryEnd((current) =>
+      Math.abs(current - end) < 0.5 ? current : end
+    )
+  }, [gap])
+  const context = React.useMemo(
+    () => ({
+      labels,
+      mode,
+      expand,
+      reportSearch,
+      motion,
+      isFolded,
+      accessoryEnd,
+    }),
+    [labels, mode, expand, reportSearch, motion, isFolded, accessoryEnd]
+  )
+  // Search hides the actions; they come back as it closes.
+  const shown = clusters.filter(
+    (cluster) =>
+      mode !== "search" || cluster.part === "search" || cluster.part === "tabs"
+  )
+  // A minimized accessory takes the row beside the folded tab, so the tab
+  // goes to the start even when it is the only cluster.
+  const isSpread =
+    shown.length > 1 ||
+    shown.some((cluster) => cluster.part === "spacer") ||
+    (mode === "minimized" && hasAccessory)
+  const trailingKeys = shown
+    .slice(1)
+    .map((cluster) => cluster.key)
+    .join("\n")
+  React.useLayoutEffect(() => {
+    if (!hasAccessory || mode === "search") return
+    frames.current.trailing = trailingKeys ? trailingKeys.split("\n") : []
+    updateAccessoryEnd()
+  }, [hasAccessory, mode, trailingKeys, updateAccessoryEnd])
+  return (
+    <BottomNavContext value={context}>
+      <Animated.View
+        ref={lift.ref}
+        style={lift.style}
+        pointerEvents="box-none"
+        // A spread bar and an open field take the width they're given, wherever the bar sits, as the website's bar does.
+        className={cn(
+          "max-w-full",
+          (isSpread || mode === "search") && "self-stretch"
+        )}
+      >
+        <View
+          data-slot="bottom-nav"
+          data-labels={labels}
+          data-mode={mode}
+          role="navigation"
+          // A minimized bar keeps the accessory's line, empty: presses there
+          // reach the screen under it.
+          pointerEvents="box-none"
+          className={cn(
+            "cn-bottom-nav relative max-w-full",
+            !isSpread && "self-center",
+            className
+          )}
+          {...props}
+        >
+          {accessories.map((accessory) => (
+            <React.Fragment key={accessory.key}>
+              {accessory.element}
+            </React.Fragment>
+          ))}
+          <View
+            data-slot="bottom-nav-row"
+            data-layout={isSpread ? "spread" : "single"}
+            // Presses between the clusters reach a minimized accessory under
+            // the row.
+            pointerEvents="box-none"
+            onLayout={
+              hasAccessory
+                ? (event: LayoutChangeEvent) => {
+                    frames.current.row = event.nativeEvent.layout.width
+                    updateAccessoryEnd()
+                  }
+                : undefined
+            }
+            className={cn(
+              "cn-bottom-nav-row relative flex-row items-center",
+              isSpread ? "justify-between" : "justify-center"
+            )}
+          >
+            {shown.map((cluster) => (
+              <Animated.View
+                key={cluster.key}
+                data-slot="bottom-nav-cluster"
+                data-part={cluster.part}
+                layout={motion.layout}
+                entering={motion.entering}
+                exiting={motion.exiting}
+                onLayout={
+                  hasAccessory
+                    ? (event: LayoutChangeEvent) => {
+                        frames.current.starts.set(
+                          cluster.key,
+                          event.nativeEvent.layout.x
+                        )
+                        updateAccessoryEnd()
+                      }
+                    : undefined
+                }
+                className={cn(
+                  "cn-bottom-nav-cluster min-w-0",
+                  cluster.part === "tabs" ? "shrink" : "shrink-0",
+                  ((mode === "search" && cluster.part === "search") ||
+                    cluster.part === "spacer") &&
+                    "flex-1"
+                )}
+              >
+                {cluster.part === "action" ? (
+                  <BottomNavGroup data-prominent={cluster.isProminent}>
+                    {cluster.element}
+                  </BottomNavGroup>
+                ) : (
+                  cluster.element
+                )}
+              </Animated.View>
+            ))}
+          </View>
+        </View>
+      </Animated.View>
+    </BottomNavContext>
+  )
+}
+
+// MARK: Tabs
+
+/**
+ * The tabs' capsule. One highlight slides under the current tab on the selection
+ * springs and follows its width as the name opens. Dragging across the bar
+ * moves a highlight; letting go picks the tab under the finger. While search
+ * is open or the bar is minimized it folds into the current tab, which brings
+ * the full bar back when pressed.
+ */
+function BottomNavTabs({
   className,
   children,
   ...props
 }: React.ComponentProps<typeof View> & { className?: string }) {
+  const nav = React.use(BottomNavContext)
+  const isCollapsed = nav?.isFolded ?? false
   const items = React.Children.toArray(children).filter(React.isValidElement)
-  const selected = items.findIndex(
-    (child) => (child.props as { active?: boolean }).active
-  )
-  // One pill slides under the current tab on the selection springs, and
-  // follows its width as the name opens. Dragging across the bar moves a
-  // highlight; letting go picks the tab under the finger.
+  const selected = items.findIndex((child) => {
+    const props = child.props as { active?: boolean; isActive?: boolean }
+    return props.active ?? props.isActive
+  })
   const fluid = useFluidHover({
     selected: selected >= 0 ? String(selected) : undefined,
     axis: "x",
@@ -64,30 +599,40 @@ function BottomNav({
   return (
     <FluidHoverProvider fluid={fluid}>
       <FluidHoverArea fluid={fluid}>
-        <View
+        <Animated.View
           ref={fluid.attach}
-          data-slot="bottom-nav"
+          data-slot="bottom-nav-tabs"
+          data-collapsed={isCollapsed}
+          data-labels={nav?.labels}
           role="tablist"
+          layout={nav?.motion.layout}
           className={cn(
-            "cn-bottom-nav relative max-w-full flex-row items-center self-center",
+            "cn-bottom-nav-capsule cn-bottom-nav-tabs relative flex-row items-center overflow-hidden",
             className
           )}
           {...props}
         >
           <FluidHoverSelection
             selection={fluid.selection}
+            data-labels={nav?.labels}
             className="cn-bottom-nav-selection"
           />
-          {items.map((child, index) => (
-            <BottomNavKeyContext key={child.key ?? index} value={String(index)}>
-              {child}
-            </BottomNavKeyContext>
-          ))}
-        </View>
+          <BottomNavTabsContext value={isCollapsed}>
+            {items.map((child, index) => (
+              <BottomNavKeyContext
+                key={child.key ?? index}
+                value={String(index)}
+              >
+                {child}
+              </BottomNavKeyContext>
+            ))}
+          </BottomNavTabsContext>
+        </Animated.View>
       </FluidHoverArea>
     </FluidHoverProvider>
   )
 }
+BottomNavTabs.bottomNavPart = "tabs" as const
 
 type BottomNavItemProps = Omit<
   React.ComponentProps<typeof Pressable>,
@@ -103,6 +648,65 @@ type BottomNavItemProps = Omit<
   label: string
   /** A mark on the icon: `true` for a dot, a number for a count (99+ past 99). */
   badge?: BottomNavBadge
+  /** Pressing the current tab again, as to scroll its screen back to the top. */
+  onReselect?: () => void
+}
+
+/** What a badge sits on: its ring takes that colour, to read as a gap. */
+type BadgeSurface = "bar" | "highlight" | "primary"
+
+function BottomNavBadgeMark({
+  badge,
+  surface = "bar",
+  onLayout,
+}: {
+  badge?: BottomNavBadge
+  surface?: BadgeSurface
+  onLayout?: (event: LayoutChangeEvent) => void
+}) {
+  const view = getBottomNavBadge(badge)
+  const entering = useBadgeEntering()
+  if (!view) return null
+  return (
+    // Pinned where the badge starts, and wide enough for any count: a
+    // badge pinned by its start alone would only get the icon's width.
+    <View
+      data-badge={view.kind}
+      className="cn-bottom-nav-badge-anchor absolute flex-row items-start"
+      pointerEvents="none"
+    >
+      <Animated.View
+        // A new count is a new badge, so it pops again.
+        key={view.kind === "count" ? view.text : "dot"}
+        data-slot="bottom-nav-badge"
+        data-badge={view.kind}
+        data-surface={surface}
+        entering={entering}
+        className="cn-bottom-nav-badge"
+        onLayout={onLayout}
+      >
+        {/* The highlight over the bar, so the ring matches a current tab's. */}
+        {surface === "highlight" && (
+          <View className="cn-bottom-nav-badge-wash absolute inset-0" />
+        )}
+        <View
+          data-badge={view.kind}
+          className="cn-bottom-nav-badge-fill items-center justify-center"
+        >
+          {view.kind === "count" && (
+            // Sized with the icon, which keeps its size at every text size.
+            <Text
+              className="cn-bottom-nav-badge-text"
+              numberOfLines={1}
+              allowFontScaling={false}
+            >
+              {view.text}
+            </Text>
+          )}
+        </View>
+      </Animated.View>
+    </View>
+  )
 }
 
 /**
@@ -111,11 +715,20 @@ type BottomNavItemProps = Omit<
  * for it narrows the name to an ellipsis; while it moves it only clips, so
  * no ellipsis flickers past.
  */
-function BottomNavLabel({ label, isOpen }: { label: string; isOpen: boolean }) {
+function BottomNavLabel({
+  label,
+  isOpen,
+  startGap,
+}: {
+  label: string
+  isOpen: boolean
+  /** A count on the icon reaches past it: the name starts clear of it. */
+  startGap?: number
+}) {
   const { springs } = useMotionSprings()
-  const [gapStart, gapEnd] = useCSSVariable(["--density-8", "--density-4"])
-  const start = parseNumber(gapStart, 8)
-  const end = parseNumber(gapEnd, 4)
+  const [gapStart, gapEnd] = useCSSVariable(["--density-6", "--density-2"])
+  const start = startGap ?? parseNumber(gapStart, 6)
+  const end = parseNumber(gapEnd, 2)
   const [width, setWidth] = React.useState(0)
   const [isSettled, setIsSettled] = React.useState(isOpen)
   const open = useSharedValue(isOpen ? 1 : 0)
@@ -183,6 +796,7 @@ function BottomNavTab({
   icon,
   label,
   badge,
+  onReselect,
   className,
   onPress,
   onPressIn,
@@ -194,19 +808,34 @@ function BottomNavTab({
   ...props
 }: BottomNavItemProps & { role: "tab" | "link" }) {
   const key = React.use(BottomNavKeyContext)
+  const nav = React.use(BottomNavContext)
+  const isCollapsed = React.use(BottomNavTabsContext)
+  const labels = nav?.labels ?? "active"
   const feedback = useFeedback()
   const request = useChangeFeedback(active)
   const pressMotion = useMotion("feedback")
   const { springs } = useMotionSprings()
-  const [height, step, iconStep] = useCSSVariable([
-    "--density-40",
-    "--density-4",
+  const [height, iconStep, ring, overlap, clearance] = useCSSVariable([
+    labels === "always" ? "--density-48" : "--density-40",
     "--density-icon-18",
+    "--density-2",
+    "--density-6",
+    "--density-4",
   ])
-  // A 44pt tab (the 40 step and 4) with a 22pt icon (the 18 icon step and 4).
-  const itemSize = parseNumber(height, 40) + parseNumber(step, 4)
-  const iconSize = parseNumber(iconStep, 18) + parseNumber(step, 4)
+  // A 40pt tab around the 18pt icon step, as the system's other controls.
+  const itemSize = parseNumber(height, 40)
+  const iconSize = parseNumber(iconStep, 18)
   const view = getBottomNavBadge(badge)
+  // A count reaches past the icon by its width less its overlap; the name
+  // starts 4pt past it, however many digits it has.
+  const [badgeWidth, setBadgeWidth] = React.useState(0)
+  const countGap =
+    view?.kind === "count" && badgeWidth > 0
+      ? badgeWidth -
+        parseNumber(ring, 2) * 2 -
+        parseNumber(overlap, 6) +
+        parseNumber(clearance, 4)
+      : undefined
   // Pressing squashes the icon; letting go pops it back on the pop spring,
   // so picking a tab lands with a bounce.
   const scale = useSharedValue(1)
@@ -214,11 +843,20 @@ function BottomNavTab({
     transform: [{ scale: scale.value }],
   }))
   const press = (event?: GestureResponderEvent) => {
+    // Folded, the current tab brings the full bar back.
+    if (isCollapsed && nav) {
+      feedback("tick")
+      nav.expand()
+      return
+    }
     if (role === "link") feedback("tick")
     else request(true)
+    if (active) onReselect?.()
     onPress?.(event)
   }
-  const { rowProps } = useFluidRow({
+  const {
+    rowProps: { onLayout: measureRow, ...rowProps },
+  } = useFluidRow({
     itemKey: key,
     disabled,
     onActivate: () => press(),
@@ -241,68 +879,88 @@ function BottomNavTab({
     onHoverIn,
     onHoverOut,
   })
+  // Folded, every tab but the current one goes; the capsule closes round it.
+  if (isCollapsed && !active) return null
+  const isStacked = labels === "always"
   return (
-    <Pressable
-      data-slot="bottom-nav-item"
-      data-active={active}
-      role={role}
-      aria-selected={role === "tab" ? active : undefined}
-      accessibilityLabel={
-        view?.kind === "count" ? `${label}, ${view.text}` : label
-      }
-      accessibilityState={{ selected: active, disabled: Boolean(disabled) }}
-      disabled={disabled}
-      hitSlop={getTouchSlop(itemSize)}
+    <Animated.View
+      layout={nav?.motion.layout}
+      entering={nav?.motion.entering}
+      exiting={nav?.motion.exiting}
+      onLayout={measureRow}
       className={cn(
-        "cn-bottom-nav-item flex-row items-center justify-center disabled:opacity-50",
         // Short of room, the other tabs narrow before the name gives way.
-        active ? "shrink" : "shrink-[999]",
-        className
+        isStacked ? "min-w-18 grow" : active ? "shrink" : "shrink-[999]"
       )}
-      onPress={press}
-      {...rowProps}
-      {...props}
     >
-      <Animated.View
-        data-slot="bottom-nav-icon"
-        importantForAccessibility="no-hide-descendants"
-        accessibilityElementsHidden
-        className="cn-bottom-nav-icon shrink-0 items-center justify-center"
-        style={iconStyle}
-      >
-        <TextStyle
-          eases
-          className={active ? "text-foreground" : "text-muted-foreground"}
-        >
-          <IconProvider
-            size={iconSize}
-            strokeWidth={active ? getEmphasisStroke(iconSize) : undefined}
-          >
-            {icon}
-          </IconProvider>
-        </TextStyle>
-        {view && (
-          <View
-            data-slot="bottom-nav-badge"
-            data-badge={view.kind}
-            className="cn-bottom-nav-badge absolute items-center justify-center"
-            pointerEvents="none"
-          >
-            {view.kind === "count" && (
-              // Sized with the icon, which keeps its size at every text size.
-              <Text
-                className="cn-bottom-nav-badge-text"
-                numberOfLines={1}
-                allowFontScaling={false}
-              >
-                {view.text}
-              </Text>
-            )}
-          </View>
+      <Pressable
+        data-slot="bottom-nav-item"
+        data-active={active}
+        data-labels={labels}
+        role={role}
+        aria-selected={role === "tab" ? active : undefined}
+        accessibilityLabel={
+          view?.kind === "count" ? `${label}, ${view.text}` : label
+        }
+        accessibilityState={{ selected: active, disabled: Boolean(disabled) }}
+        disabled={disabled}
+        hitSlop={getTouchSlop(itemSize)}
+        className={cn(
+          "cn-bottom-nav-item items-center justify-center disabled:opacity-50",
+          isStacked ? "flex-col" : "flex-row",
+          className
         )}
-      </Animated.View>
-      <BottomNavLabel label={label} isOpen={active} />
-    </Pressable>
+        onPress={press}
+        {...rowProps}
+        {...props}
+      >
+        <Animated.View
+          data-slot="bottom-nav-icon"
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+          className="cn-bottom-nav-icon shrink-0 items-center justify-center"
+          style={iconStyle}
+        >
+          <TextStyle
+            eases
+            className={active ? "text-foreground" : "text-muted-foreground"}
+          >
+            <IconProvider
+              size={iconSize}
+              strokeWidth={active ? getEmphasisStroke(iconSize) : undefined}
+            >
+              {icon}
+            </IconProvider>
+          </TextStyle>
+          <BottomNavBadgeMark
+            badge={badge}
+            surface={active ? "highlight" : "bar"}
+            onLayout={(event) =>
+              setBadgeWidth(Math.ceil(event.nativeEvent.layout.width))
+            }
+          />
+        </Animated.View>
+        {isStacked ? (
+          <Text
+            className={cn(
+              "cn-bottom-nav-caption",
+              active ? "text-foreground" : "text-muted-foreground"
+            )}
+            numberOfLines={1}
+            importantForAccessibility="no-hide-descendants"
+            accessibilityElementsHidden
+          >
+            {label}
+          </Text>
+        ) : (
+          <BottomNavLabel
+            label={label}
+            isOpen={active && labels === "active" && !isCollapsed}
+            startGap={countGap}
+          />
+        )}
+      </Pressable>
+    </Animated.View>
   )
 }
 
@@ -316,4 +974,442 @@ function BottomNavLink(props: BottomNavItemProps) {
   return <BottomNavTab role="link" {...props} />
 }
 
-export { BottomNav, BottomNavItem, BottomNavLink }
+// MARK: Groups and actions
+
+/**
+ * Actions that belong together share one capsule; one action alone gets a
+ * capsule of its own. Keep a text action in a capsule of its own, so it doesn't read as
+ * one button with the icon beside it.
+ */
+function BottomNavGroup({
+  className,
+  ...props
+}: React.ComponentProps<typeof View> & {
+  className?: string
+  "data-prominent"?: boolean
+}) {
+  const nav = React.use(BottomNavContext)
+  return (
+    <Animated.View
+      role="group"
+      data-slot="bottom-nav-group"
+      data-labels={nav?.labels}
+      layout={nav?.motion.layout}
+      className={cn(
+        "cn-bottom-nav-capsule cn-bottom-nav-group relative flex-row items-center overflow-hidden",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+BottomNavGroup.bottomNavPart = "group" as const
+
+/**
+ * A command in the bar. Icon only by default, named by `label`; `showLabel`
+ * makes it a text button. `prominent` tints it as the screen's primary
+ * action: one per bar. `pending` holds a spinner in the icon's place.
+ * Compose a menu trigger with `render` or `asChild`.
+ */
+function BottomNavAction({
+  icon,
+  label,
+  showLabel = false,
+  badge,
+  prominent = false,
+  pending = false,
+  render,
+  asChild,
+  className,
+  disabled,
+  onPress,
+  ...props
+}: Omit<React.ComponentProps<typeof Pressable>, "children" | "className"> &
+  RenderProps & {
+    className?: string
+    icon?: React.ReactNode
+    /** The action's name: shown with `showLabel`, always read out. */
+    label: string
+    showLabel?: boolean
+    badge?: BottomNavBadge
+    prominent?: boolean
+    pending?: boolean
+  }) {
+  const feedback = useFeedback()
+  const nav = React.use(BottomNavContext)
+  const [height, iconStep] = useCSSVariable([
+    nav?.labels === "always" ? "--density-48" : "--density-40",
+    "--density-icon-18",
+  ])
+  const itemSize = parseNumber(height, 40)
+  const iconSize = parseNumber(iconStep, 18)
+  const view = getBottomNavBadge(badge)
+  const isDisabled = Boolean(disabled) || pending
+  const content = (
+    <TextStyle
+      className={prominent ? "text-primary-foreground" : "text-foreground"}
+    >
+      {(icon || pending) && (
+        <View
+          data-slot="bottom-nav-action-icon"
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+          className="cn-bottom-nav-action-icon items-center justify-center"
+          style={{ width: iconSize, height: iconSize }}
+        >
+          {pending ? (
+            <Spinner />
+          ) : (
+            <IconProvider size={iconSize}>{icon}</IconProvider>
+          )}
+          <BottomNavBadgeMark
+            badge={badge}
+            surface={prominent ? "primary" : "bar"}
+          />
+        </View>
+      )}
+      {showLabel && (
+        <Text className="cn-bottom-nav-action-label" numberOfLines={1}>
+          {label}
+        </Text>
+      )}
+    </TextStyle>
+  )
+  const shared = {
+    "data-slot": "bottom-nav-action",
+    "data-prominent": prominent,
+    "data-label": showLabel,
+    "data-labels": nav?.labels,
+    role: "button" as const,
+    accessibilityLabel:
+      view?.kind === "count" ? `${label}, ${view.text}` : label,
+    accessibilityState: { disabled: isDisabled, busy: pending },
+    disabled: isDisabled,
+    hitSlop: getTouchSlop(itemSize),
+    className: cn(
+      "cn-bottom-nav-action flex-row items-center justify-center disabled:opacity-50",
+      pending && "disabled:opacity-100",
+      className
+    ),
+    onPress: (event: GestureResponderEvent) => {
+      feedback("tap")
+      onPress?.(event)
+    },
+    ...props,
+  }
+  return (
+    renderSlot({ render, asChild }, shared, content) ?? (
+      <Pressable {...shared}>{content}</Pressable>
+    )
+  )
+}
+BottomNavAction.bottomNavPart = "action" as const
+
+/** Pushes the clusters on either side of it apart. */
+function BottomNavSpacer({
+  className,
+  ...props
+}: React.ComponentProps<typeof View> & { className?: string }) {
+  return (
+    <View
+      data-slot="bottom-nav-spacer"
+      importantForAccessibility="no"
+      className={cn("cn-bottom-nav-spacer flex-1", className)}
+      {...props}
+    />
+  )
+}
+BottomNavSpacer.bottomNavPart = "spacer" as const
+
+// MARK: Search
+
+/**
+ * Search, split off from the tabs as a button of its own. Pressed, it opens
+ * into a field along the row while the tabs fold into the current one, and
+ * the bar rides the keyboard. The close button or the folded tab close it.
+ * Results are the screen's: follow `onValueChange` and `onSubmit`.
+ */
+function BottomNavSearch({
+  label = "Search",
+  placeholder,
+  value: valueProp,
+  defaultValue = "",
+  onValueChange,
+  onSubmit,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  className,
+  ...props
+}: Omit<React.ComponentProps<typeof View>, "children"> & {
+  className?: string
+  /** The trigger's name and the field's. */
+  label?: string
+  placeholder?: string
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  onSubmit?: (value: string) => void
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+}) {
+  const nav = React.use(BottomNavContext)
+  const feedback = useFeedback()
+  const inputRef = React.useRef<React.ComponentRef<typeof TextInput>>(null)
+  const [openState, setOpenState] = React.useState(defaultOpen)
+  const isOpen = openProp ?? openState
+  const [valueState, setValueState] = React.useState(defaultValue)
+  const value = valueProp ?? valueState
+  const latestOpenChange = React.useRef(onOpenChange)
+  React.useLayoutEffect(() => {
+    latestOpenChange.current = onOpenChange
+  })
+  const setOpen = React.useCallback((next: boolean) => {
+    setOpenState(next)
+    latestOpenChange.current?.(next)
+  }, [])
+  const setValue = (next: string) => {
+    setValueState(next)
+    onValueChange?.(next)
+  }
+  const close = React.useCallback(() => {
+    inputRef.current?.blur()
+    setOpen(false)
+  }, [setOpen])
+  const reportSearch = nav?.reportSearch
+  React.useLayoutEffect(() => {
+    if (!reportSearch) return
+    return reportSearch(isOpen, close)
+  }, [reportSearch, isOpen, close])
+  const labels = nav?.labels
+  const [height, iconStep, muted] = useCSSVariable([
+    labels === "always" ? "--density-48" : "--density-40",
+    "--density-icon-18",
+    "--color-muted-foreground",
+  ])
+  const itemSize = parseNumber(height, 40)
+  const iconSize = parseNumber(iconStep, 18)
+  return (
+    <Animated.View
+      accessibilityRole="search"
+      data-slot="bottom-nav-search"
+      data-open={isOpen}
+      data-labels={labels}
+      layout={nav?.motion.layout}
+      className={cn(
+        "cn-bottom-nav-capsule cn-bottom-nav-search relative flex-row items-center overflow-hidden",
+        className
+      )}
+      {...props}
+    >
+      <Pressable
+        data-slot="bottom-nav-search-trigger"
+        data-labels={labels}
+        role="button"
+        accessibilityLabel={label}
+        accessibilityState={{ expanded: isOpen }}
+        hitSlop={getTouchSlop(itemSize)}
+        className="cn-bottom-nav-action cn-bottom-nav-search-trigger items-center justify-center"
+        onPress={() => {
+          if (isOpen) {
+            inputRef.current?.focus()
+            return
+          }
+          feedback("tick")
+          setOpen(true)
+        }}
+      >
+        <TextStyle
+          className={isOpen ? "text-muted-foreground" : "text-foreground"}
+        >
+          <IconProvider size={iconSize}>
+            <SearchIcon />
+          </IconProvider>
+        </TextStyle>
+      </Pressable>
+      {isOpen ? (
+        <View
+          data-slot="bottom-nav-search-field"
+          className="cn-bottom-nav-search-field min-w-0 flex-1 flex-row items-center"
+        >
+          <TextInput
+            ref={inputRef}
+            data-slot="bottom-nav-search-input"
+            data-labels={labels}
+            autoFocus
+            accessibilityLabel={label}
+            placeholder={placeholder ?? label}
+            placeholderTextColor={typeof muted === "string" ? muted : undefined}
+            value={value}
+            returnKeyType="search"
+            className="cn-bottom-nav-search-input min-w-0 flex-1"
+            onChangeText={setValue}
+            onSubmitEditing={() => onSubmit?.(value)}
+          />
+          <Pressable
+            data-slot="bottom-nav-search-close"
+            data-labels={labels}
+            role="button"
+            accessibilityLabel={
+              value ? "Clear search" : `Close ${label.toLowerCase()}`
+            }
+            hitSlop={getTouchSlop(itemSize)}
+            className="cn-bottom-nav-search-close items-center justify-center"
+            onPress={() => {
+              if (value) {
+                setValue("")
+                inputRef.current?.focus()
+                return
+              }
+              close()
+            }}
+          >
+            <TextStyle className="text-muted-foreground">
+              <IconProvider size={iconSize - 2}>
+                <XIcon />
+              </IconProvider>
+            </TextStyle>
+          </Pressable>
+        </View>
+      ) : null}
+    </Animated.View>
+  )
+}
+BottomNavSearch.bottomNavPart = "search" as const
+
+// MARK: Accessory
+
+/**
+ * Something true across screens above the bar: a mini player, an upload, a
+ * call. Not for the screen's own actions; those go in the bar. Minimized, it
+ * morphs into the row beside the folded tab; search hides it.
+ *
+ * The morph moves its margins on the soft spring, in from the start past
+ * the folded tab and in from the end past what stays there, so its frame
+ * (and what it holds) reshapes rather than scales, and drops onto the row.
+ * The bar keeps the accessory's line while minimized, where the website's
+ * closes it.
+ * It narrows a beat before it drops and lifts a beat before it widens, so it
+ * never lands on the tabs.
+ */
+function BottomNavAccessory({
+  className,
+  style,
+  ...props
+}: AnimatedViewProps & { className?: string }) {
+  const nav = React.use(BottomNavContext)
+  const mode = nav?.mode ?? "expanded"
+  const end = nav?.accessoryEnd ?? 0
+  const { springs, isReduced } = useMotionSprings()
+  const [item, inset, gap] = useCSSVariable([
+    nav?.labels === "always" ? "--density-48" : "--density-40",
+    "--density-4",
+    "--density-8",
+  ])
+  // The folded tab's capsule and the gap after it, which is also how far
+  // the accessory drops to reach the row.
+  const shift =
+    parseNumber(item, 40) + parseNumber(inset, 4) * 2 + parseNumber(gap, 8)
+  const isMinimized = mode === "minimized"
+  const beat = useAccessoryBeat()
+  const across = useSharedValue(isMinimized ? 1 : 0)
+  const down = useSharedValue(isMinimized ? 1 : 0)
+  React.useEffect(() => {
+    // Search hides it where it is; it comes back to the bar's state.
+    if (mode === "search") return
+    const target = isMinimized ? 1 : 0
+    if (!springs || isReduced) {
+      across.set(target)
+      down.set(target)
+      return
+    }
+    const spring = { ...springs.soft, mass: 1 }
+    across.set(withDelay(isMinimized ? 0 : beat, withSpring(target, spring)))
+    down.set(withDelay(isMinimized ? beat : 0, withSpring(target, spring)))
+  }, [mode, isMinimized, springs, isReduced, beat, across, down])
+  // Held to the two frames, so a spring's overshoot can't squeeze what the
+  // accessory holds past its resting width. It drops on a transform: the
+  // bar keeps its height, so the row never moves and its clusters' layout
+  // springs have nothing to chase.
+  const morph = useAnimatedStyle(() => {
+    const x = Math.min(Math.max(across.value, 0), 1)
+    const y = Math.min(Math.max(down.value, 0), 1)
+    return {
+      marginStart: shift * x,
+      marginEnd: end * x,
+      transform: [{ translateY: shift * y }],
+    }
+  })
+  if (mode === "search") return null
+  return (
+    <Animated.View
+      data-slot="bottom-nav-accessory"
+      data-mode={mode}
+      data-labels={nav?.labels}
+      entering={nav?.motion.entering}
+      exiting={nav?.motion.exiting}
+      className={cn(
+        "cn-bottom-nav-accessory relative flex-row items-center",
+        className
+      )}
+      style={[morph, style]}
+      {...props}
+    />
+  )
+}
+BottomNavAccessory.bottomNavPart = "accessory" as const
+
+// MARK: Minimize on scroll
+
+/**
+ * Whether a bar over a scroller should be minimized: true once the screen
+ * scrolls down past `threshold`, false again on a shorter scroll back up or
+ * at the top. Screens too short to need the room never minimize. Pass
+ * `onScroll` to the ScrollView (with a `scrollEventThrottle`).
+ */
+function useBottomNavScroll({
+  enabled = true,
+  threshold = 24,
+}: { enabled?: boolean; threshold?: number } = {}) {
+  const [isMinimized, setIsMinimized] = React.useState(false)
+  const tracker = React.useRef(BOTTOM_NAV_SCROLL_START)
+  React.useEffect(() => {
+    if (enabled) return
+    tracker.current = BOTTOM_NAV_SCROLL_START
+    setIsMinimized(false)
+  }, [enabled])
+  const onScroll = React.useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      if (!enabled) return
+      const { contentOffset, contentSize, layoutMeasurement } =
+        event.nativeEvent
+      const result = trackBottomNavScroll(tracker.current, {
+        offset: contentOffset.y,
+        contentHeight: contentSize.height,
+        viewportHeight: layoutMeasurement.height,
+        threshold,
+      })
+      tracker.current = result.tracker
+      if (result.intent === "minimize") setIsMinimized(true)
+      if (result.intent === "expand") setIsMinimized(false)
+    },
+    [enabled, threshold]
+  )
+  return { isMinimized, setIsMinimized, onScroll }
+}
+
+export {
+  BottomNav,
+  BottomNavAccessory,
+  BottomNavAction,
+  BottomNavGroup,
+  BottomNavItem,
+  BottomNavLink,
+  BottomNavSearch,
+  BottomNavSpacer,
+  BottomNavTabs,
+  useBottomNav,
+  useBottomNavScroll,
+  type BottomNavPart,
+}

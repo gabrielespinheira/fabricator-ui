@@ -1,29 +1,22 @@
 /* MARK: Scroll Area */
 
-/* A 10px hit track; the visible part is the thumb. Radix mounts the
-     scrollbar on hover/scroll and unmounts it after its hide delay, so it
-     fades in and out with keyframes. */
+/* Keep a generous hit track around a narrow thumb. Only the thumb changes
+   width, so hovering and dragging never move content or the hit target. */
 .cn-scroll-area-scrollbar {
-  @apply data-[state=hidden]:animate-out data-[state=hidden]:duration-feedback-exit data-[state=hidden]:ease-exit data-[state=hidden]:fade-out-0 data-[state=visible]:animate-in data-[state=visible]:duration-feedback data-[state=visible]:fade-in-0 data-horizontal:h-2.5 data-horizontal:flex-col data-vertical:h-full data-vertical:w-2.5;
+  @apply pointer-coarse:pointer-events-none data-horizontal:h-(--density-12) data-horizontal:flex-col data-vertical:w-(--density-12);
 }
 
-/* Thin overlay-tinted thumb: 4px at rest, 6px while the pointer is on
-     the track, 8% → 12% → 16% (dragging). Base UI keeps the scrollbar
-     mounted, so the thumb itself fades in (move timing) while the area is
-     hovered or scrolling and out (move exit, after a move delay so it
-     narrows back first).
-     The colours are important to beat the component's inline bg-border. */
+/* Mirror the native thumb on the nearest surface. Target only the immediate
+   track so hovering an outer region never reveals nested scrollbars. */
 .cn-scroll-area-thumb {
-  @apply rounded-full bg-[rgb(var(--overlay)/0.08)]! opacity-0 [transition:opacity_calc(var(--motion-move-exit)*var(--motion-scale,1))_var(--motion-ease-exit)_calc(var(--motion-move)*var(--motion-scale,1)),background-color_calc(var(--motion-move)*var(--motion-scale,1)),max-width_calc(var(--motion-move)*var(--motion-scale,1)),max-height_calc(var(--motion-move)*var(--motion-scale,1))] active:bg-[rgb(var(--overlay)/0.16)]! in-[[data-slot=scroll-area-scrollbar]:hover]:bg-[rgb(var(--overlay)/0.12)]! in-[[data-slot=scroll-area-scrollbar][data-hovering]]:opacity-100 in-[[data-slot=scroll-area-scrollbar][data-hovering]]:[transition:opacity_calc(var(--motion-move)*var(--motion-scale,1))_var(--motion-ease-enter),background-color_calc(var(--motion-move)*var(--motion-scale,1)),max-width_calc(var(--motion-move)*var(--motion-scale,1)),max-height_calc(var(--motion-move)*var(--motion-scale,1))] in-[[data-slot=scroll-area-scrollbar][data-orientation=horizontal]]:my-auto in-[[data-slot=scroll-area-scrollbar][data-orientation=horizontal]]:max-h-1 in-[[data-slot=scroll-area-scrollbar][data-orientation=horizontal]:hover]:max-h-1.5 in-[[data-slot=scroll-area-scrollbar][data-orientation=vertical]]:mx-auto in-[[data-slot=scroll-area-scrollbar][data-orientation=vertical]]:max-w-1 in-[[data-slot=scroll-area-scrollbar][data-orientation=vertical]:hover]:max-w-1.5 in-[[data-slot=scroll-area-scrollbar][data-scrolling]]:opacity-100 in-[[data-slot=scroll-area-scrollbar][data-scrolling]]:[transition:opacity_calc(var(--motion-move)*var(--motion-scale,1))_var(--motion-ease-enter),background-color_calc(var(--motion-move)*var(--motion-scale,1)),max-width_calc(var(--motion-move)*var(--motion-scale,1)),max-height_calc(var(--motion-move)*var(--motion-scale,1))] data-[state=visible]:opacity-100;
+  @apply rounded-full bg-[rgb(var(--overlay)/0.5)] opacity-0 transition-[opacity,background-color,max-width,max-height] duration-move ease-move active:bg-[rgb(var(--overlay)/0.8)]! contrast-more:bg-foreground contrast-more:opacity-100 forced-colors:bg-[CanvasText] forced-colors:opacity-100 forced-colors:forced-color-adjust-none [[data-hovering]>&]:opacity-100 [[data-orientation=horizontal]:hover>&]:max-h-(--density-6) [[data-orientation=horizontal]>&]:my-auto [[data-orientation=horizontal]>&]:max-h-(--density-4) [[data-orientation=vertical]:hover>&]:max-w-(--density-6) [[data-orientation=vertical]>&]:mx-auto [[data-orientation=vertical]>&]:max-w-(--density-4) [[data-scrolling]>&]:opacity-100 [[data-slot=scroll-area-scrollbar]:hover>&]:bg-[rgb(var(--overlay)/0.65)];
 }
 
-/* Each edge's blur strip shows while there is more to scroll past it, read
-     from the root's overflow (a child selector, so a scroll area nested in
-     another reads its own). The fade and its blur share one depth, 24% of
-     the area up to 64px: deeper than a bare fade, so content has room to go
-     out of focus before it is gone. */
+/* Fade first, then soften detail nearer the edge. Resolve the settings
+   on the frame and apply them to its strips only, so a nested carousel
+   keeps its own blur. Clip the strips to the frame's rounded corners. */
 .cn-scroll-area {
-  @apply [--scroll-fade-size:min(24%,calc(var(--spacing)*16))] data-overflow-y-end:[&>[data-edge=bottom]]:visible data-overflow-y-end:[&>[data-edge=bottom]]:[--edge-blur-opacity:1] data-overflow-x-end:[&>[data-edge=end]]:visible data-overflow-x-end:[&>[data-edge=end]]:[--edge-blur-opacity:1] data-overflow-x-start:[&>[data-edge=start]]:visible data-overflow-x-start:[&>[data-edge=start]]:[--edge-blur-opacity:1] data-overflow-y-start:[&>[data-edge=top]]:visible data-overflow-y-start:[&>[data-edge=top]]:[--edge-blur-opacity:1] [&>[data-slot=scroll-area-blur]]:invisible [&>[data-slot=scroll-area-blur]]:[--edge-blur-opacity:0];
+  @apply overflow-clip outline-offset-2 outline-ring [--_scroll-blur-radius:var(--edge-blur-radius,var(--spacing))] [--_scroll-blur-size:var(--edge-blur-size,calc(var(--scroll-fade-size)*0.75))] [--scroll-fade-size:min(30%,calc(var(--spacing)*28))] has-[>[data-slot=scroll-area-viewport]:focus-visible:not([data-pointer-focus])]:outline-2 data-overflow-y-end:[&>[data-edge=bottom]]:visible data-overflow-y-end:[&>[data-edge=bottom]]:[--edge-blur-opacity:1] data-overflow-x-end:[&>[data-edge=end]]:visible data-overflow-x-end:[&>[data-edge=end]]:[--edge-blur-opacity:1] data-overflow-x-start:[&>[data-edge=start]]:visible data-overflow-x-start:[&>[data-edge=start]]:[--edge-blur-opacity:1] data-overflow-y-start:[&>[data-edge=top]]:visible data-overflow-y-start:[&>[data-edge=top]]:[--edge-blur-opacity:1] [&>[data-slot=scroll-area-blur]]:invisible [&>[data-slot=scroll-area-blur]]:[--edge-blur-opacity:0];
 }
 
 /* Edges dissolve where there is more to scroll: content fades on the
@@ -32,9 +25,12 @@
      overflow attributes, so every browser shows a fade only where content
      waits, and each edge eases in and out on the move timing. */
 .cn-scroll-area-viewport {
-  @apply scroll-fade-edges transition-[color,box-shadow,--scroll-fade-t-strength,--scroll-fade-b-strength,--scroll-fade-s-strength,--scroll-fade-e-strength]! duration-move ease-move data-overflow-x-end:[--scroll-fade-e-strength:1] data-overflow-x-start:[--scroll-fade-s-strength:1] data-overflow-y-end:[--scroll-fade-b-strength:1] data-overflow-y-start:[--scroll-fade-t-strength:1];
+  @apply transition-[--scroll-fade-t-strength,--scroll-fade-b-strength,--scroll-fade-s-strength,--scroll-fade-e-strength]! duration-move ease-move outline-none data-fade:scroll-p-(--scroll-fade-size) data-fade:scroll-fade-edges data-fade:data-overflow-x-end:[--scroll-fade-e-strength:1] data-fade:data-overflow-x-start:[--scroll-fade-s-strength:1] data-fade:data-overflow-y-end:[--scroll-fade-b-strength:1] data-fade:data-overflow-y-start:[--scroll-fade-t-strength:1];
 }
 
+/* Keep the blur from sampling the page through the frame's corners.
+   The mask finishes the fade alone at the rim. Each band is clipped
+   independently, so its inset also shrinks when the strip is narrow. */
 .cn-scroll-area-blur {
-  @apply data-[edge=bottom]:edge-blur-b data-[edge=end]:edge-blur-e data-[edge=start]:edge-blur-s data-[edge=top]:edge-blur-t;
+  @apply [--_blur-inset:min(40%,calc(var(--edge-blur-radius)*3))] [--edge-blur-radius:var(--_scroll-blur-radius)] [--edge-blur-size:var(--_scroll-blur-size)] data-[edge=bottom]:edge-blur-b data-[edge=end]:edge-blur-e data-[edge=start]:edge-blur-s data-[edge=top]:edge-blur-t data-[edge=bottom]:[&>span::before]:bottom-(--_blur-inset)! data-[edge=end]:[&>span::before]:[inset-inline-end:var(--_blur-inset)]! data-[edge=start]:[&>span::before]:[inset-inline-start:var(--_blur-inset)]! data-[edge=top]:[&>span::before]:top-(--_blur-inset)!;
 }

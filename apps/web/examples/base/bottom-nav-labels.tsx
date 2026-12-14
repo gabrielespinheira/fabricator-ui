@@ -14,21 +14,19 @@ const TABS = [
   { label: "Settings", icon: <SettingsIcon /> },
 ]
 
-export function BottomNavFullWidthExample() {
+export function BottomNavLabelsExample() {
   const [active, setActive] = React.useState("Messages")
   return (
-    <div className="w-full max-w-sm">
-      <BottomNav aria-label="Workspace" className="w-full justify-around">
-        {TABS.map((tab) => (
-          <BottomNavItem
-            key={tab.label}
-            label={tab.label}
-            icon={tab.icon}
-            active={active === tab.label}
-            onClick={() => setActive(tab.label)}
-          />
-        ))}
-      </BottomNav>
-    </div>
+    <BottomNav aria-label="Workspace" labels="always" className="max-w-xs">
+      {TABS.map((tab) => (
+        <BottomNavItem
+          key={tab.label}
+          label={tab.label}
+          icon={tab.icon}
+          active={active === tab.label}
+          onClick={() => setActive(tab.label)}
+        />
+      ))}
+    </BottomNav>
   )
 }

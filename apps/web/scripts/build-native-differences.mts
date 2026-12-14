@@ -24,6 +24,7 @@ const ROOT = process.cwd()
 
 // Items documented on a foundation's page rather than a component page.
 const DOCS_PATHS: Record<string, string> = {
+  "scroll-area": "/docs/foundations/scroll",
   blueprint: "/docs/foundations/loader#blueprint",
 }
 

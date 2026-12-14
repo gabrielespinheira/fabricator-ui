@@ -2,7 +2,11 @@
 
 import * as React from "react"
 
-import { AppNav, type AppNavGroup } from "@/registry/bases/__base__/ui/app-nav"
+import {
+  AppNav,
+  AppNavBottomBar,
+  type AppNavGroup,
+} from "@/registry/bases/__base__/ui/app-nav"
 import {
   AppShell,
   AppShellBreadcrumb,
@@ -154,6 +158,7 @@ export default function Page() {
           </div>
           <div className="min-h-[60vh] rounded-(--radius-surface) bg-muted/50" />
         </AppShellContent>
+        <AppNavBottomBar groups={groups} pathname="/dashboard" />
       </AppShellMain>
     </AppShell>
   )

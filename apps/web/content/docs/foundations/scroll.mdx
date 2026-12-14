@@ -94,9 +94,13 @@ Touch, keyboard, scrollbar dragging, zoom and nested scrolling keep browser beha
 
 `fade` dissolves content only where more waits. The first item starts sharp, both edges fade in the middle, and the last item sharpens at the end. Content that fits stays clear. The mask follows overflow even without CSS scroll timelines.
 
+Each fade covers 30% of the viewport along the scroll axis, up to 112px at the default spacing. Set `--scroll-fade-size` on the frame to change the depth.
+
 ### Edge blur
 
-Use `fade="blur"` for a softer edge over busy imagery. It adds ten backdrop layers per edge, so prefer a plain fade for repeated panels. Set `--scroll-fade-size` (24% up to 64px) or `--edge-blur-radius` (10px) on the frame.
+Use `fade="blur"` for a softer edge over busy imagery. Colors fade first. Detail softens closer to the edge, so labels stay sharp longer. The blur spans the outer 75% of the fade and reaches a 4px radius at the default spacing. Adjust `--edge-blur-size` and `--edge-blur-radius` on the frame.
+
+Blur adds ten backdrop layers per edge, so prefer a plain fade for repeated panels.
 
 ```tsx
 <Scroll fade="blur" className="h-64 [--scroll-fade-size:2rem]">

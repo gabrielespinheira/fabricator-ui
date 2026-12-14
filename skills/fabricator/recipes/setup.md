@@ -23,7 +23,7 @@ The draft exists before this page opens: "New campaign" creates it and routes he
     />
   </AppShellHeader>
   <AppShellContent size="lg">
-    <div className="@container flex flex-col gap-(--density-24) in-data-[size=phone]:pb-20">
+    <div className="@container flex flex-col gap-(--density-24)">
       <div className="flex flex-col gap-(--density-4)">
         <div className="flex flex-wrap items-center gap-x-(--density-8) gap-y-(--density-4)">
           <AppShellPageTitle>{campaign.name}</AppShellPageTitle>

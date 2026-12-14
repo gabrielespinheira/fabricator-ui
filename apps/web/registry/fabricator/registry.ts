@@ -759,12 +759,17 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Bottom Nav",
     description:
-      "A phone app's tab bar: the current tab opens to show its name on a pill that slides between tabs, the others close to their icons, and the icon pops as it is picked.",
+      "A phone app's bottom bar that adapts to the page: tabs whose current one opens its name on a sliding highlight, a search that splits off and opens into a field, capsules of actions, an accessory above, and a plane that folds the tabs while search is open or the page scrolls.",
     files: [
       { path: "ui/bottom-nav.tsx", type: "registry:ui" },
       { path: "lib/bottom-nav-model.ts", type: "registry:lib" },
     ],
-    registryDependencies: ["fluid-hover"],
+    registryDependencies: [
+      "fluid-hover",
+      "spring-model",
+      "spinner",
+      "use-render",
+    ],
     categories: ["navigation"],
     meta: {
       fabricator: true,
@@ -1905,6 +1910,17 @@ export const fabricatorItems = [
     meta: { fabricator: true },
   },
   {
+    name: "smooth-scroll",
+    type: "registry:lib",
+    title: "Smooth scroll",
+    description: "Wheel easing for a Scroll viewport or the document.",
+    files: [
+      { path: "lib/scroll-model.ts", type: "registry:lib" },
+      { path: "lib/smooth-scroll.ts", type: "registry:lib" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
     name: "scroll-region",
     type: "registry:lib",
     title: "Scroll region",
@@ -2034,9 +2050,10 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "App Shell",
     description:
-      "The frame an app lives in: sidebar, main column with header and breadcrumb, panels that dock or float by the room left, one shortcut registry, and native-window chrome for Electron and Tauri.",
+      "The frame an app lives in: sidebar, main column with header and breadcrumb, panels that dock or float by the room left, a bottom bar for phones, one shortcut registry, and native-window chrome for Electron and Tauri.",
     registryDependencies: [
       "app-shell-model",
+      "bottom-nav",
       "tracked-store",
       "sidebar",
       "breadcrumb",
@@ -2212,8 +2229,8 @@ export const fabricatorItems = [
       name: "app-shell-05",
       title: "App Shell 05",
       description:
-        "Mobile first: a tab bar and a floating primary action on phones, and a message that swaps in over the list.",
-      registryDependencies: ["app-shell", "app-nav"],
+        "Mobile first: a bottom bar with tabs, search and the primary action on phones, and a selection whose actions take the bar, and a message that swaps in over the list.",
+      registryDependencies: ["app-shell", "app-nav", "bottom-nav"],
     },
   ].map((block) => ({
     ...block,

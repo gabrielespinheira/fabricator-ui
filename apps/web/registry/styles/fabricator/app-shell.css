@@ -190,12 +190,6 @@
   @apply w-max! max-w-80 min-w-56;
 }
 
-/* The phone's primary action: a round button above the content, clear
-     of the tab bar when the main column has one. */
-.cn-app-shell-fab {
-  @apply end-(--density-16) bottom-(--density-16) rounded-full shadow-surface-4 in-[[data-app-shell-main]:has(>[data-slot=app-shell-bottom-nav])]:bottom-[calc(var(--density-48)+var(--density-16)+env(safe-area-inset-bottom))];
-}
-
 .cn-app-shell-kbd {
   @apply ms-(--density-6);
 }
@@ -315,15 +309,18 @@
   @apply not-data-view:aria-expanded:not-hover:bg-transparent not-data-view:aria-expanded:not-hover:text-muted-foreground data-view:data-open:bg-active data-view:data-open:text-foreground;
 }
 
-/* The phone tab bar: icon over label, above the home indicator. */
+/* The phone's bottom bar: the shell's one bar, floating 12px in from the
+     edges and clear of the home indicator, the page fading to the main
+     column's colour under it. Something that covers the page (a swap panel)
+     slides it away; with reduced motion it fades where it is. */
 .cn-app-shell-bottom-nav {
-  @apply border-t border-border bg-(--app-shell-main) pb-[env(safe-area-inset-bottom)];
+  @apply px-(--density-12) pb-[max(calc(env(safe-area-inset-bottom)-var(--density-4)),var(--density-12))] transition-[translate,opacity] duration-soft-spring ease-soft-spring data-hidden:translate-y-[calc(100%+var(--density-16))] data-hidden:opacity-0 motion-reduce:translate-y-0! motion-reduce:transition-[opacity] motion-reduce:duration-feedback motion-reduce:ease-feedback;
 }
 
-.cn-app-shell-bottom-nav-item {
-  @apply min-h-(--density-48) cursor-pointer gap-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground transition-colors duration-feedback ease-feedback outline-none hover:text-foreground focus-visible:text-foreground aria-[current=page]:weight-semibold aria-[current=page]:text-foreground [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)] aria-[current=page]:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+.cn-app-shell-bottom-nav-fade {
+  @apply pointer-events-none bg-linear-to-t from-(--app-shell-main) from-35% to-transparent;
 }
 
-.cn-app-shell-bottom-nav-label {
-  @apply max-w-full px-(--density-4);
+.cn-app-shell-bottom-nav-bar {
+  @apply max-w-full;
 }

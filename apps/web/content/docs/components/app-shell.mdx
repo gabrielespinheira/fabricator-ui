@@ -129,27 +129,29 @@ AppShell                      SidebarProvider + the shell: layout, panels, short
 │   │   ├── AppShellHeaderActions
 │   │   └── AppShellPanelTrigger
 │   ├── AppShellContent       the only scroller; holds AppShellPageTitle
-│   └── AppShellBottomNav     optional: a bottom nav on phones
+│   ├── AppShellBottomNav     the phone's bottom bar (or AppNavBottomBar from the App Nav)
+│   └── AppShellBottomBar     optional: a page's own actions in that bar
 ├── AppShellPanel             a side column; several are allowed
 │   ├── AppShellPanelHeader   AppShellPanelTabs, AppShellPanelTitle, AppShellPanelClose
 │   └── AppShellPanelView     one per view (or AppShellPanelContent without views)
 └── AppShellStatusBar         optional: a row on the frame under the main column and the panels
 ```
 
-`AppShell` takes the Sidebar's provider props (`defaultOpen`, `open`, `onOpenChange`, `persist`, `shortcut`, `peek`, `widthMobile`, `mobileSidebar`) and passes them on. The Sidebar keeps its own API and still works without a shell.
+`AppShell` takes the Sidebar's provider props (`defaultOpen`, `open`, `onOpenChange`, `persist`, `shortcut`, `peek`, `widthMobile`, `mobileSidebar`) and passes them on, and `mobileNav` picks how phones get around. The Sidebar keeps its own API and still works without a shell.
 
 ## Customize the shell
 
 Install `app-shell` for the wrapper and its frame parts. Sidebar is included. Install [App Nav](/docs/components/app-nav), [Tab Strip](/docs/components/tab-strip), [Workspace Switcher](/docs/components/workspace-switcher), and [User Menu](/docs/components/user-menu) by name wherever your app needs them.
 
-| To change                               | Use                                                                                                                              |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Sidebar groups and rows                 | [App Nav](/docs/components/app-nav#the-model) for data-driven groups, or [Sidebar](/docs/components/sidebar) for custom markup   |
-| Page rows and tab placement             | [AppShellMain](/docs/app-shell/main), [AppShellHeader](/docs/app-shell/header), and [AppShellTitlebar](/docs/app-shell/titlebar) |
-| Page width and scroll behavior          | [AppShellContent](/docs/app-shell/content) and [AppShellPageTitle](/docs/app-shell/page-title)                                   |
-| Header navigation and actions           | [AppShellBreadcrumb](/docs/app-shell/breadcrumb) and [AppShellHeaderActions](/docs/app-shell/header-actions)                     |
-| Inspectors and details                  | [AppShellPanel](/docs/app-shell/panel) and [AppShellPanelTrigger](/docs/app-shell/panel-trigger)                                 |
-| Phone destinations and workspace status | [AppShellBottomNav](/docs/app-shell/bottom-nav) and [AppShellStatusBar](/docs/app-shell/status-bar)                              |
+| To change                           | Use                                                                                                                                                           |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sidebar groups and rows             | [App Nav](/docs/components/app-nav#the-model) for data-driven groups, or [Sidebar](/docs/components/sidebar) for custom markup                                |
+| Page rows and tab placement         | [AppShellMain](/docs/app-shell/main), [AppShellHeader](/docs/app-shell/header), and [AppShellTitlebar](/docs/app-shell/titlebar)                              |
+| Page width and scroll behavior      | [AppShellContent](/docs/app-shell/content) and [AppShellPageTitle](/docs/app-shell/page-title)                                                                |
+| Header navigation and actions       | [AppShellBreadcrumb](/docs/app-shell/breadcrumb) and [AppShellHeaderActions](/docs/app-shell/header-actions)                                                  |
+| Inspectors and details              | [AppShellPanel](/docs/app-shell/panel) and [AppShellPanelTrigger](/docs/app-shell/panel-trigger)                                                              |
+| Phone destinations and page actions | [AppShellBottomNav](/docs/app-shell/bottom-nav), [AppShellBottomBar](/docs/app-shell/bottom-bar) and [AppShellBottomNavMore](/docs/app-shell/bottom-nav-more) |
+| Workspace status                    | [AppShellStatusBar](/docs/app-shell/status-bar)                                                                                                               |
 
 ### Group sidebar items by app data
 
@@ -217,10 +219,12 @@ Keep one shell mounted in the root layout. Render the header, navigation and pan
 
 On the web, CSS uses the shell width before JavaScript measures it. A panel with `defaultOpen` reserves its width only where it can dock. Put `AppShellPanel` directly under `AppShell` so a trigger earlier in the header can read the panel’s starting width and side. For returning visitors, [pass the saved layout from the server](#saving-the-layout). A preference stored only in local storage becomes available after the server HTML appears.
 
-- **Below 768px**, a panel opens as a bottom drawer, takes the whole screen or stays hidden. The header shows the current page and moves actions into a menu. The primary action floats above the content.
+- **Below 768px**, a panel opens as a bottom drawer, takes the whole screen or stays hidden. The header shows the current page and moves actions into a menu. The primary action joins the bottom bar as a tinted circle at its end.
 - **At 768px and above**, a panel docks if the main column can keep at least 520px. Otherwise it opens as a sheet. The header shows the full breadcrumb and actions.
 
-On phones the sidebar sits behind the page: opening it moves the page aside and shrinks it, with the rest of the page still in view beside the sidebar. Press the page or drag it back to close. `mobileSidebar="sheet"` slides the sidebar over the page instead.
+On phones the app is reached from a [Bottom Nav](/docs/components/bottom-nav) at the bottom of the screen, since `mobileNav="bottom"` is the default. Place an `AppNavBottomBar` from [App Nav](/docs/components/app-nav) after `AppShellContent`: it takes the items marked `mobile: "tab"`, or the first four top-level items with icons, and ends with a More tab that opens the whole sidebar as a bottom drawer. Once the bar has More, the header drops its sidebar toggle. The shell draws one bar for the whole app, so it stays put between pages, and a page's [AppShellBottomBar](/docs/app-shell/bottom-bar) swaps its own actions in while it shows.
+
+`mobileNav="sidebar"` keeps the sidebar as the phone's only menu, behind the header's toggle. There the sidebar sits behind the page: opening it moves the page aside and shrinks it, with the rest of the page still in view beside the sidebar. Press the page or drag it back to close. `mobileSidebar` overrides either default: `"drawer"` (the default with the bottom bar), `"reveal"` (the default without it) or `"sheet"`, which slides the sidebar over the page.
 
 The sidebar follows the viewport. At 768px and above it can expand, collapse to an icon rail or slide off-screen with peek enabled. The shell's own width determines `data-size` using `breakpoints`. Set `minMainWidth` to change how much room the main column needs before a panel can dock. The header switches at a shell width of 48rem.
 
@@ -304,10 +308,10 @@ inspector.reveal("activity") // shows it, never closes
 
 ## Header and breadcrumb
 
-- `AppShellHeader` shows the sidebar trigger while the sidebar is collapsed or on a phone (`trigger="always"` or `"never"` to choose), and draws a hairline once the content scrolls.
+- `AppShellHeader` shows the sidebar trigger while the sidebar is collapsed, or on a phone with no More tab in the bottom bar (`trigger="always"` or `"never"` to choose), and draws a hairline once the content scrolls.
 - `AppShellBreadcrumb` takes `items`, the current page last. Past `maxItems` (4) the middle folds into a menu. On phones only the current page shows, and it opens a menu of its parents.
 - Put the page's heading in `AppShellPageTitle`. When it scrolls out of view, the header shows it in the breadcrumb's place.
-- `AppShellHeaderActions` describes actions once: buttons from tablets up, one menu on phones, where `primaryAction` becomes a floating button. The same menu can hold the page's own settings: see [Page menu](#page-menu).
+- `AppShellHeaderActions` describes actions once: buttons from tablets up, one menu on phones, where `primaryAction` becomes the bottom bar's tinted button. The same menu can hold the page's own settings: see [Page menu](#page-menu).
 - Pass `renderLink` to use your router's link: it returns the link element, without children.
 
 ```tsx
@@ -465,7 +469,7 @@ The material follows the system's appearance; set `nativeTheme.themeSource` to y
 
 Native apps share the model, not the components. `lib/app-shell-model.ts` installs into an Expo project as it is, and holds:
 
-- navigation: `NavItem`, `NavGroup`, `getActiveNavItem`, `getNavPath` (breadcrumbs), `getMobileTabItems` (the phone's bottom tabs), and the preferences people change (`applyNavPreferences`, `setNavOpen`, `moveNavItem`, `setNavItemHidden`, `setNavItemPinned`)
+- navigation: `NavItem`, `NavGroup`, `getActiveNavItem`, `getNavPath` (breadcrumbs), `getBottomNavTabs` and `getActiveBottomNavTab` (the phone's bottom tabs and the one to show as current), and the preferences people change (`applyNavPreferences`, `setNavOpen`, `moveNavItem`, `setNavItemHidden`, `setNavItemPinned`)
 - tabs: `TabStripState` and its operations (`openTab`, `closeTabs`, `moveTab`, `togglePinnedTab`, `reopenClosedTab`…)
 - layout: `getShellSize` and `getPanelPlacement`
 - shortcuts: `parseShortcut`, `matchesShortcut`, `formatShortcut`, for hardware keyboards on iPad
@@ -473,7 +477,7 @@ Native apps share the model, not the components. `lib/app-shell-model.ts` instal
 
 Use the same navigation config on web and native, so routes, icons and active-page matching are defined once. `NavItem` takes the icon type as a parameter, so native items carry `@fabricator-ui/icons-react-native` icons where the web's carry `@fabricator-ui/icons`.
 
-The repository's [`demos/react-native`](https://github.com/gabrielespinheira/fabricator-ui/tree/main/demos/react-native) is an Expo demo built this way. On a phone it has a header, bottom tabs, the sidebar behind the page and the panel as a native sheet. On an iPad it docks the sidebar and the panel beside the page as cards on the frame, with a status bar. It draws the website's theme from the same sources (surfaces, colour roles, density, radius, motion), resolved for React Native by `getNativeTheme(mode, look)` in `registry/fabricator/native-theme.ts`. That file stays in the repository and isn't a registry item. Its Home and Settings pages offer the website's look settings and the App Shell options native views can honour, and a link such as `fabricator-ui://look?surface=220_0.035&shape=pill` applies a look, with the same params as the [setup page](/create).
+The repository's [`demos/react-native`](https://github.com/gabrielespinheira/fabricator-ui/tree/main/demos/react-native) is an Expo demo built this way. On a phone it has a header, the bottom bar with More opening the sidebar in a drawer, and the panel as a native sheet. On an iPad it docks the sidebar and the panel beside the page as cards on the frame, with a status bar. It draws the website's theme from the same sources (surfaces, colour roles, density, radius, motion), resolved for React Native by `getNativeTheme(mode, look)` in `registry/fabricator/native-theme.ts`. That file stays in the repository and isn't a registry item. Its Home and Settings pages offer the website's look settings and the App Shell options native views can honour, and a link such as `fabricator-ui://look?surface=220_0.035&shape=pill` applies a look, with the same params as the [setup page](/create).
 
 ## API Reference
 
@@ -481,18 +485,19 @@ The repository's [`demos/react-native`](https://github.com/gabrielespinheira/fab
 
 Also takes the Sidebar provider's props and the props of a `<div>`.
 
-| Prop            | Type                                  | Default                          |
-| --------------- | ------------------------------------- | -------------------------------- |
-| `storageKey`    | `string`                              | `"default"`                      |
-| `storage`       | `ShellStorage \| null`                | a cookie                         |
-| `defaultLayout` | `ShellLayoutState`                    | -                                |
-| `sidebarWidth`  | `string`                              | the Sidebar's (16rem)            |
-| `window`        | `AppShellWindow`                      | -                                |
-| `titlebar`      | `React.ReactNode`                     | -                                |
-| `breakpoints`   | `{ tablet: number; desktop: number }` | `{ tablet: 768, desktop: 1024 }` |
-| `minMainWidth`  | `number`                              | `520`                            |
-| `shortcutScope` | `"window" \| "focus"`                 | `"window"`                       |
-| `mobileSidebar` | `"reveal" \| "sheet"`                 | `"reveal"`                       |
+| Prop            | Type                                  | Default                                           |
+| --------------- | ------------------------------------- | ------------------------------------------------- |
+| `storageKey`    | `string`                              | `"default"`                                       |
+| `storage`       | `ShellStorage \| null`                | a cookie                                          |
+| `defaultLayout` | `ShellLayoutState`                    | -                                                 |
+| `sidebarWidth`  | `string`                              | the Sidebar's (16rem)                             |
+| `window`        | `AppShellWindow`                      | -                                                 |
+| `titlebar`      | `React.ReactNode`                     | -                                                 |
+| `breakpoints`   | `{ tablet: number; desktop: number }` | `{ tablet: 768, desktop: 1024 }`                  |
+| `minMainWidth`  | `number`                              | `520`                                             |
+| `shortcutScope` | `"window" \| "focus"`                 | `"window"`                                        |
+| `mobileNav`     | `"bottom" \| "sidebar"`               | `"bottom"`                                        |
+| `mobileSidebar` | `"drawer" \| "reveal" \| "sheet"`     | `"drawer"`, `"reveal"` with `mobileNav="sidebar"` |
 
 `AppShellWindow` is `{ controls: "none" | "macos" | "overlay"; isFullscreen?: boolean; trafficLights?: { x: number; y: number }; overlayWidth?: number; isTranslucent?: boolean }`.
 

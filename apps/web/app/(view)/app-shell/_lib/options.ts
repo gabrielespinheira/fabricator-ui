@@ -29,20 +29,19 @@ export { getTrafficLights }
 export const SIDEBAR_VARIANTS = ["inset", "sidebar", "floating"] as const
 export const SIDEBAR_COLLAPSE = ["icon", "offcanvas", "none"] as const
 export const SIDEBAR_PEEK = ["none", "hover", "click"] as const
-export const MOBILE_SIDEBARS = ["reveal", "sheet"] as const
+export const MOBILE_SIDEBARS = ["drawer", "reveal", "sheet"] as const
 export const SWITCHER_VARIANTS = ["menu", "command", "none"] as const
 export const ACCOUNT_PLACEMENTS = ["footer", "header", "none"] as const
 export const TAB_PLACEMENTS = ["none", "main", "titlebar"] as const
 export const CONTENT_SIZES = ["sm", "md", "lg"] as const
 export const PANEL_MOBILE = ["drawer", "swap", "none"] as const
-export const BOTTOM_NAV_STYLES = ["glass", "floating", "flat"] as const
 export const WINDOWS = ["web", "macos", "windows"] as const
 
 export const playgroundParsers = {
   variant: parseAsStringLiteral(SIDEBAR_VARIANTS).withDefault("inset"),
   collapse: parseAsStringLiteral(SIDEBAR_COLLAPSE).withDefault("offcanvas"),
   peek: parseAsStringLiteral(SIDEBAR_PEEK).withDefault("none"),
-  mobileSidebar: parseAsStringLiteral(MOBILE_SIDEBARS).withDefault("reveal"),
+  mobileSidebar: parseAsStringLiteral(MOBILE_SIDEBARS).withDefault("drawer"),
   switcher: parseAsStringLiteral(SWITCHER_VARIANTS).withDefault("menu"),
   account: parseAsStringLiteral(ACCOUNT_PLACEMENTS).withDefault("footer"),
   customize: parseAsBoolean.withDefault(false),
@@ -54,9 +53,7 @@ export const playgroundParsers = {
   panel: parseAsBoolean.withDefault(false),
   panelMobile: parseAsStringLiteral(PANEL_MOBILE).withDefault("drawer"),
   status: parseAsBoolean.withDefault(false),
-  bottomNav: parseAsBoolean.withDefault(false),
-  // React Native only: its example's card sets it, and so does /create for a project with a React Native app.
-  bottomNavStyle: parseAsStringLiteral(BOTTOM_NAV_STYLES).withDefault("glass"),
+  bottomNav: parseAsBoolean.withDefault(true),
   window: parseAsStringLiteral(WINDOWS).withDefault("web"),
   fullscreen: parseAsBoolean.withDefault(false),
   glass: parseAsBoolean.withDefault(true),
@@ -96,10 +93,8 @@ export const PLAYGROUND_PROJECT: ShellProject = {
   hasMobile: false,
 }
 
-/** The tab bar's style only reaches a React Native app. */
-export const PLAYGROUND_HIDDEN_OPTIONS: ReadonlySet<ShellOptionKey> = new Set([
-  "bottomNavStyle",
-])
+/** Every option reaches a web app: the bottom bar's style included. */
+export const PLAYGROUND_HIDDEN_OPTIONS: ReadonlySet<ShellOptionKey> = new Set()
 
 /** Says where an option applies, when some of a project's apps don't honour it. */
 export function getShellOptionNotes({
@@ -111,12 +106,6 @@ export function getShellOptionNotes({
   return {
     ...(isMixed ? { peek: "Web and desktop only." } : {}),
     ...(hasDesktop ? { glass: "macOS only." } : {}),
-    ...(hasMobile
-      ? {
-          bottomNavStyle:
-            "React Native only. Glass needs iOS 26; elsewhere it's a plain capsule.",
-        }
-      : {}),
   }
 }
 

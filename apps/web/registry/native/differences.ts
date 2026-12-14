@@ -160,7 +160,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "app-shell": {
     tier: "touch",
-    note: "On tablets the sidebar's toggle stays in the header while the sidebar can collapse, the toggles have no tooltip, and the status bar is its row plus half the home indicator's space, with its ends the same distance inside the cards' edges. On phones the sidebar reveals behind the page, panels open as sheets with centred tabs and a grab handle in place of a close button, a panel's toggle draws a bottom panel, and the nav's mobile items become a bottom nav, flat or floating, on a surface of your own through `capsule` (a `GlassView` for Liquid Glass). The page scrolls under the header, which sits on a fade behind the status bar, instead of showing a hairline. The breadcrumb shows the way up, and the page's name only once its heading has scrolled away. `window`, `shortcut` and `shortcutScope` are accepted and do nothing, since React Native has no window controls or global key events. Panels don't drag to resize, and the layout is only saved if you pass `storage`.",
+    note: "On tablets the sidebar's toggle stays in the header while the sidebar can collapse, the toggles have no tooltip, and the status bar is its row plus half the home indicator's space, with its ends the same distance inside the cards' edges. On phones panels open as sheets with centred tabs and a grab handle in place of a close button, and a panel's toggle draws a bottom panel. The bottom bar floats above the home indicator; its former `variant` and `capsule` props are accepted and ignored. `nativeTabs` swaps the bar for the system's tab view, which holds the page, and the shell's bar then carries only the primary action. With `mobileNav=\"sidebar\"` the sidebar reveals behind the page. The page scrolls under the header, which sits on a fade behind the status bar, instead of showing a hairline. The breadcrumb shows the way up, and the page's name only once its heading has scrolled away. `window`, `shortcut` and `shortcutScope` are accepted and do nothing, since React Native has no window controls or global key events. Panels don't drag to resize, and the layout is only saved if you pass `storage`.",
   },
   "aspect-ratio": SAME,
   attachment: SAME,
@@ -263,7 +263,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "bottom-nav": {
     tier: "touch",
-    note: "A bar for a screen that draws its own; inside an App Shell use its bottom bar. Dragging across the bar moves a highlight and letting go picks the tab under the finger. `BottomNavLink` takes `onPress` and leaves navigation to the app's router; there is no `href`.",
+    note: "A bar for a screen that draws its own; inside an App Shell use its bottom bar. Dragging across the tabs moves a highlight and letting go picks the tab under the finger. `BottomNavLink` takes `onPress` and leaves navigation to the app's router; there is no `href`. Clusters move with Reanimated layout springs, and Reduce Motion fades them. A badge's gap from its icon is a ring in the colour under it, where the website cuts the gap out of the icon. Minimized, the bar keeps the accessory's line, empty and letting presses through, where the website's closes it. `useBottomNavScroll` returns an `onScroll` for the list to pass on, where the website watches the scroller itself. `BottomNavSearch` rides above the keyboard, which needs `KeyboardProvider` from `react-native-keyboard-controller` at the app's root.",
   },
   "text-motion": {
     tier: "engine",
@@ -325,7 +325,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "scroll-area": {
     tier: "same",
-    note: "Touch keeps native scrolling, so `ScrollBar` renders nothing, as it does on touch devices on the web.",
+    note: "`Scroll` uses ScrollView momentum for `smooth` and fills the parent for `page`. The `scrollbar` prop controls system indicators. Both fade options paint a gradient with the local background, enclosing Card or page color. Use `fadeColor` for another solid surface. Native has no edge blur or separate `ScrollBar` track.",
   },
   select: {
     tier: "touch",

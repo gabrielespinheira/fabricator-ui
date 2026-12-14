@@ -1246,6 +1246,13 @@
     "phosphor": "LinkIcon",
     "remixicon": "RiLinksLine"
   },
+  "ListChecksIcon": {
+    "lucide": "ListChecksIcon",
+    "tabler": "IconListCheck",
+    "hugeicons": "CheckListIcon",
+    "phosphor": "ListChecksIcon",
+    "remixicon": "RiListCheck3"
+  },
   "ListFilterIcon": {
     "lucide": "ListFilterIcon",
     "tabler": "IconFilter",

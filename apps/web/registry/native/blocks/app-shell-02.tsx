@@ -1,13 +1,16 @@
 import * as React from "react"
 import {
+  CalendarIcon,
   FilesIcon,
   FileTextIcon,
+  LayoutDashboardIcon,
   SearchIcon,
 } from "@fabricator-ui/icons-react-native"
 import { View } from "react-native"
 
 import {
   AppNav,
+  AppNavBottomBar,
   type AppNavGroup,
   type AppNavItem,
 } from "@/registry/native/ui/app-nav"
@@ -48,8 +51,18 @@ const groups: AppNavGroup[] = [
   {
     id: "main",
     items: [
-      { id: "dashboard", label: "Dashboard", href: "/" },
-      { id: "calendar", label: "Calendar", href: "/calendar" },
+      {
+        id: "dashboard",
+        label: "Dashboard",
+        href: "/",
+        icon: LayoutDashboardIcon,
+      },
+      {
+        id: "calendar",
+        label: "Calendar",
+        href: "/calendar",
+        icon: CalendarIcon,
+      },
     ],
   },
   {
@@ -148,6 +161,11 @@ function AppShell02({
             {tabs.activeId ? documents[tabs.activeId] : "No open documents"}
           </Text>
         </AppShellContent>
+        <AppNavBottomBar
+          groups={groups}
+          pathname={pathname}
+          onNavigate={onNavigate}
+        />
       </AppShellMain>
       <AppShellPanel
         id="resources"

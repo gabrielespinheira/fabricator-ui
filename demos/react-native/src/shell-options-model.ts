@@ -4,7 +4,6 @@
 
 import { EXPLORER_DEFAULTS } from "@/lib/component-explorer"
 import {
-  BOTTOM_NAV_STYLE_CHOICES,
   getHiddenShellOptions,
   type ShellOptionKey,
   type ShellOptionValues,
@@ -24,17 +23,13 @@ export const NATIVE_PROJECT: ShellProject = {
 export const NATIVE_HIDDEN_OPTIONS = getHiddenShellOptions(NATIVE_PROJECT)
 
 /**
- * What this card leaves out on this device. On a phone the library floats the primary
- * action over the page, and this example shows no floating button.
+ * What this card leaves out on this device: the same on phones and tablets.
+ * On a phone the primary action joins the bottom bar.
  */
-export function getNativeHiddenOptions({
-  isPhone,
-}: {
+export function getNativeHiddenOptions(_device: {
   isPhone: boolean
 }): ReadonlySet<ShellOptionKey> {
-  return isPhone
-    ? new Set<ShellOptionKey>([...NATIVE_HIDDEN_OPTIONS, "actions"])
-    : NATIVE_HIDDEN_OPTIONS
+  return NATIVE_HIDDEN_OPTIONS
 }
 
 const SITE_URL = "https://fabricator.sharphaw.com"
@@ -43,7 +38,7 @@ const WEBSITE_DEFAULTS: ShellOptions = {
   variant: "inset",
   collapse: "offcanvas",
   peek: "none",
-  mobileSidebar: "reveal",
+  mobileSidebar: "drawer",
   switcher: "menu",
   account: "footer",
   reorder: true,
@@ -53,8 +48,7 @@ const WEBSITE_DEFAULTS: ShellOptions = {
   breadcrumb: true,
   actions: true,
   status: false,
-  bottomNav: false,
-  bottomNavStyle: "glass",
+  bottomNav: true,
   panel: false,
   panelMobile: "drawer",
   window: "web",
@@ -68,26 +62,9 @@ function getOptionKeys(options: ShellOptions) {
   )
 }
 
-/** The desktop example's shell, for an app: a bottom nav, in the best style it can draw. */
-export function getDefaultShellOptions({
-  hasGlass,
-}: {
-  hasGlass: boolean
-}): ShellOptions {
-  return {
-    ...WEBSITE_DEFAULTS,
-    ...EXPLORER_DEFAULTS,
-    bottomNav: true,
-    bottomNavStyle: hasGlass ? "glass" : "flat",
-  }
-}
-
-/** Glass stays on the list: a build that can't draw it says why. */
-export function getBottomNavStyleChoices({ hasGlass }: { hasGlass: boolean }) {
-  return BOTTOM_NAV_STYLE_CHOICES.map((choice) => ({
-    ...choice,
-    disabled: choice.value === "glass" && !hasGlass,
-  }))
+/** The desktop example's shell, for an app: the same bottom bar as the web. */
+export function getDefaultShellOptions(): ShellOptions {
+  return { ...WEBSITE_DEFAULTS, ...EXPLORER_DEFAULTS, bottomNav: true }
 }
 
 /** How many options differ from the defaults (the Reset button's count). */
@@ -99,20 +76,6 @@ export function countChangedOptions(
     .length
 }
 
-/** What this build can't draw, beside the row that asks for it. */
-export function getOptionNotes({
-  hasGlass,
-}: {
-  hasGlass: boolean
-}): Partial<Record<keyof ShellOptions, string>> {
-  return hasGlass
-    ? {}
-    : {
-        bottomNavStyle:
-          "Glass needs iOS 26 and a build with its module: bun run demo react-native:ios.",
-      }
-}
-
 /**
  * Installs the shell with these choices. Naming `app-shell` as well as the URL
  * makes the CLI add the `@fabricator` registry the URL's dependencies need.
@@ -122,9 +85,6 @@ export function buildInstallCommand(options: ShellOptions) {
   // A switched-off part's choice wouldn't change the file.
   const installed: ShellOptions = {
     ...options,
-    bottomNavStyle: options.bottomNav
-      ? options.bottomNavStyle
-      : WEBSITE_DEFAULTS.bottomNavStyle,
     panelMobile: options.panel
       ? options.panelMobile
       : WEBSITE_DEFAULTS.panelMobile,

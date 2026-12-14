@@ -1,0 +1,71 @@
+---
+title: "Bottom Nav tabs"
+description: "Put an app's places in the bar: tabs that switch a view or go to a page, with names, badges and a second press."
+---
+
+Tabs are the app's places. `BottomNavLink` renders a link for a tab that goes to a page; `BottomNavItem` a button for one that switches a view in place. Mark the current one with `active`: it opens to show its name on a highlight that slides from tab to tab, and the others close to their icons.
+
+```tsx
+<BottomNav aria-label="Main">
+  <BottomNavLink href="/" label="Home" icon={<HomeIcon />} active />
+  <BottomNavLink href="/library" label="Library" icon={<LibraryIcon />} />
+  <BottomNavLink href="/profile" label="Profile" icon={<UserIcon />} />
+</BottomNav>
+```
+
+Tabs placed straight in the bar share one capsule. Wrap them in `BottomNavTabs` only to pass the capsule props, such as a `className`, or to keep the capsule when the tabs come from a component of your own.
+
+## Links from a router
+
+`render` composes the router's link, so it navigates without a full page load. Work out `active` from the current path.
+
+```tsx
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+
+const pathname = usePathname()
+
+<BottomNavLink
+  label="Library"
+  icon={<LibraryIcon />}
+  active={pathname.startsWith("/library")}
+  render={<Link href="/library" />}
+/>
+```
+
+## Names
+
+`labels` on `BottomNav` chooses which names show: the current tab's (`active`, the default), every tab's under its icon (`always`), or none (`never`), an icons-only bar that leaves the most room for search and actions. With every name the bar stands 8px taller: its controls are 48px, with the name 4px under the icon, and the tabs are at least 72px wide. Hidden names stay in the page, so screen readers read every tab either way. When the bar runs out of room, the other tabs narrow toward their icons first, then the current name ends in an ellipsis.
+
+<ComponentPreview name="bottom-nav-labels" />
+
+## Badges
+
+`badge` marks a tab: `true` draws a dot, a number draws a count, and counts past 99 read 99+. Zero or `false` draws nothing, so pass a count straight through. A count is read after the tab's name; a dot is drawn only, so name what it means in the tab's `aria-label` when it matters. It sits on the icon's top end corner and overlaps it only a little, with a gap cut out of the icon around it, so the icon still reads; on the current tab the name starts just past the count, however many digits it has. A badge pops in when it arrives and again when its count changes.
+
+<ComponentPreview name="bottom-nav-badge" />
+
+## Press again
+
+`onReselect` runs when the current tab is pressed again. Scroll its page back to the top, or reset a stack to its first screen:
+
+```tsx
+<BottomNavLink
+  label="Home"
+  icon={<HomeIcon />}
+  active
+  onReselect={() => scroller.current?.scrollTo({ top: 0, behavior: "smooth" })}
+/>
+```
+
+## API
+
+| Prop         | Type                          | Default |
+| ------------ | ----------------------------- | ------- |
+| `label`      | `string`                      |         |
+| `icon`       | `ReactNode`                   |         |
+| `active`     | `boolean`                     | `false` |
+| `badge`      | `boolean \| number \| string` |         |
+| `onReselect` | `() => void`                  |         |
+
+`BottomNavItem` takes a `button`'s props, `BottomNavLink` an `a`'s and `render`, and `BottomNavTabs` a `div`'s. Each tab is `data-slot="bottom-nav-item"` with `data-active` on the current one, which also gets `aria-current="page"`.

@@ -9,11 +9,12 @@ export const navigationItems: Registry["items"] = [
     type: "registry:ui",
     title: "Bottom Nav",
     description:
-      "A phone app's tab bar for a screen that draws its own: the current tab opens to show its name on a pill that slides between tabs, and its icon pops as it is picked.",
+      "A phone app's bottom bar that adapts to the page: tabs whose current one opens its name on a sliding highlight, a search that splits off and opens into a field, capsules of actions, an accessory above, and a plane that folds the tabs while search is open or the page scrolls.",
     dependencies: [
       "@fabricator-ui/icons-react-native",
       "cn",
       "react-native-gesture-handler",
+      "react-native-keyboard-controller",
       "react-native-reanimated",
       "uniwind@^1.14.1",
     ],
@@ -22,6 +23,8 @@ export const navigationItems: Registry["items"] = [
       "@fabricator/feedback",
       "@fabricator/fluid-hover",
       "@fabricator/motion",
+      "@fabricator/render",
+      "@fabricator/spinner",
       "@fabricator/text",
     ],
     files: [
@@ -93,7 +96,7 @@ export const navigationItems: Registry["items"] = [
     type: "registry:ui",
     title: "Sidebar",
     description:
-      "A composable sidebar: docked on tablets, revealed behind the page or a sheet on phones.",
+      "A composable sidebar: docked on tablets; on phones a bottom drawer, revealed behind the page, or a sheet.",
     dependencies: [
       "@fabricator-ui/icons-react-native",
       "@rn-primitives/hooks",
@@ -136,7 +139,7 @@ export const navigationItems: Registry["items"] = [
     type: "registry:ui",
     title: "App Shell",
     description:
-      "The frame an application lives in: sidebar, header, panels that dock, float or take the screen, and a phone's tab bar.",
+      "The frame an application lives in: sidebar, header, panels that dock, float or take the screen, and a phone's bottom bar of tabs, page actions and the primary action.",
     dependencies: [
       "@fabricator-ui/icons-react-native",
       "@rn-primitives/hooks",
@@ -151,12 +154,12 @@ export const navigationItems: Registry["items"] = [
     registryDependencies: [
       "@fabricator/app-shell-model",
       "@fabricator/bottom-bar",
+      "@fabricator/bottom-nav",
       "@fabricator/breadcrumb",
       "@fabricator/button",
       "@fabricator/density",
       "@fabricator/drawer",
       "@fabricator/dropdown-menu",
-      "@fabricator/feedback",
       "@fabricator/motion",
       "@fabricator/overlay-model",
       "@fabricator/render",

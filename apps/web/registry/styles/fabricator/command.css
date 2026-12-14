@@ -11,10 +11,11 @@
 /* The palette: wider than a dialog (40rem), anchored by its top so the
      search never moves while the results under it grow and shrink. It opens
      as the search alone, fading in without a zoom, and the list and footer
-     unroll below it (their rules); closing rolls them up first, then fades.
+     unroll below it. On close the panel and scrim fade together as the
+     results fold up. Transitions can reverse mid-fade without restarting.
      Close to the top on a phone, where the keyboard takes the bottom half. */
 .cn-command-dialog {
-  @apply top-[clamp(var(--density-16),14dvh,8rem)]! bottom-auto! mt-0! rounded-(--radius-surface)! [--tw-duration:calc(var(--motion-popup)*var(--motion-scale,1))]! [--tw-enter-scale:1]! [--tw-exit-scale:1]! sm:max-w-[40rem] data-closed:[animation-delay:calc(var(--motion-disclosure-exit)*var(--motion-scale,1)*0.6)] motion-reduce:data-closed:[animation-delay:initial];
+  @apply top-[clamp(var(--density-16),14dvh,8rem)]! bottom-auto! mt-0! animate-none! rounded-(--radius-surface)! transition-opacity data-ending-style:opacity-0 data-ending-style:ease-move data-starting-style:opacity-0 sm:max-w-[40rem];
 }
 
 .cn-command-input-wrapper {
@@ -65,7 +66,7 @@
      is the palette unrolling under the search. Reduce Motion keeps the
      fades and drops the growth and the slide. */
 .cn-command-list {
-  @apply relative isolate box-content no-scrollbar h-[min(var(--cmdk-list-height),min(26rem,60dvh))] max-h-[min(26rem,60dvh)] scroll-py-(--density-8) overscroll-contain border-t border-border/60 p-(--density-8) transition-[height,padding] duration-disclosure ease-move outline-none [interpolate-size:allow-keywords] group-data-ending-style/command-dialog:h-0 group-data-ending-style/command-dialog:border-t-0 group-data-ending-style/command-dialog:py-0 group-data-ending-style/command-dialog:duration-disclosure-exit group-data-ending-style/command-dialog:ease-exit group-data-starting-style/command-dialog:h-0 group-data-starting-style/command-dialog:border-t-0 group-data-starting-style/command-dialog:py-0 motion-reduce:transition-none [&>[cmdk-list-sizer]]:transition-[opacity,translate] [&>[cmdk-list-sizer]]:duration-disclosure [&>[cmdk-list-sizer]]:ease-enter group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:duration-disclosure-exit group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 motion-safe:group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-8) motion-safe:group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-12);
+  @apply relative isolate box-content no-scrollbar h-[min(var(--cmdk-list-height),min(26rem,60dvh))] max-h-[min(26rem,60dvh)] scroll-py-(--density-8) overscroll-contain border-t border-border/60 p-(--density-8) transition-[height,padding] duration-disclosure ease-move outline-none [interpolate-size:allow-keywords] group-data-ending-style/command-dialog:duration-disclosure-exit group-data-ending-style/command-dialog:ease-exit motion-safe:group-data-ending-style/command-dialog:h-0 motion-safe:group-data-ending-style/command-dialog:border-t-0 motion-safe:group-data-ending-style/command-dialog:py-0 motion-safe:group-data-starting-style/command-dialog:h-0 motion-safe:group-data-starting-style/command-dialog:border-t-0 motion-safe:group-data-starting-style/command-dialog:py-0 motion-reduce:transition-none [&>[cmdk-list-sizer]]:transition-[opacity,translate] [&>[cmdk-list-sizer]]:duration-disclosure [&>[cmdk-list-sizer]]:ease-enter group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:duration-disclosure-exit group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 motion-safe:group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-8) motion-safe:group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-12);
 }
 
 /* No results: a tile with the search icon, the message in foreground and a
