@@ -1,24 +1,27 @@
 ---
 title: Loader
-description: How placeholders look while content loads. Skeleton pulses quietly; Blueprint traces the placeholders of base components (buttons, inputs, avatars, lines of text) with a pen, while layout stays calm. Pick one for the project and set it on any container.
+description: How content looks while it loads. Skeleton holds its place with quiet blocks; Blueprint traces it like a plan and sketches the real component in. Pick one for the project, set it on any region, and keep the layout still when the data lands.
 ---
 
-<ComponentPreview name="skeleton-loader" previewClassName="h-auto" />
+<ComponentPreview name="loader-compare" previewClassName="h-auto" />
 
-## Two loaders
+The same card loading twice. On the left, the Skeleton loader: quiet blocks where the data will go. On the right, the Blueprint loader and the [Blueprint](#blueprint) component around the card: the card is drawn as a plan, its placeholders are traced, and the content fades in over the drawing when it arrives. In both, the card's title and buttons are there from the start and its stats wait in a box of their own height, so nothing around it moves when they land.
+
+## Skeleton and Blueprint
 
 | What                                | Skeleton (default)                          | Blueprint                                                                                |
 | ----------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | A control's placeholder             | A quiet block in the hover fill that pulses | Its own dotted outline, no fill, with a pen tracing it from the top and erasing it again |
 | A layout placeholder (panel, block) | The same quiet block                        | The same quiet block: layout stays calm                                                  |
 | A loading chart                     | Its marks at half strength                  | Its marks at half strength: a plot is layout                                             |
-| Feels like                          | A calm product screen                       | The controls being drawn for you while the page settles                                  |
+| A component wrapped in `Blueprint`  | Shows as it is                              | Sketched into place: frame, controls, text and icons traced, then revealed               |
+| Feels like                          | A calm product screen                       | The interface being drawn for you while the page settles                                 |
 
-The blueprint is for base components. A placeholder no taller than a control (3.5rem: a button, an input, a select, a badge, an avatar, a line of text) is traced; anything taller (a card's content area, a panel, a sidebar, a plot, a page) is layout and keeps the skeleton's block, so a full page of placeholders never turns into a pattern. Each placeholder decides from its own height, with no setup: it is a size container, and its layers query it.
+<ComponentPreview name="skeleton-loader" previewClassName="h-auto" />
 
-The loader is a foundation like [density](/docs/foundations/density) and [motion](/docs/foundations/motion): a set of CSS variables that every placeholder reads. Changing it changes them all at once: [Skeleton](/docs/components/skeleton) and everything built from it, such as Data Table's first-load rows and Canvas's loading nodes.
+The loader is a set of CSS variables that every placeholder reads, like [density](/docs/foundations/density) and [motion](/docs/foundations/motion): changing it changes [Skeleton](/docs/components/skeleton) and everything built from it at once, such as Data Table's first-load rows and Canvas's loading nodes.
 
-To sketch a real component into place, with its controls traced, wrap it in [Blueprint](/docs/components/blueprint). Its `loading` prop holds the sketch until the data arrives.
+The blueprint look is for base components. A placeholder no taller than a control (3.5rem: a button, an input, a badge, an avatar, a line of text) is traced; anything taller (a card's content area, a panel, a plot, a page) is layout and keeps the skeleton's block, so a full page of placeholders never turns into a pattern. Each placeholder decides from its own height: it is a size container, and its layers query it.
 
 ## Pick it for a project
 
@@ -30,7 +33,7 @@ npx fabricator-ui@latest init --look loader=blueprint
 
 It writes the blueprint tokens into `:root`, next to your colours, density and motion. The tokens and the switches ship with the foundations, which every Fabricator component installs.
 
-## Set it on a container
+## Set it on a region
 
 `data-loader` on any element sets the loader for everything inside it. It needs no JavaScript and works in Server Components:
 
@@ -40,9 +43,219 @@ It writes the blueprint tokens into `:root`, next to your colours, density and m
 
 Loaders nest, so `data-loader="skeleton"` keeps one region calm inside a blueprint project. The `loader-skeleton` and `loader-blueprint` utilities do the same from a class, so `md:loader-blueprint` works.
 
-## Motion
+## Keep the layout still
 
-The pen draws both sides of the outline from the top centre to the bottom, the way Blueprint draws an outline, then erases them the same way: one trace every three reveals (2.1s at the default speed), on the soft in-out curve. A project's speed and `data-motion` retime it, and `off` holds it still. Under Reduce Motion the outline stays and the pen stops; the skeleton stops pulsing.
+A loading state is only as good as its last frame: if the content is a different size from its placeholder, everything after it jumps when it lands, often under someone's finger. Neither loader moves anything by itself; the placeholder is what you make it. So size the box, then fill it:
+
+- **What is known stays real.** The card's title and description, a stat's label, field labels and buttons render from the start. Only the content areas that wait are placeholders, and a button that can't act yet is `disabled`, not a placeholder.
+- **The box has the size.** Every region that waits has a set height or minimum height (the chart's height, the rows' total, a stat's value area), so the placeholder and the content fill the same box.
+- **One block per box.** The content area becomes one `Skeleton` that fills it (`size-full`), or one per row at the row height. Never a mosaic of text bars, avatar circles and badge pills: text and names take their size from the content, so the page shifts when a line wraps or a name is longer.
+
+```tsx
+<Card>
+  <CardHeader>
+    <CardTitle>Latest deployment</CardTitle>
+    <CardDescription>fabricator-ui · main</CardDescription>
+  </CardHeader>
+  <CardContent className="h-16">
+    {isLoading ? <Skeleton className="size-full" /> : <Stats />}
+  </CardContent>
+</Card>
+```
+
+A `Blueprint` with `loading` warns in the console, once a page, when its content changes size as loading ends, with both sizes, so a box that wasn't sized is caught before anyone sees the jump.
+
+## Blueprint
+
+Blueprint wraps any component and draws it before it appears, like a plan being sketched. A dot field ripples out, a probe sweeps across, guides and a dotted outline draw the frame with its size, then every control, line of text and icon inside is traced under a reticle. The content fades in over the drawing as it clears.
+
+It reads the layout from what you wrap, so there is nothing to configure: a card, a form, a stat or a whole panel each get their own drawing. With `loading`, the sketch holds and keeps scanning until the content is ready, so it is the loading state too.
+
+<ComponentPreview name="blueprint-demo" previewClassName="h-auto" />
+
+It never moves the layout. The drawing is one canvas in a contained overlay, outside the flow, and the content keeps its box the whole time: hidden until the sketch reveals it, never removed. Every frame paints the canvas and nothing else, so a page full of sketches isn't restyled while they play.
+
+### Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add blueprint
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/blueprint-model.ts"
+  title="lib/blueprint-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/blueprint.tsx"
+  title="components/ui/blueprint.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+### Usage
+
+```tsx
+import { Blueprint, BlueprintGroup } from "@/components/ui/blueprint"
+```
+
+Wrap the component you want drawn. Blueprint renders a `div`, so give it the layout classes the component had, such as a width or a grid span.
+
+```tsx
+<Blueprint className="w-full max-w-sm">
+  <Card>…</Card>
+</Blueprint>
+```
+
+### From Skeleton to Blueprint
+
+A card that loads with a Skeleton becomes a sketched card with one wrapper. Nothing inside changes: the frame, the title and the buttons are drawn, the placeholder holds its box, and the stats fade in over the drawing when they arrive.
+
+<Tabs defaultValue="blueprint">
+
+<TabsList>
+  <TabsTrigger value="skeleton">Skeleton</TabsTrigger>
+  <TabsTrigger value="blueprint">Blueprint</TabsTrigger>
+</TabsList>
+<TabsContent value="skeleton">
+
+```tsx
+<Card>
+  <CardHeader>
+    <CardTitle>Latest deployment</CardTitle>
+  </CardHeader>
+  <CardContent className="h-16">
+    {isLoading ? <Skeleton className="size-full" /> : <Stats />}
+  </CardContent>
+</Card>
+```
+
+</TabsContent>
+
+<TabsContent value="blueprint">
+
+```tsx
+<Blueprint loading={isLoading} data-loader="blueprint">
+  <Card>
+    <CardHeader>
+      <CardTitle>Latest deployment</CardTitle>
+    </CardHeader>
+    <CardContent className="h-16">
+      {isLoading ? <Skeleton className="size-full" /> : <Stats />}
+    </CardContent>
+  </Card>
+</Blueprint>
+```
+
+</TabsContent>
+
+</Tabs>
+
+Blueprint sets `aria-busy` on itself while it loads, so the region inside it doesn't need its own.
+
+### Loading
+
+Pass `loading` while the data is on its way. The sketch draws whatever is there (the real title, the buttons, the placeholder's box), then waits with every part drawn: the reticle hops from part to part and the probe keeps sweeping. When `loading` turns false, the content fades in. A fast response that arrives before the drawing finishes never makes it wait.
+
+<ComponentPreview name="blueprint-loading" previewClassName="h-auto" />
+
+### Group
+
+`BlueprintGroup` starts each Blueprint inside it a beat after the one before, in document order, on one trigger. A feature grid or a row of stats reads as one gesture.
+
+```tsx
+<BlueprintGroup className="grid gap-6 sm:grid-cols-3">
+  {features.map((feature) => (
+    <Blueprint key={feature.title}>
+      <FeatureCard {...feature} />
+    </Blueprint>
+  ))}
+</BlueprintGroup>
+```
+
+<ComponentPreview name="blueprint-group" previewClassName="h-auto" />
+
+### What it draws
+
+Blueprint draws base components, not layout. It reads what it wraps once, as it starts, after the page's fonts have loaded, so traced text lines match the text:
+
+- **The frame**: the wrapped element's box and corner radius, drawn as two dotted halves from the top centre, with its size, when it is a component (up to about the size of a card). A large block or a whole layout has no frame, no dot field and no probe: only the controls inside it are drawn.
+- **Controls**: every base component, by its slot (Button, Input, Textarea, Select, Checkbox, Switch, Radio, Slider, Toggle, Tabs, Progress, Badge, Avatar, Kbd), and native buttons, fields and images. Each is one part, tagged with its name, its label and icon belonging to it. Up to four become keys, the interactive ones first, with their own guides, corner handles and size.
+- **Placeholders**: every Skeleton is drawn as its own box, so a held sketch shows where the data will land.
+- **Text**: one stroke per line of text outside the controls, at the line's length.
+- **Icons**: SVGs up to 120px are traced path by path.
+
+Cards, panels, sections and plain boxes are walked through for the controls, text and icons inside them, but never traced themselves. Add `data-blueprint-skip` to any element to leave it and everything inside it out of the drawing.
+
+If the content's size changes while it plays (a container settling, the data landing while it holds), the drawing is measured and built again, and the sketch carries on. The drawing reaches 44px past the element to show the field and the guides, but never past the scroll area around it, so a sketch at the edge of a page or a panel doesn't add a scrollbar.
+
+### Motion
+
+One sketch lasts 2.3 times the reveal role: 1.6s at the default speed, 2.3s smooth and 1.1s snappy. The frame draws in the first 40%, the parts by 75%, and the content then fades in through a 3px blur while the drawing clears. In a group, each Blueprint starts 7% of a sketch after the one before. `instant` and `off` show the content at once, and `--motion-scale` stretches every time.
+
+Reduce Motion skips the drawing and fades the content in. Without JavaScript, the content shows as it is.
+
+The loaders' pen draws both sides of a placeholder's outline from the top centre to the bottom, the way Blueprint draws its frame, then erases them the same way: one trace every three reveals (2.1s at the default speed), on the soft in-out curve. A project's speed and `data-motion` retime it, and `off` holds it still. Under Reduce Motion the outline stays and the pen stops; the skeleton stops pulsing.
+
+### API Reference
+
+#### Blueprint
+
+| Prop         | Type                | Default  |
+| ------------ | ------------------- | -------- |
+| `children`   | `React.ReactNode`   | (none)   |
+| `loading`    | `boolean`           | `false`  |
+| `trigger`    | `"view" \| "mount"` | `"view"` |
+| `order`      | `number`            | `0`      |
+| `onComplete` | `() => void`        | (none)   |
+
+The root is a `div` and takes its props and `ref`. `view` plays once the element is well inside the screen; `mount` plays as soon as it's on the page. `order` delays it by that many beats when you stagger Blueprints by hand. Inside a `BlueprintGroup`, the group's trigger and the document order apply. Blueprint plays once; to play it again, give it a new `key`.
+
+#### BlueprintGroup
+
+| Prop      | Type                | Default  |
+| --------- | ------------------- | -------- |
+| `trigger` | `"view" \| "mount"` | `"view"` |
+
+The root is a `div` and takes its props and `ref`.
+
+#### Composition
+
+```text
+BlueprintGroup              data-slot="blueprint-group" data-state="idle | playing"
+└── Blueprint               data-slot="blueprint" data-state="idle | playing | done"
+    ├── div                 data-slot="blueprint-overlay", only while it plays
+    │   └── canvas          data-slot="blueprint-field", the whole drawing
+    └── div                 data-slot="blueprint-content" data-state, your component
+```
+
+### Accessibility
+
+The drawing is decoration, hidden from screen readers. The content stays in the page the whole time, so it's read as it is, and it can be focused while it fades in. While `loading` is on, the Blueprint sets `aria-busy`.
+
+Keep it for moments that earn it: a landing page, the first load of a dashboard, a panel that fetches. A screen people return to many times a day should show its content in place ([Motion](/docs/foundations/motion)).
 
 ## Tokens
 
@@ -51,17 +264,26 @@ The pen draws both sides of the outline from the top centre to the bottom, the w
 | `--loader`                   | `skeleton`             | `blueprint`                 |
 | `--loader-fill`              | `var(--hover)`         | `var(--hover)`              |
 | `--loader-animation`         | `var(--animate-pulse)` | `var(--animate-pulse)`      |
+| `--loader-edge`              | `var(--skeleton-edge)` | `var(--skeleton-edge)`      |
 | `--loader-control-fill`      | `var(--hover)`         | `transparent`               |
 | `--loader-control-animation` | `var(--animate-pulse)` | `none`                      |
-| `--loader-outline`           | `transparent`          | the muted foreground at 38% |
+| `--loader-control-edge`      | `var(--skeleton-edge)` | `transparent`               |
+| `--loader-outline`           | `transparent`          | the muted foreground at 48% |
 | `--loader-outline-width`     | `0px`                  | `1.5px`                     |
-| `--loader-pen`               | `transparent`          | the foreground at 34%       |
+| `--loader-pen`               | `transparent`          | the foreground at 44%       |
 | `--loader-trace`             | `none`                 | the trace                   |
 
-The plain tokens are layout's, the `control` ones a control's. `--loader-head` and `--loader-tail` are the pen's two angles, registered with `@property` so they animate.
+The plain tokens are layout's, the `control` ones a control's. An edge is the hairline on a block's top and left; `--skeleton-edge` is 6% black in light mode and 8% white in dark. `--loader-head` and `--loader-tail` are the pen's two angles, registered with `@property` so they animate.
 
 `--loader` holds the name, for code that needs to know which loader is on: `getComputedStyle(element).getPropertyValue("--loader")`.
 
+The Blueprint component's drawing is one faint ink, the same as the loader's outline and pen, so a traced placeholder and a sketch read as one hand. To tune it, set the variables on the component or any element around it:
+
+| Variable          | Default                          | What                                    |
+| ----------------- | -------------------------------- | --------------------------------------- |
+| `--blueprint-ink` | `var(--muted-foreground)` at 48% | Dots, guides, outlines, parts, labels   |
+| `--blueprint-pen` | `var(--foreground)` at 44%       | The pen, lit dots, the reticle, handles |
+
 ## React Native
 
-React Native keeps the skeleton look for now; the blueprint placeholder follows in its own change.
+Blueprint installs for React Native under the same name and draws the same sketch; how it differs is in the [React Native differences](/docs/installation/react-native-differences). React Native placeholders keep the skeleton look for now; the blueprint placeholder follows in its own change.

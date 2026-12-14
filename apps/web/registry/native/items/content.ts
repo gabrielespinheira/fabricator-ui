@@ -890,6 +890,11 @@ export const contentItems: Registry["items"] = [
       { path: "lib/blueprint-model.ts", type: "registry:lib" },
       { path: "lib/blueprint-native-model.ts", type: "registry:lib" },
     ],
-    meta: docs("blueprint"),
+    // Documented with its foundation, on the Loader page.
+    meta: {
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/foundations/loader#blueprint",
+      },
+    },
   },
 ]

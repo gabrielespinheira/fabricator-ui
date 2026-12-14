@@ -263,6 +263,12 @@ async function readReferencePages(docs: string): Promise<ReferencePage[]> {
   )
 }
 
+/**
+ * Demos of items documented on a foundation's page rather than a component
+ * page, with the title the explorer shows.
+ */
+const FOUNDATION_DEMO_TITLES: [string, string][] = [["blueprint", "Blueprint"]]
+
 /** Reads what the catalog is built from, under apps/web. */
 export async function collectNativeExplorerInputs(
   root: string
@@ -288,7 +294,7 @@ export async function collectNativeExplorerInputs(
     )
   )
   const pages = await readPages(path.join(root, "content/docs/components"))
-  const titles = new Map<string, string>()
+  const titles = new Map<string, string>(FOUNDATION_DEMO_TITLES)
   for (const page of pages) {
     if (page.title) titles.set(page.name, page.title)
   }

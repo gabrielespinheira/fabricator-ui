@@ -5,7 +5,7 @@ The [seven groups](plans/component-groups-2026-12.md) order the docs, gallery an
 | Group | Use for | Examples |
 | --- | --- | --- |
 | **Basics** | Reusable controls and building blocks | Button, Dropdown Menu, Tabs, Table, Scroll Area, Typography |
-| **App Shell** | The app frame and its navigation and account controls | App Shell, App Nav, Sidebar, Tab Strip, User Menu, Workspace Switcher |
+| **App Shell** | The app frame and its navigation, account and appearance controls | App Shell, App Nav, Sidebar, Tab Strip, Theme Toggle, User Menu, Workspace Switcher |
 | **Layout** | Containers, page navigation, overlays and feedback | Card, Breadcrumb, Dialog, Empty, Skeleton, Toast |
 | **Forms** | Inputs, labels, pickers and specialized actions | Input, Label, Radio Group, Slider, Switch, Textarea, Date Picker |
 | **Charts** | Visual comparisons and measurements | Area Chart, Delta, Segmented Meter, Treemap |
@@ -16,7 +16,9 @@ The [seven groups](plans/component-groups-2026-12.md) order the docs, gallery an
 
 Start with the closest neighbour in `GROUP_BY_SLUG`. Input and Input Group both belong in Forms. Card groups content in Layout. A Spinner fits inside a control, while Skeleton and Empty stand in for a region of the layout. Table is a basic element, while Data Table adds filtering, sorting and editing. General components used in conversations keep their own group.
 
-The docs and demo sidebars use `apps/web/lib/component-explorer.ts`. App Shell links to its overview, followed by its five companion components and the export references. Record View is the first child of Kanban in Advanced, before the topic references. Flat directories keep it immediately after Kanban. Other components sort by title. The docs use the same order for pagination. Counts include the overview and nested components once each and exclude reference pages.
+The docs and demo sidebars use `apps/web/lib/component-explorer.ts`. App Shell links to its overview, followed by its six companion components and the export references. Record View is the first child of Kanban in Advanced, before the topic references. Flat directories keep it immediately after Kanban. Other components sort by title. The docs use the same order for pagination. Counts include the overview and nested components once each and exclude reference pages.
+
+Blueprint is an item without a component page: it is documented with the loader on `/docs/foundations/loader#blueprint`, and `/docs/components/blueprint` redirects there. It keeps its Advanced group in `GROUP_BY_SLUG` (in the compatibility block) so the demo explorers still list it.
 
 Typography appears under Basics in the docs and desktop explorer. It keeps its guide URL at `/docs/foundations/typography`. The components folder's `meta.json` links to the guide so mobile navigation and search find it in the same place. Keep other foundations in their owning guides.
 

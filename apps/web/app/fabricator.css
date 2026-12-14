@@ -140,14 +140,18 @@ html:root {
   --radius-card: calc((var(--density-36) * var(--radius-card-ratio, 0) + var(--radius-card-base, 0px)) * var(--radius-corner-scale, 1));
   --radius-nested: max(var(--radius-mark), calc(var(--radius-surface) - 4px));
   --radius-inner: max(var(--radius-mark), calc(var(--radius-control) - var(--density-4)));
+  --radius-addon: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - max(1.5rem, var(--density-24))) / 2));
+  --radius-addon-key: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - var(--density-20)) / 2));
   --radius-wrap: calc(var(--radius-control) + var(--density-4));
   --radius-card-sm: max(var(--radius-surface), calc(var(--radius-card) - var(--density-4)));
   --radius-card-inner: max(var(--radius-mark), calc(var(--radius-card) - var(--density-4)));
   --loader: skeleton;
   --loader-fill: var(--hover);
   --loader-animation: var(--animate-pulse);
+  --loader-edge: var(--skeleton-edge);
   --loader-control-fill: var(--hover);
   --loader-control-animation: var(--animate-pulse);
+  --loader-control-edge: var(--skeleton-edge);
   --loader-outline: transparent;
   --loader-outline-width: 0px;
   --loader-pen: transparent;
@@ -176,6 +180,7 @@ html:root {
   --selected: oklch(0.87 calc(var(--surface-chroma) * 0.3) var(--surface-hue));
   --tint: oklch(0 0 0 / 0.08);
   --tint-hover: oklch(0 0 0 / 0.065);
+  --skeleton-edge: oklch(0 0 0 / 0.06);
   --primary-hue: 0;
   --primary-chroma: 0;
   --secondary-hue: 0;
@@ -342,6 +347,7 @@ html.dark {
   --selected: oklch(0.439 calc(var(--surface-chroma) * 0.6) var(--surface-hue));
   --tint: oklch(1 0 0 / 0.25);
   --tint-hover: oklch(1 0 0 / 0.2);
+  --skeleton-edge: oklch(1 0 0 / 0.08);
   --primary-text: oklch(calc(0.97 - 0.12 * min(1, var(--primary-chroma) / 0.06)) calc(min(var(--primary-chroma), 0.07) * min(1, var(--primary-chroma) / 0.06)) var(--primary-hue));
   --primary-border: oklch(calc(0.97 - 0.23 * min(1, var(--primary-chroma) / 0.06)) calc(min(var(--primary-chroma), 0.13) * min(1, var(--primary-chroma) / 0.06)) var(--primary-hue) / calc(0.12 + 0.2 * min(1, var(--primary-chroma) / 0.06)));
   --primary-surface-1: oklch(0.215 min(var(--primary-chroma) * 0.4, 0.04) var(--primary-hue));
@@ -482,6 +488,7 @@ html.dark {
   --color-selected: var(--selected);
   --color-tint: var(--tint);
   --color-tint-hover: var(--tint-hover);
+  --color-skeleton-edge: var(--skeleton-edge);
   --color-primary-text: var(--primary-text);
   --color-primary-border: var(--primary-border);
   --color-primary-surface-1: var(--primary-surface-1);
@@ -681,6 +688,9 @@ html[data-radius="pill"]:root {
   :where(button, input, select, textarea, optgroup, option), ::file-selector-button {
     text-rendering: inherit;
   }
+  :where(input, textarea):not(:focus) {
+    caret-color: transparent;
+  }
   :root {
     color-scheme: light;
   }
@@ -749,17 +759,17 @@ html[data-radius="pill"]:root {
       background-color: Canvas !important;
       outline: 1px solid CanvasText !important;
     }
-    [data-slot=switch]:is([data-checked], [data-state=checked], [data-selected]), [data-slot=slider-range], [data-slot=progress-indicator] {
+    [data-slot=switch]:is([data-checked], [data-state=checked], [data-selected], :checked), [data-slot=slider-range], [data-slot=progress-indicator] {
       forced-color-adjust: none !important;
       background-color: Highlight !important;
     }
     [data-slot=switch-thumb] {
       forced-color-adjust: none !important;
     }
-    [data-slot=switch-thumb]::before {
+    [data-slot=switch-thumb]::before, input[data-slot=switch]::before {
       background-color: CanvasText !important;
     }
-    [data-slot=switch]:is([data-checked], [data-state=checked], [data-selected]) [data-slot=switch-thumb]::before {
+    [data-slot=switch]:is([data-checked], [data-state=checked], [data-selected]) [data-slot=switch-thumb]::before, input[data-slot=switch]:checked::before {
       background-color: HighlightText !important;
     }
     [data-slot=slider-track], [data-slot=progress-track], [data-slot=progress]:not(:has([data-slot=progress-track])) {
@@ -1173,13 +1183,13 @@ html[data-radius="pill"]:root {
 @utility motion-stagger {
   @media (prefers-reduced-motion: no-preference) {
     animation: enter calc(var(--motion-spring-fade-duration) * var(--motion-scale, 1)) var(--motion-ease-fade-spring) both;
-    animation-delay: calc(min(sibling-index() - 1, 10) * var(--motion-stagger) * var(--motion-scale, 1));
+    animation-delay: calc((var(--motion-stagger-index, sibling-index() - 1)) * min(var(--motion-stagger), var(--motion-stagger) * 4 / max(var(--motion-stagger-count, sibling-count()) - 1, 1)) * var(--motion-scale, 1));
     --tw-enter-opacity: 0;
     --tw-enter-translate-y: calc(var(--spacing) * -1);
   }
 }
 @utility motion-press {
-  &:active:not(:disabled, [aria-disabled="true"], [data-disabled], :where([data-slot="button-group"], [data-slot="input-group"]) *), &[data-pressed]:not(:where([data-slot="button-group"], [data-slot="input-group"]) *) {
+  &:active:not(:disabled, [aria-disabled="true"], [data-disabled], :where([data-slot="button-group"], [data-slot="input-group"]) *) {
     scale: var(--motion-press-scale);
   }
 }
@@ -1246,6 +1256,8 @@ html[data-radius="pill"]:root {
   --radius-card: calc((var(--density-36) * var(--radius-card-ratio, 0) + var(--radius-card-base, 0px)) * var(--radius-corner-scale, 1));
   --radius-nested: max(var(--radius-mark), calc(var(--radius-surface) - 4px));
   --radius-inner: max(var(--radius-mark), calc(var(--radius-control) - var(--density-4)));
+  --radius-addon: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - max(1.5rem, var(--density-24))) / 2));
+  --radius-addon-key: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - var(--density-20)) / 2));
   --radius-wrap: calc(var(--radius-control) + var(--density-4));
   --radius-card-sm: max(var(--radius-surface), calc(var(--radius-card) - var(--density-4)));
   --radius-card-inner: max(var(--radius-mark), calc(var(--radius-card) - var(--density-4)));
@@ -1313,6 +1325,8 @@ html[data-radius="pill"]:root {
   --radius-card: calc((var(--density-36) * var(--radius-card-ratio, 0) + var(--radius-card-base, 0px)) * var(--radius-corner-scale, 1));
   --radius-nested: max(var(--radius-mark), calc(var(--radius-surface) - 4px));
   --radius-inner: max(var(--radius-mark), calc(var(--radius-control) - var(--density-4)));
+  --radius-addon: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - max(1.5rem, var(--density-24))) / 2));
+  --radius-addon-key: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - var(--density-20)) / 2));
   --radius-wrap: calc(var(--radius-control) + var(--density-4));
   --radius-card-sm: max(var(--radius-surface), calc(var(--radius-card) - var(--density-4)));
   --radius-card-inner: max(var(--radius-mark), calc(var(--radius-card) - var(--density-4)));
@@ -1380,6 +1394,8 @@ html[data-radius="pill"]:root {
   --radius-card: calc((var(--density-36) * var(--radius-card-ratio, 0) + var(--radius-card-base, 0px)) * var(--radius-corner-scale, 1));
   --radius-nested: max(var(--radius-mark), calc(var(--radius-surface) - 4px));
   --radius-inner: max(var(--radius-mark), calc(var(--radius-control) - var(--density-4)));
+  --radius-addon: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - max(1.5rem, var(--density-24))) / 2));
+  --radius-addon-key: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - var(--density-20)) / 2));
   --radius-wrap: calc(var(--radius-control) + var(--density-4));
   --radius-card-sm: max(var(--radius-surface), calc(var(--radius-card) - var(--density-4)));
   --radius-card-inner: max(var(--radius-mark), calc(var(--radius-card) - var(--density-4)));
@@ -1447,6 +1463,8 @@ html[data-radius="pill"]:root {
   --radius-card: calc((var(--density-36) * var(--radius-card-ratio, 0) + var(--radius-card-base, 0px)) * var(--radius-corner-scale, 1));
   --radius-nested: max(var(--radius-mark), calc(var(--radius-surface) - 4px));
   --radius-inner: max(var(--radius-mark), calc(var(--radius-control) - var(--density-4)));
+  --radius-addon: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - max(1.5rem, var(--density-24))) / 2));
+  --radius-addon-key: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - var(--density-20)) / 2));
   --radius-wrap: calc(var(--radius-control) + var(--density-4));
   --radius-card-sm: max(var(--radius-surface), calc(var(--radius-card) - var(--density-4)));
   --radius-card-inner: max(var(--radius-mark), calc(var(--radius-card) - var(--density-4)));
@@ -1514,6 +1532,8 @@ html[data-radius="pill"]:root {
   --radius-card: calc((var(--density-36) * var(--radius-card-ratio, 0) + var(--radius-card-base, 0px)) * var(--radius-corner-scale, 1));
   --radius-nested: max(var(--radius-mark), calc(var(--radius-surface) - 4px));
   --radius-inner: max(var(--radius-mark), calc(var(--radius-control) - var(--density-4)));
+  --radius-addon: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - max(1.5rem, var(--density-24))) / 2));
+  --radius-addon-key: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - var(--density-20)) / 2));
   --radius-wrap: calc(var(--radius-control) + var(--density-4));
   --radius-card-sm: max(var(--radius-surface), calc(var(--radius-card) - var(--density-4)));
   --radius-card-inner: max(var(--radius-mark), calc(var(--radius-card) - var(--density-4)));
@@ -1581,6 +1601,8 @@ html[data-radius="pill"]:root {
   --radius-card: calc((var(--density-36) * var(--radius-card-ratio, 0) + var(--radius-card-base, 0px)) * var(--radius-corner-scale, 1));
   --radius-nested: max(var(--radius-mark), calc(var(--radius-surface) - 4px));
   --radius-inner: max(var(--radius-mark), calc(var(--radius-control) - var(--density-4)));
+  --radius-addon: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - max(1.5rem, var(--density-24))) / 2));
+  --radius-addon-key: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - var(--density-20)) / 2));
   --radius-wrap: calc(var(--radius-control) + var(--density-4));
   --radius-card-sm: max(var(--radius-surface), calc(var(--radius-card) - var(--density-4)));
   --radius-card-inner: max(var(--radius-mark), calc(var(--radius-card) - var(--density-4)));
@@ -1637,8 +1659,10 @@ html[data-radius="pill"]:root {
   --loader: skeleton;
   --loader-fill: var(--hover);
   --loader-animation: var(--animate-pulse);
+  --loader-edge: var(--skeleton-edge);
   --loader-control-fill: var(--hover);
   --loader-control-animation: var(--animate-pulse);
+  --loader-control-edge: var(--skeleton-edge);
   --loader-outline: transparent;
   --loader-outline-width: 0px;
   --loader-pen: transparent;
@@ -1648,19 +1672,23 @@ html[data-radius="pill"]:root {
   --loader: blueprint;
   --loader-fill: var(--hover);
   --loader-animation: var(--animate-pulse);
+  --loader-edge: var(--skeleton-edge);
   --loader-control-fill: transparent;
   --loader-control-animation: none;
-  --loader-outline: color-mix(in oklab, var(--muted-foreground) 38%, transparent);
+  --loader-control-edge: transparent;
+  --loader-outline: color-mix(in oklab, var(--muted-foreground) 48%, transparent);
   --loader-outline-width: 1.5px;
-  --loader-pen: color-mix(in oklab, var(--foreground) 34%, transparent);
+  --loader-pen: color-mix(in oklab, var(--foreground) 44%, transparent);
   --loader-trace: fabricator-loader-trace calc(var(--motion-reveal) * 3 * var(--motion-scale, 1)) cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 @utility loader-skeleton {
   --loader: skeleton;
   --loader-fill: var(--hover);
   --loader-animation: var(--animate-pulse);
+  --loader-edge: var(--skeleton-edge);
   --loader-control-fill: var(--hover);
   --loader-control-animation: var(--animate-pulse);
+  --loader-control-edge: var(--skeleton-edge);
   --loader-outline: transparent;
   --loader-outline-width: 0px;
   --loader-pen: transparent;
@@ -1670,11 +1698,13 @@ html[data-radius="pill"]:root {
   --loader: blueprint;
   --loader-fill: var(--hover);
   --loader-animation: var(--animate-pulse);
+  --loader-edge: var(--skeleton-edge);
   --loader-control-fill: transparent;
   --loader-control-animation: none;
-  --loader-outline: color-mix(in oklab, var(--muted-foreground) 38%, transparent);
+  --loader-control-edge: transparent;
+  --loader-outline: color-mix(in oklab, var(--muted-foreground) 48%, transparent);
   --loader-outline-width: 1.5px;
-  --loader-pen: color-mix(in oklab, var(--foreground) 34%, transparent);
+  --loader-pen: color-mix(in oklab, var(--foreground) 44%, transparent);
   --loader-trace: fabricator-loader-trace calc(var(--motion-reveal) * 3 * var(--motion-scale, 1)) cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 @property --loader-head {

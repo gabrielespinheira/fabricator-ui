@@ -39,6 +39,7 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "app-nav": "App Shell",
   sidebar: "App Shell",
   "tab-strip": "App Shell",
+  "theme-toggle": "App Shell",
   "user-menu": "App Shell",
   "workspace-switcher": "App Shell",
   // Layout
@@ -66,6 +67,7 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   skeleton: "Layout",
   stepper: "Layout",
   toast: "Layout",
+  toolbar: "Layout",
   tooltip: "Layout",
   // Forms
   "button-group": "Forms",
@@ -81,7 +83,6 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "input-otp": "Forms",
   label: "Forms",
   "multi-select": "Forms",
-  "number-field": "Forms",
   "password-strength": "Forms",
   properties: "Forms",
   "radio-group": "Forms",
@@ -91,10 +92,8 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   slider: "Forms",
   switch: "Forms",
   textarea: "Forms",
-  "theme-toggle": "Forms",
   "time-input": "Forms",
   "toggle-group": "Forms",
-  toolbar: "Forms",
   // Charts
   "area-chart": "Charts",
   "bar-chart": "Charts",
@@ -119,7 +118,6 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   // AI
   attachment: "AI",
   "bot-face": "AI",
-  bubble: "AI",
   "chat-input": "AI",
   citation: "AI",
   "context-window": "AI",
@@ -137,7 +135,6 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "tool-call": "AI",
   // Advanced
   "audio-player": "Advanced",
-  blueprint: "Advanced",
   canvas: "Advanced",
   "data-table": "Advanced",
   device: "Advanced",
@@ -154,6 +151,9 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "text-motion": "Advanced",
   "video-player": "Advanced",
   // Compatibility and native helpers without standalone component pages.
+  // Blueprint is documented with its foundation, on the Loader page; the
+  // demo explorers still list it with the other advanced components.
+  blueprint: "Advanced",
   form: "Forms",
   sounds: "Layout",
 }

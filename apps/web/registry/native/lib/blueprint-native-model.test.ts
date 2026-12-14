@@ -507,14 +507,17 @@ describe("getBlueprintScene", () => {
   const drawing = buildBlueprintDrawing(CARD, INSETS, 3)
   const at = (e: number) => getBlueprintFrame(e, e * 1600, 1600)
 
-  it("draws the outline with the pen on it and a readout", () => {
+  it("draws the outline with the pen on it and the final size", () => {
     const scene = getBlueprintScene(drawing, at(0.2), null)
     const [right] = drawing.outline
     expect(scene.opacity[right]).toBe(1)
     expect(scene.heads[right * 3 + 2]).toBe(1)
-    expect(scene.labels[2].opacity).toBe(1)
-    expect(scene.labels[2].text).toMatch(/^\d{3}·\d{3}$/)
-    expect(scene.labels[0].text).toMatch(/^\d+ × \d+ t\+0\.32s$/)
+    // The size reads at its final value, with no clock or pen readout.
+    expect(scene.labels[0].text).toBe(
+      `${Math.round(CARD.width)} × ${Math.round(CARD.height)}`
+    )
+    expect(scene.labels[0].opacity).toBeGreaterThan(0)
+    expect(scene.labels[2].opacity).toBe(0)
     expect(scene.field.length).toBe(2 * BLUEPRINT_FIELD_LEVELS)
     expect(scene.field.some((path) => path.length > 4)).toBe(true)
   })

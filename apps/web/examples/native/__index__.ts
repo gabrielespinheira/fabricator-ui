@@ -273,7 +273,6 @@ export const NATIVE_RELEASES: Record<string, "new" | "updated"> = {
   "audio-player": "updated",
   "avatar": "updated",
   "badge": "updated",
-  "blueprint": "updated",
   "bottom-nav": "updated",
   "breadcrumb": "updated",
   "bump-chart": "updated",

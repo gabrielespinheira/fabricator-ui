@@ -155,7 +155,7 @@ export const FEATURES = [
   <Card>…</Card>
 </Blueprint>`,
     language: "tsx",
-    docs: { href: "/docs/components/blueprint", label: "Blueprint" },
+    docs: { href: "/docs/foundations/loader#blueprint", label: "Loader" },
   },
   {
     id: "text-motion",

@@ -112,6 +112,12 @@ const COLUMNS = [
   "scriptMs",
   "styleMs",
   "layoutMs",
+  "frames",
+  "frameP95Ms",
+  "frameMaxMs",
+  "longFrames",
+  "shift",
+  "moved",
 ]
 
 function printTable(name, current, before) {

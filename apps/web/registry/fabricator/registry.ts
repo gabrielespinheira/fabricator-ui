@@ -70,6 +70,32 @@ export const fabricatorItems = [
     files: [{ path: "lib/spinner-model.ts", type: "registry:lib" }],
   },
   {
+    name: "attachment-model",
+    type: "registry:lib",
+    title: "Attachment kinds, sizes and preview zoom",
+    files: [{ path: "lib/attachment-model.ts", type: "registry:lib" }],
+  },
+  {
+    name: "message-scroller-controls-model",
+    type: "registry:lib",
+    title: "Message Scroller controls",
+    files: [
+      { path: "lib/message-scroller-controls-model.ts", type: "registry:lib" },
+    ],
+  },
+  {
+    name: "questionnaire-model",
+    type: "registry:lib",
+    title: "Questionnaire rules and keys",
+    files: [{ path: "lib/questionnaire-model.ts", type: "registry:lib" }],
+  },
+  {
+    name: "command-model",
+    type: "registry:lib",
+    title: "Command pages and keys",
+    files: [{ path: "lib/command-model.ts", type: "registry:lib" }],
+  },
+  {
     name: "foundations",
     type: "registry:lib",
     title: "Foundations",
@@ -138,6 +164,14 @@ export const fabricatorItems = [
       "Parts an avatar group around the avatar a mouse enters or keyboard focus reaches, until the pointer leaves the group, and shows its name in one label that glides with it.",
     registryDependencies: ["density"],
     files: [{ path: "lib/avatar-group-parting.tsx", type: "registry:lib" }],
+  },
+  {
+    name: "avatar-model",
+    type: "registry:lib",
+    title: "Avatar Model",
+    description:
+      "What an avatar shows from its props: the initials of a name and the tooltip it opens, for the web and React Native.",
+    files: [{ path: "lib/avatar-model.ts", type: "registry:lib" }],
   },
   {
     name: "sounds",
@@ -215,7 +249,13 @@ export const fabricatorItems = [
     // voice-glow (MIT, no runtime dependencies, React 18+) draws the voice
     // chat glow; pinned like Relay, which uses the same version.
     dependencies: ["voice-glow@^0.5.0"],
-    registryDependencies: ["button", "spinner", "density", "keyboard"],
+    registryDependencies: [
+      "attachment",
+      "button",
+      "spinner",
+      "density",
+      "keyboard",
+    ],
     files: [
       { path: "ui/chat-input.tsx", type: "registry:ui" },
       { path: "lib/chat-input-model.ts", type: "registry:lib" },
@@ -249,7 +289,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Tool Call",
     description:
-      "A tool an agent ran, as a line in the reply: a title that shimmers while it runs, the tool's name, its status and a live duration, then the output streaming in a well that folds away on success. Failures stay open with the tail and Retry; consecutive calls group under one line.",
+      "A tool an agent ran, as a line in the reply: its work in words that shimmer while it runs, the tool's name, its status and a live duration, then its arguments, streamed output, nested calls or a question for the person in a body that folds away on success. Failures stay open with the tail and Retry; consecutive calls group under one line.",
     registryDependencies: ["agent-status", "button", "syntax-highlight"],
     files: [
       { path: "ui/tool-call.tsx", type: "registry:ui" },
@@ -361,8 +401,8 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Image Generation",
     description:
-      "An image being made, its box held at the image's aspect ratio from the first frame: a dot field while it waits and works, a partial image that sharpens, then the image with Download and Full screen on hover. A failed one says why with Try again. ImageGenerationGrid lays one to four results out as one object, with arrow keys, one opened large with thumbs, Use in chat and Regenerate.",
-    registryDependencies: ["agent-status", "button", "dialog"],
+      "An image being made, its box held at the image's aspect ratio from the first frame: a dot field that drifts, follows the progress and bends under the pointer, a partial image that sharpens, then the image opening out of the field with Copy, Download, Regenerate and a full preview. A failed or stopped one offers Try again. ImageGenerationGrid lays one to four results out as one object, with arrow keys, one opened large with thumbs, Use in chat and Regenerate.",
+    registryDependencies: ["agent-status", "attachment", "button", "dialog"],
     files: [
       { path: "ui/image-generation.tsx", type: "registry:ui" },
       { path: "ui/image-generation-viewer.tsx", type: "registry:ui" },
@@ -432,7 +472,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Todo List",
     description:
-      "An agent's plan for the run on a lifted card: each task's mark moves from a ring to a spinner to a check, the current one shimmers by its active form, and \"2 of 5\" with a thin bar shows how far along it is. It keeps the current task in view and folds to one line once the plan is done.",
+      'An agent\'s plan for the run on a lifted card. Folded, it\'s one row: a ring that fills as tasks finish, the title, the task the agent is on and "2 of 5". Open, each task\'s mark moves from a ring to a spinner to a check and the current one is lit and shimmers by its active form. It keeps the current task in view and folds to "Plan done" once every task is finished.',
     registryDependencies: ["agent-status", "skeleton"],
     files: [
       { path: "ui/todo-list.tsx", type: "registry:ui" },
@@ -617,7 +657,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Stepper",
     description:
-      "The steps of a flow and where the person is in it. Finished steps draw a check, the current one pops up, and the line to the next step fills as each is done.",
+      "The steps of a flow and where the person is in it. Each step's bar fills up to the current one, finished steps draw a check and a step with an error shows its mark. Steps can be buttons, in a row or a column.",
     files: [
       { path: "ui/stepper.tsx", type: "registry:ui" },
       { path: "lib/stepper-model.ts", type: "registry:lib" },
@@ -720,7 +760,10 @@ export const fabricatorItems = [
     title: "Bottom Nav",
     description:
       "A phone app's tab bar: the current tab opens to show its name on a pill that slides between tabs, the others close to their icons, and the icon pops as it is picked.",
-    files: [{ path: "ui/bottom-nav.tsx", type: "registry:ui" }],
+    files: [
+      { path: "ui/bottom-nav.tsx", type: "registry:ui" },
+      { path: "lib/bottom-nav-model.ts", type: "registry:lib" },
+    ],
     registryDependencies: ["fluid-hover"],
     categories: ["navigation"],
     meta: {
@@ -766,9 +809,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/blueprint",
+        docs: "https://fabricator.sharphaw.com/docs/foundations/loader#blueprint",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/blueprint#examples",
+          "https://fabricator.sharphaw.com/docs/foundations/loader#blueprint",
       },
     },
   },
@@ -808,24 +851,6 @@ export const fabricatorItems = [
         docs: "https://fabricator.sharphaw.com/docs/components/model-picker",
         examples:
           "https://fabricator.sharphaw.com/docs/components/model-picker#examples",
-      },
-    },
-  },
-  {
-    name: "number-field",
-    type: "registry:ui",
-    title: "Number Field",
-    description:
-      "A number input with decrement and increment steppers, min, max and step, keyboard stepping, and locale formatting for currency, percent and units. A stepped value rolls into place.",
-    registryDependencies: ["input-group", "number-roll"],
-    files: [{ path: "ui/number-field.tsx", type: "registry:ui" }],
-    categories: ["forms"],
-    meta: {
-      fabricator: true,
-      links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/number-field",
-        examples:
-          "https://fabricator.sharphaw.com/docs/components/number-field#examples",
       },
     },
   },
@@ -971,6 +996,7 @@ export const fabricatorItems = [
       { path: "lib/data-table-model.ts", type: "registry:lib" },
       { path: "lib/property-model.ts", type: "registry:lib" },
       { path: "lib/property-types.ts", type: "registry:lib" },
+      { path: "lib/phone-model.ts", type: "registry:lib" },
       { path: "hooks/use-property-types.ts", type: "registry:hook" },
     ],
   },
@@ -986,15 +1012,17 @@ export const fabricatorItems = [
       "palette-model",
       "record-properties-model",
       "sortable",
+      "audio-player",
       "button",
       "calendar",
       "checkbox",
       "color-picker",
       "command",
+      "date-picker",
       "dropdown-menu",
+      "file-upload",
       "input",
       "input-group",
-      "number-field",
       "popover",
       "rating",
       "spinner",
@@ -1002,6 +1030,7 @@ export const fabricatorItems = [
       "textarea",
       "time-input",
       "tooltip",
+      "video-player",
       "keyboard",
     ],
     files: [
@@ -1805,6 +1834,22 @@ export const fabricatorItems = [
     ],
   },
   {
+    name: "input-type-model",
+    type: "registry:lib",
+    title: "Input type model",
+    description:
+      "What each Input type draws: a checkbox, radio or switch, or a text field with its keyboard; and how radios that share a name check one at a time where there is no form.",
+    files: [{ path: "lib/input-type-model.ts", type: "registry:lib" }],
+  },
+  {
+    name: "input-number-model",
+    type: "registry:lib",
+    title: "Input number model",
+    description:
+      "How Input type number reads its value, min, max and step, steps on PageUp and PageDown, repeats a held stepper and scrubs a dragged label.",
+    files: [{ path: "lib/input-number-model.ts", type: "registry:lib" }],
+  },
+  {
     name: "input-search-model",
     type: "registry:lib",
     title: "Input search model",
@@ -1903,6 +1948,15 @@ export const fabricatorItems = [
     meta: { fabricator: true },
   },
   {
+    name: "carousel-nav-model",
+    type: "registry:lib",
+    title: "Carousel navigation model",
+    description:
+      "Which carousel edges fade, the dots' window and keys, and the glide's duration for the motion speed. Shared by the website and React Native.",
+    files: [{ path: "lib/carousel-nav-model.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
     name: "scroll-reveal",
     type: "registry:lib",
     title: "Scroll reveal",
@@ -1924,11 +1978,23 @@ export const fabricatorItems = [
     meta: { fabricator: true },
   },
   {
+    name: "menu-stagger",
+    type: "registry:lib",
+    title: "Menu stagger",
+    description:
+      "Brings a menu's rows in as one top-to-bottom sequence across its groups, labels and rules as it opens, and fits a long menu into the same short spread.",
+    files: [
+      { path: "lib/menu-stagger-model.ts", type: "registry:lib" },
+      { path: "hooks/use-menu-stagger.ts", type: "registry:hook" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
     name: "number-roll",
     type: "registry:lib",
     title: "Number roll",
     description:
-      "Rolls a number field's value into place when it steps: up when it grows, down when it shrinks, on the soft spring.",
+      "Rolls a number input's value into place when it steps: up when it grows, down when it shrinks, on the soft spring.",
     registryDependencies: ["fluid-hover", "spring-model"],
     files: [
       { path: "lib/number-roll-model.ts", type: "registry:lib" },
@@ -2088,6 +2154,7 @@ export const fabricatorItems = [
     registryDependencies: [
       "sidebar",
       "avatar",
+      "avatar-model",
       "dropdown-menu",
       "theme-toggle",
     ],

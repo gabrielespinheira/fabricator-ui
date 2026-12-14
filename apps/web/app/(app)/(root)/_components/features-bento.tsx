@@ -523,7 +523,7 @@ export function FeaturesBento() {
       <Tile
         title="Blueprint"
         description="Components sketch themselves in while their data loads."
-        href="/docs/components/blueprint"
+        href="/docs/foundations/loader#blueprint"
       >
         <BlueprintDemo />
       </Tile>
