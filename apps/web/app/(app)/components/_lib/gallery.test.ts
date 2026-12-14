@@ -6,7 +6,8 @@ import {
   getComponentHref,
   getExampleName,
   getGalleryFilters,
-  getRowSpan,
+  getRowCount,
+  placeCards,
   resolveGalleryFilter,
   isGalleryFilter,
 } from "./gallery"
@@ -76,10 +77,44 @@ describe("getComponentHref", () => {
   })
 })
 
-describe("getRowSpan", () => {
-  it("spans the card and the gap under it, rounding up", () => {
-    expect(getRowSpan(300)).toBe(26)
-    expect(getRowSpan(301)).toBe(27)
-    expect(getRowSpan(0)).toBe(1)
+describe("getRowCount", () => {
+  it("rounds a height up to whole 8px rows", () => {
+    expect(getRowCount(296)).toBe(37)
+    expect(getRowCount(297)).toBe(38)
+    expect(getRowCount(0)).toBe(1)
+  })
+})
+
+describe("placeCards", () => {
+  it("puts each card under the shortest column, one gap below", () => {
+    // 80px, 160px and 40px cards on two columns: the third goes under the
+    // first, two rows (16px) below it.
+    expect(placeCards([80, 160, 40], 2)).toEqual([
+      { column: 0, row: 0, rows: 10 },
+      { column: 1, row: 0, rows: 20 },
+      { column: 0, row: 12, rows: 8 },
+    ])
+  })
+
+  it("prefers the leftmost column on a tie", () => {
+    expect(placeCards([80, 80, 80], 3).map(({ column }) => column)).toEqual([
+      0, 1, 2,
+    ])
+  })
+
+  it("stretches each column's last card so the columns end level", () => {
+    const placements = placeCards([80, 160, 40, 400], 3)
+    const ends = [0, 1, 2].map((column) => {
+      const last = placements.filter((p) => p.column === column).at(-1)
+      return last ? last.row + last.rows : 0
+    })
+    expect(new Set(ends).size).toBe(1)
+  })
+
+  it("stacks a single column without stretching", () => {
+    expect(placeCards([80, 40], 1)).toEqual([
+      { column: 0, row: 0, rows: 10 },
+      { column: 0, row: 12, rows: 5 },
+    ])
   })
 })
