@@ -162,7 +162,7 @@
     "access": "public"
   },
   "scripts": {
-    "lint": "vp lint",
+    "lint": "bun run generate && vp lint",
     "generate": "bun ./scripts/generate.ts",
     "build": "bun run generate && bun ./scripts/build.ts",
     "typecheck": "bun run generate && tsc --noEmit",

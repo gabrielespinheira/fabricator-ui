@@ -3,8 +3,11 @@
   "agentGuidance": false,
   "globalEnv": ["NODE_ENV"],
   "tasks": {
+    "generate": {
+      "cache": false
+    },
     "build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "generate"],
       "outputs": ["dist/**"]
     },
     "@fabricator-ui/demo-react#build": {
@@ -19,6 +22,7 @@
       "dependsOn": ["^build"]
     },
     "lint": {
+      "dependsOn": ["^build", "generate"],
       "cache": false,
       "outputs": []
     },
@@ -27,7 +31,16 @@
       "outputs": []
     },
     "typecheck": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build", "generate"]
+    },
+    "web#typecheck": {
+      "dependsOn": ["^build"],
+      "outputs": ["next-env.d.ts", ".next/types/**"]
+    },
+    "web#lint": {
+      "dependsOn": ["typecheck"],
+      "cache": false,
+      "outputs": []
     },
     "format:check": {
       "cache": false,
@@ -38,7 +51,7 @@
       "cache": false
     },
     "test": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "generate"],
       "cache": false,
       "outputs": []
     },
