@@ -24,7 +24,7 @@ const web = path.resolve(import.meta.dirname, "..")
 const repo = path.resolve(web, "../..")
 const registry = path.join(web, "public/r/native")
 const packageRoot = path.join(repo, "packages/react-native")
-/** The Expo app the native components are tested in: its versions are the pins. */
+/** A source of newly used dependencies that the package does not install yet. */
 const testedApp = path.join(repo, "demos/react-native")
 const WORKSPACE = new Set([
   "@fabricator-ui/icons-react-native",
@@ -43,7 +43,7 @@ const REQUIRED_PEERS = new Set(
 )
 
 function findInstalled(name: string) {
-  for (const root of [testedApp, web]) {
+  for (const root of [packageRoot, testedApp, web]) {
     const require = createRequire(path.join(root, "package.json"))
     for (const directory of require.resolve.paths(name) ?? []) {
       const folder = path.join(directory, name)
@@ -51,7 +51,7 @@ function findInstalled(name: string) {
     }
   }
   throw new Error(
-    `${name} is imported by a packaged native item but installed in neither demos/react-native nor apps/web`
+    `${name} is imported by a packaged native item but could not be resolved from packages/react-native, demos/react-native, or apps/web`
   )
 }
 
