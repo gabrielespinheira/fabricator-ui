@@ -425,15 +425,19 @@ function BottomNav({
     hasAccessory && motion.layout ? beat : 0
   )
   // A minimized accessory stops short of the clusters that stay at the end,
-  // read from their layout frames (not where they are drawn mid-move).
+  // read from their layout frames (not where they are drawn mid-move). Open
+  // search is left out: its field fills the row, and measuring it would
+  // squeeze the accessory as search closes.
   const [accessoryEnd, setAccessoryEnd] = React.useState(0)
   const frames = React.useRef({
     row: 0,
     starts: new Map<string, number>(),
     trailing: [] as string[],
+    isSearching: mode === "search",
   })
   const updateAccessoryEnd = React.useCallback(() => {
-    const { row, starts, trailing } = frames.current
+    const { row, starts, trailing, isSearching } = frames.current
+    if (isSearching) return
     const lefts = trailing.flatMap((key) => {
       const start = starts.get(key)
       return start === undefined ? [] : [start]
@@ -471,6 +475,7 @@ function BottomNav({
     .map((cluster) => cluster.key)
     .join("\n")
   React.useLayoutEffect(() => {
+    frames.current.isSearching = mode === "search"
     if (!hasAccessory || mode === "search") return
     frames.current.trailing = trailingKeys ? trailingKeys.split("\n") : []
     updateAccessoryEnd()
@@ -537,6 +542,7 @@ function BottomNav({
                 onLayout={
                   hasAccessory
                     ? (event: LayoutChangeEvent) => {
+                        if (frames.current.isSearching) return
                         frames.current.starts.set(
                           cluster.key,
                           event.nativeEvent.layout.x
@@ -1283,7 +1289,8 @@ BottomNavSearch.bottomNavPart = "search" as const
 /**
  * Something true across screens above the bar: a mini player, an upload, a
  * call. Not for the screen's own actions; those go in the bar. Minimized, it
- * morphs into the row beside the folded tab; search hides it.
+ * morphs into the row beside the folded tab; search fades it where it is,
+ * under the growing field, so the bar keeps its height and nothing remounts.
  *
  * The morph moves its margins on the soft spring, in from the start past
  * the folded tab and in from the end past what stays there, so its frame
@@ -1313,8 +1320,19 @@ function BottomNavAccessory({
     parseNumber(item, 40) + parseNumber(inset, 4) * 2 + parseNumber(gap, 8)
   const isMinimized = mode === "minimized"
   const beat = useAccessoryBeat()
+  const isHidden = mode === "search"
   const across = useSharedValue(isMinimized ? 1 : 0)
   const down = useSharedValue(isMinimized ? 1 : 0)
+  const shown = useSharedValue(isHidden ? 0 : 1)
+  React.useEffect(() => {
+    // It fades and settles from 90% at once, so a closing field uncovers it.
+    const target = isHidden ? 0 : 1
+    if (!springs || isReduced) {
+      shown.set(withTiming(target, { duration: isReduced ? 150 : 0 }))
+      return
+    }
+    shown.set(withSpring(target, { ...springs.soft, mass: 1 }))
+  }, [isHidden, springs, isReduced, shown])
   React.useEffect(() => {
     // Search hides it where it is; it comes back to the bar's state.
     if (mode === "search") return
@@ -1335,18 +1353,25 @@ function BottomNavAccessory({
   const morph = useAnimatedStyle(() => {
     const x = Math.min(Math.max(across.value, 0), 1)
     const y = Math.min(Math.max(down.value, 0), 1)
+    const v = Math.min(Math.max(shown.value, 0), 1)
     return {
       marginStart: shift * x,
       marginEnd: end * x,
-      transform: [{ translateY: shift * y }],
+      opacity: v,
+      transform: [
+        { translateY: shift * y },
+        { scale: isReduced ? 1 : 0.9 + 0.1 * v },
+      ],
     }
   })
-  if (mode === "search") return null
   return (
     <Animated.View
       data-slot="bottom-nav-accessory"
       data-mode={mode}
       data-labels={nav?.labels}
+      pointerEvents={isHidden ? "none" : "auto"}
+      importantForAccessibility={isHidden ? "no-hide-descendants" : "auto"}
+      accessibilityElementsHidden={isHidden}
       entering={nav?.motion.entering}
       exiting={nav?.motion.exiting}
       className={cn(

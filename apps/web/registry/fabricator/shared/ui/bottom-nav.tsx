@@ -49,6 +49,8 @@ type BottomNavLabels = "active" | "always" | "never"
 type BottomNavContextValue = {
   labels: BottomNavLabels
   mode: BottomNavMode
+  /** Minimized, whether or not search is open over it. */
+  isMinimized: boolean
   /** Back to the full bar: closes search, or ends a minimize. */
   expand: () => void
   /** Search tells the bar it opened or closed, and how to close it. */
@@ -71,6 +73,62 @@ function useBottomNav() {
 }
 
 // MARK: Motion
+
+// Transitions that move nothing, so a cluster running only these is at rest.
+const PAINT_ONLY = new Set([
+  "opacity",
+  "scale",
+  "translate",
+  "rotate",
+  "transform",
+  "color",
+  "background-color",
+  "border-color",
+  "outline-color",
+  "box-shadow",
+  "visibility",
+  "stroke-width",
+  "text-overflow",
+])
+
+/** Whether a node, or anything in it, is still changing size or place. */
+function isResizing(node: Element) {
+  return node
+    .getAnimations({ subtree: true })
+    .some(
+      (animation) =>
+        animation instanceof CSSTransition &&
+        !PAINT_ONLY.has(animation.transitionProperty)
+    )
+}
+
+/**
+ * Where a minimized accessory ends: before the clusters that stay at the
+ * row's end, as they sit at rest. Read from layout, not the screen, so a
+ * cluster still sliding doesn't skew it, and skipped while search is open
+ * or one of those clusters is still resizing, since a closing field would
+ * squeeze the accessory to nothing. The end of that motion measures again.
+ */
+function measureAccessoryEnd(nav: HTMLElement, row: HTMLElement) {
+  if (nav.dataset.mode === "search") return
+  if (!nav.querySelector(':scope > [data-slot="bottom-nav-accessory"]')) return
+  const trailing = Array.from(
+    row.querySelectorAll<HTMLElement>(
+      ':scope > [data-slot="bottom-nav-cluster"]'
+    )
+  ).filter((node, index) => index > 0 && !node.hasAttribute("data-leaving"))
+  if (trailing.some(isResizing)) return
+  const start = Math.min(...trailing.map((node) => node.offsetLeft))
+  const end = Number.isFinite(start)
+    ? row.clientWidth -
+      start +
+      Number.parseFloat(getComputedStyle(nav).columnGap || "0")
+    : 0
+  const value = `${end}px`
+  if (nav.style.getPropertyValue("--bottom-nav-accessory-end") !== value) {
+    nav.style.setProperty("--bottom-nav-accessory-end", value)
+  }
+}
 
 function readMoveTiming(element: HTMLElement) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -267,8 +325,8 @@ function BottomNav({
     latestMinimizedChange.current?.(false)
   }, [])
   const context = React.useMemo(
-    () => ({ labels, mode, expand, reportSearch }),
-    [labels, mode, expand, reportSearch]
+    () => ({ labels, mode, isMinimized: minimized, expand, reportSearch }),
+    [labels, mode, minimized, expand, reportSearch]
   )
 
   const { clusters, accessories } = getClusters(children)
@@ -295,11 +353,12 @@ function BottomNav({
   }, [isUnfolding])
   const present = entries.filter((entry) => !entry.isLeaving)
   // A minimized accessory takes the row beside the folded tab, so the tab
-  // goes to the start even when it is the only cluster.
+  // goes to the start even when it is the only cluster. It keeps that place
+  // while search is open over it.
   const layout =
     present.length > 1 ||
     present.some((entry) => entry.value.part === "spacer") ||
-    (mode === "minimized" && accessories.length > 0)
+    (minimized && accessories.length > 0)
       ? "spread"
       : "single"
 
@@ -334,21 +393,9 @@ function BottomNav({
     firstRects.current = null
     lastSignature.current = signature
     // A minimized accessory sits between the folded tab and the clusters
-    // that stay at the end. Read from layout, not the screen, so a cluster
-    // still moving doesn't skew it.
+    // that stay at the end.
     const nav = navRef.current
-    if (nav && accessories.length > 0) {
-      const trailing = Array.from(nodes).filter(
-        (node, index) => index > 0 && !node.hasAttribute("data-leaving")
-      )
-      const start = Math.min(...trailing.map((node) => node.offsetLeft))
-      const end = Number.isFinite(start)
-        ? row.clientWidth -
-          start +
-          Number.parseFloat(getComputedStyle(nav).columnGap || "0")
-        : 0
-      nav.style.setProperty("--bottom-nav-accessory-end", `${end}px`)
-    }
+    if (nav) measureAccessoryEnd(nav, row)
     for (const node of nodes) {
       const key = node.dataset.key
       if (!key) continue
@@ -366,6 +413,30 @@ function BottomNav({
       }
     }
   })
+
+  // Measured again once a cluster at the end settles, and when the row or a
+  // cluster changes size without a render: a window resize, new content.
+  const hasAccessory = accessories.length > 0
+  React.useEffect(() => {
+    const nav = navRef.current
+    const row = rowRef.current
+    if (!nav || !row || !hasAccessory) return
+    const measure = () => measureAccessoryEnd(nav, row)
+    const observer = new ResizeObserver(measure)
+    observer.observe(row)
+    for (const node of row.querySelectorAll(
+      ':scope > [data-slot="bottom-nav-cluster"]'
+    )) {
+      observer.observe(node)
+    }
+    row.addEventListener("transitionend", measure)
+    row.addEventListener("transitioncancel", measure)
+    return () => {
+      observer.disconnect()
+      row.removeEventListener("transitionend", measure)
+      row.removeEventListener("transitioncancel", measure)
+    }
+  }, [hasAccessory, signature])
 
   // While search is open the keyboard is up: the bar rides on top of it.
   React.useEffect(() => {
@@ -995,6 +1066,7 @@ function BottomNavAccessory({
     <div
       data-slot="bottom-nav-accessory"
       data-mode={mode}
+      data-minimized={nav?.isMinimized ? "" : undefined}
       inert={mode === "search"}
       className={cn(
         "cn-bottom-nav-accessory relative flex min-w-0 items-center",

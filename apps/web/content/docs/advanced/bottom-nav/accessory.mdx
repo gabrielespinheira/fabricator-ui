@@ -24,6 +24,6 @@ description: "Keep something true across pages above the bar, such as a mini pla
 </BottomNav>
 ```
 
-When the bar is minimized, the accessory morphs into the row between the folded tab and whatever stays at the end, so it keeps its place under the thumb: it narrows first, then drops onto the row as the bar's height closes over it, and on the way back it lifts before it widens, so it never lands on the tabs. What it holds reflows with it rather than scaling. Search hides it while it's open. Keep its contents short enough for the minimized row: one line of text and one or two controls.
+When the bar is minimized, the accessory morphs into the row between the folded tab and whatever stays at the end, so it keeps its place under the thumb: it narrows first, then drops onto the row as the bar's height closes over it, and on the way back it lifts before it widens, so it never lands on the tabs. What it holds reflows with it rather than scaling. Search hides it while it's open: the field grows over it as it fades where it is, and closing uncovers it in the same place, so the bar keeps its height whether it was minimized or not. Keep its contents short enough for the minimized row: one line of text and one or two controls.
 
 It renders a `div` with `data-slot="bottom-nav-accessory"` and `data-mode` set to the bar's mode, taking a `div`'s props.
