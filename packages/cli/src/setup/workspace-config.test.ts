@@ -176,12 +176,14 @@ describe("getNativePeerPins", () => {
     expect(
       getNativePeerPins({
         "react-native-keyboard-controller": "1.22.7",
+        "react-native-reanimated": "4.7.1",
         "react-native-worklets": "0.13.0",
         "react-native-svg": "15.16.0",
         "expo-audio": "~1.0.0",
       })
     ).toEqual({
       "react-native-keyboard-controller": "1.22.7",
+      "react-native-reanimated": "4.7.1",
       "react-native-worklets": "0.13.0",
       "react-native-svg": "15.16.0",
     })

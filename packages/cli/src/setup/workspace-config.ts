@@ -34,12 +34,13 @@ export function withPins(
 }
 
 /**
- * Native modules that packages hoisted to the root take as peers: Reanimated
- * takes worklets, the icons take SVG, and bottom navigation uses the keyboard
- * controller. Their ranges can hoist newer versions than Expo's pins.
+ * Native modules that must follow Expo's pins when peers are hoisted. Keep the
+ * keyboard controller, Reanimated and worklets in step, and use Expo's SVG
+ * version for the icons.
  */
 const NATIVE_PEERS = [
   "react-native-keyboard-controller",
+  "react-native-reanimated",
   "react-native-worklets",
   "react-native-svg",
 ]
