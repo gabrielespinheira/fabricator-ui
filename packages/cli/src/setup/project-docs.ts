@@ -250,7 +250,7 @@ function renderComponentDocs(
       ...(hasExpoApp(setup)
         ? [
             `- [Fabricator UI for React Native](${DOCS_URL}/installation/react-native)`,
-            `- [Button for React Native](${DOCS_URL}/components/button?platform=react-native)`,
+            `- [React Native differences](${DOCS_URL}/installation/react-native-differences)`,
           ]
         : []),
     ].join("\n"),

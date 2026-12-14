@@ -1,9 +1,7 @@
 import { notFound } from "next/navigation"
 import { NextResponse, type NextRequest } from "next/server"
 
-import { getComponentPageName, toComponentMarkdown } from "@/lib/component-page"
 import { processMdxForLLMs } from "@/lib/llm"
-import { getNativeDoc } from "@/lib/native-docs"
 import { SITE_STYLE_NAME } from "@/lib/site-style"
 import { source } from "@/lib/source"
 
@@ -23,13 +21,8 @@ export async function GET(
     notFound()
   }
 
-  const componentName = getComponentPageName(slug)
-  const nativeDoc = componentName ? getNativeDoc(componentName) : undefined
   const processedContent = processMdxForLLMs(
-    toComponentMarkdown({
-      page: await page.data.getText("raw"),
-      reactNative: nativeDoc ? await nativeDoc.getText("raw") : null,
-    }),
+    await page.data.getText("raw"),
     SITE_STYLE_NAME
   )
 

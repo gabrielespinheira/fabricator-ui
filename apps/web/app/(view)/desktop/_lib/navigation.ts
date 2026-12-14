@@ -48,7 +48,6 @@ export function openDesktopTab(
 }
 
 export function getDesktopLink(href: string, search: string) {
-  // The React Native half (?platform=react-native) stays on the website.
   const component = /^\/docs\/components\/([^?#/]+)(#[^?]*)?$/.exec(href)
   if (!component?.[1]) return href
   return `${getDesktopHref(component[1], search)}${component[2] ?? ""}`

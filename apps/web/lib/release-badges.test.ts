@@ -78,7 +78,7 @@ describe("release badges", () => {
     ).toBeUndefined()
   })
 
-  it("matches a component on either platform and other pages by path", () => {
+  it("matches a component page and other pages by path", () => {
     const badges = getReleaseBadges([
       release("Unreleased", undefined, {
         new: ["folder"],
@@ -87,12 +87,6 @@ describe("release badges", () => {
     ])
 
     expect(getPageReleaseBadge(badges, "/docs/components/folder")).toBe("new")
-    expect(
-      getPageReleaseBadge(
-        badges,
-        "/docs/components/folder?platform=react-native"
-      )
-    ).toBe("new")
     expect(getPageReleaseBadge(badges, "/docs/foundations/motion")).toBe(
       "updated"
     )

@@ -1,8 +1,4 @@
-import {
-  defineCollections,
-  defineConfig,
-  defineDocs,
-} from "fumadocs-mdx/config"
+import { defineConfig, defineDocs } from "fumadocs-mdx/config"
 import rehypePrettyCode from "rehype-pretty-code"
 
 import { transformers } from "@/lib/highlight-code"
@@ -42,12 +38,4 @@ export const docs = defineDocs({
   //     ),
   //   }),
   // },
-})
-
-// The React Native half of each component page, written by
-// `bun run native:docs` (scripts/build-native-docs.mts). The page at
-// /docs/components/<name> shows it when ?platform=react-native.
-export const nativeDocs = defineCollections({
-  type: "doc",
-  dir: "content/native-docs",
 })

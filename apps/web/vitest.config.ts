@@ -26,7 +26,6 @@ export default defineConfig({
       "registry/{base,radix,aria}-*/**",
       "styles/**",
       "examples/__styles__/**",
-      "content/native-docs/**",
     ],
   },
   plugins: [tsconfigPaths({ ignoreConfigErrors: true })],

@@ -70,7 +70,6 @@ describe("desktop documentation navigation", () => {
     for (const href of [
       "/docs/installation",
       "https://base-ui.com",
-      "/docs/components/button?platform=react-native",
       "/example",
       "mailto:hello@example.com",
     ]) {

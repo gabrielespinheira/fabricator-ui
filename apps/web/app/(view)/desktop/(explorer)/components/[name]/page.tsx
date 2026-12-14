@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation"
 import { mdxComponents } from "@/mdx-components"
 
-import { getReactComponentPages } from "@/lib/component-pages"
+import { getComponentPages } from "@/lib/component-pages"
 import { source } from "@/lib/source"
 import { AppShellPageTitle } from "@/styles/base-fabricator/ui/app-shell"
 
@@ -10,8 +10,8 @@ import { DesktopDocsLink } from "../../../_components/docs-link"
 export const dynamic = "force-static"
 export const dynamicParams = false
 
-export async function generateStaticParams() {
-  const pages = await getReactComponentPages()
+export function generateStaticParams() {
+  const pages = getComponentPages()
   return pages.map((page) => ({ name: page.slugs.at(-1) }))
 }
 

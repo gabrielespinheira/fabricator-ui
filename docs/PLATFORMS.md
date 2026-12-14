@@ -12,7 +12,7 @@ contract.
 | iOS, iPadOS, Android via Tauri | Existing React web components in a WebView        | `@fabricator-ui/icons`                              | `demos/tauri`                   |
 | No framework                   | (none)                                            | `@fabricator-ui/icons-static`                       | (none)                          |
 
-What a platform lacks is recorded, never silent: `registry/native/parity-exceptions.json` for native gaps (published on the React Native compatibility page and in each page's React Native half by `native:docs`), the item's `meta` for a base fallback.
+What a platform lacks is recorded, never silent: `registry/native/parity-exceptions.json` for native gaps (published on the React Native differences guide by `native:differences`), the item's `meta` for a base fallback.
 
 ## Tauri mobile
 
@@ -85,7 +85,7 @@ The iOS editor reads the heading family separately from the body family. Its bol
 | Every demo on an iPhone and iPad, for errors | `bun run demo react-native:check` (`--device`, `--scope components`, `--strict`) |
 | Compile items without writing                | `bun run registry:native --check <names>` (in `apps/web`)                        |
 | Types (local Expo project)   | `bun run typecheck` (in `demos/react-native`)                                    |
-| React Native halves of the docs pages        | `bun run native:docs` (in `apps/web`)                                            |
+| React Native differences guide               | `bun run native:differences` (in `apps/web`)                                     |
 
 ## Fabricator Icons
 
@@ -113,5 +113,5 @@ Fabricator maintains the UI icon catalog, including original additions and names
 - [ ] A web component change has its native item, or a dated `parity-exceptions.json` entry, and `bun run native:parity --strict` passes. The check compares named props on exported parts and rejects duplicate, incomplete or stale exceptions. Review visual exceptions on a device.
 - [ ] `add <item>` works in a fresh Expo project using nothing from `demos/react-native`.
 - [ ] `bun run demo react-native:check` passes, and the demo was checked on the iOS Simulator and Android Emulator, light and dark, with VoiceOver and TalkBack.
-- [ ] `bun run native:docs` was rerun after a native item changed; it rewrites `content/native-docs/` and the differences guide. Every component page has a React half and a React Native half. Setup helpers and compatibility items keep their install targets and link to their owning guides through `registry/native/items/shared.ts`.
+- [ ] `bun run native:differences` was rerun after a native item or its differences changed; it rewrites the React Native differences guide. Component pages document the web component only. Setup helpers and compatibility items keep their install targets and link to their owning guides through `registry/native/items/shared.ts`.
 - [ ] Icon changes pass `bun run icons:check` and `bun run test`, with a review sheet on the PR for new drawings.

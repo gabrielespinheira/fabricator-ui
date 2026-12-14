@@ -3,10 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { GET } from "./route"
 
 const request = new Request(
-  "http://localhost/api/screenshots/images/native/button.jpg"
+  "http://localhost/api/screenshots/examples/authentication-dark.webp"
 )
 const context = {
-  params: Promise.resolve({ path: ["images", "native", "button.jpg"] }),
+  params: Promise.resolve({ path: ["examples", "authentication-dark.webp"] }),
 }
 
 afterEach(() => vi.unstubAllGlobals())

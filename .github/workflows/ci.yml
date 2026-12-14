@@ -45,12 +45,12 @@ jobs:
         run: |
           bun run registry:build
           bash scripts/check-generated-output.sh registry:build
-      - name: Rebuild icon maps and native docs
+      - name: Rebuild icon maps and the React Native differences guide
         run: |
           bun run --cwd apps/web icons:build
           bash scripts/check-generated-output.sh icons:build
-          bun run --cwd apps/web native:docs
-          bash scripts/check-generated-output.sh native:docs
+          bun run --cwd apps/web native:differences
+          bash scripts/check-generated-output.sh native:differences
       - name: Build the component packages
         run: |
           bun run --cwd apps/web react:build

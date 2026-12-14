@@ -134,9 +134,8 @@ const nextConfig = {
         destination: "/docs.md",
         permanent: true,
       },
-      // Component pages: one per component at /docs/components/<name>, with
-      // the platform as ?platform=react-native. Every older URL reaches its
-      // page in one hop.
+      // Component pages: one per component at /docs/components/<name>. Every
+      // older URL reaches its page in one hop.
       ...getComponentDocsRedirects(),
       // The Colors page isn't part of the site for now.
       {

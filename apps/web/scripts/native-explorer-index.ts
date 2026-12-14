@@ -13,7 +13,6 @@ import fm from "front-matter"
 import { z } from "zod"
 
 import { getChangelogReleases } from "@/lib/changelog-releases"
-import { isReactNativeOnlyPage } from "@/lib/component-page"
 import {
   ADVANCED_REFERENCE_PATH,
   APP_SHELL_REFERENCE_PATH,
@@ -223,7 +222,6 @@ async function readPages(directory: string) {
         return {
           name: file.replace(/\.mdx$/, ""),
           title: /^title: (.+)$/m.exec(source)?.[1],
-          isReactNativeOnly: isReactNativeOnlyPage(source),
         }
       })
   )
@@ -299,9 +297,7 @@ export async function collectNativeExplorerInputs(
     deferrals: exceptions
       .filter((exception) => exception.kind === "component")
       .map(({ item, reason, date }) => ({ item, reason, date })),
-    documented: new Set(
-      pages.filter((page) => !page.isReactNativeOnly).map((page) => page.name)
-    ),
+    documented: new Set(pages.map((page) => page.name)),
     titles,
     releases: getChangelogReleases(path.join(root, "content/docs/changelog")),
     referencePages: await readReferencePages(path.join(root, "content/docs")),

@@ -41,19 +41,19 @@ A component's look has one written spec: its style map. Each rule opens with a c
 
 ## Where things live
 
-| What                                                 | Where                                                                                       |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Components written per base, one tree per base       | `registry/bases/base/ui/<name>.tsx`, declared in `registry/bases/base/ui/_registry.ts`      |
-| Shared components                                    | `registry/fabricator/shared/ui/<name>.tsx`                                                  |
-| Pure models, shared hooks                            | `registry/fabricator/shared/lib/<name>-model.ts`, `registry/fabricator/shared/hooks/`       |
-| The look                                             | `registry/styles/fabricator/<name>.css`, under `/* MARK: <Component> */`                    |
-| Fabricator items, excluded items                     | `registry/fabricator/registry.ts`; screen blocks in `registry/fabricator/blocks.ts`         |
-| Foundations (surfaces, roles, density, motion, look) | `registry/fabricator/*.ts`, generated into `app/fabricator.css`                             |
-| Fluid hover, density, sounds                         | `shared/lib/fluid-hover.tsx`, `shared/ui/density.tsx`, `shared/lib/sounds.ts`               |
-| Web examples                                         | `examples/base/<name>-example.tsx`, `<name>-<intent>.tsx`                                   |
-| Docs pages                                           | `content/docs/components/<name>.mdx`; React Native half generated in `content/native-docs/` |
-| React Native item and look                           | `registry/native/ui/<name>.tsx`, `registry/styles/native/<name>.css`                        |
-| Platform gaps                                        | `registry/native/parity-exceptions.json`                                                    |
+| What                                                 | Where                                                                                  |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Components written per base, one tree per base       | `registry/bases/base/ui/<name>.tsx`, declared in `registry/bases/base/ui/_registry.ts` |
+| Shared components                                    | `registry/fabricator/shared/ui/<name>.tsx`                                             |
+| Pure models, shared hooks                            | `registry/fabricator/shared/lib/<name>-model.ts`, `registry/fabricator/shared/hooks/`  |
+| The look                                             | `registry/styles/fabricator/<name>.css`, under `/* MARK: <Component> */`               |
+| Fabricator items, excluded items                     | `registry/fabricator/registry.ts`; screen blocks in `registry/fabricator/blocks.ts`    |
+| Foundations (surfaces, roles, density, motion, look) | `registry/fabricator/*.ts`, generated into `app/fabricator.css`                        |
+| Fluid hover, density, sounds                         | `shared/lib/fluid-hover.tsx`, `shared/ui/density.tsx`, `shared/lib/sounds.ts`          |
+| Web examples                                         | `examples/base/<name>-example.tsx`, `<name>-<intent>.tsx`                              |
+| Docs pages                                           | `content/docs/components/<name>.mdx`, the React web component; no React Native half    |
+| React Native item and look                           | `registry/native/ui/<name>.tsx`, `registry/styles/native/<name>.css`                   |
+| Platform gaps                                        | `registry/native/parity-exceptions.json`                                               |
 
 `style-fabricator.css`, `app/fabricator.css`, `styles/*` and the registry indexes are generated: rebuild them, never edit them (contract 6).
 
@@ -423,7 +423,7 @@ Report each applicable line as passed, or name what wasn't run and why.
 - [ ] Logic lives in a tested model; `bun run check` and `bun run test` pass.
 - [ ] A full `bun run registry:build` ran; `shadcn add --dry-run` succeeds against the local registry for each base.
 - [ ] Examples cover every variant, size and state; new ones are named `<component>-example` or `<component>-<intent>` and indexed with `registry:build --examples`.
-- [ ] The component has one docs page, `apps/web/content/docs/components/<name>.mdx`, with Preview, Installation (CLI + Manual), Usage, Composition, Examples, API reference and Accessibility, and `bun run native:docs` regenerated its React Native half. Document setup helpers, bundled parts and compatibility adapters in their owning guide and keep their original install paths.
+- [ ] The component has one docs page, `apps/web/content/docs/components/<name>.mdx`, with Preview, Installation (CLI + Manual), Usage, Composition, Examples, API reference and Accessibility Its previews and code show the React web component; when the native version differs, `bun run native:differences` regenerated the React Native differences guide. Document setup helpers, bundled parts and compatibility adapters in their owning guide and keep their original install paths.
 - [ ] Seen in the running site: light and dark, each affected density and motion speed, keyboard only, phone and desktop widths, the longest and empty content, axe clean.
 - [ ] The native item follows, or a dated `parity-exceptions.json` entry explains why; `bun run native:parity` passes and the demo was checked on the iOS Simulator and Android Emulator ([PLATFORMS.md](docs/PLATFORMS.md#done-when)).
 - [ ] A new component has a group and, unless the homepage leaves its kind out, a catalog card ([COMPONENT-GROUPS.md](docs/COMPONENT-GROUPS.md#adding-a-component)).

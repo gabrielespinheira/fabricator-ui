@@ -3,19 +3,13 @@ export const nativeGuidePaths: ReadonlyMap<string, string> = new Map([
   ["fabricator-root", "/docs/installation/react-native#wrap-your-app"],
   ["text", "/docs/foundations/typography#react-native-text"],
   ["typography", "/docs/foundations/typography"],
-  [
-    "sonner",
-    "/docs/components/toast?platform=react-native#react-native-sonner",
-  ],
-  [
-    "time-wheel",
-    "/docs/components/time-input?platform=react-native#react-native-time-wheel",
-  ],
+  ["sonner", "/docs/components/toast#sonner"],
+  ["time-wheel", "/docs/components/time-input#time-wheel"],
 ])
 
 export const docs = (name: string) => ({
   links: {
-    docs: `https://fabricator.sharphaw.com${nativeGuidePaths.get(name) ?? `/docs/components/${name}?platform=react-native`}`,
+    docs: `https://fabricator.sharphaw.com${nativeGuidePaths.get(name) ?? `/docs/components/${name}`}`,
   },
 })
 

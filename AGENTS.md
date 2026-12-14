@@ -64,7 +64,7 @@ A change that breaks one of these is a bug, even if everything builds. Code comm
 7. **Bun is the toolchain.** `bun install`, `bun run`, `bunx --bun`, one `bun.lock`. Only `scripts/publish.sh` uses `npm publish`.
 8. **Attribution.** Upstream-derived files stay MIT, with shadcn's copyright in `LICENSE.md` and `NOTICE.md`.
 9. **Platform parity.** A web change to a component's API, variants or look lands in the native tree in the same change, or adds a dated entry to `registry/native/parity-exceptions.json`. Native registry source never imports from `demos/react-native`.
-10. **Docs follow components.** Every published component has one page, at `/docs/components/<item name>`, with no base or platform in the path; React and React Native share it. `apps/web/lib/component-page-set.test.ts` compares the two sets.
+10. **Docs follow components.** Every published component has one page, at `/docs/components/<item name>`, with no base or platform in the path. The page documents the React web component; React Native installs the same item, and its differences live in the React Native differences guide. `apps/web/lib/component-page-set.test.ts` compares the page set with both registries.
 
 ## Brand
 

@@ -66,8 +66,7 @@
     "registry/base-*/**/*",
     "registry/radix-*/**/*",
     "registry/aria-*/**/*",
-    // vite-tsconfig-paths uses this project for imports from compiled web previews.
-    "styles/native",
-    "content/native-docs"
+    // Compiled native output from registry:native.
+    "styles/native"
   ]
 }
