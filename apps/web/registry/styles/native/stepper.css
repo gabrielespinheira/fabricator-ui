@@ -19,7 +19,7 @@
      steps share the row in fixed parts; the widening snaps here, where the
      website eases it. */
 .cn-stepper-item {
-  @apply gap-(--density-8) data-[disabled=true]:opacity-50 data-[layout=current]:flex-3 data-[layout=fill]:flex-1 data-[orientation=vertical]:py-(--density-6) data-[track=start]:ps-(--density-16) data-[track=top]:pt-(--density-16);
+  @apply gap-(--density-8) data-[layout=current]:flex-3 data-[layout=fill]:flex-1 data-[orientation=vertical]:py-(--density-6) data-[track=start]:ps-(--density-16) data-[track=top]:pt-(--density-16);
 }
 
 /* The bar, with `track`: a track in the border colour, the height of the density's

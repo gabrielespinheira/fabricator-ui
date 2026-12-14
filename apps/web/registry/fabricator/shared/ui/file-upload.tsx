@@ -1318,8 +1318,8 @@ function FileUploadArea({
         <button
           type="button"
           disabled={isDisabled}
-          aria-labelledby={titleId}
-          aria-describedby={descriptionId}
+          aria-labelledby={isDisabled ? undefined : titleId}
+          aria-describedby={isDisabled ? undefined : descriptionId}
           data-slot="file-upload-area-browse"
           className="cn-file-upload-area-browse absolute inset-0 flex flex-col items-center justify-center text-center outline-none"
           onClick={openPicker}

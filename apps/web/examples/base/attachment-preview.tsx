@@ -24,7 +24,12 @@ const files: AttachmentFile[] = [
     thumbnail:
       "https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=300&auto=format&fit=crop&q=80",
   },
-  { name: "logo.svg", type: "image/svg+xml", size: 4_200, src: "/icon.svg" },
+  {
+    name: "logo.svg",
+    type: "image/svg+xml",
+    size: 4_200,
+    src: "https://fabricator.sharphaw.com/icon.svg",
+  },
   {
     name: "sintel-trailer.mp4",
     type: "video/mp4",

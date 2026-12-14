@@ -183,7 +183,7 @@ function StepperItem({
   className?: string
   /** This step's place in the flow, counting from 1. */
   step: number
-  /** The step can't be reached; it dims and its trigger is disabled. */
+  /** The step can't be reached; its title is muted and its trigger is disabled. */
   disabled?: boolean
   /** The step has an error: its mark, words and any bar turn destructive. */
   invalid?: boolean
@@ -526,13 +526,13 @@ function StepperTitle({
   ...props
 }: React.ComponentProps<typeof Text>) {
   const { orientation } = React.useContext(StepperContext)
-  const { state, invalid } = React.useContext(StepperItemContext)
+  const { state, disabled, invalid } = React.useContext(StepperItemContext)
   return (
     <TextStyle eases>
       <Text
         data-slot="stepper-title"
         data-state={state}
-        data-tone={getStepTone(state, invalid)}
+        data-tone={getStepTone(disabled ? "upcoming" : state, invalid)}
         // In a row each step owns a column, so words wrap to two lines there.
         numberOfLines={orientation === "horizontal" ? 2 : undefined}
         className={cn("cn-stepper-title", className)}

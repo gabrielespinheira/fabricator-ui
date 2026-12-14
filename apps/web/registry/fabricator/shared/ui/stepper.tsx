@@ -84,7 +84,7 @@ function StepperItem({
 }: React.ComponentProps<"li"> & {
   /** This step's place in the flow, counting from 1. */
   step: number
-  /** The step can't be reached; it dims and its trigger is disabled. */
+  /** The step can't be reached; its title is muted and its trigger is disabled. */
   disabled?: boolean
   /** The step has an error: its mark, words and any bar turn destructive. */
   invalid?: boolean

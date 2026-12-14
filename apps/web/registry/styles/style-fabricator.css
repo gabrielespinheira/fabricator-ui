@@ -10345,7 +10345,7 @@
      words, and that step widens to three parts on the move timing while the
      others keep their mark. */
 .cn-stepper-item {
-  @apply gap-(--density-8) transition-[flex-grow,opacity] duration-move ease-move group-data-track/stepper:group-data-[orientation=horizontal]/stepper:pt-[calc(var(--density-4)+var(--density-10))] group-data-[orientation=vertical]/stepper:py-(--density-6) group-data-track/stepper:group-data-[orientation=vertical]/stepper:ps-[calc(var(--density-4)+var(--density-12))] motion-reduce:transition-none @max-xl/stepper:group-data-[orientation=horizontal]/stepper:data-[state=current]:has-data-[slot=stepper-content]:grow-3 data-disabled:opacity-50;
+  @apply gap-(--density-8) transition-[flex-grow] duration-move ease-move group-data-track/stepper:group-data-[orientation=horizontal]/stepper:pt-[calc(var(--density-4)+var(--density-10))] group-data-[orientation=vertical]/stepper:py-(--density-6) group-data-track/stepper:group-data-[orientation=vertical]/stepper:ps-[calc(var(--density-4)+var(--density-12))] motion-reduce:transition-none @max-xl/stepper:group-data-[orientation=horizontal]/stepper:data-[state=current]:has-data-[slot=stepper-content]:grow-3;
 }
 
 /* The bar, with `track`: a hairline-weight track in the border colour, the
@@ -10419,7 +10419,7 @@
      destructive text. A trigger's hover lifts a muted title, as a ghost
      control's label does. */
 .cn-stepper-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium wrap-break-word text-muted-foreground transition-colors duration-feedback ease-feedback group-hover/stepper-trigger:text-foreground group-data-invalid/stepper-item:text-destructive-text! group-data-[orientation=horizontal]/stepper:line-clamp-2 group-data-[state=complete]/stepper-item:text-foreground group-data-[state=current]/stepper-item:text-foreground;
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium wrap-break-word text-muted-foreground transition-colors duration-feedback ease-feedback group-hover/stepper-trigger:text-foreground group-data-invalid/stepper-item:text-destructive-text! group-data-[orientation=horizontal]/stepper:line-clamp-2 group-data-[state=complete]/stepper-item:group-not-data-disabled/stepper-item:text-foreground group-data-[state=current]/stepper-item:group-not-data-disabled/stepper-item:text-foreground;
 }
 
 /* A step with an error says what went wrong in its description. */
