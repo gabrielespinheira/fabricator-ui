@@ -211,9 +211,8 @@ describe("scroll-fade-edges", () => {
 describe("edge-blur", () => {
   const bands = getEdgeBlurBands()
 
-  it("builds to the full radius at the edge in even steps", () => {
-    expect(bands).toHaveLength(6)
-    expect(bands[0]!.reach).toBe(1)
+  it("builds to the full radius at the edge in fine, even steps", () => {
+    expect(bands).toHaveLength(10)
     // Stacked blurs add as the root of their squares' sum.
     const totals = bands.map((_, index) =>
       Math.sqrt(
@@ -221,6 +220,17 @@ describe("edge-blur", () => {
       )
     )
     expect(totals.at(-1)).toBeCloseTo(1, 2)
+    expect(totals[0]).toBeCloseTo(1 / 12, 3)
+    // Each band starts where the fade has hidden about as much as it blurs:
+    // solid content stays sharp, dissolving content goes out of focus.
+    const ratio = Math.sqrt(totals[1]! / totals[0]!)
+    for (const [index, { reach }] of bands.entries()) {
+      const shown = reach * reach * (3 - 2 * reach)
+      expect(1 - shown).toBeCloseTo(totals[index]! / ratio, 2)
+    }
+    expect(bands[0]!.reach).toBeLessThan(0.9)
+    // Coarser steps cut visible lines through text at band boundaries.
+    expect(totals[1]! / totals[0]!).toBeLessThan(1.35)
     for (let index = 1; index < totals.length; index += 1) {
       expect(bands[index]!.reach).toBeLessThan(bands[index - 1]!.reach)
       expect(totals[index]! / totals[index - 1]!).toBeCloseTo(
@@ -230,13 +240,17 @@ describe("edge-blur", () => {
     }
   })
 
-  it("draws six unmasked bands, ::before, four children and ::after", async () => {
+  it("draws ten square bands, each clipping a blur that runs past it", async () => {
     const css = await build(["edge-blur-t", "edge-blur-e"])
     const top = rulesFor(css, "edge-blur-t").join("")
-    expect(top.match(/(?<!-webkit-)backdrop-filter: blur/g)).toHaveLength(6)
-    expect(top).toContain("&::before")
-    expect(top).toContain("& > :nth-child(4)")
-    expect(top).toContain("&::after")
+    expect(top.match(/(?<!-webkit-)backdrop-filter: blur/g)).toHaveLength(10)
+    expect(top).toContain("& > :nth-child(10)")
+    expect(top).not.toContain("& > :nth-child(11)")
+    // Cut at the band, a blur mirrors its edge into a streak; the band clips
+    // a longer one instead, and stays square (a rounded clip drops the blur).
+    expect(top).toContain("overflow: hidden")
+    expect(top).toContain("calc(100% + calc(var(--edge-blur-radius, 10px)")
+    expect(top).not.toContain("border-radius")
     // A mask on a backdrop blur breaks under a squircle clip.
     expect(top).not.toContain("mask")
     expect(top).toContain("var(--edge-blur-opacity, 1)")
