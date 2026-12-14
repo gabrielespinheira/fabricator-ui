@@ -85,6 +85,9 @@ Device                       data-slot="device" data-variant
     ├── div                  data-slot="device-tab-bar" (Safari with tabs)
     │   └── div              data-slot="device-tabs" role="tablist"
     │       └── button       data-slot="device-tab" role="tab" [data-active]
+    │           ├── span     data-slot="device-tab-icon"
+    │           ├── span     data-slot="device-tab-title"
+    │           └── svg      data-slot="device-tab-close"
     ├── div                  data-slot="device-title-bar" (Windows)
     ├── span                 data-slot="device-button" data-side (handhelds)
     ├── div                  data-slot="device-screen"
@@ -98,6 +101,8 @@ Device                       data-slot="device" data-variant
 - **Handhelds** (`iphone`, `ipad`, `android`) keep the device's shape at any width. The screen has a fixed size, so content fills it with `size-full`; a picture takes `object-cover`.
 - The status bar and home indicator draw over the screen, as they do on the device. Keep live content clear of them with `pt-(--device-inset-top)` and `pb-(--device-inset-bottom)` on the element directly inside the `Device`.
 - Everything the device draws is hidden from screen readers. Only what's on the screen is read, so give pictures their `alt` and iframes a `title`.
+- The toolbars draw Safari's and Chrome's own glyphs, not your icon library's, so a window reads as the browser in any project. Only a tab's `icon` comes from you.
+- The chrome renders once. A screen that re-renders every frame, a video's clock or a live demo, doesn't redraw the toolbars or the tabs; keep the `tabs` array stable (a constant or `useMemo`) so they skip re-rendering too.
 
 ## Examples
 
@@ -109,7 +114,7 @@ Device                       data-slot="device" data-variant
 
 ### Tabs
 
-Pass `tabs` to Safari or Chrome and put a `DevicePanel` for each tab inside the `Device`: pressing a tab opens its panel, and the address shows its `url`. Each tab has a `value`, a `title`, an optional `url` and an optional `icon` for its favicon. The open tab is uncontrolled with `defaultValue`, or controlled with `value` and `onValueChange`. Chrome draws them in its tab strip, Safari in its tab bar under the toolbar.
+Pass `tabs` to Safari or Chrome and put a `DevicePanel` for each tab inside the `Device`: pressing a tab opens its panel, and the address shows its `url`. Each tab has a `value`, a `title`, an optional `url` and an optional `icon` for its favicon. The open tab is uncontrolled with `defaultValue`, or controlled with `value` and `onValueChange`. Chrome draws them in its tab strip, with a hairline between the closed ones and a lighter wash under the pointer; Safari in a flat tab bar under the toolbar, where the open tab joins the toolbar.
 
 <ComponentPreview name="device-tabs" previewClassName="h-auto" />
 

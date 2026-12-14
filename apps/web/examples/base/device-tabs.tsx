@@ -25,11 +25,19 @@ function Screenshot({ name, alt }: { name: string; alt: string }) {
   return (
     <>
       <img
+        width={2560}
+        height={1440}
+        loading="lazy"
+        decoding="async"
         src={`/blocks/${name}-light.webp`}
         alt={alt}
         className="block w-full dark:hidden"
       />
       <img
+        width={2560}
+        height={1440}
+        loading="lazy"
+        decoding="async"
         src={`/blocks/${name}-dark.webp`}
         alt={alt}
         className="hidden w-full dark:block"
