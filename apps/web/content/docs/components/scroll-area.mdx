@@ -74,6 +74,14 @@ Use `ScrollBar` with `orientation="horizontal"` for horizontal scrolling.
 
 <ComponentPreview name="scroll-area-horizontal-demo" />
 
+## Edges
+
+An edge with more content past it dissolves: content fades on an eased curve and goes out of focus under a light blur as it reaches the edge, on either axis. An edge you can't scroll past stays crisp, and each edge eases in and out as you scroll. The fade is 24% of the area deep, at most 64px. Set `--scroll-fade-size` on the `ScrollArea` to change it, and `--edge-blur-radius` (`8px`) for a stronger or lighter blur. See [scroll-fade](/docs/utils/scroll-fade#edge-blur) for how the blur is drawn.
+
+```tsx
+<ScrollArea className="h-72 [--scroll-fade-size:--spacing(10)]">...</ScrollArea>
+```
+
 ## API Reference
 
 See the [Base UI Scroll Area](https://base-ui.com/react/components/scroll-area#api-reference) documentation.

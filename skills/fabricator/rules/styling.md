@@ -83,6 +83,7 @@ Content that scrolls dissolves into its edge; it is never cut at a line. `Scroll
 </div>
 ```
 
+- `ScrollArea` and `Carousel` also blur content into their faded edges. For the same on a scroller you write, see `edge-blur-*` in the scroll-fade docs; keep it to scrollers, never per row.
 - The fade replaces the line: a sticky part over faded content drops its `border-b` and shadow.
 - A mask fades everything inside its scroller. Give every sticky part in it an inset; for a sticky part whose size changes, set `scroll-fade-inset-t-[var(--header-height)]`.
 - The card's surface and a focusable scroller's focus ring go on a wrapper (the mask clips the scroller's own), the fade on the scroller inside it. `sticky-fade-*` draws with `::after`, on a sticky, fixed or positioned element.

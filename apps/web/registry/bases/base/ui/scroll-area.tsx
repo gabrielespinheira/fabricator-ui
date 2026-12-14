@@ -3,6 +3,10 @@
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area"
 import { cn } from "cn"
 
+// The edges a scroll area blurs as content passes them; each shows while
+// there is more to scroll past it.
+const BLUR_EDGES = ["top", "bottom", "start", "end"] as const
+
 function ScrollArea({
   className,
   children,
@@ -20,6 +24,21 @@ function ScrollArea({
       >
         {children}
       </ScrollAreaPrimitive.Viewport>
+      {BLUR_EDGES.map((edge) => (
+        <span
+          key={edge}
+          aria-hidden
+          data-slot="scroll-area-blur"
+          data-edge={edge}
+          className="cn-scroll-area-blur"
+        >
+          {/* Four of its six blur bands; its ::before and ::after are the rest. */}
+          <span />
+          <span />
+          <span />
+          <span />
+        </span>
+      ))}
       <ScrollBar />
       <ScrollAreaPrimitive.Corner />
     </ScrollAreaPrimitive.Root>

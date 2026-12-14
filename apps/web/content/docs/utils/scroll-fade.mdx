@@ -43,6 +43,8 @@ Then import the shared utilities in your global CSS file:
 | `scroll-fade-inset-{t,b,s,e}-<n>` | `--scroll-fade-{t,b,s,e}-inset: calc(var(--spacing) * <n>);` Starts that edge's fade past a sticky region.                |
 | `sticky-fade-{t,b,s,e}`           | On a sticky or fixed element: fades its own background past that edge while content scrolls under it.                     |
 | `surface-fade-{t,b,s,e}`          | Paints `--surface-fade-color` as the element's background, solid at that edge, eased to clear over `--surface-fade-size`. |
+| `scroll-fade-edges`               | Fades all four edges from `--scroll-fade-{t,b,s,e}-strength`, which you set (0 to 1). No scroll timeline.                 |
+| `edge-blur-{t,b,s,e}`             | On a strip over a scroller's edge: blurs what passes under it, more toward the edge. Shown with `--edge-blur-opacity`.    |
 
 Add `scroll-fade` or `scroll-fade-y` to the scroll container, i.e. the element that has `overflow-y-auto`.
 
@@ -159,6 +161,39 @@ A painted fade has to be the colour of the surface under it, or it reads as a da
   {/* ... */}
 </td>
 ```
+
+## Edge Blur
+
+A fade alone dims content into the edge. To have it go out of focus as it dissolves, the way [`ScrollArea`](/docs/components/scroll-area) and [`Carousel`](/docs/components/carousel) do, lay an `edge-blur-*` strip over each faded edge. The strip is as deep as the fade beside it and blurs what scrolls under it, a little at its inner side and `--edge-blur-radius` (`8px`) at the edge. Put it beside the scroller, not inside it, in a positioned parent, and give it four empty children: it draws six bands of backdrop blur from its `::before`, its children and its `::after`.
+
+```tsx
+<div className="relative">
+  <div
+    className={cn(
+      "scroll-fade-edges overflow-y-auto",
+      hasMoreAbove && "[--scroll-fade-t-strength:1]"
+    )}
+  >
+    {/* ... */}
+  </div>
+  <span
+    aria-hidden
+    className={cn(
+      "edge-blur-t",
+      !hasMoreAbove && "invisible [--edge-blur-opacity:0]"
+    )}
+  >
+    <span />
+    <span />
+    <span />
+    <span />
+  </span>
+</div>
+```
+
+`scroll-fade-edges` fades all four edges and leaves each edge's strength to you, so the fade and the blur follow the same state: set `--scroll-fade-{t,b,s,e}-strength` to `1` where content waits past an edge and `--edge-blur-opacity` to `1` on that edge's strip, and add `invisible` to a strip that has nothing to blur so it costs nothing. Both ease on the move timing.
+
+The blur is bands rather than one masked layer because a masked backdrop blur loses its mask inside a rounded `overflow: hidden` parent with squircle corners, and draws content sharp over the blur inside a filtered or masked parent. Bands look the same everywhere. Each visible strip is six blur layers, so keep the strip on scrollers and not on every row of a list.
 
 ## Disabling the Fade
 
