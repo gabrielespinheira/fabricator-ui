@@ -4610,12 +4610,6 @@
   @apply bg-transparent;
 }
 
-/* macOS's close, minimise and zoom, in their own red, yellow and green in
-     both themes, as they picture the system's controls. */
-.cn-device-traffic-light {
-  @apply border-[0.5px] border-black/10 data-[light=close]:bg-[#ff5f57] data-[light=minimize]:bg-[#febc2e] data-[light=zoom]:bg-[#28c840];
-}
-
 /* Safari's row and Chrome's second row are the window's surface with a
      hairline under them. */
 .cn-device-toolbar {

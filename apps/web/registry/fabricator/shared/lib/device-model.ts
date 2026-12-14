@@ -454,6 +454,51 @@ const BROWSER_GLYPHS = {
 
 type BrowserGlyphName = keyof typeof BROWSER_GLYPHS
 
+/**
+ * macOS's close, minimise and zoom buttons on a 12-unit cell, 8 units
+ * apart: each a disc in its colour with a half-unit rim a shade darker, as
+ * the system draws them, and the mark it shows while the pointer is over
+ * the group, as a line (`stroke`) or a solid shape (`fill`) in `ink`. The
+ * same colours in both themes; the website and React Native draw the same
+ * picture.
+ */
+type TrafficLight = {
+  name: "close" | "minimize" | "zoom"
+  fill: string
+  rim: string
+  ink: string
+  stroke?: string
+  shape?: string
+}
+
+const TRAFFIC_LIGHT_SIZE = 12
+const TRAFFIC_LIGHT_GAP = 8
+const TRAFFIC_LIGHT_RIM = 0.5
+
+const TRAFFIC_LIGHTS = [
+  {
+    name: "close",
+    fill: "#ff5f57",
+    rim: "#e0443e",
+    ink: "#4d0000",
+    stroke: "M3.9 3.9l4.2 4.2M8.1 3.9 3.9 8.1",
+  },
+  {
+    name: "minimize",
+    fill: "#febc2e",
+    rim: "#dea123",
+    ink: "#995700",
+    stroke: "M3.2 6h5.6",
+  },
+  {
+    name: "zoom",
+    fill: "#28c840",
+    rim: "#1aab29",
+    ink: "#006500",
+    shape: "M3.5 3.5h4.1L3.5 7.6ZM8.5 8.5H4.4l4.1-4.1Z",
+  },
+] as const satisfies readonly TrafficLight[]
+
 export {
   BROWSER_GLYPHS,
   DEVICE_GLYPHS,
@@ -467,6 +512,10 @@ export {
   getTabTargetIndex,
   getWindowScale,
   isHandheldVariant,
+  TRAFFIC_LIGHT_GAP,
+  TRAFFIC_LIGHT_RIM,
+  TRAFFIC_LIGHT_SIZE,
+  TRAFFIC_LIGHTS,
   WINDOW_ACTIONS_MIN_WIDTH,
   WINDOW_MIN_SCALE,
   WINDOW_REFERENCE_WIDTH,
@@ -474,6 +523,7 @@ export {
 export type {
   BrowserGlyph,
   BrowserGlyphName,
+  TrafficLight,
   ButtonSide,
   CameraShape,
   DeviceStyle,

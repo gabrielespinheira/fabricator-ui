@@ -108,11 +108,11 @@
 
 /* MARK: Device toolbars */
 
-/* macOS's close, minimise and zoom: 12px, 8px apart, in their own red,
-     yellow and green in both themes, as they picture the system's
-     controls. */
+/* macOS's close, minimise and zoom: 12px discs 8px apart, drawn by the
+   component with their darker rims, in the same colours in both themes.
+   The marks show while the pointer is over the group, as macOS shows them. */
 .cn-device-traffic-lights {
-  @apply gap-[calc(8*var(--device-px))] *:size-[calc(12*var(--device-px))] *:rounded-full *:ring-1 *:ring-black/10 *:ring-inset [&>span:nth-child(1)]:bg-[#ff5f57] [&>span:nth-child(2)]:bg-[#febc2e] [&>span:nth-child(3)]:bg-[#28c840];
+  @apply *:h-[calc(12*var(--device-px))] *:w-[calc(52*var(--device-px))] *:overflow-visible [&_[data-mark]]:opacity-0 hover:[&_[data-mark]]:opacity-100;
 }
 
 /* Safari's single 52px row on the window's surface, a hairline under it.

@@ -9,7 +9,7 @@ import {
   View,
   type LayoutChangeEvent,
 } from "react-native"
-import Svg, { Path, Rect } from "react-native-svg"
+import Svg, { Circle, Path, Rect } from "react-native-svg"
 import { useResolveClassNames } from "uniwind"
 
 import {
@@ -21,6 +21,10 @@ import {
   getOpenTab,
   getWindowScale,
   isHandheldVariant,
+  TRAFFIC_LIGHT_GAP,
+  TRAFFIC_LIGHT_RIM,
+  TRAFFIC_LIGHT_SIZE,
+  TRAFFIC_LIGHTS,
   WINDOW_ACTIONS_MIN_WIDTH,
   type BrowserGlyph,
   type BrowserGlyphName,
@@ -801,32 +805,38 @@ function DeviceTabList({
 
 // Lights, the gap after them, the sidebar glyph and its gap, and back and
 // forward close together, as the website's grid reserves.
-const SAFARI_ACTIONS_WIDTH = 12 * 3 + 8 * 2 + 24 + 20 + 16 + 20 * 2 + 8
+const SAFARI_ACTIONS_WIDTH =
+  TRAFFIC_LIGHT_SIZE * 3 + TRAFFIC_LIGHT_GAP * 2 + 24 + 20 + 16 + 20 * 2 + 8
 
-// macOS's close, minimise and zoom.
+// macOS's close, minimise and zoom: discs with their darker rims, drawn as
+// one picture so they stay round at any window size. A phone has no
+// pointer to hover them, so the marks stay off.
+const LIGHT_STEP = TRAFFIC_LIGHT_SIZE + TRAFFIC_LIGHT_GAP
+const LIGHTS_WIDTH = TRAFFIC_LIGHTS.length * LIGHT_STEP - TRAFFIC_LIGHT_GAP
+
 function TrafficLights({ px }: { px: WindowScale }) {
-  const size = { width: px(12), height: px(12) }
   return (
     <View
       data-slot="device-traffic-lights"
       className="cn-device-traffic-lights flex-row items-center"
-      style={{ gap: px(8) }}
     >
-      <View
-        data-light="close"
-        className="cn-device-traffic-light rounded-full"
-        style={size}
-      />
-      <View
-        data-light="minimize"
-        className="cn-device-traffic-light rounded-full"
-        style={size}
-      />
-      <View
-        data-light="zoom"
-        className="cn-device-traffic-light rounded-full"
-        style={size}
-      />
+      <Svg
+        width={px(LIGHTS_WIDTH)}
+        height={px(TRAFFIC_LIGHT_SIZE)}
+        viewBox={`0 0 ${LIGHTS_WIDTH} ${TRAFFIC_LIGHT_SIZE}`}
+      >
+        {TRAFFIC_LIGHTS.map((light, index) => (
+          <Circle
+            key={light.name}
+            cx={index * LIGHT_STEP + TRAFFIC_LIGHT_SIZE / 2}
+            cy={TRAFFIC_LIGHT_SIZE / 2}
+            r={(TRAFFIC_LIGHT_SIZE - TRAFFIC_LIGHT_RIM) / 2}
+            fill={light.fill}
+            stroke={light.rim}
+            strokeWidth={TRAFFIC_LIGHT_RIM}
+          />
+        ))}
+      </Svg>
     </View>
   )
 }

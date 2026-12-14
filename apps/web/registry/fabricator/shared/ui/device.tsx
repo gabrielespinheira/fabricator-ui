@@ -15,6 +15,10 @@ import {
   getOpenTab,
   getTabTargetIndex,
   isHandheldVariant,
+  TRAFFIC_LIGHT_GAP,
+  TRAFFIC_LIGHT_RIM,
+  TRAFFIC_LIGHT_SIZE,
+  TRAFFIC_LIGHTS,
   type BrowserGlyph,
   type BrowserGlyphName,
   type DeviceStyle,
@@ -522,15 +526,46 @@ const ANDROID_STATUS_ICONS = (
   </>
 )
 
-// macOS's window controls: close, minimise, zoom.
-const TRAFFIC_LIGHTS = (
+// macOS's window controls: close, minimise, zoom, drawn as one picture so
+// the discs and their rims stay round and crisp at any window size.
+const MAC_LIGHTS_WIDTH =
+  TRAFFIC_LIGHTS.length * (TRAFFIC_LIGHT_SIZE + TRAFFIC_LIGHT_GAP) -
+  TRAFFIC_LIGHT_GAP
+const MAC_LIGHTS = (
   <span
     data-slot="device-traffic-lights"
     className="cn-device-traffic-lights flex shrink-0 items-center"
   >
-    <span />
-    <span />
-    <span />
+    <svg
+      viewBox={`0 0 ${MAC_LIGHTS_WIDTH} ${TRAFFIC_LIGHT_SIZE}`}
+      aria-hidden
+      focusable="false"
+    >
+      {TRAFFIC_LIGHTS.map((light, index) => (
+        <g
+          key={light.name}
+          data-light={light.name}
+          transform={`translate(${index * (TRAFFIC_LIGHT_SIZE + TRAFFIC_LIGHT_GAP)} 0)`}
+        >
+          <circle
+            cx={TRAFFIC_LIGHT_SIZE / 2}
+            cy={TRAFFIC_LIGHT_SIZE / 2}
+            r={(TRAFFIC_LIGHT_SIZE - TRAFFIC_LIGHT_RIM) / 2}
+            fill={light.fill}
+            stroke={light.rim}
+            strokeWidth={TRAFFIC_LIGHT_RIM}
+          />
+          <path
+            data-mark
+            d={"stroke" in light ? light.stroke : light.shape}
+            fill={"shape" in light ? light.ink : "none"}
+            stroke={"stroke" in light ? light.ink : "none"}
+            strokeWidth={1.1}
+            strokeLinecap="round"
+          />
+        </g>
+      ))}
+    </svg>
   </span>
 )
 
@@ -585,7 +620,7 @@ const SAFARI_START = (
     data-slot="device-toolbar-start"
     className="cn-device-toolbar-start flex min-w-0 items-center"
   >
-    {TRAFFIC_LIGHTS}
+    {MAC_LIGHTS}
     <span
       data-slot="device-toolbar-actions"
       className="cn-device-toolbar-actions items-center"
@@ -715,7 +750,7 @@ const ChromeToolbar = React.memo(function ChromeToolbar({
         className="cn-device-tab-strip flex items-end"
       >
         <span aria-hidden className="flex self-center">
-          {TRAFFIC_LIGHTS}
+          {MAC_LIGHTS}
         </span>
         {tabList ?? (
           <span
