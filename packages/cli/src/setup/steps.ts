@@ -96,6 +96,7 @@ import {
   type PackageJson,
 } from "./tooling"
 import {
+  buildNextWorkspaceTsconfig,
   buildReactLibraryTsconfig,
   buildRootPackage,
   buildWebPackageForDesktop,
@@ -549,6 +550,11 @@ const configureWorkspace: Step = async (context) => {
     existsSync(reactLibrary) &&
     buildReactLibraryTsconfig(readJsonFile(reactLibrary))
   if (typedReactLibrary) writeJsonFile(reactLibrary, typedReactLibrary)
+  const nextConfig = path.join(root, "packages/typescript-config/nextjs.json")
+  const typedNextConfig =
+    existsSync(nextConfig) &&
+    buildNextWorkspaceTsconfig(readJsonFile(nextConfig))
+  if (typedNextConfig) writeJsonFile(nextConfig, typedNextConfig)
   if (setup.distribution === "package" && mobileReact && hasWebApp(setup)) {
     const manifest = path.join(webDir, "package.json")
     const pkg = readPackageJson(webDir)
@@ -672,7 +678,10 @@ function completeEslintAndPrettier(context: SetupContext) {
     // React Router's template ships Prettier without ESLint.
     const packages: [string, string[]][] = [
       [webDir, ["build", ".react-router"]],
-      [path.join(root, "packages/ui"), ["dist"]],
+      [
+        path.join(root, "packages/ui"),
+        setup.distribution === "source" ? ["dist", "src"] : ["dist"],
+      ],
     ]
     for (const [dir, ignores] of packages) {
       writeFileSync(

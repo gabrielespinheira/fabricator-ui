@@ -113,6 +113,35 @@ export function buildWebPackageForDesktop(
   }
 }
 
+const WEB_TYPE_LIBRARIES = ["ESNext", "DOM", "DOM.Iterable"]
+
+const nextWorkspaceTsconfigSchema = z.strictObject({
+  $schema: z.string(),
+  display: z.literal("Next.js"),
+  extends: z.literal("./base.json"),
+  compilerOptions: z.strictObject({
+    plugins: z.tuple([z.strictObject({ name: z.literal("next") })]),
+    module: z.literal("ESNext"),
+    moduleResolution: z.literal("Bundler"),
+    allowJs: z.literal(true),
+    jsx: z.literal("preserve"),
+    noEmit: z.literal(true),
+  }),
+})
+
+/** Next checks the shared UI source with its own inherited libraries. */
+export function buildNextWorkspaceTsconfig(current: unknown) {
+  const parsed = nextWorkspaceTsconfigSchema.safeParse(current)
+  if (!parsed.success) return null
+  return {
+    ...parsed.data,
+    compilerOptions: {
+      ...parsed.data.compilerOptions,
+      lib: WEB_TYPE_LIBRARIES,
+    },
+  }
+}
+
 // The template's packages/typescript-config/react-library.json, exactly.
 const reactLibraryTsconfigSchema = z.strictObject({
   $schema: z.string(),
@@ -137,7 +166,7 @@ export function buildReactLibraryTsconfig(current: unknown) {
       ...parsed.data.compilerOptions,
       module: "ESNext",
       moduleResolution: "Bundler",
-      lib: ["ESNext", "DOM", "DOM.Iterable"],
+      lib: WEB_TYPE_LIBRARIES,
       noUncheckedSideEffectImports: false,
     },
   }
