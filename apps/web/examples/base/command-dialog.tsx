@@ -51,12 +51,14 @@ export function CommandDialogDemo() {
   React.useEffect(() => {
     const down = (event: KeyboardEvent) => {
       if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
+        if (event.defaultPrevented) return
         event.preventDefault()
-        setOpen((open) => !open)
+        if (!event.repeat) setOpen((open) => !open)
       }
     }
-    document.addEventListener("keydown", down)
-    return () => document.removeEventListener("keydown", down)
+    // Capture Ctrl+K before cmdk handles it as keyboard navigation.
+    document.addEventListener("keydown", down, true)
+    return () => document.removeEventListener("keydown", down, true)
   }, [])
 
   return (

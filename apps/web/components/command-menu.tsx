@@ -128,18 +128,9 @@ export function CommandMenu({
 
   // Render the long groups one frame after opening, so the dialog opens fast.
   React.useEffect(() => {
-    if (open) {
-      const frame = requestAnimationFrame(() => {
-        setRenderDelayedGroups(true)
-      })
-
-      return () => {
-        cancelAnimationFrame(frame)
-      }
-    }
-
-    setRenderDelayedGroups(false)
-    setHighlighted("")
+    if (!open) return
+    const frame = requestAnimationFrame(() => setRenderDelayedGroups(true))
+    return () => cancelAnimationFrame(frame)
   }, [open])
 
   // Cleanup timeout on unmount.
@@ -211,20 +202,10 @@ export function CommandMenu({
 
   const action = actions.get(highlighted) ?? PAGE_ACTION
 
-  // Closing the dialog empties its input.
-  const changeOpen = React.useCallback((next: boolean) => {
-    setOpen(next)
-    if (next) return
-    setInputValue("")
+  const runCommand = React.useCallback((command: () => unknown) => {
+    setOpen(false)
+    command()
   }, [])
-
-  const runCommand = React.useCallback(
-    (command: () => unknown) => {
-      changeOpen(false)
-      command()
-    },
-    [changeOpen]
-  )
 
   const navItemsSection = React.useMemo(() => {
     if (!navItems || navItems.length === 0) {
@@ -309,11 +290,13 @@ export function CommandMenu({
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || e.key === "/") {
+        if (e.defaultPrevented || e.repeat) return
         if (
-          (e.target instanceof HTMLElement && e.target.isContentEditable) ||
-          e.target instanceof HTMLInputElement ||
-          e.target instanceof HTMLTextAreaElement ||
-          e.target instanceof HTMLSelectElement
+          (!open || e.key === "/") &&
+          ((e.target instanceof HTMLElement && e.target.isContentEditable) ||
+            e.target instanceof HTMLInputElement ||
+            e.target instanceof HTMLTextAreaElement ||
+            e.target instanceof HTMLSelectElement)
         ) {
           return
         }
@@ -324,7 +307,7 @@ export function CommandMenu({
         }
 
         e.preventDefault()
-        changeOpen(!open)
+        setOpen(!open)
       }
 
       // ⌘C copies the highlighted item's payload, unless the reader is
@@ -350,9 +333,11 @@ export function CommandMenu({
       }
     }
 
-    document.addEventListener("keydown", down)
-    return () => document.removeEventListener("keydown", down)
-  }, [open, action, runCommand, changeOpen, config.packageManager])
+    // Let the page claim ⌘K first when closed. While open, capture Ctrl+K
+    // before cmdk interprets it as moving to the previous result.
+    window.addEventListener("keydown", down, { capture: open })
+    return () => window.removeEventListener("keydown", down, { capture: open })
+  }, [open, action, runCommand, config.packageManager])
 
   return (
     <>
@@ -400,7 +385,16 @@ export function CommandMenu({
       )}
       <CommandDialog
         open={open}
-        onOpenChange={changeOpen}
+        onOpenChange={setOpen}
+        onOpenChangeComplete={(isOpen) => {
+          // Keep the current results in place until the fade finishes.
+          if (isOpen) return
+          clearTimeout(searchTimeoutRef.current)
+          setInputValue("")
+          setSearch("")
+          setHighlighted("")
+          setRenderDelayedGroups(false)
+        }}
         title="Search documentation"
         description="Search pages, components, blocks, styles and colours."
         className="sm:max-w-xl"
@@ -419,7 +413,7 @@ export function CommandMenu({
               handleSearchChange(value)
             }}
           />
-          <CommandList className="min-h-80">
+          <CommandList className="[&>[cmdk-list-sizer]]:min-h-80">
             <CommandEmpty description="Try a component name, such as Button or Dialog.">
               No results found
             </CommandEmpty>
@@ -429,7 +423,7 @@ export function CommandMenu({
                 {pageGroupsSection}
                 {blocksSection}
                 <SearchResults
-                  setOpen={changeOpen}
+                  setOpen={setOpen}
                   query={query}
                   search={search}
                 />
