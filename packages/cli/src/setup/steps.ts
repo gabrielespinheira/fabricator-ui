@@ -752,20 +752,18 @@ function pinNativePeers(context: SetupContext) {
   if (packageManager === "pnpm" || context.setup.project !== "monorepo") return
   const bundled = path.join(root, "node_modules/expo/bundledNativeModules.json")
   if (!existsSync(bundled)) return
+  const pins = getNativePeerPins(readJsonFile(bundled))
   const rootPackage = path.join(root, "package.json")
   writeJsonFile(
     rootPackage,
-    withPins(
-      readJsonFile(rootPackage),
-      packageManager,
-      getNativePeerPins(readJsonFile(bundled))
-    )
+    withPins(readJsonFile(rootPackage), packageManager, pins)
   )
+  return pins
 }
 
 async function setUpNativeApp(context: SetupContext, appDir: string) {
   writeNativeSetup(appDir, context.baseUrl)
-  pinNativePeers(context)
+  const peerPins = pinNativePeers(context)
   await shadcn(context, [
     "add",
     buildNativeSetupInitUrl(context.setup, context.baseUrl),
@@ -779,6 +777,21 @@ async function setUpNativeApp(context: SetupContext, appDir: string) {
     "--cwd",
     appDir,
   ])
+  if (context.packageManager === "npm" && peerPins) {
+    const dependencies = readPackageJson(appDir)?.dependencies ?? {}
+    const mismatches = Object.entries(peerPins).filter(
+      ([name, version]) => dependencies[name] && dependencies[name] !== version
+    )
+    if (mismatches.length > 0) {
+      // npm's workspace add writes ranges even when the root overrides them.
+      // Align the workspace manifest and resolve it from the root before Expo checks it.
+      updateJsonFile(path.join(appDir, "package.json"), (pkg) => ({
+        ...pkg,
+        dependencies: { ...dependencies, ...Object.fromEntries(mismatches) },
+      }))
+      await install(context)
+    }
+  }
   const { command, args } = buildDlxCommand(context.packageManager, [
     "expo",
     "install",
