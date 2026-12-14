@@ -46,7 +46,7 @@ updated:
   - alert-dialog
   - attachment
   - badge
-  - blueprint
+  - /docs/foundations/loader
   - bottom-nav
   - breadcrumb
   - bump-chart
@@ -138,6 +138,16 @@ Destructive buttons now play `tap`. Play `thud` after a successful deletion and 
 
 Actions, field labels, values, descriptions and captions now have independent size and line-height pairs at every density. Desktop button labels use 14/18 at weight 500. Text buttons can grow for longer labels. Page headings, paragraphs, lists and tables share a reading hierarchy across the examples. Text Motion preserves joined scripts and shows the complete phrase with reduced motion. React Native chart labels follow the configured font family and system text size.
 
+## Loader
+
+[Blueprint](/docs/foundations/loader#blueprint) now lives with the loader it belongs to, under Foundations. The [Loader](/docs/foundations/loader) page opens with the same card loading side by side under Skeleton and Blueprint, and a new section shows how to keep the layout still when the data lands. `npx fabricator-ui@latest add blueprint` and its imports are unchanged, and the old page redirects.
+
+**Blueprint paints one canvas.** The whole drawing (dots, guides, outlines, traced parts, handles and labels) is now painted on one canvas from geometry read once, instead of hundreds of SVG elements rewritten every frame. A set of eleven sketches restyles about a tenth as many elements and lays out once per sketch rather than once per frame; on a slow CPU its longest frame drops from about 430ms to 50ms. The overlay is contained, so nothing it does reaches the layout around it.
+
+**A quieter, clearer sketch.** The frame shows its size, without the running clock or the pen's coordinates, and sizes no longer count up from zero. A size label too wide for its frame is left out, so a row of small tiles doesn't overlap. Dots inside a component rest quieter than the margin around it, so the traced parts read over the field, and the ink and pen are a little stronger in both themes, for the blueprint loader's placeholders too. React Native draws the same.
+
+**Blueprint keeps the layout still.** It measures once the page's fonts have loaded, so traced lines match the text, and it draws each Skeleton inside it as its own box, so a held sketch shows where the data will land. A `Blueprint` with `loading` warns in the console, once a page, when its content changes size as loading ends, naming both sizes.
+
 ## Breaking
 
 **Radix UI and React Aria are removed.** Every web component is now built on Base UI. Keeping three bases in step made every change three changes, and Base UI covers every component on its own. A project on a `radix-*` or `aria-*` style, or on `new-york`, `new-york-v4` or `default`, stops at its first CLI command with a message that names the base and links to [Migrate to Base UI](/docs/installation/migrate-to-base-ui), before anything is written. An older CLI gets the same message from the registry. React Native projects are not affected.
@@ -154,6 +164,8 @@ Actions, field labels, values, descriptions and captions now have independent si
 ```tsx
 // Before
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
+// After
+import { MessageBubble, MessageBubbleContent } from "@/components/ui/message"
 
 export function Reply() {
   return (
@@ -162,9 +174,6 @@ export function Reply() {
     </Bubble>
   )
 }
-
-// After
-import { MessageBubble, MessageBubbleContent } from "@/components/ui/message"
 
 export function Reply() {
   return (
@@ -187,6 +196,9 @@ export function Reply() {
 
 ```tsx
 // Before
+
+// After
+import { Input } from "@/components/ui/input"
 import {
   NumberField,
   NumberFieldDecrement,
@@ -207,9 +219,6 @@ export function Seats() {
   )
 }
 
-// After
-import { Input } from "@/components/ui/input"
-
 export function Seats() {
   return <Input type="number" aria-label="Seats" defaultValue={3} min={1} />
 }
@@ -220,6 +229,12 @@ export function Seats() {
 **Icons follow their labels and controls.** [Card](/docs/components/card) list icons align with the first line of the title. [Pagination](/docs/components/pagination) arrows match on both sides and grow when the labels hide. [Multi-select](/docs/components/multi-select) gives each chip a smaller cross with a larger hit area. Calendar navigation, date and time fields, attachment rows, board metadata and chat actions now match stroke weight to icon size across densities.
 
 **[App Shell](/docs/components/app-shell) reserves space before hydration.** A panel that starts open now takes its width on the first paint when it fits. On phones the header toggle, content padding and space for the status bar match the phone layout from the start. React Native also starts docked panels at their configured width.
+
+**[App Shell](/docs/components/app-shell)'s inset cards have tighter corners.** The main column and side panels beside the inset sidebar now use the surface corner instead of the panel corner: about 19px in Squircle instead of 27px, 12px in Rounded instead of 16px, and 22px in Pill instead of 26px. The page's frame no longer looks as round as the cards inside it. [Sidebar](/docs/components/sidebar)'s `inset` variant and the rail along its edge use the same corner. In a macOS window, the cards still follow the window's corner.
+
+**[App Shell](/docs/components/app-shell)'s cards lose their light-mode hairline.** In light mode, the inset main column and panels had a 1px ring that ran along the top edge of the header and read as a border. They now take a soft drop shadow, as in dark mode, and the frame's darker fill marks their edge.
+
+**[App Shell](/docs/components/app-shell)'s header and status bar share one inset.** The header's title or breadcrumb starts 16px in, where its end controls draw their icons, instead of 12px. Panel headers start there too. The status bar's text and icons use the same insets, and with the inset sidebar the bar ends at the card's edge instead of running under the window's gap, so its last control lines up with the header's.
 
 **Smaller icons in extra-small buttons.** A [Button](/docs/components/button) at `size="xs"` or `size="icon-xs"` draws its icon at 14px and a trailing icon at 12px, with matching strokes, so the icon sits in proportion to the 12px label as it does at the other sizes. They stay that size at every density, as the 24px button does; before, a spacious region drew them at 18px. React Native matches on phones, and a tablet keeps 16px in its 28pt extra-small button with a 14px trailing icon.
 
@@ -342,7 +357,11 @@ A few edge cases follow the component's own parts more strictly now:
 
 **Chat Input follows the shape, with concentric corners.** In [Chat Input](/docs/components/chat-input), the pill and the large card take the configured radius and its curve, so Squircle draws a squircle and Pill keeps the capsule. The pill's corner is its controls' corner plus the 8px around them and the large card's is its buttons' corner plus the 10px between them, and the buttons, send and attachment tiles inside take the control corner, so every inner corner shares the frame's centre. The large card's tiles sit 10px in, as its buttons do. Send's glyphs draw a quarter unit heavier on the filled button and trade places with a short blur and scale from 60% with no travel, and the stop square keeps its weight beside them. A trailing chevron after a button's label is a 14px mark. The placeholder stays on one line, so a narrow pill with thumbnails no longer grows around it, and the drop overlay draws its ring inside the card. The first example is a playground: switches beside the preview turn on voice chat, dictation, read aloud, attachments, the model picker, the context meter, commands and mentions, queueing, sending with ⌘↵ and the disabled state, and pick the pill or the large card. React Native takes the same corners, stroke and glyph scale.
 
-**Model Picker lines up, gains energy and works from the keyboard.** In [Model Picker](/docs/components/model-picker), the trigger, rows, headers and the effort control share one grid at every density: logos and icons in a column a row padding in, names and captions beside it, and checks, details and the level ending a row padding from the edge. Rows take the nested corner. The new `ModelPickerBack` makes a view's whole header row the back button, and `ModelPickerViewTrigger` opens another view with its icon on the grid. Each view's `ModelPicker` now runs the keyboard: Up and Down move between rows, Home and End jump, typing a name moves to it, Right opens a view and Left, Backspace or Escape go back, with focus returning to the row that opened it. The effort's upper levels gain energy: a sheen runs across the fill, then a glow breathes under it, and at the top a ring pulses off the thumb while sparks rise. Only transforms and opacity animate, the loops follow the motion speed, and reduced motion keeps the glow still. The new `ModelPickerEffortMeter` shows the level in a trigger as rising bars in the effort's colour, so a phone-width [Chat Input](/docs/components/chat-input) still shows it, and with `showLabel` it keeps room for the longest name so the trigger never changes width. React Native has the back row, the view trigger, the meter and the same energy.
+**Model Picker lines up, gains energy and works from the keyboard.** In [Model Picker](/docs/components/model-picker), the trigger, rows, headers and the effort control share one grid at every density: logos and icons in a column a row padding in, names and captions beside it, and checks, details and the level ending a row padding from the edge. Rows take the nested corner. The new `ModelPickerBack` makes a view's whole header row the back button, and `ModelPickerViewTrigger` opens another view with its icon on the grid. Each view's `ModelPicker` now runs the keyboard: Up and Down move between rows, Home and End jump, typing a name moves to it, Right opens a view and Left, Backspace or Escape go back, with focus returning to the row that opened it. The effort's upper levels gain energy: a sheen runs across the fill, then a glow breathes under it, and at the top a ring pulses off the thumb while sparks rise. Only transforms and opacity animate, the loops follow the motion speed, and reduced motion keeps the glow still. The new `ModelPickerEffortMeter` shows the level in a trigger as rising bars in the effort's colour, so a phone-width [Chat Input](/docs/components/chat-input) still shows it, and with `showLabel` it adds the level's name. React Native has the back row, the view trigger, the meter and the same energy.
+
+**Model Picker takes a rounder squircle and puts the effort under the list.** The new `modelPickerContentVariants` gives the picker's popover a corner a step rounder than other popovers, in the project's shape, with a 6px inset. Rows, routes and the back row take that corner less the inset, so they sit concentric with it, and the panel now takes the popover's corner too, which fixes a square edge that showed past the curve. Rows are a menu item's height and stand 2px apart, so a hovered row's fill never runs into the selected one's. The new `ModelPickerFooter` holds the effort under the models when they share a view, ruled off and pinned while the list scrolls. `ModelPickerEffortMeter` is memoised and its label now hugs the level's name, so a trigger has no empty room before its chevron, and the slider reads the rail's size once per press instead of on every move. In a [Chat Input](/docs/components/chat-input), labelled buttons keep their size and keep their label on one line, a long model name truncating, so the model trigger lines up with the buttons beside it. The docs' Chat Input and Model Picker examples keep the model list memoised apart from the effort, so changing the effort renders no model rows. React Native has the same corner, gap, footer and memoised meter.
+
+**Chat Input renders only what reads the draft, and its + is optional.** In [Chat Input](/docs/components/chat-input), the parts read the root through three narrow contexts (the draft, the state that changes now and then, and callbacks that never change), so a keystroke renders the field, the `/` menu and the root, and not the toolbar, the model trigger or the attachments. In the docs playground a keystroke went from about 115 rendered components to 3, a streaming reply renders only its own line, and hovering or arrowing through an open model picker renders nothing in the input. `submit`, `stop` and the callbacks from `useChatInputAttachments()` keep one identity, inline handlers on the root no longer render its parts, and the rotating hint turns without rendering. The new `apiRef` prop reads and replaces the draft from outside (`getValue`, `setValue`, `focus`), so a page can leave the draft uncontrolled and still insert a mention or dictated text, and the new `useChatInputState()` gives parts of your own the status, layout and send state without the draft. The + is a button of your own and is optional: without `ChatInputTools` the field starts at the card's edge, and pasted or dropped files still attach through `onAttach`. In the playground, Attachments turns the + and paste and drop on and off together. The controls take the wrap corner, a step rounder than a Button's (12px in Rounded, about 16px in Squircle), and the card stays concentric around them in every shape. A placeholder longer than a narrow pill's field fades out at the field's end instead of stopping mid-letter. React Native has the same contexts, `apiRef`, `useChatInputState()`, corners and stable attachment callbacks.
 
 **Questionnaire answers from the keyboard and docks on Chat Input.** In [Questionnaire](/docs/components/questionnaire), each answer is a row with a number keycap at the start and a radio or checkbox mark at the end, and a `QuestionnaireInput` among the choices becomes the "other" row with its own key. The arrows move between answers without choosing, a number picks, Enter confirms and moves on, and Escape or Backspace goes back with the answer kept. On the first question Escape is left to the host. Progress shows a bar per step, and the next question slides in from the side you travel. The page opens on the questions docked over a Chat Input, where the answers go out as one message and focus returns to the field. Keycaps are numbers by default and `shortcuts={false}` turns them off. The component no longer depends on `@shadcn/react`, whose questionnaire could loop into "Maximum update depth exceeded" on load. Its props, parts and `data-slot` values stay. React Native draws the same rows, keycaps, marks and progress.
 
@@ -356,6 +375,8 @@ A few edge cases follow the component's own parts more strictly now:
 
 **Image Generation follows the pointer and opens into the image.** In [Image Generation](/docs/components/image-generation), the dot field now drifts with a slow light, and the dots under the pointer swell, light up and part, easing after it and settling when it leaves. With `progress`, the rows the front has passed stay lit, and a thin pill inside the bottom edge fills with it. A finished image opens out of the field in a soft circle from where the pointer last was, with lit dots along its rim. An image already done when it appears fades in. The field stops drawing off screen and in a hidden tab, and under Reduce Motion it holds still and the pointer only lights dots. Clicking the image, or Full screen, opens it in [Attachment](/docs/components/attachment)'s preview with zoom and pan. `ImageGenerationCopy` puts the image on the clipboard as a PNG, `ImageGenerationDownload` saves it under a name from the prompt, and `ImageGenerationRegenerate` asks for another take. A new `cancelled` status reads "Stopped" with Generate again, `ImageGenerationStatus` takes `onCancel` for a Stop button, and a grid counts stopped slots. The size badge shows while the image works and on hover once it's done. The prompt wraps to two lines, and a grid slot's error fits its words and Retry inside the slot. `isImageGenerationWorking`, `getImageFileName`, `getImageFieldDot` and the other field helpers are new in `lib/image-generation-model`. React Native matches the statuses, actions and preview, and keeps the simpler pulsing field with no finger tracking.
 
+**One code style across the AI components.** [Syntax Highlight](/docs/components/syntax-highlight) gains `variant="well"`, the quiet fill in caption mono for code a component reports, with a Copy placed straight inside it waiting in the corner and the first line ending before it; `variant="plain"`, the same code with no fill or inset for a surface that already has one; and a `streaming` prop on `SyntaxHighlightContent` that puts a caret at the end of the last line. [Tool Call](/docs/components/tool-call), [Tool Approval](/docs/components/tool-approval) and [Test Results](/docs/components/test-results) now draw their output, arguments, commands and stack traces with it instead of each restyling the panel, so they share 10px of padding (Tool Approval and stack traces had 8px) and caption type (stack traces were a size up on some devices), and the first line of output on the website now ends before Copy instead of running under it. A test run's crash output, a hand-made mono box before, now sits in the same well with a Copy button. On React Native, streaming output no longer adds its caret to the code, where it was coloured with the code and could break a JSON argument's colours, a corner Copy keeps every well's first line clear of it, and a command among Tool Approval's details now sits flush on the details' well, as on the website, instead of in a second well inside it. [Markdown](/docs/components/markdown) and [Message](/docs/components/message) show the caret in a code block that ends a streaming reply.
+
 ## CLI
 
 **Standalone blocks include their dependencies.** Installing `signup-01` or `signup-05` now includes Field. Installing `sidebar-02` includes Collapsible. Rating no longer copies an unused helper.
@@ -366,7 +387,7 @@ A few edge cases follow the component's own parts more strictly now:
 
 ## React Native
 
-[Data Table](/docs/components/data-table) now uses the shared column helper and table hook on native. Tap a header to sort, hold it to filter and swipe to reach more columns.
+[Data Table](/docs/components/data-table) now uses the shared column helper and table hook on native. Tap a header for its sort, filter and hide options, and swipe to reach more columns.
 
 [Date Picker](/docs/components/date-picker) supports editable input and time wheels. [File Diff](/docs/components/file-diff) shows split lines in wide containers, and [Event Calendar](/docs/components/event-calendar) accepts a custom draft notice.
 
@@ -383,6 +404,21 @@ Vertical [Drawers](/docs/components/drawer) support snap points. [Field](/docs/c
 **Agent status icons take their colour.** On React Native, the check, triangle and cross in [Tool Call](/docs/components/tool-call), [Todo List](/docs/components/todo-list), [Test Results](/docs/components/test-results) and [File Diff](/docs/components/file-diff) stayed muted. They now draw in the success, warning and destructive colours, as on the website, and so do the Test Results count glyphs and the Tool Approval risk icon. On a phone, a failed test's stack trace widens into the test's icon column as it does on the website, and vertical [Attachments](/docs/components/attachment) that wrap onto a second row stay inside their container.
 
 **Multi Select chips animate on the web.** On React Native for web, [Multi Select](/docs/components/multi-select) chips appeared at once and Reanimated logged a warning for each, as its web layer plays no custom worklet animation. The chips now rise in and shrink out through keyframes, on iOS and Android with the same curves as before, and on the web with a linear curve, as Reanimated's web keyframes take no custom curve.
+
+**A phone pass over twelve components.** On React Native:
+
+- [Data Table](/docs/components/data-table) brings the website's features to the phone. Pinned columns stay put while the rest scroll, typed cells (status, tags, person, progress, links, booleans) draw as they do on the web, and active filters show as chips above the table. Hold a row to select it, then tap to add more; a floating bar carries the actions above the totals. Cells edit in place, footers total each column, and pagination opens a page-size sheet. Relative dates no longer crash on Hermes, which lacks `Intl.RelativeTimeFormat`.
+- [Particle Chart](/docs/components/particle-chart) draws the website's fine grains and animates on the UI thread: grains fly and values count without rendering React each frame, so a data change runs near 60fps where it ran at about 28. A chart that doesn't pour, or runs with Reduce Motion on, draws complete from its first frame.
+- [Event Calendar](/docs/components/event-calendar) drags read clearly: an event shows its new times while it moves and ticks on each step, and holding an editable event starts the drag instead of opening its menu.
+- [Folder](/docs/components/folder) draws a fine edge on its back and files, files cast a soft shadow, cover controls get a readable pill, and a quick tap holds the peek long enough to see.
+- [Chat Input](/docs/components/chat-input) takes the website's concentric corners and control sizes, and footer labels stay on one line instead of wrapping a word at a time.
+- [Time Input](/docs/components/time-input) lays out like the website, with the clock at the field's start. Tapping the field opens the time wheel, lined up with the field's edge, and the software keyboard stays down; a hardware keyboard still types.
+- [Properties](/docs/components/properties) uses one scale for labels, values and icons, so rows read as a set.
+- [Input](/docs/components/input)'s number field centres its value between steppers on both sides, and unit values format on Hermes, whose `Intl` unit format is broken.
+- [Questionnaire](/docs/components/questionnaire) balances wrapped titles and captions so no word sits alone on its last line.
+- [Tooltip](/docs/components/tooltip) places itself against its trigger and stays on screen.
+- [File Upload](/docs/components/file-upload) aligns its drop zone, chips and icons.
+- [Date Picker](/docs/components/date-picker) and other [Input Group](/docs/components/input-group) addons inset their buttons as the website does, and two addons on one side sit one gap apart.
 
 **Fluid Hover and code viewers.** Native Fluid Hover publishes one measurement snapshot to the UI thread per frame. Syntax Highlight reuses token classes on web and React Native. File Diff skips tokenizing the old side of an additions-only patch.
 

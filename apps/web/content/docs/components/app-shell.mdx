@@ -228,12 +228,12 @@ The sidebar follows the viewport. At 768px and above it can expand, collapse to 
 
 The app's content sits on the page's own surface: the main column and the side panels are `surface-1`, the lowest step, on web, phones and desktop alike. The frame and the sidebar sit just below them, so the cards read apart from it; in a translucent desktop window the frame is the native material instead. With the floating sidebar, the sidebar is the one card: the space around it, the status bar and a titlebar take the main column's colour, and in a translucent window the card itself shows the material. With the inset sidebar, the main column and the panels are cards 8px from the window's edges with one edge: a light hairline in dark mode.
 
-| Region                    | Token                     | Default                                               |
-| ------------------------- | ------------------------- | ----------------------------------------------------- |
-| The frame and the sidebar | `--app-shell-frame`       | `surface-1` darkened (4% light, 22% dark)             |
-| The main column           | `--app-shell-main`        | `surface-1`                                           |
-| Side panels               | `--app-shell-panel`       | the main column's                                     |
-| The cards' edge           | `--app-shell-card-shadow` | `shadow-surface-2` (light), a soft drop shadow (dark) |
+| Region                    | Token                     | Default                                   |
+| ------------------------- | ------------------------- | ----------------------------------------- |
+| The frame and the sidebar | `--app-shell-frame`       | `surface-1` darkened (4% light, 22% dark) |
+| The main column           | `--app-shell-main`        | `surface-1`                               |
+| Side panels               | `--app-shell-panel`       | the main column's                         |
+| The cards' edge           | `--app-shell-card-shadow` | a soft drop shadow, stronger in dark mode |
 
 Inside the main column and the panels, `--background` is their surface, so anything that paints `bg-background` matches the plane it sits on. In light mode, muted text on the frame darkens a step to keep 4.5:1. Set the tokens on the shell to change any of it, with a colour, a surface or a shadow (never `--background`, which points back at them):
 

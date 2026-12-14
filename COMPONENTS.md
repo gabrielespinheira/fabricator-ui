@@ -205,6 +205,7 @@ Forced colours (Windows contrast themes) drop every `box-shadow`, so the rings v
 
 - `border` is 12% of the foreground; dividers inside menus and tables are `border/60`. Lines exist only where a component must be read (a field's frame, a table's footer rule and a lined table's row rules, menu group separators).
 - Chart series take `--chart-series-1…8` in config order; never a role. Code takes `text-syntax-<name>`.
+- **Code goes through Syntax Highlight**, never a hand-made `<pre>` or mono well. Code people read (a reply's code block, a key to copy) is the default panel; code a component reports (a tool's output or arguments, a command, a stack trace, a crash) is `variant="well"`, with `SyntaxHighlightCopy` straight inside it for the corner Copy and `streaming` on the content while it arrives; on a surface that already has a fill (a value among details) it is `variant="plain"`. A component styles only its layout on top (a maximum height, a margin); the fill, type, padding, caret and Copy come from the well. A part that lays out its own rows (File Diff) paints them with `SyntaxHighlightTokens`. Short identifiers inline in text (a tool name, a path, an argument value) stay caption `font-mono`.
 - Colour you write by hand is a deviation, allowed only where content behind the control is arbitrary (see [Known deviations](#known-deviations)) and recorded there.
 
 ### Density
@@ -247,9 +248,9 @@ Every corner comes from a radius role (`registry/fabricator/radius.ts`), never `
 | Role    | Class                        | For                                                                                              |
 | ------- | ---------------------------- | ------------------------------------------------------------------------------------------------ |
 | Control | `rounded-(--radius-control)` | Single-line controls and their highlights: button, input, select trigger, badge, toggle, tooltip |
-| Surface | `rounded-(--radius-surface)` | Containers: popover, menu, dialog, alert, toast, code block, kanban card                         |
+| Surface | `rounded-(--radius-surface)` | Containers: popover, menu, dialog, alert, toast, code block, kanban card, App Shell inset cards  |
 | Card    | `rounded-(--radius-card)`    | `Card` (`--radius-card-sm` on `size="sm"`, `--radius-card-inner` for a tray's panel)             |
-| Panel   | `rounded-(--radius-panel)`   | Large frames: App Shell inset and panels, sheet and drawer edges                                 |
+| Panel   | `rounded-(--radius-panel)`   | Large frames: sheet and drawer edges                                                             |
 | Mark    | `rounded-(--radius-mark)`    | Small parts: checkbox, kbd, inline marks, chart and event chips                                  |
 
 **Layers are concentric: an inner corner is the outer one minus the gap between their edges.** `rounded-(--radius-nested)` is a row in a `p-1` popup (surface − 4px), `rounded-(--radius-inner)` a part inside a control (control − `--density-4`), `rounded-(--radius-wrap)` a track hugging its controls with `p-(--density-4)` (control + `--density-4`), and `rounded-(--radius-addon)` and `rounded-(--radius-addon-key)` a 24px button or a 20px keycap centred in an input (control minus half the height they leave). Any other gap writes the same sum inline, `rounded-[max(var(--radius-mark),calc(var(--radius-surface)-var(--density-6)))]`, with the gap equal on both axes at that corner. A Fluid Hover highlight in a popup takes the rows' corner through `[--fluid-hover-radius:var(--radius-nested)]` on the popup. Switches, avatars, status dots and slider thumbs are `rounded-full` in every shape. `__tests__/radius-usage.test.ts` fails on rungs and literal radii in the style maps.
