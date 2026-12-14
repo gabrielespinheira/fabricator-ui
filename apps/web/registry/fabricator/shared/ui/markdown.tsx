@@ -253,7 +253,14 @@ function getCodeFilename(meta: string | null) {
 }
 
 /** Code through Syntax Highlight: its panel, title bar, Copy and colours. */
-function MarkdownCodeBlock({ block }: { block: EditorBlock }) {
+function MarkdownCodeBlock({
+  block,
+  isStreamingEnd = false,
+}: {
+  block: EditorBlock
+  /** The end of a streaming reply: the caret follows the last line. */
+  isStreamingEnd?: boolean
+}) {
   return (
     <SyntaxHighlight
       code={getRunsText(block.content)}
@@ -267,7 +274,7 @@ function MarkdownCodeBlock({ block }: { block: EditorBlock }) {
         <SyntaxHighlightTitle />
         <SyntaxHighlightCopy />
       </SyntaxHighlightHeader>
-      <SyntaxHighlightContent />
+      <SyntaxHighlightContent streaming={isStreamingEnd} />
     </SyntaxHighlight>
   )
 }
@@ -357,7 +364,7 @@ function MarkdownBlock({
         </blockquote>
       )
     case "code":
-      return <MarkdownCodeBlock block={block} />
+      return <MarkdownCodeBlock block={block} isStreamingEnd={isStreamingEnd} />
     case "divider":
       return <hr data-slot="markdown-divider" className="cn-markdown-divider" />
     case "image": {

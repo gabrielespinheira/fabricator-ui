@@ -80,16 +80,6 @@
   @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) break-all text-foreground;
 }
 
-/* A command sits in a quiet well, wrapped rather than scrolled. Among the
-     details it's already on the details' well, so it sits flush there. */
-.cn-tool-approval-code {
-  @apply bg-muted ring-0 in-data-[slot=tool-approval-parameter]:bg-transparent;
-}
-
-.cn-tool-approval-code-content {
-  @apply py-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) in-data-[slot=tool-approval-parameter]:py-0 in-data-[slot=tool-approval-parameter]:[&_[data-slot=syntax-highlight-line]]:border-s-0 in-data-[slot=tool-approval-parameter]:[&_[data-slot=syntax-highlight-line]]:ps-0;
-}
-
 /* One primary, the split Always allow, then Deny pushed to the end. In a
      narrow card every action takes a full row. */
 .cn-tool-approval-actions {

@@ -24,3 +24,11 @@ const highlightedLines = [42, [45, 47]] as const
 ```
 
 Use `wrap` if horizontal scrolling would obscure the example. When annotating a long block, keep line-range arrays stable across unrelated renders so the content can reuse its rendered lines. For a file browser, show excerpts or load the code when the user opens it.
+
+Set `streaming` while the code is still arriving, and a caret follows the end of the last line. Turn it off once the last chunk lands; the caret never enters the copied or announced text.
+
+```tsx
+<SyntaxHighlight code={partial} language="json">
+  <SyntaxHighlightContent streaming={isStreaming} wrap />
+</SyntaxHighlight>
+```
