@@ -1010,8 +1010,8 @@
       "cssGzipBytes": 20
     },
     "./lib/device-model": {
-      "minifiedBytes": 7008,
-      "gzipBytes": 2575,
+      "minifiedBytes": 7406,
+      "gzipBytes": 2775,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },

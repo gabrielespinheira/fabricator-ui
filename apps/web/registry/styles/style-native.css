@@ -4633,6 +4633,11 @@
   @apply bg-transparent;
 }
 
+/* Safari groups Back and Forward beside the sidebar glyph. */
+.cn-device-toolbar-history {
+  @apply bg-transparent;
+}
+
 /* Safari's address field is a step off the toolbar with the address
      centred; Chrome's omnibox a capsule on the same step with it at the
      start. */
@@ -4673,6 +4678,11 @@
 
 .cn-device-tab-text {
   @apply text-foreground/80 data-[state=active]:text-foreground;
+}
+
+/* Let the title shrink to fit the tab's glyphs. */
+.cn-device-tab-title {
+  @apply min-w-0;
 }
 
 /* Safari's tab bar is a step darker than the toolbar, as Chrome's strip,

@@ -557,14 +557,16 @@ function Glyph({
   name,
   size,
   color,
+  "data-slot": slot,
 }: {
   name: BrowserGlyphName
   size: number
   color: string | undefined
+  "data-slot"?: string
 }) {
   const glyph: BrowserGlyph = BROWSER_GLYPHS[name]
   return (
-    <Svg viewBox="0 0 20 20" width={size} height={size}>
+    <Svg viewBox="0 0 20 20" width={size} height={size} data-slot={slot}>
       {glyph.stroke.map((path) => (
         <Path
           key={path}
@@ -785,15 +787,21 @@ function DeviceTabList({
             </View>
             <Text
               numberOfLines={1}
+              data-slot="device-tab-title"
               data-state={isOpen ? "active" : "inactive"}
-              className="cn-device-tab-text min-w-0 flex-shrink"
+              className="cn-device-tab-title cn-device-tab-text flex-shrink"
               style={{ fontSize, lineHeight: fontSize * 1.3 }}
             >
               {tab.title}
             </Text>
             {isChrome && hasActions && (
               <View className="ml-auto shrink-0">
-                <Glyph name="chromeClose" size={px(16)} color={ink} />
+                <Glyph
+                  name="chromeClose"
+                  size={px(16)}
+                  color={ink}
+                  data-slot="device-tab-close"
+                />
               </View>
             )}
           </Pressable>
@@ -902,6 +910,7 @@ function DeviceAddress({
         name={leading}
         size={leading === "safariLock" ? px(13) : iconSize}
         color={ink}
+        data-slot="device-address-icon"
       />
       <Text
         data-slot="device-address-text"
@@ -926,7 +935,12 @@ function DeviceAddress({
           placeholder
         )}
       </Text>
-      <Glyph name={trailing} size={iconSize} color={ink} />
+      <Glyph
+        name={trailing}
+        size={iconSize}
+        color={ink}
+        data-slot="device-address-icon"
+      />
     </View>
   )
 }
@@ -976,12 +990,14 @@ function SafariToolbar({
         {hasActions && (
           <View className="flex-row items-center" style={{ gap: px(16) }}>
             <Glyph name="safariSidebar" size={px(20)} color={ink} />
-            <ToolbarGlyphs
-              names={["safariBack", "safariForward"]}
-              px={px}
-              ink={ink}
-              gap={8}
-            />
+            <View
+              data-slot="device-toolbar-history"
+              className="cn-device-toolbar-history flex-row items-center"
+              style={{ gap: px(8) }}
+            >
+              <Glyph name="safariBack" size={px(20)} color={ink} />
+              <Glyph name="safariForward" size={px(20)} color={ink} />
+            </View>
           </View>
         )}
       </View>
@@ -1072,14 +1088,20 @@ function ChromeToolbar({
               </View>
               <Text
                 numberOfLines={1}
+                data-slot="device-tab-title"
                 data-state="active"
-                className="cn-device-tab-text min-w-0 flex-1"
+                className="cn-device-tab-title cn-device-tab-text flex-1"
                 style={{ fontSize: tabFont, lineHeight: tabFont * 1.3 }}
               >
                 {tabTitle}
               </Text>
               {hasActions && (
-                <Glyph name="chromeClose" size={px(16)} color={ink} />
+                <Glyph
+                  name="chromeClose"
+                  size={px(16)}
+                  color={ink}
+                  data-slot="device-tab-close"
+                />
               )}
             </View>
           )}
