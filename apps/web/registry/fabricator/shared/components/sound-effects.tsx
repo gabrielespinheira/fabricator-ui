@@ -618,7 +618,9 @@ function listen(root: Document) {
   function visit(node: Node, mounted: boolean) {
     if (!(node instanceof Element)) return
     if (node.matches(WATCHED)) consider(node, mounted)
-    node.querySelectorAll(WATCHED).forEach((el) => consider(el, mounted))
+    node.querySelectorAll(WATCHED).forEach((element) => {
+      consider(element, mounted)
+    })
   }
 
   const observer = new MutationObserver((records) => {
@@ -632,8 +634,12 @@ function listen(root: Document) {
           consider(element, true)
         }
       } else {
-        record.addedNodes.forEach((node) => visit(node, true))
-        record.removedNodes.forEach((node) => visit(node, false))
+        record.addedNodes.forEach((node) => {
+          visit(node, true)
+        })
+        record.removedNodes.forEach((node) => {
+          visit(node, false)
+        })
       }
     }
   })

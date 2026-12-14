@@ -44,7 +44,10 @@ function SoundEffects({
     return installFeedbackPlayer(playSound)
   }, [])
 
-  React.useEffect(() => preloadSounds(), [enabled, volume])
+  React.useEffect(() => {
+    if (enabled === false || volume === 0) return
+    return preloadSounds()
+  }, [enabled, volume])
 
   return children
 }
