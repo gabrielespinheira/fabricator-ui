@@ -133,10 +133,8 @@ function describeShellPreview(project: ShellProject) {
 }
 
 export function SetupWizard({
-  enablePackage,
   enableTauriMobile,
 }: {
-  enablePackage: boolean
   enableTauriMobile: boolean
 }) {
   const [step, setStep] = useQueryState(
@@ -197,16 +195,13 @@ export function SetupWizard({
   }
 
   const isPackage = choices.distribution === "package"
-  const packageError = enablePackage
-    ? getPackageSetupError(choices)
-    : "Package setup is currently unavailable."
+  const packageError = getPackageSetupError(choices)
   const mobileError =
     isTauriMobile && !enableTauriMobile
       ? "Tauri mobile setup is currently unavailable."
       : getTauriMobileSetupError(choices)
   const installError = mobileError ?? (isPackage ? packageError : null)
   const isInvalid = Boolean(installError)
-  const showDistribution = isPackage || enablePackage
   const hasLookPreview = step === "look"
   const hasShellPreview = step === "shell"
   const hasProjectPreview = step === "project" || step === "extras"
@@ -254,7 +249,6 @@ export function SetupWizard({
           <TabsContent value="project">
             <ProjectControls
               choices={choices}
-              showDistribution={showDistribution}
               enableTauriMobile={enableTauriMobile}
               packageError={packageError}
               onChange={setChoices}
@@ -303,11 +297,7 @@ export function SetupWizard({
                 </Button>
               </div>
             ) : (
-              <SetupSummary
-                setup={setup}
-                onEdit={setStep}
-                showDistribution={enablePackage}
-              />
+              <SetupSummary setup={setup} onEdit={setStep} />
             )}
           </TabsContent>
         </aside>
@@ -390,7 +380,7 @@ export function SetupWizard({
                   What the command does
                 </h2>
                 <PlanList steps={getSetupPlan(setup)} />
-                {showDistribution && step === "project" ? (
+                {step === "project" ? (
                   <div className="mt-4 flex flex-col gap-2">
                     <h3 className="text-[13px] font-medium">
                       Import a component

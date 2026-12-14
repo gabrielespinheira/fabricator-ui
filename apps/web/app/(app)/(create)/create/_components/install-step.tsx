@@ -399,11 +399,9 @@ function SummaryRow({
 export function SetupSummary({
   setup,
   onEdit,
-  showDistribution,
 }: {
   setup: Setup
   onEdit: (step: StepName) => void
-  showDistribution: boolean
 }) {
   const { look } = setup
   const isPackage = setup.distribution === "package"
@@ -426,17 +424,15 @@ export function SetupSummary({
         Your setup
       </h2>
       <div className="grid gap-3">
-        {showDistribution ? (
-          <SummaryCard
-            title="Install method"
-            onEdit={() => onEdit("project")}
-            editLabel="Change install method"
-          >
-            <SummaryRow label="Components">
-              {isPackage ? "Install as a package" : "Copy into project"}
-            </SummaryRow>
-          </SummaryCard>
-        ) : null}
+        <SummaryCard
+          title="Install method"
+          onEdit={() => onEdit("project")}
+          editLabel="Change install method"
+        >
+          <SummaryRow label="Components">
+            {isPackage ? "Install as a package" : "Copy into project"}
+          </SummaryRow>
+        </SummaryCard>
         <SummaryCard title="Project" onEdit={() => onEdit("project")}>
           <SummaryRow label="Starting from">
             {STARTING_POINTS[apps.project]}

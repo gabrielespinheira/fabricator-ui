@@ -33,7 +33,7 @@ The Get started selector is available in development. Set `FABRICATOR_TAURI_MOBI
 
 Use component subpaths such as `@fabricator-ui/react/button`. In a package app, `add` reads the installed package's `exports`, so it knows every component that version ships without a CLI release; it prints the imports and, for Expo, installs missing optional native peers from the package's `fabricator.peers` at the versions in its `devDependencies`. `update` bumps the packages to their latest npm versions. Copy-in remains the default, including blocks and examples. A package-only project can set up copy-in explicitly with `init --distribution source`; an existing `components.json` continues to route `add`, `apply` and `update` to the registry.
 
-Get started exposes package setup in development. Enable it for a production build with `FABRICATOR_PACKAGE_SETUP=1` after the matching npm package and CLI pass their fresh-install checks. See the [distribution plan](plans/react-package-distribution.md) for the release checks.
+Get started always shows both install methods. Copy-in is the default. The wizard and CLI share `getPackageSetupError` to explain why a project cannot use package setup.
 
 ## `/init`
 
