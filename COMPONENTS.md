@@ -43,8 +43,8 @@ A component's look has one written spec: its style map. Each rule opens with a c
 
 | What                                                 | Where                                                                                       |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Components written per base, one tree per base       | `registry/bases/base/ui/<name>.tsx`, declared in `registry/bases/base/ui/_registry.ts`  |
-| Shared components            | `registry/fabricator/shared/ui/<name>.tsx`                                                  |
+| Components written per base, one tree per base       | `registry/bases/base/ui/<name>.tsx`, declared in `registry/bases/base/ui/_registry.ts`      |
+| Shared components                                    | `registry/fabricator/shared/ui/<name>.tsx`                                                  |
 | Pure models, shared hooks                            | `registry/fabricator/shared/lib/<name>-model.ts`, `registry/fabricator/shared/hooks/`       |
 | The look                                             | `registry/styles/fabricator/<name>.css`, under `/* MARK: <Component> */`                    |
 | Fabricator items, excluded items                     | `registry/fabricator/registry.ts`; screen blocks in `registry/fabricator/blocks.ts`         |
@@ -68,9 +68,9 @@ git -C <scratch>/shadcn sparse-checkout set apps/v4/registry apps/v4/examples pa
 
 ## Bases
 
-| Base     | Composition                               | Example                                                         |
-| -------- | ----------------------------------------- | --------------------------------------------------------------- |
-| `base`   | `render` prop, `useRender` / `mergeProps` | `<DialogPrimitive.Close render={<Button variant="ghost" />} />` |
+| Base   | Composition                               | Example                                                         |
+| ------ | ----------------------------------------- | --------------------------------------------------------------- |
+| `base` | `render` prop, `useRender` / `mergeProps` | `<DialogPrimitive.Close render={<Button variant="ghost" />} />` |
 
 - **Base UI is the reference.** A component that needs its primitive is written in `registry/bases/base/ui/`; one that needs none keeps a single source in `shared/ui/`, which wins over a base file at the same path.
 - Shared files import base-specific code through `@/registry/bases/__base__/…`. The build resolves it to the web tree. `apps/web/tsconfig.json` resolves it to `registry/fabricator/shared/` first, then `registry/bases/base/`, as the build does.
@@ -117,7 +117,7 @@ export { DialogContent };
 
 - **Inline in source:** what every style shares: display, flex and grid mechanics, positioning, `z-50` on popups, `outline-none`, `select-none`, disabled mechanics, `[&_svg]:pointer-events-none`, group names, `@container` names.
 - **Placeholder** (`cn-<component>[-<part>][-variant-<v>|-size-<s>]`): anything a style could change: radius, colour, border, shadow, spacing, height, gap, type, focus ring, invalid state, timing, cursor.
-- **Placeholders compile only as string literals** in a `className` attribute or a `cn(...)` argument. One in a ternary, an `&&` or a variable ships unreplaced. Put variant styles in the rule behind a `data-*` attribute (`data-[size=sm]:density-compact`) and check the compiled file: `grep -no '"[^"]*cn-[a-z][^"]*"' styles/<style>/ui/<name>.tsx`.
+- **Placeholders compile only as string literals** in a `className` attribute (directly or as a `cn(...)` argument there) or a `cva(...)` call. One in a ternary, an `&&`, a variable or a `cn(...)` outside a `className` ships unreplaced; a part handed over as a prop or a map (DayPicker's `classNames`) takes a `cva` constant, as Calendar's do. Put variant styles in the rule behind a `data-*` attribute (`data-[size=sm]:density-compact`) and check the compiled file: `grep -no '"[^"]*cn-[a-z][^"]*"' styles/<style>/ui/<name>.tsx`.
 - Every placeholder needs a rule in the style map. Nothing lints it, so check the compiled class list.
 - State variants come from `shadcn/tailwind.css` (`data-open:`, `data-checked:`, `data-disabled:`, …), which match Base UI's attributes.
 - Install-time markers stay literal for the CLI: `cn-menu-target`, `cn-menu-translucent`, `cn-font-heading`, `cn-rtl-flip`, `cn-logical-sides`.
@@ -203,7 +203,7 @@ Forced colours (Windows contrast themes) drop every `box-shadow`, so the rings v
 
 **Invalid:** `aria-invalid:ring-1 aria-invalid:ring-destructive/50`; fields add a `bg-destructive/5` hover wash; messages and invalid labels are `text-destructive-text`. **Disabled:** `opacity-50 pointer-events-none`; a button that stays focusable (`aria-disabled`) keeps pointer events and shows `cursor-not-allowed`.
 
-- `border` is 12% of the foreground; dividers inside menus and tables are `border/60`. Lines exist only where a component must be read (a field's frame, a table's row rules, menu group separators).
+- `border` is 12% of the foreground; dividers inside menus and tables are `border/60`. Lines exist only where a component must be read (a field's frame, a table's footer rule and a lined table's row rules, menu group separators).
 - Chart series take `--chart-series-1…8` in config order; never a role. Code takes `text-syntax-<name>`.
 - Colour you write by hand is a deviation, allowed only where content behind the control is arbitrary (see [Known deviations](#known-deviations)) and recorded there.
 
@@ -217,11 +217,11 @@ Tokens are named after their default value. Write `h-(--density-36)`, `px-(--den
 | ------------------------------ | ------------------------- | ------- | -------- | ----------------------------------------------------------------- |
 | `--density-48`                 | 40                        | 48      | 56       | Command input row, App Shell and panel headers                    |
 | `--density-40`                 | 32                        | 40      | 48       | Tab strip, large avatars, media tiles                             |
-| `--density-36`                 | 28                        | 36      | 44       | Controls, menu rows, table head, tab tracks                       |
+| `--density-36`                 | 28                        | 36      | 44       | Controls and lg switch tracks, menu rows, table head, tab tracks  |
 | `--density-32`                 | 28                        | 32      | 40       | Sidebar rows, avatars, calendar cells                             |
 | `--density-28`                 | 24                        | 28      | 36       | Tabs and segmented items, sub-rows, chips                         |
 | `--density-24`                 | 20                        | 24      | 28       | Badges, row actions, dialog padding                               |
-| `--density-20`                 | 16                        | 20      | 24       | Switch track, Kbd                                                 |
+| `--density-20`                 | 16                        | 20      | 24       | Kbd; sm switch (midway to 16) and default switch (midway to 24)   |
 | `--density-16`                 | 12                        | 16      | 20       | Button padding, card spacing, dialog and sheet gaps               |
 | `--density-12`                 | 10                        | 12      | 14       | Tab, accordion, table and popover padding                         |
 | `--density-10`                 | 8                         | 10      | 12       | Input, select, toggle and badge padding                           |
@@ -236,7 +236,7 @@ Tokens are named after their default value. Write `h-(--density-36)`, `px-(--den
 | `--density-icon-stroke-<step>` | Stroke for that icon size |         |          | `[stroke-width:var(--density-icon-stroke-16)]`; `+ 0.25` on hover |
 
 - **Never write a fixed control size.** Derived geometry is a `calc()` of tokens (an inline addon sits `(group height − content height) / 2` from the edge; a menu inset is two row paddings plus an icon).
-- **`size` pins a density:** `sm` adds `density-compact`, `lg` adds `density-spacious`; the default follows the region. Button `xs` is a fixed 24px floor.
+- **`size` pins a density:** `sm` adds `density-compact`, `lg` adds `density-spacious`; the default follows the region. Button `xs` is a fixed 24px floor, and so are its icons: 14px, 12px trailing, with their strokes.
 - **Containers** (card, item, avatar, sidebar rows) take their sizes as steps of the scale, so they grow and shrink with it.
 - **Portalled parts** (menus, select, combobox, popover, hover card, tooltip, dialog, sheet, drawer) read `useDensity()` from `DensityProvider` before the portal and set `data-density`, so a popup matches the region it opened from. A new overlay does the same. A bar or menu anchored to something other than a trigger (the editor's selection bar) opens in the top layer instead, through `popover="manual"`, where no parent crops it and it keeps its region. Toasts follow `<html>`.
 
@@ -252,7 +252,7 @@ Every corner comes from a radius role (`registry/fabricator/radius.ts`), never `
 | Panel   | `rounded-(--radius-panel)`   | Large frames: App Shell inset and panels, sheet and drawer edges                                 |
 | Mark    | `rounded-(--radius-mark)`    | Small parts: checkbox, kbd, inline marks, chart and event chips                                  |
 
-**Layers are concentric: an inner corner is the outer one minus the gap between their edges.** `rounded-(--radius-nested)` is a row in a `p-1` popup (surface − 4px), `rounded-(--radius-inner)` a part inside a control (control − `--density-4`), and `rounded-(--radius-wrap)` a track hugging its controls with `p-(--density-4)` (control + `--density-4`). Any other gap writes the same sum inline, `rounded-[max(var(--radius-mark),calc(var(--radius-surface)-var(--density-6)))]`, with the gap equal on both axes at that corner. A Fluid Hover highlight in a popup takes the rows' corner through `[--fluid-hover-radius:var(--radius-nested)]` on the popup. Switches, avatars, status dots and slider thumbs are `rounded-full` in every shape. `__tests__/radius-usage.test.ts` fails on rungs and literal radii in the style maps.
+**Layers are concentric: an inner corner is the outer one minus the gap between their edges.** `rounded-(--radius-nested)` is a row in a `p-1` popup (surface − 4px), `rounded-(--radius-inner)` a part inside a control (control − `--density-4`), `rounded-(--radius-wrap)` a track hugging its controls with `p-(--density-4)` (control + `--density-4`), and `rounded-(--radius-addon)` and `rounded-(--radius-addon-key)` a 24px button or a 20px keycap centred in an input (control minus half the height they leave). Any other gap writes the same sum inline, `rounded-[max(var(--radius-mark),calc(var(--radius-surface)-var(--density-6)))]`, with the gap equal on both axes at that corner. A Fluid Hover highlight in a popup takes the rows' corner through `[--fluid-hover-radius:var(--radius-nested)]` on the popup. Switches, avatars, status dots and slider thumbs are `rounded-full` in every shape. `__tests__/radius-usage.test.ts` fails on rungs and literal radii in the style maps.
 
 ### Typography and weight
 
@@ -268,26 +268,27 @@ A default action is 14/18 at 500. A field label is 14/20, a helper 13/19 and a c
 
 By role, never milliseconds. Every animation belongs to a role whose tokens the speed retimes.
 
-| Role                                 | Covers                                             | Use                                         |
-| ------------------------------------ | -------------------------------------------------- | ------------------------------------------- |
-| feedback                             | Hover, colour, focus, icon stroke, weight          | `duration-feedback ease-feedback`           |
-| press                                | Buttons and toggles while held (to 0.97)           | `motion-press`                              |
-| glide                                | The fluid hover highlight's fade                   | `duration-glide ease-enter`                 |
-| move                                 | Indicators, thumbs, checkmarks, progress, widths   | `duration-move ease-move`                   |
-| tooltip, popup, dialog, sheet, toast | Each surface's whole enter and exit recipe         | `motion-<surface>`, `motion-scrim`          |
-| disclosure                           | Collapsible panels                                 | `motion-disclosure`                         |
-| bounce                               | Layout that should feel physical (accordion items) | `motion-bounce`, `ease-bounce`              |
-| settle                               | Layout that follows the pointer without a wobble   | `duration-settle ease-settle`               |
-| reveal                               | Charts and Text Motion playing in, once            | read from `--motion-reveal`                 |
-| springs                              | What follows the pointer or can be interrupted     | `--motion-spring-<name>`, `spring-model`    |
-| spring in CSS                        | A transition that only starts and lands            | `duration-<name>-spring ease-<name>-spring` |
-| stagger                              | Menu rows entering one after another               | `motion-stagger`                            |
+| Role                                 | Covers                                                   | Use                                         |
+| ------------------------------------ | -------------------------------------------------------- | ------------------------------------------- |
+| feedback                             | Hover, colour, focus, icon stroke, weight                | `duration-feedback ease-feedback`           |
+| press                                | Buttons and toggles while held (to 0.97), `:active` only | `motion-press`                              |
+| glide                                | The fluid hover highlight's fade                         | `duration-glide ease-enter`                 |
+| move                                 | Indicators, thumbs, checkmarks, progress, widths         | `duration-move ease-move`                   |
+| tooltip, popup, dialog, sheet, toast | Each surface's whole enter and exit recipe               | `motion-<surface>`, `motion-scrim`          |
+| disclosure                           | Collapsible panels                                       | `motion-disclosure`                         |
+| bounce                               | Layout that should feel physical (accordion items)       | `motion-bounce`, `ease-bounce`              |
+| settle                               | Layout that follows the pointer without a wobble         | `duration-settle ease-settle`               |
+| reveal                               | Charts and Text Motion playing in, once                  | read from `--motion-reveal`                 |
+| springs                              | What follows the pointer or can be interrupted           | `--motion-spring-<name>`, `spring-model`    |
+| spring in CSS                        | A transition that only starts and lands                  | `duration-<name>-spring ease-<name>-spring` |
+| stagger                              | Menu rows entering top to bottom across groups           | `motion-stagger`, `menu-stagger`            |
 
 - Speeds `smooth`, `default`, `snappy`, `instant` via `data-motion` on any element; `off` stops motion; `--motion-scale` multiplies every duration. A JavaScript tween reads the tokens from its element so a scoped speed retimes it.
 - Ease-out for what enters or leaves, ease-in-out for what moves, plain `ease` for colour. Exits are about 30% quicker (`duration-<role>-exit`). Popups grow from their trigger (`origin-(--transform-origin)`), dialogs from the centre, nothing from below 0.9.
 - Animate `transform` and `opacity`. Widths animate only where deliberate (panels, Search), on the move timing.
 - Springs never drive what overshooting would break: a closing gap would overlap and a chevron would wobble.
 - Reduced motion keeps fades and drops slides, zooms, blur and the press; the foundations handle it when you use the roles.
+- A menu popup runs `useMenuStagger` (`menu-stagger`) as a ref, so its rows, labels and rules come in as one sequence instead of one per group; on React Native the content is a `MenuStaggerScope` and each row a `MenuStaggerView`. `motion-press` scales on `:active` alone, because Base UI's `data-pressed` also marks a toggle that is on and the trigger of an open menu.
 - An arbitrary transition uses `calc(var(--motion-<role>) * var(--motion-scale, 1))`.
 
 ### Fluid hover
@@ -316,6 +317,7 @@ const mergedRef = useMergedRef(fluid.attach, ref)
 - Items keep a fallback hover and drop it inside a fluid container: `data-highlighted:bg-hover in-data-[fluid-hover]:data-highlighted:bg-transparent`. The lit item: `data-fluid-hover-active:text-foreground data-fluid-hover-active:[&_svg]:stroke-2`.
 - One container per group: split a list at its separators so the highlight never crosses groups. A submenu has its own.
 - Disabled items are skipped. Reduced motion keeps the fades and drops the travel.
+- The overlays land on the item's layout box to the subpixel (`refineRect`) and take its corner, so an item whose corner differs (a size that pins a density) puts that density on the container, and an outlined item's overlay keeps a transparent border and `bg-clip-padding` so the fill meets the border's inner curve. Items that scale while held drop the press scale inside the container (`[--motion-press-scale:1]`), because the overlays don't scale.
 - A menu popup that can open submenus also merges `useSubmenuAim()` (`shared/hooks/use-submenu-aim.ts`) into the same ref, so the rows the pointer crosses on its way to an open submenu don't take over. It works through the trigger's `aria-controls`.
 
 ### Cursors
@@ -327,7 +329,7 @@ The cursor says what a press will do, set in the style map: `pointer` on anythin
 - **Icons:** registry source uses `<IconPlaceholder lucide="…" tabler="…" hugeicons="…" phosphor="…" remixicon="…" />` with all five filled; the CLI swaps in the project's library. Size by job, each with its matching `--density-icon-stroke-<step>`: `--density-icon-16` for icons that name an action or thing; `--density-icon-14` for auxiliary icons beside a label (a trailing chevron, a reply's actions, a row's remove), which a Button draws by itself for `data-icon="inline-end"`; `--density-icon-12` for auxiliary icons in caption-size headers and rows (disclosure chevrons, open in new tab). A `size="sm"` button pins compact, whose 14 step is 12px, so a region that wants 14 captures the token on its own container (Message Actions does). A component owns its icon slot, and a nested control owns its own. Pair any CSS size override with the stroke from the same step, including responsive overrides. Keep a chip or tab close mark at step 12 inside a target of at least 24px. Use matching steps for opposite pagination arrows. Preserve caller sizing and stroke utilities. Use `data-icon="inline-start" | "inline-end"` with logical padding. Icon props take components (`icon={CheckIcon}`).
 - **Scrollbars:** a region that scrolls uses `ScrollArea` or `scroll-fade` / `scroll-fade-x` on its edges; `no-scrollbar` hides a strip's bar. Touch keeps native scrolling.
 - **Rendering:** no half-pixel transforms at rest (centre dialogs with `inset-0 m-auto h-fit`, not `translate(-50%)`); measure positions in whole pixels (`offsetTop`).
-- **Sounds and haptics:** `<SoundEffects />` picks a sound from `data-slot`, the ARIA role or `data-sound`, so a component that uses standard slots and roles needs nothing. A new family adds a synthesis recipe to `sound-recipes.ts`, with its haptic in `sounds-model.ts`; never an audio file.
+- **Sounds and haptics:** `<SoundEffects />` picks a sound from `data-slot`, the ARIA role or `data-sound`, so a component that uses standard slots and roles needs nothing. Play one cue per change. Tab selection uses a fixed `note` after the value changes. Button size and direction never change pitch. The app owns asynchronous outcomes, including `thud` after deletion. Silence redundant triggers with `data-sound="none"` and toasts with `data: { sound: "none" }`. Add recipes to `sound-recipes.ts` with an optional haptic in `sounds-model.ts`.
 
 ## Responsive and input
 
@@ -347,10 +349,10 @@ Design the phone first and widen it. A component adapts to the room it is given,
 
 Each web component has a React Native item under the same name. What a platform lacks is recorded, never silent.
 
-| Platform                     | Source             | Parity                                                 |
-| ---------------------------- | ------------------ | ------------------------------------------------------ |
-| Web, desktop, Tauri mobile   | The web tree     | Desktop and Tauri reuse the web components (contract 5) |
-| React Native (Expo, Uniwind) | `registry/native/` | Same API as web (contract 9), `native:parity --strict` |
+| Platform                     | Source             | Parity                                                  |
+| ---------------------------- | ------------------ | ------------------------------------------------------- |
+| Web, desktop, Tauri mobile   | The web tree       | Desktop and Tauri reuse the web components (contract 5) |
+| React Native (Expo, Uniwind) | `registry/native/` | Same API as web (contract 9), `native:parity --strict`  |
 
 ### React Native
 
@@ -378,7 +380,7 @@ Read [`registry/native/README.md`][native-readme] before writing native source. 
 
 - Colour from semantic tokens (`bg-primary`, `text-muted-foreground`); one class covers light and dark. A variant first, then tokens, then new CSS variables. `className` on library components is for layout.
 - Gaps through flex and grid; `size-10` for equal sides; `truncate` for one-line overflow; `cn()` for conditional classes.
-- Items sit in their group (`SelectGroup`, `CommandGroup`, …). Dialog, Sheet and Drawer always have a Title. Cards use Header, Title, Description, Content and Footer. Use `Alert`, `Empty`, `Skeleton`, `Badge` and `Avatar` + `AvatarFallback` for their roles.
+- Items sit in their group (`SelectGroup`, `CommandGroup`, …). Dialog, Sheet and Drawer always have a Title. Cards use Header, Title, Description, Content and Footer. Use `Alert`, `Empty`, `Skeleton`, `Badge` and `Avatar` (`src` and `alt`, which gives the initials) for their roles.
 - Loading buttons: `Spinner` + `data-icon` + `disabled`. Loading text: `shimmer`. Scroll edges: `scroll-fade`. Toasts: `toast`. Overlays manage their own stacking.
 - Examples show every variant, size and state (disabled, invalid, loading, controlled, open from state) with real content from the Fabricator identity (`scripts/rebrand.ts`), and follow [`DESIGN.md`](DESIGN.md).
 - Screen blocks (`registry/fabricator/shared/blocks/<name>/`) use the same Base UI components as the docs. A form disables its controls while it submits with a disabled `<fieldset className="contents">`, so one attribute covers every control.
@@ -407,7 +409,7 @@ Places where the code breaks a rule above. Fix the code, then delete the line; a
 
 - `AppShellPageTitle` is a fixed `text-2xl` (24px), outside the density scale. Pick one page-title size and give it a token.
 - Navigation menu triggers keep the source's fixed `h-9`, so they ignore density.
-- Fixed sizes the density test misses: the Empty description (`text-[13px]/relaxed`), and svg `size-3` in badge, kbd and avatar. Extend `density-usage.test.ts` to catch them.
+- Fixed sizes the density test misses: the Empty description (`text-[13px]/relaxed`), and svg `size-3` in badge and kbd. Extend `density-usage.test.ts` to catch them.
 - Device sizes window chrome with `--device-px` and hardware in shares of the frame width. Window chrome reaches full size at 1280px. Interactive tabs keep a 24px minimum target and scroll when space runs out.
 - `native-select.css` and `chart.css` style excluded items. Delete them, or note why they stay until Chart returns.
 - `bg-tint`, `bg-tint-hover` and `bg-selected` are defined but used by no style map.

@@ -2,10 +2,10 @@
 
 import * as React from "react"
 
+import { chooseSound } from "@/registry/bases/__base__/lib/sound-recipes"
 import {
   getSoundsEnabled,
   isSoundName,
-  noteStep,
   playSound,
   setSoundsEnabled,
   setSoundVolume,
@@ -17,11 +17,6 @@ import {
  * their source. Render it once near the root. While mounted it listens on the
  * document and picks a sound from what was clicked or what appeared, using
  * the same ARIA roles and data-slot names every base shares.
- *
- * Every kind of component has its own sound: buttons knock (heavier for the
- * primary action, a damped thud for a destructive one), selection controls
- * click, rows tick, tabs ring, menus pop, dialogs bloom, sheets slide and
- * toasts chime by type. The full table is in the Sounds docs.
  *
  * Override per element with data-sound="<name>", or silence an element (and
  * everything inside it) with data-sound="none".
@@ -93,27 +88,16 @@ const ROW_SLOTS = [
   "breadcrumb-link",
 ]
 
-// Smaller buttons sound a little higher, larger ones a little lower.
-const SIZE_PITCH: Record<string, number> = {
-  xs: 1.12,
-  "icon-xs": 1.12,
-  sm: 1.06,
-  "icon-sm": 1.06,
-  lg: 0.92,
-  "icon-lg": 0.92,
-}
-
-const DIRECTION_PITCH = { previous: 0.92, next: 1.08 }
-
 export function resolveClickSound(target: ClickTarget): ClickSound | null {
+  if (target.disabled) return null
   if (target.sound) {
     return isSoundName(target.sound) ? { sound: target.sound } : null
   }
-  if (target.disabled) return { sound: "deny" }
   // Triggers that open a popup stay quiet: the popup plays when it appears.
   if (target.hasPopup) return null
 
   const { role, slot, tag, type } = target
+  if (slot === "slide-to-confirm" || slot === "hold-button") return null
   if (role === "switch" || slot === "switch") return { sound: "switch" }
   if (
     role === "checkbox" ||
@@ -124,6 +108,9 @@ export function resolveClickSound(target: ClickTarget): ClickSound | null {
   }
   if (slot === "toggle-group-item" || slot === "toggle" || target.pressed) {
     return { sound: "toggle" }
+  }
+  if (slot === "bottom-nav-item" || slot === "app-shell-bottom-nav-item") {
+    return { sound: tag === "a" ? "tick" : "tab" }
   }
   if (role === "tab") return { sound: "tab" }
   // One choice from a set.
@@ -141,9 +128,8 @@ export function resolveClickSound(target: ClickTarget): ClickSound | null {
   // Accordions, collapsibles and <details>.
   if (target.expandable || tag === "summary") return { sound: "disclosure" }
 
-  const pitch = target.direction ? DIRECTION_PITCH[target.direction] : undefined
   if (slot === "carousel-previous" || slot === "carousel-next") {
-    return { sound: "whisk", pitch }
+    return { sound: "whisk" }
   }
   // A directional control drawn as a Button (it carries data-variant, like
   // the questionnaire's Previous and Next) keeps the button sound below.
@@ -151,7 +137,7 @@ export function resolveClickSound(target: ClickTarget): ClickSound | null {
     target.paging ||
     (target.direction && slot !== "button" && !target.variant)
   ) {
-    return { sound: "page", pitch }
+    return { sound: "page" }
   }
 
   // Rows and links: the lightest sound, since there are many of them.
@@ -164,16 +150,13 @@ export function resolveClickSound(target: ClickTarget): ClickSound | null {
   }
 
   if (slot === "button" || tag === "button" || role === "button") {
-    const sizePitch = target.size ? SIZE_PITCH[target.size] : undefined
     const sound: SoundName =
       target.variant === "default"
         ? "press"
-        : target.variant === "destructive"
-          ? "thud"
-          : target.variant === "link"
-            ? "tick"
-            : "tap"
-    return { sound, pitch: sizePitch }
+        : target.variant === "link"
+          ? "tick"
+          : "tap"
+    return { sound }
   }
   if (tag === "a" && slot) return { sound: "tick" }
   return null
@@ -205,12 +188,11 @@ const POPUP_SLOTS = [
   "context-menu-sub-content",
   "select-content",
   "combobox-content",
-  "hover-card-content",
   "navigation-menu-content",
 ]
 const DIALOG_SLOTS = ["dialog-content", "search"]
 const ALERT_SLOTS = ["alert-dialog-content"]
-const PANEL_SLOTS = ["sheet-content", "drawer-content"]
+const PANEL_SLOTS = ["sheet-content", "drawer-popup", "drawer-content"]
 const TOAST_SLOTS = ["toast"]
 
 const SURFACE_SOUNDS: [string[], SoundName, SoundName][] = [
@@ -262,31 +244,6 @@ const WATCHED = [
   "[data-sonner-toast]",
 ].join(", ")
 
-// Several surfaces can change in one batch; the most meaningful one plays.
-const PRIORITY: SoundName[] = [
-  "alert",
-  "open",
-  "slide-in",
-  "pop",
-  "error",
-  "warning",
-  "success",
-  "notify",
-  "close",
-  "slide-out",
-  "dismiss",
-]
-const CLOSING = new Set<SoundName>(["close", "slide-out", "dismiss"])
-const TOASTS = new Set<SoundName>(["notify", "success", "warning", "error"])
-
-// Surfaces only play when someone just pressed or typed, so a hover card or
-// a navigation menu opening under the pointer stays quiet. Toasts arrive on
-// their own and always play.
-const GESTURE_WINDOW_MS = 1000
-// A selection that closes its popup (an option, a menu item) plays itself,
-// not the popup closing after it.
-const COMMIT_WINDOW_MS = 250
-
 function buttonVariant(element: Element) {
   const variant = element.getAttribute("data-variant")
   if (variant) return variant
@@ -321,10 +278,13 @@ function describe(element: Element): ClickTarget {
   return {
     sound: soundHost?.getAttribute("data-sound"),
     role: element.getAttribute("role"),
-    tag: element.tagName.toLowerCase(),
+    tag: element.matches('a[data-slot="app-shell-bottom-nav-item"]:not([href])')
+      ? "button"
+      : element.tagName.toLowerCase(),
     type: element.getAttribute("type"),
     slot: element.getAttribute("data-slot"),
     disabled:
+      element.hasAttribute("disabled") ||
       element.getAttribute("aria-disabled") === "true" ||
       element.hasAttribute("data-disabled"),
     hasPopup: hasPopup !== null && hasPopup !== "false",
@@ -363,13 +323,6 @@ function isExpanded(element: Element) {
   return element.getAttribute("aria-expanded") === "true"
 }
 
-/** The tab's position among the tabs of its list. */
-function tabIndex(element: Element) {
-  const list = element.closest('[role="tablist"]')
-  if (!list) return 0
-  return Array.from(list.querySelectorAll('[role="tab"]')).indexOf(element)
-}
-
 function slotOf(element: Element) {
   if (element.hasAttribute("data-sonner-toast")) return "toast"
   return element.getAttribute("data-slot")
@@ -406,9 +359,11 @@ function isSlider(element: Element) {
  * hidden input beside its switch, checkbox or radio; the visible control is
  * the one with the role.
  */
-function labelledControl(label: HTMLLabelElement | null) {
-  const control = label?.control
-  if (!control) return null
+function clickedControl(target: Element) {
+  const control =
+    target.closest("label")?.control ?? target.closest(INTERACTIVE) ?? target
+  if (!(control instanceof HTMLInputElement) || control.tabIndex !== -1)
+    return control
   const sibling = control.previousElementSibling
   return sibling?.matches("[role=switch], [role=checkbox], [role=radio]")
     ? sibling
@@ -433,167 +388,266 @@ export function installSoundEffects(root: Document = document) {
   }
 }
 
-function listen(root: Document) {
-  // A label click re-dispatches a click on its control; play once.
-  let lastClickAt = -Infinity
-  let lastGestureAt = -Infinity
-  // The last click that committed a choice, so its popup closing stays quiet.
-  let lastCommitAt = -Infinity
-  // Surfaces announced so far, so exit animations and unmounts don't repeat.
-  const announced = new WeakMap<Element, string>()
-  let grabbing = false
-
-  // Click sounds wait one frame. If the click also opened or closed a surface
-  // (a Cancel button closing a dialog), the surface's sound plays instead:
-  // React commits and the observer runs before that frame.
-  let pendingClick: number | null = null
-  let pendingSound: ClickSound["sound"] | null = null
-  const cancelPendingClick = () => {
-    if (pendingClick !== null) cancelAnimationFrame(pendingClick)
-    pendingClick = null
-    pendingSound = null
+// Portalled overflow rows point back to the strip that owns their selection.
+function selectionList(control: Element) {
+  const owner = control.getAttribute("data-tab-owner")
+  if (owner && control.matches('[role="menuitemradio"]')) {
+    return control.ownerDocument
+      .querySelector(
+        `[data-slot="tab-strip-overflow"][data-tab-owner="${CSS.escape(owner)}"]`
+      )
+      ?.closest('[data-slot="tab-strip"]')
+      ?.querySelector('[role="tablist"]')
   }
+  return control.closest(
+    '[role="tablist"], [data-slot="bottom-nav"], [data-slot="app-shell-bottom-nav"]'
+  )
+}
 
-  const onGesture = (event: Event) => {
-    lastGestureAt = performance.now()
-    if (
-      event.type === "pointerdown" &&
-      event.target instanceof Element &&
-      !event.target.closest('[data-sound="none"]') &&
-      event.target.closest('[data-slot="resizable-handle"]')
-    ) {
-      grabbing = true
-      playSound("grab")
+function selected(list: Element) {
+  return list.querySelector(
+    '[role="tab"][aria-selected="true"], [aria-current="page"]'
+  )
+}
+
+function readState(control: Element, kind: Exclude<DeferredSound, "tab">) {
+  if (kind === "toggle") return isPressed(control)
+  if (kind === "disclosure") return isExpanded(control)
+  return isChecked(control)
+}
+
+function listen(root: Document) {
+  const announced = new WeakMap<Element, string>()
+  const quiet = '[data-sound="none"]'
+  const mutedPortals = new WeakSet<Element>()
+  let frame = 0
+  let active: ReturnType<typeof begin> | null = null
+  let slider: Element | null = null
+  let drawer: Element | null = null
+  let repeatedList: Element | null = null
+  let drag: { id: number; x: number; y: number; moved: boolean } | null = null
+
+  // Keep the initiating control through the React commit, even if it is
+  // removed or its popup renders in a portal. A new action ends this batch.
+  function begin(target: Element, event: Event) {
+    const control = clickedControl(target)
+    const info = describe(control)
+    const resolved = resolveClickSound(info)?.sound
+    const overflow = control.matches('[role="menuitemradio"][data-tab-owner]')
+    const navigation = resolved === "tab" || overflow
+    const list = navigation ? selectionList(control) : null
+    const state =
+      resolved === "toggle" ||
+      resolved === "switch" ||
+      resolved === "checkbox" ||
+      resolved === "disclosure"
+        ? resolved
+        : null
+    const key = event instanceof KeyboardEvent ? event.key : null
+    return {
+      control,
+      resolved,
+      list,
+      state,
+      navigation,
+      selected: list && selected(list),
+      before: state && readState(control, state),
+      popup: info.hasPopup,
+      muted: Boolean(
+        info.disabled ||
+        target.closest(quiet) ||
+        control.closest(quiet) ||
+        mutedPortals.has(target.closest(WATCHED) ?? target)
+      ),
+      explicit: isSoundName(info.sound) ? info.sound : null,
+      keyboard: key !== null,
+      selecting:
+        key === null ||
+        /^(Arrow(Left|Right|Up|Down)|Home|End|Enter| )$/.test(key),
+      repeat: event instanceof KeyboardEvent && event.repeat,
+      clicked: false,
+      sound: null as SoundName | null,
     }
   }
 
-  const onPointerUp = () => {
-    if (!grabbing) return
-    grabbing = false
-    playSound("drop")
+  function flush() {
+    cancelAnimationFrame(frame)
+    const action = active
+    active = null
+    if (!action || action.muted || !getSoundsEnabled()) return
+    const { control, resolved, list, state, clicked } = action
+    let sound = action.sound
+    if (action.explicit && (clicked || sound)) {
+      sound = action.explicit
+    } else if (action.navigation) {
+      const current = list?.isConnected && selected(list)
+      if (action.selecting && current && current !== action.selected) {
+        if (action.repeat) repeatedList = list ?? null
+        else sound = chooseSound(sound, "note")
+      } else if (sound === "dismiss") {
+        sound = null
+      }
+    } else if (clicked && state) {
+      const after = readState(control, state)
+      // Native inputs have already toggled before click capture.
+      if (
+        after !== action.before ||
+        control instanceof HTMLInputElement ||
+        !control.isConnected
+      ) {
+        sound = chooseSound(sound, resolveStateSound(state, after))
+      }
+    } else if (clicked && isSoundName(resolved)) {
+      sound = chooseSound(sound, resolved)
+    }
+    if (sound) playSound(sound)
   }
 
-  const onClick = (event: MouseEvent) => {
-    if (!getSoundsEnabled()) return
-    const target = event.target
-    if (!(target instanceof Element)) return
-    // A label stands in for its control: React Aria renders switches and
-    // checkboxes as a label around a hidden input and doesn't re-dispatch the
-    // click to it.
-    const control =
-      target.closest(INTERACTIVE) ?? labelledControl(target.closest("label"))
-    if (!control) return
-    const now = performance.now()
-    if (now - lastClickAt < 80) return
-    const resolved = resolveClickSound(describe(control))
-    if (!resolved) return
-    lastClickAt = now
-    if (resolved.sound !== "tap") lastCommitAt = now
-    cancelPendingClick()
-    pendingSound = resolved.sound
-    pendingClick = requestAnimationFrame(() => {
-      pendingClick = null
-      pendingSound = null
-      const { sound, pitch } = resolved
-      if (sound === "tab") {
-        playSound("note", { pitch: noteStep(tabIndex(control)) })
-      } else if (sound === "switch" || sound === "checkbox") {
-        playSound(resolveStateSound(sound, isChecked(control)))
-      } else if (sound === "toggle") {
-        playSound(resolveStateSound(sound, isPressed(control)))
-      } else if (sound === "disclosure") {
-        playSound(resolveStateSound(sound, isExpanded(control)))
-      } else {
-        playSound(sound, { pitch })
-      }
+  function start(target: Element, event: Event) {
+    flush()
+    active = begin(target, event)
+    frame = requestAnimationFrame(() => {
+      // Base UI may attach the menu portal on its own first frame.
+      if (active?.popup && !active.sound) frame = requestAnimationFrame(flush)
+      else flush()
     })
   }
 
-  const notch = (element: Element) => {
-    if (element.closest('[data-sound="none"]')) return
+  function onGesture(event: Event) {
+    const target = event.target
+    if (!(target instanceof Element) || !getSoundsEnabled()) return
+    if (event instanceof PointerEvent) {
+      slider = target.closest('[data-slot="slider"], [role=slider]')
+      drawer = target.closest('[data-slot="drawer-popup"]')
+    }
+    if (
+      event instanceof PointerEvent &&
+      event.button === 0 &&
+      !target.closest(quiet) &&
+      target.closest('[data-slot="resizable-handle"]:not([data-disabled])')
+    ) {
+      drag = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        moved: false,
+      }
+    }
+    start(target, event)
+  }
+
+  function onClick(event: MouseEvent) {
+    const target = event.target
+    if (!(target instanceof Element) || !getSoundsEnabled()) return
+    const control = clickedControl(target)
+    if (active?.control !== control) start(target, event)
+    if (active) active.clicked = true
+  }
+
+  function onKeyUp(event: KeyboardEvent) {
+    if (!/^(Arrow|Home|End)/.test(event.key)) return
+    if (active?.repeat) flush()
+    if (repeatedList?.isConnected && getSoundsEnabled()) playSound("note")
+    repeatedList = null
+  }
+
+  function onMove(event: PointerEvent) {
+    if (!drag || drag.id !== event.pointerId || drag.moved) return
+    if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 3) return
+    drag.moved = true
+    playSound("grab")
+  }
+
+  function onPointerEnd(event: PointerEvent) {
+    slider = null
+    // A swipe can outlast the initial press. Only a committed close
+    // produces a mutation, so a drawer that springs back stays quiet.
+    if (event.type === "pointercancel") active = null
+    else if (!active && drawer?.isConnected && getSoundsEnabled())
+      start(drawer, event)
+    drawer = null
+    if (drag?.id !== event.pointerId) return
+    if (drag.moved && event.type === "pointerup") playSound("drop")
+    drag = null
+  }
+
+  function notch(element: Element) {
+    if (element.closest(quiet)) return
     playSound("notch", { pitch: 0.8 + sliderPosition(element) * 0.6 })
   }
 
-  const onInput = (event: Event) => {
-    if (event.target instanceof HTMLInputElement && isSlider(event.target)) {
+  function onInput(event: Event) {
+    if (event.target instanceof HTMLInputElement && isSlider(event.target))
       notch(event.target)
+  }
+
+  function consider(element: Element, mounted: boolean) {
+    // DrawerContent is an inner scroll area. Its parent owns data-closed.
+    if (
+      element.matches('[data-slot="drawer-popup"] [data-slot="drawer-content"]')
+    )
+      return
+    const open = mounted && isOpen(element)
+    const type = element.getAttribute("data-type")
+    const next = open ? `open:${type ?? ""}` : "closed"
+    const previous = announced.get(element)
+    if (previous === next) return
+    announced.set(element, next)
+    if ((!previous && !open) || element.closest(quiet)) return
+    const slot = slotOf(element)
+    if (slot !== "toast") {
+      if (open && active?.muted) mutedPortals.add(element)
+      if (mutedPortals.has(element)) {
+        if (!open) mutedPortals.delete(element)
+        return
+      }
     }
+    if (slot === "navigation-menu-content" && !active?.keyboard) return
+    const sound = resolveSlotSound(slot, open ? "appear" : "disappear", type)
+    if (!sound) return
+    if (slot === "toast") {
+      // A toast can arrive independently, including after a silent submit.
+      if (!active || active.muted) {
+        playSound(sound)
+        return
+      }
+    }
+    if (active) active.sound = chooseSound(active.sound, sound)
+  }
+
+  function visit(node: Node, mounted: boolean) {
+    if (!(node instanceof Element)) return
+    if (node.matches(WATCHED)) consider(node, mounted)
+    node.querySelectorAll(WATCHED).forEach((el) => consider(el, mounted))
   }
 
   const observer = new MutationObserver((records) => {
-    if (!getSoundsEnabled()) return
-    const now = performance.now()
-    const gesture = now - lastGestureAt < GESTURE_WINDOW_MS
-    const sounds = new Set<SoundName>()
-    let slider: Element | null = null
-
-    const consider = (element: Element, phase: "appear" | "disappear") => {
-      const matches = element.matches(WATCHED)
-        ? [element]
-        : Array.from(element.querySelectorAll(WATCHED))
-      for (const match of matches) {
-        if (match.closest('[data-sound="none"]')) continue
-        const open = phase === "appear" && isOpen(match)
-        const type = match.getAttribute("data-type")
-        // A toast is announced once per type, so a loading toast that settles
-        // into success plays when it does.
-        const next = open ? `open:${type ?? ""}` : "closed"
-        const previous = announced.get(match)
-        if (previous === next) continue
-        announced.set(match, next)
-        // Something that mounts closed (a collapsed Search, a kept-mounted
-        // popup) has nothing to announce yet.
-        if (previous === undefined && !open) continue
-        const sound = resolveSlotSound(
-          slotOf(match),
-          open ? "appear" : "disappear",
-          type
-        )
-        if (sound) sounds.add(sound)
-      }
-    }
-
     for (const record of records) {
       if (record.type === "attributes") {
         const element = record.target as Element
         if (record.attributeName === "aria-valuenow") {
-          // Sliders only: progress bars also report aria-valuenow.
-          if (isSlider(element)) slider = element
-          continue
+          if ((active || slider?.contains(element)) && isSlider(element))
+            notch(element)
+        } else if (element.matches(WATCHED)) {
+          consider(element, true)
         }
-        if (element.matches(WATCHED)) {
-          consider(element, isOpen(element) ? "appear" : "disappear")
-        }
-        continue
+      } else {
+        record.addedNodes.forEach((node) => visit(node, true))
+        record.removedNodes.forEach((node) => visit(node, false))
       }
-      record.addedNodes.forEach((node) => {
-        if (node instanceof Element) consider(node, "appear")
-      })
-      record.removedNodes.forEach((node) => {
-        if (node instanceof Element) consider(node, "disappear")
-      })
     }
-
-    const sound = PRIORITY.find(
-      (name) => sounds.has(name) && (gesture || TOASTS.has(name))
-    )
-    if (sound) {
-      if (CLOSING.has(sound)) {
-        // A choice that closed its popup already played its own sound.
-        if (now - lastCommitAt < COMMIT_WINDOW_MS) return
-        if (pendingSound !== null && pendingSound !== "tap") return
-      }
-      cancelPendingClick()
-      playSound(sound)
-    } else if (slider) notch(slider)
   })
 
-  root.addEventListener("pointerdown", onGesture, true)
-  root.addEventListener("keydown", onGesture, true)
-  root.addEventListener("pointerup", onPointerUp, true)
-  root.addEventListener("pointercancel", onPointerUp, true)
-  root.addEventListener("click", onClick, true)
-  root.addEventListener("input", onInput, true)
+  const events = new AbortController()
+  const capture = { capture: true, signal: events.signal }
+  root.addEventListener("pointerdown", onGesture, capture)
+  root.addEventListener("keydown", onGesture, capture)
+  root.addEventListener("keyup", onKeyUp, capture)
+  root.addEventListener("pointermove", onMove, capture)
+  root.addEventListener("pointerup", onPointerEnd, capture)
+  root.addEventListener("pointercancel", onPointerEnd, capture)
+  root.addEventListener("click", onClick, capture)
+  root.addEventListener("input", onInput, capture)
   observer.observe(root.body, {
     childList: true,
     subtree: true,
@@ -608,13 +662,8 @@ function listen(root: Document) {
   })
 
   return () => {
-    cancelPendingClick()
-    root.removeEventListener("pointerdown", onGesture, true)
-    root.removeEventListener("keydown", onGesture, true)
-    root.removeEventListener("pointerup", onPointerUp, true)
-    root.removeEventListener("pointercancel", onPointerUp, true)
-    root.removeEventListener("click", onClick, true)
-    root.removeEventListener("input", onInput, true)
+    cancelAnimationFrame(frame)
+    events.abort()
     observer.disconnect()
   }
 }

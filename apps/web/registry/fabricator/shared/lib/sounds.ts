@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import {
+  createSoundNoise,
   DEFAULT_SOUND_VOLUME,
   SOUND_DEFINITIONS,
   SOUND_MASTER_LEVEL,
@@ -23,17 +24,6 @@ export type {
  * dependencies. Every sound is a few short partials (oscillators, each through
  * its own low-pass, or bursts of filtered noise) under soft envelopes, mixed
  * through one master gain.
- *
- * Each family of components has its own material, so you can tell what you
- * touched without looking:
- *
- * - Buttons are wood: triangle waves with a short noise transient.
- * - Checkboxes, radios and toggles are a mechanism: filtered square clicks.
- * - Switches are liquid: one soft, falling sine as the thumb settles.
- * - Rows, links and menu items are glass: very short, high sines.
- * - Tabs are bells, tuned to a chord across their positions.
- * - Popups pop, dialogs bloom, sheets and drawers move air.
- * - Toasts chime by type: info, success, warning and error.
  *
  * Sounds are on by default; turn them off with `setSoundsEnabled(false)` (or
  * `<SoundEffects enabled={false} />`), for example from a user setting. Playing
@@ -140,9 +130,6 @@ export function useSound(name: SoundName, options?: PlayOptions) {
 const RETRIGGER_MS = 35
 // At most this many sounds ring at once; extra plays are dropped.
 const MAX_VOICES = 6
-// Each play is detuned by up to this much, so repeats don't sound mechanical.
-const HUMANIZE = 0.012
-
 let context: AudioContext | null = null
 let master: GainNode | null = null
 let noise: AudioBuffer | null = null
@@ -162,16 +149,17 @@ function getContext() {
     master.gain.value = state.volume * SOUND_MASTER_LEVEL
     master.connect(context.destination)
   }
-  if (context.state === "suspended") void context.resume()
+  if (context.state === "suspended") void context.resume().catch(() => {})
   return context
 }
 
-/** Half a second of white noise, made once and read from a random offset. */
+/** Half a second of repeatable white noise, made once. */
 function getNoise(ctx: AudioContext) {
   if (!noise) {
     noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.5), ctx.sampleRate)
     const data = noise.getChannelData(0)
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+    const next = createSoundNoise()
+    for (let i = 0; i < data.length; i++) data[i] = next()
   }
   return noise
 }
@@ -190,8 +178,14 @@ function playPartial(
   const attack = Math.min((p.attack ?? 2) / 1000, length * 0.5)
 
   const env = ctx.createGain()
-  env.gain.setValueAtTime(0.0001, start)
-  env.gain.exponentialRampToValueAtTime(p.gain, start + attack)
+  env.gain.setValueAtTime(0, start)
+  env.gain.linearRampToValueAtTime(p.gain, start + attack)
+  if (p.decay) {
+    env.gain.exponentialRampToValueAtTime(
+      p.gain / 2,
+      start + attack + p.decay / 1000
+    )
+  }
   env.gain.exponentialRampToValueAtTime(0.0001, end)
   env.connect(out)
 
@@ -207,7 +201,7 @@ function playPartial(
     frequency = filter.frequency
     source = node
     node.connect(filter).connect(env)
-    node.start(start, Math.random() * Math.max(0, 0.5 - length))
+    node.start(start)
   } else {
     const node = ctx.createOscillator()
     node.type = p.wave
@@ -236,10 +230,25 @@ export type PlayOptions = {
 export function playSound(name: SoundName, options: PlayOptions = {}) {
   if (!options.force && !state.enabled) return
   if (typeof document === "undefined" || document.hidden) return
+  if (!state.volume || (options.volume ?? 1) <= 0) return
+  // Audio is optional. A browser can refuse to create or start a context.
+  try {
+    scheduleSound(name, options)
+  } catch {
+    return
+  }
+}
+
+function scheduleSound(name: SoundName, options: PlayOptions) {
   const partials = PARTIALS[name]
   if (!partials) return
 
-  if (performance.now() - (lastPlayed.get(name) ?? -Infinity) < RETRIGGER_MS) {
+  // Measure from the request. Cold audio startup can outlast the guard.
+  const requestedAt = performance.now()
+  if (
+    requestedAt - (lastPlayed.get(name) ?? -Infinity) <
+    (name === "notch" ? 100 : RETRIGGER_MS)
+  ) {
     return
   }
 
@@ -248,14 +257,12 @@ export function playSound(name: SoundName, options: PlayOptions = {}) {
   const t0 = ctx.currentTime + 0.005
   voicesEndAt = voicesEndAt.filter((end) => end > ctx.currentTime)
   if (voicesEndAt.length >= MAX_VOICES) return
-  // Read the clock after the context exists: creating it can take a tenth of
-  // a second, longer than the retrigger window.
-  lastPlayed.set(name, performance.now())
+  lastPlayed.set(name, requestedAt)
 
   const out = ctx.createGain()
   out.gain.value = Math.min(1, Math.max(0, options.volume ?? 1))
   out.connect(master)
-  const pitch = (options.pitch ?? 1) * (1 + (Math.random() - 0.5) * HUMANIZE)
+  const pitch = options.pitch ?? 1
   let end = t0
   for (const partial of partials) {
     end = Math.max(end, playPartial(ctx, out, t0, partial, pitch))

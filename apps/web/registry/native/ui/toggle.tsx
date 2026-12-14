@@ -7,7 +7,7 @@ import { Pressable, type GestureResponderEvent } from "react-native"
 import Animated, { useAnimatedStyle } from "react-native-reanimated"
 
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
-import { useFeedback } from "@/registry/native/lib/feedback"
+import { useChangeFeedback } from "@/registry/native/lib/feedback"
 import { useIconStroke } from "@/registry/native/lib/icon-stroke"
 import { usePressScale } from "@/registry/native/lib/motion"
 import { StateFill } from "@/registry/native/lib/press-wash"
@@ -39,6 +39,16 @@ const toggleVariants = cva(
   }
 )
 
+const toggleFillVariants = cva("cn-toggle-fill", {
+  variants: {
+    variant: {
+      default: "",
+      outline: "cn-toggle-fill-variant-outline",
+    },
+  },
+  defaultVariants: { variant: "default" },
+})
+
 const toggleTextVariants = cva("cn-toggle-text")
 const toggleOnTextVariants = cva("cn-toggle-text-on")
 
@@ -59,6 +69,8 @@ function Toggle({
   hitSlop,
   isLit = false,
   paintsOwnFill = true,
+  isFlat = false,
+  fillClassName,
   ...props
 }: Omit<React.ComponentProps<typeof Pressable>, "children"> &
   VariantProps<typeof toggleVariants> &
@@ -72,18 +84,22 @@ function Toggle({
     isLit?: boolean
     /** Off in a group whose overlays already paint what's pressed and on. */
     paintsOwnFill?: boolean
+    /** No press scale: a group's overlays under the toggle don't scale. */
+    isFlat?: boolean
+    /** Squares the fill's corners where a joined group squares the toggle's. */
+    fillClassName?: string
   }) {
   const [isOn = false, setIsOn] = useControllableState({
     prop: pressed,
     defaultProp: defaultPressed,
     onChange: onPressedChange,
   })
-  const feedback = useFeedback()
+  const request = useChangeFeedback(isOn)
   const press = usePressScale()
   const [isHeld, setIsHeld] = React.useState(false)
   const isJoined = React.use(ButtonJoinedContext)
   const pressStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: isJoined ? 1 : press.scale.value }],
+    transform: [{ scale: isJoined || isFlat ? 1 : press.scale.value }],
   }))
   const resolvedSize = size ?? "default"
   const control = useControlSize(resolvedSize)
@@ -98,7 +114,7 @@ function Toggle({
     hitSlop: hitSlop ?? getTouchSlop(control.height),
     className: cn(toggleVariants({ variant, size, className })),
     onPress: (event: GestureResponderEvent) => {
-      feedback(isOn ? "unlatch" : "latch")
+      request(!isOn, isOn ? "unlatch" : "latch")
       setIsOn(!isOn)
       onPress?.(event)
     },
@@ -121,7 +137,10 @@ function Toggle({
       }}
     >
       {paintsOwnFill ? (
-        <StateFill isOn={isOn || isHeld} className="cn-toggle-fill" />
+        <StateFill
+          isOn={isOn || isHeld}
+          className={cn(toggleFillVariants({ variant }), fillClassName)}
+        />
       ) : null}
       {renderTextChildren(children)}
     </AnimatedPressable>

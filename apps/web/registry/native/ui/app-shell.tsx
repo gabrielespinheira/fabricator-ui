@@ -73,7 +73,6 @@ import {
   type ShortcutEvent,
   type ShortcutPlatform,
 } from "@/registry/fabricator/shared/lib/app-shell-model"
-import { noteStep } from "@/registry/fabricator/shared/lib/sound-recipes"
 import {
   applyPanelUpdate,
   FALLBACK_PANEL,
@@ -102,7 +101,7 @@ import {
   useIsBottomBarClaimed,
 } from "@/registry/native/lib/bottom-bar"
 import { BottomNavFade, HeaderFade } from "@/registry/native/lib/edge-fade"
-import { useFeedback } from "@/registry/native/lib/feedback"
+import { useChangeFeedback } from "@/registry/native/lib/feedback"
 import {
   FluidHoverArea,
   FluidHoverHighlight,
@@ -1644,8 +1643,6 @@ const BottomNavContext = React.createContext<{
   hasMaterial: boolean
 } | null>(null)
 
-const BottomNavIndexContext = React.createContext(0)
-
 // Colour and the sliding pill mark selection without shifting label widths.
 const bottomNavTextVariants = cva("cn-app-shell-bottom-nav-text")
 const bottomNavMaterialTextVariants = cva(
@@ -1696,6 +1693,7 @@ function AppShellBottomNav({
     axis: "x",
     track: "drag",
     previewsSelection: isFloating,
+    trackFeedback: false,
   })
   const [row, padding, gap] = useCSSVariable([
     "--density-40",
@@ -1789,16 +1787,7 @@ function AppShellBottomNav({
             data-variant={variant}
             className="cn-app-shell-bottom-nav-highlight"
           />
-          <BottomNavContext value={context}>
-            {React.Children.map(
-              React.Children.toArray(children),
-              (child, index) => (
-                <BottomNavIndexContext value={index}>
-                  {child}
-                </BottomNavIndexContext>
-              )
-            )}
-          </BottomNavContext>
+          <BottomNavContext value={context}>{children}</BottomNavContext>
         </View>
       </FluidHoverArea>
     </FluidHoverProvider>
@@ -1881,9 +1870,8 @@ function AppShellBottomNavItem({
     /** Letting go after a slide along the tabs has no press event to pass on. */
     onPress?: (event?: GestureResponderEvent) => void
   }) {
-  const feedback = useFeedback()
+  const request = useChangeFeedback(Boolean(isActive))
   const nav = React.use(BottomNavContext)
-  const index = React.use(BottomNavIndexContext)
   const setSelected = nav?.setSelected
   const iconSize = parseNumber(useCSSVariable("--density-20"), 20)
   const { isLit, rowProps } = useFluidRow<
@@ -1893,7 +1881,7 @@ function AppShellBottomNavItem({
     itemKey: label,
     disabled: props.disabled,
     onActivate: () => {
-      feedback("note", { pitch: noteStep(index) })
+      request(true)
       onPress?.()
     },
     onLayout,
@@ -1940,7 +1928,7 @@ function AppShellBottomNavItem({
       className
     ),
     onPress: (event: GestureResponderEvent) => {
-      feedback("note", { pitch: noteStep(index) })
+      request(true)
       onPress?.(event)
     },
     ...props,

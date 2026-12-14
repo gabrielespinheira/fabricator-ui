@@ -231,7 +231,7 @@ Across all of them: \`onPress\` replaces \`onClick\`, \`hover:\` styles become \
 - **New engine**: the same API, with a DOM-only library replaced underneath.
 - **Kept for imports**: exists so code compiles, and does nothing.
 
-Interface sounds are the same on React Native, under the same \`<SoundEffects />\`, with a haptic for each. The ring switch silences them.
+Interface sounds are the same on React Native, under the same \`<SoundEffects />\`, with optional haptics for presses, selections and outcomes. The ring switch silences them.
 
 ${deferredSection}| Component | Kind | What's different |
 | --- | --- | --- |

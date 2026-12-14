@@ -14,7 +14,7 @@ import Animated, {
 import Svg, { Path } from "react-native-svg"
 import { useResolveClassNames } from "uniwind"
 
-import { useFeedback } from "@/registry/native/lib/feedback"
+import { useChangeFeedback } from "@/registry/native/lib/feedback"
 import { useFieldControl } from "@/registry/native/lib/field-model"
 import { useMotion, usePressScale } from "@/registry/native/lib/motion"
 import { StateFill } from "@/registry/native/lib/press-wash"
@@ -89,9 +89,9 @@ function Checkbox({
     defaultProp: defaultChecked,
     onChange: onCheckedChange,
   })
-  const feedback = useFeedback()
+  const request = useChangeFeedback(isChecked)
   const toggle = () => {
-    feedback(isChecked ? "uncheck" : "check")
+    request(!isChecked, isChecked ? "uncheck" : "check")
     setIsChecked(!isChecked)
   }
   const field = useFieldControl({

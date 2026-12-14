@@ -249,6 +249,8 @@ function ToastIcon({
 }
 
 type ToastData = {
+  /** Silence a toast when the app already played the result. */
+  sound?: "none"
   /** Shown instead of the type's icon. `null` shows none. */
   icon?: React.ReactNode
 }
@@ -257,7 +259,11 @@ function ToastList() {
   const { toasts } = ToastPrimitive.useToastManager<ToastData>()
 
   return toasts.map((toastItem) => (
-    <Toast key={toastItem.id} toast={toastItem}>
+    <Toast
+      key={toastItem.id}
+      toast={toastItem}
+      data-sound={toastItem.data?.sound === "none" ? "none" : undefined}
+    >
       <ToastContent>
         <ToastIcon type={toastItem.type} icon={toastItem.data?.icon} />
         <div

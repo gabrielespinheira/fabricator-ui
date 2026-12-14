@@ -44,8 +44,7 @@ import {
   type HandheldVariant,
   type SideButton,
 } from "@/registry/fabricator/shared/lib/device-model"
-import { noteStep } from "@/registry/fabricator/shared/lib/sound-recipes"
-import { useFeedback } from "@/registry/native/lib/feedback"
+import { useChangeFeedback } from "@/registry/native/lib/feedback"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
 // A device around anything you want to show, as on the website: Safari,
@@ -648,7 +647,7 @@ function DeviceTabList({
   px: WindowScale
   onSelect: (value: string) => void
 }) {
-  const feedback = useFeedback()
+  const request = useChangeFeedback(value)
   const isChrome = variant === "chrome"
   const fontSize = px(12)
   return (
@@ -669,7 +668,7 @@ function DeviceTabList({
         isChrome ? { alignItems: "flex-end" } : { flexGrow: 1, gap: px(6) }
       }
     >
-      {tabs.map((tab, index) => {
+      {tabs.map((tab) => {
         const isOpen = tab.value === value
         return (
           <Pressable
@@ -705,7 +704,7 @@ function DeviceTabList({
             }
             onPress={() => {
               if (isOpen) return
-              feedback("note", { pitch: noteStep(index) })
+              request(tab.value)
               onSelect(tab.value)
             }}
           >

@@ -995,6 +995,7 @@ function TabStripOverflow({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { value, onActivate, getTabs } = useTabStrip()
+  const overflowId = React.useId()
   const [order, setOrder] = React.useState<ReturnType<typeof getTabs>>([])
   return (
     <DropdownMenu onOpenChange={(open) => open && setOrder(getTabs())}>
@@ -1005,6 +1006,7 @@ function TabStripOverflow({
             size="icon-sm"
             aria-label="All tabs"
             data-slot="tab-strip-overflow"
+            data-tab-owner={overflowId}
             className={cn("cn-tab-strip-overflow", className)}
             {...props}
           />
@@ -1028,7 +1030,11 @@ function TabStripOverflow({
             }}
           >
             {order.map((tab) => (
-              <DropdownMenuRadioItem key={tab.value} value={tab.value}>
+              <DropdownMenuRadioItem
+                data-tab-owner={overflowId}
+                key={tab.value}
+                value={tab.value}
+              >
                 <span className="truncate">{tab.info.title}</span>
               </DropdownMenuRadioItem>
             ))}

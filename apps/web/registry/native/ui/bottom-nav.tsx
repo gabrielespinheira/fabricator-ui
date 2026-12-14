@@ -8,6 +8,7 @@ import {
   type LayoutChangeEvent,
 } from "react-native"
 import Animated, {
+  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -15,8 +16,12 @@ import Animated, {
 } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
+import {
+  getBottomNavBadge,
+  type BottomNavBadge,
+} from "@/registry/fabricator/shared/lib/bottom-nav-model"
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
-import { useFeedback } from "@/registry/native/lib/feedback"
+import { useChangeFeedback, useFeedback } from "@/registry/native/lib/feedback"
 import {
   FluidHoverArea,
   FluidHoverProvider,
@@ -24,6 +29,7 @@ import {
   useFluidHover,
   useFluidRow,
 } from "@/registry/native/lib/fluid-hover"
+import { getEmphasisStroke } from "@/registry/native/lib/icon-stroke"
 import { useMotion, useMotionSprings } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { Text, TextStyle } from "@/registry/native/ui/text"
@@ -53,6 +59,7 @@ function BottomNav({
     selected: selected >= 0 ? String(selected) : undefined,
     axis: "x",
     track: "drag",
+    trackFeedback: false,
   })
   return (
     <FluidHoverProvider fluid={fluid}>
@@ -62,7 +69,7 @@ function BottomNav({
           data-slot="bottom-nav"
           role="tablist"
           className={cn(
-            "cn-bottom-nav relative flex-row items-center self-center",
+            "cn-bottom-nav relative max-w-full flex-row items-center self-center",
             className
           )}
           {...props}
@@ -94,25 +101,44 @@ type BottomNavItemProps = Omit<
   icon: React.ReactNode
   /** The tab's name, shown when active and always read out. */
   label: string
+  /** A mark on the icon: `true` for a dot, a number for a count (99+ past 99). */
+  badge?: BottomNavBadge
 }
 
-/** The name opens to its width on the soft spring as the tab becomes current. */
+/**
+ * The name opens to its width on the soft spring as the tab becomes current,
+ * with a gap before it and a smaller one after. Once open, a bar too narrow
+ * for it narrows the name to an ellipsis; while it moves it only clips, so
+ * no ellipsis flickers past.
+ */
 function BottomNavLabel({ label, isOpen }: { label: string; isOpen: boolean }) {
   const { springs } = useMotionSprings()
-  const gap = parseNumber(useCSSVariable("--density-8"), 8)
+  const [gapStart, gapEnd] = useCSSVariable(["--density-8", "--density-4"])
+  const start = parseNumber(gapStart, 8)
+  const end = parseNumber(gapEnd, 4)
   const [width, setWidth] = React.useState(0)
+  const [isSettled, setIsSettled] = React.useState(isOpen)
   const open = useSharedValue(isOpen ? 1 : 0)
   React.useEffect(() => {
     const target = isOpen ? 1 : 0
+    if (!springs) {
+      open.set(target)
+      setIsSettled(isOpen)
+      return
+    }
+    setIsSettled(false)
     open.set(
-      springs ? withSpring(target, { ...springs.soft, mass: 1 }) : target
+      withSpring(target, { ...springs.soft, mass: 1 }, (finished) => {
+        if (finished && target === 1) runOnJS(setIsSettled)(true)
+      })
     )
   }, [isOpen, open, springs])
   const style = useAnimatedStyle(() => {
     const progress = Math.max(open.value, 0)
     return {
       width: width * progress,
-      marginStart: gap * progress,
+      marginStart: start * progress,
+      marginEnd: end * progress,
       opacity: Math.min(progress, 1),
     }
   })
@@ -121,7 +147,7 @@ function BottomNavLabel({ label, isOpen }: { label: string; isOpen: boolean }) {
       data-slot="bottom-nav-label-frame"
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
-      className="cn-bottom-nav-label-frame overflow-hidden"
+      className="cn-bottom-nav-label-frame shrink flex-row overflow-hidden"
       style={style}
     >
       {/* Measured on its own line, outside the frame's width. */}
@@ -140,7 +166,11 @@ function BottomNavLabel({ label, isOpen }: { label: string; isOpen: boolean }) {
           {label}
         </Text>
       </View>
-      <Text className="cn-bottom-nav-label" numberOfLines={1} style={{ width }}>
+      <Text
+        className={cn("cn-bottom-nav-label", isSettled ? "shrink" : "shrink-0")}
+        numberOfLines={1}
+        style={{ width }}
+      >
         {label}
       </Text>
     </Animated.View>
@@ -152,6 +182,7 @@ function BottomNavTab({
   active = false,
   icon,
   label,
+  badge,
   className,
   onPress,
   onPressIn,
@@ -164,12 +195,18 @@ function BottomNavTab({
 }: BottomNavItemProps & { role: "tab" | "link" }) {
   const key = React.use(BottomNavKeyContext)
   const feedback = useFeedback()
+  const request = useChangeFeedback(active)
   const pressMotion = useMotion("feedback")
   const { springs } = useMotionSprings()
-  const [height, iconSize] = useCSSVariable([
+  const [height, step, iconStep] = useCSSVariable([
     "--density-40",
-    "--density-icon-16",
+    "--density-4",
+    "--density-icon-18",
   ])
+  // A 44pt tab (the 40 step and 4) with a 22pt icon (the 18 icon step and 4).
+  const itemSize = parseNumber(height, 40) + parseNumber(step, 4)
+  const iconSize = parseNumber(iconStep, 18) + parseNumber(step, 4)
+  const view = getBottomNavBadge(badge)
   // Pressing squashes the icon; letting go pops it back on the pop spring,
   // so picking a tab lands with a bounce.
   const scale = useSharedValue(1)
@@ -177,7 +214,8 @@ function BottomNavTab({
     transform: [{ scale: scale.value }],
   }))
   const press = (event?: GestureResponderEvent) => {
-    feedback("tap")
+    if (role === "link") feedback("tick")
+    else request(true)
     onPress?.(event)
   }
   const { rowProps } = useFluidRow({
@@ -209,12 +247,16 @@ function BottomNavTab({
       data-active={active}
       role={role}
       aria-selected={role === "tab" ? active : undefined}
-      accessibilityLabel={label}
+      accessibilityLabel={
+        view?.kind === "count" ? `${label}, ${view.text}` : label
+      }
       accessibilityState={{ selected: active, disabled: Boolean(disabled) }}
       disabled={disabled}
-      hitSlop={getTouchSlop(parseNumber(height, 40))}
+      hitSlop={getTouchSlop(itemSize)}
       className={cn(
         "cn-bottom-nav-item flex-row items-center justify-center disabled:opacity-50",
+        // Short of room, the other tabs narrow before the name gives way.
+        active ? "shrink" : "shrink-[999]",
         className
       )}
       onPress={press}
@@ -233,12 +275,31 @@ function BottomNavTab({
           className={active ? "text-foreground" : "text-muted-foreground"}
         >
           <IconProvider
-            size={parseNumber(iconSize, 16) + 4}
-            strokeWidth={active ? 2.15 : 1.9}
+            size={iconSize}
+            strokeWidth={active ? getEmphasisStroke(iconSize) : undefined}
           >
             {icon}
           </IconProvider>
         </TextStyle>
+        {view && (
+          <View
+            data-slot="bottom-nav-badge"
+            data-badge={view.kind}
+            className="cn-bottom-nav-badge absolute items-center justify-center"
+            pointerEvents="none"
+          >
+            {view.kind === "count" && (
+              // Sized with the icon, which keeps its size at every text size.
+              <Text
+                className="cn-bottom-nav-badge-text"
+                numberOfLines={1}
+                allowFontScaling={false}
+              >
+                {view.text}
+              </Text>
+            )}
+          </View>
+        )}
       </Animated.View>
       <BottomNavLabel label={label} isOpen={active} />
     </Pressable>

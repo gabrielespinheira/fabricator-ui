@@ -56,8 +56,7 @@ import {
   type ShellStorage,
   type TabStripState,
 } from "@/registry/fabricator/shared/lib/app-shell-model"
-import { noteStep } from "@/registry/fabricator/shared/lib/sound-recipes"
-import { useFeedback } from "@/registry/native/lib/feedback"
+import { useChangeFeedback, useFeedback } from "@/registry/native/lib/feedback"
 import {
   FluidHoverHighlight,
   FluidHoverProvider,
@@ -253,9 +252,13 @@ function TabStrip({
     [onReorder, getTabs]
   )
 
+  const request = useChangeFeedback(value)
   const contextValue: TabStripContextValue = {
     value,
-    onActivate: onValueChange,
+    onActivate: (next) => {
+      request(next)
+      onValueChange(next)
+    },
     onClose,
     onReorder,
     onPin,
@@ -310,7 +313,10 @@ function TabStripList({
   const strip = useTabStrip()
   const { value } = strip
   const motion = useMotion("move")
-  const fluid = useFluidHover({ selected: value ?? undefined })
+  const fluid = useFluidHover({
+    selected: value ?? undefined,
+    trackFeedback: false,
+  })
   const scrollRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
   const viewport = React.useRef({ offset: 0, width: 0 })
   const frames = React.useRef(new Map<string, { start: number; end: number }>())
@@ -705,7 +711,6 @@ function TabStripTab({
           hitSlop={{ top: tabSlop, bottom: tabSlop }}
           className="cn-tab-strip-trigger min-w-0 flex-1 flex-row items-center data-[pinned=true]:flex-none"
           onPress={() => {
-            feedback("note", { pitch: noteStep(index) })
             strip.onActivate(tabValue)
           }}
           onPressIn={rowProps.onPressIn}
@@ -910,6 +915,7 @@ function TabStripOverflow({
                 key={tab.value}
                 value={tab.value}
                 closeOnClick
+                data-sound="none"
               >
                 <Text numberOfLines={1}>{tab.info.title}</Text>
               </DropdownMenuRadioItem>
@@ -1074,7 +1080,6 @@ function TabCard({
           accessibilityLabel={describeTabPosition(title, index, count)}
           className="cn-tab-strip-card justify-between"
           onPress={() => {
-            feedback("note", { pitch: noteStep(index) })
             strip.onActivate(tab.value)
             onPick()
           }}

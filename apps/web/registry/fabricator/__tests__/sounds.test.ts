@@ -23,8 +23,8 @@ describe("resolveClickSound", () => {
     expect(sound({ tag: "button", sound: "none" })).toBe(null)
   })
 
-  it("denies disabled controls", () => {
-    expect(sound({ tag: "button", disabled: true })).toBe("deny")
+  it("ignores disabled controls", () => {
+    expect(sound({ tag: "button", disabled: true })).toBeNull()
   })
 
   it("stays quiet on popup triggers", () => {
@@ -53,8 +53,10 @@ describe("resolveClickSound", () => {
     expect(sound({ tag: "button", day: true })).toBe("pick")
   })
 
-  it("rings a note per tab", () => {
+  it("defers selection until the view changes", () => {
     expect(sound({ role: "tab" })).toBe("tab")
+    expect(sound({ tag: "button", slot: "bottom-nav-item" })).toBe("tab")
+    expect(sound({ tag: "a", slot: "bottom-nav-item" })).toBe("tick")
   })
 
   it("expands and collapses disclosures", () => {
@@ -69,7 +71,7 @@ describe("resolveClickSound", () => {
     expect(sound({ tag: "button", slot: "sidebar-rail" })).toBeNull()
   })
 
-  it("turns pages and slides carousels, pitched by direction", () => {
+  it("turns pages and slides carousels, at a fixed pitch", () => {
     const next = resolveClickSound(
       target({ tag: "a", slot: "button", paging: true, direction: "next" })
     )
@@ -78,7 +80,7 @@ describe("resolveClickSound", () => {
     )
     expect(next?.sound).toBe("page")
     expect(previous?.sound).toBe("page")
-    expect(next!.pitch!).toBeGreaterThan(previous!.pitch!)
+    expect(next?.pitch).toBe(previous?.pitch)
     expect(sound({ tag: "button", direction: "next" })).toBe("page")
     expect(
       sound({ tag: "button", slot: "carousel-next", direction: "next" })
@@ -98,7 +100,7 @@ describe("resolveClickSound", () => {
     const button = (variant?: string) =>
       sound({ tag: "button", slot: "button", variant })
     expect(button("default")).toBe("press")
-    expect(button("destructive")).toBe("thud")
+    expect(button("destructive")).toBe("tap")
     expect(button("link")).toBe("tick")
     expect(button("outline")).toBe("tap")
     expect(button("ghost")).toBe("tap")
@@ -125,11 +127,11 @@ describe("resolveClickSound", () => {
     ).toBe("tap")
   })
 
-  it("pitches small buttons up and large ones down", () => {
+  it("keeps pitch fixed across sizes", () => {
     const pitch = (size: string) =>
       resolveClickSound(target({ tag: "button", slot: "button", size }))?.pitch
-    expect(pitch("sm")).toBeGreaterThan(1)
-    expect(pitch("lg")).toBeLessThan(1)
+    expect(pitch("sm")).toBeUndefined()
+    expect(pitch("lg")).toBeUndefined()
     expect(pitch("default")).toBe(undefined)
   })
 })
@@ -189,6 +191,8 @@ function installFakeAudio() {
     value: 0,
     setValueAtTime: (value: number, time: number) =>
       log.push([name, "set", value, time - clock.now]),
+    linearRampToValueAtTime: (value: number, time: number) =>
+      log.push([name, "linear", value, time - clock.now]),
     exponentialRampToValueAtTime: (value: number, time: number) =>
       log.push([name, "ramp", value, time - clock.now]),
     setTargetAtTime: () => {},
@@ -267,6 +271,34 @@ describe("playSound", () => {
     vi.restoreAllMocks()
   })
 
+  it("plays an identical selection every time without random layers", async () => {
+    const { log } = installFakeAudio()
+    const sounds = await import("@/registry/fabricator/shared/lib/sounds")
+    // The first AudioContext can take 100ms to start. Measure the interval
+    // between requests so that startup cannot swallow the second selection.
+    vi.spyOn(performance, "now").mockReturnValueOnce(0).mockReturnValue(100)
+    sounds.playSound("note")
+    const first = log.splice(0)
+    expect(first.length).toBeGreaterThan(0)
+    expect(first).not.toContainEqual(["noise"])
+    sounds.playSound("note")
+    expect(log).toEqual(first)
+  })
+
+  it("skips silent audio and tolerates unavailable hardware", async () => {
+    const create = vi.fn(function () {
+      throw new Error("unavailable")
+    })
+    vi.stubGlobal("window", { AudioContext: create })
+    vi.stubGlobal("document", { hidden: false })
+    const sounds = await import("@/registry/fabricator/shared/lib/sounds")
+    sounds.setSoundVolume(0)
+    sounds.playSound("press")
+    expect(create).not.toHaveBeenCalled()
+    sounds.setSoundVolume(1)
+    expect(() => sounds.playSound("press")).not.toThrow()
+  })
+
   it("plays by default", async () => {
     const { log } = installFakeAudio()
     const sounds = await import("@/registry/fabricator/shared/lib/sounds")
@@ -318,7 +350,6 @@ describe("playSound", () => {
   })
 
   it("never gives two sounds the same synthesis", async () => {
-    vi.spyOn(Math, "random").mockReturnValue(0.5)
     const { log, advance } = installFakeAudio()
     const sounds = await import("@/registry/fabricator/shared/lib/sounds")
     const prints = new Map<string, string>()

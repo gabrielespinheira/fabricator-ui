@@ -35,6 +35,16 @@ describe("createSoundGate", () => {
     expect(shouldPlay("tick", 40)).toBe(true)
   })
 
+  it("limits notches to ten per second", () => {
+    const play = createSoundGate()
+    expect([0, 40, 99, 100].map((time) => play("notch", time))).toEqual([
+      true,
+      false,
+      false,
+      true,
+    ])
+  })
+
   it("keeps sounds apart by name", () => {
     const shouldPlay = createSoundGate()
     expect(shouldPlay("tick", 0)).toBe(true)
@@ -45,6 +55,7 @@ describe("createSoundGate", () => {
     const shouldPlay = createSoundGate()
     expect(shouldPlay("pick", 0)).toBe(true)
     expect(shouldPlay("dismiss", 50)).toBe(false)
+    expect(shouldPlay("dismiss", 60, 2)).toBe(true)
     expect(shouldPlay("dismiss", 400)).toBe(true)
   })
 
@@ -67,7 +78,7 @@ describe("quantizePitch", () => {
     expect(quantizePitch(0.81)).toBe(0.8)
   })
 
-  it("keeps the chord's tones", () => {
+  it("keeps the designed pitch", () => {
     expect(quantizePitch(1)).toBe(1)
   })
 })

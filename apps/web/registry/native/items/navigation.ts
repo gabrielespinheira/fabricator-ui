@@ -24,7 +24,10 @@ export const navigationItems: Registry["items"] = [
       "@fabricator/motion",
       "@fabricator/text",
     ],
-    files: [{ path: "ui/bottom-nav.tsx", type: "registry:ui" }],
+    files: [
+      { path: "ui/bottom-nav.tsx", type: "registry:ui" },
+      { path: "lib/bottom-nav-model.ts", type: "registry:lib" },
+    ],
     meta: docs("bottom-nav"),
   },
   {
@@ -170,7 +173,6 @@ export const navigationItems: Registry["items"] = [
       { path: "ui/app-shell.tsx", type: "registry:ui" },
       { path: "lib/app-shell-layout-model.ts", type: "registry:lib" },
       { path: "lib/edge-fade.tsx", type: "registry:lib" },
-      { path: "lib/sound-recipes.ts", type: "registry:lib" },
     ],
     meta: docs("app-shell"),
   },
@@ -246,6 +248,7 @@ export const navigationItems: Registry["items"] = [
       "@fabricator/avatar",
       "@fabricator/dropdown-menu",
       "@fabricator/menu-sheet",
+      "@fabricator/menu-stagger",
       "@fabricator/sidebar",
       "@fabricator/tabs",
       "@fabricator/text",
@@ -253,6 +256,7 @@ export const navigationItems: Registry["items"] = [
     files: [
       { path: "ui/user-menu.tsx", type: "registry:ui" },
       { path: "lib/theme-toggle-model.ts", type: "registry:lib" },
+      { path: "lib/avatar-model.ts", type: "registry:lib" },
     ],
     meta: docs("user-menu"),
   },

@@ -142,6 +142,8 @@ export type FluidHoverOptions = {
    * while another row is lit, and the highlight hides over the selected row.
    */
   previewsSelection?: boolean
+  /** Set false when only the committed selection should play. */
+  trackFeedback?: boolean
 }
 
 type RowOptions = { disabled?: boolean; onActivate?: () => void }
@@ -151,6 +153,7 @@ export function useFluidHover({
   axis = "y",
   track = "none",
   previewsSelection = false,
+  trackFeedback = true,
 }: FluidHoverOptions = {}) {
   const glide = useMotion("glide")
   const feedback = useFeedback()
@@ -388,7 +391,7 @@ export function useFluidHover({
 
   const handleTrackChange = useLatestCallback((key: string | null) => {
     setLit(key)
-    if (key) feedback("tick")
+    if (key && trackFeedback) feedback("tick")
   })
 
   const gesture = React.useMemo(() => {

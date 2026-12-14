@@ -44,6 +44,8 @@ export type FeedbackName =
 export type FeedbackOptions = {
   /** Multiplies every frequency in the sound (1 is the designed pitch). */
   pitch?: number
+  /** Explicit control override takes precedence over automatic feedback. */
+  explicit?: boolean
 }
 
 type FeedbackPlayer = (name: FeedbackName, options?: FeedbackOptions) => void
@@ -58,10 +60,23 @@ function playFeedback(name: FeedbackName, options?: FeedbackOptions) {
 // itself, from a timer or `defaultOpen`, stays quiet.
 const GESTURE_WINDOW_MS = 1000
 
+let gesture = 0
+let quietGesture = -1
+
+/** A silent confirmation may close its parent in the same gesture. */
+export function silenceSurfaceFeedback() {
+  quietGesture = gesture
+}
+
+export function getGesture() {
+  return gesture
+}
+
 let lastGestureAt: number | null = null
 
 /** Notes a touch. FabricatorRoot calls this for every one, and takes none of them. */
 function markGesture(now = Date.now()) {
+  gesture++
   lastGestureAt = now
 }
 
@@ -70,12 +85,48 @@ function isAfterGesture(now: number, gestureAt: number | null) {
 }
 
 function playSurfaceFeedback(name: FeedbackName) {
-  if (isAfterGesture(Date.now(), lastGestureAt)) playFeedback(name)
+  if (quietGesture !== gesture && isAfterGesture(Date.now(), lastGestureAt))
+    playFeedback(name)
+}
+
+// Only an accepted update to the requested value plays. An unrelated render,
+// restoring state, or pressing the selected item makes no request.
+export function useChangeFeedback<T>(value: T) {
+  const request = React.useRef<{
+    value: T
+    name: FeedbackName
+    gesture: number
+    time: number
+  } | null>(null)
+  React.useLayoutEffect(() => {
+    const pending = request.current
+    request.current = null
+    if (
+      pending &&
+      pending.gesture === gesture &&
+      pending.value === value &&
+      Date.now() - pending.time < 250
+    )
+      playFeedback(pending.name)
+  }, [value])
+  return (next: T, name: FeedbackName = "note") => {
+    request.current =
+      next === value ? null : { value: next, name, gesture, time: Date.now() }
+  }
 }
 
 /** Installs what plays feedback. <SoundEffects /> calls this. */
 function setFeedbackPlayer(next: FeedbackPlayer | null) {
   player = next
+}
+
+let providers = 0
+export function installFeedbackPlayer(next: FeedbackPlayer) {
+  providers++
+  setFeedbackPlayer(next)
+  return () => {
+    if (--providers === 0) setFeedbackPlayer(null)
+  }
 }
 
 /** Plays a control's feedback, if the app turned it on. */
@@ -96,7 +147,7 @@ function useSurfaceFeedback(
   isOpen: boolean
 ) {
   const wasOpen = React.useRef(isOpen)
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (wasOpen.current === isOpen) return
     wasOpen.current = isOpen
     playSurfaceFeedback(SURFACE_FEEDBACK[kind][isOpen ? 0 : 1])
@@ -108,7 +159,7 @@ function useSurfaceFeedback(
  * its opening sound as it mounts, and its closing one as it unmounts.
  */
 function useMountFeedback(kind: keyof typeof SURFACE_FEEDBACK) {
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     playSurfaceFeedback(SURFACE_FEEDBACK[kind][0])
     return () => playSurfaceFeedback(SURFACE_FEEDBACK[kind][1])
   }, [kind])
