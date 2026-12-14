@@ -175,11 +175,13 @@ describe("getNativePeerPins", () => {
   it("takes Expo's version of every native module a peer range would hoist", () => {
     expect(
       getNativePeerPins({
+        "react-native-keyboard-controller": "1.22.7",
         "react-native-worklets": "0.13.0",
         "react-native-svg": "15.16.0",
         "expo-audio": "~1.0.0",
       })
     ).toEqual({
+      "react-native-keyboard-controller": "1.22.7",
       "react-native-worklets": "0.13.0",
       "react-native-svg": "15.16.0",
     })

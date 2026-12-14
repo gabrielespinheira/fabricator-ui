@@ -125,6 +125,20 @@ describe("the items a setup installs", () => {
     ).toEqual(["@fabricator/button", "@fabricator/spinner", "@fabricator/card"])
   })
 
+  it("does not reinstall the default spinner when adding the shell to an existing app", () => {
+    expect(
+      getWebItems(setup({ project: "existing" }), SITE, "vite", [])
+    ).not.toContain("@fabricator/spinner")
+    expect(
+      getWebItems(
+        setup({ project: "existing", spinner: "cascade" }),
+        SITE,
+        "vite",
+        []
+      )
+    ).toContain("@fabricator/spinner")
+  })
+
   it("lists the native items", () => {
     const items = getNativeItems(setup(), SITE, [])
     expect(items).toContain("@fabricator/fabricator-root")

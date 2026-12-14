@@ -35,10 +35,14 @@ export function withPins(
 
 /**
  * Native modules that packages hoisted to the root take as peers: Reanimated
- * takes worklets, and the icons take the SVG module. Their ranges would hoist a
- * newer version than Expo's pin, and a native module can't be duplicated.
+ * takes worklets, the icons take SVG, and bottom navigation uses the keyboard
+ * controller. Their ranges can hoist newer versions than Expo's pins.
  */
-const NATIVE_PEERS = ["react-native-worklets", "react-native-svg"]
+const NATIVE_PEERS = [
+  "react-native-keyboard-controller",
+  "react-native-worklets",
+  "react-native-svg",
+]
 
 /** Expo's pin for each of them, from its `bundledNativeModules.json`. */
 export function getNativePeerPins(bundled: Record<string, unknown>) {
