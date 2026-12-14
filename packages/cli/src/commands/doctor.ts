@@ -12,7 +12,7 @@ import {
 import {
   getBaseFromStyle,
   getRegistryUrl,
-  LEGACY_STYLES,
+  getRemovedBase,
   readComponentsJson,
   STYLE_PATTERN,
   type ComponentsJson,
@@ -29,7 +29,13 @@ import {
 import { hasCommand } from "../utils/process"
 import { assertSupportedRenderer } from "../utils/retired-renderers"
 import { captureShadcn } from "../utils/shadcn"
-import { fabricatorRegistryTemplate, getBaseUrl } from "../utils/urls"
+import {
+  fabricatorRegistryTemplate,
+  getBaseUrl,
+  MIGRATION_GUIDE_URL,
+  NATIVE_ENGINE_STYLE,
+  REMOVED_BASES,
+} from "../utils/urls"
 import {
   findWorkspaceRoot,
   isWorkspaceAliasStale,
@@ -178,16 +184,20 @@ export function collectChecks(input: DoctorInput): Check[] {
 
   if (config) {
     const style = config.style
-    if (typeof style === "string" && STYLE_PATTERN.test(style)) {
+    const removedBase = getRemovedBase(config)
+    if (removedBase) {
+      checks.push({
+        status: "fail",
+        label: `style "${String(style)}" names ${REMOVED_BASES[removedBase]}, which Fabricator UI removed`,
+        fix: `Move the project to Base UI: ${MIGRATION_GUIDE_URL}`,
+      })
+    } else if (
+      (typeof style === "string" && STYLE_PATTERN.test(style)) ||
+      (usesNativeRegistry(config) && style === NATIVE_ENGINE_STYLE)
+    ) {
       checks.push({
         status: "pass",
-        label: `style is a valid style id (${style})`,
-      })
-    } else if (typeof style === "string" && LEGACY_STYLES.includes(style)) {
-      checks.push({
-        status: "warn",
-        label: `style "${style}" is a legacy style id`,
-        fix: `Fabricator items are published for ${STYLE_IDS}. Migrate with ${highlight.info("fabricator-ui init --force")}.`,
+        label: `style is a valid style id (${String(style)})`,
       })
     } else {
       checks.push({

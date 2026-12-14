@@ -1,28 +1,31 @@
 /* MARK: Time Input */
 
-  /* An Input Group: the frame, focus, invalid and disabled states are the
-     group's. Times line up in tabular figures; the clock opens the wheel. */
-  .cn-time-input {
-    @apply [&_[data-slot=input-group-control]]:tabular-nums [&_[data-slot=input-group-addon]]:cursor-pointer;
-  }
+/* An Input Group: the frame, focus, invalid and disabled states are the
+     group's. Times line up in tabular figures, so the text holds its width
+     while typing; the clock opens the wheel, except on a disabled field. */
+.cn-time-input {
+  @apply [&_[data-slot=input-group-addon]]:cursor-pointer data-disabled:[&_[data-slot=input-group-addon]]:cursor-not-allowed [&_[data-slot=input-group-control]]:tabular-nums;
+}
 
-  /* The popover holds only the wheel. */
-  .cn-time-input-content {
-    @apply w-auto gap-0 p-1;
-  }
+/* The popover holds only the wheel, padded as the Date Picker's time column
+     is, so the band ends as far from the popup's edge and both wheels match. */
+.cn-time-input-content {
+  @apply w-auto gap-0 p-(--density-12);
+}
 
-  /* MARK: Time Range Input */
+/* MARK: Time Range Input */
 
-  /* Start, an arrow, end and the duration on one line; the fields fit a
-     time, not the row. */
-  .cn-time-range-input {
-    @apply gap-(--density-8) *:data-[slot=time-input]:w-36;
-  }
+/* Start, an arrow, end and the duration on one line; the fields fit a
+     time, not the row. Where the row runs out, as on a phone, the duration
+     wraps under the fields, as on React Native. */
+.cn-time-range-input {
+  @apply flex-wrap gap-x-(--density-8) gap-y-(--density-4) *:data-[slot=time-input]:w-36;
+}
 
-  .cn-time-range-input-separator {
-    @apply text-muted-foreground size-(--density-icon-16);
-  }
+.cn-time-range-input-separator {
+  @apply mx-[calc((var(--density-icon-16)-var(--density-icon-14))/2)] size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground;
+}
 
-  .cn-time-range-input-duration {
-    @apply text-muted-foreground text-(length:--density-text-13) tabular-nums;
-  }
+.cn-time-range-input-duration {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+}

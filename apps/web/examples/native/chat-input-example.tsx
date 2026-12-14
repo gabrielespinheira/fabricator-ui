@@ -47,7 +47,7 @@ import {
 import { FileTypeIcon } from "@fabricator-ui/icons-react-native/files"
 import { View } from "react-native"
 
-import { Avatar, AvatarFallback } from "@/registry/native/ui/avatar"
+import { Avatar } from "@/registry/native/ui/avatar"
 import {
   ChatInput,
   ChatInputActions,
@@ -72,10 +72,11 @@ import {
   ChatInputTrayTrigger,
   formatChatInputDuration,
   formatTokenCount,
-  useChatInput,
+  useChatInputState,
   useChatInputAttachments,
   type ChatInputAttached,
   type ChatInputCommand,
+  type ChatInputApi,
   type ChatInputFile,
   type ChatInputMicActivity,
   type ChatInputPart,
@@ -89,9 +90,12 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/registry/native/ui/dropdown-menu"
+import { Field, FieldLabel } from "@/registry/native/ui/field"
 import {
   ModelPicker,
+  ModelPickerBack,
   ModelPickerEffort,
+  ModelPickerEffortMeter,
   ModelPickerGroup,
   ModelPickerGroupLabel,
   ModelPickerHeader,
@@ -101,12 +105,20 @@ import {
   ModelPickerRoute,
   ModelPickerRoutes,
   ModelPickerSetting,
+  ModelPickerViewTrigger,
+  modelPickerContentVariants,
 } from "@/registry/native/ui/model-picker"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/registry/native/ui/popover"
+import { Switch } from "@/registry/native/ui/switch"
+import {
+  SyntaxHighlight,
+  SyntaxHighlightContent,
+  SyntaxHighlightCopy,
+} from "@/registry/native/ui/syntax-highlight"
 import { Text } from "@/registry/native/ui/text"
 
 const PHOTOS: ChatInputFile[] = [
@@ -234,7 +246,8 @@ function standInLevel() {
 }
 
 // The + menu: attach a file, or start a mention whose menu or tint follows.
-function AddMenu({
+// Memoised with stable callbacks, so typing never renders it.
+const AddMenu = React.memo(function AddMenu({
   onAttach,
   onInsert,
 }: {
@@ -273,6 +286,10 @@ function AddMenu({
       </DropdownMenuContent>
     </DropdownMenu>
   )
+})
+
+function silence() {
+  return 0
 }
 
 function withSigil(value: string, sigil: string) {
@@ -282,78 +299,106 @@ function withSigil(value: string, sigil: string) {
 }
 
 function PillDemo() {
-  const [value, setValue] = React.useState("")
+  // The draft stays inside Chat Input, so typing renders only the field and
+  // what reads the draft; the + menu reaches it through apiRef.
+  const api = React.useRef<ChatInputApi>(null)
   const reply = useStandInReply()
   const [isVoiceActive, setVoiceActive] = React.useState(false)
   const [activity, setActivity] =
     React.useState<ChatInputMicActivity>("listening")
+  const [hasAttachments, setHasAttachments] = React.useState(true)
   const files = useChatInputAttachments({ upload })
   const picked = React.useRef(0)
+  const { attach } = files
+  // A real app opens expo-image-picker or expo-document-picker here.
+  const pickPhoto = React.useCallback(() => {
+    const photo = PHOTOS[picked.current % PHOTOS.length]
+    picked.current += 1
+    if (photo) attach([photo])
+  }, [attach])
+  const insert = React.useCallback((sigil: string) => {
+    const next = withSigil(api.current?.getValue() ?? "", sigil)
+    api.current?.setValue(next, next.length)
+  }, [])
 
   return (
-    <ChatInput
-      value={value}
-      onValueChange={setValue}
-      status={reply.status}
-      queue
-      onAttach={files.attach}
-      hasContent={files.hasContent}
-      isUploading={files.isUploading}
-      onSubmit={() => {
-        files.clear()
-        reply.start()
-      }}
-      onStop={reply.stop}
-      isVoiceActive={isVoiceActive}
-      onVoiceActiveChange={(active) => {
-        setVoiceActive(active)
-        setActivity("listening")
-      }}
-      voiceLevel={activity === "muted" ? () => 0 : standInLevel}
-    >
-      <ChatInputAttachments>
-        {files.attachments.map((entry) => (
-          <ChatInputAttachment
-            key={entry.id}
-            name={entry.name}
-            src={entry.src}
-            isUploading={entry.isUploading}
-            onRemove={() => files.remove(entry.id)}
-          />
-        ))}
-      </ChatInputAttachments>
-      <ChatInputTextarea
-        placeholder={["Message", "/ for skills", "@ for files"]}
-        mentions={["@", "/", "$"]}
-        isKnownMention={isKnownMention}
-      />
-      <ChatInputCommands commands={COMMANDS} />
-      <ChatInputFooter>
-        <ChatInputTools>
-          <AddMenu
-            // A real app opens expo-image-picker or expo-document-picker here.
-            onAttach={() => {
-              const photo = PHOTOS[picked.current % PHOTOS.length]
-              picked.current += 1
-              if (photo) files.attach([photo])
-            }}
-            onInsert={(sigil) => setValue(withSigil(value, sigil))}
-          />
-        </ChatInputTools>
-        <ChatInputActions>
-          <SessionSettings />
-          <ChatInputMic
-            activity={activity}
-            onPress={() =>
-              setActivity(activity === "muted" ? "listening" : "muted")
-            }
-          />
-          <ChatInputSubmit />
-        </ChatInputActions>
-      </ChatInputFooter>
-    </ChatInput>
+    <View className="gap-(--density-12)">
+      <Field orientation="horizontal">
+        <Switch
+          accessibilityLabel="Attachments"
+          checked={hasAttachments}
+          onCheckedChange={(checked) => {
+            setHasAttachments(checked)
+            if (!checked) files.clear()
+          }}
+        />
+        <FieldLabel onPress={() => setHasAttachments(!hasAttachments)}>
+          Attachments
+        </FieldLabel>
+      </Field>
+      <ChatInput
+        apiRef={api}
+        status={reply.status}
+        queue
+        // Attachments off: no +, and the field starts at the card's edge.
+        onAttach={hasAttachments ? files.attach : undefined}
+        hasContent={files.hasContent}
+        isUploading={files.isUploading}
+        onSubmit={() => {
+          files.clear()
+          reply.start()
+        }}
+        onStop={reply.stop}
+        isVoiceActive={isVoiceActive}
+        onVoiceActiveChange={(active) => {
+          setVoiceActive(active)
+          setActivity("listening")
+        }}
+        voiceLevel={activity === "muted" ? silence : standInLevel}
+      >
+        {hasAttachments ? (
+          <ChatInputAttachments>
+            {files.attachments.map((entry) => (
+              <ChatInputAttachment
+                key={entry.id}
+                name={entry.name}
+                src={entry.src}
+                isUploading={entry.isUploading}
+                onRemove={() => files.remove(entry.id)}
+              />
+            ))}
+          </ChatInputAttachments>
+        ) : null}
+        <ChatInputTextarea
+          placeholder={PILL_HINTS}
+          mentions={PILL_MENTIONS}
+          isKnownMention={isKnownMention}
+        />
+        <ChatInputCommands commands={COMMANDS} />
+        <ChatInputFooter>
+          {hasAttachments ? (
+            <ChatInputTools>
+              <AddMenu onAttach={pickPhoto} onInsert={insert} />
+            </ChatInputTools>
+          ) : null}
+          <ChatInputActions>
+            <SessionSettings />
+            <ChatInputMic
+              activity={activity}
+              onPress={() =>
+                setActivity(activity === "muted" ? "listening" : "muted")
+              }
+            />
+            <ChatInputSubmit />
+          </ChatInputActions>
+        </ChatInputFooter>
+      </ChatInput>
+    </View>
   )
 }
+
+const PILL_HINTS = ["Message", "/ for skills", "@ for files"]
+const PILL_MENTIONS = ["@", "/", "$"]
 
 const PROVIDERS = [
   {
@@ -408,6 +453,7 @@ const EFFORTS = [
   { value: "low", label: "Low" },
   { value: "medium", label: "Medium" },
   { value: "high", label: "High" },
+  { value: "xhigh", label: "Extra high" },
   { value: "max", label: "Max" },
 ]
 
@@ -416,6 +462,7 @@ const EFFORTS = [
  * the list of models behind its button, and Auto above them.
  */
 function ModelSwitcher() {
+  const { isNarrow } = useChatInputState()
   const [modelId, setModelId] = React.useState("opus")
   const [isAuto, setAuto] = React.useState(false)
   const [effort, setEffort] = React.useState<string | null>("high")
@@ -439,15 +486,24 @@ function ModelSwitcher() {
         render={<ChatInputButton accessibilityLabel="Model and effort" />}
       >
         {isAuto ? <WaypointsIcon /> : <ProviderIcon color="brand" />}
-        <Text className="text-foreground">
-          {isAuto ? "Auto" : model?.short}
-        </Text>
+        {/* A narrow input keeps the provider's mark and the effort, as the
+            website's does under `@max-md`. */}
+        {isNarrow ? null : (
+          <Text className="text-foreground">
+            {isAuto ? "Auto" : model?.short}
+          </Text>
+        )}
+        {!isAuto ? (
+          <ModelPickerEffortMeter levels={EFFORTS} value={effort} />
+        ) : null}
         <ChevronDownIcon />
       </PopoverTrigger>
       <PopoverContent
         side="top"
         align="end"
-        className="w-80 gap-0 bg-surface-5 p-1 shadow-surface-5"
+        className={modelPickerContentVariants({
+          className: "w-80 bg-surface-5 shadow-surface-5",
+        })}
       >
         {view === "effort" && !isAuto && model ? (
           <ModelPickerEffort
@@ -455,29 +511,21 @@ function ModelSwitcher() {
             value={effort}
             onValueChange={setEffort}
           >
-            <ChatInputButton
-              size="sm"
-              className="-ms-1.5"
-              onPress={() => setView("models")}
-            >
+            <ModelPickerViewTrigger onPress={() => setView("models")}>
               <ProviderIcon color="brand" />
-              <Text className="text-foreground">{model.label}</Text>
-              <ChevronRightIcon />
-            </ChatInputButton>
+              <Text>{model.label}</Text>
+            </ModelPickerViewTrigger>
           </ModelPickerEffort>
         ) : (
           <ModelPicker>
             <ModelPickerHeader>
-              {!isAuto ? (
-                <ChatInputButton
-                  size="icon-sm"
-                  accessibilityLabel="Back to effort"
-                  onPress={() => setView("effort")}
-                >
-                  <ChevronLeftIcon />
-                </ChatInputButton>
-              ) : null}
-              <Text>Select model</Text>
+              {isAuto ? (
+                <Text>Select model</Text>
+              ) : (
+                <ModelPickerBack onPress={() => setView("effort")}>
+                  Select model
+                </ModelPickerBack>
+              )}
             </ModelPickerHeader>
             <ModelPickerRoutes>
               <ModelPickerRoute
@@ -540,7 +588,7 @@ const CONTEXT_PARTS = [
  * its effort, the permissions and the context, each with a page of its own.
  */
 function SessionSettings() {
-  const { isNarrow } = useChatInput()
+  const { isNarrow } = useChatInputState()
   const [modelId, setModelId] = React.useState("opus")
   const [isAuto, setAuto] = React.useState(false)
   const [effort, setEffort] = React.useState<string | null>("high")
@@ -596,7 +644,9 @@ function SessionSettings() {
         side="top"
         align="end"
         sideOffset={10}
-        className="w-80 gap-0 bg-surface-5 p-1 shadow-surface-5"
+        className={modelPickerContentVariants({
+          className: "w-80 bg-surface-5 shadow-surface-5",
+        })}
       >
         {view === "models" ? (
           <ModelPicker>
@@ -761,16 +811,67 @@ function SessionSettings() {
   )
 }
 
+/**
+ * The permissions menu in the large card's tools. In a narrow input (a
+ * phone) its trigger keeps the shield and drops the label, as the website's
+ * does under `@max-md`.
+ */
+function PermissionPicker({
+  value,
+  onValueChange,
+}: {
+  value: string
+  onValueChange: (value: string) => void
+}) {
+  const { isNarrow } = useChatInputState()
+  const [isOpen, setOpen] = React.useState(false)
+  const Permission = PERMISSIONS[value] ?? PERMISSIONS.ask
+  return (
+    <Popover open={isOpen} onOpenChange={setOpen}>
+      <PopoverTrigger
+        render={
+          <ChatInputButton aria-label={`Permissions: ${Permission.label}`} />
+        }
+      >
+        <Permission.icon />
+        {isNarrow ? null : <Text>{Permission.label}</Text>}
+        {isNarrow ? null : <ChevronDownIcon />}
+      </PopoverTrigger>
+      <PopoverContent
+        side="top"
+        align="start"
+        sideOffset={10}
+        className="w-64 gap-0 bg-surface-5 p-1 shadow-surface-5"
+      >
+        <ChatInputOptions
+          aria-label="Permissions"
+          value={value}
+          onValueChange={onValueChange}
+        >
+          {Object.entries(PERMISSIONS).map(([key, option]) => (
+            <ChatInputOption
+              key={key}
+              value={key}
+              icon={<option.icon />}
+              label={option.label}
+              description={option.hint}
+              onPress={() => setOpen(false)}
+            />
+          ))}
+        </ChatInputOptions>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
 function LargeDemo() {
   const [value, setValue] = React.useState("")
   const reply = useStandInReply()
   const files = useChatInputAttachments({ upload })
   const [permission, setPermission] = React.useState("edit")
-  const [isPermissionOpen, setPermissionOpen] = React.useState(false)
   const [isVoiceActive, setVoiceActive] = React.useState(false)
   const [activity, setActivity] =
     React.useState<ChatInputMicActivity>("listening")
-  const Permission = PERMISSIONS[permission] ?? PERMISSIONS.ask
 
   return (
     <ChatInput
@@ -822,44 +923,7 @@ function LargeDemo() {
             onAttach={() => files.attach([BRIEF])}
             onInsert={(sigil) => setValue(withSigil(value, sigil))}
           />
-          {Permission ? (
-            <Popover open={isPermissionOpen} onOpenChange={setPermissionOpen}>
-              <PopoverTrigger
-                render={
-                  <ChatInputButton
-                    aria-label={`Permissions: ${Permission.label}`}
-                  />
-                }
-              >
-                <Permission.icon />
-                <Text>{Permission.label}</Text>
-                <ChevronDownIcon />
-              </PopoverTrigger>
-              <PopoverContent
-                side="top"
-                align="start"
-                sideOffset={10}
-                className="w-64 gap-0 bg-surface-5 p-1 shadow-surface-5"
-              >
-                <ChatInputOptions
-                  aria-label="Permissions"
-                  value={permission}
-                  onValueChange={setPermission}
-                >
-                  {Object.entries(PERMISSIONS).map(([key, option]) => (
-                    <ChatInputOption
-                      key={key}
-                      value={key}
-                      icon={<option.icon />}
-                      label={option.label}
-                      description={option.hint}
-                      onPress={() => setPermissionOpen(false)}
-                    />
-                  ))}
-                </ChatInputOptions>
-              </PopoverContent>
-            </Popover>
-          ) : null}
+          <PermissionPicker value={permission} onValueChange={setPermission} />
         </ChatInputTools>
         <ChatInputActions>
           <Popover>
@@ -1134,16 +1198,7 @@ function mentionPerson(name: string, team: string): ChatInputCommand {
   return {
     value: name,
     description: team,
-    icon: (
-      <Avatar size="sm">
-        <AvatarFallback>
-          {name
-            .split(" ")
-            .map((word) => word[0])
-            .join("")}
-        </AvatarFallback>
-      </Avatar>
-    ),
+    icon: <Avatar size="sm" alt={name} />,
     group: "People",
     target: { kind: "person", id: name.toLowerCase().replace(" ", "-") },
   }
@@ -1481,9 +1536,17 @@ function AgentDemo() {
                     </ChatInputButton>
                   </ChatInputTrayItem>
                   <ChatInputTrayContent>
-                    <Text className="rounded-md bg-hover p-2 font-mono text-muted-foreground">
-                      {`$ ${task.command}\n▸ running for ${formatChatInputDuration(now - task.startedAt)}`}
-                    </Text>
+                    <SyntaxHighlight
+                      variant="well"
+                      code={task.command}
+                      language="bash"
+                    >
+                      <SyntaxHighlightContent
+                        wrap
+                        accessibilityLabel="Command"
+                      />
+                      <SyntaxHighlightCopy accessibilityLabel="Copy command" />
+                    </SyntaxHighlight>
                   </ChatInputTrayContent>
                 </ChatInputTrayEntry>
               )

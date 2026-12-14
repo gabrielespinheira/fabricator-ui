@@ -1,5 +1,3 @@
 export function TypographySmall() {
-  return (
-    <small className="text-sm leading-none font-medium">Email address</small>
-  )
+  return <small className="type-label font-[500]">Email address</small>
 }

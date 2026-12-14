@@ -26,11 +26,13 @@ describe("native explorer routes", () => {
   })
   it("gives composed examples valid installation and documentation targets", () => {
     expect(getComponentInstallCommand("data-table")).toBe(
-      "npx fabricator-ui@latest add table button checkbox input"
+      "npx fabricator-ui@latest add data-table"
     )
     expect(getComponentInstallCommand("typography")).toBe(
       "npx fabricator-ui@latest add text"
     )
-    expect(getComponentDocsUrl("data-table")).toContain("/native/table")
+    expect(getComponentDocsUrl("data-table")).toBe(
+      "https://fabricator.sharphaw.com/docs/components/data-table"
+    )
   })
 })

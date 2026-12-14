@@ -1,6 +1,7 @@
 import { CheckIcon } from "@fabricator-ui/icons"
 
 import { Badge } from "@/styles/base-fabricator/ui/badge"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
   CardAction,
@@ -12,7 +13,6 @@ import {
   CardValue,
   CardValueCaption,
 } from "@/styles/base-fabricator/ui/card"
-import { Button } from "@/styles/base-nova/ui/button"
 
 const features = [
   "Unlimited projects",

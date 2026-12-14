@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest"
 import {
   burstGrains,
   createGrainMotion,
+  createParticleFrameBuffer,
+  getGrainCommand,
+  getGrainShape,
   getParticleBarAt,
   getParticleCounts,
   getParticleFrame,
@@ -13,7 +16,9 @@ import {
   getParticleTransition,
   getParticleValueAt,
   isGrainMotionAtRest,
+  packParticleFlights,
   pushGrains,
+  readPackedParticleFrame,
   stepGrainMotion,
 } from "./chart-particle-model"
 
@@ -196,7 +201,93 @@ describe("transitions", () => {
   })
 })
 
+describe("packed frames", () => {
+  const model = layout()
+  const capacities = model.bars.map((bar) => bar.capacity)
+
+  function readBoth(
+    from: number[],
+    to: number[],
+    pour: "stream" | "rain",
+    progress: number
+  ) {
+    const transition = getParticleTransition({ layout: model, from, to, pour })
+    const expected = getParticleFrame(model, transition, progress)
+    const buffer = readPackedParticleFrame(
+      packParticleFlights(transition),
+      from,
+      capacities,
+      progress,
+      createParticleFrameBuffer()
+    )
+    const flying = Array.from({ length: buffer.flying }, (_, index) => ({
+      x: buffer.x[index],
+      y: buffer.y[index],
+      bar: buffer.bar[index],
+      opacity: buffer.opacity[index],
+    }))
+    return { expected, buffer, flying }
+  }
+
+  it("plays a pour the same as getParticleFrame", () => {
+    const to = getParticleCounts(model)
+    for (const progress of [0, 0.2, 0.5, 0.83, 1]) {
+      const { expected, buffer, flying } = readBoth(
+        [0, 0, 0, 0],
+        to,
+        "stream",
+        progress
+      )
+      expect(buffer.counts).toEqual(expected.counts)
+      expect(flying).toEqual(expected.flying)
+    }
+  })
+
+  it("plays moves and lifts the same as getParticleFrame", () => {
+    for (const progress of [0.1, 0.4, 0.7]) {
+      const { expected, buffer, flying } = readBoth(
+        [100, 50, 0, 0],
+        [20, 50, 60, 0],
+        "rain",
+        progress
+      )
+      expect(buffer.counts).toEqual(expected.counts)
+      expect(flying).toEqual(expected.flying)
+    }
+  })
+
+  it("reuses its buffer, so a later frame with fewer grains reads only its own", () => {
+    const transition = getParticleTransition({
+      layout: model,
+      from: [0, 0, 0, 0],
+      to: getParticleCounts(model),
+      pour: "stream",
+    })
+    const packed = packParticleFlights(transition)
+    const buffer = createParticleFrameBuffer()
+    readPackedParticleFrame(packed, transition.from, capacities, 0.5, buffer)
+    expect(buffer.flying).toBeGreaterThan(0)
+    // Each grain in the air knows its flight.
+    const flight = buffer.flight[0] ?? -1
+    expect(transition.flights[flight]?.kind).toBe("pour")
+    readPackedParticleFrame(packed, transition.from, capacities, 1, buffer)
+    expect(buffer.flying).toBe(0)
+  })
+})
+
 describe("getParticleGrainPath", () => {
+  it("draws each grain as its shape's command", () => {
+    const model = layout()
+    const bar = model.bars[0]
+    for (const grain of ["circle", "square"] as const) {
+      const shape = getGrainShape(1.5, grain)
+      const path = getParticleGrainPath(bar, 1.5, grain)
+      expect(path.d.slice(path.offsets[3], path.offsets[4])).toBe(
+        getGrainCommand(bar.slots[6], bar.slots[7], shape)
+      )
+    }
+  })
+
   it("draws any pile as a slice of one path, the glass as the rest", () => {
     const model = layout()
     const bar = model.bars[2]
@@ -208,10 +299,33 @@ describe("getParticleGrainPath", () => {
     expect(glass.match(/M/g)).toHaveLength(bar.capacity - 40)
   })
 
-  it("draws circles as two arcs each", () => {
+  it("draws circles as octagons, round at a grain's size", () => {
     const model = layout()
     const path = getParticleGrainPath(model.bars[0], 1.5, "circle")
-    expect(path.d.slice(0, path.offsets[1]).match(/a/g)).toHaveLength(2)
+    const grain = path.d.slice(0, path.offsets[1])
+    expect(grain.endsWith("z")).toBe(true)
+    // Walk the outline: every corner sits on the circle.
+    const shape = getGrainShape(1.5, "circle")
+    const corners = [{ x: shape.dx, y: shape.dy }]
+    for (const [, command, numbers] of shape.outline.matchAll(
+      /([lhv])([^lhvz]+)/g
+    )) {
+      const [first = 0, second = 0] = (
+        numbers.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []
+      ).map(Number)
+      const last = corners[corners.length - 1] ?? { x: 0, y: 0 }
+      corners.push(
+        command === "l"
+          ? { x: last.x + first, y: last.y + second }
+          : command === "h"
+            ? { x: last.x + first, y: last.y }
+            : { x: last.x, y: last.y + first }
+      )
+    }
+    expect(corners).toHaveLength(8)
+    for (const corner of corners) {
+      expect(Math.hypot(corner.x, corner.y)).toBeCloseTo(1.5, 1)
+    }
   })
 })
 

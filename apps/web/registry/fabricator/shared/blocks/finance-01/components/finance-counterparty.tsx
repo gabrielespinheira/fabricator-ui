@@ -1,5 +1,5 @@
 import { type FinanceCounterparty } from "@/registry/bases/__base__/blocks/finance-01/lib/finance-model"
-import { Avatar, AvatarFallback } from "@/registry/bases/__base__/ui/avatar"
+import { Avatar } from "@/registry/bases/__base__/ui/avatar"
 
 /** A company's logo on a quiet tile, or initials, at one size. */
 export function FinanceCounterpartyMark({
@@ -8,11 +8,7 @@ export function FinanceCounterpartyMark({
   counterparty: FinanceCounterparty
 }) {
   if (counterparty.kind === "initials") {
-    return (
-      <Avatar aria-hidden>
-        <AvatarFallback>{counterparty.initials}</AvatarFallback>
-      </Avatar>
-    )
+    return <Avatar aria-hidden fallback={counterparty.initials} />
   }
 
   const Logo = counterparty.logo

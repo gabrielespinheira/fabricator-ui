@@ -1,4 +1,8 @@
+"use client"
+
+import * as React from "react"
 import type { UIMessage } from "ai"
+import { toast } from "sonner"
 
 import { createChat } from "@/lib/ai"
 import { type MessagePartRenderProps } from "@/components/message-parts"
@@ -16,18 +20,12 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from "@/registry/bases/base/ui/attachment"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/registry/bases/base/ui/avatar"
-import {
-  Bubble,
-  BubbleContent,
-  BubbleGroup,
-  BubbleReactions,
-} from "@/registry/bases/base/ui/bubble"
+import { Avatar } from "@/registry/bases/base/ui/avatar"
 import { Button } from "@/registry/bases/base/ui/button"
+import {
+  Collapsible,
+  CollapsibleTrigger,
+} from "@/registry/bases/base/ui/collapsible"
 import {
   Marker,
   MarkerContent,
@@ -36,10 +34,14 @@ import {
 import {
   Message,
   MessageAvatar,
+  MessageBubble,
+  MessageBubbleContent,
+  MessageBubbleGroup,
   MessageContent,
   MessageFooter,
   MessageGroup,
   MessageHeader,
+  MessageReactions,
 } from "@/registry/bases/base/ui/message"
 import { Spinner } from "@/registry/bases/base/ui/spinner"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
@@ -143,6 +145,14 @@ export default function MessageExample() {
       <MessageActions />
       <MessageAttachment />
       <MessageAttachmentGroup />
+      <MessageBubbleSizes />
+      <MessageBubbleVariants />
+      <MessageBubbleAlignment />
+      <MessageBubbleGrouped />
+      <MessageBubbleCollapsible />
+      <MessageBubbleButtonLinks />
+      <MessageBubbleWithReactions />
+      <MessageReactionsButtons />
     </ExampleWrapper>
   )
 }
@@ -156,14 +166,14 @@ function MessageTextPart({
   }
 
   return (
-    <Bubble
+    <MessageBubble
       align={message.role === "user" ? "end" : "start"}
       variant={message.role === "user" ? "default" : "ghost"}
     >
-      <BubbleContent>
+      <MessageBubbleContent>
         <span className="whitespace-pre-wrap">{part.text}</span>
-      </BubbleContent>
-    </Bubble>
+      </MessageBubbleContent>
+    </MessageBubble>
   )
 }
 
@@ -173,38 +183,44 @@ function MessageDefault() {
       <div className="flex w-full max-w-md min-w-0 flex-col gap-10">
         <Message align="end">
           <MessageContent>
-            <Bubble>
-              <BubbleContent>Deploying to prod real quick.</BubbleContent>
-            </Bubble>
+            <MessageBubble>
+              <MessageBubbleContent>
+                Deploying to prod real quick.
+              </MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
         <Message>
           <MessageContent>
-            <Bubble variant="muted">
-              <BubbleContent>It&apos;s 4:55 PM. On a Friday.</BubbleContent>
-            </Bubble>
+            <MessageBubble variant="muted">
+              <MessageBubbleContent>
+                It&apos;s 4:55 PM. On a Friday.
+              </MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
         <Message align="end">
           <MessageContent>
-            <Bubble>
-              <BubbleContent>It&apos;s a one-line change.</BubbleContent>
-            </Bubble>
+            <MessageBubble>
+              <MessageBubbleContent>
+                It&apos;s a one-line change.
+              </MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
         <Message>
           <MessageContent>
-            <BubbleGroup>
-              <Bubble variant="muted">
-                <BubbleContent>
+            <MessageBubbleGroup>
+              <MessageBubble variant="muted">
+                <MessageBubbleContent>
                   It&apos;s always a one-line change 😭. Make sure to run the
                   tests this time.
-                </BubbleContent>
-              </Bubble>
-              <Bubble variant="muted">
-                <BubbleContent>Alright, go for it.</BubbleContent>
-              </Bubble>
-            </BubbleGroup>
+                </MessageBubbleContent>
+              </MessageBubble>
+              <MessageBubble variant="muted">
+                <MessageBubbleContent>Alright, go for it.</MessageBubbleContent>
+              </MessageBubble>
+            </MessageBubbleGroup>
           </MessageContent>
         </Message>
       </div>
@@ -218,87 +234,73 @@ function MessageWithAvatar() {
       <div className="flex w-full max-w-md flex-col gap-10">
         <Message>
           <MessageAvatar>
-            <Avatar>
-              <AvatarImage
-                src="https://github.com/gabrielespinheira.png"
-                alt="@gabrielespinheira"
-              />
-              <AvatarFallback>CN</AvatarFallback>
-            </Avatar>
+            <Avatar
+              src="https://github.com/gabrielespinheira.png"
+              alt="Gabriel Espinheira"
+            />
           </MessageAvatar>
           <MessageContent>
-            <Bubble variant="muted">
-              <BubbleContent>Something went wrong. Any idea?</BubbleContent>
-            </Bubble>
+            <MessageBubble variant="muted">
+              <MessageBubbleContent>
+                Something went wrong. Any idea?
+              </MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
         <Message>
           <MessageAvatar>
-            <Avatar>
-              <AvatarImage
-                src="https://github.com/evilrabbit.png"
-                alt="@evilrabbit"
-              />
-              <AvatarFallback>ER</AvatarFallback>
-            </Avatar>
+            <Avatar src="https://github.com/evilrabbit.png" alt="Evil Rabbit" />
           </MessageAvatar>
           <MessageContent>
-            <Bubble variant="muted">
-              <BubbleContent>
+            <MessageBubble variant="muted">
+              <MessageBubbleContent>
                 I checked the latest deployment and found the build failed
                 during dependency installation.
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
         <Message align="end">
           <MessageAvatar>
-            <Avatar>
-              <AvatarImage
-                src="https://github.com/evilrabbit.png"
-                alt="@evilrabbit"
-              />
-              <AvatarFallback>ER</AvatarFallback>
-            </Avatar>
+            <Avatar src="https://github.com/evilrabbit.png" alt="Evil Rabbit" />
           </MessageAvatar>
           <MessageContent>
-            <Bubble variant="muted">
-              <BubbleContent>Something went wrong. Any idea?</BubbleContent>
-            </Bubble>
+            <MessageBubble variant="muted">
+              <MessageBubbleContent>
+                Something went wrong. Any idea?
+              </MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
         <Message>
           <MessageAvatar>
-            <Avatar>
-              <AvatarImage
-                src="https://avatar.vercel.sh/fabricator"
-                alt="@gabrielespinheira"
-              />
-              <AvatarFallback>CN</AvatarFallback>
-            </Avatar>
+            <Avatar
+              src="https://avatar.vercel.sh/fabricator"
+              alt="Gabriel Espinheira"
+            />
           </MessageAvatar>
           <MessageContent>
-            <Bubble variant="muted">
-              <BubbleContent className="space-y-2">
+            <MessageBubble variant="muted">
+              <MessageBubbleContent className="space-y-2">
                 <div>
                   I checked the latest deployment and found the build failed
                   during dependency installation.
                 </div>
                 <div>Can you share the exact error message from the logs?</div>
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
         <Message>
           <MessageAvatar>
-            <Avatar>
-              <AvatarFallback>CN</AvatarFallback>
-            </Avatar>
+            <Avatar alt="Ana Costa" />
           </MessageAvatar>
           <MessageContent>
-            <Bubble variant="destructive">
-              <BubbleContent>Something went wrong. Any idea?</BubbleContent>
-            </Bubble>
+            <MessageBubble variant="destructive">
+              <MessageBubbleContent>
+                Something went wrong. Any idea?
+              </MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
       </div>
@@ -313,92 +315,40 @@ function MessageGroupExample() {
         <MessageGroup>
           <Message>
             <MessageContent>
-              <Bubble variant="muted">
-                <BubbleContent>I checked the registry addresses.</BubbleContent>
-              </Bubble>
+              <MessageBubble variant="muted">
+                <MessageBubbleContent>
+                  I checked the registry addresses.
+                </MessageBubbleContent>
+              </MessageBubble>
             </MessageContent>
           </Message>
           <Message>
             <MessageContent>
-              <Bubble variant="muted">
-                <BubbleContent>
+              <MessageBubble variant="muted">
+                <MessageBubbleContent>
                   The component and example JSON now live under the UI registry.
-                </BubbleContent>
-              </Bubble>
+                </MessageBubbleContent>
+              </MessageBubble>
             </MessageContent>
           </Message>
         </MessageGroup>
         <MessageGroup>
           <Message align="end">
             <MessageContent>
-              <Bubble variant="muted">
-                <BubbleContent>I checked the registry addresses.</BubbleContent>
-              </Bubble>
+              <MessageBubble>
+                <MessageBubbleContent>
+                  I checked the registry addresses.
+                </MessageBubbleContent>
+              </MessageBubble>
             </MessageContent>
           </Message>
           <Message align="end">
             <MessageContent>
-              <Bubble variant="muted">
-                <BubbleContent>
+              <MessageBubble>
+                <MessageBubbleContent>
                   The component and example JSON now live under the UI registry.
-                </BubbleContent>
-              </Bubble>
-            </MessageContent>
-          </Message>
-        </MessageGroup>
-        <MessageGroup>
-          <Message align="end">
-            <MessageAvatar />
-            <MessageContent>
-              <Bubble variant="muted">
-                <BubbleContent>I checked the registry addresses.</BubbleContent>
-              </Bubble>
-            </MessageContent>
-          </Message>
-          <Message align="end">
-            <MessageAvatar>
-              <Avatar>
-                <AvatarImage
-                  src="https://avatar.vercel.sh/fabricator"
-                  alt="@gabrielespinheira"
-                />
-                <AvatarFallback>CN</AvatarFallback>
-              </Avatar>
-            </MessageAvatar>
-            <MessageContent>
-              <Bubble variant="muted">
-                <BubbleContent>
-                  The component and example JSON now live under the UI registry.
-                </BubbleContent>
-              </Bubble>
-            </MessageContent>
-          </Message>
-        </MessageGroup>
-        <MessageGroup>
-          <Message>
-            <MessageAvatar />
-            <MessageContent>
-              <Bubble variant="muted">
-                <BubbleContent>I checked the registry addresses.</BubbleContent>
-              </Bubble>
-            </MessageContent>
-          </Message>
-          <Message>
-            <MessageAvatar>
-              <Avatar>
-                <AvatarImage
-                  src="https://avatar.vercel.sh/fabricator"
-                  alt="@gabrielespinheira"
-                />
-                <AvatarFallback>CN</AvatarFallback>
-              </Avatar>
-            </MessageAvatar>
-            <MessageContent>
-              <Bubble variant="muted">
-                <BubbleContent>
-                  The component and example JSON now live under the UI registry.
-                </BubbleContent>
-              </Bubble>
+                </MessageBubbleContent>
+              </MessageBubble>
             </MessageContent>
           </Message>
         </MessageGroup>
@@ -413,46 +363,38 @@ function MessageGroupChat() {
       <div className="flex w-full max-w-md flex-col gap-10">
         <Message align="end">
           <MessageContent>
-            <Bubble variant="tinted">
-              <BubbleContent>
+            <MessageBubble variant="tinted">
+              <MessageBubbleContent>
                 Why is the dashboard showing zero users
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
         <MessageGroup>
           <Message>
-            <MessageAvatar />
             <MessageContent>
-              <Bubble variant="muted">
-                <BubbleContent>Define &quot;zero.&quot;</BubbleContent>
-              </Bubble>
+              <MessageBubble variant="muted">
+                <MessageBubbleContent>
+                  Define &quot;zero.&quot;
+                </MessageBubbleContent>
+              </MessageBubble>
             </MessageContent>
           </Message>
           <Message>
-            <MessageAvatar>
-              <Avatar>
-                <AvatarImage
-                  src="https://github.com/evilrabbit.png"
-                  alt="@evilrabbit"
-                />
-                <AvatarFallback>ER</AvatarFallback>
-              </Avatar>
-            </MessageAvatar>
             <MessageContent>
-              <Bubble variant="muted">
-                <BubbleContent>What do you mean?</BubbleContent>
-              </Bubble>
+              <MessageBubble variant="muted">
+                <MessageBubbleContent>What do you mean?</MessageBubbleContent>
+              </MessageBubble>
             </MessageContent>
           </Message>
         </MessageGroup>
         <Message align="end">
           <MessageContent>
-            <Bubble variant="tinted">
-              <BubbleContent>
+            <MessageBubble variant="tinted">
+              <MessageBubbleContent>
                 <span className="font-medium">@eve</span> can you check?
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
         <Message>
@@ -466,8 +408,8 @@ function MessageGroupChat() {
         <Message>
           <MessageContent>
             <MessageHeader>Eve</MessageHeader>
-            <Bubble variant="ghost">
-              <BubbleContent>
+            <MessageBubble variant="ghost">
+              <MessageBubbleContent>
                 <span className="whitespace-pre-wrap">
                   {`I found the following error in the logs:
 
@@ -478,8 +420,8 @@ function MessageGroupChat() {
 
 Can you check if the users are being created?`}
                 </span>
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
       </div>
@@ -494,11 +436,11 @@ function MessageHeaderFooter() {
         <Message align="end">
           <MessageContent>
             <MessageHeader className="justify-end">You</MessageHeader>
-            <Bubble>
-              <BubbleContent>
+            <MessageBubble>
+              <MessageBubbleContent>
                 Can we keep this style quiet and send the update today?
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
             <MessageFooter className="gap-2">
               <span>Delivered</span>
               <Button variant="ghost" size="xs">
@@ -513,17 +455,17 @@ function MessageHeaderFooter() {
               <span>Olivia</span>
               <span className="ml-auto font-normal">1m ago</span>
             </MessageHeader>
-            <Bubble variant="muted">
-              <BubbleContent>
+            <MessageBubble variant="muted">
+              <MessageBubbleContent>
                 I checked the logs. The retry finished and the missing invoices
                 are included now.
-              </BubbleContent>
-              <BubbleReactions>
+              </MessageBubbleContent>
+              <MessageReactions>
                 <Button variant="ghost" size="xs">
                   Thanks
                 </Button>
-              </BubbleReactions>
-            </Bubble>
+              </MessageReactions>
+            </MessageBubble>
             <MessageFooter className="gap-2">
               <span>From Support queue</span>
               <Button variant="ghost" size="xs">
@@ -535,12 +477,12 @@ function MessageHeaderFooter() {
         <Message align="end">
           <MessageContent>
             <MessageHeader>Marina</MessageHeader>
-            <Bubble variant="outline">
-              <BubbleContent>
+            <MessageBubble variant="outline">
+              <MessageBubbleContent>
                 I drafted the reply with the exact filter path and a link to the
                 export history.
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
             <MessageFooter className="gap-2">
               <span>Draft ready</span>
               <Button variant="outline" size="xs">
@@ -553,12 +495,12 @@ function MessageHeaderFooter() {
         <Message align="start">
           <MessageContent>
             <MessageHeader>Assistant note</MessageHeader>
-            <Bubble variant="ghost">
-              <BubbleContent>
+            <MessageBubble variant="ghost">
+              <MessageBubbleContent>
                 Ghost messages keep long-form assistant notes aligned with the
                 surrounding text instead of adding a frame.
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
             <MessageFooter className="gap-2">
               <span>Internal only</span>
               <Button variant="ghost" size="xs">
@@ -572,12 +514,12 @@ function MessageHeaderFooter() {
             <MessageHeader className="justify-end">
               Automation warning
             </MessageHeader>
-            <Bubble variant="destructive">
-              <BubbleContent>
+            <MessageBubble variant="destructive">
+              <MessageBubbleContent>
                 The old export link expires in 10 minutes. Regenerate before
                 sending this transcript externally.
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
             <MessageFooter className="gap-2">
               <span>Needs action</span>
               <Button variant="destructive" size="xs">
@@ -605,22 +547,22 @@ function MessageAttachment() {
                 />
               </AttachmentMedia>
             </Attachment>
-            <Bubble>
-              <BubbleContent>
+            <MessageBubble>
+              <MessageBubbleContent>
                 Here&apos;s the image. Can you add it to the PDF? Use it for the
                 cover page.
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
         <Message>
           <MessageContent>
-            <Bubble variant="muted">
-              <BubbleContent>
+            <MessageBubble variant="muted">
+              <MessageBubbleContent>
                 Done. Here&apos;s the PDF with the image added as the cover
                 page.
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
             <Attachment>
               <AttachmentMedia>
                 <IconPlaceholder
@@ -657,9 +599,9 @@ function MessageAttachment() {
         </Message>
         <Message align="end">
           <MessageContent>
-            <Bubble>
-              <BubbleContent>Thanks. Looks good.</BubbleContent>
-            </Bubble>
+            <MessageBubble>
+              <MessageBubbleContent>Thanks. Looks good.</MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
       </div>
@@ -699,20 +641,20 @@ function MessageAttachmentGroup() {
                 </AttachmentMedia>
               </Attachment>
             </AttachmentGroup>
-            <Bubble>
-              <BubbleContent>
+            <MessageBubble>
+              <MessageBubbleContent>
                 Here are the brand photos. Can you add them to the deck?
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
         <Message>
           <MessageContent>
-            <Bubble variant="muted">
-              <BubbleContent>
+            <MessageBubble variant="muted">
+              <MessageBubbleContent>
                 Done. Here&apos;s the draft deck and the exported assets.
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
             <AttachmentGroup className="w-full">
               <Attachment className="w-64">
                 <AttachmentMedia>
@@ -824,11 +766,11 @@ function MessageActions() {
       <div className="flex w-full max-w-md flex-col gap-10">
         <Message align="end">
           <MessageContent>
-            <Bubble>
-              <BubbleContent>
+            <MessageBubble>
+              <MessageBubbleContent>
                 What is the status of the deployment?
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
             <MessageFooter>
               <Button
                 variant="ghost"
@@ -863,21 +805,15 @@ function MessageActions() {
         </Message>
         <Message>
           <MessageAvatar>
-            <Avatar>
-              <AvatarImage
-                src="https://github.com/evilrabbit.png"
-                alt="@evilrabbit"
-              />
-              <AvatarFallback>ER</AvatarFallback>
-            </Avatar>
+            <Avatar src="https://github.com/evilrabbit.png" alt="Evil Rabbit" />
           </MessageAvatar>
           <MessageContent>
-            <Bubble variant="muted">
-              <BubbleContent>
+            <MessageBubble variant="muted">
+              <MessageBubbleContent>
                 The install failure is coming from the workspace package. I can
                 open the exact log line or retry the deployment.
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
             <MessageFooter>
               <Button
                 variant="ghost"
@@ -926,11 +862,11 @@ function MessageActions() {
         </Message>
         <Message align="end">
           <MessageContent>
-            <Bubble>
-              <BubbleContent>
+            <MessageBubble>
+              <MessageBubbleContent>
                 Okay drop me a link. I&apos;ll check it out.
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
             <MessageFooter className="gap-2">
               <span className="font-normal text-destructive">
                 Failed to send
@@ -941,6 +877,513 @@ function MessageActions() {
             </MessageFooter>
           </MessageContent>
         </Message>
+      </div>
+    </Example>
+  )
+}
+
+function MessageBubbleVariants() {
+  return (
+    <Example title="Bubble Variants">
+      <div className="flex w-full max-w-md flex-col gap-8">
+        <MessageBubble>
+          <MessageBubbleContent>
+            Default bubbles use the primary color for the active user side of a
+            chat.
+          </MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubble variant="secondary">
+          <MessageBubbleContent>
+            Secondary bubbles are the standard neutral surface for assistant and
+            conversation content.
+          </MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubble variant="muted">
+          <MessageBubbleContent>
+            Muted bubbles lower the emphasis for quiet system notes or for
+            displaying supporting content.
+          </MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubble variant="tinted" align="end">
+          <MessageBubbleContent>
+            Tinted bubbles use a softer primary tint when primary fill is too
+            strong.
+          </MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubble variant="outline">
+          <MessageBubbleContent>
+            Outline bubbles can be used to frame message content and give it a
+            border.
+          </MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubble variant="destructive">
+          <MessageBubbleContent>
+            Destructive bubbles flag errors or failed actions in a conversation.
+          </MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubble variant="ghost">
+          <MessageBubbleContent>
+            <span className="whitespace-pre-wrap">
+              {`Ghost bubbles work for assistant text and other content that should not be framed.
+
+This is perfect for assistant messages that should not have a frame and can take the full width of the container.
+
+Ghost bubbles are full width and can take the full width of the container.
+`}
+            </span>
+          </MessageBubbleContent>
+        </MessageBubble>
+      </div>
+    </Example>
+  )
+}
+
+function MessageBubbleSizes() {
+  return (
+    <Example title="Bubble Sizes">
+      <div className="flex w-full max-w-md flex-col gap-8">
+        <MessageBubble>
+          <MessageBubbleContent>
+            This is a one line bubble.
+          </MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubble>
+          <MessageBubbleContent>
+            This bubble has multiple lines. It should wrap to the next line and
+            you should see a different radius on the corners.
+          </MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubble>
+          <MessageBubbleContent>
+            <p>This bubble has multiple lines.</p>
+            <p>
+              It should wrap to the next line and you should see a different
+              radius on the corners.
+            </p>
+            <p>Here is some more text to see how it wraps.</p>
+          </MessageBubbleContent>
+        </MessageBubble>
+      </div>
+    </Example>
+  )
+}
+
+function MessageBubbleGrouped() {
+  return (
+    <Example title="Bubble Group">
+      <div className="flex w-full max-w-md flex-col gap-8">
+        <MessageBubbleGroup>
+          <MessageBubble variant="secondary">
+            <MessageBubbleContent>
+              I finished the audit pass.
+            </MessageBubbleContent>
+          </MessageBubble>
+          <MessageBubble variant="secondary">
+            <MessageBubbleContent>
+              The registry output looks clean, but I found one stale route.
+            </MessageBubbleContent>
+          </MessageBubble>
+          <MessageBubble variant="secondary">
+            <MessageBubbleContent>
+              Want me to remove it now?
+            </MessageBubbleContent>
+          </MessageBubble>
+        </MessageBubbleGroup>
+        <MessageBubbleGroup>
+          <MessageBubble variant="tinted" align="end">
+            <MessageBubbleContent>Yes, clean that up.</MessageBubbleContent>
+          </MessageBubble>
+          <MessageBubble variant="tinted" align="end">
+            <MessageBubbleContent>
+              Then rerun the registry build.
+            </MessageBubbleContent>
+          </MessageBubble>
+        </MessageBubbleGroup>
+      </div>
+    </Example>
+  )
+}
+
+const text = `The accessibility review found two focus states that were visually too subtle in dark mode.
+
+I checked the dialog, menu, and drawer paths because each one renders focusable controls inside a layered surface.
+
+The dialog and drawer are fine. The menu needs the hover and focus tokens split so keyboard focus stays visible when the pointer is not involved.
+
+I also recommend keeping the change in the style file instead of the primitive so the other themes can choose their own focus treatment later.`
+
+const previewLength = 180
+
+function MessageBubbleCollapsible() {
+  const [open, setOpen] = React.useState(false)
+  const isLong = text.length > previewLength
+  const preview = `${text.slice(0, previewLength)}...`
+
+  return (
+    <Example title="Bubble Collapsible">
+      <div className="flex w-full max-w-md flex-col gap-8">
+        <Collapsible open={open} onOpenChange={setOpen}>
+          <MessageBubble variant="muted" align="end">
+            <MessageBubbleContent className="whitespace-pre-line">
+              <div>{open || !isLong ? text : preview}</div>
+              {isLong ? (
+                <CollapsibleTrigger
+                  render={
+                    <Button
+                      variant="link"
+                      className="gap-1 p-0 text-muted-foreground"
+                    />
+                  }
+                >
+                  {open ? "Show less" : "Show more"}
+                  <IconPlaceholder
+                    lucide="ChevronDownIcon"
+                    tabler="IconChevronDown"
+                    hugeicons="ArrowDown01Icon"
+                    phosphor="CaretDownIcon"
+                    remixicon="RiArrowDownSLine"
+                    data-icon="inline-end"
+                    className="group-data-panel-open/button:rotate-180"
+                  />
+                </CollapsibleTrigger>
+              ) : null}
+            </MessageBubbleContent>
+          </MessageBubble>
+        </Collapsible>
+        <MessageBubble variant="ghost">
+          <MessageBubbleContent>
+            <span className="whitespace-pre-wrap">
+              {`Ghost bubbles work for assistant text and other content that should not be framed.
+
+This is perfect for assistant messages that should not have a frame and can take the full width of the container.
+
+Use this for content that needs the whole row.`}
+            </span>
+          </MessageBubbleContent>
+        </MessageBubble>
+      </div>
+    </Example>
+  )
+}
+
+function MessageBubbleWithReactions() {
+  return (
+    <Example title="Reaction Placement">
+      <div className="flex w-full max-w-md flex-col gap-12">
+        <Marker variant="separator">
+          <MarkerContent>side=bottom align=end</MarkerContent>
+        </Marker>
+        <MessageBubble>
+          <MessageBubbleContent>
+            This is a one line message.
+          </MessageBubbleContent>
+          <MessageReactions
+            side="bottom"
+            align="end"
+            role="img"
+            aria-label="Reaction: thumbs up"
+          >
+            <span>👍</span>
+          </MessageReactions>
+        </MessageBubble>
+        <MessageBubble variant="secondary" align="end">
+          <MessageBubbleContent>
+            A longer message that wraps across lines so the reaction offset is
+            easier to inspect.
+          </MessageBubbleContent>
+          <MessageReactions
+            side="bottom"
+            align="start"
+            role="img"
+            aria-label="Reactions: thumbs up, surprised"
+          >
+            <span>👍</span>
+            <span>😮</span>
+          </MessageReactions>
+        </MessageBubble>
+        <MessageBubble variant="tinted">
+          <MessageBubbleContent>
+            A longer message that wraps across lines so the reaction offset is
+            easier to inspect.
+          </MessageBubbleContent>
+          <MessageReactions
+            side="bottom"
+            align="end"
+            role="img"
+            aria-label="Reactions: thumbs up, surprised, fire, eyes, and 8 more"
+          >
+            <span>👍</span>
+            <span>😮</span>
+            <span>🔥</span>
+            <span>👀</span>
+            <span>+8</span>
+          </MessageReactions>
+        </MessageBubble>
+        <Marker variant="separator">
+          <MarkerContent>side=bottom align=start</MarkerContent>
+        </Marker>
+        <MessageBubble variant="secondary">
+          <MessageBubbleContent>
+            This is a one line message.
+          </MessageBubbleContent>
+          <MessageReactions
+            side="bottom"
+            align="start"
+            role="img"
+            aria-label="Reaction: fire"
+          >
+            <span>🔥</span>
+          </MessageReactions>
+        </MessageBubble>
+        <MessageBubble variant="secondary">
+          <MessageBubbleContent>
+            A longer message that wraps across lines so the reaction offset is
+            easier to inspect.
+          </MessageBubbleContent>
+          <MessageReactions
+            side="bottom"
+            align="start"
+            role="img"
+            aria-label="Reactions: thumbs up, surprised, fire, eyes"
+          >
+            <span>👍</span>
+            <span>😮</span>
+            <span>🔥</span>
+            <span>👀</span>
+          </MessageReactions>
+        </MessageBubble>
+        <Marker variant="separator">
+          <MarkerContent>side=top align=start</MarkerContent>
+        </Marker>
+        <MessageBubble variant="secondary">
+          <MessageBubbleContent>
+            This is a one line message.
+          </MessageBubbleContent>
+          <MessageReactions
+            side="top"
+            align="start"
+            role="img"
+            aria-label="Reaction: fire"
+          >
+            <span>🔥</span>
+          </MessageReactions>
+        </MessageBubble>
+        <MessageBubble variant="secondary">
+          <MessageBubbleContent>
+            A longer message that wraps across lines so the reaction offset is
+            easier to inspect.
+          </MessageBubbleContent>
+          <MessageReactions
+            side="top"
+            align="start"
+            role="img"
+            aria-label="Reactions: thumbs up, surprised, fire, eyes"
+          >
+            <span>👍</span>
+            <span>😮</span>
+            <span>🔥</span>
+            <span>👀</span>
+          </MessageReactions>
+        </MessageBubble>
+        <Marker variant="separator">
+          <MarkerContent>side=bottom align=end</MarkerContent>
+        </Marker>
+        <MessageBubble variant="muted">
+          <MessageBubbleContent>
+            This is a one line message.
+          </MessageBubbleContent>
+          <MessageReactions
+            side="top"
+            align="end"
+            role="img"
+            aria-label="Reaction: thumbs up"
+          >
+            <span>👍</span>
+          </MessageReactions>
+        </MessageBubble>
+        <MessageBubble variant="muted">
+          <MessageBubbleContent>
+            A longer message that wraps across lines so the reaction offset.
+          </MessageBubbleContent>
+          <MessageReactions
+            side="top"
+            align="end"
+            role="img"
+            aria-label="Reactions: thumbs up, surprised, fire, eyes"
+            className="px-1.5 py-0.5"
+          >
+            <span>👍</span>
+            <span>😮</span>
+            <span>🔥</span>
+            <span>👀</span>
+          </MessageReactions>
+        </MessageBubble>
+      </div>
+    </Example>
+  )
+}
+
+function MessageReactionsButtons() {
+  return (
+    <Example title="Reaction Buttons">
+      <div className="flex w-full max-w-md flex-col gap-8">
+        <MessageBubble>
+          <MessageBubbleContent>
+            This is a one line message.
+          </MessageBubbleContent>
+          <MessageReactions>
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={() =>
+                toast("You clicked the button in the bubble reaction")
+              }
+            >
+              Button
+            </Button>
+          </MessageReactions>
+        </MessageBubble>
+        <MessageBubble align="end">
+          <MessageBubbleContent>
+            This is a one line message.
+          </MessageBubbleContent>
+          <MessageReactions align="start">
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              onClick={() => toast("Confetti!")}
+            >
+              🎉
+            </Button>
+          </MessageReactions>
+        </MessageBubble>
+        <MessageBubble variant="tinted">
+          <MessageBubbleContent>
+            We are going to the movies first then dinner. Are you in?
+          </MessageBubbleContent>
+          <MessageReactions className="gap-1 bg-background">
+            <Button
+              variant="secondary"
+              size="icon-xs"
+              aria-label="Thumbs up"
+              onClick={() => toast("You agree!")}
+            >
+              <IconPlaceholder
+                lucide="ThumbsUpIcon"
+                tabler="IconThumbUp"
+                hugeicons="ThumbsUpIcon"
+                phosphor="ThumbsUpIcon"
+                remixicon="RiThumbUpLine"
+              />
+            </Button>
+            <Button
+              variant="secondary"
+              size="icon-xs"
+              aria-label="Thumbs down"
+              onClick={() => toast("You disagree!")}
+            >
+              <IconPlaceholder
+                lucide="ThumbsDownIcon"
+                tabler="IconThumbDown"
+                hugeicons="ThumbsDownIcon"
+                phosphor="ThumbsDownIcon"
+                remixicon="RiThumbDownLine"
+              />
+            </Button>
+          </MessageReactions>
+        </MessageBubble>
+      </div>
+    </Example>
+  )
+}
+
+function MessageBubbleAlignment() {
+  return (
+    <Example title="Bubble Alignment">
+      <div className="flex w-full max-w-md flex-col gap-8">
+        <MessageBubble variant="muted">
+          <MessageBubbleContent>
+            This bubble is aligned to the start.
+          </MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubble align="end">
+          <MessageBubbleContent>
+            This bubble is aligned to the end.
+          </MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubble variant="muted">
+          <MessageBubbleContent>
+            This multiline bubble is aligned to the start. The corners should
+            adjust when the text wraps to show the grouped side of the
+            conversation.
+          </MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubble align="end">
+          <MessageBubbleContent>
+            This multiline bubble is aligned to the end. It should sit on the
+            opposite side with the matching corner radius for wrapped text.
+          </MessageBubbleContent>
+        </MessageBubble>
+      </div>
+    </Example>
+  )
+}
+
+const quickReplies = [
+  {
+    label: "I need help with my account.",
+    message: "I need help with my account.",
+  },
+  {
+    label: "I forgot my password.",
+    message: "I forgot my password.",
+  },
+  {
+    label:
+      "I have another question. I'd like to talk to a human. Can you help me?",
+    message: "I have another question.",
+  },
+]
+
+function MessageBubbleButtonLinks() {
+  return (
+    <Example title="Bubble Links and Buttons">
+      <div className="flex w-full max-w-md flex-col gap-8">
+        <MessageBubble>
+          <MessageBubbleContent render={<a href="#" />}>
+            This bubble is a link.
+          </MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubble variant="secondary">
+          <MessageBubbleContent render={<button type="button" />}>
+            This one is a button you can click.
+          </MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubble variant="muted">
+          <MessageBubbleContent render={<button type="button" />}>
+            You can also do tinted buttons. Even ones that are multilines.
+          </MessageBubbleContent>
+        </MessageBubble>
+        <Marker variant="separator">
+          <MarkerContent>Chat Suggestions</MarkerContent>
+        </Marker>
+        <MessageBubble>
+          <MessageBubbleContent>How can I help you today?</MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubbleGroup>
+          {quickReplies.map((reply) => (
+            <MessageBubble key={reply.label} variant="outline" align="end">
+              <MessageBubbleContent
+                className="border-dashed border-primary"
+                render={
+                  <button type="button" onClick={() => toast(reply.message)} />
+                }
+              >
+                {reply.label}
+              </MessageBubbleContent>
+            </MessageBubble>
+          ))}
+        </MessageBubbleGroup>
       </div>
     </Example>
   )

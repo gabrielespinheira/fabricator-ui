@@ -8,19 +8,19 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/styles/base-nova/ui/dropdown-menu"
+} from "@/styles/base-fabricator/ui/dropdown-menu"
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "@/styles/base-nova/ui/input-group"
+} from "@/styles/base-fabricator/ui/input-group"
 
 export function InputGroupDropdown() {
   return (
     <div className="grid w-full max-w-sm gap-4">
       <InputGroup>
-        <InputGroupInput placeholder="Enter file name" />
+        <InputGroupInput placeholder="Enter file name" aria-label="File name" />
         <InputGroupAddon align="inline-end">
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -45,15 +45,15 @@ export function InputGroupDropdown() {
         </InputGroupAddon>
       </InputGroup>
       <InputGroup>
-        <InputGroupInput placeholder="Enter search query" />
+        <InputGroupInput
+          placeholder="Enter search query"
+          aria-label="Search query"
+        />
         <InputGroupAddon align="inline-end">
           <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <InputGroupButton variant="ghost" className="pr-1.5! text-xs" />
-              }
-            >
-              Search In... <ChevronDownIcon className="size-3" />
+            <DropdownMenuTrigger render={<InputGroupButton variant="ghost" />}>
+              Search In...
+              <ChevronDownIcon data-icon="inline-end" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" sideOffset={8} alignOffset={-4}>
               <DropdownMenuGroup>

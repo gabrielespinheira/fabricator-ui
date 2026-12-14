@@ -3,13 +3,7 @@ title: "Canvas connections"
 description: "Typed handles, connection rules with reasons, keyboard and menu connect, and connections that wait on a server."
 ---
 
-<ComponentPreview
-  styleName="base-nova"
-  name="canvas-validation"
-  type="frame"
-  fit
-  wide
-/>
+<ComponentPreview name="canvas-validation" type="frame" fit wide />
 
 A handle's `produces` and `accepts` are value types. A connection lands only where they match (`accepts={["*"]}` takes anything), and `max` caps how many connections a handle takes. While a connection is dragged every handle shows; the one under the pointer fills with the primary colour, or turns red with the line dashed when it can't take it.
 

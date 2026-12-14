@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest"
 
 const DOCS_DIRECTORY = path.join(
   import.meta.dirname,
-  "../content/docs/components/base"
+  "../content/docs/components"
 )
 const CATALOG_PATH = path.join(
   import.meta.dirname,

@@ -43,7 +43,7 @@ const HAPTICS: Record<FeedbackName, Haptic> = {
   notch: { kind: "selection" },
   grab: { kind: "impact", weight: "medium" },
   drop: { kind: "impact", weight: "light" },
-  // A disabled control saying no: light, not the weight of a real error.
+  // An explicit rejection: light, not the weight of a real error.
   deny: { kind: "impact", weight: "light" },
 }
 
@@ -59,6 +59,7 @@ const CLOSING = new Set<FeedbackName>(["close", "slide-out", "dismiss"])
 // Sounds that aren't a committed choice: a plain button, and surfaces themselves.
 const NOT_A_COMMIT = new Set<FeedbackName>([
   "tap",
+  "press",
   "pop",
   "open",
   "alert",
@@ -76,11 +77,24 @@ const NOT_A_COMMIT = new Set<FeedbackName>([
 export function createSoundGate() {
   const lastPlayed = new Map<FeedbackName, number>()
   let lastCommitAt = -Infinity
-  return (name: FeedbackName, now: number) => {
-    if (now - (lastPlayed.get(name) ?? -Infinity) < RETRIGGER_MS) return false
-    if (CLOSING.has(name) && now - lastCommitAt < COMMIT_WINDOW_MS) return false
+  let lastGesture = -1
+  return (name: FeedbackName, now: number, gesture = 0) => {
+    if (
+      now - (lastPlayed.get(name) ?? -Infinity) <
+      (name === "notch" ? 100 : RETRIGGER_MS)
+    )
+      return false
+    if (
+      CLOSING.has(name) &&
+      gesture === lastGesture &&
+      now - lastCommitAt < COMMIT_WINDOW_MS
+    )
+      return false
     lastPlayed.set(name, now)
-    if (!NOT_A_COMMIT.has(name)) lastCommitAt = now
+    if (!NOT_A_COMMIT.has(name)) {
+      lastCommitAt = now
+      lastGesture = gesture
+    }
     return true
   }
 }

@@ -149,7 +149,7 @@ function ConversationRow({
             <time
               dateTime={new Date(last.sentAt).toISOString()}
               data-unread={hasUnread && !conversation.isMuted ? "" : undefined}
-              className="ms-auto shrink-0 text-(length:--density-text-12) text-muted-foreground tabular-nums data-unread:text-foreground"
+              className="ms-auto shrink-0 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums data-unread:text-foreground"
             >
               {formatListTime(last.sentAt, now, timeFormat)}
             </time>
@@ -295,7 +295,7 @@ export function MessengerConversationList({
         >
           <div
             id={`messenger-group-${group.id}`}
-            className="px-(--density-8) pb-(--density-4) text-(length:--density-text-12) text-muted-foreground"
+            className="px-(--density-8) pb-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground"
           >
             {group.label}
           </div>

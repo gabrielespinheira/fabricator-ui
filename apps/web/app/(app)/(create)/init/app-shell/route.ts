@@ -12,6 +12,7 @@ import {
   parseAppShellTarget,
 } from "@/app/(view)/app-shell/_lib/app-shell-source"
 import { buildNativeAppShellItem } from "@/app/(view)/app-shell/_lib/app-shell-source-native"
+import { toPackageItem } from "@/app/(view)/app-shell/_lib/package-item"
 
 /**
  * An App Shell written out from the option cards' choices, as a registry item:
@@ -28,13 +29,18 @@ export async function GET(request: NextRequest) {
   }
   const target = parseAppShellTarget(params)
   const options = parseAppShellParams(params, target)
+  const isNative = params.get("platform") === "native"
+  const source = isNative
+    ? buildNativeAppShellItem(options)
+    : buildAppShellItem(options, {
+        icons: usesFabricatorIcons(params),
+        ...target,
+      })
+  // A package install imports the components; the CLI writes these files itself.
   const item = registryItemSchema.safeParse(
-    params.get("platform") === "native"
-      ? buildNativeAppShellItem(options)
-      : buildAppShellItem(options, {
-          icons: usesFabricatorIcons(params),
-          ...target,
-        })
+    params.get("distribution") === "package"
+      ? toPackageItem(source, isNative ? "native" : "web")
+      : source
   )
   if (!item.success) {
     return NextResponse.json(

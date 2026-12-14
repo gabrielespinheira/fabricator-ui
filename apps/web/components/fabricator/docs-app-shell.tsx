@@ -3,19 +3,18 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
-import { useQueryStates } from "nuqs"
+import { createLoader } from "nuqs"
 
-import { APP_SHELL_NAV_ID } from "@/lib/component-explorer"
 import { siteConfig } from "@/lib/config"
 import {
   ADVANCED_REFERENCE_PATH,
+  APP_SHELL_REFERENCE_PATH,
   getDocsExplorerGroups,
   type ExplorerPage,
 } from "@/lib/docs-explorer"
 import { countComponentPages } from "@/lib/docs-overview"
 import { isWideDocsPage } from "@/lib/docs-wide-pages"
 import { getDocsNavIcon } from "@/lib/explorer-icons"
-import { getCurrentBase } from "@/lib/page-tree"
 import { getReleaseBadgeFromLabel } from "@/lib/release-badges"
 import type { source } from "@/lib/source"
 import { CommandMenu } from "@/components/command-menu"
@@ -27,6 +26,19 @@ import {
   getDocsExplorerOptions,
 } from "@/app/(view)/desktop/_lib/explorer-options"
 
+const loadExplorerOptions = createLoader(explorerParsers)
+
+// Static pages can render the full shell while Next resolves the query string.
+function DocsSearchReader({
+  onChange,
+}: {
+  onChange: (search: string) => void
+}) {
+  const search = useSearchParams().toString()
+  React.useEffect(() => onChange(search), [onChange, search])
+  return null
+}
+
 export function DocsAppShell({
   pages,
   tree,
@@ -37,25 +49,22 @@ export function DocsAppShell({
   children: React.ReactNode
 }) {
   const pathname = usePathname()
-  const currentBase = getCurrentBase(pathname)
-  const isAppShellOverview =
-    pathname === `/docs/components/${currentBase}/app-shell`
-  const searchParams = useSearchParams()
-  const getHref = (href: string) =>
-    searchParams.size ? `${href}?${searchParams}` : href
-  const [urlOptions] = useQueryStates(explorerParsers)
-  const options = getDocsExplorerOptions(urlOptions)
+  const isAppShellOverview = pathname === "/docs/components/app-shell"
+  const [search, setSearch] = React.useState("")
+  const getHref = (href: string) => (search ? `${href}?${search}` : href)
+  const options = getDocsExplorerOptions(loadExplorerOptions(search))
   const groups = React.useMemo(
     () =>
-      getDocsExplorerGroups(pages, currentBase).map((group) => ({
+      getDocsExplorerGroups(pages).map((group) => ({
         ...group,
         items: group.items.map((item) => ({
           ...item,
           icon: getDocsNavIcon(item.id),
-          defaultOpen: item.id === APP_SHELL_NAV_ID && isAppShellOverview,
+          defaultOpen:
+            isAppShellOverview && item.href === "/docs/components/app-shell",
         })),
       })),
-    [pages, currentBase, isAppShellOverview]
+    [pages, isAppShellOverview]
   )
   const componentPageCount = countComponentPages(
     groups.find((group) => group.id === "components")?.items ?? []
@@ -66,6 +75,9 @@ export function DocsAppShell({
       : (pages.find((page) => page.url === pathname)?.title ?? "Documentation")
   return (
     <div data-slot="docs-shell" className="w-full">
+      <React.Suspense fallback={null}>
+        <DocsSearchReader onChange={setSearch} />
+      </React.Suspense>
       <OptionShell
         options={options}
         storageKey="docs-explorer"
@@ -81,14 +93,20 @@ export function DocsAppShell({
         pathname={pathname}
         renderLink={(item) => {
           const href = item.href ?? "/docs"
-          const isAdvancedReference = href.startsWith(ADVANCED_REFERENCE_PATH)
+          const isNested =
+            href.startsWith(ADVANCED_REFERENCE_PATH) ||
+            href === "/docs/components/record-view"
           return (
             <Link
               href={getHref(href)}
               data-release={getReleaseBadgeFromLabel(item.badge)}
-              prefetch={isAdvancedReference ? false : null}
+              prefetch={
+                isNested || href.startsWith(APP_SHELL_REFERENCE_PATH)
+                  ? false
+                  : null
+              }
               className={
-                isAdvancedReference
+                isNested
                   ? "data-[sidebar=menu-sub-button]:ps-[calc(var(--density-20)+(var(--density-icon-16)+var(--density-8))*var(--sidebar-menu-depth,1))]"
                   : undefined
               }
@@ -98,7 +116,7 @@ export function DocsAppShell({
         brand={
           <Link
             href="/"
-            className="flex h-8 items-center rounded-lg px-2 text-lg font-semibold tracking-tight"
+            className="flex h-8 items-center rounded-lg px-2 text-lg font-semibold tracking-tight group-data-[collapsible=icon]:hidden"
           >
             Fabricator UI
           </Link>

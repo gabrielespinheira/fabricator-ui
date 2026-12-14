@@ -23,7 +23,7 @@ function RunState({ run }: { run: AutomationRun | null }) {
   return (
     <span
       role="status"
-      className="flex min-w-0 items-center gap-(--density-6) text-(length:--density-text-13) text-muted-foreground @max-xl/automation-header:hidden"
+      className="flex min-w-0 items-center gap-(--density-6) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground @max-xl/automation-header:hidden"
     >
       {run.status === "running" ? (
         <>
@@ -61,7 +61,7 @@ export function AutomationHeader({
   return (
     <AppShellHeader className="@container/automation-header">
       <div className="flex min-w-0 flex-1 items-center gap-(--density-8)">
-        <h1 className="truncate text-(length:--density-text-16) weight-semibold">
+        <h1 className="truncate text-(length:--type-title-size) leading-(--type-title-leading) weight-semibold">
           {name}
         </h1>
         {issueCount > 0 ? (

@@ -1,0 +1,380 @@
+---
+title: Attachment
+description: A file or image riding along with a message, as a picture tile or a file chip, that opens a full-screen preview with zoom, video, audio and keyboard paging.
+component: true
+---
+
+<ComponentPreview
+  name="attachment-demo"
+  previewClassName="h-auto theme-blue bg-surface dark:bg-background"
+/>
+
+`Attachment` shows a file attached to a message or a draft. Give it a `file` and it draws the tile itself: an image or SVG as a square picture, anything else as a chip with its icon, name, type and size. Inside an `AttachmentPreview`, every tile opens a full-screen preview that pages through the group: click a picture above, then use the arrow keys.
+
+[Chat Input](/docs/components/chat-input) renders its draft's files with Attachment, so a file looks the same in the composer and in the conversation. For rows of your own (a file list, an upload queue with actions), compose the parts instead.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add attachment
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Install the required Fabricator UI dependencies:</Step>
+
+```bash
+npx fabricator-ui@latest add button dialog spinner video-player audio-player
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="attachment" title="components/ui/attachment.tsx" />
+
+<ComponentSource
+  src="registry/fabricator/shared/lib/attachment-model.ts"
+  title="lib/attachment-model.ts"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Attachment,
+  AttachmentGroup,
+  AttachmentPreview,
+} from "@/components/ui/attachment"
+```
+
+```tsx
+<AttachmentPreview>
+  <AttachmentGroup>
+    <Attachment
+      file={{ name: "workspace.png", type: "image/png", size: 820_000, src }}
+    />
+    <Attachment
+      file={{
+        name: "brief.pdf",
+        type: "application/pdf",
+        size: 2_400_000,
+        src,
+      }}
+      onRemove={() => remove("brief.pdf")}
+    />
+  </AttachmentGroup>
+</AttachmentPreview>
+```
+
+## Composition
+
+A tile drawn from its `file` needs no parts. To lay out a row yourself, compose them:
+
+```text
+Attachment
+├── AttachmentMedia
+├── AttachmentContent
+│   ├── AttachmentTitle
+│   └── AttachmentDescription
+├── AttachmentActions
+│   └── AttachmentAction
+├── AttachmentRemove
+└── AttachmentTrigger
+```
+
+`AttachmentGroup` lays attachments out in a scrollable row, and `AttachmentPreview` opens every attachment with a `file` inside it, in document order:
+
+```text
+AttachmentPreview
+└── AttachmentGroup
+    ├── Attachment
+    └── Attachment
+```
+
+## Features
+
+- Picture tiles and file chips drawn from a `file`, with the type and size written for you ("PDF · 2.4 MB")
+- A full-screen preview: pictures fitted to the window with zoom and pan, SVGs on a checkerboard, video in [Video Player](/docs/components/video-player), audio in [Audio Player](/docs/components/audio-player), and a file card with open and download for PDFs and everything else
+- Paging between the group's files with the arrows, swipes, the previous and next buttons and a strip of thumbnails
+- The picture grows out of its tile and shrinks back into it; reduced motion fades
+- Upload states: `idle`, `uploading`, `processing`, `error` and `done`, with a spinner over a dimmed picture or a shimmer on a chip's name
+- A remove button on the tile's corner, shown on hover and focus and always on touch
+- Three sizes and horizontal or vertical orientation
+
+## In a message
+
+Attachments sit in a message's content beside its bubble. A vertical picture shows at its own proportions, up to 240px wide.
+
+<ComponentPreview
+  name="message-attachment"
+  previewClassName="h-auto theme-blue bg-surface dark:bg-background"
+/>
+
+## In Chat Input
+
+Chat Input draws each file of the draft with Attachment, inside its own preview. `useChatInputAttachments` gives every file a browser can show an object URL, so a dropped video plays and a PDF opens before it's sent.
+
+<ComponentPreview
+  name="chat-input-attachments"
+  previewClassName="h-auto theme-blue bg-surface dark:bg-background"
+/>
+
+## Preview
+
+Each kind of file previews in its own way. Pictures open fitted to the window, never past their own pixels, and zoom up to 8x.
+
+<ComponentPreview
+  name="attachment-preview"
+  previewClassName="h-auto theme-blue bg-surface dark:bg-background"
+/>
+
+| Input                                                | Does                                       |
+| ---------------------------------------------------- | ------------------------------------------ |
+| <Kbd>←</Kbd> <Kbd>→</Kbd>, swipe                     | The previous or next file                  |
+| <Kbd>Home</Kbd> <Kbd>End</Kbd>                       | The first or last file                     |
+| <Kbd>+</Kbd> <Kbd>-</Kbd>, with or without ⌘ or Ctrl | Zoom in or out a step                      |
+| <Kbd>0</Kbd>                                         | Fit the picture again                      |
+| Double click or double tap                           | Zoom to 2x at the point, or back to fit    |
+| Pinch, or ⌘ or Ctrl with the wheel                   | Zoom around the pointer                    |
+| Drag, or the wheel, once zoomed                      | Pan                                        |
+| <Kbd>Esc</Kbd>                                       | Close, and return focus to the file's tile |
+
+`AttachmentPreview` is uncontrolled by default. Pass `open` and `onOpenChange`, or `index` and `onIndexChange`, to drive it yourself, such as opening the second file from a button elsewhere.
+
+## Composed
+
+### Image
+
+Set `variant="image"` on `AttachmentMedia` and render an `<img>` inside it. Use `orientation="vertical"` to stack the media above the content.
+
+<ComponentPreview
+  name="attachment-image"
+  previewClassName="h-auto theme-blue bg-surface dark:bg-background"
+/>
+
+### States
+
+Set `state` to reflect the upload lifecycle. `uploading` and `processing` shimmer the title, and `error` switches to a destructive treatment.
+
+<ComponentPreview
+  name="attachment-states"
+  previewClassName="h-auto theme-blue bg-surface dark:bg-background"
+/>
+
+### Sizes
+
+Use `size` to switch between `default`, `sm`, and `xs`.
+
+<ComponentPreview
+  name="attachment-sizes"
+  previewClassName="h-auto theme-blue bg-surface dark:bg-background"
+/>
+
+### Group
+
+Wrap attachments in `AttachmentGroup` to lay them out in a horizontally scrollable, snapping row with an edge fade.
+
+<ComponentPreview
+  name="attachment-group"
+  previewClassName="h-auto theme-blue bg-surface dark:bg-background"
+/>
+
+### Trigger
+
+Add an `AttachmentTrigger` to make the whole card open a link or dialog of your own. It fills the card behind the actions, so the actions stay clickable. Inside an `AttachmentPreview`, a trigger on an attachment with a `file` opens the preview, unless it renders a link of its own.
+
+<ComponentPreview
+  name="attachment-trigger"
+  previewClassName="h-auto theme-blue bg-surface dark:bg-background"
+/>
+
+```tsx showLineNumbers
+<Dialog>
+  <Attachment>
+    {/* media, content, actions */}
+    <DialogTrigger
+      render={<AttachmentTrigger aria-label="Preview research-summary.pdf" />}
+    />
+  </Attachment>
+  <DialogContent>{/* ... */}</DialogContent>
+</Dialog>
+```
+
+## Accessibility
+
+`AttachmentAction` renders a `Button`, and `AttachmentTrigger` renders a real `<button>` (or your element via `render`). Follow the guidance below so both are operable and announced.
+
+### Label icon-only actions
+
+`AttachmentAction` is usually icon-only, so give each one an `aria-label` describing the action and its target.
+
+```tsx showLineNumbers
+<AttachmentAction aria-label="Remove sales-dashboard.pdf">
+  <XIcon />
+</AttachmentAction>
+```
+
+### Label the trigger
+
+`AttachmentTrigger` covers the card with no text of its own, so give it an `aria-label` for what activating it does.
+
+```tsx showLineNumbers
+<AttachmentTrigger
+  render={
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      aria-label="Open workspace.png"
+    />
+  }
+/>
+```
+
+The trigger sits behind the actions in the stacking order, so an `AttachmentAction` and the `AttachmentTrigger` never trap each other: both stay separately focusable and clickable.
+
+### The preview
+
+The preview is a modal dialog named after the file showing, with its type, size and position ("2 of 5") as its description. Focus moves into it and stays there; Escape closes it and returns focus to the tile of the file that was showing, which may not be the one that opened it. A polite live region says the name and position as you page. Every control is a labelled button: zoom out, the zoom level (which resets), zoom in, download, close, previous and next, and each thumbnail, whose current file is `aria-current`. The arrow keys page only when the focus isn't in a player, so a video's and an audio file's seek keys keep working.
+
+A drawn tile's trigger is named "Open" and the file name, and its remove button "Remove" and the file name. An uploading tile reports `aria-busy`, and its spinner names the file.
+
+### Keyboard scrolling
+
+An `AttachmentGroup` scrolls horizontally. When its attachments are interactive: a trigger or actions, keyboard users reach off-screen items by tabbing to them. For a row of presentational attachments, make the group itself focusable and scrollable by adding `tabIndex={0}`, `role="group"`, and an `aria-label`.
+
+### Meaning beyond color
+
+The `error` state uses a destructive color. Keep the failure reason in `AttachmentDescription` so the state is not conveyed by color alone.
+
+## API Reference
+
+### Attachment
+
+The root attachment container.
+
+| Prop          | Type                                                         | Default        | Description                                                                               |
+| ------------- | ------------------------------------------------------------ | -------------- | ----------------------------------------------------------------------------------------- |
+| `file`        | `AttachmentFile`                                             | -              | The file. With no children, the attachment draws it, and an `AttachmentPreview` opens it. |
+| `onRemove`    | `() => void`                                                 | -              | Shows a remove button on the tile's corner.                                               |
+| `state`       | `"idle" \| "uploading" \| "processing" \| "error" \| "done"` | `"done"`       | The upload state. Drives styling and the shimmer.                                         |
+| `size`        | `"default" \| "sm" \| "xs"`                                  | `"default"`    | The attachment size.                                                                      |
+| `orientation` | `"horizontal" \| "vertical"`                                 | `"horizontal"` | Lay the media beside or above the content.                                                |
+| `className`   | `string`                                                     | -              | Additional classes to apply to the root element.                                          |
+
+### AttachmentFile
+
+| Field       | Type     | Description                                                                 |
+| ----------- | -------- | --------------------------------------------------------------------------- |
+| `name`      | `string` | The tile's text and tooltip, and the preview's title.                       |
+| `src`       | `string` | Where the file is. The preview shows it, and an image's tile too.           |
+| `type`      | `string` | The MIME type, which picks the tile and the preview. Guessed from the name. |
+| `size`      | `number` | The size in bytes, written as "2.4 MB".                                     |
+| `thumbnail` | `string` | A smaller picture for the tile, such as a video's poster.                   |
+
+### AttachmentPreview
+
+Opens every `Attachment` with a `file` inside it in one full-screen preview.
+
+| Prop            | Type                      | Default | Description                                    |
+| --------------- | ------------------------- | ------- | ---------------------------------------------- |
+| `open`          | `boolean`                 | -       | Whether the preview is open, when controlled.  |
+| `defaultOpen`   | `boolean`                 | `false` | Whether it starts open.                        |
+| `onOpenChange`  | `(open: boolean) => void` | -       | Called when it opens or closes.                |
+| `index`         | `number`                  | -       | The file showing, in document order.           |
+| `defaultIndex`  | `number`                  | `0`     | The file showing first.                        |
+| `onIndexChange` | `(index: number) => void` | -       | Called when the preview pages to another file. |
+
+### AttachmentRemove
+
+A small round button on the tile's corner, shown on hover and focus and always on touch. Renders a `<button>` with a close icon; name it with `aria-label`.
+
+| Prop       | Type                             | Default | Description                         |
+| ---------- | -------------------------------- | ------- | ----------------------------------- |
+| `...props` | `React.ComponentProps<"button">` | -       | Props spread to the button element. |
+
+### AttachmentMedia
+
+The media slot for an icon or image preview.
+
+| Prop        | Type                | Default  | Description                                    |
+| ----------- | ------------------- | -------- | ---------------------------------------------- |
+| `variant`   | `"icon" \| "image"` | `"icon"` | Whether the media holds an icon or an `<img>`. |
+| `className` | `string`            | -        | Additional classes to apply to the media slot. |
+
+### AttachmentContent
+
+Wraps the title and description.
+
+| Prop        | Type     | Default | Description                                      |
+| ----------- | -------- | ------- | ------------------------------------------------ |
+| `className` | `string` | -       | Additional classes to apply to the content slot. |
+
+### AttachmentTitle
+
+The attachment name. Shimmers while the attachment is `uploading` or `processing`.
+
+| Prop        | Type     | Default | Description                               |
+| ----------- | -------- | ------- | ----------------------------------------- |
+| `className` | `string` | -       | Additional classes to apply to the title. |
+
+### AttachmentDescription
+
+Secondary metadata such as the file type, size, or upload status.
+
+| Prop        | Type     | Default | Description                                     |
+| ----------- | -------- | ------- | ----------------------------------------------- |
+| `className` | `string` | -       | Additional classes to apply to the description. |
+
+### AttachmentActions
+
+A container for one or more actions, aligned to the end of the attachment.
+
+| Prop        | Type     | Default | Description                                 |
+| ----------- | -------- | ------- | ------------------------------------------- |
+| `className` | `string` | -       | Additional classes to apply to the actions. |
+
+### AttachmentAction
+
+An action button. Renders a [`Button`](/docs/components/button) and accepts all of its props.
+
+| Prop       | Type                                  | Default     | Description                              |
+| ---------- | ------------------------------------- | ----------- | ---------------------------------------- |
+| `size`     | `Button["size"]`                      | `"icon-xs"` | The button size.                         |
+| `...props` | `React.ComponentProps<typeof Button>` | -           | Props spread to the underlying `Button`. |
+
+### AttachmentTrigger
+
+A full-card overlay that activates the attachment. Renders a `<button>` by default.
+
+| Prop       | Type                             | Default | Description                                    |
+| ---------- | -------------------------------- | ------- | ---------------------------------------------- |
+| `render`   | `ReactElement \| function`       | -       | Render as a different element, such as a link. |
+| `...props` | `React.ComponentProps<"button">` | -       | Props spread to the trigger element.           |
+
+### AttachmentGroup
+
+Lays out attachments in a horizontally scrollable, snapping row.
+
+| Prop        | Type     | Default | Description                               |
+| ----------- | -------- | ------- | ----------------------------------------- |
+| `className` | `string` | -       | Additional classes to apply to the group. |

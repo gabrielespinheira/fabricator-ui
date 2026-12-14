@@ -22,6 +22,7 @@ export const TABLET_MIN_WIDTH = 768
  * `hitSlop` keeps them at 44pt for a finger. Rows are as tall as controls (`30`).
  */
 export const TABLET_DENSITY: DensityTokens = {
+  typeRung: 2,
   space: {
     2: 2,
     4: 4,
@@ -46,6 +47,7 @@ export const TABLET_DENSITY: DensityTokens = {
 
 /** A tablet's `size="sm"`: 34pt and 14pt text, for toolbars and dense rows. */
 export const TABLET_SMALL_DENSITY: DensityTokens = {
+  typeRung: 1,
   space: {
     2: 2,
     4: 4,
@@ -70,6 +72,7 @@ export const TABLET_SMALL_DENSITY: DensityTokens = {
 
 /** A tablet's `size="lg"`: 48pt and 16pt text, for a screen's main action. */
 export const TABLET_LARGE_DENSITY: DensityTokens = {
+  typeRung: 3,
   space: {
     2: 2,
     4: 4,
@@ -97,6 +100,7 @@ export const TABLET_LARGE_DENSITY: DensityTokens = {
  * the size of a screen's main action. Native only: a website's largest is spacious.
  */
 export const LARGE_DENSITY: DensityTokens = {
+  typeRung: 4,
   space: {
     2: 2,
     4: 4,
@@ -197,12 +201,16 @@ export function getSizeDensity(
 
 /**
  * The fixed floor below `sm`, which a tablet's distance takes a step up. Its
- * icon stays at the 16pt floor for a component's own icons.
+ * icon keeps the proportion `sm` gives its own (16 in 28), so it's the one
+ * place a component's icon goes under the 16pt floor: 14pt in 24pt beside
+ * 12pt text. A trailing icon draws a step smaller, as at every other size.
  */
 export function getXsSize(around: SizeDensity) {
+  const isTablet = isTabletRung(around)
   return {
-    height: isTabletRung(around) ? 28 : 24,
-    icon: DENSITY_ICON_MIN,
+    height: isTablet ? 28 : 24,
+    icon: isTablet ? DENSITY_ICON_MIN : DENSITY_ICON_MIN - 2,
+    smallIcon: isTablet ? DENSITY_ICON_MIN - 2 : DENSITY_ICON_MIN - 4,
   }
 }
 

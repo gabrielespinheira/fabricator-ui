@@ -1,21 +1,219 @@
 /* MARK: file-upload */
-.cn-file-upload { @apply gap-(--density-12); }
-.cn-file-upload-description { @apply text-muted-foreground text-(length:--density-text-13); }
-.cn-file-upload-dropzone { @apply rounded-(--radius-surface) bg-muted p-(--density-24) corner-curve; }
-.cn-file-upload-field { @apply relative; }
-.cn-file-upload-item { @apply w-full; }
-.cn-file-upload-item-delete { @apply relative; }
-.cn-file-upload-item-preview { @apply relative; }
-.cn-file-upload-list { @apply gap-(--density-8); }
-.cn-file-upload-media { @apply items-center justify-center; }
-.cn-file-upload-title { @apply font-medium; }
-.cn-file-upload-trigger { @apply relative; }
-.cn-file-upload-chip { @apply relative; }
-.cn-file-upload-chip-icon { @apply relative; }
-.cn-file-upload-chip-name { @apply text-(length:--density-text-12); }
-.cn-file-upload-chip-preview { @apply relative; }
-.cn-file-upload-chip-remove { @apply relative; }
-.cn-file-upload-chips { @apply relative; }
-.cn-file-upload-field-browse { @apply relative; }
-.cn-file-upload-field-icon { @apply relative; }
-.cn-file-upload-field-text { @apply relative; }
+/* A block, as the website's div is: it fills the width it's given even in a
+     parent that lines its children up at the start, where the box inside,
+     sized as a share of it, would otherwise come out zero wide. */
+.cn-file-upload {
+  @apply gap-(--density-12) self-stretch;
+}
+
+/* A dashed hairline over whatever surface it sits on, the surface corner like
+     Empty. */
+.cn-file-upload-dropzone {
+  @apply corner-curve gap-(--density-6) rounded-(--radius-surface) border border-dashed border-border p-(--density-24) data-[disabled=true]:opacity-50;
+}
+
+/* Empty's raised tile: surface 4 with its shadow ring. */
+.cn-file-upload-media {
+  @apply corner-curve mb-(--density-6) size-(--density-40) items-center justify-center rounded-(--radius-surface) bg-surface-4 shadow-surface-4;
+}
+
+.cn-file-upload-title {
+  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
+}
+
+.cn-file-upload-description {
+  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+}
+
+/* The trigger sits at the start of its column, as on the website. */
+.cn-file-upload-trigger {
+  @apply mt-(--density-6) self-center;
+}
+
+/* The field: Input's frame (a hairline, transparent at rest, red when
+     invalid) at Input's height whatever it holds. Its padding is the inset of
+     a 24pt chip, so a row of chips sits centred. */
+.cn-file-upload-field {
+  @apply h-(--density-36) gap-(--density-4) rounded-(--radius-control) border border-border bg-transparent px-(--density-6) data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive/50;
+}
+
+/* Empty, the browse button is the whole field: icon and placeholder where
+     Input puts its text. With files it shrinks to a quiet 24pt plus button at
+     the row's end, named Add files (or Replace file). */
+.cn-file-upload-field-browse {
+  @apply h-(--density-24) flex-1 gap-(--density-8) rounded-(--radius-addon) px-(--density-4) active:bg-active data-[filled=true]:ms-auto data-[filled=true]:w-(--density-24) data-[filled=true]:flex-none data-[filled=true]:shrink-0 data-[filled=true]:justify-center data-[filled=true]:px-0;
+}
+
+.cn-file-upload-field-icon {
+  @apply text-muted-foreground;
+}
+
+.cn-file-upload-field-text {
+  @apply min-w-0 shrink text-(length:--type-input-size) leading-(--type-input-leading) text-muted-foreground;
+}
+
+/* The chips: one row that scrolls sideways, so the field never grows. */
+.cn-file-upload-chips {
+  @apply h-(--density-24);
+}
+
+/* A picked file: the Combobox chip (active fill, 24pt, caption text), a 16pt
+     file icon, the name cut short, and a remove button at 50%. A failed or
+     turned-away file goes destructive. */
+.cn-file-upload-chip {
+  @apply h-(--density-24) gap-(--density-6) rounded-(--radius-inner) bg-active ps-(--density-4) pe-(--density-2) data-[status=error]:bg-destructive/12 data-[status=rejected]:bg-destructive/12;
+}
+
+.cn-file-upload-chip-preview {
+  @apply size-(--density-icon-16);
+}
+
+.cn-file-upload-chip-icon {
+  @apply text-muted-foreground data-[status=error]:text-destructive-text data-[status=rejected]:text-destructive-text;
+}
+
+/* While it uploads the icon's place shows the percentage. */
+.cn-file-upload-chip-progress {
+  @apply text-[10px] leading-[16px] font-medium text-muted-foreground tabular-nums;
+}
+
+.cn-file-upload-chip-name {
+  @apply max-w-32 min-w-0 shrink text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground data-[status=error]:text-destructive-text data-[status=rejected]:text-destructive-text;
+}
+
+.cn-file-upload-chip-remove {
+  @apply size-(--density-20) rounded-(--radius-mark) active:bg-hover disabled:opacity-50;
+}
+
+.cn-file-upload-chip-remove-icon {
+  @apply text-foreground/50 data-[status=error]:text-destructive-text/70 data-[status=rejected]:text-destructive-text/70;
+}
+
+.cn-file-upload-item {
+  @apply w-full;
+}
+
+.cn-file-upload-item-delete {
+  @apply shrink-0;
+}
+
+.cn-file-upload-item-preview {
+  @apply relative;
+}
+
+.cn-file-upload-list {
+  @apply gap-(--density-8);
+}
+
+/* The area: the whole upload in one box of a fixed height (eight rows of
+     the spacious 28pt step phones use), so nothing below it moves. Empty, it
+     is the dashed drop zone; holding files, the edge turns solid. A single
+     file that failed or was turned away turns the edge destructive. */
+.cn-file-upload-area {
+  @apply h-56 w-full rounded-(--radius-surface) border border-dashed border-border data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive/50 data-[view=list]:border-solid data-[view=single]:border-solid;
+}
+
+.cn-file-upload-area-browse {
+  @apply gap-(--density-6) p-(--density-16) active:bg-active;
+}
+
+.cn-file-upload-area-single {
+  @apply gap-(--density-10) p-(--density-16);
+}
+
+/* An image fills the box and dims while it uploads. */
+.cn-file-upload-area-image {
+  @apply data-[status=uploading]:opacity-60;
+}
+
+.cn-file-upload-area-preview {
+  @apply size-(--density-48) rounded-(--radius-surface) bg-surface-4 shadow-surface-4 data-[status=error]:bg-destructive/12 data-[status=error]:shadow-none data-[status=rejected]:bg-destructive/12 data-[status=rejected]:shadow-none;
+}
+
+.cn-file-upload-area-preview-text {
+  @apply text-foreground;
+}
+
+/* Under a file's tile the name and actions stack; over an image they sit on
+     a raised bar along the bottom edge. */
+.cn-file-upload-area-bar {
+  @apply w-full gap-(--density-10) data-[preview=image]:absolute data-[preview=image]:inset-x-(--density-8) data-[preview=image]:bottom-(--density-8) data-[preview=image]:w-auto data-[preview=image]:flex-row data-[preview=image]:items-center data-[preview=image]:gap-(--density-8) data-[preview=image]:rounded-(--radius-control) data-[preview=image]:bg-surface-3 data-[preview=image]:p-(--density-6) data-[preview=image]:ps-(--density-10) data-[preview=image]:shadow-surface-3;
+}
+
+.cn-file-upload-area-text {
+  @apply gap-px;
+}
+
+.cn-file-upload-area-name {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+}
+
+.cn-file-upload-area-meta {
+  @apply gap-(--density-6);
+}
+
+.cn-file-upload-area-meta-text {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
+
+.cn-file-upload-area-progress {
+  @apply h-1.5 w-24 shrink rounded-full bg-hover;
+}
+
+.cn-file-upload-area-progress-indicator {
+  @apply rounded-full bg-primary;
+}
+
+.cn-file-upload-area-success {
+  @apply relative;
+}
+
+.cn-file-upload-area-success-text {
+  @apply text-success;
+}
+
+.cn-file-upload-area-actions {
+  @apply gap-(--density-4);
+}
+
+.cn-file-upload-area-retry {
+  @apply shrink-0;
+}
+
+.cn-file-upload-area-remove {
+  @apply shrink-0;
+}
+
+.cn-file-upload-area-replace {
+  @apply shrink-0;
+}
+
+.cn-file-upload-area-header {
+  @apply h-(--density-36) gap-(--density-8) ps-(--density-12) pe-(--density-6);
+}
+
+.cn-file-upload-area-summary {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground tabular-nums;
+}
+
+.cn-file-upload-area-add {
+  @apply shrink-0;
+}
+
+.cn-file-upload-area-list {
+  @apply relative;
+}
+
+/* A row: thumbnail, name over status, then Retry and remove. A failed or
+     turned-away row takes a faint destructive wash. */
+.cn-file-upload-area-item {
+  @apply min-h-(--density-40) gap-(--density-10) rounded-(--radius-control) p-(--density-6) data-[status=error]:bg-destructive/8 data-[status=rejected]:bg-destructive/8;
+}
+
+.cn-file-upload-area-thumb {
+  @apply size-(--density-32) rounded-(--radius-inner) bg-surface-4 shadow-surface-4 data-[status=error]:bg-destructive/12 data-[status=error]:shadow-none data-[status=rejected]:bg-destructive/12 data-[status=rejected]:shadow-none;
+}
+
+.cn-file-upload-area-thumb-text {
+  @apply text-muted-foreground;
+}

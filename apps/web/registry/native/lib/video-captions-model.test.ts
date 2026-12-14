@@ -74,6 +74,22 @@ describe("getVideoCaptionText", () => {
     expect(getVideoCaptionText(cues, 20.3)).toBe("")
   })
 
+  it("seeks across a long sequential track without revisiting every cue", () => {
+    let reads = 0
+    const track = Array.from({ length: 10000 }, (_, index) => ({
+      get start() {
+        reads++
+        return index * 2
+      },
+      end: index * 2 + 1,
+      text: String(index),
+    }))
+    expect(getVideoCaptionText(track, 4)).toBe("2")
+    reads = 0
+    expect(getVideoCaptionText(track, 19000)).toBe("9500")
+    expect(reads).toBeLessThan(32)
+  })
+
   it("joins cues that overlap", () => {
     expect(
       getVideoCaptionText(

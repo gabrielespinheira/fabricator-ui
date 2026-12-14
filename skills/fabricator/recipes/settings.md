@@ -2,7 +2,7 @@
 
 One column of cards, one subject each, in the order people need them. Choices save at once with Undo; only text waits for a button; the danger comes last.
 
-Verified at 390 and 1440px in both themes. Base UI shown.
+Verified at 390 and 1440px in both themes.
 
 ## Page
 
@@ -24,7 +24,7 @@ Past about six cards, split by subject into pages under a sidebar group.
 
 ## A setting
 
-Name and effect at the start, the smallest fitting control at the end. `inline` controls (a `Switch`, a `ColorPickerPopover`, a small button) stay beside their label at every width: a `Switch` in a `responsive` field stretches on phones and collapses on desktop. Controls with a width of their own (`Select`, `Combobox`, `ToggleGroup`, `NumberField`) use `responsive` and stack on phones; cap them with `max-w-*`.
+Name and effect at the start, the smallest fitting control at the end. `inline` controls (a `Switch`, a `ColorPickerPopover`, a small button) stay beside their label at every width: a `Switch` in a `responsive` field stretches on phones and collapses on desktop. Controls with a width of their own (`Select`, `Combobox`, `ToggleGroup`, a number `Input`) use `responsive` and stack on phones; cap them with `max-w-*`.
 
 ```tsx
 function Setting({
@@ -92,13 +92,7 @@ function Setting({
         <Switch id="digest" checked={hasDigest} onCheckedChange={saveDigest} />
       </Setting>
       <Setting title="Sign people out after" description="Days without activity." htmlFor="idle">
-        <NumberField id="idle" value={idleDays} onValueChange={saveIdleDays} min={1} max={90} className="@md/field-group:max-w-36">
-          <NumberFieldGroup>
-            <NumberFieldDecrement />
-            <NumberFieldInput />
-            <NumberFieldIncrement />
-          </NumberFieldGroup>
-        </NumberField>
+        <Input type="number" id="idle" value={idleDays} onValueChange={saveIdleDays} min={1} max={90} className="@md/field-group:max-w-36" />
       </Setting>
     </FieldGroup>
   </CardContent>
@@ -108,7 +102,6 @@ function Setting({
 Saving shows the new value at once; if the server refuses, it goes back and an error toast says why. A change worth reversing offers Undo:
 
 ```tsx
-// Base UI. Radix and React Aria: toast.success(title, { action: { label: "Undo", onClick: undo } })
 const id = toast.add({
   title: "Week start saved",
   actionProps: {

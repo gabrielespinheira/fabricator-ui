@@ -1,7 +1,7 @@
 "use client"
 
-import { Button } from "@/styles/base-nova/ui/button"
-import { toast } from "@/styles/base-nova/ui/toast"
+import { Button } from "@/styles/base-fabricator/ui/button"
+import { toast } from "@/styles/base-fabricator/ui/toast"
 
 export function ToastLong() {
   return (
@@ -37,7 +37,7 @@ export function ToastLong() {
           toast.add({
             title: "Link copied",
             description:
-              "https://fabricator.sharphaw.com/docs/components/base/toast#truncation?ref=onboarding-email-november",
+              "https://fabricator.sharphaw.com/docs/components/toast#truncation?ref=onboarding-email-november",
           })
         }
       >

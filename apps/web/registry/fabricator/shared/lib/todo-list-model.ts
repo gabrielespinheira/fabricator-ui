@@ -33,14 +33,20 @@ function getTodoId(item: TodoItem) {
 
 /** "2 of 5": cancelled tasks leave the total, the running one is current. */
 function getTodoProgress(items: readonly TodoItem[]) {
-  const counted = items.filter((item) => item.status !== "cancelled")
-  const completed = counted.filter((item) => item.status === "completed").length
-  const current = items.find((item) => item.status === "in_progress")
+  let total = 0
+  let completed = 0
+  let currentId: string | undefined
+  for (const item of items) {
+    if (item.status === "cancelled") continue
+    total++
+    if (item.status === "completed") completed++
+    else if (item.status === "in_progress") currentId ??= getTodoId(item)
+  }
   return {
     completed,
-    total: counted.length,
-    currentId: current ? getTodoId(current) : undefined,
-    isDone: counted.length > 0 && completed === counted.length,
+    total,
+    currentId,
+    isDone: total > 0 && completed === total,
   }
 }
 
@@ -53,6 +59,36 @@ function getTodoListStatus(
   if (isStopped) return "cancelled"
   if (getTodoProgress(items).isDone) return "success"
   return items.some((item) => item.status !== "pending") ? "running" : "pending"
+}
+
+type TodoFocus = {
+  id: string
+  /** `current` while the task runs, `failed` once one fails. */
+  kind: "current" | "failed"
+  label: string
+}
+
+/**
+ * The one task the folded header names beside the title: a failure first,
+ * since it holds the card open, then the running task by its active form.
+ * Nothing once the run stops or before anything starts.
+ */
+function getTodoFocus(
+  items: readonly TodoItem[],
+  isStopped = false
+): TodoFocus | undefined {
+  const failed = items.find((item) => item.status === "failed")
+  if (failed) {
+    return { id: getTodoId(failed), kind: "failed", label: failed.content }
+  }
+  if (isStopped) return undefined
+  const current = items.find((item) => item.status === "in_progress")
+  if (!current) return undefined
+  return {
+    id: getTodoId(current),
+    kind: "current",
+    label: current.activeForm ?? current.content,
+  }
 }
 
 const ANNOUNCED_PREFIX: Partial<Record<TodoStatus, string>> = {
@@ -95,10 +131,12 @@ function getTodoAnnouncement(
 
 export {
   getTodoAnnouncement,
+  getTodoFocus,
   getTodoId,
   getTodoListStatus,
   getTodoProgress,
   getTodoStatus,
+  type TodoFocus,
   type TodoItem,
   type TodoStatus,
 }

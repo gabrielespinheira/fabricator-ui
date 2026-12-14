@@ -34,33 +34,29 @@ export function BlueprintLoading() {
       <Blueprint key={run} loading={isLoading} className="w-full max-w-sm">
         <Card>
           <CardHeader>
-            {isLoading ? (
-              <>
-                <Skeleton className="h-5 w-32" />
-                <Skeleton className="h-4 w-48" />
-              </>
-            ) : (
-              <>
-                <CardTitle>Q4 launch</CardTitle>
-                <CardDescription>
-                  Website, docs and the new CLI.
-                </CardDescription>
-              </>
-            )}
+            <CardTitle>Q4 launch</CardTitle>
+            <CardDescription>Website, docs and the new CLI.</CardDescription>
           </CardHeader>
-          <CardContent className="grid grid-cols-3 gap-3">
-            {STATS.map(({ label, value }) =>
-              isLoading ? (
-                <Skeleton key={label} className="h-14" />
-              ) : (
-                <div
-                  key={label}
-                  className="flex flex-col gap-1 rounded-lg bg-muted p-3"
-                >
-                  <span className="text-xs text-muted-foreground">{label}</span>
-                  <span className="text-sm font-medium">{value}</span>
-                </div>
-              )
+          {/* The stats wait in a box of their own height. */}
+          <CardContent className="h-16">
+            {isLoading ? (
+              <Skeleton className="size-full" />
+            ) : (
+              <div className="grid h-full grid-cols-3 gap-3">
+                {STATS.map(({ label, value }) => (
+                  <div
+                    key={label}
+                    className="flex flex-col justify-center gap-1 rounded-lg bg-muted px-3"
+                  >
+                    <span className="text-xs text-muted-foreground">
+                      {label}
+                    </span>
+                    <span className="text-sm font-medium text-foreground">
+                      {value}
+                    </span>
+                  </div>
+                ))}
+              </div>
             )}
           </CardContent>
         </Card>

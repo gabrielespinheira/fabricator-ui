@@ -1,5 +1,5 @@
+import { Avatar, AvatarFallback } from "@/styles/base-fabricator/ui/avatar"
 import { Device } from "@/styles/base-fabricator/ui/device"
-import { Avatar, AvatarFallback } from "@/styles/base-nova/ui/avatar"
 
 const PAYMENTS = [
   { name: "Cloudflare", initials: "CF", amount: "−$412.20", time: "9:38" },
@@ -26,11 +26,19 @@ export function DeviceDemo() {
     <div className="relative w-full max-w-3xl pe-[12%] pb-[8%]">
       <Device variant="safari" url="acme.com/dashboard">
         <img
+          width={2560}
+          height={1440}
+          loading="lazy"
+          decoding="async"
           src="/blocks/finance-01-light.webp"
           alt="The Acme finance dashboard"
           className="block w-full dark:hidden"
         />
         <img
+          width={2560}
+          height={1440}
+          loading="lazy"
+          decoding="async"
           src="/blocks/finance-01-dark.webp"
           alt="The Acme finance dashboard"
           className="hidden w-full dark:block"

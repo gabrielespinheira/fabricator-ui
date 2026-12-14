@@ -6,7 +6,7 @@ description: Choose how to install and update Fabricator UI components for web, 
 [Get started](/create) offers two ways to install components.
 
 - **Install as a package** gives you imports from a dependency. Customize with props, classes, and theme tokens. Your package manager handles upgrades.
-- **Copy into project** puts editable component files in your repo. Use it to change component internals or install from the wider catalog, including supported App Shell starters and blocks. Review updates with the CLI and merge them into your files.
+- **Copy into project** puts editable component files in your repo. Use it to change component internals or install blocks and examples. Review updates with the CLI and merge them into your files.
 
 ## Install as a package
 
@@ -18,7 +18,7 @@ The package option supports Next.js App Router and Vite as web renderers, includ
 import { Button } from "@fabricator-ui/react/button"
 ```
 
-Load `@fabricator-ui/react/styles.css` once in the React app. The CLI wires it into recognized Next.js and Vite projects.
+Each component loads its own compiled CSS when you import it, so an app that uses three components ships the styles for three. With Tailwind CSS 4, import `@fabricator-ui/react/tailwind.css` after `tailwindcss` in your stylesheet so your own classes reach the theme tokens (`bg-surface-2`, `rounded-control`). Without Tailwind, import `@fabricator-ui/react/styles.css` once. The CLI wires this into recognized Next.js and Vite projects and sets up Tailwind in the apps it creates.
 
 **Mobile** uses React Native in `apps/mobile`. The CLI configures Expo's Uniwind stylesheet and mounts the package's `FabricatorRoot` in the router layout. Import components from the native package.
 
@@ -26,7 +26,9 @@ Load `@fabricator-ui/react/styles.css` once in the React app. The CLI wires it i
 import { Button } from "@fabricator-ui/react-native/button"
 ```
 
-Both packages expose Badge, Button, Card, Checkbox, Dialog, Dropdown Menu, Input, Label, Select, Switch, Tabs and Textarea. The native package also exposes `fabricator-root` for the Expo root layout. Refer to the [React Native differences](/docs/installation/react-native-differences) for renderer-specific props and interactions.
+Both packages expose every component, including the App Shell and its parts, plus the hooks and helpers they use (`@fabricator-ui/react/lib/utils`, `@fabricator-ui/react/hooks/use-mobile`). The native package also exposes `fabricator-root` for the Expo root layout. Components that need a native module, such as Video Player or the sounds, list it as an optional peer: `add` installs it when you name the component. Refer to the [React Native differences](/docs/installation/react-native-differences) for renderer-specific props and interactions.
+
+**App Shell.** With the package, the CLI writes two editable files into your app, `app-shell-layout.tsx` and `app-shell-root.tsx`, built from your Get started choices and importing every part from the package. Change the navigation, menus and panels there. The sounds mount from `@fabricator-ui/react/sound-effects`.
 
 For an existing supported app, run the command in the app workspace. From a monorepo root, add `--cwd apps/web` or `--cwd apps/mobile`.
 

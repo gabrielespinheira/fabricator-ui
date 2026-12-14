@@ -80,6 +80,7 @@ function EventCalendarEventInner<TData>({
       data-selected={isSelected || undefined}
       data-dragging={isDragging || undefined}
       data-draft={isDraft || undefined}
+      data-solid={isSelected || isDragging || isDraft || undefined}
       data-status={event.status}
       style={{ ...getChipColorStyle(color), ...style }}
       className={cn(

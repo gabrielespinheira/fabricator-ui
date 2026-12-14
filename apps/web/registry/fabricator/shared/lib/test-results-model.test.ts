@@ -7,6 +7,7 @@ import {
   getTestCounts,
   getTestCountsSummary,
   getTestRunCounts,
+  getTestSummaryStatuses,
   getTestSuiteStatus,
   InvalidTestReportError,
   parseJUnitXml,
@@ -72,6 +73,31 @@ describe("getTestCountsSummary", () => {
         total: 4,
       })
     ).toBe("3 passed · 1 skipped")
+  })
+})
+
+describe("getTestSummaryStatuses", () => {
+  const counts = (passed: number, failed: number, skipped: number) => ({
+    passed,
+    failed,
+    skipped,
+    running: 0,
+    pending: 0,
+    total: passed + failed + skipped,
+  })
+
+  it("keeps the counts that aren't zero, in reading order", () => {
+    expect(getTestSummaryStatuses(counts(7, 2, 1))).toEqual([
+      "passed",
+      "failed",
+      "skipped",
+    ])
+    expect(getTestSummaryStatuses(counts(7, 0, 0))).toEqual(["passed"])
+    expect(getTestSummaryStatuses(counts(0, 3, 0))).toEqual(["failed"])
+  })
+
+  it("shows 0 passed before anything has finished", () => {
+    expect(getTestSummaryStatuses(counts(0, 0, 0))).toEqual(["passed"])
   })
 })
 

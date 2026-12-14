@@ -24,6 +24,7 @@ import {
   getPublishedPath,
   rewriteSharedImports,
 } from "./native-registry"
+import { prepareRegistryFileForPublish } from "./registry-component-source"
 import { withRegistryLock } from "./registry-lock"
 
 /*
@@ -185,7 +186,7 @@ export async function buildNativeRegistry() {
     const document = registryItemSchema.parse({
       $schema: ITEM_SCHEMA,
       ...item,
-      files,
+      files: files.map(prepareRegistryFileForPublish),
     })
     published.push(document)
     await writeIfChanged(

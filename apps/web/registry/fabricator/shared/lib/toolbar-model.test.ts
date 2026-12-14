@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest"
 
 import {
   getToolbarAxis,
+  getToolbarEdgeDistances,
   getToolbarSeparatorOrientation,
   getToolbarToggleValue,
   isToolbarFieldKey,
+  isToolbarScrollable,
 } from "@/registry/fabricator/shared/lib/toolbar-model"
 
 describe("getToolbarSeparatorOrientation", () => {
@@ -141,5 +143,43 @@ describe("isToolbarFieldKey", () => {
     expect(
       isToolbarFieldKey({ key: "Tab", orientation: "horizontal", ...field })
     ).toBe(false)
+  })
+})
+
+describe("isToolbarScrollable", () => {
+  it("scrolls once its items run past the toolbar", () => {
+    expect(isToolbarScrollable({ content: 352, viewport: 300 })).toBe(true)
+  })
+
+  it("stays still when its items fit", () => {
+    expect(isToolbarScrollable({ content: 300, viewport: 300 })).toBe(false)
+    expect(isToolbarScrollable({ content: 240, viewport: 300 })).toBe(false)
+  })
+
+  it("ignores a sub-pixel difference from rounding", () => {
+    expect(isToolbarScrollable({ content: 300.4, viewport: 300 })).toBe(false)
+  })
+})
+
+describe("getToolbarEdgeDistances", () => {
+  it("measures how much content is past each edge", () => {
+    expect(
+      getToolbarEdgeDistances({ offset: 20, content: 352, viewport: 300 })
+    ).toEqual({ fromStart: 20, toEnd: 32 })
+  })
+
+  it("has nothing past either edge when the items fit", () => {
+    expect(
+      getToolbarEdgeDistances({ offset: 0, content: 240, viewport: 300 })
+    ).toEqual({ fromStart: 0, toEnd: 0 })
+  })
+
+  it("clamps an overscroll bounce to the edge", () => {
+    expect(
+      getToolbarEdgeDistances({ offset: -12, content: 352, viewport: 300 })
+    ).toEqual({ fromStart: 0, toEnd: 52 })
+    expect(
+      getToolbarEdgeDistances({ offset: 64, content: 352, viewport: 300 })
+    ).toEqual({ fromStart: 52, toEnd: 0 })
   })
 })

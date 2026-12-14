@@ -19,7 +19,7 @@ export function TodoListStates() {
           {
             content: "Apply it to staging",
             status: "failed",
-            detail: "lock timeout",
+            detail: "Lock timeout after 30s on the users table",
           },
           { content: "Backfill the new column", status: "pending" },
         ]}
@@ -36,14 +36,14 @@ export function TodoListStates() {
       <TodoList
         items={[
           {
-            content:
-              "Compare the Base UI, Radix and React Aria menus for focus return",
+            content: "Compare the web and native menus for focus return",
             status: "in_progress",
           },
           { content: "Write it up", status: "pending" },
         ]}
       />
       <TodoList
+        defaultOpen={false}
         startedAt={0}
         endedAt={192_000}
         items={[

@@ -68,7 +68,7 @@ function getMismatches(files: readonly CorpusFile[]) {
 
 describe("byte for byte", () => {
   it("covers a real corpus", () => {
-    expect(docs.length).toBeGreaterThan(300)
+    expect(docs.length).toBeGreaterThan(200)
     expect(readmes.length).toBeGreaterThan(10)
     expect(plans.length).toBeGreaterThan(5)
     expect(fixtures.length).toBeGreaterThanOrEqual(12)

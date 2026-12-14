@@ -7,6 +7,7 @@ import {
   Questionnaire,
   QuestionnaireActions,
   QuestionnaireChoice,
+  QuestionnaireChoiceDescription,
   QuestionnaireChoices,
   QuestionnaireDescription,
   QuestionnaireError,
@@ -18,7 +19,7 @@ import {
   QuestionnaireSkip,
   QuestionnaireSubmit,
   QuestionnaireTitle,
-} from "@/styles/base-nova/ui/questionnaire"
+} from "@/styles/base-fabricator/ui/questionnaire"
 
 const questionnaireItems = [
   {
@@ -95,7 +96,6 @@ export function QuestionnaireDemo() {
       className="mx-auto max-w-md"
       defaultItem="direction"
       items={questionnaireItems}
-      shortcuts="letters"
       onSubmit={handleSubmit}
     >
       <QuestionnaireProgress />
@@ -113,11 +113,11 @@ export function QuestionnaireDemo() {
           <QuestionnaireChoices>
             {question.choices.map((choice) => (
               <QuestionnaireChoice key={choice.value} value={choice.value}>
-                <span className="font-medium">{choice.label}</span>
+                {choice.label}
                 {"description" in choice ? (
-                  <span className="text-muted-foreground">
+                  <QuestionnaireChoiceDescription>
                     {choice.description}
-                  </span>
+                  </QuestionnaireChoiceDescription>
                 ) : null}
               </QuestionnaireChoice>
             ))}

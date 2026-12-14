@@ -5,8 +5,8 @@ import {
   FieldGroup,
   FieldLabel,
   FieldTitle,
-} from "@/styles/base-nova/ui/field"
-import { Switch } from "@/styles/base-nova/ui/switch"
+} from "@/styles/base-fabricator/ui/field"
+import { Switch } from "@/styles/base-fabricator/ui/switch"
 
 export function SwitchChoiceCard() {
   return (

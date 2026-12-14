@@ -1,69 +1,76 @@
 /* MARK: Table */
 
-  /* The container scrolls sideways when the columns don't fit. */
-  .cn-table-container {
-    @apply w-full;
-  }
+/* The container scrolls sideways when the columns don't fit. */
+.cn-table-container {
+  @apply w-full;
+}
 
-  .cn-table {
-    @apply flex-col;
-  }
+.cn-table {
+  @apply flex-col;
+}
 
-  .cn-table-text {
-    @apply text-(length:--density-text-13);
-  }
+.cn-table-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) tabular-nums;
+}
 
-  .cn-table-header {
-    @apply border-border/60 border-b;
-  }
+/* The header has no rule by default: the first row's stripe sets it off. */
+.cn-table-header {
+  @apply data-[variant=lined]:border-b data-[variant=lined]:border-border/60;
+}
 
-  .cn-table-body {
-    @apply flex-col;
-  }
+.cn-table-body {
+  @apply flex-col;
+}
 
-  .cn-table-footer {
-    @apply border-border/60 border-t;
-  }
+/* The one rule a default table draws: totals sit under a hairline, a step
+     below the last row so its rounded corners stay clear. */
+.cn-table-footer {
+  @apply mt-(--density-4) border-t border-border/60;
+}
 
-  /* Rows: soft dividers; the lit row hides the ones around it, so the highlight
-     reads as one block, and selected rows keep bg-active. The last body row has no
-     divider, the footer's and the header's come from their sections. */
-  .cn-table-row {
-    @apply border-border/60 border-b data-[last=true]:border-b-0 data-[section=header]:border-b-0 data-[section=footer]:border-b-0 data-[lit=true]:border-transparent data-[before-lit=true]:border-transparent data-[state=selected]:bg-active;
-  }
+/* Rows: odd body rows carry a stripe at half the hover wash, on the control
+     corner. The lit row drops its stripe so the highlight under it shows at
+     full hover strength; a row with an open menu keeps the hover fill.
+     Selected rows take bg-active, and neighbouring selected rows join into
+     one block, square where they meet. Lined tables keep square rows with
+     soft dividers, hidden around the lit row; the last body row has none,
+     and the footer's and the header's come from their sections. */
+.cn-table-row {
+  @apply corner-curve rounded-(--radius-control) data-[expanded=true]:bg-hover data-[joins-above=true]:rounded-t-none data-[joins-below=true]:rounded-b-none data-[state=selected]:bg-active data-[section=body]:data-[striped=true]:data-[lit=false]:bg-hover/50 data-[variant=lined]:rounded-none data-[variant=lined]:border-b data-[variant=lined]:border-border/60 data-[variant=lined]:data-[before-lit=true]:border-transparent data-[variant=lined]:data-[last=true]:border-b-0 data-[variant=lined]:data-[lit=true]:border-transparent data-[variant=lined]:data-[section=footer]:border-b-0 data-[variant=lined]:data-[section=header]:border-b-0 data-[variant=lined]:data-[state=selected]:bg-active data-[variant=lined]:data-[striped=true]:bg-transparent;
+}
 
-  /* Head: 36pt, px-3, foreground semibold. */
-  .cn-table-head {
-    @apply h-(--density-36) px-(--density-12);
-  }
+/* Head: 36pt, px-3, foreground medium; the cells under it stay muted. */
+.cn-table-head {
+  @apply h-(--density-36) px-(--density-12);
+}
 
-  .cn-table-head-text {
-    @apply text-foreground text-start font-semibold;
-  }
+.cn-table-head-text {
+  @apply text-start font-medium text-foreground;
+}
 
-  /* Cells: muted; the lit row turns foreground, and footer cells stay foreground
-     and medium. */
-  .cn-table-cell {
-    @apply px-(--density-12) py-(--density-8);
-  }
+/* Cells: 40pt rows, muted text that turns foreground on the lit or selected
+     row; footer cells stay foreground and medium. Figures line up. */
+.cn-table-cell {
+  @apply min-h-(--density-40) px-(--density-12) py-(--density-6);
+}
 
-  .cn-table-cell-text {
-    @apply text-muted-foreground;
-  }
+.cn-table-cell-text {
+  @apply text-muted-foreground;
+}
 
-  .cn-table-cell-text-lit {
-    @apply text-foreground;
-  }
+.cn-table-cell-text-lit {
+  @apply text-foreground;
+}
 
-  .cn-table-cell-text-footer {
-    @apply text-foreground font-medium;
-  }
+.cn-table-cell-text-footer {
+  @apply font-medium text-foreground;
+}
 
-  .cn-table-caption {
-    @apply text-muted-foreground mt-4 text-center text-(length:--density-text-12);
-  }
+.cn-table-caption {
+  @apply mt-(--density-12) px-(--density-12) text-start text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  /* The fluid row highlight is square: rows span the table edge to edge. */
-  .cn-table-highlight {
-    @apply rounded-none;
-  }
+/* The fluid row highlight takes the rows' corner; square in a lined table. */
+.cn-table-highlight {
+  @apply corner-curve rounded-(--radius-control) data-[variant=lined]:rounded-none;
+}

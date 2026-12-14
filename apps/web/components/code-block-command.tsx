@@ -5,18 +5,20 @@ import { CheckIcon, CopyIcon, TerminalIcon } from "@fabricator-ui/icons"
 
 import { useConfig } from "@/hooks/use-config"
 import { copyToClipboardWithMeta } from "@/components/copy-button"
-import { Button } from "@/registry/new-york-v4/ui/button"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@/registry/new-york-v4/ui/tabs"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/registry/new-york-v4/ui/tooltip"
+} from "@/styles/base-fabricator/ui/tabs"
+
+const PACKAGE_MANAGERS = ["pnpm", "npm", "yarn", "bun"] as const
+type PackageManager = (typeof PACKAGE_MANAGERS)[number]
+
+function isPackageManager(value: unknown): value is PackageManager {
+  return PACKAGE_MANAGERS.some((manager) => manager === value)
+}
 
 export function CodeBlockCommand({
   __npm__,
@@ -72,23 +74,24 @@ export function CodeBlockCommand({
         value={packageManager}
         className="gap-0"
         onValueChange={(value) => {
-          setConfig({
-            ...config,
-            packageManager: value as "pnpm" | "npm" | "yarn" | "bun",
-          })
+          if (!isPackageManager(value)) return
+          setConfig({ ...config, packageManager: value })
         }}
       >
         <div className="flex items-center gap-2 border-b border-border/50 px-3 py-1">
           <div className="flex size-4 items-center justify-center rounded-[1px] bg-foreground opacity-70">
             <TerminalIcon className="size-3 text-code" />
           </div>
-          <TabsList className="rounded-none bg-transparent p-0">
+          <TabsList
+            aria-label="Package manager"
+            className="rounded-none bg-transparent p-0"
+          >
             {Object.entries(tabs).map(([key]) => {
               return (
                 <TabsTrigger
                   key={key}
                   value={key}
-                  className="h-7 rounded-md border-0 pt-0.5 shadow-none! transition-colors duration-feedback ease-feedback hover:bg-hover data-[state=active]:bg-active! dark:data-[state=active]:border-transparent"
+                  className="h-7 rounded-md border-0 pt-0.5 shadow-none! transition-colors duration-feedback ease-feedback hover:bg-hover data-active:bg-active! dark:data-active:border-transparent"
                 >
                   {key}
                 </TabsTrigger>
@@ -96,22 +99,22 @@ export function CodeBlockCommand({
             })}
           </TabsList>
         </div>
-        <div className="no-scrollbar overflow-x-auto">
-          {Object.entries(tabs).map(([key, value]) => {
-            return (
-              <TabsContent key={key} value={key} className="mt-0 px-4 py-3.5">
-                <pre>
-                  <code
-                    className="relative font-mono text-sm leading-none"
-                    data-language="bash"
-                  >
-                    {value}
-                  </code>
-                </pre>
-              </TabsContent>
-            )
-          })}
-        </div>
+        {Object.entries(tabs).map(([key, value]) => (
+          <TabsContent
+            key={key}
+            value={key}
+            className="mt-0 no-scrollbar overflow-x-auto px-4 py-3.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          >
+            <pre className="w-max min-w-full">
+              <code
+                className="relative font-mono text-sm leading-none text-foreground"
+                data-language="bash"
+              >
+                {value}
+              </code>
+            </pre>
+          </TabsContent>
+        ))}
       </Tabs>
       <Button
         data-slot="copy-button"

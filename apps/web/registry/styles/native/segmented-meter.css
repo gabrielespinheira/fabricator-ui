@@ -1,50 +1,50 @@
 /* MARK: Segmented Meter */
 
-  .cn-segmented-meter {
-    @apply gap-(--density-8);
-  }
+.cn-segmented-meter {
+  @apply gap-(--density-8);
+}
 
-  .cn-segmented-meter-header {
-    @apply gap-(--density-8);
-  }
+.cn-segmented-meter-header {
+  @apply gap-(--density-8);
+}
 
-  .cn-segmented-meter-label {
-    @apply text-(length:--density-text-13) font-medium text-foreground;
-  }
+.cn-segmented-meter-label {
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+}
 
-  .cn-segmented-meter-total {
-    @apply text-(length:--density-text-13) text-muted-foreground;
-  }
+.cn-segmented-meter-total {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  /* A rounded track of the faint foreground; parts sit end to end with a
+/* A rounded track of the faint foreground; parts sit end to end with a
      hairline cut between them. */
-  .cn-segmented-meter-bar {
-    @apply h-2 gap-0.5 rounded-full bg-foreground/8;
-  }
+.cn-segmented-meter-bar {
+  @apply h-2 gap-0.5 rounded-full bg-foreground/8;
+}
 
-  /* A part is its share of the bar in its series colour, set in source from
+/* A part is its share of the bar in its series colour, set in source from
      --chart-series-N. A new size springs on the soft spring (Reanimated in
      source) and the parts after it slide over. */
-  .cn-segmented-meter-segment {
-    @apply h-full;
-  }
+.cn-segmented-meter-segment {
+  @apply h-full;
+}
 
-  .cn-segmented-meter-legend {
-    @apply gap-x-(--density-16) gap-y-(--density-4);
-  }
+.cn-segmented-meter-legend {
+  @apply gap-x-(--density-16) gap-y-(--density-4);
+}
 
-  .cn-segmented-meter-legend-item {
-    @apply gap-(--density-6);
-  }
+.cn-segmented-meter-legend-item {
+  @apply gap-(--density-6);
+}
 
-  .cn-segmented-meter-dot {
-    @apply size-2 rounded-full;
-  }
+.cn-segmented-meter-dot {
+  @apply size-2 rounded-full;
+}
 
-  .cn-segmented-meter-legend-label {
-    @apply text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-segmented-meter-legend-label {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  .cn-segmented-meter-legend-value {
-    @apply text-(length:--density-text-12) font-medium text-foreground;
-  }
+.cn-segmented-meter-legend-value {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+}

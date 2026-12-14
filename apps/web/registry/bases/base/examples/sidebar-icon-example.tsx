@@ -386,10 +386,7 @@ export default function SidebarIconExample() {
                     />
                   }
                 >
-                  <Avatar>
-                    <AvatarImage src={data.user.avatar} alt={data.user.name} />
-                    <AvatarFallback className="rounded-lg">CN</AvatarFallback>
-                  </Avatar>
+                  <Avatar src={data.user.avatar} alt={data.user.name} />
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-medium">
                       {data.user.name}
@@ -409,13 +406,7 @@ export default function SidebarIconExample() {
                     <DropdownMenuLabel>
                       <Item size="xs">
                         <ItemMedia>
-                          <Avatar>
-                            <AvatarImage
-                              src={data.user.avatar}
-                              alt={data.user.name}
-                            />
-                            <AvatarFallback>CN</AvatarFallback>
-                          </Avatar>
+                          <Avatar src={data.user.avatar} alt={data.user.name} />
                         </ItemMedia>
                         <ItemContent>
                           <ItemTitle>{data.user.name}</ItemTitle>

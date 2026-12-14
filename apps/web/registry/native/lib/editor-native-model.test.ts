@@ -71,6 +71,12 @@ describe("getEditorTheme", () => {
     )
   })
 
+  it("carries a custom heading family into the editor separately from its body cuts", () => {
+    const fonts = getEditorFonts("Inter", "Menlo", '"Georgia", serif')
+    expect(fonts.heading).toBe("Georgia")
+    expect(fonts.semibold).toBe("Inter-SemiBold")
+  })
+
   it("sizes the text by the Document role", () => {
     const colors = {
       foreground: "#000000FF",
@@ -94,6 +100,18 @@ describe("getEditorTheme", () => {
       { keyword: "#FF0000FF" },
       colors
     )
+    const scaled = getEditorTheme(
+      "sm",
+      getEditorFonts("Inter", "Menlo"),
+      {},
+      colors,
+      1.5
+    )
+    expect(scaled.fontSize).toBe(21)
+    expect(scaled.headingSizes).toEqual(
+      theme.headingSizes.map((value) => value * 1.5)
+    )
+    expect(scaled.lineHeight).toBe(theme.lineHeight)
     expect(theme.fontSize).toBe(14)
     expect(theme.lineHeight).toBe(1.6)
     expect(theme.headingSizes).toHaveLength(6)

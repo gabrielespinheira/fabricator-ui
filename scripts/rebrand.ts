@@ -1,20 +1,16 @@
 /**
- * Rebrand upstream demo content.
+ * Keep shadcn's identity out of demo content.
  *
- * Upstream examples, blocks and demo apps use shadcn's own identity as sample
- * data (avatar, handle, email, repo URLs, links to ui.shadcn.com). These rules
- * replace it with Fabricator's. Technical identifiers stay untouched: npm
- * packages (`shadcn`, `@shadcn/react`, `shadcn/tailwind.css`, `shadcn/schema`)
- * and the shadcn CLI.
- *
- * The same rules are applied to upstream content by `test:parity`, so parity
- * still proves that everything else matches ui.shadcn.com.
+ * The examples, blocks and demo apps that came from upstream used shadcn's own
+ * identity as sample data (avatar, handle, email, repo URLs, links to
+ * ui.shadcn.com). These rules replace it with Fabricator's, and `--check`
+ * keeps it from coming back with a hand-ported change. Technical identifiers
+ * stay untouched: npm packages (`shadcn`, `@shadcn/react`,
+ * `shadcn/tailwind.css`, `shadcn/schema`) and the shadcn CLI.
  *
  * Usage:
  *   bun run rebrand           # rewrite source files, then format them with Oxfmt
  *   bun run rebrand --check   # list files that still need rebranding (exit 1)
- *
- * Run it after every `sync:upstream` merge.
  */
 import { execFileSync } from "node:child_process"
 import fs from "node:fs/promises"
@@ -125,9 +121,7 @@ export function rebrandDocs(source: string) {
 
 const TARGETS = [
   { dir: "registry/bases", rebrand: rebrandCode },
-  { dir: "registry/new-york-v4", rebrand: rebrandCode },
   { dir: "examples", rebrand: rebrandCode },
-  { dir: "app/(app)/examples", rebrand: rebrandCode },
   { dir: "content/docs", rebrand: rebrandDocs },
 ]
 const EXTENSIONS = new Set([".ts", ".tsx", ".mdx"])

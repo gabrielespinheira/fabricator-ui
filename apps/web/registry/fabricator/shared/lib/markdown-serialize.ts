@@ -950,7 +950,11 @@ function writeWithSyntax(
   return null
 }
 
-function writeBlock(block: EditorBlock, number: number, context: WriteContext) {
+function writeUncachedBlock(
+  block: EditorBlock,
+  number: number,
+  context: WriteContext
+) {
   const { lineEnding } = context
   if (isListBlock(block)) return writeListItem(block, number, context)
   if (block.type === "paragraph") return writeParagraph(block, context)
@@ -975,19 +979,36 @@ function writeBlock(block: EditorBlock, number: number, context: WriteContext) {
   }
 }
 
+const serializedBlocks = new WeakMap<
+  EditorBlock,
+  { lineEnding: string; text: string }
+>()
+
+function writeBlock(block: EditorBlock, number: number, context: WriteContext) {
+  // Lists, their continuations and indented code depend on earlier siblings.
+  if (isListBlock(block) || block.indent !== 0 || block.type === "code") {
+    return writeUncachedBlock(block, number, context)
+  }
+  const cached = serializedBlocks.get(block)
+  if (cached?.lineEnding === context.lineEnding) {
+    context.lists.length = 0
+    return cached.text
+  }
+  const text = writeUncachedBlock(block, number, context)
+  serializedBlocks.set(block, { lineEnding: context.lineEnding, text })
+  return text
+}
+
 function findLineEnding(document: EditorDocument) {
-  const texts = [
-    document.frontmatterSource ?? "",
-    ...document.blocks.flatMap((block) =>
-      block.source ? [block.source.before, block.source.text] : []
-    ),
-    document.trailing ?? "",
-  ]
-  for (const text of texts) {
-    const match = /\r\n|\n|\r/.exec(text)
+  const newline = /\r\n|\n|\r/
+  const frontmatter = newline.exec(document.frontmatterSource ?? "")
+  if (frontmatter) return frontmatter[0]
+  for (const { source } of document.blocks) {
+    if (!source) continue
+    const match = newline.exec(source.before) ?? newline.exec(source.text)
     if (match) return match[0]
   }
-  return "\n"
+  return newline.exec(document.trailing ?? "")?.[0] ?? "\n"
 }
 
 function writeFrontmatter(document: EditorDocument, lineEnding: string) {

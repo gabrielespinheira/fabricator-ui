@@ -1,24 +1,132 @@
 /* MARK: Input */
 
-  /* Frame-by-ring: a 1px inset ring-border instead of a border, transparent at
+/* Frame-by-ring: a 1px inset ring-border instead of a border, transparent at
      rest, tinted on hover, lifted to the card surface on focus. The ring is
      inset so the frame sits inside the box like a button's border: a 36px
      input is 36px, lines up with the field's label and joins a button group
      on one hairline. Focus keeps the neutral ring (no blue halo). Invalid
      (aria-invalid, or :user-invalid once the person has broken a native
      constraint, never on a pristine form) turns the ring red and tints the
-     hover. 13px text from md up (16px below,
+     hover. the input role from md up (16px below,
      so iOS doesn't zoom). Inside an input group the group draws the frame, so
      the control drops its own (data-slot=input-group-control).
 
-     Input is for text: text, email, password, tel, url and search. The
-     browser's own controls never show: search drops its clear button, password
-     the reveal button, number its spinners (it uses tabular figures). Types with
-     a picker have a component of their own (Number Field, Date Picker, Time
-     Input, Month Input, Color Picker, File Upload, Slider); if one is passed to
+     Input is for text: text, email, password, tel, url and search; number is
+     drawn below. The browser's own controls never show: search drops its
+     clear button, password the reveal button. Types with a picker have a
+     component of their own (Date Picker, Time Input, Month Input, Color
+     Picker, File Upload, Slider); if one is passed to
      Input anyway, the file button is a quiet chip, date and time follow the
      theme with a muted indicator, and colour shows a rounded swatch. Autofill
      keeps the card surface and the foreground text. */
-  .cn-input {
-    @apply text-foreground ring-border hover:bg-muted/50 focus-visible:bg-card focus-visible:ring-foreground/25 aria-invalid:ring-destructive/50 aria-invalid:hover:bg-destructive/5 aria-invalid:focus-visible:bg-card user-invalid:ring-destructive/50 user-invalid:hover:bg-destructive/5 user-invalid:focus-visible:bg-card h-(--density-36) rounded-(--radius-control) border-0 bg-transparent px-(--density-10) py-1 text-base ring-1 ring-inset transition-[color,background-color,box-shadow] duration-feedback ease-feedback md:text-(length:--density-text-13) scheme-light dark:scheme-dark autofill:shadow-[inset_0_0_0_100vmax_var(--card)] autofill:[-webkit-text-fill-color:var(--foreground)] file:me-(--density-8) file:h-(--density-24) file:cursor-pointer file:rounded-(--radius-inner) file:bg-hover! file:px-(--density-8) file:text-(length:--density-text-12) file:font-medium file:transition-colors file:duration-feedback hover:file:bg-active! [&[type=file]]:cursor-pointer [&[type=file]]:py-(--density-6) [&[type=file]]:ps-(--density-6) [&[type=file]]:text-muted-foreground [&[type=number]]:tabular-nums [&[type=number]]:[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-search-decoration]:appearance-none [&::-webkit-search-cancel-button]:appearance-none [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-datetime-edit]:p-0 [&::-webkit-datetime-edit-fields-wrapper]:p-0 [&::-webkit-date-and-time-value]:min-h-[1lh] [&::-webkit-date-and-time-value]:text-start [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-50 [&::-webkit-calendar-picker-indicator]:transition-opacity [&::-webkit-calendar-picker-indicator]:duration-feedback hover:[&::-webkit-calendar-picker-indicator]:opacity-100 [&[type=color]]:cursor-pointer [&[type=color]]:p-(--density-6) [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-(--radius-inner) [&::-webkit-color-swatch]:border-0 [&::-moz-color-swatch]:rounded-(--radius-inner) [&::-moz-color-swatch]:border-0 data-[slot=input-group-control]:bg-transparent data-[slot=input-group-control]:ring-0 data-[slot=input-group-control]:hover:bg-transparent data-[slot=input-group-control]:focus-visible:bg-transparent data-[slot=input-group-control]:aria-invalid:hover:bg-transparent;
-  }
+.cn-input {
+  @apply h-(--density-36) rounded-(--radius-control) border-0 bg-transparent px-(--density-10) py-1 text-base text-foreground scheme-light ring-1 ring-border transition-[color,background-color,box-shadow] duration-feedback ease-feedback ring-inset file:me-(--density-8) file:h-(--density-24) file:cursor-pointer file:rounded-(--radius-inner) file:bg-hover! file:px-(--density-8) file:text-(length:--type-caption-size) file:leading-(--type-caption-leading) file:font-medium file:transition-colors file:duration-feedback autofill:shadow-[inset_0_0_0_100vmax_var(--card)] autofill:[-webkit-text-fill-color:var(--foreground)] user-invalid:ring-destructive/50 hover:bg-muted/50 hover:file:bg-active! user-invalid:hover:bg-destructive/5 focus-visible:bg-card focus-visible:ring-foreground/25 user-invalid:focus-visible:bg-card aria-invalid:ring-destructive/50 aria-invalid:hover:bg-destructive/5 aria-invalid:focus-visible:bg-card data-[slot=input-group-control]:bg-transparent data-[slot=input-group-control]:ring-0 data-[slot=input-group-control]:hover:bg-transparent data-[slot=input-group-control]:focus-visible:bg-transparent data-[slot=input-group-control]:aria-invalid:hover:bg-transparent md:text-(length:--type-input-size) md:leading-(--type-input-leading) dark:scheme-dark [&::-moz-color-swatch]:rounded-(--radius-inner) [&::-moz-color-swatch]:border-0 [&::-ms-clear]:hidden [&::-ms-reveal]:hidden [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-50 [&::-webkit-calendar-picker-indicator]:transition-opacity [&::-webkit-calendar-picker-indicator]:duration-feedback hover:[&::-webkit-calendar-picker-indicator]:opacity-100 [&::-webkit-color-swatch]:rounded-(--radius-inner) [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-date-and-time-value]:min-h-[1lh] [&::-webkit-date-and-time-value]:text-start [&::-webkit-datetime-edit]:p-0 [&::-webkit-datetime-edit-fields-wrapper]:p-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none [&[type=color]]:cursor-pointer [&[type=color]]:p-(--density-6) [&[type=file]]:cursor-pointer [&[type=file]]:py-(--density-6) [&[type=file]]:ps-(--density-6) [&[type=file]]:text-muted-foreground;
+}
+
+/* MARK: Input Checkbox */
+
+/* type="checkbox" is the Checkbox, drawn on the native input so it submits,
+     resets and answers its label as the browser does: 18px, the mark corner,
+     the quiet 1.5px outline that firms up on hover, the primary fill when
+     checked, the press give and the pop back, the offset focus ring. Invalid
+     (aria-invalid, or :user-invalid once a required box was left empty) turns
+     the outline red. The mark is the input's ::before, the Checkbox's own
+     check and minus as masks in the foreground of the fill: it fades in from
+     0.6 on the feedback timing while a left-to-right wipe draws it on the
+     move timing, and shrinks, blurs, fades and wipes back on the feedback
+     exit. Beside a label over a description it sits a pixel lower, on the
+     label's first line. */
+.cn-input-checkbox {
+  @apply m-0 size-[calc(var(--density-icon-16)+2px)] cursor-pointer rounded-(--radius-mark) border-[1.5px] border-foreground/25 bg-transparent text-primary-foreground transition-[background-color,border-color,box-shadow,scale] duration-[calc(var(--motion-feedback)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1)),calc(var(--motion-spring-pop-duration)*var(--motion-scale,1))] ease-[var(--motion-ease-feedback),var(--motion-ease-feedback),var(--motion-ease-feedback),var(--motion-ease-pop-spring)] group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 before:size-[calc(var(--density-icon-16)-4px)] before:scale-[0.6] before:bg-current before:[mask-image:url(data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%223%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M4%2012l5%205L20%206%22/%3E%3C/svg%3E)] before:[mask-size:100%_100%] before:[mask-repeat:no-repeat] before:opacity-0 before:blur-[2px] before:transition-[opacity,scale,filter,clip-path] before:duration-feedback-exit before:ease-exit before:[clip-path:inset(0_100%_0_0)] checked:border-primary checked:bg-primary checked:before:scale-100 checked:before:opacity-100 checked:before:blur-none checked:before:duration-[calc(var(--motion-feedback)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1)),calc(var(--motion-move)*var(--motion-scale,1))] checked:before:ease-enter checked:before:[clip-path:inset(0)] indeterminate:border-primary indeterminate:bg-primary indeterminate:before:scale-100 indeterminate:before:[mask-image:url(data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%223%22%20stroke-linecap=%22round%22%3E%3Cpath%20d=%22M5%2012h14%22/%3E%3C/svg%3E)] indeterminate:before:opacity-100 indeterminate:before:blur-none indeterminate:before:duration-[calc(var(--motion-feedback)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1)),calc(var(--motion-move)*var(--motion-scale,1))] indeterminate:before:ease-enter indeterminate:before:[clip-path:inset(0)] user-invalid:border-destructive hover:border-foreground/45 checked:hover:border-primary indeterminate:hover:border-primary focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-90 active:duration-feedback active:ease-feedback aria-invalid:border-destructive aria-invalid:checked:border-destructive aria-invalid:checked:bg-destructive motion-reduce:transition-none motion-reduce:before:transition-none motion-reduce:active:scale-100 [[data-slot=field][data-orientation=horizontal]:has(>[data-slot=field-content])>&]:mt-px @md/field-group:[[data-slot=field][data-orientation=responsive]:has(>[data-slot=field-content])>&]:mt-px;
+}
+
+/* MARK: Input Radio */
+
+/* type="radio" is a Radio Group item on the native input: radios that share
+     a name check one at a time and move with the arrow keys, as the browser
+     groups them. The 18px ring with the checkbox's outline turns primary when
+     checked and holds the 8px dot, the input's ::before, which scales in on
+     the move timing and out on the feedback exit. Radios that aren't in one
+     Radio Group have nothing to glide between, so the dot scales. Invalid
+     turns the ring and the dot red. */
+.cn-input-radio {
+  @apply m-0 size-[calc(var(--density-icon-16)+2px)] cursor-pointer rounded-full border-[1.5px] border-foreground/25 bg-transparent transition-[border-color,box-shadow,scale] duration-feedback ease-feedback group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 before:size-[calc(var(--density-icon-16)/2)] before:scale-0 before:rounded-full before:bg-primary before:opacity-0 before:transition-[opacity,scale] before:duration-feedback-exit before:ease-exit checked:border-primary checked:before:scale-100 checked:before:opacity-100 checked:before:duration-move checked:before:ease-enter user-invalid:border-destructive hover:border-foreground/45 checked:hover:border-primary focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-90 aria-invalid:border-destructive aria-invalid:before:bg-destructive aria-invalid:checked:border-destructive motion-reduce:transition-none motion-reduce:before:transition-none motion-reduce:active:scale-100 [[data-slot=field][data-orientation=horizontal]:has(>[data-slot=field-content])>&]:mt-px @md/field-group:[[data-slot=field][data-orientation=responsive]:has(>[data-slot=field-content])>&]:mt-px;
+}
+
+/* MARK: Input Switch */
+
+/* type="switch" is the default Switch on a native checkbox with the switch
+     role, with the same size variables and look: the track 22 tall and 14
+     wider at the default density, 2px around the knob, the tinted off track
+     with a hairline edge and the primary fill on, cross-fading on the
+     feedback timing, and the offset focus ring. The knob is the input's
+     ::before: white, the primary foreground when on, travelling the width
+     minus the height on the settle spring so it lands with a small
+     overshoot. Hover stretches it 2px toward the centre, press 4px and
+     squashes it 1px top and bottom, and letting go rounds it back on the pop
+     spring. */
+.cn-input-switch {
+  @apply m-0 h-(--switch-height) w-(--switch-width) cursor-pointer rounded-full border-0 bg-[color-mix(in_oklab,var(--accent),rgb(var(--overlay))_5%)] px-(--switch-inset) shadow-[inset_0_0_0_1px_rgb(var(--overlay)/0.05)] ring-offset-background transition-[background-color,box-shadow] duration-feedback ease-feedback [--switch-height:calc((var(--density-20)+var(--density-24))/2)] [--switch-inset:2px] [--switch-knob:calc(var(--switch-height)-2*var(--switch-inset))] [--switch-press:4px] [--switch-squash:1px] [--switch-stretch:2px] [--switch-width:calc(var(--switch-height)+var(--density-14))] group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 before:block before:h-(--switch-knob) before:w-(--switch-knob) before:shrink-0 before:rounded-full before:bg-white before:shadow-[0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.08),0_1px_3px_rgb(0_0_0/0.12)] before:transition-[translate,width,height,margin,background-color] before:duration-[calc(var(--motion-spring-settle-duration)*var(--motion-scale,1)),calc(var(--motion-spring-pop-duration)*var(--motion-scale,1)),calc(var(--motion-spring-pop-duration)*var(--motion-scale,1)),calc(var(--motion-spring-pop-duration)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] before:ease-[var(--motion-ease-settle-spring),var(--motion-ease-pop-spring),var(--motion-ease-pop-spring),var(--motion-ease-pop-spring),var(--motion-ease-feedback)] checked:bg-primary checked:shadow-none checked:before:translate-x-[calc(var(--switch-width)-var(--switch-height))] checked:before:bg-primary-foreground user-invalid:ring-1 user-invalid:ring-destructive/50 user-invalid:ring-offset-2 hover:bg-[color-mix(in_oklab,var(--accent),rgb(var(--overlay))_11%)] hover:before:w-[calc(var(--switch-knob)+var(--switch-stretch))] checked:hover:bg-primary/90 checked:hover:before:-ms-(--switch-stretch) focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 active:before:h-[calc(var(--switch-knob)-2*var(--switch-squash))] active:before:w-[calc(var(--switch-knob)+var(--switch-press))] checked:active:before:-ms-(--switch-press) aria-invalid:ring-1 aria-invalid:ring-destructive/50 aria-invalid:ring-offset-2 motion-reduce:before:transition-none;
+}
+
+/* MARK: Input Number */
+
+/* type="number" is a spinbutton in the Input Group frame, so its height,
+     corner, hover, focus, invalid and disabled states are the input's and it
+     lines up with an Input beside it at every density. A read-only field
+     doesn't tint on hover. */
+.cn-input-number-group {
+  @apply data-readonly:hover:not-focus-within:bg-transparent;
+}
+
+/* Digits keep one width, so the value doesn't shift as it steps. Between
+     steppers at both ends the value is centred. */
+.cn-input-number {
+  @apply tabular-nums data-[steppers=both]:text-center;
+}
+
+/* Each stepper sits in an Input Group addon, which insets its 24px button
+     (36 - 24) / 2 from the side, so the button's corner is concentric with
+     the frame's. With both steppers at the end, the decrement's addon drops
+     its end inset so − and + sit as a pair. Stacked, one addon holds both
+     chevrons in a column inset --density-4 from the top, end and bottom, and
+     each chevron takes half of what is left. */
+.cn-input-number-addon {
+  @apply data-[stepper=decrement]:data-[align=inline-end]:mr-0 data-[stepper=decrement]:data-[align=inline-end]:pr-(--density-2) data-[steppers=stacked]:h-full data-[steppers=stacked]:flex-col data-[steppers=stacked]:items-stretch data-[steppers=stacked]:self-stretch data-[steppers=stacked]:py-(--density-4)! data-[steppers=stacked]:ps-0! data-[steppers=stacked]:pe-(--density-4)!;
+}
+
+/* Ghost icon buttons, muted at rest: hover washes them and lifts them to
+     foreground, a press (held, it repeats) takes the pressed wash, and at
+     min or max the primitive disables the stepper, and it dims. The icon
+     takes the 14 step, so − and + sit balanced in the 24px button beside
+     16px text. A read-only field's steppers dim too, since they can't step.
+
+     Stacked, the two chevrons make one quiet segment: each half carries the
+     hover wash at rest, so the column reads as a tile split by a hairline,
+     and its outer corners are the control corner minus the column's inset,
+     concentric with the frame. Hover takes a half to the pressed wash, and
+     a press layers the hover wash over that and nudges its chevron a pixel
+     the way it steps. At min or max only the chevron fades, so the tile
+     keeps its shape. The chevrons take the 14 step, as − and + do, and wake
+     to foreground with the field's focus. Each half's target reaches out
+     over the inset to the frame's edge, so the column has no dead rim, and
+     on a coarse pointer the column widens to 32px. */
+.cn-input-number-decrement {
+  @apply text-muted-foreground [--density-icon-16:var(--density-icon-14)] [--density-icon-stroke-16:var(--density-icon-stroke-14)] hover:text-foreground data-readonly:pointer-events-none data-readonly:opacity-50 data-[steppers=stacked]:relative data-[steppers=stacked]:h-auto data-[steppers=stacked]:min-h-0 data-[steppers=stacked]:w-[max(1.5rem,var(--density-24))] data-[steppers=stacked]:flex-1 data-[steppers=stacked]:rounded-t-none data-[steppers=stacked]:rounded-b-(--radius-inner) data-[steppers=stacked]:border-t-border data-[steppers=stacked]:bg-hover data-[steppers=stacked]:group-focus-within/input-group:text-foreground data-[steppers=stacked]:after:absolute data-[steppers=stacked]:after:start-0 data-[steppers=stacked]:after:-end-(--density-4) data-[steppers=stacked]:after:top-0 data-[steppers=stacked]:after:-bottom-(--density-4) data-[steppers=stacked]:hover:bg-active data-[steppers=stacked]:focus-visible:ring-inset data-[steppers=stacked]:active:bg-active data-[steppers=stacked]:active:text-foreground data-[steppers=stacked]:active:shadow-[inset_0_0_0_100vmax_var(--hover)] data-[steppers=stacked]:disabled:opacity-100 data-[steppers=stacked]:data-readonly:opacity-100 data-[steppers=stacked]:pointer-coarse:w-[max(2rem,var(--density-32))] data-[steppers=stacked]:[&_svg]:transition-[translate,opacity,stroke-width] data-[steppers=stacked]:[&_svg]:duration-feedback data-[steppers=stacked]:[&_svg]:ease-feedback data-[steppers=stacked]:active:[&_svg]:translate-y-px data-[steppers=stacked]:disabled:[&_svg]:opacity-35 data-[steppers=stacked]:data-readonly:[&_svg]:opacity-35 motion-reduce:data-[steppers=stacked]:active:[&_svg]:translate-y-0;
+}
+
+.cn-input-number-increment {
+  @apply text-muted-foreground [--density-icon-16:var(--density-icon-14)] [--density-icon-stroke-16:var(--density-icon-stroke-14)] hover:text-foreground data-readonly:pointer-events-none data-readonly:opacity-50 data-[steppers=stacked]:relative data-[steppers=stacked]:h-auto data-[steppers=stacked]:min-h-0 data-[steppers=stacked]:w-[max(1.5rem,var(--density-24))] data-[steppers=stacked]:flex-1 data-[steppers=stacked]:rounded-t-(--radius-inner) data-[steppers=stacked]:rounded-b-none data-[steppers=stacked]:bg-hover data-[steppers=stacked]:group-focus-within/input-group:text-foreground data-[steppers=stacked]:after:absolute data-[steppers=stacked]:after:start-0 data-[steppers=stacked]:after:-end-(--density-4) data-[steppers=stacked]:after:-top-(--density-4) data-[steppers=stacked]:after:bottom-0 data-[steppers=stacked]:hover:bg-active data-[steppers=stacked]:focus-visible:ring-inset data-[steppers=stacked]:active:bg-active data-[steppers=stacked]:active:text-foreground data-[steppers=stacked]:active:shadow-[inset_0_0_0_100vmax_var(--hover)] data-[steppers=stacked]:disabled:opacity-100 data-[steppers=stacked]:data-readonly:opacity-100 data-[steppers=stacked]:pointer-coarse:w-[max(2rem,var(--density-32))] data-[steppers=stacked]:[&_svg]:transition-[translate,opacity,stroke-width] data-[steppers=stacked]:[&_svg]:duration-feedback data-[steppers=stacked]:[&_svg]:ease-feedback data-[steppers=stacked]:active:[&_svg]:-translate-y-px data-[steppers=stacked]:disabled:[&_svg]:opacity-35 data-[steppers=stacked]:data-readonly:[&_svg]:opacity-35 motion-reduce:data-[steppers=stacked]:active:[&_svg]:translate-y-0;
+}
+
+/* A scrubbing start addon shows the resize cursor along the drag, and turns
+     foreground while it drags. While a mouse drags, the pointer is locked
+     and this cursor follows in its place, haloed so it reads on any
+     surface. */
+.cn-input-scrub-area {
+  @apply cursor-ew-resize transition-colors duration-feedback ease-feedback data-readonly:cursor-default data-scrubbing:text-foreground data-[direction=vertical]:cursor-ns-resize data-disabled:cursor-not-allowed [&_label]:cursor-[inherit];
+}
+
+.cn-input-scrub-area-cursor {
+  @apply z-50 text-foreground drop-shadow-[0_0_1px_var(--background)] [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+}

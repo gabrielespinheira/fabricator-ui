@@ -144,22 +144,29 @@ function patchChunks<TData>(
   timeZone?: string
 ): EventCalendarChunks<TData> {
   const placed = [...change.updated, ...change.created]
-  const next: EventCalendarChunks<TData> = new Map()
+  const affected = new Set(
+    [...placed, ...change.deleted].map((event) => event.id)
+  )
+  let next = chunks
   for (const [key, chunk] of chunks) {
-    if (chunk.status !== "loaded") {
-      next.set(key, chunk)
-      continue
+    if (chunk.status !== "loaded") continue
+    const inside: CalendarEvent<TData>[] = []
+    const deleted = [...change.deleted]
+    if (placed.length) {
+      const range = getChunkRange(key, timeZone)
+      for (const event of placed) {
+        if (belongsInChunk(event, range, timeZone)) inside.push(event)
+        else deleted.push(event)
+      }
     }
-    const range = getChunkRange(key, timeZone)
-    const inside = placed.filter((event) =>
-      belongsInChunk(event, range, timeZone)
-    )
-    const leaving = placed.filter((event) => !inside.includes(event))
+    if (!inside.length && !chunk.events.some((event) => affected.has(event.id)))
+      continue
     const events = applyEventChange(chunk.events, {
       created: inside,
       updated: inside,
-      deleted: [...change.deleted, ...leaving],
+      deleted,
     })
+    if (next === chunks) next = new Map(chunks)
     next.set(key, { ...chunk, events })
   }
   return next

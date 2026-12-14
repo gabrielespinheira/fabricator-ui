@@ -1,87 +1,87 @@
 /* MARK: Hold Button */
 
-  /* A button: its density, radius and type. Pressing gives to the press
+/* A button: its density, radius and type. Pressing gives to the press
      scale (usePressScale in source). */
-  .cn-hold-button {
-    @apply h-(--density-36) gap-(--density-6) rounded-(--radius-control) px-(--density-16) corner-curve;
-  }
+.cn-hold-button {
+  @apply corner-curve h-(--density-36) gap-(--density-6) rounded-(--radius-control) px-(--density-16);
+}
 
-  /* At rest the secondary fill; holding pours the primary fill over it. */
-  .cn-hold-button-variant-default {
-    @apply bg-secondary;
-  }
+/* At rest the secondary fill; holding pours the primary fill over it. */
+.cn-hold-button-variant-default {
+  @apply bg-secondary;
+}
 
-  /* For destroying something: the soft destructive wash, filling solid. */
-  .cn-hold-button-variant-destructive {
-    @apply bg-destructive/12;
-  }
+/* For destroying something: the soft destructive wash, filling solid. */
+.cn-hold-button-variant-destructive {
+  @apply bg-destructive/12;
+}
 
-  /* Sizes pin a density in source, as the button's do; the default follows
+/* Sizes pin a density in source, as the button's do; the default follows
      the region. */
-  .cn-hold-button-size-sm {
-    @apply shrink-0;
-  }
+.cn-hold-button-size-sm {
+  @apply shrink-0;
+}
 
-  .cn-hold-button-size-default {
-    @apply shrink-0;
-  }
+.cn-hold-button-size-default {
+  @apply shrink-0;
+}
 
-  .cn-hold-button-size-lg {
-    @apply shrink-0;
-  }
+.cn-hold-button-size-lg {
+  @apply shrink-0;
+}
 
-  .cn-hold-button-text {
-    @apply text-(length:--density-text-13) font-medium;
-  }
+.cn-hold-button-text {
+  @apply text-(length:--type-action-size) leading-(--type-action-leading) font-medium;
+}
 
-  .cn-hold-button-text-variant-default {
-    @apply text-secondary-foreground;
-  }
+.cn-hold-button-text-variant-default {
+  @apply text-secondary-foreground;
+}
 
-  .cn-hold-button-text-variant-destructive {
-    @apply text-destructive-text;
-  }
+.cn-hold-button-text-variant-destructive {
+  @apply text-destructive-text;
+}
 
-  .cn-hold-button-label {
-    @apply gap-(--density-6);
-  }
+.cn-hold-button-label {
+  @apply gap-(--density-6);
+}
 
-  /* The fill: the same label in the turned-over colours, cut away from the
+/* The fill: the same label in the turned-over colours, cut away from the
      end edge. Held, it uncovers from the start edge in a straight line over
      the hold, so it reads as progress, under Reduce Motion too. Let go early,
      it springs back on the settle spring. Complete, it stays full under the
      check. The width is a Reanimated value in source; the button's own
      corners clip it, so its leading edge stays straight. */
-  .cn-hold-button-fill {
-    @apply h-full;
-  }
+.cn-hold-button-fill {
+  @apply h-full;
+}
 
-  .cn-hold-button-fill-variant-default {
-    @apply bg-primary;
-  }
+.cn-hold-button-fill-variant-default {
+  @apply bg-primary;
+}
 
-  .cn-hold-button-fill-variant-destructive {
-    @apply bg-destructive;
-  }
+.cn-hold-button-fill-variant-destructive {
+  @apply bg-destructive;
+}
 
-  .cn-hold-button-fill-text {
-    @apply text-(length:--density-text-13) font-medium;
-  }
+.cn-hold-button-fill-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium;
+}
 
-  .cn-hold-button-fill-text-variant-default {
-    @apply text-primary-foreground;
-  }
+.cn-hold-button-fill-text-variant-default {
+  @apply text-primary-foreground;
+}
 
-  .cn-hold-button-fill-text-variant-destructive {
-    @apply text-destructive-foreground;
-  }
+.cn-hold-button-fill-text-variant-destructive {
+  @apply text-destructive-foreground;
+}
 
-  .cn-hold-button-fill-label {
-    @apply gap-(--density-6);
-  }
+.cn-hold-button-fill-label {
+  @apply gap-(--density-6);
+}
 
-  /* Complete, a check pops in on the pop spring where the label was, in the
+/* Complete, a check pops in on the pop spring where the label was, in the
      fill's text colour. */
-  .cn-hold-button-check {
-    @apply gap-0;
-  }
+.cn-hold-button-check {
+  @apply gap-0;
+}

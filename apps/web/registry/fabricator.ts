@@ -1,9 +1,9 @@
 // Fabricator UI registry configuration.
 //
-// Upstream styles live in registry/styles.tsx (vega, nova, …). Fabricator
-// styles are compiled by the same pipeline from registry/styles/style-<name>.css
-// and served at /r/fabricator/{style}/{name}.json. Upstream styles are only
-// compiled for the parity check.
+// The Fabricator style compiles from registry/styles/style-<name>.css and is
+// served at /r/fabricator/{style}/{name}.json. The style names in
+// registry/styles.tsx (vega, nova, …) are only `components.json` ids, which
+// the shadcn CLI requires; every one of them gets the Fabricator look.
 
 export const FABRICATOR_STYLES = [
   {

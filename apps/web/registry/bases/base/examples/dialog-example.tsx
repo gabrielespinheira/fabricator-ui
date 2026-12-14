@@ -1,5 +1,7 @@
 "use client"
 
+// Fabricator: uses Select instead of NativeSelect, which isn't part of the
+// Fabricator library. Everything else matches the upstream file.
 import * as React from "react"
 
 import {
@@ -36,10 +38,6 @@ import {
   InputGroupInput,
 } from "@/registry/bases/base/ui/input-group"
 import { Kbd } from "@/registry/bases/base/ui/kbd"
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/registry/bases/base/ui/native-select"
 import {
   Select,
   SelectContent,
@@ -291,20 +289,30 @@ function DialogChatSettings() {
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-4">
-            <NativeSelect
+            <Select
+              items={[
+                { label: "General", value: "general" },
+                { label: "Notifications", value: "notifications" },
+                { label: "Personalization", value: "personalization" },
+                { label: "Security", value: "security" },
+              ]}
               value={tab}
-              onChange={(e) => setTab(e.target.value)}
-              className="w-full md:hidden"
+              onValueChange={(value) => setTab(value as string)}
             >
-              <NativeSelectOption value="general">General</NativeSelectOption>
-              <NativeSelectOption value="notifications">
-                Notifications
-              </NativeSelectOption>
-              <NativeSelectOption value="personalization">
-                Personalization
-              </NativeSelectOption>
-              <NativeSelectOption value="security">Security</NativeSelectOption>
-            </NativeSelect>
+              <SelectTrigger className="w-full md:hidden">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="general">General</SelectItem>
+                  <SelectItem value="notifications">Notifications</SelectItem>
+                  <SelectItem value="personalization">
+                    Personalization
+                  </SelectItem>
+                  <SelectItem value="security">Security</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
             <Tabs value={tab} onValueChange={setTab}>
               <TabsList className="hidden w-full md:flex">
                 <TabsTrigger value="general">General</TabsTrigger>
@@ -314,7 +322,7 @@ function DialogChatSettings() {
                 </TabsTrigger>
                 <TabsTrigger value="security">Security</TabsTrigger>
               </TabsList>
-              <div className="border **:data-[slot=select-trigger]:min-w-[125px] style-vega:min-h-[550px] style-vega:rounded-lg style-vega:p-6 style-nova:min-h-[460px] style-nova:rounded-lg style-nova:p-4 style-lyra:min-h-[450px] style-lyra:rounded-none style-lyra:p-4 style-maia:min-h-[550px] style-maia:rounded-xl style-maia:p-6 style-mira:min-h-[450px] style-mira:rounded-md style-mira:p-4 style-luma:min-h-[550px] style-luma:rounded-xl style-luma:p-6 style-rhea:min-h-[480px] style-rhea:rounded-2xl style-rhea:p-6">
+              <div className="border **:data-[slot=select-trigger]:min-w-[125px] style-vega:min-h-[550px] style-vega:rounded-(--radius-control) style-vega:p-6 style-nova:min-h-[460px] style-nova:rounded-(--radius-control) style-nova:p-4 style-lyra:min-h-[450px] style-lyra:rounded-none style-lyra:p-4 style-maia:min-h-[550px] style-maia:rounded-(--radius-surface) style-maia:p-6 style-mira:min-h-[450px] style-mira:rounded-(--radius-inner) style-mira:p-4 style-luma:min-h-[550px] style-luma:rounded-(--radius-surface) style-luma:p-6 style-rhea:min-h-[480px] style-rhea:rounded-(--radius-surface) style-rhea:p-6">
                 <TabsContent value="general">
                   <FieldSet>
                     <FieldGroup>

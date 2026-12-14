@@ -120,7 +120,7 @@ function ComponentDialogBody({
     playground ? getDefaultValues(playground.controls) : {}
   )
   const [run, setRun] = React.useState(0)
-  const docsHref = `/docs/components/base/${item.slug}`
+  const docsHref = `/docs/components/${item.slug}`
   const filename = `components/${item.slug}-example.tsx`
   const changeValue = React.useCallback(
     (name: string, value: PlaygroundValue) =>

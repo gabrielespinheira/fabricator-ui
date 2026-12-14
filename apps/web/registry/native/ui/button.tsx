@@ -6,7 +6,11 @@ import { Pressable, type GestureResponderEvent } from "react-native"
 import Animated, { useAnimatedStyle } from "react-native-reanimated"
 
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
-import { useFeedback, type FeedbackName } from "@/registry/native/lib/feedback"
+import {
+  silenceSurfaceFeedback,
+  useFeedback,
+  type FeedbackName,
+} from "@/registry/native/lib/feedback"
 import { getEmphasisStroke } from "@/registry/native/lib/icon-stroke"
 import { usePressScale } from "@/registry/native/lib/motion"
 import { PressWash } from "@/registry/native/lib/press-wash"
@@ -17,7 +21,7 @@ import { renderTextChildren, TextStyle } from "@/registry/native/ui/text"
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
 const buttonVariants = cva(
-  "cn-button shrink-0 flex-row items-center justify-center disabled:opacity-50",
+  "cn-button flex-row items-center justify-center disabled:opacity-50",
   {
     variants: {
       variant: {
@@ -159,23 +163,10 @@ const SIZE_STEP: Partial<Record<ButtonSize, "sm" | "lg">> = {
   "icon-lg": "lg",
 }
 
-// Heavier for the primary action, a damped thud for a destructive one, the
-// lightest sound for a link.
 function getButtonFeedback(variant: ButtonVariant) {
   if (variant === "default") return "press"
-  if (variant === "destructive") return "thud"
   if (variant === "link") return "tick"
   return "tap"
-}
-
-// Smaller buttons sound a little higher, larger ones a little lower.
-const SIZE_PITCH: Partial<Record<string, number>> = {
-  xs: 1.12,
-  "icon-xs": 1.12,
-  sm: 1.06,
-  "icon-sm": 1.06,
-  lg: 0.92,
-  "icon-lg": 0.92,
 }
 
 function getHitSlop(slop: number, groupItem: string | undefined) {
@@ -212,7 +203,7 @@ function Button({
     "data-sound"?: FeedbackName | "none"
     /** Set by ButtonGroup: where this button sits, joined to its neighbours. */
     "data-group-item"?: string
-    /** The size a part draws itself, when it isn't `size`: it sets the pitch. */
+    /** The size a part draws itself, when it differs from `size`. */
     "data-size"?: string | null
   }) {
   const isExpanded = props["aria-expanded"] === true
@@ -229,6 +220,7 @@ function Button({
   const control = useControlSize(SIZE_STEP[resolvedSize])
   const isXs = resolvedSize === "xs" || resolvedSize === "icon-xs"
   const iconSize = isXs ? control.xs.icon : control.icon
+  const trailingIconSize = isXs ? control.xs.smallIcon : control.smallIcon
   const shared = {
     "data-slot": "button",
     role: "button" as const,
@@ -241,15 +233,10 @@ function Button({
       ),
     className: cn(buttonVariants({ variant, size, className })),
     onPress: (event: GestureResponderEvent) => {
-      // Still focusable while disabled, as on the website: it says no instead.
-      if (props["aria-disabled"]) {
-        feedback("deny")
-        return
-      }
-      if (sound !== "none") {
-        feedback(sound ?? getButtonFeedback(variant), {
-          pitch: SIZE_PITCH[props["data-size"] ?? resolvedSize],
-        })
+      if (props.disabled || props["aria-disabled"]) return
+      if (sound === "none") silenceSurfaceFeedback()
+      else {
+        feedback(sound ?? getButtonFeedback(variant), { explicit: !!sound })
       }
       onPress?.(event)
     },
@@ -261,7 +248,7 @@ function Button({
     shared,
     render && children !== undefined
       ? renderTextChildren(
-          withTrailingIconStep(children, control.smallIcon, isLifted)
+          withTrailingIconStep(children, trailingIconSize, isLifted)
         )
       : children
   )
@@ -304,7 +291,7 @@ function Button({
                 )}
               />
               {renderTextChildren(
-                withTrailingIconStep(children, control.smallIcon, isLifted)
+                withTrailingIconStep(children, trailingIconSize, isLifted)
               )}
             </AnimatedPressable>
           )}

@@ -18,7 +18,7 @@ Identify Expo from local project files or the native `/r/fabricator/native/{name
 ## What stays the same
 
 - Item names, named exports, `variant` and `size` values, props, parts: `Dialog`, `DialogTrigger`, `DialogContent`.
-- Composition with `render` (`<DialogTrigger render={<Button variant="outline" />}>`), and `asChild`.
+- Composition with `render` (`<DialogTrigger render={<Button variant="outline" />}>`).
 - State props: `value`, `onValueChange`, `open`, `onOpenChange`, `checked`, `onCheckedChange`.
 - Tokens: `bg-primary`, `bg-surface-3`, `text-muted-foreground`, `text-destructive-text`, `shadow-surface-2`. Light and dark come from the tokens.
 - `DensityProvider`, and `size="sm"` pinning compact, `size="lg"` spacious.

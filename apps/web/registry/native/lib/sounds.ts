@@ -5,14 +5,17 @@ import {
 } from "expo-audio"
 import { File, Paths } from "expo-file-system"
 import * as Haptics from "expo-haptics"
+import { AppState } from "react-native"
 
 import {
+  chooseSound,
   DEFAULT_SOUND_VOLUME,
   SOUND_DEFINITIONS,
 } from "@/registry/fabricator/shared/lib/sound-recipes"
-import type {
-  FeedbackName,
-  FeedbackOptions,
+import {
+  getGesture,
+  type FeedbackName,
+  type FeedbackOptions,
 } from "@/registry/native/lib/feedback"
 import {
   encodeWav,
@@ -39,65 +42,17 @@ const NOTIFICATIONS = {
 
 const SAMPLE_RATE = 44100
 
-// Rendered and loaded ahead of the first press, since a press can't wait for it.
-const EVERYDAY_SOUNDS: FeedbackName[] = [
-  "tap",
-  "press",
-  "tick",
-  "check",
-  "uncheck",
-  "pick",
-  "toggle-on",
-  "toggle-off",
-  "latch",
-  "unlatch",
-  "note",
-  "pop",
-  "dismiss",
-  "open",
-  "close",
-  "slide-in",
-  "slide-out",
-  "expand",
-  "collapse",
-  "alert",
-  "notify",
-  "success",
-  "warning",
-  "error",
-  "thud",
-  "page",
-  "whisk",
-  "notch",
-  "grab",
-  "drop",
-  "deny",
-  "copy",
-]
-
 const RECIPES = new Map(
   SOUND_DEFINITIONS.map((sound) => [sound.name, sound.partials])
 )
 
-// A surface's sound replaces the press that opened or closed it.
-const SURFACE_SOUNDS = new Set<FeedbackName>([
-  "pop",
-  "dismiss",
-  "open",
-  "close",
-  "alert",
-  "slide-in",
-  "slide-out",
-])
-
 const players = new Map<string, AudioPlayer>()
 const shouldPlay = createSoundGate()
-let pendingPress: number | null = null
 
 let isEnabled = true
 let isHapticEnabled = true
 let volume = DEFAULT_SOUND_VOLUME
-let isAudioReady = false
+let audioReady: Promise<void> | null = null
 
 export function getSoundsEnabled() {
   return isEnabled
@@ -129,14 +84,16 @@ export function setSoundVolume(next: number) {
 // Interface sounds sit on top of whatever else is playing, and the ring switch
 // silences them, as with any iPhone app's.
 function prepareAudio() {
-  if (isAudioReady) return
-  isAudioReady = true
-  void setAudioModeAsync({
+  audioReady ??= setAudioModeAsync({
     playsInSilentMode: false,
     interruptionMode: "mixWithOthers",
     shouldPlayInBackground: false,
     allowsRecording: false,
+  }).catch((error) => {
+    audioReady = null
+    throw error
   })
+  return audioReady
 }
 
 /** A sound's player, rendering its file the first time it's asked for. */
@@ -162,65 +119,95 @@ function getPlayer(name: FeedbackName, pitch: number) {
   // Back at the start before the next press: a seek takes a moment, and a play
   // issued during one is dropped.
   player.addListener("playbackStatusUpdate", (status) => {
-    if (status.didJustFinish) void player.seekTo(0)
+    if (status.didJustFinish) void player.seekTo(0).catch(() => {})
   })
   players.set(key, player)
   return player
 }
 
-/** Loads the everyday sounds, one per tick, so a first press plays right away. */
-export function preloadSounds() {
-  prepareAudio()
-  const queue = [...EVERYDAY_SOUNDS]
-  const next = () => {
-    const name = queue.shift()
-    if (!name) return
-    getPlayer(name, 1)
-    setTimeout(next, 0)
-  }
-  setTimeout(next, 0)
+function canPlayAudio() {
+  return isEnabled && volume > 0 && AppState.currentState === "active"
 }
 
-function playAudio(name: FeedbackName, pitch: number) {
-  prepareAudio()
+/** Warm one player per tick while the sound setting allows it. */
+export function preloadSounds() {
+  const queue = [...RECIPES.keys()]
+  let canceled = false
+  const next = async () => {
+    const name = queue.shift()
+    if (!name || !canPlayAudio()) return
+    try {
+      await prepareAudio()
+      if (canceled || !canPlayAudio()) return
+      getPlayer(name, 1)
+    } catch {
+      // Storage or audio may be unavailable. Retry on demand.
+      return
+    }
+    timer = setTimeout(next, 0)
+  }
+  let timer = setTimeout(next, 0)
+  return () => {
+    canceled = true
+    clearTimeout(timer)
+  }
+}
+
+async function playAudio(name: FeedbackName, pitch: number) {
+  await prepareAudio()
+  if (!canPlayAudio()) return
   const player = getPlayer(name, pitch)
   if (!player) return
-  if (player.currentTime > 0) {
-    void player.seekTo(0).then(() => player.play())
-    return
-  }
-  player.play()
+  if (player.currentTime > 0) await player.seekTo(0)
+  if (canPlayAudio()) player.play()
 }
 
-function playHaptic(name: FeedbackName) {
+async function playHaptic(name: FeedbackName) {
   const haptic = getHaptic(name)
   if (!haptic) return
-  if (haptic.kind === "selection") void Haptics.selectionAsync()
-  if (haptic.kind === "impact") void Haptics.impactAsync(IMPACTS[haptic.weight])
+  if (haptic.kind === "selection") await Haptics.selectionAsync()
+  if (haptic.kind === "impact")
+    await Haptics.impactAsync(IMPACTS[haptic.weight])
   if (haptic.kind === "notification") {
-    void Haptics.notificationAsync(NOTIFICATIONS[haptic.type])
+    await Haptics.notificationAsync(NOTIFICATIONS[haptic.type])
   }
 }
 
-/**
- * Plays a name's sound and haptic. Devices without a motor ignore the haptic. A
- * press's sound waits a frame, as on the website: if the press also opened or
- * closed a surface, the surface's sound plays instead.
- */
+type Pending = { name: FeedbackName; options: FeedbackOptions; gesture: number }
+let pending: Pending | null = null
+
+// A control, its surface and a synchronous result share a frame. Wait for
+// the winner before starting either the motor or the audio player.
 export function playSound(name: FeedbackName, options: FeedbackOptions = {}) {
-  if (!isEnabled && !isHapticEnabled) return
-  if (!shouldPlay(name, Date.now())) return
-  if (isHapticEnabled) playHaptic(name)
-  if (!isEnabled) return
-  const pitch = quantizePitch(options.pitch ?? 1)
-  if (pendingPress !== null) cancelAnimationFrame(pendingPress)
-  pendingPress = null
-  if (SURFACE_SOUNDS.has(name)) {
-    playAudio(name, pitch)
+  if ((!isEnabled && !isHapticEnabled) || AppState.currentState !== "active")
+    return
+  const gesture = getGesture()
+  if (pending?.gesture === gesture) {
+    if (
+      !pending.options.explicit &&
+      (options.explicit || chooseSound(pending.name, name) === name)
+    ) {
+      pending.name = name
+      pending.options = options
+    }
     return
   }
-  pendingPress = requestAnimationFrame(() => {
-    pendingPress = null
-    playAudio(name, pitch)
+  const action = { name, options, gesture }
+  pending = action
+  requestAnimationFrame(() => {
+    if (pending === action) pending = null
+    if (
+      (!canPlayAudio() && !isHapticEnabled) ||
+      AppState.currentState !== "active"
+    )
+      return
+    if (!shouldPlay(action.name, Date.now(), gesture)) return
+    if (isHapticEnabled) void playHaptic(action.name).catch(() => {})
+    if (canPlayAudio()) {
+      void playAudio(
+        action.name,
+        quantizePitch(action.options.pitch ?? 1)
+      ).catch(() => {})
+    }
   })
 }

@@ -1,4 +1,5 @@
 // Live demos for the Foundations docs pages (content/docs/foundations).
+import { DensityField } from "@/components/fabricator/look/look-shape"
 import { ColorRolePicker } from "@/components/foundations/color-role-picker"
 import {
   DensityCompare,
@@ -18,10 +19,8 @@ import {
 } from "@/components/foundations/motion-demos"
 import { RadiusCompare, ShapeDemo } from "@/components/foundations/radius-demos"
 import { ScrollbarsDemo } from "@/components/foundations/scrollbar-demos"
-import {
-  SoundCatalog,
-  SoundPlayground,
-} from "@/components/foundations/sound-demos"
+import { SoundCatalog } from "@/components/foundations/sound-catalog"
+import { SoundPlayground } from "@/components/foundations/sound-demos"
 import {
   SurfaceLadder,
   SurfaceNesting,
@@ -35,6 +34,7 @@ import {
 
 export const foundationsMdxComponents = {
   ColorRolePicker,
+  DensityField,
   DensityCompare,
   DensityDashboardHeader,
   DensityLanding,

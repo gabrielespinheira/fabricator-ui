@@ -11,7 +11,7 @@ vi.mock("@/app/(create)/components/icon-placeholder", () => ({
 // so the imports don't count against each render's timeout.
 const EXAMPLES = "../../../examples/"
 const examples = import.meta.glob<Record<string, React.ComponentType>>(
-  "../../../examples/{base,radix,aria}/card-*.tsx",
+  "../../../examples/base/card-*.tsx",
   { eager: true }
 )
 

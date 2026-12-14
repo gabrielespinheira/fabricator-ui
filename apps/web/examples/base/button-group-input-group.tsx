@@ -3,19 +3,19 @@
 import * as React from "react"
 import { AudioLinesIcon, PlusIcon } from "lucide-react"
 
-import { Button } from "@/styles/base-nova/ui/button"
-import { ButtonGroup } from "@/styles/base-nova/ui/button-group"
+import { Button } from "@/styles/base-fabricator/ui/button"
+import { ButtonGroup } from "@/styles/base-fabricator/ui/button-group"
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "@/styles/base-nova/ui/input-group"
+} from "@/styles/base-fabricator/ui/input-group"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/styles/base-nova/ui/tooltip"
+} from "@/styles/base-fabricator/ui/tooltip"
 
 export default function ButtonGroupInputGroup() {
   const [voiceEnabled, setVoiceEnabled] = React.useState(false)
@@ -43,7 +43,7 @@ export default function ButtonGroupInputGroup() {
                     onClick={() => setVoiceEnabled(!voiceEnabled)}
                     size="icon-xs"
                     data-active={voiceEnabled}
-                    className="data-[active=true]:bg-orange-100 data-[active=true]:text-orange-700 dark:data-[active=true]:bg-orange-800 dark:data-[active=true]:text-orange-100"
+                    className="data-[active=true]:bg-primary-surface-3 data-[active=true]:text-primary-text"
                     aria-pressed={voiceEnabled}
                   />
                 }

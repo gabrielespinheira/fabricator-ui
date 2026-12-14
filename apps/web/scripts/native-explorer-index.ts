@@ -24,6 +24,7 @@ import {
   type ChangelogRelease,
   type ReleaseBadge,
 } from "@/lib/release-badges"
+import { nativeGuidePaths } from "@/registry/native/items/shared"
 
 export type NativeExplorerExample = { name: string; exportName: string }
 
@@ -63,7 +64,7 @@ export type NativeExplorerInputs = {
 export class UntitledDemoError extends Error {
   constructor(name: string) {
     super(
-      `The native demo "${name}" has no docs page to take its title from. Add content/docs/components/<base or native>/${name}.mdx.`
+      `The native demo "${name}" has no docs page to take its title from. Add content/docs/components/${name}.mdx.`
     )
     this.name = "UntitledDemoError"
   }
@@ -212,16 +213,17 @@ const exceptionsSchema = z.array(
 )
 
 async function readPages(directory: string) {
-  const files = await fs.readdir(directory).catch(() => [])
+  const files = await fs.readdir(directory)
   return Promise.all(
     files
       .filter((file) => file.endsWith(".mdx"))
-      .map(async (file) => ({
-        name: file.replace(/\.mdx$/, ""),
-        title: /^title: (.+)$/m.exec(
-          await fs.readFile(path.join(directory, file), "utf8")
-        )?.[1],
-      }))
+      .map(async (file) => {
+        const source = await fs.readFile(path.join(directory, file), "utf8")
+        return {
+          name: file.replace(/\.mdx$/, ""),
+          title: /^title: (.+)$/m.exec(source)?.[1],
+        }
+      })
   )
 }
 
@@ -261,6 +263,15 @@ async function readReferencePages(docs: string): Promise<ReferencePage[]> {
   )
 }
 
+/**
+ * Demos of items documented on a foundation's page rather than a component
+ * page, with the title the explorer shows.
+ */
+const FOUNDATION_DEMO_TITLES: [string, string][] = [
+  ["blueprint", "Blueprint"],
+  ["scroll-area", "Scroll"],
+]
+
 /** Reads what the catalog is built from, under apps/web. */
 export async function collectNativeExplorerInputs(
   root: string
@@ -285,20 +296,17 @@ export async function collectNativeExplorerInputs(
       )
     )
   )
-  const docs = path.join(root, "content/docs/components")
-  const webPages = await readPages(path.join(docs, "base"))
-  const nativePages = await readPages(path.join(docs, "native"))
-  const titles = new Map<string, string>()
-  // The native page names it where both exist: that's the page the demo links.
-  for (const page of [...webPages, ...nativePages]) {
+  const pages = await readPages(path.join(root, "content/docs/components"))
+  const titles = new Map<string, string>(FOUNDATION_DEMO_TITLES)
+  for (const page of pages) {
     if (page.title) titles.set(page.name, page.title)
   }
   return {
-    examples,
+    examples: examples.filter(({ name }) => !nativeGuidePaths.has(name)),
     deferrals: exceptions
       .filter((exception) => exception.kind === "component")
       .map(({ item, reason, date }) => ({ item, reason, date })),
-    documented: new Set(webPages.map((page) => page.name)),
+    documented: new Set(pages.map((page) => page.name)),
     titles,
     releases: getChangelogReleases(path.join(root, "content/docs/changelog")),
     referencePages: await readReferencePages(path.join(root, "content/docs")),

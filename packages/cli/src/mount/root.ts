@@ -10,14 +10,18 @@ export type MountOptions = {
   sounds: boolean
   /** The project's `components` alias: `~/components` in React Router's template. */
   componentsAlias?: string
+  /** Where `SoundEffects` comes from, when not the components folder: a package install. */
+  soundsModule?: string
 }
 
 const DEFAULT_COMPONENTS_ALIAS = "@/components"
 
 const shellImport = (alias = DEFAULT_COMPONENTS_ALIAS) =>
   `import { AppShellRoot } from "${alias}/app-shell-root"`
-const soundsImport = (alias = DEFAULT_COMPONENTS_ALIAS) =>
-  `import { SoundEffects } from "${alias}/sound-effects"`
+const soundsImport = (
+  alias = DEFAULT_COMPONENTS_ALIAS,
+  module = `${alias}/sound-effects`
+) => `import { SoundEffects } from "${module}"`
 const ROOT_IMPORT =
   'import { FabricatorRoot } from "@/components/ui/fabricator-root"'
 
@@ -58,7 +62,9 @@ function wrapElement(element: string, indent: string, options: MountOptions) {
 function neededImports(options: MountOptions) {
   return [
     ...(options.shell ? [shellImport(options.componentsAlias)] : []),
-    ...(options.sounds ? [soundsImport(options.componentsAlias)] : []),
+    ...(options.sounds
+      ? [soundsImport(options.componentsAlias, options.soundsModule)]
+      : []),
   ]
 }
 
@@ -212,7 +218,7 @@ export function mountNativeRoot(
     `import "${options.cssImport}"`,
     "",
     ...(options.shell ? [shellImport()] : []),
-    ...(options.sounds ? [soundsImport()] : []),
+    ...(options.sounds ? [soundsImport(undefined, options.soundsModule)] : []),
     options.rootImport ?? ROOT_IMPORT,
   ]
   if (NATIVE_DEMO.test(source) && options.replaceDemo !== false) {

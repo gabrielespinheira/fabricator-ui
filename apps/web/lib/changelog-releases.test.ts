@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest"
 import { getChangelogReleases } from "./changelog-releases"
 
 const DOCS_DIRECTORY = path.join(process.cwd(), "content/docs")
-const PLATFORMS = ["base", "radix", "aria", "native"]
 
 function hasDocsPage(entry: string) {
   if (entry.startsWith("/docs/")) {
@@ -15,11 +14,7 @@ function hasDocsPage(entry: string) {
       (candidate) => fs.existsSync(path.join(DOCS_DIRECTORY, candidate))
     )
   }
-  return PLATFORMS.some((platform) =>
-    fs.existsSync(
-      path.join(DOCS_DIRECTORY, "components", platform, `${entry}.mdx`)
-    )
-  )
+  return fs.existsSync(path.join(DOCS_DIRECTORY, "components", `${entry}.mdx`))
 }
 
 describe("changelog releases", () => {

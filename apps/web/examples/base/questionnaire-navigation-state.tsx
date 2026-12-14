@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import type { QuestionnaireItemStatus } from "@shadcn/react/questionnaire"
 import { toast } from "sonner"
 
 import {
@@ -17,7 +16,8 @@ import {
   QuestionnaireProgress,
   QuestionnaireSubmit,
   QuestionnaireTitle,
-} from "@/styles/base-nova/ui/questionnaire"
+  type QuestionnaireItemStatus,
+} from "@/styles/base-fabricator/ui/questionnaire"
 
 const items = [
   { name: "permission", required: true },

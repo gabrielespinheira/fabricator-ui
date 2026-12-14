@@ -53,7 +53,7 @@ export function CopyCommand({
             type="button"
             onClick={() => void copyToClipboard(command)}
             className={cn(
-              "group/copy flex h-(--density-36) max-w-full min-w-0 items-center gap-2.5 rounded-lg bg-foreground/[0.05] ps-3 pe-2.5 font-mono text-[12px] text-foreground transition-colors duration-feedback ease-feedback outline-none hover:bg-foreground/[0.08] focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5 [&_svg]:shrink-0",
+              "group/copy flex h-(--density-36) max-w-full min-w-0 items-center gap-2.5 rounded-lg bg-foreground/[0.05] ps-3 pe-2.5 font-mono text-[12px] text-foreground transition-colors duration-feedback ease-feedback outline-none hover:bg-foreground/[0.08] focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-16)]",
               className
             )}
           />

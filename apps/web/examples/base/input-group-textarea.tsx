@@ -11,7 +11,7 @@ import {
   InputGroupButton,
   InputGroupText,
   InputGroupTextarea,
-} from "@/styles/base-nova/ui/input-group"
+} from "@/styles/base-fabricator/ui/input-group"
 
 export default function InputGroupTextareaExample() {
   return (
@@ -24,7 +24,7 @@ export default function InputGroupTextareaExample() {
         />
         <InputGroupAddon align="block-end" className="border-t">
           <InputGroupText>Line 1, Column 1</InputGroupText>
-          <InputGroupButton size="sm" className="ml-auto" variant="default">
+          <InputGroupButton size="sm" className="ms-auto" variant="default">
             Run <CornerDownLeftIcon />
           </InputGroupButton>
         </InputGroupAddon>
@@ -33,10 +33,14 @@ export default function InputGroupTextareaExample() {
             <JavascriptIcon />
             script.js
           </InputGroupText>
-          <InputGroupButton className="ml-auto" size="icon-xs">
+          <InputGroupButton
+            className="ms-auto"
+            size="icon-xs"
+            aria-label="Reset"
+          >
             <RefreshCwIcon />
           </InputGroupButton>
-          <InputGroupButton variant="ghost" size="icon-xs">
+          <InputGroupButton variant="ghost" size="icon-xs" aria-label="Copy">
             <CopyIcon />
           </InputGroupButton>
         </InputGroupAddon>

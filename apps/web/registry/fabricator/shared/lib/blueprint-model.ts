@@ -67,6 +67,9 @@ const HANDLE_STARTS = [0.17, 0.17, 0.37, 0.37] as const
 
 const FLYER_COUNT = 44
 
+/** How strong a resting dot inside the component is; the margin's is 0.5. */
+const FIELD_INSIDE = 0.2
+
 export function clamp(value: number) {
   "worklet"
   return Math.max(0, Math.min(1, value))
@@ -196,6 +199,167 @@ export function getOutlineHalfPaths(
   return [right, left]
 }
 
+/**
+ * A path the pen follows, as straight lines and circular arcs (angles in
+ * radians, `to` may be less than `from` to turn anticlockwise). The web
+ * draws from these on a canvas, so no SVG element has to be measured.
+ */
+export type BlueprintSegment =
+  | { kind: "line"; x1: number; y1: number; x2: number; y2: number }
+  | {
+      kind: "arc"
+      cx: number
+      cy: number
+      r: number
+      from: number
+      to: number
+    }
+
+const QUARTER = Math.PI / 2
+
+function getLineSegment(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number
+): BlueprintSegment {
+  return { kind: "line", x1, y1, x2, y2 }
+}
+
+function getArcSegment(
+  cx: number,
+  cy: number,
+  r: number,
+  from: number,
+  to: number
+): BlueprintSegment {
+  return { kind: "arc", cx, cy, r, from, to }
+}
+
+/** The same two halves as getOutlineHalfPaths, as segments. */
+export function getOutlineHalfSegments(
+  rect: BlueprintRect,
+  radius: number
+): [right: BlueprintSegment[], left: BlueprintSegment[]] {
+  const { x, y, width, height } = rect
+  const r = Math.max(0, Math.min(radius, width / 2, height / 2))
+  const middle = x + width / 2
+  const right = [
+    getLineSegment(middle, y, x + width - r, y),
+    getArcSegment(x + width - r, y + r, r, -QUARTER, 0),
+    getLineSegment(x + width, y + r, x + width, y + height - r),
+    getArcSegment(x + width - r, y + height - r, r, 0, QUARTER),
+    getLineSegment(x + width - r, y + height, middle, y + height),
+  ]
+  const left = [
+    getLineSegment(middle, y, x + r, y),
+    getArcSegment(x + r, y + r, r, -QUARTER, -Math.PI),
+    getLineSegment(x, y + r, x, y + height - r),
+    getArcSegment(x + r, y + height - r, r, Math.PI, QUARTER),
+    getLineSegment(x + r, y + height, middle, y + height),
+  ]
+  return [right, left]
+}
+
+/** The same outline as getRoundedRectPath, clockwise from the top left. */
+export function getRoundedRectSegments(
+  rect: BlueprintRect,
+  radius: number
+): BlueprintSegment[] {
+  const { x, y, width, height } = rect
+  const r = Math.max(0, Math.min(radius, width / 2, height / 2))
+  return [
+    getLineSegment(x + r, y, x + width - r, y),
+    getArcSegment(x + width - r, y + r, r, -QUARTER, 0),
+    getLineSegment(x + width, y + r, x + width, y + height - r),
+    getArcSegment(x + width - r, y + height - r, r, 0, QUARTER),
+    getLineSegment(x + width - r, y + height, x + r, y + height),
+    getArcSegment(x + r, y + height - r, r, QUARTER, Math.PI),
+    getLineSegment(x, y + height - r, x, y + r),
+    getArcSegment(x + r, y + r, r, Math.PI, Math.PI + QUARTER),
+  ]
+}
+
+/** The four frame guides of getFrameGuides, as segments. */
+export function getFrameGuideSegments(rect: BlueprintRect, overshoot: number) {
+  const { x, y, width, height } = rect
+  return [
+    [getLineSegment(x - overshoot, y, x + width + overshoot, y)],
+    [
+      getLineSegment(
+        x + width,
+        y - overshoot,
+        x + width,
+        y + height + overshoot
+      ),
+    ],
+    [
+      getLineSegment(
+        x + width + overshoot,
+        y + height,
+        x - overshoot,
+        y + height
+      ),
+    ],
+    [getLineSegment(x, y + height + overshoot, x, y - overshoot)],
+  ]
+}
+
+export function getSegmentLength(segment: BlueprintSegment) {
+  return segment.kind === "line"
+    ? Math.hypot(segment.x2 - segment.x1, segment.y2 - segment.y1)
+    : Math.abs(segment.to - segment.from) * segment.r
+}
+
+/**
+ * Where the dots of a dotted stroke sit: one every `gap` along the segments
+ * from the start, the way a dash array of zero-length dashes lays them out.
+ * Flat pairs (x, y), so a frame reads them without allocating.
+ */
+export function sampleBlueprintSegments(
+  segments: BlueprintSegment[],
+  gap: number
+) {
+  const lengths = segments.map(getSegmentLength)
+  const length = lengths.reduce((total, value) => total + value, 0)
+  const count = Math.floor(length / gap) + 1
+  const points = new Float32Array(count * 2)
+  let index = 0
+  let offset = 0
+  for (let dot = 0; dot < count; dot++) {
+    const distance = dot * gap
+    while (index < segments.length - 1 && distance - offset > lengths[index]!) {
+      offset += lengths[index]!
+      index++
+    }
+    const segment = segments[index]
+    if (!segment) break
+    const along = lengths[index]
+      ? Math.min(1, (distance - offset) / lengths[index]!)
+      : 0
+    if (segment.kind === "line") {
+      points[dot * 2] = mix(segment.x1, segment.x2, along)
+      points[dot * 2 + 1] = mix(segment.y1, segment.y2, along)
+    } else {
+      const angle = mix(segment.from, segment.to, along)
+      points[dot * 2] = segment.cx + Math.cos(angle) * segment.r
+      points[dot * 2 + 1] = segment.cy + Math.sin(angle) * segment.r
+    }
+  }
+  return { length, points }
+}
+
+/** How many of a dotted stroke's dots are drawn at `progress`; 0 hides it. */
+export function getDrawnDotCount(
+  length: number,
+  gap: number,
+  progress: number
+) {
+  "worklet"
+  if (progress <= 0) return 0
+  return Math.floor((length * Math.min(1, progress)) / gap) + 1
+}
+
 export function getLinePath(x1: number, y1: number, x2: number, y2: number) {
   const n = formatNumber
   return `M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}`
@@ -290,6 +454,8 @@ const CONTROL_SLOTS: Record<string, string> = {
   badge: "BADGE",
   avatar: "AVATAR",
   kbd: "KBD",
+  // A placeholder is where the data will land: drawn as its own box.
+  skeleton: "PLACEHOLDER",
 }
 
 const CONTROL_ROLES: Record<string, string> = {
@@ -411,10 +577,16 @@ export function getBlueprintFrame(
     ),
     guideOpacity: 0.5 * (1 - smoothstep(0.66, 0.92, e)),
     outline,
+    // The size fades in as the outline starts, at its final value: a
+    // number counting up from 0 reads as a glitch, not a measurement.
     dimOpacity:
-      e > BLUEPRINT_PHASES.outline[0]
-        ? (1 - smoothstep(0.66, 0.9, e)) * 0.9
-        : 0,
+      smoothstep(
+        BLUEPRINT_PHASES.outline[0],
+        BLUEPRINT_PHASES.outline[0] + 0.1,
+        e
+      ) *
+      (1 - smoothstep(0.66, 0.9, e)) *
+      0.9,
     handleScales: HANDLE_STARTS.map(
       (start) =>
         easeDraw(clamp((e - start) / 0.1)) * (1 - smoothstep(0.82, 0.96, e))
@@ -490,9 +662,12 @@ export function getFieldDotIntensity(
     ? getReticleGlow(dot, context.reticle) * (context.reticleOpacity ?? 0) * 0.8
     : 0
   const light = Math.max(ring, rain, probe, reticle)
+  // At rest the field is a margin around the component, quieter inside it,
+  // so the parts being traced read over it rather than through it.
+  const rest = passed * (dot.isInside ? FIELD_INSIDE : 0.5 * dot.edge)
   return {
     opacity:
-      Math.max(passed * 0.5 * dot.edge, light * dot.edge) *
+      Math.max(rest, light * dot.edge) *
       frame.overlayOpacity *
       frame.wireOpacity,
     radius: 1.05 + light * 0.85,
@@ -596,6 +771,15 @@ export function getKeyState(window: { start: number; end: number }, e: number) {
     handleScale: easeDraw(clamp((e - window.start - 0.04) / 0.08)),
     size: easeDraw(clamp((e - window.start) / (window.end - window.start))),
   }
+}
+
+/** A key's size label fades in with its outline, at its final value. */
+export function getKeyLabelOpacity(
+  state: { isShown: boolean; size: number },
+  keyFade: number
+) {
+  "worklet"
+  return state.isShown ? 0.9 * keyFade * clamp(state.size * 3) : 0
 }
 
 /**

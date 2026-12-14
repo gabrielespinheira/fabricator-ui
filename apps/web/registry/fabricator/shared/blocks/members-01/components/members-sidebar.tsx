@@ -26,7 +26,7 @@ const WORKSPACES = [
     logo: (
       <span
         aria-hidden
-        className="flex size-full items-center justify-center rounded-[inherit] text-white weight-semibold"
+        className="flex size-full items-center justify-center rounded-[inherit] weight-semibold text-white"
         style={{ background: "#0e7a5f" }}
       >
         A

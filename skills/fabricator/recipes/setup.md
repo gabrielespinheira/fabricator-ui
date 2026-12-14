@@ -2,7 +2,7 @@
 
 A draft-first page for anything with many settings before it goes live: a campaign, a workflow, a job post, a deployment. Each decision is one line with its answer; a line opens in place to the few controls that change it; checks and a preview sit beside the lines. Why it works: [asking.md](../asking.md#draft-first).
 
-Verified at 390 and 1440px in both themes. Import paths follow `components.json`. Base UI shown; Radix and React Aria differ in the accordion's value type (Radix takes `type="single"`).
+Verified at 390 and 1440px in both themes. Import paths follow `components.json`.
 
 ## Page
 
@@ -23,7 +23,7 @@ The draft exists before this page opens: "New campaign" creates it and routes he
     />
   </AppShellHeader>
   <AppShellContent size="lg">
-    <div className="@container flex flex-col gap-(--density-24) in-data-[size=phone]:pb-20">
+    <div className="@container flex flex-col gap-(--density-24)">
       <div className="flex flex-col gap-(--density-4)">
         <div className="flex flex-wrap items-center gap-x-(--density-8) gap-y-(--density-4)">
           <AppShellPageTitle>{campaign.name}</AppShellPageTitle>

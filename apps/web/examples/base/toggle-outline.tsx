@@ -1,6 +1,6 @@
 import { BoldIcon, ItalicIcon } from "lucide-react"
 
-import { Toggle } from "@/styles/base-nova/ui/toggle"
+import { Toggle } from "@/styles/base-fabricator/ui/toggle"
 
 export function ToggleOutline() {
   return (
@@ -9,7 +9,7 @@ export function ToggleOutline() {
         <ItalicIcon />
         Italic
       </Toggle>
-      <Toggle variant="outline" aria-label="Toggle bold">
+      <Toggle variant="outline" aria-label="Toggle bold" defaultPressed>
         <BoldIcon />
         Bold
       </Toggle>

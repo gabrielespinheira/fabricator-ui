@@ -48,6 +48,7 @@ export const APP_SHELL_CARD_SHADOW_DARK = "0 1px 2px oklch(0 0 0/0.24)"
 const RADIUS_VAR_NAMES: Record<string, string> = {
   cardSmall: "card-sm",
   cardInner: "card-inner",
+  addonKey: "addon-key",
 }
 
 function toRadiusVarName(role: string) {
@@ -404,6 +405,7 @@ export function getNativeCssVariables(
     "--active": toNativeColor(tokens.active),
     "--tint": toNativeColor(tokens.tint),
     "--tint-hover": toNativeColor(tokens["tint-hover"]),
+    "--skeleton-edge": toNativeColor(tokens["skeleton-edge"]),
     "--focus-ring": toNativeColor(tokens["focus-ring"]),
     ...getSyntaxVariables(mode, look),
     ...getChartVariables(mode),
@@ -425,6 +427,8 @@ export function getNativeCssVariables(
     ),
     // iOS draws continuous (squircle) corners; Android ignores it.
     "--corner-curve": look.radius === "squircle" ? "continuous" : "circular",
+    // The website's fallback for a drawer's float. Drawer reads it at runtime.
+    "--drawer-inset": 8,
     ...getDensityVariables(DENSITIES[look.density]),
     ...getMotionVariables(look.motion),
   }
@@ -432,7 +436,8 @@ export function getNativeCssVariables(
 
 // Written with a unit in the stylesheet; Uniwind reads a bare number as one.
 // Icon strokes are grid units, so they stay bare.
-const PIXEL_TOKEN = /^--(radius|density-(?!icon-stroke-)|motion-.*-travel)/
+const PIXEL_TOKEN =
+  /^--(type-|radius|density-(?!icon-stroke-)|motion-.*-travel)/
 
 function toCssBlock(variables: NativeVariables, indent: string): string {
   return Object.entries(variables)
@@ -468,7 +473,7 @@ function getThemeMapping() {
     // React Native picks a weight's cut from the family, so one name is enough.
     "--font-sans": "Inter",
     "--font-heading": "Inter",
-    "--font-mono": "Menlo",
+    "--font-mono": "var(--fabricator-font-mono)",
   }
 }
 
@@ -501,7 +506,7 @@ export function toNativeStylesheet(
     `    @variant ${name} {\n${toCssBlock({ ...getNativeCssVariables(name, look), "--spinner-variant": spinnerIndex }, "      ")}\n    }`
   return [
     "/* Fabricator UI's tokens for React Native. Generated; change the look with `fabricator-ui init` or at runtime with applyLook. */",
-    `@layer theme {\n  :root {\n${mode("light")}\n${mode("dark")}\n  }\n}`,
+    `@layer theme {\n  :root {\n${mode("light")}\n${mode("dark")}\n    --fabricator-font-mono: Menlo;\n    @media android { --fabricator-font-mono: monospace; }\n  }\n}`,
     `@theme inline {\n${toCssBlock(getThemeMapping(), "  ")}\n}`,
     // Corners take the look's curve: continuous (squircle) on iOS for
     // Squircle, circular otherwise; Android draws circular (radius.ts).

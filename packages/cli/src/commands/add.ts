@@ -1,14 +1,10 @@
 import { devNull } from "node:os"
-import {
-  REACT_NATIVE_PACKAGE,
-  REACT_NATIVE_PACKAGE_COMPONENTS,
-  REACT_PACKAGE_COMPONENTS,
-} from "@fabricator-ui/setup"
 import { Command } from "commander"
 
 import {
   getComponentPackage,
   getPackageOnlyDirectory,
+  readComponentPackage,
 } from "../setup/package-install"
 import {
   ensureRegistry,
@@ -25,6 +21,7 @@ import {
   registryTemplateFor,
 } from "../utils/native"
 import {
+  buildAddArgs,
   buildInstallArgs,
   detectPackageManager,
 } from "../utils/package-manager"
@@ -180,20 +177,32 @@ export async function add(
     !rawOptions.upstream && !rawOptions.app && getPackageOnlyDirectory(cwd)
   if (packageApp) {
     const packageName = getComponentPackage(packageApp)
-    const catalog =
-      packageName === REACT_NATIVE_PACKAGE
-        ? REACT_NATIVE_PACKAGE_COMPONENTS
-        : REACT_PACKAGE_COMPONENTS
-    const available: ReadonlySet<string> = new Set(catalog)
+    const installed = readComponentPackage(packageApp, packageName)
     const names =
       components.length && !rawOptions.all
         ? components.map((name) => name.replace(/^@fabricator\//, ""))
-        : catalog
-    const unsupported = names.filter((name) => !available.has(name))
-    if (unsupported.length)
+        : installed.components
+    const unknown = names.filter((name) => !installed.subpaths.has(`./${name}`))
+    if (unknown.length)
       throw new Error(
-        `These components need editable source: ${unsupported.join(", ")}. Run init --distribution source to set up local copies.`
+        `${packageName}@${installed.version} has no ${unknown.join(", ")}. Check the names, or update the package.`
       )
+    const peers = installed.missingPeers(
+      names.map((name) => `./${name}`),
+      readPackageJson(packageApp)?.dependencies
+    )
+    if (peers.length) {
+      const packageManager = detectPackageManager(
+        findWorkspaceRoot(packageApp) ?? packageApp
+      )
+      if (!rawOptions.silent)
+        logger.info(`Adding the native modules they need: ${peers.join(", ")}.`)
+      await runLogged(
+        packageManager,
+        buildAddArgs(packageManager, peers, { isExact: true }),
+        { cwd: packageApp, logFile: devNull }
+      )
+    }
     for (const name of names) logger.log(`Import from ${packageName}/${name}`)
     return
   }
@@ -263,7 +272,6 @@ export async function add(
     }
   }
   if (items.length === 0) fail("Nothing to add.")
-
   const args = ["add", ...items, ...flags]
   if (!usesFabricator(items)) return exitLike(await runShadcn(args))
   const readOnly = Boolean(options.dryRun || options.diff || options.view)

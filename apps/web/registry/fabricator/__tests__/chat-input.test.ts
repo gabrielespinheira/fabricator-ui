@@ -8,6 +8,7 @@ import {
   formatTokenCount,
   getChatInputAttachmentsLayout,
   getChatInputContextLevel,
+  getChatInputContextMeterLabel,
   getChatInputKeyAction,
   getChatInputMicLabel,
   getChatInputOptionKeyIndex,
@@ -578,5 +579,27 @@ describe("reduceChatInputAttachments", () => {
     expect(
       reduceChatInputAttachments([desk, brief], { type: "clear" })
     ).toEqual([])
+  })
+})
+
+describe("getChatInputContextMeterLabel", () => {
+  it("names the meter by its percentage without a reading", () => {
+    expect(getChatInputContextMeterLabel(0.42)).toBe("Context 42% used")
+  })
+
+  it("starts with the visible reading, so the name holds what's shown", () => {
+    expect(getChatInputContextMeterLabel(0.42, "84K")).toBe(
+      "84K, context 42% used"
+    )
+  })
+
+  it("keeps the percentage name when the reading is the percentage or not text", () => {
+    expect(getChatInputContextMeterLabel(0.42, "42%")).toBe("Context 42% used")
+    expect(getChatInputContextMeterLabel(0.42, null)).toBe("Context 42% used")
+  })
+
+  it("clamps the fraction", () => {
+    expect(getChatInputContextMeterLabel(1.4)).toBe("Context 100% used")
+    expect(getChatInputContextMeterLabel(-1)).toBe("Context 0% used")
   })
 })

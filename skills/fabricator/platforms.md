@@ -17,7 +17,7 @@ A monorepo usually has several. Ask which ones the feature ships on only when th
 
 | Region | Phone (web under 768px, React Native phone) | Tablet | Desktop web | Desktop window adds |
 | --- | --- | --- | --- | --- |
-| Navigation | Three to five `mobile: "tab"` items in `AppNavBottomBar`; the rest behind the sidebar trigger | Icon rail or docked sidebar | Docked sidebar, ⌘K | Toggle by the window controls, `TabStrip` |
+| Navigation | Three to five `mobile: "tab"` items in `AppNavBottomBar`; the rest behind its More tab, a drawer with the sidebar | Icon rail or docked sidebar | Docked sidebar, ⌘K | Toggle by the window controls, `TabStrip` |
 | Breadcrumb | The current page, with a menu of its parents | Full | Full | The only way back, so always there |
 | Page actions | One menu, the primary as a floating button (automatic) | Buttons | Buttons | Also in shortcuts |
 | Table | Identity, status and one number per row; the rest folds under the name or into the detail | Two or three more columns | All columns, `DataTable` when worked | Denser |
@@ -45,7 +45,7 @@ A monorepo usually has several. Ask which ones the feature ships on only when th
 - **Hover reveals are extras.** Row actions fade in with `opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100`. Tooltips name things that also have a label or an accessible name.
 - **Keyboards cover half a phone:** submit stays reachable, the focused field scrolls into view, and `inputMode`, `enterKeyHint` and `autoComplete` are set. Inputs already use 16px text on phones, so iOS doesn't zoom.
 - **Safe areas:** anything fixed to the bottom pads by `env(safe-area-inset-bottom)`. The shell's own parts already do.
-- **The floating primary** is an icon over the page's end. Give every `primaryAction` an icon that says it, repeat it as a labelled button where the task ends when an icon can't, and leave room under the last row: `in-data-[size=phone]:pb-20` on the page's wrapper.
+- **The primary action** is a tinted button at the end of the phone's bottom bar. Give every `primaryAction` an icon that says it, and repeat it as a labelled button where the task ends when an icon can't. The shell keeps the last row clear of the bar.
 - **Back works:** period, filters, tab, page and the open record live in the URL.
 
 - **Tablets are the trap.** At 834px a docked 256px sidebar leaves a column of about 530px, a wide phone. Collapse the sidebar to a rail there ([recipes/app-shell.md](recipes/app-shell.md#tablets)), or lay that width out on purpose: one column, two or three table columns, controls on one row.
@@ -70,7 +70,7 @@ Same components, one layout for browser and window: `const { shellWindow } = use
 
 Components keep their names, parts and variants, so the screen's component map carries over; the markup does not. Read [rules/react-native.md](rules/react-native.md) before writing.
 
-- **Missing:** `data-table` and its cells (use `Table` or a virtualized list of `Item`s), `text-motion` (the text shows at rest), `blueprint` (loaders stay `Skeleton`), `bottom-nav` (use the App Shell's bottom bar), `hold-button` and `slide-to-confirm` (confirm in an `AlertDialog`), `stepper`, `morph-island`, `password-strength` and `segmented-meter`. The screen blocks (`sign-in-01`, `finance-01`, `settings-01`, `board-01`, `automation-01` and the rest) have no native port yet, so compose the screen; the App Shell, sidebar and login blocks have one.
+- **Missing:** `data-table` and its cells (use `Table` or a virtualized list of `Item`s), `text-motion` (the text shows at rest), `blueprint` (loaders stay `Skeleton`), `hold-button` and `slide-to-confirm` (confirm in an `AlertDialog`), `stepper`, `morph-island`, `password-strength` and `segmented-meter`. The screen blocks (`sign-in-01`, `finance-01`, `settings-01`, `board-01`, `automation-01` and the rest) have no native port yet, so compose the screen; the App Shell, sidebar and login blocks have one.
 - **Adapts itself:** `Select`, `UserMenu` and `WorkspaceSwitcher` open as sheets on phones; the App Shell reveals its sidebar behind the page and opens panels as sheets; default density is 44pt on phones and 40pt on tablets.
 - **Touch stands in for pointers:** a long press opens `ContextMenu`, `Tooltip` and `HoverCard`; toasts sit at the top; `Sheet` and `Drawer` follow the finger and avoid the keyboard.
 - **Differs:** `DatePicker` has no time yet, so pair it with `TimeInput`; `ChatInput` has no drag and drop; `Combobox` and `MultiSelect` type inside a dialog.

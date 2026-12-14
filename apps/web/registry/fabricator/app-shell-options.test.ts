@@ -29,7 +29,6 @@ const OPTIONS: ShellOptionValues = {
   panelMobile: "drawer",
   status: true,
   bottomNav: false,
-  bottomNavStyle: "flat",
   window: "web",
   fullscreen: false,
   glass: true,
@@ -114,7 +113,6 @@ describe("getShellOptionSections", () => {
       "mobileSidebar",
       "panelMobile",
       "bottomNav",
-      "bottomNavStyle",
     ])
   })
 
@@ -163,18 +161,12 @@ describe("getShellOptionSections", () => {
     expect(getKeys(getSection(sections, "mobile"))).toEqual([
       "mobileSidebar",
       "panelMobile",
-      "bottomNavStyle",
     ])
     expect(
       getShellOptionSections({
         options: OPTIONS,
         project: desktop,
-        hidden: new Set([
-          "mobileSidebar",
-          "panelMobile",
-          "bottomNav",
-          "bottomNavStyle",
-        ]),
+        hidden: new Set(["mobileSidebar", "panelMobile", "bottomNav"]),
       }).map(({ id }) => id)
     ).toEqual(["all", "desktop"])
   })
@@ -225,13 +217,7 @@ describe("getShellOptionSections", () => {
       },
       project: desktop,
     })
-    for (const key of [
-      "peek",
-      "panelMobile",
-      "bottomNavStyle",
-      "fullscreen",
-      "glass",
-    ] as const) {
+    for (const key of ["peek", "panelMobile", "fullscreen", "glass"] as const) {
       const row = getRow(off, key)
       expect(row?.isDisabled, key).toBe(true)
       expect(row?.note, key).toMatch(/^Needs /)
@@ -247,13 +233,7 @@ describe("getShellOptionSections", () => {
       },
       project: desktop,
     })
-    for (const key of [
-      "peek",
-      "panelMobile",
-      "bottomNavStyle",
-      "fullscreen",
-      "glass",
-    ] as const) {
+    for (const key of ["peek", "panelMobile", "fullscreen", "glass"] as const) {
       expect(getRow(on, key)?.isDisabled, key).toBe(false)
       expect(getRow(on, key)?.note, key).toBeUndefined()
     }
@@ -403,13 +383,6 @@ describe("what a project's shell offers", () => {
     expect(getHiddenShellOptions(web).has("peek")).toBe(false)
     expect(getHiddenShellOptions(everything).has("peek")).toBe(false)
     expect(getHiddenShellOptions(expo).has("peek")).toBe(true)
-  })
-
-  it("offers the tab bar's style only with a React Native app", () => {
-    expect(getHiddenShellOptions(web).has("bottomNavStyle")).toBe(true)
-    expect(getHiddenShellOptions(desktop).has("bottomNavStyle")).toBe(true)
-    expect(getHiddenShellOptions(everything).has("bottomNavStyle")).toBe(false)
-    expect(getHiddenShellOptions(expo).has("bottomNavStyle")).toBe(false)
   })
 
   it("keeps the tab choices the project can honour", () => {

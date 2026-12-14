@@ -35,7 +35,6 @@ const everyCombination = (): PlaygroundOptions[] => {
               reorder: flags,
               customize: !flags,
               bottomNav: !flags,
-              bottomNavStyle: flags ? "floating" : "glass",
               collapse: flags ? "icon" : "offcanvas",
             })
           )
@@ -85,34 +84,29 @@ describe("buildNativeAppShellSource", () => {
     expect(code.match(/mobile: "tab"/g)?.length).toBe(3)
   })
 
-  it("draws the tab bar in Liquid Glass unless asked otherwise", () => {
-    const glass = source({ bottomNav: true })
-    expect(glass).toContain('variant="floating"')
-    expect(glass).toContain('from "expo-glass-effect"')
-    // Without Liquid Glass, a GlassView is a see-through View.
-    expect(glass).toContain(
-      'capsule={isLiquidGlassAvailable() && isGlassEffectAPIAvailable() ? <GlassView glassEffectStyle="regular" isInteractive /> : undefined}'
-    )
-
-    const flat = source({ bottomNav: true, bottomNavStyle: "flat" })
-    expect(flat).not.toContain('variant="floating"')
-    expect(flat).not.toContain("expo-glass-effect")
-
-    const floating = source({ bottomNav: true, bottomNavStyle: "floating" })
-    expect(floating).toContain('variant="floating"')
+  it("draws the same floating bottom bar as the web", () => {
+    const floating = source({ bottomNav: true })
+    expect(floating).not.toMatch(/<AppNavBottomBar[^>]*variant=/)
     expect(floating).not.toContain("GlassView")
+    expect(floating).not.toContain("capsule=")
   })
 
-  it("installs the glass module only for the glass tab bar", () => {
+  it("installs no glass module", () => {
     const dependencies = (changes: Partial<PlaygroundOptions>) =>
       buildNativeAppShellItem(pick(changes)).dependencies
-    expect(dependencies({ bottomNav: true })).toContain("expo-glass-effect")
-    expect(
-      dependencies({ bottomNav: false, bottomNavStyle: "glass" })
-    ).not.toContain("expo-glass-effect")
-    expect(
-      dependencies({ bottomNav: true, bottomNavStyle: "flat" })
-    ).not.toContain("expo-glass-effect")
+    expect(dependencies({ bottomNav: true })).not.toContain("expo-glass-effect")
+  })
+
+  it("names the sidebar only when it isn't the default for the phone's menu", () => {
+    expect(source({ bottomNav: true, mobileSidebar: "drawer" })).not.toContain(
+      "mobileSidebar="
+    )
+    const sidebarOnly = source({ bottomNav: false, mobileSidebar: "reveal" })
+    expect(sidebarOnly).toContain('mobileNav="sidebar"')
+    expect(sidebarOnly).not.toContain("mobileSidebar=")
+    expect(source({ bottomNav: false, mobileSidebar: "drawer" })).toContain(
+      'mobileSidebar="drawer"'
+    )
   })
 
   it("ignores what needs a pointer or a window", () => {

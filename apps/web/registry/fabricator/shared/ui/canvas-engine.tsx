@@ -34,6 +34,7 @@ import { cn } from "cn"
 import { type CanvasApi } from "@/registry/bases/__base__/hooks/use-canvas"
 import {
   getSnap,
+  indexCanvasGuides,
   type CanvasGuide,
 } from "@/registry/bases/__base__/lib/canvas-guides"
 import {
@@ -335,6 +336,11 @@ function CanvasEngine({
     latest.current = { hasGuides, gridSize, onConnectToPane, onMenu }
   })
 
+  const snapCache = React.useRef<{
+    id: string
+    nodes: readonly CanvasNode[]
+    index: ReturnType<typeof indexCanvasGuides>
+  } | null>(null)
   const onNodesChange = React.useCallback(
     (changeset: NodeChangeset<CanvasNode>) => {
       const changes: CanvasNodeChange<CanvasNode>[] = changeset.toArray()
@@ -346,8 +352,10 @@ function CanvasEngine({
           changes.some(
             (change) => change.type === "position" && change.dragging === false
           )
-        )
+        ) {
+          snapCache.current = null
           setGuides([])
+        }
         api.applyNodeChanges(changes)
         return
       }
@@ -366,22 +374,46 @@ function CanvasEngine({
       const parent = node.parentId ? byId.get(node.parentId) : undefined
       const origin = parent ? getAbsolutePosition(parent, byId) : { x: 0, y: 0 }
       const size = getNodeSize(node)
-      const others = all
-        .filter(
-          (other) =>
-            other.id !== node.id && other.parentId !== node.id && !other.hidden
+      const cached = snapCache.current
+      const canReuse =
+        cached &&
+        cached.id === node.id &&
+        cached.nodes.length === all.length &&
+        all.every(
+          (other, index) =>
+            other.id === node.id || other === cached.nodes[index]
         )
-        .map((other) => ({
-          ...getAbsolutePosition(other, byId),
-          ...getNodeSize(other),
-        }))
+      const buildCandidates = () =>
+        all
+          .filter(
+            (other) =>
+              other.id !== node.id &&
+              other.parentId !== node.id &&
+              !other.hidden
+          )
+          .map((other) => ({
+            ...getAbsolutePosition(other, byId),
+            ...getNodeSize(other),
+          }))
+      let candidates
+      if (canReuse) candidates = cached.index
+      else if (
+        all.length >= 100 &&
+        !all.some((other) => other.parentId === node.id)
+      ) {
+        candidates = indexCanvasGuides(buildCandidates())
+        snapCache.current = { id: node.id, nodes: all, index: candidates }
+      } else {
+        candidates = buildCandidates()
+        snapCache.current = null
+      }
       const snap = getSnap(
         {
           x: change.position.x + origin.x,
           y: change.position.y + origin.y,
           ...size,
         },
-        others,
+        candidates,
         { grid: latest.current.gridSize, threshold: 6 }
       )
       setGuides((current) =>

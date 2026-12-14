@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation"
 import { mdxComponents } from "@/mdx-components"
 
+import { getComponentPages } from "@/lib/component-pages"
 import { source } from "@/lib/source"
 import { AppShellPageTitle } from "@/styles/base-fabricator/ui/app-shell"
 
@@ -10,10 +11,8 @@ export const dynamic = "force-static"
 export const dynamicParams = false
 
 export function generateStaticParams() {
-  return source
-    .getPages()
-    .filter((page) => page.url.startsWith("/docs/components/base/"))
-    .map((page) => ({ name: page.slugs.at(-1) }))
+  const pages = getComponentPages()
+  return pages.map((page) => ({ name: page.slugs.at(-1) }))
 }
 
 export default async function DesktopComponentPage({
@@ -22,7 +21,10 @@ export default async function DesktopComponentPage({
   params: Promise<{ name: string }>
 }) {
   const { name } = await params
-  const page = source.getPage(["components", "base", name])
+  const page = source.getPage([
+    name === "typography" ? "foundations" : "components",
+    name,
+  ])
   if (!page) notFound()
   const MDX = page.data.body
 

@@ -90,7 +90,7 @@ export function MessengerComposer({
           // with files stacks them in one box.
           <div className="col-span-full row-start-1 flex min-w-0 flex-col">
             <ChatInputHeader className="flex-nowrap pe-(--density-8) pt-(--density-8)">
-              <div className="flex min-w-0 flex-1 flex-col text-(length:--density-text-12)">
+              <div className="flex min-w-0 flex-1 flex-col text-(length:--type-caption-size) leading-(--type-caption-leading)">
                 <span className="font-medium">Reply to {replyTo.author}</span>
                 <span className="truncate text-muted-foreground">
                   {replyTo.text}

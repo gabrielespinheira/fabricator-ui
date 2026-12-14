@@ -96,7 +96,7 @@ export function BillingPlanCard({
               key={fact.label}
               className="flex justify-between gap-(--density-16) @md/plan:flex-col @md/plan:justify-start @md/plan:gap-(--density-4)"
             >
-              <dt className="text-(length:--density-text-12) text-muted-foreground">
+              <dt className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
                 {fact.label}
               </dt>
               <dd className="text-end tabular-nums @md/plan:text-start">
@@ -119,7 +119,7 @@ export function BillingPlanCard({
             </Button>
           )}
           {scheduled ? (
-            <span className="flex flex-wrap items-center gap-x-(--density-8) text-(length:--density-text-12) text-muted-foreground">
+            <span className="flex flex-wrap items-center gap-x-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
               {getPlan(scheduled.planId).name},{" "}
               {formatQuantity(scheduled.seats, "seat", "seats")} from{" "}
               {formatDay(account.periodEnd, SAMPLE_NOW)}
@@ -134,7 +134,7 @@ export function BillingPlanCard({
             </span>
           ) : (
             canSave && (
-              <span className="text-(length:--density-text-12) text-muted-foreground tabular-nums">
+              <span className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums">
                 Yearly billing saves {formatMoney(saving, { isWhole: true })} a
                 year
               </span>

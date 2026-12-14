@@ -52,7 +52,7 @@ export const FEATURES = [
   </AppShellPanel>
 </AppShell>`,
     language: "tsx",
-    docs: { href: "/docs/components/base/app-shell", label: "App Shell" },
+    docs: { href: "/docs/components/app-shell", label: "App Shell" },
     isWide: true,
   },
   {
@@ -112,13 +112,13 @@ export const FEATURES = [
     title: "Interfaces you can hear",
     lead: "Thirty-two short, quiet sounds, synthesized with the Web Audio API at the moment they play. There are no audio files and no dependencies, and your components don't change.",
     reasons: [
-      "Each family has its own material, so you can tell what you touched without looking.",
-      "<SoundEffects /> finds the sound from data-slot and ARIA roles, so every component plays once it mounts.",
+      "A light click marks a selection. Every tab uses the same click, and selecting it again stays quiet.",
+      "<SoundEffects /> reads data-slot and ARIA roles. Opening a dialog plays one soft swell, with no extra button click.",
       "Pass the person's setting to enabled and they can switch sounds off.",
     ],
     code: `<SoundEffects enabled={soundsOn} />
 
-<Button data-sound="copy">Copy link</Button>`,
+<Button data-sound="none">Silent button</Button>`,
     language: "tsx",
     docs: { href: "/docs/foundations/sounds", label: "Sounds" },
   },
@@ -139,7 +139,7 @@ export const FEATURES = [
   {filters}
 </div>`,
     language: "tsx",
-    docs: { href: "/docs/utils/scroll-fade", label: "scroll-fade" },
+    docs: { href: "/docs/foundations/scroll#fading-edges", label: "Scroll" },
   },
   {
     id: "blueprint",
@@ -155,7 +155,7 @@ export const FEATURES = [
   <Card>…</Card>
 </Blueprint>`,
     language: "tsx",
-    docs: { href: "/docs/components/base/blueprint", label: "Blueprint" },
+    docs: { href: "/docs/foundations/loader#blueprint", label: "Loader" },
   },
   {
     id: "text-motion",
@@ -173,7 +173,7 @@ export const FEATURES = [
   </TextMotion>
 </h1>`,
     language: "tsx",
-    docs: { href: "/docs/components/base/text-motion", label: "Text Motion" },
+    docs: { href: "/docs/components/text-motion", label: "Text Motion" },
   },
   {
     id: "icons",
@@ -201,7 +201,7 @@ export const FEATURES = [
     reasons: [
       "Every move is checked against the triangle between the pointer and the submenu's near edge.",
       "Two moves away from it, a press or a 300ms rest hand the rows back, so a change of mind is never ignored.",
-      "Dropdown Menu and Context Menu do it on Base UI, Radix and React Aria, with nothing to configure.",
+      "Dropdown Menu and Context Menu do it with nothing to configure.",
     ],
     code: `<DropdownMenuSub>
   <DropdownMenuSubTrigger>Share</DropdownMenuSubTrigger>
@@ -211,7 +211,7 @@ export const FEATURES = [
 </DropdownMenuSub>`,
     language: "tsx",
     docs: {
-      href: "/docs/components/base/dropdown-menu",
+      href: "/docs/components/dropdown-menu",
       label: "Dropdown Menu",
     },
   },

@@ -44,6 +44,7 @@ import { useCSSVariable } from "uniwind"
 
 import {
   useKanban,
+  useKanbanBoardGroups,
   type KanbanController,
   type KanbanDraft,
   type KanbanOptions,
@@ -658,7 +659,8 @@ function KanbanGroup<Item>({ board }: KanbanPartProps<Item>) {
   const choices = board.properties.filter(
     (property) =>
       (isChoiceProperty(property, board.types) && !isMultiProperty(property)) ||
-      property.type === "checkbox"
+      property.type === "checkbox" ||
+      property.type === "switch"
   )
   if (choices.length < 2) return null
   return (
@@ -779,6 +781,7 @@ function KanbanOption({
         {label}
       </Text>
       <Switch
+        size="sm"
         accessibilityLabel={label}
         checked={checked}
         onCheckedChange={onCheckedChange}
@@ -1251,7 +1254,6 @@ function KanbanNotices<Item>({ board }: KanbanPartProps<Item>) {
   )
 }
 
-const onlyLane = [{ id: null, name: "" }]
 // A column's edge and the next one's start, so a phone always shows there is more.
 const PEEK = 56
 const COLUMN_WIDTH = 304
@@ -1287,20 +1289,7 @@ function KanbanBoard<Item>({
     columnId: string
     laneId: string | null
   } | null>(null)
-  const isHidden = (id: string) => board.view.hiddenColumns?.includes(id)
-  const hidden = board.groups.filter(({ column }) => isHidden(column.id))
-  const visible = board.groups.filter(
-    ({ column, items }) =>
-      !isHidden(column.id) &&
-      (!board.view.hideEmpty ||
-        items.length ||
-        (board.isPaged && board.pages?.get(column.id)?.total !== 0))
-  )
-  const lanes: readonly (KanbanLane | { id: null; name: string })[] =
-    board.lanes?.length && board.getLaneId
-      ? [...board.lanes, { id: null, name: "No lane" }]
-      : onlyLane
-  const hasLanes = lanes !== onlyLane
+  const { hidden, visible, laneGroups, hasLanes } = useKanbanBoardGroups(board)
   const getIds = (id: string) =>
     board.selectedIds.has(id)
       ? [id, ...[...board.selectedIds].filter((entry) => entry !== id)]
@@ -1337,19 +1326,8 @@ function KanbanBoard<Item>({
                 No columns to show.
               </Text>
             )}
-            {lanes.map((lane) => {
-              const groups = hasLanes
-                ? visible.map(({ column, items }) => ({
-                    column,
-                    items: items.filter(
-                      (item) => board.getLaneId?.(item) === lane.id
-                    ),
-                  }))
-                : visible
-              const count = groups.reduce(
-                (sum, { items }) => sum + items.length,
-                0
-              )
+            {laneGroups.map((lane) => {
+              const { groups, count } = lane
               if (hasLanes && lane.id === null && count === 0) return null
               const laneKey = lane.id ?? ""
               const isCollapsed =
@@ -1617,6 +1595,11 @@ function KanbanColumn<Item>({
     drag?.target?.columnId === column.id && drag.target.laneId === laneId
       ? drag.target
       : null
+  const activeId = drag?.activeId
+  const listState = React.useMemo(
+    () => [board, activeId, target, openId],
+    [board, activeId, target, openId]
+  )
   const isSorted = !!board.view.sort?.length
   const hasMore =
     !isLoading &&
@@ -1771,7 +1754,7 @@ function KanbanColumn<Item>({
           {children ?? (
             <LegendList
               data={items}
-              extraData={[board, drag?.activeId, target, openId]}
+              extraData={listState}
               recycleItems={false}
               keyExtractor={board.getId}
               estimatedItemSize={112}

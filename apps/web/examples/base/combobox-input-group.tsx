@@ -12,8 +12,8 @@ import {
   ComboboxItem,
   ComboboxLabel,
   ComboboxList,
-} from "@/styles/base-nova/ui/combobox"
-import { InputGroupAddon } from "@/styles/base-nova/ui/input-group"
+} from "@/styles/base-fabricator/ui/combobox"
+import { InputGroupAddon } from "@/styles/base-fabricator/ui/input-group"
 
 const timezones = [
   {
@@ -51,6 +51,8 @@ const timezones = [
   },
 ] as const
 
+type Timezone = (typeof timezones)[number]
+
 export function ComboxboxInputGroup() {
   return (
     <Combobox items={timezones}>
@@ -62,11 +64,11 @@ export function ComboxboxInputGroup() {
       <ComboboxContent alignOffset={-28} className="w-60">
         <ComboboxEmpty>No timezones found.</ComboboxEmpty>
         <ComboboxList>
-          {(group) => (
+          {(group: Timezone) => (
             <ComboboxGroup key={group.value} items={group.items}>
               <ComboboxLabel>{group.value}</ComboboxLabel>
               <ComboboxCollection>
-                {(item) => (
+                {(item: string) => (
                   <ComboboxItem key={item} value={item}>
                     {item}
                   </ComboboxItem>

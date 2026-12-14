@@ -1,436 +1,576 @@
 /* MARK: Properties */
 
-  /* Rows touch: each is one hover target as tall as a control, so the list
-     reads as a column of values and the pointer never falls between two. */
-  .cn-properties {
-    @apply gap-px text-(length:--density-text-13);
-  }
+/* Rows touch: each is one hover target as tall as a control, so the list
+     reads as a column of values and the pointer never falls between two.
+     Nothing in a row scales while pressed: a value or label that shrank
+     would move the text beside it, so the wash alone answers a press. */
+.cn-properties {
+  @apply gap-px text-(length:--type-body-size) leading-(--type-body-leading) [--motion-press-scale:1];
+}
 
-  /* Labels share one column, sized so a long name still leaves the value most
+/* Labels share one column, sized so a long name still leaves the value most
      of the row. */
-  /* A value shorter than the row (a custom editor's buttons) centres on the
-     label; taller ones grow down from it. */
-  .cn-properties-row {
-    @apply grid-cols-[minmax(6.5rem,0.36fr)_minmax(0,1fr)] items-start gap-(--density-8) rounded-(--radius-control) data-dragging:bg-surface-6 data-dragging:shadow-surface-6 [&>dd]:flex [&>dd]:min-h-(--density-32) [&>dd]:flex-col [&>dd]:justify-center;
-  }
+/* A value shorter than the row (a custom editor's buttons) centres on the
+     label; taller ones grow down from it. A width people chose replaces the
+     share, and still leaves the value 8rem (the model's limits). */
+/* Every value reads at Input's size, so a field and the text beside it
+     match: 16px on phones, where a smaller field zooms on focus, and the
+     input size from md up. Labels keep the body size. */
+/* Dragged, the row lifts as a raised card that reaches past the row by its
+     labels' and values' own inset, so its icon and text stay where they were
+     and the card has an even margin; the cursor holds the grip. Where it will
+     land, the place stays open as a hover wash of the same shape. */
+.cn-properties-row {
+  @apply grid-cols-[minmax(6.5rem,0.36fr)_minmax(0,1fr)] items-start gap-(--density-8) rounded-(--radius-control) in-data-label-width:grid-cols-[min(var(--properties-label-width),max(5rem,100%_-_8rem))_minmax(0,1fr)] data-dnd-placeholder:visible! data-dnd-placeholder:relative data-dnd-placeholder:before:absolute data-dnd-placeholder:before:-inset-x-(--density-8) data-dnd-placeholder:before:inset-y-0 data-dnd-placeholder:before:rounded-(--radius-control) data-dnd-placeholder:before:bg-hover! data-dnd-placeholder:before:shadow-none! data-dragging:relative data-dragging:isolate data-dragging:cursor-grabbing data-dragging:**:cursor-grabbing data-dragging:before:pointer-events-none data-dragging:before:absolute data-dragging:before:-inset-x-(--density-8) data-dragging:before:inset-y-0 data-dragging:before:-z-1 data-dragging:before:rounded-(--radius-control) data-dragging:before:bg-surface-6 data-dragging:before:shadow-surface-6 [&>dd]:flex [&>dd]:min-h-(--density-32) [&>dd]:flex-col [&>dd]:justify-center [&>dd]:text-base md:[&>dd]:text-(length:--type-input-size) [&[data-dnd-placeholder]>*]:invisible;
+}
 
-  /* Grey, with the type's icon: the value is what people came to read. */
-  /* The name is trimmed to its cap height, as in the sidebar, so its capitals
+/* Grey, with the type's icon: the value is what people came to read. */
+/* The name is trimmed to its cap height, as in the sidebar, so its capitals
      centre on the icon; the padding keeps descenders inside the truncation. */
-  .cn-properties-label {
-    @apply h-(--density-32) gap-(--density-8) text-muted-foreground [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&>span:not(.sr-only)]:text-box-trim [&>span:not(.sr-only)]:py-(--density-4);
-  }
+.cn-properties-label {
+  @apply h-(--density-32) gap-(--density-8) text-muted-foreground [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&>[data-slot=properties-label-text]]:py-(--density-4) [&>[data-slot=properties-label-text]]:text-box-trim;
+}
 
-  /* A label that opens its settings. It pulls out by its own inset, so its icon
+/* A label that opens its settings. It pulls out by its own inset, so its icon
      stays on the title's edge. */
-  .cn-properties-label-cell {
-    @apply -ms-(--density-8);
-  }
+.cn-properties-label-cell {
+  @apply -ms-(--density-8);
+}
 
-  .cn-properties-label-trigger {
-    @apply h-(--density-32)! justify-start rounded-(--radius-control) px-(--density-8)! font-normal text-muted-foreground hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground;
-  }
+/* A button, held to the row's height: a taller label would sit its text
+     lower than the value's. */
+.cn-properties-label-trigger {
+  @apply h-(--density-32)! min-h-(--density-32) justify-start rounded-(--radius-control) px-(--density-8)! font-normal text-muted-foreground hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground;
+}
 
-  /* A value that can't be pressed keeps a pressable one's height and inset. */
-  .cn-properties-inset {
-    @apply min-h-(--density-32) items-center border border-transparent px-(--density-8);
-  }
+/* The type's icon and a grip share one place: pointing at the label or
+     focusing it cross-fades to the grip, which says the row drags from here,
+     without moving the name. */
+.cn-properties-label-icon {
+  @apply cursor-grab *:transition-opacity *:duration-feedback *:ease-feedback *:[grid-area:1/1] [&>[data-slot=properties-grip]]:opacity-0 group-hover/button:[&>[data-slot=properties-grip]]:opacity-100 group-focus-visible/button:[&>[data-slot=properties-grip]]:opacity-100 in-data-dragging:[&>[data-slot=properties-grip]]:opacity-100 group-hover/button:[&>svg]:opacity-0 group-focus-visible/button:[&>svg]:opacity-0 in-data-dragging:[&>svg]:opacity-0;
+}
 
-  /* The value is the button: no frame at rest, the neutral wash on hover. Its
+/* The divider between the columns: invisible until it is pointed at, then
+     the Resizable handle's bar, the primary role at 40% on hover and full
+     while dragged or focused. Its band fills the gap between the columns,
+     wider for a finger, and runs the list's height. It steps aside while
+     rows reorder. */
+.cn-properties-resize {
+  @apply -ms-(--density-8) w-(--density-8) cursor-col-resize after:pointer-events-none after:absolute after:inset-y-(--density-4) after:start-1/2 after:w-0.75 after:-translate-x-1/2 after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity after:duration-feedback after:ease-feedback hover:after:opacity-40 focus-visible:after:opacity-100 in-data-reordering:hidden pointer-coarse:-ms-[calc(var(--density-8)/2+var(--density-16)/2)] pointer-coarse:w-(--density-16) data-active:after:opacity-100;
+}
+
+/* A value that can't be pressed keeps a pressable one's height and inset.
+     A switch here is size sm, a checkbox's height, so it doesn't outweigh
+     the row. */
+.cn-properties-inset {
+  @apply min-h-(--density-32) items-center border border-transparent px-(--density-8);
+}
+
+/* The value is the button: no frame at rest, the neutral wash on hover. Its
      text starts where every other row's does. */
-  .cn-properties-trigger {
-    @apply h-auto! min-h-(--density-32) w-full justify-start rounded-(--radius-control) px-(--density-8)! py-(--density-4) text-start font-normal text-foreground whitespace-normal aria-expanded:bg-hover;
-  }
+.cn-properties-trigger {
+  @apply h-auto! min-h-(--density-32) w-full justify-start rounded-(--radius-control) px-(--density-8)! py-(--density-4) text-start text-[length:inherit] font-normal whitespace-normal text-foreground aria-expanded:bg-hover;
+}
 
-  /* Text edits in place, on the same inset and the same wash. */
-  .cn-properties-input {
-    @apply h-(--density-32) bg-transparent px-[calc(var(--density-8)+1px)] ring-transparent hover:bg-hover focus-visible:bg-hover aria-invalid:ring-destructive/50;
-  }
+/* Text edits in place, on the same inset and the same wash. A link keeps
+     room at the end for its open button, so the text never runs under it,
+     and text longer than the column ends in an ellipsis until it is edited. */
+.cn-properties-input {
+  @apply h-(--density-32) bg-transparent px-[calc(var(--density-8)+1px)] text-ellipsis ring-transparent hover:bg-hover focus-visible:bg-hover aria-invalid:ring-destructive/50 data-link:pe-(--density-32);
+}
 
-  /* One line sits in the row's height on the trimmed text beside it: a
+/* A phone number is one field: the country's flag and dial code lead it,
+     on the row's inset, and the wash covers both. The number follows in
+     tabular figures, so it holds its width as it is grouped. */
+.cn-properties-phone {
+  @apply h-(--density-32) rounded-(--radius-control) transition-colors duration-feedback ease-feedback focus-within:bg-hover hover:bg-hover;
+}
+
+/* The dial code is set like the number: the same size, centred in the row
+     on the font's own line height, which is how a field centres its text, so
+     the two share a baseline. */
+.cn-properties-phone-country {
+  @apply ms-[calc(var(--density-8)+1px-var(--density-4))] h-(--density-24)! min-h-0 shrink-0 gap-(--density-4) rounded-(--radius-inner) px-(--density-4)! text-[length:inherit] leading-normal font-normal text-muted-foreground tabular-nums hover:text-foreground aria-expanded:bg-active aria-expanded:text-foreground;
+}
+
+.cn-properties-phone-input {
+  @apply min-w-0 flex-1 bg-transparent! ps-(--density-4) tabular-nums;
+}
+
+/* An emoji flag at the size of an icon. */
+.cn-properties-flag {
+  @apply inline-flex shrink-0 justify-center text-[1rem] leading-none;
+}
+
+/* Time and date fields from their own components, framed as a row: no
+     ring at rest, the wash on hover and while in use, the text on the
+     row's inset and size. */
+.cn-properties-time {
+  @apply min-w-0 [&_[data-slot=input-group-addon]]:ps-[calc(var(--density-8)+1px)] [&_[data-slot=input-group-addon]]:text-foreground [&_[data-slot=input-group-control]]:ps-(--density-6) [&_[data-slot=input-group-control]]:placeholder:text-muted-foreground [&_[data-slot=input-group-control][aria-invalid=true]]:text-destructive-text [&_[data-slot=input-group]]:h-(--density-32) [&_[data-slot=input-group]]:bg-transparent! [&_[data-slot=input-group]]:ring-transparent! [&_[data-slot=input-group]]:focus-within:bg-hover! [&_[data-slot=input-group]]:hover:bg-hover!;
+}
+
+.cn-properties-date-picker {
+  @apply [&_[data-slot=date-picker-field]]:h-(--density-32) [&_[data-slot=date-picker-field]]:gap-(--density-6) [&_[data-slot=date-picker-field]]:px-[calc(var(--density-8)+1px)] [&_[data-slot=date-picker-field]]:text-[length:inherit] [&_[data-slot=date-picker-field]]:ring-transparent [&_[data-slot=date-picker-field]]:hover:bg-hover [&_[data-slot=date-picker-field]]:aria-expanded:bg-hover [&_[data-slot=date-picker-field]]:aria-invalid:ring-destructive/50 data-overdue:[&_[data-slot=date-picker-field]]:text-warning-text [&_[data-slot=date-picker-field]_svg]:text-foreground data-overdue:[&_[data-slot=date-picker-field]_svg]:text-current [&_[data-slot=date-picker]]:min-w-0;
+}
+
+/* One line sits in the row's height on the trimmed text beside it: a
      field's line can't be trimmed and rides a pixel high when centred. More
      lines grow from there. */
-  .cn-properties-textarea {
-    @apply min-h-(--density-32) bg-transparent px-[calc(var(--density-8)+1px)] pt-[calc((var(--density-32)-1lh)/2+1px)] pb-[calc((var(--density-32)-1lh)/2-1px)] leading-snug ring-transparent hover:bg-hover focus-visible:bg-hover;
-  }
+.cn-properties-textarea {
+  @apply min-h-(--density-32) bg-transparent px-[calc(var(--density-8)+1px)] pt-[calc((var(--density-32)-1lh)/2+1px)] pb-[calc((var(--density-32)-1lh)/2-1px)] leading-snug ring-transparent hover:bg-hover focus-visible:bg-hover;
+}
 
-  /* A number field the length of a figure, quiet until it is pointed at: its
+/* A number field the length of a figure, quiet until it is pointed at: its
      text starts where every other row's does and its steppers wait at the end.
-     At a limit only the stepper dims, since the number still reads. */
-  /* As wide as the other values. */
-  .cn-properties-number-field {
-    @apply min-w-0 flex-1;
-  }
+     At a limit only the stepper dims, since the number still reads. The
+     field is as wide as the other values; the value is as long as its digits,
+     so the unit follows them and the steppers keep to the end. The steppers
+     show while the field is hovered or in use, like the wash. */
+.cn-properties-number-group {
+  @apply h-(--density-32) min-w-0 flex-1 ring-transparent focus-within:bg-hover hover:not-focus-within:bg-hover has-disabled:opacity-100 *:data-stepper:pointer-events-none *:data-stepper:opacity-0 *:data-stepper:transition-opacity *:data-stepper:duration-feedback focus-within:*:data-stepper:pointer-events-auto focus-within:*:data-stepper:opacity-100 hover:*:data-stepper:pointer-events-auto hover:*:data-stepper:opacity-100 *:data-[slot=input-group-control]:field-sizing-content *:data-[slot=input-group-control]:w-auto *:data-[slot=input-group-control]:min-w-0 *:data-[slot=input-group-control]:flex-none *:data-[slot=input-group-control]:ps-[calc(var(--density-8)+1px)]! *:data-[slot=input-group-control]:pe-(--density-4)! *:data-[slot=input-group-control]:text-foreground [&>[data-align=inline-end]]:py-0 [&>[data-slot=input-group-addon]:not([data-stepper])]:min-w-0 [&>[data-slot=input-group-addon]:not([data-stepper])]:flex-1 [&>[data-slot=input-group-addon]:not([data-stepper])]:cursor-text [&>[data-slot=input-group-addon]:not([data-stepper])]:justify-start [&>[data-slot=input-group-addon]:not([data-stepper])]:px-0 [&>[data-slot=input-group-addon]:not([data-stepper])]:font-normal [&>[data-slot=input-group-addon]:not([data-stepper])]:text-foreground/70! [&>[data-slot=input-group-addon]:not([data-stepper])]:*:text-inherit! [&>[data-stepper=decrement]]:ms-auto;
+}
 
-  /* The steppers show while the field is hovered or in use, like the
-     wash. */
-  .cn-properties-number-group {
-    @apply h-(--density-32) ring-transparent hover:not-focus-within:bg-hover focus-within:bg-hover has-disabled:opacity-100 [&>[data-align=inline-end]]:py-0 *:data-stepper:pointer-events-none *:data-stepper:opacity-0 *:data-stepper:transition-opacity *:data-stepper:duration-feedback hover:*:data-stepper:pointer-events-auto hover:*:data-stepper:opacity-100 focus-within:*:data-stepper:pointer-events-auto focus-within:*:data-stepper:opacity-100;
-  }
+/* A drawn number, after its text. */
+.cn-properties-meter {
+  @apply ms-(--density-4) inline-flex shrink-0 items-center text-muted-foreground [&_svg]:size-(--density-icon-16);
+}
 
-  /* As long as its digits, so the unit follows them. */
-  .cn-properties-number-input {
-    @apply field-sizing-content w-auto min-w-0 flex-none ps-[calc(var(--density-8)+1px)]! pe-(--density-4)! text-foreground;
-  }
+/* Opening a link is a second action, so it waits for the row: it fades in
+     while the row is pointed at or holds the focus, over the end of the field
+     it belongs to, and stays for a finger, which can't point. */
+.cn-properties-open {
+  @apply end-[calc((var(--density-32)-var(--density-24))/2)] inline-flex size-(--density-24) items-center justify-center rounded-(--radius-addon) text-muted-foreground opacity-0 transition-[opacity,background-color,color] duration-feedback ease-feedback outline-none hover:bg-hover hover:text-foreground focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-ring in-[[data-slot=properties-row]:focus-within]:opacity-100 in-[[data-slot=properties-row]:hover]:opacity-100 pointer-coarse:opacity-100 [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+}
 
-  .cn-properties-number-suffix {
-    @apply min-w-0 flex-1 cursor-text justify-start px-0 font-normal text-foreground/70! *:text-inherit!;
-  }
-
-  /* A drawn number, after its text. */
-  .cn-properties-meter {
-    @apply ms-(--density-4) inline-flex shrink-0 items-center text-muted-foreground [&_svg]:size-(--density-icon-16);
-  }
-
-  .cn-properties-open {
-    @apply inline-flex size-(--density-28) items-center justify-center rounded-(--radius-control) text-muted-foreground outline-none transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring [&_svg]:size-(--density-icon-16);
-  }
-
-  /* Empty is a word in the label's grey, so a blank row still says it can be
+/* Empty is a word in the label's grey, so a blank row still says it can be
      filled. */
-  /* A row's text is trimmed to its cap height like the label beside it, so
+/* A row's text is trimmed to its cap height like the label beside it, so
      both columns share one line and icons centre on the capitals. */
-  .cn-properties-value {
-    @apply gap-(--density-8) leading-snug data-empty:text-muted-foreground data-[variant=card]:gap-(--density-4) data-[variant=card]:text-(length:--density-text-12) data-[variant=card]:text-muted-foreground [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] data-[variant=card]:[&_svg]:size-(--density-icon-14) data-[variant=row]:[&_.truncate]:text-box-trim data-[variant=row]:[&_.truncate]:py-(--density-4);
-  }
+.cn-properties-value {
+  @apply gap-(--density-8) leading-snug data-empty:text-muted-foreground data-[variant=card]:gap-(--density-4) data-[variant=card]:text-(length:--type-caption-size) data-[variant=card]:leading-(--type-caption-leading) data-[variant=card]:text-muted-foreground data-[variant=row]:[&_.truncate]:py-(--density-4) data-[variant=row]:[&_.truncate]:text-box-trim [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] data-[variant=card]:[&_svg]:size-(--density-icon-14) data-[variant=card]:[&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+}
 
-  .cn-properties-option {
-    @apply gap-(--density-6);
-  }
+.cn-properties-option {
+  @apply gap-(--density-6);
+}
 
-  .cn-properties-chips {
-    @apply gap-(--density-4);
-  }
+.cn-properties-chips {
+  @apply gap-(--density-4);
+}
 
-  /* Neutral chips with the option's colour in its mark: ten labels on a board
+/* Neutral chips with the option's colour in its mark: ten labels on a board
      stay readable, and colour still tells them apart. */
-  .cn-properties-chip {
-    @apply h-(--density-20) gap-(--density-6) rounded-(--radius-inner) bg-hover px-(--density-6) text-(length:--density-text-12) text-foreground/80;
-  }
+.cn-properties-chip {
+  @apply h-(--density-20) gap-(--density-6) rounded-(--radius-inner) bg-hover px-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground/80;
+}
 
-  .cn-properties-mark {
-    @apply data-toned:text-(--palette-light) dark:data-toned:text-(--palette-dark) [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
-  }
+.cn-properties-mark {
+  @apply data-toned:text-(--palette-light) dark:data-toned:text-(--palette-dark) [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+}
 
-  .cn-properties-dot {
-    @apply size-2 rounded-full bg-current;
-  }
+.cn-properties-dot {
+  @apply size-2 rounded-full bg-current;
+}
 
-  /* The check or cross inside a filled glyph takes the surface's colour. */
-  .cn-properties-glyph-mark {
-    @apply stroke-card;
-  }
+/* The check or cross inside a filled glyph takes the surface's colour. */
+.cn-properties-glyph-mark {
+  @apply stroke-card;
+}
 
-  /* Initials on a wash of the person's colour, the same colour everywhere. */
-  .cn-properties-avatar {
-    @apply size-(--density-20) rounded-full bg-[color-mix(in_oklab,var(--palette-light)_22%,var(--card))] text-[9px] leading-none font-medium text-foreground dark:bg-[color-mix(in_oklab,var(--palette-dark)_34%,var(--card))];
-  }
+/* Initials on a wash of the person's colour, the same colour everywhere. */
+.cn-properties-avatar {
+  @apply size-(--density-20) rounded-full bg-[color-mix(in_oklab,var(--palette-light)_22%,var(--card))] text-[9px] leading-none font-medium text-foreground dark:bg-[color-mix(in_oklab,var(--palette-dark)_34%,var(--card))];
+}
 
-  .cn-properties-people {
-    @apply [&>*+[data-slot=properties-avatar]]:-ms-(--density-6) [&>[data-slot=properties-avatar]]:ring-2 [&>[data-slot=properties-avatar]]:ring-card;
-  }
+.cn-properties-people {
+  @apply [&>*+[data-slot=properties-avatar]]:-ms-(--density-6) [&>[data-slot=properties-avatar]]:ring-2 [&>[data-slot=properties-avatar]]:ring-card;
+}
 
-  .cn-properties-number {
-    @apply gap-(--density-6);
-  }
+.cn-properties-number {
+  @apply gap-(--density-6);
+}
 
-  .cn-properties-bar {
-    @apply inline-block h-1.5 w-16 shrink-0 rounded-full bg-foreground/10;
-  }
+/* Money owed reads red, whichever sign it is written with. */
+.cn-properties-money {
+  @apply data-negative:text-destructive-text data-negative:[&_input]:text-destructive-text;
+}
 
-  .cn-properties-bar-fill {
-    @apply rounded-full bg-foreground/70 transition-[width] duration-move ease-move;
-  }
+/* A switch drawn at size sm and still, for a value that isn't edited here. */
+.cn-properties-switch {
+  @apply h-[calc((var(--density-16)+var(--density-20))/2)] w-[calc((var(--density-16)+var(--density-20))/2+var(--density-12))] rounded-full bg-[color-mix(in_oklab,var(--accent),rgb(var(--overlay))_5%)] p-0.5 shadow-[inset_0_0_0_1px_rgb(var(--overlay)/0.05)] data-checked:bg-primary data-checked:shadow-none;
+}
 
-  .cn-properties-swatch {
-    @apply size-(--density-14) rounded-(--radius-mark) ring-1 ring-foreground/15 ring-inset;
-  }
+.cn-properties-switch-thumb {
+  @apply size-[calc((var(--density-16)+var(--density-20))/2-4px)] rounded-full bg-white shadow-[0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.08),0_1px_3px_rgb(0_0_0/0.12)] in-data-checked:translate-x-(--density-12) in-data-checked:bg-primary-foreground;
+}
 
-  .cn-properties-date {
-    @apply gap-(--density-6) data-overdue:text-warning-text;
-  }
+.cn-properties-bar {
+  @apply inline-block h-1.5 w-16 shrink-0 rounded-full bg-foreground/10;
+}
 
-  .cn-properties-progress {
-    @apply gap-(--density-6) data-complete:text-success-text;
-  }
+.cn-properties-bar-fill {
+  @apply rounded-full bg-foreground/70 transition-[width] duration-move ease-move;
+}
 
-  .cn-properties-link {
-    @apply underline decoration-border underline-offset-2 hover:decoration-current;
-  }
+.cn-properties-swatch {
+  @apply size-(--density-14) rounded-(--radius-mark) ring-1 ring-foreground/15 ring-inset;
+}
 
-  .cn-properties-error {
-    @apply px-(--density-8) pt-(--density-4) text-(length:--density-text-12) text-destructive-text;
-  }
+.cn-properties-date {
+  @apply gap-(--density-6) data-overdue:text-warning-text;
+}
 
-  .cn-properties-kind {
-    @apply text-(length:--density-text-12) font-normal text-muted-foreground;
-  }
+.cn-properties-progress {
+  @apply gap-(--density-6) data-complete:text-success-text;
+}
 
-  /* MARK: Property files */
+.cn-properties-link {
+  @apply underline decoration-border underline-offset-2 hover:decoration-current;
+}
 
-  /* Over the row, a drop is taken: the row says so before it lands. */
-  .cn-properties-files-editor {
-    @apply rounded-(--radius-control) transition-[background-color,box-shadow] duration-feedback ease-feedback data-over:bg-hover data-over:ring-1 data-over:ring-ring data-over:ring-inset;
-  }
+.cn-properties-error {
+  @apply px-(--density-8) pt-(--density-4) text-(length:--type-helper-size) leading-(--type-helper-leading) text-destructive-text;
+}
 
-  .cn-properties-files {
-    @apply gap-(--density-6) ps-[calc(var(--density-8)+1px)] data-[display=list]:ps-0 data-[display=list]:flex-col data-[display=list]:gap-px;
-  }
+.cn-properties-kind {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground;
+}
 
-  /* A picture is its own thumbnail; any other file is its name beside an icon. */
-  .cn-properties-file {
-    @apply my-(--density-4) h-(--density-48) max-w-full rounded-(--radius-control) bg-hover in-data-[display=list]:my-0 in-data-[display=list]:h-(--density-32) in-data-[display=list]:bg-transparent;
-  }
+/* MARK: Property files */
 
-  .cn-properties-file-trigger {
-    @apply h-full! max-w-full justify-start overflow-hidden rounded-(--radius-control) p-0! font-normal text-foreground after:pointer-events-none after:absolute after:inset-0 after:rounded-(--radius-control) after:ring-1 after:ring-foreground/10 after:ring-inset in-data-[display=list]:w-full in-data-[display=list]:after:hidden hover:after:bg-hover;
-  }
+/* Over the row, a drop is taken: the row says so before it lands. */
+.cn-properties-files-editor {
+  @apply rounded-(--radius-control) transition-[background-color,box-shadow] duration-feedback ease-feedback data-over:bg-hover data-over:ring-1 data-over:ring-ring data-over:ring-inset;
+}
 
-  .cn-properties-file-image {
-    @apply aspect-[4/3] h-full w-auto;
-  }
+.cn-properties-files {
+  @apply gap-(--density-6) ps-[calc(var(--density-8)+1px)] data-[display=list]:flex-col data-[display=list]:gap-px data-[display=list]:ps-0;
+}
 
-  .cn-properties-file-chip {
-    @apply max-w-52 gap-(--density-8) px-(--density-10) in-data-[display=list]:max-w-full in-data-[display=list]:px-(--density-8);
-  }
+/* Every file is a tile of one size, a 4:3 picture as tall as a row and a
+     half: a picture or video shows itself, anything else its kind's glyph
+     over its extension. Its name is in its tooltip and preview. As a list,
+     a file is its name and size beside an icon. */
+.cn-properties-file {
+  @apply my-(--density-4) aspect-[4/3] h-(--density-48) max-w-full shrink-0 rounded-(--radius-control) bg-hover in-data-[display=list]:my-0 in-data-[display=list]:aspect-auto in-data-[display=list]:h-(--density-32) in-data-[display=list]:shrink in-data-[display=list]:bg-transparent;
+}
 
-  .cn-properties-file-mark {
-    @apply size-(--density-20) rounded-(--radius-mark);
-  }
+.cn-properties-file-trigger {
+  @apply h-full! w-full max-w-full justify-start overflow-hidden rounded-(--radius-control) p-0! font-normal text-foreground after:pointer-events-none after:absolute after:inset-0 after:rounded-(--radius-control) after:ring-1 after:ring-foreground/10 after:ring-inset hover:after:bg-hover in-data-[display=list]:w-full in-data-[display=list]:after:hidden;
+}
 
-  .cn-properties-file-icon {
-    @apply text-muted-foreground [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
-  }
+.cn-properties-file-image {
+  @apply aspect-[4/3] h-full w-auto data-[kind=svg]:bg-card data-[kind=svg]:p-(--density-6);
+}
 
-  .cn-properties-file-size {
-    @apply text-(length:--density-text-12) text-foreground/75;
-  }
+.cn-properties-file-video {
+  @apply overflow-hidden bg-black;
+}
 
-  .cn-properties-file-add-item {
-    @apply only:-ms-[calc(var(--density-8)+1px)] only:w-[calc(100%+var(--density-8)+1px)] in-data-[display=list]:ms-0 in-data-[display=list]:w-full;
-  }
+/* A play mark over a video's frame, so it isn't read as a picture. */
+.cn-properties-file-play {
+  @apply size-(--density-20) rounded-full bg-black/55 text-white backdrop-blur-sm [&_svg]:size-2.5;
+}
 
-  /* After the files, adding is a tile of their height; alone, it is the row. */
-  .cn-properties-file-add {
-    @apply my-(--density-4) size-(--density-48)! min-h-0 justify-center p-0! text-muted-foreground ring-1 ring-border ring-inset in-data-[display=list]:my-0 in-data-[display=list]:size-(--density-32)! in-data-[display=list]:ring-0;
-  }
+.cn-properties-file-tile {
+  @apply size-full gap-(--density-2) text-muted-foreground;
+}
 
-  .cn-properties-upload {
-    @apply aspect-[4/3] data-failed:ring-1 data-failed:ring-destructive/50 data-failed:ring-inset;
-  }
+.cn-properties-file-extension {
+  @apply max-w-full truncate px-(--density-4) text-[0.625rem] leading-none font-medium tracking-wide uppercase;
+}
 
-  .cn-properties-upload-image {
-    @apply opacity-40;
-  }
+.cn-properties-file-chip {
+  @apply max-w-52 gap-(--density-8) px-(--density-10) in-data-[display=list]:max-w-full in-data-[display=list]:px-(--density-8);
+}
 
-  .cn-properties-upload-state {
-    @apply text-foreground [&_svg]:size-(--density-icon-16) in-data-failed:text-destructive-text;
-  }
+.cn-properties-file-mark {
+  @apply size-(--density-20) rounded-(--radius-mark);
+}
 
-  .cn-properties-upload-error {
-    @apply gap-(--density-4);
-  }
+.cn-properties-file-icon {
+  @apply text-muted-foreground [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+}
 
-  .cn-properties-upload-button {
-    @apply justify-center;
-  }
+.cn-properties-file-size {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground/75;
+}
 
-  .cn-properties-file-preview {
-    @apply max-h-56 w-full bg-hover;
-  }
+.cn-properties-file-add-item {
+  @apply only:-ms-[calc(var(--density-8)+1px)] only:w-[calc(100%+var(--density-8)+1px)] in-data-[display=list]:ms-0 in-data-[display=list]:w-full;
+}
 
-  .cn-properties-file-caption {
-    @apply px-(--density-12) pt-(--density-10) pb-(--density-4);
-  }
+/* After the files, adding is a tile of their size; alone, it is the row. */
+.cn-properties-file-add {
+  @apply my-(--density-4) aspect-[4/3] h-(--density-48)! min-h-0 w-auto! justify-center p-0! text-muted-foreground ring-1 ring-border ring-inset in-data-[display=list]:my-0 in-data-[display=list]:size-(--density-32)! in-data-[display=list]:ring-0;
+}
 
-  .cn-properties-file-actions {
-    @apply gap-px p-(--density-4);
-  }
+.cn-properties-upload {
+  @apply aspect-[4/3] data-failed:ring-1 data-failed:ring-destructive/50 data-failed:ring-inset;
+}
 
-  /* A row of a panel that does something. */
-  .cn-properties-action {
-    @apply h-(--density-32)! justify-start gap-(--density-8) rounded-(--radius-control) px-(--density-8)! text-(length:--density-text-13) font-normal text-foreground outline-none transition-colors duration-feedback ease-feedback hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring data-destructive:text-destructive-text data-destructive:hover:text-destructive-text [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg]:text-muted-foreground data-destructive:[&_svg]:text-current;
-  }
+.cn-properties-upload-image {
+  @apply opacity-40;
+}
 
-  /* MARK: Property popups */
+.cn-properties-upload-state {
+  @apply text-foreground in-data-failed:text-destructive-text [&_svg]:size-(--density-icon-16);
+}
 
-  /* Menus as wide as their longest common label, pickers flush with their own
+.cn-properties-upload-error {
+  @apply gap-(--density-4);
+}
+
+.cn-properties-upload-button {
+  @apply justify-center;
+}
+
+/* File Upload's dropzone, compact for a popup: what it takes under it. */
+.cn-properties-uploader {
+  @apply flex flex-col;
+}
+
+.cn-properties-dropzone {
+  @apply gap-(--density-4) rounded-(--radius-control) p-(--density-16) [&_[data-slot=file-upload-media]]:mb-(--density-4) [&_[data-slot=file-upload-media]]:size-(--density-32) [&_[data-slot=file-upload-title]]:text-(length:--type-label-size) [&_[data-slot=file-upload-title]]:leading-(--type-label-leading) [&_[data-slot=file-upload-title]]:font-medium;
+}
+
+.cn-properties-file-preview {
+  @apply max-h-56 w-full bg-hover;
+}
+
+/* A drawing sits whole on a light ground with room around it, so a logo's
+     edges and transparency read. */
+.cn-properties-file-drawing {
+  @apply aspect-[4/3] bg-[repeating-conic-gradient(var(--hover)_0_25%,transparent_0_50%)] bg-size-[16px_16px] p-(--density-16);
+}
+
+/* Sound and video play in their own players, inset in the popup. */
+.cn-properties-file-player {
+  @apply w-full;
+}
+
+.cn-properties-file-audio {
+  @apply p-(--density-6) pb-0;
+}
+
+.cn-properties-file-caption {
+  @apply px-(--density-12) pt-(--density-10) pb-(--density-4);
+}
+
+.cn-properties-file-actions {
+  @apply gap-px p-(--density-4);
+}
+
+/* A row of a panel that does something, as tall as a menu row. */
+.cn-properties-action {
+  @apply h-(--density-36)! min-h-(--density-36) justify-start gap-(--density-8) rounded-(--radius-nested) px-(--density-8)! text-(length:--type-label-size) leading-(--type-label-leading) font-normal text-foreground transition-colors duration-feedback ease-feedback outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring data-destructive:text-destructive-text data-destructive:hover:text-destructive-text [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg]:text-muted-foreground data-destructive:[&_svg]:text-current;
+}
+
+/* MARK: Property popups */
+
+/* Menus as wide as their longest common label, pickers flush with their own
      search row. On a panel or a dialog both rise above it: at their usual level
      they would sink into the surface they open from. */
-  .cn-properties-menu {
-    @apply w-auto min-w-48 max-w-72 data-raised:bg-surface-7 data-raised:shadow-surface-7;
-  }
+.cn-properties-menu {
+  @apply w-auto max-w-72 min-w-48 data-raised:bg-surface-7 data-raised:shadow-surface-7;
+}
 
-  .cn-properties-popover {
-    @apply w-auto min-w-56 max-w-[calc(100vw-2rem)] data-raised:bg-surface-6 data-raised:shadow-surface-6 data-[layout=calendar]:gap-0 data-[layout=calendar]:p-(--density-8) data-[layout=calendar]:[&_.bg-muted>*:not([data-selected-single=true],[data-range-start=true],[data-range-end=true])]:text-foreground data-[layout=filter]:w-72 data-[layout=filter]:gap-0 data-[layout=filter]:overflow-hidden data-[layout=filter]:p-0 data-[layout=file]:w-64 data-[layout=file]:gap-0 data-[layout=file]:overflow-hidden data-[layout=file]:p-0 data-[layout=form]:w-72 data-[layout=picker]:w-64 data-[layout=picker]:gap-0 data-[layout=picker]:p-0 data-[layout=settings]:w-72 data-[layout=settings]:gap-0 data-[layout=settings]:p-0 data-[layout=view]:w-72 data-[layout=view]:p-0 data-[layout=picker]:[&_[data-slot=command-item]]:h-(--density-32) data-[layout=picker]:[&_[data-slot=command-item]]:font-normal data-[layout=picker]:[&_[data-slot=command-item]]:text-foreground data-[layout=picker]:[&_[data-slot=input-group]]:h-(--density-40)!;
-  }
+.cn-properties-popover {
+  @apply w-auto max-w-[calc(100vw-2rem)] min-w-56 data-raised:bg-surface-6 data-raised:shadow-surface-6 data-[layout=calendar]:gap-0 data-[layout=calendar]:p-(--density-8) data-[layout=file]:w-64 data-[layout=file]:gap-0 data-[layout=file]:overflow-hidden data-[layout=file]:p-0 data-[layout=filter]:w-72 data-[layout=filter]:gap-0 data-[layout=filter]:overflow-hidden data-[layout=filter]:p-0 data-[layout=form]:w-72 data-[layout=media]:w-80 data-[layout=media]:gap-0 data-[layout=media]:overflow-hidden data-[layout=media]:p-0 data-[layout=picker]:w-64 data-[layout=picker]:gap-0 data-[layout=picker]:p-0 data-[layout=settings]:w-72 data-[layout=settings]:gap-0 data-[layout=settings]:p-0 data-[layout=view]:w-72 data-[layout=view]:p-0 data-[layout=calendar]:[&_.bg-muted>*:not([data-selected-single=true],[data-range-start=true],[data-range-end=true])]:text-foreground data-[layout=picker]:[&_[data-slot=command-item]]:h-(--density-32) data-[layout=picker]:[&_[data-slot=command-item]]:font-normal data-[layout=picker]:[&_[data-slot=command-item]]:text-foreground data-[layout=picker]:[&_[data-slot=input-group]]:h-(--density-40)!;
+}
 
-  .cn-properties-clear {
-    @apply justify-start px-(--density-8)! font-normal;
-  }
+.cn-properties-clear {
+  @apply justify-start px-(--density-8)! font-normal;
+}
 
-  /* Days people pick most, under the month. */
-  .cn-properties-date-actions {
-    @apply gap-px border-t pt-(--density-4);
-  }
+/* Days people pick most, under the month. */
+.cn-properties-date-actions {
+  @apply gap-px border-t pt-(--density-4);
+}
 
-  .cn-properties-times {
-    @apply gap-(--density-6) px-(--density-4) pt-(--density-4);
-  }
+.cn-properties-times {
+  @apply gap-(--density-6) px-(--density-4) pt-(--density-4);
+}
 
-  .cn-properties-color {
-    @apply gap-(--density-8);
-  }
+.cn-properties-color {
+  @apply gap-(--density-8);
+}
 
-  /* Pulls out by its own padding, so its text sits on the picker's edge. */
-  .cn-properties-color-clear {
-    @apply -mx-[calc(var(--density-8)+1px)] -mb-(--density-4) self-start px-(--density-8)! font-normal;
-  }
+/* Pulls out by its own padding, so its text sits on the picker's edge. */
+.cn-properties-color-clear {
+  @apply -mx-[calc(var(--density-8)+1px)] -mb-(--density-4) self-start px-(--density-8)! font-normal;
+}
 
-  .cn-properties-form-note {
-    @apply text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-properties-form-note {
+  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+}
 
-  .cn-properties-empty {
-    @apply py-(--density-24) text-center text-(length:--density-text-13) text-muted-foreground;
-  }
+.cn-properties-option-count {
+  @apply tabular-nums;
+}
 
-  .cn-properties-option-count {
-    @apply tabular-nums;
-  }
+/* Editing the options is set apart from picking one. */
+.cn-properties-options-action {
+  @apply border-t border-border/60 text-muted-foreground;
+}
 
-  /* MARK: Property manager */
+/* MARK: Property manager */
 
-  .cn-properties-manager {
-    @apply gap-(--density-4);
-  }
+.cn-properties-manager {
+  @apply gap-(--density-4);
+}
 
-  .cn-properties-manager-list {
-    @apply gap-px;
-  }
+.cn-properties-manager-list {
+  @apply gap-px;
+}
 
-  .cn-properties-manager-row {
-    @apply gap-(--density-4) rounded-(--radius-control) bg-transparent data-dragging:bg-surface-4 data-dragging:shadow-surface-4;
-  }
+.cn-properties-manager-row {
+  @apply gap-(--density-4) rounded-(--radius-control) bg-transparent data-dragging:bg-surface-4 data-dragging:shadow-surface-4;
+}
 
-  .cn-properties-handle {
-    @apply cursor-grab rounded-(--radius-inner) p-1 text-muted-foreground/60 transition-colors duration-feedback ease-feedback hover:text-foreground active:cursor-grabbing [&_svg]:size-(--density-icon-14);
-  }
+.cn-properties-handle {
+  @apply size-[max(1.5rem,var(--density-24))] cursor-grab rounded-(--radius-inner) p-1 text-muted-foreground transition-colors duration-feedback ease-feedback hover:text-foreground active:cursor-grabbing [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+}
 
-  .cn-properties-manager-trigger {
-    @apply h-(--density-36)! justify-start px-(--density-8)! font-normal text-foreground [&_svg]:text-muted-foreground;
-  }
+.cn-properties-manager-trigger {
+  @apply h-(--density-36)! justify-start px-(--density-8)! font-normal text-foreground [&_svg]:text-muted-foreground;
+}
 
-  .cn-properties-eye {
-    @apply aria-[pressed=true]:text-foreground;
-  }
+.cn-properties-eye {
+  @apply aria-[pressed=true]:text-foreground;
+}
 
-  /* A row of the list that does something: its icon and text sit under the
+/* A row of the list that does something: its icon and text sit under the
      labels', and it takes a line of its own. */
-  .cn-properties-add {
-    @apply -ms-(--density-8) mt-px flex h-(--density-32)! w-fit justify-start gap-(--density-8)! px-(--density-8)! font-normal in-data-[slot=properties-manager]:-ms-(--density-4) [&_svg]:size-(--density-icon-16)! [dl+&]:mt-(--density-4);
-  }
+.cn-properties-add {
+  @apply -ms-(--density-8) mt-px flex h-(--density-32)! min-h-(--density-32) w-fit justify-start gap-(--density-8)! px-(--density-8)! font-normal in-data-[slot=properties-manager]:-ms-(--density-4) [&_svg]:size-(--density-icon-16)! [dl+&]:mt-(--density-4);
+}
 
-  .cn-properties-add-name {
-    @apply p-(--density-8) pb-(--density-4);
-  }
+.cn-properties-add-name {
+  @apply p-(--density-8) pb-(--density-4);
+}
 
-  .cn-properties-types {
-    @apply max-h-80 gap-(--density-8) p-(--density-4);
-  }
+.cn-properties-types {
+  @apply max-h-80 gap-(--density-8) p-(--density-4);
+}
 
-  .cn-properties-type-heading {
-    @apply px-(--density-8) py-(--density-4) text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-properties-type-heading {
+  @apply px-(--density-8) py-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  .cn-properties-type {
-    @apply h-(--density-32)! justify-start px-(--density-8)! font-normal text-foreground [&_svg]:text-muted-foreground;
-  }
+.cn-properties-type {
+  @apply h-(--density-32)! min-h-(--density-32) justify-start px-(--density-8)! font-normal text-foreground [&_svg]:text-muted-foreground;
+}
 
-  .cn-properties-form {
-    @apply gap-(--density-12);
-  }
+.cn-properties-form {
+  @apply gap-(--density-12);
+}
 
-  .cn-properties-form-field {
-    @apply gap-(--density-6);
-  }
+.cn-properties-form-field {
+  @apply gap-(--density-6);
+}
 
-  .cn-properties-form-label {
-    @apply text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-properties-form-label {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  .cn-properties-form-row {
-    @apply gap-(--density-6);
-  }
+.cn-properties-form-row {
+  @apply gap-(--density-6);
+}
 
-  /* MARK: Property settings */
+/* MARK: Property settings */
 
-  .cn-properties-settings {
-    @apply max-h-[min(38rem,var(--available-height,var(--radix-popover-content-available-height,80dvh)))] overflow-y-auto overscroll-contain rounded-(--radius-surface);
-  }
+/* Scrolls inside when it outgrows the window, its edges fading. */
+.cn-properties-settings {
+  @apply max-h-[min(38rem,var(--available-height,var(--radix-popover-content-available-height,80dvh)))] scroll-fade overflow-y-auto overscroll-contain rounded-(--radius-surface);
+}
 
-  .cn-properties-identity {
-    @apply gap-(--density-6) p-(--density-8) pb-(--density-8);
-  }
+/* The name beside its icon, and what it is for under them. */
+.cn-properties-identity {
+  @apply gap-(--density-4) p-(--density-8) pb-(--density-6);
+}
 
-  .cn-properties-icon-button {
-    @apply text-muted-foreground;
-  }
+.cn-properties-icon-button {
+  @apply text-muted-foreground;
+}
 
-  .cn-properties-description {
-    @apply h-(--density-28) bg-transparent px-(--density-6) text-(length:--density-text-12) text-muted-foreground ring-transparent hover:bg-hover focus-visible:bg-hover;
-  }
+/* What it is for reads at the field's size, up to three lines: at rest a
+     clamped copy with an ellipsis sits over the field, which keeps its text
+     clear; while it is edited the field shows and scrolls. Both cap at three
+     lines, so focusing it moves nothing. The copy is inset by margins, not
+     padding, so the clamp cuts at the third line and no fourth peeks through. */
+.cn-properties-description {
+  @apply min-w-0 text-muted-foreground;
+}
 
-  /* Groups of rows, with a hairline between them. */
-  .cn-properties-setting-list {
-    @apply gap-px border-t border-border/60 p-(--density-4);
-  }
+.cn-properties-description-input {
+  @apply max-h-[calc(3lh+2*var(--density-6))] min-h-0 overflow-hidden rounded-(--radius-control) bg-transparent px-(--density-8) py-(--density-6) text-muted-foreground ring-transparent not-focus:text-transparent placeholder:text-muted-foreground hover:bg-hover focus:overflow-y-auto focus:bg-hover focus:text-foreground focus-visible:bg-hover;
+}
 
-  .cn-properties-setting {
-    @apply h-(--density-32) justify-start gap-(--density-8) rounded-(--radius-control) border border-transparent px-(--density-8) text-(length:--density-text-13) font-normal text-foreground [&_svg]:size-(--density-icon-14) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg]:text-muted-foreground;
-  }
+.cn-properties-description-text {
+  @apply mx-(--density-8) my-(--density-6) min-w-0 text-base wrap-break-word whitespace-pre-wrap peer-focus:invisible md:text-(length:--type-input-size) md:leading-(--type-input-leading);
+}
 
-  .cn-properties-setting-value {
-    @apply text-muted-foreground;
-  }
+/* Groups of rows, with a hairline between them, as in a menu. */
+.cn-properties-setting-list {
+  @apply gap-px border-t border-border/60 p-(--density-4);
+}
 
-  .cn-properties-setting-input {
-    @apply h-(--density-28) w-24 px-(--density-8) text-end;
-  }
+/* A row reads like a menu row: as tall, at the label size, on the popup's
+     nested corner. The setting's name leads and its value or control ends
+     the row, where a chevron says it opens; the chevron's glyph is inset in
+     its box, so the box overhangs to end the glyph with the values. A switch
+     is the default size, centred on the row's text. A row holding a switch or a
+     field is that control's label, so the whole row toggles or takes the
+     caret, and lights on hover like a button. */
+.cn-properties-setting {
+  @apply h-(--density-36)! min-h-(--density-36) shrink-0 justify-start gap-(--density-8) rounded-(--radius-nested) border border-transparent px-(--density-8) text-(length:--type-label-size) leading-(--type-label-leading) font-normal text-foreground transition-colors duration-feedback ease-feedback data-control:hover:bg-hover data-[control=input]:cursor-text data-[control=switch]:cursor-pointer [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg]:text-muted-foreground [&_svg[data-icon=inline-end]]:-me-(--density-4) [&_svg[data-icon=inline-end]]:size-(--density-icon-14) [&_svg[data-icon=inline-end]]:[stroke-width:var(--density-icon-stroke-14)];
+}
 
-  .cn-properties-panel-header {
-    @apply sticky top-0 z-10 h-(--density-40) gap-(--density-4) bg-surface-6 px-(--density-6);
-  }
+.cn-properties-setting-value {
+  @apply text-muted-foreground;
+}
 
-  .cn-properties-panel-title {
-    @apply font-medium;
-  }
+/* A field that reads like the other rows' values until it is used: no
+     frame, its text ending where theirs do, the wash on hover and the
+     field's focus ring while typing. */
+.cn-properties-setting-input {
+  @apply -me-(--density-4) h-(--density-28) w-24 rounded-(--radius-inner) bg-transparent px-(--density-4) text-end text-muted-foreground ring-transparent hover:bg-hover focus-visible:bg-hover focus-visible:text-foreground focus-visible:ring-foreground/25;
+}
 
-  .cn-properties-panel-body {
-    @apply gap-(--density-6) px-(--density-8) pb-(--density-8);
-  }
+.cn-properties-panel-header {
+  @apply sticky top-0 z-10 h-(--density-40) gap-(--density-4) bg-surface-6 px-(--density-6);
+}
 
-  .cn-properties-choices {
-    @apply gap-px px-(--density-4) pb-(--density-4) in-data-[slot=properties-type-conversion]:px-0;
-  }
+.cn-properties-panel-title {
+  @apply font-medium;
+}
 
-  .cn-properties-icon-grid {
-    @apply grid-cols-7 gap-px px-(--density-6) pb-(--density-8);
-  }
+.cn-properties-panel-body {
+  @apply gap-(--density-6) px-(--density-8) pb-(--density-8);
+}
 
-  .cn-properties-icon-choice {
-    @apply text-muted-foreground hover:text-foreground aria-pressed:bg-active aria-pressed:text-foreground;
-  }
+.cn-properties-choices {
+  @apply gap-px px-(--density-4) pb-(--density-4) in-data-[slot=properties-type-conversion]:px-0;
+}
 
-  /* What a type change would do, said before it is done. */
-  .cn-properties-preview {
-    @apply gap-(--density-8) rounded-(--radius-control) bg-hover p-(--density-10) text-(length:--density-text-12) text-muted-foreground in-data-[panel=remove]:mx-(--density-8) in-data-[panel=remove]:mb-(--density-8);
-  }
+.cn-properties-icon-grid {
+  @apply grid-cols-7 gap-px px-(--density-6) pb-(--density-8);
+}
 
-  .cn-properties-option-list {
-    @apply max-h-56 gap-px;
-  }
+.cn-properties-icon-choice {
+  @apply text-muted-foreground hover:text-foreground aria-pressed:bg-active aria-pressed:text-foreground;
+}
 
-  .cn-properties-option-row {
-    @apply gap-(--density-4) rounded-(--radius-control) data-archived:opacity-55 data-dragging:bg-surface-4 data-dragging:shadow-surface-4;
-  }
+/* What a type change would do, said before it is done. */
+.cn-properties-preview {
+  @apply gap-(--density-8) rounded-(--radius-control) bg-hover p-(--density-10) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground in-data-[panel=remove]:mx-(--density-8) in-data-[panel=remove]:mb-(--density-8);
+}
+
+.cn-properties-option-list {
+  @apply max-h-56 gap-px;
+}
+
+.cn-properties-option-row {
+  @apply gap-(--density-4) rounded-(--radius-control) data-archived:opacity-55 data-dragging:bg-surface-4 data-dragging:shadow-surface-4;
+}

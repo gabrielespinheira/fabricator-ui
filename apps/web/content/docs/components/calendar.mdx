@@ -1,0 +1,200 @@
+---
+title: Calendar
+description: A calendar component that allows users to select a date or a range of dates.
+component: true
+links:
+  doc: https://react-day-picker.js.org
+---
+
+<ComponentPreview name="calendar-demo" previewClassName="h-96" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add calendar
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install react-day-picker date-fns
+```
+
+<Step>Add the `Button` component to your project.</Step>
+
+The `Calendar` component uses the `Button` component. Make sure you have it installed in your project.
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="calendar" title="components/ui/calendar.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import { Calendar } from "@/components/ui/calendar"
+```
+
+```tsx showLineNumbers
+const [date, setDate] = React.useState<Date | undefined>(new Date())
+
+return (
+  <Calendar
+    mode="single"
+    selected={date}
+    onSelect={setDate}
+    className="rounded-lg border"
+  />
+)
+```
+
+See the [React DayPicker](https://react-day-picker.js.org) documentation for more information.
+
+## About
+
+The `Calendar` component is built on top of [React DayPicker](https://react-day-picker.js.org).
+
+Days sit on a square grid that follows the density, each a square 2px from its neighbours. A chosen day takes the primary fill and today the active wash. A range draws one band behind its days, rounded like a day at the range's ends and at each week's edges, in your look's corner and shape. The month and year dropdowns use [Select](/docs/components/select), and the arrow keys move between days.
+
+## Date Picker
+
+You can use the `<Calendar>` component to build a date picker. See the [Date Picker](/docs/components/date-picker) page for more information.
+
+## Selected Date (With TimeZone)
+
+The Calendar component accepts a `timeZone` prop to ensure dates are displayed and selected in the user's local timezone.
+
+```tsx showLineNumbers
+export function CalendarWithTimezone() {
+  const [date, setDate] = React.useState<Date | undefined>(undefined)
+  const [timeZone, setTimeZone] = React.useState<string | undefined>(undefined)
+
+  React.useEffect(() => {
+    setTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone)
+  }, [])
+
+  return (
+    <Calendar
+      mode="single"
+      selected={date}
+      onSelect={setDate}
+      timeZone={timeZone}
+    />
+  )
+}
+```
+
+**Note:** If you notice a selected date offset (for example, selecting the 20th highlights the 19th), make sure the `timeZone` prop is set to the user's local timezone.
+
+**Why client-side?** The timezone is detected using `Intl.DateTimeFormat().resolvedOptions().timeZone` inside a `useEffect` to ensure compatibility with server-side rendering. Detecting the timezone during render would cause hydration mismatches, as the server and client may be in different timezones.
+
+## Basic
+
+A basic calendar component. We used `className="rounded-lg border"` to style the calendar.
+
+<ComponentPreview name="calendar-basic" previewClassName="h-96" />
+
+## Range Calendar
+
+Use the `mode="range"` prop to enable range selection. With `numberOfMonths`, months sit side by side from the `md` breakpoint and stack below it.
+
+<ComponentPreview
+  name="calendar-range"
+  previewClassName="h-[42rem] md:h-[26rem]"
+/>
+
+## Multiple Dates
+
+Use `mode="multiple"` to pick several days. `min` and `max` limit how many.
+
+<ComponentPreview name="calendar-multiple" previewClassName="h-[26rem]" />
+
+## Footer
+
+The `footer` prop renders under the grid, inset to the days' edge, and screen readers announce it when it changes. Use it to say what the selection means or what to pick next.
+
+<ComponentPreview name="calendar-footer" previewClassName="h-[28rem]" />
+
+## Month and Year Selector
+
+Use `captionLayout="dropdown"` to show month and year dropdowns, or `"dropdown-months"` and `"dropdown-years"` for one of them. They read as the caption until pointed at, and open a [Select](/docs/components/select) list. Set `startMonth` and `endMonth` to bound the years.
+
+<ComponentPreview name="calendar-caption" previewClassName="h-96" />
+
+## Presets
+
+<ComponentPreview name="calendar-presets" previewClassName="h-[650px]" />
+
+## Date and Time Picker
+
+<ComponentPreview name="calendar-time" previewClassName="h-[600px]" />
+
+## Booked dates
+
+<ComponentPreview name="calendar-booked-dates" previewClassName="h-96" />
+
+## Custom Cell Size
+
+<ComponentPreview
+  name="calendar-custom-days"
+  title="Custom Cell Size"
+  description="A calendar with custom cell size that's responsive."
+  className="**:[.preview]:h-[560px]"
+/>
+
+Each cell is `--cell-size` square (the 36 step of the density by default), and a day fills it less `--cell-gap` (the 2 step). `--cell-radius` sets the corner of days, month buttons and the range band's ends; it is your look's control corner by default. You can make the size responsive with breakpoint-specific values:
+
+```tsx showLineNumbers
+<Calendar
+  mode="single"
+  selected={date}
+  onSelect={setDate}
+  className="rounded-lg border [--cell-size:--spacing(11)] md:[--cell-size:--spacing(12)]"
+/>
+```
+
+Or use fixed values:
+
+```tsx showLineNumbers
+<Calendar
+  mode="single"
+  selected={date}
+  onSelect={setDate}
+  className="rounded-lg border [--cell-size:2.75rem] md:[--cell-size:3rem]"
+/>
+```
+
+## Week Numbers
+
+Use `showWeekNumber` to show week numbers in a muted column before the days.
+
+<ComponentPreview name="calendar-week-numbers" previewClassName="h-96" />
+
+## Accessibility
+
+- Each day is a button named with the number it shows, in the calendar's locale: `Friday, December 18, 2026`, with `Today` before it and `selected` after it when they apply. Voice control finds a day by the number people see. Pass `labels={{ labelDayButton }}` to name days your own way.
+
+## API Reference
+
+See the [React DayPicker](https://react-day-picker.js.org) documentation for more information on the `Calendar` component.

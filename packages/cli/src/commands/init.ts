@@ -37,6 +37,7 @@ import {
   buildInitUrl,
   buildNativeInitUrl,
   fabricatorRegistryTemplate,
+  formatBases,
   getBaseUrl,
   isBase,
   type Base,
@@ -47,7 +48,7 @@ import {
   syncWorkspaceAfterAdd,
 } from "../utils/workspace"
 import { initNative } from "./init-native"
-import { fail, promptSelect, resolveCwd } from "./shared"
+import { exitIfRemovedBase, fail, promptSelect, resolveCwd } from "./shared"
 
 export interface InitOptions extends SetupFlags {
   template?: string
@@ -274,6 +275,14 @@ export async function init(
   const cwd = resolveCwd(rawOptions.cwd)
   const baseUrl = getBaseUrl()
   await assertSupportedRenderer(cwd, rawOptions.platform)
+  const existing = readComponentsJson(cwd)
+  const existingStyle =
+    existing.exists && "config" in existing ? existing.config.style : undefined
+  if (existing.exists && "config" in existing)
+    exitIfRemovedBase(existing.config)
+  const base = rawOptions.base ?? getBaseFromStyle(existingStyle) ?? "base"
+  if (!isBase(base))
+    fail(`Invalid base: ${base}. Use one of: ${formatBases()}.`)
   if (rawOptions.distribution !== undefined) setupFromInitFlags(rawOptions)
   if (rawOptions.distribution === "package") {
     if (rawOptions.template)
@@ -329,13 +338,6 @@ export async function init(
       dryRun: rawOptions.dryRun,
     })
   }
-  const existing = readComponentsJson(cwd)
-  const existingStyle =
-    existing.exists && "config" in existing ? existing.config.style : undefined
-
-  const base = rawOptions.base ?? getBaseFromStyle(existingStyle) ?? "base"
-  if (!isBase(base))
-    fail(`Invalid base: ${base}. Use one of: base, radix, aria.`)
   const options = { ...rawOptions, cwd, base }
 
   if (existing.exists && !options.force && !options.template) {
@@ -466,7 +468,7 @@ export function createInitCommand(): Command {
     )
     .option(
       "-b, --base <base>",
-      "component library: base, radix or aria (default: base, or the project's base)"
+      `component library: ${formatBases()} (default: base, or the project's base)`
     )
     .option(
       "-p, --preset <preset>",

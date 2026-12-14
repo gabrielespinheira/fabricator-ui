@@ -12,7 +12,8 @@
 // 28px compact and 44px spacious; `px-(--density-16)`, `gap-(--density-6)`,
 // `text-(length:--density-text-13)` and `size-(--density-icon-16)` work the
 // same way, except that a component's own icons are never drawn under 16px:
-// `--density-icon-16` and `-18` are floored there. The small steps may go
+// `--density-icon-16` and `-18` are floored there (the extra-small Button,
+// a fixed 24px floor, pins its own at 14px). The small steps may go
 // below it, for auxiliary icons that serve something else: `--density-icon-14`
 // beside a label (a trailing chevron, a reply's actions, a row's remove) and
 // `--density-icon-12` in a caption-size header or row (a file header's
@@ -24,6 +25,10 @@
 
 import type { CssObject } from "@/registry/fabricator/css-object"
 import { RADIUS_ROLE_VARS } from "@/registry/fabricator/radius"
+import {
+  getWebTypeVariables,
+  type TypeRung,
+} from "@/registry/fabricator/type-scale"
 
 export const DENSITY_NAMES = ["compact", "default", "spacious"] as const
 
@@ -57,6 +62,7 @@ export type DensityTextStep = (typeof DENSITY_TEXT_STEPS)[number]
 export type DensityIconStep = (typeof DENSITY_ICON_STEPS)[number]
 
 export type Density = {
+  typeRung: TypeRung
   /** Px per spacing step. */
   space: Record<DensitySpaceStep, number>
   /** Px per text step. */
@@ -70,6 +76,7 @@ export const DENSITIES: Record<DensityName, Density> = {
   // component icons at the 16px floor. Tracks keep 24px items with 2px of
   // padding.
   compact: {
+    typeRung: 0,
     space: {
       // A hairline gap between joined parts: the same 2px in every density.
       2: 2,
@@ -94,6 +101,7 @@ export const DENSITIES: Record<DensityName, Density> = {
   },
   // 36px controls, 13px text: Fabricator's own sizes.
   default: {
+    typeRung: 1,
     space: {
       2: 2,
       4: 4,
@@ -118,6 +126,7 @@ export const DENSITIES: Record<DensityName, Density> = {
   // About a fifth larger: 44px controls (the touch target size), 15px text,
   // 18px icons.
   spacious: {
+    typeRung: 2,
     space: {
       2: 2,
       4: 4,
@@ -157,6 +166,7 @@ export function getIconStroke(px: number) {
 /** A density's tokens, keyed by name without the `--`. */
 export function toDensityVars(density: Density): Record<string, string> {
   return {
+    ...getWebTypeVariables(density.typeRung),
     ...Object.fromEntries(
       DENSITY_SPACE_STEPS.map((step) => [
         `density-${step}`,

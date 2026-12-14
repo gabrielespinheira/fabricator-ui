@@ -26,11 +26,11 @@ export function OnboardingStepReady({
               hugeicons="CheckmarkCircle02Icon"
               phosphor="CheckCircleIcon"
               remixicon="RiCheckboxCircleLine"
-              className="mt-0.5 size-(--density-icon-16) shrink-0 text-success"
+              className="mt-0.5 size-(--density-icon-16) shrink-0 [stroke-width:var(--density-icon-stroke-16)] text-success"
             />
             <span className="flex min-w-0 flex-col">
               {row.label}
-              <span className="text-(length:--density-text-12) break-words text-muted-foreground">
+              <span className="text-(length:--type-caption-size) leading-(--type-caption-leading) break-words text-muted-foreground">
                 {row.value}
               </span>
             </span>
@@ -49,7 +49,7 @@ export function OnboardingStepReady({
             data-icon="inline-end"
           />
         </Button>
-        <p className="text-center text-(length:--density-text-12) text-pretty text-muted-foreground">
+        <p className="text-center text-(length:--type-helper-size) leading-(--type-helper-leading) text-pretty text-muted-foreground">
           {action.detail}
         </p>
       </div>

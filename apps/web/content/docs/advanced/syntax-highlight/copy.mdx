@@ -15,4 +15,13 @@ description: "Copy raw source or build a control that reads the same syntax cont
 </SyntaxHighlight>
 ```
 
-Use `useSyntaxHighlight()` inside a custom child for `code`, `language`, `filename`, or tokenized `lines`. Prefer the default Copy control when you need its accessible confirmation and reset behavior.
+Use `useSyntaxHighlight()` inside a custom child for `code`, `language`, `filename`, `variant`, or tokenized `lines`. Prefer the default Copy control when you need its accessible confirmation and reset behavior.
+
+In a `variant="well"` root, a Copy placed straight inside the root (not in a header) waits in the top corner, shown on hover with a mouse and always on touch, and the first line ends before it. This is how Tool Call and Test Results offer their output and stack traces.
+
+```tsx
+<SyntaxHighlight variant="well" code={output} language="bash">
+  <SyntaxHighlightContent wrap aria-label="Output" />
+  <SyntaxHighlightCopy aria-label="Copy output" />
+</SyntaxHighlight>
+```

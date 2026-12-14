@@ -5,7 +5,7 @@ import {
   PlusIcon,
 } from "@fabricator-ui/icons-react-native"
 
-import { Avatar, AvatarFallback } from "@/registry/native/ui/avatar"
+import { Avatar } from "@/registry/native/ui/avatar"
 import { Button } from "@/registry/native/ui/button"
 import {
   Empty,
@@ -41,9 +41,7 @@ function EmptyExample() {
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="default">
-              <Avatar size="lg">
-                <AvatarFallback>GE</AvatarFallback>
-              </Avatar>
+              <Avatar size="lg" alt="Gabriel Espinheira" />
             </EmptyMedia>
             <EmptyTitle>No team members</EmptyTitle>
             <EmptyDescription>

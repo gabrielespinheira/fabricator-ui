@@ -1,53 +1,73 @@
 "use client"
 
 import * as React from "react"
-import { CreditCardIcon, SettingsIcon, UserIcon } from "lucide-react"
+import {
+  ArchiveIcon,
+  CopyIcon,
+  PencilIcon,
+  ShareIcon,
+  StarIcon,
+  Trash2Icon,
+} from "lucide-react"
 
-import { Button } from "@/styles/base-nova/ui/button"
 import {
   Command,
-  CommandDialog,
   CommandEmpty,
+  CommandFooter,
   CommandGroup,
   CommandInput,
   CommandItem,
   CommandList,
+  CommandSeparator,
   CommandShortcut,
-} from "@/styles/base-nova/ui/command"
+} from "@/styles/base-fabricator/ui/command"
+
+const groups = [
+  {
+    heading: "Document",
+    actions: [
+      { name: "Rename", keys: ["F2"], icon: PencilIcon },
+      { name: "Duplicate", keys: ["⌘", "D"], icon: CopyIcon },
+      { name: "Add to favourites", keys: ["⌘", "⇧", "F"], icon: StarIcon },
+      { name: "Share", keys: ["⌘", "⇧", "S"], icon: ShareIcon },
+    ],
+  },
+  {
+    heading: "Danger zone",
+    actions: [
+      { name: "Archive", keys: ["⌘", "E"], icon: ArchiveIcon },
+      { name: "Delete", keys: ["⌘", "⌫"], icon: Trash2Icon },
+    ],
+  },
+]
 
 export function CommandWithShortcuts() {
-  const [open, setOpen] = React.useState(false)
+  const [last, setLast] = React.useState<string>()
 
   return (
-    <div className="flex flex-col gap-4">
-      <Button onClick={() => setOpen(true)} variant="outline" className="w-fit">
-        Open Menu
-      </Button>
-      <CommandDialog open={open} onOpenChange={setOpen}>
-        <Command>
-          <CommandInput placeholder="Type a command or search..." />
-          <CommandList>
-            <CommandEmpty>No results found.</CommandEmpty>
-            <CommandGroup heading="Settings">
-              <CommandItem>
-                <UserIcon />
-                <span>Profile</span>
-                <CommandShortcut>⌘P</CommandShortcut>
-              </CommandItem>
-              <CommandItem>
-                <CreditCardIcon />
-                <span>Billing</span>
-                <CommandShortcut>⌘B</CommandShortcut>
-              </CommandItem>
-              <CommandItem>
-                <SettingsIcon />
-                <span>Settings</span>
-                <CommandShortcut>⌘S</CommandShortcut>
-              </CommandItem>
+    <Command className="max-w-xl shadow-surface-3">
+      <CommandInput placeholder="Run an action..." />
+      <CommandList>
+        <CommandEmpty>No matching actions</CommandEmpty>
+        {groups.map((group, index) => (
+          <React.Fragment key={group.heading}>
+            {index > 0 ? <CommandSeparator /> : null}
+            <CommandGroup heading={group.heading}>
+              {group.actions.map((action) => (
+                <CommandItem
+                  key={action.name}
+                  onSelect={() => setLast(action.name)}
+                >
+                  <action.icon />
+                  <span>{action.name}</span>
+                  <CommandShortcut keys={action.keys} />
+                </CommandItem>
+              ))}
             </CommandGroup>
-          </CommandList>
-        </Command>
-      </CommandDialog>
-    </div>
+          </React.Fragment>
+        ))}
+      </CommandList>
+      <CommandFooter>{last ? `Ran ${last}` : "Quarterly report"}</CommandFooter>
+    </Command>
   )
 }

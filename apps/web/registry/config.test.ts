@@ -14,9 +14,24 @@ import {
   STYLES,
 } from "./config"
 
-const legacyPublicSchemaStyles = ["default", "new-york"] as const
+// React Native projects write `radix-nova`: the CLI engine rewrites `asChild`
+// for `base-*` styles, and native primitives only know `asChild`.
+const nativeEngineStyles = ["radix-nova"] as const
 
 describe("buildRegistryBase", () => {
+  it("publishes Base UI as the only web foundation", () => {
+    expect(BASES.map(({ name }) => name)).toEqual(["base"])
+    expect(buildRegistryBase(DEFAULT_CONFIG).dependencies).toContain(
+      "@base-ui/react"
+    )
+  })
+
+  it("adds no base CSS on Base UI", () => {
+    const result = buildRegistryBase(DEFAULT_CONFIG)
+
+    expect(Object.keys(result.css)[0]).toBe('@import "tw-animate-css"')
+  })
+
   it("seeds a font-heading fallback when heading inherits the body font", () => {
     const result = buildRegistryBase(DEFAULT_CONFIG)
 
@@ -61,7 +76,7 @@ describe("buildRegistryBase", () => {
 
   it("defaults chartColor to neutral when omitted", () => {
     const result = designSystemConfigSchema.parse({
-      base: "radix",
+      base: "base",
       style: "nova",
       iconLibrary: "lucide",
       theme: "neutral",
@@ -77,7 +92,7 @@ describe("buildRegistryBase", () => {
 
   it("defaults pointer to false when omitted", () => {
     const result = designSystemConfigSchema.parse({
-      base: "radix",
+      base: "base",
       style: "nova",
       iconLibrary: "lucide",
       theme: "neutral",
@@ -129,10 +144,7 @@ describe("buildRegistryBase", () => {
 
   it("keeps the public schema style enum in sync with presets", () => {
     expect([...publicSchema.properties.style.enum].sort()).toEqual(
-      [
-        ...legacyPublicSchemaStyles,
-        ...PRESETS.map((preset) => preset.name),
-      ].sort()
+      [...nativeEngineStyles, ...PRESETS.map((preset) => preset.name)].sort()
     )
   })
 
@@ -148,7 +160,7 @@ describe("buildRegistryBase", () => {
 
   it("rejects chartColor values that are unavailable for the selected base color", () => {
     const result = designSystemConfigSchema.safeParse({
-      base: "radix",
+      base: "base",
       style: "nova",
       iconLibrary: "lucide",
       baseColor: "neutral",

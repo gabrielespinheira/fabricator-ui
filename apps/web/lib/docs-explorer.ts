@@ -5,8 +5,7 @@ import type {
 
 import { formatChangelogDate, sortNewestFirst } from "./changelog-order"
 import { getExplorerNavGroups } from "./component-explorer"
-import { getComponentGroup } from "./component-groups"
-import { getCurrentBase } from "./page-tree"
+import { getComponentGroup, isComponentPage } from "./component-groups"
 import { RELEASE_BADGE_LABELS, type ReleaseBadge } from "./release-badges"
 
 /**
@@ -40,6 +39,8 @@ const APP_SHELL_REFERENCES = [
   "panel-view",
   "bottom-nav",
   "bottom-nav-item",
+  "bottom-nav-more",
+  "bottom-bar",
   "status-bar",
   "titlebar",
   "icon-slot",
@@ -110,12 +111,10 @@ export function getComponentReferences<Page extends ExplorerPage>(
 
 /** The docs sidebar and pagination share the same section and page order. */
 export function getDocsExplorerGroups(
-  pages: ExplorerPage[],
-  base: string
+  pages: ExplorerPage[]
 ): NavGroup<undefined>[] {
-  const componentPath = `/docs/components/${base}/`
   const byUrl = new Map(pages.map((page) => [page.url, page]))
-  const components = pages.filter((page) => page.url.startsWith(componentPath))
+  const components = pages.filter((page) => isComponentPage(page.url))
   const referencesByComponent = new Map(
     [...getComponentReferences(pages)].map(([slug, references]) => [
       slug,
@@ -124,11 +123,16 @@ export function getDocsExplorerGroups(
   )
   const [overview, componentSection] = getExplorerNavGroups(
     components.map((page) => {
-      const slug = page.url.slice(componentPath.length)
-      return { slug, title: page.title, group: getComponentGroup(slug) }
+      const slug = page.url.slice(page.url.lastIndexOf("/") + 1)
+      return {
+        slug,
+        title: page.title,
+        group: getComponentGroup(slug),
+        href: page.url,
+      }
     }),
     { overview: undefined, groups: {} },
-    { overviewHref: "/docs", componentPath, referencesByComponent }
+    { overviewHref: "/docs", referencesByComponent }
   )
   const guidePages = pages.filter(
     (page) =>
@@ -138,7 +142,7 @@ export function getDocsExplorerGroups(
       page.url !== "/docs/rtl" &&
       !page.url.startsWith(APP_SHELL_REFERENCE_PATH) &&
       !page.url.startsWith(ADVANCED_REFERENCE_PATH) &&
-      !page.url.startsWith("/docs/components/")
+      !isComponentPage(page.url)
   )
   const otherPages = guidePages.filter(
     (page) =>
@@ -260,10 +264,9 @@ function getLinkedDocsPages(items: NavItem<undefined>[]): ExplorerPage[] {
 }
 
 export function getDocsNeighbours(pages: ExplorerPage[], url: string) {
-  const orderedPages = getDocsExplorerGroups(
-    pages,
-    getCurrentBase(url)
-  ).flatMap((group) => getLinkedDocsPages(group.items))
+  const orderedPages = getDocsExplorerGroups(pages).flatMap((group) =>
+    getLinkedDocsPages(group.items)
+  )
   const index = orderedPages.findIndex((page) => page.url === url)
   if (index === -1) return { previous: undefined, next: undefined }
   return { previous: orderedPages[index - 1], next: orderedPages[index + 1] }

@@ -26,8 +26,8 @@ const PLAN: TodoItem[] = [
   },
   {
     id: "port",
-    content: "Port the change to Radix and React Aria",
-    activeForm: "Porting the change to Radix and React Aria",
+    content: "Port the change to React Native",
+    activeForm: "Porting the change to React Native",
     status: "pending",
   },
   {

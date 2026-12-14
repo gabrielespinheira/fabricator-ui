@@ -36,6 +36,7 @@ import {
   getGroupChanges,
   getNodeRect,
   getRemovalChanges,
+  getSelectedIds,
   getSelectionChanges,
   getUngroupChanges,
   getZOrderChanges,
@@ -522,13 +523,24 @@ function useCanvasController<
     retryRef.current = { connect, deleteElements }
   })
 
-  const selection = React.useMemo<CanvasSelection>(
-    () => ({
-      nodeIds: nodes.filter((node) => node.selected).map(({ id }) => id),
-      edgeIds: edges.filter((edge) => edge.selected).map(({ id }) => id),
-    }),
-    [nodes, edges]
+  const [selection, setSelection] = React.useState<CanvasSelection>(() => ({
+    nodeIds: getSelectedIds(nodes),
+    edgeIds: getSelectedIds(edges),
+  }))
+  const selectedNodeIds = React.useMemo(
+    () => getSelectedIds(nodes, selection.nodeIds),
+    [nodes, selection.nodeIds]
   )
+  const selectedEdgeIds = React.useMemo(
+    () => getSelectedIds(edges, selection.edgeIds),
+    [edges, selection.edgeIds]
+  )
+  if (
+    selectedNodeIds !== selection.nodeIds ||
+    selectedEdgeIds !== selection.edgeIds
+  ) {
+    setSelection({ nodeIds: selectedNodeIds, edgeIds: selectedEdgeIds })
+  }
 
   const select = React.useCallback(
     (ids: { nodeIds?: string[]; edgeIds?: string[] }) => {

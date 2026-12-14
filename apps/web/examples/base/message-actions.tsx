@@ -1,61 +1,57 @@
-import {
-  CopyIcon,
-  RefreshCcwIcon,
-  ThumbsDownIcon,
-  ThumbsUpIcon,
-} from "lucide-react"
+"use client"
 
-import { Bubble, BubbleContent } from "@/styles/base-rhea/ui/bubble"
-import { Button } from "@/styles/base-rhea/ui/button"
+import { PencilIcon } from "lucide-react"
+
 import {
   Message,
+  MessageBubble,
+  MessageBubbleContent,
   MessageContent,
   MessageFooter,
-} from "@/styles/base-rhea/ui/message"
+} from "@/styles/base-fabricator/ui/message"
+import {
+  MessageAction,
+  MessageActionCopy,
+  MessageActionFeedback,
+  MessageActionRetry,
+  MessageActions,
+} from "@/styles/base-fabricator/ui/message-actions"
+
+const QUESTION = "Why does the install fail on CI but not locally?"
+const REPLY =
+  "The install failure is coming from the workspace package. CI installs with a frozen lockfile, and the lockfile still points at the old version."
 
 export function MessageActionsDemo() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-8 py-12">
-      <Message>
+    <div className="flex w-full max-w-md flex-col gap-(--density-16) py-12">
+      <Message align="end">
         <MessageContent>
-          <Bubble variant="muted">
-            <BubbleContent>
-              The install failure is coming from the workspace package.
-            </BubbleContent>
-          </Bubble>
-          <MessageFooter>
-            <Button variant="ghost" size="icon" aria-label="Copy" title="Copy">
-              <CopyIcon />
-            </Button>
-            <Button variant="ghost" size="icon" aria-label="Like" title="Like">
-              <ThumbsUpIcon />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Dislike"
-              title="Dislike"
-            >
-              <ThumbsDownIcon />
-            </Button>
+          <MessageBubble>
+            <MessageBubbleContent>{QUESTION}</MessageBubbleContent>
+          </MessageBubble>
+          <MessageFooter reveal="hover">
+            <MessageActions>
+              <MessageAction label="Edit" onClick={() => {}}>
+                <PencilIcon />
+              </MessageAction>
+              <MessageActionCopy text={QUESTION} />
+            </MessageActions>
+            <time dateTime="2026-12-13T10:02">10:02 AM</time>
           </MessageFooter>
         </MessageContent>
       </Message>
-      <Message align="end">
+      <Message>
         <MessageContent>
-          <Bubble>
-            <BubbleContent>Okay drop me a link. Taking a look...</BubbleContent>
-          </Bubble>
-          <MessageFooter className="gap-2">
-            <span className="font-normal text-destructive">Failed to send</span>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              title="Retry"
-              aria-label="Retry"
-            >
-              <RefreshCcwIcon />
-            </Button>
+          <MessageBubble variant="ghost">
+            <MessageBubbleContent>{REPLY}</MessageBubbleContent>
+          </MessageBubble>
+          <MessageFooter reveal="hover">
+            <MessageActions>
+              <MessageActionCopy text={REPLY} />
+              <MessageActionRetry onRetry={() => {}} />
+              <MessageActionFeedback value={null} onValueChange={() => {}} />
+            </MessageActions>
+            <time dateTime="2026-12-13T10:02">10:02 AM</time>
           </MessageFooter>
         </MessageContent>
       </Message>

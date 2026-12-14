@@ -1,64 +1,46 @@
 "use client"
 
-import * as React from "react"
-
-import {
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentTitle,
-} from "@/styles/base-fabricator/ui/attachment"
 import {
   FileUpload,
-  FileUploadDescription,
-  FileUploadDropzone,
-  FileUploadItem,
-  FileUploadItemDelete,
-  FileUploadItemPreview,
-  FileUploadList,
-  FileUploadMedia,
-  FileUploadTitle,
-  formatFileSize,
+  type FileUploadHandler,
 } from "@/styles/base-fabricator/ui/file-upload"
 
-export function FileUploadDemo() {
-  const [files, setFiles] = React.useState<File[]>([])
+let uploadCount = 0
 
+// Stands in for a real upload: progress in random steps, and every third
+// file fails its first try, so Retry has something to do.
+const simulateUpload: FileUploadHandler<File> = (
+  file,
+  { signal, onProgress }
+) =>
+  new Promise((resolve, reject) => {
+    const fails = ++uploadCount % 3 === 2
+    let progress = 0
+    const timer = window.setInterval(() => {
+      progress = Math.min(100, progress + 6 + Math.random() * 14)
+      if (fails && progress > 55) {
+        window.clearInterval(timer)
+        reject(new Error("Connection lost"))
+        return
+      }
+      onProgress(progress)
+      if (progress === 100) {
+        window.clearInterval(timer)
+        resolve(file.name)
+      }
+    }, 180)
+    signal.addEventListener("abort", () => window.clearInterval(timer))
+  })
+
+export function FileUploadDemo() {
   return (
     <FileUpload
-      value={files}
-      onValueChange={setFiles}
       multiple
+      accept="image/*,.pdf,.txt,.md"
+      maxSize={5 * 1024 * 1024}
+      maxFiles={5}
+      onUpload={simulateUpload}
       className="w-full max-w-md"
-    >
-      <FileUploadDropzone>
-        <FileUploadMedia />
-        <FileUploadTitle>Drop files here or click to browse</FileUploadTitle>
-        <FileUploadDescription>
-          Any file, as many as you like
-        </FileUploadDescription>
-      </FileUploadDropzone>
-      {files.length > 0 && (
-        <FileUploadList>
-          {files.map((file) => (
-            <FileUploadItem
-              key={`${file.name}-${file.lastModified}`}
-              file={file}
-            >
-              <FileUploadItemPreview />
-              <AttachmentContent>
-                <AttachmentTitle>{file.name}</AttachmentTitle>
-                <AttachmentDescription>
-                  {formatFileSize(file.size)}
-                </AttachmentDescription>
-              </AttachmentContent>
-              <AttachmentActions>
-                <FileUploadItemDelete />
-              </AttachmentActions>
-            </FileUploadItem>
-          ))}
-        </FileUploadList>
-      )}
-    </FileUpload>
+    />
   )
 }

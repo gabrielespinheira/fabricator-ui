@@ -1,27 +1,26 @@
 /* MARK: Tooltip */
 
-  /* Inverted chip (the component sets bg-foreground text-background):
+/* Inverted chip (the component sets bg-foreground text-background):
      12px medium, px-2 py-1, the control corner. Grows from its trigger on the
-     tooltip motion; no animation once another tooltip was just open. */
-  .cn-tooltip-content {
-    @apply inline-flex items-center gap-(--density-6) rounded-(--radius-control) px-(--density-8) py-1 text-(length:--density-text-12) leading-4 font-medium motion-tooltip data-open:animate-in data-open:fade-in-0 data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-closed:animate-out data-closed:fade-out-0 has-data-[slot=kbd]:pe-1 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-(--radius-mark);
-  }
+     tooltip motion; no animation once another tooltip was just open. Block
+     level: an inline chip sat on a line box in the positioner, which made it
+     2px taller than the chip and pushed the chip down. */
+.cn-tooltip-content {
+  @apply flex items-center gap-(--density-6) rounded-(--radius-control) px-(--density-8) py-1 text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium motion-tooltip has-data-[slot=kbd]:pe-1 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-(--radius-mark) data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
+}
 
-  .cn-tooltip-content-logical {
-    @apply motion-tooltip;
-  }
+.cn-tooltip-content-logical {
+  @apply motion-tooltip;
+}
 
-  /* No arrow. It stays in the layout (invisible, 4px) because Radix adds
-     the arrow's size to the side offset: that is the tooltip's 4px gap. */
-  .cn-tooltip-arrow {
-    @apply invisible size-1;
-  }
+/* Hidden by default, it stays in the layout: the positioner grows the tooltip
+     from it. With `arrow`, a square turned 45° with a soft tip, its middle on
+     the edge facing the trigger. The positioner sets its place along that edge,
+     so it keeps pointing at the trigger when the tooltip is pushed aside. */
+.cn-tooltip-arrow {
+  @apply invisible size-1 rotate-45 rounded-[2px] in-data-arrow:visible in-data-arrow:size-2 data-[side=bottom]:-top-1 data-[side=left]:-right-1 data-[side=right]:-left-1 data-[side=top]:-bottom-1;
+}
 
-  .cn-tooltip-arrow-logical {
-    @apply invisible;
-  }
-
-  /* React Aria */
-  .cn-tooltip-content-aria {
-    @apply inline-flex items-center gap-(--density-6) rounded-(--radius-control) px-(--density-8) py-1 text-(length:--density-text-12) leading-4 font-medium motion-tooltip data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 has-data-[slot=kbd]:pe-1 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-(--radius-mark);
-  }
+.cn-tooltip-arrow-logical {
+  @apply data-[side=inline-end]:-start-1 data-[side=inline-start]:-end-1;
+}

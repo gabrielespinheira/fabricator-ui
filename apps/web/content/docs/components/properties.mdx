@@ -1,0 +1,145 @@
+---
+title: Properties
+description: Typed values read and edited as rows, with files, settings behind each label, validation, and types of your own.
+component: true
+---
+
+<ComponentPreview name="properties-example" previewClassName="h-auto" />
+
+A value is its own button. Pressing it opens the picker for its type, and text is edited in place. A label is a button too: it opens that property's settings, and pointing at it shows a grip to drag the row by. Nothing in a row moves while it is pressed or edited.
+
+## Installation
+
+```bash
+npx fabricator-ui@latest add properties
+```
+
+## Usage
+
+```tsx
+<PropertyList
+  properties={[
+    { id: "owner", name: "Owner", type: "person", options: people },
+    { id: "renewal", name: "Renewal", type: "date" },
+    {
+      id: "seats",
+      name: "Seats",
+      type: "number",
+      settings: { unit: "people" },
+    },
+  ]}
+  getValue={(id) => record.fields[id]}
+  onValueChange={(id, value) => updateField(record.id, id, value)}
+  onPropertiesChange={saveProperties}
+/>
+```
+
+Definitions are plain data with a stable `id`, a `name` and a `type`, so an app can store the ones people create. Leave out `onValueChange`, or set `isReadOnly` on one property, to show values without editors. Leave out `onPropertiesChange` to keep labels as text. `renderValue` and `renderEditor` replace either side of a row.
+
+## Label column
+
+<ComponentPreview name="properties-label-width" previewClassName="h-auto" />
+
+Labels take about a third of the list until a width is set. Drag the divider between the columns, or focus it and use the arrow keys (Shift for bigger steps, Home and End for the limits). `labelWidth` and `onLabelWidthChange` control it, `defaultLabelWidth` sets where it starts, and `isLabelResizable={false}` fixes it. Widths are in pixels and stay between 80 and the room a value needs, so a narrow list never loses its values.
+
+## Types
+
+<ComponentPreview name="properties-types" previewClassName="h-auto" />
+
+| Type                                                                     | Value                                                             | Settings                                                                                |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `text`                                                                   | A string                                                          | `isMultiline`, `maxLength`                                                              |
+| `number`                                                                 | A number                                                          | `numberFormat`, `currency`, `decimals`, `unit`, `display`, `step`, `minimum`, `maximum` |
+| `money`                                                                  | A number, in the currency its settings name                       | `currency`, `currencyDisplay`, `negative`, `decimals`, `minimum`, `maximum`             |
+| `select`, `multi-select`                                                 | An option's value, or a list of them                              | `canCreateOptions`                                                                      |
+| `status`                                                                 | An option's value; options are grouped                            |                                                                                         |
+| `date`                                                                   | `"2026-11-27"`, `"2026-11-27T14:30"` or a range `{ start, end }`  | `hasRange`, `hasTime`, `dateFormat`, `hourCycle`, `isDue`                               |
+| `date-time`                                                              | `"2026-11-27T14:30"`                                              | `dateFormat`, `hourCycle`, `isDue`                                                      |
+| `time`                                                                   | `"14:30"`, typed as "2:30 pm", "1430" or "9"                      | `hourCycle`, `step`                                                                     |
+| `checkbox`                                                               | A boolean                                                         | `display`                                                                               |
+| `switch`                                                                 | A boolean, drawn On or Off                                        |                                                                                         |
+| `person`, `relation`                                                     | An option's value, or a list of them                              | `isMultiple`                                                                            |
+| `files`                                                                  | A list of addresses or `{ id, name, url, type, size, thumbnail }` | `accept`, `display`, `maxFiles`, `maxSize`                                              |
+| `phone`                                                                  | E.164, such as `"+351912345678"`                                  | `defaultCountry`, `display`                                                             |
+| `url`, `email`, `location`                                               | A string, drawn as a link                                         | `display` (`url`)                                                                       |
+| `rating`                                                                 | A number                                                          | `steps`                                                                                 |
+| `duration`                                                               | Minutes, typed as "90", "1h 30m" or "1:30"                        |                                                                                         |
+| `color`                                                                  | A hex color                                                       |                                                                                         |
+| `progress`                                                               | `{ done, total }`, read-only                                      | `display`                                                                               |
+| `formula`                                                                | Whatever the app computes, read-only                              | `result`, the type it reads as                                                          |
+| `title`, `key`, `created-time`, `created-by`, `edited-time`, `edited-by` | The app's own, read-only where computed                           | `dateFormat`                                                                            |
+
+A `money` property keeps a plain number and shows it in its currency: `currencyDisplay` picks a symbol, a narrow symbol or the code, and `negative: "parentheses"` writes a loss as (€1,200.00). Losses show in red. A `time` opens the [Time Input](./time-input), and a `date-time` the [Date Picker](./date-picker) with its time wheel. A `switch` is a [Switch](./switch) that reads On or Off; a `checkbox` with `display: "switch"` still works.
+
+A `phone` opens on a country's flag and dial code, which lists every country to search by name or code. The number groups the way its country writes it as people type, a pasted `+44…` switches the country, a home trunk prefix such as the 0 in 07400 is dropped, and the field stops at the longest number the country takes. It is saved as E.164. `defaultCountry` is where an empty field starts, and `display: "national"` drops the dial code when the number is shown. Another country takes any dial code and groups its digits in threes. Numbers saved before as plain text still show and stay editable.
+
+A `color` property opens the [Color Picker](./color-picker) with ten default colors. Its `options` replace them: a hex `value` and a `label` each. Whatever format people type in, the value is saved as hex.
+
+Options take a `color`, an `icon` and, for people, an `image`. A status can name its `group` (`todo`, `inProgress`, `complete`) instead of an icon. `priority-none`, `priority-low`, `priority-medium`, `priority-high` and `priority-urgent` draw priority marks, and `PropertyIconProvider` adds your own names.
+
+`onOptionCreate` lets people type a new option: make it, store it and return its value. With `onPropertiesChange` on the list, the picker of a select, multi-select or status ends with Edit options, which opens that property's options, where people add, rename, recolour, reorder and delete them. `PropertySettings` takes `initialPanel="options"` to open there itself.
+
+## Your own types
+
+A type is a definition. Once it is in the provider, it is offered when people add a property, its settings get a panel, and boards sort, filter and search by it.
+
+```tsx
+const storyPoints = definePropertyType({
+  type: "story-points",
+  name: "Story points",
+  filterAs: "number",
+  placement: "meta",
+  settings: [
+    { id: "isShort", label: "Short label", kind: "switch", defaultValue: false },
+  ],
+  format: (value) => `${value} points`,
+  parse: (text) => (/^\d+$/.test(text) ? Number(text) : undefined),
+  validate: (value) => (value === 4 ? "Pick a number from the scale." : null),
+  renderEditor: ({ value, onValueChange }) => (
+    <PointsPicker value={value} onChange={onValueChange} />
+  ),
+})
+
+const types = [storyPoints]
+
+<PropertyTypesProvider types={types}>{children}</PropertyTypesProvider>
+```
+
+Only `type` and `name` are required. `settings` take a `choice`, a `switch`, a `number` or a `text`, and `renderValue` draws the value. Naming a built-in type replaces the parts you give, such as its label or its editor.
+
+## Files and pictures
+
+```tsx
+<PropertyList
+  // …
+  onFilesAdd={async (property, files) => upload(files)}
+  // returns [{ id, name, url, type, size, thumbnail }]
+/>
+```
+
+People pick, drop or paste files on the row, or drop them on the [File Upload](./file-upload) area its add button opens, which states the `accept` and `maxSize` rules and turns away what breaks them. Return what you stored, or throw to show the reason with a Try again. Without `onFilesAdd`, files are added by link. Pressing a file shows it larger and lets people open, reorder or remove it, or use it as the cover. Pictures and SVG drawings preview as they are, a video plays in the [Video Player](./video-player) and audio in the [Audio Player](./audio-player). A video's `thumbnail` is its poster. On the row every file is a tile of one size: pictures and videos show themselves, a sound shows a waveform and any other file a page, each over its extension. A tile's name is in its tooltip and its preview, and `display: "list"` shows names and sizes instead. A long name is trimmed before its extension, so it still says what kind of file it is.
+
+On React Native, `onFilesAdd(property)` opens the app's own picker and returns what it stored, as File Upload's `onPick` does there, so there is no drop area. `getPropertyCover(property, value)` returns the first picture, which [Kanban](./kanban) draws on its cards.
+
+## Rules
+
+- `required`, and the settings of a type (`minimum`, `maximum`, `maxLength`, `maxFiles`), are checked before a value is saved. Emails, addresses, phone numbers and colors are checked too.
+- `validate={(property, value) => reason}` on the list adds your own rules.
+- Return a promise from `onValueChange` to show a failed save under its row.
+- `defaultValue` is what a new record starts with; `getPropertyDefaults(properties)` collects them.
+- `visibility` is `show`, `hide-empty` or `hide`. Hidden rows stay one press away.
+- `isOnCard` and `onCardChange` add Show on card to the settings, for a board or a list that shows the same properties. [Kanban](./kanban#cards) supplies both.
+
+`validatePropertyValue(property, value)` runs the same checks on a server.
+
+## Managing properties
+
+<ComponentPreview name="properties-manager" />
+
+`PropertyManager` lists the properties, each opening the same settings as a label. Rows drag by their labels, or move with ⌥⇧ and an arrow, in the manager and in the list. A dragged row lifts as a card and the place it will land stays open. `PropertyAdd` is the create button on its own; it suggests a type from the name. Pass `visibleIds` and `onVisibleIdsChange` for an eye per row. `PropertySettings` is the panel by itself.
+
+Pass `conversion` to let people change a type. `getValues` supplies the records, the panel says how many convert before anything happens, and `onConvert` receives the new definition and the values to save together. For a paginated backend, load or validate the whole field first. `isSystem` keeps a property's name and type fixed.
+
+## Accessibility
+
+A value's name is its property and what it holds. An invalid entry keeps what was typed, with the reason under it. A link's open button shows while its row is pointed at or holds the focus, so Tab reaches it. The column divider is a separator with its width as its value. In the settings, a row with a switch or a field is that control's label, Escape goes back one panel and then closes, and focus follows.

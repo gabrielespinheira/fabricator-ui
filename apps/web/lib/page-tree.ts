@@ -19,54 +19,14 @@ export function getAllPagesFromFolder(folder: PageTreeFolder): PageTreePage[] {
   return pages
 }
 
-// Get the pages from a folder, handling nested base folders (radix/base).
-export function getPagesFromFolder(
-  folder: PageTreeFolder,
-  currentBase: string
-): PageTreePage[] {
+// The pages directly in a folder. Advanced references nest a folder per
+// component, so that folder lists them all.
+export function getPagesFromFolder(folder: PageTreeFolder): PageTreePage[] {
   if (folder.$id === "advanced") {
     return getAllPagesFromFolder(folder)
   }
 
-  // For the components folder, find the base subfolder.
-  if (folder.$id === "components" || folder.name === "Components") {
-    for (const child of folder.children) {
-      if (child.type === "folder") {
-        // Match by $id or by name.
-        const isRadix = child.$id === "radix" || child.name === "Radix UI"
-        const isBase = child.$id === "base" || child.name === "Base UI"
-        const isReactAria = child.$id === "aria" || child.name === "React Aria"
-        const isNative = child.$id === "native" || child.name === "React Native"
-
-        if (
-          (currentBase === "radix" && isRadix) ||
-          (currentBase === "base" && isBase) ||
-          (currentBase === "aria" && isReactAria) ||
-          (currentBase === "native" && isNative)
-        ) {
-          return child.children.filter(
-            (c): c is PageTreePage => c.type === "page"
-          )
-        }
-      }
-    }
-
-    // Fallback: return all pages from nested folders.
-    return getAllPagesFromFolder(folder).filter(
-      (page) => !page.url.endsWith("/components")
-    )
-  }
-
-  // For other folders, return direct page children.
   return folder.children.filter(
     (child): child is PageTreePage => child.type === "page"
   )
-}
-
-// Get current base (radix, base or aria), or native, from pathname.
-export function getCurrentBase(pathname: string): string {
-  const baseMatch = pathname.match(
-    /\/docs\/components\/(radix|base|aria|native)\//
-  )
-  return baseMatch ? baseMatch[1] : "base" // Default to base.
 }

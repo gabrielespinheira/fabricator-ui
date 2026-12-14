@@ -394,17 +394,20 @@ try {
 
   // Searching.
   const searchTime = await time(page, async () => {
-    await page.type('[data-slot="search-input"]', "orbit", { delay: 0 })
+    await page.type('input[aria-label="Search"]', "orbit", { delay: 0 })
     await page.waitForFunction(
-      (row) =>
-        [...document.querySelectorAll(row)]
-          .slice(0, 5)
-          .every((element) => /orbit/i.test(element.textContent ?? "")),
+      (row) => {
+        const sample = [...document.querySelectorAll(row)].slice(0, 5)
+        return (
+          sample.length > 0 &&
+          sample.every((element) => /orbit/i.test(element.textContent ?? ""))
+        )
+      },
       { timeout: 10_000 },
       ROW
     )
   })
-  await page.click('[data-slot="search-input"]', { count: 3 })
+  await page.click('input[aria-label="Search"]', { count: 3 })
   await page.keyboard.press("Backspace")
   await page.waitForFunction(
     (table) =>
@@ -433,6 +436,7 @@ try {
   const sorted = [...frames].sort((a, b) => a - b)
   const p95 = sorted[Math.floor(sorted.length * 0.95)]
   const longFrames = frames.filter((duration) => duration > 50).length
+  await loaded(page)
   const firstShown = await page.$eval(ROW, (row) =>
     Number(row.getAttribute("aria-rowindex"))
   )

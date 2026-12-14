@@ -11,18 +11,18 @@ import {
 
 const pages = [
   { url: "/docs", title: "Introduction" },
-  { url: "/docs/components/base/button", title: "Button" },
-  { url: "/docs/components/base/badge", title: "Badge" },
-  { url: "/docs/components/base/input", title: "Input" },
-  { url: "/docs/components/base/app-shell", title: "App Shell" },
-  { url: "/docs/components/base/sidebar", title: "Sidebar" },
+  { url: "/docs/components/button", title: "Button" },
+  { url: "/docs/components/badge", title: "Badge" },
+  { url: "/docs/components/select", title: "Select" },
+  { url: "/docs/components/app-shell", title: "App Shell" },
+  { url: "/docs/components/sidebar", title: "Sidebar" },
   { url: "/docs/app-shell/header", title: "Header" },
 ]
 
 function getComponentItems() {
   return (
-    getDocsExplorerGroups(pages, "base").find(({ id }) => id === "components")
-      ?.items ?? []
+    getDocsExplorerGroups(pages).find(({ id }) => id === "components")?.items ??
+    []
   )
 }
 
@@ -32,19 +32,19 @@ describe("docs overview", () => {
       expect.objectContaining({
         id: "group-basics",
         label: "Basics",
-        href: "/docs/components/base/badge",
+        href: "/docs/components/badge",
         count: "2 components",
         description: expect.any(String),
       }),
       expect.objectContaining({
         id: "group-app-shell",
         label: "App Shell",
-        href: "/docs/components/base/app-shell",
-        count: "2 pages",
+        href: "/docs/components/app-shell",
+        count: "2 components",
       }),
       expect.objectContaining({
         id: "group-forms",
-        href: "/docs/components/base/input",
+        href: "/docs/components/select",
         count: "1 component",
       }),
     ])
@@ -53,7 +53,7 @@ describe("docs overview", () => {
   it("fails loudly when a new group has no summary", () => {
     expect(() =>
       getDocsOverviewGroups([
-        { id: "group-new", label: "New", href: "/docs/components/base/new" },
+        { id: "group-new", label: "New", href: "/docs/components/new" },
       ])
     ).toThrow(MissingGroupSummaryError)
   })
@@ -86,8 +86,18 @@ describe("docs overview", () => {
     ).toBeUndefined()
   })
 
-  it("counts each group page and the pages listed under it", () => {
-    expect(countComponentPages(getComponentItems())).toBe(6)
+  it("counts nested components but skips topic references", () => {
+    const overview = getDocsOverview([
+      { url: "/docs/components/kanban", title: "Kanban" },
+      { url: "/docs/components/record-view", title: "Record View" },
+      { url: "/docs/advanced/kanban/card", title: "Kanban card" },
+    ])
+    expect(overview.groups[0]?.count).toBe("2 components")
+    expect(overview.pageCount).toBe(2)
+  })
+
+  it("counts components without their references", () => {
+    expect(countComponentPages(getComponentItems())).toBe(5)
   })
 
   it("builds the overview from the docs pages for the default base", () => {
@@ -99,7 +109,7 @@ describe("docs overview", () => {
         date: "2026-11-10",
       },
     ])
-    expect(overview.pageCount).toBe(6)
+    expect(overview.pageCount).toBe(5)
     expect(overview.groups.map(({ id }) => id)).toEqual([
       "group-basics",
       "group-app-shell",

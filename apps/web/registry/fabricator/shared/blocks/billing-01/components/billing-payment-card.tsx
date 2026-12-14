@@ -48,7 +48,7 @@ function CardExpiry({
     )
   }
   return (
-    <span className="text-(length:--density-text-12) text-muted-foreground tabular-nums">
+    <span className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums">
       Expires {date}
     </span>
   )

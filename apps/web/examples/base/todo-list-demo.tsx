@@ -2,8 +2,8 @@
 
 import * as React from "react"
 
+import { Button } from "@/styles/base-fabricator/ui/button"
 import { TodoList, type TodoItem } from "@/styles/base-fabricator/ui/todo-list"
-import { Button } from "@/styles/base-nova/ui/button"
 
 const PLAN: TodoItem[] = [
   {
@@ -26,8 +26,8 @@ const PLAN: TodoItem[] = [
   },
   {
     id: "port",
-    content: "Port the change to Radix and React Aria",
-    activeForm: "Porting the change to Radix and React Aria",
+    content: "Port the change to React Native",
+    activeForm: "Porting the change to React Native",
     status: "pending",
   },
   {

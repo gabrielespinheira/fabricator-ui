@@ -549,9 +549,17 @@ function getRemovalChanges<TNode extends CanvasNode, TEdge extends CanvasEdge>(
 }
 
 function getSelectedIds(
-  elements: readonly { id: string; selected?: boolean }[]
+  elements: readonly { id: string; selected?: boolean }[],
+  previous?: string[]
 ) {
-  return elements.filter((element) => element.selected).map(({ id }) => id)
+  const ids: string[] = []
+  for (const { id, selected } of elements) {
+    if (selected) ids.push(id)
+  }
+  return previous?.length === ids.length &&
+    ids.every((id, index) => id === previous[index])
+    ? previous
+    : ids
 }
 
 /** Selects exactly the given ids, deselecting everything else. */

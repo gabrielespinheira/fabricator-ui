@@ -39,7 +39,7 @@ const config = configSchema.parse({
 })
 
 describe("Fabricator init CSS", () => {
-  for (const base of ["base", "radix", "aria"] as const) {
+  for (const base of ["base"] as const) {
     for (const surface of [DEFAULT_LOOK.surface, { hue: 260, chroma: 0.02 }]) {
       it(`compiles ${base} with surface chroma ${surface.chroma}`, async () => {
         const payload = toFabricatorRegistryBase(
@@ -184,7 +184,7 @@ async function compileConsumerCss(css: string) {
 }
 
 describe("/init consumer CSS compilation", () => {
-  for (const base of ["base", "radix", "aria"] as const) {
+  for (const base of ["base"] as const) {
     for (const template of TEMPLATES) {
       for (const surface of ["0_0", "145_0.022"]) {
         it(`installs ${base}/${template} with surface ${surface}`, async () => {

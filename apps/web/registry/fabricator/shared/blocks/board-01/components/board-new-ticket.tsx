@@ -156,7 +156,7 @@ function BoardTicketForm({
       <div className="flex shrink-0 items-center gap-(--density-8)">
         <label
           htmlFor={`${id}-another`}
-          className="me-auto flex items-center gap-(--density-8) text-(length:--density-text-13) text-muted-foreground"
+          className="me-auto flex items-center gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground"
         >
           <BoardSwitch
             id={`${id}-another`}

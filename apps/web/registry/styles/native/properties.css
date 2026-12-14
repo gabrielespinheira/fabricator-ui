@@ -1,281 +1,380 @@
 /* MARK: Properties */
 
-  /* Rows touch: each is one target as tall as a control, so the list reads as a
-     column of values. */
-  .cn-properties {
-    @apply gap-px;
-  }
-
-  .cn-properties-row {
-    @apply gap-(--density-8);
-  }
-
-  .cn-properties-label {
-    @apply min-h-(--density-36) gap-(--density-8);
-  }
-
-  /* A label that opens its settings. */
-  .cn-properties-label-cell {
-    @apply -ms-(--density-8);
-  }
-
-  .cn-properties-label-trigger {
-    @apply rounded-(--radius-control) px-(--density-8) active:bg-hover corner-curve;
-  }
-
-  .cn-properties-label-text {
-    @apply text-(length:--density-text-13) text-muted-foreground;
-  }
-
-  .cn-properties-inset {
-    @apply min-h-(--density-36) px-(--density-8);
-  }
-
-  /* The value is the button: no frame at rest, the neutral wash while pressed. */
-  .cn-properties-trigger {
-    @apply min-h-(--density-36) rounded-(--radius-control) px-(--density-8) py-(--density-4) active:bg-hover corner-curve;
-  }
-
-  .cn-properties-input {
-    @apply min-h-(--density-36) rounded-(--radius-control) px-(--density-8) py-(--density-8) font-sans text-(length:--density-text-13) text-foreground focus:bg-hover corner-curve;
-  }
-
-  .cn-properties-option-input {
-    @apply px-(--density-8);
-  }
-
-  /* A phone has no hover to reveal a frame, so a number keeps the field's. */
-  /* As wide as the other values. */
-  .cn-properties-number-field {
-    @apply min-w-0;
-  }
-
-  .cn-properties-number-group {
-    @apply my-px h-(--density-32);
-  }
-
-  .cn-properties-number-input {
-    @apply min-w-12 ps-(--density-8);
-  }
-
-  .cn-properties-number-suffix {
-    @apply pe-(--density-4);
-  }
-
-  .cn-properties-value {
-    @apply gap-(--density-8) data-[variant=card]:gap-(--density-4);
-  }
-
-  .cn-properties-value-text {
-    @apply text-(length:--density-text-13) text-foreground data-[variant=card]:text-(length:--density-text-12) data-[variant=card]:text-muted-foreground;
-  }
-
-  .cn-properties-empty {
-    @apply text-(length:--density-text-13) text-muted-foreground;
-  }
-
-  .cn-properties-option {
-    @apply gap-(--density-6);
-  }
-
-  .cn-properties-chips {
-    @apply gap-(--density-4);
-  }
-
-  /* Neutral chips with the option's colour in its mark. */
-  .cn-properties-chip {
-    @apply h-(--density-24) gap-(--density-6) rounded-(--radius-inner) bg-hover px-(--density-6) corner-curve;
-  }
-
-  .cn-properties-chip-text {
-    @apply text-(length:--density-text-12) text-foreground;
-  }
-
-  .cn-properties-mark {
-    @apply min-w-2;
-  }
-
-  .cn-properties-dot {
-    @apply size-2 rounded-full;
-  }
-
-  .cn-properties-avatar {
-    @apply size-(--density-24) rounded-full;
-  }
+/* Rows touch: each is one target on the website's 32 step (about 39pt on a
+     phone), so the list reads as a dense column of values, every glyph at
+     16pt, as on the website. */
+.cn-properties {
+  @apply gap-px;
+}
+
+.cn-properties-row {
+  @apply gap-(--density-8);
+}
+
+.cn-properties-label {
+  @apply min-h-(--density-32) gap-(--density-8);
+}
+
+/* A label that opens its settings. */
+.cn-properties-label-cell {
+  @apply -ms-(--density-8);
+}
+
+/* The label column: 120pt unless a width is chosen, which the model keeps
+     between 80pt and the room the value needs. */
+.cn-properties-label-column {
+  @apply w-30 shrink-0;
+}
+
+/* The divider takes no room: its cell cancels the gap it adds, and its
+     strip reaches back into the gap before it, wide enough for a finger.
+     While it is dragged every row's bar lights in the primary role, like the
+     Resizable handle. */
+.cn-properties-resize-cell {
+  @apply -me-(--density-8) w-0;
+}
+
+.cn-properties-resize {
+  @apply inset-y-0 -start-[calc(var(--density-8)/2+var(--density-16)/2)] w-(--density-16);
+}
+
+.cn-properties-resize-bar {
+  @apply h-full w-0.75 rounded-full bg-primary opacity-0 data-[active=true]:opacity-100;
+}
+
+.cn-properties-label-trigger {
+  @apply corner-curve rounded-(--radius-control) px-(--density-8) active:bg-hover;
+}
+
+/* The type's icon. The website swaps in a grip on hover, because rows drag
+     there; here a property moves from its settings, so the icon stays. */
+.cn-properties-label-icon {
+  @apply shrink-0;
+}
+
+.cn-properties-label-text {
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+}
+
+.cn-properties-inset {
+  @apply min-h-(--density-32) px-(--density-8);
+}
+
+/* The value is the button: no frame at rest, the neutral wash while pressed. */
+.cn-properties-trigger {
+  @apply corner-curve min-h-(--density-32) rounded-(--radius-control) px-(--density-8) py-(--density-4) active:bg-hover;
+}
+
+/* iOS draws a single-line field's text at the bottom of its line height, below
+     the label. Without one, the field centres its text in its own height. Several
+     lines keep the line height. */
+.cn-properties-input {
+  @apply corner-curve h-(--density-32) rounded-(--radius-control) px-(--density-8) py-0 font-sans text-(length:--type-body-size) text-foreground focus:bg-hover;
+}
+
+.cn-properties-option-input {
+  @apply px-(--density-8);
+}
+
+/* A number reads as text at rest, in the row's trigger. Pressed, it becomes
+     this field: no frame, the hover wash, its steppers at the end, as the
+     website's field looks under the pointer. */
+.cn-properties-number-group {
+  @apply h-(--density-32) min-w-0 border-transparent bg-transparent data-[focused=true]:border-transparent data-[focused=true]:bg-hover;
+}
+
+.cn-properties-value {
+  @apply gap-(--density-8) data-[variant=card]:gap-(--density-4);
+}
+
+.cn-properties-value-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground data-[variant=card]:text-(length:--type-caption-size) data-[variant=card]:leading-(--type-caption-leading) data-[variant=card]:text-muted-foreground;
+}
+
+.cn-properties-empty {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
+
+.cn-properties-option {
+  @apply gap-(--density-6);
+}
+
+.cn-properties-chips {
+  @apply gap-(--density-4);
+}
+
+/* Neutral chips with the option's colour in its mark. */
+.cn-properties-chip {
+  @apply corner-curve h-(--density-20) gap-(--density-6) rounded-(--radius-inner) bg-hover px-(--density-6);
+}
+
+.cn-properties-chip-text {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground/80;
+}
+
+.cn-properties-mark {
+  @apply min-w-2;
+}
+
+.cn-properties-dot {
+  @apply size-2 rounded-full;
+}
 
-  .cn-properties-avatar-text {
-    @apply text-[10px] font-medium text-foreground;
-  }
+.cn-properties-avatar {
+  @apply size-(--density-20) rounded-full;
+}
 
-  .cn-properties-date-text {
-    @apply text-(length:--density-text-13) text-foreground data-[variant=card]:text-(length:--density-text-12) data-[variant=card]:text-muted-foreground data-[overdue=true]:text-warning-text;
-  }
+.cn-properties-avatar-text {
+  @apply text-[9px] leading-none font-medium text-foreground;
+}
 
-  .cn-properties-bar {
-    @apply h-1.5 w-14 rounded-full bg-foreground/10;
-  }
-
-  .cn-properties-bar-fill {
-    @apply rounded-full bg-foreground/70;
-  }
-
-  .cn-properties-swatch {
-    @apply size-(--density-16) rounded-(--radius-mark) corner-curve;
-  }
-
-  .cn-properties-date-actions {
-    @apply gap-(--density-4);
-  }
-
-  .cn-properties-link {
-    @apply text-(length:--density-text-13) text-foreground underline;
-  }
-
-  .cn-properties-error {
-    @apply px-(--density-8) pt-(--density-4) text-(length:--density-text-12) text-destructive-text;
-  }
-
-  .cn-properties-kind {
-    @apply text-(length:--density-text-12) text-muted-foreground;
-  }
-
-  /* MARK: Property files */
-
-  .cn-properties-files-editor {
-    @apply gap-(--density-4);
-  }
-
-  .cn-properties-files {
-    @apply gap-(--density-6) py-(--density-4) ps-(--density-8);
-  }
-
-  .cn-properties-file {
-    @apply h-(--density-48) justify-center rounded-(--radius-control) bg-hover active:opacity-80 corner-curve;
-  }
-
-  .cn-properties-file-image {
-    @apply aspect-[4/3] h-full;
-  }
-
-  .cn-properties-file-chip {
-    @apply max-w-48 gap-(--density-8) px-(--density-10);
-  }
-
-  .cn-properties-file-mark {
-    @apply size-(--density-20) rounded-(--radius-mark) corner-curve;
-  }
-
-  .cn-properties-file-add {
-    @apply w-(--density-48);
-  }
-
-  .cn-properties-upload {
-    @apply w-16;
-  }
-
-  .cn-properties-upload-error {
-    @apply gap-(--density-4) ps-(--density-8);
-  }
-
-  .cn-properties-file-preview {
-    @apply aspect-video rounded-(--radius-control) bg-hover corner-curve;
-  }
-
-  .cn-properties-file-actions {
-    @apply -mx-(--density-8);
-  }
-
-  /* MARK: Property settings */
-
-  .cn-properties-settings {
-    @apply gap-(--density-8);
-  }
-
-  .cn-properties-setting-scroll {
-    @apply -mx-(--density-8);
-  }
-
-  .cn-properties-setting {
-    @apply min-h-(--density-40) gap-(--density-8) border border-transparent px-(--density-8);
-  }
-
-  .cn-properties-setting-value {
-    @apply text-(length:--density-text-13) font-normal text-muted-foreground;
-  }
-
-  .cn-properties-setting-input {
-    @apply text-right;
-  }
-
-  .cn-properties-panel-header {
-    @apply -ms-(--density-8) gap-(--density-4);
-  }
-
-  .cn-properties-icon-grid {
-    @apply gap-(--density-4);
-  }
-
-  .cn-properties-type-heading {
-    @apply px-(--density-8) py-(--density-6) text-(length:--density-text-12) text-muted-foreground;
-  }
-
-  .cn-properties-add {
-    @apply -ms-(--density-8) gap-(--density-8) px-(--density-8);
-  }
-
-  /* What a popover holds on the website, in a sheet. */
-  .cn-properties-sheet {
-    @apply gap-(--density-12) p-(--density-16);
-  }
-
-  .cn-properties-sheet-row {
-    @apply px-(--density-8);
-  }
-
-  .cn-properties-sheet-text {
-    @apply text-(length:--density-text-13) font-normal text-foreground;
-  }
-
-  .cn-properties-types {
-    @apply -mx-(--density-8);
-  }
-
-  .cn-properties-calendar {
-    @apply p-0;
-  }
-
-  .cn-properties-manager {
-    @apply gap-px;
-  }
-
-  .cn-properties-manager-row {
-    @apply gap-(--density-4);
-  }
-
-  .cn-properties-manager-trigger {
-    @apply px-(--density-8);
-  }
-
-  .cn-properties-form-field {
-    @apply gap-(--density-6);
-  }
-
-  .cn-properties-form-label {
-    @apply text-(length:--density-text-12) text-muted-foreground;
-  }
-
-  .cn-properties-form-row {
-    @apply gap-(--density-8);
-  }
-
-  .cn-properties-preview {
-    @apply gap-(--density-8) rounded-(--radius-control) bg-hover p-(--density-12) corner-curve;
-  }
-
-  .cn-properties-option-list {
-    @apply rounded-(--radius-control) corner-curve;
-  }
-
-  .cn-properties-option-row {
-    @apply gap-(--density-8) pb-(--density-6) ps-(--density-4) data-[archived=true]:opacity-60;
-  }
+.cn-properties-date-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground data-[overdue=true]:text-warning-text data-[variant=card]:text-(length:--type-caption-size) data-[variant=card]:leading-(--type-caption-leading) data-[variant=card]:text-muted-foreground;
+}
+
+.cn-properties-bar {
+  @apply h-1.5 w-14 rounded-full bg-foreground/10;
+}
+
+.cn-properties-bar-fill {
+  @apply rounded-full bg-foreground/70;
+}
+
+.cn-properties-swatch {
+  @apply corner-curve size-(--density-16) rounded-(--radius-mark);
+}
+
+.cn-properties-date-actions {
+  @apply gap-(--density-4);
+}
+
+.cn-properties-link {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground underline;
+}
+
+.cn-properties-error {
+  @apply px-(--density-8) pt-(--density-4) text-(length:--type-helper-size) leading-(--type-helper-leading) text-destructive-text;
+}
+
+.cn-properties-kind {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
+
+/* MARK: Property files */
+
+.cn-properties-files-editor {
+  @apply gap-(--density-4);
+}
+
+.cn-properties-files {
+  @apply gap-(--density-6) py-(--density-4) ps-(--density-8);
+}
+
+/* Every file is a tile of one size, a 4:3 picture as tall as a row and a
+     half: a picture shows itself, anything else its kind's glyph over its
+     extension. Its name is in the sheet it opens. */
+.cn-properties-file {
+  @apply corner-curve h-(--density-48) justify-center rounded-(--radius-control) bg-hover active:opacity-80;
+}
+
+.cn-properties-file-image {
+  @apply aspect-[4/3] h-full;
+}
+
+.cn-properties-file-tile {
+  @apply aspect-[4/3] h-full gap-(--density-2);
+}
+
+.cn-properties-file-extension {
+  @apply px-(--density-4) text-[10px] leading-[12px] font-medium tracking-wide text-muted-foreground;
+}
+
+.cn-properties-file-chip {
+  @apply max-w-48 gap-(--density-8) px-(--density-10);
+}
+
+.cn-properties-file-mark {
+  @apply corner-curve size-(--density-20) rounded-(--radius-mark);
+}
+
+.cn-properties-file-add {
+  @apply aspect-[4/3];
+}
+
+.cn-properties-upload {
+  @apply aspect-[4/3];
+}
+
+.cn-properties-upload-error {
+  @apply gap-(--density-4) ps-(--density-8);
+}
+
+.cn-properties-file-preview {
+  @apply corner-curve aspect-video rounded-(--radius-control) bg-hover;
+}
+
+.cn-properties-file-actions {
+  @apply -mx-(--density-8);
+}
+
+/* MARK: Property settings */
+
+.cn-properties-settings {
+  @apply gap-(--density-8);
+}
+
+.cn-properties-setting-scroll {
+  @apply -mx-(--density-8);
+}
+
+/* What it is for, up to three lines before it scrolls. */
+.cn-properties-description {
+  @apply max-h-[calc(3*var(--type-input-leading)+2*var(--density-8)+2px)] min-h-0;
+}
+
+/* A row as tall as a touch target; a row with a switch toggles as a whole. */
+.cn-properties-setting {
+  @apply min-h-(--density-40) gap-(--density-8) border border-transparent px-(--density-8);
+}
+
+.cn-properties-setting-value {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-normal text-muted-foreground;
+}
+
+.cn-properties-setting-input {
+  @apply text-right;
+}
+
+.cn-properties-panel-header {
+  @apply -ms-(--density-8) gap-(--density-4);
+}
+
+.cn-properties-icon-grid {
+  @apply gap-(--density-4);
+}
+
+.cn-properties-type-heading {
+  @apply px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
+
+.cn-properties-add {
+  @apply -ms-(--density-8) gap-(--density-8) px-(--density-8);
+}
+
+/* What a popover holds on the website, in a sheet. */
+.cn-properties-sheet {
+  @apply gap-(--density-12) p-(--density-16);
+}
+
+.cn-properties-sheet-row {
+  @apply px-(--density-8);
+}
+
+/* A Button centres its text; a list row's name starts at its icon. */
+.cn-properties-sheet-text {
+  @apply text-start text-(length:--type-body-size) leading-(--type-body-leading) font-normal text-foreground;
+}
+
+.cn-properties-types {
+  @apply -mx-(--density-8);
+}
+
+.cn-properties-calendar {
+  @apply p-0;
+}
+
+.cn-properties-manager {
+  @apply gap-px;
+}
+
+.cn-properties-manager-row {
+  @apply gap-(--density-4);
+}
+
+.cn-properties-manager-trigger {
+  @apply px-(--density-8);
+}
+
+.cn-properties-form-field {
+  @apply gap-(--density-6);
+}
+
+.cn-properties-form-label {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
+
+.cn-properties-form-row {
+  @apply gap-(--density-8);
+}
+
+.cn-properties-preview {
+  @apply corner-curve gap-(--density-8) rounded-(--radius-control) bg-hover p-(--density-12);
+}
+
+.cn-properties-option-list {
+  @apply corner-curve rounded-(--radius-control);
+}
+
+.cn-properties-option-row {
+  @apply gap-(--density-8) ps-(--density-4) pb-(--density-6) data-[archived=true]:opacity-60;
+}
+
+/* MARK: Property types: switch, money, time, date and time, phone */
+
+/* A switch drawn as a value, the Switch's sm track. */
+.cn-properties-switch {
+  @apply h-[calc((var(--density-16)+var(--density-20))/2)] w-[calc((var(--density-16)+var(--density-20))/2+var(--density-12))] justify-start rounded-full bg-accent p-0.5 data-[checked=true]:justify-end data-[checked=true]:bg-primary;
+}
+
+.cn-properties-switch-thumb {
+  @apply size-[calc((var(--density-16)+var(--density-20))/2-4px)] rounded-full bg-white data-[checked=true]:bg-primary-foreground;
+}
+
+.cn-properties-money {
+  @apply data-[negative=true]:text-destructive-text;
+}
+
+.cn-properties-time {
+  @apply min-w-0;
+}
+
+.cn-properties-date-picker {
+  @apply min-w-0;
+}
+
+.cn-properties-phone {
+  @apply min-w-0;
+}
+
+.cn-properties-phone-country {
+  @apply corner-curve min-h-(--density-32) gap-(--density-4) rounded-(--radius-control) ps-(--density-8) pe-(--density-4) active:bg-hover;
+}
+
+.cn-properties-phone-dial {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+}
+
+.cn-properties-phone-input {
+  @apply min-w-0 ps-(--density-4) tabular-nums;
+}
+
+/* A line height of its own: squeezed to the emoji's size, iOS draws the flag
+     above the text beside it. */
+.cn-properties-flag {
+  @apply text-base leading-6;
+}
+
+/* MARK: Property file previews */
+
+/* A drawing sits on the muted wash, so a transparent one stays visible. */
+.cn-properties-file-drawing {
+  @apply bg-hover p-(--density-4);
+}
+
+.cn-properties-file-player {
+  @apply corner-curve w-full overflow-hidden rounded-(--radius-control);
+}
+
+.cn-properties-file-audio {
+  @apply w-full;
+}

@@ -32,16 +32,7 @@ function person(name: string, team: string): ChatInputCommand {
   return {
     value: name,
     description: team,
-    icon: (
-      <Avatar size="sm">
-        <AvatarFallback>
-          {name
-            .split(" ")
-            .map((word) => word[0])
-            .join("")}
-        </AvatarFallback>
-      </Avatar>
-    ),
+    icon: <Avatar size="sm" alt={name} />,
     group: "People",
     target: { kind: "person", id: name.toLowerCase().replace(" ", "-") },
   }

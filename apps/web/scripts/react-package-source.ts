@@ -3,6 +3,17 @@ import ts from "@typescript/typescript6"
 
 export const PACKAGE_CLASS_PREFIX = "fab"
 
+// A selector naming a utility class (`[&>.sr-only]:w-auto`, or `> .sr-only` in
+// a style string) must name the prefixed class the element now carries.
+const UTILITY_SELECTOR = /(?<=[\s>~+(&,"'`])\.((?:not-)?sr-only)(?![\w-])/g
+
+function prefixUtilitySelectors(text: string) {
+  return text.replace(
+    UTILITY_SELECTOR,
+    (_, name: string) => `[class~='${PACKAGE_CLASS_PREFIX}:${name}']`
+  )
+}
+
 export function transformPackageSource(
   filename: string,
   source: string,
@@ -47,6 +58,67 @@ export function transformPackageSource(
         return candidate
       })
     replace(node, `\`${classes.join(" ")}\``)
+  }
+
+  // Constants that reach a class list: `const hidden = "sr-only"` used as `cn(hidden)`.
+  const classNames = new Set<string>()
+  function collectNames(node: ts.Node) {
+    if (ts.isIdentifier(node)) classNames.add(node.text)
+    if (ts.isPropertyAccessExpression(node))
+      return collectNames(node.expression)
+    ts.forEachChild(node, collectNames)
+  }
+
+  /** The class lists in one node: a `className` expression, `cn()` arguments, `cva()` base and variants. */
+  function classExpressions(node: ts.Node): ts.Node[] {
+    // Native classes stay unprefixed: Uniwind compiles them in the app.
+    if (platform !== "web") return []
+    if (
+      ts.isJsxAttribute(node) &&
+      node.name.getText(document) === "className"
+    ) {
+      const value = node.initializer
+      return value && ts.isJsxExpression(value) && value.expression
+        ? [value.expression]
+        : []
+    }
+    if (!ts.isCallExpression(node) || !ts.isIdentifier(node.expression))
+      return []
+    if (node.expression.text === "cn") return [...node.arguments]
+    if (node.expression.text !== "cva") return []
+    const [base, config] = node.arguments
+    return [
+      ...(base ? [base] : []),
+      ...(config && ts.isObjectLiteralExpression(config)
+        ? config.properties.flatMap((property) =>
+            ts.isPropertyAssignment(property) &&
+            property.name.getText(document) === "variants"
+              ? [property.initializer]
+              : []
+          )
+        : []),
+    ]
+  }
+
+  function collect(node: ts.Node) {
+    classExpressions(node).forEach(collectNames)
+    ts.forEachChild(node, collect)
+  }
+  collect(document)
+
+  function isClassValue(node: ts.Expression): boolean {
+    if (ts.isAsExpression(node) || ts.isSatisfiesExpression(node))
+      return isClassValue(node.expression)
+    if (ts.isStringLiteralLike(node)) return true
+    if (ts.isArrayLiteralExpression(node))
+      return node.elements.every((element) => isClassValue(element))
+    if (ts.isObjectLiteralExpression(node))
+      return node.properties.every(
+        (property) =>
+          ts.isPropertyAssignment(property) &&
+          isClassValue(property.initializer)
+      )
+    return false
   }
 
   function visitClassExpression(node: ts.Node) {
@@ -104,7 +176,21 @@ export function transformPackageSource(
             specifier,
             JSON.stringify(platform === "web" ? `${entry}.js` : entry)
           )
-        } else if (!target.startsWith(".")) {
+        } else if (target.startsWith(".")) {
+          const local = path.posix.join(path.posix.dirname(filename), target)
+          if (
+            ![".ts", ".tsx"].some((extension) =>
+              files.has(`${local}${extension}`)
+            )
+          ) {
+            if (!/\.(?:css|js)$/.test(target))
+              throw new Error(
+                `${filename} has an unresolved relative import ${target}`
+              )
+          } else if (platform === "web") {
+            replace(specifier, JSON.stringify(`${target}.js`))
+          }
+        } else {
           dependencies.add(
             target
               .split("/")
@@ -115,35 +201,25 @@ export function transformPackageSource(
       }
     }
     if (
+      platform === "web" &&
       ts.isJsxAttribute(node) &&
-      node.name.getText(document) === "className"
-    ) {
-      const value = node.initializer
-      if (value && ts.isStringLiteral(value)) prefix(value, true)
-      if (value && ts.isJsxExpression(value) && value.expression)
-        visitClassExpression(value.expression)
-    }
+      node.name.getText(document) === "className" &&
+      node.initializer &&
+      ts.isStringLiteral(node.initializer)
+    )
+      prefix(node.initializer, true)
+    classExpressions(node).forEach(visitClassExpression)
     if (
       platform === "web" &&
-      ts.isCallExpression(node) &&
-      ts.isIdentifier(node.expression)
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      classNames.has(node.name.text) &&
+      node.initializer &&
+      ts.isVariableDeclarationList(node.parent) &&
+      node.parent.flags & ts.NodeFlags.Const &&
+      isClassValue(node.initializer)
     ) {
-      if (node.expression.text === "cn")
-        node.arguments.forEach(visitClassExpression)
-      if (node.expression.text === "cva") {
-        const [base, config] = node.arguments
-        if (base) visitClassExpression(base)
-        if (config && ts.isObjectLiteralExpression(config)) {
-          for (const property of config.properties) {
-            if (
-              ts.isPropertyAssignment(property) &&
-              property.name.getText(document) === "variants"
-            ) {
-              visitClassExpression(property.initializer)
-            }
-          }
-        }
-      }
+      visitClassExpression(node.initializer)
     }
     ts.forEachChild(node, visit)
   }
@@ -155,9 +231,12 @@ export function transformPackageSource(
   )) {
     content = `${content.slice(0, start)}${edit.text}${content.slice(edit.end)}`
   }
+  const isWeb = platform === "web"
   return {
-    content,
-    candidates: [...candidates],
+    content: isWeb ? prefixUtilitySelectors(content) : content,
+    candidates: [...candidates].map((candidate) =>
+      isWeb ? prefixUtilitySelectors(candidate) : candidate
+    ),
     dependencies: [...dependencies],
   }
 }

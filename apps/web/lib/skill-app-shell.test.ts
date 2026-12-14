@@ -11,7 +11,7 @@ const PART_DOCS_DIRECTORY = path.join(
 )
 const SHELL_SOURCE_PATH = path.join(
   import.meta.dirname,
-  "../registry/fabricator/base/ui/app-shell.tsx"
+  "../registry/fabricator/shared/ui/app-shell.tsx"
 )
 const SKILL_DIRECTORY = path.join(
   import.meta.dirname,

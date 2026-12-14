@@ -1,5 +1,5 @@
 import { DemoColumn, DemoFrame } from "@/components/foundations/demo-frame"
-import { ScrollArea } from "@/styles/base-fabricator/ui/scroll-area"
+import { Scroll } from "@/styles/base-fabricator/ui/scroll-area"
 
 const RELEASES = Array.from({ length: 24 }, (_, index) => `v1.${23 - index}.0`)
 
@@ -21,16 +21,16 @@ function Releases() {
 
 const BOX = "h-56 rounded-xl bg-surface-3 shadow-surface-3"
 
-/** Native, ScrollArea and hidden scrollbars side by side. */
+/** Native, overlay and hidden scrollbars side by side. */
 export function ScrollbarsDemo() {
   return (
     <DemoFrame
       className="items-start gap-4 sm:px-6"
-      caption="With a mouse or trackpad, hover each list and scroll. Touch devices keep their native overlay scrollbars."
+      caption="With a mouse or trackpad, hover each list and scroll. The third list uses a fade with the bar turned off."
     >
       <DemoColumn
         className="w-40"
-        label="Native, thin"
+        label="Native"
         note="Any overflow container, no markup"
       >
         <div className={`${BOX} overflow-y-auto`} tabIndex={0}>
@@ -39,21 +39,21 @@ export function ScrollbarsDemo() {
       </DemoColumn>
       <DemoColumn
         className="w-40"
-        label="ScrollArea"
+        label="Overlay"
         note="Thin thumb that widens on hover"
       >
-        <ScrollArea className={BOX}>
+        <Scroll className={BOX}>
           <Releases />
-        </ScrollArea>
+        </Scroll>
       </DemoColumn>
       <DemoColumn
         className="w-40"
-        label="scrollbar-hide"
-        note="Still scrolls; no scrollbar"
+        label="Hidden"
+        note="Fades show where more items wait"
       >
-        <div className={`${BOX} scrollbar-hide overflow-y-auto`} tabIndex={0}>
+        <Scroll className={BOX} fade scrollbar={false}>
           <Releases />
-        </div>
+        </Scroll>
       </DemoColumn>
     </DemoFrame>
   )

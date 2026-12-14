@@ -1,0 +1,183 @@
+---
+title: Bottom Nav
+description: "A phone app's bottom bar that adapts to the page: tabs, a search that splits off, capsules of actions and an accessory."
+component: true
+---
+
+<ComponentPreview name="bottom-nav-demo" />
+
+A bottom nav is the bar at the bottom of a phone app. It holds the app's tabs, and also whatever the page needs under the thumb: a search that splits off into its own button and opens into a field, capsules of actions, and an accessory above it, such as a mini player. It reshapes with the page instead of being replaced: what stays moves, what goes shrinks away and what arrives grows in, all on the soft spring.
+
+The current tab opens to show its name on a highlight that slides from tab to tab, so the bar stays short and the current place is always named. Searching, or scrolling down a page that asks for it, folds the tabs into the current one; pressing it brings them back. It's sized and shaped like the rest of the system: tabs and actions are 40px controls around the 18px icon, names use the label type, a capsule stands 48px, and corners follow the look's shape, concentric from the tabs to the capsule around them.
+
+Bottom Nav is part of the Fabricator style. It's built on HTML, so the same component ships for every base, and React Native installs the same parts under the same names. In an [App Shell](/docs/components/app-shell), use [AppShellBottomNav](/docs/app-shell/bottom-nav): the shell draws one bar for the whole app.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add bottom-nav
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/bottom-nav.tsx"
+  title="components/ui/bottom-nav.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  BottomNav,
+  BottomNavAction,
+  BottomNavGroup,
+  BottomNavLink,
+  BottomNavSearch,
+} from "@/components/ui/bottom-nav"
+```
+
+```tsx
+<BottomNav aria-label="Main">
+  <BottomNavLink href="/" label="Home" icon={<HomeIcon />} active />
+  <BottomNavLink href="/library" label="Library" icon={<LibraryIcon />} />
+  <BottomNavSearch onValueChange={setQuery} />
+</BottomNav>
+```
+
+## Composition
+
+```text
+BottomNav                  data-slot="bottom-nav" (nav) [data-labels] [data-mode="expanded" | "minimized" | "search"]
+├── BottomNavAccessory     data-slot="bottom-nav-accessory" (optional, above the row)
+└── div                    data-slot="bottom-nav-row" [data-layout="single" | "spread"]
+    └── div                data-slot="bottom-nav-cluster" [data-part] (one per part)
+        ├── BottomNavTabs  data-slot="bottom-nav-tabs" (tabs placed straight in the bar share one)
+        │   └── BottomNavItem | BottomNavLink   data-slot="bottom-nav-item" [data-active]
+        ├── BottomNavGroup data-slot="bottom-nav-group" (a capsule of actions)
+        │   └── BottomNavAction                data-slot="bottom-nav-action" [data-prominent]
+        ├── BottomNavSearch data-slot="bottom-nav-search" [data-open]
+        └── BottomNavSpacer data-slot="bottom-nav-spacer"
+```
+
+Each part is a cluster of the row. Tabs placed straight in the bar share one capsule, an action on its own gets a capsule of its own, and a spacer pushes the clusters on either side apart. A `key` on a part keeps it the same cluster when the bar's children change, so it moves instead of leaving and arriving. A component of your own that renders a part says which with a static `bottomNavPart`; anything else counts as a tab.
+
+| Part                                                            | Reference                                              |
+| --------------------------------------------------------------- | ------------------------------------------------------ |
+| Tabs: `BottomNavTabs`, `BottomNavItem`, `BottomNavLink`         | [Tabs](/docs/advanced/bottom-nav/tabs)                 |
+| Search: `BottomNavSearch`                                       | [Search](/docs/advanced/bottom-nav/search)             |
+| Actions: `BottomNavGroup`, `BottomNavAction`, `BottomNavSpacer` | [Actions](/docs/advanced/bottom-nav/actions)           |
+| `BottomNavAccessory`                                            | [Accessory](/docs/advanced/bottom-nav/accessory)       |
+| `minimized`, `useBottomNavScroll`                               | [Minimize](/docs/advanced/bottom-nav/minimize)         |
+| Swapping what the bar holds                                     | [Scenes](/docs/advanced/bottom-nav/scenes)             |
+| `useBottomNav`, `bottomNavPart`                                 | [Custom parts](/docs/advanced/bottom-nav/custom-parts) |
+
+`BottomNavLink` renders a link for tabs that go to a page; `BottomNavItem` a button for tabs that switch a view in place. Mark the current one with `active`. Outside an App Shell, place the bar yourself, such as fixed to the bottom of the screen and clear of the home indicator:
+
+```tsx
+<BottomNav
+  aria-label="Main"
+  className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))]"
+>
+  {/* tabs */}
+</BottomNav>
+```
+
+## Search
+
+`BottomNavSearch` splits search off from the tabs as a button of its own. Pressed, it opens into a field along the row, the tabs fold into the current one, and on a phone the bar rides the keyboard. The close button clears the field, then closes it; Escape closes it from anywhere in it. The results are the page's: follow `onValueChange` and `onSubmit`, and control it with `open` and `onOpenChange` when the page needs to. The demo at the top has one. More in [Search](/docs/advanced/bottom-nav/search).
+
+## Actions
+
+A page's own commands sit in the bar too. `BottomNavGroup` puts actions that belong together in one capsule; `BottomNavAction` is a command, icon only by default and named by `label`, or a text button with `showLabel`. `prominent` tints the page's primary action, one per bar. `pending` holds a spinner in the icon's place, and `render` composes a menu trigger. More in [Actions](/docs/advanced/bottom-nav/actions).
+
+<ComponentPreview name="bottom-nav-actions" previewClassName="h-auto py-12" />
+
+## Scenes
+
+A bar reshapes when its children change: a selection swaps the tabs for its bulk actions, a product page for its basket, and they come back when it ends. Render the parts the moment calls for, each with a `key`, and the bar grows what arrives, shrinks what leaves and moves what stays. More in [Scenes](/docs/advanced/bottom-nav/scenes).
+
+<ComponentPreview name="bottom-nav-scenes" previewClassName="h-auto py-12" />
+
+## Accessory and minimize
+
+`BottomNavAccessory` holds something true across pages above the bar: a mini player, an upload, a call. `minimized` folds the tabs into the current one and moves the accessory into the row beside it; pressing the folded tab asks to expand through `onMinimizedChange`. `const [isMinimized, setIsMinimized] = useBottomNavScroll(scroller)` drives it from a page's scroll: it minimizes after a scroll down and expands on a shorter scroll back up, and leaves pages too short to scroll alone. More in [Accessory](/docs/advanced/bottom-nav/accessory) and [Minimize](/docs/advanced/bottom-nav/minimize).
+
+<ComponentPreview name="bottom-nav-accessory" previewClassName="h-auto py-12" />
+
+## Names
+
+`labels` chooses which names show: the current tab's (`active`, the default), every tab's under its icon (`always`), or none, kept for screen readers (`never`). With every name the bar's controls grow to 48px, so each tab has room for its icon above its name, and search and actions in the same bar grow with the tabs to stay aligned.
+
+<ComponentPreview name="bottom-nav-labels" />
+
+With `never` every tab is its icon alone, which leaves the most room for search and page actions. The current tab keeps its highlight, and each tab's name is still its accessible name.
+
+<ComponentPreview name="bottom-nav-icons" />
+
+## Badges
+
+Give a tab or an action `badge` to mark it: `true` draws a dot, a number draws a count, and counts past 99 read 99+. Zero or `false` draws nothing, so you can pass a count straight through.
+
+<ComponentPreview name="bottom-nav-badge" />
+
+## Links and long names
+
+A name opens in full when the bar has room. When it doesn't, the other tabs narrow toward their icons first, then the name ends in an ellipsis, and the full name is still read out.
+
+<ComponentPreview name="bottom-nav-links" />
+
+## Motion
+
+Clusters that arrive grow from 90% as they fade in, clusters that leave shrink and fade, and the ones that stay slide to their new place, all on the soft spring, so a page that swaps the tabs for its own actions reshapes the bar. One pill slides under the current tab on the selection springs (its leading edge stiff, its trailing edge soft, so it stretches on the way) and follows the tab's width as its name opens. Pressing squashes an icon and letting go pops it back on the pop spring. A badge pops from half its size when it arrives and again when its count changes. Reduce Motion keeps the fades and drops the movement.
+
+## API Reference
+
+| Component                        | Prop                                     | Type                              | Default    |
+| -------------------------------- | ---------------------------------------- | --------------------------------- | ---------- |
+| `BottomNav`                      | `labels`                                 | `"active" \| "always" \| "never"` | `"active"` |
+|                                  | `minimized`                              | `boolean`                         | `false`    |
+|                                  | `onMinimizedChange`                      | `(minimized: boolean) => void`    |            |
+| `BottomNavItem`, `BottomNavLink` | `label`                                  | `string`                          |            |
+|                                  | `icon`                                   | `ReactNode`                       |            |
+|                                  | `active`                                 | `boolean`                         | `false`    |
+|                                  | `badge`                                  | `boolean \| number \| string`     |            |
+|                                  | `onReselect`                             | `() => void`                      |            |
+| `BottomNavAction`                | `label`                                  | `string`                          |            |
+|                                  | `icon`                                   | `ReactNode`                       |            |
+|                                  | `showLabel`                              | `boolean`                         | `false`    |
+|                                  | `prominent`                              | `boolean`                         | `false`    |
+|                                  | `pending`                                | `boolean`                         | `false`    |
+|                                  | `badge`                                  | `boolean \| number \| string`     |            |
+| `BottomNavSearch`                | `label`                                  | `string`                          | `"Search"` |
+|                                  | `value`, `defaultValue`, `onValueChange` | `string`                          |            |
+|                                  | `open`, `defaultOpen`, `onOpenChange`    | `boolean`                         |            |
+|                                  | `onSubmit`                               | `(value: string) => void`         |            |
+
+`BottomNav` renders a `nav`, `BottomNavLink` an `a`, `BottomNavItem` and `BottomNavAction` a `button`, `BottomNavSearch` a `div` with `role="search"`, each taking its element's props. `useBottomNav()` reads the bar's mode and names from inside it.
+
+## Accessibility
+
+The bar is a `nav`; name it with `aria-label`. Every tab keeps its name in the page, so screen readers read it even when the name is closed, and the current one is marked `aria-current="page"`. Folded tabs leave the tab order. An action's `label` is its accessible name, and a count badge is read after it ("Basket 3"); a dot is drawn only, so say what it means in the `aria-label` when it matters. The search trigger reports `aria-expanded`, the field takes focus when it opens, and closing it returns focus to the trigger.

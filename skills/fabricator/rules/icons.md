@@ -48,7 +48,6 @@ Every icon-only button, and every button whose visible text doesn't say the acti
 - **Components that take `tooltip` or `shortcut`** (`SidebarMenuButton`, `AppShellHeaderActions` actions, `AvatarGroup`) draw the tooltip; pass the props instead of wrapping them.
 
 ```tsx
-// base; radix wraps the Button in <TooltipTrigger asChild>; aria: rules/base-vs-radix.md
 const searchShortcut = useShortcutLabel({ keys: "mod+k" })
 
 <Tooltip>

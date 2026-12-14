@@ -1,109 +1,144 @@
 /* MARK: Questionnaire */
 
-  /* The Fabricator questionnaire (registry/fabricator/shared/ui/questionnaire.tsx)
-     follows Relay's agent questions: rows with a chip at the end, one
-     highlight gliding between them, and a single pick that can move on. It
-     sits in a chat input's place on the same surface. */
+/* The Fabricator questionnaire (registry/fabricator/shared/ui/questionnaire.tsx)
+     follows Relay's agent questions: rows with a keycap at the start and a
+     radio or checkbox mark at the end, one highlight gliding between them,
+     and the free-text answer as the next row. It can dock on a chat input on
+     the same surface. Header, question and actions sit 16 apart. */
 
-  .cn-questionnaire {
-    @apply gap-(--density-12);
-  }
+.cn-questionnaire {
+  @apply gap-(--density-16);
+}
 
-  /* The progress at the start, actions such as Stop at the end, pulled in so
+/* The progress at the start, actions such as Stop at the end, pulled in so
      a ghost button's padding doesn't grow the row. */
-  .cn-questionnaire-header {
-    @apply text-muted-foreground -my-(--density-4) gap-(--density-8) text-(length:--density-text-12);
-  }
+.cn-questionnaire-header {
+  @apply -my-(--density-4) gap-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  /* "Question 1 of 3": a quiet 12px caption. */
-  .cn-questionnaire-progress {
-    @apply text-(length:--density-text-12) font-normal;
-  }
+/* "Question 1 of 3" as a quiet 12px caption, after one short bar per step. */
+.cn-questionnaire-progress {
+  @apply gap-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground;
+}
 
-  /* The question in view slides in from the end on the move timing. */
-  .cn-questionnaire-item {
-    @apply flex flex-col gap-(--density-8) data-active:animate-in data-active:fade-in-0 data-active:slide-in-from-right-2 data-active:duration-move data-active:ease-enter motion-reduce:data-active:animate-none;
-  }
+.cn-questionnaire-progress-steps {
+  @apply gap-(--density-4);
+}
 
-  .cn-questionnaire-title {
-    @apply text-foreground text-(length:--density-text-16) leading-snug font-semibold;
-  }
+/* A 4px bar, faint ahead, half tone behind, and the foreground for the
+     question showing, which is wider. Width and colour move on the move
+     timing as the step changes; reduced motion keeps the colour. */
+.cn-questionnaire-progress-step {
+  @apply h-1 w-(--density-8) rounded-full bg-foreground/15 transition-[width,background-color] duration-move ease-move data-[state=current]:w-(--density-20) data-[state=current]:bg-foreground data-[state=done]:bg-foreground/45 motion-reduce:transition-colors;
+}
 
-  .cn-questionnaire-description {
-    @apply text-muted-foreground -mt-(--density-4) text-(length:--density-text-13);
-  }
+/* After a move, the question in view comes in from the side it travels
+     from, 8px with a fade on the move timing; the first one simply shows.
+     Reduced motion keeps the fade. */
+.cn-questionnaire-item {
+  @apply flex flex-col gap-(--density-8) in-data-[direction]:data-active:animate-in in-data-[direction]:data-active:duration-move in-data-[direction]:data-active:ease-enter in-data-[direction]:data-active:fade-in-0 in-data-[direction=backward]:data-active:slide-in-from-start-2 in-data-[direction=forward]:data-active:slide-in-from-end-2 motion-reduce:in-data-[direction]:data-active:slide-in-from-end-0 motion-reduce:in-data-[direction]:data-active:slide-in-from-start-0;
+}
 
-  /* Choices bleed 12px each side so the labels line up with the title. */
-  .cn-questionnaire-choices {
-    @apply -mx-(--density-12) mt-(--density-4) gap-0.5;
-  }
+.cn-questionnaire-title {
+  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-balance wrap-anywhere text-foreground;
+}
 
-  /* A row: a 14px medium label and the chip at the end, 40px tall (48px
-     under a coarse pointer). The gliding highlight is its hover; a
-     chosen row holds the active fill. The 1px focus ring shows while its
-     input has keyboard focus. Colour moves on the feedback timing. */
-  .cn-questionnaire-choice {
-    @apply text-foreground min-h-(--density-40) pointer-coarse:min-h-(--density-48) gap-(--density-12) rounded-(--radius-control) bg-transparent py-(--density-8) ps-(--density-12) pe-(--density-8) text-(length:--density-text-14) leading-snug font-medium duration-feedback ease-feedback hover:bg-hover in-data-[fluid-hover]:hover:bg-transparent data-checked:bg-active data-checked:hover:bg-active has-[>input:focus-visible]:ring-1 has-[>input:focus-visible]:ring-focus-ring;
-  }
+.cn-questionnaire-description {
+  @apply -mt-(--density-4) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  /* The chip: 20px, the shortcut in 11px muted type. A single choice's turns
-     foreground once chosen; a multiple choice's is a square that fills with
-     the foreground (a check stands in without shortcuts). Where a single pick
-     moves on, its arrow covers the chip while the row is hovered or focused.
-     A press gives the chip the control's scale. */
-  .cn-questionnaire-choice-indicator {
-    @apply text-muted-foreground size-(--density-20) rounded-(--radius-inner) text-(length:--density-text-11) tabular-nums transition-[color,background-color,box-shadow,scale] duration-feedback ease-feedback group-data-checked/questionnaire-choice:text-foreground group-data-checked/questionnaire-choice:font-semibold group-data-[type=checkbox]/questionnaire-choice:ring-1 group-data-[type=checkbox]/questionnaire-choice:ring-border group-data-[type=checkbox]/questionnaire-choice:group-data-checked/questionnaire-choice:bg-foreground group-data-[type=checkbox]/questionnaire-choice:group-data-checked/questionnaire-choice:text-background group-data-[type=checkbox]/questionnaire-choice:group-data-checked/questionnaire-choice:ring-foreground group-active/questionnaire-choice:scale-90 motion-reduce:group-active/questionnaire-choice:scale-100;
-  }
+/* Choices bleed 8px each side so the keycaps line up with the title. */
+.cn-questionnaire-choices {
+  @apply -mx-(--density-8) mt-(--density-4) gap-(--density-2);
+}
 
-  .cn-questionnaire-choice-check {
-    @apply size-(--density-icon-14) stroke-[2.5] opacity-0 group-data-[type=checkbox]/questionnaire-choice:group-data-checked/questionnaire-choice:opacity-100 group-data-[shortcut]/questionnaire-choice:hidden;
-  }
+/* A row: keycap, a 14px medium label, the mark; 40px tall (48 under a
+     coarse pointer). The gliding highlight is its hover; a chosen row holds
+     the active fill. The 1px focus ring shows while its input has keyboard
+     focus. Colour moves on the feedback timing. */
+.cn-questionnaire-choice {
+  @apply min-h-(--density-40) gap-(--density-12) rounded-(--radius-control) bg-transparent py-(--density-8) ps-(--density-8) pe-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground transition-colors duration-feedback ease-feedback hover:bg-hover in-data-[fluid-hover]:hover:bg-transparent has-[>input:focus-visible]:ring-1 has-[>input:focus-visible]:ring-focus-ring pointer-coarse:min-h-(--density-48) data-checked:bg-active data-checked:hover:bg-active;
+}
 
-  .cn-questionnaire-choice-advance {
-    @apply bg-foreground text-background inset-0 size-full rounded-(--radius-inner) p-(--density-4) opacity-0 transition-opacity duration-feedback ease-feedback in-data-[advance-on-select]:group-data-[type=radio]/questionnaire-choice:group-hover/questionnaire-choice:opacity-100 in-data-[advance-on-select]:group-data-[type=radio]/questionnaire-choice:group-has-[>input:focus-visible]/questionnaire-choice:opacity-100;
-  }
+/* The input covers the row; it draws nothing. */
+.cn-questionnaire-choice-input {
+  @apply outline-none;
+}
 
-  /* The Fabricator dot and check are the Radio Group and Checkbox ones; these
-     two placeholders only appear in the upstream markup. */
-  .cn-questionnaire-choice-indicator-dot {
-    @apply bg-primary-foreground size-2;
-  }
+/* The keycap: 20px on the mark corner, the key in 11px medium muted type,
+     like a Kbd. Under a chosen answer it turns to the foreground, so the
+     pick reads at the start of the row too. */
+.cn-questionnaire-shortcut {
+  @apply size-(--density-20) rounded-(--radius-mark) bg-foreground/[0.07] text-(length:--type-mark-size) leading-none font-medium text-muted-foreground tabular-nums transition-colors duration-feedback ease-feedback;
+}
 
-  .cn-questionnaire-choice-indicator-check {
-    @apply size-3 stroke-[3];
-  }
+/* Hover and focus brighten the key; a chosen row's fill wins over both. */
+.cn-questionnaire-choice-shortcut {
+  @apply group-hover/questionnaire-choice:text-foreground group-data-checked/questionnaire-choice:bg-foreground group-data-checked/questionnaire-choice:text-background!;
+}
 
-  /* The label's first line; a second one is a caption, 12px muted, as a
+.cn-questionnaire-input-shortcut {
+  @apply group-focus-within/questionnaire-input:text-foreground group-data-checked/questionnaire-input:bg-foreground group-data-checked/questionnaire-input:text-background!;
+}
+
+/* The mark at the end is the Radio Group's ring (a 1.5px outline at 18px)
+     or the Checkbox's box. Chosen, the ring turns primary around an 8px
+     dot, and the box fills primary with its check. A press gives it the
+     control's scale. */
+.cn-questionnaire-choice-indicator {
+  @apply size-[calc(var(--density-icon-16)+2px)] rounded-full border-[1.5px] border-foreground/25 text-primary-foreground transition-[background-color,border-color,scale] duration-feedback ease-feedback group-hover/questionnaire-choice:border-foreground/45 group-active/questionnaire-choice:scale-90 group-data-invalid/questionnaire-choice:border-destructive group-data-invalid/questionnaire-input:border-destructive group-data-checked/questionnaire-choice:border-primary group-data-checked/questionnaire-input:border-primary data-[type=checkbox]:rounded-(--radius-mark) data-[type=checkbox]:group-data-checked/questionnaire-choice:bg-primary data-[type=checkbox]:group-data-checked/questionnaire-input:bg-primary motion-reduce:group-active/questionnaire-choice:scale-100;
+}
+
+/* The radio's dot scales in on the move timing and out on the feedback exit. */
+.cn-questionnaire-choice-indicator-dot {
+  @apply size-[calc(var(--density-icon-16)/2)] scale-0 rounded-full bg-primary opacity-0 transition-[opacity,scale] duration-feedback-exit ease-exit group-data-checked/questionnaire-choice:scale-100 group-data-checked/questionnaire-choice:opacity-100 group-data-checked/questionnaire-choice:duration-move group-data-checked/questionnaire-choice:ease-enter group-data-checked/questionnaire-input:scale-100 group-data-checked/questionnaire-input:opacity-100 group-data-checked/questionnaire-input:duration-move group-data-checked/questionnaire-input:ease-enter in-data-[type=checkbox]:hidden motion-reduce:transition-none;
+}
+
+/* The checkbox's 12px check, a heavier stroke, fading in from 0.6. */
+.cn-questionnaire-choice-check {
+  @apply size-[calc(var(--density-icon-16)-4px)] scale-[0.6] stroke-[3] opacity-0 transition-[opacity,scale] duration-feedback-exit ease-exit group-data-checked/questionnaire-choice:scale-100 group-data-checked/questionnaire-choice:opacity-100 group-data-checked/questionnaire-choice:duration-feedback group-data-checked/questionnaire-choice:ease-enter group-data-checked/questionnaire-input:scale-100 group-data-checked/questionnaire-input:opacity-100 in-data-[type=radio]:hidden motion-reduce:transition-none;
+}
+
+/* Where a single pick moves on, the ring becomes a filled arrow while the
+     row is hovered or holds focus: the pick is a step forward. */
+.cn-questionnaire-choice-advance {
+  @apply -inset-[1.5px] size-[calc(100%+3px)] rounded-full bg-foreground p-[3px] text-background opacity-0 transition-opacity duration-feedback ease-feedback in-data-[advance-on-select]:group-focus-within/questionnaire-choice:opacity-100 in-data-[advance-on-select]:group-hover/questionnaire-choice:opacity-100 in-data-[type=checkbox]:hidden;
+}
+
+/* The label's first line; a second one is a caption, 12px muted, as a
      QuestionnaireChoiceDescription is. */
-  .cn-questionnaire-choice-content {
-    @apply gap-0.5 [&>*+*]:text-muted-foreground [&>*+*]:text-(length:--density-text-12) [&>*+*]:font-normal;
-  }
+.cn-questionnaire-choice-content {
+  @apply gap-0.5 [&>*+*]:text-(length:--type-caption-size) [&>*+*]:leading-(--type-caption-leading) [&>*+*]:font-normal [&>*+*]:text-muted-foreground;
+}
 
-  /* Captions: 12px muted at the normal weight. */
-  .cn-questionnaire-choice-description {
-    @apply text-muted-foreground text-(length:--density-text-12) leading-snug font-normal;
-  }
+/* Captions: 12px muted at the normal weight. */
+.cn-questionnaire-choice-description {
+  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) font-normal text-muted-foreground;
+}
 
-  /* The shortcut inside the chip; the chip draws it. */
-  .cn-questionnaire-shortcut {
-    @apply leading-none;
-  }
+/* Among the choices the free text is the next row: its keycap, the field
+     without a frame, and the mark, chosen once it holds text. Focus draws
+     the row's ring. Elsewhere it's a plain Input. */
+.cn-questionnaire-input-wrapper {
+  @apply data-nested:min-h-(--density-40) data-nested:cursor-text data-nested:gap-(--density-12) data-nested:rounded-(--radius-control) data-nested:ps-(--density-8) data-nested:pe-(--density-12) data-nested:transition-colors data-nested:duration-feedback data-nested:ease-feedback data-nested:focus-within:ring-1 data-nested:focus-within:ring-focus-ring data-nested:hover:bg-hover in-data-[fluid-hover]:data-nested:hover:bg-transparent pointer-coarse:data-nested:min-h-(--density-48) data-nested:data-checked:bg-active data-nested:data-checked:hover:bg-active;
+}
 
-  /* Inside the choices, back out of their bleed so the field lines up with
-     the labels. */
-  .cn-questionnaire-input-wrapper {
-    @apply in-data-[slot=questionnaire-choices]:mx-(--density-12) in-data-[slot=questionnaire-choices]:mt-1;
-  }
+.cn-questionnaire-input {
+  @apply w-full in-data-nested:h-(--density-24)! in-data-nested:rounded-none! in-data-nested:bg-transparent! in-data-nested:px-0! in-data-nested:py-0! in-data-nested:text-(length:--type-body-size)! in-data-nested:leading-(--type-body-leading)! in-data-nested:font-medium in-data-nested:ring-0! in-data-nested:hover:bg-transparent! in-data-nested:focus-visible:bg-transparent!;
+}
 
-  .cn-questionnaire-input {
-    @apply w-full;
-  }
+.cn-questionnaire-error {
+  @apply text-(length:--type-helper-size) leading-(--type-helper-leading);
+}
 
-  .cn-questionnaire-error {
-    @apply text-(length:--density-text-12);
-  }
+/* Back and Skip are quiet ghosts; Next and Submit carry the primary fill.
+     The row keeps its height while a button hides. */
+.cn-questionnaire-actions {
+  @apply mt-0 min-h-(--density-36) gap-(--density-8);
+}
 
-  /* Back and Skip are quiet ghosts; Next and Submit carry the primary fill. */
-  .cn-questionnaire-actions {
-    @apply mt-0 gap-(--density-8) sm:min-h-(--density-36);
-  }
+/* The ↵ beside Next and Submit: a 20px key in the button's own colour at
+     70%, on the inner corner; touch screens hide it. */
+.cn-questionnaire-key {
+  @apply -me-(--density-4) h-(--density-20) min-w-(--density-20) rounded-(--radius-inner) bg-current/15 px-1 text-(length:--type-caption-size) leading-none opacity-70 pointer-coarse:hidden;
+}

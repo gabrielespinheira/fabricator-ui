@@ -1,6 +1,20 @@
 /* MARK: Time Input */
-.cn-time-input { @apply w-full; }
-.cn-time-input-content { @apply p-1; }
-.cn-time-range-input { @apply gap-(--density-8); }
-.cn-time-range-input-separator { @apply text-muted-foreground; }
-.cn-time-range-input-duration { @apply text-muted-foreground text-(length:--density-text-13) tabular-nums; }
+/* An Input Group with the clock leading, as on the website: the frame,
+   focus, invalid and disabled states are the group's. */
+.cn-time-input {
+  @apply w-full;
+}
+/* The popover holds only the wheel, as wide as the wheel and padded as the
+     Date Picker's time column is, so both wheels match. */
+.cn-time-input-content {
+  @apply w-auto p-(--density-12);
+}
+.cn-time-range-input {
+  @apply gap-(--density-8);
+}
+.cn-time-range-input-separator {
+  @apply w-(--density-icon-16) items-center text-muted-foreground;
+}
+.cn-time-range-input-duration {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+}

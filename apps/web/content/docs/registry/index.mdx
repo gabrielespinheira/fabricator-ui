@@ -46,7 +46,7 @@ The CLI looks up the namespace in the `registries` field of your `components.jso
 
 `{style}` is replaced with the `style` field of your `components.json` (for example `base-nova`) and `{name}` with the item name. `npx shadcn@latest add @fabricator/button` then fetches `https://fabricator.sharphaw.com/r/fabricator/base-nova/button.json`.
 
-The base (`base`, `radix` or `aria`) is read from your `style` field, and the visual style is always Fabricator's. Colours, radius and fonts come from your theme, so components follow the theme you already have.
+The base (`base`) is read from your `style` field, and the visual style is always Fabricator's. Colours, radius and fonts come from your theme, so components follow the theme you already have.
 
 The `style` field always holds a valid shadcn style id, such as `base-nova`. It is never set to a Fabricator style. Bare names and third-party items are resolved against shadcn/ui with that same field, so a custom style id would make them fail.
 

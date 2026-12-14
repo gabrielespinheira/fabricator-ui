@@ -3,6 +3,7 @@ import { track } from "@vercel/analytics/server"
 import { isPresetCode } from "shadcn/preset"
 import { registryItemSchema } from "shadcn/schema"
 
+import { createRemovedBaseResponse, isRemovedBase } from "@/lib/removed-bases"
 import {
   buildPartialRegistryBase,
   buildRegistryBase,
@@ -32,6 +33,8 @@ export async function GET(request: NextRequest) {
         ? NextResponse.json(lookCssVars(look.look))
         : NextResponse.json({ error: look.error }, { status: 400 })
     }
+    const base = request.nextUrl.searchParams.get("base")
+    if (base && isRemovedBase(base)) return createRemovedBaseResponse(base)
     const spinner = request.nextUrl.searchParams.get("spinner") ?? "orbit"
     if (!isSpinnerVariant(spinner)) {
       return NextResponse.json(

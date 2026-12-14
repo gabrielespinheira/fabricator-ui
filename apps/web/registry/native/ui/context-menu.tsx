@@ -34,6 +34,10 @@ import {
   useIconStroke,
   useMarkIcon,
 } from "@/registry/native/lib/icon-stroke"
+import {
+  MenuStaggerScope,
+  MenuStaggerView,
+} from "@/registry/native/lib/menu-stagger"
 import { useMotion, useSurfaceAnimation } from "@/registry/native/lib/motion"
 import {
   COLLISION_INSETS,
@@ -224,7 +228,9 @@ function ContextMenuContent({
                   <FluidHoverScrollList
                     style={{ maxHeight: getMenuMaxHeight(height, width) }}
                   >
-                    {renderTextChildren(children)}
+                    <MenuStaggerScope>
+                      {renderTextChildren(children)}
+                    </MenuStaggerScope>
                   </FluidHoverScrollList>
                 </TextStyle>
               </ContextMenuInsideContext>
@@ -250,12 +256,14 @@ function ContextMenuLabel({
   inset?: boolean
 }) {
   return (
-    <Text
-      data-slot="context-menu-label"
-      data-inset={inset}
-      className={cn("cn-context-menu-label", className)}
-      {...props}
-    />
+    <MenuStaggerView>
+      <Text
+        data-slot="context-menu-label"
+        data-inset={inset}
+        className={cn("cn-context-menu-label", className)}
+        {...props}
+      />
+    </MenuStaggerView>
   )
 }
 
@@ -288,40 +296,42 @@ function ContextMenuItem({
       onPress?.()
     },
   })
+  // A destructive row stays destructive under the highlight.
   return (
-    // A destructive row stays destructive under the highlight.
-    <TextStyle
-      eases
-      className={
-        isLit && variant === "default"
-          ? cn("cn-context-menu-item-text-lit")
-          : contextMenuItemTextVariants({ variant })
-      }
-    >
-      <IconProvider strokeWidth={useIconStroke(isLit)}>
-        <ContextMenuPrimitive.Item
-          data-slot="context-menu-item"
-          data-inset={inset}
-          data-variant={variant}
-          closeOnPress={closeOnClick}
-          className={cn(
-            "cn-context-menu-item relative flex-row items-center disabled:opacity-50",
-            className
-          )}
-          onPress={(event) => {
-            feedback("tick")
-            onPress?.(event)
-          }}
-          {...props}
-          {...rowProps}
-          asChild={resolved.asChild}
-        >
-          {resolved.asChild
-            ? resolved.children
-            : renderTextChildren(resolved.children)}
-        </ContextMenuPrimitive.Item>
-      </IconProvider>
-    </TextStyle>
+    <MenuStaggerView>
+      <TextStyle
+        eases
+        className={
+          isLit && variant === "default"
+            ? cn("cn-context-menu-item-text-lit")
+            : contextMenuItemTextVariants({ variant })
+        }
+      >
+        <IconProvider strokeWidth={useIconStroke(isLit)}>
+          <ContextMenuPrimitive.Item
+            data-slot="context-menu-item"
+            data-inset={inset}
+            data-variant={variant}
+            closeOnPress={closeOnClick}
+            className={cn(
+              "cn-context-menu-item relative flex-row items-center disabled:opacity-50",
+              className
+            )}
+            onPress={(event) => {
+              feedback("tick")
+              onPress?.(event)
+            }}
+            {...props}
+            {...rowProps}
+            asChild={resolved.asChild}
+          >
+            {resolved.asChild
+              ? resolved.children
+              : renderTextChildren(resolved.children)}
+          </ContextMenuPrimitive.Item>
+        </IconProvider>
+      </TextStyle>
+    </MenuStaggerView>
   )
 }
 
@@ -350,35 +360,37 @@ function ContextMenuSubTrigger({
     },
   })
   return (
-    <TextStyle
-      eases
-      className={
-        isLit || open
-          ? cn("cn-context-menu-item-text-lit")
-          : contextMenuItemTextVariants()
-      }
-    >
-      <IconProvider strokeWidth={useIconStroke(isLit)}>
-        <ContextMenuPrimitive.SubTrigger
-          data-slot="context-menu-sub-trigger"
-          data-inset={inset}
-          data-state={open ? "open" : "closed"}
-          data-lit={isLit}
-          className={cn(
-            "cn-context-menu-sub-trigger flex-row items-center disabled:opacity-50",
-            className
-          )}
-          onPress={onPress}
-          {...props}
-          {...rowProps}
-        >
-          {renderTextChildren(children)}
-          <View className="ml-auto">
-            <SubmenuChevron isOpen={open} />
-          </View>
-        </ContextMenuPrimitive.SubTrigger>
-      </IconProvider>
-    </TextStyle>
+    <MenuStaggerView>
+      <TextStyle
+        eases
+        className={
+          isLit || open
+            ? cn("cn-context-menu-item-text-lit")
+            : contextMenuItemTextVariants()
+        }
+      >
+        <IconProvider strokeWidth={useIconStroke(isLit)}>
+          <ContextMenuPrimitive.SubTrigger
+            data-slot="context-menu-sub-trigger"
+            data-inset={inset}
+            data-state={open ? "open" : "closed"}
+            data-lit={isLit}
+            className={cn(
+              "cn-context-menu-sub-trigger flex-row items-center disabled:opacity-50",
+              className
+            )}
+            onPress={onPress}
+            {...props}
+            {...rowProps}
+          >
+            {renderTextChildren(children)}
+            <View className="ml-auto">
+              <SubmenuChevron isOpen={open} />
+            </View>
+          </ContextMenuPrimitive.SubTrigger>
+        </IconProvider>
+      </TextStyle>
+    </MenuStaggerView>
   )
 }
 
@@ -407,7 +419,9 @@ function ContextMenuSubContent({
         className={cn("cn-context-menu-subcontent", className)}
         {...props}
       >
-        {renderTextChildren(children)}
+        <MenuStaggerScope isOpen={open}>
+          {renderTextChildren(children)}
+        </MenuStaggerScope>
       </ContextMenuPrimitive.SubContent>
     </DisclosurePanel>
   )
@@ -481,38 +495,40 @@ function ContextMenuCheckboxItem({
     },
   })
   return (
-    <ContextMenuChoiceText isChecked={isChecked} isLit={isLit}>
-      <ContextMenuPrimitive.CheckboxItem
-        data-slot="context-menu-checkbox-item"
-        data-inset={inset}
-        data-checked={isChecked}
-        checked={isChecked}
-        onCheckedChange={setIsChecked}
-        closeOnPress={closeOnClick}
-        className={cn(
-          "cn-context-menu-checkbox-item relative flex-row items-center disabled:opacity-50",
-          className
-        )}
-        onPress={(event) => {
-          feedback(isChecked ? "uncheck" : "check")
-          onPress?.(event)
-        }}
-        {...props}
-        {...rowProps}
-      >
-        <View
-          pointerEvents="none"
-          className="cn-context-menu-item-indicator absolute items-center justify-center"
+    <MenuStaggerView>
+      <ContextMenuChoiceText isChecked={isChecked} isLit={isLit}>
+        <ContextMenuPrimitive.CheckboxItem
+          data-slot="context-menu-checkbox-item"
+          data-inset={inset}
+          data-checked={isChecked}
+          checked={isChecked}
+          onCheckedChange={setIsChecked}
+          closeOnPress={closeOnClick}
+          className={cn(
+            "cn-context-menu-checkbox-item relative flex-row items-center disabled:opacity-50",
+            className
+          )}
+          onPress={(event) => {
+            feedback(isChecked ? "uncheck" : "check")
+            onPress?.(event)
+          }}
+          {...props}
+          {...rowProps}
         >
-          <TextStyle className="cn-context-menu-item-indicator-text">
-            <ContextMenuPrimitive.ItemIndicator>
-              <CheckIcon {...indicatorIcon} />
-            </ContextMenuPrimitive.ItemIndicator>
-          </TextStyle>
-        </View>
-        {renderTextChildren(children)}
-      </ContextMenuPrimitive.CheckboxItem>
-    </ContextMenuChoiceText>
+          <View
+            pointerEvents="none"
+            className="cn-context-menu-item-indicator absolute items-center justify-center"
+          >
+            <TextStyle className="cn-context-menu-item-indicator-text">
+              <ContextMenuPrimitive.ItemIndicator>
+                <CheckIcon {...indicatorIcon} />
+              </ContextMenuPrimitive.ItemIndicator>
+            </TextStyle>
+          </View>
+          {renderTextChildren(children)}
+        </ContextMenuPrimitive.CheckboxItem>
+      </ContextMenuChoiceText>
+    </MenuStaggerView>
   )
 }
 
@@ -531,10 +547,12 @@ function ContextMenuRadioGroup({
     defaultProp: defaultValue,
     onChange: onValueChange,
   })
+  const context = React.useMemo(
+    () => ({ value: current, onValueChange: setCurrent }),
+    [current, setCurrent]
+  )
   return (
-    <ContextMenuRadioContext
-      value={{ value: current, onValueChange: setCurrent }}
-    >
+    <ContextMenuRadioContext value={context}>
       <ContextMenuPrimitive.RadioGroup
         data-slot="context-menu-radio-group"
         value={current}
@@ -574,37 +592,39 @@ function ContextMenuRadioItem({
     },
   })
   return (
-    <ContextMenuChoiceText isChecked={isChecked} isLit={isLit}>
-      <ContextMenuPrimitive.RadioItem
-        data-slot="context-menu-radio-item"
-        data-inset={inset}
-        data-checked={isChecked}
-        value={value}
-        closeOnPress={closeOnClick}
-        className={cn(
-          "cn-context-menu-radio-item relative flex-row items-center disabled:opacity-50",
-          className
-        )}
-        onPress={(event) => {
-          feedback("pick")
-          onPress?.(event)
-        }}
-        {...props}
-        {...rowProps}
-      >
-        <View
-          pointerEvents="none"
-          className="cn-context-menu-item-indicator absolute items-center justify-center"
+    <MenuStaggerView>
+      <ContextMenuChoiceText isChecked={isChecked} isLit={isLit}>
+        <ContextMenuPrimitive.RadioItem
+          data-slot="context-menu-radio-item"
+          data-inset={inset}
+          data-checked={isChecked}
+          value={value}
+          closeOnPress={closeOnClick}
+          className={cn(
+            "cn-context-menu-radio-item relative flex-row items-center disabled:opacity-50",
+            className
+          )}
+          onPress={(event) => {
+            feedback("pick")
+            onPress?.(event)
+          }}
+          {...props}
+          {...rowProps}
         >
-          <TextStyle className="cn-context-menu-item-indicator-text">
-            <ContextMenuPrimitive.ItemIndicator>
-              <CheckIcon {...indicatorIcon} />
-            </ContextMenuPrimitive.ItemIndicator>
-          </TextStyle>
-        </View>
-        {renderTextChildren(children)}
-      </ContextMenuPrimitive.RadioItem>
-    </ContextMenuChoiceText>
+          <View
+            pointerEvents="none"
+            className="cn-context-menu-item-indicator absolute items-center justify-center"
+          >
+            <TextStyle className="cn-context-menu-item-indicator-text">
+              <ContextMenuPrimitive.ItemIndicator>
+                <CheckIcon {...indicatorIcon} />
+              </ContextMenuPrimitive.ItemIndicator>
+            </TextStyle>
+          </View>
+          {renderTextChildren(children)}
+        </ContextMenuPrimitive.RadioItem>
+      </ContextMenuChoiceText>
+    </MenuStaggerView>
   )
 }
 
@@ -613,11 +633,13 @@ function ContextMenuSeparator({
   ...props
 }: ContextMenuPrimitive.SeparatorProps) {
   return (
-    <ContextMenuPrimitive.Separator
-      data-slot="context-menu-separator"
-      className={cn("cn-context-menu-separator", className)}
-      {...props}
-    />
+    <MenuStaggerView kind="rule">
+      <ContextMenuPrimitive.Separator
+        data-slot="context-menu-separator"
+        className={cn("cn-context-menu-separator", className)}
+        {...props}
+      />
+    </MenuStaggerView>
   )
 }
 

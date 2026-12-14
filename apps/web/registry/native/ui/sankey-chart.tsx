@@ -135,10 +135,12 @@ function SankeyChart<
   className,
   ...props
 }: SankeyChartProps<TNode, TLink>) {
+  const { fontFamily } = useResolveClassNames("font-sans")
   const id = toSvgId(React.useId())
-  const { onLayout, size } = useChartSize()
+  const { onLayout, size, fontScale } = useChartSize()
   const fontSize =
-    readText(useResolveClassNames(sankeyPlotStyle())).fontSize ?? 12
+    (readText(useResolveClassNames(sankeyPlotStyle())).fontSize ?? 12) *
+    fontScale
   const linkDimmed = readOpacity(useResolveClassNames(sankeyLinkStyle()), 0.4)
   const nodeDimmed = readOpacity(useResolveClassNames(sankeyNodeStyle()), 0.4)
   const labelDimmed = readOpacity(useResolveClassNames(sankeyLabelStyle()), 0.4)
@@ -368,7 +370,7 @@ function SankeyChart<
                           fill={nameText.color}
                           fontSize={fontSize}
                           fontWeight={nameText.fontWeight}
-                          fontFamily="Inter"
+                          fontFamily={fontFamily}
                         >
                           {node.label}
                         </SvgText>
@@ -379,7 +381,7 @@ function SankeyChart<
                             textAnchor={labels.value.anchor}
                             fill={valueText.color}
                             fontSize={fontSize}
-                            fontFamily="Inter"
+                            fontFamily={fontFamily}
                           >
                             {node.valueText}
                           </SvgText>

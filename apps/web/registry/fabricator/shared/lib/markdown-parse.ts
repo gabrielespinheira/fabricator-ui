@@ -2371,6 +2371,84 @@ function draftNode(context: DraftContext, node: BlockNode): BlockDraft[] {
   }
 }
 
+/**
+ * Where a parse can start again. A top-level block that follows a blank line
+ * opens with every block before it closed, so the text from the block before
+ * it reads the same alone as it does in the whole document.
+ */
+type MarkdownSection = {
+  /** Where the block before it ends. */
+  offset: number
+  /** How many blocks come before it. */
+  blockCount: number
+  /** Where its first line ends, ending included. A text that is the same up
+   * to here still starts this section here. */
+  settledAt: number
+}
+
+type MarkdownBody = {
+  blocks: EditorBlock[]
+  trailing: string
+  sections: MarkdownSection[]
+  /** A link definition or footnote changes how every other block reads. */
+  hasDefinitions: boolean
+}
+
+function createBody(
+  source: string,
+  lines: readonly SourceLine[],
+  syntax: readonly MarkdownSyntax[],
+  startLine: number,
+  bodyStart: number
+): MarkdownBody {
+  const { document, definitions } = parseBlockTree(lines, startLine, syntax)
+  const context: DraftContext = { source, lines, definitions }
+  const blocks: EditorBlock[] = []
+  const sections: MarkdownSection[] = []
+  let previousEnd = bodyStart
+  for (const node of document.children) {
+    const first = getLine(lines, node.startLine)
+    const isAfterBlankLine =
+      node.startLine === startLine ||
+      getLine(lines, node.startLine - 1).text.trim() === ""
+    if (
+      isAfterBlankLine &&
+      first.next > first.end &&
+      source.slice(previousEnd, first.start).trim() === ""
+    ) {
+      sections.push({
+        offset: previousEnd,
+        blockCount: blocks.length,
+        settledAt: first.next,
+      })
+    }
+    for (const draft of draftNode(context, node)) {
+      const start = getLine(lines, draft.startLine).start
+      if (start < previousEnd || draft.endLine < draft.startLine) {
+        throw new Error("Overlapping Markdown blocks.")
+      }
+      const end = getLine(lines, draft.endLine).end
+      const text = source.slice(start, end)
+      const block: EditorBlock = { id: createBlockId(), ...draft.block }
+      blocks.push({
+        ...block,
+        source: {
+          text,
+          before: source.slice(previousEnd, start),
+          fingerprint: getBlockFingerprint(block),
+        },
+      })
+      previousEnd = end
+    }
+  }
+  return {
+    blocks,
+    trailing: source.slice(previousEnd),
+    sections,
+    hasDefinitions: definitions.size > 0,
+  }
+}
+
 function createDocument(
   source: string,
   lines: readonly SourceLine[],
@@ -2381,40 +2459,77 @@ function createDocument(
   const frontmatterSource = hasFrontmatter
     ? source.slice(0, getLine(lines, frontmatterEnd).next)
     : ""
-  const { document, definitions } = parseBlockTree(
+  const body = createBody(
+    source,
     lines,
+    syntax,
     hasFrontmatter ? frontmatterEnd + 1 : 0,
-    syntax
+    frontmatterSource.length
   )
-  const context: DraftContext = { source, lines, definitions }
-  const drafts = document.children.flatMap((node) => draftNode(context, node))
-  const blocks: EditorBlock[] = []
-  let previousEnd = frontmatterSource.length
-  for (const draft of drafts) {
-    const start = getLine(lines, draft.startLine).start
-    if (start < previousEnd || draft.endLine < draft.startLine) {
-      throw new Error("Overlapping Markdown blocks.")
-    }
-    const end = getLine(lines, draft.endLine).end
-    const text = source.slice(start, end)
-    const block: EditorBlock = { id: createBlockId(), ...draft.block }
-    blocks.push({
-      ...block,
-      source: {
-        text,
-        before: source.slice(previousEnd, start),
-        fingerprint: getBlockFingerprint(block),
-      },
-    })
-    previousEnd = end
-  }
   return {
     frontmatter: hasFrontmatter
       ? getFrontmatterText(source, lines, frontmatterEnd)
       : null,
     ...(hasFrontmatter ? { frontmatterSource } : {}),
-    blocks,
-    trailing: source.slice(previousEnd),
+    blocks: body.blocks,
+    trailing: body.trailing,
+  }
+}
+
+/** An opening fence with no closing one yet: a later line can still close it. */
+function hasOpenFrontmatter(lines: readonly SourceLine[]) {
+  const [first, second] = lines
+  if (!first || !second) return false
+  return (
+    FRONTMATTER_OPEN.test(first.text) &&
+    second.text.trim() !== "" &&
+    findFrontmatterEnd(lines) < 0
+  )
+}
+
+/**
+ * The blocks of `source` from `from` on, and where a later parse can start
+ * again. `from` is 0 or a section's `offset`; the sections' offsets count
+ * from the start of `source`, their block counts from `from`. A text that
+ * a later line can still re-read whole (definitions, open frontmatter) has
+ * no sections. Throws on a parser fault, which `parseMarkdown` survives.
+ */
+function parseMarkdownSections(
+  source: string,
+  options: MarkdownOptions & { from?: number } = {}
+): Omit<MarkdownBody, "trailing"> {
+  const from = options.from ?? 0
+  const syntax = options.syntax ?? []
+  const text = source.slice(from)
+  const lines = splitLines(text)
+  if (from === 0) {
+    const frontmatterEnd = findFrontmatterEnd(lines)
+    const hasFrontmatter = frontmatterEnd > 0
+    const body = createBody(
+      text,
+      lines,
+      syntax,
+      hasFrontmatter ? frontmatterEnd + 1 : 0,
+      hasFrontmatter ? getLine(lines, frontmatterEnd).next : 0
+    )
+    const isSettled = !body.hasDefinitions && !hasOpenFrontmatter(lines)
+    return {
+      blocks: body.blocks,
+      sections: isSettled ? body.sections : [],
+      hasDefinitions: body.hasDefinitions,
+    }
+  }
+  const body = createBody(text, lines, syntax, 0, 0)
+  return {
+    blocks: body.blocks,
+    sections: body.hasDefinitions
+      ? []
+      : body.sections.map((section) => ({
+          offset: section.offset + from,
+          blockCount: section.blockCount,
+          settledAt: section.settledAt + from,
+        })),
+    hasDefinitions: body.hasDefinitions,
   }
 }
 
@@ -2461,7 +2576,8 @@ export {
   isWordCharacter,
   matchBareAutolink,
   parseMarkdown,
+  parseMarkdownSections,
   readFrontmatter,
   THEMATIC_BREAK,
 }
-export type { MarkdownOptions, MarkdownSyntax }
+export type { MarkdownOptions, MarkdownSection, MarkdownSyntax }

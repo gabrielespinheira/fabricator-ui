@@ -210,7 +210,8 @@ function HeatCalendar<TDatum extends ChartDatum>({
   className,
   ...props
 }: HeatCalendarProps<TDatum>) {
-  const { onLayout, size, fontSize } = useChartSize()
+  const { fontFamily } = useResolveClassNames("font-sans")
+  const { onLayout, size, fontSize, fontScale } = useChartSize()
   const scrollRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
   const scrollOffset = React.useRef(0)
   const [active, setActive] = React.useState<{
@@ -223,7 +224,7 @@ function HeatCalendar<TDatum extends ChartDatum>({
     color: readColor(emptyStyle),
     opacity: readNumber(emptyStyle, "opacity") ?? 0.08,
   }
-  const monthFontSize = readNumber(monthStyle, "fontSize") ?? 11
+  const monthFontSize = (readNumber(monthStyle, "fontSize") ?? 11) * fontScale
 
   const stableRange = useStableRange(range)
   const stableThresholds = useStableThresholds(thresholds)
@@ -412,7 +413,7 @@ function HeatCalendar<TDatum extends ChartDatum>({
                           y={monthFontSize * 0.9}
                           fill={readColor(monthStyle)}
                           fontSize={monthFontSize}
-                          fontFamily="Inter"
+                          fontFamily={fontFamily}
                         >
                           {month.label}
                         </SvgText>

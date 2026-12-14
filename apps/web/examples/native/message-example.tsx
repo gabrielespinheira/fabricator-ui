@@ -1,5 +1,6 @@
 import { Example, ExampleWrapper } from "@/examples/native/example"
 import { CopyIcon, FileTextIcon } from "@fabricator-ui/icons-react-native"
+import { Pressable } from "react-native"
 
 import {
   Attachment,
@@ -8,22 +9,31 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from "@/registry/native/ui/attachment"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/registry/native/ui/avatar"
-import { Bubble, BubbleContent } from "@/registry/native/ui/bubble"
+import { Avatar } from "@/registry/native/ui/avatar"
 import { Button } from "@/registry/native/ui/button"
 import {
   Message,
   MessageAvatar,
+  MessageBubble,
+  MessageBubbleContent,
+  MessageBubbleGroup,
   MessageContent,
   MessageFooter,
   MessageGroup,
   MessageHeader,
+  MessageReactions,
 } from "@/registry/native/ui/message"
 import { Text } from "@/registry/native/ui/text"
+
+const VARIANTS = [
+  "default",
+  "secondary",
+  "muted",
+  "tinted",
+  "outline",
+  "ghost",
+  "destructive",
+] as const
 
 function MessageExample() {
   return (
@@ -31,71 +41,70 @@ function MessageExample() {
       <Example title="Alignment" className="items-stretch">
         <Message align="start">
           <MessageContent>
-            <Bubble variant="muted">
-              <BubbleContent>Did the build pass?</BubbleContent>
-            </Bubble>
+            <MessageBubble variant="muted">
+              <MessageBubbleContent>Did the build pass?</MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
         <Message align="end">
           <MessageContent>
-            <Bubble>
-              <BubbleContent>It did, on the first try.</BubbleContent>
-            </Bubble>
+            <MessageBubble>
+              <MessageBubbleContent>
+                It did, on the first try.
+              </MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
       </Example>
       <Example title="Avatar" className="items-stretch">
         <Message>
           <MessageAvatar>
-            <Avatar>
-              <AvatarImage
-                src="https://github.com/gabrielespinheira.png"
-                alt="@gabrielespinheira"
-              />
-              <AvatarFallback>GE</AvatarFallback>
-            </Avatar>
+            <Avatar
+              src="https://github.com/gabrielespinheira.png"
+              alt="Gabriel Espinheira"
+            />
           </MessageAvatar>
           <MessageContent>
-            <Bubble variant="muted">
-              <BubbleContent>
+            <MessageBubble variant="muted">
+              <MessageBubbleContent>
                 The component and example JSON now live under the UI registry.
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
         <Message align="end">
           <MessageAvatar>
-            <Avatar>
-              <AvatarFallback>ER</AvatarFallback>
-            </Avatar>
+            <Avatar alt="Evil Rabbit" />
           </MessageAvatar>
           <MessageContent>
-            <Bubble>
-              <BubbleContent>Good. Ship it.</BubbleContent>
-            </Bubble>
+            <MessageBubble>
+              <MessageBubbleContent>Good. Ship it.</MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
       </Example>
       <Example title="Header and footer" className="items-stretch">
         <Message>
           <MessageAvatar>
-            <Avatar>
-              <AvatarFallback>OL</AvatarFallback>
-            </Avatar>
+            <Avatar alt="Olivia" fallback="OL" />
           </MessageAvatar>
           <MessageContent>
             <MessageHeader>Olivia</MessageHeader>
-            <Bubble variant="muted">
-              <BubbleContent>I already checked the logs.</BubbleContent>
-            </Bubble>
+            <MessageBubble variant="muted">
+              <MessageBubbleContent>
+                I already checked the logs.
+              </MessageBubbleContent>
+            </MessageBubble>
             <MessageFooter>Delivered 9:41</MessageFooter>
           </MessageContent>
         </Message>
         <Message align="end">
           <MessageContent>
-            <Bubble>
-              <BubbleContent>Send the report to the team.</BubbleContent>
-            </Bubble>
+            <MessageBubble>
+              <MessageBubbleContent>
+                Send the report to the team.
+              </MessageBubbleContent>
+            </MessageBubble>
             <MessageFooter>Read yesterday</MessageFooter>
           </MessageContent>
         </Message>
@@ -104,12 +113,12 @@ function MessageExample() {
         <Message>
           <MessageContent>
             <MessageHeader>Assistant</MessageHeader>
-            <Bubble variant="ghost">
-              <BubbleContent>
+            <MessageBubble variant="ghost">
+              <MessageBubbleContent>
                 Here is the summary. Plain text runs the full width, with no
                 frame around it.
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
             <Attachment>
               <AttachmentMedia>
                 <FileTextIcon />
@@ -131,26 +140,139 @@ function MessageExample() {
       <Example title="Group" className="items-stretch">
         <MessageGroup>
           <Message>
-            <MessageAvatar />
             <MessageContent>
-              <Bubble variant="muted">
-                <BubbleContent>I checked the registry addresses.</BubbleContent>
-              </Bubble>
+              <MessageBubble variant="muted">
+                <MessageBubbleContent>
+                  I checked the registry addresses.
+                </MessageBubbleContent>
+              </MessageBubble>
             </MessageContent>
           </Message>
           <Message>
-            <MessageAvatar>
-              <Avatar>
-                <AvatarFallback>GE</AvatarFallback>
-              </Avatar>
-            </MessageAvatar>
             <MessageContent>
-              <Bubble variant="muted">
-                <BubbleContent>They all resolve.</BubbleContent>
-              </Bubble>
+              <MessageBubble variant="muted">
+                <MessageBubbleContent>They all resolve.</MessageBubbleContent>
+              </MessageBubble>
             </MessageContent>
           </Message>
         </MessageGroup>
+      </Example>
+      <Example title="Time and actions on press" className="items-stretch">
+        <Message align="end">
+          <MessageContent>
+            <MessageBubbleGroup>
+              <MessageBubble>
+                <MessageBubbleContent>
+                  It went out ten minutes ago.
+                </MessageBubbleContent>
+              </MessageBubble>
+              <MessageBubble>
+                <MessageBubbleContent>
+                  Try a hard refresh, the CDN holds the old bundle for a bit.
+                </MessageBubbleContent>
+              </MessageBubble>
+            </MessageBubbleGroup>
+            <MessageFooter reveal="hover">
+              <Button size="icon-xs" variant="ghost" accessibilityLabel="Copy">
+                <CopyIcon />
+              </Button>
+              <Text>9:43 AM · Read</Text>
+            </MessageFooter>
+          </MessageContent>
+        </Message>
+      </Example>
+      <Example title="Bubble variants" className="items-stretch">
+        {VARIANTS.map((variant) => (
+          <MessageBubble key={variant} variant={variant}>
+            <MessageBubbleContent>
+              A {variant} bubble, in the chat.
+            </MessageBubbleContent>
+          </MessageBubble>
+        ))}
+      </Example>
+      <Example title="Bubble alignment" className="items-stretch">
+        <MessageBubble variant="muted" align="start">
+          <MessageBubbleContent>Did the build pass?</MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubble align="end">
+          <MessageBubbleContent>
+            It did, and this reply is long enough to wrap so the bubble's width
+            shows.
+          </MessageBubbleContent>
+        </MessageBubble>
+      </Example>
+      <Example title="Bubble group" className="items-stretch">
+        <MessageBubbleGroup>
+          <MessageBubble variant="muted">
+            <MessageBubbleContent>
+              I checked the registry addresses.
+            </MessageBubbleContent>
+          </MessageBubble>
+          <MessageBubble variant="muted">
+            <MessageBubbleContent>They all resolve.</MessageBubbleContent>
+          </MessageBubble>
+        </MessageBubbleGroup>
+      </Example>
+      <Example title="Pressable bubbles" className="items-stretch">
+        <MessageBubble variant="tinted" align="end">
+          <MessageBubbleContent render={<Pressable onPress={() => {}} />}>
+            I forgot my password
+          </MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubble variant="outline" align="end">
+          <MessageBubbleContent asChild>
+            <Pressable onPress={() => {}}>
+              <Text>Talk to a person</Text>
+            </Pressable>
+          </MessageBubbleContent>
+        </MessageBubble>
+      </Example>
+      <Example title="Reactions" className="items-stretch gap-10 py-10">
+        <MessageBubble variant="muted" align="end">
+          <MessageBubbleContent>
+            I don't need tests, I know my code works.
+          </MessageBubbleContent>
+          <MessageReactions
+            align="start"
+            role="img"
+            aria-label="Reactions: thumbs up"
+          >
+            <Text>👍</Text>
+          </MessageReactions>
+        </MessageBubble>
+        <MessageBubble variant="muted">
+          <MessageBubbleContent>Bold.</MessageBubbleContent>
+          <MessageReactions role="img" aria-label="Reactions: eyes, and 2 more">
+            <Text>👀</Text>
+            <Text>+2</Text>
+          </MessageReactions>
+        </MessageBubble>
+        <MessageBubble align="end">
+          <MessageBubbleContent>
+            Tests passed on the first try.
+          </MessageBubbleContent>
+          <MessageReactions
+            side="top"
+            align="start"
+            role="img"
+            aria-label="Reactions: party"
+          >
+            <Text>🎉</Text>
+          </MessageReactions>
+        </MessageBubble>
+        <MessageBubble>
+          <MessageBubbleContent>
+            Reactions sit on the bubble's edge.
+          </MessageBubbleContent>
+          <MessageReactions
+            side="bottom"
+            align="end"
+            role="img"
+            aria-label="Reactions: clap"
+          >
+            <Text>👏</Text>
+          </MessageReactions>
+        </MessageBubble>
       </Example>
     </ExampleWrapper>
   )

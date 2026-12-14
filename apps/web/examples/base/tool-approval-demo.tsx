@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   ToolApproval,
   ToolApprovalCode,
@@ -11,7 +12,6 @@ import {
   type ToolApprovalDecision,
   type ToolApprovalStatus,
 } from "@/styles/base-fabricator/ui/tool-approval"
-import { Button } from "@/styles/base-nova/ui/button"
 
 export function ToolApprovalDemo() {
   const [status, setStatus] = React.useState<ToolApprovalStatus>("pending")

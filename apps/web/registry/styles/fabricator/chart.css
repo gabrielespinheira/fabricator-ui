@@ -1,7 +1,7 @@
 /* MARK: Chart */
 
-  /* Popup recipe at tooltip scale: surface 3 with its shadow ring, no
+/* Popup recipe at tooltip scale: surface 3 with its shadow ring, no
      border. */
-  .cn-chart-tooltip {
-    @apply bg-surface-3 shadow-surface-3 text-popover-foreground gap-(--density-6) rounded-(--radius-control) px-(--density-10) py-(--density-6) text-(length:--density-text-12);
-  }
+.cn-chart-tooltip {
+  @apply gap-(--density-6) rounded-(--radius-control) bg-surface-3 px-(--density-10) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-popover-foreground shadow-surface-3;
+}

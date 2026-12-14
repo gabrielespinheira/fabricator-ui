@@ -1,85 +1,85 @@
 /* MARK: Navigation Menu */
 
-  .cn-navigation-menu {
-    @apply max-w-full;
-  }
+.cn-navigation-menu {
+  @apply max-w-full;
+}
 
-  .cn-navigation-menu-list {
-    @apply gap-0.5;
-  }
+.cn-navigation-menu-list {
+  @apply gap-0.5;
+}
 
-  .cn-navigation-menu-item {
-    @apply shrink-0;
-  }
+.cn-navigation-menu-item {
+  @apply shrink-0;
+}
 
-  /* Top-level triggers and links: 36pt, 13pt, muted at rest. One highlight glides
+/* Top-level triggers and links: 36pt, 13pt, muted at rest. One highlight glides
      between them (Fluid Hover). An open trigger keeps the hover fill while its panel
      shows. */
-  .cn-navigation-menu-trigger {
-    @apply h-(--density-36) gap-1 rounded-(--radius-control) px-(--density-12) data-[state=open]:bg-hover disabled:opacity-50 corner-curve;
-  }
+.cn-navigation-menu-trigger {
+  @apply corner-curve h-(--density-36) gap-1 rounded-(--radius-control) px-(--density-12) disabled:opacity-50 data-[state=open]:bg-hover;
+}
 
-  .cn-navigation-menu-trigger-text {
-    @apply text-muted-foreground text-(length:--density-text-13) font-normal;
-  }
+.cn-navigation-menu-trigger-text {
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-normal text-muted-foreground;
+}
 
-  /* Open or under the highlight, a trigger reads foreground. */
-  .cn-navigation-menu-trigger-text-open {
-    @apply text-foreground;
-  }
+/* Open or under the highlight, a trigger reads foreground. */
+.cn-navigation-menu-trigger-text-open {
+  @apply text-foreground;
+}
 
-  /* The chevron pulls into the right padding by its own side bearing, so the
+/* The chevron pulls into the right padding by its own side bearing, so the
      trigger reads 12pt of space on both sides like a plain link. */
-  .cn-navigation-menu-trigger-icon {
-    @apply -mr-(--density-4) size-(--density-icon-14);
-  }
+.cn-navigation-menu-trigger-icon {
+  @apply -mr-(--density-4) size-(--density-icon-14);
+}
 
-  /* Panel links: the control corner rows, lit by the panel's own highlight (Fluid Hover).
+/* Panel links: the control corner rows, lit by the panel's own highlight (Fluid Hover).
      The current page's link is foreground on a bg-active fill. */
-  .cn-navigation-menu-link {
-    @apply gap-(--density-8) rounded-(--radius-nested) p-(--density-8) data-[active=true]:bg-active corner-curve;
-  }
+.cn-navigation-menu-link {
+  @apply corner-curve gap-(--density-8) rounded-(--radius-nested) p-(--density-8) data-[active=true]:bg-active;
+}
 
-  .cn-navigation-menu-link-text {
-    @apply text-foreground text-(length:--density-text-13);
-  }
+.cn-navigation-menu-link-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+}
 
-  /* The current page, or under the highlight: a link reads foreground. */
-  .cn-navigation-menu-link-text-active {
-    @apply text-foreground;
-  }
+/* The current page, or under the highlight: a link reads foreground. */
+.cn-navigation-menu-link-text-active {
+  @apply text-foreground;
+}
 
-  .cn-navigation-menu-content {
-    @apply gap-1 p-1;
-  }
+.cn-navigation-menu-content {
+  @apply gap-1 p-1;
+}
 
-  /* The popover a panel opens in: surface 3 on the popup motion. On a phone the
+/* The popover a panel opens in: surface 3 on the popup motion. On a phone the
      panel is a sheet from the bottom instead. */
-  .cn-navigation-menu-popup {
-    @apply bg-surface-3 shadow-surface-3 rounded-(--radius-surface) data-[presentation=sheet]:max-h-[80%] data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:px-(--density-8) corner-curve;
-  }
+.cn-navigation-menu-popup {
+  @apply corner-curve rounded-(--radius-surface) bg-surface-3 shadow-surface-3 data-[presentation=sheet]:max-h-[80%] data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:px-(--density-8);
+}
 
-  .cn-navigation-menu-popup-text {
-    @apply text-popover-foreground text-(length:--density-text-13);
-  }
+.cn-navigation-menu-popup-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+}
 
-  .cn-navigation-menu-sheet-handle {
-    @apply py-(--density-8);
-  }
+.cn-navigation-menu-sheet-handle {
+  @apply py-(--density-8);
+}
 
-  .cn-navigation-menu-sheet-handle-bar {
-    @apply bg-active h-1 w-12 rounded-full;
-  }
+.cn-navigation-menu-sheet-handle-bar {
+  @apply h-1 w-12 rounded-full bg-active;
+}
 
-  .cn-navigation-menu-positioner {
-    @apply min-w-48;
-  }
+.cn-navigation-menu-positioner {
+  @apply min-w-48;
+}
 
-  /* The small arrow under the open trigger, on the website too. */
-  .cn-navigation-menu-indicator {
-    @apply h-1.5 items-end justify-center overflow-hidden;
-  }
+/* The small arrow under the open trigger, on the website too. */
+.cn-navigation-menu-indicator {
+  @apply h-1.5 items-end justify-center overflow-hidden;
+}
 
-  .cn-navigation-menu-indicator-arrow {
-    @apply bg-border top-[60%] size-2 rotate-45 rounded-tl-(--radius-mark) corner-curve;
-  }
+.cn-navigation-menu-indicator-arrow {
+  @apply corner-curve top-[60%] size-2 rotate-45 rounded-tl-(--radius-mark) bg-border;
+}

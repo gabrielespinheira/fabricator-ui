@@ -6,13 +6,13 @@ contract.
 
 | Platform                       | Components                                        | Icons                                               | Demo                            |
 | ------------------------------ | ------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
-| Web                            | Base UI, Radix or React Aria base trees           | `@fabricator-ui/icons`                              | `demos/react`                   |
+| Web                            | The Base UI base tree                             | `@fabricator-ui/icons`                              | `demos/react`                   |
 | Desktop                        | The web components in an Electron or Tauri window | `@fabricator-ui/icons` (+ PNGs from `icons-static`) | `demos/electron`, `demos/tauri` |
 | iOS, iPadOS, Android           | The native tree, on Expo and Uniwind              | `@fabricator-ui/icons-react-native`                 | `demos/react-native`            |
 | iOS, iPadOS, Android via Tauri | Existing React web components in a WebView        | `@fabricator-ui/icons`                              | `demos/tauri`                   |
 | No framework                   | (none)                                            | `@fabricator-ui/icons-static`                       | (none)                          |
 
-What a platform lacks is recorded, never silent: `registry/native/parity-exceptions.json` for native gaps (published on the React Native compatibility page by `native:docs`), the item's `meta` for a base fallback.
+What a platform lacks is recorded, never silent: `registry/native/parity-exceptions.json` for native gaps (published on the React Native differences guide by `native:differences`), the item's `meta` for a base fallback.
 
 ## Tauri mobile
 
@@ -32,7 +32,7 @@ The device, check, and build commands are in the [demo README](../demos/README.m
 
 ## Web
 
-- Three bases (see [COMPONENTS.md](../COMPONENTS.md#bases)); React Aria has no `NavigationMenu`.
+- Web, Electron and Tauri share the Base UI implementation.
 - The CLI sets up Next.js, Vite, React Router, TanStack Start, Astro and Laravel, on React 19 and Tailwind 4. Installation guides: `apps/web/content/docs/installation/`.
 
 ## Desktop
@@ -52,6 +52,12 @@ The native tree (`apps/web/registry/native/`) holds the React Native version of 
 - `demos/react-native` is a private demo with its own install (React Native pins its own React). It runs every demo from the compiled registry (`apps/web/styles/native`, gitignored) through `metro.config.js`, and its shell is the library's `AppShell`. Nothing in the library imports it.
 - The compiled registry follows its sources on its own: `metro.config.js` starts `apps/web/scripts/watch-registry.mts --native`, which builds before the first bundle and rebuilds when the native tree, its style maps, the shared models and tokens, the examples or the component docs change ([REGISTRY.md](REGISTRY.md#build)). Every launch command, a bare `expo start` and the screen check get it. A Metro started with `CI=1` doesn't reload, so restart it.
 
+### Typography
+
+A native density maps to a shared type rung independently of the control height. Set size and leading on the Text or TextInput. Native Text handles system font scaling. SVG chart geometry and the iOS editor receive scaled sizes explicitly because they draw their own text. Use the resolved sans family for SVG labels. The mono default is Menlo on Apple devices and monospace on Android.
+
+The iOS editor reads the heading family separately from the body family. Its bold paragraphs keep the body face when headings use a custom font.
+
 ### Theme
 
 `registry/fabricator/native-theme.ts` resolves a look to what React Native can draw (no OKLCH, CSS variables or `calc()`), from the same modules as the website's stylesheet. Never write a colour or size by hand in `demos/react-native`.
@@ -63,10 +69,11 @@ The native tree (`apps/web/registry/native/`) holds the React Native version of 
 
 ### Gotchas
 
-- Inter through `--font-sans`; React Native picks a weight's cut from the family, so `font-medium` and `font-semibold` draw the static 500 and 600.
+- Register Inter 400, 500 and 600 under the same family. React Native resolves the cuts through `--font-sans` and uses system font scaling and smoothing. Match each web role’s size and line height in logical units. Keep the editor’s six heading metrics in `EditorTheme.swift` in sync with the Markdown style maps.
 - Uniwind can't hold `cubic-bezier()` in a variable: `--motion-speed` names the speed and `lib/motion.ts` reads curves from `motion.ts`. It splits shadow lists on commas, so shadow colours are hex. It mangles a runtime `-0.5px`, hence `getNativeRuntimeVariables`.
 - Reanimated's `Keyframe` left surfaces invisible; `useSurfaceAnimation` uses custom worklets.
-- Sounds share the web recipes (`shared/lib/sound-recipes.ts`); `lib/sound-synth.ts` renders them to files and `expo-audio` plays them. Seeking a finished player and playing in the same tick drops the play, so `lib/sounds.ts` rewinds on finish. Every sound has a matching haptic.
+- Phones on iOS, Android and the web share one bottom bar, the library's `BottomNav`, with the same look and motion. Don't reach for a platform's tab bar or glass by default: the App Shell's `nativeTabs` (the system tab view) is opt-in, and the demo doesn't use it. Clusters animate with Reanimated layout springs (`LinearTransition` and custom entering/exiting worklets), and `BottomNavSearch` rides the keyboard through `react-native-keyboard-controller`.
+- Sounds share the web recipes (`shared/lib/sound-recipes.ts`); `lib/sound-synth.ts` renders them to files and `expo-audio` plays them. Seeking a finished player and playing in the same tick drops the play, so `lib/sounds.ts` rewinds on finish. Resolve the gesture before firing either layer. Haptics are independent and optional. Ordinary panels and popups have none. Use `useChangeFeedback` for accepted selections and keep tracking silent on tab bars.
 - The Android command needs Android Studio's SDK, JDK 17 and an emulator from its Device Manager. It fills in an unset `ANDROID_HOME` or `JAVA_HOME`, starts the emulator, and Gradle downloads the missing SDK packages on the first build.
 - Expo's Metro reads `tsconfig` paths at runtime; `demos/react-native` turns that off because its aliases differ between types (source) and bundling (compiled).
 
@@ -78,8 +85,8 @@ The native tree (`apps/web/registry/native/`) holds the React Native version of 
 | iPad, Android                                | `bun run demo react-native:ipad`, `bun run demo react-native:android`            |
 | Every demo on an iPhone and iPad, for errors | `bun run demo react-native:check` (`--device`, `--scope components`, `--strict`) |
 | Compile items without writing                | `bun run registry:native --check <names>` (in `apps/web`)                        |
-| Types (local; CI uses the CLI's Expo test)   | `bun run typecheck` (in `demos/react-native`)                                    |
-| Docs pages from source and `differences.ts`  | `bun run native:docs` (in `apps/web`)                                            |
+| Types (local Expo project)   | `bun run typecheck` (in `demos/react-native`)                                    |
+| React Native differences guide               | `bun run native:differences` (in `apps/web`)                                     |
 
 ## Fabricator Icons
 
@@ -104,8 +111,8 @@ Fabricator maintains the UI icon catalog, including original additions and names
 
 ## Done when
 
-- [ ] A web component change has its native item, or a dated `parity-exceptions.json` entry, and `bun run native:parity` passes.
+- [ ] A web component change has its native item, or a dated `parity-exceptions.json` entry, and `bun run native:parity --strict` passes. The check compares named props on exported parts and rejects duplicate, incomplete or stale exceptions. Review visual exceptions on a device.
 - [ ] `add <item>` works in a fresh Expo project using nothing from `demos/react-native`.
 - [ ] `bun run demo react-native:check` passes, and the demo was checked on the iOS Simulator and Android Emulator, light and dark, with VoiceOver and TalkBack.
-- [ ] `bun run native:docs` was rerun after a native item changed.
+- [ ] `bun run native:differences` was rerun after a native item or its differences changed; it rewrites the React Native differences guide. Component pages document the web component only. Setup helpers and compatibility items keep their install targets and link to their owning guides through `registry/native/items/shared.ts`.
 - [ ] Icon changes pass `bun run icons:check` and `bun run test`, with a review sheet on the PR for new drawings.

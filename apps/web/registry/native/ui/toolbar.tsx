@@ -3,6 +3,7 @@ import { IconProvider } from "@fabricator-ui/icons-react-native"
 import { useControllableState } from "@rn-primitives/hooks"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
+import { LinearGradient } from "expo-linear-gradient"
 import {
   Linking,
   Pressable,
@@ -10,12 +11,20 @@ import {
   View,
   type GestureResponderEvent,
 } from "react-native"
-import Animated, { useAnimatedStyle } from "react-native-reanimated"
+import Animated, {
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+  type SharedValue,
+} from "react-native-reanimated"
+import { useCSSVariable, useResolveClassNames } from "uniwind"
 
 import {
   getToolbarAxis,
+  getToolbarEdgeDistances,
   getToolbarSeparatorOrientation,
   getToolbarToggleValue,
+  isToolbarScrollable,
   type ToolbarOrientation,
 } from "@/registry/fabricator/shared/lib/toolbar-model"
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
@@ -28,9 +37,19 @@ import {
   useFluidHover,
   useFluidRow,
 } from "@/registry/native/lib/fluid-hover"
-import { useIconStroke } from "@/registry/native/lib/icon-stroke"
+import {
+  getEmphasisStroke,
+  useIconStroke,
+} from "@/registry/native/lib/icon-stroke"
 import { usePressScale } from "@/registry/native/lib/motion"
+import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { PressWash, StateFill } from "@/registry/native/lib/press-wash"
+import {
+  getEdgeFade,
+  getFadeOpacity,
+  pickFadeColor,
+} from "@/registry/native/lib/scroll-fade-model"
+import { useSurfaceColor } from "@/registry/native/lib/surface-color"
 import { DensityScope, useControlSize } from "@/registry/native/ui/density"
 import { renderTextChildren, TextStyle } from "@/registry/native/ui/text"
 
@@ -38,7 +57,8 @@ import { renderTextChildren, TextStyle } from "@/registry/native/ui/text"
 // hairlines, as on the website. A press washes the item; a toggle group
 // lights one highlight and, in single mode, slides its selection. Arrow-key
 // roving has no touch equivalent: VoiceOver and TalkBack read the toolbar
-// and each item's name.
+// and each item's name. A row wider than its container scrolls sideways,
+// its items dissolving into the bar's fill at the edges.
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
@@ -89,6 +109,26 @@ const TOOLBAR_BUTTON_TONES = {
   "inverted-lit": cva("cn-toolbar-button-text-inverted-lit"),
 }
 
+// The colour the edge fades paint: the bar's own fill. The ghost bar has
+// none, so it takes the surface it sits on, then the page.
+const toolbarFadeColorVariants = cva("", {
+  variants: {
+    variant: {
+      default: "cn-toolbar-fade-color-variant-default",
+      ghost: "cn-toolbar-fade-color-variant-ghost",
+      inverted: "cn-toolbar-fade-color-variant-inverted",
+    },
+  },
+  defaultVariants: {
+    variant: "default",
+  },
+})
+
+// The row's items inside its scroller.
+const toolbarContentVariants = cva(
+  "cn-toolbar-content grow flex-row items-center"
+)
+
 // The pressed and on fills, under the content.
 const toolbarButtonWashVariants = cva("cn-toolbar-button-wash", {
   variants: {
@@ -115,12 +155,15 @@ const ToolbarContext = React.createContext<{
   variant: ToolbarVariant
 }>({ orientation: "horizontal", variant: "default" })
 
-const ToolbarToggleGroupContext = React.createContext<{
+type ToolbarToggleGroupState = {
   value: string[]
   toggle: (item: string, pressed: boolean) => void
   isSingle: boolean
   isDisabled: boolean
-} | null>(null)
+}
+
+const ToolbarToggleGroupContext =
+  React.createContext<ToolbarToggleGroupState | null>(null)
 
 function getTone(
   variant: ToolbarVariant,
@@ -145,9 +188,13 @@ function Toolbar({
   }) {
   const resolvedVariant = variant ?? "default"
   const control = useControlSize(size === "default" ? undefined : size)
+  const context = React.useMemo(
+    () => ({ orientation, variant: resolvedVariant }),
+    [orientation, resolvedVariant]
+  )
   return (
     <DensityScope density={control.density}>
-      <ToolbarContext value={{ orientation, variant: resolvedVariant }}>
+      <ToolbarContext value={context}>
         <View
           data-slot="toolbar"
           data-variant={resolvedVariant}
@@ -157,10 +204,132 @@ function Toolbar({
           className={cn(toolbarVariants({ variant, size }), className)}
           {...props}
         >
-          {children}
+          {orientation === "horizontal" ? (
+            <ToolbarScroller variant={resolvedVariant}>
+              {children}
+            </ToolbarScroller>
+          ) : (
+            children
+          )}
         </View>
       </ToolbarContext>
     </DensityScope>
+  )
+}
+
+/**
+ * A row's items, scrolling sideways once they run past the bar. While they
+ * fit it stays still, so a drag across a toggle group lights its items.
+ */
+function ToolbarScroller({
+  variant,
+  children,
+}: {
+  variant: ToolbarVariant
+  children?: React.ReactNode
+}) {
+  const { color: themeColor } = useResolveClassNames(
+    toolbarFadeColorVariants({ variant })
+  )
+  const surface = useSurfaceColor()
+  const color = pickFadeColor({
+    surface: variant === "ghost" ? surface : undefined,
+    theme: themeColor,
+  })
+  const fadeSize = parseNumber(useCSSVariable("--density-24"), 24)
+  const [isScrollable, setIsScrollable] = React.useState(false)
+  const offset = useSharedValue(0)
+  const viewport = useSharedValue(0)
+  const content = useSharedValue(0)
+  const fromStart = useSharedValue(0)
+  const toEnd = useSharedValue(0)
+
+  const update = () => {
+    "worklet"
+    const edges = getToolbarEdgeDistances({
+      offset: offset.get(),
+      content: content.get(),
+      viewport: viewport.get(),
+    })
+    fromStart.set(edges.fromStart)
+    toEnd.set(edges.toEnd)
+  }
+  const measure = () => {
+    update()
+    setIsScrollable(
+      isToolbarScrollable({ content: content.get(), viewport: viewport.get() })
+    )
+  }
+  const onScroll = useAnimatedScrollHandler((event) => {
+    offset.set(event.contentOffset.x)
+    update()
+  })
+
+  return (
+    <View data-slot="toolbar-viewport" className="cn-toolbar-viewport relative">
+      <Animated.ScrollView
+        horizontal
+        scrollEnabled={isScrollable}
+        showsHorizontalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onScroll={onScroll}
+        onLayout={(event) => {
+          viewport.set(event.nativeEvent.layout.width)
+          measure()
+        }}
+        onContentSizeChange={(width) => {
+          content.set(width)
+          measure()
+        }}
+        contentContainerClassName={toolbarContentVariants()}
+      >
+        {children}
+      </Animated.ScrollView>
+      <ToolbarEdgeFade
+        edge="start"
+        color={color}
+        distance={fromStart}
+        size={fadeSize}
+      />
+      <ToolbarEdgeFade
+        edge="end"
+        color={color}
+        distance={toEnd}
+        size={fadeSize}
+      />
+    </View>
+  )
+}
+
+/** Shows once a fade's worth of items is past its edge. */
+function ToolbarEdgeFade({
+  edge,
+  color,
+  distance,
+  size,
+}: {
+  edge: "start" | "end"
+  color: string
+  distance: SharedValue<number>
+  size: number
+}) {
+  const style = useAnimatedStyle(() => ({
+    opacity: getFadeOpacity(distance.value, size),
+  }))
+  return (
+    <Animated.View
+      pointerEvents="none"
+      data-edge={edge}
+      className="cn-toolbar-fade absolute"
+      style={style}
+    >
+      <LinearGradient
+        {...getEdgeFade({ color, edge })}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={{ flex: 1 }}
+      />
+    </Animated.View>
   )
 }
 
@@ -201,6 +370,27 @@ function ToolbarSeparator({
   )
 }
 
+/**
+ * A trailing icon (`data-icon="inline-end"`, a menu's chevron) draws a step
+ * smaller than the icon that names the command, as Button's does.
+ */
+function withTrailingIconStep(
+  children: React.ReactNode,
+  size: number,
+  strokeWidth: number | undefined
+) {
+  return React.Children.map(children, (child) =>
+    React.isValidElement<{ "data-icon"?: unknown }>(child) &&
+    child.props["data-icon"] === "inline-end" ? (
+      <IconProvider size={size} strokeWidth={strokeWidth}>
+        {child}
+      </IconProvider>
+    ) : (
+      child
+    )
+  )
+}
+
 /** The pressable every toolbar item draws: a wash, an on fill, its tone. */
 function ToolbarItem({
   className,
@@ -234,6 +424,9 @@ function ToolbarItem({
     transform: [{ scale: isOn ? 1 : press.scale.value }],
   }))
   const isForeground = isOn || isHeld || isLit
+  const trailingIconStroke = isForeground
+    ? getEmphasisStroke(control.smallIcon)
+    : undefined
   return (
     <TextStyle
       eases
@@ -277,7 +470,13 @@ function ToolbarItem({
               className={toolbarButtonWashVariants({ variant })}
             />
           ) : null}
-          {renderTextChildren(children)}
+          {renderTextChildren(
+            withTrailingIconStep(
+              children,
+              control.smallIcon,
+              trailingIconStroke
+            )
+          )}
         </AnimatedPressable>
       </IconProvider>
     </TextStyle>
@@ -401,6 +600,23 @@ function ToolbarToggleGroup({
     track: "drag",
   })
 
+  const toggleContext = React.useMemo<ToolbarToggleGroupState>(
+    () => ({
+      value: current,
+      isSingle,
+      isDisabled: disabled,
+      toggle: (item, pressed) =>
+        setCurrent(
+          getToolbarToggleValue({
+            value: current,
+            item,
+            pressed,
+            multiple,
+          })
+        ),
+    }),
+    [current, isSingle, disabled, setCurrent, multiple]
+  )
   return (
     <FluidHoverProvider fluid={fluid}>
       <FluidHoverArea fluid={fluid}>
@@ -429,22 +645,7 @@ function ToolbarToggleGroup({
             hover={fluid.hover}
             className="cn-toolbar-toggle-group-highlight"
           />
-          <ToolbarToggleGroupContext
-            value={{
-              value: current,
-              isSingle,
-              isDisabled: disabled,
-              toggle: (item, pressed) =>
-                setCurrent(
-                  getToolbarToggleValue({
-                    value: current,
-                    item,
-                    pressed,
-                    multiple,
-                  })
-                ),
-            }}
-          >
+          <ToolbarToggleGroupContext value={toggleContext}>
             {children}
           </ToolbarToggleGroupContext>
         </View>

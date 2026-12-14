@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import { cn } from "cn"
 
@@ -5,9 +7,10 @@ import {
   getSpinnerAnimationName,
   getSpinnerDots,
   getSpinnerDuration,
+  getSpinnerPatterns,
   getSpinnerPolygonPoints,
+  resolveSpinnerVariant,
   SPINNER_STYLES,
-  SPINNER_VALUES,
   type SpinnerDot,
   type SpinnerVariant,
 } from "@/registry/bases/__base__/lib/spinner-model"
@@ -37,6 +40,71 @@ function getDotStyle(
   }
 }
 
+// The look's pattern, read once for the page: a spinner mounts that pattern
+// alone instead of all of them with one shown (about 480 elements each). The
+// look sets it on <html>, so only changes there are watched.
+const lookListeners = new Set<() => void>()
+let lookObserver: MutationObserver | null = null
+let pageLook: SpinnerVariant | null = null
+
+function readLook(element: Element) {
+  return resolveSpinnerVariant(
+    getComputedStyle(element).getPropertyValue("--spinner-variant")
+  )
+}
+
+function getPageLook() {
+  pageLook ??= readLook(document.documentElement)
+  return pageLook
+}
+
+function getServerLook() {
+  return null
+}
+
+function subscribeToPageLook(listener: () => void) {
+  lookListeners.add(listener)
+  if (!lookObserver) {
+    lookObserver = new MutationObserver(() => {
+      pageLook = null
+      for (const notify of lookListeners) notify()
+    })
+    lookObserver.observe(document.documentElement, { attributes: true })
+  }
+  return () => {
+    lookListeners.delete(listener)
+    if (lookListeners.size > 0) return
+    lookObserver?.disconnect()
+    lookObserver = null
+    pageLook = null
+  }
+}
+
+/**
+ * The pattern to mount when `variant` doesn't name one: the page's look, or the
+ * look of a region that sets its own. Null on the server and while hydrating.
+ */
+function useSpinnerLook(
+  element: React.RefObject<SVGSVGElement | null>,
+  isNamed: boolean
+) {
+  const page = React.useSyncExternalStore(
+    subscribeToPageLook,
+    getPageLook,
+    getServerLook
+  )
+  const [region, setRegion] = React.useState<SpinnerVariant | null>(null)
+  React.useLayoutEffect(() => {
+    if (isNamed || !element.current || page === null) return
+    const own = readLook(element.current)
+    const next = own === page ? null : own
+    // Setting the same value can still render once more; 200 loading rows
+    // would each do it on a look change.
+    if (next !== region) setRegion(next)
+  }, [element, isNamed, page, region])
+  return region ?? page
+}
+
 type SpinnerProps = React.ComponentProps<"svg"> & {
   variant?: SpinnerVariant
   speed?: number
@@ -49,15 +117,27 @@ function Spinner({
   speed = 1,
   animated = true,
   children,
+  ref,
   ...props
 }: SpinnerProps) {
   const duration = getSpinnerDuration(speed)
+  const element = React.useRef<SVGSVGElement | null>(null)
+  const attach = React.useCallback(
+    (node: SVGSVGElement | null) => {
+      element.current = node
+      if (typeof ref === "function") return ref(node)
+      if (ref) ref.current = node
+    },
+    [ref]
+  )
+  const look = useSpinnerLook(element, variant !== undefined)
   return (
     <>
       <style href="fabricator-spinner" precedence="components">
         {SPINNER_STYLES}
       </style>
       <svg
+        ref={attach}
         data-slot="spinner"
         data-animated={animated}
         role="status"
@@ -67,7 +147,7 @@ function Spinner({
         className={cn("cn-spinner inline-block shrink-0", className)}
         {...props}
       >
-        {(variant ? [variant] : SPINNER_VALUES).map((pattern) => (
+        {getSpinnerPatterns(variant, look).map((pattern) => (
           <g
             key={pattern}
             data-slot="spinner-pattern"

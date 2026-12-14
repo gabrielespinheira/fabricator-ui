@@ -1,5 +1,6 @@
 import { PlusIcon } from "@fabricator-ui/icons"
 
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
   CardContent,
@@ -10,7 +11,6 @@ import {
   CardValue,
   CardValueCaption,
 } from "@/styles/base-fabricator/ui/card"
-import { Button } from "@/styles/base-nova/ui/button"
 
 // default lifts the card on the page. muted is a wash with no shadow, for
 // secondary cards and empty slots. tray holds a lifted panel in a muted

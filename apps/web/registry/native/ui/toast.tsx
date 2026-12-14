@@ -338,12 +338,13 @@ function Toast({
   const swipeY = useSharedValue(0)
   const swipeAxis = useSharedValue<"x" | "y" | null>(null)
 
+  const quiet = isToastData(item.data) && item.data.sound === "none"
   // Once per type: a loading toast plays as it settles, and an update that keeps
   // its type stays quiet.
   React.useEffect(() => {
     const sound = getToastFeedback(item.type)
-    if (sound) feedback(sound)
-  }, [feedback, item.type])
+    if (!quiet && sound) feedback(sound)
+  }, [feedback, item.type, quiet])
 
   // As on the website: place, size and opacity on the toast's timing. Its first
   // size is the one it already has on screen, so that takes no animation.
@@ -820,6 +821,8 @@ function ToastIcon({
 }
 
 type ToastData = {
+  /** Silence a toast when the app already played the result. */
+  sound?: "none"
   /** Shown instead of the type's icon. `null` shows none. */
   icon?: React.ReactNode
 }

@@ -1,4 +1,4 @@
-import { Skeleton } from "@/styles/base-nova/ui/skeleton"
+import { Skeleton } from "@/styles/base-fabricator/ui/skeleton"
 
 export function SkeletonDemo() {
   return (

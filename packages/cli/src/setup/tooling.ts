@@ -153,13 +153,53 @@ const IGNORED_FOLDERS = [
   "ios",
 ]
 
+/**
+ * Where `add` and `update` write registry code in a new monorepo. The project's
+ * own linter and formatter leave these alone: a reformat or lint fix would
+ * rewrite every installed file, and `update` would overwrite it all again.
+ * The CLI also merges tokens into the stylesheet by matching rules as written.
+ */
+export function getRegistryPaths({
+  hasWebSource,
+  hasExpoSource,
+}: {
+  hasWebSource: boolean
+  hasExpoSource: boolean
+}): string[] {
+  return [
+    // packages/ui holds the web components, their libs, hooks and stylesheet.
+    ...(hasWebSource ? ["packages/ui/src"] : []),
+    // The mobile app's own screens live in src/app and src/components.
+    ...(hasExpoSource
+      ? [
+          "apps/mobile/src/components/ui",
+          "apps/mobile/src/lib",
+          "apps/mobile/src/hooks",
+          "apps/mobile/src/global.css",
+        ]
+      : []),
+  ]
+}
+
+function toGlob(registryPath: string) {
+  return path.extname(registryPath) ? registryPath : `${registryPath}/**`
+}
+
 /** The template's Prettier style, in Biome, with Tailwind's CSS understood. */
-export function buildBiomeConfig() {
+export function buildBiomeConfig({
+  registryPaths,
+}: {
+  registryPaths: readonly string[]
+}) {
   const config = {
     $schema: `https://biomejs.dev/schemas/${TOOLING_VERSIONS.biome}/schema.json`,
     vcs: { enabled: true, clientKind: "git", useIgnoreFile: true },
     files: {
-      includes: ["**", ...IGNORED_FOLDERS.map((folder) => `!**/${folder}`)],
+      includes: [
+        "**",
+        ...IGNORED_FOLDERS.map((folder) => `!**/${folder}`),
+        ...registryPaths.map((registryPath) => `!${registryPath}`),
+      ],
     },
     formatter: {
       enabled: true,
@@ -183,10 +223,17 @@ export function buildBiomeConfig() {
 }
 
 /** The template's Prettier style in Oxfmt, and Oxlint with type checks. */
-export function buildViteConfig({ hasWebApp }: { hasWebApp: boolean }) {
+export function buildViteConfig({
+  hasWebApp,
+  registryPaths,
+}: {
+  hasWebApp: boolean
+  registryPaths: readonly string[]
+}) {
   const ignorePatterns = JSON.stringify(
     IGNORED_FOLDERS.map((folder) => `**/${folder}/**`)
   )
+  const registryPatterns = JSON.stringify(registryPaths.map(toGlob))
   const tailwind = hasWebApp
     ? `
     sortTailwindcss: {
@@ -196,16 +243,22 @@ export function buildViteConfig({ hasWebApp }: { hasWebApp: boolean }) {
     : ""
   return `import { defineConfig } from "vite-plus"
 
+const ignorePatterns = ${ignorePatterns}
+
+// Fabricator UI's code, as \`fabricator-ui add\` and \`update\` write it. Kept out
+// of formatting and linting so an update replaces exactly what it installed.
+const registryPatterns = ${registryPatterns}
+
 export default defineConfig({
   fmt: {
-    ignorePatterns: ${ignorePatterns},
+    ignorePatterns: [...ignorePatterns, ...registryPatterns],
     semi: false,
     singleQuote: false,
     trailingComma: "es5",
     printWidth: 80,${tailwind}
   },
   lint: {
-    ignorePatterns: ${ignorePatterns},
+    ignorePatterns: [...ignorePatterns, ...registryPatterns],
     options: {
       typeAware: true,
       typeCheck: true,
@@ -215,13 +268,20 @@ export default defineConfig({
 `
 }
 
-/** What `expo lint` would write: Expo's flat config. */
-export const EXPO_ESLINT_CONFIG = `// https://docs.expo.dev/guides/using-eslint/
+/** Expo's flat config, leaving installed registry files to the registry. */
+export function buildExpoEslintConfig(hasSource: boolean) {
+  const registryPaths = getRegistryPaths({
+    hasWebSource: false,
+    hasExpoSource: hasSource,
+  }).map((registryPath) => path.posix.relative("apps/mobile", registryPath))
+  const ignores = ["dist/*", ...registryPaths]
+  return `// https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require("eslint/config")
 const expoConfig = require("eslint-config-expo/flat")
 
-module.exports = defineConfig([expoConfig, { ignores: ["dist/*"] }])
+module.exports = defineConfig([expoConfig, { ignores: ${JSON.stringify(ignores)} }])
 `
+}
 
 export const EXPO_ESLINT_DEPENDENCIES = {
   eslint: TOOLING_VERSIONS.expoEslint,

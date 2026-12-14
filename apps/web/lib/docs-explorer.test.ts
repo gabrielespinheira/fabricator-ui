@@ -14,7 +14,7 @@ describe("getComponentReferences", () => {
       { url: "/docs/app-shell/main", title: "AppShellMain" },
       { url: "/docs/advanced/kanban/toolbar", title: "Kanban toolbar" },
       { url: "/docs/advanced/kanban/card", title: "Kanban card" },
-      { url: "/docs/components/base/kanban", title: "Kanban" },
+      { url: "/docs/components/kanban", title: "Kanban" },
     ])
     expect(
       Object.fromEntries(
@@ -31,17 +31,16 @@ describe("getComponentReferences", () => {
 })
 
 describe("docs explorer", () => {
-  it("nests shared Advanced references under the selected base's component", () => {
-    const overview = "/docs/components/radix/file-tree"
+  it("nests Advanced references under their component", () => {
+    const overview = "/docs/components/file-tree"
     const reference = "/docs/advanced/file-tree/selection"
     const pages = [
       { url: overview, title: "File Tree" },
-      { url: "/docs/components/base/file-tree", title: "File Tree" },
       { url: reference, title: "File Tree selection" },
       { url: "/docs/advanced/data-table/rows", title: "Data Table rows" },
     ]
 
-    const groups = getDocsExplorerGroups(pages, "radix")
+    const groups = getDocsExplorerGroups(pages)
     expect(groups.find(({ id }) => id === "components")?.items).toEqual([
       expect.objectContaining({
         id: "group-advanced",
@@ -59,29 +58,25 @@ describe("docs explorer", () => {
     expect(groups.find(({ id }) => id === "guides")?.items).toEqual([])
     expect(getDocsNeighbours(pages, overview).next?.url).toBe(reference)
     expect(getDocsNeighbours(pages, reference).previous?.url).toBe(
-      "/docs/components/base/file-tree"
+      "/docs/components/file-tree"
     )
   })
 
-  it("keeps guide links and groups only the selected platform's components", () => {
-    const groups = getDocsExplorerGroups(
-      [
-        { url: "/docs", title: "Introduction" },
-        { url: "/docs/components", title: "Components" },
-        { url: "/docs/installation", title: "Installation" },
-        { url: "/docs/javascript", title: "JavaScript" },
-        { url: "/docs/components/base/button", title: "Button" },
-        { url: "/docs/components/native/button", title: "Button" },
-      ],
-      "native"
-    )
+  it("keeps guide links and lists each component once", () => {
+    const groups = getDocsExplorerGroups([
+      { url: "/docs", title: "Introduction" },
+      { url: "/docs/components", title: "Components" },
+      { url: "/docs/installation", title: "Installation" },
+      { url: "/docs/javascript", title: "JavaScript" },
+      { url: "/docs/components/button", title: "Button" },
+    ])
     expect(groups[0]?.items.map((item) => item.label)).toEqual(["Overview"])
     expect(groups[1]).toMatchObject({
       label: "Components",
       items: [
         {
           label: "Basics",
-          children: [{ href: "/docs/components/native/button" }],
+          children: [{ href: "/docs/components/button" }],
         },
       ],
     })
@@ -92,52 +87,67 @@ describe("docs explorer", () => {
     ).toEqual(["/docs/installation", "/docs/javascript"])
   })
 
-  it("places the linked App Shell category and its subpages after Basics", () => {
+  it("paginates Record View inside Kanban before the API references", () => {
     const pages = [
-      { url: "/docs/components/radix/sidebar", title: "Sidebar" },
-      { url: "/docs/components/radix/app-shell", title: "App Shell" },
-      { url: "/docs/components/base/app-shell", title: "App Shell" },
-      { url: "/docs/components/radix/button", title: "Button" },
-      { url: "/docs/components/radix/card", title: "Card" },
+      { url: "/docs/components/kanban", title: "Kanban" },
+      {
+        url: "/docs/components/record-view",
+        title: "Record View",
+        release: "new",
+      },
+      { url: "/docs/advanced/kanban/card", title: "Kanban card" },
+    ] satisfies ExplorerPage[]
+    expect(getDocsExplorerGroups(pages)[1]?.items).toMatchObject([
+      {
+        label: "Advanced",
+        badge: 2,
+        children: [
+          {
+            id: "kanban",
+            children: [
+              { id: "record-view", href: pages[1]?.url, badge: "New" },
+              { href: pages[2]?.url },
+            ],
+          },
+        ],
+      },
+    ])
+    expect(getDocsNeighbours(pages, "/docs/components/record-view")).toEqual({
+      previous: pages[0],
+      next: pages[2],
+    })
+  })
+
+  it("lists Typography once in Basics and paginates App Shell and its children", () => {
+    const pages = [
+      { url: "/docs/foundations/typography", title: "Typography" },
+      { url: "/docs/components/app-shell", title: "App Shell" },
+      { url: "/docs/components/sidebar", title: "Sidebar" },
       { url: "/docs/app-shell/main", title: "AppShellMain" },
     ]
-    const groups = getDocsExplorerGroups(pages, "radix")
-    expect(groups).toMatchObject([
+    expect(getDocsExplorerGroups(pages)).toMatchObject([
       { id: "explorer" },
       {
         id: "components",
-        label: "Components",
         items: [
+          { label: "Basics", children: [{ href: pages[0]?.url }] },
           {
-            label: "Basics",
-            children: [{ href: "/docs/components/radix/button" }],
-          },
-          {
-            id: "group-app-shell",
             label: "App Shell",
-            href: "/docs/components/radix/app-shell",
-            children: [
-              { href: "/docs/components/radix/sidebar" },
-              { href: "/docs/app-shell/main" },
-            ],
-          },
-          {
-            label: "Structure",
-            children: [{ href: "/docs/components/radix/card" }],
+            badge: 2,
+            href: pages[1]?.url,
+            children: [{ id: "sidebar" }, { href: pages[3]?.url }],
           },
         ],
       },
       { id: "guides", items: [] },
     ])
-    expect(
-      getDocsNeighbours(pages, "/docs/components/radix/app-shell")
-    ).toEqual({
-      previous: { url: "/docs/components/radix/button", title: "Button" },
-      next: { url: "/docs/components/radix/sidebar", title: "Sidebar" },
+    expect(getDocsNeighbours(pages, "/docs/components/app-shell")).toEqual({
+      previous: pages[0],
+      next: pages[2],
     })
-    expect(
-      getDocsNeighbours(pages, "/docs/components/radix/sidebar").next
-    ).toEqual({ url: "/docs/app-shell/main", title: "AppShellMain" })
+    expect(getDocsNeighbours(pages, "/docs/components/sidebar").next).toEqual(
+      pages[3]
+    )
   })
 })
 
@@ -155,7 +165,7 @@ describe("docs explorer get started", () => {
   ] satisfies ExplorerPage[]
 
   it("nests framework guides under the page they belong to", () => {
-    const getStarted = getDocsExplorerGroups(pages, "base")
+    const getStarted = getDocsExplorerGroups(pages)
       .flatMap((group) => group.items)
       .find((item) => item.id === "Get started")
     expect(getStarted?.children).toEqual([
@@ -212,23 +222,20 @@ describe("docs explorer get started", () => {
 
 describe("docs explorer changelog", () => {
   it("lists unreleased changes, then releases newest first with their day", () => {
-    const groups = getDocsExplorerGroups(
-      [
-        { url: "/docs/changelog", title: "Changelog" },
-        {
-          url: "/docs/changelog/v0-4-0",
-          title: "Version 0.4.0",
-          date: "2026-10-28",
-        },
-        { url: "/docs/changelog/unreleased", title: "Unreleased" },
-        {
-          url: "/docs/changelog/v0-8-0",
-          title: "Version 0.8.0",
-          date: "2026-11-13",
-        },
-      ],
-      "base"
-    )
+    const groups = getDocsExplorerGroups([
+      { url: "/docs/changelog", title: "Changelog" },
+      {
+        url: "/docs/changelog/v0-4-0",
+        title: "Version 0.4.0",
+        date: "2026-10-28",
+      },
+      { url: "/docs/changelog/unreleased", title: "Unreleased" },
+      {
+        url: "/docs/changelog/v0-8-0",
+        title: "Version 0.8.0",
+        date: "2026-11-13",
+      },
+    ])
     const changelog = groups
       .flatMap((group) => group.items)
       .find((item) => item.id === "Changelog")
@@ -248,7 +255,7 @@ describe("docs pagination", () => {
     { slug: "badge", title: "Badge" },
     { slug: "bot-face", title: "BotFace" },
     { slug: "breadcrumb", title: "Breadcrumb" },
-    { slug: "bubble", title: "Bubble" },
+    { slug: "chat-input", title: "Chat Input" },
     { slug: "attachment", title: "Attachment" },
     { slug: "button", title: "Button" },
   ]
@@ -258,45 +265,33 @@ describe("docs pagination", () => {
     { url: "/docs/javascript", title: "JavaScript" },
     { url: "/docs/installation", title: "Installation" },
     { url: "/docs/foundations/colors", title: "Colors" },
-    ...["base", "radix", "aria", "native"].flatMap((base) =>
-      components.map(({ slug, title }) => ({
-        url: `/docs/components/${base}/${slug}`,
-        title,
-      }))
-    ),
+    ...components.map(({ slug, title }) => ({
+      url: `/docs/components/${slug}`,
+      title,
+    })),
   ]
 
-  it.each(["base", "radix", "aria", "native"])(
-    "follows the %s sidebar's alphabetical order within a category",
-    (base) => {
-      expect(
-        getDocsNeighbours(pages, `/docs/components/${base}/bot-face`)
-      ).toEqual({
-        previous: {
-          url: `/docs/components/${base}/attachment`,
-          title: "Attachment",
-        },
-        next: { url: `/docs/components/${base}/bubble`, title: "Bubble" },
-      })
-    }
-  )
+  it("follows the sidebar's alphabetical order within a category", () => {
+    expect(getDocsNeighbours(pages, "/docs/components/bot-face")).toEqual({
+      previous: { url: "/docs/components/attachment", title: "Attachment" },
+      next: { url: "/docs/components/chat-input", title: "Chat Input" },
+    })
+  })
 
   it("follows category order when crossing category boundaries", () => {
-    expect(
-      getDocsNeighbours(pages, "/docs/components/base/breadcrumb")
-    ).toEqual({
-      previous: { url: "/docs/components/base/button", title: "Button" },
-      next: { url: "/docs/components/base/attachment", title: "Attachment" },
+    expect(getDocsNeighbours(pages, "/docs/components/breadcrumb")).toEqual({
+      previous: { url: "/docs/components/button", title: "Button" },
+      next: { url: "/docs/components/attachment", title: "Attachment" },
     })
   })
 
   it("starts at Overview and follows the sidebar into the guides", () => {
     expect(getDocsNeighbours(pages, "/docs")).toEqual({
       previous: undefined,
-      next: { url: "/docs/components/base/badge", title: "Badge" },
+      next: { url: "/docs/components/badge", title: "Badge" },
     })
-    expect(getDocsNeighbours(pages, "/docs/components/base/bubble")).toEqual({
-      previous: { url: "/docs/components/base/bot-face", title: "BotFace" },
+    expect(getDocsNeighbours(pages, "/docs/components/chat-input")).toEqual({
+      previous: { url: "/docs/components/bot-face", title: "BotFace" },
       next: { url: "/docs/installation", title: "Installation" },
     })
   })
@@ -322,22 +317,19 @@ describe("docs pagination", () => {
   )
 
   it("badges pages that are new or updated in a recent release", () => {
-    const groups = getDocsExplorerGroups(
-      [
-        {
-          url: "/docs/components/base/folder",
-          title: "Folder",
-          release: "new",
-        },
-        { url: "/docs/components/base/button", title: "Button" },
-        {
-          url: "/docs/foundations/motion",
-          title: "Motion",
-          release: "updated",
-        },
-      ],
-      "base"
-    )
+    const groups = getDocsExplorerGroups([
+      {
+        url: "/docs/components/folder",
+        title: "Folder",
+        release: "new",
+      },
+      { url: "/docs/components/button", title: "Button" },
+      {
+        url: "/docs/foundations/motion",
+        title: "Motion",
+        release: "updated",
+      },
+    ])
     const items = groups.flatMap((group) =>
       group.items.flatMap((item) => item.children ?? [])
     )

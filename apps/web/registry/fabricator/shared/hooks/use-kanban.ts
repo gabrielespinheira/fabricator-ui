@@ -12,6 +12,7 @@ import {
   getKanbanRange,
   getKanbanTitle,
   groupKanbanItems,
+  groupKanbanLanes,
   insertKanbanItems,
   isKanbanFieldShown,
   mergeKanbanPage,
@@ -139,6 +140,11 @@ function useKanban<Item>(options: KanbanOptions<Item>) {
         { id: "false", name: "Unchecked" },
         { id: "true", name: "Checked" },
       ]
+    if (group?.type === "switch")
+      return [
+        { id: "false", name: "Off" },
+        { id: "true", name: "On" },
+      ]
     return (
       group?.options
         ?.filter(({ isArchived }) => !isArchived)
@@ -151,12 +157,16 @@ function useKanban<Item>(options: KanbanOptions<Item>) {
         })) ?? emptyItems
     )
   }, [ownColumns, group])
+  const laneIds = React.useMemo(
+    () => new Set(options.lanes?.map(({ id }) => id)),
+    [options.lanes]
+  )
   const readLaneId = React.useCallback(
     (item: Item) => {
       const id = getLaneId?.(item)
-      return options.lanes?.some((lane) => lane.id === id) ? (id ?? null) : null
+      return id != null && laneIds.has(id) ? id : null
     },
-    [getLaneId, options.lanes]
+    [getLaneId, laneIds]
   )
   const getColumnId = React.useCallback(
     (item: Item) => {
@@ -229,6 +239,23 @@ function useKanban<Item>(options: KanbanOptions<Item>) {
     () => new Map(records.map((item) => [getId(item), item])),
     [records, getId]
   )
+  // Scope the lazy index to resident records so discarded pages release their text.
+  const searchableFields = React.useMemo(() => {
+    const cache = new Map<Item, string[]>()
+    return (item: Item) => {
+      const cached = cache.get(item)
+      if (cached) return cached
+      const fields = properties.map((property) =>
+        formatPropertyValue(
+          property,
+          getValue(item, property.id),
+          types
+        ).toLocaleLowerCase()
+      )
+      cache.set(item, fields)
+      return fields
+    }
+  }, [records, properties, getValue, types])
   const filtered = React.useMemo(() => {
     const query = view.search?.trim().toLocaleLowerCase()
     const rows = records.filter((item) => {
@@ -245,11 +272,7 @@ function useKanban<Item>(options: KanbanOptions<Item>) {
       if (!query) return true
       return (
         getTitle(item).toLocaleLowerCase().includes(query) ||
-        properties.some((property) =>
-          formatPropertyValue(property, getValue(item, property.id), types)
-            .toLocaleLowerCase()
-            .includes(query)
-        )
+        searchableFields(item).some((field) => field.includes(query))
       )
     })
     if (!view.sort?.length) return rows
@@ -275,7 +298,7 @@ function useKanban<Item>(options: KanbanOptions<Item>) {
     definitions,
     getTitle,
     getValue,
-    properties,
+    searchableFields,
     types,
   ])
 
@@ -295,14 +318,17 @@ function useKanban<Item>(options: KanbanOptions<Item>) {
     [filtered, columns, getColumnId, group]
   )
   const totals = React.useMemo(() => {
-    const original = groupKanbanItems(source, columns, getColumnId)
+    const currentGroups = groupKanbanItems(records, columns, getColumnId)
     const current = new Map(
-      groupKanbanItems(records, columns, getColumnId).map(
-        ({ column, items }) => [column.id, items.length]
-      )
+      currentGroups.map(({ column, items }) => [column.id, items.length])
     )
+    if (!pages) return current
+    const original =
+      source === records
+        ? currentGroups
+        : groupKanbanItems(source, columns, getColumnId)
     for (const { column, items } of original) {
-      const total = pages?.get(column.id)?.total
+      const total = pages.get(column.id)?.total
       if (total !== undefined)
         current.set(
           column.id,
@@ -362,7 +388,8 @@ function useKanban<Item>(options: KanbanOptions<Item>) {
   /** What a card in a column holds for the property the board groups by. */
   function getColumnValue(columnId: string): unknown {
     if (columnId === unassignedColumn.id) return null
-    if (group?.type === "checkbox") return columnId === "true"
+    if (group?.type === "checkbox" || group?.type === "switch")
+      return columnId === "true"
     return group && isMultiProperty(group) ? [columnId] : columnId
   }
 
@@ -815,8 +842,51 @@ function createChangeId() {
 
 type KanbanController<Item> = ReturnType<typeof useKanban<Item>>
 
+function useKanbanBoardGroups<Item>(board: KanbanController<Item>) {
+  const { groups, getLaneId, isPaged, lanes, pages } = board
+  const { hiddenColumns, hideEmpty } = board.view
+  const { hidden, visible } = React.useMemo(() => {
+    const hiddenIds = new Set(hiddenColumns)
+    return {
+      hidden: groups.filter(({ column }) => hiddenIds.has(column.id)),
+      visible: groups.filter(
+        ({ column, items }) =>
+          !hiddenIds.has(column.id) &&
+          (!hideEmpty ||
+            items.length ||
+            (isPaged && pages?.get(column.id)?.total !== 0))
+      ),
+    }
+  }, [groups, hideEmpty, hiddenColumns, isPaged, pages])
+  const laneGroups = React.useMemo(() => {
+    if (!lanes?.length || !getLaneId)
+      return [{ id: null, name: "", groups: visible, count: 0 }]
+    const allLanes = [...lanes, { id: null, name: "No lane" }]
+    const byLane = groupKanbanLanes(
+      visible,
+      allLanes.map(({ id }) => id),
+      getLaneId
+    )
+    return allLanes.map((lane) => {
+      const groups = byLane.get(lane.id) ?? []
+      return {
+        ...lane,
+        groups,
+        count: groups.reduce((sum, { items }) => sum + items.length, 0),
+      }
+    })
+  }, [getLaneId, lanes, visible])
+  return {
+    hidden,
+    visible,
+    laneGroups,
+    hasLanes: Boolean(lanes?.length && getLaneId),
+  }
+}
+
 export {
   useKanban,
+  useKanbanBoardGroups,
   type KanbanController,
   type KanbanDraft,
   type KanbanNotice,

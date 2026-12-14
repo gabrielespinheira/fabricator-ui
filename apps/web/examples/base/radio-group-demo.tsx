@@ -1,5 +1,8 @@
-import { Label } from "@/styles/base-nova/ui/label"
-import { RadioGroup, RadioGroupItem } from "@/styles/base-nova/ui/radio-group"
+import { Label } from "@/styles/base-fabricator/ui/label"
+import {
+  RadioGroup,
+  RadioGroupItem,
+} from "@/styles/base-fabricator/ui/radio-group"
 
 export function RadioGroupDemo() {
   return (

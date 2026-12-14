@@ -109,7 +109,7 @@ export function ForgotPasswordCodeStep({
           <Field data-invalid={error ? true : undefined}>
             <div className="flex items-center justify-between gap-(--density-8)">
               <FieldLabel htmlFor="reset-code">Code</FieldLabel>
-              <span className="text-(length:--density-text-12) leading-none text-muted-foreground tabular-nums">
+              <span className="text-(length:--type-caption-size) leading-none text-muted-foreground tabular-nums">
                 {isSending && "Sending…"}
                 {!isSending &&
                   secondsLeft > 0 &&
@@ -154,7 +154,7 @@ export function ForgotPasswordCodeStep({
                       <InputOTPSlot
                         key={index}
                         index={index}
-                        className="h-(--density-48) w-0 flex-1 text-(length:--density-text-16)"
+                        className="h-(--density-48) w-0 flex-1 text-(length:--type-title-size) leading-(--type-title-leading)"
                         aria-invalid={error ? true : undefined}
                       />
                     ))}
@@ -162,7 +162,7 @@ export function ForgotPasswordCodeStep({
                 </React.Fragment>
               ))}
             </InputOTP>
-            <div className="min-h-lh text-(length:--density-text-12)">
+            <div className="min-h-lh text-(length:--type-caption-size) leading-(--type-caption-leading)">
               {error ? (
                 <FieldError id="reset-code-error">{error}</FieldError>
               ) : (

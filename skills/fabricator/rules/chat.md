@@ -3,17 +3,15 @@
 Components for conversation and chat UI. Compose these instead of hand-rolling
 bubbles, scroll containers, dividers, or attachment cards.
 
-Install: `npx fabricator-ui@latest add message-scroller message bubble attachment marker`
+Install: `npx fabricator-ui@latest add message-scroller message attachment marker`
 
-The same component names and props ship for `base`, `radix`, and `aria`; only
-composition differs (`render` vs `asChild`; in `aria`, `render` is a function
-that receives the element props). See [base-vs-radix.md](./base-vs-radix.md).
+Parts take another element through `render`. See [bases.md](./bases.md).
 
 ## Contents
 
 - Scrollable threads use MessageScroller
 - Message rows use Message
-- Message surfaces use Bubble
+- Message surfaces use MessageBubble
 - Attachments use Attachment
 - System notes and dividers use Marker
 - Streaming, anchoring, and jump-to-latest are built in
@@ -83,16 +81,13 @@ rebuild the row from flex divs.
 ```tsx
 <Message align="start">
   <MessageAvatar>
-    <Avatar>
-      <AvatarImage src={sender.avatar} alt={sender.name} />
-      <AvatarFallback>{initials}</AvatarFallback>
-    </Avatar>
+    <Avatar src={sender.avatar} alt={sender.name} />
   </MessageAvatar>
   <MessageContent>
     <MessageHeader>{sender.name}</MessageHeader>
-    <Bubble>
-      <BubbleContent>{text}</BubbleContent>
-    </Bubble>
+    <MessageBubble>
+      <MessageBubbleContent>{text}</MessageBubbleContent>
+    </MessageBubble>
     <MessageFooter>{time}</MessageFooter>
   </MessageContent>
 </Message>
@@ -100,15 +95,15 @@ rebuild the row from flex divs.
 
 ---
 
-## Message surfaces use Bubble
+## Message surfaces use MessageBubble
 
-The colored message surface is `Bubble` + `BubbleContent`, never a styled `div`
+The colored message surface is `MessageBubble` + `MessageBubbleContent`, never a styled `div`
 with `bg-muted` / `bg-primary` and hand-managed corners.
 
 - `variant`: `default`, `secondary`, `muted`, `tinted`, `outline`, `ghost`, `destructive`.
-- `align`: `start` or `end` (matches the `Message` side).
+- `align`: `start` or `end` (matches the `Message` side). Stack consecutive bubbles in `MessageBubbleGroup`.
 
-`BubbleReactions` renders the reaction cluster. `side` (`top` | `bottom`) and
+`MessageReactions` renders the reaction cluster. `side` (`top` | `bottom`) and
 `align` (`start` | `end`) position it against the bubble. Don't lay reactions out
 with absolutely-positioned `Badge`s.
 
@@ -123,12 +118,12 @@ with absolutely-positioned `Badge`s.
 **Correct:**
 
 ```tsx
-<Bubble variant="default" align="end">
-  <BubbleContent>{text}</BubbleContent>
-  <BubbleReactions side="bottom" align="end">
+<MessageBubble variant="default" align="end">
+  <MessageBubbleContent>{text}</MessageBubbleContent>
+  <MessageReactions side="bottom" align="end">
     <Badge variant="secondary">👍 2</Badge>
-  </BubbleReactions>
-</Bubble>
+  </MessageReactions>
+</MessageBubble>
 ```
 
 ---

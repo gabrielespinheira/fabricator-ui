@@ -241,6 +241,13 @@ function useSurfaceAnimation(role: MotionRole, from: SurfaceFrom = {}) {
  * class could only snap. `isHeld` keeps the wash on while the control's popup is
  * open, as the website's `aria-expanded` step does.
  */
+const PRESS_MOTION_TOKENS = [
+  "--motion-feedback",
+  "--motion-scale",
+  "--motion-speed",
+  "--motion-press-scale",
+]
+
 function usePressScale({
   isHeld = false,
   releaseSpring,
@@ -249,22 +256,39 @@ function usePressScale({
   /** Letting go springs back on this spring instead of the feedback timing. */
   releaseSpring?: MotionSpringName
 } = {}) {
-  const motion = useMotion("feedback")
-  const { springs } = useMotionSprings()
-  const release = releaseSpring && springs ? springs[releaseSpring] : null
-  const pressScale = parseNumber(useCSSVariable("--motion-press-scale"), 1)
+  const [enter, scaleToken, speed, pressToken] =
+    useCSSVariable(PRESS_MOTION_TOKENS)
+  const isReduced = useReducedMotion()
+  const multiplier = parseNumber(scaleToken, 1)
+  const name = MOTION_SPEED_NAMES[parseNumber(speed, 1)] ?? DEFAULT_MOTION_SPEED
+  const easing = getEasings(name).feedbackEasing
+  const duration = parseNumber(enter, 0) * multiplier
+  const release = React.useMemo(
+    () =>
+      releaseSpring && multiplier !== 0
+        ? retimeSpring(MOTION_SPEEDS[name].springs[releaseSpring], multiplier)
+        : null,
+    [multiplier, name, releaseSpring]
+  )
   const scale = useSharedValue(1)
   const progress = useSharedValue(isHeld ? 1 : 0)
-  const target = motion.isReduced || motion.isOff ? 1 : pressScale
+  const target = isReduced || multiplier === 0 ? 1 : parseNumber(pressToken, 1)
   const config = React.useMemo(
     () => ({
-      duration: motion.enterMs,
-      easing: motion.feedbackEasing,
+      duration,
+      easing,
       reduceMotion: ReduceMotion.Never,
     }),
-    [motion.enterMs, motion.feedbackEasing]
+    [duration, easing]
   )
+  const previous = React.useRef({ config, isHeld })
   React.useEffect(() => {
+    if (
+      previous.current.config === config &&
+      previous.current.isHeld === isHeld
+    )
+      return
+    previous.current = { config, isHeld }
     progress.set(withTiming(isHeld ? 1 : 0, config))
   }, [config, isHeld, progress])
   const onPressIn = React.useCallback(() => {

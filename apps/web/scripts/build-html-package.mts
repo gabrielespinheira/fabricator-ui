@@ -16,8 +16,8 @@ import {
   writeFile,
 } from "node:fs/promises"
 import path from "node:path"
-import { registryItemSchema } from "shadcn/schema"
 import ts from "@typescript/typescript6"
+import { registryItemSchema } from "shadcn/schema"
 
 import manifestJson from "../../../packages/html/package.json" with { type: "json" }
 import { getTagName } from "../../../packages/html/src/convert/names"

@@ -99,3 +99,111 @@ export function getDismissDuration({
   const flight = (remaining / velocity) * 1000
   return Math.min(duration, Math.max(flight, duration * MIN_RELEASE_SCALE))
 }
+
+export type SnapPoint = number | string
+
+export function getSnapSize(point: SnapPoint, viewport: number) {
+  if (typeof point === "number")
+    return Math.min(viewport, point <= 1 ? point * viewport : point)
+  const match = /^(\d+(?:\.\d+)?)(px|rem)$/.exec(point.trim())
+  if (!match) return 0
+  return Math.min(viewport, Number(match[1]) * (match[2] === "rem" ? 16 : 1))
+}
+
+export function getDrawerSnapSizes(
+  points: readonly SnapPoint[],
+  viewport: number
+) {
+  return [
+    ...new Set(
+      points
+        .map((point) => getSnapSize(point, viewport))
+        .filter((size) => Number.isFinite(size) && size > 0)
+    ),
+  ].sort((a, b) => a - b)
+}
+
+/** Positive translation and velocity move toward the closing edge. */
+export function getNextSnapSize(
+  sizes: readonly number[],
+  current: number,
+  translation: number,
+  velocity: number
+) {
+  "worklet"
+  const projected = current - translation
+  let nearest = 0
+  for (const size of sizes) {
+    if (velocity >= FLICK_VELOCITY && size >= current) break
+    if (velocity <= -FLICK_VELOCITY && size > current) return size
+    if (Math.abs(projected - size) <= Math.abs(projected - nearest))
+      nearest = size
+  }
+  if (velocity >= FLICK_VELOCITY) {
+    for (let i = sizes.length - 1; i >= 0; i--) {
+      const size = sizes[i]
+      if (size !== undefined && size < current) return size
+    }
+    return 0
+  }
+  return nearest
+}
+
+/** How the page behind a drawer is covered: a scrim that fades, one that doesn't, or none. */
+export type DrawerOverlay = "fade" | "static" | "none"
+
+/**
+ * The overlay a drawer draws. It only changes the look: a modal drawer without
+ * one still closes on an outside press, and a non-modal drawer leaves the page
+ * usable under one.
+ */
+export function getDrawerOverlay(
+  overlay: DrawerOverlay | undefined,
+  modal: boolean | "trap-focus"
+): DrawerOverlay {
+  return overlay ?? (modal === true ? "fade" : "none")
+}
+
+/**
+ * The scrim's opacity. `fade` is the panel's own fade (Reduce Motion animates
+ * it), `travelled` how far the panel is toward closed, from 0 to 1, and
+ * `shown` whether the sheet is open, as 1 or 0.
+ */
+export function getOverlayOpacity(
+  overlay: DrawerOverlay,
+  { fade, travelled, shown }: { fade: number; travelled: number; shown: number }
+) {
+  "worklet"
+  if (overlay === "none") return 0
+  if (overlay === "static") return shown
+  return fade * (1 - travelled)
+}
+
+type Edges = { top: number; right: number; bottom: number; left: number }
+
+/**
+ * Margins that float a sheet `inset` from the edges it meets, and the padding
+ * that keeps its content out of the safe areas past them. The free edge gets
+ * neither: the sheet's size sets where it ends.
+ */
+export function getFloatingFrame(side: SheetSide, inset: number, safe: Edges) {
+  const meets: Record<keyof Edges, boolean> = {
+    top: side !== "bottom",
+    right: side !== "left",
+    bottom: side !== "top",
+    left: side !== "right",
+  }
+  const margin = (edge: keyof Edges) => (meets[edge] ? inset : 0)
+  const padding = (edge: keyof Edges) =>
+    meets[edge] ? Math.max(0, safe[edge] - inset) : 0
+  return {
+    marginTop: margin("top"),
+    marginRight: margin("right"),
+    marginBottom: margin("bottom"),
+    marginLeft: margin("left"),
+    paddingTop: padding("top"),
+    paddingRight: padding("right"),
+    paddingBottom: padding("bottom"),
+    paddingLeft: padding("left"),
+  }
+}

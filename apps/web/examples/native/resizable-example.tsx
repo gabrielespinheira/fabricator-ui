@@ -3,6 +3,13 @@ import { Example, ExampleWrapper } from "@/examples/native/example"
 import { View } from "react-native"
 
 import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/registry/native/ui/card"
+import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
@@ -76,6 +83,32 @@ function ResizableExample() {
           <ResizableHandle />
           <ResizablePanel defaultSize="75%">
             <Pane>Content</Pane>
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      </Example>
+      <Example title="Cards, with a gutter" className="items-stretch">
+        <ResizablePanelGroup orientation="horizontal" className="h-56">
+          <ResizablePanel defaultSize="40%" minSize="30%" className="p-1">
+            <Card className="h-full">
+              <CardHeader>
+                <CardTitle>Inbox</CardTitle>
+                <CardDescription>12 unread</CardDescription>
+              </CardHeader>
+            </Card>
+          </ResizablePanel>
+          <ResizableHandle variant="gutter" withHandle />
+          <ResizablePanel defaultSize="60%" minSize="30%" className="p-1">
+            <Card className="h-full">
+              <CardHeader>
+                <CardTitle>Q3 invoice</CardTitle>
+                <CardDescription>From Mara Lindqvist</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Text className="text-muted-foreground">
+                  Payment is due on the 30th.
+                </Text>
+              </CardContent>
+            </Card>
           </ResizablePanel>
         </ResizablePanelGroup>
       </Example>

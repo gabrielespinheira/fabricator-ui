@@ -1,4 +1,10 @@
 import {
+  Avatar,
+  AvatarFallback,
+  AvatarGroup,
+} from "@/styles/base-fabricator/ui/avatar"
+import { Badge } from "@/styles/base-fabricator/ui/badge"
+import {
   Folder,
   FolderCover,
   FolderDescription,
@@ -7,13 +13,6 @@ import {
   FolderPreview,
   FolderTitle,
 } from "@/styles/base-fabricator/ui/folder"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarGroup,
-  AvatarImage,
-} from "@/styles/base-nova/ui/avatar"
-import { Badge } from "@/styles/base-nova/ui/badge"
 
 export function FolderDemo() {
   return (
@@ -26,13 +25,11 @@ export function FolderDemo() {
           </FolderFiles>
           <FolderCover>
             <AvatarGroup>
-              <Avatar size="sm">
-                <AvatarImage
-                  src="https://github.com/gabrielespinheira.png"
-                  alt="@gabrielespinheira"
-                />
-                <AvatarFallback>GE</AvatarFallback>
-              </Avatar>
+              <Avatar
+                size="sm"
+                src="https://github.com/gabrielespinheira.png"
+                alt="Gabriel Espinheira"
+              />
               <Avatar size="sm">
                 <AvatarFallback
                   style={{

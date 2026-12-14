@@ -18,9 +18,11 @@ export function LoginForm({
     <form className={cn("flex flex-col gap-6", className)} {...props}>
       <FieldGroup>
         <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="text-2xl font-bold">Login to your account</h1>
-          <p className="text-sm text-balance text-muted-foreground">
-            Enter your email below to login to your account
+          <h1 className="font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em] text-balance wrap-anywhere">
+            Sign in
+          </h1>
+          <p className="text-(length:--type-body-size) leading-(--type-body-leading) text-pretty text-muted-foreground">
+            Use your email and password.
           </p>
         </div>
         <Field>
@@ -28,19 +30,19 @@ export function LoginForm({
           <Input id="email" type="email" placeholder="m@example.com" required />
         </Field>
         <Field>
-          <div className="flex items-center">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <FieldLabel htmlFor="password">Password</FieldLabel>
             <a
               href="#"
-              className="ml-auto text-sm underline-offset-4 hover:underline"
+              className="text-(length:--type-helper-size) leading-(--type-helper-leading) underline-offset-4 hover:underline"
             >
-              Forgot your password?
+              Forgot password?
             </a>
           </div>
           <Input id="password" type="password" required />
         </Field>
         <Field>
-          <Button type="submit">Login</Button>
+          <Button type="submit">Sign in</Button>
         </Field>
         <FieldSeparator>Or continue with</FieldSeparator>
         <Field>
@@ -51,7 +53,7 @@ export function LoginForm({
                 fill="currentColor"
               />
             </svg>
-            Login with GitHub
+            Sign in with GitHub
           </Button>
           <FieldDescription className="text-center">
             Don&apos;t have an account?{" "}

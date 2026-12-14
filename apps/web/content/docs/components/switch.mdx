@@ -1,0 +1,96 @@
+---
+title: Switch
+description: A control that allows the user to toggle between checked and not checked.
+component: true
+links:
+  doc: https://base-ui.com/react/components/switch
+  api: https://base-ui.com/react/components/switch#api-reference
+---
+
+<ComponentPreview name="switch-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add switch
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install @base-ui/react
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="switch" title="components/ui/switch.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Switch } from "@/components/ui/switch"
+```
+
+```tsx
+<Switch />
+```
+
+## Description
+
+<ComponentPreview name="switch-description" />
+
+## Choice Card
+
+Card-style selection where `FieldLabel` wraps the entire `Field` for a clickable card pattern.
+
+<ComponentPreview name="switch-choice-card" />
+
+## Disabled
+
+Add the `disabled` prop to the `Switch` component to disable the switch. Add the `data-disabled` prop to the `Field` component for styling.
+
+<ComponentPreview name="switch-disabled" />
+
+## Invalid
+
+Add the `aria-invalid` prop to the `Switch` component to indicate an invalid state. Add the `data-invalid` prop to the `Field` component for styling.
+
+<ComponentPreview name="switch-invalid" />
+
+## Size
+
+Three sizes share one shape and follow the density. The default is 36 by 22 at the default density, so it centres on a line of body text and sits beside a Label or a Checkbox in a form row. Use `size="sm"` (30 by 18, a Checkbox's height) in dense rows: menus, popovers, toolbars, sidebars and table settings. Use `size="lg"` (60 by 36, the height of an Input) where the switch is the main control on a card or panel, such as a device or feature that turns on and off.
+
+<ComponentPreview name="switch-sizes" />
+
+## Beside an Input
+
+A switch that turns a field's value on or off sits in the same row as the field, centred on it. `Input type="switch"` draws the default switch on a native checkbox, for forms that post.
+
+<ComponentPreview name="switch-with-input" />
+
+## API Reference
+
+See the [Base UI Switch](https://base-ui.com/react/components/switch#api-reference) documentation.

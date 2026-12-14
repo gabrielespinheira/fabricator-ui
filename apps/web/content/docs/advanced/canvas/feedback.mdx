@@ -3,13 +3,7 @@ title: "Canvas feedback"
 description: "Empty, loading and failed canvases, changes waiting on a server, run status and problems."
 ---
 
-<ComponentPreview
-  styleName="base-nova"
-  name="canvas-states"
-  type="frame"
-  fit
-  wide
-/>
+<ComponentPreview name="canvas-states" type="frame" fit wide />
 
 - **Empty:** with a `library`, the canvas invites the first node and offers the first library item as a button; in view mode it says there's nothing yet.
 - **Loading:** `loading` before any graph shows ghost nodes; reloading with a graph keeps it on screen.
@@ -18,10 +12,4 @@ description: "Empty, loading and failed canvases, changes waiting on a server, r
 - **Run status:** `status` on each node. Update one node at a time; only that node re-renders.
 - **Problems:** `invalid` on a node rings it in the destructive colour and its footer reads the message. `CanvasIssues` lists them, each a link to its node.
 
-<ComponentPreview
-  styleName="base-nova"
-  name="canvas-pipeline-status"
-  type="frame"
-  fit
-  wide
-/>
+<ComponentPreview name="canvas-pipeline-status" type="frame" fit wide />

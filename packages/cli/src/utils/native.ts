@@ -3,7 +3,7 @@ import path from "node:path"
 import { z } from "zod"
 
 import { getRegistryUrl, type ComponentsJson } from "./config"
-import { fabricatorRegistryTemplate } from "./urls"
+import { fabricatorRegistryTemplate, NATIVE_ENGINE_STYLE } from "./urls"
 
 /** The registry template for React Native projects. */
 export function nativeRegistryTemplate(baseUrl: string): string {
@@ -92,11 +92,7 @@ export function buildNativeComponentsJson(
 ): ComponentsJson {
   return {
     $schema: "https://fabricator.sharphaw.com/schema.json",
-    // A valid upstream style id: the React Native source comes from the
-    // registry URL, never from this field. Not base-*: for those, shadcn rewrites
-    // `asChild` to Base UI's `render` at install, and the native primitives only
-    // know `asChild`.
-    style: "radix-nova",
+    style: NATIVE_ENGINE_STYLE,
     rsc: false,
     tsx: true,
     tailwind: { css: cssEntry, baseColor: "neutral", cssVariables: true },

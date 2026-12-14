@@ -58,7 +58,7 @@ try {
   page.on("pageerror", (error) => errors.push(error.message))
   await page.setViewport({ width: 900, height: 700 })
 
-  for (const base of ["base", "radix", "aria"]) {
+  for (const base of ["base"]) {
     await page.emulateMediaFeatures([
       { name: "prefers-reduced-motion", value: "no-preference" },
     ])

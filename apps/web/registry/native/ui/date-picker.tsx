@@ -6,7 +6,7 @@ import {
 } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
 import { type Locale } from "date-fns"
-import { TextInput, View } from "react-native"
+import { TextInput, useWindowDimensions, View } from "react-native"
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -20,13 +20,25 @@ import {
   getDateGridOptions,
   getDateGridTitle,
   getDefaultDateFormat,
+  getNowValue,
   isSameDateValue,
   moveDateCell,
   parseDateText,
+  setDateTime,
+  splitDateTimeText,
   startOfGranularity,
   type DateGranularity,
   type DateGridGranularity,
 } from "@/registry/fabricator/shared/lib/date-picker-model"
+import {
+  formatTimeValue,
+  getLocaleHourCycle,
+  getTimeOfDay,
+  parseTimeText,
+  type HourCycle,
+} from "@/registry/fabricator/shared/lib/time-input-model"
+import { getDateFieldName } from "@/registry/native/lib/calendar-model"
+import { TABLET_MIN_WIDTH } from "@/registry/native/lib/density-scale"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { useMotion } from "@/registry/native/lib/motion"
 import { Button } from "@/registry/native/ui/button"
@@ -43,6 +55,7 @@ import {
   PopoverTrigger,
 } from "@/registry/native/ui/popover"
 import { Text } from "@/registry/native/ui/text"
+import { TimeWheel } from "@/registry/native/ui/time-wheel"
 
 // Date Picker: a text field that takes a typed date or one picked from a
 // calendar. Typing commits on blur and the return key (the display format, ISO
@@ -65,6 +78,12 @@ const CALENDAR_LABELS: Record<DateGranularity, string> = {
   day: "Choose date",
   month: "Choose month",
   year: "Choose year",
+}
+
+const PLACEHOLDERS: Record<DateGranularity, string> = {
+  day: "Pick a date",
+  month: "Pick a month",
+  year: "Pick a year",
 }
 
 /** A new page slides in from the side it came from, on the move timing. */
@@ -125,7 +144,7 @@ function DatePickerGrid({
   const slideStyle = usePageSlide(title, direction)
 
   function movePage(pages: number) {
-    feedback("page", { pitch: pages > 0 ? 1.08 : 0.92 })
+    feedback("page")
     setDirection(pages)
     setShownCell(moveDateCell(shownCell, pages * 12, granularity))
   }
@@ -226,6 +245,12 @@ function DatePicker(
     /** Kept so code moves across: React Native has no form to submit. */
     name?: string
     calendarLabel?: string
+    editable?: boolean
+    hasTime?: boolean
+    hasSeconds?: boolean
+    step?: number
+    hourCycle?: HourCycle
+    timeLabel?: string
     /** What the value is: a day from a calendar, or a month or year from a grid. */
     granularity?: DateGranularity
     disabled?: boolean
@@ -244,6 +269,12 @@ function DatePicker(
     maxDate,
     name: _name,
     calendarLabel = CALENDAR_LABELS[granularity],
+    editable = false,
+    hasTime: withTime = false,
+    hasSeconds = false,
+    step = 1,
+    hourCycle = getLocaleHourCycle(),
+    timeLabel = "Choose time",
     disabled = false,
     "aria-invalid": ariaInvalid,
     className,
@@ -252,56 +283,178 @@ function DatePicker(
     onSubmitEditing,
     ...inputProps
   } = props
+  const hasTime = withTime && granularity === "day"
   const isControlled = "value" in props
   const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue)
   const currentValue = isControlled ? value : uncontrolledValue
   const formatOptions = { format, locale, granularity }
 
-  const [text, setText] = React.useState(() =>
-    formatDateValue(currentValue, formatOptions)
-  )
+  function formatFieldText(date: Date | undefined) {
+    const dateText = formatDateValue(date, formatOptions)
+    if (!date || !hasTime) return dateText
+    return `${dateText}, ${formatTimeValue(getTimeOfDay(date, { hasSeconds }), {
+      hourCycle,
+    })}`
+  }
+
+  const [text, setText] = React.useState(() => formatFieldText(currentValue))
   const [isTextInvalid, setIsTextInvalid] = React.useState(false)
   const [syncedValue, setSyncedValue] = React.useState(currentValue)
+  const [syncedHourCycle, setSyncedHourCycle] = React.useState(hourCycle)
   const [isOpen, setIsOpen] = React.useState(false)
-
-  // A value set from outside replaces the text.
-  if (!isSameDateValue(syncedValue, currentValue, { granularity })) {
+  // What the open panel holds until it makes a whole value.
+  const [draftDay, setDraftDay] = React.useState<Date>()
+  const [draftTime, setDraftTime] = React.useState<string>()
+  // The calendar's month, held so "Now" can turn it to today.
+  const [shownMonth, setShownMonth] = React.useState<Date>(
+    () => currentValue ?? new Date()
+  )
+  // Phones stack the time under the calendar, four rows tall; tablets set it
+  // beside the calendar under its own caption, as the website does.
+  const isWide = useWindowDimensions().width >= TABLET_MIN_WIDTH
+  const canPickNow = Boolean(getNowValue(new Date(), { minDate, maxDate }))
+  // A value set from outside, or a new clock, rewrites the text.
+  if (
+    !isSameDateValue(syncedValue, currentValue, {
+      granularity,
+      hasTime,
+      hasSeconds,
+    }) ||
+    syncedHourCycle !== hourCycle
+  ) {
     setSyncedValue(currentValue)
-    setText(formatDateValue(currentValue, formatOptions))
+    setSyncedHourCycle(hourCycle)
+    setText(formatFieldText(currentValue))
     setIsTextInvalid(false)
   }
 
   function updateValue(nextValue: Date | undefined) {
     setSyncedValue(nextValue)
-    if (isSameDateValue(nextValue, currentValue, { granularity })) return
+    if (
+      isSameDateValue(nextValue, currentValue, {
+        granularity,
+        hasTime,
+        hasSeconds,
+      })
+    )
+      return
     if (!isControlled) setUncontrolledValue(nextValue)
     onValueChange?.(nextValue)
   }
 
+  function commitValue(nextValue: Date) {
+    setText(formatFieldText(nextValue))
+    setIsTextInvalid(false)
+    updateValue(nextValue)
+  }
+
+  function changeOpen(open: boolean) {
+    if (open) {
+      setDraftDay(currentValue)
+      setShownMonth(typedDate ?? currentValue ?? new Date())
+      // The wheel always shows a time: the value's, or now.
+      setDraftTime(
+        hasTime
+          ? getTimeOfDay(currentValue ?? new Date(), { hasSeconds })
+          : undefined
+      )
+    }
+    setIsOpen(open)
+  }
+
+  function selectDate(day: Date | undefined) {
+    if (!day) return
+    setDraftDay(day)
+    if (!hasTime) {
+      commitValue(day)
+      setIsOpen(false)
+      return
+    }
+    commitValue(
+      setDateTime(day, draftTime ?? getTimeOfDay(new Date(), { hasSeconds }))
+    )
+  }
+
+  function pickNow() {
+    const now = getNowValue(new Date(), {
+      hasTime,
+      hasSeconds,
+      step,
+      minDate,
+      maxDate,
+    })
+    if (!now) return
+    setDraftDay(now)
+    setDraftTime(getTimeOfDay(now, { hasSeconds }))
+    setShownMonth(now)
+    commitValue(now)
+  }
+
+  function clearValue() {
+    setDraftDay(undefined)
+    setText("")
+    setIsTextInvalid(false)
+    updateValue(undefined)
+    setIsOpen(false)
+  }
+
+  function selectTime(time: string) {
+    setDraftTime(time)
+    if (draftDay) commitValue(setDateTime(draftDay, time))
+  }
+
   function commitText() {
-    const commit = commitDateText(text, {
+    const { dateText, timeText } = hasTime
+      ? splitDateTimeText(text)
+      : { dateText: text, timeText: undefined }
+    const commit = commitDateText(dateText, {
       ...formatOptions,
       minDate,
       maxDate,
       referenceDate: new Date(),
     })
-    setText(commit.text)
-    setIsTextInvalid(commit.isInvalid)
-    updateValue(commit.value)
+    const typedTime = timeText ? parseTimeText(timeText) : undefined
+    const isTimeInvalid = Boolean(timeText && !typedTime)
+    const keptTime = currentValue
+      ? getTimeOfDay(currentValue, { hasSeconds })
+      : "00:00"
+    const nextValue =
+      commit.value && hasTime && !isTimeInvalid
+        ? setDateTime(commit.value, typedTime ?? keptTime)
+        : isTimeInvalid
+          ? undefined
+          : commit.value
+    const nextText = nextValue ? formatFieldText(nextValue) : commit.text
+    setText(isTimeInvalid ? text : nextText)
+    setIsTextInvalid(commit.isInvalid || isTimeInvalid)
+    updateValue(nextValue)
+    return { text: nextText, isInvalid: commit.isInvalid || isTimeInvalid }
   }
 
-  function selectDate(date: Date | undefined) {
-    if (!date) return
-    setText(formatDateValue(date, formatOptions))
-    setIsTextInvalid(false)
-    updateValue(date)
-    setIsOpen(false)
-  }
+  const typedDate = editable
+    ? parseDateText(hasTime ? splitDateTimeText(text).dateText : text, {
+        ...formatOptions,
+        referenceDate: new Date(),
+      })
+    : undefined
 
-  const typedDate = parseDateText(text, {
-    ...formatOptions,
-    referenceDate: new Date(),
-  })
+  const label = inputProps["aria-label"] ?? inputProps.accessibilityLabel
+  const dateText = currentValue
+    ? formatDateValue(currentValue, formatOptions)
+    : ""
+  const timeText =
+    currentValue && hasTime
+      ? formatTimeValue(getTimeOfDay(currentValue, { hasSeconds }), {
+          hourCycle,
+        })
+      : ""
+  const visibleText = currentValue
+    ? hasTime
+      ? `${dateText} ${timeText}`
+      : text
+    : (inputProps.placeholder ??
+      (hasTime ? "Pick a date and time" : PLACEHOLDERS[granularity]))
+
   const disabledDays = [
     ...(minDate ? [{ before: minDate }] : []),
     ...(maxDate ? [{ after: maxDate }] : []),
@@ -312,63 +465,178 @@ function DatePicker(
       data-slot="date-picker"
       className={cn("cn-date-picker min-w-0", className)}
     >
-      <Popover open={isOpen} onOpenChange={setIsOpen}>
-        <InputGroup>
-          <InputGroupInput
-            value={text}
-            aria-invalid={Boolean(ariaInvalid) || isTextInvalid}
-            editable={!disabled}
-            autoCorrect={false}
-            autoCapitalize="none"
-            returnKeyType="done"
-            className="cn-date-picker-text"
-            onChangeText={(nextText) => {
-              setText(nextText)
-              onChangeText?.(nextText)
-            }}
-            onBlur={(event) => {
-              commitText()
-              onBlur?.(event)
-            }}
-            onSubmitEditing={(event) => {
-              commitText()
-              onSubmitEditing?.(event)
-            }}
-            {...inputProps}
-          />
-          <InputGroupAddon align="inline-end">
-            <PopoverTrigger
-              disabled={disabled}
-              render={
-                <InputGroupButton
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label={calendarLabel}
-                  data-open={isOpen}
-                  className="cn-date-picker-trigger"
-                />
-              }
-            >
-              <CalendarIcon />
-            </PopoverTrigger>
-          </InputGroupAddon>
-        </InputGroup>
+      <Popover open={isOpen} onOpenChange={changeOpen}>
+        {editable ? (
+          <InputGroup>
+            <InputGroupInput
+              value={text}
+              aria-invalid={Boolean(ariaInvalid) || isTextInvalid}
+              editable={!disabled}
+              autoCorrect={false}
+              autoCapitalize="none"
+              returnKeyType="done"
+              className="cn-date-picker-text"
+              onChangeText={(nextText) => {
+                setText(nextText)
+                onChangeText?.(nextText)
+              }}
+              onBlur={(event) => {
+                commitText()
+                onBlur?.(event)
+              }}
+              onSubmitEditing={(event) => {
+                commitText()
+                onSubmitEditing?.(event)
+              }}
+              {...inputProps}
+            />
+            <InputGroupAddon align="inline-end">
+              <PopoverTrigger
+                disabled={disabled}
+                render={
+                  <InputGroupButton
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={calendarLabel}
+                    data-open={isOpen}
+                    className="cn-date-picker-trigger"
+                  />
+                }
+              >
+                <CalendarIcon />
+              </PopoverTrigger>
+            </InputGroupAddon>
+          </InputGroup>
+        ) : (
+          <PopoverTrigger
+            disabled={disabled}
+            render={
+              <Button
+                variant="outline"
+                accessibilityRole="button"
+                aria-label={getDateFieldName(label, visibleText)}
+                data-slot="date-picker-field"
+                // The website's field padding, so a date and time fit a narrow column.
+                className="justify-start px-(--density-10)"
+              />
+            }
+          >
+            <CalendarIcon />
+            {currentValue && hasTime ? (
+              // The time follows the date a step quieter, as on the website.
+              // The date gives way first, so the time stays whole.
+              <>
+                <Text
+                  data-slot="date-picker-value"
+                  numberOfLines={1}
+                  className="cn-date-picker-field-text shrink"
+                >
+                  {dateText}
+                </Text>
+                <Text
+                  data-slot="date-picker-field-time"
+                  numberOfLines={1}
+                  className="cn-date-picker-field-time shrink-0"
+                >
+                  {timeText}
+                </Text>
+              </>
+            ) : (
+              <Text
+                data-slot="date-picker-value"
+                data-placeholder={!currentValue}
+                numberOfLines={1}
+                className="cn-date-picker-field-text shrink"
+              >
+                {visibleText}
+              </Text>
+            )}
+          </PopoverTrigger>
+        )}
         <PopoverContent
           align="end"
           aria-label={calendarLabel}
           className="cn-date-picker-content"
         >
           {granularity === "day" ? (
-            <Calendar
-              mode="single"
-              selected={currentValue}
-              defaultMonth={typedDate ?? currentValue}
-              onSelect={selectDate}
-              locale={locale}
-              disabled={disabledDays}
-              startMonth={minDate}
-              endMonth={maxDate}
-            />
+            <View
+              data-slot="date-picker-panel"
+              className="cn-date-picker-panel"
+            >
+              <View
+                data-slot="date-picker-body"
+                className={cn(
+                  "cn-date-picker-body",
+                  isWide && hasTime && "flex-row"
+                )}
+              >
+                <Calendar
+                  mode="single"
+                  selected={draftDay}
+                  month={shownMonth}
+                  onMonthChange={setShownMonth}
+                  onSelect={selectDate}
+                  locale={locale}
+                  disabled={disabledDays}
+                  startMonth={minDate}
+                  endMonth={maxDate}
+                />
+                {hasTime && (
+                  <View
+                    data-slot="date-picker-time"
+                    data-wide={isWide}
+                    className="cn-date-picker-time"
+                  >
+                    {isWide && (
+                      <Text
+                        aria-hidden
+                        data-slot="date-picker-time-header"
+                        className="cn-date-picker-time-header"
+                      >
+                        Time
+                      </Text>
+                    )}
+                    <TimeWheel
+                      value={draftTime}
+                      onValueChange={selectTime}
+                      hourCycle={hourCycle}
+                      hasSeconds={hasSeconds}
+                      step={step}
+                      label={timeLabel}
+                      rows={isWide ? 7 : 4}
+                      className="cn-date-picker-time-wheel"
+                    />
+                  </View>
+                )}
+              </View>
+              {hasTime && (
+                <View
+                  data-slot="date-picker-footer"
+                  className="cn-date-picker-footer flex-row items-center"
+                >
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={!canPickNow}
+                    onPress={pickNow}
+                  >
+                    Now
+                  </Button>
+                  <View className="flex-1" />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={!draftDay}
+                    onPress={clearValue}
+                  >
+                    Clear
+                  </Button>
+                  <Button size="sm" onPress={() => changeOpen(false)}>
+                    Done
+                  </Button>
+                </View>
+              )}
+            </View>
           ) : (
             <DatePickerGrid
               value={currentValue}

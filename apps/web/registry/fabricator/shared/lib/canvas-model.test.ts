@@ -13,6 +13,7 @@ import {
   getOutgoers,
   getReadingOrder,
   getRemovalChanges,
+  getSelectedIds,
   getSelectionChanges,
   getUngroupChanges,
   getZOrderChanges,
@@ -40,6 +41,15 @@ function node(
 function edge(source: string, target: string, extra: Partial<CanvasEdge> = {}) {
   return { id: `${source}-${target}`, source, target, ...extra }
 }
+
+it("keeps the selection identity when a selected node moves and preserves literal IDs", () => {
+  const selected = ["task,1|draft"]
+  const other = node("task-2", 200, 0)
+  const moved = [node("task,1|draft", 50, 20, { selected: true }), other]
+
+  expect(getSelectedIds(moved, selected)).toBe(selected)
+  expect(getSelectedIds([other], selected)).toEqual([])
+})
 
 describe("applyCanvasNodeChanges", () => {
   const nodes = [node("a", 0, 0), node("b", 200, 0), node("c", 400, 0)]

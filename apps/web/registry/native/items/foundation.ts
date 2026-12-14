@@ -114,7 +114,7 @@ export const foundationItems: Registry["items"] = [
   },
   {
     name: "density",
-    type: "registry:ui",
+    type: "registry:lib",
     title: "Density",
     description:
       "DensityProvider sets compact, default or spacious for everything inside it, including the overlays it opens.",
@@ -125,11 +125,15 @@ export const foundationItems: Registry["items"] = [
       { path: "lib/motion-tokens.ts", type: "registry:lib" },
       tokenFile("css-object"),
       tokenFile("density"),
+      tokenFile("type-scale"),
       tokenFile("density-variables"),
       tokenFile("radius"),
     ],
-    categories: ["layout"],
-    meta: docs("density"),
+    meta: {
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/foundations/density",
+      },
+    },
   },
   {
     name: "button",
@@ -172,7 +176,7 @@ export const foundationItems: Registry["items"] = [
     type: "registry:component",
     title: "Sounds",
     description:
-      "<SoundEffects /> turns on the website's sounds, and a haptic for each, for every control.",
+      "<SoundEffects /> turns on the shared sounds and optional haptics.",
     dependencies: [
       "expo-asset",
       "expo-audio",
@@ -206,6 +210,19 @@ export const foundationItems: Registry["items"] = [
     files: [
       { path: "lib/fluid-hover.tsx", type: "registry:lib" },
       { path: "lib/fluid-hover-model.ts", type: "registry:lib" },
+    ],
+  },
+  {
+    name: "menu-stagger",
+    type: "registry:lib",
+    title: "Menu stagger",
+    description:
+      "Brings a menu's rows in as one top-to-bottom sequence across its groups, labels and rules as it opens, on the fade spring.",
+    dependencies: ["react-native-reanimated", "uniwind@^1.14.1"],
+    registryDependencies: ["@fabricator/motion"],
+    files: [
+      { path: "lib/menu-stagger.tsx", type: "registry:lib" },
+      { path: "lib/menu-stagger-model.ts", type: "registry:lib" },
     ],
   },
   {

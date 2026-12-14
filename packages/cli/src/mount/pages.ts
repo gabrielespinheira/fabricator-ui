@@ -57,11 +57,11 @@ function startPage(page: Page, routePath: string) {
   ].join("\n")
 }
 
-function nativePage({ title }: Page) {
+function nativePage({ title }: Page, textModule = "@/components/ui/text") {
   return [
     'import { View } from "react-native"',
     "",
-    'import { Text } from "@/components/ui/text"',
+    `import { Text } from "${textModule}"`,
     "",
     "export default function Page() {",
     "  return (",
@@ -148,12 +148,21 @@ export function writeWebPages(appDir: string, framework: Framework): string[] {
   return []
 }
 
-/** Writes the native nav's screens, and a plain Home in place of Expo's demo. */
-export function writeNativePages(appDir: string) {
+/**
+ * Writes the native nav's screens, and a plain Home in place of Expo's demo.
+ * A package app imports Text from the package and keeps its own Home.
+ */
+export function writeNativePages(
+  appDir: string,
+  { textModule }: { textModule?: string } = {}
+) {
   const root = path.join(appDir, "src/app")
   if (!existsSync(root)) return
-  writeFileSync(path.join(root, "index.tsx"), NATIVE_HOME)
+  if (!textModule) writeFileSync(path.join(root, "index.tsx"), NATIVE_HOME)
   for (const page of NATIVE_PAGES) {
-    writeIfMissing(path.join(root, `${page.route}.tsx`), nativePage(page))
+    writeIfMissing(
+      path.join(root, `${page.route}.tsx`),
+      nativePage(page, textModule)
+    )
   }
 }

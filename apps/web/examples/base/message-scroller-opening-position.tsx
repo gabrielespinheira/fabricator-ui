@@ -2,8 +2,7 @@
 
 import * as React from "react"
 
-import { Bubble, BubbleContent } from "@/styles/base-rhea/ui/bubble"
-import { Button } from "@/styles/base-rhea/ui/button"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
   CardContent,
@@ -11,8 +10,13 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/styles/base-rhea/ui/card"
-import { Message, MessageContent } from "@/styles/base-rhea/ui/message"
+} from "@/styles/base-fabricator/ui/card"
+import {
+  Message,
+  MessageBubble,
+  MessageBubbleContent,
+  MessageContent,
+} from "@/styles/base-fabricator/ui/message"
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -21,8 +25,8 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
   useMessageScroller,
-} from "@/styles/base-rhea/ui/message-scroller"
-import { Tabs, TabsList, TabsTrigger } from "@/styles/base-rhea/ui/tabs"
+} from "@/styles/base-fabricator/ui/message-scroller"
+import { Tabs, TabsList, TabsTrigger } from "@/styles/base-fabricator/ui/tabs"
 
 const messages = [
   {
@@ -68,8 +72,8 @@ export function MessageScrollerOpeningPosition() {
 
   return (
     <div className="relative flex flex-col gap-4">
-      <Card className="mx-auto h-140 w-full max-w-sm gap-0">
-        <CardHeader className="gap-1 border-b">
+      <Card className="mx-auto h-[36rem] w-full max-w-md">
+        <CardHeader>
           <CardTitle>Opening Position</CardTitle>
           <CardDescription>
             Choose where a saved transcript opens.
@@ -83,7 +87,7 @@ export function MessageScrollerOpeningPosition() {
             />
           </MessageScrollerProvider>
         </CardContent>
-        <CardFooter className="flex items-center justify-center border-t">
+        <CardFooter className="flex items-center justify-center">
           <Tabs
             value={position}
             onValueChange={(value) => {
@@ -151,8 +155,8 @@ function OpeningPositionScroller({
 
   return (
     <MessageScroller>
-      <MessageScrollerViewport>
-        <MessageScrollerContent className="p-(--card-spacing)">
+      <MessageScrollerViewport aria-label="Saved conversation">
+        <MessageScrollerContent className="px-(--card-spacing) py-(--density-8)">
           {messages.map((message) => {
             const isUserMessage = message.role === "user"
 
@@ -164,8 +168,8 @@ function OpeningPositionScroller({
               >
                 <Message align={isUserMessage ? "end" : "start"}>
                   <MessageContent>
-                    <Bubble variant={isUserMessage ? "muted" : "ghost"}>
-                      <BubbleContent className="space-y-2">
+                    <MessageBubble variant={isUserMessage ? "muted" : "ghost"}>
+                      <MessageBubbleContent className="space-y-2">
                         {message.text
                           .split(/\n\s*\n/)
                           .map((paragraph) => paragraph.trim())
@@ -175,8 +179,8 @@ function OpeningPositionScroller({
                               {paragraph}
                             </p>
                           ))}
-                      </BubbleContent>
-                    </Bubble>
+                      </MessageBubbleContent>
+                    </MessageBubble>
                   </MessageContent>
                 </Message>
               </MessageScrollerItem>

@@ -1,74 +1,74 @@
 /* MARK: Tabs */
 
-  .cn-tabs {
-    @apply gap-(--density-8);
-  }
+.cn-tabs {
+  @apply gap-(--density-8);
+}
 
-  /* Track: the surface corner, p-1, 36pt tall. The selected pill and the pressed pill are
+/* Track: the surface corner, p-1, 36pt tall. The selected pill and the pressed pill are
      overlays under the triggers. */
-  .cn-tabs-list {
-    @apply rounded-(--radius-wrap) p-(--density-4) data-[orientation=horizontal]:h-(--density-36) data-[orientation=vertical]:gap-(--density-4) corner-curve;
-  }
+.cn-tabs-list {
+  @apply corner-curve rounded-(--radius-wrap) p-(--density-4) data-[orientation=horizontal]:h-(--density-36) data-[orientation=vertical]:gap-(--density-4);
+}
 
-  /* The default track is a translucent foreground step instead of bg-muted: in
+/* The default track is a translucent foreground step instead of bg-muted: in
      dark mode muted equals surface-2, so a muted track vanished on surface-2
      cards. A step over whatever is underneath shows on every surface. */
-  .cn-tabs-list-variant-default {
-    @apply bg-foreground/5;
-  }
+.cn-tabs-list-variant-default {
+  @apply bg-foreground/5;
+}
 
-  /* Subtle: no track, and only the active tab shows its label. */
-  .cn-tabs-list-variant-subtle {
-    @apply bg-transparent;
-  }
+/* Subtle: no track, and only the active tab shows its label. */
+.cn-tabs-list-variant-subtle {
+  @apply bg-transparent;
+}
 
-  /* Triggers: 28pt, or 32pt rows 4pt apart in a vertical list. The overlays
+/* Triggers: 28pt, or 32pt rows 4pt apart in a vertical list. The overlays
      paint the pills, so the tab stays transparent.
      Subtle tabs are as wide as their content: an icon-only tab is 32
      wide, and the active one pads its icon and label 10 and 12. */
-  .cn-tabs-trigger {
-    @apply h-(--density-28) gap-(--density-6) rounded-(--radius-control) px-(--density-12) data-[orientation=vertical]:h-(--density-32) data-[variant=subtle]:grow-0 data-[variant=subtle]:px-(--density-8) data-[variant=subtle]:data-[state=active]:ps-(--density-10) data-[variant=subtle]:data-[state=active]:pe-(--density-12) corner-curve;
-  }
+.cn-tabs-trigger {
+  @apply corner-curve h-(--density-28) gap-(--density-6) rounded-(--radius-control) px-(--density-12) data-[orientation=vertical]:h-(--density-32) data-[variant=subtle]:grow-0 data-[variant=subtle]:px-(--density-8) data-[variant=subtle]:data-[state=active]:ps-(--density-10) data-[variant=subtle]:data-[state=active]:pe-(--density-12);
+}
 
-  /* 13pt. The resting colour is foreground/65 (dark: muted-foreground), one step
+/* 13pt. The resting colour is foreground/65 (dark: muted-foreground), one step
      above the source's /60: on the translucent track, /60 and muted-foreground
      both miss 4.5:1 in light. The weight never changes. */
-  .cn-tabs-trigger-text {
-    @apply text-foreground/65 dark:text-muted-foreground text-(length:--density-text-13) font-normal;
-  }
+.cn-tabs-trigger-text {
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-normal text-foreground/65 dark:text-muted-foreground;
+}
 
-  /* A lit tab previews the next selection: foreground. */
-  .cn-tabs-trigger-text-lit {
-    @apply text-foreground dark:text-foreground;
-  }
+/* A lit tab previews the next selection: foreground. */
+.cn-tabs-trigger-text-lit {
+  @apply text-foreground dark:text-foreground;
+}
 
-  .cn-tabs-trigger-text-active {
-    @apply text-foreground dark:text-foreground;
-  }
+.cn-tabs-trigger-text-active {
+  @apply text-foreground dark:text-foreground;
+}
 
-  /* The selected tab's pill: a raised surface that slides on the move timing. In
+/* The selected tab's pill: a raised surface that slides on the move timing. In
      dark a fixed surface can't sit above the track, which is a step over
      whatever is underneath: on a card, surface 4 is darker than it. So the pill
      is a step over the track too, about 1.5:1 against it on every surface. */
-  .cn-tabs-selection {
-    @apply bg-surface-4 dark:bg-foreground/14 shadow-surface-4 rounded-(--radius-control) corner-curve;
-  }
+.cn-tabs-selection {
+  @apply corner-curve rounded-(--radius-control) bg-surface-4 shadow-surface-4 dark:bg-foreground/14;
+}
 
-  /* The website's hover pill previews the next click. A finger shows it while
+/* The website's hover pill previews the next click. A finger shows it while
      pressed. */
-  .cn-tabs-highlight {
-    @apply bg-hover/60 rounded-(--radius-control) corner-curve;
-  }
+.cn-tabs-highlight {
+  @apply corner-curve rounded-(--radius-control) bg-hover/60;
+}
 
-  /* A long label gives way before the icon does. */
-  .cn-tabs-trigger-label {
-    @apply shrink;
-  }
+/* A long label gives way before the icon does. */
+.cn-tabs-trigger-label {
+  @apply shrink;
+}
 
-  .cn-tabs-content {
-    @apply gap-(--density-8);
-  }
+.cn-tabs-content {
+  @apply gap-(--density-8);
+}
 
-  .cn-tabs-content-text {
-    @apply text-(length:--density-text-13);
-  }
+.cn-tabs-content-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+}

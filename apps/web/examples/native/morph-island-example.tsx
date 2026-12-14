@@ -5,7 +5,7 @@ import { View } from "react-native"
 import Svg, { Circle } from "react-native-svg"
 import { useCSSVariable } from "uniwind"
 
-import { Avatar, AvatarFallback } from "@/registry/native/ui/avatar"
+import { Avatar } from "@/registry/native/ui/avatar"
 import { Button } from "@/registry/native/ui/button"
 import {
   MorphIsland,
@@ -126,9 +126,7 @@ function MorphIslandExample() {
                 </Text>
               </MorphIslandContent>
               <MorphIslandContent value="call" className="w-84 py-4">
-                <Avatar className="size-12">
-                  <AvatarFallback>MC</AvatarFallback>
-                </Avatar>
+                <Avatar className="size-12" alt="Maya Collins" />
                 <View className="min-w-0 flex-1">
                   <Text className="text-base font-semibold">Maya Collins</Text>
                   <Text className="text-xs text-muted-foreground">

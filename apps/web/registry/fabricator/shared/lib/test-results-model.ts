@@ -43,24 +43,46 @@ class InvalidTestReportError extends Error {
   }
 }
 
-function getTestCounts(tests: readonly TestCase[]): TestCounts {
-  const counts: TestCounts = {
+function createTestCounts(): TestCounts {
+  return {
     passed: 0,
     failed: 0,
     skipped: 0,
     running: 0,
     pending: 0,
-    total: tests.length,
+    total: 0,
   }
+}
+
+function addTestCounts(counts: TestCounts, tests: readonly TestCase[]) {
+  counts.total += tests.length
   for (const test of tests) counts[test.status]++
+}
+
+function getTestCounts(tests: readonly TestCase[]): TestCounts {
+  const counts = createTestCounts()
+  addTestCounts(counts, tests)
   return counts
 }
 
 function getTestRunCounts(suites: readonly TestSuite[]) {
-  return getTestCounts(suites.flatMap((suite) => suite.tests))
+  const counts = createTestCounts()
+  for (const suite of suites) addTestCounts(counts, suite.tests)
+  return counts
 }
 
 const SUMMARY_ORDER = ["failed", "passed", "skipped"] as const
+
+const READING_ORDER = ["passed", "failed", "skipped"] as const
+
+/** The counts a run's header shows: those that aren't zero, in reading
+ * order, or "0 passed" before anything has finished. */
+function getTestSummaryStatuses(
+  counts: TestCounts
+): (typeof READING_ORDER)[number][] {
+  const shown = READING_ORDER.filter((status) => counts[status] > 0)
+  return shown.length > 0 ? shown : ["passed"]
+}
 
 /** "1 failed · 2 passed": the counts that aren't zero, failures first. */
 function getTestCountsSummary(counts: TestCounts) {
@@ -94,12 +116,15 @@ function getTestSuiteStatus(suite: TestSuite): AgentStatus {
 
 /** Failing suites first; the rest keep the order they ran in. */
 function sortTestSuites(suites: readonly TestSuite[]): TestSuite[] {
-  const hasFailure = (suite: TestSuite) =>
-    suite.tests.some((test) => test.status === "failed")
-  return [
-    ...suites.filter(hasFailure),
-    ...suites.filter((suite) => !hasFailure(suite)),
-  ]
+  const failing: TestSuite[] = []
+  const remaining: TestSuite[] = []
+  for (const suite of suites) {
+    const bucket = suite.tests.some((test) => test.status === "failed")
+      ? failing
+      : remaining
+    bucket.push(suite)
+  }
+  return failing.concat(remaining)
 }
 
 function filterTestSuites(
@@ -375,6 +400,7 @@ export {
   getTestCountsSummary,
   getTestRunCounts,
   getTestStatus,
+  getTestSummaryStatuses,
   getTestSuiteStatus,
   InvalidTestReportError,
   parseJUnitXml,

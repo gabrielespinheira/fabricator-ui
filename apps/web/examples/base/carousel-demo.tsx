@@ -1,13 +1,12 @@
 import * as React from "react"
 
-import { Card, CardContent } from "@/styles/base-nova/ui/card"
+import { Card, CardContent } from "@/styles/base-fabricator/ui/card"
 import {
   Carousel,
   CarouselContent,
+  CarouselDots,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/styles/base-nova/ui/carousel"
+} from "@/styles/base-fabricator/ui/carousel"
 
 export default function CarouselDemo() {
   return (
@@ -18,15 +17,16 @@ export default function CarouselDemo() {
             <div className="p-1">
               <Card>
                 <CardContent className="flex aspect-square items-center justify-center p-6">
-                  <span className="text-4xl font-semibold">{index + 1}</span>
+                  <span className="text-4xl font-semibold text-foreground">
+                    {index + 1}
+                  </span>
                 </CardContent>
               </Card>
             </div>
           </CarouselItem>
         ))}
       </CarouselContent>
-      <CarouselPrevious />
-      <CarouselNext />
+      <CarouselDots />
     </Carousel>
   )
 }

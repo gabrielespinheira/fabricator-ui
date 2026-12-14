@@ -59,6 +59,22 @@ describe("formatVideoTime", () => {
   })
 })
 
+it("reads the browser's buffered ranges directly and stops at the playhead's range", () => {
+  const starts: number[] = []
+  const ranges = {
+    length: 3,
+    start: (index: number) => {
+      starts.push(index)
+      return index * 10
+    },
+    end: (index: number) => index * 10 + 5,
+  }
+
+  expect(getVideoBufferedEnd(ranges, 12)).toBe(15)
+  expect(starts).toEqual([0, 1])
+  expect(getVideoBufferedEnd(ranges, 8)).toBe(8)
+})
+
 describe("formatVideoTimeSpoken", () => {
   it("spells each unit it needs, singular or plural", () => {
     expect(formatVideoTimeSpoken(0)).toBe("0 seconds")

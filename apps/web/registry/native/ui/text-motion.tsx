@@ -16,6 +16,7 @@ import { useCSSVariable, useResolveClassNames } from "uniwind"
 import {
   getTextMotionEffects,
   getTextMotionOrder,
+  getTextMotionUnit,
   getTextMotionProgress,
   getTextMotionScramble,
   getTextMotionSpan,
@@ -47,7 +48,7 @@ import { Text, TextClassContext, TextStyle } from "@/registry/native/ui/text"
 // one after another. Effects are layers (fade, blur, rise, mask, scramble,
 // …), each on its own property, so any set combines. Every time is a
 // multiple of the reveal motion role, so the project's speed and the motion
-// scale retime it, and Reduce Motion keeps only the fades.
+// scale retime it, and Reduce Motion shows the full text.
 //
 // Nested Text on React Native can't be moved, scaled or faded piece by
 // piece, so each piece is its own Reanimated view holding a Text, in a
@@ -76,7 +77,6 @@ const TextMotionGroupContext =
   React.createContext<TextMotionGroupContextValue | null>(null)
 
 // Inside a Rotate every text keeps to one line, as the website's nowrap does.
-const TextMotionLineContext = React.createContext(false)
 
 /**
  * Plays once it scrolls into view. React Native has no observer for a view
@@ -183,7 +183,10 @@ function useTextMotionPlan({
     // The key stands for a list written inline.
     [effectKey]
   )
-  const unit = by ?? (isTyping ? "character" : "word")
+  const unit = getTextMotionUnit(
+    children,
+    by ?? (isTyping ? "character" : "word")
+  )
   const loops = loop === undefined ? [] : [loop].flat()
   const split = React.useMemo(
     () => splitTextMotion(children, unit),
@@ -424,6 +427,7 @@ function TextMotionPiece({
   const body = (
     <Animated.View
       data-slot="text-motion-piece"
+      className="max-w-full"
       data-step={String(step)}
       data-last={isLast ? "" : undefined}
       style={[
@@ -509,10 +513,9 @@ function TextMotionPieces({
   ...props
 }: TextMotionPiecesProps & { ref?: React.Ref<ViewRef> }) {
   const motion = useMotion("reveal")
-  const isSingleLine = React.use(TextMotionLineContext)
   const inherited = React.use(TextClassContext)
   const { fontSize } = useResolveClassNames(cn(inherited, textClassName))
-  const bodySize = parseNumber(useCSSVariable("--density-text-13"), 13)
+  const bodySize = parseNumber(useCSSVariable("--type-body-size"), 14)
   const size = typeof fontSize === "number" ? fontSize : bodySize
   const { isTyping, layers, unit, loops, split, order, texts } = plan
   const isReduced = motion.isReduced
@@ -572,7 +575,6 @@ function TextMotionPieces({
       motion={pieceMotion}
     />
   )
-  const wrap = isSingleLine ? "flex-nowrap" : "flex-wrap"
 
   let body: React.ReactNode = null
   if (unit === "text") {
@@ -590,14 +592,17 @@ function TextMotionPieces({
     )
   } else {
     body = split.lines.map((line) => (
-      <View key={line.index} className={cn("flex-row", wrap)}>
+      <View key={line.index} className="flex-row flex-wrap">
         {line.words.length === 0 && <Text> </Text>}
         {line.words.map((word, position) => (
           <React.Fragment key={word.index}>
             {position > 0 && <Text> </Text>}
             {unit === "word" && renderPiece(word.index)}
             {unit === "character" && (
-              <View data-slot="text-motion-word" className="flex-row">
+              <View
+                data-slot="text-motion-word"
+                className="max-w-full flex-row flex-wrap"
+              >
                 {word.characters.map((character) =>
                   renderPiece(character.index)
                 )}
@@ -632,7 +637,13 @@ function TextMotionPieces({
           importantForAccessibility="no-hide-descendants"
           accessibilityElementsHidden
         >
-          {body}
+          {isReduced || motion.isOff ? (
+            state === "exit" ? null : (
+              <Text>{children}</Text>
+            )
+          ) : (
+            body
+          )}
         </View>
       </TextStyle>
     </View>
@@ -698,10 +709,12 @@ function TextMotion({
         setState("done")
         onCompleteRef.current?.()
       },
-      (start + plan.span) * motion.enterMs
+      motion.isReduced || motion.isOff
+        ? 0
+        : (start + plan.span) * motion.enterMs
     )
     return () => clearTimeout(timer)
-  }, [state, start, plan.span, motion.enterMs])
+  }, [state, start, plan.span, motion.enterMs, motion.isReduced, motion.isOff])
 
   return (
     <TextMotionPieces
@@ -816,6 +829,9 @@ function TextMotionRotate({
   onTouchCancel,
   ...props
 }: TextMotionRotateProps) {
+  const motion = useMotion("reveal")
+  const isStatic = motion.isReduced || motion.isOff
+  const [heights, setHeights] = React.useState<Record<string, number>>({})
   const [turn, setTurn] = React.useState(0)
   const [isPaused, setIsPaused] = React.useState(false)
   // The first text has to land, in view or in its group's turn, before the
@@ -824,12 +840,12 @@ function TextMotionRotate({
   const land = React.useCallback(() => setHasLanded(true), [])
 
   React.useEffect(() => {
-    if (!hasLanded || isPaused || texts.length < 2) return
+    if (isStatic || !hasLanded || isPaused || texts.length < 2) return
     const timer = setTimeout(() => setTurn((value) => value + 1), interval)
     return () => clearTimeout(timer)
-  }, [turn, hasLanded, isPaused, interval, texts.length])
+  }, [turn, hasLanded, isPaused, isStatic, interval, texts.length])
 
-  const textAt = (index: number) => texts[index % texts.length]
+  const textAt = (index: number) => texts[index % texts.length] ?? ""
   const shared = { effect, by, from, textClassName }
   const leaving = textAt(Math.max(turn - 1, 0))
   const leavingPlan = useTextMotionPlan({ children: leaving, effect, by, from })
@@ -855,64 +871,75 @@ function TextMotionRotate({
       }}
       {...props}
     >
-      <TextMotionLineContext value>
-        <TextStyle className={textClassName}>
-          <View
-            data-slot="text-motion-rotate-items"
-            className="relative"
-            importantForAccessibility="no-hide-descendants"
-            accessibilityElementsHidden
-          >
-            {/* Each text measures its width here, unseen; only the first
-                keeps its height, so the box is the widest text, one line. */}
-            {texts.map((text, index) => (
-              <Text
-                key={text}
-                data-slot="text-motion-rotate-size"
-                numberOfLines={1}
-                className="opacity-0"
-                style={index > 0 ? { height: 0 } : undefined}
-              >
-                {text}
-              </Text>
-            ))}
-            {turn > 0 && (
-              <TextMotionPieces
-                key={`exit-${turn - 1}`}
-                plan={leavingPlan}
-                state="exit"
-                className="absolute top-0 left-0"
-                {...shared}
-              >
-                {leaving}
-              </TextMotionPieces>
-            )}
-            {turn === 0 ? (
+      <TextStyle className={textClassName}>
+        <View
+          data-slot="text-motion-rotate-items"
+          className="relative max-w-full"
+          style={{
+            minHeight: Math.max(0, ...texts.map((text) => heights[text] ?? 0)),
+          }}
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+        >
+          {/* Each text measures its width here, unseen; the tallest wrapped alternative
+                reserves the height across turns. */}
+          {texts.map((text, index) => (
+            <Text
+              key={text}
+              data-slot="text-motion-rotate-size"
+              onTextLayout={({ nativeEvent }) => {
+                const height = nativeEvent.lines.reduce(
+                  (max, line) => Math.max(max, line.y + line.height),
+                  0
+                )
+                setHeights((previous) =>
+                  previous[text] === height
+                    ? previous
+                    : { ...previous, [text]: height }
+                )
+              }}
+              className="opacity-0"
+              style={index > 0 ? { height: 0 } : undefined}
+            >
+              {text}
+            </Text>
+          ))}
+          {turn > 0 && (
+            <TextMotionPieces
+              key={`exit-${turn - 1}`}
+              plan={leavingPlan}
+              state="exit"
+              className="absolute inset-x-0 top-0"
+              {...shared}
+            >
+              {leaving}
+            </TextMotionPieces>
+          )}
+          {turn === 0 ? (
+            <TextMotion
+              key="turn-0"
+              trigger={trigger}
+              onComplete={land}
+              className="absolute inset-x-0 top-0"
+              {...shared}
+            >
+              {textAt(0)}
+            </TextMotion>
+          ) : (
+            // Later texts play as they arrive, outside any group's sequence.
+            <TextMotionGroupContext value={null}>
               <TextMotion
-                key="turn-0"
-                trigger={trigger}
-                onComplete={land}
-                className="absolute top-0 left-0"
+                key={`turn-${turn}`}
+                trigger="mount"
+                className="absolute inset-x-0 top-0"
                 {...shared}
               >
-                {textAt(0)}
+                {textAt(turn)}
               </TextMotion>
-            ) : (
-              // Later texts play as they arrive, outside any group's sequence.
-              <TextMotionGroupContext value={null}>
-                <TextMotion
-                  key={`turn-${turn}`}
-                  trigger="mount"
-                  className="absolute top-0 left-0"
-                  {...shared}
-                >
-                  {textAt(turn)}
-                </TextMotion>
-              </TextMotionGroupContext>
-            )}
-          </View>
-        </TextStyle>
-      </TextMotionLineContext>
+            </TextMotionGroupContext>
+          )}
+        </View>
+      </TextStyle>
     </View>
   )
 }

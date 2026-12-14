@@ -1,6 +1,10 @@
 import { Markdown } from "@/components/markdown"
-import { Bubble, BubbleContent } from "@/styles/base-rhea/ui/bubble"
-import { Message, MessageContent } from "@/styles/base-rhea/ui/message"
+import {
+  Message,
+  MessageBubble,
+  MessageBubbleContent,
+  MessageContent,
+} from "@/styles/base-fabricator/ui/message"
 
 const response = `Here's how to render markdown in a message:
 
@@ -14,20 +18,20 @@ export function MessageMarkdownDemo() {
     <div className="flex w-full max-w-sm flex-col gap-8 py-12">
       <Message align="end">
         <MessageContent>
-          <Bubble>
-            <BubbleContent>
+          <MessageBubble>
+            <MessageBubbleContent>
               How do I render markdown in a message?
-            </BubbleContent>
-          </Bubble>
+            </MessageBubbleContent>
+          </MessageBubble>
         </MessageContent>
       </Message>
       <Message>
         <MessageContent>
-          <Bubble variant="ghost">
-            <BubbleContent>
+          <MessageBubble variant="ghost">
+            <MessageBubbleContent>
               <Markdown>{response}</Markdown>
-            </BubbleContent>
-          </Bubble>
+            </MessageBubbleContent>
+          </MessageBubble>
         </MessageContent>
       </Message>
     </div>

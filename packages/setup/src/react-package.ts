@@ -5,25 +5,8 @@ export const REACT_PACKAGE = "@fabricator-ui/react"
 export const REACT_PACKAGE_STYLES = `${REACT_PACKAGE}/styles.css`
 export const REACT_NATIVE_PACKAGE = "@fabricator-ui/react-native"
 export const REACT_NATIVE_PACKAGE_STYLES = `${REACT_NATIVE_PACKAGE}/styles.css`
-export const REACT_PACKAGE_COMPONENTS = [
-  "badge",
-  "button",
-  "card",
-  "checkbox",
-  "dialog",
-  "dropdown-menu",
-  "input",
-  "label",
-  "select",
-  "switch",
-  "tabs",
-  "textarea",
-] as const
-
-export const REACT_NATIVE_PACKAGE_COMPONENTS = [
-  ...REACT_PACKAGE_COMPONENTS,
-  "fabricator-root",
-] as const
+/** Fabricator's theme and utilities for an app's own Tailwind CSS. */
+export const REACT_PACKAGE_TAILWIND = `${REACT_PACKAGE}/tailwind.css`
 
 export function getPackageSetupError(
   setup: AppChoices & Pick<ProjectSetup, "name">

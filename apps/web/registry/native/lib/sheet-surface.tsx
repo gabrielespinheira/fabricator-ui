@@ -30,6 +30,10 @@ import {
   getClosedOffset,
   getDismissDuration,
   getDragOffset,
+  getDrawerOverlay,
+  getNextSnapSize,
+  getOverlayOpacity,
+  type DrawerOverlay,
   getSwipeAxis,
   shouldDismissSheet,
   type SheetSide,
@@ -43,6 +47,7 @@ const SWIPE_SLOP = 12
 type SlotProps = ViewProps & { "data-slot"?: string }
 
 type SheetSurfaceContextValue = {
+  isModal: boolean
   onOverlayPress: () => void
   overlayStyle: React.ComponentProps<typeof Animated.View>["style"]
   pan: ReturnType<typeof Gesture.Pan>
@@ -64,6 +69,8 @@ function SheetSurfaceOverlay({
   return (
     <Animated.View
       data-slot="sheet-surface-overlay"
+      // A non-modal sheet's scrim leaves the page under it usable.
+      pointerEvents={surface?.isModal === false ? "none" : "auto"}
       className={cn("cn-sheet-surface-overlay absolute inset-0", className)}
       style={[surface?.overlayStyle, style]}
       {...props}
@@ -110,6 +117,9 @@ type SheetSurfaceProps = Omit<
   /** Asks to close, from a swipe, the scrim or Android back. */
   onOpenChange: (open: boolean) => void
   /** The edge it attaches to and swipes away toward. */
+  snapSize?: number
+  snapSizes?: readonly number[]
+  onSnap?: (size: number) => void
   side?: SheetSide
   /** Swipe and scrim press. Android back always closes, as Escape does on web. */
   dismissible?: boolean
@@ -117,6 +127,14 @@ type SheetSurfaceProps = Omit<
   modal?: boolean
   /** Replaces the default scrim. Use SheetSurfaceOverlay inside it. */
   overlay?: React.ReactNode
+  /**
+   * How the scrim shows: fading with the panel, at once, or not at all. A modal
+   * sheet with none still closes on a press outside. Defaults to `fade` when
+   * modal and `none` otherwise.
+   */
+  overlayMode?: DrawerOverlay
+  /** Fills the edge behind a panel pulled past open. Off for a floating one. */
+  bleed?: boolean
   /** A named PortalHost, instead of FabricatorRoot's. */
   hostName?: string
   /** On the outermost portalled view. */
@@ -130,10 +148,15 @@ function SheetPanel({
   open,
   onOpenChange,
   onExited,
+  snapSizes,
+  snapSize,
+  onSnap,
   side,
   dismissible,
   modal,
   overlay,
+  overlayMode,
+  bleed = true,
   rootProps,
   viewportProps,
   className,
@@ -155,6 +178,12 @@ function SheetPanel({
   // Reduce Motion keeps the fade and drops the travel.
   const fade = useSharedValue(isReduced ? 0 : 1)
   const size = useSharedValue(0)
+  const scrim = getDrawerOverlay(overlayMode, modal)
+  // 1 while open: a scrim that doesn't fade shows and hides with this.
+  const shown = useSharedValue(open ? 1 : 0)
+  React.useEffect(() => {
+    shown.set(open ? 1 : 0)
+  }, [open, shown])
   const isMeasured = React.useRef(false)
   const isSwipeExit = React.useRef(false)
   const hasExited = React.useRef(false)
@@ -261,6 +290,21 @@ function SheetPanel({
     enter()
   }
 
+  const liveSize = useSharedValue(snapSize ?? 0)
+  React.useEffect(() => {
+    liveSize.set(snapSize ?? 0)
+  }, [liveSize, snapSize])
+  const settleSnap = useLatestCallback((height: number) => {
+    onSnap?.(height)
+    requestAnimationFrame(() =>
+      liveSize.set(
+        withTiming(snapSize ?? 0, {
+          duration: isReduced ? 0 : enterMs,
+          easing: drawerEasing,
+        })
+      )
+    )
+  })
   const pan = React.useMemo(() => {
     const slop: [number, number] = [-SWIPE_SLOP, SWIPE_SLOP]
     const gesture = Gesture.Pan().enabled(dismissible)
@@ -271,6 +315,19 @@ function SheetPanel({
     return onAxis
       .onUpdate((event) => {
         "worklet"
+        if (snapSize && snapSizes?.length) {
+          const maximum = snapSizes[snapSizes.length - 1] ?? snapSize
+          liveSize.set(
+            Math.max(
+              1,
+              Math.min(
+                maximum,
+                snapSize - event.translationY * (side === "top" ? -1 : 1)
+              )
+            )
+          )
+          return
+        }
         offset.set(
           getDragOffset(
             side,
@@ -283,6 +340,26 @@ function SheetPanel({
         const translation =
           axis === "y" ? event.translationY : event.translationX
         const velocity = axis === "y" ? event.velocityY : event.velocityX
+        if (snapSize && snapSizes?.length) {
+          const sign = side === "top" ? -1 : 1
+          const next = success
+            ? getNextSnapSize(
+                snapSizes,
+                snapSize,
+                translation * sign,
+                velocity * sign
+              )
+            : snapSize
+          if (next === 0) scheduleOnRN(requestClose)
+          else scheduleOnRN(settleSnap, next)
+          liveSize.set(
+            withTiming(next || snapSize, {
+              duration: isReduced ? 0 : enterMs,
+              easing: drawerEasing,
+            })
+          )
+          return
+        }
         if (
           !success ||
           !shouldDismissSheet({ side, size: size.get(), translation, velocity })
@@ -309,6 +386,12 @@ function SheetPanel({
       })
   }, [
     axis,
+    snapSize,
+    snapSizes,
+    liveSize,
+    requestClose,
+    settleSnap,
+    isReduced,
     dismissible,
     drawerEasing,
     enterMs,
@@ -321,6 +404,7 @@ function SheetPanel({
   ])
 
   const panelStyle = useAnimatedStyle(() => ({
+    ...(snapSize ? { height: liveSize.get(), maxHeight: "100%" as const } : {}),
     opacity: fade.get(),
     transform:
       axis === "y"
@@ -330,18 +414,25 @@ function SheetPanel({
   const overlayStyle = useAnimatedStyle(() => {
     const travelled =
       size.get() > 0 ? Math.min(Math.abs(offset.get()) / size.get(), 1) : 1
-    return { opacity: fade.get() * (1 - travelled) }
+    return {
+      opacity: getOverlayOpacity(scrim, {
+        fade: fade.get(),
+        travelled,
+        shown: shown.get(),
+      }),
+    }
   })
 
   const context = React.useMemo(
     () => ({
+      isModal: modal,
       onOverlayPress: () => {
         if (dismissible) requestClose()
       },
       overlayStyle,
       pan,
     }),
-    [dismissible, overlayStyle, pan, requestClose]
+    [dismissible, modal, overlayStyle, pan, requestClose]
   )
 
   return (
@@ -354,7 +445,9 @@ function SheetPanel({
         onAccessibilityEscape={requestClose}
         {...rootProps}
       >
-        {modal ? (overlay ?? <SheetSurfaceOverlay />) : null}
+        {modal || scrim !== "none"
+          ? (overlay ?? <SheetSurfaceOverlay />)
+          : null}
         <KeyboardAvoidingView
           data-slot="sheet-surface-viewport"
           data-side={side}
@@ -375,11 +468,13 @@ function SheetPanel({
               {...props}
             >
               {/* Pulled past open, the panel's colour keeps covering the edge. */}
-              <View
-                pointerEvents="none"
-                data-side={side}
-                className="cn-sheet-surface-bleed absolute"
-              />
+              {bleed ? (
+                <View
+                  pointerEvents="none"
+                  data-side={side}
+                  className="cn-sheet-surface-bleed absolute"
+                />
+              ) : null}
               {children}
             </Animated.View>
           </GestureDetector>

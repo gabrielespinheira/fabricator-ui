@@ -3,7 +3,11 @@
 import { GitBranchIcon, RotateCcwIcon } from "lucide-react"
 import { toast } from "sonner"
 
-import { Marker, MarkerContent, MarkerIcon } from "@/styles/base-rhea/ui/marker"
+import {
+  Marker,
+  MarkerContent,
+  MarkerIcon,
+} from "@/styles/base-fabricator/ui/marker"
 
 export function MarkerLinkButtonDemo() {
   return (

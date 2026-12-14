@@ -3,6 +3,7 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
   Pressable,
+  useWindowDimensions,
   View,
   type LayoutChangeEvent,
   type ViewProps,
@@ -202,6 +203,7 @@ const ChartPieMarks = React.memo(function ChartPieMarks({
   fontSize: number
   animate: boolean
 }) {
+  const { fontFamily } = useResolveClassNames("font-sans")
   return (
     <>
       {slices.map((slice) => {
@@ -245,7 +247,7 @@ const ChartPieMarks = React.memo(function ChartPieMarks({
                   y={box.y + fontSize * 0.35}
                   fill={labelColor}
                   fontSize={fontSize}
-                  fontFamily="Inter"
+                  fontFamily={fontFamily}
                   fontWeight={labelWeight}
                   textAnchor="middle"
                 >
@@ -333,8 +335,10 @@ function ChartPiePlot<TDatum extends ChartDatum>({
   const dimmedOpacity =
     typeof dimmed.opacity === "number" ? dimmed.opacity : 0.4
   const labelStyle = useResolveClassNames(chartSliceLabelStyle())
+  const { fontScale } = useWindowDimensions()
   const fontSize =
-    typeof labelStyle.fontSize === "number" ? labelStyle.fontSize : 11
+    (typeof labelStyle.fontSize === "number" ? labelStyle.fontSize : 11) *
+    fontScale
   const pillColor = readColor(useResolveClassNames(chartSliceLabelPillStyle()))
   const labelText = useResolveClassNames(chartSliceLabelTextStyle())
   const labelColor = readColor(labelText)

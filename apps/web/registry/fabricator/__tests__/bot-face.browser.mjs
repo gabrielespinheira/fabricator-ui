@@ -20,6 +20,8 @@ await browser
   .overridePermissions("http://localhost:4000", [
     "clipboard-read",
     "clipboard-write",
+    // What Chrome checks for navigator.clipboard.writeText.
+    "clipboard-sanitized-write",
   ])
 const preview = '[data-testid="bot-face-preview"]'
 const shots = new URL("../../../../../tmp/bot-face/browser/", import.meta.url)
@@ -30,7 +32,7 @@ try {
   await page.evaluateOnNewDocument(() => localStorage.setItem("theme", "light"))
   const errors = []
   page.on("pageerror", (error) => errors.push(error.message))
-  for (const base of ["base", "radix", "aria"]) {
+  for (const base of ["base"]) {
     await page.setViewport({ width: 1280, height: 1000 })
     await page.goto(`http://localhost:4000/examples/${base}/bot-face-states`, {
       waitUntil: "domcontentloaded",
@@ -265,9 +267,17 @@ try {
       () => !document.querySelector('[aria-label="Hex"]')
     )
     await choose("Questioning")
+    // Syntax Highlight draws each line as its own row: join them back up.
     const code = await page.$eval(
       '[data-testid="bot-face-configuration"]',
-      (element) => element.textContent
+      (element) =>
+        [
+          ...element.querySelectorAll(
+            '[data-slot="syntax-highlight-line-content"]'
+          ),
+        ]
+          .map((line) => line.textContent.replace(/\n$/, ""))
+          .join("\n")
     )
     assert.ok(
       code.includes('color="#123456"') &&
@@ -276,16 +286,11 @@ try {
         code.includes('eyes="slant"'),
       `${base}: code follows the selected options`
     )
-    const copy = await page.$(
-      '[data-testid="bot-face-playground"] button::-p-text(Copy code)'
+    await page.click(
+      '[data-testid="bot-face-playground"] button[aria-label="Copy code"]'
     )
-    await copy.click()
-    await page.waitForFunction(() =>
-      [
-        ...document.querySelectorAll(
-          '[data-testid="bot-face-playground"] button'
-        ),
-      ].some((element) => element.textContent.trim() === "Copied")
+    await page.waitForSelector(
+      '[data-testid="bot-face-playground"] button[aria-label="Copied"]'
     )
     assert.equal(
       await page.evaluate(() => navigator.clipboard.readText()),
@@ -396,7 +401,7 @@ try {
       { name: "prefers-reduced-motion", value: "no-preference" },
     ])
     await page.setViewport({ width: 1280, height: 1000 })
-    await page.goto(`http://localhost:4000/docs/components/${base}/bot-face`, {
+    await page.goto(`http://localhost:4000/docs/components/bot-face`, {
       waitUntil: "networkidle2",
       timeout: 60000,
     })

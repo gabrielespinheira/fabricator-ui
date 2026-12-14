@@ -7,6 +7,7 @@ import { flushSync } from "react-dom"
 import type {
   ThemeToggleStart,
   ThemeToggleTheme,
+  ThemeToggleTransition,
   ThemeToggleVariant,
 } from "@/registry/bases/__base__/lib/theme-toggle-model"
 import { runThemeTransition } from "@/registry/bases/__base__/lib/theme-transition"
@@ -17,6 +18,11 @@ type ThemeToggleOptions = {
   /** The app's resolved theme; undefined while the provider is mounting. */
   theme: ThemeToggleTheme | undefined
   onThemeChange: (theme: ThemeToggleTheme) => void
+  /** The page reveal. Defaults to a circle from the pressed button. */
+  transition?: ThemeToggleTransition
+  /** Feathers the reveal's edge; blinds and fade blur the outgoing theme. */
+  blur?: boolean
+  /** The older name for `transition`; `circle-blur` also turns `blur` on. */
   variant?: ThemeToggleVariant
   start?: ThemeToggleStart
 }
@@ -28,7 +34,9 @@ const getServerMounted = () => false
 function useThemeToggle({
   theme,
   onThemeChange,
-  variant = "circle-blur",
+  transition,
+  blur,
+  variant,
   start = "trigger",
 }: ThemeToggleOptions) {
   const mounted = React.useSyncExternalStore(
@@ -45,6 +53,8 @@ function useThemeToggle({
     const next = latest.current === "dark" ? "light" : "dark"
     latest.current = next
     runThemeTransition({
+      transition,
+      blur,
       variant,
       start,
       element,
@@ -67,7 +77,9 @@ type ThemeToggleProps = Omit<
 function ThemeToggle({
   theme,
   onThemeChange,
-  variant = "circle-blur",
+  transition,
+  blur,
+  variant,
   start = "trigger",
   buttonVariant = "ghost",
   size = "icon",
@@ -80,6 +92,8 @@ function ThemeToggle({
   const { isDark, mounted, toggle } = useThemeToggle({
     theme,
     onThemeChange,
+    transition,
+    blur,
     variant,
     start,
   })
@@ -148,5 +162,6 @@ export {
   type ThemeToggleProps,
   type ThemeToggleStart,
   type ThemeToggleTheme,
+  type ThemeToggleTransition,
   type ThemeToggleVariant,
 }

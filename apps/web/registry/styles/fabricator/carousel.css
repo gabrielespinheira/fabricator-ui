@@ -1,10 +1,54 @@
 /* MARK: Carousel */
 
-  /* Round arrow buttons (outline icon-sm buttons in the component). */
-  .cn-carousel-previous {
-    @apply rounded-full;
-  }
+/* With dots under the slides, the arrows centre on the slides alone: the
+     space the dots take (their gap and their row) leaves the arrows' box. */
+.cn-carousel {
+  @apply has-[>[data-slot=carousel-dots][data-orientation=horizontal]]:[--carousel-dots-space:calc(var(--density-8)_+_var(--density-24))];
+}
 
-  .cn-carousel-next {
-    @apply rounded-full;
-  }
+/* The viewport reaches a gutter past the carousel along its axis
+     (--carousel-fade-size, 24px by default, 0 to turn it off), so a slide
+     leaving dissolves there instead of being cut at the carousel's edge, and
+     a slide at rest keeps its shadow. In the gutter a slide fades on the
+     scroll fades' eased ramp (scroll-fade-edges) and goes out of focus under
+     a blur strip (carousel-blur), and an edge only does either while content
+     waits past it (data-fade-start, data-fade-end): the first and last
+     positions keep their outer edge solid. A sideways gutter narrows to the
+     room before the window's edge (--carousel-fade-room, measured), so it
+     never scrolls the page. Each edge eases in and out on the move timing,
+     so passing the first slide never pops. A pointer grabs what it can drag,
+     and a drag selects no text. */
+.cn-carousel-content {
+  @apply relative scroll-fade-edges [transition-property:--scroll-fade-t-strength,--scroll-fade-b-strength,--scroll-fade-s-strength,--scroll-fade-e-strength] duration-move ease-move [--_carousel-fade:min(var(--carousel-fade-size,calc(var(--spacing)*6)),var(--carousel-fade-room,100vw))] [--scroll-fade-size:var(--_carousel-fade)] data-dragging:cursor-grabbing data-dragging:select-none data-[orientation=horizontal]:-mx-(--_carousel-fade) data-[orientation=horizontal]:px-(--_carousel-fade) data-[orientation=horizontal]:data-fade-end:[--scroll-fade-e-strength:1] data-[orientation=horizontal]:data-fade-start:[--scroll-fade-s-strength:1] data-[orientation=vertical]:-my-(--_carousel-fade) data-[orientation=vertical]:py-(--_carousel-fade) data-[orientation=vertical]:data-fade-end:[--scroll-fade-b-strength:1] data-[orientation=vertical]:data-fade-start:[--scroll-fade-t-strength:1] pointer-fine:data-draggable:cursor-grab data-fade-end:[&>[data-edge=bottom]]:visible data-fade-end:[&>[data-edge=bottom]]:[--edge-blur-opacity:1] data-fade-end:[&>[data-edge=end]]:visible data-fade-end:[&>[data-edge=end]]:[--edge-blur-opacity:1] data-fade-start:[&>[data-edge=start]]:visible data-fade-start:[&>[data-edge=start]]:[--edge-blur-opacity:1] data-fade-start:[&>[data-edge=top]]:visible data-fade-start:[&>[data-edge=top]]:[--edge-blur-opacity:1] [&>[data-slot=carousel-blur]]:invisible [&>[data-slot=carousel-blur]]:[--edge-blur-opacity:0];
+}
+
+/* A blur strip over the gutter at one edge, as deep as the fade. */
+.cn-carousel-blur {
+  @apply data-[edge=bottom]:edge-blur-b data-[edge=end]:edge-blur-e data-[edge=start]:edge-blur-s data-[edge=top]:edge-blur-t;
+}
+
+/* Round arrow buttons (outline icon-sm buttons in the component). */
+.cn-carousel-previous {
+  @apply rounded-full;
+}
+
+.cn-carousel-next {
+  @apply rounded-full;
+}
+
+/* The dots: a row under the slides, centred, a gap below them; beside a
+     vertical carousel, a column at its end. Each dot is a 24px target (the
+     minimum a pointer needs), so the row is as wide as the dots in view times
+     that; past seven it windows (--carousel-dots-visible) and clips. */
+.cn-carousel-dots {
+  @apply mx-auto mt-(--density-8) h-(--carousel-dot-pitch) w-[calc(var(--carousel-dots-visible)*var(--carousel-dot-pitch))] [--carousel-dot-pitch:var(--density-24)] data-[orientation=vertical]:absolute data-[orientation=vertical]:inset-y-0 data-[orientation=vertical]:-end-(--density-32) data-[orientation=vertical]:my-auto data-[orientation=vertical]:h-[calc(var(--carousel-dots-visible)*var(--carousel-dot-pitch))] data-[orientation=vertical]:w-(--carousel-dot-pitch);
+}
+
+/* A dot: a small round mark in a quiet foreground, brighter on hover; the
+     selected one stretches into a pill in the foreground on the move timing.
+     Dots at a window's edge shrink (--carousel-dot-scale) and the row slides
+     by whole dots (--carousel-dots-offset) to keep the selected one in view.
+     The focus ring sits inside the target, so the row's clip never cuts it. */
+.cn-carousel-dot {
+  @apply relative size-(--carousel-dot-pitch) translate-x-[calc(var(--carousel-dots-offset)*var(--carousel-dot-pitch)*-1)] cursor-pointer rounded-full transition-[translate] duration-move ease-move group-data-[orientation=vertical]/carousel-dots:translate-x-0 group-data-[orientation=vertical]/carousel-dots:translate-y-[calc(var(--carousel-dots-offset)*var(--carousel-dot-pitch)*-1)] before:absolute before:inset-0 before:m-auto before:size-(--density-6) before:scale-(--carousel-dot-scale) before:rounded-full before:bg-foreground/25 before:transition-[width,height,scale,background-color] before:duration-move before:ease-move hover:before:bg-foreground/45 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset aria-selected:before:w-(--density-16) aria-selected:before:bg-foreground group-data-[orientation=vertical]/carousel-dots:aria-selected:before:h-(--density-16) group-data-[orientation=vertical]/carousel-dots:aria-selected:before:w-(--density-6) rtl:translate-x-[calc(var(--carousel-dots-offset)*var(--carousel-dot-pitch))];
+}

@@ -7,7 +7,8 @@ import {
 } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import { View, type LayoutChangeEvent } from "react-native"
+import { LinearGradient } from "expo-linear-gradient"
+import { Pressable, View, type LayoutChangeEvent } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
   cancelAnimation,
@@ -16,8 +17,11 @@ import Animated, {
   useSharedValue,
   withDecay,
   withTiming,
+  type SharedValue,
 } from "react-native-reanimated"
+import { useCSSVariable, useResolveClassNames } from "uniwind"
 
+import { getCarouselDots } from "@/registry/fabricator/shared/lib/carousel-nav-model"
 import {
   canGoNext,
   canGoPrevious,
@@ -30,13 +34,23 @@ import {
   getSlidesInView,
   type CarouselSnapOptions,
 } from "@/registry/native/lib/carousel-model"
-import { useFeedback } from "@/registry/native/lib/feedback"
+import { useChangeFeedback, useFeedback } from "@/registry/native/lib/feedback"
 import { useMotion } from "@/registry/native/lib/motion"
+import { parseNumber } from "@/registry/native/lib/motion-tokens"
+import {
+  getEdgeFade,
+  getFadeOpacity,
+  pickFadeColor,
+} from "@/registry/native/lib/scroll-fade-model"
+import { useSurfaceColor } from "@/registry/native/lib/surface-color"
 import { Button } from "@/registry/native/ui/button"
 import { renderTextChildren } from "@/registry/native/ui/text"
 
 // Embla's options and API on a pan gesture. The slides stay in a normal flex row
 // that moves as one, so `basis-1/2` means half the viewport, as on the website.
+// As there, the viewport reaches a gutter past the carousel where slides fade
+// while more wait past that edge (painted in the colour behind, as React Native
+// has no mask), and CarouselDots shows the scroll positions under the slides.
 
 type CarouselOptions = CarouselSnapOptions & {
   /** Wraps at the ends, rewinding to the other end. */
@@ -94,8 +108,14 @@ type CarouselContextProps = {
   api: CarouselApi
   scrollPrev: () => void
   scrollNext: () => void
+  /** Moves to a scroll position, as the dots do. */
+  scrollTo: (index: number) => void
   canScrollPrev: boolean
   canScrollNext: boolean
+  /** The scroll position in view. */
+  selectedIndex: number
+  /** How many scroll positions there are: one per dot. */
+  snapCount: number
 } & CarouselProps
 
 const CarouselContext = React.createContext<CarouselContextProps | null>(null)
@@ -104,7 +124,12 @@ const CarouselContext = React.createContext<CarouselContextProps | null>(null)
 const CarouselLayoutContext = React.createContext<{
   pan: ReturnType<typeof Gesture.Pan>
   contentStyle: ReturnType<typeof useAnimatedStyle>
+  /** How far the content has moved, and how far it can. */
+  position: SharedValue<number>
+  maxScroll: SharedValue<number>
   slidesInView: readonly number[]
+  hasDots: boolean
+  setHasDots: (hasDots: boolean) => void
   setItemCount: (count: number) => void
   onViewportLayout: (event: LayoutChangeEvent) => void
   onContentLayout: (event: LayoutChangeEvent) => void
@@ -151,6 +176,11 @@ function Carousel({
 
   const [canScrollPrev, setCanScrollPrev] = React.useState(false)
   const [canScrollNext, setCanScrollNext] = React.useState(false)
+  const [selectedIndex, setSelectedIndex] = React.useState(
+    opts?.startIndex ?? 0
+  )
+  const [snapCount, setSnapCount] = React.useState(0)
+  const [hasDots, setHasDots] = React.useState(false)
   const [slidesInView, setSlidesInView] = React.useState<readonly number[]>([0])
 
   // Read from callbacks the API holds on to, so it stays one stable object.
@@ -190,6 +220,8 @@ function Carousel({
       const loop = latest.current.opts?.loop
       setCanScrollPrev(canGoPrevious(state.index, count, loop))
       setCanScrollNext(canGoNext(state.index, count, loop))
+      setSelectedIndex(state.index)
+      setSnapCount(count)
       setSlidesInView(
         getSlidesInView(getLayout(), state.snaps[state.index] ?? 0)
       )
@@ -420,22 +452,37 @@ function Carousel({
       orientation,
       scrollPrev: () => api.scrollPrev(),
       scrollNext: () => api.scrollNext(),
+      scrollTo: (index: number) => api.scrollTo(index),
       canScrollPrev,
       canScrollNext,
+      selectedIndex,
+      snapCount,
     }),
-    [api, canScrollNext, canScrollPrev, opts, orientation]
+    [
+      api,
+      canScrollNext,
+      canScrollPrev,
+      opts,
+      orientation,
+      selectedIndex,
+      snapCount,
+    ]
   )
   const layoutContext = React.useMemo(
     () => ({
       pan,
       contentStyle,
+      position,
+      maxScroll,
       slidesInView,
+      hasDots,
+      setHasDots,
       setItemCount: internals.setItemCount,
       onViewportLayout: internals.onViewportLayout,
       onContentLayout: internals.onContentLayout,
       onItemLayout: internals.onItemLayout,
     }),
-    [contentStyle, internals, pan, slidesInView]
+    [contentStyle, hasDots, internals, maxScroll, pan, position, slidesInView]
   )
 
   return (
@@ -445,7 +492,7 @@ function Carousel({
           data-slot="carousel"
           data-orientation={orientation}
           role="region"
-          className={cn("relative", className)}
+          className={cn("cn-carousel relative", className)}
           {...props}
         >
           {renderTextChildren(children)}
@@ -455,16 +502,81 @@ function Carousel({
   )
 }
 
+const fadeColorVariants = cva("cn-carousel-fade-color")
+
+function CarouselEdgeFade({
+  edge,
+  isHorizontal,
+  color,
+  position,
+  maxScroll,
+  size,
+}: {
+  edge: "start" | "end"
+  isHorizontal: boolean
+  color: string
+  position: SharedValue<number>
+  maxScroll: SharedValue<number>
+  size: number
+}) {
+  // Full once a fade's worth of content is past the edge, so the first and
+  // last positions keep that edge clear.
+  const style = useAnimatedStyle(() => ({
+    opacity: getFadeOpacity(
+      edge === "start" ? position.value : maxScroll.value - position.value,
+      size
+    ),
+  }))
+  return (
+    <Animated.View
+      pointerEvents="none"
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      data-horizontal={isHorizontal}
+      data-edge={edge}
+      className="cn-carousel-fade absolute"
+      style={style}
+    >
+      <LinearGradient
+        {...getEdgeFade({ color, edge })}
+        start={{ x: 0, y: 0 }}
+        end={isHorizontal ? { x: 1, y: 0 } : { x: 0, y: 1 }}
+        style={{ flex: 1 }}
+      />
+    </Animated.View>
+  )
+}
+
 function CarouselContent({
   className,
   children,
+  fadeColor,
   ...props
-}: React.ComponentProps<typeof View>) {
+}: React.ComponentProps<typeof View> & {
+  /** What's behind the carousel: the edge fades paint in this colour. Defaults to the surface it sits on (a Card's), then the page. */
+  fadeColor?: string
+}) {
   const { carouselRef, orientation } = useCarousel()
-  const { pan, contentStyle, setItemCount, onViewportLayout, onContentLayout } =
-    useCarouselLayout()
+  const {
+    pan,
+    contentStyle,
+    position,
+    maxScroll,
+    setItemCount,
+    onViewportLayout,
+    onContentLayout,
+  } = useCarouselLayout()
   const items = React.Children.toArray(children)
   const itemCount = items.length
+  const isHorizontal = orientation === "horizontal"
+
+  const { color: themeColor } = useResolveClassNames(fadeColorVariants())
+  const color = pickFadeColor({
+    explicit: fadeColor,
+    surface: useSurfaceColor(),
+    theme: themeColor,
+  })
+  const fadeSize = parseNumber(useCSSVariable("--spacing"), 4) * 4
 
   React.useLayoutEffect(() => {
     setItemCount(itemCount)
@@ -475,28 +587,47 @@ function CarouselContent({
       <View
         ref={carouselRef}
         data-slot="carousel-content"
+        data-orientation={orientation}
         collapsable={false}
-        onLayout={onViewportLayout}
-        className="overflow-hidden"
+        className="cn-carousel-content overflow-hidden"
       >
-        <Animated.View
-          onLayout={onContentLayout}
-          className={cn(
-            orientation === "horizontal" ? "-ml-4 flex-row" : "-mt-4 flex-col",
-            className
-          )}
-          style={contentStyle}
-          {...props}
-        >
-          {items.map((item, index) => (
-            <CarouselItemIndexContext
-              key={React.isValidElement(item) ? item.key : index}
-              value={index}
-            >
-              {item}
-            </CarouselItemIndexContext>
-          ))}
-        </Animated.View>
+        {/* The slides' own box, inside the gutter: what the snaps measure. */}
+        <View collapsable={false} onLayout={onViewportLayout}>
+          <Animated.View
+            onLayout={onContentLayout}
+            className={cn(
+              isHorizontal ? "-ml-4 flex-row" : "-mt-4 flex-col",
+              className
+            )}
+            style={contentStyle}
+            {...props}
+          >
+            {items.map((item, index) => (
+              <CarouselItemIndexContext
+                key={React.isValidElement(item) ? item.key : index}
+                value={index}
+              >
+                {item}
+              </CarouselItemIndexContext>
+            ))}
+          </Animated.View>
+        </View>
+        <CarouselEdgeFade
+          edge="start"
+          isHorizontal={isHorizontal}
+          color={color}
+          position={position}
+          maxScroll={maxScroll}
+          size={fadeSize}
+        />
+        <CarouselEdgeFade
+          edge="end"
+          isHorizontal={isHorizontal}
+          color={color}
+          position={position}
+          maxScroll={maxScroll}
+          size={fadeSize}
+        />
       </View>
     </GestureDetector>
   )
@@ -545,6 +676,7 @@ function CarouselPrevious({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollPrev, canScrollPrev } = useCarousel()
+  const { hasDots } = useCarouselLayout()
   const feedback = useFeedback()
 
   return (
@@ -556,7 +688,9 @@ function CarouselPrevious({
       className={cn(
         "cn-carousel-previous absolute",
         orientation === "horizontal"
-          ? "top-1/2 -left-12 mt-[calc(var(--density-36)/-2)]"
+          ? hasDots
+            ? "top-1/2 -left-12 mt-[calc((var(--density-36)+var(--density-8)+var(--density-24))/-2)]"
+            : "top-1/2 -left-12 mt-[calc(var(--density-36)/-2)]"
           : "-top-12 left-1/2 ml-[calc(var(--density-36)/-2)]",
         className
       )}
@@ -564,7 +698,7 @@ function CarouselPrevious({
       disabled={!canScrollPrev}
       onPress={(event) => {
         // Button's own sound waits a frame, so this one takes its place.
-        feedback("whisk", { pitch: 0.92 })
+        feedback("whisk")
         if (onPress) onPress(event)
         else scrollPrev()
       }}
@@ -587,6 +721,7 @@ function CarouselNext({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollNext, canScrollNext } = useCarousel()
+  const { hasDots } = useCarouselLayout()
   const feedback = useFeedback()
 
   return (
@@ -598,7 +733,9 @@ function CarouselNext({
       className={cn(
         "cn-carousel-next absolute",
         orientation === "horizontal"
-          ? "top-1/2 -right-12 mt-[calc(var(--density-36)/-2)]"
+          ? hasDots
+            ? "top-1/2 -right-12 mt-[calc((var(--density-36)+var(--density-8)+var(--density-24))/-2)]"
+            : "top-1/2 -right-12 mt-[calc(var(--density-36)/-2)]"
           : "-bottom-12 left-1/2 ml-[calc(var(--density-36)/-2)]",
         className
       )}
@@ -606,7 +743,7 @@ function CarouselNext({
       disabled={!canScrollNext}
       onPress={(event) => {
         // Button's own sound waits a frame, so this one takes its place.
-        feedback("whisk", { pitch: 1.08 })
+        feedback("whisk")
         if (onPress) onPress(event)
         else scrollNext()
       }}
@@ -621,6 +758,135 @@ function CarouselNext({
   )
 }
 
+function CarouselDot({
+  index,
+  count,
+  scale,
+  isSelected,
+  isVertical,
+  sizes,
+  onPress,
+}: {
+  index: number
+  count: number
+  scale: number
+  isSelected: boolean
+  isVertical: boolean
+  sizes: { dot: number; pill: number }
+  onPress: (index: number) => void
+}) {
+  const motion = useMotion("move")
+  const timing = { duration: motion.enterMs, easing: motion.moveEasing }
+  const style = useAnimatedStyle(() => {
+    const length = isSelected ? sizes.pill : sizes.dot
+    const animate = (value: number) =>
+      motion.isOff ? value : withTiming(value, timing)
+    return {
+      width: animate(isVertical ? sizes.dot : length),
+      height: animate(isVertical ? length : sizes.dot),
+      opacity: animate(isSelected ? 1 : 0.25),
+      transform: [{ scale: animate(scale) }],
+    }
+  })
+  return (
+    <Pressable
+      role="tab"
+      data-slot="carousel-dot"
+      aria-selected={isSelected}
+      accessibilityLabel={`Slide ${index + 1} of ${count}`}
+      onPress={() => onPress(index)}
+      className="cn-carousel-dot items-center justify-center"
+    >
+      <Animated.View className="rounded-full bg-foreground" style={style} />
+    </Pressable>
+  )
+}
+
+function CarouselDots({
+  className,
+  ...props
+}: React.ComponentProps<typeof View>) {
+  const { orientation, scrollTo, selectedIndex, snapCount } = useCarousel()
+  const { setHasDots } = useCarouselLayout()
+  const request = useChangeFeedback(selectedIndex)
+  const motion = useMotion("move")
+  const isVertical = orientation === "vertical"
+  const { offset, visible, scales } = getCarouselDots({
+    count: snapCount,
+    selected: selectedIndex,
+  })
+  const hasDots = snapCount > 1
+  const pitch = parseNumber(useCSSVariable("--density-24"), 24)
+  const sizes = {
+    dot: parseNumber(useCSSVariable("--density-6"), 6),
+    pill: parseNumber(useCSSVariable("--density-16"), 16),
+  }
+
+  React.useEffect(() => {
+    setHasDots(!isVertical)
+    return () => setHasDots(false)
+  }, [isVertical, setHasDots])
+
+  // The row slides by whole dots to keep the selected one in view.
+  const trackStyle = useAnimatedStyle(() => {
+    const shift = -offset * pitch
+    const value = motion.isOff
+      ? shift
+      : withTiming(shift, {
+          duration: motion.enterMs,
+          easing: motion.moveEasing,
+        })
+    return {
+      transform: isVertical ? [{ translateY: value }] : [{ translateX: value }],
+    }
+  })
+
+  const onPress = (index: number) => {
+    if (index === selectedIndex) return
+    request(index)
+    scrollTo(index)
+  }
+
+  return (
+    <View
+      data-slot="carousel-dots"
+      data-orientation={orientation}
+      className={cn("cn-carousel-dots", className)}
+      {...props}
+    >
+      <View
+        role={hasDots ? "tablist" : undefined}
+        accessibilityLabel={hasDots ? "Slides" : undefined}
+        className="overflow-hidden"
+        style={
+          isVertical
+            ? { width: pitch, height: visible * pitch }
+            : { height: pitch, width: visible * pitch }
+        }
+      >
+        <Animated.View
+          className={isVertical ? "flex-col" : "flex-row"}
+          style={trackStyle}
+        >
+          {hasDots &&
+            scales.map((scale, index) => (
+              <CarouselDot
+                key={index}
+                index={index}
+                count={snapCount}
+                scale={scale}
+                isSelected={index === selectedIndex}
+                isVertical={isVertical}
+                sizes={sizes}
+                onPress={onPress}
+              />
+            ))}
+        </Animated.View>
+      </View>
+    </View>
+  )
+}
+
 export {
   type CarouselApi,
   Carousel,
@@ -628,5 +894,6 @@ export {
   CarouselItem,
   CarouselPrevious,
   CarouselNext,
+  CarouselDots,
   useCarousel,
 }

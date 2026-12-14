@@ -2,13 +2,13 @@
 
 import * as React from "react"
 
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   ToolApproval,
   ToolApprovalDescription,
   type ToolApprovalDecision,
   type ToolApprovalStatus,
 } from "@/styles/base-fabricator/ui/tool-approval"
-import { Button } from "@/styles/base-nova/ui/button"
 
 export function ToolApprovalComposer() {
   const [status, setStatus] = React.useState<ToolApprovalStatus>()

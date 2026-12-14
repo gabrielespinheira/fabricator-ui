@@ -4,7 +4,7 @@ import { forPackageManager } from "./cli-args"
 import {
   REACT_NATIVE_PACKAGE,
   REACT_PACKAGE,
-  REACT_PACKAGE_STYLES,
+  REACT_PACKAGE_TAILWIND,
 } from "./react-package"
 import {
   EXPO_SDK,
@@ -347,14 +347,20 @@ function webSteps(setup: ProjectSetup): PlanStep[] {
 export function planSetup(rawSetup: ProjectSetup): PlanStep[] {
   const setup = normalizeProjectSetup(rawSetup)
   if (setup.distribution === "package") {
-    const detail = `Adds ${REACT_PACKAGE} and its stylesheet${Object.keys(setup.look).length ? ", with your theme overrides" : ""}.`
+    const extras = [
+      ...(setup.appShell ? ["the App Shell"] : []),
+      ...(setup.sound ? ["interface sounds"] : []),
+    ]
+    const wired = extras.length
+      ? ` Writes ${listLabels(extras)} into the app, importing from the package.`
+      : ""
+    const detail = `Adds ${REACT_PACKAGE} with Tailwind CSS${Object.keys(setup.look).length ? " and your theme overrides" : ""}.${wired}`
     if (setup.project === "existing") {
       return [
         {
           id: "setup-package",
           title: "Install the component package",
-          detail:
-            "Adds the package and styles for the selected React or Expo app.",
+          detail: `Adds the package to the selected React or Expo app.${wired}`,
         },
         ...agentSteps(setup),
       ]
@@ -392,7 +398,7 @@ export function planSetup(rawSetup: ProjectSetup): PlanStep[] {
             {
               id: "configure-package-mobile" as const,
               title: "Configure the Expo package",
-              detail: `Adds ${REACT_NATIVE_PACKAGE}, its theme, and the Expo root provider.`,
+              detail: `Adds ${REACT_NATIVE_PACKAGE}, its theme, and the Expo root provider.${wired}`,
             },
           ]
         : []),
@@ -438,8 +444,8 @@ export function getNextSteps(
   if (setup.project === "existing" && setup.distribution === "package") {
     return [
       {
-        label: "React web stylesheet",
-        code: `import "${REACT_PACKAGE_STYLES}"`,
+        label: "Fabricator utilities in your Tailwind CSS",
+        code: `@import "${REACT_PACKAGE_TAILWIND}";`,
       },
       {
         label: "Web and desktop component",

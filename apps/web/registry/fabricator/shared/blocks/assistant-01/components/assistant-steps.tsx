@@ -108,7 +108,7 @@ const ICON =
   "flex size-(--density-icon-16) shrink-0 items-center justify-center text-muted-foreground [&_svg:not([class*='size-'])]:size-(--density-icon-16)"
 
 const ROW =
-  "flex min-h-(--density-28) items-center gap-(--density-8) text-(length:--density-text-13)"
+  "flex min-h-(--density-28) items-center gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading)"
 
 function StepSummary({ step }: { step: AssistantStep }) {
   const isRunning = step.status === "running"
@@ -185,7 +185,7 @@ function AssistantBlockedStep({
   return (
     <div
       data-slot="assistant-blocked-step"
-      className="flex items-center gap-(--density-8) text-(length:--density-text-13)"
+      className="flex items-center gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading)"
     >
       <span className={ICON}>
         <IconPlaceholder

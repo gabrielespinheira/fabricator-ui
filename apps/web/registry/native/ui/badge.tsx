@@ -13,7 +13,7 @@ import { renderTextChildren, TextStyle } from "@/registry/native/ui/text"
 // tinted pills from the status surfaces. `self-start` is the website's `w-fit`:
 // a view stretches across its column otherwise.
 const badgeVariants = cva(
-  "cn-badge shrink-0 flex-row items-center justify-center self-start overflow-hidden",
+  "cn-badge max-w-full shrink flex-row items-center justify-center self-start overflow-hidden",
   {
     variants: {
       variant: {

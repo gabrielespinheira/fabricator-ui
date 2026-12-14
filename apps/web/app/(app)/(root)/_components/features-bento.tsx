@@ -224,7 +224,7 @@ const SOUNDS: {
     icon: ToggleRightIcon,
   },
   { label: "Tick", usedBy: "Menu rows", sound: "tick", icon: ListIcon },
-  { label: "Note", usedBy: "Tabs", sound: "note", icon: BellRingIcon },
+  { label: "Select", usedBy: "Tabs", sound: "note", icon: BellRingIcon },
   {
     label: "Slide",
     usedBy: "Sheets",
@@ -240,6 +240,8 @@ function SoundsDemo() {
         <button
           key={sound}
           type="button"
+          data-sound="none"
+          aria-label={`Preview ${label} ${usedBy}`}
           // Pressing a pad asks to hear it, even with the site's sounds off.
           onClick={() => playSound(sound, { force: true })}
           className="group/pad flex flex-col items-center gap-1.5 rounded-xl bg-surface-3 px-2 py-3 text-center shadow-surface-3 transition-[scale,background-color] duration-feedback ease-feedback outline-none hover:bg-surface-4 focus-visible:ring-2 focus-visible:ring-focus-ring active:scale-(--motion-press-scale)"
@@ -496,7 +498,7 @@ export function FeaturesBento() {
       <Tile
         title="Safe submenus"
         description="Head for a submenu on a diagonal and the rows you cross wait, inside the triangle from the pointer to the submenu."
-        href="/docs/components/base/dropdown-menu"
+        href="/docs/components/dropdown-menu"
       >
         <div className="flex flex-col items-center gap-4">
           <AimPicture />
@@ -514,14 +516,14 @@ export function FeaturesBento() {
       <Tile
         title="Scroll fade"
         description="Edges dissolve where more content waits. One class, no JavaScript."
-        href="/docs/utils/scroll-fade"
+        href="/docs/foundations/scroll#fading-edges"
       >
         <ScrollFadeDemo />
       </Tile>
       <Tile
         title="Blueprint"
         description="Components sketch themselves in while their data loads."
-        href="/docs/components/base/blueprint"
+        href="/docs/foundations/loader#blueprint"
       >
         <BlueprintDemo />
       </Tile>

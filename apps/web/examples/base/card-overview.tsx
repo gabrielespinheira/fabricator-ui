@@ -3,7 +3,13 @@
 import * as React from "react"
 import { EllipsisIcon, WorkflowIcon } from "@fabricator-ui/icons"
 
+import {
+  Avatar,
+  AvatarGroup,
+  AvatarGroupCount,
+} from "@/styles/base-fabricator/ui/avatar"
 import { BarChart } from "@/styles/base-fabricator/ui/bar-chart"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
   CardAction,
@@ -19,15 +25,7 @@ import {
 } from "@/styles/base-fabricator/ui/card"
 import { type ChartConfig } from "@/styles/base-fabricator/ui/chart-kit"
 import { SegmentedMeter } from "@/styles/base-fabricator/ui/segmented-meter"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarGroup,
-  AvatarGroupCount,
-  AvatarImage,
-} from "@/styles/base-nova/ui/avatar"
-import { Button } from "@/styles/base-nova/ui/button"
-import { Tabs, TabsList, TabsTrigger } from "@/styles/base-nova/ui/tabs"
+import { Tabs, TabsList, TabsTrigger } from "@/styles/base-fabricator/ui/tabs"
 
 const traffic = {
   day: [
@@ -173,21 +171,21 @@ function AgentCard() {
       </CardContent>
       <CardFooter className="justify-between">
         <AvatarGroup>
-          <Avatar size="sm">
-            <AvatarImage
-              src="https://github.com/gabrielespinheira.png"
-              alt="Gabriel"
-            />
-            <AvatarFallback>GE</AvatarFallback>
-          </Avatar>
-          <Avatar size="sm">
-            <AvatarImage src="https://github.com/maxleiter.png" alt="Max" />
-            <AvatarFallback>ML</AvatarFallback>
-          </Avatar>
-          <Avatar size="sm">
-            <AvatarImage src="https://github.com/evilrabbit.png" alt="Evil" />
-            <AvatarFallback>ER</AvatarFallback>
-          </Avatar>
+          <Avatar
+            size="sm"
+            src="https://github.com/gabrielespinheira.png"
+            alt="Gabriel Espinheira"
+          />
+          <Avatar
+            size="sm"
+            src="https://github.com/maxleiter.png"
+            alt="Max Leiter"
+          />
+          <Avatar
+            size="sm"
+            src="https://github.com/evilrabbit.png"
+            alt="Evil Rabbit"
+          />
           <AvatarGroupCount>+3</AvatarGroupCount>
         </AvatarGroup>
         <span>Ran 4 min ago</span>

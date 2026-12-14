@@ -6,25 +6,22 @@ import { EyeIcon, EyeOffIcon, SearchIcon } from "lucide-react"
 import { ColorPickerPopover } from "@/styles/base-fabricator/ui/color-picker"
 import { DatePicker } from "@/styles/base-fabricator/ui/date-picker"
 import {
+  Field,
+  FieldGroup,
+  FieldLabel,
+} from "@/styles/base-fabricator/ui/field"
+import {
   FileUpload,
   FileUploadField,
 } from "@/styles/base-fabricator/ui/file-upload"
-import {
-  NumberField,
-  NumberFieldDecrement,
-  NumberFieldGroup,
-  NumberFieldIncrement,
-  NumberFieldInput,
-} from "@/styles/base-fabricator/ui/number-field"
-import { TimeInput } from "@/styles/base-fabricator/ui/time-input"
-import { Field, FieldGroup, FieldLabel } from "@/styles/base-nova/ui/field"
-import { Input } from "@/styles/base-nova/ui/input"
+import { Input } from "@/styles/base-fabricator/ui/input"
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "@/styles/base-nova/ui/input-group"
+} from "@/styles/base-fabricator/ui/input-group"
+import { TimeInput } from "@/styles/base-fabricator/ui/time-input"
 
 function PasswordField() {
   const [isVisible, setIsVisible] = React.useState(false)
@@ -83,13 +80,7 @@ export function InputTypes() {
       <PasswordField />
       <Field>
         <FieldLabel htmlFor="input-type-number">Number</FieldLabel>
-        <NumberField id="input-type-number" defaultValue={42} min={0}>
-          <NumberFieldGroup>
-            <NumberFieldDecrement />
-            <NumberFieldInput />
-            <NumberFieldIncrement />
-          </NumberFieldGroup>
-        </NumberField>
+        <Input id="input-type-number" type="number" defaultValue={42} min={0} />
       </Field>
       <Field>
         <FieldLabel htmlFor="input-type-tel">Phone</FieldLabel>

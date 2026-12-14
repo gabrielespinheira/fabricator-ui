@@ -445,16 +445,17 @@ function Canvas({
     ]
   )
 
-  const selectionKey = `${controller.selection.nodeIds.join(",")}|${controller.selection.edgeIds.join(",")}`
+  const { selection } = controller
   React.useEffect(() => {
-    const [nodePart = "", edgePart = ""] = selectionKey.split("|")
-    const nodeIds = new Set(nodePart.split(",").filter(Boolean))
-    const edgeIds = new Set(edgePart.split(",").filter(Boolean))
-    latest.current.onSelectionChange?.({
+    const onSelectionChange = latest.current.onSelectionChange
+    if (!onSelectionChange) return
+    const nodeIds = new Set(selection.nodeIds)
+    const edgeIds = new Set(selection.edgeIds)
+    onSelectionChange({
       nodes: api.getNodes().filter(({ id }) => nodeIds.has(id)),
       edges: api.getEdges().filter(({ id }) => edgeIds.has(id)),
     })
-  }, [api, selectionKey])
+  }, [api, selection])
 
   // A failed change raises a toast with Retry, and tells VoiceOver.
   React.useEffect(() => {

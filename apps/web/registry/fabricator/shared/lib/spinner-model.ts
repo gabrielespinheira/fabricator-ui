@@ -144,6 +144,26 @@ export function isSpinnerVariant(value: unknown): value is SpinnerVariant {
   return SPINNER_VALUES.some((variant) => variant === value)
 }
 
+/** The pattern a look stores in `--spinner-variant`: its index, orbit otherwise. */
+export function resolveSpinnerVariant(stored: string): SpinnerVariant {
+  const text = stored.trim()
+  if (!/^\d+$/.test(text)) return "orbit"
+  return SPINNER_VALUES[Number(text)] ?? "orbit"
+}
+
+/**
+ * The patterns a spinner mounts. One when `variant` names it or the look's is
+ * known; every pattern while it isn't (on the server), where CSS shows the
+ * look's and hides the rest.
+ */
+export function getSpinnerPatterns(
+  variant: SpinnerVariant | undefined,
+  look: SpinnerVariant | null
+): readonly SpinnerVariant[] {
+  if (variant) return [variant]
+  return look ? [look] : SPINNER_VALUES
+}
+
 export function getSpinnerDuration(speed = 1) {
   return 1100 / (Number.isFinite(speed) && speed > 0 ? speed : 1)
 }

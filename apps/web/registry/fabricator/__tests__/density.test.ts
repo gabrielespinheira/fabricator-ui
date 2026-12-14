@@ -144,7 +144,11 @@ describe("density tokens", () => {
   })
 
   it("defines one token per step", () => {
-    expect(Object.keys(toDensityVars(DENSITIES.compact))).toHaveLength(
+    expect(
+      Object.keys(toDensityVars(DENSITIES.compact)).filter((name) =>
+        name.startsWith("density-")
+      )
+    ).toHaveLength(
       DENSITY_SPACE_STEPS.length +
         DENSITY_TEXT_STEPS.length +
         DENSITY_ICON_STEPS.length * 2

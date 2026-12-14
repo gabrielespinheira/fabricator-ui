@@ -107,7 +107,7 @@ export function getComponentLinks(
   return [...new Set(dependencies)]
     .flatMap((slug) => {
       const title = getTitle(slug)
-      return title ? [{ title, href: `/docs/components/base/${slug}` }] : []
+      return title ? [{ title, href: `/docs/components/${slug}` }] : []
     })
     .sort((a, b) => a.title.localeCompare(b.title))
 }

@@ -1,5 +1,5 @@
 /*
- * The recipes behind Fabricator's interface sounds, as plain data: no React, no
+ * The recipes behind Fabricator's interface sounds: no React, no
  * Web Audio. The website synthesizes them live; React Native renders them to
  * files (lib/sound-synth). Change a sound here and both follow.
  */
@@ -67,6 +67,8 @@ export type SoundPartial = {
   at?: number
   length: number
   attack?: number
+  /** Time from the peak to half gain, before the final fade. */
+  decay?: number
   /** Peak level, before the master volume. */
   gain: number
   /** Low-pass cutoff for oscillators; rounds off square and triangle edges. */
@@ -84,363 +86,524 @@ export type SoundDefinition = {
   partials: SoundPartial[]
 }
 
-// The roles follow Bencho's sound library (https://bencho.dev/sounds): one
-// sound per kind of moment, quiet and short. The sounds themselves are ours.
-// prettier-ignore
+// Short transients can vary greatly in level with a random slice of noise.
+// Both players start their filtered noise at the same sample on every play.
+export function createSoundNoise() {
+  let state = 22222
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+    return (state / 0xffffffff) * 2 - 1
+  }
+}
+
+// Keep the attack and the resonance separate. A short strike can sit over a
+// longer note, and a catch can land after the movement that leads into it.
+function tone(
+  freq: number,
+  length: number,
+  gain: number,
+  shape: Omit<Partial<SoundPartial>, "freq" | "length" | "gain"> = {}
+): SoundPartial {
+  return { wave: "sine", freq, length, gain, ...shape }
+}
+
 export const SOUND_DEFINITIONS: SoundDefinition[] = [
-  // --- Actions: wood -------------------------------------------------------
   {
     name: "tap",
     category: "Actions",
-    description: "A light knock of wood, for an everyday press.",
-    usedBy: "Outline, secondary and ghost buttons",
+    description: "A dry tap on a hollow keycap.",
+    usedBy: "Secondary, outline, ghost and destructive buttons",
     partials: [
-      { wave: "triangle", freq: 280, to: 250, length: 45, attack: 2, gain: 0.22, lowpass: 1800 },
-      { wave: "noise", freq: 3200, length: 8, attack: 1, gain: 0.25, q: 1.2 },
+      tone(452, 49, 0.128, { attack: 0.65, to: 406 }),
+      tone(1215, 28, 0.067, { attack: 0.4 }),
+      tone(3180, 21, 0.18, { wave: "noise", attack: 0.6, decay: 2, q: 0.8 }),
+      tone(695, 27, 0.045, { at: 9, attack: 0.6 }),
     ],
   },
   {
     name: "press",
     category: "Actions",
-    description: "A fuller, lower knock with an octave above, for the main action.",
+    description: "A deeper key travel with a cushioned stop.",
     usedBy: "Primary buttons",
     partials: [
-      { wave: "triangle", freq: 196, to: 175, length: 80, attack: 3, gain: 0.221, lowpass: 1400 },
-      { wave: "sine", freq: 392, to: 370, length: 40, attack: 2, gain: 0.068 },
-      { wave: "noise", freq: 2400, length: 10, attack: 1, gain: 0.255, q: 1 },
+      tone(740, 23, 0.095, { attack: 0.6, to: 460 }),
+      tone(235, 72, 0.16, {
+        wave: "triangle",
+        lowpass: 1250,
+        at: 7,
+        attack: 1,
+        decay: 5,
+        to: 177,
+      }),
+      tone(532, 42, 0.068, { at: 7, attack: 0.6 }),
+      tone(2580, 30, 0.19, { wave: "noise", at: 7, attack: 0.6, decay: 3 }),
+      tone(1330, 35, 0.055, { at: 19, attack: 0.7 }),
     ],
   },
   {
     name: "thud",
     category: "Actions",
-    description: "A heavy, damped drop, for an action that can't be taken back.",
-    usedBy: "Destructive buttons",
+    description: "A low, damped impact that falls away.",
+    usedBy: "Confirmed deletion, played by the app",
     partials: [
-      { wave: "sine", freq: 155, to: 98, length: 140, attack: 3, gain: 0.221, lowpass: 700 },
-      { wave: "triangle", freq: 310, to: 250, length: 30, attack: 2, gain: 0.065, lowpass: 1200 },
-      { wave: "noise", freq: 900, length: 25, attack: 1, gain: 0.227, q: 0.8 },
+      tone(220, 136, 0.145, { to: 76, decay: 10, attack: 1 }),
+      tone(393, 70, 0.094, { to: 142, attack: 1 }),
+      tone(1540, 93, 0.145, {
+        wave: "noise",
+        to: 350,
+        attack: 3,
+        decay: 12,
+        q: 0.8,
+      }),
     ],
   },
   {
     name: "tick",
     category: "Actions",
-    description: "A tiny, glassy tick, light enough for every row and link.",
-    usedBy: "Menu items, links, sidebar and navigation items, link buttons",
+    description: "A thin tick from the edge of a key.",
+    usedBy: "Links, menu items and navigation rows",
     partials: [
-      { wave: "sine", freq: 1180, to: 1100, length: 22, attack: 1, gain: 0.07 },
-      { wave: "triangle", freq: 590, length: 16, attack: 1, gain: 0.06, lowpass: 2600 },
+      tone(1240, 26, 0.097, { attack: 0.5 }),
+      tone(2330, 13, 0.052, { attack: 0.3 }),
     ],
   },
   {
     name: "copy",
     category: "Actions",
-    description: "Two bright blips a fifth apart: it's on the clipboard.",
-    usedBy: 'Copy buttons (data-sound="copy")',
+    description: "Two quick, papery snaps.",
+    usedBy: "Clipboard success, played by the app",
     partials: [
-      { wave: "sine", freq: 1047, length: 45, attack: 2, gain: 0.102 },
-      { wave: "sine", freq: 1568, at: 55, length: 70, attack: 2, gain: 0.085 },
+      tone(605, 30, 0.108, { attack: 0.6 }),
+      tone(2940, 32, 0.18, { wave: "noise", to: 1800, attack: 1 }),
+      tone(880, 46, 0.11, { at: 44, attack: 0.8 }),
+      tone(2200, 23, 0.17, { wave: "noise", at: 44, attack: 1 }),
     ],
   },
-
-  // --- Selection: a mechanism -----------------------------------------------
   {
     name: "check",
     category: "Selection",
-    description: "Two clicks stepping up, the way a check mark is drawn.",
-    usedBy: "Checkboxes, menu checkboxes",
+    description: "A bright pluck that rings briefly.",
+    usedBy: "Checkboxes and menu checkboxes",
     partials: [
-      { wave: "square", freq: 392, length: 20, attack: 1, gain: 0.06, lowpass: 2400 },
-      { wave: "square", freq: 587, at: 30, length: 45, attack: 1, gain: 0.07, lowpass: 2600 },
-      { wave: "sine", freq: 1174, at: 30, length: 60, attack: 2, gain: 0.03 },
+      tone(784, 88, 0.092, { attack: 1, decay: 6 }),
+      tone(2008, 50, 0.04, { attack: 0.5 }),
+      tone(3080, 18, 0.11, { wave: "noise", attack: 0.6 }),
+      tone(392, 29, 0.084, { attack: 0.6 }),
     ],
   },
   {
     name: "uncheck",
     category: "Selection",
-    description: "One soft click sliding down, for a box being cleared.",
-    usedBy: "Checkboxes, menu checkboxes",
+    description: "A lower pluck, quickly muted.",
+    usedBy: "Checkboxes and menu checkboxes",
     partials: [
-      { wave: "square", freq: 330, to: 280, length: 30, attack: 1, gain: 0.07, lowpass: 1800 },
+      tone(523, 61, 0.108, { attack: 1, decay: 3, to: 468 }),
+      tone(1340, 23, 0.062, { attack: 0.5 }),
+      tone(1950, 20, 0.12, { wave: "noise", attack: 0.6 }),
+      tone(261, 20, 0.072, { attack: 0.7 }),
     ],
   },
   {
     name: "pick",
     category: "Selection",
-    description: "A click that rings on, for one choice taken from a set.",
-    usedBy: "Radios, select and combobox options, command items, calendar days",
+    description: "One round, hollow pop.",
+    usedBy: "Radio buttons, options, commands and calendar days",
     partials: [
-      { wave: "square", freq: 440, length: 18, attack: 1, gain: 0.033, lowpass: 2400 },
-      { wave: "sine", freq: 880, at: 4, length: 110, attack: 4, gain: 0.065 },
+      tone(610, 56, 0.133, { attack: 1.6, to: 301, decay: 3 }),
+      tone(928, 19, 0.068, { to: 452, attack: 0.8 }),
     ],
   },
-  // The switch pair is Bencho's liquid toggle ("Tick" and "Hush"), with the
-  // gains scaled to sit at Bencho's level under our master volume.
   {
     name: "toggle-on",
     category: "Selection",
-    description: "A soft, round drop as the thumb settles on.",
+    description: "A short throw into a bright mechanical snap.",
     usedBy: "Switches",
     partials: [
-      { wave: "sine", freq: 196, to: 130, length: 150, attack: 4, gain: 0.26, lowpass: 900 },
+      tone(264, 42, 0.125, { wave: "triangle", lowpass: 1200, attack: 1 }),
+      tone(1380, 20, 0.16, { wave: "noise", to: 3200 }),
+      tone(654, 45, 0.126, { at: 24, attack: 0.6, decay: 3 }),
+      tone(1630, 21, 0.065, { at: 24, attack: 0.4 }),
+      tone(2850, 25, 0.17, { wave: "noise", at: 24, attack: 0.6, decay: 3 }),
     ],
   },
   {
     name: "toggle-off",
     category: "Selection",
-    description: "A quieter, shorter sigh as it lets go.",
+    description: "A spring release into a lower stop.",
     usedBy: "Switches",
     partials: [
-      { wave: "sine", freq: 330, to: 247, length: 88, attack: 8, gain: 0.11, lowpass: 720 },
+      tone(625, 27, 0.108, { attack: 0.6 }),
+      tone(2600, 20, 0.16, { wave: "noise", to: 1250 }),
+      tone(305, 54, 0.147, { at: 21, attack: 0.8, decay: 3 }),
+      tone(812, 27, 0.068, { at: 21, attack: 0.5 }),
+      tone(1910, 28, 0.17, { wave: "noise", at: 21, attack: 0.6, decay: 3 }),
     ],
   },
   {
     name: "latch",
     category: "Selection",
-    description: "A key pressing in, then catching: click, clack.",
-    usedBy: "Toggles, toggle group items",
+    description: "A notched key locking down.",
+    usedBy: "Toggles and toggle groups",
     partials: [
-      { wave: "noise", freq: 1500, length: 12, attack: 1, gain: 0.3, q: 1.5 },
-      { wave: "triangle", freq: 247, length: 40, attack: 2, gain: 0.18, lowpass: 1500 },
-      { wave: "noise", freq: 2200, at: 32, length: 10, attack: 1, gain: 0.22, q: 1.5 },
-      { wave: "square", freq: 494, at: 32, length: 22, attack: 1, gain: 0.045, lowpass: 2000 },
+      tone(322, 48, 0.126, { wave: "square", lowpass: 920, attack: 0.7 }),
+      tone(982, 25, 0.073, { at: 11, attack: 0.6 }),
     ],
   },
   {
     name: "unlatch",
     category: "Selection",
-    description: "The key springing back up: one lower click that lifts.",
-    usedBy: "Toggles, toggle group items",
+    description: "The key springing free.",
+    usedBy: "Toggles and toggle groups",
     partials: [
-      { wave: "noise", freq: 1100, length: 12, attack: 1, gain: 0.3, q: 1.5 },
-      { wave: "triangle", freq: 196, to: 233, length: 50, attack: 2, gain: 0.2, lowpass: 1100 },
+      tone(404, 38, 0.1, {
+        wave: "square",
+        lowpass: 1370,
+        to: 504,
+        attack: 0.7,
+      }),
+      tone(1540, 34, 0.06, { at: 7, attack: 0.4 }),
     ],
   },
-
-  // --- Navigation -----------------------------------------------------------
   {
     name: "note",
     category: "Navigation",
-    description: "A small bell per tab: each position rings the next note of a chord.",
-    usedBy: "Tabs",
+    description: "A short, mellow wooden note at every position.",
+    usedBy: "Tabs, in-place navigation and carousel dots",
     partials: [
-      { wave: "sine", freq: 294, to: 292, length: 220, attack: 6, gain: 0.11 },
-      { wave: "sine", freq: 588, length: 120, attack: 4, gain: 0.028 },
-      { wave: "triangle", freq: 882, length: 40, attack: 2, gain: 0.017, lowpass: 2000 },
+      tone(392, 78, 0.104, { attack: 1.1, decay: 5 }),
+      tone(1085, 43, 0.06, { attack: 0.6 }),
+      tone(2087, 16, 0.035, { attack: 0.4 }),
     ],
   },
   {
     name: "page",
     category: "Navigation",
-    description: "A paper flick, for turning to another page or month.",
-    usedBy: "Pagination, calendar month buttons",
+    description: "A page edge flicking past.",
+    usedBy: "Pagination and calendar month buttons",
     partials: [
-      { wave: "noise", freq: 2600, to: 1400, length: 60, attack: 3, gain: 0.255, q: 0.9 },
-      { wave: "triangle", freq: 330, to: 300, length: 35, attack: 2, gain: 0.068, lowpass: 1600 },
+      tone(540, 27, 0.096, { attack: 0.7, to: 280 }),
+      tone(3400, 87, 0.14, {
+        wave: "noise",
+        q: 0.85,
+        to: 830,
+        attack: 5,
+        decay: 14,
+      }),
+      tone(960, 24, 0.069, { at: 41, attack: 0.7, to: 475 }),
     ],
   },
   {
     name: "whisk",
     category: "Navigation",
-    description: "A soft rush of air, for content sliding past.",
-    usedBy: "Carousel previous and next",
+    description: "A light rush of air past the surface.",
+    usedBy: "Carousel arrows",
     partials: [
-      { wave: "noise", freq: 500, to: 1800, length: 150, attack: 40, gain: 0.28, q: 0.7 },
-      { wave: "sine", freq: 165, to: 220, length: 140, attack: 20, gain: 0.1 },
+      tone(364, 114, 0.053, { attack: 17, to: 178, decay: 15 }),
+      tone(1720, 135, 0.13, {
+        wave: "noise",
+        q: 0.85,
+        to: 3900,
+        attack: 24,
+        decay: 18,
+      }),
     ],
   },
-
-  // --- Surfaces -------------------------------------------------------------
   {
     name: "pop",
     category: "Surfaces",
-    description: "A quick rising bubble, for a small surface appearing.",
-    usedBy: "Menus, popovers, select and combobox lists, hover cards",
+    description: "A small pocket of air lifting.",
+    usedBy: "Menus, popovers and option lists",
     partials: [
-      { wave: "sine", freq: 520, to: 820, length: 40, attack: 2, gain: 0.14 },
-      { wave: "triangle", freq: 1040, length: 14, attack: 1, gain: 0.03, lowpass: 3000 },
+      tone(362, 79, 0.115, { attack: 2, to: 792, decay: 5 }),
+      tone(1242, 39, 0.05, { attack: 1, to: 1820 }),
     ],
   },
   {
     name: "dismiss",
     category: "Surfaces",
-    description: "The bubble falling back, quieter.",
-    usedBy: "Menus, popovers, select and combobox lists, hover cards",
-    partials: [{ wave: "sine", freq: 700, to: 460, length: 45, attack: 2, gain: 0.1 }],
+    description: "A quick tuck down.",
+    usedBy: "Menus, popovers and option lists",
+    partials: [
+      tone(514, 68, 0.108, { attack: 2, to: 177, decay: 4 }),
+      tone(1030, 32, 0.046, { to: 450 }),
+    ],
   },
   {
     name: "open",
     category: "Surfaces",
-    description: "Two warm notes a fifth apart blooming in, for a dialog.",
-    usedBy: "Dialogs, command palettes, Search",
+    description: "A warm fifth blooming into the room.",
+    usedBy: "Dialogs, command palettes and Search",
     partials: [
-      { wave: "sine", freq: 220, to: 218, length: 340, attack: 14, gain: 0.144, lowpass: 1400 },
-      { wave: "sine", freq: 330, to: 328, at: 40, length: 300, attack: 14, gain: 0.096 },
-      { wave: "sine", freq: 660, at: 40, length: 120, attack: 10, gain: 0.016 },
+      tone(294, 169, 0.078, { attack: 12, decay: 18 }),
+      tone(440, 155, 0.063, { at: 14, attack: 18, decay: 20 }),
+      tone(880, 71, 0.028, { at: 19, attack: 15, decay: 9 }),
+      tone(1180, 38, 0.05, { attack: 1 }),
+      tone(2500, 149, 0.057, {
+        wave: "noise",
+        attack: 21,
+        decay: 18,
+        to: 4060,
+      }),
     ],
   },
   {
     name: "close",
     category: "Surfaces",
-    description: "The same fifth stepping down and away.",
-    usedBy: "Dialogs, alert dialogs, command palettes, Search",
+    description: "The upper tone fades into a low cushion.",
+    usedBy: "Dialogs, alert dialogs and Search",
     partials: [
-      { wave: "sine", freq: 330, to: 320, length: 120, attack: 6, gain: 0.12 },
-      { wave: "sine", freq: 220, to: 200, at: 45, length: 160, attack: 6, gain: 0.15 },
+      tone(440, 94, 0.061, { attack: 6, decay: 10 }),
+      tone(294, 119, 0.082, { at: 15, attack: 9, decay: 14, to: 269 }),
+      tone(176, 67, 0.072, { at: 30, attack: 3 }),
+      tone(2560, 101, 0.067, { wave: "noise", attack: 12, decay: 18, to: 750 }),
     ],
   },
   {
     name: "alert",
     category: "Surfaces",
-    description: "A minor third with a knock in front: this one needs an answer.",
+    description: "A firm knock with a suspended chord.",
     usedBy: "Alert dialogs",
     partials: [
-      { wave: "sine", freq: 220, length: 380, attack: 10, gain: 0.144 },
-      { wave: "sine", freq: 262, at: 60, length: 340, attack: 10, gain: 0.104 },
-      { wave: "triangle", freq: 440, length: 60, attack: 2, gain: 0.032, lowpass: 1600 },
+      tone(246, 162, 0.096, { attack: 3, decay: 14 }),
+      tone(523, 144, 0.061, { attack: 8, decay: 13 }),
+      tone(1046, 40, 0.058, { attack: 1 }),
+      tone(1990, 19, 0.18, { wave: "noise", attack: 0.8 }),
     ],
   },
   {
     name: "slide-in",
     category: "Surfaces",
-    description: "Air rising under a low note, for a panel sliding in.",
+    description: "A drawer glides up to a soft stop.",
     usedBy: "Sheets and drawers opening",
     partials: [
-      { wave: "noise", freq: 350, to: 1500, length: 200, attack: 70, gain: 0.3, q: 0.6 },
-      { wave: "sine", freq: 131, to: 175, length: 200, attack: 50, gain: 0.12 },
+      tone(224, 153, 0.052, { attack: 24, decay: 23, to: 381 }),
+      tone(780, 178, 0.156, {
+        wave: "noise",
+        attack: 42,
+        decay: 25,
+        q: 1.4,
+        to: 2450,
+      }),
+      tone(445, 59, 0.113, { at: 110, attack: 1 }),
+      tone(1124, 23, 0.061, { at: 110, attack: 0.7 }),
     ],
   },
   {
     name: "slide-out",
     category: "Surfaces",
-    description: "The air falling away again.",
+    description: "The glide settles into a padded catch.",
     usedBy: "Sheets and drawers closing",
     partials: [
-      { wave: "noise", freq: 1500, to: 350, length: 170, attack: 30, gain: 0.221, q: 0.6 },
-      { wave: "sine", freq: 175, to: 131, length: 160, attack: 20, gain: 0.085 },
+      tone(306, 119, 0.05, { attack: 15, decay: 22, to: 119 }),
+      tone(1740, 150, 0.146, {
+        wave: "noise",
+        attack: 26,
+        decay: 21,
+        q: 1.2,
+        to: 440,
+      }),
+      tone(226, 68, 0.126, { at: 87, attack: 1, to: 182 }),
+      tone(597, 31, 0.06, { at: 87, attack: 0.7 }),
     ],
   },
   {
     name: "expand",
     category: "Surfaces",
-    description: "A short upward unfold, for content opening in place.",
-    usedBy: "Accordions, collapsibles, <details>",
+    description: "Two linked steps unfold upward.",
+    usedBy: "Accordions, collapsibles and details",
     partials: [
-      { wave: "triangle", freq: 294, to: 392, length: 90, attack: 8, gain: 0.16, lowpass: 1500 },
-      { wave: "noise", freq: 2000, length: 20, attack: 2, gain: 0.1, q: 1 },
+      tone(330, 46, 0.111, { attack: 1 }),
+      tone(494, 59, 0.092, { at: 29, attack: 3, decay: 3 }),
+      tone(988, 23, 0.043, { at: 29, attack: 1 }),
     ],
   },
   {
     name: "collapse",
     category: "Surfaces",
-    description: "The unfold in reverse, a little quieter.",
-    usedBy: "Accordions, collapsibles, <details>",
+    description: "Two steps fold together.",
+    usedBy: "Accordions, collapsibles and details",
     partials: [
-      { wave: "triangle", freq: 392, to: 294, length: 75, attack: 6, gain: 0.13, lowpass: 1300 },
+      tone(494, 38, 0.096, { attack: 1 }),
+      tone(330, 52, 0.11, { at: 22, attack: 1.5, decay: 3 }),
+      tone(660, 19, 0.045, { at: 22, attack: 1 }),
     ],
   },
-
-  // --- Notifications: chimes ------------------------------------------------
   {
     name: "notify",
     category: "Notifications",
-    description: "Two bell tones a fifth apart, for news arriving.",
-    usedBy: "Toasts (default and info)",
+    description: "A single clear glass chime.",
+    usedBy: "Default and info toasts",
     partials: [
-      { wave: "sine", freq: 392, length: 260, attack: 6, gain: 0.109 },
-      { wave: "sine", freq: 1176, length: 90, attack: 3, gain: 0.017 },
-      { wave: "sine", freq: 587, at: 90, length: 320, attack: 6, gain: 0.095 },
-      { wave: "sine", freq: 1761, at: 90, length: 100, attack: 3, gain: 0.014 },
+      tone(880, 201, 0.068, { attack: 3, decay: 26 }),
+      tone(2212, 101, 0.026, { attack: 1, decay: 9 }),
+      tone(889, 183, 0.019, { at: 8, attack: 10, decay: 37 }),
+      tone(440, 92, 0.043, { attack: 4, decay: 7 }),
     ],
   },
   {
     name: "success",
     category: "Notifications",
-    description: "A quick rising major chord, for something done.",
+    description: "A rising pair with a bright finish.",
     usedBy: "Success toasts",
     partials: [
-      { wave: "sine", freq: 523, length: 140, attack: 4, gain: 0.082 },
-      { wave: "sine", freq: 659, at: 60, length: 150, attack: 4, gain: 0.082 },
-      { wave: "sine", freq: 784, at: 120, length: 300, attack: 4, gain: 0.088 },
-      { wave: "sine", freq: 1568, at: 120, length: 120, attack: 3, gain: 0.014 },
+      tone(659, 157, 0.067, { attack: 3, decay: 17 }),
+      tone(1653, 83, 0.023, { attack: 1, decay: 8 }),
+      tone(988, 144, 0.06, { at: 66, attack: 5, decay: 26 }),
+      tone(1318, 110, 0.024, { at: 71, attack: 7, decay: 12 }),
     ],
   },
   {
     name: "warning",
     category: "Notifications",
-    description: "Two even, reedy pulses on one note: look at this.",
+    description: "Two insistent pulses on the same pitch.",
     usedBy: "Warning toasts",
     partials: [
-      { wave: "triangle", freq: 440, length: 90, attack: 4, gain: 0.16, lowpass: 1800 },
-      { wave: "triangle", freq: 440, at: 130, length: 120, attack: 4, gain: 0.16, lowpass: 1800 },
+      tone(466, 91, 0.096, {
+        wave: "triangle",
+        lowpass: 1640,
+        attack: 5,
+        decay: 11,
+      }),
+      tone(466, 105, 0.095, {
+        wave: "triangle",
+        lowpass: 1640,
+        at: 93,
+        attack: 6,
+        decay: 16,
+      }),
+      tone(699, 94, 0.046, { at: 93, attack: 6, decay: 12 }),
     ],
   },
   {
     name: "error",
     category: "Notifications",
-    description: "Two low, buzzing notes falling a third: something failed.",
+    description: "Two falling tones with a rough lower edge.",
     usedBy: "Error toasts",
     partials: [
-      { wave: "triangle", freq: 247, length: 110, attack: 4, gain: 0.2, lowpass: 1000 },
-      { wave: "square", freq: 247, length: 60, attack: 2, gain: 0.03, lowpass: 900 },
-      { wave: "triangle", freq: 196, at: 120, length: 200, attack: 4, gain: 0.22, lowpass: 900 },
+      tone(370, 97, 0.113, {
+        wave: "triangle",
+        lowpass: 1510,
+        attack: 3,
+        decay: 12,
+        to: 307,
+      }),
+      tone(247, 126, 0.115, {
+        wave: "triangle",
+        lowpass: 1210,
+        at: 82,
+        attack: 3,
+        decay: 18,
+        to: 205,
+      }),
+      tone(369, 97, 0.042, { at: 82, attack: 5, decay: 9, to: 325 }),
     ],
   },
-
-  // --- Movement -------------------------------------------------------------
   {
     name: "notch",
     category: "Movement",
-    description: "A tiny detent that follows the value, light enough to repeat along a drag.",
+    description: "A fine ratchet step.",
     usedBy: "Sliders",
     partials: [
-      { wave: "triangle", freq: 640, length: 16, attack: 1, gain: 0.09, lowpass: 2400 },
+      tone(1520, 15, 0.059, { attack: 0.4 }),
+      tone(860, 20, 0.053, { attack: 0.6 }),
     ],
   },
   {
     name: "grab",
     category: "Movement",
-    description: "A low catch, for picking something up.",
+    description: "A taut little upward pull.",
     usedBy: "Resizable handles",
     partials: [
-      { wave: "noise", freq: 1200, length: 18, attack: 1, gain: 0.325, q: 1.2 },
-      { wave: "triangle", freq: 175, length: 40, attack: 2, gain: 0.208, lowpass: 1000 },
+      tone(282, 68, 0.117, {
+        wave: "triangle",
+        lowpass: 1350,
+        attack: 2,
+        decay: 5,
+        to: 748,
+      }),
+      tone(1850, 42, 0.164, { wave: "noise", attack: 1, decay: 4, to: 2640 }),
     ],
   },
   {
     name: "drop",
     category: "Movement",
-    description: "A soft landing, for letting it go.",
+    description: "A cushioned bounce and a tiny rebound.",
     usedBy: "Resizable handles",
     partials: [
-      { wave: "sine", freq: 165, to: 123, length: 90, attack: 2, gain: 0.2, lowpass: 900 },
-      { wave: "noise", freq: 700, length: 25, attack: 1, gain: 0.2, q: 0.9 },
+      tone(235, 89, 0.138, { attack: 1, to: 159, decay: 6 }),
+      tone(606, 35, 0.068, { attack: 0.7, to: 416 }),
+      tone(345, 43, 0.072, { at: 53, attack: 1, to: 291 }),
     ],
   },
-
-  // --- Feedback -------------------------------------------------------------
   {
     name: "deny",
     category: "Feedback",
-    description: 'Two low knocks, "uh-uh": short enough not to scold.',
-    usedBy: "Disabled controls",
+    description: "One blunt, muted buzz for a rejected action.",
+    usedBy: "Explicit rejection with a visible reason",
     partials: [
-      { wave: "triangle", freq: 185, to: 175, length: 70, attack: 2, gain: 0.18, lowpass: 900 },
-      { wave: "triangle", freq: 165, to: 150, at: 95, length: 110, attack: 2, gain: 0.18, lowpass: 800 },
+      tone(164, 92, 0.091, {
+        wave: "square",
+        lowpass: 780,
+        attack: 2,
+        decay: 9,
+        to: 139,
+      }),
+      tone(184, 75, 0.056, {
+        wave: "triangle",
+        lowpass: 950,
+        attack: 3,
+        decay: 6,
+      }),
     ],
   },
 ]
+
+// Resolve competing feedback for one interaction before playing either layer.
+function priority(name: SoundName) {
+  switch (name) {
+    case "error":
+    case "warning":
+    case "thud":
+    case "deny":
+      return 7
+    case "copy":
+    case "success":
+    case "notify":
+      return 6
+    case "alert":
+    case "open":
+    case "slide-in":
+      return 5
+    case "pop":
+      return 4
+    case "tap":
+    case "press":
+      return 0
+    case "close":
+    case "dismiss":
+    case "slide-out":
+      return 1
+    case "tick":
+      return 2
+    default:
+      return 3
+  }
+}
+
+export function chooseSound(
+  current: SoundName | null,
+  next: SoundName
+): SoundName {
+  return current && priority(current) >= priority(next) ? current : next
+}
 
 /** The level of the mix under the master volume. */
 export const SOUND_MASTER_LEVEL = 0.45
 
 /** The master volume sounds start at, 0 to 1. */
-export const DEFAULT_SOUND_VOLUME = 0.6
+export const DEFAULT_SOUND_VOLUME = 0.72
 
-/**
- * Chord tones for `note`, as `pitch` multipliers of its 294Hz: G, B, D, G, B,
- * D. Tabs pass their position, so a row of tabs plays a rising arpeggio from
- * first to last.
- */
+/** Optional manual pitch steps. Automatic navigation stays at pitch 1. */
 export const NOTE_STEPS = [196, 247, 294, 392, 494, 587].map((hz) => hz / 294)
 
 /** The `pitch` for the item at `index` in a row of navigation items. */

@@ -1,0 +1,436 @@
+---
+title: Questionnaire
+description: Questions an agent or a form asks one at a time, answered with a tap, a number key or your own words.
+component: true
+---
+
+<ComponentPreview
+  align="end"
+  name="questionnaire-chat"
+  previewClassName="min-h-[520px] p-4 sm:p-8"
+/>
+
+Here the questions dock on top of a [Chat Input](/docs/components/chat-input). Press a number to answer, or type in the chat box to answer in your own words. Escape on the first question dismisses them. Once they're answered, the answers go out as one message and focus returns to the field.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add questionnaire
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Install Button, Fluid Hover and Use Render, then copy and paste the following
+  code into your project.
+</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/questionnaire-model.ts"
+  title="lib/questionnaire-model.ts"
+/>
+
+<ComponentSource name="questionnaire" title="components/ui/questionnaire.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Questionnaire,
+  QuestionnaireActions,
+  QuestionnaireChoice,
+  QuestionnaireChoiceDescription,
+  QuestionnaireChoices,
+  QuestionnaireDescription,
+  QuestionnaireError,
+  QuestionnaireInput,
+  QuestionnaireItem,
+  QuestionnaireNext,
+  QuestionnairePrevious,
+  QuestionnaireProgress,
+  QuestionnaireSkip,
+  QuestionnaireSubmit,
+  QuestionnaireTitle,
+} from "@/components/ui/questionnaire"
+```
+
+```tsx
+const items = [
+  {
+    name: "direction",
+    required: true,
+    prompt: "What should we prototype next?",
+    description: "Choose a direction or write your own.",
+    choices: [
+      {
+        value: "delegation",
+        label: "Delegation",
+        description: "Show how work moves to a specialist.",
+      },
+      {
+        value: "questions",
+        label: "Question prompts",
+        description: "Show choices while the interface waits.",
+      },
+      { value: "both", label: "Both together" },
+    ],
+    input: { label: "Another answer", placeholder: "Type another answer…" },
+  },
+  {
+    name: "detail",
+    required: false,
+    prompt: "How much detail should it include?",
+    description: "Skip this if you are not sure yet.",
+    choices: [
+      { value: "focused", label: "Focused" },
+      { value: "complete", label: "Complete flow" },
+    ],
+  },
+] as const
+```
+
+Define the collection once. Pass it to `Questionnaire` so the server renders
+the right question, its progress and its keycaps, then map it into the parts.
+
+```tsx
+<Questionnaire items={items} onSubmit={handleSubmit}>
+  <QuestionnaireProgress />
+  {items.map((question) => (
+    <QuestionnaireItem
+      key={question.name}
+      name={question.name}
+      required={question.required}
+    >
+      <QuestionnaireTitle>{question.prompt}</QuestionnaireTitle>
+      <QuestionnaireDescription>
+        {question.description}
+      </QuestionnaireDescription>
+      <QuestionnaireChoices>
+        {question.choices.map((choice) => (
+          <QuestionnaireChoice key={choice.value} value={choice.value}>
+            {choice.label}
+            {"description" in choice ? (
+              <QuestionnaireChoiceDescription>
+                {choice.description}
+              </QuestionnaireChoiceDescription>
+            ) : null}
+          </QuestionnaireChoice>
+        ))}
+        {"input" in question ? (
+          <QuestionnaireInput
+            aria-label={question.input.label}
+            placeholder={question.input.placeholder}
+          />
+        ) : null}
+      </QuestionnaireChoices>
+      <QuestionnaireError />
+    </QuestionnaireItem>
+  ))}
+  <QuestionnaireActions>
+    <QuestionnairePrevious />
+    <QuestionnaireSkip />
+    <QuestionnaireNext />
+    <QuestionnaireSubmit />
+  </QuestionnaireActions>
+</Questionnaire>
+```
+
+```tsx
+function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault()
+  const answers = new FormData(event.currentTarget)
+  // answers.get("direction"), answers.getAll(...) for multiple items.
+}
+```
+
+## Composition
+
+```text
+Questionnaire
+├── QuestionnaireHeader       optional: the progress and actions such as Stop
+│   └── QuestionnaireProgress
+├── QuestionnaireItem
+│   ├── QuestionnaireTitle
+│   ├── QuestionnaireDescription
+│   ├── QuestionnaireChoices
+│   │   ├── QuestionnaireChoice
+│   │   │   └── QuestionnaireChoiceDescription
+│   │   └── QuestionnaireInput   the "other" answer, as the next row
+│   └── QuestionnaireError
+└── QuestionnaireActions
+    ├── QuestionnairePrevious
+    ├── QuestionnaireSkip
+    ├── QuestionnaireNext
+    └── QuestionnaireSubmit
+```
+
+Questionnaire owns the ordered items, active item, answer state, validation,
+progress, and navigation. The containing page, card, dialog, or drawer owns
+close and cancellation behavior, persistence, transport, and branching.
+
+## Keyboard
+
+Every answer is a real radio or checkbox, so Tab reaches the question and Space
+works as it does in any form. On top of that:
+
+| Key                         | Does                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------ |
+| <Kbd>↑</Kbd> <Kbd>↓</Kbd>   | Move between answers without choosing, wrapping at the ends. <Kbd>Home</Kbd> and <Kbd>End</Kbd> jump.  |
+| <Kbd>1</Kbd>…<Kbd>9</Kbd>   | Choose the answer with that keycap, or toggle it in a multiple choice. The "other" row takes the next. |
+| <Kbd>Space</Kbd>            | Choose the focused answer, or toggle it in a multiple choice.                                          |
+| <Kbd>Enter</Kbd>            | Choose the focused single answer and move on, or move on from a multiple choice or text. Submits last. |
+| <Kbd>→</Kbd>                | Move on once the question is answered.                                                                 |
+| <Kbd>⌘ Enter</Kbd>          | Move on from anywhere in the question, text fields included.                                           |
+| <Kbd>Esc</Kbd> <Kbd>⌫</Kbd> | Go back a question, keeping its answer. <Kbd>←</Kbd> does too from an answer. ⌫ still deletes text.    |
+
+With `advanceOnSelect`, a number key or a click on a single choice moves on
+straight away, and the last one submits. Number keys type into a text field
+as usual. On the first question <Kbd>Esc</Kbd> is left to the host, so a chat
+or a dialog can close the questions. Check `event.defaultPrevented` in your
+`onKeyDown` to see whether the questionnaire used the key.
+
+Set `shortcuts="letters"` for A, B, C keycaps, or `shortcuts={false}` for none.
+
+## Server Rendering
+
+Pass `items` to server-render the active question, its progress, the actions
+and the keycaps. Without it, the parts register themselves after the first
+render.
+
+## Multi-step
+
+Each question shows on its own. Progress counts them with a bar per step, and
+the next one slides in from the side you travel.
+
+<ComponentPreview
+  align="end"
+  name="questionnaire-demo"
+  previewClassName="min-h-[480px] p-4 sm:p-8"
+/>
+
+## Multiple Choice
+
+Use `multiple` for an item that accepts more than one fixed answer. Its marks
+are checkboxes.
+
+<ComponentPreview
+  align="end"
+  name="questionnaire-multiple"
+  previewClassName="min-h-[420px] p-4 sm:p-8"
+/>
+
+## Other Answer
+
+Put a `QuestionnaireInput` inside `QuestionnaireChoices` for an answer in the
+user's own words. It becomes the last row, with its own keycap and mark, and
+typing in it chooses it in place of a fixed answer.
+
+<ComponentPreview
+  align="end"
+  name="questionnaire-freeform"
+  previewClassName="min-h-[420px] p-4 sm:p-8"
+/>
+
+## Explicit Skip
+
+Add `QuestionnaireSkip` when an optional item may be intentionally left unanswered.
+
+<ComponentPreview
+  align="end"
+  name="questionnaire-skip"
+  previewClassName="min-h-[420px] p-4 sm:p-8"
+/>
+
+## Shortcuts
+
+Answers carry number keycaps by default. Switch to letters, or turn them off.
+
+<ComponentPreview
+  align="end"
+  name="questionnaire-shortcuts"
+  previewClassName="min-h-[480px] p-4 sm:p-8"
+/>
+
+## Custom Validation
+
+Combine controlled navigation with an external schema such as Zod to return to an invalid item and present its error.
+
+<ComponentPreview
+  align="end"
+  name="questionnaire-validation"
+  previewClassName="min-h-[360px] p-4 sm:p-8"
+/>
+
+## Controlled
+
+Control the active item from host state, such as returning to an invalid step.
+
+<ComponentPreview
+  align="end"
+  name="questionnaire-controlled"
+  previewClassName="min-h-[520px] p-4 sm:p-8"
+/>
+
+## Resume
+
+Restore a saved active item and default answers, then reset changes back to that saved state.
+
+<ComponentPreview
+  align="end"
+  name="questionnaire-resume"
+  previewClassName="min-h-[400px] p-4 sm:p-8"
+/>
+
+## Conditional Items
+
+Disable items that do not apply to the user's earlier answers.
+
+<ComponentPreview
+  align="end"
+  name="questionnaire-conditional"
+  previewClassName="min-h-[380px] p-4 sm:p-8"
+/>
+
+## Navigation State
+
+Read item status to opt into disabled navigation and custom action styling.
+
+<ComponentPreview
+  align="end"
+  name="questionnaire-navigation-state"
+  previewClassName="min-h-[400px] p-4 sm:p-8"
+/>
+
+## Custom Progress
+
+Use the Progress render state to build a custom progress indicator.
+
+<ComponentPreview
+  align="end"
+  name="questionnaire-progress"
+  previewClassName="min-h-[380px] p-4 sm:p-8"
+/>
+
+## Animated Items
+
+Animate the active item while keeping progress and navigation stationary.
+
+<ComponentPreview
+  align="end"
+  name="questionnaire-animated"
+  previewClassName="min-h-[400px] p-4 sm:p-8"
+/>
+
+## Card
+
+Compose Questionnaire with Card slots while keeping the question title and description semantic.
+
+<ComponentPreview
+  align="end"
+  name="questionnaire-card"
+  previewClassName="min-h-[400px] p-4 sm:p-8"
+/>
+
+## Dialog
+
+Compose Questionnaire inside a Dialog while keeping cancellation and dismissal host-owned.
+
+<ComponentPreview
+  align="end"
+  name="questionnaire-dialog"
+  previewClassName="min-h-[320px] p-4 sm:p-8"
+/>
+
+## Accessibility
+
+`QuestionnaireItem` renders a `fieldset` named by its `QuestionnaireTitle`
+`legend` and described by its descriptions, so a screen reader announces the
+question when focus enters it. Answers are native radios and checkboxes that
+read their label and whether they're chosen, and each lists its key in
+`aria-keyshortcuts`. `QuestionnaireProgress` is a named `progressbar` whose
+value reads "Question 2 of 3".
+
+Questions that aren't showing are hidden and inert. After each move, focus
+goes to the new question's chosen answer, or its first. When an answer is
+missing, `QuestionnaireError` is announced as an alert and joins the
+question's description, and focus returns to the answers.
+
+Give `QuestionnaireInput` an accessible name with a visible label,
+`aria-label` or `aria-labelledby`. A placeholder is not a label.
+
+## API Reference
+
+Every part renders an element you can swap with `render`, and accepts that
+element's props. The navigation buttons also take Button `size` and `variant`;
+Previous and Skip default to the ghost variant.
+
+### Questionnaire
+
+A `form`. Submitting it sends the answers as form data.
+
+| Prop              | Type                              | Default     | Description                                                                         |
+| ----------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------- |
+| `items`           | `QuestionnaireItemDefinition[]`   | -           | The questions in order, for server rendering and keycaps.                           |
+| `defaultItem`     | `string`                          | first item  | The question showing first.                                                         |
+| `item`            | `string`                          | -           | The question showing, controlled.                                                   |
+| `onItemChange`    | `(item: string) => void`          | -           | Called when the question showing changes.                                           |
+| `shortcuts`       | `"numbers" \| "letters" \| false` | `"numbers"` | The keycaps on the answers.                                                         |
+| `advanceOnSelect` | `boolean`                         | `false`     | Choosing a single answer with a click or its key moves on, or submits the last one. |
+| `onSubmit`        | `React.FormEventHandler`          | -           | Called with the form once every question can continue.                              |
+
+`useQuestionnaire()` returns the state and actions (`progress`, `goNext`,
+`goPrevious`, `skip`, `submit`) for a control of your own.
+
+### QuestionnaireItem
+
+A `fieldset` holding one question.
+
+| Prop             | Type                                                        | Default | Description                                      |
+| ---------------- | ----------------------------------------------------------- | ------- | ------------------------------------------------ |
+| `name`           | `string`                                                    | -       | The form field name for its answers.             |
+| `multiple`       | `boolean`                                                   | `false` | Accepts more than one answer.                    |
+| `required`       | `boolean`                                                   | `false` | Can't be skipped.                                |
+| `invalid`        | `boolean`                                                   | `false` | Shows the error and blocks moving on.            |
+| `disabled`       | `boolean`                                                   | `false` | Leaves the question out.                         |
+| `onStatusChange` | `(status: "unanswered" \| "answered" \| "skipped") => void` | -       | Called when the question is answered or skipped. |
+
+### QuestionnaireChoice
+
+A `label` around a radio or checkbox, with its keycap and mark. Takes `value`,
+`checked`, `defaultChecked`, `disabled` and `onChange`.
+
+### QuestionnaireInput
+
+A text field for an answer in the user's own words. Takes `value`,
+`defaultValue`, `type` and the input's props.
+
+### Data attributes
+
+| Attribute        | On                    | Values                                      |
+| ---------------- | --------------------- | ------------------------------------------- |
+| `data-direction` | `Questionnaire`       | `forward`, `backward`, after the first move |
+| `data-active`    | `QuestionnaireItem`   | Present on the question showing             |
+| `data-status`    | Item, navigation      | `unanswered`, `answered`, `skipped`         |
+| `data-checked`   | `QuestionnaireChoice` | Present when chosen                         |
+| `data-shortcut`  | `QuestionnaireChoice` | The keycap's key                            |
+| `data-state`     | Progress steps        | `done`, `current`, `upcoming`               |

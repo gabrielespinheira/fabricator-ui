@@ -3,11 +3,7 @@ title: "VideoPlayerTrack"
 description: "Attach caption and subtitle tracks to a video."
 ---
 
-<ComponentPreview
-  styleName="base-nova"
-  name="video-player-captions"
-  previewClassName="h-auto"
-/>
+<ComponentPreview name="video-player-captions" previewClassName="h-auto" />
 
 Pass an array of `VideoPlayerTrack` objects to `tracks`. Each has a WebVTT URL, a language tag in `srcLang`, and a label shown in the menu. Set `kind="subtitles"` for translated dialogue and use captions for dialogue plus relevant audio. Pick at most one default track.
 

@@ -5,22 +5,6 @@ import { docs } from "./shared"
 // Form controls and disclosures.
 export const formItems: Registry["items"] = [
   {
-    name: "number-field",
-    type: "registry:ui",
-    title: "Number Field",
-    dependencies: [
-      "@fabricator-ui/icons-react-native",
-      "@rn-primitives/hooks",
-      "cn",
-    ],
-    registryDependencies: ["@fabricator/input-group"],
-    files: [
-      { path: "ui/number-field.tsx", type: "registry:ui" },
-      { path: "lib/number-field-model.ts", type: "registry:lib" },
-    ],
-    meta: docs("number-field"),
-  },
-  {
     name: "time-wheel",
     type: "registry:ui",
     title: "Time Wheel",
@@ -36,7 +20,7 @@ export const formItems: Registry["items"] = [
       { path: "lib/time-wheel-model.ts", type: "registry:lib" },
       { path: "lib/time-input-model.ts", type: "registry:lib" },
     ],
-    meta: docs("time-input"),
+    meta: docs("time-wheel"),
   },
   {
     name: "time-input",
@@ -70,7 +54,7 @@ export const formItems: Registry["items"] = [
     registryDependencies: [
       "@fabricator/density",
       "@fabricator/button",
-      "@fabricator/input",
+      "@fabricator/input-group",
       "@fabricator/popover",
       "@fabricator/select",
       "@fabricator/slider",
@@ -176,6 +160,7 @@ export const formItems: Registry["items"] = [
       "@fabricator/input-group",
       "@fabricator/motion",
       "@fabricator/popover",
+      "@fabricator/time-wheel",
       "@fabricator/text",
     ],
     files: [
@@ -422,7 +407,9 @@ export const formItems: Registry["items"] = [
       "@rn-primitives/hooks",
       "class-variance-authority",
       "cn",
+      "expo-linear-gradient",
       "react-native-reanimated",
+      "uniwind@^1.14.1",
     ],
     registryDependencies: [
       "@fabricator/density",
@@ -434,6 +421,8 @@ export const formItems: Registry["items"] = [
     files: [
       { path: "ui/toolbar.tsx", type: "registry:ui" },
       { path: "lib/toolbar-model.ts", type: "registry:lib" },
+      { path: "lib/scroll-fade-model.ts", type: "registry:lib" },
+      { path: "lib/surface-color.tsx", type: "registry:lib" },
     ],
     meta: docs("toolbar"),
   },
@@ -500,10 +489,7 @@ export const formItems: Registry["items"] = [
       "@fabricator/fluid-hover",
       "@fabricator/text",
     ],
-    files: [
-      { path: "ui/tabs.tsx", type: "registry:ui" },
-      { path: "lib/sound-recipes.ts", type: "registry:lib" },
-    ],
+    files: [{ path: "ui/tabs.tsx", type: "registry:ui" }],
     meta: docs("tabs"),
   },
   {
@@ -534,7 +520,6 @@ export const formItems: Registry["items"] = [
     files: [
       { path: "ui/tab-strip.tsx", type: "registry:ui" },
       { path: "lib/tab-strip-model.ts", type: "registry:lib" },
-      { path: "lib/sound-recipes.ts", type: "registry:lib" },
     ],
     meta: docs("tab-strip"),
   },

@@ -5,6 +5,10 @@ import { cn } from "cn"
 
 import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
 import {
+  updateMediaClock,
+  watchMediaProgress,
+} from "@/registry/bases/__base__/lib/media-progress"
+import {
   clampVideoTime,
   formatVideoRate,
   formatVideoTime,
@@ -66,6 +70,8 @@ type VideoPlayerProps = Omit<React.ComponentProps<"div">, "title"> & {
   chapters?: VideoPlayerChapter[]
   /** The speeds the settings menu offers. */
   playbackRates?: ReadonlyArray<number>
+  /** Load metadata at mount, or wait for play in a feed. */
+  preload?: "none" | "metadata"
   autoPlay?: boolean
   /** Start muted; browsers only autoplay a muted video. */
   muted?: boolean
@@ -109,18 +115,14 @@ const INITIAL_STATE: VideoPlayerState = {
 }
 
 function readVideoState(video: HTMLVideoElement) {
-  const ranges = Array.from(
-    { length: video.buffered.length },
-    (_, index) =>
-      [video.buffered.start(index), video.buffered.end(index)] as const
-  )
+  const time = video.currentTime
   return {
     isPaused: video.paused,
     isEnded: video.ended,
     hasError: video.error !== null,
-    time: video.currentTime,
+    time,
     duration: video.duration,
-    bufferedEnd: getVideoBufferedEnd(ranges, video.currentTime),
+    bufferedEnd: getVideoBufferedEnd(video.buffered, time),
     volume: video.volume,
     isMuted: video.muted,
     rate: video.playbackRate,
@@ -141,14 +143,18 @@ function getFullscreenElement() {
   return typeof document === "undefined" ? null : document.fullscreenElement
 }
 
+const NO_CHAPTERS: VideoPlayerChapter[] = []
+const NO_TRACKS: VideoPlayerTrack[] = []
+
 function VideoPlayer({
   src,
   poster,
   title,
   variant = "default",
-  tracks = [],
-  chapters = [],
+  tracks = NO_TRACKS,
+  chapters = NO_CHAPTERS,
   playbackRates = VIDEO_PLAYER_RATES,
+  preload = "metadata",
   autoPlay = false,
   muted = false,
   loop = false,
@@ -202,14 +208,16 @@ function VideoPlayer({
     isSeeking,
   })
 
+  const chaptersRef = React.useRef(chapters)
   const onPlayingChangeRef = React.useRef(onPlayingChange)
   const onEndedRef = React.useRef(onEnded)
   React.useEffect(() => {
+    chaptersRef.current = chapters
     onPlayingChangeRef.current = onPlayingChange
     onEndedRef.current = onEnded
   })
 
-  // The media element is the source of truth: every event re-reads it.
+  // Transport and buffering events read the media element. A clock tick only updates the displayed time.
   React.useEffect(() => {
     const video = videoRef.current
     if (!video) return
@@ -242,7 +250,16 @@ function VideoPlayer({
     const events: [string, () => void][] = [
       ["loadedmetadata", sync],
       ["durationchange", sync],
-      ["timeupdate", sync],
+      [
+        "timeupdate",
+        () => {
+          const time = video.currentTime
+          const paused = video.paused
+          setState((current) =>
+            updateMediaClock(current, time, paused, chaptersRef.current, video)
+          )
+        },
+      ],
       ["progress", sync],
       ["seeked", sync],
       ["volumechange", sync],
@@ -270,17 +287,9 @@ function VideoPlayer({
     const video = videoRef.current
     const seek = seekRef.current
     if (!video || !seek || !isPlaying || isSeeking) return
-    let frame = requestAnimationFrame(function tick() {
-      if (Number.isFinite(video.duration) && video.duration > 0) {
-        seek.style.setProperty(
-          "--video-player-progress",
-          String(video.currentTime / video.duration)
-        )
-      }
-      frame = requestAnimationFrame(tick)
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [isPlaying, isSeeking])
+    if (!isControlsVisible) return
+    return watchMediaProgress(video, seek, "--video-player-progress")
+  }, [isControlsVisible, isPlaying, isSeeking, isCompact])
 
   // Captions are drawn by the player, above the controls when they show: the
   // chosen track is "hidden" (it loads and fires cues), the others disabled.
@@ -535,9 +544,13 @@ function VideoPlayer({
   const volumeStyle: VideoPlayerStyle = {
     "--video-player-volume": state.isMuted ? 0 : state.volume,
   }
-  const chapterSegments = isCompact
-    ? []
-    : getVideoChapterSegments(chapters, state.duration)
+  const chapterMask = React.useMemo(
+    () =>
+      getVideoChapterMask(
+        isCompact ? [] : getVideoChapterSegments(chapters, state.duration)
+      ),
+    [chapters, isCompact, state.duration]
+  )
   const chapterIndex = getVideoChapterIndex(chapters, state.time)
   const chapterTitle = chapters[chapterIndex]?.title ?? ""
   const volumeLevel = getVideoVolumeLevel(state.volume, state.isMuted)
@@ -592,7 +605,7 @@ function VideoPlayer({
         muted={muted}
         loop={loop}
         playsInline
-        preload="metadata"
+        preload={preload}
       >
         {tracks.map((track) => (
           <track
@@ -756,7 +769,7 @@ function VideoPlayer({
             progress={progress}
             buffered={buffered}
             chapters={chapters}
-            chapterMask={getVideoChapterMask(chapterSegments)}
+            chapterMask={chapterMask}
             onSeek={seekTo}
             onSeekingChange={setIsSeeking}
             videoRef={videoRef}
@@ -845,10 +858,7 @@ function VideoPlayer({
               status === "idle" ? (
                 formatVideoTime(state.duration)
               ) : (
-                `-${formatVideoTime(
-                  Math.max(0, state.duration - state.time),
-                  state.duration
-                )}`
+                `-${formatVideoTime(Math.max(0, state.duration - state.time), state.duration)}`
               )
             ) : (
               <>

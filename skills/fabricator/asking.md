@@ -58,14 +58,15 @@ By the shape of the answer:
 | --- | --- |
 | On or off, applied at once | `Switch` |
 | Yes or no, sent with the rest | `Checkbox` |
-| One of two to four, labels fit one line | `Tabs` with the default `TabsList`, every label visible |
+| One of several content panels | `Tabs` with a named `TabsList` and a `TabsContent` for each view |
+| One of two to four values in place, labels fit one line | Single-select `ToggleGroup` |
 | One of a few that need a sentence each | Choice cards: `RadioGroup` of `FieldLabel` > horizontal `Field`, each stating its consequence |
 | One of five or more, or long labels | `Select` |
 | One of many, or found by typing | `Combobox` |
 | Several of many | `MultiSelect` |
 | Several independent options | `Checkbox`es in a `FieldSet`, or switch choice cards |
 | A level or a share | `Slider` with its value beside the label; `showSteps` for stops; two values for a range |
-| An exact number | `NumberField` with steppers; `format` for currency, percent, units |
+| An exact number | `Input type="number"` with steppers; `format` for currency, percent, units |
 | A score | `Rating` |
 | A date, month or year | `DatePicker` (`granularity`, `hasTime`, `editable` reads "tomorrow at 9pm") |
 | A time, or a span on one day | `TimeInput`, `TimeRangeInput` |

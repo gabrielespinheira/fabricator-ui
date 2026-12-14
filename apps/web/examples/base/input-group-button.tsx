@@ -9,12 +9,13 @@ import {
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "@/styles/base-nova/ui/input-group"
+  InputGroupText,
+} from "@/styles/base-fabricator/ui/input-group"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/styles/base-nova/ui/popover"
+} from "@/styles/base-fabricator/ui/popover"
 
 export default function InputGroupButtonExample() {
   const { copyToClipboard, isCopied } = useCopyToClipboard()
@@ -24,7 +25,8 @@ export default function InputGroupButtonExample() {
     <div className="grid w-full max-w-sm gap-6">
       <InputGroup>
         <InputGroupInput
-          placeholder="https://github.com/gabrielespinheira"
+          aria-label="Profile link"
+          defaultValue="https://github.com/gabrielespinheira"
           readOnly
         />
         <InputGroupAddon align="inline-end">
@@ -40,39 +42,48 @@ export default function InputGroupButtonExample() {
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
-      <InputGroup className="[--radius:9999px]">
-        <Popover>
-          <PopoverTrigger render={<InputGroupAddon />}>
-            <InputGroupButton variant="secondary" size="icon-xs">
+      <InputGroup>
+        <InputGroupAddon>
+          <Popover>
+            <PopoverTrigger
+              render={
+                <InputGroupButton
+                  variant="secondary"
+                  size="icon-xs"
+                  aria-label="Connection details"
+                />
+              }
+            >
               <InfoIcon />
-            </InputGroupButton>
-          </PopoverTrigger>
-          <PopoverContent
-            align="start"
-            className="flex flex-col gap-1 rounded-xl text-sm"
-          >
-            <p className="font-medium">Your connection is not secure.</p>
-            <p>You should not enter any sensitive information on this site.</p>
-          </PopoverContent>
-        </Popover>
-        <InputGroupAddon className="pl-1.5 text-muted-foreground">
-          https://
+            </PopoverTrigger>
+            <PopoverContent align="start" className="flex flex-col gap-1">
+              <p className="font-medium">Your connection is not secure.</p>
+              <p>
+                You should not enter any sensitive information on this site.
+              </p>
+            </PopoverContent>
+          </Popover>
+          <InputGroupText>https://</InputGroupText>
         </InputGroupAddon>
-        <InputGroupInput id="input-secure-19" />
+        <InputGroupInput id="input-secure-19" aria-label="Website" />
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             onClick={() => setIsFavorite(!isFavorite)}
             size="icon-xs"
+            aria-label={
+              isFavorite ? "Remove from favorites" : "Add to favorites"
+            }
+            aria-pressed={isFavorite}
           >
             <StarIcon
               data-favorite={isFavorite}
-              className="data-[favorite=true]:fill-blue-600 data-[favorite=true]:stroke-blue-600"
+              className="data-[favorite=true]:fill-primary data-[favorite=true]:stroke-primary"
             />
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
       <InputGroup>
-        <InputGroupInput placeholder="Type to search..." />
+        <InputGroupInput placeholder="Type to search..." aria-label="Search" />
         <InputGroupAddon align="inline-end">
           <InputGroupButton variant="secondary">Search</InputGroupButton>
         </InputGroupAddon>

@@ -33,22 +33,17 @@ import { Text } from "@/registry/native/ui/text"
 import {
   buildInstallCommand,
   countChangedOptions,
-  getBottomNavStyleChoices,
   getDefaultShellOptions,
   getNativeHiddenOptions,
-  getOptionNotes,
   NATIVE_PROJECT,
   type ShellOptions,
 } from "./shell-options-model"
 import { CommandBox } from "./shell/command-box"
-import { hasLiquidGlass } from "./shell/glass"
 import { SegmentedControl } from "./shell/segmented-control"
 
 export type { ShellOptions } from "./shell-options-model"
 
-export const DEFAULT_SHELL_OPTIONS = getDefaultShellOptions({
-  hasGlass: hasLiquidGlass(),
-})
+export const DEFAULT_SHELL_OPTIONS = getDefaultShellOptions()
 
 const SECTION_ICONS = {
   all: LayersIcon,
@@ -115,11 +110,7 @@ function OptionRow({
     <OptionRowLayout row={row}>
       <SegmentedControl
         label={row.label}
-        options={
-          row.key === "bottomNavStyle"
-            ? getBottomNavStyleChoices({ hasGlass: hasLiquidGlass() })
-            : row.choices
-        }
+        options={row.choices}
         value={options[row.key]}
         disabled={row.isDisabled}
         onChange={(value) => change({ [row.key]: value })}
@@ -237,7 +228,6 @@ export function ShellOptionsCard({
     project: NATIVE_PROJECT,
     hidden: getNativeHiddenOptions({ isPhone }),
     platform: getShellPlatform({ isPhone }),
-    notes: getOptionNotes({ hasGlass: hasLiquidGlass() }),
   })
 
   return (

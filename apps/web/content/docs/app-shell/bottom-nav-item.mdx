@@ -1,16 +1,15 @@
 ---
 title: AppShellBottomNavItem
-description: A labelled phone navigation destination with an optional icon and selected state.
+description: A tab of the phone's bottom bar, a place in the app, with an optional badge.
 ---
 
 <ComponentPreview
-  styleName="base-nova"
   name="app-shell-bottom-nav-item-example"
   type="frame"
   previewClassName="h-28"
 />
 
-Use `AppShellBottomNavItem` inside [AppShellBottomNav](/docs/app-shell/bottom-nav). Derive `isActive` from your router or app state.
+Use `AppShellBottomNavItem` inside [AppShellBottomNav](/docs/app-shell/bottom-nav). Derive `isActive` from your router or app state. The current tab opens to show its name; pressing it again scrolls its page back to the top.
 
 ## Usage
 
@@ -21,6 +20,7 @@ Install `app-shell` and import `AppShellBottomNavItem` from `@/components/ui/app
   label="Inbox"
   icon={InboxIcon}
   href="/inbox"
+  badge={unread}
   isActive={pathname === "/inbox"}
 />
 ```
@@ -28,4 +28,6 @@ Install `app-shell` and import `AppShellBottomNavItem` from `@/components/ui/app
 ## API reference
 
 - `label` names the destination. `icon` accepts the shell's icon type. `isActive` defaults to `false`.
-- On web the item renders an anchor and accepts `render` for a router link. On React Native it is pressable. Use `onPress` to navigate or use the routing adapter provided by your app.
+- `badge` marks the icon: `true` draws a dot, a number a count (99+ past 99).
+- `onReselect` runs when the current tab is pressed again, in place of scrolling to the top.
+- On web the item renders an anchor and accepts `render` for a router link. On React Native it is pressable: use `onPress` to navigate, or `render` with your router's link.

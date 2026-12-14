@@ -2,7 +2,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 
-// Every Fabricator style map and override times its motion with the motion
+import { FABRICATOR_EXCLUDED_ITEMS } from "../registry"
+
+// Every Fabricator style map and source times its motion with the motion
 // roles (registry/fabricator/motion.ts): `motion-<surface>` utilities,
 // `duration-<role>`, `delay-<role>` and `ease-<curve>`. Milliseconds, literal
 // curves, hard-coded zooms and the retired tier names would ignore the speed
@@ -34,6 +36,15 @@ const RULES: [string, RegExp][] = [
 // The search field's clear button pops in from 0.75: an icon swap, not a
 // surface.
 const ALLOWED = new Set(["zoom-in-75"])
+
+// Upstream-derived sources that predate the roles. Moving them onto roles
+// changes how they animate, so each leaves this list when it is ported.
+const UPSTREAM_SOURCES_WITHOUT_ROLES = new Set([
+  "bases/base/blocks/sidebar-07/components/nav-main.tsx",
+  "bases/base/examples/sidebar-icon-example.tsx",
+  "fabricator/shared/ui/item.tsx",
+  "fabricator/shared/ui/message-scroller.tsx",
+])
 
 function listFiles(dir: string, extension: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -70,10 +81,33 @@ describe("motion usage", () => {
     expect(findViolations(files, applyLines)).toEqual([])
   })
 
-  it("overrides time motion with roles", () => {
-    const files = ["base", "radix", "aria", "shared"].flatMap((folder) =>
-      listFiles(path.join(ROOT, "fabricator", folder), ".tsx")
+  // The blocks the library leaves out never ship.
+  const isExcludedBlock = (file: string) => {
+    const [folder, name] = path.relative(ROOT, file).split("/").slice(2)
+    return (
+      folder === "blocks" &&
+      name !== undefined &&
+      name in FABRICATOR_EXCLUDED_ITEMS
     )
+  }
+  const sources = ["bases/base", "fabricator/shared"]
+    .flatMap((folder) => listFiles(path.join(ROOT, folder), ".tsx"))
+    .filter((file) => !isExcludedBlock(file))
+  const isUpstreamWithoutRoles = (file: string) =>
+    UPSTREAM_SOURCES_WITHOUT_ROLES.has(path.relative(ROOT, file))
+
+  it("sources time motion with roles", () => {
+    const files = sources.filter((file) => !isUpstreamWithoutRoles(file))
     expect(findViolations(files, stringLiterals)).toEqual([])
+  })
+
+  it("lists only upstream sources that still lack roles", () => {
+    const fixed = sources
+      .filter(isUpstreamWithoutRoles)
+      .filter((file) => findViolations([file], stringLiterals).length === 0)
+      .map((file) => path.relative(ROOT, file))
+    const listed = sources.filter(isUpstreamWithoutRoles).length
+    expect(fixed).toEqual([])
+    expect(listed).toBe(UPSTREAM_SOURCES_WITHOUT_ROLES.size)
   })
 })

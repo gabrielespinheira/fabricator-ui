@@ -1,15 +1,23 @@
 import * as React from "react"
 import { ChevronRightIcon } from "@fabricator-ui/icons-react-native"
 import { FileTypeIcon } from "@fabricator-ui/icons-react-native/files"
+import { LegendList } from "@legendapp/list/react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import { Pressable, View, type GestureResponderEvent } from "react-native"
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type GestureResponderEvent,
+} from "react-native"
 
 import {
   getFileTreeDeleteNodes,
   getFileTreeIconKind,
   getFileTreeSelection,
   getVisibleFileTreeNodes,
+  type FileTreeRow,
   type FileTreeNode,
   type FileTreeSelectionMode,
 } from "@/registry/fabricator/shared/lib/file-tree-model"
@@ -24,6 +32,8 @@ type FileTreeProps = Omit<
   React.ComponentProps<typeof View>,
   "children" | "onSelect"
 > & {
+  /** Height of a self-scrolling tree. */
+  viewportHeight?: number
   nodes: readonly FileTreeNode[]
   selectionMode?: FileTreeSelectionMode
   selectedIds?: readonly string[]
@@ -56,6 +66,8 @@ function FileTreeEntry({
 }
 function FileTree({
   nodes,
+  viewportHeight,
+  style,
   selectionMode = "single",
   selectedIds,
   defaultSelectedIds = [],
@@ -91,125 +103,164 @@ function FileTree({
     if (expandedIds === undefined) setLocalExpanded(next)
     onExpandedChange?.(next)
   }
+  function renderRow({ node, level, isDisabled }: FileTreeRow) {
+    const isExpanded = expandedSet.has(node.id)
+    const isSelected = selectedSet.has(node.id)
+    return (
+      <FileTreeEntry
+        itemKey={node.id}
+        key={node.id}
+        data-slot="file-tree-item"
+        data-disabled={disabled || isDisabled}
+        data-muted={node.muted}
+        accessibilityRole="button"
+        accessibilityLabel={node.name}
+        accessibilityState={{
+          selected: isSelected,
+          disabled: disabled || isDisabled,
+          ...(node.children && { expanded: isExpanded }),
+        }}
+        disabled={disabled || isDisabled}
+        className={cn(
+          "cn-file-tree-item min-h-11 flex-row items-center rounded-md px-2 active:bg-hover",
+          isSelected && selectionMode === "multiple" && "bg-active"
+        )}
+        style={{ paddingLeft: level * 20 + 4 }}
+        onPress={() => {
+          const next = getFileTreeSelection(rows, selected, node.id, {
+            mode: selectionMode,
+            toggle: selectionMode === "multiple",
+          })
+          if (selectedIds === undefined) setLocalSelection(next)
+          onSelectionChange?.(next)
+          const now = Date.now()
+          if (
+            lastPress.current.id === node.id &&
+            now - lastPress.current.at < 350
+          ) {
+            if (node.children) toggle(node.id)
+            else onOpen?.(node)
+          }
+          lastPress.current = { id: node.id, at: now }
+        }}
+        onLongPress={(event) => onNodeContextMenu?.(node, event)}
+        accessibilityActions={[
+          ...(onOpen ? [{ name: "activate", label: "Open" }] : []),
+          ...(onDelete ? [{ name: "delete", label: "Delete" }] : []),
+        ]}
+        onAccessibilityAction={(event) => {
+          if (event.nativeEvent.actionName === "delete")
+            onDelete?.(
+              getFileTreeDeleteNodes(nodes, isSelected ? selected : [node.id])
+            )
+          else if (node.children) toggle(node.id)
+          else onOpen?.(node)
+        }}
+      >
+        {Array.from({ length: level }, (_, index) => (
+          <View
+            key={index}
+            pointerEvents="none"
+            data-slot="file-tree-guide"
+            className="cn-file-tree-guide absolute inset-y-0 border-l border-border"
+            style={{ left: index * 20 + 16 }}
+          />
+        ))}
+        {node.children ? (
+          <Pressable
+            data-slot="file-tree-chevron"
+            accessibilityRole="button"
+            accessibilityLabel={`${isExpanded ? "Collapse" : "Expand"} ${node.name}`}
+            className="cn-file-tree-chevron min-h-11 w-6 items-center justify-center"
+            onPress={(event) => {
+              event.stopPropagation()
+              toggle(node.id)
+            }}
+          >
+            <ChevronRightIcon
+              {...chevron}
+              style={{
+                transform: [{ rotate: isExpanded ? "90deg" : "0deg" }],
+              }}
+            />
+          </Pressable>
+        ) : (
+          <View className="w-6" />
+        )}
+        {renderIcon ? (
+          renderIcon(node, isExpanded)
+        ) : (
+          <FileTreeIcon node={node} expanded={isExpanded} />
+        )}
+        <Text
+          data-slot="file-tree-name"
+          numberOfLines={1}
+          className={cn(
+            "cn-file-tree-name flex-1",
+            node.muted && "text-muted-foreground"
+          )}
+        >
+          {node.name}
+        </Text>
+      </FileTreeEntry>
+    )
+  }
+  const height = viewportHeight ?? StyleSheet.flatten(style)?.height
+  const selectedId = selectionMode === "single" ? selected[0] : undefined
+  const renderScroll = React.useCallback(
+    ({ children, ...scrollProps }: React.ComponentProps<typeof ScrollView>) => (
+      <ScrollView {...scrollProps}>
+        <FluidHoverList
+          track="hold"
+          selected={selectedId}
+          highlightClassName={highlightVariants()}
+          selectionClassName={selectionVariants()}
+        >
+          {children}
+        </FluidHoverList>
+      </ScrollView>
+    ),
+    [selectedId]
+  )
+  const frameStyle =
+    viewportHeight === undefined ? style : [style, { height: viewportHeight }]
+  if (typeof height === "number" && height > 0 && rows.length > 0) {
+    return (
+      <View
+        {...props}
+        data-slot="file-tree"
+        data-disabled={disabled}
+        className={cn("cn-file-tree w-full", className)}
+        style={frameStyle}
+      >
+        <LegendList
+          data={rows}
+          keyExtractor={(row) => row.node.id}
+          renderItem={({ item }) => renderRow(item)}
+          renderScrollComponent={renderScroll}
+          estimatedItemSize={44}
+          recycleItems={false}
+          nestedScrollEnabled
+        />
+      </View>
+    )
+  }
   return (
     <FluidHoverList
-      selected={selectionMode === "single" ? selected[0] : undefined}
+      selected={selectedId}
       highlightClassName={highlightVariants()}
       selectionClassName={selectionVariants()}
       data-slot="file-tree"
       data-disabled={disabled}
       className={cn("cn-file-tree w-full", className)}
       {...props}
+      style={frameStyle}
     >
-      {rows.length === 0
-        ? (emptyContent ?? (
+      {rows.length
+        ? rows.map(renderRow)
+        : (emptyContent ?? (
             <Text className="text-muted-foreground">No files.</Text>
-          ))
-        : rows.map(({ node, level, isDisabled }) => {
-            const isExpanded = expandedSet.has(node.id)
-            const isSelected = selectedSet.has(node.id)
-            return (
-              <FileTreeEntry
-                itemKey={node.id}
-                key={node.id}
-                data-slot="file-tree-item"
-                data-disabled={disabled || isDisabled}
-                data-muted={node.muted}
-                accessibilityRole="button"
-                accessibilityLabel={node.name}
-                accessibilityState={{
-                  selected: isSelected,
-                  disabled: disabled || isDisabled,
-                  ...(node.children && { expanded: isExpanded }),
-                }}
-                disabled={disabled || isDisabled}
-                className={cn(
-                  "cn-file-tree-item min-h-11 flex-row items-center rounded-md px-2 active:bg-hover",
-                  isSelected && selectionMode === "multiple" && "bg-active"
-                )}
-                style={{ paddingLeft: level * 20 + 4 }}
-                onPress={() => {
-                  const next = getFileTreeSelection(rows, selected, node.id, {
-                    mode: selectionMode,
-                    toggle: selectionMode === "multiple",
-                  })
-                  if (selectedIds === undefined) setLocalSelection(next)
-                  onSelectionChange?.(next)
-                  const now = Date.now()
-                  if (
-                    lastPress.current.id === node.id &&
-                    now - lastPress.current.at < 350
-                  ) {
-                    if (node.children) toggle(node.id)
-                    else onOpen?.(node)
-                  }
-                  lastPress.current = { id: node.id, at: now }
-                }}
-                onLongPress={(event) => onNodeContextMenu?.(node, event)}
-                accessibilityActions={[
-                  ...(onOpen ? [{ name: "activate", label: "Open" }] : []),
-                  ...(onDelete ? [{ name: "delete", label: "Delete" }] : []),
-                ]}
-                onAccessibilityAction={(event) => {
-                  if (event.nativeEvent.actionName === "delete")
-                    onDelete?.(
-                      getFileTreeDeleteNodes(
-                        nodes,
-                        isSelected ? selected : [node.id]
-                      )
-                    )
-                  else if (node.children) toggle(node.id)
-                  else onOpen?.(node)
-                }}
-              >
-                {Array.from({ length: level }, (_, index) => (
-                  <View
-                    key={index}
-                    pointerEvents="none"
-                    data-slot="file-tree-guide"
-                    className="cn-file-tree-guide absolute inset-y-0 border-l border-border"
-                    style={{ left: index * 20 + 16 }}
-                  />
-                ))}
-                {node.children ? (
-                  <Pressable
-                    data-slot="file-tree-chevron"
-                    accessibilityRole="button"
-                    accessibilityLabel={`${isExpanded ? "Collapse" : "Expand"} ${node.name}`}
-                    className="cn-file-tree-chevron min-h-11 w-6 items-center justify-center"
-                    onPress={(event) => {
-                      event.stopPropagation()
-                      toggle(node.id)
-                    }}
-                  >
-                    <ChevronRightIcon
-                      {...chevron}
-                      style={{
-                        transform: [{ rotate: isExpanded ? "90deg" : "0deg" }],
-                      }}
-                    />
-                  </Pressable>
-                ) : (
-                  <View className="w-6" />
-                )}
-                {renderIcon ? (
-                  renderIcon(node, isExpanded)
-                ) : (
-                  <FileTreeIcon node={node} expanded={isExpanded} />
-                )}
-                <Text
-                  data-slot="file-tree-name"
-                  numberOfLines={1}
-                  className={cn(
-                    "cn-file-tree-name flex-1",
-                    node.muted && "text-muted-foreground"
-                  )}
-                >
-                  {node.name}
-                </Text>
-              </FileTreeEntry>
-            )
-          })}
+          ))}
     </FluidHoverList>
   )
 }

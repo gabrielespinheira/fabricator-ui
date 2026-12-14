@@ -14,7 +14,7 @@ import {
   type MessageAnimationId,
 } from "@/lib/message-animations"
 import { MessageAnimated } from "@/components/message-animated"
-import { Button } from "@/styles/base-rhea/ui/button"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
   CardAction,
@@ -23,21 +23,21 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/styles/base-rhea/ui/card"
+} from "@/styles/base-fabricator/ui/card"
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@/styles/base-rhea/ui/empty"
+} from "@/styles/base-fabricator/ui/empty"
 import {
   MessageScroller,
   MessageScrollerButton,
   MessageScrollerContent,
   MessageScrollerProvider,
   MessageScrollerViewport,
-} from "@/styles/base-rhea/ui/message-scroller"
+} from "@/styles/base-fabricator/ui/message-scroller"
 import {
   Select,
   SelectContent,
@@ -45,7 +45,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/styles/base-rhea/ui/select"
+} from "@/styles/base-fabricator/ui/select"
 
 const chat = createChat()
   .user("Can user messages pop in like iMessage without breaking anchoring?")
@@ -79,8 +79,8 @@ export function MessageScrollerAnimation() {
 
   return (
     <div className="relative flex flex-col gap-4">
-      <Card className="mx-auto h-140 w-full max-w-sm gap-0">
-        <CardHeader className="border-b">
+      <Card className="mx-auto h-[36rem] w-full max-w-md">
+        <CardHeader>
           <CardTitle>Animation</CardTitle>
           <CardDescription>
             Choose how user messages are animated when they are added to the
@@ -115,10 +115,10 @@ export function MessageScrollerAnimation() {
           ) : (
             <MessageScrollerProvider>
               <MessageScroller>
-                <MessageScrollerViewport>
+                <MessageScrollerViewport aria-label="Animated conversation">
                   <MessageScrollerContent
                     aria-busy={isBusy}
-                    className="p-(--card-spacing)"
+                    className="px-(--card-spacing) py-(--density-8)"
                   >
                     {messages.map((message) => (
                       <MessageAnimated
@@ -136,7 +136,7 @@ export function MessageScrollerAnimation() {
             </MessageScrollerProvider>
           )}
         </CardContent>
-        <CardFooter className="border-t">
+        <CardFooter>
           <Select
             value={presetId}
             onValueChange={(value) => {

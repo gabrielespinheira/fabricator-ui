@@ -2,8 +2,8 @@
 
 import * as React from "react"
 
+import { Button } from "@/styles/base-fabricator/ui/button"
 import { FileDiff } from "@/styles/base-fabricator/ui/file-diff"
-import { Button } from "@/styles/base-nova/ui/button"
 
 const PATCH = [
   "diff --git a/src/agents/runner.ts b/src/agents/runner.ts",

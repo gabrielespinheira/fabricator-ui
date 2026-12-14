@@ -3,12 +3,10 @@ import { describe, expect, it } from "vitest"
 import { revealPanelView } from "@/registry/fabricator/shared/lib/app-shell-model"
 import {
   applyPanelUpdate,
+  getBottomBarFrame,
   getContentBottomInset,
   getContentColumn,
   getContentViewport,
-  getFabBottom,
-  getFabClearance,
-  getFloatingNavMetrics,
   getNativeNavMetrics,
   getOtherPanelsWidth,
   getPanelFrame,
@@ -165,6 +163,32 @@ describe("getOtherPanelsWidth", () => {
 })
 
 describe("shouldShowHeaderTrigger", () => {
+  it("leaves the sidebar to the bottom bar's More tab on phones", () => {
+    const base = { trigger: "auto" as const, canCollapse: true }
+    expect(
+      shouldShowHeaderTrigger({
+        ...base,
+        isMobile: true,
+        hasBottomNavMore: true,
+      })
+    ).toBe(false)
+    expect(
+      shouldShowHeaderTrigger({
+        ...base,
+        isMobile: false,
+        hasBottomNavMore: true,
+      })
+    ).toBe(true)
+    expect(
+      shouldShowHeaderTrigger({
+        ...base,
+        trigger: "always",
+        isMobile: true,
+        hasBottomNavMore: true,
+      })
+    ).toBe(true)
+  })
+
   it("follows the prop", () => {
     expect(
       shouldShowHeaderTrigger({
@@ -213,34 +237,6 @@ describe("shouldShowHeaderTrigger", () => {
   })
 })
 
-describe("getFabBottom", () => {
-  it("clears the tab bar and the home indicator", () => {
-    expect(
-      getFabBottom({
-        hasBottomNav: true,
-        rowHeight: 48,
-        gap: 16,
-        insetBottom: 34,
-      })
-    ).toBe(98)
-    expect(
-      getFabBottom({
-        hasBottomNav: false,
-        rowHeight: 48,
-        gap: 16,
-        insetBottom: 34,
-      })
-    ).toBe(50)
-  })
-})
-
-describe("getFabClearance", () => {
-  it("leaves the page's end clear of the button", () => {
-    expect(getFabClearance({ hasFab: true, buttonSize: 44, gap: 16 })).toBe(76)
-    expect(getFabClearance({ hasFab: false, buttonSize: 44, gap: 16 })).toBe(0)
-  })
-})
-
 describe("getContentBottomInset", () => {
   const base = {
     hasBottomNav: false,
@@ -260,56 +256,29 @@ describe("getContentBottomInset", () => {
   })
 })
 
-describe("getFabBottom with a floating nav", () => {
-  it("rises above what floats, not above a row", () => {
-    expect(
-      getFabBottom({
-        hasBottomNav: true,
-        rowHeight: 56,
-        gap: 16,
-        insetBottom: 34,
-        overlap: 94,
-      })
-    ).toBe(110)
-  })
-})
+describe("getBottomBarFrame", () => {
+  const base = { insetBottom: 34, edge: 12, barHeight: 56 }
 
-describe("getFloatingNavMetrics", () => {
-  const base = { row: 56, padding: 8, gap: 12 }
-
-  it("sits partly in the home indicator's space", () => {
-    expect(getFloatingNavMetrics({ ...base, insetBottom: 34 }).bottom).toBe(22)
-  })
-
-  it("keeps its gap where there's no home indicator", () => {
-    expect(getFloatingNavMetrics({ ...base, insetBottom: 0 }).bottom).toBe(12)
-  })
-
-  it("is as tall as its row and padding, and fully round", () => {
-    const { height, radius } = getFloatingNavMetrics({
-      ...base,
-      insetBottom: 34,
+  it("floats partly in the home indicator's space", () => {
+    expect(getBottomBarFrame(base)).toEqual({
+      bottom: 22,
+      clearance: 22 + 56,
     })
-    expect(height).toBe(72)
-    expect(radius).toBe(36)
   })
 
-  it("asks a page to clear everything up to its top", () => {
-    expect(getFloatingNavMetrics({ ...base, insetBottom: 34 }).clearance).toBe(
-      94
-    )
+  it("keeps the edge's gap without a home indicator", () => {
+    expect(getBottomBarFrame({ ...base, insetBottom: 0 }).bottom).toBe(12)
   })
 
-  it("grows the capsule and page clearance with padded or scaled labels", () => {
-    expect(
-      getFloatingNavMetrics({ ...base, measuredRow: 76, insetBottom: 34 })
-    ).toEqual({ height: 92, radius: 46, bottom: 22, clearance: 114 })
+  it("rises above a system tab bar", () => {
+    expect(getBottomBarFrame({ ...base, nativeTabsHeight: 83 })).toEqual({
+      bottom: 95,
+      clearance: 95 + 56,
+    })
   })
 
-  it("keeps the minimum row before measurement or with smaller content", () => {
-    expect(
-      getFloatingNavMetrics({ ...base, measuredRow: 40, insetBottom: 0 })
-    ).toEqual(getFloatingNavMetrics({ ...base, insetBottom: 0 }))
+  it("leaves no clearance until the bar is measured", () => {
+    expect(getBottomBarFrame({ ...base, barHeight: 0 }).clearance).toBe(0)
   })
 })
 
@@ -319,7 +288,6 @@ describe("getContentColumn", () => {
     phoneGutter: 16,
     gutter: 24,
     bottomInset: 0,
-    fabClearance: 0,
   }
 
   it("gives the full width with no size, for tables and editors", () => {
@@ -353,8 +321,7 @@ describe("getContentColumn", () => {
       ...base,
       size: "sm",
       isPhone: true,
-      bottomInset: 34,
-      fabClearance: 76,
+      bottomInset: 34 + 76,
     })
     expect(column.paddingHorizontal).toBe(16)
     expect(column.paddingBottom).toBe(16 + 34 + 76)

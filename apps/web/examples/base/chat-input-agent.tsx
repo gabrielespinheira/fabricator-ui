@@ -39,6 +39,11 @@ import {
   type ChatInputCommand,
   type ChatInputStatus,
 } from "@/styles/base-fabricator/ui/chat-input"
+import {
+  SyntaxHighlight,
+  SyntaxHighlightContent,
+  SyntaxHighlightCopy,
+} from "@/styles/base-fabricator/ui/syntax-highlight"
 
 type Queued = { id: string; text: string }
 type Task = {
@@ -233,9 +238,14 @@ export function ChatInputAgent() {
                     </ChatInputButton>
                   </ChatInputTrayItem>
                   <ChatInputTrayContent>
-                    <pre className="overflow-x-auto rounded-md bg-hover p-2 font-mono text-muted-foreground">
-                      {`$ ${task.command}\n▸ running for ${formatChatInputDuration(now - task.startedAt)}`}
-                    </pre>
+                    <SyntaxHighlight
+                      variant="well"
+                      code={task.command}
+                      language="bash"
+                    >
+                      <SyntaxHighlightContent wrap aria-label="Command" />
+                      <SyntaxHighlightCopy aria-label="Copy command" />
+                    </SyntaxHighlight>
                   </ChatInputTrayContent>
                 </ChatInputTrayEntry>
               )

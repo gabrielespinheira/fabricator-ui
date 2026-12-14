@@ -289,7 +289,10 @@ function Rating({
       onKeyDown={(event) => {
         onKeyDown?.(event)
         if (event.defaultPrevented || !isInteractive) return
-        const next = getRatingKeyValue(event.key, latest.current, { step, max })
+        const next = getRatingKeyValue(event.key, latest.current, {
+          step,
+          max,
+        })
         if (next === null) return
         event.preventDefault()
         setPreview(null)

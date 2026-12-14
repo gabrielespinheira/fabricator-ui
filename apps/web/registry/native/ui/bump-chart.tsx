@@ -210,8 +210,9 @@ function BumpChart<TDatum extends ChartDatum>({
   className,
   ...props
 }: BumpChartProps<TDatum>) {
+  const { fontFamily } = useResolveClassNames("font-sans")
   const id = toSvgId(React.useId())
-  const { onLayout, size, fontSize } = useChartSize()
+  const { onLayout, size, fontSize, fontScale } = useChartSize()
   const { hidden, toggle, spotlight, setSpotlight } =
     useChartLegendState(config)
   const [active, setActive] = React.useState<number | null>(null)
@@ -405,11 +406,11 @@ function BumpChart<TDatum extends ChartDatum>({
                             {model.showRanks && (
                               <SvgText
                                 x={point.x}
-                                y={point.y + rank.fontSize * 0.35}
+                                y={point.y + rank.fontSize * fontScale * 0.35}
                                 fill={rank.color}
-                                fontSize={rank.fontSize}
+                                fontSize={rank.fontSize * fontScale}
                                 fontWeight={rank.fontWeight}
-                                fontFamily="Inter"
+                                fontFamily={fontFamily}
                                 textAnchor="middle"
                               >
                                 {point.rank}
@@ -422,10 +423,10 @@ function BumpChart<TDatum extends ChartDatum>({
                         <SvgText
                           data-slot="bump-chart-name"
                           x={nameMark.x}
-                          y={nameY + name.fontSize * 0.35}
+                          y={nameY + name.fontSize * fontScale * 0.35}
                           fill={name.color}
-                          fontSize={name.fontSize}
-                          fontFamily="Inter"
+                          fontSize={name.fontSize * fontScale}
+                          fontFamily={fontFamily}
                           opacity={getBumpRevealAmount(
                             sweep,
                             nameMark.x,

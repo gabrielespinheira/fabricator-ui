@@ -59,6 +59,8 @@ type ImageCompareGesture = {
   pointerId: number
   startX: number
   isDragging: boolean
+  bounds?: DOMRect
+  measuredAt?: number | null | CSSNumericValue
   samples: ImageComparePointerSample[]
 }
 
@@ -265,20 +267,42 @@ function ImageCompare({
     if (!gesture.current?.isDragging) moveTo(value, "glide")
   }, [moveTo, value])
 
-  const change = (next: number) => {
+  const change = (next: number, transient = false) => {
     const previous = latest.current
     latest.current = next
-    if (valueProp === undefined) setUncontrolled(next)
+    if (valueProp === undefined) {
+      if (transient) {
+        rootRef.current?.setAttribute("aria-valuenow", String(Math.round(next)))
+        rootRef.current?.setAttribute(
+          "aria-valuetext",
+          getImageCompareValueText(next, beforeLabel, afterLabel)
+        )
+      } else setUncontrolled(next)
+    }
     if (next !== previous) onValueChange?.(next)
   }
 
   const readValue = (event: React.PointerEvent<HTMLDivElement>) => {
-    const bounds = event.currentTarget.getBoundingClientRect()
+    const current = gesture.current
+    const timestamp = event.currentTarget.ownerDocument.timeline.currentTime
+    // Reuse a sample within one presentation frame. A parent transform can move
+    // the slider between frames without firing a resize or scroll event.
+    const bounds =
+      current?.bounds && current.measuredAt === timestamp && timestamp != null
+        ? current.bounds
+        : event.currentTarget.getBoundingClientRect()
+    if (current) {
+      current.bounds = bounds
+      current.measuredAt = timestamp
+    }
     return getImageCompareValueAtPoint(
       event.clientX - bounds.left,
       bounds.width
     )
   }
+
+  const displayedValue =
+    isDragging && valueProp === undefined ? latest.current : value
 
   const endGesture = (event: React.PointerEvent<HTMLDivElement>) => {
     const current = gesture.current
@@ -304,8 +328,12 @@ function ImageCompare({
       aria-orientation="horizontal"
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={Math.round(value)}
-      aria-valuetext={getImageCompareValueText(value, beforeLabel, afterLabel)}
+      aria-valuenow={Math.round(displayedValue)}
+      aria-valuetext={getImageCompareValueText(
+        displayedValue,
+        beforeLabel,
+        afterLabel
+      )}
       aria-disabled={disabled || undefined}
       className={cn(
         "cn-image-compare group/image-compare relative isolate touch-pan-y overflow-hidden outline-none select-none",
@@ -331,10 +359,8 @@ function ImageCompare({
         onPointerMove?.(event)
         const current = gesture.current
         if (!current || current.pointerId !== event.pointerId) return
-        current.samples = [
-          ...current.samples.slice(-7),
-          { x: event.clientX, time: event.timeStamp },
-        ]
+        if (current.samples.length === 8) current.samples.shift()
+        current.samples.push({ x: event.clientX, time: event.timeStamp })
         if (
           !current.isDragging &&
           Math.abs(event.clientX - current.startX) < DRAG_THRESHOLD
@@ -345,7 +371,7 @@ function ImageCompare({
           setIsDragging(true)
         }
         const next = readValue(event)
-        change(next)
+        change(next, true)
         moveTo(next, "drag")
       }}
       onPointerUp={(event) => {
@@ -363,6 +389,7 @@ function ImageCompare({
       onPointerCancel={(event) => {
         onPointerCancel?.(event)
         if (!endGesture(event)) return
+        change(latest.current)
         moveTo(latest.current, "glide")
         onValueCommitted?.(latest.current)
       }}

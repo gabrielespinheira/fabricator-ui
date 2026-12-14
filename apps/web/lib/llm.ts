@@ -7,9 +7,9 @@ import { restoreIconImports } from "@/lib/site-icons-display"
 import { source } from "@/lib/source"
 import { absoluteUrl } from "@/lib/utils"
 import { Index as StylesIndex } from "@/registry/__index__"
-import { type Style } from "@/registry/_legacy-styles"
 import { BASES } from "@/registry/bases"
 import { Index as BasesIndex } from "@/registry/bases/__index__"
+import { type Style } from "@/registry/site-styles"
 
 function getBaseForStyle(styleName: string) {
   for (const base of BASES) {
@@ -48,7 +48,7 @@ function getComponentsList(variant: "all" | "new") {
     return ""
   }
 
-  return getPagesFromFolder(componentsFolder as PageTreeFolder, "base")
+  return getPagesFromFolder(componentsFolder as PageTreeFolder)
     .filter(
       (component) => variant === "all" || PAGES_NEW.includes(component.url)
     )
@@ -112,10 +112,6 @@ export function processMdxForLLMs(content: string, style: Style["name"]) {
           "@/components/"
         )
         source = source.replaceAll(
-          `@/examples/${base.name}/ui-rtl/`,
-          "@/components/ui/"
-        )
-        source = source.replaceAll(
           `@/examples/${base.name}/ui/`,
           "@/components/ui/"
         )
@@ -123,14 +119,8 @@ export function processMdxForLLMs(content: string, style: Style["name"]) {
         source = source.replaceAll(`@/examples/${base.name}/hooks/`, "@/hooks/")
       }
       source = source.replace(
-        /@\/styles\/([\w-]+)\/(ui-rtl|ui)\/([\w-]+)/g,
-        (match, _styleName, type, component) => {
-          if (type === "ui" || type === "ui-rtl") {
-            return `@/components/ui/${component}`
-          }
-
-          return match
-        }
+        /@\/styles\/[\w-]+\/ui\/([\w-]+)/g,
+        "@/components/ui/$1"
       )
       source = source.replaceAll(
         `@/registry/${effectiveStyle}/`,

@@ -6,6 +6,7 @@ import {
   getLanguageFromFilename,
   getLanguageLabel,
   getLineNumbers,
+  getSyntaxWindow,
   highlightCode,
   registerLanguage,
   resolveLanguage,
@@ -299,7 +300,20 @@ describe("getLanguageLabel", () => {
   })
 })
 
+it("keeps the first page of code visible during native scroll bounce", () => {
+  const viewport = { height: 320, lineHeight: 16 }
+  expect(getSyntaxWindow(5000, -50, viewport)).toEqual(
+    getSyntaxWindow(5000, 0, viewport)
+  )
+})
+
 describe("getLineNumbers", () => {
+  it("limits reversed, overlapping and out-of-view decorations to the rendered lines", () => {
+    expect([...getLineNumbers([[20, 1], [4, 8], 100], 6, 9)]).toEqual([
+      6, 7, 8, 9,
+    ])
+  })
+
   it("expands single lines and inclusive ranges", () => {
     expect([...getLineNumbers([1, [3, 5], 9])]).toEqual([1, 3, 4, 5, 9])
   })

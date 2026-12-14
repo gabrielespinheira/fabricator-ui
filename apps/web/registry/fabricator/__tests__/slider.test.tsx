@@ -2,15 +2,9 @@ import * as React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
-import * as AriaSlider from "@/registry/fabricator/aria/ui/slider"
-import * as BaseSlider from "@/registry/fabricator/base/ui/slider"
-import * as RadixSlider from "@/registry/fabricator/radix/ui/slider"
+import * as BaseSlider from "@/registry/bases/base/ui/slider"
 
-const BASES = [
-  ["base", BaseSlider],
-  ["radix", RadixSlider],
-  ["aria", AriaSlider],
-] as const
+const BASES = [["base", BaseSlider]] as const
 
 function renderSlider(
   { Slider }: (typeof BASES)[number][1],
@@ -82,21 +76,17 @@ describe.each(BASES)("%s slider", (_, slider) => {
   })
 })
 
-// React Aria names its thumbs from the slider itself; the other primitives
-// leave a thumb unnamed unless it gets the label.
-describe.each(BASES.filter(([name]) => name !== "aria"))(
-  "%s slider thumbs",
-  (_, slider) => {
-    it("take the slider's name", () => {
-      // The root keeps it too, so the thumb's is the second.
-      const html = renderSlider(slider, { defaultValue: [50] })
-      expect(html.match(/aria-label="Volume"/g)).toHaveLength(2)
-    })
+// A primitive leaves a thumb unnamed unless it gets the slider's label.
+describe.each(BASES)("%s slider thumbs", (_, slider) => {
+  it("take the slider's name", () => {
+    // The root keeps it too, so the thumb's is the second.
+    const html = renderSlider(slider, { defaultValue: [50] })
+    expect(html.match(/aria-label="Volume"/g)).toHaveLength(2)
+  })
 
-    it("number the thumbs of a range", () => {
-      const html = renderSlider(slider, { defaultValue: [20, 80] })
-      expect(html).toContain('aria-label="Volume, 1 of 2"')
-      expect(html).toContain('aria-label="Volume, 2 of 2"')
-    })
-  }
-)
+  it("number the thumbs of a range", () => {
+    const html = renderSlider(slider, { defaultValue: [20, 80] })
+    expect(html).toContain('aria-label="Volume, 1 of 2"')
+    expect(html).toContain('aria-label="Volume, 2 of 2"')
+  })
+})

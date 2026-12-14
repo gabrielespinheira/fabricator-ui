@@ -3,8 +3,9 @@ import path from "path"
 import { createMDX } from "fumadocs-mdx/next"
 
 import screenshotAttachments from "../../docs/screenshot-attachments.json" with { type: "json" }
-import { changelogRedirects } from "./lib/changelog-redirects.mjs"
 import htmlPackage from "../../packages/html/package.json" with { type: "json" }
+import { changelogRedirects } from "./lib/changelog-redirects.mjs"
+import { getComponentDocsRedirects } from "./lib/component-docs-redirects.mjs"
 
 const GITHUB_RAW_URL =
   "https://raw.githubusercontent.com/gabrielespinheira/fabricator-ui/refs/heads/main"
@@ -45,6 +46,9 @@ if (process.env.NODE_ENV === "development") {
 const nextConfig = {
   transpilePackages: ["@fabricator-ui/setup"],
   devIndicators: false,
+  // The same dev server opened at 127.0.0.1 (as some tools do) keeps Fast
+  // Refresh instead of a blocked /_next/hmr warning.
+  allowedDevOrigins: ["127.0.0.1"],
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -133,103 +137,9 @@ const nextConfig = {
         destination: "/docs.md",
         permanent: true,
       },
-      // Form and the removed /docs/forms guides redirect to Field.
-      {
-        source: "/docs/forms/:path*",
-        destination: "/docs/components/base/field",
-        permanent: true,
-      },
-      {
-        source: "/docs/forms",
-        destination: "/docs/components/base/field",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/form",
-        destination: "/docs/components/base/field",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/radix/form",
-        destination: "/docs/components/radix/field",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/base/form",
-        destination: "/docs/components/base/field",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/aria/form",
-        destination: "/docs/components/aria/field",
-        permanent: true,
-      },
-      // Search became Input Group's InputSearch, shown on the Input page.
-      {
-        source: "/docs/components/:base(base|radix|aria|native)/search",
-        destination: "/docs/components/:base/input#search",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/:base(base|radix|aria|native)/search.md",
-        destination: "/docs/components/:base/input.md",
-        permanent: true,
-      },
-      // Menubar left the library; menus are Dropdown Menus.
-      {
-        source: "/docs/components/:base(base|radix|aria|native)/menubar",
-        destination: "/docs/components/:base/dropdown-menu",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/:base(base|radix|aria|native)/menubar.md",
-        destination: "/docs/components/:base/dropdown-menu.md",
-        permanent: true,
-      },
-      // Date Input became the Date Picker component.
-      {
-        source: "/docs/components/:base(base|radix|aria|native)/date-input",
-        destination: "/docs/components/:base/date-picker",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/:base(base|radix|aria|native)/date-input.md",
-        destination: "/docs/components/:base/date-picker.md",
-        permanent: true,
-      },
-      // Month Input became Date Picker's month granularity.
-      {
-        source: "/docs/components/:base(base|radix|aria|native)/month-input",
-        destination: "/docs/components/:base/date-picker#month-and-year",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/:base(base|radix|aria|native)/month-input.md",
-        destination: "/docs/components/:base/date-picker.md",
-        permanent: true,
-      },
-      // Base UI Sonner redirects to Toast.
-      {
-        source: "/docs/components/base/sonner",
-        destination: "/docs/components/base/toast",
-        permanent: true,
-      },
-      {
-        source: "/docs/components/base/sonner.md",
-        destination: "/docs/components/base/toast.md",
-        permanent: true,
-      },
-      // Native Select isn't part of the Fabricator library; Select replaces it.
-      {
-        source: "/docs/components/:base(base|radix|aria)/native-select",
-        destination: "/docs/components/:base/select",
-        permanent: false,
-      },
-      {
-        source: "/docs/components/:base(base|radix|aria)/native-select.md",
-        destination: "/docs/components/:base/select.md",
-        permanent: false,
-      },
+      // Component pages: one per component at /docs/components/<name>. Every
+      // older URL reaches its page in one hop.
+      ...getComponentDocsRedirects(),
       // The Colors page isn't part of the site for now.
       {
         source: "/colors/:path*",
@@ -239,16 +149,6 @@ const nextConfig = {
       // Chart isn't part of the Fabricator library for now.
       {
         source: "/charts/:path*",
-        destination: "/docs",
-        permanent: false,
-      },
-      {
-        source: "/docs/components/:base(base|radix|aria)/chart",
-        destination: "/docs",
-        permanent: false,
-      },
-      {
-        source: "/docs/components/:base(base|radix|aria)/chart.md",
         destination: "/docs",
         permanent: false,
       },
@@ -274,6 +174,16 @@ const nextConfig = {
         destination: "/docs/foundations/colors.md",
         permanent: true,
       },
+      {
+        source: "/docs/components/density",
+        destination: "/docs/foundations/density",
+        permanent: true,
+      },
+      {
+        source: "/docs/components/density.md",
+        destination: "/docs/foundations/density.md",
+        permanent: true,
+      },
       // Sizes became Density.
       {
         source: "/docs/foundations/sizes",
@@ -285,17 +195,17 @@ const nextConfig = {
         destination: "/docs/foundations/density.md",
         permanent: true,
       },
-      // Scrollbars moved from Foundations to Utilities.
-      {
-        source: "/docs/foundations/scrollbars",
-        destination: "/docs/utils/scrollbars",
-        permanent: true,
-      },
-      {
-        source: "/docs/foundations/scrollbars.md",
-        destination: "/docs/utils/scrollbars.md",
-        permanent: true,
-      },
+      ...[
+        "utils/scroll-fade",
+        "utils/scrollbars",
+        "foundations/scrollbars",
+      ].flatMap((slug) =>
+        ["", ".md"].map((suffix) => ({
+          source: `/docs/${slug}${suffix}`,
+          destination: `/docs/foundations/scroll${suffix}`,
+          permanent: true,
+        }))
+      ),
       // RTL isn't part of Fabricator UI.
       {
         source: "/docs/rtl",
@@ -310,27 +220,6 @@ const nextConfig = {
       {
         source: "/docs/rtl.md",
         destination: "/docs.md",
-        permanent: false,
-      },
-      {
-        source: "/docs/components/:base(base|radix|aria)/direction",
-        destination: "/docs",
-        permanent: false,
-      },
-      {
-        source: "/examples/rtl",
-        destination: "/examples/dashboard",
-        permanent: false,
-      },
-      // Component redirects (default to base).
-      {
-        source: "/docs/components/:name((?!radix|base|aria|form)[^/]+)",
-        destination: "/docs/components/base/:name",
-        permanent: false,
-      },
-      {
-        source: "/docs/components/:name((?!radix|base|aria|form)[^/]+).md",
-        destination: "/docs/components/base/:name.md",
         permanent: false,
       },
       // Other redirects.
@@ -438,27 +327,26 @@ const nextConfig = {
         source: "/r/fabricator/native/:name",
         destination: "/r/native/:name",
       },
-      // Registry. Serves the Fabricator style compiled for
-      // the base in the project's style id (e.g. base-nova -> base-fabricator).
+      // Bases a release removed answer 410 with the way out, for CLIs from
+      // before the removal (lib/removed-bases.ts).
+      {
+        source: "/r/fabricator/:base(radix|aria)-:style/:name",
+        destination: "/api/removed-base/:base",
+      },
+      {
+        source: "/r/fabricator/:style(new-york|new-york-v4|default)/:name",
+        destination: "/api/removed-base/radix",
+      },
       // Fabricator's icons, the default: `/init` writes this param into the
       // project's registry entry. See registry/fabricator/fabricator-icons.ts.
       {
-        source: "/r/fabricator/:base(base|radix|aria)-:style/:name",
+        source: "/r/fabricator/:base(base)-:style/:name",
         has: [{ type: "query", key: "icons", value: "fabricator" }],
         destination: "/r/styles/icons-fabricator/:base/:name",
       },
       {
-        source: "/r/fabricator/:style(new-york|new-york-v4|default)/:name",
-        has: [{ type: "query", key: "icons", value: "fabricator" }],
-        destination: "/r/styles/icons-fabricator/radix/:name",
-      },
-      {
-        source: "/r/fabricator/:base(base|radix|aria)-:style/:name",
+        source: "/r/fabricator/:base(base)-:style/:name",
         destination: "/r/styles/:base-fabricator/:name",
-      },
-      {
-        source: "/r/fabricator/:style(new-york|new-york-v4|default)/:name",
-        destination: "/r/styles/radix-fabricator/:name",
       },
     ]
   },

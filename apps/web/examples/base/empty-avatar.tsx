@@ -1,9 +1,5 @@
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/styles/base-nova/ui/avatar"
-import { Button } from "@/styles/base-nova/ui/button"
+import { Avatar } from "@/styles/base-fabricator/ui/avatar"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Empty,
   EmptyContent,
@@ -11,17 +7,18 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@/styles/base-nova/ui/empty"
+} from "@/styles/base-fabricator/ui/empty"
 
 export default function EmptyAvatar() {
   return (
     <Empty>
       <EmptyHeader>
         <EmptyMedia variant="default">
-          <Avatar className="size-12">
-            <AvatarImage src="https://github.com/gabrielespinheira.png" />
-            <AvatarFallback>LR</AvatarFallback>
-          </Avatar>
+          <Avatar
+            className="size-12"
+            src="https://github.com/gabrielespinheira.png"
+            alt="Gabriel Espinheira"
+          />
         </EmptyMedia>
         <EmptyTitle>User Offline</EmptyTitle>
         <EmptyDescription>

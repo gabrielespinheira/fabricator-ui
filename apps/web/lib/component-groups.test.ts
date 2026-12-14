@@ -8,101 +8,77 @@ import {
   groupComponentPages,
 } from "@/lib/component-groups"
 
-const BASES = ["base", "radix", "aria", "native"]
-
-function getComponentSlugs(base: string) {
-  return readdirSync(path.join(process.cwd(), "content/docs/components", base))
+function getComponentSlugs() {
+  return readdirSync(path.join(process.cwd(), "content/docs/components"))
     .filter((file) => file.endsWith(".mdx"))
     .map((file) => file.replace(/\.mdx$/, ""))
 }
 
 describe("getComponentGroup", () => {
-  it("uses the eight single-word groups in order, Advanced last", () => {
+  it("uses the same seven groups in browse order", () => {
     expect(COMPONENT_GROUPS).toEqual([
       "Basics",
+      "App Shell",
+      "Layout",
       "Forms",
-      "Overlays",
-      "Structure",
-      "Content",
       "Charts",
-      "Chat",
+      "AI",
       "Advanced",
     ])
   })
 
   it.each([
-    ["spinner", "Basics"],
-    ["button-group", "Forms"],
-    ["dropdown-menu", "Overlays"],
-    ["app-shell", "Structure"],
-    ["markdown", "Content"],
-    ["attachment", "Chat"],
-    ["bot-face", "Chat"],
-  ])("keeps %s in its existing category", (slug, group) => {
-    expect(getComponentGroup(slug)).toBe(group)
+    [
+      "Basics",
+      ["dropdown-menu", "resizable", "scroll-area", "tabs", "typography"],
+    ],
+    [
+      "App Shell",
+      [
+        "app-shell",
+        "app-nav",
+        "sidebar",
+        "tab-strip",
+        "theme-toggle",
+        "user-menu",
+        "workspace-switcher",
+      ],
+    ],
+    ["Layout", ["card", "dialog", "toast", "empty", "skeleton", "toolbar"]],
+    [
+      "Forms",
+      [
+        "input",
+        "radio-group",
+        "slider",
+        "switch",
+        "textarea",
+        "label",
+        "button-group",
+        "hold-button",
+      ],
+    ],
+    ["Charts", ["area-chart", "delta", "segmented-meter"]],
+    ["AI", ["attachment", "bot-face", "chat-input", "tool-call"]],
+    [
+      "Advanced",
+      [
+        "kanban",
+        "record-view",
+        "device",
+        "folder",
+        "blueprint",
+        "text-motion",
+        "data-table",
+        "markdown",
+      ],
+    ],
+  ] as const)("groups related pages in %s", (group, slugs) => {
+    for (const slug of slugs) expect(getComponentGroup(slug), slug).toBe(group)
   })
 
-  it.each([
-    "input",
-    "textarea",
-    "label",
-    "checkbox",
-    "radio-group",
-    "switch",
-    "slider",
-    "rating",
-  ])("puts the single control %s in Forms", (slug) => {
-    expect(getComponentGroup(slug)).toBe("Forms")
-  })
-
-  it.each(["alert", "toast", "sonner", "empty"])(
-    "puts the feedback atom %s in Basics",
-    (slug) => {
-      expect(getComponentGroup(slug)).toBe("Basics")
-    }
-  )
-
-  it.each(["typography", "text-motion"])("puts %s in Content", (slug) => {
-    expect(getComponentGroup(slug)).toBe("Content")
-  })
-
-  it.each([
-    "syntax-highlight",
-    "editor",
-    "file-tree",
-    "data-table",
-    "image-compare",
-    "video-player",
-    "audio-player",
-  ])("puts %s in Advanced", (slug) => {
-    expect(getComponentGroup(slug)).toBe("Advanced")
-  })
-
-  it.each([
-    "area-chart",
-    "line-chart",
-    "bar-chart",
-    "pie-chart",
-    "donut-chart",
-    "radar-chart",
-    "radial-chart",
-    "treemap",
-    "candlestick-chart",
-    "status-bar",
-    "composition-chart",
-    "funnel-chart",
-    "bump-chart",
-    "heat-calendar",
-    "sankey-chart",
-    "instrument-dial",
-    "particle-chart",
-    "signal-map",
-  ])("puts %s in Charts", (slug) => {
-    expect(getComponentGroup(slug)).toBe("Charts")
-  })
-
-  it.each(BASES)("groups every %s component page", (base) => {
-    for (const slug of getComponentSlugs(base)) {
+  it("groups every component page", () => {
+    for (const slug of getComponentSlugs()) {
       expect(COMPONENT_GROUPS).toContain(getComponentGroup(slug))
     }
   })
@@ -115,25 +91,42 @@ describe("getComponentGroup", () => {
 })
 
 describe("groupComponentPages", () => {
+  it("keeps the shell first and Record View immediately after Kanban", () => {
+    const pages = [
+      "app-nav",
+      "app-shell",
+      "kanban",
+      "markdown",
+      "record-view",
+    ].map((slug) => ({ url: "/docs/components/" + slug }))
+    expect(groupComponentPages(pages).flatMap((group) => group.pages)).toEqual([
+      pages[1],
+      pages[0],
+      pages[2],
+      pages[4],
+      pages[3],
+    ])
+  })
+
   it("returns groups in the fixed order, keeping page order inside each", () => {
     const pages = [
-      { url: "/docs/components/base/message" },
-      { url: "/docs/components/base/dialog" },
-      { url: "/docs/components/base/button" },
-      { url: "/docs/components/base/bubble" },
+      { url: "/docs/components/message" },
+      { url: "/docs/components/dialog" },
+      { url: "/docs/components/button" },
+      { url: "/docs/components/chat-input" },
     ]
 
     expect(groupComponentPages(pages)).toEqual([
-      { group: "Basics", pages: [{ url: "/docs/components/base/button" }] },
+      { group: "Basics", pages: [{ url: "/docs/components/button" }] },
       {
-        group: "Overlays",
-        pages: [{ url: "/docs/components/base/dialog" }],
+        group: "Layout",
+        pages: [{ url: "/docs/components/dialog" }],
       },
       {
-        group: "Chat",
+        group: "AI",
         pages: [
-          { url: "/docs/components/base/message" },
-          { url: "/docs/components/base/bubble" },
+          { url: "/docs/components/message" },
+          { url: "/docs/components/chat-input" },
         ],
       },
     ])

@@ -10,8 +10,6 @@ import {
 import {
   AtSignIcon,
   ChevronDownIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   DollarSignIcon,
   PaperclipIcon,
   PlusIcon,
@@ -59,7 +57,9 @@ import {
 } from "@/styles/base-fabricator/ui/dropdown-menu"
 import {
   ModelPicker,
+  ModelPickerBack,
   ModelPickerEffort,
+  ModelPickerEffortMeter,
   ModelPickerGroup,
   ModelPickerGroupLabel,
   ModelPickerHeader,
@@ -68,6 +68,8 @@ import {
   ModelPickerItemName,
   ModelPickerRoute,
   ModelPickerRoutes,
+  ModelPickerViewTrigger,
+  modelPickerContentVariants,
 } from "@/styles/base-fabricator/ui/model-picker"
 import {
   Popover,
@@ -190,6 +192,7 @@ const EFFORTS = [
   { value: "low", label: "Low" },
   { value: "medium", label: "Medium" },
   { value: "high", label: "High" },
+  { value: "xhigh", label: "Extra high" },
   { value: "max", label: "Max" },
 ]
 
@@ -413,7 +416,9 @@ export function ChatInputLarge() {
                 }
               >
                 <Permission.icon />
-                <span>{Permission.label}</span>
+                <span className="@max-md/chat-input:hidden">
+                  {Permission.label}
+                </span>
                 <ChevronDownIcon />
               </PopoverTrigger>
               <PopoverContent
@@ -448,6 +453,7 @@ export function ChatInputLarge() {
                   <ChatInputContextMeter
                     value={0.42}
                     label={formatTokenCount(84_200)}
+                    className="@max-sm/chat-input:[&>span:last-child]:hidden"
                   />
                 }
               />
@@ -473,60 +479,62 @@ export function ChatInputLarge() {
               }}
             >
               <PopoverTrigger
-                render={<ChatInputButton aria-label="Model and effort" />}
+                render={
+                  <ChatInputButton
+                    aria-label={`Model and effort: ${isAuto ? "Auto" : `${current?.model.label}, ${EFFORTS.find((level) => level.value === effort)?.label ?? "Default"} effort`}`}
+                  />
+                }
               >
                 {isAuto ? (
                   <WaypointsIcon />
                 ) : (
                   current && <current.provider.icon color="brand" />
                 )}
-                <span className="text-foreground">
+                <span className="text-foreground @max-md/chat-input:hidden">
                   {isAuto ? "Auto" : current?.model.short}
                 </span>
-                {!isAuto && effort && (
-                  <span className="text-(length:--density-text-12) text-muted-foreground @max-lg/chat-input:hidden">
-                    {effort}
-                  </span>
+                {!isAuto && (
+                  <ModelPickerEffortMeter
+                    levels={EFFORTS}
+                    value={effort}
+                    showLabel
+                    className="@max-lg/chat-input:[&>[data-slot=model-picker-effort-meter-label]]:hidden"
+                  />
                 )}
                 <ChevronDownIcon />
               </PopoverTrigger>
               <PopoverContent
+                aria-label="Model and effort"
                 side="top"
                 align="end"
                 sideOffset={10}
-                className="w-80 gap-0 bg-surface-5 p-1 shadow-surface-5"
+                className={modelPickerContentVariants({
+                  className: "w-80 bg-surface-5 shadow-surface-5",
+                })}
               >
                 {view === "effort" && current && !isAuto ? (
-                  <ModelPickerEffort
-                    levels={EFFORTS}
-                    value={effort}
-                    onValueChange={setEffort}
-                  >
-                    <ChatInputButton
-                      size="sm"
-                      className="-ms-1.5 text-foreground"
-                      onClick={() => setView("models")}
+                  <ModelPicker>
+                    <ModelPickerEffort
+                      levels={EFFORTS}
+                      value={effort}
+                      onValueChange={setEffort}
                     >
-                      <current.provider.icon color="brand" />
-                      <span>{current.model.label}</span>
-                      <ChevronRightIcon />
-                    </ChatInputButton>
-                  </ModelPickerEffort>
+                      <ModelPickerViewTrigger onClick={() => setView("models")}>
+                        <current.provider.icon color="brand" />
+                        <span>{current.model.label}</span>
+                      </ModelPickerViewTrigger>
+                    </ModelPickerEffort>
+                  </ModelPicker>
                 ) : (
                   <ModelPicker>
                     <ModelPickerHeader>
-                      {!isAuto && (
-                        <ChatInputButton
-                          size="icon-sm"
-                          aria-label="Back to effort"
-                          onClick={() => setView("effort")}
-                        >
-                          <ChevronLeftIcon />
-                        </ChatInputButton>
+                      {isAuto ? (
+                        "Select model"
+                      ) : (
+                        <ModelPickerBack onClick={() => setView("effort")}>
+                          Select model
+                        </ModelPickerBack>
                       )}
-                      <span className={isAuto ? "ps-1.5" : undefined}>
-                        Select model
-                      </span>
                     </ModelPickerHeader>
                     <ModelPickerRoutes>
                       <ModelPickerRoute

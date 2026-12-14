@@ -22,8 +22,10 @@ export function SignupForm({
           <form className="p-6 md:p-8">
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="text-2xl font-bold">Create your account</h1>
-                <p className="text-sm text-balance text-muted-foreground">
+                <h1 className="font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em] text-balance wrap-anywhere">
+                  Create your account
+                </h1>
+                <p className="text-(length:--type-body-size) leading-(--type-body-leading) text-pretty text-muted-foreground">
                   Enter your email below to create your account
                 </p>
               </div>

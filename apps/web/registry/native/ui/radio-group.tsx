@@ -10,7 +10,7 @@ import Animated, {
 } from "react-native-reanimated"
 
 import { getGlideOffset } from "@/registry/fabricator/shared/lib/radio-glide-model"
-import { useFeedback } from "@/registry/native/lib/feedback"
+import { useChangeFeedback } from "@/registry/native/lib/feedback"
 import { useFieldControl } from "@/registry/native/lib/field-model"
 import { useMotion, usePressScale } from "@/registry/native/lib/motion"
 import { StateFill } from "@/registry/native/lib/press-wash"
@@ -121,10 +121,10 @@ function RadioGroupItem({
 }) {
   const group = React.use(RadioGroupContext)
   const isChecked = group?.value === value
-  const feedback = useFeedback()
+  const request = useChangeFeedback(isChecked)
   const isReadOnly = group?.isReadOnly ?? false
   const select = () => {
-    feedback("pick")
+    request(true, "pick")
     group?.select(value)
   }
   const field = useFieldControl({

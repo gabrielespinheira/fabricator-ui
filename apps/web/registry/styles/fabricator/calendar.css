@@ -1,31 +1,87 @@
 /* MARK: Calendar */
 
-  /* 32px day cells with control-corner highlights, 13px numerals. Today is the
-     active step (bg-active) instead of muted, and so is a range's middle, so
-     both read in dark mode too; these use `!` because the component sets
-     bg-muted inline on those cells. */
-  .cn-calendar {
-    @apply p-(--density-12) text-(length:--density-text-13) [--cell-radius:var(--radius-control)] [--cell-size:var(--density-32)] **:[.rdp-today]:bg-active! **:[.rdp-range\_start]:bg-active! **:[.rdp-range\_start]:after:bg-active! **:[.rdp-range\_end]:bg-active! **:[.rdp-range\_end]:after:bg-active! **:data-[range-middle=true]:bg-active! **:data-today:bg-active!;
-  }
+/* A square grid of 36-step cells. Each day is a control-sized square inset
+     by half the 2-step gap, so days sit 2px apart both ways and the nav
+     buttons and caption share their edges. Numerals are 13px and tabular,
+     so columns line up. */
+.cn-calendar {
+  @apply p-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) [--cell-gap:var(--density-2)] [--cell-radius:var(--radius-control)] [--cell-size:var(--density-36)];
+}
 
-  /* Month/year dropdowns: framed like an input, no blue halo. */
-  .cn-calendar-dropdown-root {
-    @apply cursor-pointer ring-border has-focus:bg-card hover:bg-muted/50 ring-1 transition-[background-color,box-shadow] duration-feedback ease-feedback;
-  }
+/* Months side by side from md, stacked below it. */
+.cn-calendar-months {
+  @apply gap-(--density-16) md:gap-(--density-24);
+}
 
-  .cn-calendar-caption-label {
-    @apply h-(--density-28) pr-(--density-6) pl-(--density-8);
-  }
+.cn-calendar-month {
+  @apply gap-(--density-8);
+}
 
-  .cn-calendar-caption {
-    @apply text-foreground;
-  }
+/* The month buttons sit on the first and last day columns, inset as the
+     days are, so their edges line up with the days below. */
+.cn-calendar-nav {
+  @apply h-(--cell-size) px-[calc(var(--cell-gap)/2)];
+}
 
-  /* Day buttons inherit the cell's colour (outside days stay muted) instead
-     of the ghost button's muted text; hover is the ghost bg-hover. */
-  /* Selected days keep their foreground on hover (hover:text-foreground
-     would turn the number the same colour as the fill), and the keyboard
-     focus is the 1px focus ring instead of upstream's 3px halo. */
-  .cn-calendar-day-button {
-    @apply cursor-pointer text-inherit text-(length:--density-text-13) hover:text-foreground data-[selected-single=true]:hover:text-primary-foreground! data-[selected-single=true]:hover:bg-primary/90 data-[range-start=true]:hover:text-primary-foreground! data-[range-start=true]:hover:bg-primary/90 data-[range-end=true]:hover:text-primary-foreground! data-[range-end=true]:hover:bg-primary/90 group-data-[focused=true]/day:ring-1! group-data-[focused=true]/day:ring-focus-ring!;
-  }
+/* Ghost icon buttons the size of a day; at the start or end of the range
+     they fade out instead of greying their icon. */
+.cn-calendar-nav-button {
+  @apply pointer-events-auto size-[calc(var(--cell-size)-var(--cell-gap))] rounded-(--cell-radius) p-0 aria-disabled:pointer-events-none aria-disabled:opacity-40;
+}
+
+/* The caption is as tall as a row, clear of the month buttons. */
+.cn-calendar-month-caption {
+  @apply h-(--cell-size) px-(--cell-size);
+}
+
+.cn-calendar-caption {
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+}
+
+/* With one of the dropdowns: the plain half of the caption. */
+.cn-calendar-caption-label {
+  @apply px-(--density-8) text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+}
+
+.cn-calendar-dropdowns {
+  @apply h-(--cell-size) gap-(--density-2);
+}
+
+/* Month and year read as the caption: frameless, medium weight, a day tall,
+     with a wash under the pointer and while the list is open. The keyboard
+     focus ring stays. `!` because Select's trigger rule sorts after this
+     one where the site applies the style map as CSS. */
+.cn-calendar-dropdown-root {
+  @apply h-[calc(var(--cell-size)-var(--cell-gap))]! gap-(--density-4)! rounded-(--cell-radius)! pr-(--density-6)! pl-(--density-8)! text-(length:--type-label-size)! leading-(--type-label-leading)! font-medium text-foreground ring-0! hover:bg-hover! focus-visible:ring-1! aria-expanded:bg-active!;
+}
+
+/* Weekday initials: captions over each column. */
+.cn-calendar-weekday {
+  @apply h-(--density-24) min-w-(--cell-size) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground;
+}
+
+.cn-calendar-week-number {
+  @apply w-(--cell-size) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground tabular-nums;
+}
+
+/* A day's cell holds its button and draws the range band behind it: the
+     active wash, as tall as a day, edge to edge between days in a week, its
+     ends rounded like a day where the run starts and ends (the component
+     marks them). */
+.cn-calendar-day {
+  @apply min-w-(--cell-size) p-[calc(var(--cell-gap)/2)] data-band:before:pointer-events-none data-band:before:absolute data-band:before:inset-x-0 data-band:before:inset-y-[calc(var(--cell-gap)/2)] data-band:before:bg-active data-band-end:before:end-[calc(var(--cell-gap)/2)] data-band-end:before:rounded-e-(--cell-radius) data-band-start:before:start-[calc(var(--cell-gap)/2)] data-band-start:before:rounded-s-(--cell-radius);
+}
+
+/* Days: foreground numerals on a ghost wash, muted outside the month and
+     when disabled. Today is the active step; a chosen day, and a range's
+     ends, take the primary fill (90% under the pointer, as a primary button
+     does). A range's middle stays clear: the band behind it is its fill,
+     and today in it keeps its weight. */
+.cn-calendar-day-button {
+  @apply min-w-0 rounded-(--cell-radius) border-0 text-(length:--type-body-size) leading-(--type-body-leading) font-normal text-foreground tabular-nums transition-[color,background-color,box-shadow,scale] hover:text-foreground disabled:text-muted-foreground disabled:opacity-50 data-outside:text-muted-foreground data-today:bg-active data-today:font-medium data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-end=true]:hover:bg-primary/90 data-[range-end=true]:hover:text-primary-foreground data-[range-end=true]:active:bg-primary/80 data-[range-middle=true]:bg-transparent data-[range-middle=true]:hover:bg-hover data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[range-start=true]:hover:bg-primary/90 data-[range-start=true]:hover:text-primary-foreground data-[range-start=true]:active:bg-primary/80 data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground data-[selected-single=true]:hover:bg-primary/90 data-[selected-single=true]:hover:text-primary-foreground data-[selected-single=true]:active:bg-primary/80 [&>span]:text-(length:--type-caption-size) [&>span]:leading-(--type-caption-leading) [&>span]:opacity-70;
+}
+
+/* Under the grid, inset to the days' edge. */
+.cn-calendar-footer {
+  @apply mt-(--density-8) px-[calc(var(--cell-gap)/2)] text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}

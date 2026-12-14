@@ -102,7 +102,8 @@ function RadarChart<TDatum extends ChartDatum>({
   className,
   ...props
 }: RadarChartProps<TDatum>) {
-  const { onLayout, size } = useChartSize()
+  const { fontFamily } = useResolveClassNames("font-sans")
+  const { onLayout, size, fontScale } = useChartSize()
   const { hidden, toggle, spotlight, setSpotlight } =
     useChartLegendState(config)
   const [active, setActive] = React.useState<number | null>(null)
@@ -114,7 +115,8 @@ function RadarChart<TDatum extends ChartDatum>({
     useResolveClassNames(radarLabelActiveStyle())
   )
   const fontSize =
-    typeof labelStyle.fontSize === "number" ? labelStyle.fontSize : 11
+    (typeof labelStyle.fontSize === "number" ? labelStyle.fontSize : 11) *
+    fontScale
   const areaDimmed = readOpacity(useResolveClassNames(radarAreaStyle()), 0.4)
   const seriesDimmed = readOpacity(
     useResolveClassNames(radarSeriesStyle()),
@@ -233,7 +235,7 @@ function RadarChart<TDatum extends ChartDatum>({
                       axisIndex === activeIndex ? activeLabelColor : labelColor
                     }
                     fontSize={fontSize}
-                    fontFamily="Inter"
+                    fontFamily={fontFamily}
                     textAnchor={axis.anchor}
                   >
                     {axis.text}

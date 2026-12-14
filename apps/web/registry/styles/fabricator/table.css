@@ -1,66 +1,77 @@
 /* MARK: Table */
 
-  /* The container is the fluid hover container (relative isolate): a square
-     bg-hover highlight glides between body rows under the table.
+/* The container is the fluid hover container (relative isolate): a bg-hover
+     highlight glides between body rows under the table, with the rows'
+     corner (--table-row-radius, the control corner, so the look's shape and
+     the density follow). Stripes are half the hover wash, so the ladder reads
+     stripe, then hover, then selected (bg-active). Lined tables keep square
+     rows and no stripes.
      A table wider than its container scrolls on its own axis, with eased
      fades only at the edges that hide columns. While it overflows the
      container is a focusable region: its ring shows for Tab and F6, not
      for a click inside it. */
-  .cn-table-container {
-    @apply relative isolate w-full overflow-x-auto overscroll-x-contain scroll-fade-x outline-none focus-visible:not-data-pointer-focus:ring-1 focus-visible:ring-ring focus-visible:ring-inset;
-  }
+.cn-table-container {
+  @apply relative isolate w-full scroll-fade-x overflow-x-auto overscroll-x-contain outline-none [--fluid-hover-radius:var(--table-row-radius)] [--table-row-radius:var(--radius-control)] [--table-stripe:color-mix(in_oklab,var(--color-hover)_50%,transparent)] focus-visible:ring-ring focus-visible:ring-inset focus-visible:not-data-pointer-focus:ring-1 data-[variant=lined]:[--table-row-radius:0px] data-[variant=lined]:[--table-stripe:transparent];
+}
 
-  .cn-table {
-    @apply w-full caption-bottom text-(length:--density-text-13);
-  }
+/* Separate borders, so a row's first and last cells can round its fill.
+     Figures line up in columns. Lined tables collapse their borders, so the
+     rules sit on the rows. */
+.cn-table {
+  @apply w-full caption-bottom border-separate border-spacing-0 text-(length:--type-body-size) leading-(--type-body-leading) tabular-nums data-[variant=lined]:border-collapse;
+}
 
-  .cn-table-header {
-    @apply [&_tr]:border-b;
-  }
+/* The header has no rule by default: the first row's stripe sets it off. */
+.cn-table-header {
+  @apply in-[[data-slot=table][data-variant=lined]]:[&_tr]:border-b;
+}
 
-  .cn-table-body {
-    @apply [&_tr:last-child]:border-0;
-  }
+.cn-table-body {
+  @apply in-[[data-slot=table][data-variant=lined]]:[&_tr:last-child]:border-0;
+}
 
-  .cn-table-footer {
-    @apply border-border/60 text-foreground border-t font-medium [&>tr]:last:border-b-0;
-  }
+/* The footer is the one rule a default table draws: totals sit under a
+     hairline, in foreground medium. A lined table's last footer row has no
+     rule under it. */
+.cn-table-footer {
+  @apply font-medium text-foreground [&>tr]:last:border-b-0;
+}
 
-  /* Rows: soft dividers; body rows light on hover (bg-hover where there is
-     no fluid container), and the lit row hides the dividers around it so the
-     highlight reads as one block. Selected rows keep bg-active. */
-  .cn-table-row {
-    @apply border-border/60 border-b transition-colors duration-feedback in-data-[slot=table-body]:hover:bg-hover in-data-[fluid-hover]:in-data-[slot=table-body]:hover:bg-transparent data-fluid-hover-active:border-transparent has-[+[data-fluid-hover-active]]:border-transparent data-[state=selected]:bg-active;
-  }
+/* Rows hand their fill and corners to their cells (a row can't round).
+     Odd body rows carry the stripe. The lit row drops its own fill so the
+     gliding highlight shows at full hover strength on striped and plain rows
+     alike; a row whose menu is open keeps the hover fill. Selected rows take
+     bg-active over the highlight, and neighbouring selected rows join into one
+     block, square where they meet. A row holding an Empty stays bare.
+     Lined tables: soft rules under rows, hidden around the lit row so the
+     highlight reads as one block. */
+.cn-table-row {
+  @apply [--table-row-fill:transparent] [--table-row-radius-bottom:var(--table-row-radius)] [--table-row-radius-top:var(--table-row-radius)] in-data-[slot=table-body]:odd:[--table-row-fill:var(--table-stripe)] in-[[data-slot=table][data-variant=lined]]:border-b in-[[data-slot=table][data-variant=lined]]:border-border/60 has-aria-expanded:[--table-row-fill:var(--color-hover)] has-data-[slot=empty]:[--table-row-fill:transparent] in-[[data-slot=table][data-variant=lined]]:has-[+[data-fluid-hover-active]]:border-transparent data-fluid-hover-active:not-data-[state=selected]:[--table-row-fill:transparent] in-[[data-slot=table][data-variant=lined]]:data-fluid-hover-active:border-transparent data-[state=selected]:[--table-row-fill:var(--color-active)] data-[state=selected]:has-[+[data-state=selected]]:[--table-row-radius-bottom:0px] [[data-state=selected]+&]:data-[state=selected]:[--table-row-radius-top:0px];
+}
 
-  .cn-table-row-aria {
-    @apply data-selected:bg-active;
-  }
+/* Head: 36px, px-3, foreground medium; the cells under it stay muted, so
+     weight and colour set the header apart without a rule. */
+.cn-table-head {
+  @apply h-(--density-36) px-(--density-12) text-start align-middle font-medium whitespace-nowrap text-foreground has-[>[data-slot=empty]]:whitespace-normal has-[>[data-slot=empty]]:text-foreground has-[>[role=checkbox]]:w-(--density-36) [&:has([role=checkbox])]:pe-0;
+}
 
-  /* Head: 36px, px-3, foreground semibold. */
-  .cn-table-head {
-    @apply text-foreground h-(--density-36) px-(--density-12) text-start align-middle font-semibold whitespace-nowrap [&:has([role=checkbox])]:pe-0;
-  }
+/* Cells: 40px rows, muted text that turns foreground on the lit, hovered
+     or selected row. They paint the row's fill, and a body row's first and
+     last cells round its ends. Footer cells draw the hairline above the
+     totals, a step below the last row so its rounded corners stay clear. A
+     checkbox column hugs its box, and a cell holding an Empty wraps and
+     gives it the foreground for its title. */
+.cn-table-cell {
+  @apply h-(--density-40) bg-(--table-row-fill) px-(--density-12) py-(--density-6) align-middle whitespace-nowrap text-muted-foreground transition-colors duration-feedback ease-feedback in-data-fluid-hover-active:text-foreground in-data-[slot=table-body]:first:rounded-ss-(--table-row-radius-top) in-data-[slot=table-body]:first:rounded-es-(--table-row-radius-bottom) in-data-[slot=table-body]:last:rounded-se-(--table-row-radius-top) in-data-[slot=table-body]:last:rounded-ee-(--table-row-radius-bottom) in-data-[slot=table-footer]:relative in-data-[slot=table-footer]:border-t-(length:--density-4) in-data-[slot=table-footer]:border-transparent in-data-[slot=table-footer]:text-foreground in-data-[slot=table-footer]:before:absolute in-data-[slot=table-footer]:before:inset-x-0 in-data-[slot=table-footer]:before:top-0 in-data-[slot=table-footer]:before:h-px in-data-[slot=table-footer]:before:bg-border/60 in-data-[state=selected]:text-foreground in-[tr:hover]:text-foreground has-[>[data-slot=empty]]:whitespace-normal has-[>[data-slot=empty]]:text-foreground has-[>[role=checkbox]]:w-(--density-36) [&:has([role=checkbox])]:pe-0;
+}
 
-  .cn-table-head-aria {
-    @apply [&:has([data-slot=checkbox])]:pe-0;
-  }
+/* The caption sits under the table, aligned with the first column's text. */
+.cn-table-caption {
+  @apply mt-(--density-12) px-(--density-12) text-start text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  /* Cells: muted; the lit (or hovered) row turns foreground, footer cells
-     stay foreground. */
-  .cn-table-cell {
-    @apply text-muted-foreground px-(--density-12) py-(--density-8) align-middle whitespace-nowrap transition-colors duration-feedback in-[tr:hover]:text-foreground in-data-fluid-hover-active:text-foreground in-data-[slot=table-footer]:text-foreground [&:has([role=checkbox])]:pe-0;
-  }
-
-  .cn-table-cell-aria {
-    @apply [&:has([data-slot=checkbox])]:pe-0;
-  }
-
-  .cn-table-caption {
-    @apply text-muted-foreground mt-4 text-(length:--density-text-12);
-  }
-
-  /* The fluid row highlight is square: rows span the table edge to edge. */
-  .cn-table-highlight {
-    @apply rounded-none;
-  }
+/* The fluid row highlight takes the rows' corner: rounded by default, square
+     in a lined table, where rows span the table edge to edge. */
+.cn-table-highlight {
+  @apply rounded-(--table-row-radius);
+}

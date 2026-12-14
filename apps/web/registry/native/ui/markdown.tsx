@@ -2,7 +2,7 @@ import * as React from "react"
 import { CheckIcon } from "@fabricator-ui/icons-react-native"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { Image, Linking, Platform, ScrollView, View } from "react-native"
+import { Image, Linking, ScrollView, View } from "react-native"
 
 import { splitCitations } from "@/registry/fabricator/shared/lib/citation-model"
 import {
@@ -11,17 +11,18 @@ import {
   type EditorInline,
   type EditorMark,
 } from "@/registry/fabricator/shared/lib/editor-model"
+import type { MarkdownSyntax } from "@/registry/fabricator/shared/lib/markdown-parse"
 import {
-  parseMarkdown,
-  type MarkdownSyntax,
-} from "@/registry/fabricator/shared/lib/markdown-parse"
-import { prepareStreamingMarkdown } from "@/registry/fabricator/shared/lib/markdown-stream"
+  createMarkdownBlockCache,
+  prepareStreamingMarkdown,
+} from "@/registry/fabricator/shared/lib/markdown-stream"
 import {
   getHeadingLevel,
   getMarkdownTree,
   getStringAttribute,
   getTableAlign,
   getTableRows,
+  isSameMarkdownNode,
   isTaskChecked,
   type MarkdownTableAlign,
   type MarkdownTreeNode,
@@ -161,10 +162,6 @@ function MarkdownTextScope({
   return <MarkdownTextContext value={value}>{children}</MarkdownTextContext>
 }
 
-// Uniwind's font-mono is Menlo, which Android doesn't have.
-const ANDROID_MONO =
-  Platform.OS === "android" ? { fontFamily: "monospace" } : undefined
-
 function openLink(href: string) {
   if (href === "") return
   Linking.openURL(href).catch(() => undefined)
@@ -228,9 +225,7 @@ function wrapInMark(
             "cn-markdown-code"
           )}
         >
-          <MarkdownText data-slot="markdown-code" style={ANDROID_MONO}>
-            {content}
-          </MarkdownText>
+          <MarkdownText data-slot="markdown-code">{content}</MarkdownText>
         </TextStyle>
       )
     case "link": {
@@ -269,9 +264,7 @@ function MarkdownInline({
           key={index}
           className={cn(markdownSmallTextVariants({ size }), "cn-markdown-raw")}
         >
-          <MarkdownText data-slot="markdown-raw" style={ANDROID_MONO}>
-            {run.text}
-          </MarkdownText>
+          <MarkdownText data-slot="markdown-raw">{run.text}</MarkdownText>
         </TextStyle>
       )
     }
@@ -425,7 +418,14 @@ function getCodeFilename(meta: string | null) {
 }
 
 /** Code through Syntax Highlight: its panel, title bar, Copy and colours. */
-function MarkdownCodeBlock({ block }: { block: EditorBlock }) {
+function MarkdownCodeBlock({
+  block,
+  isStreamingEnd = false,
+}: {
+  block: EditorBlock
+  /** The end of a streaming reply: the caret follows the last line. */
+  isStreamingEnd?: boolean
+}) {
   return (
     <SyntaxHighlight
       code={getRunsText(block.content)}
@@ -439,7 +439,7 @@ function MarkdownCodeBlock({ block }: { block: EditorBlock }) {
         <SyntaxHighlightTitle />
         <SyntaxHighlightCopy />
       </SyntaxHighlightHeader>
-      <SyntaxHighlightContent />
+      <SyntaxHighlightContent streaming={isStreamingEnd} />
     </SyntaxHighlight>
   )
 }
@@ -475,6 +475,7 @@ function MarkdownBlock({
               data-slot="markdown-heading"
               data-first={isFirst}
               accessibilityRole="header"
+              aria-level={level}
             >
               {inline}
             </MarkdownText>
@@ -495,7 +496,7 @@ function MarkdownBlock({
         </View>
       )
     case "code":
-      return <MarkdownCodeBlock block={block} />
+      return <MarkdownCodeBlock block={block} isStreamingEnd={isStreamingEnd} />
     case "divider":
       return (
         <View
@@ -530,9 +531,7 @@ function MarkdownBlock({
               "cn-markdown-raw-block-text"
             )}
           >
-            <MarkdownText selectable style={ANDROID_MONO}>
-              {getRunsText(block.content)}
-            </MarkdownText>
+            <MarkdownText selectable>{getRunsText(block.content)}</MarkdownText>
           </TextStyle>
         </View>
       )
@@ -634,32 +633,33 @@ function MarkdownListItemContent({
   )
 }
 
-function MarkdownNodes({
-  nodes,
-  components,
-  depth = 0,
-  isStreaming = false,
-}: {
-  nodes: readonly MarkdownTreeNode[]
+type MarkdownNodeProps = {
+  node: MarkdownTreeNode
   components?: MarkdownComponents
-  depth?: number
-  /** Marks the last node as the end of a streaming reply. */
-  isStreaming?: boolean
-}) {
-  const { size } = React.use(MarkdownTextContext)
-  // Keyed by position: block ids are new on every parse, and a streaming
-  // reply re-parses at every token.
-  return nodes.map((node, nodeIndex) => {
-    const isEnd = isStreaming && nodeIndex === nodes.length - 1
-    const key = `${nodeIndex}-${node.kind === "block" ? node.block.type : "list"}`
+  depth: number
+  isFirst: boolean
+  /** The end of a streaming reply: see `MarkdownInline`. */
+  isStreamingEnd: boolean
+}
+
+// A reply that streams in parses at every token and keeps the blocks that
+// read the same, so every node but the one being written skips its render.
+const MarkdownNode = React.memo(
+  function MarkdownNode({
+    node,
+    components,
+    depth,
+    isFirst,
+    isStreamingEnd,
+  }: MarkdownNodeProps) {
+    const { size } = React.use(MarkdownTextContext)
     if (node.kind === "block") {
       const block = (
         <MarkdownBlock
-          key={key}
           block={node.block}
           components={components}
-          isFirst={depth === 0 && nodeIndex === 0}
-          isStreamingEnd={isEnd}
+          isFirst={isFirst}
+          isStreamingEnd={isStreamingEnd}
         />
       )
       if (depth === 0) return block
@@ -667,7 +667,6 @@ function MarkdownNodes({
       // under the item's text, after it, as a nested list sits.
       return (
         <View
-          key={key}
           data-slot="markdown-list-item-block"
           data-size={size}
           className="cn-markdown-list-item-block"
@@ -678,7 +677,6 @@ function MarkdownNodes({
     }
     return (
       <View
-        key={key}
         data-slot="markdown-list"
         data-ordered={node.ordered}
         data-size={size}
@@ -687,7 +685,7 @@ function MarkdownNodes({
       >
         {node.items.map(({ block, children }, index) => {
           const isTask = block.type === "task"
-          const isLastItem = isEnd && index === node.items.length - 1
+          const isLastItem = isStreamingEnd && index === node.items.length - 1
           return (
             <View
               key={index}
@@ -732,7 +730,38 @@ function MarkdownNodes({
         })}
       </View>
     )
-  })
+  },
+  (previous, next) =>
+    previous.components === next.components &&
+    previous.depth === next.depth &&
+    previous.isFirst === next.isFirst &&
+    previous.isStreamingEnd === next.isStreamingEnd &&
+    isSameMarkdownNode(previous.node, next.node)
+)
+
+function MarkdownNodes({
+  nodes,
+  components,
+  depth = 0,
+  isStreaming = false,
+}: {
+  nodes: readonly MarkdownTreeNode[]
+  components?: MarkdownComponents
+  depth?: number
+  /** Marks the last node as the end of a streaming reply. */
+  isStreaming?: boolean
+}) {
+  // Keyed by position: a block's id is new whenever its text changes.
+  return nodes.map((node, nodeIndex) => (
+    <MarkdownNode
+      key={`${nodeIndex}-${node.kind === "block" ? node.block.type : "list"}`}
+      node={node}
+      components={components}
+      depth={depth}
+      isFirst={depth === 0 && nodeIndex === 0}
+      isStreamingEnd={isStreaming && nodeIndex === nodes.length - 1}
+    />
+  ))
 }
 
 function Markdown({
@@ -754,15 +783,15 @@ function Markdown({
   /** The text is still arriving: a caret follows the last word. */
   streaming?: boolean
 }) {
+  const [cache] = React.useState(createMarkdownBlockCache)
   const nodes = React.useMemo(
     () =>
       getMarkdownTree(
-        parseMarkdown(
-          streaming ? prepareStreamingMarkdown(children) : children,
-          { syntax }
-        ).blocks
+        cache.parse(streaming ? prepareStreamingMarkdown(children) : children, {
+          syntax,
+        })
       ),
-    [children, syntax, streaming]
+    [cache, children, syntax, streaming]
   )
   const text = React.useMemo(() => ({ size }), [size])
   return (

@@ -462,14 +462,6 @@ export const Components: Record<string, any> = {
       ) || "attachment"
     return { default: mod.default || mod[exportName] }
   }),
-  bubble: React.lazy(async () => {
-    const mod = await import("@/registry/bases/base/ui/bubble")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "bubble"
-    return { default: mod.default || mod[exportName] }
-  }),
   "message-scroller": React.lazy(async () => {
     const mod = await import("@/registry/bases/base/ui/message-scroller")
     const exportName =
@@ -1028,14 +1020,6 @@ export const Components: Record<string, any> = {
       ) || "attachment-example"
     return { default: mod.default || mod[exportName] }
   }),
-  "bubble-example": React.lazy(async () => {
-    const mod = await import("@/registry/bases/base/examples/bubble-example")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "bubble-example"
-    return { default: mod.default || mod[exportName] }
-  }),
   "message-scroller-example": React.lazy(async () => {
     const mod = await import(
       "@/registry/bases/base/examples/message-scroller-example"
@@ -1070,14 +1054,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "message-example"
-    return { default: mod.default || mod[exportName] }
-  }),
-  utils: React.lazy(async () => {
-    const mod = await import("@/registry/bases/base/lib/utils")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "utils"
     return { default: mod.default || mod[exportName] }
   }),
   example: React.lazy(async () => {
@@ -1326,14 +1302,6 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "sidebar-16"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "use-mobile": React.lazy(async () => {
-    const mod = await import("@/registry/bases/base/hooks/use-mobile")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "use-mobile"
     return { default: mod.default || mod[exportName] }
   }),
 }

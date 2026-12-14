@@ -651,7 +651,7 @@ function Mail() {
             <SidebarTrigger />
           )}
           {isListPage ? (
-            <h1 className="min-w-0 flex-1 truncate text-(length:--density-text-14) weight-semibold">
+            <h1 className="min-w-0 flex-1 truncate text-(length:--type-lead-size) leading-(--type-lead-leading) weight-semibold">
               {label}
             </h1>
           ) : (
@@ -792,7 +792,7 @@ function Mail() {
                 isPhone ? (
                   caughtUp
                 ) : (
-                  <p className="px-(--density-10) py-(--density-8) text-(length:--density-text-13) text-muted-foreground">
+                  <p className="px-(--density-10) py-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground">
                     Nothing left to read.
                   </p>
                 )

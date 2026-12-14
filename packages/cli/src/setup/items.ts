@@ -63,7 +63,9 @@ export function getWebItems(
 ) {
   return [
     "@fabricator/button",
-    "@fabricator/spinner",
+    ...(setup.project !== "existing" || setup.spinner !== "orbit"
+      ? ["@fabricator/spinner"]
+      : []),
     ...(setup.sound ? ["@fabricator/sounds"] : []),
     ...(setup.appShell
       ? ["@fabricator/app-shell", buildShellUrl(setup, baseUrl, framework)]

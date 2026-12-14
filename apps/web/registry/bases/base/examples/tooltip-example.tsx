@@ -18,6 +18,9 @@ export default function TooltipExample() {
     <ExampleWrapper>
       <TooltipBasic />
       <TooltipSides />
+      <TooltipAlign />
+      <TooltipArrow />
+      <TooltipTriggerSizes />
       <TooltipWithIcon />
       <TooltipLongContent />
       <TooltipDisabled />
@@ -62,6 +65,92 @@ function TooltipSides() {
               render={<Button variant="outline" className="w-fit capitalize" />}
             >
               {side.replace("-", " ")}
+            </TooltipTrigger>
+            <TooltipContent side={side}>
+              <p>Add to library</p>
+            </TooltipContent>
+          </Tooltip>
+        ))}
+      </div>
+    </Example>
+  )
+}
+
+function TooltipAlign() {
+  return (
+    <Example title="Align">
+      <div className="flex flex-wrap gap-2">
+        {(["top", "right"] as const).flatMap((side) =>
+          (["start", "end"] as const).map((align) => (
+            <Tooltip key={`${side}-${align}`}>
+              <TooltipTrigger
+                render={
+                  <Button variant="outline" className="h-16 w-fit capitalize" />
+                }
+              >
+                {side} {align}
+              </TooltipTrigger>
+              <TooltipContent side={side} align={align} arrow>
+                <p>Add to library</p>
+              </TooltipContent>
+            </Tooltip>
+          ))
+        )}
+      </div>
+    </Example>
+  )
+}
+
+function TooltipArrow() {
+  return (
+    <Example title="Arrow">
+      <div className="flex flex-wrap gap-2">
+        {(["left", "top", "bottom", "right"] as const).map((side) => (
+          <Tooltip key={side}>
+            <TooltipTrigger
+              render={<Button variant="outline" className="w-fit capitalize" />}
+            >
+              {side}
+            </TooltipTrigger>
+            <TooltipContent side={side} arrow>
+              <p>Add to library</p>
+            </TooltipContent>
+          </Tooltip>
+        ))}
+      </div>
+    </Example>
+  )
+}
+
+function TooltipTriggerSizes() {
+  return (
+    <Example title="Trigger Sizes">
+      <div className="flex flex-wrap items-center gap-2">
+        {(["left", "right"] as const).map((side) => (
+          <Tooltip key={`icon-${side}`}>
+            <TooltipTrigger render={<Button variant="ghost" size="icon-xs" />}>
+              <IconPlaceholder
+                lucide="InfoIcon"
+                tabler="IconInfoCircle"
+                hugeicons="AlertCircleIcon"
+                phosphor="InfoIcon"
+                remixicon="RiInformationLine"
+              />
+              <span className="sr-only">Info on the {side}</span>
+            </TooltipTrigger>
+            <TooltipContent side={side} arrow>
+              <p>Additional information</p>
+            </TooltipContent>
+          </Tooltip>
+        ))}
+        {(["left", "right"] as const).map((side) => (
+          <Tooltip key={`tall-${side}`}>
+            <TooltipTrigger
+              render={
+                <Button variant="outline" className="h-24 w-fit capitalize" />
+              }
+            >
+              Tall {side}
             </TooltipTrigger>
             <TooltipContent side={side}>
               <p>Add to library</p>

@@ -81,7 +81,7 @@ function SelectionBar({
       </div>
       <p
         aria-live="polite"
-        className="min-w-0 truncate text-(length:--density-text-13) font-medium tabular-nums"
+        className="min-w-0 truncate text-(length:--type-label-size) leading-(--type-label-leading) font-medium tabular-nums"
       >
         {selectedCount}
         <span className="in-data-[size=phone]:sr-only"> selected</span>

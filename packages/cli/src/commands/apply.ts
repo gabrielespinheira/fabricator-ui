@@ -8,6 +8,7 @@ import { captureShadcn, exitLike, runShadcn } from "../utils/shadcn"
 import {
   buildInitUrl,
   fabricatorRegistryTemplate,
+  formatBases,
   getBaseUrl,
   isBase,
 } from "../utils/urls"
@@ -82,7 +83,7 @@ export async function apply(
   const config = requireComponentsJson(cwd)
   const base = rawOptions.base ?? getBaseFromStyle(config.style) ?? "base"
   if (!isBase(base))
-    fail(`Invalid base: ${base}. Use one of: base, radix, aria.`)
+    fail(`Invalid base: ${base}. Use one of: ${formatBases()}.`)
 
   const baseUrl = getBaseUrl()
   const applyUrl = buildInitUrl(
@@ -136,7 +137,7 @@ export function createApplyCommand(): Command {
     .option("--only <parts>", "apply only parts of the preset: theme, font")
     .option(
       "-b, --base <base>",
-      "component library: base, radix or aria (default: the project's base)"
+      `component library: ${formatBases()} (default: the project's base)`
     )
     .option("-y, --yes", "skip confirmation prompt")
     .option(

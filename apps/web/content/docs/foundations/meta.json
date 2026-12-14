@@ -3,11 +3,11 @@
   "pages": [
     "colors",
     "motion",
+    "scroll",
     "fluid-hover",
     "density",
     "radius",
     "loader",
-    "sounds",
-    "typography"
+    "sounds"
   ]
 }

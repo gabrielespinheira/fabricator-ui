@@ -223,6 +223,7 @@ function InstrumentDialItem({
   colors: Record<string, string>
   width: number | undefined
 }) {
+  const { fontFamily } = useResolveClassNames("font-sans")
   const { onLayout, size, fontSize } = useChartSize()
   const track = useResolveClassNames(dialTrackStyle())
   const needleStyle = useResolveClassNames(dialNeedleStyle())
@@ -319,7 +320,7 @@ function InstrumentDialItem({
                 textAnchor="middle"
                 fill={readColor(numeralStyle)}
                 fontSize={fontSize}
-                fontFamily="Inter"
+                fontFamily={fontFamily}
               >
                 {getDialReadout(
                   part,

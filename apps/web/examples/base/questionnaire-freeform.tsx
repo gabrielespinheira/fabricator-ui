@@ -14,7 +14,7 @@ import {
   QuestionnaireItem,
   QuestionnaireSubmit,
   QuestionnaireTitle,
-} from "@/styles/base-nova/ui/questionnaire"
+} from "@/styles/base-fabricator/ui/questionnaire"
 
 const items = [
   {
@@ -43,7 +43,6 @@ export function QuestionnaireFreeform() {
     <Questionnaire
       className="mx-auto max-w-md"
       items={items}
-      shortcuts="letters"
       onSubmit={handleSubmit}
     >
       <QuestionnaireItem name="approach" required>

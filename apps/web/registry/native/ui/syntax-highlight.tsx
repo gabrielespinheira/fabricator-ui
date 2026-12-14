@@ -5,10 +5,10 @@ import {
   FileCodeIcon,
   SquareTerminalIcon,
 } from "@fabricator-ui/icons-react-native"
-import { cva } from "class-variance-authority"
+import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import * as Clipboard from "expo-clipboard"
-import { AccessibilityInfo, Platform, ScrollView, View } from "react-native"
+import { AccessibilityInfo, ScrollView, View } from "react-native"
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -19,6 +19,8 @@ import {
   getCodeLanguage,
   getLanguageLabel,
   getLineNumbers,
+  getSyntaxWindow,
+  type SyntaxViewport,
   highlightCode,
   resolveLanguage,
   type SyntaxLine,
@@ -34,13 +36,46 @@ import { Text, TextStyle } from "@/registry/native/ui/text"
 // a block reads the same on both. Lines scroll sideways in their own
 // ScrollView unless they wrap; React Native has no `in-data-*`, so each line's
 // number takes its line's marks as props.
+//
+// Every component that shows code draws it with these parts: the raised
+// panel for code people read (Markdown's blocks), the well for code a
+// component reports (a tool's output, a command, a stack trace), plain for
+// that code on a surface that already has a fill (a value among details).
+
+const syntaxHighlightVariants = cva(
+  "cn-syntax-highlight min-w-0 flex-col self-stretch overflow-hidden",
+  {
+    variants: {
+      variant: {
+        default: "cn-syntax-highlight-variant-default",
+        well: "cn-syntax-highlight-variant-well",
+        plain: "cn-syntax-highlight-variant-plain",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+)
+
+type SyntaxHighlightVariant = NonNullable<
+  VariantProps<typeof syntaxHighlightVariants>["variant"]
+>
 
 type SyntaxHighlightContextValue = {
   code: string
   language: string | null
   filename?: string
   lines: SyntaxLine[]
+  variant: SyntaxHighlightVariant
+  /** Copy sits in a well's corner, so the first line ends before it. */
+  hasCornerCopy: boolean
+  setHasCornerCopy: (hasCornerCopy: boolean) => void
 }
+
+// Copy in the header stays in the header's row; anywhere else in a well it
+// takes the corner.
+const SyntaxHighlightHeaderContext = React.createContext(false)
 
 const SyntaxHighlightContext =
   React.createContext<SyntaxHighlightContextValue | null>(null)
@@ -55,17 +90,22 @@ function useSyntaxHighlight() {
   return context
 }
 
-type SyntaxHighlightProps = React.ComponentProps<typeof View> & {
-  /** The source to show. */
-  code: string
-  /** A language name or alias (`tsx`, `sh`, `yml`). Read from `filename` when left out. */
-  language?: string
-  /** The file the code is from, shown by SyntaxHighlightTitle. */
-  filename?: string
-}
+type SyntaxHighlightProps = React.ComponentProps<typeof View> &
+  VariantProps<typeof syntaxHighlightVariants> & {
+    /** The source to show. */
+    code: string
+    /** Precomputed tokens for this code and language, for server or worker tokenization. */
+    tokenizedLines?: SyntaxLine[]
+    /** A language name or alias (`tsx`, `sh`, `yml`). Read from `filename` when left out. */
+    language?: string
+    /** The file the code is from, shown by SyntaxHighlightTitle. */
+    filename?: string
+  }
 
 function SyntaxHighlight({
   code,
+  variant = "default",
+  tokenizedLines,
   language,
   filename,
   className,
@@ -74,12 +114,22 @@ function SyntaxHighlight({
 }: SyntaxHighlightProps) {
   const requested = getCodeLanguage(language, filename)
   const lines = React.useMemo(
-    () => highlightCode(code, requested),
-    [code, requested]
+    () => tokenizedLines ?? highlightCode(code, requested),
+    [code, requested, tokenizedLines]
   )
+  const [hasCornerCopy, setHasCornerCopy] = React.useState(false)
+  const resolvedVariant = variant ?? "default"
   const value = React.useMemo(
-    () => ({ code, language: requested, filename, lines }),
-    [code, requested, filename, lines]
+    () => ({
+      code,
+      language: requested,
+      filename,
+      lines,
+      variant: resolvedVariant,
+      hasCornerCopy,
+      setHasCornerCopy,
+    }),
+    [code, requested, filename, lines, resolvedVariant, hasCornerCopy]
   )
 
   return (
@@ -87,9 +137,10 @@ function SyntaxHighlight({
       <View
         data-slot="syntax-highlight"
         data-language={resolveLanguage(requested) ?? "text"}
+        data-variant={resolvedVariant}
         // self-stretch: a block on the website fills its parent's width.
         className={cn(
-          "cn-syntax-highlight min-w-0 flex-col self-stretch overflow-hidden",
+          syntaxHighlightVariants({ variant: resolvedVariant }),
           className
         )}
         {...props}
@@ -107,16 +158,18 @@ function SyntaxHighlightHeader({
 }: React.ComponentProps<typeof View>) {
   return (
     <TextStyle className="cn-syntax-highlight-header-text">
-      <View
-        data-slot="syntax-highlight-header"
-        className={cn(
-          "cn-syntax-highlight-header shrink-0 flex-row items-center",
-          className
-        )}
-        {...props}
-      >
-        {children}
-      </View>
+      <SyntaxHighlightHeaderContext value={true}>
+        <View
+          data-slot="syntax-highlight-header"
+          className={cn(
+            "cn-syntax-highlight-header shrink-0 flex-row items-center",
+            className
+          )}
+          {...props}
+        >
+          {children}
+        </View>
+      </SyntaxHighlightHeaderContext>
     </TextStyle>
   )
 }
@@ -189,6 +242,12 @@ function SyntaxHighlightLanguage({
 
 const COPIED_MS = 2000
 
+// Copy in its row, or straight inside a well, in the corner. Internal
+// states rather than variants anyone picks.
+const copyClassName = cva("cn-syntax-highlight-copy")
+const cornerCopyClassName = cva(
+  "cn-syntax-highlight-copy cn-syntax-highlight-copy-corner absolute"
+)
 const copyIconClassName = cva("cn-syntax-highlight-copy-icon")
 const copiedIconClassName = cva(
   "cn-syntax-highlight-copy-icon cn-syntax-highlight-copy-icon-copied"
@@ -233,8 +292,16 @@ function SyntaxHighlightCopy({
   onPress,
   ...props
 }: SyntaxHighlightCopyProps) {
-  const { code } = useSyntaxHighlight()
+  const { code, variant, setHasCornerCopy } = useSyntaxHighlight()
+  const isInHeader = React.use(SyntaxHighlightHeaderContext)
+  const isCorner = variant === "well" && !isInHeader
   const [isCopied, setIsCopied] = React.useState(false)
+
+  React.useEffect(() => {
+    if (!isCorner) return
+    setHasCornerCopy(true)
+    return () => setHasCornerCopy(false)
+  }, [isCorner, setHasCornerCopy])
 
   React.useEffect(() => {
     if (!isCopied) return
@@ -257,7 +324,10 @@ function SyntaxHighlightCopy({
       variant="ghost"
       size="icon-sm"
       accessibilityLabel={isCopied ? "Copied" : "Copy code"}
-      className={cn("cn-syntax-highlight-copy", className)}
+      className={cn(
+        isCorner ? cornerCopyClassName() : copyClassName(),
+        className
+      )}
       onPress={(event) => {
         onPress?.(event)
         void copy()
@@ -278,28 +348,28 @@ function SyntaxHighlightCopy({
 
 // One class per kind. Each is a cva() of its own, where the build reaches
 // the placeholder; a token is not a variant anyone picks.
-const TOKEN_CLASS_NAMES: Record<SyntaxTokenKind, () => string> = {
-  plain: cva(""),
-  comment: cva("cn-syntax-highlight-token-comment"),
-  keyword: cva("cn-syntax-highlight-token-keyword"),
-  string: cva("cn-syntax-highlight-token-string"),
-  constant: cva("cn-syntax-highlight-token-constant"),
-  function: cva("cn-syntax-highlight-token-function"),
-  type: cva("cn-syntax-highlight-token-type"),
-  tag: cva("cn-syntax-highlight-token-tag"),
-  attribute: cva("cn-syntax-highlight-token-attribute"),
-  property: cva("cn-syntax-highlight-token-property"),
-  variable: cva("cn-syntax-highlight-token-variable"),
-  regex: cva("cn-syntax-highlight-token-regex"),
-  operator: cva("cn-syntax-highlight-token-operator"),
-  punctuation: cva("cn-syntax-highlight-token-punctuation"),
-  inserted: cva("cn-syntax-highlight-token-inserted"),
-  deleted: cva("cn-syntax-highlight-token-deleted"),
-  heading: cva("cn-syntax-highlight-token-heading"),
-  link: cva("cn-syntax-highlight-token-link"),
+const TOKEN_CLASS_NAMES: Record<SyntaxTokenKind, string> = {
+  plain: "",
+  comment: cva("cn-syntax-highlight-token-comment")(),
+  keyword: cva("cn-syntax-highlight-token-keyword")(),
+  string: cva("cn-syntax-highlight-token-string")(),
+  constant: cva("cn-syntax-highlight-token-constant")(),
+  function: cva("cn-syntax-highlight-token-function")(),
+  type: cva("cn-syntax-highlight-token-type")(),
+  tag: cva("cn-syntax-highlight-token-tag")(),
+  attribute: cva("cn-syntax-highlight-token-attribute")(),
+  property: cva("cn-syntax-highlight-token-property")(),
+  variable: cva("cn-syntax-highlight-token-variable")(),
+  regex: cva("cn-syntax-highlight-token-regex")(),
+  operator: cva("cn-syntax-highlight-token-operator")(),
+  punctuation: cva("cn-syntax-highlight-token-punctuation")(),
+  inserted: cva("cn-syntax-highlight-token-inserted")(),
+  deleted: cva("cn-syntax-highlight-token-deleted")(),
+  heading: cva("cn-syntax-highlight-token-heading")(),
+  link: cva("cn-syntax-highlight-token-link")(),
 }
-const strongClassName = cva("cn-syntax-highlight-token-strong")
-const emphasisClassName = cva("cn-syntax-highlight-token-emphasis")
+const strongClassName = cva("cn-syntax-highlight-token-strong")()
+const emphasisClassName = cva("cn-syntax-highlight-token-emphasis")()
 
 function renderToken(token: SyntaxToken, index: number) {
   if (token.kind === "plain" && !token.isStrong && !token.isEmphasis) {
@@ -312,9 +382,9 @@ function renderToken(token: SyntaxToken, index: number) {
       // A plain join: token classes never clash, and a long file has
       // thousands of tokens to skip class merging for.
       className={[
-        TOKEN_CLASS_NAMES[token.kind](),
-        token.isStrong ? strongClassName() : "",
-        token.isEmphasis ? emphasisClassName() : "",
+        TOKEN_CLASS_NAMES[token.kind],
+        token.isStrong ? strongClassName : "",
+        token.isEmphasis ? emphasisClassName : "",
       ].join(" ")}
     >
       {token.content}
@@ -327,11 +397,9 @@ function SyntaxHighlightTokens({ tokens }: { tokens: readonly SyntaxToken[] }) {
   return <>{tokens.map(renderToken)}</>
 }
 
-// Uniwind's font-mono is Menlo, which Android doesn't have.
-const ANDROID_MONO =
-  Platform.OS === "android" ? { fontFamily: "monospace" } : undefined
-
 type SyntaxHighlightContentProps = React.ComponentProps<typeof ScrollView> & {
+  /** Fixed viewport and row height for large, unwrapped files. */
+  viewport?: SyntaxViewport
   /** Numbers each line. */
   showLineNumbers?: boolean
   /** The first line's number. */
@@ -344,40 +412,102 @@ type SyntaxHighlightContentProps = React.ComponentProps<typeof ScrollView> & {
   deletedLines?: readonly SyntaxLineRange[]
   /** Wraps long lines instead of scrolling sideways. */
   wrap?: boolean
+  /** The code is still arriving: a caret marks the end of the last line. */
+  streaming?: boolean
   /**
    * The code's text size and leading. React Native text doesn't inherit from
    * a view, so a caption-size block (`text-(length:--density-text-12)`) says
-   * so here rather than on `className`.
+   * so here rather than on `className`. A well or plain code sets caption
+   * mono itself.
    */
   textClassName?: string
 }
 
+const contentClassName = cva("cn-syntax-highlight-content min-h-0 grow-0", {
+  variants: {
+    variant: {
+      default: "",
+      well: "cn-syntax-highlight-content-variant-well",
+      plain: "cn-syntax-highlight-content-variant-plain",
+    },
+  },
+})
+const contentTextClassName = cva("cn-syntax-highlight-content-text", {
+  variants: {
+    variant: {
+      default: "",
+      well: "cn-syntax-highlight-content-text-variant-well",
+      plain: "cn-syntax-highlight-content-text-variant-plain",
+    },
+  },
+})
+// A line, or the first line of a well, ending before Copy in its corner.
+const lineClassName = cva("cn-syntax-highlight-line flex-row")
+const lineBeforeCopyClassName = cva(
+  "cn-syntax-highlight-line cn-syntax-highlight-line-before-copy flex-row"
+)
+
 function SyntaxHighlightContent({
   showLineNumbers = false,
+  viewport,
+  onScroll,
   startLine = 1,
   highlightLines,
   insertedLines,
   deletedLines,
   wrap = false,
+  streaming = false,
   textClassName,
+  style,
   className,
   ...props
 }: SyntaxHighlightContentProps) {
-  const { lines } = useSyntaxHighlight()
+  const { lines, variant, hasCornerCopy } = useSyntaxHighlight()
+  const [topLine, setTopLine] = React.useState(0)
+  const fixed =
+    !wrap && viewport && viewport.height > 0 && viewport.lineHeight > 0
+      ? viewport
+      : undefined
+  const lineHeight = fixed?.lineHeight
+  const { start, end } = getSyntaxWindow(lines.length, topLine, fixed)
   const rows = React.useMemo(() => {
-    const highlighted = getLineNumbers(highlightLines)
-    const inserted = getLineNumbers(insertedLines)
-    const deleted = getLineNumbers(deletedLines)
+    const highlighted = getLineNumbers(
+      highlightLines,
+      startLine + start,
+      startLine + end - 1
+    )
+    const inserted = getLineNumbers(
+      insertedLines,
+      startLine + start,
+      startLine + end - 1
+    )
+    const deleted = getLineNumbers(
+      deletedLines,
+      startLine + start,
+      startLine + end - 1
+    )
     const digits = String(startLine + lines.length - 1).length
 
     return (
       <View
         data-slot="syntax-highlight-code"
         className="cn-syntax-highlight-code grow"
+        style={
+          lineHeight
+            ? {
+                paddingTop: start * lineHeight,
+                paddingBottom: (lines.length - end) * lineHeight,
+              }
+            : undefined
+        }
       >
-        {lines.map((line, index) => {
-          const number = startLine + index
+        {(start === 0 && end === lines.length
+          ? lines
+          : lines.slice(start, end)
+        ).map((line, index) => {
+          const number = startLine + start + index
           const isHighlighted = highlighted.has(number)
+          const hasCaret = streaming && start + index === lines.length - 1
           const diff =
             line.diff ??
             (inserted.has(number)
@@ -387,11 +517,17 @@ function SyntaxHighlightContent({
                 : undefined)
           return (
             <View
-              key={index}
+              key={number}
               data-slot="syntax-highlight-line"
+              style={lineHeight ? { height: lineHeight } : undefined}
               data-highlighted={isHighlighted}
               data-diff={diff}
-              className="cn-syntax-highlight-line flex-row"
+              data-variant={variant}
+              className={
+                hasCornerCopy && start + index === 0
+                  ? lineBeforeCopyClassName()
+                  : lineClassName()
+              }
             >
               {showLineNumbers ? (
                 <Text
@@ -401,7 +537,6 @@ function SyntaxHighlightContent({
                   aria-hidden
                   importantForAccessibility="no"
                   selectable={false}
-                  style={ANDROID_MONO}
                   className="cn-syntax-highlight-line-number shrink-0"
                 >
                   {/* Padded to the last number's width: every digit and space
@@ -413,13 +548,26 @@ function SyntaxHighlightContent({
                 data-slot="syntax-highlight-line-content"
                 selectable
                 numberOfLines={wrap ? undefined : 1}
-                style={ANDROID_MONO}
                 className={cn(
                   "cn-syntax-highlight-line-content",
                   wrap ? "min-w-0 flex-1" : "shrink-0"
                 )}
               >
-                {line.tokens.length > 0 ? line.tokens.map(renderToken) : " "}
+                {line.tokens.length > 0
+                  ? line.tokens.map(renderToken)
+                  : hasCaret
+                    ? null
+                    : " "}
+                {hasCaret ? (
+                  <Text
+                    data-slot="syntax-highlight-caret"
+                    aria-hidden
+                    importantForAccessibility="no"
+                    className="cn-syntax-highlight-caret"
+                  >
+                    ▍
+                  </Text>
+                ) : null}
               </Text>
             </View>
           )
@@ -428,23 +576,44 @@ function SyntaxHighlightContent({
     )
   }, [
     lines,
+    start,
+    end,
+    lineHeight,
     showLineNumbers,
     startLine,
     highlightLines,
     insertedLines,
     deletedLines,
     wrap,
+    streaming,
+    hasCornerCopy,
   ])
 
   return (
-    <TextStyle
-      className={cn("cn-syntax-highlight-content-text", textClassName)}
-    >
+    <TextStyle className={cn(contentTextClassName({ variant }), textClassName)}>
       <ScrollView
         data-slot="syntax-highlight-content"
         data-wrap={wrap}
+        data-streaming={streaming}
+        style={fixed ? [style, { height: fixed.height }] : style}
+        onScroll={
+          fixed
+            ? (event) => {
+                setTopLine(
+                  Math.max(
+                    0,
+                    Math.floor(
+                      event.nativeEvent.contentOffset.y / fixed.lineHeight
+                    )
+                  )
+                )
+                onScroll?.(event)
+              }
+            : onScroll
+        }
+        scrollEventThrottle={fixed ? 16 : undefined}
         nestedScrollEnabled
-        className={cn("cn-syntax-highlight-content min-h-0 grow-0", className)}
+        className={cn(contentClassName({ variant }), className)}
         {...props}
       >
         {wrap ? (
@@ -474,5 +643,6 @@ export {
   SyntaxHighlightLanguage,
   SyntaxHighlightTitle,
   SyntaxHighlightTokens,
+  syntaxHighlightVariants,
   useSyntaxHighlight,
 }

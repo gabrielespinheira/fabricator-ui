@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 
 import {
+  getTextMotionUnit,
   getTextMotionDuration,
   getTextMotionEffects,
   getTextMotionOrder,
@@ -11,6 +12,23 @@ import {
   getTextMotionStarts,
   splitTextMotion,
 } from "./text-motion-model"
+
+describe("getTextMotionUnit", () => {
+  it.each([
+    "مرحبا",
+    "पुस्तक",
+    "你好世界",
+    "Office   hours",
+    "Save\u00a0as",
+    "a\tb",
+  ])("preserves shaping and significant whitespace in %s", (value) =>
+    expect(getTextMotionUnit(value, "character")).toBe("text")
+  )
+  it("preserves ordinary word and grapheme animation", () => {
+    expect(getTextMotionUnit("Push changes", "character")).toBe("character")
+    expect(getTextMotionUnit("Push changes", "word")).toBe("word")
+  })
+})
 
 describe("splitTextMotion", () => {
   it("splits words at whitespace and keeps punctuation with them", () => {

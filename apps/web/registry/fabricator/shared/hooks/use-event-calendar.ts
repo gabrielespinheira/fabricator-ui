@@ -242,6 +242,10 @@ function useEventCalendar<TData = unknown>(
   // Narrow calendars (phones) get three columns and the N-day view by default.
   const [isCompact, setCompact] = React.useState(false)
   const days = options.days ?? (isCompact ? 3 : 4)
+  const businessHours = React.useMemo(
+    () => resolveBusinessHours(options.businessHours),
+    [options.businessHours]
+  )
 
   // --- View and date --------------------------------------------------------
 
@@ -829,7 +833,7 @@ function useEventCalendar<TData = unknown>(
     timeZone,
     locale,
     settings,
-    businessHours: resolveBusinessHours(options.businessHours),
+    businessHours,
     isEditable,
     isCompact,
     createId,

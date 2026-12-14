@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -58,6 +59,15 @@ describe("readComponentShape", () => {
   it("reads slots and placeholders", () => {
     expect(shape.slots).toEqual(["thing", "thing-part"])
     expect(shape.placeholders).toContain("cn-thing-variant-ghost")
+  })
+
+  it("reads slots a part sets through its render state", () => {
+    const shape = readComponentShape(`
+      function ThingTitle(props) {
+        return useRender({ defaultTagName: "h3", props, state: { slot: "thing-title" } })
+      }
+    `)
+    expect(shape.slots).toEqual(["thing-title"])
   })
 
   it("leaves out the CLI's install-time markers", () => {
@@ -285,4 +295,61 @@ describe("findNativeOwner", () => {
   it("finds nothing for a component native doesn't have", () => {
     expect(findNativeOwner("data-table", items)).toBeUndefined()
   })
+})
+
+it("compares public props declared in named generic types per part", () => {
+  const shape = readComponentShape(`
+ type EventProps<T> = { renderNotice?: (value:T)=>void }
+ type FrameProps<T> = EventProps<T> & { disabled?: boolean }
+ function Frame<T>(props: FrameProps<T>){return null}
+ function Other({disabled}: {disabled?: boolean}) { return null }
+ export { Frame, Other }`)
+  expect(shape.props).toContain("renderNotice")
+})
+
+it("reports a prop that moved to the wrong part", () => {
+  const shape = (part: string) =>
+    readComponentShape(`
+    type Options = { selected?: boolean }
+    function Root(props: ${part === "Root" ? "Options" : "{}"}) {}
+    function Item(props: ${part === "Item" ? "Options" : "{}"}) {}
+    export { Root, Item }
+  `)
+  expect(compareShapes(shape("Root"), shape("Item"))).toContainEqual({
+    kind: "prop",
+    name: "Root.selected",
+  })
+})
+
+it("exposes the chart exit contract on native", () => {
+  const shape = readComponentShape(
+    readFileSync("registry/native/ui/chart-kit.tsx", "utf8")
+  )
+  expect(shape.exports).toContain("useChartPresence")
+  for (const part of [
+    "ChartBand",
+    "ChartCrosshair",
+    "ChartDot",
+    "ChartTooltip",
+  ]) {
+    expect(shape.partProps?.[part]).toContain("leaving")
+  }
+})
+
+it("keeps a gap visible when its exception lacks a reason or a real date", () => {
+  const gap = { kind: "prop", name: "value" } as const
+  const entry = {
+    ...gap,
+    item: "field",
+    date: "2026-02-31",
+    reason: "Host API",
+  }
+  expect(applyExceptions("field", [gap], [entry])).toEqual([gap])
+  expect(
+    applyExceptions(
+      "field",
+      [gap],
+      [{ ...entry, date: "2026-02-01", reason: " " }]
+    )
+  ).toEqual([gap])
 })

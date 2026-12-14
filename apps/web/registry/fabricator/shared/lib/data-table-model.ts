@@ -589,7 +589,7 @@ export function getDatePresetRange(
 
 const numberFormats = new Map<string, Intl.NumberFormat>()
 const dateFormats = new Map<string, Intl.DateTimeFormat>()
-const relativeFormats = new Map<string, Intl.RelativeTimeFormat>()
+const relativeFormats = new Map<string, RelativeFormat>()
 
 function getNumberFormat(locale: string, options: Intl.NumberFormatOptions) {
   const key = `${locale}|${JSON.stringify(options)}`
@@ -608,10 +608,42 @@ function getDateFormat(locale: string) {
   return format
 }
 
-function getRelativeFormat(locale: string) {
+type RelativeFormat = {
+  format: (value: number, unit: Intl.RelativeTimeFormatUnit) => string
+}
+
+const RELATIVE_WORDS: Partial<
+  Record<Intl.RelativeTimeFormatUnit, [string, string, string]>
+> = {
+  day: ["yesterday", "today", "tomorrow"],
+  week: ["last week", "this week", "next week"],
+  month: ["last month", "this month", "next month"],
+  year: ["last year", "this year", "next year"],
+}
+
+/**
+ * English relative time with `numeric: "auto"`, as Intl.RelativeTimeFormat
+ * says it, for runtimes without it (Hermes, on React Native).
+ */
+export const relativeTimeFallback: RelativeFormat = {
+  format(value, unit) {
+    if (unit === "second" && value === 0) return "now"
+    const words = RELATIVE_WORDS[unit]
+    const word = Math.abs(value) <= 1 ? words?.[Math.round(value) + 1] : null
+    if (word) return word
+    const count = Math.abs(value)
+    const name = `${unit}${count === 1 ? "" : "s"}`
+    return value < 0 ? `${count} ${name} ago` : `in ${count} ${name}`
+  },
+}
+
+function getRelativeFormat(locale: string): RelativeFormat {
   const cached = relativeFormats.get(locale)
   if (cached) return cached
-  const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" })
+  const format =
+    typeof Intl.RelativeTimeFormat === "function"
+      ? new Intl.RelativeTimeFormat(locale, { numeric: "auto" })
+      : relativeTimeFallback
   relativeFormats.set(locale, format)
   return format
 }
@@ -636,11 +668,7 @@ function formatRelativeDate(time: number, now: number, locale: string) {
   return formatRelativeDays(time, now, format)
 }
 
-function formatRelativeDays(
-  time: number,
-  now: number,
-  format: Intl.RelativeTimeFormat
-) {
+function formatRelativeDays(time: number, now: number, format: RelativeFormat) {
   const days = Math.round((startOfDay(time) - startOfDay(now)) / DAY)
   const elapsed = Math.abs(days)
   const sign = days < 0 ? -1 : 1
@@ -1301,6 +1329,62 @@ export function indexWindows<T>(
     },
     positionOf: (rowIndex: number) => positions[rowIndex] ?? rowIndex,
   }
+}
+
+/** TanStack consumes a dense array. A value edit keeps both position lookups. */
+export function replaceIndexedRow<T>(
+  index: ReturnType<typeof indexWindows<T>>,
+  position: number,
+  next: T
+) {
+  const offset = index.rowIndexAt(position)
+  if (offset === undefined) return index
+  const rows = index.rows.slice()
+  rows[offset] = next
+  return { ...index, rows }
+}
+
+/** Copy the edited page. Sparse positions remain stable as other pages arrive. */
+export function replaceDataTableWindowRow<T>(
+  windows: ReadonlyMap<number, T[]>,
+  position: number,
+  size: number,
+  next: T,
+  expected: T | undefined
+) {
+  const page = Math.floor(position / size)
+  const rows = windows.get(page)
+  const offset = position % size
+  if (
+    !rows ||
+    offset >= rows.length ||
+    !Object.is(rows[offset], expected) ||
+    Object.is(rows[offset], next)
+  )
+    return windows
+  const edited = rows.slice()
+  edited[offset] = next
+  return new Map(windows).set(page, edited)
+}
+
+export function retainDataTableWindows<T>(
+  windows: ReadonlyMap<number, T[]>,
+  first: number,
+  last: number,
+  limit: number
+) {
+  if (windows.size <= limit) return windows
+  const distance = (page: number) => Math.max(first - page, page - last, 0)
+  const removable = [...windows.keys()]
+    .filter((page) => distance(page) > 0)
+    .sort((a, b) => distance(b) - distance(a))
+  if (!removable.length) return windows
+  const retained = new Map(windows)
+  for (const page of removable) {
+    if (retained.size <= limit) break
+    retained.delete(page)
+  }
+  return retained
 }
 
 /** The windows a range of positions needs that aren't loaded, out or failed. */

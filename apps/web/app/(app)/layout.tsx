@@ -1,5 +1,6 @@
 import { SiteFooter } from "@/components/fabricator/site-footer"
 import { SiteHeader } from "@/components/fabricator/site-header"
+import { SiteMain } from "@/components/fabricator/site-main"
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -8,7 +9,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       className="group/layout relative z-10 flex min-h-svh flex-col bg-background"
     >
       <SiteHeader />
-      <main className="flex min-h-0 flex-1 flex-col">{children}</main>
+      <SiteMain>{children}</SiteMain>
       <SiteFooter />
     </div>
   )

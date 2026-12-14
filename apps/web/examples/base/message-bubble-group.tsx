@@ -1,0 +1,40 @@
+import {
+  MessageBubble,
+  MessageBubbleContent,
+  MessageBubbleGroup,
+  MessageReactions,
+} from "@/styles/base-fabricator/ui/message"
+
+export function MessageBubbleGroupDemo() {
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-8 py-12">
+      <MessageBubble variant="muted">
+        <MessageBubbleContent>
+          Can you tell me what&apos;s the issue?
+        </MessageBubbleContent>
+      </MessageBubble>
+      <MessageBubbleGroup>
+        <MessageBubble align="end">
+          <MessageBubbleContent>You tell me!</MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubble align="end">
+          <MessageBubbleContent>
+            It worked yesterday. You broke it!
+          </MessageBubbleContent>
+        </MessageBubble>
+        <MessageBubble align="end">
+          <MessageBubbleContent>Find the bug and fix it.</MessageBubbleContent>
+          <MessageReactions aria-label="Reactions: eyes" align="start">
+            <span>👀</span>
+          </MessageReactions>
+        </MessageBubble>
+      </MessageBubbleGroup>
+      <MessageBubble variant="muted">
+        <MessageBubbleContent>
+          Want me to diff yesterday&apos;s you against today&apos;s you?
+          It&apos;s a bit embarrassing.
+        </MessageBubbleContent>
+      </MessageBubble>
+    </div>
+  )
+}

@@ -1,73 +1,184 @@
 /* MARK: Command */
 
-  /* A raised surface on its own; inside a dialog or popover it takes the
-     host's surface. */
-  .cn-command {
-    @apply bg-surface-3 text-popover-foreground rounded-(--radius-surface)! [--fluid-hover-radius:var(--radius-nested)] in-data-[slot=dialog-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent;
-  }
+/* A raised surface on its own; inside a dialog or popover it takes the
+     host's surface. `size` pins a density as Button's does: sm compact (a
+     picker in a popover), lg spacious. Rows take the nested corner, so the
+     glide highlight does too. */
+.cn-command {
+  @apply rounded-(--radius-surface)! bg-surface-3 text-popover-foreground [--fluid-hover-radius:var(--radius-nested)] in-data-[slot=dialog-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent data-[size=lg]:density-spacious data-[size=sm]:density-compact;
+}
 
-  /* Anchored by its top, unlike other dialogs, so it stays put while the
-     results grow and shrink under the search. */
-  .cn-command-dialog {
-    @apply rounded-(--radius-surface)! top-[20%]! bottom-auto! mt-0!;
-  }
+/* The palette: wider than a dialog (40rem), anchored by its top so the
+     search never moves while the results under it grow and shrink. It opens
+     as the search alone, fading in without a zoom, and the list and footer
+     unroll below it. On close the panel and scrim fade together as the
+     results fold up. Transitions can reverse mid-fade without restarting.
+     Close to the top on a phone, where the keyboard takes the bottom half. */
+.cn-command-dialog {
+  @apply top-[clamp(var(--density-16),14dvh,8rem)]! bottom-auto! mt-0! animate-none! rounded-(--radius-surface)! transition-opacity data-ending-style:opacity-0 data-ending-style:ease-move data-starting-style:opacity-0 sm:max-w-[40rem];
+}
 
-  .cn-command-input-wrapper {
-    @apply p-0;
-  }
+.cn-command-input-wrapper {
+  @apply p-0;
+}
 
-  /* The search row: 48px, 14px (one step above the rows; 16px below md,
-     as Input, so iOS doesn't zoom on focus), no frame. */
-  .cn-command-input-group {
-    @apply h-(--density-48)! gap-(--density-10) rounded-none! border-0! bg-transparent! px-1 shadow-none! ring-0! *:data-[slot=input-group-addon]:pl-(--density-8)!;
-  }
+/* The search row: 56px tall (one step past the 48 command row) with 16px
+     type at every width, so it reads as the palette's headline and iOS never
+     zooms. The icon and the page chip sit on the row's centre line, 16px in,
+     where the rows' tiles start. */
+.cn-command-input-group {
+  @apply h-[calc(var(--density-48)+var(--density-8))] cursor-text gap-(--density-10) px-(--density-16);
+}
 
-  .cn-command-input-icon {
-    @apply text-muted-foreground size-(--density-icon-16) shrink-0 [stroke-width:var(--density-icon-stroke-16)] transition-[color,stroke-width] duration-feedback group-focus-within/input-group:text-foreground group-focus-within/input-group:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
-  }
+/* The leading icon: 18px, muted, foreground while the field has focus. Inside
+     a page it becomes that page's icon, which crossfades in. */
+.cn-command-input-icon-frame {
+  @apply size-(--density-icon-18) text-muted-foreground transition-colors duration-feedback ease-feedback group-focus-within/command:text-foreground [&_svg:not([class^='size-'],[class*='_size-'])]:size-(--density-icon-18) [&_svg:not([class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-18)];
+}
 
-  .cn-command-input {
-    @apply placeholder:text-muted-foreground w-full text-base md:text-(length:--density-text-14);
-  }
+.cn-command-input-icon {
+  @apply size-(--density-icon-18) [stroke-width:var(--density-icon-stroke-18)];
+}
 
-  /* The list is divided from the search row and is the fluid hover
-     container (relative isolate). A fling at either end stays in the list,
-     not the page under a popover. */
-  .cn-command-list {
-    @apply no-scrollbar border-border/60 relative isolate max-h-72 scroll-py-1 overscroll-contain border-t p-1 outline-none;
-  }
+.cn-command-input-page-icon {
+  @apply motion-safe:animate-in motion-safe:duration-popup motion-safe:fade-in-0 motion-safe:zoom-in-(--motion-popup-scale);
+}
 
-  .cn-command-empty {
-    @apply text-muted-foreground py-(--density-24) text-center text-(length:--density-text-13);
-  }
+/* Where you are: the open page as a quiet chip before the search. A press
+     goes back, as Escape and Backspace do. */
+.cn-command-input-page {
+  @apply h-(--density-24) cursor-pointer rounded-(--radius-mark) bg-active px-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground transition-colors duration-feedback ease-feedback outline-none hover:bg-foreground/12 focus-visible:ring-1 focus-visible:ring-ring motion-safe:animate-in motion-safe:duration-popup motion-safe:fade-in-0 motion-safe:slide-in-from-left-1;
+}
 
-  .cn-command-group {
-    @apply text-foreground **:[[cmdk-group-heading]]:text-muted-foreground overflow-hidden **:[[cmdk-group-heading]]:flex **:[[cmdk-group-heading]]:h-(--density-28) **:[[cmdk-group-heading]]:items-center **:[[cmdk-group-heading]]:px-(--density-8) **:[[cmdk-group-heading]]:text-(length:--density-text-12) **:[[cmdk-group-heading]]:font-normal;
-  }
+.cn-command-input {
+  @apply h-full w-full bg-transparent text-base leading-normal text-foreground placeholder:text-muted-foreground md:text-(length:--density-text-16);
+}
 
-  .cn-command-separator {
-    @apply bg-border/60 -mx-1 my-1 h-px;
-  }
+.cn-command-input-spinner {
+  @apply size-(--density-icon-16) text-muted-foreground [&_svg]:size-(--density-icon-16);
+}
 
-  /* Rows: 36px, 13px, muted at rest. cmdk marks the active row
-     data-selected="true"; inside the fluid list the glide highlight paints
-     it. Checked rows are foreground and semibold. */
-  .cn-command-item {
-    @apply cursor-pointer text-muted-foreground relative flex h-(--density-36) items-center gap-(--density-8) rounded-(--radius-nested) px-(--density-8) text-(length:--density-text-13) outline-hidden transition-colors duration-feedback select-none [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] [&_svg]:transition-[stroke-width] data-selected:bg-hover data-selected:text-foreground data-selected:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] in-data-[fluid-hover]:data-selected:bg-transparent data-fluid-hover-active:text-foreground data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-[checked=true]:text-foreground data-[checked=true]:font-semibold;
-  }
+/* The list is divided from the search row and is the fluid hover
+     container (relative isolate). Its height follows its rows on the
+     disclosure timing, so results grow and shrink smoothly, up to 26rem or
+     60% of the screen; a fling at either end stays in the list. In a dialog
+     it starts and ends at no height while its rows slide down a step, which
+     is the palette unrolling under the search. Reduce Motion keeps the
+     fades and drops the growth and the slide. */
+.cn-command-list {
+  @apply relative isolate box-content no-scrollbar h-[min(var(--cmdk-list-height),min(26rem,60dvh))] max-h-[min(26rem,60dvh)] scroll-py-(--density-8) overscroll-contain border-t border-border/60 p-(--density-8) transition-[height,padding] duration-disclosure ease-move outline-none [interpolate-size:allow-keywords] group-data-ending-style/command-dialog:duration-disclosure-exit group-data-ending-style/command-dialog:ease-exit motion-safe:group-data-ending-style/command-dialog:h-0 motion-safe:group-data-ending-style/command-dialog:border-t-0 motion-safe:group-data-ending-style/command-dialog:py-0 motion-safe:group-data-starting-style/command-dialog:h-0 motion-safe:group-data-starting-style/command-dialog:border-t-0 motion-safe:group-data-starting-style/command-dialog:py-0 motion-reduce:transition-none [&>[cmdk-list-sizer]]:transition-[opacity,translate] [&>[cmdk-list-sizer]]:duration-disclosure [&>[cmdk-list-sizer]]:ease-enter group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:duration-disclosure-exit group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 motion-safe:group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-8) motion-safe:group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-12);
+}
 
-  .cn-command-item-aria {
-    @apply cursor-pointer data-focused:bg-hover in-data-[fluid-hover]:data-focused:bg-transparent data-focused:text-foreground data-focused:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
-  }
+/* No results: a tile with the search icon, the message in foreground and a
+     suggestion under it, centred with room to breathe. */
+.cn-command-empty {
+  @apply gap-(--density-4) px-(--density-16) py-(--density-32);
+}
 
-  .cn-command-item-indicator {
-    @apply ms-auto size-(--density-icon-14)! [stroke-width:var(--density-icon-stroke-14)]!;
-  }
+.cn-command-empty-icon {
+  @apply mb-(--density-8) size-(--density-40) rounded-(--radius-control) bg-hover text-muted-foreground group-data-[size=sm]/command:hidden [&_svg:not([class^='size-'],[class*='_size-'])]:size-(--density-icon-18) [&_svg:not([class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-18)];
+}
 
-  .cn-command-shortcut {
-    @apply text-muted-foreground ms-auto text-(length:--density-text-11) tracking-normal;
-  }
+.cn-command-empty-title {
+  @apply text-(length:--density-text-14) leading-(--type-label-leading) font-medium text-pretty text-foreground;
+}
 
-  .cn-command-shortcut-aria {
-    @apply group-data-focused/command-item:text-muted-foreground;
-  }
+.cn-command-empty-description {
+  @apply max-w-80 text-(length:--type-body-size) leading-(--type-body-leading) text-pretty text-muted-foreground;
+}
+
+/* Waiting for results: rows shaped like the real ones (a tile and a line),
+     on the Skeleton's loader. */
+.cn-command-loading {
+  @apply gap-(--density-4);
+}
+
+.cn-command-loading-row {
+  @apply h-[calc(var(--density-40)+var(--density-4))] gap-(--density-12) px-(--density-8);
+}
+
+.cn-command-loading-icon {
+  @apply size-(--density-28) rounded-[max(var(--radius-mark),calc(var(--radius-nested)-var(--density-8)))];
+}
+
+.cn-command-loading-title {
+  @apply h-(--density-12) rounded-(--radius-mark);
+}
+
+/* Headings: 12px medium captions, a step in from the rows' edge and 4px
+     above them; groups after the first take their room above. */
+.cn-command-group {
+  @apply overflow-hidden text-foreground not-first:mt-(--density-4) **:[[cmdk-group-heading]]:flex **:[[cmdk-group-heading]]:h-(--density-32) **:[[cmdk-group-heading]]:items-center **:[[cmdk-group-heading]]:px-(--density-8) **:[[cmdk-group-heading]]:text-(length:--type-caption-size) **:[[cmdk-group-heading]]:leading-(--type-caption-leading) **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground;
+}
+
+.cn-command-separator {
+  @apply -mx-(--density-8) my-(--density-6) h-px bg-border/60;
+}
+
+/* Rows: 44px with 14px medium titles in foreground (a palette is read
+     before it's pressed), muted icons, a 12px gap. A leading icon sits in a
+     28px tile, concentric with the row; a bare icon written first gets the
+     same tile. A description grows the row and takes a muted caption under
+     the title. cmdk marks the active row data-selected="true"; inside the
+     fluid list the glide highlight paints it, and its icon wakes to
+     foreground with a heavier stroke. Checked rows are semibold. */
+.cn-command-item {
+  @apply relative flex min-h-[calc(var(--density-40)+var(--density-4))] cursor-pointer items-center gap-(--density-12) rounded-(--radius-nested) px-(--density-8) py-(--density-6) text-(length:--density-text-14) leading-(--type-label-leading) font-medium text-foreground outline-hidden transition-colors duration-feedback select-none data-[checked=true]:font-semibold data-selected:bg-hover in-data-[fluid-hover]:data-selected:bg-transparent [&_svg]:transition-[stroke-width,color] group-not-data-[size=sm]/command:[&>svg:first-child]:box-content group-not-data-[size=sm]/command:[&>svg:first-child]:rounded-[max(var(--radius-mark),calc(var(--radius-nested)-var(--density-8)))] group-not-data-[size=sm]/command:[&>svg:first-child]:bg-hover group-not-data-[size=sm]/command:[&>svg:first-child]:p-[calc((var(--density-28)-var(--density-icon-16))/2)] group-not-data-[size=sm]/command:[&>svg:first-child]:text-muted-foreground group-not-data-[size=sm]/command:[&>svg:first-child]:ring-1 group-not-data-[size=sm]/command:[&>svg:first-child]:ring-border/50 group-not-data-[size=sm]/command:[&>svg:first-child]:ring-inset data-fluid-hover-active:[&>svg:first-child]:text-foreground data-selected:[&>svg:first-child]:text-foreground [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-selected:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+}
+
+/* The tile: 28px, a faint wash with a hairline, its corner the row's less
+     the inset. It holds an icon, an avatar or a swatch; an image fills it. */
+.cn-command-item-icon {
+  @apply size-(--density-28) rounded-[max(var(--radius-mark),calc(var(--radius-nested)-var(--density-8)))] bg-hover text-muted-foreground ring-1 ring-border/50 transition-colors duration-feedback ring-inset group-data-fluid-hover-active/command-item:text-foreground group-data-selected/command-item:text-foreground [&_svg:not([class^='size-'],[class*='_size-'])]:size-(--density-icon-16) [&_svg:not([class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] [&>img]:size-full [&>img]:object-cover;
+}
+
+.cn-command-item-content {
+  @apply gap-0;
+}
+
+.cn-command-item-title {
+  @apply text-(length:--density-text-14) leading-(--type-label-leading) font-medium text-foreground;
+}
+
+.cn-command-item-description {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground;
+}
+
+.cn-command-item-indicator {
+  @apply ms-auto size-(--density-icon-14)! [stroke-width:var(--density-icon-stroke-14)]!;
+}
+
+/* A row that opens a page ends in a chevron, after its shortcut if it has
+     one; it nudges toward the page while the row is lit. */
+.cn-command-item-chevron {
+  @apply ms-auto size-(--density-icon-14)! [stroke-width:var(--density-icon-stroke-14)]! text-muted-foreground transition-[translate,color] duration-feedback ease-feedback group-data-selected/command-item:text-foreground motion-safe:group-data-selected/command-item:translate-x-0.5 [[data-slot=command-shortcut]~&]:ms-0;
+}
+
+/* Shortcuts and meta: caption text, muted; keys as keycaps 4px apart. */
+.cn-command-shortcut {
+  @apply ms-auto shrink-0 gap-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal tracking-normal text-muted-foreground;
+}
+
+/* The footer: a 40px bar under a hairline with a faint wash, your content at
+     the start and the keys that work here at the end, caption text with
+     keycaps. In a dialog it unrolls and rolls up with the list. On a phone
+     the hints give way to your content. */
+.cn-command-footer {
+  @apply h-(--density-40) shrink-0 gap-(--density-16) overflow-hidden border-t border-border/60 bg-hover/50 px-(--density-16) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground transition-[height,opacity] duration-disclosure ease-move group-data-ending-style/command-dialog:opacity-0 group-data-ending-style/command-dialog:duration-disclosure-exit group-data-starting-style/command-dialog:opacity-0 motion-safe:group-data-ending-style/command-dialog:h-0 motion-safe:group-data-ending-style/command-dialog:border-t-0 motion-safe:group-data-starting-style/command-dialog:h-0 motion-safe:group-data-starting-style/command-dialog:border-t-0 motion-reduce:transition-[opacity];
+}
+
+.cn-command-footer-content {
+  @apply gap-(--density-8) truncate;
+}
+
+.cn-command-footer-hints {
+  @apply hidden gap-(--density-16) sm:flex;
+}
+
+.cn-command-footer-hint {
+  @apply gap-(--density-6) whitespace-nowrap;
+}
+
+.cn-command-footer-keys {
+  @apply gap-(--density-4);
+}

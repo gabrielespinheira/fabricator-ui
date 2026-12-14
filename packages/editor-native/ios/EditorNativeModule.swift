@@ -3,9 +3,11 @@ import ExpoModulesCore
 public final class EditorNativeModule: Module {
   public func definition() -> ModuleDefinition {
     Name("EditorNative")
+    Constant("supportsContentPatches") { true }
 
     View(EditorNativeTextView.self) {
       Events(
+        "onContentSnapshotNeeded",
         "onTextReplace",
         "onEditorInput",
         "onSelectionChange",

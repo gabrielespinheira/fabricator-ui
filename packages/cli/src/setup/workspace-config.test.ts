@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  buildNextWorkspaceTsconfig,
   buildReactLibraryTsconfig,
   buildRootPackage,
   buildWebPackageForDesktop,
@@ -8,6 +9,41 @@ import {
   getNativePeerPins,
   withPins,
 } from "./workspace-config"
+
+describe("buildNextWorkspaceTsconfig", () => {
+  const template = {
+    $schema: "https://json.schemastore.org/tsconfig",
+    display: "Next.js",
+    extends: "./base.json",
+    compilerOptions: {
+      plugins: [{ name: "next" }],
+      module: "ESNext",
+      moduleResolution: "Bundler",
+      allowJs: true,
+      jsx: "preserve",
+      noEmit: true,
+    },
+  }
+
+  it("typechecks copied components with the same libraries as packages/ui", () => {
+    expect(buildNextWorkspaceTsconfig(template)).toEqual({
+      ...template,
+      compilerOptions: {
+        ...template.compilerOptions,
+        lib: ["ESNext", "DOM", "DOM.Iterable"],
+      },
+    })
+  })
+
+  it("preserves a Next.js config with an explicit library selection", () => {
+    expect(
+      buildNextWorkspaceTsconfig({
+        ...template,
+        compilerOptions: { ...template.compilerOptions, lib: ["ES2022"] },
+      })
+    ).toBeNull()
+  })
+})
 
 describe("buildRootPackage", () => {
   const pkg = {
@@ -139,11 +175,15 @@ describe("getNativePeerPins", () => {
   it("takes Expo's version of every native module a peer range would hoist", () => {
     expect(
       getNativePeerPins({
+        "react-native-keyboard-controller": "1.22.7",
+        "react-native-reanimated": "4.7.1",
         "react-native-worklets": "0.13.0",
         "react-native-svg": "15.16.0",
         "expo-audio": "~1.0.0",
       })
     ).toEqual({
+      "react-native-keyboard-controller": "1.22.7",
+      "react-native-reanimated": "4.7.1",
       "react-native-worklets": "0.13.0",
       "react-native-svg": "15.16.0",
     })

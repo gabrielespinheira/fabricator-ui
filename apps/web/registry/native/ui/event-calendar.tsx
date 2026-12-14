@@ -135,6 +135,7 @@ type EventCalendarUi<TData> = {
   /** The full form for the open draft or event. */
   isFormOpen: boolean
   setFormOpen: (open: boolean) => void
+  renderDraftNotice?: (event: CalendarEvent<TData>) => React.ReactNode
   renderEvent?: (props: EventCalendarRenderEventProps<TData>) => React.ReactNode
 }
 
@@ -176,6 +177,8 @@ type EventCalendarOwnProps<TData> = {
   variant?: "card" | "flat"
   /** `sm` and `lg` set the compact and spacious densities. */
   size?: "sm" | "default" | "lg"
+  /** Appears above the quick-create fields for a new event. */
+  renderDraftNotice?: (event: CalendarEvent<TData>) => React.ReactNode
   /** Replaces the event chip; `EventCalendarEvent` is there to reuse. */
   renderEvent?: (props: EventCalendarRenderEventProps<TData>) => React.ReactNode
   /** Keyboard shortcuts; a hardware keyboard reaches no view on native yet. */
@@ -268,6 +271,7 @@ function EventCalendarFrame<TData>({
   variant = "card",
   size = "default",
   renderEvent,
+  renderDraftNotice,
   shortcuts: _shortcuts,
   className,
   children,
@@ -304,8 +308,9 @@ function EventCalendarFrame<TData>({
       isFormOpen,
       setFormOpen,
       renderEvent,
+      renderDraftNotice,
     }),
-    [anchor, calendar, isFormOpen, renderEvent, variant]
+    [anchor, calendar, isFormOpen, renderDraftNotice, renderEvent, variant]
   )
 
   const frame = (
@@ -627,6 +632,7 @@ function EventCalendarSettings<TData>({
           <Field orientation="horizontal">
             <FieldLabel>Show weekends</FieldLabel>
             <Switch
+              size="sm"
               accessibilityLabel="Show weekends"
               checked={settings.showWeekends}
               onCheckedChange={(checked) =>
@@ -637,6 +643,7 @@ function EventCalendarSettings<TData>({
           <Field orientation="horizontal">
             <FieldLabel>Show week numbers</FieldLabel>
             <Switch
+              size="sm"
               accessibilityLabel="Show week numbers"
               checked={settings.showWeekNumbers}
               onCheckedChange={(checked) =>
@@ -1022,7 +1029,7 @@ function EventCalendarEventDetails<TData>({
             <Button
               variant="ghost"
               size="icon-sm"
-              data-sound="thud"
+              data-sound="none"
               accessibilityLabel="Delete event"
               onPress={() => {
                 onClose?.()
@@ -1145,7 +1152,9 @@ function EventCalendarEventForm<TData>({
   onMoreOptions?: () => void
   className?: string
 }) {
-  const { calendar } = useEventCalendarUi<TData>("EventCalendarEventForm")
+  const { calendar, renderDraftNotice } = useEventCalendarUi<TData>(
+    "EventCalendarEventForm"
+  )
   const { timeZone, locale, settings } = calendar
   const times = getEventTimes(event, timeZone)
   const [title, setTitle] = React.useState(event.title)
@@ -1174,7 +1183,10 @@ function EventCalendarEventForm<TData>({
   const isValid = +endDate > +startDate
   const repeatItems = React.useMemo(() => {
     const items = getRecurrencePresets(startDate, { locale, timeZone }).map(
-      (preset) => ({ value: preset.value ?? "none", label: preset.label })
+      (preset) => ({
+        value: preset.value ?? "none",
+        label: preset.label,
+      })
     )
     if (
       recurrence !== "none" &&
@@ -1233,6 +1245,7 @@ function EventCalendarEventForm<TData>({
         style={isQuick ? undefined : { maxHeight: windowHeight * 0.4 }}
       >
         <FieldGroup className="cn-event-calendar-event-form-fields">
+          {isQuick && isNew ? renderDraftNotice?.(event) : null}
           <Field>
             {isQuick ? null : <FieldLabel>Title</FieldLabel>}
             <Input

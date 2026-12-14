@@ -15,6 +15,7 @@ import {
 import { askForSetup } from "../setup/prompts"
 import { runSetup } from "../setup/run-setup"
 import { getRunningPackageManager } from "../utils/package-manager"
+import { formatBases } from "../utils/urls"
 import { fail, resolveCwd } from "./shared"
 
 export type CreateOptions = SetupFlags & {
@@ -65,7 +66,7 @@ export function createCreateCommand(): Command {
       "-t, --template <framework>",
       "next, vite, start, react-router, astro, laravel, expo (default: next)"
     )
-    .option("-b, --base <base>", "component library: base, radix or aria")
+    .option("-b, --base <base>", `component library: ${formatBases()}`)
     .option("--monorepo", "a monorepo, with room for more apps (the default)")
     .option("--no-monorepo", "a single project: one app in one folder")
     .option("--no-web", "no website: a mobile app alone stays in apps/mobile")

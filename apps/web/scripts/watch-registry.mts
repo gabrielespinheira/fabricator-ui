@@ -55,7 +55,7 @@ const { values } = parseArgs({
 const targets: RegistryWatchTargets = {
   styles: (values.style ?? []).flatMap((style) => style.split(",")),
   registries: (values.registry ?? []).flatMap((style) => style.split(",")),
-  native: values.native ?? false,
+  native: Boolean(values.native),
 }
 
 function run(args: string[]) {

@@ -6,7 +6,6 @@ import {
   ShieldIcon,
   TriangleAlertIcon,
 } from "@fabricator-ui/icons-react-native"
-import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { AccessibilityInfo, Pressable, View } from "react-native"
 
@@ -38,9 +37,6 @@ import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 // Allow once, Always allow with a scope from a menu, and a quiet Deny. A
 // risky tool holds to allow instead. Once decided it folds into one line.
 
-// The code's text size, which a view can't pass down to React Native text.
-const codeTextVariants = cva("cn-tool-approval-code-text")
-
 type ToolApprovalStatus =
   | "pending"
   | "approving"
@@ -50,6 +46,9 @@ type ToolApprovalStatus =
   | "error"
 
 type ToolApprovalScope = { id: string; label: string }
+
+// A command among the details sits on the details' well, so it drops its own.
+const ToolApprovalParameterContext = React.createContext(false)
 
 const DEFAULT_SCOPES: readonly ToolApprovalScope[] = [
   { id: "chat", label: "In this chat" },
@@ -411,7 +410,9 @@ function ToolApprovalParameter({
     >
       <Text className="cn-tool-approval-parameter-label">{label}</Text>
       <TextStyle className="cn-tool-approval-parameter-value">
-        {renderTextChildren(children)}
+        <ToolApprovalParameterContext value={true}>
+          {renderTextChildren(children)}
+        </ToolApprovalParameterContext>
       </TextStyle>
     </View>
   )
@@ -427,19 +428,17 @@ function ToolApprovalCode({
   code: string
   language?: string
 }) {
+  const isInParameter = React.use(ToolApprovalParameterContext)
   return (
     <SyntaxHighlight
       data-slot="tool-approval-code"
+      variant={isInParameter ? "plain" : "well"}
       code={code}
       language={language}
-      className={cn("cn-tool-approval-code", className)}
+      className={className}
       {...props}
     >
-      <SyntaxHighlightContent
-        wrap
-        className="cn-tool-approval-code-content"
-        textClassName={codeTextVariants()}
-      />
+      <SyntaxHighlightContent wrap />
     </SyntaxHighlight>
   )
 }

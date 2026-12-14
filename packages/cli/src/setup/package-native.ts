@@ -9,12 +9,18 @@ import { z } from "zod"
 
 import manifest from "../../../react-native/package.json" with { type: "json" }
 import cliPackage from "../../package.json" with { type: "json" }
+import { writeNativePages } from "../mount/pages"
 import { mountNativeRoot } from "../mount/root"
 import {
   isExpoProject,
   readPackageJson,
   writeNativeEnvironment,
 } from "../utils/native"
+import {
+  PACKAGE_SOUNDS,
+  packageComponentsDir,
+  writePackageShell,
+} from "./package-shell"
 import type { SetupContext } from "./steps"
 
 const ROOT_MODULE = `${REACT_NATIVE_PACKAGE}/fabricator-root`
@@ -39,6 +45,23 @@ export default function HomeScreen() {
   )
 }
 `
+
+const optionalPeers: Record<string, { optional: boolean }> =
+  manifest.peerDependenciesMeta
+const peersByExport: Record<string, string[]> = manifest.fabricator.peers
+
+/**
+ * The tested versions an app pins: every required peer, plus the optional
+ * native modules of the exports it starts with. `add` installs the rest.
+ */
+export function nativePackageDependencies(exports: string[]) {
+  const wanted = new Set(exports.flatMap((name) => peersByExport[name] ?? []))
+  return Object.fromEntries(
+    Object.entries(manifest.devDependencies).filter(
+      ([name]) => !optionalPeers[name]?.optional || wanted.has(name)
+    )
+  )
+}
 
 export function validateExpoPackageTarget(directory: string) {
   const app = readPackageJson(directory)
@@ -79,6 +102,7 @@ export async function configureNativePackage(
   isNew: boolean
 ) {
   validateExpoPackageTarget(directory)
+  const { setup } = context
   const theme = await fetchNativeLook(context)
   const { cssEntry, hasCustomMetro } = writeNativeEnvironment(directory)
   const stylesheet = path.join(directory, cssEntry)
@@ -115,6 +139,16 @@ export async function configureNativePackage(
   const layout = ["src/app/_layout.tsx", "app/_layout.tsx"].find((name) =>
     existsSync(path.join(directory, name))
   )
+  // `@/components` is the template's alias for src/components.
+  const hasShell =
+    setup.appShell && packageComponentsDir(directory) === "src/components"
+  const shellImports = hasShell
+    ? await writePackageShell(context, directory, "expo", "src/components")
+    : []
+  if (setup.appShell && !hasShell)
+    context.notes.push(
+      "The App Shell's files go in src/components, which this app doesn't have. Move the app into src/, then run init again for the shell."
+    )
   if (layout) {
     const file = path.join(directory, layout)
     const source = readFileSync(file, "utf8")
@@ -126,11 +160,18 @@ export async function configureNativePackage(
             cssImport: cssImport.startsWith(".") ? cssImport : `./${cssImport}`,
             rootImport: `import { FabricatorRoot } from "${ROOT_MODULE}"`,
             replaceDemo: isNew,
-            shell: false,
-            sounds: false,
+            shell: hasShell,
+            sounds: setup.sound,
+            soundsModule: PACKAGE_SOUNDS.native,
           })
-    if (isNew && next && next !== source)
+    if (isNew && next && next !== source) {
       writeFileSync(path.join(path.dirname(file), "index.tsx"), STARTER)
+      // The shell's sample navigation needs its screens on the first run.
+      if (hasShell)
+        writeNativePages(directory, {
+          textModule: `${REACT_NATIVE_PACKAGE}/text`,
+        })
+    }
     if (next && next !== source) writeFileSync(file, next)
     if (isNew && !next)
       throw new Error(
@@ -157,7 +198,12 @@ export async function configureNativePackage(
       ...project,
       dependencies: {
         // The tested versions: the peers are open ranges, and an app pins exact versions.
-        ...manifest.devDependencies,
+        ...nativePackageDependencies([
+          "./fabricator-root",
+          "./button",
+          ...shellImports,
+          ...(setup.sound ? ["./sound-effects"] : []),
+        ]),
         [REACT_NATIVE_PACKAGE]: cliPackage.version,
         ...project.dependencies,
       },

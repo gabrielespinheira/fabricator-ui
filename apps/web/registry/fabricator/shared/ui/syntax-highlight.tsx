@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { cva } from "class-variance-authority"
+import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
@@ -9,6 +9,8 @@ import {
   getCodeLanguage,
   getLanguageLabel,
   getLineNumbers,
+  getSyntaxWindow,
+  type SyntaxViewport,
   highlightCode,
   resolveLanguage,
   type SyntaxLine,
@@ -23,12 +25,34 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 // tokenizer (lib/syntax-highlight-model) is plain data, shared with React
 // Native, so both draw the same tokens. Each token kind is one placeholder;
 // the style map gives it its colour.
+//
+// Every component that shows code draws it with these parts: the raised
+// panel for code people read (Markdown's blocks), the well for code a
+// component reports (a tool's output, a command, a stack trace), plain for
+// that code on a surface that already has a fill (a value among details).
+
+const syntaxHighlightVariants = cva(
+  "cn-syntax-highlight flex min-w-0 flex-col overflow-hidden",
+  {
+    variants: {
+      variant: {
+        default: "cn-syntax-highlight-variant-default",
+        well: "cn-syntax-highlight-variant-well",
+        plain: "cn-syntax-highlight-variant-plain",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+)
 
 type SyntaxHighlightContextValue = {
   code: string
   language: string | null
   filename?: string
   lines: SyntaxLine[]
+  variant: NonNullable<VariantProps<typeof syntaxHighlightVariants>["variant"]>
 }
 
 const SyntaxHighlightContext =
@@ -44,17 +68,22 @@ function useSyntaxHighlight() {
   return context
 }
 
-type SyntaxHighlightProps = React.ComponentProps<"div"> & {
-  /** The source to show. */
-  code: string
-  /** A language name or alias (`tsx`, `sh`, `yml`). Read from `filename` when left out. */
-  language?: string
-  /** The file the code is from, shown by SyntaxHighlightTitle. */
-  filename?: string
-}
+type SyntaxHighlightProps = React.ComponentProps<"div"> &
+  VariantProps<typeof syntaxHighlightVariants> & {
+    /** The source to show. */
+    code: string
+    /** Precomputed tokens for this code and language, for server or worker tokenization. */
+    tokenizedLines?: SyntaxLine[]
+    /** A language name or alias (`tsx`, `sh`, `yml`). Read from `filename` when left out. */
+    language?: string
+    /** The file the code is from, shown by SyntaxHighlightTitle. */
+    filename?: string
+  }
 
 function SyntaxHighlight({
   code,
+  variant = "default",
+  tokenizedLines,
   language,
   filename,
   className,
@@ -63,12 +92,19 @@ function SyntaxHighlight({
 }: SyntaxHighlightProps) {
   const requested = getCodeLanguage(language, filename)
   const lines = React.useMemo(
-    () => highlightCode(code, requested),
-    [code, requested]
+    () => tokenizedLines ?? highlightCode(code, requested),
+    [code, requested, tokenizedLines]
   )
+  const resolvedVariant = variant ?? "default"
   const value = React.useMemo(
-    () => ({ code, language: requested ?? null, filename, lines }),
-    [code, requested, filename, lines]
+    () => ({
+      code,
+      language: requested ?? null,
+      filename,
+      lines,
+      variant: resolvedVariant,
+    }),
+    [code, requested, filename, lines, resolvedVariant]
   )
 
   return (
@@ -76,8 +112,9 @@ function SyntaxHighlight({
       <div
         data-slot="syntax-highlight"
         data-language={resolveLanguage(requested) ?? "text"}
+        data-variant={resolvedVariant}
         className={cn(
-          "cn-syntax-highlight flex min-w-0 flex-col overflow-hidden",
+          syntaxHighlightVariants({ variant: resolvedVariant }),
           className
         )}
         {...props}
@@ -269,28 +306,28 @@ function SyntaxHighlightCopy({
 
 // One class per kind. Each is a cva() of its own, where the build reaches
 // the placeholder; a token is not a variant anyone picks.
-const TOKEN_CLASS_NAMES: Record<SyntaxTokenKind, () => string> = {
-  plain: cva(""),
-  comment: cva("cn-syntax-highlight-token-comment"),
-  keyword: cva("cn-syntax-highlight-token-keyword"),
-  string: cva("cn-syntax-highlight-token-string"),
-  constant: cva("cn-syntax-highlight-token-constant"),
-  function: cva("cn-syntax-highlight-token-function"),
-  type: cva("cn-syntax-highlight-token-type"),
-  tag: cva("cn-syntax-highlight-token-tag"),
-  attribute: cva("cn-syntax-highlight-token-attribute"),
-  property: cva("cn-syntax-highlight-token-property"),
-  variable: cva("cn-syntax-highlight-token-variable"),
-  regex: cva("cn-syntax-highlight-token-regex"),
-  operator: cva("cn-syntax-highlight-token-operator"),
-  punctuation: cva("cn-syntax-highlight-token-punctuation"),
-  inserted: cva("cn-syntax-highlight-token-inserted"),
-  deleted: cva("cn-syntax-highlight-token-deleted"),
-  heading: cva("cn-syntax-highlight-token-heading"),
-  link: cva("cn-syntax-highlight-token-link"),
+const TOKEN_CLASS_NAMES: Record<SyntaxTokenKind, string> = {
+  plain: "",
+  comment: cva("cn-syntax-highlight-token-comment")(),
+  keyword: cva("cn-syntax-highlight-token-keyword")(),
+  string: cva("cn-syntax-highlight-token-string")(),
+  constant: cva("cn-syntax-highlight-token-constant")(),
+  function: cva("cn-syntax-highlight-token-function")(),
+  type: cva("cn-syntax-highlight-token-type")(),
+  tag: cva("cn-syntax-highlight-token-tag")(),
+  attribute: cva("cn-syntax-highlight-token-attribute")(),
+  property: cva("cn-syntax-highlight-token-property")(),
+  variable: cva("cn-syntax-highlight-token-variable")(),
+  regex: cva("cn-syntax-highlight-token-regex")(),
+  operator: cva("cn-syntax-highlight-token-operator")(),
+  punctuation: cva("cn-syntax-highlight-token-punctuation")(),
+  inserted: cva("cn-syntax-highlight-token-inserted")(),
+  deleted: cva("cn-syntax-highlight-token-deleted")(),
+  heading: cva("cn-syntax-highlight-token-heading")(),
+  link: cva("cn-syntax-highlight-token-link")(),
 }
-const strongClassName = cva("cn-syntax-highlight-token-strong")
-const emphasisClassName = cva("cn-syntax-highlight-token-emphasis")
+const strongClassName = cva("cn-syntax-highlight-token-strong")()
+const emphasisClassName = cva("cn-syntax-highlight-token-emphasis")()
 
 function renderToken(token: SyntaxToken, index: number) {
   if (token.kind === "plain" && !token.isStrong && !token.isEmphasis) {
@@ -303,9 +340,9 @@ function renderToken(token: SyntaxToken, index: number) {
       // A plain join: token classes never clash, and a long file has
       // thousands of tokens to skip class merging for.
       className={[
-        TOKEN_CLASS_NAMES[token.kind](),
-        token.isStrong ? strongClassName() : "",
-        token.isEmphasis ? emphasisClassName() : "",
+        TOKEN_CLASS_NAMES[token.kind],
+        token.isStrong ? strongClassName : "",
+        token.isEmphasis ? emphasisClassName : "",
       ].join(" ")}
     >
       {token.content}
@@ -319,6 +356,8 @@ function SyntaxHighlightTokens({ tokens }: { tokens: readonly SyntaxToken[] }) {
 }
 
 type SyntaxHighlightContentProps = React.ComponentProps<"pre"> & {
+  /** Fixed viewport and row height for large, unwrapped files. */
+  viewport?: SyntaxViewport
   /** Numbers each line, out of the way of selection and copy. */
   showLineNumbers?: boolean
   /** The first line's number. */
@@ -331,29 +370,58 @@ type SyntaxHighlightContentProps = React.ComponentProps<"pre"> & {
   deletedLines?: readonly SyntaxLineRange[]
   /** Wraps long lines instead of scrolling sideways. */
   wrap?: boolean
+  /** The code is still arriving: a caret marks the end of the last line. */
+  streaming?: boolean
 }
 
 function SyntaxHighlightContent({
   showLineNumbers = false,
+  viewport,
+  onScroll,
   startLine = 1,
   highlightLines,
   insertedLines,
   deletedLines,
   wrap = false,
+  streaming = false,
   className,
   style,
   ...props
 }: SyntaxHighlightContentProps) {
   usePointerFocus()
   const { lines } = useSyntaxHighlight()
+  const [topLine, setTopLine] = React.useState(0)
+  const fixed =
+    !wrap && viewport && viewport.height > 0 && viewport.lineHeight > 0
+      ? viewport
+      : undefined
+  const lineHeight = fixed?.lineHeight
+  const { start, end } = getSyntaxWindow(lines.length, topLine, fixed)
   const lastLine = startLine + lines.length - 1
   const rows = React.useMemo(() => {
-    const highlighted = getLineNumbers(highlightLines)
-    const inserted = getLineNumbers(insertedLines)
-    const deleted = getLineNumbers(deletedLines)
+    const highlighted = getLineNumbers(
+      highlightLines,
+      startLine + start,
+      startLine + end - 1
+    )
+    const inserted = getLineNumbers(
+      insertedLines,
+      startLine + start,
+      startLine + end - 1
+    )
+    const deleted = getLineNumbers(
+      deletedLines,
+      startLine + start,
+      startLine + end - 1
+    )
 
-    return lines.map((line, index) => {
-      const number = startLine + index
+    return (
+      start === 0 && end === lines.length ? lines : lines.slice(start, end)
+    ).map((line, index) => {
+      const number = startLine + start + index
+      // An empty line keeps its height with a newline; the caret does that
+      // on the last line while it streams.
+      const hasCaret = streaming && start + index === lines.length - 1
       const diff =
         line.diff ??
         (inserted.has(number)
@@ -363,8 +431,9 @@ function SyntaxHighlightContent({
             : undefined)
       return (
         <span
-          key={index}
+          key={number}
           data-slot="syntax-highlight-line"
+          style={lineHeight ? { height: lineHeight } : undefined}
           data-highlighted={highlighted.has(number) ? "" : undefined}
           data-diff={diff}
           className="cn-syntax-highlight-line flex"
@@ -382,25 +451,51 @@ function SyntaxHighlightContent({
             data-slot="syntax-highlight-line-content"
             className="cn-syntax-highlight-line-content min-w-0 flex-1"
           >
-            {line.tokens.length > 0 ? line.tokens.map(renderToken) : "\n"}
+            {line.tokens.length > 0
+              ? line.tokens.map(renderToken)
+              : hasCaret
+                ? null
+                : "\n"}
+            {hasCaret ? (
+              <span
+                data-slot="syntax-highlight-caret"
+                aria-hidden="true"
+                className="cn-syntax-highlight-caret"
+              />
+            ) : null}
           </span>
         </span>
       )
     })
   }, [
     lines,
+    start,
+    end,
+    lineHeight,
     showLineNumbers,
     startLine,
     highlightLines,
     insertedLines,
     deletedLines,
+    streaming,
   ])
 
   return (
     <pre
       data-slot="syntax-highlight-content"
       data-wrap={wrap ? "" : undefined}
+      data-streaming={streaming ? "" : undefined}
       // A scrolling region must take focus, so keyboard users can scroll it.
+      onScroll={
+        fixed
+          ? (event) => {
+              setTopLine(
+                Math.floor(event.currentTarget.scrollTop / fixed.lineHeight)
+              )
+              onScroll?.(event)
+            }
+          : onScroll
+      }
       tabIndex={0}
       className={cn(
         "cn-syntax-highlight-content min-h-0 overflow-auto outline-none",
@@ -410,6 +505,7 @@ function SyntaxHighlightContent({
         {
           "--syntax-highlight-gutter": `${String(lastLine).length}ch`,
           ...style,
+          ...(fixed && { height: fixed.height }),
         } as React.CSSProperties
       }
       {...props}
@@ -417,6 +513,14 @@ function SyntaxHighlightContent({
       <code
         data-slot="syntax-highlight-code"
         className="cn-syntax-highlight-code grid"
+        style={
+          lineHeight
+            ? {
+                paddingBlockStart: start * lineHeight,
+                paddingBlockEnd: (lines.length - end) * lineHeight,
+              }
+            : undefined
+        }
       >
         {rows}
       </code>
@@ -433,5 +537,6 @@ export {
   SyntaxHighlightLanguage,
   SyntaxHighlightTitle,
   SyntaxHighlightTokens,
+  syntaxHighlightVariants,
   useSyntaxHighlight,
 }

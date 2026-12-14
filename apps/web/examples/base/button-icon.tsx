@@ -1,11 +1,11 @@
 import { CircleFadingArrowUpIcon } from "lucide-react"
 
-import { Button } from "@/styles/base-nova/ui/button"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/styles/base-nova/ui/tooltip"
+} from "@/styles/base-fabricator/ui/tooltip"
 
 export default function ButtonIcon() {
   return (

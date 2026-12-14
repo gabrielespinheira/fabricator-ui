@@ -1,5 +1,5 @@
-import { Button } from "@/styles/base-nova/ui/button"
-import { Textarea } from "@/styles/base-nova/ui/textarea"
+import { Button } from "@/styles/base-fabricator/ui/button"
+import { Textarea } from "@/styles/base-fabricator/ui/textarea"
 
 export function TextareaButton() {
   return (

@@ -1,109 +1,254 @@
 /* MARK: Attachment */
 
-  /* A soft tile: the surface shadow ring is the edge (the border is made
+/* A soft tile: the surface shadow ring is the edge (the border is made
      transparent). Idle drafts keep a dashed hairline instead; errors a destructive
      one. */
-  .cn-attachment {
-    @apply bg-surface-2 shadow-surface-2 dark:shadow-surface-3 rounded-(--radius-control) border-transparent data-[state=idle]:border-border data-[state=idle]:border-dashed data-[state=idle]:shadow-none data-[state=error]:border-destructive/30 data-[state=error]:shadow-none corner-curve;
-  }
+.cn-attachment {
+  @apply corner-curve rounded-(--radius-control) border-transparent bg-surface-2 shadow-surface-2 data-[state=error]:border-destructive/30 data-[state=error]:shadow-none data-[state=idle]:border-dashed data-[state=idle]:border-border data-[state=idle]:shadow-none dark:shadow-surface-3;
+}
 
-  .cn-attachment-text {
-    @apply text-card-foreground;
-  }
+.cn-attachment-text {
+  @apply text-card-foreground;
+}
 
-  .cn-attachment-text-size-default {
-    @apply text-(length:--density-text-13);
-  }
+.cn-attachment-text-size-default {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+}
 
-  .cn-attachment-text-size-sm {
-    @apply text-(length:--density-text-12);
-  }
+.cn-attachment-text-size-sm {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+}
 
-  .cn-attachment-text-size-xs {
-    @apply text-(length:--density-text-12);
-  }
+.cn-attachment-text-size-xs {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+}
 
-  .cn-attachment-orientation-horizontal {
-    @apply min-w-40;
-  }
+.cn-attachment-orientation-horizontal {
+  @apply min-w-40;
+}
 
-  .cn-attachment-orientation-vertical {
-    @apply w-24 rounded-(--radius-surface) data-[content=true]:w-30 corner-curve;
-  }
+.cn-attachment-orientation-vertical {
+  @apply corner-curve w-24 rounded-(--radius-surface) data-[content=true]:w-30;
+}
 
-  /* Padding: a media tile is inset evenly (concentric with its well); a
+/* Padding: a media tile is inset evenly (concentric with its well); a
      horizontal tile with text gets a wider end, a text-only chip a wider inline
      inset. */
-  .cn-attachment-size-default {
-    @apply gap-(--density-10) p-(--density-6) data-[end-inset=true]:pe-(--density-10) data-[media=false]:px-(--density-10) data-[media=false]:py-(--density-8);
-  }
+.cn-attachment-size-default {
+  @apply gap-(--density-10) p-(--density-6) data-[end-inset=true]:pe-(--density-10) data-[media=false]:px-(--density-10) data-[media=false]:py-(--density-8);
+}
 
-  .cn-attachment-size-sm {
-    @apply gap-(--density-8) p-1 data-[end-inset=true]:pe-(--density-8) data-[media=false]:px-(--density-8) data-[media=false]:py-(--density-6);
-  }
+.cn-attachment-size-sm {
+  @apply gap-(--density-8) p-1 data-[end-inset=true]:pe-(--density-8) data-[media=false]:px-(--density-8) data-[media=false]:py-(--density-6);
+}
 
-  .cn-attachment-size-xs {
-    @apply gap-(--density-6) rounded-(--radius-control) p-1 data-[end-inset=true]:pe-(--density-6) data-[media=false]:px-(--density-6) corner-curve;
-  }
+.cn-attachment-size-xs {
+  @apply corner-curve gap-(--density-6) rounded-(--radius-control) p-1 data-[end-inset=true]:pe-(--density-6) data-[media=false]:px-(--density-6);
+}
 
-  /* Media well: the hover fill with an inset hairline painted over the preview. */
-  .cn-attachment-media {
-    @apply bg-hover w-9 rounded-(--radius-inner) outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 data-[layout=sm]:w-7 data-[layout=xs]:w-6 data-[layout=xs]:rounded-(--radius-mark) data-[layout=vertical]:w-full data-[layout=vertical]:rounded-(--radius-control) data-[state=error]:bg-destructive/10 corner-curve;
-  }
+/* Media well: the hover fill with an inset hairline painted over the preview.
+     A drawn picture fills its tile and takes its corner; a drawn chip's well
+     is 40pt. */
+.cn-attachment-media {
+  @apply corner-curve w-9 rounded-(--radius-inner) bg-hover outline-1 -outline-offset-1 outline-black/10 data-[kind=image]:aspect-auto data-[kind=image]:size-full data-[kind=image]:rounded-(--radius-control) data-[kind=file]:data-[layout=default]:w-(--density-40) data-[layout=sm]:w-7 data-[layout=vertical]:w-full data-[layout=vertical]:rounded-(--radius-control) data-[kind=image]:data-[layout=vertical]:rounded-(--radius-surface) data-[layout=xs]:w-6 data-[layout=xs]:rounded-(--radius-mark) data-[state=error]:bg-destructive/10 dark:outline-white/10;
+}
 
-  .cn-attachment-media-text {
-    @apply text-muted-foreground;
-  }
+.cn-attachment-media-text {
+  @apply text-muted-foreground;
+}
 
-  .cn-attachment-media-text-state-error {
-    @apply text-destructive;
-  }
+.cn-attachment-media-text-state-error {
+  @apply text-destructive;
+}
 
-  .cn-attachment-media-variant-icon {
-    @apply opacity-100;
-  }
+.cn-attachment-media-variant-icon {
+  @apply opacity-100;
+}
 
-  /* Dimmed until it's up, clearing on the move timing: the opacity is in the
+/* Dimmed until it's up, clearing on the move timing: the opacity is in the
      source, since a class could only snap. */
-  .cn-attachment-media-variant-image {
-    @apply opacity-100;
-  }
+.cn-attachment-media-variant-image {
+  @apply opacity-100;
+}
 
-  .cn-attachment-content {
-    @apply data-[orientation=vertical]:px-1 data-[orientation=vertical]:pb-0.5;
-  }
+.cn-attachment-content {
+  @apply data-[orientation=vertical]:grow-0 data-[orientation=vertical]:px-1 data-[orientation=vertical]:pb-0.5;
+}
 
-  .cn-attachment-title {
-    @apply text-foreground leading-tight font-medium;
-  }
+.cn-attachment-title {
+  @apply leading-tight font-medium text-foreground;
+}
 
-  .cn-attachment-description {
-    @apply text-muted-foreground data-[state=error]:text-destructive/80 mt-0.5 text-(length:--density-text-12) leading-tight tabular-nums;
-  }
+.cn-attachment-description {
+  @apply mt-0.5 text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground tabular-nums data-[state=error]:text-destructive/80;
+}
 
-  .cn-attachment-actions {
-    @apply relative z-20 gap-0.5 data-[orientation=vertical]:absolute data-[orientation=vertical]:end-2.5 data-[orientation=vertical]:top-2.5 data-[orientation=vertical]:gap-1;
-  }
+.cn-attachment-actions {
+  @apply relative z-20 gap-0.5 data-[orientation=vertical]:absolute data-[orientation=vertical]:end-2.5 data-[orientation=vertical]:top-2.5 data-[orientation=vertical]:gap-1;
+}
 
-  .cn-attachment-action {
-    @apply shrink-0;
-  }
+.cn-attachment-action {
+  @apply shrink-0;
+}
 
-  /* The padding leaves room for the tiles' shadows, which the scroller clips. */
-  .cn-attachment-group {
-    @apply gap-(--density-8) p-1;
-  }
+/* The padding leaves room for the tiles' shadows, which the scroller clips. */
+.cn-attachment-group {
+  @apply gap-(--density-8) p-1;
+}
 
-  /* Covers the tile. */
-  .cn-attachment-trigger {
-    @apply rounded-(--radius-control) corner-curve;
-  }
+/* Covers the tile. */
+.cn-attachment-trigger {
+  @apply corner-curve rounded-(--radius-control);
+}
 
-  /* Pressed lights it up, easing in and out. */
-  .cn-attachment-trigger-wash {
-    @apply bg-hover rounded-(--radius-control) corner-curve;
-  }
+/* Pressed lights it up, easing in and out. */
+.cn-attachment-trigger-wash {
+  @apply corner-curve rounded-(--radius-control) bg-hover;
+}
 
-  .cn-attachment-trigger-wash-vertical {
-    @apply rounded-(--radius-surface) corner-curve;
-  }
+.cn-attachment-trigger-wash-vertical {
+  @apply corner-curve rounded-(--radius-surface);
+}
+
+/* A tile drawn from its file. A picture is a square with no inset, edged by
+     the picture's own hairline, 56pt by default (40 small, 32 extra small),
+     following the density; vertical, a message's 240pt-wide picture. A file
+     chip keeps its icon in a 40pt well and stops at 256pt wide. */
+.cn-attachment-drawn {
+  @apply data-[kind=image]:min-w-0 data-[kind=image]:border-0 data-[kind=image]:p-0 data-[kind=image]:shadow-none data-[kind=file]:data-[orientation=horizontal]:max-w-64 data-[kind=file]:data-[orientation=horizontal]:min-w-0 data-[kind=image]:data-[orientation=horizontal]:size-[calc(var(--density-40)+var(--density-16))] data-[kind=image]:data-[orientation=vertical]:h-[calc(var(--density-48)*4)] data-[kind=image]:data-[orientation=vertical]:w-[calc(var(--density-48)*5)] data-[kind=image]:data-[size=sm]:size-(--density-40) data-[kind=image]:data-[size=xs]:size-(--density-32);
+}
+
+/* A video or audio file's picture carries a small play mark. */
+.cn-attachment-badge {
+  @apply size-(--density-24) rounded-full bg-background/80 shadow-surface-2;
+}
+
+.cn-attachment-badge-text {
+  @apply text-foreground;
+}
+
+/* An uploading picture's spinner, centred over the dimmed picture. */
+.cn-attachment-progress {
+  @apply text-foreground;
+}
+
+/* The remove button on the tile's corner, always shown on touch. */
+.cn-attachment-remove {
+  @apply -end-1.5 -top-1.5 size-(--density-20) rounded-full bg-surface-4 shadow-surface-3;
+}
+
+.cn-attachment-remove-text {
+  @apply text-muted-foreground;
+}
+
+/* MARK: Preview */
+
+/* The full-screen preview: the page's background, nearly opaque, so the
+     file reads alone in either theme. */
+.cn-attachment-preview {
+  @apply bg-background;
+}
+
+.cn-attachment-preview-text {
+  @apply text-foreground;
+}
+
+.cn-attachment-preview-header {
+  @apply h-(--density-48) gap-(--density-12) ps-(--density-16) pe-(--density-8);
+}
+
+.cn-attachment-preview-title {
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+}
+
+.cn-attachment-preview-description {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+}
+
+.cn-attachment-preview-actions {
+  @apply gap-(--density-4);
+}
+
+/* Pinch and double tap zoom; the buttons step and reset. */
+.cn-attachment-preview-zoom {
+  @apply gap-0.5 pe-(--density-4);
+}
+
+.cn-attachment-preview-zoom-level {
+  @apply min-w-14 tabular-nums;
+}
+
+/* Pictures take every touch: pinch, pan, double tap and swipe. */
+.cn-attachment-preview-stage {
+  @apply bg-transparent;
+}
+
+/* The file sits inside a gutter the stage measures for its fit. */
+.cn-attachment-preview-media {
+  @apply p-(--density-16);
+}
+
+.cn-attachment-preview-image {
+  @apply corner-curve rounded-(--radius-surface) data-[kind=svg]:bg-hover;
+}
+
+.cn-attachment-preview-spinner {
+  @apply text-muted-foreground;
+}
+
+.cn-attachment-preview-video {
+  @apply w-full;
+}
+
+.cn-attachment-preview-audio {
+  @apply w-full max-w-md shadow-surface-3;
+}
+
+/* A file the device can't show: a raised card with its icon, name and what
+     it is, and an open button. */
+.cn-attachment-preview-card {
+  @apply corner-curve w-full max-w-sm gap-(--density-16) rounded-(--radius-card) bg-surface-3 p-(--density-24) shadow-surface-3;
+}
+
+.cn-attachment-preview-card-icon {
+  @apply corner-curve size-[calc(var(--density-32)*2)] rounded-(--radius-surface) bg-hover;
+}
+
+.cn-attachment-preview-card-icon-text {
+  @apply text-muted-foreground;
+}
+
+.cn-attachment-preview-card-title {
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+}
+
+.cn-attachment-preview-card-description {
+  @apply mt-0.5 text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+}
+
+.cn-attachment-preview-card-actions {
+  @apply gap-(--density-8);
+}
+
+/* Previous and next ride the stage's edges as round raised buttons. */
+.cn-attachment-preview-previous {
+  @apply z-10 rounded-full bg-surface-4 shadow-surface-4;
+}
+
+.cn-attachment-preview-next {
+  @apply z-10 rounded-full bg-surface-4 shadow-surface-4;
+}
+
+/* Every file in the group as a 40pt thumbnail; the one showing is lit with
+     the primary ring, the rest rest dimmed. */
+.cn-attachment-preview-strip {
+  @apply px-(--density-16) pt-(--density-4) pb-(--density-16);
+}
+
+.cn-attachment-preview-thumbnail {
+  @apply corner-curve size-(--density-40) rounded-(--radius-control) border border-border bg-surface-3 opacity-60 data-[current=true]:border-2 data-[current=true]:border-primary data-[current=true]:opacity-100;
+}
+
+.cn-attachment-preview-thumbnail-text {
+  @apply text-muted-foreground;
+}

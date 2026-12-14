@@ -67,7 +67,7 @@ export function SignInPasswordField({
         <InputGroupAddon align="inline-end">
           <InputGroupText
             role="status"
-            className="text-(length:--density-text-12)"
+            className="text-(length:--type-caption-size) leading-(--type-caption-leading)"
           >
             {isCapsLockOn && "Caps Lock is on"}
           </InputGroupText>
@@ -98,7 +98,7 @@ export function SignInPasswordField({
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
-      <div className="min-h-lh text-(length:--density-text-12)">
+      <div className="min-h-lh text-(length:--type-caption-size) leading-(--type-caption-leading)">
         <FieldError id="sign-in-password-error">{error}</FieldError>
       </div>
     </Field>

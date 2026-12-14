@@ -140,9 +140,9 @@ describe("getComponentLinks", () => {
         getTitle
       )
     ).toEqual([
-      { title: "App Shell", href: "/docs/components/base/app-shell" },
-      { title: "Button", href: "/docs/components/base/button" },
-      { title: "Card", href: "/docs/components/base/card" },
+      { title: "App Shell", href: "/docs/components/app-shell" },
+      { title: "Button", href: "/docs/components/button" },
+      { title: "Card", href: "/docs/components/card" },
     ])
   })
 

@@ -160,3 +160,37 @@ describe("property types", () => {
     expect(resolveProperty({ ...budget, type: "formula" }).type).toBe("text")
   })
 })
+
+describe("new built-in types", () => {
+  it("offers switch, money, time and date and time", () => {
+    const creatable = getCreatableTypes().map(({ type }) => type)
+    for (const type of ["switch", "money", "time", "date-time"])
+      expect(creatable).toContain(type)
+  })
+
+  it("groups dates and times together", () => {
+    const groups = groupPropertyTypes(getCreatableTypes())
+    const time = groups.find(({ id }) => id === "time")
+    expect(time?.name).toBe("Date and time")
+    expect(time?.items.map(({ type }) => type)).toEqual([
+      "date",
+      "date-time",
+      "time",
+      "duration",
+    ])
+  })
+
+  it("chooses a money property's currency in its settings", () => {
+    const money: PropertyDefinition = { id: "m", name: "Value", type: "money" }
+    expect(readSetting(money, "currency")).toBe("USD")
+    expect(getPropertySettings(money).map(({ id }) => id)).toEqual(
+      expect.arrayContaining(["currency", "currencyDisplay", "negative"])
+    )
+  })
+
+  it("picks a phone property's default country", () => {
+    const phone: PropertyDefinition = { id: "p", name: "Phone", type: "phone" }
+    expect(readSetting(phone, "defaultCountry")).toBe("US")
+    expect(readSetting(phone, "display")).toBe("international")
+  })
+})

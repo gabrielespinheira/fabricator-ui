@@ -2,7 +2,7 @@
 
 A product's frame: one layout, navigation as data, pages that bring their own header and panel. The rules and what breaks them: [app-shell.md](../app-shell.md).
 
-Verified at 390, 834 and 1440px with the sidebar open, collapsed to a rail and behind the page, with a panel docked, floating, full screen and absent, and as a queue. Base UI and Next.js shown; another router changes `Link` and the pathname.
+Verified at 390, 834 and 1440px with the sidebar open, collapsed to a rail and behind the page, with a panel docked, floating, full screen and absent, and as a queue. Next.js shown; another router changes `Link` and the pathname.
 
 ## Navigation
 
@@ -219,7 +219,7 @@ export function PageFrame({ trail, actions, primaryAction, menu, menuLabel, size
           {panel && <AppShellPanelTrigger panel={panel.id} />}
         </AppShellHeader>
         <AppShellContent size={size}>
-          <div className="@container flex flex-col gap-(--density-24) in-data-[size=phone]:pb-20">{children}</div>
+          <div className="@container flex flex-col gap-(--density-24)">{children}</div>
         </AppShellContent>
         <AppNavBottomBar groups={getNavigation(navigation)} pathname={pathname} renderLink={renderNavLink} />
       </AppShellMain>

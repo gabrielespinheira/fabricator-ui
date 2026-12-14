@@ -936,31 +936,11 @@ export const examples: Registry["items"] = [
     ],
   },
   {
-    name: "bubble-example",
-    title: "Bubble",
-    type: "registry:example",
-    registryDependencies: [
-      "bubble",
-      "button",
-      "collapsible",
-      "example",
-      "marker",
-      "sonner",
-    ],
-    files: [
-      {
-        path: "examples/bubble-example.tsx",
-        type: "registry:example",
-      },
-    ],
-  },
-  {
     name: "message-scroller-example",
     title: "Message Scroller",
     type: "registry:example",
     registryDependencies: [
       "attachment",
-      "bubble",
       "button",
       "card",
       "example",
@@ -1019,7 +999,17 @@ export const examples: Registry["items"] = [
     name: "message-example",
     title: "Message",
     type: "registry:example",
-    registryDependencies: ["bubble", "message", "button", "example"],
+    registryDependencies: [
+      "attachment",
+      "avatar",
+      "button",
+      "collapsible",
+      "example",
+      "marker",
+      "message",
+      "sonner",
+      "spinner",
+    ],
     files: [
       {
         path: "examples/message-example.tsx",

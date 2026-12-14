@@ -106,6 +106,7 @@ export function OptionSwitch({
     <SettingRow label={label} note={note} htmlFor={id} isDisabled={disabled}>
       <Switch
         id={id}
+        size="sm"
         checked={checked}
         disabled={disabled}
         onCheckedChange={onChange}
@@ -322,7 +323,7 @@ function OptionsCard({
             variant="ghost"
             size="sm"
             nativeButton={false}
-            render={<Link href="/docs/components/base/app-shell" />}
+            render={<Link href="/docs/components/app-shell" />}
           >
             Docs
           </Button>

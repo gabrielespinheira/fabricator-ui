@@ -10,15 +10,18 @@ import path from "node:path"
 import {
   projectName,
   REACT_PACKAGE,
-  REACT_PACKAGE_STYLES,
+  REACT_PACKAGE_TAILWIND,
+  type ProjectSetup,
 } from "@fabricator-ui/setup"
 import { z } from "zod"
 
+import { writeWebPages } from "../mount/pages"
 import {
   fetchPackageLook,
   REACT_PACKAGE_VERSION,
   wirePackageStyles,
 } from "./package-install"
+import { writePackageShell } from "./package-shell"
 import type { SetupContext } from "./steps"
 import {
   buildReactEslintConfig,
@@ -30,6 +33,7 @@ import {
 import { buildWorkspaceRoot, PNPM_WORKSPACE_CONFIG } from "./workspace-config"
 
 const FRAMEWORK_DEPENDENCIES = { next: "16.4.6", vite: "8.4.0" }
+const TAILWIND_VERSION = "4.3.5"
 const REACT_VERSION = "19.3.1"
 const TYPE_DEPENDENCIES = {
   "@types/react": "19.3.3",
@@ -41,36 +45,70 @@ const STARTER = `import { Button } from "${REACT_PACKAGE}/button"
 
 export default function Home() {
   return (
-    <main>
-      <h1>Get started with Fabricator UI</h1>
+    <main className="flex flex-col items-start gap-4 p-6">
+      <h1 className="text-xl font-medium">Get started with Fabricator UI</h1>
       <Button>Get started</Button>
     </main>
   )
 }
 `
-const STYLES = `@import "${REACT_PACKAGE_STYLES}";
+// The app's Tailwind compiles its own classes against the package's theme;
+// each component the app imports brings its own compiled CSS.
+const STYLES = `@import "tailwindcss";
+@import "${REACT_PACKAGE_TAILWIND}";
 
 body {
-  margin: 2rem;
   background: var(--background);
   color: var(--foreground);
-  font-family: system-ui, sans-serif;
 }
 `
-const NEXT_LAYOUT = `import type { Metadata } from "next"
-import type { ReactNode } from "react"
-
-import "./globals.css"
-
-export const metadata: Metadata = {
-  title: "Fabricator UI",
-  description: "A React web project using Fabricator UI components.",
-}
-
-export default function Layout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>
-}
+const NEXT_POSTCSS = `export default { plugins: { "@tailwindcss/postcss": {} } }
 `
+const VITE_CONFIG = `import tailwindcss from "@tailwindcss/vite"
+import { defineConfig } from "vite"
+
+export default defineConfig({
+  base: process.env.FABRICATOR_DESKTOP === "1" ? "./" : "/",
+  plugins: [tailwindcss()],
+})
+`
+const SOUNDS_IMPORT = `import { SoundEffects } from "${REACT_PACKAGE}/sound-effects"`
+
+function nextLayout({ appShell, sound }: ProjectSetup) {
+  const body = appShell
+    ? [
+        "        <AppShellRoot>{children}</AppShellRoot>",
+        ...(sound ? ["        <SoundEffects />"] : []),
+      ]
+    : ["        {children}", ...(sound ? ["        <SoundEffects />"] : [])]
+  return [
+    'import type { Metadata } from "next"',
+    'import type { ReactNode } from "react"',
+    ...(sound ? [SOUNDS_IMPORT] : []),
+    "",
+    ...(appShell
+      ? ['import { AppShellRoot } from "../components/app-shell-root"']
+      : []),
+    'import "./globals.css"',
+    "",
+    "export const metadata: Metadata = {",
+    '  title: "Fabricator UI",',
+    '  description: "A React web project using Fabricator UI components.",',
+    "}",
+    "",
+    "export default function Layout({ children }: { children: ReactNode }) {",
+    "  return (",
+    '    <html lang="en">',
+    "      <body>",
+    ...body,
+    "      </body>",
+    "    </html>",
+    "  )",
+    "}",
+    "",
+  ].join("\n")
+}
+
 const VITE_DOCUMENT = `<!doctype html>
 <html lang="en">
   <head>
@@ -84,15 +122,30 @@ const VITE_DOCUMENT = `<!doctype html>
   </body>
 </html>
 `
-const VITE_ENTRY = `import { createRoot } from "react-dom/client"
-
-import App from "./app"
-import "./index.css"
-
-const root = document.getElementById("root")
-if (!root) throw new Error("Missing application root")
-createRoot(root).render(<App />)
-`
+function viteEntry({ appShell, sound }: ProjectSetup) {
+  const app = appShell
+    ? ["    <AppShellRoot>", "      <App />", "    </AppShellRoot>"]
+    : ["    <App />"]
+  return [
+    'import { createRoot } from "react-dom/client"',
+    ...(sound ? [SOUNDS_IMPORT] : []),
+    "",
+    'import App from "./app"',
+    ...(appShell
+      ? ['import { AppShellRoot } from "./components/app-shell-root"']
+      : []),
+    'import "./index.css"',
+    "",
+    'const root = document.getElementById("root")',
+    'if (!root) throw new Error("Missing application root")',
+    "createRoot(root).render(",
+    ...(sound
+      ? ["  <>", ...app, "    <SoundEffects />", "  </>"]
+      : app.map((line) => line.slice(2))),
+    ")",
+    "",
+  ].join("\n")
+}
 
 const marker = z.object({
   name: z.string(),
@@ -204,7 +257,13 @@ export async function scaffoldPackageWeb(context: SetupContext) {
       },
       devDependencies: {
         ...TYPE_DEPENDENCIES,
-        ...(!isNext && { vite: FRAMEWORK_DEPENDENCIES.vite }),
+        tailwindcss: TAILWIND_VERSION,
+        ...(isNext
+          ? { "@tailwindcss/postcss": TAILWIND_VERSION }
+          : {
+              vite: FRAMEWORK_DEPENDENCIES.vite,
+              "@tailwindcss/vite": TAILWIND_VERSION,
+            }),
         ...(setup.tooling === "eslint-prettier" && REACT_ESLINT_DEPENDENCIES),
       },
     })
@@ -247,19 +306,25 @@ export async function scaffoldPackageWeb(context: SetupContext) {
       "next.config.ts",
       'import type { NextConfig } from "next"\n\nconst nextConfig: NextConfig = {}\n\nexport default nextConfig\n'
     )
+    writeStarterFile(webDir, "postcss.config.mjs", NEXT_POSTCSS)
     writeStarterFile(webDir, "app/page.tsx", STARTER)
     writeStarterFile(webDir, "app/globals.css", STYLES)
-    writeStarterFile(webDir, "app/layout.tsx", NEXT_LAYOUT)
+    writeStarterFile(webDir, "app/layout.tsx", nextLayout(setup))
   } else {
-    writeStarterFile(
-      webDir,
-      "vite.config.ts",
-      'import { defineConfig } from "vite"\n\nexport default defineConfig({ base: process.env.FABRICATOR_DESKTOP === "1" ? "./" : "/" })\n'
-    )
+    writeStarterFile(webDir, "vite.config.ts", VITE_CONFIG)
     writeStarterFile(webDir, "index.html", VITE_DOCUMENT)
     writeStarterFile(webDir, "src/app.tsx", STARTER)
     writeStarterFile(webDir, "src/index.css", STYLES)
-    writeStarterFile(webDir, "src/main.tsx", VITE_ENTRY)
+    writeStarterFile(webDir, "src/main.tsx", viteEntry(setup))
+  }
+  if (setup.appShell) {
+    await writePackageShell(
+      context,
+      webDir,
+      framework,
+      isNext ? "components" : "src/components"
+    )
+    if (isNext) context.notes.push(...writeWebPages(webDir, framework))
   }
   if (look) context.notes.push(...wirePackageStyles(webDir, framework, look))
 }

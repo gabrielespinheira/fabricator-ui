@@ -1,73 +1,128 @@
 /* MARK: Stepper */
 
-  /* Steps share the row; each takes the room up to the next, where its line
-     runs. The last one takes only its own width.
-     Under 36rem (576pt, nearly every phone) four labelled steps would each
-     truncate to a letter, so only the current step keeps its words, and it
-     takes two parts of the row to the others' one. The stepper measures
-     itself in source and sets each step's data-layout: last, current or
-     fill. Yoga sizes an auto-width step from its grown line, so the website's
-     flex-auto would overflow here, and flex-none (flex: 0) draws the last
-     step at no width. */
-  .cn-stepper {
-    @apply gap-(--density-8);
-  }
+/* No line joins the steps: progress reads from the marks and the words.
+     Steps share a row in equal parts, or stack in a column whose marks line
+     up down its start edge. With `track` each step also draws a bar, and the
+     bars and the short gaps between them read as one track cut at each
+     step. */
+.cn-stepper {
+  @apply gap-(--density-8) data-[track=true]:data-[orientation=vertical]:gap-(--density-6);
+}
 
-  .cn-stepper-item {
-    @apply gap-(--density-8) data-[layout=fill]:flex-1 data-[layout=current]:flex-2 data-[layout=last]:shrink-0;
-  }
+/* A step's mark sits at its start and its words beside it. With a track,
+     the step pads a gap under its bar (beside it, vertical), set by source
+     as data-track, so every mark lines up with its bar's start.
+     Under 576pt (nearly every phone) a horizontal stepper keeps only the
+     current step's words, and that step takes three parts of the row to the
+     others' one. The stepper measures itself in source and sets each step's
+     data-layout. Yoga sizes an auto-width step from its content, so the
+     steps share the row in fixed parts; the widening snaps here, where the
+     website eases it. */
+.cn-stepper-item {
+  @apply gap-(--density-8) data-[layout=current]:flex-3 data-[layout=fill]:flex-1 data-[orientation=vertical]:py-(--density-6) data-[track=start]:ps-(--density-16) data-[track=top]:pt-(--density-16);
+}
 
-  /* A round mark the height of a small control. Upcoming: a hairline ring
-     and the muted step number, a little smaller. Current: the primary ring
-     around the number, popping up to size on the pop spring. Complete: the
-     primary fill, the number giving way to a check that draws itself just
-     after the fill lands. The scale, the fill and the number's fade run on
-     Reanimated in source; the ring snaps. */
-  .cn-stepper-indicator {
-    @apply size-(--density-28) rounded-full border border-border data-[state=current]:border-2 data-[state=current]:border-primary data-[state=complete]:border-0;
-  }
+/* The bar, with `track`: a track in the border colour, the height of the density's
+     smallest step. */
+.cn-stepper-track {
+  @apply rounded-full bg-border data-[orientation=horizontal]:inset-x-0 data-[orientation=horizontal]:top-0 data-[orientation=horizontal]:h-(--density-4) data-[orientation=vertical]:inset-y-0 data-[orientation=vertical]:start-0 data-[orientation=vertical]:w-(--density-4);
+}
 
-  /* The complete step's fill, eased in on the feedback timing. */
-  .cn-stepper-indicator-fill {
-    @apply rounded-full bg-primary;
-  }
+/* Reached steps fill with the primary colour from their start on the soft
+     spring, in source; a step with an error fills destructive. */
+.cn-stepper-track-fill {
+  @apply rounded-full bg-primary data-[invalid=true]:bg-destructive;
+}
 
-  .cn-stepper-number {
-    @apply text-(length:--density-text-12) font-medium text-muted-foreground;
-  }
+/* The pressed wash reaches a little round the step's words, a control's
+     corner out from them, eased in source: the trigger grows by the gap on
+     every side and pads its words back into place. */
+.cn-stepper-trigger {
+  @apply -mx-(--density-6) -my-(--density-6) gap-(--density-8) px-(--density-6) py-(--density-6);
+}
 
-  .cn-stepper-number-text {
-    @apply data-[state=current]:text-foreground data-[state=complete]:text-primary-foreground;
-  }
+.cn-stepper-trigger-wash {
+  @apply rounded-(--radius-control) bg-active;
+}
 
-  /* The check's stroke takes its colour from here: an SVG part takes no
-     class. It draws along its length on the move timing, after the fill. */
-  .cn-stepper-check {
-    @apply text-primary-foreground;
-  }
+/* A round mark centred on the title's first line (the offset is worked out
+     in source). Upcoming: a hairline ring and the muted number. Current: the
+     strongest step, a solid primary fill. Complete: a soft primary wash with
+     a check that draws itself just after the colour lands. Error: a solid
+     destructive fill with an exclamation mark. Fills ease in source. */
+.cn-stepper-indicator {
+  @apply size-(--density-24) rounded-full data-[tone=upcoming]:border data-[tone=upcoming]:border-border;
+}
 
-  .cn-stepper-check-frame {
-    @apply bg-transparent;
-  }
+.cn-stepper-indicator-wash {
+  @apply rounded-full bg-primary/12;
+}
 
-  .cn-stepper-content {
-    @apply gap-0.5;
-  }
+.cn-stepper-indicator-fill {
+  @apply rounded-full bg-primary;
+}
 
-  .cn-stepper-title {
-    @apply text-(length:--density-text-13) font-medium text-muted-foreground data-[state=current]:text-foreground data-[state=complete]:text-foreground;
-  }
+.cn-stepper-indicator-error {
+  @apply rounded-full bg-destructive;
+}
 
-  .cn-stepper-description {
-    @apply text-(length:--density-text-12) text-muted-foreground;
-  }
+/* The number, or an icon given as children, which takes its colour. */
+.cn-stepper-number {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground tabular-nums;
+}
 
-  /* The line to the next step: a hairline track that fills with the primary
-     colour from its start on the soft spring once the step is complete. */
-  .cn-stepper-separator {
-    @apply h-0.5 min-w-(--density-16) flex-1 rounded-full bg-border;
-  }
+.cn-stepper-number-upcoming {
+  @apply text-muted-foreground;
+}
 
-  .cn-stepper-separator-fill {
-    @apply rounded-full bg-primary;
-  }
+.cn-stepper-number-current {
+  @apply text-primary-foreground;
+}
+
+.cn-stepper-number-complete {
+  @apply text-primary;
+}
+
+.cn-stepper-number-error {
+  @apply text-destructive-foreground;
+}
+
+/* The marks' strokes take their colours from here: an SVG part takes no
+     class. The check draws along its length on the move timing, after the
+     colour. */
+.cn-stepper-check {
+  @apply text-primary;
+}
+
+.cn-stepper-error-mark {
+  @apply text-destructive-foreground;
+}
+
+.cn-stepper-check-frame {
+  @apply bg-transparent;
+}
+
+.cn-stepper-error-frame {
+  @apply bg-transparent;
+}
+
+/* Words stack two points apart, clear of the next step in a row. */
+.cn-stepper-content {
+  @apply gap-0.5;
+}
+
+/* Upcoming titles are muted; reached ones are the foreground; an error is
+     destructive text. */
+.cn-stepper-title {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-muted-foreground data-[tone=complete]:text-foreground data-[tone=current]:text-foreground data-[tone=error]:text-destructive-text;
+}
+
+/* A step with an error says what went wrong in its description. */
+.cn-stepper-description {
+  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground data-[invalid=true]:text-destructive-text;
+}
+
+/* Kept for older steppers: the marks carry the progress now. */
+.cn-stepper-separator {
+  @apply hidden;
+}

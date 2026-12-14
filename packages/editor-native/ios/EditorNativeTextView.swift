@@ -30,6 +30,8 @@ final class EditorNativeTextView: ExpoView, UITextViewDelegate, NSTextLayoutMana
   private var styler: EditorStyler { EditorStyler(theme: theme) }
 
   // Props received in this update, applied together in `applyReceivedProps`.
+  let onContentSnapshotNeeded = EventDispatcher()
+  private var snapshot: (version: Int, document: EditorDocument)?
   private var receivedContent: EditorContentRecord?
   private var receivedSelection: EditorSelectionRecord?
   private var appliedSelectionVersion: Int?
@@ -45,6 +47,7 @@ final class EditorNativeTextView: ExpoView, UITextViewDelegate, NSTextLayoutMana
   /// JS rendered for one of them arrives after the view moved on, while the
   /// person types faster than the round trip, and must not rewind the text.
   private var reportedTexts: [String] = []
+  private var editedParagraphs = IndexSet()
 
   private var isScrollEnabled = true
   private var autoFocus = false
@@ -218,8 +221,22 @@ final class EditorNativeTextView: ExpoView, UITextViewDelegate, NSTextLayoutMana
     let selection = takeNewSelection()
     if let record = receivedContent {
       receivedContent = nil
-      needsRestyle = false
-      apply(EditorDocument(record: record), selection: selection)
+      if let patch = record.patch {
+        if let base = snapshot, base.version == patch.baseVersion,
+          let next = base.document.applying(patch, record: record) {
+          snapshot = (record.version, next)
+          apply(next, selection: selection)
+        } else {
+          // A coalesced props update or a remounted surface missed the base.
+          // Reapply selection with the recovery snapshot.
+          if selection != nil { appliedSelectionVersion = nil }
+          onContentSnapshotNeeded([:])
+        }
+      } else {
+        let next = EditorDocument(record: record)
+        snapshot = (record.version, next)
+        apply(next, selection: selection)
+      }
     } else {
       if needsRestyle {
         needsRestyle = false
@@ -258,10 +275,17 @@ final class EditorNativeTextView: ExpoView, UITextViewDelegate, NSTextLayoutMana
     reportedTexts.removeAll()
     if newDocument.text == textView.textStorage.string {
       // Same characters: restyle only, so the caret and any marked text stay as they are.
-      let changedTables = changedTableRanges(from: document, to: newDocument)
+      // A local text edit already shifted the ranges in our mirror. UIKit
+      // only needs its edited paragraphs styled when JS confirms those ranges.
+      let sameStyles = !needsRestyle && document.text == newDocument.text
+        && document.paragraphs == newDocument.paragraphs && document.spans == newDocument.spans
+      let dirty = sameStyles ? editedParagraphs : nil
+      let changedTables = sameStyles ? [] : changedTableRanges(from: document, to: newDocument)
       document = newDocument
       deferredContent = nil
-      restyle()
+      needsRestyle = false
+      editedParagraphs.removeAll()
+      restyle(only: dirty)
       invalidateLayout(of: changedTables)
       if let selection, textView.markedTextRange == nil {
         select(selection)
@@ -282,6 +306,8 @@ final class EditorNativeTextView: ExpoView, UITextViewDelegate, NSTextLayoutMana
     isApplying = true
     document = newDocument
     deferredContent = nil
+    needsRestyle = false
+    editedParagraphs.removeAll()
     let storage = textView.textStorage
     textView.contentStorage.performEditingTransaction {
       storage.replaceCharacters(in: NSRange(location: 0, length: storage.length), with: styled)
@@ -292,12 +318,12 @@ final class EditorNativeTextView: ExpoView, UITextViewDelegate, NSTextLayoutMana
     afterProgrammaticChange()
   }
 
-  private func restyle() {
+  private func restyle(only dirty: IndexSet? = nil) {
     isApplying = true
     let selection = textView.selectedRange
     let storage = textView.textStorage
     textView.contentStorage.performEditingTransaction {
-      styler.apply(document, to: storage)
+      if dirty?.isEmpty != true { styler.apply(document, to: storage, only: dirty) }
     }
     if textView.selectedRange != selection {
       textView.selectedRange = selection
@@ -415,6 +441,9 @@ final class EditorNativeTextView: ExpoView, UITextViewDelegate, NSTextLayoutMana
     let current = textView.textStorage.string
     let edit = resolveEdit(from: document.text, to: current, hint: pendingEdit)
     pendingEdit = nil
+    let first = document.paragraphIndex(containing: edit.from)
+    let last = document.paragraphIndex(containing: edit.to)
+    editedParagraphs.insert(integersIn: max(0, first - 1)...min(document.paragraphs.count - 1, last + 1))
     document = document.replacing(
       from: edit.from, to: edit.to, with: edit.text, resultingText: current)
     reportedTexts.append(current)

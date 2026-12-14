@@ -92,11 +92,8 @@ function validatePackageFlags(setup: ProjectSetup, flags: SetupFlags) {
   if (setup.distribution === "source") return setup
   const issue = getPackageSetupError(setup)
   if (issue) throw new Error(issue)
+  // --all is a no-op here: the package already has every component.
   const unsupported = [
-    [flags.all, "--all"],
-    [flags.shell, "--shell"],
-    [flags.sounds, "--sounds"],
-    [setup.base !== "base", "--base"],
     [setup.iconLibrary !== "fabricator", "--icons"],
     [setup.spinner !== DEFAULT_PROJECT_SETUP.spinner, "--spinner"],
   ].find(([isSet]) => isSet)
@@ -140,8 +137,8 @@ export function setupFromCreateFlags(
     desktop: flags.desktop ?? "none",
     tooling: flags.tooling ?? DEFAULT_PROJECT_SETUP.tooling,
     runner: flags.runner ?? DEFAULT_PROJECT_SETUP.runner,
-    appShell: flags.shell !== false && flags.distribution !== "package",
-    sound: flags.sounds ?? flags.distribution !== "package",
+    appShell: flags.shell !== false,
+    sound: flags.sounds ?? true,
   })
   const issue = getTauriMobileSetupError(setup)
   if (issue) throw new Error(issue)

@@ -60,6 +60,62 @@ function findAxisMatch(
   return best
 }
 
+type GuideCoordinate = { line: number; order: number; other: CanvasRect }
+
+function indexCanvasGuides(rects: readonly CanvasRect[]) {
+  function coordinates(axis: "x" | "y") {
+    const first = new Map<number, GuideCoordinate>()
+    rects.forEach((rect, index) => {
+      getAxisLines(rect, axis).forEach((line, side) => {
+        if (!first.has(line))
+          first.set(line, { line, order: index * 3 + side, other: rect })
+      })
+    })
+    return [...first.values()].sort((a, b) => a.line - b.line)
+  }
+  return { x: coordinates("x"), y: coordinates("y") }
+}
+
+function findIndexedMatch(
+  moving: CanvasRect,
+  coordinates: GuideCoordinate[],
+  axis: "x" | "y",
+  threshold: number
+) {
+  "worklet"
+  let best: AxisMatch | null = null
+  let bestRank = Infinity
+  const lines = getAxisLines(moving, axis)
+  for (const [side, line] of lines.entries()) {
+    let low = 0,
+      high = coordinates.length
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2)
+      if ((coordinates[middle]?.line ?? Infinity) < line) low = middle + 1
+      else high = middle
+    }
+    for (const position of [low - 1, low]) {
+      const candidate = coordinates[position]
+      if (!candidate) continue
+      const delta = candidate.line - line
+      const distance = Math.abs(delta)
+      // Exhaustive search visits the other node, moving side, then target side.
+      const rank =
+        Math.floor(candidate.order / 3) * 9 + side * 3 + (candidate.order % 3)
+      if (
+        distance <= threshold &&
+        (!best ||
+          distance < Math.abs(best.delta) ||
+          (distance === Math.abs(best.delta) && rank < bestRank))
+      ) {
+        best = { delta, line: candidate.line, other: candidate.other }
+        bestRank = rank
+      }
+    }
+  }
+  return best
+}
+
 /**
  * Where a moving rect lands: aligned to a neighbour's edge or centre within
  * `threshold` (canvas units) on each axis, else on the grid when one is set.
@@ -67,13 +123,19 @@ function findAxisMatch(
  */
 function getSnap(
   moving: CanvasRect,
-  others: readonly CanvasRect[],
+  others: readonly CanvasRect[] | ReturnType<typeof indexCanvasGuides>,
   { threshold = 6, grid = 0 }: { threshold?: number; grid?: number } = {}
 ): CanvasSnap {
   "worklet"
   const gridded = grid > 0 ? snapToGrid(moving, grid) : moving
-  const matchX = findAxisMatch(moving, others, "x", threshold)
-  const matchY = findAxisMatch(moving, others, "y", threshold)
+  const matchX =
+    "x" in others
+      ? findIndexedMatch(moving, others.x, "x", threshold)
+      : findAxisMatch(moving, others, "x", threshold)
+  const matchY =
+    "y" in others
+      ? findIndexedMatch(moving, others.y, "y", threshold)
+      : findAxisMatch(moving, others, "y", threshold)
   const position = {
     x: matchX ? moving.x + matchX.delta : gridded.x,
     y: matchY ? moving.y + matchY.delta : gridded.y,
@@ -108,4 +170,10 @@ function getSnap(
   return { position, guides }
 }
 
-export { getSnap, snapToGrid, type CanvasGuide, type CanvasSnap }
+export {
+  indexCanvasGuides,
+  getSnap,
+  snapToGrid,
+  type CanvasGuide,
+  type CanvasSnap,
+}

@@ -20,13 +20,43 @@ type FileTreeRow = {
 
 type FileTreeSelectionMode = "single" | "multiple" | "none"
 
+type FileTreeIndex = {
+  enabled: FileTreeRow[]
+  indexById: Map<string, number>
+  enabledIndex: Map<string, number>
+  firstChild: Map<string, FileTreeRow>
+}
+const treeIndexes = new WeakMap<readonly FileTreeRow[], FileTreeIndex>()
+
+function getFileTreeIndex(rows: readonly FileTreeRow[]) {
+  const cached = treeIndexes.get(rows)
+  if (cached) return cached
+  const index: FileTreeIndex = {
+    enabled: [],
+    indexById: new Map(),
+    enabledIndex: new Map(),
+    firstChild: new Map(),
+  }
+  rows.forEach((row, position) => {
+    index.indexById.set(row.node.id, position)
+    if (row.isDisabled) return
+    index.enabledIndex.set(row.node.id, index.enabled.length)
+    index.enabled.push(row)
+    if (row.parentId !== null && !index.firstChild.has(row.parentId))
+      index.firstChild.set(row.parentId, row)
+  })
+  treeIndexes.set(rows, index)
+  return index
+}
+
 function getFileTreeNavigationTarget(
   rows: readonly FileTreeRow[],
   id: string,
   key: string
 ) {
-  const enabled = rows.filter((row) => !row.isDisabled)
-  const index = enabled.findIndex(({ node }) => node.id === id)
+  const tree = getFileTreeIndex(rows)
+  const enabled = tree.enabled
+  const index = tree.enabledIndex.get(id) ?? -1
   if (key === "Home") return enabled[0]
   if (key === "End") return enabled[enabled.length - 1]
   const current = enabled[index]
@@ -34,9 +64,11 @@ function getFileTreeNavigationTarget(
   if (key === "ArrowUp") return enabled[Math.max(0, index - 1)]
   if (key === "ArrowDown")
     return enabled[Math.min(enabled.length - 1, index + 1)]
-  if (key === "ArrowRight") return enabled.find((row) => row.parentId === id)
+  if (key === "ArrowRight") return tree.firstChild.get(id)
   if (key === "ArrowLeft")
-    return enabled.find((row) => row.node.id === current.parentId)
+    return current.parentId === null
+      ? undefined
+      : rows[tree.indexById.get(current.parentId) ?? -1]
   return undefined
 }
 
@@ -45,16 +77,20 @@ function getFileTreeTypeaheadTarget(
   id: string,
   text: string
 ) {
-  const enabled = rows.filter((row) => !row.isDisabled)
-  const index = enabled.findIndex(({ node }) => node.id === id)
+  const tree = getFileTreeIndex(rows)
+  const enabled = tree.enabled
+  const index = tree.enabledIndex.get(id) ?? -1
   const first = text[0]
   const query =
     first !== undefined &&
     text.split("").every((character) => character === first)
       ? first
       : text
-  const ordered = [...enabled.slice(index + 1), ...enabled.slice(0, index + 1)]
-  return ordered.find(({ node }) => node.name.toLowerCase().startsWith(query))
+  for (let step = 1; step <= enabled.length; step++) {
+    const row = enabled[(index + step) % enabled.length]
+    if (row?.node.name.toLowerCase().startsWith(query)) return row
+  }
+  return undefined
 }
 
 function getVisibleFileTreeNodes(
@@ -103,12 +139,13 @@ function getFileTreeSelection(
     toggle?: boolean
   }
 ): string[] {
-  const target = rows.findIndex(({ node }) => node.id === targetId)
+  const { indexById } = getFileTreeIndex(rows)
+  const target = indexById.get(targetId) ?? -1
   const targetRow = rows[target]
   if (mode === "none" || !targetRow || targetRow.isDisabled)
     return [...selectedIds]
   if (mode === "single") return [targetId]
-  const anchor = rows.findIndex(({ node }) => node.id === anchorId)
+  const anchor = anchorId == null ? -1 : (indexById.get(anchorId) ?? -1)
   if (range && anchor >= 0) {
     const ids = rows
       .slice(Math.min(anchor, target), Math.max(anchor, target) + 1)
@@ -180,6 +217,7 @@ function removeFileTreeNodes(
 }
 
 export {
+  getFileTreeIndex,
   getVisibleFileTreeNodes,
   getFileTreeSelection,
   getFileTreeDeleteNodes,

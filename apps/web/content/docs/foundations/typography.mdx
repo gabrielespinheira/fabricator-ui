@@ -1,43 +1,56 @@
 ---
 title: Typography
-description: Inter at five sizes, with weights paired to optical size.
+description: Choose a type role for commands, fields, reading and data.
 ---
 
 ## Installation
 
-The weight utilities ship with the foundations:
+The type and weight utilities ship with the foundations. Update them alongside components that use the page role.
 
 ```bash
 npx fabricator-ui@latest add foundations
 ```
 
-## Sizes
+## Interface roles
 
-Interfaces are set at 13px. Five roles cover every component.
+Choose the role by what the reader is doing. Each web utility sets font size and line height together. Weight, family and colour remain independent. An action uses medium emphasis and neutral tracking. Use the heading family for titles and tabular digits for changing numbers.
 
 <TypographyRoles />
 
-| Role     | Size | Use                                |
-| -------- | ---- | ---------------------------------- |
-| Display  | 28px | Page titles                        |
-| Title    | 16px | Dialog titles                      |
-| Subtitle | 14px | Card titles                        |
-| Body     | 13px | Controls, menus, body text         |
-| Caption  | 12px | Descriptions, group labels, errors |
+| Role            | Default size / line | Use                                       |
+| --------------- | ------------------- | ----------------------------------------- |
+| `type-action`   | 14/18               | Button labels and commands                |
+| `type-label`    | 14/20               | Form labels and menu choices              |
+| `type-input`    | 14/20               | Entered values and placeholders           |
+| `type-body`     | 14/20               | Interface sentences and table cells       |
+| `type-helper`   | 13/19               | Instructions, validation and descriptions |
+| `type-caption`  | 12/16               | Metadata and timestamps                   |
+| `type-mark`     | 12/16               | Short, supplementary marks                |
+| `type-subtitle` | 16/22               | Card and group titles                     |
+| `type-title`    | 20/26               | Dialog and section headings               |
+| `type-page`     | 26/32               | App page headings                         |
+| `type-lead`     | 15/22               | Supporting introductions                  |
+| `type-metric`   | 32/36               | Headline numbers                          |
 
-Descriptions use `text-muted-foreground`.
+The table shows CSS pixels at the default desktop density and a 16px root. Sizes use rem and scale with the browser's text settings. A compact, default or spacious action resolves to 13/16, 14/18 or 15/20. On React Native the same two tokens resolve to logical units. The default phone and tablet both use 15/20 for actions.
+
+Long-form content has its own rhythm. Markdown and Editor use their document size. The Typography example uses 16px paragraphs, 1.65 line height and a 65-character measure. Use a semantic heading level for its position in the document.
 
 ## Weights
 
-Inter's variable weights read heavier than their numbers in interfaces, so the Fabricator palette sets `font-medium` to 450 and `font-semibold` to 550. The `weight-*` utilities go further: each sets the weight together with Inter's optical size axis (`opsz`), so heavier text also gets the tighter, display-sized letterforms.
+Use Inter Regular (400) for reading and entered text, Medium (500) for actions and labels, and SemiBold (600) for headings. Keep label tracking neutral. Tighten group headings by 0.01em, section headings by 0.015em and page titles by 0.02em.
+
+Inter adjusts its letterforms to the text size when the font includes the optical size axis. The foundations enable automatic optical sizing and kerning. On macOS, browsers that support font smoothing use grayscale antialiasing. React Native uses the platform renderer and the same three weights. A custom typeface should include all three cuts.
+
+The optional `weight-*` utilities pair a CSS weight with a specific optical size. A nested caption can still set `font-normal`. Static typefaces use the weight alone.
 
 <TypographyWeights />
 
 | Utility           | Settings              |
 | ----------------- | --------------------- |
 | `weight-normal`   | `wght` 400, `opsz` 14 |
-| `weight-medium`   | `wght` 450, `opsz` 15 |
-| `weight-semibold` | `wght` 550, `opsz` 18 |
+| `weight-medium`   | `wght` 500, `opsz` 16 |
+| `weight-semibold` | `wght` 600, `opsz` 18 |
 | `weight-bold`     | `wght` 700, `opsz` 25 |
 
 The optical size axis needs the variable Inter font with `opsz`. With `next/font`, load it with `axes: ["opsz"]`.
@@ -46,14 +59,100 @@ The optical size axis needs the variable Inter font with `opsz`. With `next/font
 
 Hover changes colour, from `text-muted-foreground` to `text-foreground`, and makes icon strokes heavier. Weight changes only for state that persists: checked, selected, an active tab, an open accordion item. Resting labels are regular; selected ones are semibold.
 
-The `weight-*` utilities set `font-variation-settings`, which can be transitioned. Add `transition-[font-variation-settings]` to make a weight change move instead of snap.
+Transition weight and optical size together. Reserve room for the widest label so adjacent controls stay put.
 
 <TypographyWeightState />
 
 ```tsx
-<button className="transition-[font-variation-settings] duration-move ease-move weight-normal aria-pressed:weight-semibold" />
+<button className="transition-[font-weight,font-variation-settings] duration-move ease-move weight-normal aria-pressed:weight-semibold" />
 ```
 
 ## Trimming
 
 The `text-box-trim` utility trims a line box to the cap height and baseline, so text sits optically centred in fixed-height controls. It applies in browsers that support `text-box`.
+
+## React Native Text
+
+Install `text` for a themed text host. Wrap strings in `Text` inside a view. Nested text inherits its surrounding style, and the device's text size setting scales it.
+
+```tsx
+import { Text } from "@/components/ui/text"
+
+;<Text>
+  Invoice <Text className="font-semibold">paid</Text>
+</Text>
+```
+
+## Reading typography
+
+Use the reading examples for articles and structured copy. The heading family sets the hierarchy. Paragraphs use a comfortable line length, list markers hang outside wrapped text, and numeric columns align on their ending edge. For controls and supporting text, use the [foundation roles](/docs/foundations/typography).
+
+<ComponentPreview
+  name="typography-demo"
+  className="[&_.preview]:h-auto!"
+  hideCode
+/>
+
+## Heading levels
+
+Choose the level for the document outline, then style it for the space available. At a 16px root, the largest heading uses −0.025em tracking. The smallest two use normal spacing.
+
+<div id="h1">
+  <ComponentPreview name="typography-h1" caption="H1 · 30/38" />
+</div>
+
+<div id="h2">
+  <ComponentPreview name="typography-h2" caption="H2 · 24/30" />
+</div>
+
+<div id="h3">
+  <ComponentPreview name="typography-h3" caption="H3 · 20/25" />
+</div>
+
+<div id="h4">
+  <ComponentPreview name="typography-h4" caption="H4 · 18/23" />
+</div>
+
+<div id="h5">
+  <ComponentPreview name="typography-h5" caption="H5 · 16/21" />
+</div>
+
+<div id="h6">
+  <ComponentPreview name="typography-h6" caption="H6 · 14/19" />
+</div>
+
+## Paragraph
+
+<ComponentPreview name="typography-p" />
+
+## Blockquote
+
+<ComponentPreview name="typography-blockquote" />
+
+## Table
+
+<ComponentPreview name="typography-table" />
+
+## List
+
+<ComponentPreview name="typography-list" />
+
+## Inline code
+
+<ComponentPreview name="typography-inline-code" />
+
+## Lead
+
+<ComponentPreview name="typography-lead" />
+
+## Large
+
+<ComponentPreview name="typography-large" />
+
+## Small
+
+<ComponentPreview name="typography-small" />
+
+## Muted
+
+<ComponentPreview name="typography-muted" />

@@ -58,6 +58,24 @@ function useAuxiliaryIconSize(step: 12 | 14) {
   return parseSize(iconToken, step)
 }
 
+/**
+ * The corners an agent card (File Diff, Test Results, Todo List, Tool Call)
+ * takes. Folded, the card is its 40pt header, and a corner past half of that
+ * would shrink as the fold closes, so the card corner stops there: one radius
+ * open, folding and closed, in every shape. The header's row sits 4pt inside
+ * it, on the concentric corner. The website's `--agent-card-radius` and
+ * `--agent-card-row-radius`; React Native has no min().
+ */
+function useAgentCardRadius() {
+  const [card, header, inset] = useCSSVariable([
+    "--radius-card",
+    "--density-40",
+    "--density-4",
+  ])
+  const radius = Math.min(parseSize(card, 16), parseSize(header, 40) / 2)
+  return { card: radius, row: Math.max(0, radius - parseSize(inset, 4)) }
+}
+
 type AgentStatusIconProps = Omit<
   React.ComponentProps<typeof View>,
   "children"
@@ -319,6 +337,7 @@ export {
   AgentDisclosurePanel,
   AgentDisclosureTrigger,
   AgentStatusIcon,
+  useAgentCardRadius,
   useAgentDisclosure,
   useAgentDuration,
   useAuxiliaryIconSize,

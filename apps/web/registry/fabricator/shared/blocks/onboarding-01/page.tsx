@@ -225,7 +225,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col bg-surface-0 text-(length:--density-text-13) md:h-svh">
+    <div className="flex min-h-svh flex-col bg-surface-0 text-(length:--type-body-size) leading-(--type-body-leading) md:h-svh">
       <OnboardingTopBar
         step={step}
         position={getStepPosition(step, answers)}
@@ -255,7 +255,7 @@ export default function OnboardingPage() {
                   id={`${id}-title`}
                   ref={headingRef}
                   tabIndex={-1}
-                  className="text-2xl tracking-tight text-balance outline-none weight-semibold"
+                  className="font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em] text-balance wrap-anywhere outline-none"
                 >
                   {title}
                 </h1>

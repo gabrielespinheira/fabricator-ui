@@ -1,0 +1,254 @@
+---
+title: Model Picker
+description: The model switcher's panel. A reasoning effort slider that warms from blue to violet and gains energy at the top levels, routing tiles such as Auto, and the models grouped by provider, all on one grid and driven from the keyboard.
+component: true
+---
+
+<ComponentPreview name="model-picker-demo" />
+
+The panel opens on the model in use: its effort slider, with the model's button over it. The button turns to the list, where routing tiles (Auto) sit above the models grouped by provider, each with its context window and the model in use checked. The list's header is one wide back button. Picking a model goes back to its effort.
+
+The popover takes `modelPickerContentVariants`: a corner a step rounder than other popovers, in the project's shape, and an inset the rows' corners are concentric with. Rows stand 2px apart, so the hovered and selected fills never touch.
+
+Every part sits on one grid: logos, icons and the back chevron in an icon column a row padding in, names and captions in a text column beside it, and checks, details and the effort's level ending a row padding from the far edge. It holds at every density.
+
+Model Picker is part of the Fabricator style. It's plain HTML that goes inside a [Popover](/docs/components/popover) of your own, so the same component ships for every base. In a [Chat Input](/docs/components/chat-input), its trigger is a `ChatInputButton`.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add model-picker
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/model-picker.tsx"
+  title="components/ui/model-picker.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  ModelPicker,
+  ModelPickerBack,
+  ModelPickerEffort,
+  ModelPickerEffortMeter,
+  ModelPickerFooter,
+  ModelPickerGroup,
+  ModelPickerGroupLabel,
+  ModelPickerHeader,
+  ModelPickerItem,
+  ModelPickerItemMeta,
+  ModelPickerItemName,
+  ModelPickerRoute,
+  ModelPickerRoutes,
+  ModelPickerViewTrigger,
+  modelPickerContentVariants,
+} from "@/components/ui/model-picker"
+```
+
+```tsx
+<PopoverContent className={modelPickerContentVariants({ className: "w-80" })}>
+  <ModelPicker>
+    <ModelPickerHeader>
+      <ModelPickerBack onClick={() => setView("effort")}>
+        Select model
+      </ModelPickerBack>
+    </ModelPickerHeader>
+    <ModelPickerRoutes>
+      <ModelPickerRoute caption="Picks the model for each message">
+        <WaypointsIcon />
+        Auto
+      </ModelPickerRoute>
+    </ModelPickerRoutes>
+    <ModelPickerGroup>
+      <ModelPickerGroupLabel>
+        <SparklesIcon />
+        Lumen
+      </ModelPickerGroupLabel>
+      <ModelPickerItem selected>
+        <ModelPickerItemName>Lumen 3</ModelPickerItemName>
+        <ModelPickerItemMeta>1M</ModelPickerItemMeta>
+      </ModelPickerItem>
+    </ModelPickerGroup>
+  </ModelPicker>
+</PopoverContent>
+```
+
+## Composition
+
+```text
+ModelPicker                 a view's panel: scrolls past 512px or 60% of the view
+├── ModelPickerHeader       a caption row
+│   └── ModelPickerBack     the whole row goes back a view
+├── ModelPickerRoutes       tiles side by side
+│   └── ModelPickerRoute    icon and label, a caption, a check when selected
+└── ModelPickerGroup        one provider
+    ├── ModelPickerGroupLabel   pinned while its models scroll
+    └── ModelPickerItem     a model: name, meta, check
+        ├── ModelPickerItemName
+        └── ModelPickerItemMeta
+ModelPickerEffort           the effort slider, with the model's button over it
+└── ModelPickerViewTrigger  opens another view, a chevron at its end
+ModelPickerFooter           under the list, pinned while it scrolls: the effort
+ModelPickerSetting          a labelled control under the panel: speed, permissions
+ModelPickerEffortMeter      the effort at a glance, for the trigger
+modelPickerContentVariants  the popover's corner, inset and gap
+```
+
+Give the Popover `modelPickerContentVariants` with a width; the panel uses the popover's surface and corner. Keep the open view (effort, models or a setting) in state and reset it when the popover opens. Put each view in a `ModelPicker`, the effort included, so the keyboard and focus work across them.
+
+## Examples
+
+### Effort
+
+`ModelPickerEffort` takes the model's levels, lowest first. Until a level is chosen it rests in the middle, neutral, and reads "Default". The fill runs from sky blue to violet as the effort rises, in the info role's chroma, and the level's name takes the info text's colour turned the same way. The thumb is the Slider's white knob. Drag or press anywhere on the rail; Left and Right, Home and End step it.
+
+The upper half of the levels gains energy as it climbs. Among Low, Medium, High, Extra high and Max:
+
+- **High** runs a slow sheen across the fill.
+- **Extra high** runs it faster, with a glow breathing under the fill.
+- **Max** runs both faster again, pulses a ring out from the thumb and sends sparks up off it.
+
+`ModelPickerEffortMeter` shows the same level in a trigger: a bar per level, lit in the effort's colour, rippling at the two top tiers. With `showLabel` it adds the level's name. It's memoised, so with levels defined outside render the trigger's other updates skip it.
+
+<ComponentPreview name="model-picker-effort" />
+
+### Effort under the models
+
+When the models and the effort share one view, put the effort in a `ModelPickerFooter` after the groups. It's ruled off from the list and stays pinned while the list scrolls, and Up and Down reach the slider from the last row. Keep the list in a memoised component with a stable `onSelect`, so changing the effort renders none of the rows.
+
+<ComponentPreview name="model-picker-footer" />
+
+### In a Chat Input
+
+The trigger is a `ChatInputButton` with the provider's logo, the model's short name (hidden when the input is narrow) and the meter, so a phone still shows the effort. It matches the height of the buttons beside it, and its label stays on one line, a long name truncating. The popover opens above the input with `side="top"` and flips below when there's no room. See the [Chat Input](/docs/components/chat-input) demo, whose settings view adds permissions and the context with `ModelPickerSetting`.
+
+## API Reference
+
+### ModelPicker
+
+A `<div>`. It gives its rows the keyboard in the table under [Accessibility](#accessibility), and when a press changes the view it moves focus: to the row that opened the view when going back, otherwise to the selected row or the first.
+
+### ModelPickerBack
+
+A `<button>` filling a `ModelPickerHeader`: a chevron, then its children as the view's name. Left, Backspace and Escape press it from anywhere in the panel.
+
+### ModelPickerViewTrigger
+
+A `<button>` with a chevron at its end, for a row that opens another view: the model over the effort, a setting's value. Its leading icon lines up with the icon column. Right presses it.
+
+### ModelPickerEffortMeter
+
+A `<span>` with `role="img"`, named "High effort" and so on.
+
+| Prop        | Type                                          | Default |
+| ----------- | --------------------------------------------- | ------- |
+| `levels`    | `readonly { value: string; label: string }[]` | -       |
+| `value`     | `string \| null`                              | -       |
+| `showLabel` | `boolean`                                     | `false` |
+
+### ModelPickerEffort
+
+A `<div>`; its children sit across from the level's name, over the slider.
+
+| Prop            | Type                                          | Default |
+| --------------- | --------------------------------------------- | ------- |
+| `levels`        | `readonly { value: string; label: string }[]` | -       |
+| `value`         | `string \| null`                              | -       |
+| `onValueChange` | `(value: string) => void`                     | -       |
+
+### ModelPickerRoute
+
+A `<button>`.
+
+| Prop       | Type        | Default |
+| ---------- | ----------- | ------- |
+| `selected` | `boolean`   | `false` |
+| `caption`  | `ReactNode` | -       |
+
+Picked in place of a model, it's `selected` and checked. A route that's switched on beside a model (such as an orchestrator) takes `aria-pressed` instead.
+
+### ModelPickerItem
+
+A `<button>` with a check at the end.
+
+| Prop       | Type      | Default |
+| ---------- | --------- | ------- |
+| `selected` | `boolean` | `false` |
+
+### ModelPickerSetting
+
+A `<div>` with the `label` before its children.
+
+### ModelPickerFooter
+
+A `<div>` after the groups, sticky to the panel's foot with a rule above it.
+
+### modelPickerContentVariants
+
+Classes for the `PopoverContent`: `--model-picker-radius` (the popover's corner plus `--density-4`) and `--model-picker-inset` (`--density-6`), the corner, the inset as padding and no gap. Rows take `--model-picker-radius` less `--model-picker-inset`. Pass a width and surface with `className`.
+
+### Helpers
+
+`getEffortHueShift(index, count)`, `getEffortEnergy(index, count)`, `getEffortKeyIndex(key, index, count)` and `getEffortIndexAtPoint(…)` are the slider's rules, exported for tests.
+
+### Data attributes
+
+| Attribute                         | Element       | Present when            |
+| --------------------------------- | ------------- | ----------------------- |
+| `data-slot="model-picker"`        | the panel     | always                  |
+| `data-selected="true"`            | item, route   | `selected`              |
+| `data-slot="model-picker-effort"` | effort        | always                  |
+| `data-chosen`                     | effort        | a level is chosen       |
+| `data-peak`                       | effort        | the top level is chosen |
+| `data-energy="0"` to `"3"`        | effort, meter | the level's energy      |
+
+## Motion
+
+- Rows, tiles, the back row and view triggers change colour on the feedback timing. Hover and focus are CSS, so they render nothing.
+- The effort thumb steps between levels on the feedback timing and grows a little under the pointer; the fill's width and colour follow. With reduced motion the thumb moves at once.
+- The energy loops run on the reveal timing, so a project's motion speed retimes them and `data-motion="off"` stops them. Only transforms and opacity animate, with nothing measured per frame. Reduced motion keeps the glow still and drops the sheen, halo, sparks and the meter's ripple.
+
+## Accessibility
+
+| Key                             | In a `ModelPicker`                                                 |
+| ------------------------------- | ------------------------------------------------------------------ |
+| Down, Up                        | The next or previous row, wrapping; the slider is a row            |
+| Home, End                       | The first or last row (on the slider, its lowest or highest level) |
+| Letters                         | Type-ahead: the next row whose name starts with them               |
+| Enter, Space                    | Press the row                                                      |
+| Right                           | Open a `ModelPickerViewTrigger`'s view                             |
+| Left, Backspace, Escape         | Go back a view, focus on the row that opened it                    |
+| Left, Right (on the slider)     | Step the effort                                                    |
+| Escape (in a view with no back) | Close the popover                                                  |
+
+- The effort slider is a `role="slider"` named "Reasoning effort", with the level's name as its `aria-valuetext`.
+- The model in use reports `aria-current`; so does a selected route.
+- `ModelPickerBack` is named "Back" and the view's name. Give the fast mark `role="img"` with a label.
+- The meter is an image named after the level ("Extra high effort"). Name the trigger with the model and the effort, since it may show only the logo and the meter.
+- The Popover traps focus.

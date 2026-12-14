@@ -83,7 +83,10 @@ function Login05({
                   </View>
                 </TextStyle>
               </Pressable>
-              <Text role="heading" className="text-center text-xl font-bold">
+              <Text
+                role="heading"
+                className="text-center font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em]"
+              >
                 Welcome to Acme Inc.
               </Text>
               <View className="flex-row flex-wrap justify-center gap-x-1">

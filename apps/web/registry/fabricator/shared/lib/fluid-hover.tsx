@@ -9,7 +9,6 @@
 // they stretch toward the next item and gather as they land, and a new target
 // mid-flight bends the motion instead of restarting it.
 import * as React from "react"
-import { useComposedRefs } from "@radix-ui/react-compose-refs"
 import { cn } from "cn"
 
 import {
@@ -77,6 +76,101 @@ function measure(element: HTMLElement, container: HTMLElement): Rect {
   return { top, left, width: element.offsetWidth, height: element.offsetHeight }
 }
 
+// The layout rect to the subpixel. Offsets round to whole pixels, which
+// leaves a sliver of fill beside an outlined item; the boxes carry the
+// fraction. A box more than a pixel from its offset is under a transform (a
+// row dropping in, a popup scaling), so that side keeps the offset.
+export function refineRect(layout: Rect, fine: Rect | null): Rect {
+  if (!fine) return layout
+  const pick = (rough: number, exact: number) =>
+    Math.abs(exact - rough) < 1 ? exact : rough
+  return {
+    top: pick(layout.top, fine.top),
+    left: pick(layout.left, fine.left),
+    width: pick(layout.width, fine.width),
+    height: pick(layout.height, fine.height),
+  }
+}
+
+// The fine rect `refineRect` reads: the item's centre from its box (a press
+// scale keeps it), its size from the used width and height (which ignore
+// transforms), in the container's padding box. Null when the container is
+// scaled, or the size isn't a border-box length.
+function measureFine(
+  element: HTMLElement,
+  container: HTMLElement
+): Rect | null {
+  const box = container.getBoundingClientRect()
+  if (
+    Math.abs(box.width - container.offsetWidth) >= 1 ||
+    Math.abs(box.height - container.offsetHeight) >= 1
+  ) {
+    return null
+  }
+  const style = getComputedStyle(element)
+  const width = parseFloat(style.width)
+  const height = parseFloat(style.height)
+  if (style.boxSizing !== "border-box" || !width || !height) return null
+  const item = element.getBoundingClientRect()
+  const centreX =
+    item.left +
+    item.width / 2 -
+    box.left -
+    container.clientLeft +
+    container.scrollLeft
+  const centreY =
+    item.top +
+    item.height / 2 -
+    box.top -
+    container.clientTop +
+    container.scrollTop
+  return {
+    top: centreY - height / 2,
+    left: centreX - width / 2,
+    width,
+    height,
+  }
+}
+
+// Where an overlay draws over an item.
+function measureOverlay(element: HTMLElement, container: HTMLElement): Rect {
+  return refineRect(
+    measure(element, container),
+    measureFine(element, container)
+  )
+}
+
+// How far a coordinate is outside a span; 0 inside it.
+function getGap(start: number, size: number, at: number) {
+  return Math.max(start - at, 0, at - (start + size))
+}
+
+/**
+ * Whether a point is inside an item's box, by the geometry `pickNearest`
+ * scores with.
+ */
+export function isUnderPoint(
+  container: HTMLElement,
+  element: HTMLElement,
+  point: { x: number; y: number }
+) {
+  const box = container.getBoundingClientRect()
+  const scaleX = container.offsetWidth ? box.width / container.offsetWidth : 1
+  const scaleY = container.offsetHeight
+    ? box.height / container.offsetHeight
+    : 1
+  const rect = measure(element, container)
+  const left =
+    box.left +
+    (container.clientLeft + rect.left - container.scrollLeft) * scaleX
+  const top =
+    box.top + (container.clientTop + rect.top - container.scrollTop) * scaleY
+  return (
+    getGap(left, rect.width * scaleX, point.x) === 0 &&
+    getGap(top, rect.height * scaleY, point.y) === 0
+  )
+}
+
 // The item to light for a pointer position. Grids (xy) take the item under
 // the pointer, else the nearest centre. Lists (y) and strips (x) measure along
 // their axis so the gaps between items stay lit; when a strip wraps onto
@@ -107,8 +201,8 @@ function pickNearest(
       box.top + (container.clientTop + rect.top - container.scrollTop) * scaleY
     const width = rect.width * scaleX
     const height = rect.height * scaleY
-    const gapX = Math.max(left - point.x, 0, point.x - (left + width))
-    const gapY = Math.max(top - point.y, 0, point.y - (top + height))
+    const gapX = getGap(left, width, point.x)
+    const gapY = getGap(top, height, point.y)
     const toCentreX = Math.abs(point.x - (left + width / 2))
     const toCentreY = Math.abs(point.y - (top + height / 2))
 
@@ -138,6 +232,42 @@ function pickNearest(
 
 type Overlay = { rect: Rect | null; session: number; animate: boolean }
 
+/**
+ * Where an overlay is, held outside React. The container that owns it hands
+ * the store to its highlight and never renders when the highlight moves: a
+ * pointer crossing a list would otherwise render the list, and every item
+ * that reads a context of it, once per item crossed.
+ */
+export type OverlayStore = {
+  get: () => Overlay
+  set: (update: (current: Overlay) => Overlay) => void
+  subscribe: (listener: () => void) => () => void
+}
+
+export function createOverlayStore(): OverlayStore {
+  let overlay: Overlay = { rect: null, session: 0, animate: false }
+  const listeners = new Set<() => void>()
+  return {
+    get: () => overlay,
+    set(update) {
+      const next = update(overlay)
+      if (next === overlay) return
+      overlay = next
+      for (const listener of listeners) listener()
+    },
+    subscribe(listener) {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    },
+  }
+}
+
+function useOverlay(store: OverlayStore) {
+  return React.useSyncExternalStore(store.subscribe, store.get, store.get)
+}
+
 // React events bubble through portals, so a submenu's events reach its parent
 // menu. Only events from inside the container's own DOM count.
 function isOwnEvent(event: React.SyntheticEvent) {
@@ -162,11 +292,16 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
   const litRef = React.useRef<HTMLElement | null>(null)
   const pointerInside = React.useRef(false)
   const frame = React.useRef<number | null>(null)
+  // The container's own items, kept between pointer frames: finding them is
+  // a query plus a `closest` per item. Any change the observer sees, and each
+  // new pointer session, drops the list.
+  const itemList = React.useRef<HTMLElement[] | null>(null)
   // The container often mounts later than the component (popups render in a
   // portal only while open), so observers attach when it actually mounts.
   const [container, setContainer] = React.useState<T | null>(null)
   const attach = React.useCallback((element: T | null) => {
     containerRef.current = element
+    itemList.current = null
     if (!element) {
       // The popup unmounted: a fresh open starts outside the pointer session.
       pointerInside.current = false
@@ -185,39 +320,67 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
       (element) => element.closest("[data-fluid-hover]") === container
     )
   }, [])
-  const [hover, setHover] = React.useState<Overlay>({
-    rect: null,
-    session: 0,
-    animate: false,
-  })
-  const [selection, setSelection] = React.useState<Overlay>({
-    rect: null,
-    session: 0,
-    animate: false,
-  })
+  const [hover] = React.useState(createOverlayStore)
+  const [selection] = React.useState(createOverlayStore)
 
-  const getItems = React.useCallback(
-    () =>
-      ownItems(items).filter(
-        (element) => !element.matches(disabled) && element.offsetParent !== null
-      ),
-    [items, disabled, ownItems]
+  const getItems = React.useCallback(() => {
+    itemList.current ??= ownItems(items)
+    return itemList.current.filter(
+      (element) => !element.matches(disabled) && element.offsetParent !== null
+    )
+  }, [items, disabled, ownItems])
+
+  // The item to light for a pointer position. One hit test gives the items
+  // under the pointer, whatever the length of the list, and when one of them
+  // holds the point it is the answer the full search would give. Every item
+  // is measured only in a gap, where the nearest one has to be found.
+  const findItem = React.useCallback(
+    (
+      container: HTMLElement,
+      point: { x: number; y: number },
+      along: "x" | "y" | "xy"
+    ) => {
+      const under = new Set<HTMLElement>()
+      for (const element of document.elementsFromPoint(point.x, point.y)) {
+        // A table row is never hit itself: its cells are.
+        const item = element.closest<HTMLElement>(items)
+        if (
+          item &&
+          item.closest("[data-fluid-hover]") === container &&
+          !item.matches(disabled) &&
+          item.offsetParent !== null
+        )
+          under.add(item)
+      }
+      const hit = pickNearest(container, [...under], point, along)
+      if (hit && isUnderPoint(container, hit, point)) return hit
+      return pickNearest(container, getItems(), point, along)
+    },
+    [items, disabled, getItems]
   )
 
-  const light = React.useCallback((element: HTMLElement | null) => {
-    const container = containerRef.current
-    if (litRef.current !== element) {
-      litRef.current?.removeAttribute(ACTIVE_ATTR)
-      element?.setAttribute(ACTIVE_ATTR, "")
-      litRef.current = element
-    }
-    const rect = element && container ? measure(element, container) : null
-    setHover((current) => {
-      if (sameRect(current.rect, rect)) return current
-      // Appearing (from nothing) fades in place; moving glides.
-      return { rect, session: current.session, animate: current.rect !== null }
-    })
-  }, [])
+  const light = React.useCallback(
+    (element: HTMLElement | null) => {
+      const container = containerRef.current
+      if (litRef.current !== element) {
+        litRef.current?.removeAttribute(ACTIVE_ATTR)
+        element?.setAttribute(ACTIVE_ATTR, "")
+        litRef.current = element
+      }
+      const rect =
+        element && container ? measureOverlay(element, container) : null
+      hover.set((current) => {
+        if (sameRect(current.rect, rect)) return current
+        // Appearing (from nothing) fades in place; moving glides.
+        return {
+          rect,
+          session: current.session,
+          animate: current.rect !== null,
+        }
+      })
+    },
+    [hover]
+  )
 
   const syncSelection = React.useCallback(() => {
     const container = containerRef.current
@@ -225,9 +388,9 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
     const element = ownItems(selected)[0] ?? null
     const rect =
       element && element.offsetParent !== null
-        ? measure(element, container)
+        ? measureOverlay(element, container)
         : null
-    setSelection((current) => {
+    selection.set((current) => {
       if (sameRect(current.rect, rect)) return current
       return {
         rect,
@@ -236,7 +399,7 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
         animate: current.rect !== null && rect !== null,
       }
     })
-  }, [selected, ownItems])
+  }, [selected, ownItems, selection])
 
   const syncHighlighted = React.useCallback(() => {
     if (!containerRef.current || !highlighted || pointerInside.current) return
@@ -249,6 +412,7 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
     syncSelection()
     syncHighlighted()
     const observer = new MutationObserver(() => {
+      itemList.current = null
       syncSelection()
       syncHighlighted()
       // A lit item that left, or turned disabled (an accordion item that
@@ -329,11 +493,15 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
     []
   )
 
-  const onPointerEnter = React.useCallback((event: React.PointerEvent) => {
-    if (event.pointerType !== "mouse" || !isOwnEvent(event)) return
-    pointerInside.current = true
-    setHover((current) => ({ ...current, session: current.session + 1 }))
-  }, [])
+  const onPointerEnter = React.useCallback(
+    (event: React.PointerEvent) => {
+      if (event.pointerType !== "mouse" || !isOwnEvent(event)) return
+      pointerInside.current = true
+      itemList.current = null
+      hover.set((current) => ({ ...current, session: current.session + 1 }))
+    },
+    [hover]
+  )
 
   const onPointerMove = React.useCallback(
     (event: React.PointerEvent) => {
@@ -359,10 +527,10 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
               ? "y"
               : "x"
             : axis
-        light(pickNearest(container, getItems(), point, along))
+        light(findItem(container, point, along))
       })
     },
-    [axis, getItems, light]
+    [axis, findItem, light]
   )
 
   const onPointerLeave = React.useCallback(() => {
@@ -521,7 +689,7 @@ function FluidHoverOverlay({
   ...props
 }: OverlayProps) {
   const element = React.useRef<HTMLSpanElement | null>(null)
-  const mergedRef = useComposedRefs(element, ref)
+  const mergedRef = useMergedRef(element, ref)
   useOverlayMotion(element, overlay)
   return (
     <span
@@ -543,11 +711,12 @@ function FluidHoverHighlight({
   hover,
   className,
   ...props
-}: { hover: Overlay } & Omit<OverlayProps, "overlay">) {
+}: { hover: OverlayStore } & Omit<OverlayProps, "overlay">) {
+  const overlay = useOverlay(hover)
   return (
     <FluidHoverOverlay
-      key={hover.session}
-      overlay={hover}
+      key={overlay.session}
+      overlay={overlay}
       data-slot="fluid-hover-highlight"
       className={cn("cn-fluid-hover-highlight", className)}
       {...props}
@@ -560,10 +729,11 @@ function FluidHoverSelection({
   selection,
   className,
   ...props
-}: { selection: Overlay } & Omit<OverlayProps, "overlay">) {
+}: { selection: OverlayStore } & Omit<OverlayProps, "overlay">) {
+  const overlay = useOverlay(selection)
   return (
     <FluidHoverOverlay
-      overlay={selection}
+      overlay={overlay}
       data-slot="fluid-hover-selection"
       className={cn("cn-fluid-hover-selection", className)}
       {...props}
@@ -571,22 +741,35 @@ function FluidHoverSelection({
   )
 }
 
-/** Merge refs and provide one disposer even for callbacks that use null to detach. */
+function setRef<T>(ref: React.Ref<T> | undefined, value: T | null) {
+  if (typeof ref === "function") return ref(value)
+  if (ref) ref.current = value
+}
+
+/**
+ * Attaches every ref to `node`. The disposer detaches them all: a callback
+ * through the disposer it returned, or else with null like an object ref.
+ */
+function attachRefs<T>(refs: Array<React.Ref<T> | undefined>, node: T | null) {
+  const cleanups = refs.map((ref) => setRef(ref, node))
+  if (node === null) return
+  return () => {
+    cleanups.forEach((cleanup, index) => {
+      if (typeof cleanup === "function") cleanup()
+      else setRef(refs[index], null)
+    })
+  }
+}
+
+/** Merge up to three refs, with one disposer even for callbacks that use null to detach. */
 function useMergedRef<T>(
-  ...refs: Array<React.Ref<T> | undefined>
+  first?: React.Ref<T>,
+  second?: React.Ref<T>,
+  third?: React.Ref<T>
 ): React.RefCallback<T> {
-  const merged = useComposedRefs(...refs)
   return React.useCallback(
-    (node: T | null) => {
-      const cleanup = merged(node)
-      if (node === null) return
-      return typeof cleanup === "function"
-        ? cleanup
-        : () => {
-            merged(null)
-          }
-    },
-    [merged]
+    (node: T | null) => attachRefs([first, second, third], node),
+    [first, second, third]
   )
 }
 

@@ -1,16 +1,16 @@
-// Registry items and overrides that exist only in Fabricator styles.
+// Registry items that are Fabricator UI's own, beside the ones each base tree
+// declares in registry/bases/<base>/.
 //
-// Fabricator styles compile from the same base sources as the upstream styles,
-// plus an overlay:
+// A Fabricator item's files live in one of two places:
 //
-// - registry/fabricator/shared/<path>: files used by every base.
-// - registry/fabricator/<base>/<path>: per-base files. A file with the same
-//   path as an upstream source (e.g. ui/dropdown-menu.tsx) replaces it in the
-//   Fabricator style only, so upstream styles keep their exact output.
+// - registry/fabricator/shared/<path>: one file for every base. A shared file
+//   with the same path as a base file replaces it when the base compiles.
+// - registry/bases/<base>/<path>: a file written per base, when the primitive
+//   underneath differs.
 //
-// Overlay files import other registry files through
+// Shared files import other registry files through
 // `@/registry/bases/__base__/…`; the build substitutes the base being compiled.
-// See docs/STYLES.md, "Overrides".
+// See docs/STYLES.md.
 
 import { type Registry } from "shadcn/schema"
 
@@ -59,7 +59,7 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/bot-face",
+        docs: "https://fabricator.sharphaw.com/docs/components/bot-face",
       },
     },
   },
@@ -68,6 +68,32 @@ export const fabricatorItems = [
     type: "registry:lib",
     title: "Spinner patterns",
     files: [{ path: "lib/spinner-model.ts", type: "registry:lib" }],
+  },
+  {
+    name: "attachment-model",
+    type: "registry:lib",
+    title: "Attachment kinds, sizes and preview zoom",
+    files: [{ path: "lib/attachment-model.ts", type: "registry:lib" }],
+  },
+  {
+    name: "message-scroller-controls-model",
+    type: "registry:lib",
+    title: "Message Scroller controls",
+    files: [
+      { path: "lib/message-scroller-controls-model.ts", type: "registry:lib" },
+    ],
+  },
+  {
+    name: "questionnaire-model",
+    type: "registry:lib",
+    title: "Questionnaire rules and keys",
+    files: [{ path: "lib/questionnaire-model.ts", type: "registry:lib" }],
+  },
+  {
+    name: "command-model",
+    type: "registry:lib",
+    title: "Command pages and keys",
+    files: [{ path: "lib/command-model.ts", type: "registry:lib" }],
   },
   {
     name: "foundations",
@@ -80,12 +106,12 @@ export const fabricatorItems = [
   },
   {
     name: "density",
-    type: "registry:ui",
+    type: "registry:lib",
     title: "Density",
     description:
       "DensityProvider sets compact, default or spacious for everything inside it, including the popups and dialogs it opens.",
+    registryDependencies: ["foundations"],
     files: [{ path: "ui/density.tsx", type: "registry:ui" }],
-    categories: ["layout"],
     meta: {
       fabricator: true,
       links: {
@@ -103,14 +129,32 @@ export const fabricatorItems = [
     meta: { fabricator: true },
   },
   {
+    name: "use-render",
+    type: "registry:lib",
+    title: "Use Render",
+    description:
+      "The render prop for parts with no primitive behind them, such as Card, Badge and Sidebar rows.",
+    files: [{ path: "lib/use-render.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
     name: "fluid-hover",
     type: "registry:lib",
     title: "Fluid Hover",
     description:
       "One highlight that glides to the item nearest the pointer, and a selection background that slides between selected items. Both stretch toward their target on springs.",
-    dependencies: ["@radix-ui/react-compose-refs@^1.1.6"],
     registryDependencies: ["spring-model"],
     files: [{ path: "lib/fluid-hover.tsx", type: "registry:lib" }],
+  },
+  {
+    name: "combobox-window",
+    type: "registry:lib",
+    title: "Combobox Window",
+    description:
+      "Renders only the options in view when a Combobox or Multi Select is given more than 100 options as data, through Base UI's virtualized mode.",
+    dependencies: ["@tanstack/react-virtual@^3.14.32"],
+    files: [{ path: "lib/combobox-window.tsx", type: "registry:lib" }],
+    meta: { fabricator: true },
   },
   {
     name: "avatar-group-parting",
@@ -120,6 +164,14 @@ export const fabricatorItems = [
       "Parts an avatar group around the avatar a mouse enters or keyboard focus reaches, until the pointer leaves the group, and shows its name in one label that glides with it.",
     registryDependencies: ["density"],
     files: [{ path: "lib/avatar-group-parting.tsx", type: "registry:lib" }],
+  },
+  {
+    name: "avatar-model",
+    type: "registry:lib",
+    title: "Avatar Model",
+    description:
+      "What an avatar shows from its props: the initials of a name and the tooltip it opens, for the web and React Native.",
+    files: [{ path: "lib/avatar-model.ts", type: "registry:lib" }],
   },
   {
     name: "sounds",
@@ -151,7 +203,7 @@ export const fabricatorItems = [
     title: "File Tree",
     description:
       "A desktop file explorer with folder guides, file-type icons, keyboard navigation, single and range selection, and open and delete callbacks.",
-    dependencies: ["@fabricator-ui/icons"],
+    dependencies: ["@fabricator-ui/icons", "@tanstack/react-virtual@3.14.32"],
     registryDependencies: ["fluid-hover", "pointer-focus", "keyboard"],
     files: [
       { path: "ui/file-tree.tsx", type: "registry:ui" },
@@ -161,9 +213,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/file-tree",
+        docs: "https://fabricator.sharphaw.com/docs/components/file-tree",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/file-tree#examples",
+          "https://fabricator.sharphaw.com/docs/components/file-tree#examples",
       },
     },
   },
@@ -182,9 +234,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/file-upload",
+        docs: "https://fabricator.sharphaw.com/docs/components/file-upload",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/file-upload#examples",
+          "https://fabricator.sharphaw.com/docs/components/file-upload#examples",
       },
     },
   },
@@ -197,7 +249,13 @@ export const fabricatorItems = [
     // voice-glow (MIT, no runtime dependencies, React 18+) draws the voice
     // chat glow; pinned like Relay, which uses the same version.
     dependencies: ["voice-glow@^0.5.0"],
-    registryDependencies: ["button", "spinner", "density", "keyboard"],
+    registryDependencies: [
+      "attachment",
+      "button",
+      "spinner",
+      "density",
+      "keyboard",
+    ],
     files: [
       { path: "ui/chat-input.tsx", type: "registry:ui" },
       { path: "lib/chat-input-model.ts", type: "registry:lib" },
@@ -207,9 +265,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/chat-input",
+        docs: "https://fabricator.sharphaw.com/docs/components/chat-input",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/chat-input#examples",
+          "https://fabricator.sharphaw.com/docs/components/chat-input#examples",
       },
     },
   },
@@ -231,7 +289,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Tool Call",
     description:
-      "A tool an agent ran, as a line in the reply: a title that shimmers while it runs, the tool's name, its status and a live duration, then the output streaming in a well that folds away on success. Failures stay open with the tail and Retry; consecutive calls group under one line.",
+      "A tool an agent ran, as a line in the reply: its work in words that shimmer while it runs, the tool's name, its status and a live duration, then its arguments, streamed output, nested calls or a question for the person in a body that folds away on success. Failures stay open with the tail and Retry; consecutive calls group under one line.",
     registryDependencies: ["agent-status", "button", "syntax-highlight"],
     files: [
       { path: "ui/tool-call.tsx", type: "registry:ui" },
@@ -240,9 +298,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/tool-call",
+        docs: "https://fabricator.sharphaw.com/docs/components/tool-call",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/tool-call#examples",
+          "https://fabricator.sharphaw.com/docs/components/tool-call#examples",
       },
     },
   },
@@ -262,9 +320,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/context-window",
+        docs: "https://fabricator.sharphaw.com/docs/components/context-window",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/context-window#examples",
+          "https://fabricator.sharphaw.com/docs/components/context-window#examples",
       },
     },
   },
@@ -284,9 +342,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/citation",
+        docs: "https://fabricator.sharphaw.com/docs/components/citation",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/citation#examples",
+          "https://fabricator.sharphaw.com/docs/components/citation#examples",
       },
     },
   },
@@ -305,9 +363,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/message-actions",
+        docs: "https://fabricator.sharphaw.com/docs/components/message-actions",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/message-actions#examples",
+          "https://fabricator.sharphaw.com/docs/components/message-actions#examples",
       },
     },
   },
@@ -332,9 +390,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/file-diff",
+        docs: "https://fabricator.sharphaw.com/docs/components/file-diff",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/file-diff#examples",
+          "https://fabricator.sharphaw.com/docs/components/file-diff#examples",
       },
     },
   },
@@ -343,8 +401,8 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Image Generation",
     description:
-      "An image being made, its box held at the image's aspect ratio from the first frame: a dot field while it waits and works, a partial image that sharpens, then the image with Download and Full screen on hover. A failed one says why with Try again. ImageGenerationGrid lays one to four results out as one object, with arrow keys, one opened large with thumbs, Use in chat and Regenerate.",
-    registryDependencies: ["agent-status", "button", "dialog"],
+      "An image being made, its box held at the image's aspect ratio from the first frame: a dot field that drifts, follows the progress and bends under the pointer, a partial image that sharpens, then the image opening out of the field with Copy, Download, Regenerate and a full preview. A failed or stopped one offers Try again. ImageGenerationGrid lays one to four results out as one object, with arrow keys, one opened large with thumbs, Use in chat and Regenerate.",
+    registryDependencies: ["agent-status", "attachment", "button", "dialog"],
     files: [
       { path: "ui/image-generation.tsx", type: "registry:ui" },
       { path: "ui/image-generation-viewer.tsx", type: "registry:ui" },
@@ -353,9 +411,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/image-generation",
+        docs: "https://fabricator.sharphaw.com/docs/components/image-generation",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/image-generation#examples",
+          "https://fabricator.sharphaw.com/docs/components/image-generation#examples",
       },
     },
   },
@@ -373,9 +431,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/test-results",
+        docs: "https://fabricator.sharphaw.com/docs/components/test-results",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/test-results#examples",
+          "https://fabricator.sharphaw.com/docs/components/test-results#examples",
       },
     },
   },
@@ -403,9 +461,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/tool-approval",
+        docs: "https://fabricator.sharphaw.com/docs/components/tool-approval",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/tool-approval#examples",
+          "https://fabricator.sharphaw.com/docs/components/tool-approval#examples",
       },
     },
   },
@@ -414,7 +472,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Todo List",
     description:
-      "An agent's plan for the run on a lifted card: each task's mark moves from a ring to a spinner to a check, the current one shimmers by its active form, and \"2 of 5\" with a thin bar shows how far along it is. It keeps the current task in view and folds to one line once the plan is done.",
+      'An agent\'s plan for the run on a lifted card. Folded, it\'s one row: a ring that fills as tasks finish, the title, the task the agent is on and "2 of 5". Open, each task\'s mark moves from a ring to a spinner to a check and the current one is lit and shimmers by its active form. It keeps the current task in view and folds to "Plan done" once every task is finished.',
     registryDependencies: ["agent-status", "skeleton"],
     files: [
       { path: "ui/todo-list.tsx", type: "registry:ui" },
@@ -423,9 +481,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/todo-list",
+        docs: "https://fabricator.sharphaw.com/docs/components/todo-list",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/todo-list#examples",
+          "https://fabricator.sharphaw.com/docs/components/todo-list#examples",
       },
     },
   },
@@ -438,14 +496,15 @@ export const fabricatorItems = [
     registryDependencies: ["spinner", "pointer-focus"],
     files: [
       { path: "ui/video-player.tsx", type: "registry:ui" },
+      { path: "lib/media-progress.ts", type: "registry:lib" },
       { path: "lib/video-player-model.ts", type: "registry:lib" },
     ],
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/video-player",
+        docs: "https://fabricator.sharphaw.com/docs/components/video-player",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/video-player#examples",
+          "https://fabricator.sharphaw.com/docs/components/video-player#examples",
       },
     },
   },
@@ -458,15 +517,16 @@ export const fabricatorItems = [
     registryDependencies: ["spinner", "pointer-focus"],
     files: [
       { path: "ui/audio-player.tsx", type: "registry:ui" },
+      { path: "lib/media-progress.ts", type: "registry:lib" },
       { path: "lib/audio-player-model.ts", type: "registry:lib" },
       { path: "lib/video-player-model.ts", type: "registry:lib" },
     ],
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/audio-player",
+        docs: "https://fabricator.sharphaw.com/docs/components/audio-player",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/audio-player#examples",
+          "https://fabricator.sharphaw.com/docs/components/audio-player#examples",
       },
     },
   },
@@ -483,9 +543,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/image-compare",
+        docs: "https://fabricator.sharphaw.com/docs/components/image-compare",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/image-compare#examples",
+          "https://fabricator.sharphaw.com/docs/components/image-compare#examples",
       },
     },
   },
@@ -503,9 +563,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/rating",
+        docs: "https://fabricator.sharphaw.com/docs/components/rating",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/rating#examples",
+          "https://fabricator.sharphaw.com/docs/components/rating#examples",
       },
     },
   },
@@ -524,9 +584,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/folder",
+        docs: "https://fabricator.sharphaw.com/docs/components/folder",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/folder#examples",
+          "https://fabricator.sharphaw.com/docs/components/folder#examples",
       },
     },
   },
@@ -545,9 +605,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/device",
+        docs: "https://fabricator.sharphaw.com/docs/components/device",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/device#examples",
+          "https://fabricator.sharphaw.com/docs/components/device#examples",
       },
     },
   },
@@ -566,9 +626,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/hold-button",
+        docs: "https://fabricator.sharphaw.com/docs/components/hold-button",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/hold-button#examples",
+          "https://fabricator.sharphaw.com/docs/components/hold-button#examples",
       },
     },
   },
@@ -586,9 +646,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/slide-to-confirm",
+        docs: "https://fabricator.sharphaw.com/docs/components/slide-to-confirm",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/slide-to-confirm#examples",
+          "https://fabricator.sharphaw.com/docs/components/slide-to-confirm#examples",
       },
     },
   },
@@ -597,7 +657,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Stepper",
     description:
-      "The steps of a flow and where the person is in it. Finished steps draw a check, the current one pops up, and the line to the next step fills as each is done.",
+      "The steps of a flow and where the person is in it. Each step's bar fills up to the current one, finished steps draw a check and a step with an error shows its mark. Steps can be buttons, in a row or a column.",
     files: [
       { path: "ui/stepper.tsx", type: "registry:ui" },
       { path: "lib/stepper-model.ts", type: "registry:lib" },
@@ -606,9 +666,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/stepper",
+        docs: "https://fabricator.sharphaw.com/docs/components/stepper",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/stepper#examples",
+          "https://fabricator.sharphaw.com/docs/components/stepper#examples",
       },
     },
   },
@@ -627,9 +687,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/morph-island",
+        docs: "https://fabricator.sharphaw.com/docs/components/morph-island",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/morph-island#examples",
+          "https://fabricator.sharphaw.com/docs/components/morph-island#examples",
       },
     },
   },
@@ -647,9 +707,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/password-strength",
+        docs: "https://fabricator.sharphaw.com/docs/components/password-strength",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/password-strength#examples",
+          "https://fabricator.sharphaw.com/docs/components/password-strength#examples",
       },
     },
   },
@@ -667,9 +727,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/segmented-meter",
+        docs: "https://fabricator.sharphaw.com/docs/components/segmented-meter",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/segmented-meter#examples",
+          "https://fabricator.sharphaw.com/docs/components/segmented-meter#examples",
       },
     },
   },
@@ -688,9 +748,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/delta",
+        docs: "https://fabricator.sharphaw.com/docs/components/delta",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/delta#examples",
+          "https://fabricator.sharphaw.com/docs/components/delta#examples",
       },
     },
   },
@@ -699,16 +759,24 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Bottom Nav",
     description:
-      "A phone app's tab bar: the current tab opens to show its name on a pill that slides between tabs, the others close to their icons, and the icon pops as it is picked.",
-    files: [{ path: "ui/bottom-nav.tsx", type: "registry:ui" }],
-    registryDependencies: ["fluid-hover"],
+      "A phone app's bottom bar that adapts to the page: tabs whose current one opens its name on a sliding highlight, a search that splits off and opens into a field, capsules of actions, an accessory above, and a plane that folds the tabs while search is open or the page scrolls.",
+    files: [
+      { path: "ui/bottom-nav.tsx", type: "registry:ui" },
+      { path: "lib/bottom-nav-model.ts", type: "registry:lib" },
+    ],
+    registryDependencies: [
+      "fluid-hover",
+      "spring-model",
+      "spinner",
+      "use-render",
+    ],
     categories: ["navigation"],
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/bottom-nav",
+        docs: "https://fabricator.sharphaw.com/docs/components/bottom-nav",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/bottom-nav#examples",
+          "https://fabricator.sharphaw.com/docs/components/bottom-nav#examples",
       },
     },
   },
@@ -726,9 +794,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/text-motion",
+        docs: "https://fabricator.sharphaw.com/docs/components/text-motion",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/text-motion#examples",
+          "https://fabricator.sharphaw.com/docs/components/text-motion#examples",
       },
     },
   },
@@ -746,9 +814,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/blueprint",
+        docs: "https://fabricator.sharphaw.com/docs/foundations/loader#blueprint",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/blueprint#examples",
+          "https://fabricator.sharphaw.com/docs/foundations/loader#blueprint",
       },
     },
   },
@@ -766,9 +834,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/preview-rail",
+        docs: "https://fabricator.sharphaw.com/docs/components/preview-rail",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/preview-rail#examples",
+          "https://fabricator.sharphaw.com/docs/components/preview-rail#examples",
       },
     },
   },
@@ -785,30 +853,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/model-picker",
+        docs: "https://fabricator.sharphaw.com/docs/components/model-picker",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/model-picker#examples",
-      },
-    },
-  },
-  {
-    name: "number-field",
-    type: "registry:ui",
-    title: "Number Field",
-    description:
-      "A number input with decrement and increment steppers, min, max and step, keyboard stepping, and locale formatting for currency, percent and units. A stepped value rolls into place.",
-    registryDependencies: ["input-group", "number-roll"],
-    files: [{ path: "ui/number-field.tsx", type: "registry:ui" }],
-    categories: ["forms"],
-    meta: {
-      fabricator: true,
-      // Radix has no number field: the radix item is the Base UI
-      // implementation, and the build adds Base UI's packages to it.
-      implementation: { radix: "base" },
-      links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/number-field",
-        examples:
-          "https://fabricator.sharphaw.com/docs/components/base/number-field#examples",
+          "https://fabricator.sharphaw.com/docs/components/model-picker#examples",
       },
     },
   },
@@ -838,9 +885,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/date-picker",
+        docs: "https://fabricator.sharphaw.com/docs/components/date-picker",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/date-picker#examples",
+          "https://fabricator.sharphaw.com/docs/components/date-picker#examples",
       },
     },
   },
@@ -850,7 +897,7 @@ export const fabricatorItems = [
     title: "Multi Select",
     description:
       "A searchable list for picking several options, shown as chips in the field that pop in, wipe out and glide into place. The list stays open between picks.",
-    registryDependencies: ["fluid-hover", "density"],
+    registryDependencies: ["fluid-hover", "density", "combobox-window"],
     files: [
       { path: "ui/multi-select.tsx", type: "registry:ui" },
       { path: "lib/multi-select-model.ts", type: "registry:lib" },
@@ -860,9 +907,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/multi-select",
+        docs: "https://fabricator.sharphaw.com/docs/components/multi-select",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/multi-select#examples",
+          "https://fabricator.sharphaw.com/docs/components/multi-select#examples",
       },
     },
   },
@@ -881,9 +928,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/toolbar",
+        docs: "https://fabricator.sharphaw.com/docs/components/toolbar",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/toolbar#examples",
+          "https://fabricator.sharphaw.com/docs/components/toolbar#examples",
       },
     },
   },
@@ -931,9 +978,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/data-table",
+        docs: "https://fabricator.sharphaw.com/docs/components/data-table",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/data-table#examples",
+          "https://fabricator.sharphaw.com/docs/components/data-table#examples",
       },
     },
   },
@@ -954,6 +1001,7 @@ export const fabricatorItems = [
       { path: "lib/data-table-model.ts", type: "registry:lib" },
       { path: "lib/property-model.ts", type: "registry:lib" },
       { path: "lib/property-types.ts", type: "registry:lib" },
+      { path: "lib/phone-model.ts", type: "registry:lib" },
       { path: "hooks/use-property-types.ts", type: "registry:hook" },
     ],
   },
@@ -969,15 +1017,17 @@ export const fabricatorItems = [
       "palette-model",
       "record-properties-model",
       "sortable",
+      "audio-player",
       "button",
       "calendar",
       "checkbox",
       "color-picker",
       "command",
+      "date-picker",
       "dropdown-menu",
+      "file-upload",
       "input",
       "input-group",
-      "number-field",
       "popover",
       "rating",
       "spinner",
@@ -985,6 +1035,7 @@ export const fabricatorItems = [
       "textarea",
       "time-input",
       "tooltip",
+      "video-player",
       "keyboard",
     ],
     files: [
@@ -1076,6 +1127,7 @@ export const fabricatorItems = [
     ],
     registryDependencies: [
       "palette-model",
+      "toast",
       "button",
       "calendar",
       "checkbox",
@@ -1108,15 +1160,10 @@ export const fabricatorItems = [
     categories: ["data", "calendar"],
     meta: {
       fabricator: true,
-      baseRegistryDependencies: {
-        base: ["toast"],
-        radix: ["sonner"],
-        aria: ["sonner"],
-      },
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/event-calendar",
+        docs: "https://fabricator.sharphaw.com/docs/components/event-calendar",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/event-calendar#examples",
+          "https://fabricator.sharphaw.com/docs/components/event-calendar#examples",
       },
     },
   },
@@ -1132,6 +1179,7 @@ export const fabricatorItems = [
     dependencies: ["@xyflow/react@^13.0.3"],
     registryDependencies: [
       "palette-model",
+      "toast",
       "properties",
       "alert",
       "button",
@@ -1163,15 +1211,10 @@ export const fabricatorItems = [
     categories: ["data", "diagram"],
     meta: {
       fabricator: true,
-      baseRegistryDependencies: {
-        base: ["toast"],
-        radix: ["sonner"],
-        aria: ["sonner"],
-      },
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/canvas",
+        docs: "https://fabricator.sharphaw.com/docs/components/canvas",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/canvas#examples",
+          "https://fabricator.sharphaw.com/docs/components/canvas#examples",
       },
     },
   },
@@ -1224,9 +1267,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/area-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/area-chart",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/area-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/area-chart#examples",
       },
     },
   },
@@ -1248,9 +1291,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/line-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/line-chart",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/line-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/line-chart#examples",
       },
     },
   },
@@ -1270,9 +1313,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/bar-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/bar-chart",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/bar-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/bar-chart#examples",
       },
     },
   },
@@ -1295,9 +1338,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/pie-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/pie-chart",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/pie-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/pie-chart#examples",
       },
     },
   },
@@ -1319,9 +1362,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/donut-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/donut-chart",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/donut-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/donut-chart#examples",
       },
     },
   },
@@ -1342,9 +1385,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/composition-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/composition-chart",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/composition-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/composition-chart#examples",
       },
     },
   },
@@ -1363,9 +1406,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/candlestick-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/candlestick-chart",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/candlestick-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/candlestick-chart#examples",
       },
     },
   },
@@ -1387,9 +1430,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/bump-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/bump-chart",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/bump-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/bump-chart#examples",
       },
     },
   },
@@ -1411,9 +1454,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/treemap",
+        docs: "https://fabricator.sharphaw.com/docs/components/treemap",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/treemap#examples",
+          "https://fabricator.sharphaw.com/docs/components/treemap#examples",
       },
     },
   },
@@ -1432,9 +1475,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/funnel-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/funnel-chart",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/funnel-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/funnel-chart#examples",
       },
     },
   },
@@ -1453,9 +1496,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/sankey-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/sankey-chart",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/sankey-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/sankey-chart#examples",
       },
     },
   },
@@ -1477,9 +1520,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/heat-calendar",
+        docs: "https://fabricator.sharphaw.com/docs/components/heat-calendar",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/heat-calendar#examples",
+          "https://fabricator.sharphaw.com/docs/components/heat-calendar#examples",
       },
     },
   },
@@ -1500,9 +1543,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/status-bar",
+        docs: "https://fabricator.sharphaw.com/docs/components/status-bar",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/status-bar#examples",
+          "https://fabricator.sharphaw.com/docs/components/status-bar#examples",
       },
     },
   },
@@ -1524,9 +1567,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/radial-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/radial-chart",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/radial-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/radial-chart#examples",
       },
     },
   },
@@ -1545,9 +1588,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/instrument-dial",
+        docs: "https://fabricator.sharphaw.com/docs/components/instrument-dial",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/instrument-dial#examples",
+          "https://fabricator.sharphaw.com/docs/components/instrument-dial#examples",
       },
     },
   },
@@ -1566,9 +1609,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/particle-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/particle-chart",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/particle-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/particle-chart#examples",
       },
     },
   },
@@ -1588,9 +1631,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/signal-map",
+        docs: "https://fabricator.sharphaw.com/docs/components/signal-map",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/signal-map#examples",
+          "https://fabricator.sharphaw.com/docs/components/signal-map#examples",
       },
     },
   },
@@ -1609,9 +1652,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/radar-chart",
+        docs: "https://fabricator.sharphaw.com/docs/components/radar-chart",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/radar-chart#examples",
+          "https://fabricator.sharphaw.com/docs/components/radar-chart#examples",
       },
     },
   },
@@ -1638,9 +1681,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/time-input",
+        docs: "https://fabricator.sharphaw.com/docs/components/time-input",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/time-input#examples",
+          "https://fabricator.sharphaw.com/docs/components/time-input#examples",
       },
     },
   },
@@ -1663,9 +1706,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/syntax-highlight",
+        docs: "https://fabricator.sharphaw.com/docs/components/syntax-highlight",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/syntax-highlight#examples",
+          "https://fabricator.sharphaw.com/docs/components/syntax-highlight#examples",
       },
     },
   },
@@ -1687,9 +1730,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/markdown",
+        docs: "https://fabricator.sharphaw.com/docs/components/markdown",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/markdown#examples",
+          "https://fabricator.sharphaw.com/docs/components/markdown#examples",
       },
     },
   },
@@ -1722,9 +1765,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/editor",
+        docs: "https://fabricator.sharphaw.com/docs/components/editor",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/editor#examples",
+          "https://fabricator.sharphaw.com/docs/components/editor#examples",
       },
     },
   },
@@ -1753,11 +1796,20 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/color-picker",
+        docs: "https://fabricator.sharphaw.com/docs/components/color-picker",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/color-picker#examples",
+          "https://fabricator.sharphaw.com/docs/components/color-picker#examples",
       },
     },
+  },
+  {
+    name: "tracked-store",
+    type: "registry:lib",
+    title: "Tracked store",
+    description:
+      "A value many components read where each renders again only when a field it has read changes. A hook that returned a context value can return this one instead, with the same shape.",
+    files: [{ path: "lib/tracked-store.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
   },
   {
     name: "app-shell-model",
@@ -1785,6 +1837,22 @@ export const fabricatorItems = [
       { path: "lib/slider-model.ts", type: "registry:lib" },
       { path: "hooks/use-slider-drag.ts", type: "registry:hook" },
     ],
+  },
+  {
+    name: "input-type-model",
+    type: "registry:lib",
+    title: "Input type model",
+    description:
+      "What each Input type draws: a checkbox, radio or switch, or a text field with its keyboard; and how radios that share a name check one at a time where there is no form.",
+    files: [{ path: "lib/input-type-model.ts", type: "registry:lib" }],
+  },
+  {
+    name: "input-number-model",
+    type: "registry:lib",
+    title: "Input number model",
+    description:
+      "How Input type number reads its value, min, max and step, steps on PageUp and PageDown, repeats a held stepper and scrubs a dragged label.",
+    files: [{ path: "lib/input-number-model.ts", type: "registry:lib" }],
   },
   {
     name: "input-search-model",
@@ -1842,6 +1910,17 @@ export const fabricatorItems = [
     meta: { fabricator: true },
   },
   {
+    name: "smooth-scroll",
+    type: "registry:lib",
+    title: "Smooth scroll",
+    description: "Wheel easing for a Scroll viewport or the document.",
+    files: [
+      { path: "lib/scroll-model.ts", type: "registry:lib" },
+      { path: "lib/smooth-scroll.ts", type: "registry:lib" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
     name: "scroll-region",
     type: "registry:lib",
     title: "Scroll region",
@@ -1885,6 +1964,15 @@ export const fabricatorItems = [
     meta: { fabricator: true },
   },
   {
+    name: "carousel-nav-model",
+    type: "registry:lib",
+    title: "Carousel navigation model",
+    description:
+      "Which carousel edges fade, the dots' window and keys, and the glide's duration for the motion speed. Shared by the website and React Native.",
+    files: [{ path: "lib/carousel-nav-model.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
     name: "scroll-reveal",
     type: "registry:lib",
     title: "Scroll reveal",
@@ -1906,11 +1994,23 @@ export const fabricatorItems = [
     meta: { fabricator: true },
   },
   {
+    name: "menu-stagger",
+    type: "registry:lib",
+    title: "Menu stagger",
+    description:
+      "Brings a menu's rows in as one top-to-bottom sequence across its groups, labels and rules as it opens, and fits a long menu into the same short spread.",
+    files: [
+      { path: "lib/menu-stagger-model.ts", type: "registry:lib" },
+      { path: "hooks/use-menu-stagger.ts", type: "registry:hook" },
+    ],
+    meta: { fabricator: true },
+  },
+  {
     name: "number-roll",
     type: "registry:lib",
     title: "Number roll",
     description:
-      "Rolls a number field's value into place when it steps: up when it grows, down when it shrinks, on the soft spring.",
+      "Rolls a number input's value into place when it steps: up when it grows, down when it shrinks, on the soft spring.",
     registryDependencies: ["fluid-hover", "spring-model"],
     files: [
       { path: "lib/number-roll-model.ts", type: "registry:lib" },
@@ -1950,9 +2050,11 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "App Shell",
     description:
-      "The frame an app lives in: sidebar, main column with header and breadcrumb, panels that dock or float by the room left, one shortcut registry, and native-window chrome for Electron and Tauri.",
+      "The frame an app lives in: sidebar, main column with header and breadcrumb, panels that dock or float by the room left, a bottom bar for phones, one shortcut registry, and native-window chrome for Electron and Tauri.",
     registryDependencies: [
       "app-shell-model",
+      "bottom-nav",
+      "tracked-store",
       "sidebar",
       "breadcrumb",
       "button",
@@ -1963,15 +2065,16 @@ export const fabricatorItems = [
       "tabs",
       "tooltip",
       "pointer-focus",
+      "use-render",
     ],
     files: [{ path: "ui/app-shell.tsx", type: "registry:ui" }],
     categories: ["layout"],
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/app-shell",
+        docs: "https://fabricator.sharphaw.com/docs/components/app-shell",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/app-shell#examples",
+          "https://fabricator.sharphaw.com/docs/components/app-shell#examples",
       },
     },
   },
@@ -1999,9 +2102,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/tab-strip",
+        docs: "https://fabricator.sharphaw.com/docs/components/tab-strip",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/tab-strip#examples",
+          "https://fabricator.sharphaw.com/docs/components/tab-strip#examples",
       },
     },
   },
@@ -2027,9 +2130,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/app-nav",
+        docs: "https://fabricator.sharphaw.com/docs/components/app-nav",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/app-nav#examples",
+          "https://fabricator.sharphaw.com/docs/components/app-nav#examples",
       },
     },
   },
@@ -2053,9 +2156,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/workspace-switcher",
+        docs: "https://fabricator.sharphaw.com/docs/components/workspace-switcher",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/workspace-switcher#examples",
+          "https://fabricator.sharphaw.com/docs/components/workspace-switcher#examples",
       },
     },
   },
@@ -2068,6 +2171,7 @@ export const fabricatorItems = [
     registryDependencies: [
       "sidebar",
       "avatar",
+      "avatar-model",
       "dropdown-menu",
       "theme-toggle",
     ],
@@ -2076,9 +2180,9 @@ export const fabricatorItems = [
     meta: {
       fabricator: true,
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/base/user-menu",
+        docs: "https://fabricator.sharphaw.com/docs/components/user-menu",
         examples:
-          "https://fabricator.sharphaw.com/docs/components/base/user-menu#examples",
+          "https://fabricator.sharphaw.com/docs/components/user-menu#examples",
       },
     },
   },
@@ -2125,8 +2229,8 @@ export const fabricatorItems = [
       name: "app-shell-05",
       title: "App Shell 05",
       description:
-        "Mobile first: a tab bar and a floating primary action on phones, and a message that swaps in over the list.",
-      registryDependencies: ["app-shell", "app-nav"],
+        "Mobile first: a bottom bar with tabs, search and the primary action on phones, and a selection whose actions take the bar, and a message that swaps in over the list.",
+      registryDependencies: ["app-shell", "app-nav", "bottom-nav"],
     },
   ].map((block) => ({
     ...block,
@@ -2170,58 +2274,6 @@ export const fabricatorItems = [
   },
 ] satisfies Registry["items"]
 
-// Extra dependencies for items whose Fabricator source differs from upstream.
-// Bare names are namespaced to @fabricator by the build.
-// Applied only for bases that have an override file for the item.
-export const fabricatorOverrides: Record<
-  string,
-  { dependencies?: string[]; registryDependencies?: string[] }
-> = {
-  spinner: { registryDependencies: ["spinner-model"] },
-  // An avatar's optional tooltip, and its group's parting.
-  avatar: { registryDependencies: ["tooltip", "avatar-group-parting"] },
-  // Portalled popups, dialogs and sheets read the nearest DensityProvider.
-  dialog: { registryDependencies: ["density"] },
-  "alert-dialog": { registryDependencies: ["density"] },
-  sheet: { registryDependencies: ["density"] },
-  drawer: { registryDependencies: ["density"] },
-  popover: { registryDependencies: ["density"] },
-  "hover-card": { registryDependencies: ["density"] },
-  tooltip: { registryDependencies: ["density", "tooltip-travel"] },
-  "dropdown-menu": {
-    registryDependencies: ["fluid-hover", "density", "submenu-aim"],
-  },
-  "context-menu": {
-    registryDependencies: ["fluid-hover", "density", "submenu-aim"],
-  },
-  select: { registryDependencies: ["fluid-hover", "density"] },
-  combobox: { registryDependencies: ["fluid-hover", "density"] },
-  command: { registryDependencies: ["fluid-hover"] },
-  "navigation-menu": { registryDependencies: ["fluid-hover", "density"] },
-  tabs: { registryDependencies: ["fluid-hover", "scroll-reveal"] },
-  "toggle-group": { registryDependencies: ["fluid-hover"] },
-  sidebar: {
-    dependencies: ["@fabricator-ui/icons"],
-    registryDependencies: ["fluid-hover", "kbd", "sidebar-model"],
-  },
-  accordion: { registryDependencies: ["fluid-hover", "accordion-shape"] },
-  table: { registryDependencies: ["fluid-hover", "scroll-region"] },
-  questionnaire: { registryDependencies: ["fluid-hover"] },
-  // InputSearch: the clear button and Escape.
-  "input-group": { registryDependencies: ["input-search-model"] },
-  slider: { registryDependencies: ["slider-model"] },
-  "radio-group": { registryDependencies: ["radio-glide"] },
-  toast: { registryDependencies: ["toast-stack", "fluid-hover"] },
-  sonner: { dependencies: ["cn"], registryDependencies: ["toast-stack"] },
-  carousel: { registryDependencies: ["carousel-model"] },
-  // A Field's label, description and error reach its Input or Textarea.
-  field: { registryDependencies: ["field-control"] },
-  input: { registryDependencies: ["field-control"] },
-  textarea: { registryDependencies: ["field-control"] },
-  // The month and year dropdowns are the library's Select.
-  calendar: { registryDependencies: ["select"] },
-}
-
 /**
  * Upstream items the Fabricator library leaves out of its registry, mapped
  * to the item that replaces them in other items' dependencies (null drops the
@@ -2230,10 +2282,8 @@ export const fabricatorOverrides: Record<
  * left out: desktop apps take their menus from the window, and pages use a
  * Dropdown Menu. Chart is
  * left out for now, together with the blocks built on it (dashboard-01 and
- * the preview / preview-02 showcase blocks). The upstream styles, compiled
- * only for the parity check, keep every upstream item. Items that used an
- * excluded one get a Fabricator override that
- * uses the replacement (registry/fabricator/<base>/...).
+ * the preview / preview-02 showcase blocks). Items that used an excluded one
+ * use the replacement instead.
  */
 export const FABRICATOR_EXCLUDED_ITEMS: Record<string, string | null> = {
   "native-select": "select",

@@ -5,6 +5,7 @@ import * as React from "react"
 import { EMPTY_NAV_PREFERENCES } from "@/registry/bases/__base__/lib/app-shell-model"
 import {
   AppNav,
+  AppNavBottomBar,
   AppNavCustomize,
   type AppNavGroup,
 } from "@/registry/bases/__base__/ui/app-nav"
@@ -271,6 +272,11 @@ export default function Page() {
             ))}
           </div>
         </AppShellContent>
+        <AppNavBottomBar
+          groups={groups}
+          pathname={pathname}
+          renderLink={renderLink}
+        />
       </AppShellMain>
       <AppShellPanel
         id="details"

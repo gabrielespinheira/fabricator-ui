@@ -83,7 +83,7 @@ export function OnboardingStepReview({
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span
                   id={`${id}-${row.step}`}
-                  className="text-(length:--density-text-12) text-muted-foreground"
+                  className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground"
                 >
                   {row.label}
                 </span>

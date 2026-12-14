@@ -10,6 +10,10 @@ import {
 } from "voice-glow"
 
 import {
+  getAttachmentKind,
+  isAttachmentThumbnail,
+} from "@/registry/bases/__base__/lib/attachment-model"
+import {
   applyChatInputChoice,
   getChatInputArgumentHint,
   getChatInputMissingArgument,
@@ -37,6 +41,7 @@ import {
   formatTokenCount,
   getChatInputAttachmentsLayout,
   getChatInputContextLevel,
+  getChatInputContextMeterLabel,
   getChatInputKeyAction,
   getChatInputMicLabel,
   getChatInputOptionKeyIndex,
@@ -65,6 +70,11 @@ import {
   type ChatInputTrigger,
 } from "@/registry/bases/__base__/lib/chat-input-model"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
+import {
+  Attachment,
+  AttachmentPreview,
+  AttachmentRemove,
+} from "@/registry/bases/__base__/ui/attachment"
 import {
   buttonVariants,
   type Button,
@@ -96,28 +106,30 @@ function measureLineWidth(field: HTMLElement, text: string) {
   return lineMeasurer.measureText(text).width
 }
 
-/** The width a field's text can take: inside its padding and any scrollbar. */
-function measureTextRoom(field: HTMLElement) {
-  const style = getComputedStyle(field)
-  return (
-    field.clientWidth -
-    Number.parseFloat(style.paddingLeft) -
-    Number.parseFloat(style.paddingRight)
-  )
-}
-
-/** The field's height with one line of text. */
-function measureOneLineHeight(field: HTMLElement) {
+/**
+ * The width a field's text can take (inside its padding and any scrollbar) and
+ * its height with one line of text, from one read of its computed style.
+ */
+function measureField(field: HTMLElement) {
   const style = getComputedStyle(field)
   const lineHeight =
     Number.parseFloat(style.lineHeight) ||
     Number.parseFloat(style.fontSize) * 1.5
-  return (
-    lineHeight +
-    Number.parseFloat(style.paddingTop) +
-    Number.parseFloat(style.paddingBottom)
-  )
+  return {
+    textRoom:
+      field.clientWidth -
+      Number.parseFloat(style.paddingLeft) -
+      Number.parseFloat(style.paddingRight),
+    oneLineHeight:
+      lineHeight +
+      Number.parseFloat(style.paddingTop) +
+      Number.parseFloat(style.paddingBottom),
+  }
 }
+
+// A caret has no range, so it can never be a chip's: every caret shares this
+// one selection, and moving it re-renders nothing.
+const CARET_SELECTION = { start: 0, end: 0 }
 
 /**
  * A getter for the live level of a microphone stream, analysed on the page's
@@ -210,6 +222,46 @@ function useRotatingPlaceholder(phrases: readonly string[], isActive: boolean) {
   }, [isTurning])
 
   return { text: phrases[index % phrases.length] ?? "", isFading }
+}
+
+/**
+ * `useRotatingPlaceholder` for the field itself: the phrase and the fade are
+ * written to the textarea's attributes, so a turn renders nothing.
+ */
+function useRotatingPlaceholderAttribute(
+  fieldRef: React.RefObject<HTMLTextAreaElement | null>,
+  phrases: readonly string[],
+  isActive: boolean
+) {
+  const key = phrases.join("\n")
+  const phrasesRef = React.useRef(phrases)
+  React.useLayoutEffect(() => {
+    phrasesRef.current = phrases
+  })
+  const isTurning = isActive && phrases.length > 1
+
+  React.useEffect(() => {
+    const field = fieldRef.current
+    if (!isTurning || !field) return
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
+    // Back from a draft, the turns go on from the phrase showing.
+    let index = Math.max(0, phrasesRef.current.indexOf(field.placeholder))
+    let swap: ReturnType<typeof setTimeout> | undefined
+    const turn = setInterval(() => {
+      field.setAttribute("data-placeholder-fading", "")
+      swap = setTimeout(() => {
+        index += 1
+        const list = phrasesRef.current
+        field.placeholder = list[index % list.length] ?? ""
+        field.removeAttribute("data-placeholder-fading")
+      }, PLACEHOLDER_FADE_MS)
+    }, PLACEHOLDER_MS)
+    return () => {
+      clearInterval(turn)
+      clearTimeout(swap)
+      field.removeAttribute("data-placeholder-fading")
+    }
+  }, [isTurning, key, fieldRef])
 }
 
 /**
@@ -323,6 +375,82 @@ type ChatInputCombobox = { listId: string; activeId: string | undefined }
 
 const ChatInputContext = React.createContext<ChatInputContextValue | null>(null)
 
+// The parts read the root through three narrower contexts, so a keystroke
+// renders only what reads the draft: the draft and its caret; the state that
+// changes now and then (the status, the layout, what send does); and the
+// callbacks, which never change.
+type ChatInputDraftValue = Pick<
+  ChatInputContextValue,
+  | "value"
+  | "caret"
+  | "isFocused"
+  | "pendingCaret"
+  | "combobox"
+  | "pickedMentions"
+>
+
+type ChatInputStateValue = Pick<
+  ChatInputContextValue,
+  | "status"
+  | "layout"
+  | "submitOn"
+  | "disabled"
+  | "isBusy"
+  | "isReady"
+  | "canStop"
+  | "sendAction"
+  | "isStacked"
+  | "isVoiceActive"
+  | "card"
+  | "commandHint"
+> & {
+  canAttach: boolean
+  canRecall: boolean
+}
+
+type ChatInputActionsValue = Pick<
+  ChatInputContextValue,
+  | "setValue"
+  | "setStacked"
+  | "setVoiceActive"
+  | "setTextarea"
+  | "setCaret"
+  | "setFocused"
+  | "replaceValue"
+  | "clearPendingCaret"
+  | "setCombobox"
+  | "registerMenuKeys"
+  | "handleMenuKey"
+  | "submit"
+  | "stop"
+  | "setCommandHint"
+  | "addMention"
+> & {
+  attach: (files: File[]) => void
+  recall: () => void
+  /** The live voice level, 0 to 1, or 0 without one. */
+  readVoiceLevel: () => number
+}
+
+const ChatInputDraftContext = React.createContext<ChatInputDraftValue | null>(
+  null
+)
+const ChatInputStateContext = React.createContext<ChatInputStateValue | null>(
+  null
+)
+const ChatInputActionsContext =
+  React.createContext<ChatInputActionsValue | null>(null)
+
+/** Reaches a ChatInput's draft from outside it, without rendering on each keystroke. */
+type ChatInputApi = {
+  /** The draft as it is now. */
+  getValue: () => string
+  /** Replaces the draft; with `caret`, puts the caret there and focuses the field. */
+  setValue: (value: string, caret?: number) => void
+  /** Puts the caret in the field. */
+  focus: () => void
+}
+
 class ChatInputContextError extends Error {
   constructor(part: string) {
     super(`<${part}> must be inside <ChatInput>.`)
@@ -334,6 +462,31 @@ function useChatInput(part = "useChatInput") {
   const context = React.useContext(ChatInputContext)
   if (!context) throw new ChatInputContextError(part)
   return context
+}
+
+/**
+ * The status, layout and send state without the draft, for parts of your own
+ * that shouldn't render on every keystroke (`useChatInput()` returns it all).
+ */
+function useChatInputState() {
+  return usePart(ChatInputStateContext, "useChatInputState")
+}
+
+function usePart<T>(context: React.Context<T | null>, part: string) {
+  const value = React.useContext(context)
+  if (!value) throw new ChatInputContextError(part)
+  return value
+}
+
+/** A callback whose identity never changes and that always runs the latest `callback`. */
+function useStableCallback<Args extends unknown[], Result>(
+  callback: (...args: Args) => Result
+) {
+  const ref = React.useRef(callback)
+  React.useLayoutEffect(() => {
+    ref.current = callback
+  })
+  return React.useCallback((...args: Args) => ref.current(...args), [])
 }
 
 /** The height of what the card holds, for the card to ease to. */
@@ -396,6 +549,8 @@ type ChatInputProps = Omit<
   /** The glow's light or dark tuning. Default: dark inside `.dark`, else light. */
   voiceTheme?: "dark" | "light"
   disabled?: boolean
+  /** Reads and replaces the draft from outside, so a page can leave the draft uncontrolled and still insert into it. */
+  apiRef?: React.Ref<ChatInputApi>
 }
 
 function ChatInput({
@@ -422,28 +577,45 @@ function ChatInput({
   voiceColor = "colorful",
   voiceTheme,
   disabled = false,
+  apiRef,
   style,
   onPointerDown,
   ref,
   ...props
 }: ChatInputProps) {
-  const [value, setValue] = useControllable(
+  const [value, setLatestValue] = useControllable(
     valueProp,
     defaultValue,
     onValueChange
   )
-  const [isVoiceActive, setVoiceActive] = useControllable(
+  const [isVoiceActive, setLatestVoiceActive] = useControllable(
     isVoiceActiveProp,
     defaultVoiceActive,
     onVoiceActiveChange
   )
+  // Stable, so an inline onValueChange or onVoiceActiveChange never renders
+  // the parts.
+  const setValue = useStableCallback(setLatestValue)
+  const setVoiceActive = useStableCallback(setLatestVoiceActive)
+  const valueRef = React.useRef(value)
+  React.useLayoutEffect(() => {
+    valueRef.current = value
+  })
   const [isStacked, setStacked] = React.useState(false)
   const [isDropping, setDropping] = React.useState(false)
   const [textarea, setTextarea] = React.useState<HTMLTextAreaElement | null>(
     null
   )
   const [card, setCard] = React.useState<HTMLFormElement | null>(null)
-  const [caret, setCaret] = React.useState(0)
+  const [caret, setCaretState] = React.useState(0)
+  // The field reports its caret from several places (change, select, focus,
+  // a draft set from outside): one already known schedules no render.
+  const knownCaret = React.useRef(0)
+  const setCaret = React.useCallback((next: number) => {
+    if (knownCaret.current === next) return
+    knownCaret.current = next
+    setCaretState(next)
+  }, [])
   const [isFocused, setFocused] = React.useState(false)
   const [pendingCaret, setPendingCaret] = React.useState<number | null>(null)
   const [combobox, setCombobox] = React.useState<ChatInputCombobox | null>(null)
@@ -500,7 +672,7 @@ function ChatInput({
       setCaret(nextCaret)
       setPendingCaret(nextCaret)
     },
-    [setValue]
+    [setValue, setCaret]
   )
   const clearPendingCaret = React.useCallback(() => setPendingCaret(null), [])
   const setRefs = React.useCallback(
@@ -535,7 +707,8 @@ function ChatInput({
     isVoiceActive,
   })
 
-  const submit = React.useCallback(() => {
+  // Stable: they read the draft when they run, not when they were made.
+  const submit = useStableCallback(() => {
     if (!isReady) return
     onSubmit?.(
       value,
@@ -546,16 +719,44 @@ function ChatInput({
     )
     setValue("")
     setPickedMentions([])
-  }, [isReady, onSubmit, setValue, value, pickedMentions])
-
-  const stop = React.useCallback(() => {
+  })
+  const stop = useStableCallback(() => {
     if (canStop) onStop?.()
-  }, [canStop, onStop])
+  })
+  const attach = useStableCallback((files: File[]) => onAttach?.(files))
+  const recall = useStableCallback(() => onRecall?.())
+  const readVoiceLevel = useStableCallback(() => level?.() ?? 0)
 
-  const context = React.useMemo(
+  React.useImperativeHandle(
+    apiRef,
+    () => ({
+      getValue: () => valueRef.current,
+      setValue: (next, nextCaret) => {
+        valueRef.current = next
+        if (nextCaret === undefined) setValue(next)
+        else replaceValue(next, nextCaret)
+      },
+      focus: () => textarea?.focus(),
+    }),
+    [setValue, replaceValue, textarea]
+  )
+
+  const isStackedNow = layout === "default" && isStacked
+  const draft = React.useMemo<ChatInputDraftValue>(
     () => ({
       value,
-      setValue,
+      caret,
+      isFocused,
+      pendingCaret,
+      combobox,
+      pickedMentions,
+    }),
+    [value, caret, isFocused, pendingCaret, combobox, pickedMentions]
+  )
+  const canAttach = onAttach !== undefined
+  const canRecall = onRecall !== undefined
+  const state = React.useMemo<ChatInputStateValue>(
+    () => ({
       status,
       layout,
       submitOn,
@@ -564,164 +765,189 @@ function ChatInput({
       isReady,
       canStop,
       sendAction,
-      isStacked: layout === "default" && isStacked,
-      setStacked,
+      isStacked: isStackedNow,
       isVoiceActive,
-      setVoiceActive,
-      voiceLevel: level,
-      attach: onAttach,
-      recall: onRecall,
-      setTextarea,
       card,
-      caret,
+      commandHint,
+      canAttach,
+      canRecall,
+    }),
+    [
+      status,
+      layout,
+      submitOn,
+      disabled,
+      isBusy,
+      isReady,
+      canStop,
+      sendAction,
+      isStackedNow,
+      isVoiceActive,
+      card,
+      commandHint,
+      canAttach,
+      canRecall,
+    ]
+  )
+  const actions = React.useMemo<ChatInputActionsValue>(
+    () => ({
+      setValue,
+      setStacked,
+      setVoiceActive,
+      setTextarea,
       setCaret,
-      isFocused,
       setFocused,
       replaceValue,
-      pendingCaret,
       clearPendingCaret,
-      combobox,
       setCombobox,
       registerMenuKeys,
       handleMenuKey,
       submit,
       stop,
-      commandHint,
       setCommandHint,
-      pickedMentions,
       addMention,
+      attach,
+      recall,
+      readVoiceLevel,
     }),
     [
-      value,
       setValue,
-      status,
-      layout,
-      submitOn,
-      disabled,
-      isBusy,
-      isReady,
-      canStop,
-      sendAction,
-      isStacked,
-      isVoiceActive,
       setVoiceActive,
-      level,
-      onAttach,
-      onRecall,
-      card,
-      caret,
-      isFocused,
+      setCaret,
       replaceValue,
-      pendingCaret,
       clearPendingCaret,
-      combobox,
       registerMenuKeys,
       handleMenuKey,
       submit,
       stop,
-      commandHint,
-      pickedMentions,
       addMention,
+      attach,
+      recall,
+      readVoiceLevel,
     ]
+  )
+  // Everything at once, for `useChatInput()` in parts of your own.
+  const context = React.useMemo<ChatInputContextValue>(
+    () => ({
+      ...draft,
+      ...state,
+      ...actions,
+      voiceLevel: level,
+      attach: canAttach ? actions.attach : undefined,
+      recall: canRecall ? actions.recall : undefined,
+    }),
+    [draft, state, actions, level, canAttach, canRecall]
   )
 
   return (
     <ChatInputContext.Provider value={context}>
-      <form
-        ref={setRefs}
-        data-slot="chat-input"
-        data-layout={layout}
-        data-status={status}
-        data-stacked={layout === "default" && isStacked ? "" : undefined}
-        data-voice={isVoiceActive ? "" : undefined}
-        data-dropping={isDropping ? "" : undefined}
-        data-disabled={disabled ? "" : undefined}
-        style={height === undefined ? style : { height, ...style }}
-        className={cn(
-          "cn-chat-input group/chat-input @container/chat-input relative isolate flex cursor-text flex-col justify-end overflow-clip",
-          className
-        )}
-        onSubmit={(event) => {
-          event.preventDefault()
-          submit()
-        }}
-        // A press on the card's bare surface puts the caret in the field.
-        onPointerDown={(event) => {
-          onPointerDown?.(event)
-          const target = event.target
-          if (
-            event.defaultPrevented ||
-            !(target instanceof HTMLElement) ||
-            target.closest(
-              "button, a, input, textarea, select, img, [role], [tabindex]"
-            )
-          )
-            return
-          event.preventDefault()
-          textarea?.focus()
-        }}
-        onDragOver={(event) => {
-          if (!onAttach || disabled || !hasFiles(event.dataTransfer)) return
-          event.preventDefault()
-          setDropping(true)
-        }}
-        onDragLeave={(event) => {
-          if (event.currentTarget.contains(event.relatedTarget as Node)) return
-          setDropping(false)
-        }}
-        onDrop={(event) => {
-          if (!onAttach || disabled || !hasFiles(event.dataTransfer)) return
-          event.preventDefault()
-          setDropping(false)
-          onAttach(Array.from(event.dataTransfer.files))
-          textarea?.focus()
-        }}
-        {...props}
-      >
-        {isVoiceActive && (
-          // voice-glow's VoiceBeam draws a sound-reactive glow along the
-          // bottom edge of what it wraps; here it wraps an empty layer the
-          // size of the card, behind the content.
-          <div
-            aria-hidden
-            data-slot="chat-input-voice-glow"
-            className="cn-chat-input-voice-glow pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
-          >
-            <VoiceBeam
-              stream={voiceStream}
-              level={voiceLevel ?? 0}
-              colorVariant={voiceColor}
-              theme={getChatInputVoiceTheme({ isDark, theme: voiceTheme })}
-              className="size-full rounded-[inherit]"
+      <ChatInputActionsContext.Provider value={actions}>
+        <ChatInputStateContext.Provider value={state}>
+          <ChatInputDraftContext.Provider value={draft}>
+            <form
+              ref={setRefs}
+              data-slot="chat-input"
+              data-layout={layout}
+              data-status={status}
+              data-stacked={layout === "default" && isStacked ? "" : undefined}
+              data-voice={isVoiceActive ? "" : undefined}
+              data-dropping={isDropping ? "" : undefined}
+              data-disabled={disabled ? "" : undefined}
+              style={height === undefined ? style : { height, ...style }}
+              className={cn(
+                "cn-chat-input group/chat-input @container/chat-input relative isolate flex cursor-text flex-col justify-end overflow-clip",
+                className
+              )}
+              onSubmit={(event) => {
+                event.preventDefault()
+                submit()
+              }}
+              // A press on the card's bare surface puts the caret in the field.
+              onPointerDown={(event) => {
+                onPointerDown?.(event)
+                const target = event.target
+                if (
+                  event.defaultPrevented ||
+                  !(target instanceof HTMLElement) ||
+                  target.closest(
+                    "button, a, input, textarea, select, img, [role], [tabindex]"
+                  )
+                )
+                  return
+                event.preventDefault()
+                textarea?.focus()
+              }}
+              onDragOver={(event) => {
+                if (!onAttach || disabled || !hasFiles(event.dataTransfer))
+                  return
+                event.preventDefault()
+                setDropping(true)
+              }}
+              onDragLeave={(event) => {
+                if (event.currentTarget.contains(event.relatedTarget as Node))
+                  return
+                setDropping(false)
+              }}
+              onDrop={(event) => {
+                if (!onAttach || disabled || !hasFiles(event.dataTransfer))
+                  return
+                event.preventDefault()
+                setDropping(false)
+                onAttach(Array.from(event.dataTransfer.files))
+                textarea?.focus()
+              }}
+              {...props}
             >
-              <div className="size-full rounded-[inherit]" />
-            </VoiceBeam>
-          </div>
-        )}
-        {isDropping && (
-          <div
-            aria-hidden
-            data-slot="chat-input-drop"
-            className="cn-chat-input-drop pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
-          >
-            <IconPlaceholder
-              lucide="PaperclipIcon"
-              tabler="IconPaperclip"
-              hugeicons="Attachment01Icon"
-              phosphor="PaperclipIcon"
-              remixicon="RiAttachment2"
-            />
-            Drop to attach
-          </div>
-        )}
-        <div
-          ref={contentRef}
-          data-slot="chat-input-content"
-          className="cn-chat-input-content relative z-10 flex shrink-0 flex-col group-data-[layout=default]/chat-input:grid group-data-[layout=default]/chat-input:grid-cols-[auto_minmax(0,1fr)_auto_auto] group-data-[layout=default]/chat-input:items-center group-data-[layout=default]/chat-input:group-data-stacked/chat-input:items-end"
-        >
-          {children}
-        </div>
-      </form>
+              {isVoiceActive && (
+                // voice-glow's VoiceBeam draws a sound-reactive glow along the
+                // bottom edge of what it wraps; here it wraps an empty layer the
+                // size of the card, behind the content.
+                <div
+                  aria-hidden
+                  data-slot="chat-input-voice-glow"
+                  className="cn-chat-input-voice-glow pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
+                >
+                  <VoiceBeam
+                    stream={voiceStream}
+                    level={voiceLevel ?? 0}
+                    colorVariant={voiceColor}
+                    theme={getChatInputVoiceTheme({
+                      isDark,
+                      theme: voiceTheme,
+                    })}
+                    className="size-full rounded-[inherit]"
+                  >
+                    <div className="size-full rounded-[inherit]" />
+                  </VoiceBeam>
+                </div>
+              )}
+              {isDropping && (
+                <div
+                  aria-hidden
+                  data-slot="chat-input-drop"
+                  className="cn-chat-input-drop pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
+                >
+                  <IconPlaceholder
+                    lucide="PaperclipIcon"
+                    tabler="IconPaperclip"
+                    hugeicons="Attachment01Icon"
+                    phosphor="PaperclipIcon"
+                    remixicon="RiAttachment2"
+                  />
+                  Drop to attach
+                </div>
+              )}
+              <div
+                ref={contentRef}
+                data-slot="chat-input-content"
+                className="cn-chat-input-content relative z-10 flex shrink-0 flex-col group-data-[layout=default]/chat-input:grid group-data-[layout=default]/chat-input:grid-cols-[auto_minmax(0,1fr)_auto_auto] group-data-[layout=default]/chat-input:items-center group-data-[layout=default]/chat-input:group-data-stacked/chat-input:items-end"
+              >
+                {children}
+              </div>
+            </form>
+          </ChatInputDraftContext.Provider>
+        </ChatInputStateContext.Provider>
+      </ChatInputActionsContext.Provider>
     </ChatInputContext.Provider>
   )
 }
@@ -740,12 +966,17 @@ function ChatInputHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-type ChatInputAttachmentElement = React.ReactElement<{ src?: string }>
+type ChatInputAttachmentElement = React.ReactElement<{
+  name?: string
+  src?: string
+  type?: string
+}>
 
 /**
  * The files riding along with the next message, as `ChatInputAttachment`
  * tiles. Place it before the field: across the large card; in the pill a
- * few images ride beside send.
+ * few images ride beside send. Each tile opens the files in an
+ * `AttachmentPreview`.
  */
 function ChatInputAttachments({
   className,
@@ -753,7 +984,10 @@ function ChatInputAttachments({
   "aria-label": ariaLabel = "Attachments",
   ...props
 }: React.ComponentProps<"ul">) {
-  const { layout, isStacked } = useChatInput("ChatInputAttachments")
+  const { layout, isStacked } = usePart(
+    ChatInputStateContext,
+    "ChatInputAttachments"
+  )
   const items = React.Children.toArray(children).filter(
     (child): child is ChatInputAttachmentElement =>
       React.isValidElement<{ src?: string }>(child)
@@ -762,30 +996,53 @@ function ChatInputAttachments({
   const placement = getChatInputAttachmentsLayout({
     layout,
     isStacked,
-    items: items.map((item) => ({ isImage: Boolean(item.props.src) })),
+    items: items.map((item) => ({
+      isImage: isAttachmentThumbnail(getChatInputFile(item.props)),
+    })),
   })
 
   return (
-    <ul
-      data-slot="chat-input-attachments"
-      data-layout={placement}
-      aria-label={ariaLabel}
-      className={cn(
-        "cn-chat-input-attachments group/chat-input-attachments flex min-w-0 data-[layout=default]:col-span-full data-[layout=default]:row-start-1 data-[layout=default]:flex-wrap data-[layout=inline]:col-start-3 data-[layout=inline]:row-start-2 data-[layout=large]:flex-wrap",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </ul>
+    <AttachmentPreview>
+      <ul
+        data-slot="chat-input-attachments"
+        data-layout={placement}
+        aria-label={ariaLabel}
+        className={cn(
+          "cn-chat-input-attachments group/chat-input-attachments flex min-w-0 data-[layout=default]:col-span-full data-[layout=default]:row-start-1 data-[layout=default]:flex-wrap data-[layout=inline]:col-start-3 data-[layout=inline]:row-start-2 data-[layout=large]:flex-wrap",
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </ul>
+    </AttachmentPreview>
   )
+}
+
+// A tile with `src` and no type is an image, as it always was.
+function getChatInputFile({
+  name = "",
+  src,
+  type,
+  size,
+}: {
+  name?: string
+  src?: string
+  type?: string
+  size?: number
+}) {
+  return { name, src, type: type ?? (src ? "image/*" : undefined), size }
 }
 
 type ChatInputAttachmentProps = Omit<React.ComponentProps<"li">, "children"> & {
   /** The file's name: the tile's tooltip, and the chip's text for a file. */
   name: string
-  /** An image preview. Without it, the tile is a file chip. */
+  /** Where the file is: an image's preview, or what the preview plays or offers. Without a `type`, a tile with `src` is an image. */
   src?: string
+  /** The MIME type, which picks the tile and the preview. */
+  type?: string
+  /** The size in bytes, shown in the preview. */
+  size?: number
   /** Dims the preview and spins over it. */
   isUploading?: boolean
   /** Shows a remove button on hover and focus. */
@@ -797,7 +1054,8 @@ type ChatInputAttachmentProps = Omit<React.ComponentProps<"li">, "children"> & {
 /**
  * The files riding along with a draft: what to render as
  * `ChatInputAttachment`s, and `attach` for the root's `onAttach` (dropped and
- * pasted files) and your own file picker. Images get an object URL preview,
+ * pasted files) and your own file picker. Every file a browser can show
+ * (images, video, audio, PDFs) gets an object URL for its tile and preview,
  * released when they're removed, cleared or unmounted, so take what you send
  * from `file` before `clear`. With `upload`, each file waits for it; a
  * rejected upload drops the file and reports the error.
@@ -828,21 +1086,24 @@ function useChatInputAttachments({
     URL.revokeObjectURL(entry.src)
   }
 
-  const remove = (id: string) => {
+  // Stable, so passing them on (`onAttach={files.attach}`) never renders
+  // a memoised part.
+  const remove = useStableCallback((id: string) => {
     release(attachments.find((entry) => entry.id === id))
     dispatch({ type: "remove", id })
-  }
+  })
 
-  const attach = (files: File[]) => {
+  const attach = useStableCallback((files: File[]) => {
     const added = files.map((file) => {
-      const src = file.type.startsWith("image/")
-        ? URL.createObjectURL(file)
-        : undefined
+      const kind = getAttachmentKind(file)
+      const src = kind === "file" ? undefined : URL.createObjectURL(file)
       if (src) previews.add(src)
       return {
         id: crypto.randomUUID(),
         name: file.name,
         src,
+        type: file.type || undefined,
+        size: file.size,
         file,
         isUploading: upload !== undefined,
       }
@@ -858,12 +1119,12 @@ function useChatInputAttachments({
           reportError(error)
         }
       )
-  }
+  })
 
-  const clear = () => {
+  const clear = useStableCallback(() => {
     for (const entry of attachments) release(entry)
     dispatch({ type: "clear" })
-  }
+  })
 
   return {
     attachments,
@@ -881,16 +1142,19 @@ function ChatInputAttachment({
   className,
   name,
   src,
+  type,
+  size,
   isUploading = false,
   onRemove,
   children,
   ...props
 }: ChatInputAttachmentProps) {
+  const file = getChatInputFile({ name, src, type, size })
   const label = name || "Pasted file"
   return (
     <li
       data-slot="chat-input-attachment"
-      data-kind={src ? "image" : "file"}
+      data-kind={isAttachmentThumbnail(file) ? "image" : "file"}
       data-uploading={isUploading ? "" : undefined}
       aria-busy={isUploading || undefined}
       className={cn(
@@ -899,56 +1163,21 @@ function ChatInputAttachment({
       )}
       {...props}
     >
-      <div
+      <Attachment
         data-slot="chat-input-attachment-tile"
-        title={label}
-        className="cn-chat-input-attachment-tile relative flex items-center overflow-hidden"
+        file={file}
+        state={isUploading ? "uploading" : "done"}
+        className="cn-chat-input-attachment-tile"
       >
-        {children ??
-          (src ? (
-            <img
-              src={src}
-              alt={label}
-              className="cn-chat-input-attachment-image size-full object-cover"
-            />
-          ) : (
-            <>
-              <IconPlaceholder
-                lucide="FileIcon"
-                tabler="IconFile"
-                hugeicons="File01Icon"
-                phosphor="FileIcon"
-                remixicon="RiFileLine"
-                aria-hidden
-              />
-              <span className="cn-chat-input-attachment-name min-w-0 truncate">
-                {label}
-              </span>
-            </>
-          ))}
-        {isUploading && (
-          <span className="absolute inset-0 flex items-center justify-center">
-            <Spinner aria-label={`Uploading ${label}`} />
-          </span>
-        )}
-      </div>
+        {children}
+      </Attachment>
       {onRemove && !isUploading && (
-        <button
-          type="button"
+        <AttachmentRemove
           data-slot="chat-input-attachment-remove"
           aria-label={`Remove ${label}`}
           onClick={onRemove}
-          className="cn-chat-input-attachment-remove absolute flex items-center justify-center"
-        >
-          <IconPlaceholder
-            lucide="XIcon"
-            tabler="IconX"
-            hugeicons="Cancel01Icon"
-            phosphor="XIcon"
-            remixicon="RiCloseLine"
-            aria-hidden
-          />
-        </button>
+          className="cn-chat-input-attachment-remove"
+        />
       )}
     </li>
   )
@@ -1010,39 +1239,41 @@ function ChatInputTextarea({
   "aria-label": ariaLabel = "Message",
   ...props
 }: ChatInputTextareaProps) {
+  const { value, pendingCaret, combobox, pickedMentions } = usePart(
+    ChatInputDraftContext,
+    "ChatInputTextarea"
+  )
   const {
-    value,
-    setValue,
     layout,
     submitOn,
     disabled,
     isBusy,
     isStacked,
+    canAttach,
+    canRecall,
+    commandHint,
+  } = usePart(ChatInputStateContext, "ChatInputTextarea")
+  const {
+    setValue,
     setStacked,
     attach,
     recall,
     setTextarea,
     setCaret,
     setFocused,
-    pendingCaret,
     clearPendingCaret,
-    combobox,
     handleMenuKey,
     submit,
     stop,
-    commandHint,
-    pickedMentions,
     replaceValue,
-  } = useChatInput("ChatInputTextarea")
+  } = usePart(ChatInputActionsContext, "ChatInputTextarea")
   const fieldRef = React.useRef<HTMLTextAreaElement>(null)
   const mirrorRef = React.useRef<HTMLDivElement>(null)
   const inlineWidth = React.useRef(0)
   const lastFlip = React.useRef<string | null>(null)
   const [width, setWidth] = React.useState(0)
-  const hint = useRotatingPlaceholder(
-    typeof placeholder === "string" ? [placeholder] : placeholder,
-    value === ""
-  )
+  const phrases = typeof placeholder === "string" ? [placeholder] : placeholder
+  useRotatingPlaceholderAttribute(fieldRef, phrases, value === "")
   const segments = React.useMemo(
     () =>
       mentions ? splitChatInputMentions(value, mentions, isKnownMention) : null,
@@ -1061,7 +1292,7 @@ function ChatInputTextarea({
   )
   const hasChips =
     chipParts !== null && chipParts.some((part) => part.type === "mention")
-  const [selection, setSelection] = React.useState({ start: 0, end: 0 })
+  const [selection, setSelection] = React.useState(CARET_SELECTION)
   const previousCaret = React.useRef(0)
 
   const setRefs = React.useCallback(
@@ -1109,14 +1340,25 @@ function ChatInputTextarea({
     const field = fieldRef.current
     if (!field) return
     field.style.height = "auto"
-    field.style.height = `${field.scrollHeight}px`
+    const contentHeight = field.scrollHeight
+    // Beside the controls, the field's room and one-line height are read
+    // while the layout that measured the draft is still clean: after the
+    // height is written they would cost a second layout on every keystroke.
+    const inline =
+      layout === "default" && !isStacked && value ? measureField(field) : null
+    field.style.height = `${contentHeight}px`
     if (layout !== "default") return
-    if (!isStacked) inlineWidth.current = measureTextRoom(field)
+    if (inline) inlineWidth.current = inline.textRoom
+    // Each side of the flip reads one measure: beside the controls, whether
+    // the draft wraps; stacked, whether it would fit on one line again.
     const next = nextChatInputStacked({
       stacked: isStacked,
       value,
-      wraps: field.scrollHeight > measureOneLineHeight(field) + 1,
-      lineWidth: measureLineWidth(field, value),
+      wraps: inline !== null && contentHeight > inline.oneLineHeight + 1,
+      lineWidth:
+        isStacked && value && !value.includes("\n")
+          ? measureLineWidth(field, value)
+          : 0,
       inlineWidth: inlineWidth.current,
     })
     if (next === isStacked) return
@@ -1208,13 +1450,12 @@ function ChatInputTextarea({
         ref={setRefs}
         data-slot="chat-input-textarea"
         data-mentions={segments || hasChips ? "" : undefined}
-        data-placeholder-fading={hint.isFading ? "" : undefined}
         rows={rows}
         aria-label={ariaLabel}
         aria-autocomplete={combobox ? "list" : undefined}
         aria-controls={combobox?.listId}
         aria-activedescendant={combobox?.activeId}
-        placeholder={hint.text}
+        placeholder={phrases[0] ?? ""}
         enterKeyHint={submitOn === "enter" ? "send" : "enter"}
         disabled={disabled}
         value={value}
@@ -1251,7 +1492,11 @@ function ChatInputTextarea({
             }
           }
           previousCaret.current = start
-          setSelection({ start, end: field.selectionEnd })
+          setSelection(
+            start === field.selectionEnd
+              ? CARET_SELECTION
+              : { start, end: field.selectionEnd }
+          )
           setCaret(start)
         }}
         onFocus={(event) => {
@@ -1268,7 +1513,7 @@ function ChatInputTextarea({
         onPaste={(event) => {
           onPaste?.(event)
           const files = Array.from(event.clipboardData.files)
-          if (event.defaultPrevented || !attach || files.length === 0) return
+          if (event.defaultPrevented || !canAttach || files.length === 0) return
           event.preventDefault()
           attach(files)
         }}
@@ -1319,7 +1564,7 @@ function ChatInputTextarea({
           } else if (action === "stop" && isBusy) {
             event.preventDefault()
             stop()
-          } else if (action === "recall" && recall) {
+          } else if (action === "recall" && canRecall) {
             event.preventDefault()
             recall()
           }
@@ -1424,14 +1669,14 @@ function ChatInputSubmit({
   "aria-label": ariaLabel,
   ...props
 }: ChatInputButtonProps) {
-  const {
-    sendAction,
-    disabled,
-    isVoiceActive,
-    setVoiceActive,
-    stop,
-    commandHint,
-  } = useChatInput("ChatInputSubmit")
+  const { sendAction, disabled, isVoiceActive, commandHint } = usePart(
+    ChatInputStateContext,
+    "ChatInputSubmit"
+  )
+  const { setVoiceActive, stop } = usePart(
+    ChatInputActionsContext,
+    "ChatInputSubmit"
+  )
   const blockedReason = commandHint?.blockedReason ?? null
   const isVoiceEnd = sendAction === "voice" && isVoiceActive
   const label = ariaLabel ?? getChatInputSendLabel(sendAction, isVoiceActive)
@@ -1551,9 +1796,10 @@ function ChatInputMic({
   "aria-label": ariaLabel,
   ...props
 }: ChatInputMicProps) {
-  const { isVoiceActive, voiceLevel } = useChatInput("ChatInputMic")
+  const { isVoiceActive } = usePart(ChatInputStateContext, "ChatInputMic")
+  const { readVoiceLevel } = usePart(ChatInputActionsContext, "ChatInputMic")
   const iconRef = useVoiceLevelVariable(
-    voiceLevel,
+    readVoiceLevel,
     isVoiceActive && isChatInputMicLive(activity)
   )
   if (!isVoiceActive) return null
@@ -1648,7 +1894,7 @@ function ChatInputContextMeter({
       data-level={getChatInputContextLevel(fraction)}
       data-variant={variant}
       data-size={size}
-      aria-label={ariaLabel ?? `Context ${percent} used`}
+      aria-label={ariaLabel ?? getChatInputContextMeterLabel(fraction, label)}
       className={cn(
         buttonVariants({ variant, size }),
         "cn-chat-input-button cn-chat-input-context-meter",
@@ -1954,18 +2200,18 @@ function ChatInputCommands({
   browseLabel = "Browse…",
   ...props
 }: ChatInputCommandsProps) {
+  const { value, caret, isFocused } = usePart(
+    ChatInputDraftContext,
+    "ChatInputCommands"
+  )
+  const { card, submitOn } = usePart(ChatInputStateContext, "ChatInputCommands")
   const {
-    value,
-    caret,
-    isFocused,
-    card,
-    submitOn,
     replaceValue,
     registerMenuKeys,
     setCombobox,
     setCommandHint,
     addMention,
-  } = useChatInput("ChatInputCommands")
+  } = usePart(ChatInputActionsContext, "ChatInputCommands")
   const density = useDensity()
   const id = React.useId()
   const listId = `${id}-list`
@@ -2933,6 +3179,7 @@ export {
   ChatInputTrayContent,
   ChatInputTrayMeta,
   useChatInput,
+  useChatInputState,
   useRotatingPlaceholder,
   useChatInputAttachments,
   reduceChatInputAttachments,
@@ -2940,6 +3187,7 @@ export {
   getChatInputSendAction,
   getChatInputAttachmentsLayout,
   getChatInputContextLevel,
+  getChatInputContextMeterLabel,
   getChatInputMicLabel,
   getChatInputVoiceLevel,
   getChatInputVoiceTheme,
@@ -2967,4 +3215,5 @@ export {
   type ChatInputPart,
   type ChatInputPickedMention,
   type ChatInputAttached,
+  type ChatInputApi,
 }

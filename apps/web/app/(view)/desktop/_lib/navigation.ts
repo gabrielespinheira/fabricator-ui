@@ -48,7 +48,7 @@ export function openDesktopTab(
 }
 
 export function getDesktopLink(href: string, search: string) {
-  const component = /^\/docs\/components\/base\/([^?#/]+)(#[^?]*)?$/.exec(href)
+  const component = /^\/docs\/components\/([^?#/]+)(#[^?]*)?$/.exec(href)
   if (!component?.[1]) return href
   return `${getDesktopHref(component[1], search)}${component[2] ?? ""}`
 }

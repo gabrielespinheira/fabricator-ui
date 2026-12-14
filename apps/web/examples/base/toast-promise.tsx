@@ -1,7 +1,7 @@
 "use client"
 
-import { Button } from "@/styles/base-nova/ui/button"
-import { toast } from "@/styles/base-nova/ui/toast"
+import { Button } from "@/styles/base-fabricator/ui/button"
+import { toast } from "@/styles/base-fabricator/ui/toast"
 
 export function ToastPromise() {
   function createEvent() {

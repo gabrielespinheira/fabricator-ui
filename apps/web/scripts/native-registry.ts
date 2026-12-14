@@ -14,6 +14,7 @@ const TOKEN_MODULES: Record<string, string> = {
   "syntax-colors": "syntax-colors",
   "chart-colors": "chart-colors",
   density: "density-scale",
+  "type-scale": "type-scale",
   "density-variables": "density-variables",
   motion: "motion-speeds",
   loader: "loaders",
@@ -34,7 +35,13 @@ export function getTokenFile(name: string) {
 export const SHARED_TOKEN_FILES = Object.keys(TOKEN_MODULES).map(getTokenFile)
 
 const SHARED_LIB_FILES = [
+  "attachment-model",
+  "avatar-model",
+  "bottom-nav-model",
+  "command-model",
+  "input-number-model",
   "theme-toggle-model",
+  "menu-stagger-model",
   "delta-model",
   "bot-face-model",
   "bot-face-motion",
@@ -47,6 +54,8 @@ const SHARED_LIB_FILES = [
   "time-wheel-model",
   "app-shell-model",
   "chat-input-model",
+  "questionnaire-model",
+  "message-scroller-controls-model",
   "chat-input-commands-model",
   "chat-input-mentions-model",
   "spinner-model",
@@ -75,6 +84,7 @@ const SHARED_LIB_FILES = [
   "chart-signal-map-model",
   "signal-map-land",
   "radio-glide-model",
+  "input-type-model",
   "accordion-model",
   "toast-stack-model",
   "editor-model",
@@ -109,6 +119,7 @@ const SHARED_LIB_FILES = [
   "kanban-model",
   "property-model",
   "property-types",
+  "phone-model",
   "record-view-model",
   "event-calendar-recurrence",
   "event-calendar-loader",
@@ -135,10 +146,12 @@ const SHARED_LIB_FILES = [
   "morph-island-model",
   "text-motion-model",
   "blueprint-model",
+  "carousel-nav-model",
 ] as const
 
 // React-only hooks the website and native share, from shared/hooks.
 const SHARED_HOOK_FILES = [
+  "use-data-table",
   "use-canvas",
   "use-event-calendar",
   "use-bot-face-state",
@@ -197,7 +210,7 @@ export function rewriteSharedImports(source: string) {
     )
     .replace(
       // A shared hook imports the libs as each website base installs them.
-      /@\/registry\/bases\/__base__\/(lib|hooks)\//g,
+      /@\/registry\/bases\/__base__\/(lib|hooks|ui)\//g,
       "@/registry/native/$1/"
     )
     .replace(

@@ -112,12 +112,13 @@ function Treemap<TDatum extends ChartDatum>({
   className,
   ...props
 }: TreemapProps<TDatum>) {
+  const { fontFamily } = useResolveClassNames("font-sans")
   const nameField: string = nameKey ?? "name"
   const valueField: string = valueKey ?? "value"
   const childrenField: string = childrenKey ?? "children"
-  const { onLayout, size } = useChartSize()
+  const { onLayout, size, fontScale } = useChartSize()
   const plotText = readText(useResolveClassNames(treemapPlotStyle()))
-  const fontSize = plotText.fontSize ?? 12
+  const fontSize = (plotText.fontSize ?? 12) * fontScale
   const cellStyle = useResolveClassNames(treemapCellStyle())
   const dimmedOpacity =
     typeof cellStyle.opacity === "number" ? cellStyle.opacity : 0.6
@@ -281,7 +282,7 @@ function Treemap<TDatum extends ChartDatum>({
                           fill={nameText.color}
                           fontSize={fontSize}
                           fontWeight={nameText.fontWeight}
-                          fontFamily="Inter"
+                          fontFamily={fontFamily}
                         >
                           {cell.name}
                         </SvgText>
@@ -293,7 +294,7 @@ function Treemap<TDatum extends ChartDatum>({
                           y={labels.value.y}
                           fill={valueText.color}
                           fontSize={fontSize}
-                          fontFamily="Inter"
+                          fontFamily={fontFamily}
                         >
                           {cell.valueText}
                         </SvgText>

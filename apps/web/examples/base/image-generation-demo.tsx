@@ -1,15 +1,15 @@
 "use client"
 
 import * as React from "react"
-import { DownloadIcon, RotateCcwIcon } from "@fabricator-ui/icons"
 
-import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   ImageGeneration,
-  ImageGenerationAction,
   ImageGenerationActions,
+  ImageGenerationCopy,
+  ImageGenerationDownload,
   ImageGenerationExpand,
   ImageGenerationMedia,
+  ImageGenerationRegenerate,
   ImageGenerationStatus,
   type ImageGenerationStage,
 } from "@/styles/base-fabricator/ui/image-generation"
@@ -24,62 +24,67 @@ const PARTIAL =
 const STEPS: { status: ImageGenerationStage; progress?: number; ms: number }[] =
   [
     { status: "queued", ms: 1200 },
-    { status: "generating", progress: 0.15, ms: 700 },
-    { status: "generating", progress: 0.46, ms: 700 },
-    { status: "generating", progress: 0.78, ms: 700 },
-    { status: "refining", ms: 1400 },
+    { status: "generating", progress: 0.12, ms: 1100 },
+    { status: "generating", progress: 0.34, ms: 1100 },
+    { status: "generating", progress: 0.58, ms: 1100 },
+    { status: "generating", progress: 0.81, ms: 1100 },
+    { status: "refining", ms: 1600 },
     { status: "complete", ms: 0 },
   ]
 
 export function ImageGenerationDemo() {
   const [run, setRun] = React.useState(0)
   const [step, setStep] = React.useState(0)
+  const [isStopped, setStopped] = React.useState(false)
   const [note, setNote] = React.useState("")
   const current = STEPS[step] ?? STEPS[STEPS.length - 1]
+  const status = isStopped ? "cancelled" : current.status
 
   React.useEffect(() => {
-    if (current.ms === 0) return
+    if (current.ms === 0 || isStopped) return
     const timeout = setTimeout(() => setStep((index) => index + 1), current.ms)
     return () => clearTimeout(timeout)
-  }, [current, run])
+  }, [current, run, isStopped])
+
+  const restart = () => {
+    setStep(0)
+    setStopped(false)
+    setRun((count) => count + 1)
+    setNote("")
+  }
 
   return (
     <div className="flex flex-col items-start gap-3">
       <ImageGeneration
-        status={current.status}
+        status={status}
         progress={current.progress}
         prompt="A quiet mountain landscape at sunrise, low mist, film grain"
         width={1024}
         height={1024}
       >
         <ImageGenerationMedia
-          src={current.status === "complete" ? IMAGE : undefined}
-          preview={current.status === "refining" ? PARTIAL : undefined}
+          src={status === "complete" ? IMAGE : undefined}
+          preview={status === "refining" ? PARTIAL : undefined}
+          onRetry={restart}
         >
           <ImageGenerationActions>
-            <ImageGenerationAction
-              label="Download"
-              onClick={() => setNote("Downloaded the image.")}
-            >
-              <DownloadIcon />
-            </ImageGenerationAction>
+            <ImageGenerationCopy
+              onCopied={() => setNote("Copied the image.")}
+            />
+            <ImageGenerationDownload />
+            <ImageGenerationRegenerate onRegenerate={restart} />
             <ImageGenerationExpand />
           </ImageGenerationActions>
         </ImageGenerationMedia>
-        <ImageGenerationStatus position={2} duration={4700} />
+        <ImageGenerationStatus
+          position={2}
+          duration={7300}
+          onCancel={() => {
+            setStopped(true)
+            setNote("")
+          }}
+        />
       </ImageGeneration>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => {
-          setStep(0)
-          setRun((count) => count + 1)
-          setNote("")
-        }}
-      >
-        <RotateCcwIcon data-icon="inline-start" />
-        Generate again
-      </Button>
       <p role="status" className="min-h-5 text-sm text-muted-foreground">
         {note}
       </p>

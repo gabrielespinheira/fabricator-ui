@@ -196,8 +196,8 @@ export function toProjectSetup(setup: Setup): ProjectSetup {
     desktop: setup.desktop,
     tooling: setup.tooling,
     runner: setup.runner,
-    appShell: !isPackage && setup.appShell,
-    sound: !isPackage && setup.sound,
+    appShell: setup.appShell,
+    sound: setup.sound,
     components: isPackage ? DEFAULT_PROJECT_SETUP.components : setup.components,
     assistants: setup.assistants,
     skill: setup.skill,
@@ -207,13 +207,11 @@ export function toProjectSetup(setup: Setup): ProjectSetup {
       : setup.iconLibrary,
     spinner: isPackage ? DEFAULT_PROJECT_SETUP.spinner : setup.spinner,
     look: paramsToRecord(lookToSearchParams(setup.look)),
-    shell: isPackage
-      ? {}
-      : paramsToRecord(
-          new URLSearchParams(
-            serializeShell(normalizeInstallOptions(setup.shell, target))
-          )
-        ),
+    shell: paramsToRecord(
+      new URLSearchParams(
+        serializeShell(normalizeInstallOptions(setup.shell, target))
+      )
+    ),
   }
 }
 

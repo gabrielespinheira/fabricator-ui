@@ -505,13 +505,19 @@ function stableStringify(value: unknown): string {
 }
 
 /** What a block holds, without its id or source: equal when nothing was edited. */
+const blockFingerprints = new WeakMap<EditorBlock, string>()
+
 function getBlockFingerprint(block: EditorBlock) {
-  return stableStringify([
+  const cached = blockFingerprints.get(block)
+  if (cached !== undefined) return cached
+  const fingerprint = stableStringify([
     block.type,
     block.indent,
     normalizeRuns(block.content),
     block.attrs,
   ])
+  blockFingerprints.set(block, fingerprint)
+  return fingerprint
 }
 
 export {

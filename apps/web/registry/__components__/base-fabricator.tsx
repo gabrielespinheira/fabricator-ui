@@ -438,14 +438,6 @@ export const Components: Record<string, any> = {
       ) || "attachment"
     return { default: mod.default || mod[exportName] }
   }),
-  bubble: React.lazy(async () => {
-    const mod = await import("@/styles/base-fabricator/ui/bubble")
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "bubble"
-    return { default: mod.default || mod[exportName] }
-  }),
   "message-scroller": React.lazy(async () => {
     const mod = await import("@/styles/base-fabricator/ui/message-scroller")
     const exportName =

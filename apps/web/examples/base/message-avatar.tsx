@@ -1,69 +1,58 @@
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/styles/base-rhea/ui/avatar"
-import {
-  Bubble,
-  BubbleContent,
-  BubbleGroup,
-} from "@/styles/base-rhea/ui/bubble"
+import { Avatar } from "@/styles/base-fabricator/ui/avatar"
 import {
   Message,
   MessageAvatar,
+  MessageBubble,
+  MessageBubbleContent,
+  MessageBubbleGroup,
   MessageContent,
-} from "@/styles/base-rhea/ui/message"
+} from "@/styles/base-fabricator/ui/message"
 
 export function MessageAvatarDemo() {
   return (
     <div className="flex w-full max-w-sm flex-col gap-6 py-12">
       <Message>
         <MessageAvatar>
-          <Avatar>
-            <AvatarImage src="/avatars/03.png" alt="@avatar" />
-            <AvatarFallback>R</AvatarFallback>
-          </Avatar>
+          <Avatar src="/avatars/03.png" alt="Olivia Martin" />
         </MessageAvatar>
         <MessageContent>
-          <Bubble variant="muted">
-            <BubbleContent>
+          <MessageBubble variant="muted">
+            <MessageBubbleContent>
               The build failed during dependency installation.
-            </BubbleContent>
-          </Bubble>
+            </MessageBubbleContent>
+          </MessageBubble>
         </MessageContent>
       </Message>
       <Message align="end">
         <MessageAvatar>
-          <Avatar>
-            <AvatarImage src="/avatars/10.png" alt="@avatar" />
-            <AvatarFallback>R</AvatarFallback>
-          </Avatar>
+          <Avatar src="/avatars/10.png" alt="Gabriel Espinheira" />
         </MessageAvatar>
         <MessageContent>
-          <Bubble>
-            <BubbleContent>Can you share the exact error?</BubbleContent>
-          </Bubble>
+          <MessageBubble>
+            <MessageBubbleContent>
+              Can you share the exact error?
+            </MessageBubbleContent>
+          </MessageBubble>
         </MessageContent>
       </Message>
       <Message>
         <MessageAvatar>
-          <Avatar>
-            <AvatarImage src="/avatars/03.png" alt="@avatar" />
-            <AvatarFallback>R</AvatarFallback>
-          </Avatar>
+          <Avatar src="/avatars/03.png" alt="Olivia Martin" />
         </MessageAvatar>
         <MessageContent>
-          <BubbleGroup>
-            <Bubble variant="muted">
-              <BubbleContent>Here&apos;s the error from the logs</BubbleContent>
-            </Bubble>
-            <Bubble variant="muted">
-              <BubbleContent>
+          <MessageBubbleGroup>
+            <MessageBubble variant="muted">
+              <MessageBubbleContent>
+                Here&apos;s the error from the logs
+              </MessageBubbleContent>
+            </MessageBubble>
+            <MessageBubble variant="muted">
+              <MessageBubbleContent>
                 Something went wrong with the build. The libraries are not
                 installed correctly. Try running the build again.
-              </BubbleContent>
-            </Bubble>
-          </BubbleGroup>
+              </MessageBubbleContent>
+            </MessageBubble>
+          </MessageBubbleGroup>
         </MessageContent>
       </Message>
     </div>

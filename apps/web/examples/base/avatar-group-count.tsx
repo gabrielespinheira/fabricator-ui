@@ -1,33 +1,32 @@
 import {
   Avatar,
-  AvatarFallback,
   AvatarGroup,
   AvatarGroupCount,
-  AvatarImage,
-} from "@/styles/base-nova/ui/avatar"
+} from "@/styles/base-fabricator/ui/avatar"
 
 export function AvatarGroupCountExample() {
   return (
-    <AvatarGroup>
-      <Avatar>
-        <AvatarImage
-          src="https://github.com/gabrielespinheira.png"
-          alt="@gabrielespinheira"
-        />
-        <AvatarFallback>CN</AvatarFallback>
-      </Avatar>
-      <Avatar>
-        <AvatarImage src="https://github.com/maxleiter.png" alt="@maxleiter" />
-        <AvatarFallback>LR</AvatarFallback>
-      </Avatar>
-      <Avatar>
-        <AvatarImage
-          src="https://github.com/evilrabbit.png"
-          alt="@evilrabbit"
-        />
-        <AvatarFallback>ER</AvatarFallback>
-      </Avatar>
-      <AvatarGroupCount>+3</AvatarGroupCount>
-    </AvatarGroup>
+    <div className="flex flex-col items-center gap-6">
+      {(["sm", "default", "lg"] as const).map((size) => (
+        <AvatarGroup key={size}>
+          <Avatar
+            size={size}
+            src="https://github.com/gabrielespinheira.png"
+            alt="Gabriel Espinheira"
+          />
+          <Avatar
+            size={size}
+            src="https://github.com/maxleiter.png"
+            alt="Max Leiter"
+          />
+          <Avatar
+            size={size}
+            src="https://github.com/evilrabbit.png"
+            alt="Evil Rabbit"
+          />
+          <AvatarGroupCount>+3</AvatarGroupCount>
+        </AvatarGroup>
+      ))}
+    </div>
   )
 }

@@ -11,7 +11,7 @@ export const siteConfig = {
   version: cliPackage.version,
   ogImage: `${siteUrl}/opengraph-image.png`,
   description:
-    "The foundation for your design system. Open-code React components for Base UI, Radix and React Aria, with a design language of their own.",
+    "The foundation for your design system. Open-code components for React and React Native, built on Base UI, with a design language of their own.",
   links: {
     github: "https://github.com/gabrielespinheira/fabricator-ui",
   },

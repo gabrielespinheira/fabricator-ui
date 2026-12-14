@@ -1,15 +1,25 @@
 import * as React from "react"
 import {
+  CheckIcon,
   CircleXIcon,
+  CopyIcon,
   DownloadIcon,
   HourglassIcon,
   MaximizeIcon,
   RefreshCwIcon,
   RotateCcwIcon,
+  XIcon,
 } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import { AccessibilityInfo, Image, Pressable, View } from "react-native"
+import * as Clipboard from "expo-clipboard"
+import {
+  AccessibilityInfo,
+  Image,
+  Linking,
+  Pressable,
+  View,
+} from "react-native"
 import Animated, {
   cancelAnimation,
   Easing,
@@ -33,6 +43,7 @@ import {
   getImageFieldRing,
   getImageGenerationLabel,
   getImageGridColumns,
+  isImageGenerationWorking,
   isImageGridSettled,
   summarizeImageGrid,
   toImageAgentStatus,
@@ -40,9 +51,18 @@ import {
 } from "@/registry/fabricator/shared/lib/image-generation-model"
 import { useMotion } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { AgentStatusIcon, useIconSize } from "@/registry/native/ui/agent-status"
+import { NO_LAYOUT } from "@/registry/native/lib/overlay-model"
+import {
+  AgentStatusIcon,
+  useAuxiliaryIconSize,
+  useIconSize,
+} from "@/registry/native/ui/agent-status"
+import {
+  Attachment,
+  AttachmentPreview,
+  AttachmentTrigger,
+} from "@/registry/native/ui/attachment"
 import { Button } from "@/registry/native/ui/button"
-import { Dialog, DialogContent } from "@/registry/native/ui/dialog"
 import { usePulse } from "@/registry/native/ui/skeleton"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
@@ -69,8 +89,7 @@ function useImageGeneration(part: string) {
   return context
 }
 
-const isWorking = (status: ImageGenerationStage) =>
-  status !== "complete" && status !== "error"
+const isWorking = isImageGenerationWorking
 
 type ImageGenerationProps = React.ComponentProps<typeof View> & {
   status: ImageGenerationStage
@@ -139,9 +158,15 @@ function DotField({
   const motion = useMotion("reveal")
   const [size, setSize] = React.useState({ width: 0, height: 0 })
   const phase = useSharedValue(0.5)
-  const isPlaying = stage !== "complete" && stage !== "error"
+  const isPlaying = isImageGenerationWorking(stage)
   const strength =
-    stage === "queued" ? 0.45 : hasPreview || stage === "refining" ? 0.7 : 1
+    stage === "queued"
+      ? 0.45
+      : stage === "cancelled"
+        ? 0.2
+        : hasPreview || stage === "refining"
+          ? 0.7
+          : 1
   const period =
     isPlaying && !motion.isOff && !motion.isReduced
       ? getImageFieldPulse(motion.enterMs) * (stage === "queued" ? 1.4 : 1)
@@ -319,10 +344,17 @@ type ImageMediaProps = {
   /** Heads the error where no status line names it: a grid slot. */
   errorTitle?: string
   onRetry?: () => void
+  /** Replaces the Try again button: a grid slot's own Retry. */
+  retry?: React.ReactNode
   showSize?: boolean
+  /** Opens the finished image in Attachment's preview: a tap on it, or Expand. */
+  isPreviewable?: boolean
   className?: string
   children?: React.ReactNode
 }
+
+/** Opens the finished image's preview, for Expand. */
+const ImagePreviewContext = React.createContext<(() => void) | null>(null)
 
 /** The box every stage draws in: the field, the blurred preview, the image or the error. */
 function ImageMedia({
@@ -336,19 +368,26 @@ function ImageMedia({
   error,
   errorTitle,
   onRetry,
+  retry,
   showSize = true,
+  isPreviewable = false,
   className,
   children,
 }: ImageMediaProps) {
   const iconSize = useIconSize()
   const working = isWorking(status)
+  const isStopped = status === "cancelled"
+  const [isPreviewOpen, setPreviewOpen] = React.useState(false)
+  const openPreview = React.useCallback(() => setPreviewOpen(true), [])
   const isComplete = status === "complete" && src !== undefined
   const percent = progress === undefined ? null : Math.round(progress * 100)
   // The field and the preview stay under the finished image until it has
   // faded in, so it rises out of them rather than from an empty box.
   const [settledSrc, setSettledSrc] = React.useState<string>()
+  // Working again (a regenerate, maybe to the same URL) fades the next one in.
+  if (working && settledSrc !== undefined) setSettledSrc(undefined)
   const isSettled = isComplete && settledSrc === src
-  const showsField = (working || isComplete) && !isSettled
+  const showsField = working || isStopped || (isComplete && !isSettled)
   return (
     <View
       data-slot="image-generation-media"
@@ -375,17 +414,38 @@ function ImageMedia({
       {showsField ? (
         <DotField stage={status} hasPreview={preview !== undefined} />
       ) : null}
-      {isComplete ? (
+      {isComplete && isPreviewable ? (
+        <AttachmentPreview open={isPreviewOpen} onOpenChange={setPreviewOpen}>
+          {/* An Attachment without a box of its own: the image is the tile. */}
+          <Attachment
+            file={{ name: alt, src, type: "image/*" }}
+            style={NO_LAYOUT}
+            className="cn-image-generation-attachment"
+          >
+            <FadeInImage
+              src={src}
+              alt={alt}
+              onSettled={() => setSettledSrc(src)}
+            />
+            <AttachmentTrigger
+              aria-label={`Open ${alt}`}
+              className="cn-image-generation-open"
+            />
+          </Attachment>
+        </AttachmentPreview>
+      ) : isComplete ? (
         <FadeInImage src={src} alt={alt} onSettled={() => setSettledSrc(src)} />
       ) : null}
-      {status === "error" ? (
+      {status === "error" || isStopped ? (
         <View
           data-slot="image-generation-error"
           className="cn-image-generation-error absolute inset-0 items-center justify-center"
         >
-          <TextStyle className="cn-image-generation-error-icon">
-            <CircleXIcon size={iconSize} />
-          </TextStyle>
+          {status === "error" ? (
+            <TextStyle className="cn-image-generation-error-icon">
+              <CircleXIcon size={iconSize} />
+            </TextStyle>
+          ) : null}
           {errorTitle ? (
             <Text className="cn-image-generation-error-title">
               {errorTitle}
@@ -396,21 +456,22 @@ function ImageMedia({
               {error}
             </Text>
           ) : null}
-          {onRetry ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onPress={onRetry}
-              className="cn-image-generation-retry"
-            >
-              <RotateCcwIcon />
-              Try again
-            </Button>
-          ) : null}
+          {retry ??
+            (onRetry ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onPress={onRetry}
+                className="cn-image-generation-retry"
+              >
+                <RotateCcwIcon />
+                {isStopped ? "Generate again" : "Try again"}
+              </Button>
+            ) : null)}
         </View>
       ) : null}
       {showSize &&
-      status !== "error" &&
+      (working || isStopped) &&
       width !== undefined &&
       height !== undefined ? (
         <View
@@ -430,7 +491,7 @@ function ImageMedia({
           accessibilityLabel="Image progress"
           accessibilityValue={{ min: 0, max: 100, now: percent }}
           data-slot="image-generation-progress"
-          className="cn-image-generation-progress absolute inset-x-0 bottom-0"
+          className="cn-image-generation-progress absolute"
         >
           <View
             className="cn-image-generation-progress-indicator h-full"
@@ -438,7 +499,11 @@ function ImageMedia({
           />
         </View>
       ) : null}
-      {isComplete ? children : null}
+      {isComplete ? (
+        <ImagePreviewContext value={isPreviewable ? openPreview : null}>
+          {children}
+        </ImagePreviewContext>
+      ) : null}
     </View>
   )
 }
@@ -490,6 +555,7 @@ function ImageGenerationMedia({
         progress={progress}
         error={error}
         onRetry={onRetry}
+        isPreviewable
         className={className}
       >
         {children}
@@ -531,7 +597,7 @@ function ImageGenerationAction({
   children,
   ...props
 }: ImageGenerationActionProps) {
-  const iconSize = useIconSize()
+  const iconSize = useAuxiliaryIconSize(14)
   return (
     <Pressable
       accessibilityRole="button"
@@ -546,88 +612,149 @@ function ImageGenerationAction({
     >
       <TextStyle className="cn-image-generation-action-icon">
         {React.isValidElement<{ size?: number }>(children)
-          ? React.cloneElement(children, { size: iconSize - 2 })
+          ? React.cloneElement(children, {
+              size: children.props.size ?? iconSize,
+            })
           : children}
       </TextStyle>
     </Pressable>
   )
 }
 
-type ImageGenerationViewerProps = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  src: string
-  alt: string
-  /** Width over height; square when the size isn't known. */
-  aspectRatio?: number
+type ImageGenerationPresetProps = Omit<
+  ImageGenerationActionProps,
+  "label" | "onPress" | "children"
+> & {
+  label?: string
 }
 
-/** A finished image as large as the screen allows, in a Dialog. */
-function ImageGenerationViewer({
-  open,
-  onOpenChange,
-  src,
-  alt,
-  aspectRatio = 1,
-}: ImageGenerationViewerProps) {
-  // The given size is a guess (a grid passes its slots' shape); the loaded
-  // image knows its own.
-  const [loadedRatio, setLoadedRatio] = React.useState<number | null>(null)
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="cn-image-generation-viewer">
-        {/* Uniwind has no sr-only, so the image's own label names it. */}
-        <Image
-          source={{ uri: src }}
-          alt={alt}
-          accessibilityLabel={alt}
-          resizeMode="contain"
-          onLoad={(event) => {
-            const { width, height } = event.nativeEvent.source
-            if (width > 0 && height > 0) setLoadedRatio(width / height)
-          }}
-          style={{ aspectRatio: loadedRatio ?? aspectRatio }}
-          data-slot="image-generation-viewer"
-          className="cn-image-generation-viewer-image"
-        />
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-/** Opens the finished image full screen. */
+/**
+ * Opens the finished image in Attachment's preview, where it pinches and
+ * pans. Tapping the image does the same.
+ */
 function ImageGenerationExpand({
   label = "Full screen",
   ...props
-}: Omit<ImageGenerationActionProps, "label" | "onPress" | "children"> & {
-  label?: string
-}) {
-  const { src, alt } = React.useContext(ImageGenerationImageContext)
-  const { width, height } = useImageGeneration("ImageGenerationExpand")
-  const [isOpen, setOpen] = React.useState(false)
+}: ImageGenerationPresetProps) {
+  const openPreview = React.use(ImagePreviewContext)
   return (
-    <>
-      <ImageGenerationAction
-        label={label}
-        onPress={() => setOpen(true)}
-        {...props}
-      >
-        <MaximizeIcon />
-      </ImageGenerationAction>
-      {src ? (
-        <ImageGenerationViewer
-          open={isOpen}
-          onOpenChange={setOpen}
-          src={src}
-          alt={alt}
-          aspectRatio={
-            width !== undefined && height !== undefined
-              ? width / height
-              : undefined
-          }
-        />
-      ) : null}
-    </>
+    <ImageGenerationAction
+      label={label}
+      onPress={() => openPreview?.()}
+      {...props}
+    >
+      <MaximizeIcon />
+    </ImageGenerationAction>
+  )
+}
+
+/**
+ * Hands the finished image to `onDownload`, or opens it, where the system
+ * offers to save it.
+ */
+function ImageGenerationDownload({
+  label = "Download",
+  onDownload,
+  ...props
+}: ImageGenerationPresetProps & {
+  /** Replaces opening the image: a save to Photos, a share sheet. */
+  onDownload?: () => void
+}) {
+  const { src } = React.useContext(ImageGenerationImageContext)
+  return (
+    <ImageGenerationAction
+      label={label}
+      onPress={() => {
+        if (onDownload) onDownload()
+        else if (src) void Linking.openURL(src)
+      }}
+      {...props}
+    >
+      <DownloadIcon />
+    </ImageGenerationAction>
+  )
+}
+
+const COPY_FEEDBACK_MS = 2000
+
+type CopyState = "idle" | "copied" | "failed"
+
+const COPY_LABELS: Record<CopyState, string> = {
+  idle: "Copy image",
+  copied: "Copied",
+  failed: "Couldn't copy",
+}
+
+async function readBase64(src: string) {
+  const blob = await (await fetch(src)).blob()
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "")
+    reader.onerror = () => reject(new Error("Couldn't read the image"))
+    reader.readAsDataURL(blob)
+  })
+}
+
+/** Puts the finished image on the clipboard, with a check once it's there. */
+function ImageGenerationCopy({
+  onCopied,
+  ...props
+}: Omit<ImageGenerationPresetProps, "label"> & {
+  /** Called once the image is on the clipboard. */
+  onCopied?: () => void
+}) {
+  const { src } = React.useContext(ImageGenerationImageContext)
+  const [state, setState] = React.useState<CopyState>("idle")
+
+  React.useEffect(() => {
+    if (state === "idle") return
+    const timeout = setTimeout(() => setState("idle"), COPY_FEEDBACK_MS)
+    return () => clearTimeout(timeout)
+  }, [state])
+
+  async function copy() {
+    if (!src) return
+    try {
+      await Clipboard.setImageAsync(await readBase64(src))
+    } catch {
+      setState("failed")
+      AccessibilityInfo.announceForAccessibility("Couldn't copy the image")
+      return
+    }
+    setState("copied")
+    AccessibilityInfo.announceForAccessibility("Image copied")
+    onCopied?.()
+  }
+
+  return (
+    <ImageGenerationAction
+      label={COPY_LABELS[state]}
+      onPress={() => void copy()}
+      {...props}
+    >
+      {state === "copied" ? (
+        <CheckIcon />
+      ) : state === "failed" ? (
+        <XIcon />
+      ) : (
+        <CopyIcon />
+      )}
+    </ImageGenerationAction>
+  )
+}
+
+/** Asks for another take on the same prompt. */
+function ImageGenerationRegenerate({
+  label = "Regenerate",
+  onRegenerate,
+  ...props
+}: ImageGenerationPresetProps & {
+  onRegenerate: () => void
+}) {
+  return (
+    <ImageGenerationAction label={label} onPress={onRegenerate} {...props}>
+      <RefreshCwIcon />
+    </ImageGenerationAction>
   )
 }
 
@@ -653,6 +780,8 @@ type ImageGenerationStatusProps = Omit<
   duration?: number
   /** Hides the prompt under the status. */
   hidePrompt?: boolean
+  /** Adds Stop while the image waits or works. */
+  onCancel?: () => void
 }
 
 /** The status line under the image, with the prompt in grey below it. */
@@ -660,13 +789,14 @@ function ImageGenerationStatus({
   position,
   duration,
   hidePrompt = false,
+  onCancel,
   className,
   ...props
 }: ImageGenerationStatusProps) {
   const { status, prompt, progress } = useImageGeneration(
     "ImageGenerationStatus"
   )
-  const iconSize = useIconSize()
+  const iconSize = useAuxiliaryIconSize(14)
   const label = getImageGenerationLabel(status, duration)
   const isGenerating = status === "generating" || status === "refining"
   const pulseStyle = usePulse(isGenerating)
@@ -686,7 +816,7 @@ function ImageGenerationStatus({
       <View className="cn-image-generation-status-row flex-row items-center">
         {status === "queued" ? (
           <TextStyle className="cn-image-generation-status-icon">
-            <HourglassIcon size={iconSize - 2} />
+            <HourglassIcon size={iconSize} />
           </TextStyle>
         ) : status === "complete" ? null : (
           <AgentStatusIcon status={toImageAgentStatus(status)} label="" />
@@ -704,10 +834,20 @@ function ImageGenerationStatus({
             {meta}
           </Text>
         ) : null}
+        {onCancel && isWorking(status) ? (
+          <Button
+            variant="ghost"
+            size="xs"
+            onPress={onCancel}
+            className={cn("cn-image-generation-cancel", !meta && "ms-auto")}
+          >
+            Stop
+          </Button>
+        ) : null}
       </View>
       {prompt && !hidePrompt ? (
         <Text
-          numberOfLines={1}
+          numberOfLines={2}
           data-slot="image-generation-prompt"
           className="cn-image-generation-prompt"
         >
@@ -772,7 +912,6 @@ function ImageGenerationGrid({
   ...props
 }: ImageGenerationGridProps) {
   const [opened, setOpened] = React.useState<number | null>(null)
-  const [isFullScreen, setFullScreen] = React.useState(false)
   const statuses = images.map((image) => image.status)
   const isSettled = isImageGridSettled(statuses)
   const columns = getImageGridColumns(images.length)
@@ -789,6 +928,7 @@ function ImageGenerationGrid({
   const renderSlot = (index: number) => {
     const image = images[index]
     if (!image) return null
+    const isOff = image.status === "error" || image.status === "cancelled"
     const media = (
       <ImageMedia
         status={image.status}
@@ -798,7 +938,22 @@ function ImageGenerationGrid({
         width={width}
         height={height}
         error={image.error}
-        errorTitle="Couldn't make this one"
+        errorTitle={
+          image.status === "cancelled" ? "Stopped" : "Couldn't make this one"
+        }
+        retry={
+          isOff && onRegenerate ? (
+            <Button
+              variant="outline"
+              size="xs"
+              accessibilityLabel={`Retry image ${index + 1}`}
+              onPress={() => onRegenerate(index)}
+              className="cn-image-generation-slot-retry"
+            >
+              Retry
+            </Button>
+          ) : null
+        }
         showSize={false}
         className="cn-image-generation-slot-media"
       />
@@ -820,25 +975,13 @@ function ImageGenerationGrid({
     return (
       <View
         key={index}
-        accessible={image.status !== "error"}
-        accessibilityRole={image.status === "error" ? undefined : "image"}
+        accessible={!isOff}
+        accessibilityRole={isOff ? undefined : "image"}
         accessibilityLabel={`${index + 1} of ${images.length}: ${getImageGenerationLabel(image.status)}`}
         data-slot="image-generation-slot"
         className="cn-image-generation-slot flex-1"
       >
         {media}
-        {image.status === "error" && onRegenerate ? (
-          <View className="cn-image-generation-slot-retry absolute inset-x-0 items-center">
-            <Button
-              variant="outline"
-              size="xs"
-              accessibilityLabel={`Retry image ${index + 1}`}
-              onPress={() => onRegenerate(index)}
-            >
-              Retry
-            </Button>
-          </View>
-        ) : null}
       </View>
     )
   }
@@ -861,6 +1004,7 @@ function ImageGenerationGrid({
             width={width}
             height={height}
             showSize={false}
+            isPreviewable
           >
             <View
               accessibilityElementsHidden
@@ -899,13 +1043,7 @@ function ImageGenerationGrid({
                   <RefreshCwIcon />
                 </ImageGenerationAction>
               ) : null}
-              <ImageGenerationAction
-                label="Full screen"
-                onPress={() => setFullScreen(true)}
-                className="ms-auto"
-              >
-                <MaximizeIcon />
-              </ImageGenerationAction>
+              <ImageGenerationExpand className="ms-auto" />
             </View>
           </ImageMedia>
           <View
@@ -949,13 +1087,6 @@ function ImageGenerationGrid({
               All images
             </Button>
           </View>
-          <ImageGenerationViewer
-            open={isFullScreen}
-            onOpenChange={setFullScreen}
-            src={shown.src}
-            alt={altFor(opened)}
-            aspectRatio={width / height}
-          />
         </View>
       ) : (
         <View
@@ -1010,8 +1141,11 @@ export {
   ImageGeneration,
   ImageGenerationAction,
   ImageGenerationActions,
+  ImageGenerationCopy,
+  ImageGenerationDownload,
   ImageGenerationExpand,
   ImageGenerationGrid,
+  ImageGenerationRegenerate,
   ImageGenerationMedia,
   ImageGenerationStatus,
   type ImageGenerationGridImage,

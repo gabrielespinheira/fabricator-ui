@@ -266,14 +266,8 @@ function fixFilePaths(files: z.infer<typeof registryItemSchema>["files"]) {
 
 export function fixImport(content: string) {
   content = content.replace(
-    /@\/styles\/([\w-]+)\/(ui-rtl|ui)\/([\w-]+)/g,
-    (match, _styleName, type, component) => {
-      if (type === "ui" || type === "ui-rtl") {
-        return `@/components/ui/${component}`
-      }
-
-      return match
-    }
+    /@\/styles\/[\w-]+\/ui\/([\w-]+)/g,
+    "@/components/ui/$1"
   )
 
   const regex = /@\/(.+?)\/((?:.*?\/)?(?:components|ui|hooks|lib))\/([\w-]+)/g

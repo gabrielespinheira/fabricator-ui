@@ -5,12 +5,12 @@
 - Items always inside their Group component
 - Callouts use Alert
 - Empty states use Empty component
-- Toast notifications follow the project base
+- Toast notifications use `toast`
 - Dialog, Sheet, and Drawer always need a Title
 - Card structure
 - Button has no isPending or isLoading prop
 - Tabs and short single choices
-- Avatar always needs AvatarFallback
+- Avatar always has a fallback: `alt` (initials) or `fallback`
 - AppNav and other links
 - Use existing components instead of custom markup
 
@@ -52,7 +52,7 @@ This applies to all group-based components:
 | `CommandItem`                                              | `CommandGroup`           |
 | `MessageScrollerItem`                                      | `MessageScrollerContent` |
 | `Message` (consecutive, same sender)                       | `MessageGroup`           |
-| `Bubble` (stacked)                                         | `BubbleGroup`            |
+| `MessageBubble` (stacked)                                  | `MessageBubbleGroup`     |
 | `Attachment` (in a row)                                    | `AttachmentGroup`        |
 
 Chat components nest in a fixed order (`MessageScrollerProvider` → `MessageScroller` → `MessageScrollerViewport` → `MessageScrollerContent` → `MessageScrollerItem`). See [chat.md](./chat.md).
@@ -95,9 +95,9 @@ The icon is a direct child; the action sits at the end. `variant` is `default`, 
 
 ---
 
-## Toast notifications follow the project base
+## Toast notifications use `toast`
 
-For Base UI projects, use the `toast` component:
+Use the `toast` component on web:
 
 ```tsx
 import { toast } from "@/components/ui/toast"
@@ -117,17 +117,7 @@ const id = toast.add({
 })
 ```
 
-For Radix and React Aria projects, use Sonner:
-
-```tsx
-import { toast } from "sonner"
-
-toast.success("Changes saved")
-toast.error("Changes weren't saved", { description: "The server didn't answer." })
-toast("File deleted", {
-  action: { label: "Undo", onClick: () => undoDelete() },
-})
-```
+Code already written against Sonner's `toast()` can keep it with the `sonner` item, which runs on the same engine.
 
 ---
 
@@ -145,7 +135,7 @@ toast("File deleted", {
 </DialogContent>
 ```
 
-An overlay opened from a menu item, a toast or a header action has no trigger, so focus would fall to the page. Pass `finalFocus` on the content (Base UI) or `onCloseAutoFocus` (Radix) pointing at the button that led there, or at the neighbouring row after a delete.
+An overlay opened from a menu item, a toast or a header action has no trigger, so focus would fall to the page. Pass `finalFocus` on the content pointing at the button that led there, or at the neighbouring row after a delete.
 
 ---
 
@@ -185,7 +175,7 @@ The button keeps the width of its longer label, and the spinner takes the icon's
 
 ## Tabs and short single choices
 
-Use `Tabs` to switch between views. Give each `TabsTrigger` a matching `TabsContent`, and use the default `TabsList` to keep every label visible on the shared track. Use a single-select `ToggleGroup` for a setting or other value that changes in place.
+Use `Tabs` when a choice switches content panels, including React and React Native docs, Preview and Code, or install commands for different package managers. Give the default `TabsList` an accessible name. Match each enabled `TabsTrigger` to a `TabsContent` by value. Never substitute a `ToggleGroup` or a row of buttons for tabs.
 
 ```tsx
 <Tabs defaultValue="account">
@@ -198,32 +188,36 @@ Use `Tabs` to switch between views. Give each `TabsTrigger` a matching `TabsCont
 </Tabs>
 ```
 
-A short setting or filter can use the same list on its own. Set the value through the root's selection callback. Base UI and Radix use `value` and `onValueChange`. React Aria uses `selectedKey` and `onSelectionChange` on the root and `id` on each trigger.
+Use a single-select `ToggleGroup` when a choice updates a setting or filter in the current panel. If the setting always needs a value, ignore an empty selection.
 
 ```tsx
-<Tabs value={layout} onValueChange={setLayout}>
-  <TabsList aria-label="Layout">
-    <TabsTrigger value="inset">Inset</TabsTrigger>
-    <TabsTrigger value="flush">Flush</TabsTrigger>
-    <TabsTrigger value="floating">Floating</TabsTrigger>
-  </TabsList>
-</Tabs>
+<ToggleGroup
+  aria-label="Layout"
+  value={[layout]}
+  onValueChange={([next]) => {
+    if (next) setLayout(next)
+  }}
+>
+  <ToggleGroupItem value="inset">Inset</ToggleGroupItem>
+  <ToggleGroupItem value="flush">Flush</ToggleGroupItem>
+  <ToggleGroupItem value="floating">Floating</ToggleGroupItem>
+</ToggleGroup>
 ```
 
 Use `Select` for five or more options or where the full labels would wrap, clip or crowd nearby controls. If the control changes with available width, keep the same selected value.
 
 ---
 
-## Avatar always needs AvatarFallback
+## Avatar always has a fallback
 
-Always include `AvatarFallback` for when the image fails to load:
+Give an avatar `alt`: it names the person and its initials show until the image loads, or when it fails. Pass `fallback` for other text or a node, and `alt=""` beside the name it shows.
 
 ```tsx
-<Avatar>
-  <AvatarImage src="/avatar.png" alt="User" />
-  <AvatarFallback>JD</AvatarFallback>
-</Avatar>
+<Avatar src="/avatar.png" alt="Jane Doe" />
+<Avatar src={user.avatar} alt="" fallback={user.initials} />
 ```
+
+Compose `AvatarImage` and `AvatarFallback` by hand only to style the fallback (a hue per person) or to pass Base UI's own props.
 
 ---
 

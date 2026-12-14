@@ -211,8 +211,12 @@ type ChatInputAttachedEntry<FileType = unknown> = {
   id: string
   /** The file's name, for the tile. */
   name: string
-  /** A preview: an object URL or a file URI for an attached image, or a URL of your own. */
+  /** A preview: an object URL or a file URI for an attached file, or a URL of your own. */
   src?: string
+  /** The MIME type, which picks the tile and the preview. */
+  type?: string
+  /** The size in bytes, shown in the preview. */
+  size?: number
   /** The file, to send with the message. */
   file?: FileType
   /** True while its upload runs; send waits for it. */
@@ -248,6 +252,20 @@ function reduceChatInputAttachments<
 function getChatInputContextLevel(fraction: number) {
   if (fraction < 0.7) return "calm"
   return fraction < 0.9 ? "high" : "full"
+}
+
+/**
+ * The context meter's name: its percentage, led by the reading beside the ring
+ * when that's text of its own, so the name holds what's shown (WCAG 2.5.3).
+ */
+function getChatInputContextMeterLabel(fraction: number, reading?: unknown) {
+  const percent = `${Math.round(Math.min(1, Math.max(0, fraction)) * 100)}%`
+  const name = `context ${percent} used`
+  if (typeof reading !== "string" && typeof reading !== "number")
+    return `Context ${percent} used`
+  const shown = String(reading).trim()
+  if (shown === "" || shown === percent) return `Context ${percent} used`
+  return `${shown}, ${name}`
 }
 
 /** A token count in a few characters: 950, 84K, 1.3M. */
@@ -497,6 +515,7 @@ export {
   formatTokenCount,
   getChatInputAttachmentsLayout,
   getChatInputContextLevel,
+  getChatInputContextMeterLabel,
   getChatInputKeyAction,
   getChatInputMicLabel,
   getChatInputOptionKeyIndex,

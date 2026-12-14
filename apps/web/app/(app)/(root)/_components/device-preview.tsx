@@ -1,7 +1,7 @@
 "use client"
 
 import { getBlockLayout, getBlockPageRoute } from "@/lib/block-page"
-import { SITE_BLOCK_STYLE } from "@/lib/site-style"
+import { SITE_STYLE_NAME } from "@/lib/site-style"
 import { cn } from "@/lib/utils"
 import { BlockSkeleton } from "@/components/fabricator/block-skeleton"
 import { FramePreview } from "@/components/fabricator/frame-preview"
@@ -44,7 +44,7 @@ export function DevicePreview({
   className?: string
 }) {
   const declaration = getDeclaration(blockName)
-  const src = `/view/${SITE_BLOCK_STYLE}/${blockName}`
+  const src = `/view/${SITE_STYLE_NAME}/${blockName}`
   const isHandheld = device.variant === "iphone"
   const skeleton = (
     <BlockSkeleton layout={getBlockLayout(declaration.categories ?? [])} />

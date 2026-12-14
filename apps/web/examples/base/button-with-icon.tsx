@@ -1,6 +1,6 @@
 import { GitBranchIcon, GitForkIcon } from "@fabricator-ui/icons"
 
-import { Button } from "@/styles/base-nova/ui/button"
+import { Button } from "@/styles/base-fabricator/ui/button"
 
 export default function ButtonWithIcon() {
   return (

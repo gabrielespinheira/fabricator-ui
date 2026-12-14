@@ -2,9 +2,7 @@ import * as React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 
-import * as AriaDatePicker from "@/registry/fabricator/aria/ui/date-picker"
-import * as BaseDatePicker from "@/registry/fabricator/base/ui/date-picker"
-import * as RadixDatePicker from "@/registry/fabricator/radix/ui/date-picker"
+import * as BaseDatePicker from "@/registry/bases/base/ui/date-picker"
 
 // The site's icon placeholder reads its settings from the URL (nuqs); the CLI
 // replaces it with the project's icon library at install time.
@@ -12,11 +10,7 @@ vi.mock("@/app/(create)/components/icon-placeholder", () => ({
   IconPlaceholder: () => <svg />,
 }))
 
-const BASES = [
-  ["base", BaseDatePicker],
-  ["radix", RadixDatePicker],
-  ["aria", AriaDatePicker],
-] as const
+const BASES = [["base", BaseDatePicker]] as const
 
 const day = new Date(2026, 10, 12, 10, 30)
 
@@ -44,7 +38,12 @@ describe.each(BASES)("%s date picker", (_, { DatePicker }) => {
       />
     )
 
-    expect(html).toContain("Nov 12, 2026, 10:30 AM")
+    // The time follows the date as its own part. A space between them is
+    // part of the text, so the name read out is the text people see.
+    expect(html).toMatch(
+      /Nov 12, 2026 <\/span><span[^>]*data-slot="date-picker-field-time"[^>]*>10:30\sAM</u
+    )
+    expect(html).not.toContain("sr-only")
     expect(html).toMatch(/name="starts"[^>]*value="2026-11-12T10:30"/)
   })
 

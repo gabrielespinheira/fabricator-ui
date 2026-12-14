@@ -56,7 +56,7 @@ function TaxEffect({
         Next invoice
         <span className="weight-semibold">{formatMoney(after.total)}</span>
       </span>
-      <span className="text-(length:--density-text-12) text-foreground/70">
+      <span className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground/70">
         VAT: {tax.detail}
         {difference !== 0 &&
           `. ${formatMoney(Math.abs(difference))} ${difference < 0 ? "less" : "more"} than now`}

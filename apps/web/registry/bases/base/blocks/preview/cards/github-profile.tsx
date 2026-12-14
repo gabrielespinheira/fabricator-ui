@@ -1,5 +1,7 @@
 "use client"
 
+// Fabricator: uses Select instead of NativeSelect, which isn't part of the
+// Fabricator library. Everything else matches the upstream file.
 import { Button } from "@/registry/bases/base/ui/button"
 import {
   Card,
@@ -17,9 +19,13 @@ import {
 } from "@/registry/bases/base/ui/field"
 import { Input } from "@/registry/bases/base/ui/input"
 import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/registry/bases/base/ui/native-select"
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/registry/bases/base/ui/select"
 import { Textarea } from "@/registry/bases/base/ui/textarea"
 
 export function GithubProfile() {
@@ -42,14 +48,27 @@ export function GithubProfile() {
             </Field>
             <Field>
               <FieldLabel htmlFor="email">Public Email</FieldLabel>
-              <NativeSelect id="email">
-                <NativeSelectOption value="m@gabrielespinheira.com">
-                  m@gabrielespinheira.com
-                </NativeSelectOption>
-                <NativeSelectOption value="m@gmail.com">
-                  m@gmail.com
-                </NativeSelectOption>
-              </NativeSelect>
+              <Select
+                items={[
+                  {
+                    label: "m@gabrielespinheira.com",
+                    value: "m@gabrielespinheira.com",
+                  },
+                  { label: "m@gmail.com", value: "m@gmail.com" },
+                ]}
+              >
+                <SelectTrigger id="email" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="m@gabrielespinheira.com">
+                      m@gabrielespinheira.com
+                    </SelectItem>
+                    <SelectItem value="m@gmail.com">m@gmail.com</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
               <FieldDescription>
                 You can manage verified email addresses in your{" "}
                 <a href="#email-settings">email settings</a>.

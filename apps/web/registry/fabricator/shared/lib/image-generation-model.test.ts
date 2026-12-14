@@ -3,14 +3,21 @@ import { describe, expect, it } from "vitest"
 import {
   formatImageQueuePosition,
   formatImageSize,
+  getImageFileName,
+  getImageFieldDot,
+  getImageFieldFlow,
+  getImageFieldFront,
   getImageFieldGlow,
+  getImageFieldLens,
   getImageFieldLight,
+  getImageFieldRevealRadius,
   getImageFieldPeriod,
   getImageFieldPulse,
   getImageFieldReach,
   getImageFieldRing,
   getImageGenerationLabel,
   getImageGridColumns,
+  isImageGenerationWorking,
   isImageGridSettled,
   moveImageGridIndex,
   summarizeImageGrid,
@@ -24,6 +31,7 @@ describe("toImageAgentStatus", () => {
     expect(toImageAgentStatus("refining")).toBe("running")
     expect(toImageAgentStatus("complete")).toBe("success")
     expect(toImageAgentStatus("error")).toBe("error")
+    expect(toImageAgentStatus("cancelled")).toBe("cancelled")
   })
 })
 
@@ -109,8 +117,20 @@ describe("moveImageGridIndex", () => {
   })
 })
 
+describe("isImageGenerationWorking", () => {
+  it("works while queued, generating or refining", () => {
+    expect(isImageGenerationWorking("queued")).toBe(true)
+    expect(isImageGenerationWorking("generating")).toBe(true)
+    expect(isImageGenerationWorking("refining")).toBe(true)
+    expect(isImageGenerationWorking("complete")).toBe(false)
+    expect(isImageGenerationWorking("error")).toBe(false)
+    expect(isImageGenerationWorking("cancelled")).toBe(false)
+  })
+})
+
 describe("isImageGridSettled", () => {
-  it("is settled once every slot is done or failed", () => {
+  it("is settled once every slot is done, failed or stopped", () => {
+    expect(isImageGridSettled(["complete", "cancelled"])).toBe(true)
     expect(isImageGridSettled(["complete", "error"])).toBe(true)
     expect(isImageGridSettled(["complete", "refining"])).toBe(false)
     expect(isImageGridSettled(["queued"])).toBe(false)
@@ -139,6 +159,13 @@ describe("summarizeImageGrid", () => {
       "2 images · 1 failed"
     )
     expect(summarizeImageGrid(["error", "error"])).toBe("2 failed")
+  })
+
+  it("says how many were stopped", () => {
+    expect(
+      summarizeImageGrid(["complete", "cancelled", "cancelled"], 9000)
+    ).toBe("1 image · 2 stopped")
+    expect(summarizeImageGrid(["cancelled"])).toBe("1 stopped")
   })
 })
 
@@ -227,5 +254,156 @@ describe("getImageFieldPeriod", () => {
   it("is zero, so the field holds still, when motion is off", () => {
     expect(getImageFieldPeriod("700ms", "0")).toBe(0)
     expect(getImageFieldPeriod("", "")).toBe(0)
+  })
+})
+
+describe("getImageGenerationLabel for a stopped image", () => {
+  it("says it stopped", () => {
+    expect(getImageGenerationLabel("cancelled")).toBe("Stopped")
+  })
+})
+
+describe("getImageFieldLens", () => {
+  it("is full at the pointer and gone at the edge of its reach", () => {
+    expect(getImageFieldLens(0, 100)).toBe(1)
+    expect(getImageFieldLens(100, 100)).toBe(0)
+    expect(getImageFieldLens(150, 100)).toBe(0)
+  })
+
+  it("falls off smoothly and keeps falling", () => {
+    const near = getImageFieldLens(25, 100)
+    const mid = getImageFieldLens(50, 100)
+    const far = getImageFieldLens(75, 100)
+    expect(near).toBeGreaterThan(mid)
+    expect(mid).toBeGreaterThan(far)
+    expect(mid).toBeCloseTo(0.5, 5)
+  })
+
+  it("is 0 with no reach", () => {
+    expect(getImageFieldLens(0, 0)).toBe(0)
+  })
+})
+
+describe("getImageFieldFlow", () => {
+  it("stays between 0 and 1", () => {
+    for (let x = 0; x < 400; x += 37)
+      for (let t = 0; t < 10; t += 1.3) {
+        const flow = getImageFieldFlow(x, x * 0.6, t)
+        expect(flow).toBeGreaterThanOrEqual(0)
+        expect(flow).toBeLessThanOrEqual(1)
+      }
+  })
+
+  it("moves with time", () => {
+    expect(getImageFieldFlow(120, 80, 0)).not.toBeCloseTo(
+      getImageFieldFlow(120, 80, 1),
+      2
+    )
+  })
+})
+
+describe("getImageFieldFront", () => {
+  it("is nothing without progress", () => {
+    expect(getImageFieldFront(50, 200, undefined, 10)).toEqual({
+      developed: 0,
+      edge: 0,
+    })
+  })
+
+  it("develops the rows above the front and lights the front", () => {
+    const above = getImageFieldFront(20, 200, 0.5, 10)
+    const at = getImageFieldFront(100, 200, 0.5, 10)
+    const below = getImageFieldFront(190, 200, 0.5, 10)
+    expect(above.developed).toBe(1)
+    expect(below.developed).toBe(0)
+    expect(at.edge).toBe(1)
+    expect(above.edge).toBeLessThan(0.01)
+    expect(below.edge).toBeLessThan(0.01)
+  })
+})
+
+describe("getImageFieldDot", () => {
+  const base = {
+    x: 100,
+    y: 100,
+    time: 0,
+    strength: 1,
+    pointer: null,
+    reach: 80,
+    gap: 10,
+    height: 200,
+  }
+
+  it("rests at its place, dim and small, with no pointer", () => {
+    const dot = getImageFieldDot({ ...base, time: 0 })
+    expect(dot.x).toBe(100)
+    expect(dot.y).toBe(100)
+    expect(dot.alpha).toBeGreaterThan(0.1)
+    expect(dot.alpha).toBeLessThan(0.6)
+  })
+
+  it("swells and lights near the pointer and pushes away from it", () => {
+    const rest = getImageFieldDot(base)
+    const lit = getImageFieldDot({
+      ...base,
+      pointer: { x: 90, y: 100, presence: 1 },
+    })
+    expect(lit.alpha).toBeGreaterThan(rest.alpha)
+    expect(lit.radius).toBeGreaterThan(rest.radius)
+    expect(lit.x).toBeGreaterThan(100)
+    expect(lit.y).toBeCloseTo(100, 5)
+  })
+
+  it("only lights under Reduce Motion: the dots stay put", () => {
+    const lit = getImageFieldDot({
+      ...base,
+      pointer: { x: 90, y: 100, presence: 1 },
+      isStill: true,
+    })
+    expect(lit.x).toBe(100)
+    expect(lit.alpha).toBeGreaterThan(getImageFieldDot(base).alpha)
+  })
+
+  it("ignores a pointer that has left", () => {
+    const gone = getImageFieldDot({
+      ...base,
+      pointer: { x: 90, y: 100, presence: 0 },
+    })
+    expect(gone).toEqual(getImageFieldDot(base))
+  })
+
+  it("is quieter at a lower strength", () => {
+    const pointer = { x: 95, y: 100, presence: 1 }
+    expect(
+      getImageFieldDot({ ...base, pointer, strength: 0.45 }).alpha
+    ).toBeLessThan(getImageFieldDot({ ...base, pointer }).alpha)
+  })
+})
+
+describe("getImageFieldRevealRadius", () => {
+  it("reaches the farthest corner from where it starts, plus a soft edge", () => {
+    expect(getImageFieldRevealRadius(0, 0, 300, 400, 20)).toBe(520)
+    expect(getImageFieldRevealRadius(150, 200, 300, 400, 0)).toBe(250)
+  })
+})
+
+describe("getImageFileName", () => {
+  it("names a download after its prompt, with the source's extension", () => {
+    expect(
+      getImageFileName(
+        "A quiet mountain landscape at sunrise, low mist",
+        "https://cdn.test/a/b.webp?w=900"
+      )
+    ).toBe("a-quiet-mountain-landscape-at-sunrise-low-mist.webp")
+  })
+
+  it("keeps it short and falls back to png and a plain name", () => {
+    expect(getImageFileName("x".repeat(90), "blob:abc")).toBe(
+      `${"x".repeat(60)}.png`
+    )
+    expect(getImageFileName(undefined, "data:image/jpeg;base64,AAA")).toBe(
+      "generated-image.jpg"
+    )
+    expect(getImageFileName("  !!  ", "/i.PNG")).toBe("generated-image.png")
   })
 })

@@ -7,12 +7,8 @@ import {
   LogOutIcon,
 } from "lucide-react"
 
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/styles/base-nova/ui/avatar"
-import { Button } from "@/styles/base-nova/ui/button"
+import { Avatar } from "@/styles/base-fabricator/ui/avatar"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,7 +16,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/styles/base-nova/ui/dropdown-menu"
+} from "@/styles/base-fabricator/ui/dropdown-menu"
 
 export function DropdownMenuAvatar() {
   return (
@@ -28,13 +24,10 @@ export function DropdownMenuAvatar() {
       <DropdownMenuTrigger
         render={<Button variant="ghost" size="icon" className="rounded-full" />}
       >
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/gabrielespinheira.png"
-            alt="@gabrielespinheira"
-          />
-          <AvatarFallback>LR</AvatarFallback>
-        </Avatar>
+        <Avatar
+          src="https://github.com/gabrielespinheira.png"
+          alt="Gabriel Espinheira"
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuGroup>

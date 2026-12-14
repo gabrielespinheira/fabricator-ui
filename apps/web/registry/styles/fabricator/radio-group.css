@@ -1,32 +1,31 @@
 /* MARK: Radio Group */
 
-  /* Rows sit 16 apart; the labels' padded hit areas (10 above and below)
+/* Rows sit 16 apart; the labels' padded hit areas (10 above and below)
      cover the gap between options. */
-  .cn-radio-group {
-    @apply grid gap-(--density-16);
-  }
+.cn-radio-group {
+  @apply grid gap-(--density-16);
+}
 
-  /* 18px ring with the checkbox's outline. Checked, the ring turns primary
+/* 18px ring with the checkbox's outline. Checked, the ring turns primary
      (the foreground while neutral) and holds an 8px primary dot; the inside
      stays clear, so the dot can glide between radios. The border width is
-     important because the components carry an inline 1px `border`. */
-  .cn-radio-group-item {
-    @apply cursor-pointer flex size-[calc(var(--density-icon-16)+2px)] items-center justify-center border-[1.5px]! border-foreground/25 bg-transparent transition-[border-color,box-shadow,scale] duration-feedback ease-feedback motion-reduce:transition-none hover:border-foreground/45 active:scale-90 motion-reduce:active:scale-100 focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive group-has-[:focus-visible]/field-label:ring-0 rounded-full data-checked:border-primary data-checked:hover:border-primary aria-invalid:data-checked:border-destructive;
-  }
+     important because the components carry an inline 1px `border`. Beside a field's content (a label over a
+     description) it sits a pixel lower, on the label's first line. The rule
+     is here, on the control's own class: on the field, ending at `[role]`
+     behind `:has()`, it restyled every element with a role on any insert. */
+.cn-radio-group-item {
+  @apply flex size-[calc(var(--density-icon-16)+2px)] cursor-pointer items-center justify-center rounded-full border-[1.5px]! border-foreground/25 bg-transparent transition-[border-color,box-shadow,scale] duration-feedback ease-feedback group-has-[:focus-visible]/field-label:ring-0 hover:border-foreground/45 focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-90 aria-invalid:border-destructive motion-reduce:transition-none motion-reduce:active:scale-100 data-checked:border-primary data-checked:hover:border-primary aria-invalid:data-checked:border-destructive [[data-slot=field][data-orientation=horizontal]:has(>[data-slot=field-content])>&[role=radio]]:mt-px @md/field-group:[[data-slot=field][data-orientation=responsive]:has(>[data-slot=field-content])>&[role=radio]]:mt-px;
+}
 
-  .cn-radio-group-item-aria {
-    @apply cursor-pointer data-hovered:border-foreground/45 data-pressed:scale-90 motion-reduce:data-pressed:scale-100 data-selected:border-primary data-selected:data-hovered:border-primary data-focus-visible:ring-1 data-focus-visible:ring-focus-ring data-focus-visible:ring-offset-2 data-focus-visible:ring-offset-background data-invalid:border-destructive data-invalid:data-selected:border-destructive;
-  }
-
-  /* Stays mounted. Picking another radio glides the dot over from the one it
+/* Stays mounted. Picking another radio glides the dot over from the one it
      leaves (lib/radio-glide sets the start offset under data-gliding, which
      skips the transitions) on the move timing with the entrance curve. A first
      pick scales the dot in on the same timing; a cleared value scales it out
      on the feedback exit. Reduced motion: no transition. */
-  .cn-radio-group-indicator {
-    @apply flex size-full items-center justify-center opacity-0 scale-0 transition-[opacity,scale,translate] duration-feedback-exit ease-exit data-checked:opacity-100 data-checked:scale-100 data-checked:duration-move data-checked:ease-enter data-gliding:transition-none motion-reduce:transition-none;
-  }
+.cn-radio-group-indicator {
+  @apply flex size-full scale-0 items-center justify-center opacity-0 transition-[opacity,scale,translate] duration-feedback-exit ease-exit data-gliding:transition-none motion-reduce:transition-none data-checked:scale-100 data-checked:opacity-100 data-checked:duration-move data-checked:ease-enter;
+}
 
-  .cn-radio-group-indicator-icon {
-    @apply bg-primary absolute top-1/2 left-1/2 size-[calc(var(--density-icon-16)/2)] -translate-x-1/2 -translate-y-1/2 rounded-full group-aria-invalid/radio-group-item:bg-destructive group-data-invalid/radio-group-item:bg-destructive;
-  }
+.cn-radio-group-indicator-icon {
+  @apply absolute top-1/2 left-1/2 size-[calc(var(--density-icon-16)/2)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary group-aria-invalid/radio-group-item:bg-destructive group-data-invalid/radio-group-item:bg-destructive;
+}

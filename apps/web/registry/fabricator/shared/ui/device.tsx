@@ -6,6 +6,7 @@ import { cn } from "cn"
 
 import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
 import {
+  BROWSER_GLYPHS,
   DEVICE_GLYPHS,
   getButtonStyle,
   getDeviceAddress,
@@ -14,20 +15,31 @@ import {
   getOpenTab,
   getTabTargetIndex,
   isHandheldVariant,
+  TRAFFIC_LIGHT_GAP,
+  TRAFFIC_LIGHT_RIM,
+  TRAFFIC_LIGHT_SIZE,
+  TRAFFIC_LIGHTS,
+  type BrowserGlyph,
+  type BrowserGlyphName,
   type DeviceStyle,
   type DeviceTab as DeviceTabModel,
   type DeviceVariant,
   type HandheldVariant,
 } from "@/registry/bases/__base__/lib/device-model"
-import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // A device around anything you want to show: a screenshot, a video, an
 // iframe or live components. Safari, Chrome and a Windows 11 window draw
-// their toolbars in the interface's surfaces; iPhone, iPad and Android draw
-// their hardware in proportions measured from the real devices
-// (device-model.ts). The chrome is a picture, hidden from screen readers;
-// only what you put on the screen is read. Safari and Chrome can hold tabs:
-// a real tab list (WAI-ARIA's tabs pattern) over one DevicePanel per tab.
+// their toolbars in the interface's surfaces, with the browsers' own glyphs
+// (device-model.ts); iPhone, iPad and Android draw their hardware in
+// proportions measured from the real devices. The chrome is a picture,
+// hidden from screen readers; only what you put on the screen is read.
+// Safari and Chrome can hold tabs: a real tab list (WAI-ARIA's tabs
+// pattern) over one DevicePanel per tab.
+//
+// The chrome never changes with what's on the screen, so it renders once:
+// its fixed parts are built when the module loads and the toolbars skip
+// rendering unless their address, title or tabs change. A screen that
+// re-renders every frame, a video's clock or a live demo, costs only itself.
 
 // React's style type with the device's measures, which are CSS variables.
 type DeviceCSSProperties = React.CSSProperties & DeviceStyle
@@ -116,37 +128,47 @@ function Device({
     defaultValue ?? tabs?.[0]?.value
   )
   const openTab = getOpenTab(tabs ?? [], valueProp ?? uncontrolledValue)
-  const selectTab = React.useCallback(
-    (next: string) => {
-      setUncontrolledValue(next)
-      onValueChange?.(next)
-    },
-    [onValueChange]
-  )
+  const openValue = openTab?.value
+  // The latest callback, read when a tab opens, so a new function each
+  // render doesn't redraw the tabs.
+  const onValueChangeRef = React.useRef(onValueChange)
+  React.useInsertionEffect(() => {
+    onValueChangeRef.current = onValueChange
+  })
+  const selectTab = React.useCallback((next: string) => {
+    setUncontrolledValue(next)
+    onValueChangeRef.current?.(next)
+  }, [])
   const tabsState = React.useMemo(
-    () => (tabs ? { tabs, value: openTab?.value, baseId } : null),
-    [tabs, openTab?.value, baseId]
+    () => (tabs ? { tabs, value: openValue, baseId } : null),
+    [tabs, openValue, baseId]
+  )
+  const hasTabList =
+    tabs !== undefined &&
+    tabs.length > 0 &&
+    (variant === "safari" || variant === "chrome")
+  const tabList = React.useMemo(
+    () =>
+      hasTabList ? (
+        <DeviceTabList
+          variant={variant}
+          tabs={tabs}
+          value={openValue}
+          baseId={baseId}
+          onSelect={selectTab}
+        />
+      ) : null,
+    [hasTabList, variant, tabs, openValue, baseId, selectTab]
   )
   const pageUrl = openTab?.url ?? url
-  const tabList =
-    tabs &&
-    tabs.length > 0 &&
-    (variant === "safari" || variant === "chrome") ? (
-      <DeviceTabList
-        variant={variant}
-        tabs={tabs}
-        value={openTab?.value}
-        baseId={baseId}
-        onSelect={selectTab}
-      />
-    ) : null
+  const deviceStyle = React.useMemo(() => getDeviceStyle(variant), [variant])
 
   return (
     <div
       data-slot="device"
       data-variant={variant}
       className={cn(deviceVariants({ variant }), className)}
-      style={{ ...getDeviceStyle(variant), ...style }}
+      style={style ? { ...deviceStyle, ...style } : deviceStyle}
       {...props}
     >
       <DeviceTabsContext value={tabsState}>
@@ -212,10 +234,43 @@ function DevicePanel({
   )
 }
 
+// A browser's glyph (device-model.ts), on its 20-unit grid in the text
+// colour. The style map sizes it; its lines scale with it.
+function Glyph({
+  name,
+  ...props
+}: React.ComponentProps<"svg"> & { name: BrowserGlyphName }) {
+  const glyph: BrowserGlyph = BROWSER_GLYPHS[name]
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={glyph.weight}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      data-glyph={name}
+      {...props}
+    >
+      {glyph.stroke.map((path) => (
+        <path key={path} d={path} />
+      ))}
+      {glyph.fill?.map((path) => (
+        <path key={path} d={path} fill="currentColor" stroke="none" />
+      ))}
+    </svg>
+  )
+}
+
+// The favicon a page without its own shows.
+const DEFAULT_FAVICON = <Glyph name="globe" />
+
 // Tabs as the browser draws them, and as a real tab list: arrow keys, Home
 // and End move between them and open them, and only the open one is in the
-// tab order.
-function DeviceTabList({
+// tab order. The close mark is part of the picture; pressing anywhere on a
+// tab opens it.
+const DeviceTabList = React.memo(function DeviceTabList({
   variant,
   tabs,
   value,
@@ -228,18 +283,20 @@ function DeviceTabList({
   baseId: string
   onSelect: (value: string) => void
 }) {
-  const tabRefs = React.useRef<(HTMLButtonElement | null)[]>([])
-
-  function handleKeyDown(
-    event: React.KeyboardEvent<HTMLButtonElement>,
-    index: number
-  ) {
+  function handleKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+    const index = Number(event.currentTarget.dataset.index)
     const target = getTabTargetIndex(event.key, index, tabs.length)
     const tab = target === undefined ? undefined : tabs[target]
     if (target === undefined || tab === undefined) return
     event.preventDefault()
     onSelect(tab.value)
-    tabRefs.current[target]?.focus()
+    const next = event.currentTarget.parentElement?.children[target]
+    if (next instanceof HTMLElement) next.focus()
+  }
+
+  function handleClick(event: React.MouseEvent<HTMLElement>) {
+    const tab = tabs[Number(event.currentTarget.dataset.index)]
+    if (tab && tab.value !== value) onSelect(tab.value)
   }
 
   return (
@@ -255,58 +312,48 @@ function DeviceTabList({
         return (
           <button
             key={tab.value}
-            ref={(element) => {
-              tabRefs.current[index] = element
-            }}
             type="button"
             role="tab"
             id={getTabId(baseId, index)}
             aria-selected={isOpen}
             aria-controls={isOpen ? getPanelId(baseId, index) : undefined}
             tabIndex={isOpen ? 0 : -1}
+            data-index={index}
             data-slot="device-tab"
             data-variant={variant}
             data-active={isOpen ? "" : undefined}
             className="cn-device-tab relative flex min-w-0 items-center"
-            onClick={() => onSelect(tab.value)}
-            onKeyDown={(event) => handleKeyDown(event, index)}
+            onClick={handleClick}
+            onKeyDown={handleKeyDown}
           >
+            {variant === "safari" ? SAFARI_TAB_CLOSE : null}
             <span
               data-slot="device-tab-icon"
               aria-hidden
               className="cn-device-tab-icon flex shrink-0 items-center justify-center"
             >
-              {tab.icon ?? <TabIcon />}
+              {tab.icon ?? DEFAULT_FAVICON}
             </span>
-            <span className="min-w-0 truncate">{tab.title}</span>
-            {variant === "chrome" && (
-              <IconPlaceholder
-                lucide="XIcon"
-                tabler="IconX"
-                hugeicons="Cancel01Icon"
-                phosphor="XIcon"
-                remixicon="RiCloseLine"
-                aria-hidden
-              />
-            )}
+            <span
+              data-slot="device-tab-title"
+              className="cn-device-tab-title min-w-0"
+            >
+              {tab.title}
+            </span>
+            {variant === "chrome" ? CHROME_TAB_CLOSE : null}
           </button>
         )
       })}
     </div>
   )
-}
+})
 
-function TabIcon() {
-  return (
-    <IconPlaceholder
-      lucide="GlobeIcon"
-      tabler="IconWorld"
-      hugeicons="GlobeIcon"
-      phosphor="GlobeIcon"
-      remixicon="RiGlobalLine"
-    />
-  )
-}
+const SAFARI_TAB_CLOSE = (
+  <Glyph name="safariClose" data-slot="device-tab-close" />
+)
+const CHROME_TAB_CLOSE = (
+  <Glyph name="chromeClose" data-slot="device-tab-close" />
+)
 
 function DeviceHandheld({
   variant,
@@ -362,11 +409,9 @@ function DeviceHandheld({
               data-slot="device-status-icons"
               className="cn-device-status-icons flex items-center"
             >
-              {variant === "android" ? (
-                <AndroidStatusIcons />
-              ) : (
-                <AppleStatusIcons />
-              )}
+              {variant === "android"
+                ? ANDROID_STATUS_ICONS
+                : APPLE_STATUS_ICONS}
             </span>
           </div>
         )}
@@ -383,48 +428,6 @@ function DeviceHandheld({
         className="cn-device-camera pointer-events-none absolute z-20"
       />
     </div>
-  )
-}
-
-function AppleStatusIcons() {
-  const { appleSignal, appleWifi, appleBattery } = DEVICE_GLYPHS
-  return (
-    <>
-      <svg
-        viewBox={appleSignal.viewBox}
-        data-glyph="signal"
-        fill="currentColor"
-      >
-        {appleSignal.bars.map((bar) => (
-          <rect key={bar.x} {...bar} rx={1} />
-        ))}
-      </svg>
-      <svg viewBox={appleWifi.viewBox} data-glyph="wifi" fill="currentColor">
-        {appleWifi.paths.map((path) => (
-          <path key={path} d={path} />
-        ))}
-      </svg>
-      <BatteryGlyph glyph={appleBattery} />
-    </>
-  )
-}
-
-function AndroidStatusIcons() {
-  const { androidSignal, androidWifi, androidBattery } = DEVICE_GLYPHS
-  return (
-    <>
-      <svg viewBox={androidWifi.viewBox} data-glyph="wifi" fill="currentColor">
-        <path d={androidWifi.path} />
-      </svg>
-      <svg
-        viewBox={androidSignal.viewBox}
-        data-glyph="signal"
-        fill="currentColor"
-      >
-        <path d={androidSignal.path} />
-      </svg>
-      <BatteryGlyph glyph={androidBattery} />
-    </>
   )
 }
 
@@ -479,19 +482,92 @@ function BatteryGlyph({
   )
 }
 
-// macOS's window controls: close, minimise, zoom.
-function TrafficLights() {
-  return (
-    <span
-      data-slot="device-traffic-lights"
-      className="cn-device-traffic-lights flex shrink-0 items-center"
+const APPLE_STATUS_ICONS = (
+  <>
+    <svg
+      viewBox={DEVICE_GLYPHS.appleSignal.viewBox}
+      data-glyph="signal"
+      fill="currentColor"
     >
-      <span />
-      <span />
-      <span />
-    </span>
-  )
-}
+      {DEVICE_GLYPHS.appleSignal.bars.map((bar) => (
+        <rect key={bar.x} {...bar} rx={1} />
+      ))}
+    </svg>
+    <svg
+      viewBox={DEVICE_GLYPHS.appleWifi.viewBox}
+      data-glyph="wifi"
+      fill="currentColor"
+    >
+      {DEVICE_GLYPHS.appleWifi.paths.map((path) => (
+        <path key={path} d={path} />
+      ))}
+    </svg>
+    <BatteryGlyph glyph={DEVICE_GLYPHS.appleBattery} />
+  </>
+)
+
+const ANDROID_STATUS_ICONS = (
+  <>
+    <svg
+      viewBox={DEVICE_GLYPHS.androidWifi.viewBox}
+      data-glyph="wifi"
+      fill="currentColor"
+    >
+      <path d={DEVICE_GLYPHS.androidWifi.path} />
+    </svg>
+    <svg
+      viewBox={DEVICE_GLYPHS.androidSignal.viewBox}
+      data-glyph="signal"
+      fill="currentColor"
+    >
+      <path d={DEVICE_GLYPHS.androidSignal.path} />
+    </svg>
+    <BatteryGlyph glyph={DEVICE_GLYPHS.androidBattery} />
+  </>
+)
+
+// macOS's window controls: close, minimise, zoom, drawn as one picture so
+// the discs and their rims stay round and crisp at any window size.
+const MAC_LIGHTS_WIDTH =
+  TRAFFIC_LIGHTS.length * (TRAFFIC_LIGHT_SIZE + TRAFFIC_LIGHT_GAP) -
+  TRAFFIC_LIGHT_GAP
+const MAC_LIGHTS = (
+  <span
+    data-slot="device-traffic-lights"
+    className="cn-device-traffic-lights flex shrink-0 items-center"
+  >
+    <svg
+      viewBox={`0 0 ${MAC_LIGHTS_WIDTH} ${TRAFFIC_LIGHT_SIZE}`}
+      aria-hidden
+      focusable="false"
+    >
+      {TRAFFIC_LIGHTS.map((light, index) => (
+        <g
+          key={light.name}
+          data-light={light.name}
+          transform={`translate(${index * (TRAFFIC_LIGHT_SIZE + TRAFFIC_LIGHT_GAP)} 0)`}
+        >
+          <circle
+            cx={TRAFFIC_LIGHT_SIZE / 2}
+            cy={TRAFFIC_LIGHT_SIZE / 2}
+            r={(TRAFFIC_LIGHT_SIZE - TRAFFIC_LIGHT_RIM) / 2}
+            fill={light.fill}
+            stroke={light.rim}
+            strokeWidth={TRAFFIC_LIGHT_RIM}
+          />
+          <path
+            data-mark
+            d={"stroke" in light ? light.stroke : light.shape}
+            fill={"shape" in light ? light.ink : "none"}
+            stroke={"stroke" in light ? light.ink : "none"}
+            strokeWidth={1.1}
+            strokeLinecap="round"
+          />
+        </g>
+      ))}
+    </svg>
+  </span>
+)
 
 function DeviceAddress({
   variant,
@@ -537,125 +613,127 @@ function DeviceAddress({
   )
 }
 
-// Safari on macOS: the window controls, the sidebar and history buttons,
+// Safari on macOS 15: the window controls, the sidebar and history buttons,
 // the address field in the middle, then share, new tab and the tab overview.
-// With tabs, Safari's tab bar sits under it.
-function SafariToolbar({
+const SAFARI_START = (
+  <span
+    data-slot="device-toolbar-start"
+    className="cn-device-toolbar-start flex min-w-0 items-center"
+  >
+    {MAC_LIGHTS}
+    <span
+      data-slot="device-toolbar-actions"
+      className="cn-device-toolbar-actions items-center"
+    >
+      <Glyph name="safariSidebar" />
+      <span
+        data-slot="device-toolbar-history"
+        className="cn-device-toolbar-history flex items-center"
+      >
+        <Glyph name="safariBack" />
+        <Glyph name="safariForward" />
+      </span>
+    </span>
+  </span>
+)
+
+const SAFARI_END = (
+  <span
+    data-slot="device-toolbar-actions"
+    className="cn-device-toolbar-actions items-center justify-self-end"
+  >
+    <Glyph name="safariShare" />
+    <Glyph name="safariNewTab" />
+    <Glyph name="safariTabOverview" />
+  </span>
+)
+
+const SAFARI_ADDRESS_LEADING = (
+  <Glyph name="safariLock" data-slot="device-address-icon" />
+)
+const SAFARI_ADDRESS_TRAILING = (
+  <Glyph name="safariReload" data-slot="device-address-icon" />
+)
+
+// With tabs, Safari's tab bar sits under the toolbar.
+const SafariToolbar = React.memo(function SafariToolbar({
   url,
   tabList,
 }: {
   url: string | undefined
   tabList: React.ReactNode
 }) {
-  const toolbar = (
-    <div
-      data-slot="device-toolbar"
-      data-variant="safari"
-      aria-hidden
-      className="cn-device-toolbar grid shrink-0 items-center"
-    >
-      <span
-        data-slot="device-toolbar-start"
-        className="cn-device-toolbar-start flex min-w-0 items-center"
-      >
-        <TrafficLights />
-        <span
-          data-slot="device-toolbar-actions"
-          className="cn-device-toolbar-actions items-center"
-        >
-          <IconPlaceholder
-            lucide="PanelLeftIcon"
-            tabler="IconLayoutSidebar"
-            hugeicons="LayoutLeftIcon"
-            phosphor="SidebarIcon"
-            remixicon="RiSideBarLine"
-          />
-          <IconPlaceholder
-            lucide="ChevronLeftIcon"
-            tabler="IconChevronLeft"
-            hugeicons="ArrowLeft01Icon"
-            phosphor="CaretLeftIcon"
-            remixicon="RiArrowLeftSLine"
-          />
-          <IconPlaceholder
-            lucide="ChevronRightIcon"
-            tabler="IconChevronRight"
-            hugeicons="ArrowRight01Icon"
-            phosphor="CaretRightIcon"
-            remixicon="RiArrowRightSLine"
-          />
-        </span>
-      </span>
-      <DeviceAddress
-        variant="safari"
-        url={url}
-        placeholder="Search or enter website name"
-        leading={
-          <IconPlaceholder
-            lucide="LockIcon"
-            tabler="IconLock"
-            hugeicons="SquareLock02Icon"
-            phosphor="LockIcon"
-            remixicon="RiLockLine"
-            data-slot="device-address-icon"
-          />
-        }
-        trailing={
-          <IconPlaceholder
-            lucide="RotateCwIcon"
-            tabler="IconRotateClockwise2"
-            hugeicons="Rotate01Icon"
-            phosphor="ArrowClockwiseIcon"
-            remixicon="RiRefreshLine"
-            data-slot="device-address-icon"
-          />
-        }
-      />
-      <span
-        data-slot="device-toolbar-actions"
-        className="cn-device-toolbar-actions items-center justify-self-end"
-      >
-        <IconPlaceholder
-          lucide="ShareIcon"
-          tabler="IconShare2"
-          hugeicons="Share03Icon"
-          phosphor="ShareIcon"
-          remixicon="RiShareLine"
-        />
-        <IconPlaceholder
-          lucide="PlusIcon"
-          tabler="IconPlus"
-          hugeicons="PlusSignIcon"
-          phosphor="PlusIcon"
-          remixicon="RiAddLine"
-        />
-        <IconPlaceholder
-          lucide="CopyIcon"
-          tabler="IconCopy"
-          hugeicons="Copy01Icon"
-          phosphor="CopyIcon"
-          remixicon="RiFileCopyLine"
-        />
-      </span>
-    </div>
-  )
-  if (!tabList) return toolbar
   return (
     <div className="flex shrink-0 flex-col">
-      {toolbar}
       <div
-        data-slot="device-tab-bar"
-        className="cn-device-tab-bar flex shrink-0 items-center"
+        data-slot="device-toolbar"
+        data-variant="safari"
+        aria-hidden
+        className="cn-device-toolbar grid shrink-0 items-center"
       >
-        {tabList}
+        {SAFARI_START}
+        <DeviceAddress
+          variant="safari"
+          url={url}
+          placeholder="Search or enter website name"
+          leading={SAFARI_ADDRESS_LEADING}
+          trailing={SAFARI_ADDRESS_TRAILING}
+        />
+        {SAFARI_END}
       </div>
+      {tabList ? (
+        <div
+          data-slot="device-tab-bar"
+          className="cn-device-tab-bar flex shrink-0 items-stretch"
+        >
+          {tabList}
+        </div>
+      ) : null}
     </div>
   )
-}
+})
 
-// Chrome on macOS: the window controls and the open tab in the tab strip,
-// then history, the omnibox, the profile and the menu.
-function ChromeToolbar({
+// Chrome on macOS: the window controls and the tabs in the tab strip, then
+// history, the omnibox, the profile and the menu.
+const CHROME_TAB_NEW = (
+  <span
+    data-slot="device-tab-new"
+    aria-hidden
+    className="cn-device-tab-new items-center"
+  >
+    <Glyph name="chromeNewTab" />
+  </span>
+)
+
+const CHROME_HISTORY = (
+  <span
+    data-slot="device-toolbar-actions"
+    className="cn-device-toolbar-actions items-center"
+  >
+    <Glyph name="chromeBack" />
+    <Glyph name="chromeForward" />
+    <Glyph name="chromeReload" />
+  </span>
+)
+
+const CHROME_END = (
+  <span
+    data-slot="device-toolbar-actions"
+    className="cn-device-toolbar-actions items-center"
+  >
+    <span data-slot="device-profile" className="cn-device-profile" />
+    <Glyph name="chromeMenu" />
+  </span>
+)
+
+const CHROME_ADDRESS_LEADING = (
+  <Glyph name="chromeTune" data-slot="device-address-icon" />
+)
+const CHROME_ADDRESS_TRAILING = (
+  <Glyph name="chromeStar" data-slot="device-address-icon" />
+)
+
+const ChromeToolbar = React.memo(function ChromeToolbar({
   url,
   title,
   tabList,
@@ -672,7 +750,7 @@ function ChromeToolbar({
         className="cn-device-tab-strip flex items-end"
       >
         <span aria-hidden className="flex self-center">
-          <TrafficLights />
+          {MAC_LIGHTS}
         </span>
         {tabList ?? (
           <span
@@ -686,31 +764,18 @@ function ChromeToolbar({
               data-slot="device-tab-icon"
               className="cn-device-tab-icon flex shrink-0 items-center justify-center"
             >
-              <TabIcon />
+              {DEFAULT_FAVICON}
             </span>
-            <span className="min-w-0 truncate">{tabTitle}</span>
-            <IconPlaceholder
-              lucide="XIcon"
-              tabler="IconX"
-              hugeicons="Cancel01Icon"
-              phosphor="XIcon"
-              remixicon="RiCloseLine"
-            />
+            <span
+              data-slot="device-tab-title"
+              className="cn-device-tab-title min-w-0"
+            >
+              {tabTitle}
+            </span>
+            {CHROME_TAB_CLOSE}
           </span>
         )}
-        <span
-          data-slot="device-tab-new"
-          aria-hidden
-          className="cn-device-tab-new items-center"
-        >
-          <IconPlaceholder
-            lucide="PlusIcon"
-            tabler="IconPlus"
-            hugeicons="PlusSignIcon"
-            phosphor="PlusIcon"
-            remixicon="RiAddLine"
-          />
-        </span>
+        {CHROME_TAB_NEW}
       </div>
       <div
         data-slot="device-toolbar"
@@ -718,113 +783,65 @@ function ChromeToolbar({
         aria-hidden
         className="cn-device-toolbar flex items-center"
       >
-        <span
-          data-slot="device-toolbar-actions"
-          className="cn-device-toolbar-actions items-center"
-        >
-          <IconPlaceholder
-            lucide="ArrowLeftIcon"
-            tabler="IconArrowLeft"
-            hugeicons="ArrowLeft02Icon"
-            phosphor="ArrowLeftIcon"
-            remixicon="RiArrowLeftLine"
-          />
-          <IconPlaceholder
-            lucide="ArrowRightIcon"
-            tabler="IconArrowRight"
-            hugeicons="ArrowRight02Icon"
-            phosphor="ArrowRightIcon"
-            remixicon="RiArrowRightLine"
-          />
-          <IconPlaceholder
-            lucide="RotateCwIcon"
-            tabler="IconRotateClockwise2"
-            hugeicons="Rotate01Icon"
-            phosphor="ArrowClockwiseIcon"
-            remixicon="RiRefreshLine"
-          />
-        </span>
+        {CHROME_HISTORY}
         <DeviceAddress
           variant="chrome"
           url={url}
           placeholder="Search Google or type a URL"
-          leading={
-            <IconPlaceholder
-              lucide="SlidersHorizontalIcon"
-              tabler="IconAdjustmentsHorizontal"
-              hugeicons="SlidersHorizontalIcon"
-              phosphor="SlidersHorizontalIcon"
-              remixicon="RiEqualizerLine"
-              data-slot="device-address-icon"
-            />
-          }
-          trailing={
-            <IconPlaceholder
-              lucide="StarIcon"
-              tabler="IconStar"
-              hugeicons="StarIcon"
-              phosphor="StarIcon"
-              remixicon="RiStarLine"
-              data-slot="device-address-icon"
-            />
-          }
+          leading={CHROME_ADDRESS_LEADING}
+          trailing={CHROME_ADDRESS_TRAILING}
         />
-        <span
-          data-slot="device-toolbar-actions"
-          className="cn-device-toolbar-actions items-center"
-        >
-          <span data-slot="device-profile" className="cn-device-profile" />
-          <IconPlaceholder
-            lucide="EllipsisVerticalIcon"
-            tabler="IconDotsVertical"
-            hugeicons="MoreVerticalCircle01Icon"
-            phosphor="DotsThreeVerticalIcon"
-            remixicon="RiMore2Line"
-          />
-        </span>
+        {CHROME_END}
       </div>
     </div>
   )
-}
+})
 
 // A Windows 11 window: the app's icon and title, then minimise, maximise and
 // close, drawn as Windows draws them, in hairlines.
-function WindowsTitleBar({ title }: { title: string | undefined }) {
-  const { windowsMinimize, windowsMaximize, windowsClose } = DEVICE_GLYPHS
+const WINDOWS_CONTROLS = (
+  <span
+    data-slot="device-window-controls"
+    className="cn-device-window-controls flex h-full items-stretch"
+  >
+    {[
+      DEVICE_GLYPHS.windowsMinimize,
+      DEVICE_GLYPHS.windowsMaximize,
+      DEVICE_GLYPHS.windowsClose,
+    ].map((glyph) => (
+      <span key={glyph.path} className="flex items-center justify-center">
+        <svg
+          viewBox={glyph.viewBox}
+          fill="none"
+          stroke="currentColor"
+          data-glyph="caption"
+        >
+          <path d={glyph.path} />
+        </svg>
+      </span>
+    ))}
+  </span>
+)
+
+const WINDOWS_APP_ICON = <Glyph name="windowsApp" />
+
+const WindowsTitleBar = React.memo(function WindowsTitleBar({
+  title,
+}: {
+  title: string | undefined
+}) {
   return (
     <div
       data-slot="device-title-bar"
       aria-hidden
       className="cn-device-title-bar flex shrink-0 items-center"
     >
-      <IconPlaceholder
-        lucide="AppWindowIcon"
-        tabler="IconAppWindow"
-        hugeicons="CursorInWindowIcon"
-        phosphor="AppWindowIcon"
-        remixicon="RiWindowLine"
-      />
+      {WINDOWS_APP_ICON}
       <span className="min-w-0 flex-1 truncate">{title}</span>
-      <span
-        data-slot="device-window-controls"
-        className="cn-device-window-controls flex h-full items-stretch"
-      >
-        {[windowsMinimize, windowsMaximize, windowsClose].map((glyph) => (
-          <span key={glyph.path} className="flex items-center justify-center">
-            <svg
-              viewBox={glyph.viewBox}
-              fill="none"
-              stroke="currentColor"
-              data-glyph="caption"
-            >
-              <path d={glyph.path} />
-            </svg>
-          </span>
-        ))}
-      </span>
+      {WINDOWS_CONTROLS}
     </div>
   )
-}
+})
 
 export { Device, DevicePanel, deviceVariants }
 export type { DeviceProps, DeviceTab }

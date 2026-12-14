@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
+import { parseAsString, useQueryStates } from "nuqs"
 
 import {
   Tabs,
@@ -9,23 +9,27 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/styles/base-fabricator/ui/tabs"
-import { GALLERY_ITEMS } from "@/app/(app)/(root)/_components/gallery"
+import {
+  GALLERY_ITEMS,
+  type GalleryItem,
+} from "@/app/(app)/(root)/_components/gallery"
 
 import {
   ALL_COMPONENTS,
   filterGalleryItems,
-  GALLERY_FILTERS,
   getGalleryFilters,
   isGalleryFilter,
+  placeCards,
+  resolveGalleryFilter,
   type GalleryFilter,
 } from "../_lib/gallery"
-import { ComponentCard } from "./component-card"
+import { ComponentCard, ESTIMATED_HEIGHTS } from "./component-card"
 import { ComponentDialog } from "./component-dialog"
 
 const FILTERS = getGalleryFilters(GALLERY_ITEMS)
 
 const queryParsers = {
-  category: parseAsStringLiteral(GALLERY_FILTERS).withDefault(ALL_COMPONENTS),
+  category: parseAsString.withDefault(ALL_COMPONENTS),
   component: parseAsString,
 }
 
@@ -47,10 +51,13 @@ export function ComponentsGallery({
     [setQuery]
   )
 
+  const filter = resolveGalleryFilter(category)
   return (
     <>
       <ComponentsGalleryView
-        filter={category}
+        filter={
+          FILTERS.some(({ id }) => id === filter) ? filter : ALL_COMPONENTS
+        }
         onFilterChange={(next) => void setQuery({ category: next })}
         onOpen={openComponent}
       />
@@ -77,6 +84,7 @@ export function ComponentsGalleryView({
     [filter]
   )
   const open = React.useCallback((slug: string) => onOpen?.(slug), [onOpen])
+  const { gridRef, placements, onMeasure } = useMasonry(items)
 
   return (
     <Tabs
@@ -99,15 +107,86 @@ export function ComponentsGalleryView({
         <p className="sr-only" role="status">
           {items.length} components
         </p>
-        {/* Masonry: 12px rows (GRID_ROW) with no row gap. Each card spans its
-            measured height plus one row of gap, and dense placement puts the
-            next card in the shortest column, left to right. */}
-        <div className="grid grid-flow-row-dense auto-rows-[12px] grid-cols-1 gap-x-3 md:grid-cols-2 xl:grid-cols-3">
-          {items.map((item) => (
-            <ComponentCard key={item.slug} item={item} onOpen={open} />
+        {/* Masonry on 8px rows (GRID_ROW) with no row gap: each card is
+            placed under the shortest column, 16px (GRID_GAP) below the card
+            above, and fills whole rows, so every gutter is the same 16px. */}
+        <div
+          ref={gridRef}
+          className="grid grid-flow-row-dense auto-rows-[8px] grid-cols-1 gap-x-4 md:grid-cols-2 xl:grid-cols-3"
+        >
+          {items.map((item, index) => (
+            <ComponentCard
+              key={item.slug}
+              item={item}
+              placement={placements?.[index]}
+              onOpen={open}
+              onMeasure={onMeasure}
+            />
           ))}
         </div>
       </TabsContent>
     </Tabs>
   )
+}
+
+/**
+ * Places the cards once the grid knows its columns, from each card's tallest
+ * measured height at this width (or its estimate until it measures). Heights
+ * arriving together, as demos load, are placed in one frame.
+ */
+function useMasonry(items: readonly GalleryItem[]) {
+  const gridRef = React.useRef<HTMLDivElement>(null)
+  const pending = React.useRef(new Map<string, number>())
+  const frame = React.useRef(0)
+  const [columns, setColumns] = React.useState(0)
+  const [heights, setHeights] = React.useState<ReadonlyMap<string, number>>(
+    () => new Map()
+  )
+
+  React.useEffect(() => {
+    const grid = gridRef.current
+    if (!grid) return
+    let width = 0
+    const observer = new ResizeObserver(([entry]) => {
+      const next = entry?.contentRect.width ?? 0
+      if (next === width) return
+      // A new width re-measures every card from scratch.
+      if (width) setHeights(new Map())
+      width = next
+      const template = getComputedStyle(grid).gridTemplateColumns
+      setColumns(template.split(" ").filter(Boolean).length)
+    })
+    observer.observe(grid)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame.current)
+    }
+  }, [])
+
+  const onMeasure = React.useCallback((slug: string, height: number) => {
+    pending.current.set(slug, height)
+    cancelAnimationFrame(frame.current)
+    frame.current = requestAnimationFrame(() => {
+      const next = pending.current
+      pending.current = new Map()
+      // A card only grows at one width: a demo that collapses as it replays
+      // keeps its space, so the cards under it never jump.
+      setHeights((current) => {
+        const grown = [...next].filter(
+          ([key, value]) => value > (current.get(key) ?? 0)
+        )
+        return grown.length ? new Map([...current, ...grown]) : current
+      })
+    })
+  }, [])
+
+  const placements = React.useMemo(() => {
+    if (!columns) return undefined
+    const measured = items.map(
+      (item) => heights.get(item.slug) ?? ESTIMATED_HEIGHTS[item.height]
+    )
+    return placeCards(measured, columns)
+  }, [items, columns, heights])
+
+  return { gridRef, placements, onMeasure }
 }

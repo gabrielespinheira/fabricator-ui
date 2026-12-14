@@ -2,9 +2,7 @@ import * as React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
-import * as AriaToolbar from "@/registry/fabricator/aria/ui/toolbar"
-import * as BaseToolbar from "@/registry/fabricator/base/ui/toolbar"
-import * as RadixToolbar from "@/registry/fabricator/radix/ui/toolbar"
+import * as BaseToolbar from "@/registry/bases/base/ui/toolbar"
 
 const EXPORTS = [
   "Toolbar",
@@ -19,13 +17,9 @@ const EXPORTS = [
   "toolbarVariants",
 ]
 
-const BASES = [
-  ["base", BaseToolbar],
-  ["radix", RadixToolbar],
-  ["aria", AriaToolbar],
-] as const
+const BASES = [["base", BaseToolbar]] as const
 
-type Parts = typeof BaseToolbar | typeof RadixToolbar | typeof AriaToolbar
+type Parts = typeof BaseToolbar
 
 function renderFormatting(
   parts: Parts,

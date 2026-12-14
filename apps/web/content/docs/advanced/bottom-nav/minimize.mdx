@@ -1,0 +1,33 @@
+---
+title: "Bottom Nav minimize"
+description: "Fold the tabs into the current one while a page scrolls down, and bring them back on the way up."
+---
+
+`minimized` folds the tabs into the current one, so a long page gets its room back. Pressing the folded tab asks to expand through `onMinimizedChange(false)`. An accessory morphs into the row beside the folded tab, and the tabs unfold a beat after it lifts away.
+
+`useBottomNavScroll(scroller)` drives it from a page's scroll. It minimizes after a scroll down past `threshold` (24px), expands on a shorter scroll back up or at the top, and leaves pages too short to scroll alone.
+
+```tsx
+const [scroller, setScroller] = React.useState<HTMLElement | null>(null)
+const [isMinimized, setIsMinimized] = useBottomNavScroll(scroller)
+
+return (
+  <>
+    <main ref={setScroller} className="h-dvh overflow-y-auto">
+      {/* the page */}
+    </main>
+    <BottomNav
+      aria-label="Main"
+      minimized={isMinimized}
+      onMinimizedChange={setIsMinimized}
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))]"
+    >
+      {/* tabs */}
+    </BottomNav>
+  </>
+)
+```
+
+Pass `{ enabled: false }` to switch it off for a page, or `{ threshold }` to change how far a scroll goes before the bar folds. In an [App Shell](/docs/components/app-shell), `minimize="scroll"` on [AppShellBottomNav](/docs/app-shell/bottom-nav) wires it to the shell's scroller for you.
+
+On React Native, `useBottomNavScroll({ enabled, threshold })` takes no scroller and returns `{ isMinimized, setIsMinimized, onScroll }`: pass `onScroll` to the screen's `ScrollView`.

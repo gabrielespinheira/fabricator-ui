@@ -2,6 +2,7 @@ import * as React from "react"
 import { Example, ExampleWrapper } from "@/examples/native/example"
 import { View } from "react-native"
 
+import { Input } from "@/registry/native/ui/input"
 import { Switch } from "@/registry/native/ui/switch"
 import { Text } from "@/registry/native/ui/text"
 
@@ -20,6 +21,19 @@ function SwitchExample() {
       <Example title="Sizes" className="flex-row items-center">
         <Switch accessibilityLabel="Small" size="sm" defaultChecked />
         <Switch accessibilityLabel="Default" size="default" defaultChecked />
+        <Switch accessibilityLabel="Large" size="lg" defaultChecked />
+      </Example>
+      <Example title="Beside an Input">
+        <View className="flex-row items-center gap-3">
+          <View className="min-w-0 flex-1">
+            <Input
+              accessibilityLabel="Forward replies to"
+              type="email"
+              defaultValue="support@acme.com"
+            />
+          </View>
+          <Switch accessibilityLabel="Forward replies" defaultChecked />
+        </View>
       </Example>
       <Example title="Controlled">
         <View className="flex-row items-center gap-2">

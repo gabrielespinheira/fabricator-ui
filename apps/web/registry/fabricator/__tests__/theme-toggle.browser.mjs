@@ -23,12 +23,12 @@ try {
   page.setDefaultTimeout(60000)
   const errors = []
   page.on("pageerror", (error) => errors.push(error.message))
-  for (const base of ["base", "radix", "aria"]) {
+  for (const base of ["base"]) {
     await page.setViewport({ width: 1280, height: 900 })
     await page.emulateMediaFeatures([
       { name: "prefers-reduced-motion", value: "no-preference" },
     ])
-    await page.goto(`${baseUrl}/docs/components/${base}/theme-toggle`, {
+    await page.goto(`${baseUrl}/docs/components/theme-toggle`, {
       waitUntil: "networkidle2",
     })
     await page.waitForSelector('[data-slot="theme-toggle"][data-ready="true"]')

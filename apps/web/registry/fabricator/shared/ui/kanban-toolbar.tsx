@@ -574,7 +574,8 @@ function KanbanGroup<Item>({ board }: KanbanPartProps<Item>) {
   const choices = board.properties.filter(
     (property) =>
       (isChoiceProperty(property) && !isMultiProperty(property)) ||
-      property.type === "checkbox"
+      property.type === "checkbox" ||
+      property.type === "switch"
   )
   if (choices.length < 2) return null
   return (

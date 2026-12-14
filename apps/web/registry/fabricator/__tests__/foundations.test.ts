@@ -38,8 +38,11 @@ describe("FABRICATOR_FOUNDATIONS base layer", () => {
 
   it("strengthens scrollbars when more contrast is asked for", () => {
     expect(css).toContain("@media (pointer: fine) and (prefers-contrast: more)")
+    expect(css).toContain("--scrollbar-thumb: var(--foreground)")
+    expect(css).toContain("--scrollbar-track: var(--background)")
     expect(css).toContain(
-      "rgb(var(--overlay) / 0.55) rgb(var(--overlay) / 0.06)"
+      "scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track)"
     )
+    expect(css).toContain("@supports not (scrollbar-color: auto)")
   })
 })

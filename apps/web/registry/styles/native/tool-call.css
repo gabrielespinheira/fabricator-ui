@@ -1,139 +1,284 @@
 /* MARK: Tool Call */
 
-  /* A line in the reply, not a card: no surface. */
-  .cn-tool-call {
-    @apply w-full;
-  }
+/* A line in the reply, not a card: no surface. */
+.cn-tool-call {
+  @apply w-full;
+}
 
-  .cn-tool-call-header {
-    @apply gap-(--density-4);
-  }
+/* The row's hover fill reaches past the text, so its words line up with the
+     reply's. */
+.cn-tool-call-header {
+  @apply -mx-(--density-8);
+}
 
-  .cn-tool-call-trigger {
-    @apply min-h-(--density-28) gap-(--density-8);
-  }
+.cn-tool-call-trigger {
+  @apply min-h-(--density-32) gap-(--density-8) px-(--density-8);
+}
 
-  .cn-tool-call-icon {
-    @apply size-(--density-icon-16);
-  }
+.cn-tool-call-icon {
+  @apply size-(--density-icon-16) items-center justify-center;
+}
 
-  .cn-tool-call-icon-text {
-    @apply text-muted-foreground;
-  }
+.cn-tool-call-icon-text {
+  @apply text-muted-foreground;
+}
 
-  /* The work in words; struck through once cancelled, so the state reads
-     without the icon. */
-  .cn-tool-call-title {
-    @apply text-(length:--density-text-13) font-medium text-foreground data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:line-through;
-  }
+.cn-tool-call-icon-text-approval {
+  @apply text-warning-text;
+}
 
-  .cn-tool-call-tool {
-    @apply font-mono text-(length:--density-text-12) text-muted-foreground;
-  }
+/* An MCP server's first letter, where it has no icon of its own. */
+.cn-tool-call-monogram {
+  @apply size-(--density-icon-16) rounded-(--radius-mark) bg-muted;
+}
 
-  .cn-tool-call-meta {
-    @apply gap-(--density-6);
-  }
+.cn-tool-call-monogram-text {
+  @apply font-mono text-(length:--type-mark-size) leading-(--type-mark-leading) font-semibold text-muted-foreground;
+}
 
-  .cn-tool-call-method-row {
-    @apply gap-(--density-6);
-  }
+/* The work in words; while it runs it reads quieter and pulses. Struck
+     through once cancelled, so the state reads without the icon. */
+.cn-tool-call-title {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground data-[live=true]:text-muted-foreground data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:line-through;
+}
 
-  /* The HTTP method as a small mono chip on the mark corner. */
-  .cn-tool-call-method {
-    @apply rounded-(--radius-mark) bg-muted px-(--density-4);
-  }
+.cn-tool-call-phrase {
+  @apply gap-(--density-6) data-[status=cancelled]:opacity-70;
+}
 
-  .cn-tool-call-method-text {
-    @apply font-mono text-(length:--density-text-11) font-medium text-foreground;
-  }
+.cn-tool-call-verb {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  .cn-tool-call-path {
-    @apply font-mono text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-tool-call-target {
+  @apply gap-(--density-6);
+}
 
-  /* Status, result and duration at the end, in caption size; a failure
+.cn-tool-call-target-primary {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground data-[kind=code]:font-mono data-[kind=code]:text-(length:--type-caption-size) data-[kind=code]:leading-(--type-caption-leading);
+}
+
+.cn-tool-call-target-secondary {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[kind=code]:font-mono data-[kind=code]:text-(length:--type-caption-size) data-[kind=code]:leading-(--type-caption-leading);
+}
+
+.cn-tool-call-suffix {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+}
+
+.cn-tool-call-tool {
+  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
+
+.cn-tool-call-server {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
+
+.cn-tool-call-meta {
+  @apply gap-(--density-6);
+}
+
+.cn-tool-call-method-row {
+  @apply gap-(--density-6);
+}
+
+/* The HTTP method as a small mono chip on the mark corner. */
+.cn-tool-call-method {
+  @apply rounded-(--radius-mark) bg-muted px-(--density-4);
+}
+
+.cn-tool-call-method-text {
+  @apply font-mono text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-foreground;
+}
+
+.cn-tool-call-path {
+  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
+
+.cn-tool-call-progress {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
+
+/* The approval, result and duration at the end, in caption size; a failure
      colours its text, never the row. */
-  .cn-tool-call-status {
-    @apply gap-(--density-4) ps-(--density-8);
-  }
+.cn-tool-call-status {
+  @apply gap-(--density-6) ps-(--density-8);
+}
 
-  .cn-tool-call-status-text {
-    @apply text-(length:--density-text-12) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
-  }
+.cn-tool-call-status-text {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
+}
 
-  .cn-tool-call-duration {
-    @apply text-(length:--density-text-12) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
-  }
+.cn-tool-call-status-text-error {
+  @apply text-destructive-text;
+}
 
-  .cn-tool-call-action {
-    @apply opacity-80;
-  }
+.cn-tool-call-approval-label {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+}
 
-  /* The body lines up under the title: the icon and the gap after it. */
-  .cn-tool-call-body {
-    @apply gap-(--density-8) ps-[calc(var(--density-icon-16)+var(--density-8))] pt-(--density-4) pb-(--density-8);
-  }
+.cn-tool-call-dot {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground opacity-60;
+}
 
-  .cn-tool-call-output {
-    @apply gap-(--density-4);
-  }
+.cn-tool-call-result {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums data-[tone=error]:text-destructive-text data-[tone=success]:text-success-text data-[tone=warning]:text-warning-text;
+}
 
-  /* Output sits in a quiet well rather than a raised panel. */
-  .cn-tool-call-output-code {
-    @apply bg-muted border-0;
-  }
+.cn-tool-call-duration {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
+}
 
-  /* Capped at 168pt; it scrolls inside beyond that. */
-  .cn-tool-call-output-scroll {
-    @apply max-h-42;
-  }
+/* The row keeps Stop's width while it runs, so the chevron and the meta keep
+     their columns when Stop leaves. */
+.cn-tool-call-stop-space {
+  @apply w-(--density-24);
+}
 
-  .cn-tool-call-output-content {
-    @apply py-(--density-10);
-  }
+.cn-tool-call-stop {
+  @apply end-(--density-8) opacity-80 data-[collapsible=true]:end-[calc(var(--density-8)*2+var(--density-icon-12))];
+}
 
-  /* Copy shows at all times on touch, so lines end clear of it rather than
-     running under it. */
-  .cn-tool-call-output-content-copy {
-    @apply pe-(--density-24);
-  }
+/* The body lines up under the title: the icon and the gap after it. */
+.cn-tool-call-body {
+  @apply gap-(--density-8) ps-[calc(var(--density-icon-16)+var(--density-8))] pt-(--density-4) pb-(--density-8);
+}
 
-  /* Caption mono, as the website's output: the reply's text stays the
-     larger voice. */
-  .cn-tool-call-output-text {
-    @apply text-(length:--density-text-12) leading-normal;
-  }
+.cn-tool-call-output {
+  @apply gap-(--density-4);
+}
 
-  .cn-tool-call-copy {
-    @apply end-(--density-4) top-(--density-4);
-  }
+/* Output sits in Syntax Highlight's well rather than its raised panel,
+     with its caption mono, streaming caret and Copy in the corner. Capped at
+     168pt; it scrolls inside beyond that. */
+.cn-tool-call-output-scroll {
+  @apply max-h-42;
+}
 
-  .cn-tool-call-show-all {
-    @apply opacity-80;
-  }
+/* Arguments cap at 168pt as output does, and scroll inside. */
+.cn-tool-call-output-content {
+  @apply max-h-42;
+}
 
-  .cn-tool-call-actions {
-    @apply gap-(--density-8);
-  }
+/* Before the first line arrives: the well at one line's height and its
+     16pt inset, so the output takes its place without a jump. */
+.cn-tool-call-output-waiting {
+  @apply min-h-[calc(var(--type-caption-leading)+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16);
+}
 
-  .cn-tool-call-section {
-    @apply gap-(--density-6);
-  }
+.cn-tool-call-output-waiting-text {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  .cn-tool-call-section-label {
-    @apply text-(length:--density-text-12) font-medium text-muted-foreground;
-  }
+.cn-tool-call-caret {
+  @apply h-(--type-caption-size) w-(--density-6) bg-foreground/50;
+}
 
-  .cn-tool-call-switch {
-    @apply gap-(--density-4);
-  }
+.cn-tool-call-show-all {
+  @apply -ms-(--density-8) opacity-80;
+}
 
-  .cn-tool-call-summary {
-    @apply text-(length:--density-text-12) text-muted-foreground;
-  }
+.cn-tool-call-note {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  /* Calls inside a group sit under its title, close together. */
-  .cn-tool-call-group-body {
-    @apply ps-[calc(var(--density-icon-16)+var(--density-8))] pb-(--density-4);
-  }
+.cn-tool-call-actions {
+  @apply gap-(--density-8);
+}
+
+.cn-tool-call-section {
+  @apply gap-(--density-6);
+}
+
+.cn-tool-call-section-label {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+}
+
+.cn-tool-call-switch {
+  @apply gap-(--density-4);
+}
+
+/* Arguments as rows in a quiet well; a phone is narrow, so each value sits
+     under its label. */
+.cn-tool-call-arguments {
+  @apply gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-12) py-(--density-10);
+}
+
+.cn-tool-call-argument {
+  @apply gap-(--density-2);
+}
+
+.cn-tool-call-argument-label {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
+
+.cn-tool-call-argument-value {
+  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground;
+}
+
+/* Prose in the body. While it streams only the last three lines show, the
+     newest at the bottom. */
+.cn-tool-call-text {
+  @apply data-[streaming=true]:max-h-[calc(var(--type-body-leading)*3)] data-[streaming=true]:justify-end data-[streaming=true]:overflow-hidden;
+}
+
+.cn-tool-call-text-content {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
+
+/* Nested calls hang from a rail under the parent's icon; the component
+     sets the reach back to the icon from the density tokens. */
+.cn-tool-call-children {
+  @apply gap-(--density-2);
+}
+
+.cn-tool-call-rail {
+  @apply top-(--density-2) bottom-(--density-2) w-px bg-border;
+}
+
+/* A question for the person: a quiet well with a warning edge. */
+.cn-tool-call-approval {
+  @apply gap-(--density-8) rounded-(--radius-surface) border border-warning/30 bg-muted p-(--density-8) ps-(--density-12);
+}
+
+.cn-tool-call-approval-text {
+  @apply min-w-0;
+}
+
+.cn-tool-call-approval-text-content {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+}
+
+.cn-tool-call-approval-actions {
+  @apply gap-(--density-6);
+}
+
+.cn-tool-call-deny {
+  @apply opacity-80;
+}
+
+.cn-tool-call-summary {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
+
+/* Calls inside a group sit under its title, close together. */
+.cn-tool-call-group-body {
+  @apply ps-[calc(var(--density-icon-16)+var(--density-8))] pb-(--density-4);
+}
+
+/* "N earlier": a quiet row with a hairline, before the newest calls. */
+.cn-tool-call-earlier {
+  @apply -mx-(--density-8) min-h-(--density-28) gap-(--density-8) px-(--density-8) active:opacity-70;
+}
+
+.cn-tool-call-earlier-icon {
+  @apply size-(--density-icon-16);
+}
+
+.cn-tool-call-earlier-text {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
+
+.cn-tool-call-earlier-line {
+  @apply h-px bg-border;
+}

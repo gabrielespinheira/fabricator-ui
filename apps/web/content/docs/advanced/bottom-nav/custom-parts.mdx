@@ -1,0 +1,50 @@
+---
+title: "useBottomNav"
+description: "Build parts of your own that the bar sorts into clusters and that follow its mode."
+---
+
+The bar sorts its children into clusters by what they are. A component of your own that renders a part says which part it is with a static `bottomNavPart`, so the bar gives it the right cluster:
+
+```tsx
+function BasketActions({ count }: { count: number }) {
+  return (
+    <BottomNavGroup aria-label="Basket">
+      <BottomNavAction
+        icon={<ShoppingBagIcon />}
+        label="Basket"
+        badge={count}
+      />
+      <BottomNavAction icon={<CreditCardIcon />} label="Check out" prominent />
+    </BottomNavGroup>
+  )
+}
+BasketActions.bottomNavPart = "group" satisfies BottomNavPart
+```
+
+The parts are `tabs`, `group`, `action`, `search`, `spacer` and `accessory`. Anything without one counts as a tab and joins the tabs' capsule, which is what a component that renders a single `BottomNavLink` wants.
+
+## Read the bar
+
+`useBottomNav()` reads the bar from inside it:
+
+| Field    | Type                                    | What                                             |
+| -------- | --------------------------------------- | ------------------------------------------------ |
+| `mode`   | `"expanded" \| "minimized" \| "search"` | Whether the bar is whole, folded or searching    |
+| `labels` | `"active" \| "always" \| "never"`       | Which tab names show                             |
+| `expand` | `() => void`                            | Back to the whole bar: closes search, or expands |
+
+A part can follow the mode, such as dropping a detail while the bar is folded:
+
+```tsx
+function UploadStatus({ progress }: { progress: number }) {
+  const { mode } = useBottomNav()
+  return (
+    <BottomNavAccessory>
+      <Progress value={progress} className="flex-1" />
+      {mode === "expanded" && <span>{progress}%</span>}
+    </BottomNavAccessory>
+  )
+}
+```
+
+The same parts and the same hook ship for React Native under the same names.

@@ -1,8 +1,8 @@
 /* MARK: Textarea */
 
-  /* Same frame as the input: ring-border, transparent → hover tint → card on
+/* Same frame as the input: ring-border, transparent → hover tint → card on
      focus, no blue halo; invalid (aria-invalid or :user-invalid) ring red
      with a red-tinted hover. */
-  .cn-textarea {
-    @apply text-foreground ring-border hover:bg-muted/50 focus-visible:bg-card focus-visible:ring-foreground/25 aria-invalid:ring-destructive/50 aria-invalid:hover:bg-destructive/5 aria-invalid:focus-visible:bg-card user-invalid:ring-destructive/50 user-invalid:hover:bg-destructive/5 user-invalid:focus-visible:bg-card min-h-16 rounded-(--radius-control) border-0 bg-transparent px-(--density-10) py-(--density-8) text-base ring-1 ring-inset transition-[color,background-color,box-shadow] duration-feedback ease-feedback md:text-(length:--density-text-13) data-[slot=input-group-control]:bg-transparent data-[slot=input-group-control]:ring-0 data-[slot=input-group-control]:hover:bg-transparent data-[slot=input-group-control]:focus-visible:bg-transparent data-[slot=input-group-control]:aria-invalid:hover:bg-transparent;
-  }
+.cn-textarea {
+  @apply min-h-16 rounded-(--radius-control) border-0 bg-transparent px-(--density-10) py-(--density-8) text-base text-foreground ring-1 ring-border transition-[color,background-color,box-shadow] duration-feedback ease-feedback ring-inset user-invalid:ring-destructive/50 hover:bg-muted/50 user-invalid:hover:bg-destructive/5 focus-visible:bg-card focus-visible:ring-foreground/25 user-invalid:focus-visible:bg-card aria-invalid:ring-destructive/50 aria-invalid:hover:bg-destructive/5 aria-invalid:focus-visible:bg-card data-[slot=input-group-control]:bg-transparent data-[slot=input-group-control]:ring-0 data-[slot=input-group-control]:hover:bg-transparent data-[slot=input-group-control]:focus-visible:bg-transparent data-[slot=input-group-control]:aria-invalid:hover:bg-transparent md:text-(length:--type-input-size) md:leading-(--type-input-leading);
+}

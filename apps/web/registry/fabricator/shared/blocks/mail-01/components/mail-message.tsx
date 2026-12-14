@@ -52,7 +52,7 @@ function MessageTime({
   return (
     <time
       dateTime={new Date(message.sentAt).toISOString()}
-      className="shrink-0 text-(length:--density-text-12) text-muted-foreground tabular-nums"
+      className="shrink-0 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums"
     >
       <span className="@lg/thread:hidden">
         {formatMailTime(message.sentAt, now, timeFormat)}
@@ -98,7 +98,9 @@ function MessageBody({ body }: { body: string }) {
           className="flex w-full flex-col gap-(--density-8) rounded-(--radius-control) bg-hover px-(--density-16) py-(--density-12) text-foreground/70"
         >
           {attribution && (
-            <p className="text-(length:--density-text-12)">{attribution}</p>
+            <p className="text-(length:--type-caption-size) leading-(--type-caption-leading)">
+              {attribution}
+            </p>
           )}
           <Markdown size="sm" className="text-inherit">
             {toMailMarkdown(quote)}
@@ -166,7 +168,7 @@ export function MailCollapsedMessage({
       onClick={onExpand}
       // Pulled out by its own padding, so its avatar and time line up with
       // the open messages'.
-      className="-mx-(--density-8) flex min-h-(--density-44) cursor-pointer items-center gap-(--density-10) rounded-(--radius-control) px-(--density-8) text-start text-(length:--density-text-13) transition-colors duration-feedback ease-feedback outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      className="-mx-(--density-8) flex min-h-(--density-44) cursor-pointer items-center gap-(--density-10) rounded-(--radius-control) px-(--density-8) text-start text-(length:--type-body-size) leading-(--type-body-leading) transition-colors duration-feedback ease-feedback outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <MailAvatar contact={sender} className="shrink-0" />
       <span className="flex min-w-0 flex-1 gap-x-(--density-8) @max-md/thread:flex-col">
@@ -205,11 +207,11 @@ export function MailOpenMessage({
           <span className="min-w-0 truncate font-medium @max-md/thread:whitespace-normal">
             {name}
           </span>
-          <span className="hidden min-w-0 shrink-[2] truncate text-(length:--density-text-12) text-muted-foreground @md/thread:inline">
+          <span className="hidden min-w-0 shrink-[2] truncate text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground @md/thread:inline">
             {sender?.email}
           </span>
         </span>
-        <span className="truncate text-(length:--density-text-12) text-muted-foreground">
+        <span className="truncate text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
           to {listNames(contacts, message.toIds)}
           {message.ccIds?.length
             ? `, cc ${listNames(contacts, message.ccIds)}`
@@ -227,7 +229,7 @@ export function MailOpenMessage({
       aria-label={`From ${name}, ${formatMailDateTime(message.sentAt, timeFormat)}`}
       className="flex flex-col gap-(--density-12) outline-none"
     >
-      <header className="text-(length:--density-text-13)">
+      <header className="text-(length:--type-body-size) leading-(--type-body-leading)">
         {onCollapse ? (
           <button
             type="button"

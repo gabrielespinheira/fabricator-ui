@@ -483,6 +483,11 @@ function travel(token: string) {
   }
 }
 
+// The longest a menu's stagger runs, in steps: MENU_STAGGER_SPREAD from
+// menu-stagger-model, repeated because React Native installs this file
+// without that model. The motion test keeps the two equal.
+const STAGGER_SPREAD = 4
+
 const STILL = {
   "--motion-scale": "0",
   "--motion-press-scale": "1",
@@ -538,23 +543,28 @@ export const MOTION_CSS: CssObject = {
   // Accordion items: heights, gaps and corners spring both ways.
   "@utility motion-bounce": timing("bounce", "var(--motion-ease-bounce)"),
   // A menu's rows entering one after another as it opens: each fades and
-  // drops in on the fade spring, --motion-stagger after the row before it, up
-  // to the tenth. sibling-index() is the row's place; a browser without it
-  // drops the delay and the rows come in together. Reduce Motion skips it.
+  // drops in on the fade spring, in one top-to-bottom sequence across its
+  // groups. The menu writes each row's place and the row count
+  // (use-menu-stagger); without them a row falls back to its place among its
+  // siblings. Rows step --motion-stagger apart until the sequence would run
+  // past MENU_STAGGER_SPREAD steps, then the steps shrink to fit, so a long
+  // menu fills in as quickly as a short one (menu-stagger-model). Reduce
+  // Motion skips it.
   "@utility motion-stagger": {
     "@media (prefers-reduced-motion: no-preference)": {
       animation:
         "enter calc(var(--motion-spring-fade-duration) * var(--motion-scale, 1)) var(--motion-ease-fade-spring) both",
-      "animation-delay":
-        "calc(min(sibling-index() - 1, 10) * var(--motion-stagger) * var(--motion-scale, 1))",
+      "animation-delay": `calc((var(--motion-stagger-index, sibling-index() - 1)) * min(var(--motion-stagger), var(--motion-stagger) * ${STAGGER_SPREAD} / max(var(--motion-stagger-count, sibling-count()) - 1, 1)) * var(--motion-scale, 1))`,
       "--tw-enter-opacity": "0",
       "--tw-enter-translate-y": "calc(var(--spacing) * -1)",
     },
   },
   // Buttons and toggles give a little while held. They already transition
-  // every property, `scale` included. Joined groups stay flat.
+  // every property, `scale` included. Joined groups stay flat. Only :active
+  // counts: Base UI's data-pressed also marks a toggle that is on and the
+  // trigger of an open menu or popover, which keep their size.
   "@utility motion-press": {
-    '&:active:not(:disabled, [aria-disabled="true"], [data-disabled], :where([data-slot="button-group"], [data-slot="input-group"]) *), &[data-pressed]:not(:where([data-slot="button-group"], [data-slot="input-group"]) *)':
+    '&:active:not(:disabled, [aria-disabled="true"], [data-disabled], :where([data-slot="button-group"], [data-slot="input-group"]) *)':
       { scale: "var(--motion-press-scale)" },
   },
 }

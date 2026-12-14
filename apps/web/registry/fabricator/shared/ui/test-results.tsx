@@ -20,6 +20,7 @@ import {
   getTestCountsSummary,
   getTestRunCounts,
   getTestStatus,
+  getTestSummaryStatuses,
   getTestSuiteStatus,
   sortTestSuites,
   type TestCase,
@@ -103,7 +104,7 @@ function TestResults({
   className,
   ...props
 }: TestResultsProps) {
-  const counts = getTestRunCounts(suites)
+  const counts = React.useMemo(() => getTestRunCounts(suites), [suites])
   const finished = counts.passed + counts.failed + counts.skipped
   const [chosenFilter, setChosenFilter] = useControllable<
     TestResultsFilter | undefined
@@ -129,16 +130,13 @@ function TestResults({
       className="cn-test-results-meta ms-auto flex shrink-0 items-center tabular-nums"
     >
       {status === "running" ? (
-        <>
-          <AgentStatusIcon status="running" label="" />
-          {finished} of {counts.total}
-        </>
+        `${finished} of ${counts.total}`
       ) : (
         <>
           {isAllPassed ? null : (
             <span className="cn-test-results-total">
               {counts.total} tests
-              {duration === undefined ? null : <span aria-hidden> · </span>}
+              {duration === undefined ? null : <span aria-hidden>·</span>}
             </span>
           )}
           {duration === undefined ? null : formatAgentDuration(duration)}
@@ -154,15 +152,29 @@ function TestResults({
         aria-label="Test run"
         data-slot="test-results"
         data-status="error"
-        className={cn("cn-test-results flex flex-col", className)}
+        className={cn(
+          "cn-agent-disclosure cn-test-results cn-test-results-crashed flex flex-col",
+          className
+        )}
         {...props}
       >
         <div className="cn-test-results-crash-title flex items-center">
           <AgentStatusIcon status="error" label="" />
           The test run crashed
         </div>
-        {error ? (
-          <div className="cn-test-results-crash font-mono">{error}</div>
+        {/* Raw output goes in Syntax Highlight's well; a node of your own
+            (a sentence with a link) reads as the reason, in prose. */}
+        {typeof error === "string" && error ? (
+          <SyntaxHighlight variant="well" code={error} language="text">
+            <SyntaxHighlightContent
+              wrap
+              aria-label="Crash output"
+              className="cn-test-results-crash-content"
+            />
+            <SyntaxHighlightCopy aria-label="Copy error" />
+          </SyntaxHighlight>
+        ) : error ? (
+          <p className="cn-test-error-message">{error}</p>
         ) : null}
         {onRunAgain ? (
           <button
@@ -198,7 +210,7 @@ function TestResults({
         data-slot="test-results"
         data-status="empty"
         className={cn(
-          "cn-test-results cn-test-results-empty flex flex-col items-center text-center",
+          "cn-agent-disclosure cn-test-results cn-test-results-empty flex flex-col items-center text-center",
           className
         )}
         {...props}
@@ -232,20 +244,26 @@ function TestResults({
         className={cn("cn-test-results @container/test-results", className)}
         {...props}
       >
-        <AgentDisclosureTrigger className="cn-test-results-header">
-          {isAllPassed ? (
-            <>
-              <AgentStatusIcon status="success" label="" />
-              <span className="cn-test-results-title">
+        <div
+          data-slot="test-results-header"
+          className="cn-test-results-header flex min-w-0 items-center"
+        >
+          <AgentDisclosureTrigger className="cn-test-results-trigger flex-1">
+            <AgentStatusIcon
+              status={isAllPassed ? "success" : agentStatus}
+              label=""
+            />
+            {isAllPassed ? (
+              <span className="cn-test-results-title min-w-0 truncate">
                 {counts.total} {counts.total === 1 ? "test" : "tests"} passed
               </span>
-            </>
-          ) : (
-            <TestResultsSummary counts={counts} />
-          )}
-          {end}
-          <AgentDisclosureChevron />
-        </AgentDisclosureTrigger>
+            ) : (
+              <TestResultsSummary counts={counts} />
+            )}
+            {end}
+            <AgentDisclosureChevron />
+          </AgentDisclosureTrigger>
+        </div>
         <AgentDisclosurePanel>
           <div
             data-slot="test-results-body"
@@ -314,7 +332,49 @@ function TestResults({
 
 const SUMMARY_STATUSES = ["passed", "failed", "skipped"] as const
 
-/** "12 passed · 2 failed · 1 skipped", a dot beside each word. */
+// In a narrow card each count keeps a glyph in place of its word, so the
+// counts stay on one line and colour still never carries them alone.
+const SUMMARY_ICONS: Record<
+  (typeof SUMMARY_STATUSES)[number],
+  React.ReactNode
+> = {
+  passed: (
+    <IconPlaceholder
+      aria-hidden
+      className="cn-test-results-count-icon"
+      lucide="CheckIcon"
+      tabler="IconCheck"
+      hugeicons="Tick02Icon"
+      phosphor="CheckIcon"
+      remixicon="RiCheckLine"
+    />
+  ),
+  failed: (
+    <IconPlaceholder
+      aria-hidden
+      className="cn-test-results-count-icon"
+      lucide="XIcon"
+      tabler="IconX"
+      hugeicons="Cancel01Icon"
+      phosphor="XIcon"
+      remixicon="RiCloseLine"
+    />
+  ),
+  skipped: (
+    <IconPlaceholder
+      aria-hidden
+      className="cn-test-results-count-icon"
+      lucide="SkipForwardIcon"
+      tabler="IconPlayerSkipForward"
+      hugeicons="NextIcon"
+      phosphor="SkipForwardIcon"
+      remixicon="RiSkipForwardLine"
+    />
+  ),
+}
+
+/** "12 passed 2 failed 1 skipped", a dot beside each count; a glyph in a
+ * narrow card. */
 function TestResultsSummary({
   counts,
   className,
@@ -324,24 +384,23 @@ function TestResultsSummary({
     <span
       data-slot="test-results-summary"
       className={cn(
-        "cn-test-results-summary flex min-w-0 flex-wrap items-center",
+        "cn-test-results-summary flex min-w-0 items-center",
         className
       )}
       {...props}
     >
-      {SUMMARY_STATUSES.filter(
-        (status) => status !== "skipped" || counts.skipped > 0
-      ).map((status) => (
+      {getTestSummaryStatuses(counts).map((status) => (
         <span
           key={status}
           data-test={status}
-          className="cn-test-results-count flex items-center"
+          className="cn-test-results-count flex shrink-0 items-center"
         >
           <span aria-hidden className="cn-test-results-dot" />
+          {SUMMARY_ICONS[status]}
           <span className="cn-test-results-count-value tabular-nums">
             {counts[status]}
-          </span>
-          {status}
+          </span>{" "}
+          <span className="cn-test-results-count-label">{status}</span>
         </span>
       ))}
     </span>
@@ -490,14 +549,14 @@ function Test({
       className={cn("cn-test flex flex-col", className)}
       {...props}
     >
-      <div className="cn-test-row flex items-center">
+      <div className="cn-test-row flex items-start">
         <AgentStatusIcon
           status={status}
           label={test.status === "passed" ? "Passed" : undefined}
         />
         <span
           className={cn(
-            "cn-test-name min-w-0 flex-1 truncate",
+            "cn-test-name line-clamp-2 min-w-0 flex-1 wrap-break-word",
             test.status === "running" && "shimmer"
           )}
         >
@@ -533,9 +592,10 @@ function TestError({
       <p className="cn-test-error-message">{error.message}</p>
       {error.stack ? (
         <SyntaxHighlight
+          variant="well"
           code={error.stack}
           language="text"
-          className="cn-test-error-stack relative"
+          className="cn-test-error-stack"
         >
           <SyntaxHighlightContent
             wrap
@@ -545,7 +605,6 @@ function TestError({
           <SyntaxHighlightCopy
             value={`${error.message}\n${error.stack}`}
             aria-label="Copy error"
-            className="cn-test-error-copy absolute"
           />
         </SyntaxHighlight>
       ) : null}

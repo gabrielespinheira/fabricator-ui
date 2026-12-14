@@ -115,6 +115,55 @@ function getMarkdownTree(blocks: readonly EditorBlock[]): MarkdownTreeNode[] {
   return nodes
 }
 
+function isSameItems(
+  previous: readonly MarkdownListItem[],
+  next: readonly MarkdownListItem[]
+): boolean {
+  return (
+    previous.length === next.length &&
+    previous.every((item, index) => {
+      const other = next[index]
+      return (
+        other !== undefined &&
+        item.block === other.block &&
+        isSameNodes(item.children, other.children)
+      )
+    })
+  )
+}
+
+function isSameNodes(
+  previous: readonly MarkdownTreeNode[],
+  next: readonly MarkdownTreeNode[]
+): boolean {
+  return (
+    previous.length === next.length &&
+    previous.every((node, index) => {
+      const other = next[index]
+      return other !== undefined && isSameMarkdownNode(node, other)
+    })
+  )
+}
+
+/**
+ * Two nodes that draw the same: built from the same block objects. A tree is
+ * new at every parse, while a block that reads as it did keeps its object.
+ */
+function isSameMarkdownNode(
+  previous: MarkdownTreeNode,
+  next: MarkdownTreeNode
+): boolean {
+  if (previous.kind === "block") {
+    return next.kind === "block" && previous.block === next.block
+  }
+  return (
+    next.kind === "list" &&
+    previous.ordered === next.ordered &&
+    previous.start === next.start &&
+    isSameItems(previous.items, next.items)
+  )
+}
+
 function getHeadingLevel(block: EditorBlock) {
   return Math.min(Math.max(Math.round(getNumber(block.attrs.level, 1)), 1), 6)
 }
@@ -185,6 +234,7 @@ export {
   getTableAlign,
   getTableRows,
   isListBlock,
+  isSameMarkdownNode,
   isTaskChecked,
 }
 export type { MarkdownListItem, MarkdownTableAlign, MarkdownTreeNode }

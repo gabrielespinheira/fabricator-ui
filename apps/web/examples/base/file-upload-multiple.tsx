@@ -1,65 +1,41 @@
 "use client"
 
-import * as React from "react"
 import { ImagesIcon } from "lucide-react"
 
 import {
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentTitle,
-} from "@/styles/base-fabricator/ui/attachment"
-import {
   FileUpload,
-  FileUploadDescription,
-  FileUploadDropzone,
-  FileUploadItem,
-  FileUploadItemDelete,
-  FileUploadItemPreview,
-  FileUploadList,
-  FileUploadMedia,
-  FileUploadTitle,
+  FileUploadArea,
+  type FileUploadHandler,
 } from "@/styles/base-fabricator/ui/file-upload"
 
-export function FileUploadMultiple() {
-  const [files, setFiles] = React.useState<File[]>([])
+const simulateUpload: FileUploadHandler<File> = (
+  _file,
+  { signal, onProgress }
+) =>
+  new Promise((resolve) => {
+    let progress = 0
+    const timer = window.setInterval(() => {
+      progress = Math.min(100, progress + 5 + Math.random() * 15)
+      onProgress(progress)
+      if (progress === 100) {
+        window.clearInterval(timer)
+        resolve(undefined)
+      }
+    }, 200)
+    signal.addEventListener("abort", () => window.clearInterval(timer))
+  })
 
+export function FileUploadMultiple() {
   return (
     <FileUpload
-      value={files}
-      onValueChange={setFiles}
       accept="image/*"
       multiple
+      maxFiles={8}
+      maxSize={10 * 1024 * 1024}
+      onUpload={simulateUpload}
       className="w-full max-w-md"
     >
-      <FileUploadDropzone>
-        <FileUploadMedia>
-          <ImagesIcon />
-        </FileUploadMedia>
-        <FileUploadTitle>Add photos</FileUploadTitle>
-        <FileUploadDescription>
-          Drop images or click to browse
-        </FileUploadDescription>
-      </FileUploadDropzone>
-      {files.length > 0 && (
-        <FileUploadList className="grid grid-cols-3 gap-2">
-          {files.map((file) => (
-            <FileUploadItem
-              key={`${file.name}-${file.lastModified}`}
-              file={file}
-              orientation="vertical"
-              className="w-full"
-            >
-              <FileUploadItemPreview />
-              <AttachmentContent>
-                <AttachmentTitle>{file.name}</AttachmentTitle>
-              </AttachmentContent>
-              <AttachmentActions>
-                <FileUploadItemDelete variant="secondary" />
-              </AttachmentActions>
-            </FileUploadItem>
-          ))}
-        </FileUploadList>
-      )}
+      <FileUploadArea title="Add photos" icon={<ImagesIcon />} />
     </FileUpload>
   )
 }

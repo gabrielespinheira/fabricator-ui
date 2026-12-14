@@ -1,24 +1,24 @@
 /* MARK: Marker */
 
-  /* Status and thinking lines: 13px muted text with 1.5-stroke icons. Links
+/* Status and thinking lines: 13px muted text with 1.5-stroke icons. Links
      and button markers light up to foreground on the feedback timing; the shimmer
      on streaming states stays inline. */
-  .cn-marker {
-    @apply text-muted-foreground min-h-(--density-20) gap-(--density-8) text-start text-(length:--density-text-13) leading-snug transition-colors duration-feedback ease-feedback [&_svg:not([class*='size-'])]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [a]:underline [a]:decoration-current/30 [a]:underline-offset-3 [a]:hover:text-foreground [a]:hover:decoration-current/60 [button]:rounded-(--radius-control) [button]:outline-none [button]:hover:text-foreground [button]:hover:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] [button]:focus-visible:ring-1 [button]:focus-visible:ring-ring;
-  }
+.cn-marker {
+  @apply min-h-(--density-20) gap-(--density-8) text-start text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground transition-colors duration-feedback ease-feedback [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16) [a]:underline [a]:decoration-current/30 [a]:underline-offset-3 [a]:hover:text-foreground [a]:hover:decoration-current/60 [button]:rounded-(--radius-control) [button]:outline-none [button]:hover:text-foreground [button]:focus-visible:ring-1 [button]:focus-visible:ring-ring [button]:hover:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+}
 
-  .cn-marker-variant-separator {
-    @apply before:bg-border/60 after:bg-border/60 before:h-px before:min-w-0 before:flex-1 after:h-px after:min-w-0 after:flex-1 before:me-1 after:ms-1;
-  }
+.cn-marker-variant-separator {
+  @apply before:me-1 before:h-px before:min-w-0 before:flex-1 before:bg-border/60 after:ms-1 after:h-px after:min-w-0 after:flex-1 after:bg-border/60;
+}
 
-  .cn-marker-variant-border {
-    @apply border-border/60 border-b pb-(--density-8);
-  }
+.cn-marker-variant-border {
+  @apply border-b border-border/60 pb-(--density-8);
+}
 
-  .cn-marker-icon {
-    @apply size-(--density-icon-16) [&_svg:not([class*='size-'])]:size-(--density-icon-16);
-  }
+.cn-marker-icon {
+  @apply size-(--density-icon-16) [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+}
 
-  .cn-marker-content {
-    @apply group-data-[variant=separator]/marker:flex-none group-data-[variant=separator]/marker:text-center *:[a]:underline *:[a]:decoration-current/30 *:[a]:underline-offset-3 *:[a]:transition-colors *:[a]:duration-feedback *:[a]:hover:text-foreground *:[a]:hover:decoration-current/60;
-  }
+.cn-marker-content {
+  @apply group-data-[variant=separator]/marker:flex-none group-data-[variant=separator]/marker:text-center *:[a]:underline *:[a]:decoration-current/30 *:[a]:underline-offset-3 *:[a]:transition-colors *:[a]:duration-feedback *:[a]:hover:text-foreground *:[a]:hover:decoration-current/60;
+}

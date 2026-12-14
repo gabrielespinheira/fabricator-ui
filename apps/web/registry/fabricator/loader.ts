@@ -9,6 +9,9 @@
 // structure (a panel, a card's content area, a plot, a page) stay calm: the
 // same quiet block as the skeleton. The style maps tell them apart by the
 // placeholder's height (`loader-control` tokens up to LOADER_CONTROL_MAX).
+// A block has a hairline on its top and left edges in --skeleton-edge, a
+// shade darker in light and a touch lighter in dark, so it reads as a
+// shallow inset in the surface; a blueprint control's outline is its edge.
 //
 // The default is in :root; `data-loader="<name>"` on <html> or on any
 // element switches everything inside it, and the `loader-<name>` utilities
@@ -33,8 +36,8 @@ const TRACE_KEYFRAMES = "fabricator-loader-trace"
 
 // The blueprint's ink and pen, the same mixes as the Blueprint component's
 // drawing, so a placeholder and a sketch read as one hand.
-const INK = "color-mix(in oklab, var(--muted-foreground) 38%, transparent)"
-const PEN = "color-mix(in oklab, var(--foreground) 34%, transparent)"
+const INK = "color-mix(in oklab, var(--muted-foreground) 48%, transparent)"
+const PEN = "color-mix(in oklab, var(--foreground) 44%, transparent)"
 
 // One trace every three reveals (2.1s at the default speed), on the soft
 // in-out curve: drawn in the first half, erased in the second.
@@ -53,9 +56,11 @@ export const LOADERS: Record<LoaderName, Record<string, string>> = {
     // Layout and structure: a quiet block that pulses.
     "loader-fill": "var(--hover)",
     "loader-animation": "var(--animate-pulse)",
+    "loader-edge": "var(--skeleton-edge)",
     // Controls: the same block.
     "loader-control-fill": "var(--hover)",
     "loader-control-animation": "var(--animate-pulse)",
+    "loader-control-edge": "var(--skeleton-edge)",
     "loader-outline": "transparent",
     "loader-outline-width": "0px",
     // The pen's stroke: not drawn.
@@ -67,9 +72,11 @@ export const LOADERS: Record<LoaderName, Record<string, string>> = {
     // Layout and structure stay calm: the skeleton's block.
     "loader-fill": "var(--hover)",
     "loader-animation": "var(--animate-pulse)",
+    "loader-edge": "var(--skeleton-edge)",
     // Controls: no fill, a still outline, and the pen tracing it.
     "loader-control-fill": "transparent",
     "loader-control-animation": "none",
+    "loader-control-edge": "transparent",
     "loader-outline": INK,
     "loader-outline-width": "1.5px",
     "loader-pen": PEN,

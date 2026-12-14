@@ -3,7 +3,7 @@ import type { CssObject } from "@/registry/fabricator/css-object"
 import { renderCss } from "../package-styles"
 
 export const FONT_STYLESHEET =
-  "https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.1/index.css"
+  "https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.1/opsz.css"
 
 /** A wireframe page owns its document, so it gets an app's base: font, colours, borders. */
 export function getPageBase(): CssObject {
@@ -11,6 +11,7 @@ export function getPageBase(): CssObject {
     ":root": {
       "--font-sans":
         "'Inter Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji'",
+      "--font-heading": "var(--font-sans)",
       "--font-mono":
         "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
     },
@@ -23,8 +24,8 @@ export function getPageBase(): CssObject {
       "background-color": "var(--background)",
       color: "var(--foreground)",
       "font-family": "var(--font-sans)",
-      "font-size": "var(--density-text-13, 13px)",
-      "line-height": "1.5",
+      "font-size": "var(--type-body-size, 0.875rem)",
+      "line-height": "var(--type-body-leading, 1.42857)",
     },
   }
 }

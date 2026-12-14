@@ -373,6 +373,41 @@ export function getDayModifiers(
   }
 }
 
+/**
+ * The range band behind a day: whether the day is on it, and whether a run
+ * of it starts or ends there, so its corners round at the range's ends, at
+ * each week row's edges (`column` 0 and 6), and at the month's edges when
+ * the days past them are hidden. A one-day range is only its filled day.
+ */
+export function getRangeBand(
+  modifiers: DayModifiers,
+  {
+    column,
+    isMonthStart = false,
+    isMonthEnd = false,
+    hidesOutside = false,
+  }: {
+    column: number
+    isMonthStart?: boolean
+    isMonthEnd?: boolean
+    hidesOutside?: boolean
+  }
+) {
+  const isInBand =
+    !modifiers.hidden &&
+    !(modifiers.range_start && modifiers.range_end) &&
+    (modifiers.range_start || modifiers.range_middle || modifiers.range_end)
+  return {
+    isInBand,
+    isStart:
+      isInBand &&
+      (modifiers.range_start || column === 0 || (hidesOutside && isMonthStart)),
+    isEnd:
+      isInBand &&
+      (modifiers.range_end || column === 6 || (hidesOutside && isMonthEnd)),
+  }
+}
+
 export function getDisplayMonths(
   firstMonth: Date,
   numberOfMonths = 1,
@@ -532,7 +567,19 @@ export function getDayLabel(
   modifiers: Pick<DayModifiers, "today" | "selected">,
   options?: FormatOptions
 ) {
-  const name = format(date, "PPPP", options)
+  // The number it shows, as a word ("December 18", not "18th"), so voice
+  // control can say what it sees.
+  const name = date.toLocaleDateString(options?.locale?.code, {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  })
   const label = modifiers.today ? `Today, ${name}` : name
   return modifiers.selected ? `${label}, selected` : label
+}
+
+/** A date field's name: its label, then the text it shows, so the two match. */
+export function getDateFieldName(label: string | undefined, text: string) {
+  return label ? `${label}, ${text}` : text
 }

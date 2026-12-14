@@ -25,14 +25,13 @@ type DocumentType = {
  * 1.25, 1.125 for h1 to h4; the small size keeps them closer) of a 14, 16 or
  * 18pt body, blocks 0.75em apart and each list level 1.75em in (the list's
  * 1.5em and the item's 0.25em). The line heights are what the website draws:
- * 1.6 and 1.7 at the small and large sizes, and 1.5 at the default size,
- * where its `text-base` sets the line height after Markdown's 1.65. Documents
+ * 1.6 and 1.7 at the small and large sizes, and 1.65 at the default size. Documents
  * keep their size whatever the density, as on the website.
  */
 const DOCUMENT_TYPE: Record<DocumentSize, DocumentType> = {
   sm: {
     body: 14,
-    headings: [20, 17, 15, 15.75, 14, 12.25],
+    headings: [20, 17, 15, 14, 13, 12],
     lineHeight: 1.6,
     blockGap: 10.5,
     indent: 24.5,
@@ -148,6 +147,7 @@ type EditorThemeFonts = {
   regular: string
   medium: string
   semibold: string
+  heading?: string
   mono: string
 }
 
@@ -156,6 +156,8 @@ type EditorTheme = {
   fontFamily: string
   fontFamilyMedium: string
   fontFamilySemibold: string
+  fontFamilyHeading?: string
+  fontScale: number
   fontFamilyMono: string
   fontSize: number
   lineHeight: number
@@ -178,46 +180,52 @@ const WEIGHT_SUFFIXES = {
  * way its static cuts are named. The view falls back to the system font for
  * a name it can't find.
  */
-function getEditorFonts(sans: unknown, mono: unknown): EditorThemeFonts {
-  const family =
-    typeof sans === "string" && sans.trim() !== ""
-      ? (sans
-          .split(",")[0]
-          ?.trim()
-          .replace(/^["']|["']$/g, "") ?? "Inter")
-      : "Inter"
-  const monoFamily =
-    typeof mono === "string" && mono.trim() !== ""
-      ? (mono
-          .split(",")[0]
-          ?.trim()
-          .replace(/^["']|["']$/g, "") ?? "Menlo")
-      : "Menlo"
+function getEditorFonts(
+  sans: unknown,
+  mono: unknown,
+  heading?: unknown
+): EditorThemeFonts {
+  const family = getFirstFontFamily(sans) ?? "Inter"
+  const monoFamily = getFirstFontFamily(mono) ?? "Menlo"
   return {
     regular: `${family}-${WEIGHT_SUFFIXES.regular}`,
     medium: `${family}-${WEIGHT_SUFFIXES.medium}`,
     semibold: `${family}-${WEIGHT_SUFFIXES.semibold}`,
+    heading: getFirstFontFamily(heading),
     mono: `${monoFamily}-Regular`,
   }
+}
+
+function getFirstFontFamily(value: unknown) {
+  if (typeof value !== "string") return undefined
+  return (
+    value
+      .split(",")[0]
+      ?.trim()
+      .replace(/^["']|["']$/g, "") || undefined
+  )
 }
 
 function getEditorTheme(
   size: DocumentSize,
   fonts: EditorThemeFonts,
   syntax: Record<string, string>,
-  colors: EditorThemeColors
+  colors: EditorThemeColors,
+  fontScale = 1
 ): EditorTheme {
   const type = DOCUMENT_TYPE[size]
   return {
     fontFamily: fonts.regular,
     fontFamilyMedium: fonts.medium,
     fontFamilySemibold: fonts.semibold,
+    fontFamilyHeading: fonts.heading,
     fontFamilyMono: fonts.mono,
-    fontSize: type.body,
+    fontScale,
+    fontSize: type.body * fontScale,
     lineHeight: type.lineHeight,
-    headingSizes: type.headings,
-    paragraphSpacing: type.blockGap,
-    indentWidth: type.indent,
+    headingSizes: type.headings.map((value) => value * fontScale),
+    paragraphSpacing: type.blockGap * fontScale,
+    indentWidth: type.indent * fontScale,
     colors,
     syntax,
   }

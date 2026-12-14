@@ -2,7 +2,7 @@
 
 A small create or edit overlay: a dialog on desktop, a bottom drawer on phones, one set of contents and one state. Three asks at most; everything else has a default or waits ([asking.md](../asking.md)).
 
-Verified at 390 and 1440px in both themes. Base UI shown; the Radix and React Aria drawers take other props for the handle.
+Verified at 390 and 1440px in both themes.
 
 ## The overlay
 
@@ -116,7 +116,7 @@ The form has an `id` so the footer's submit works from outside it. The failure s
 - Consequences come from real data: "14 people can open and edit it".
 - Creating opens the new thing, where the rest is set in place.
 - Closing with something typed keeps it for the next opening; nothing to confirm.
-- An overlay opened from a menu item or a header action has no trigger to return to: pass `finalFocus` on the content (Base UI; `onCloseAutoFocus` on Radix) pointing at the button that led to it.
+- An overlay opened from a menu item or a header action has no trigger to return to: pass `finalFocus` on the content pointing at the button that led to it.
 
 ## Many values in one box
 

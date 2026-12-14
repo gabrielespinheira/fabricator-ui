@@ -140,11 +140,11 @@ describe("buildInitArgs", () => {
   })
 
   it("omits flags the user did not set", () => {
-    expect(buildInitArgs(INIT_URL, [], { cwd: "/w", base: "radix" })).toEqual([
+    expect(buildInitArgs(INIT_URL, [], { cwd: "/w", base: "base" })).toEqual([
       "init",
       INIT_URL,
       "--base",
-      "radix",
+      "base",
       "--cwd",
       "/w",
     ])
@@ -338,11 +338,11 @@ describe("docs helpers", () => {
     ).toEqual({ docs: "d", examples: "e" })
     expect(
       extractDocLinks(
-        { meta: { links: { radix: { docs: "r" }, base: { docs: "b" } } } },
-        "radix"
+        { meta: { links: { other: { docs: "o" }, base: { docs: "b" } } } },
+        "base"
       )
     ).toEqual({
-      docs: "r",
+      docs: "b",
     })
     expect(extractDocLinks({}, "base")).toEqual({})
   })
@@ -409,12 +409,10 @@ describe("doctor", () => {
     const byStatus = (status: string) =>
       checks.filter((c) => c.status === status).map((c) => c.label)
     expect(byStatus("warn")).toEqual(
-      expect.arrayContaining([
-        expect.stringContaining("legacy"),
-        expect.stringContaining("cn"),
-      ])
+      expect.arrayContaining([expect.stringContaining("cn")])
     )
     expect(byStatus("fail")).toEqual([
+      'style "new-york" names Radix UI, which Fabricator UI removed',
       "@fabricator registry not configured",
       "Tailwind CSS v3 detected (tailwind.config is set)",
       "React 18 detected",

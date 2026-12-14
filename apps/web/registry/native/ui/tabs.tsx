@@ -5,8 +5,7 @@ import * as TabsPrimitive from "@rn-primitives/tabs"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
-import { noteStep } from "@/registry/fabricator/shared/lib/sound-recipes"
-import { useFeedback } from "@/registry/native/lib/feedback"
+import { useChangeFeedback } from "@/registry/native/lib/feedback"
 import {
   FluidHoverArea,
   FluidHoverHighlight,
@@ -27,9 +26,6 @@ type TabsOrientation = "horizontal" | "vertical"
 const TabsContext = React.createContext<TabsOrientation>("horizontal")
 
 const TabsListContext = React.createContext<"default" | "subtle">("default")
-
-// Each tab rings a step higher along the track.
-const TabIndexContext = React.createContext(0)
 
 // The lit tab and the active one turn foreground; the weight never changes.
 const tabsTriggerTextVariants = cva("cn-tabs-trigger-text")
@@ -69,6 +65,7 @@ function Tabs({
       if (next !== undefined) onValueChange?.(next)
     },
   })
+  const request = useChangeFeedback(current)
   return (
     <TabsContext value={orientation}>
       <TabsPrimitive.Root
@@ -76,7 +73,10 @@ function Tabs({
         data-orientation={orientation}
         orientation={orientation}
         value={current ?? ""}
-        onValueChange={setCurrent}
+        onValueChange={(next) => {
+          request(next)
+          setCurrent(next)
+        }}
         className={cn(
           "cn-tabs data-[orientation=horizontal]:flex-col data-[orientation=vertical]:flex-row",
           className
@@ -123,6 +123,7 @@ function TabsList({
     axis: orientation === "vertical" ? "y" : "x",
     track: orientation === "vertical" ? "hold" : "drag",
     previewsSelection: true,
+    trackFeedback: false,
   })
   const { attach } = fluid
   return (
@@ -146,14 +147,7 @@ function TabsList({
             hover={fluid.hover}
             className="cn-tabs-highlight"
           />
-          <TabsListContext value={resolvedVariant}>
-            {React.Children.map(
-              React.Children.toArray(children),
-              (child, index) => (
-                <TabIndexContext value={index}>{child}</TabIndexContext>
-              )
-            )}
-          </TabsListContext>
+          <TabsListContext value={resolvedVariant}>{children}</TabsListContext>
         </TabsPrimitive.List>
       </FluidHoverArea>
     </FluidHoverProvider>
@@ -177,8 +171,6 @@ function TabsTrigger({
   const { value: selected, onValueChange } = TabsPrimitive.useRootContext()
   const orientation = React.use(TabsContext)
   const variant = React.use(TabsListContext)
-  const index = React.use(TabIndexContext)
-  const feedback = useFeedback()
   const isActive = selected === value
   // A subtle list draws only the active tab's label; the others keep it as
   // their accessible name.
@@ -187,7 +179,6 @@ function TabsTrigger({
     itemKey: value,
     disabled: props.disabled,
     onActivate: () => {
-      feedback("note", { pitch: noteStep(index) })
       onValueChange(value)
     },
     onLayout,
@@ -222,10 +213,7 @@ function TabsTrigger({
             "cn-tabs-trigger relative grow flex-row items-center justify-center disabled:opacity-50 data-[orientation=vertical]:flex-none data-[orientation=vertical]:justify-start",
             className
           )}
-          onPress={(event) => {
-            feedback("note", { pitch: noteStep(index) })
-            onPress?.(event)
-          }}
+          onPress={onPress}
           accessibilityLabel={isIconOnly ? getTextContent(children) : undefined}
           {...rowProps}
           {...props}

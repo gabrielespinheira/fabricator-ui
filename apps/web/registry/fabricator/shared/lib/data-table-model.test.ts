@@ -23,6 +23,9 @@ import {
   getWindowsToCancel,
   getWindowsToLoad,
   indexWindows,
+  replaceDataTableWindowRow,
+  replaceIndexedRow,
+  retainDataTableWindows,
   isFilterActive,
   matchesFilter,
   matchesSearch,
@@ -34,6 +37,7 @@ import {
   summarizeRows,
   toPixels,
   toSearchText,
+  relativeTimeFallback,
 } from "./data-table-model"
 
 const NOW = new Date(2026, 10, 12, 15, 30).getTime()
@@ -641,6 +645,54 @@ describe("toSearchText", () => {
 })
 
 describe("windowed rows", () => {
+  it("edits a sparse position and keeps every other page", () => {
+    const original = new Map([
+      [0, ["a", "b"]],
+      [5, ["x", "y"]],
+    ])
+    const next = replaceDataTableWindowRow(
+      original,
+      11,
+      2,
+      "edited",
+      original.get(5)?.[1]
+    )
+    expect(next.get(5)).toEqual(["x", "edited"])
+    expect(next.get(0)).toBe(original.get(0))
+    expect(original.get(5)).toEqual(["x", "y"])
+    expect(
+      replaceDataTableWindowRow(original, 4, 2, "missing", undefined)
+    ).toBe(original)
+    expect(
+      replaceDataTableWindowRow(original, 11, 2, "late edit", "evicted row")
+    ).toBe(original)
+  })
+
+  it("keeps sparse locators when only a resident row changes", () => {
+    const index = indexWindows(
+      new Map([
+        [0, ["a"]],
+        [1000, ["b"]],
+      ]),
+      100
+    )
+    const edited = replaceIndexedRow(index, 100000, "new")
+    expect(edited.rows).toEqual(["a", "new"])
+    expect(index.rows).toEqual(["a", "b"])
+    expect(edited.positionOf).toBe(index.positionOf)
+    expect(edited.rowIndexAt).toBe(index.rowIndexAt)
+  })
+
+  it("retains the complete viewport and evicts the most distant pages first", () => {
+    const pages = new Map([0, 3, 5, 6, 7, 10].map((page) => [page, [page]]))
+    expect([...retainDataTableWindows(pages, 5, 6, 3).keys()]).toEqual([
+      5, 6, 7,
+    ])
+    expect([...retainDataTableWindows(pages, 5, 7, 1).keys()]).toEqual([
+      5, 6, 7,
+    ])
+  })
+
   it("lays loaded windows out by position, with gaps for the rest", () => {
     const windows = new Map([
       [2, ["e", "f"]],
@@ -841,5 +893,26 @@ describe("getSortAnnouncement", () => {
 
   it("says when nothing is sorted", () => {
     expect(getSortAnnouncement([], getLabel)).toBe("Not sorted")
+  })
+})
+
+describe("relativeTimeFallback", () => {
+  const intl = new Intl.RelativeTimeFormat("en-US", { numeric: "auto" })
+  const units = [
+    "second",
+    "minute",
+    "hour",
+    "day",
+    "week",
+    "month",
+    "year",
+  ] as const
+  it.each(units)("says %s as Intl does", (unit) => {
+    for (const value of [-45, -12, -2, -1, 0, 1, 2, 12, 45]) {
+      if (value === 0 && (unit === "minute" || unit === "hour")) continue
+      expect(relativeTimeFallback.format(value, unit)).toBe(
+        intl.format(value, unit)
+      )
+    }
   })
 })

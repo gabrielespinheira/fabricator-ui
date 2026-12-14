@@ -1,0 +1,49 @@
+---
+title: "Bottom Nav scenes"
+description: "Swap what the bar holds for a selection, a basket or a detail page, and let it reshape instead of being replaced."
+---
+
+The bar reshapes when its children change. Render the parts the moment calls for and it grows what arrives from 90% as it fades in, shrinks what leaves, and moves what stays to its new place, all on the soft spring. That one rule covers most of what an app does with its bottom bar:
+
+- **A selection.** Selecting messages swaps the tabs for Done and the bulk actions; finishing brings the tabs back.
+- **A detail page.** A product swaps the tabs for Back, Share and its basket.
+- **A flow.** A checkout step keeps Back at one end and a prominent Continue at the other.
+
+<ComponentPreview name="bottom-nav-scenes" previewClassName="h-auto py-12" />
+
+```tsx
+<BottomNav aria-label={isSelecting ? "Selection" : "Main"}>
+  {isSelecting
+    ? [
+        <BottomNavAction
+          key="done"
+          icon={<CheckIcon />}
+          label="Done"
+          showLabel
+          onClick={finish}
+        />,
+        <BottomNavSpacer key="spacer" />,
+        <BottomNavGroup key="actions">
+          <BottomNavAction icon={<MailOpenIcon />} label="Mark as read" />
+          <BottomNavAction
+            icon={<ArchiveIcon />}
+            label="Archive"
+            badge={selected}
+          />
+        </BottomNavGroup>,
+      ]
+    : tabs}
+</BottomNav>
+```
+
+## Keys
+
+A `key` on a part keeps it the same cluster from one scene to the next, so it moves instead of leaving and arriving. Give a part that stays, such as search or a basket, the same key in both scenes. Parts without a key are matched by kind and position.
+
+## Name each scene
+
+The bar is a `nav`; change its `aria-label` with the scene ("Main", "Selection", "Basket") so a screen reader says what the bar holds now.
+
+## In an App Shell
+
+Inside an [App Shell](/docs/components/app-shell), a page renders [AppShellBottomBar](/docs/app-shell/bottom-bar) with its parts instead. The shell's one bar shows the page's scene while the page is mounted and reshapes back to the tabs when it unmounts, so pages don't have to know about each other.

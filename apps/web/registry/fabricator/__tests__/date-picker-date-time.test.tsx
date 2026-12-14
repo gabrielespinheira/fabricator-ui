@@ -1,18 +1,10 @@
 import * as React from "react"
-import * as AriaDateTime from "@/examples/aria/date-picker-date-time"
-import * as AriaDateTimeRange from "@/examples/aria/date-picker-date-time-range"
 import * as BaseDateTime from "@/examples/base/date-picker-date-time"
 import * as BaseDateTimeRange from "@/examples/base/date-picker-date-time-range"
-import * as RadixDateTime from "@/examples/radix/date-picker-date-time"
-import * as RadixDateTimeRange from "@/examples/radix/date-picker-date-time-range"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
-const BASES = [
-  ["base", BaseDateTime, BaseDateTimeRange],
-  ["radix", RadixDateTime, RadixDateTimeRange],
-  ["aria", AriaDateTime, AriaDateTimeRange],
-] as const
+const BASES = [["base", BaseDateTime, BaseDateTimeRange]] as const
 
 function getComboboxValues(html: string) {
   return Array.from(
@@ -28,8 +20,11 @@ describe.each(BASES)("%s date and time pickers", (_, single, range) => {
     expect(html).toMatch(
       /<label[^>]*for="date-picker-date-time"[^>]*>Date and time</
     )
+    expect(html.replace(/<[^>]+>/g, "")).toMatch(
+      /[A-Z][a-z]{2} 12, \d{4} 10:30\sAM/u
+    )
     expect(html).toMatch(
-      /id="date-picker-date-time"[^]*?[A-Z][a-z]{2} 12, \d{4}, 10:30\sAM/u
+      /id="date-picker-date-time"[^]*?date-picker-field-time/
     )
     expect(getComboboxValues(html)).toEqual([])
     expect(html).not.toContain('type="time"')

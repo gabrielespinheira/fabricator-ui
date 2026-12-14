@@ -49,11 +49,6 @@
       "reviewed": "2026-12-08"
     },
     {
-      "name": "command",
-      "reason": "Every example needs React state, hooks or event handlers. command-demo also renders Calendar through a path outside the registry.",
-      "reviewed": "2026-12-08"
-    },
-    {
       "name": "context-window",
       "reason": "Every example needs React state, hooks or event handlers.",
       "reviewed": "2026-12-08"
@@ -61,11 +56,6 @@
     {
       "name": "data-table",
       "reason": "Every example needs React state, hooks or event handlers. Column definitions are functions.",
-      "reviewed": "2026-12-08"
-    },
-    {
-      "name": "density",
-      "reason": "Provider the runtime applies page-wide from html[data-density]; it has no examples of its own.",
       "reviewed": "2026-12-08"
     },
     {
@@ -174,22 +164,12 @@
       "reviewed": "2026-12-08"
     },
     {
-      "name": "scroll-area",
-      "reason": "Examples need state or render next/image.",
-      "reviewed": "2026-12-08"
-    },
-    {
       "name": "segmented-meter",
       "reason": "Every example needs React state, hooks or event handlers.",
       "reviewed": "2026-12-08"
     },
     {
       "name": "status-bar",
-      "reason": "Every example needs React state, hooks or event handlers.",
-      "reviewed": "2026-12-08"
-    },
-    {
-      "name": "stepper",
       "reason": "Every example needs React state, hooks or event handlers.",
       "reviewed": "2026-12-08"
     },

@@ -41,6 +41,8 @@ describe("the React Native example's explorer", () => {
     const names = getExplorerDemoNames()
     expect(names).toContain("button")
     expect(names).toContain("stepper")
+    expect(names).not.toContain("text")
+    expect(names).not.toContain("sonner")
     expect(new Set(names).size).toBe(names.length)
   })
 
@@ -50,9 +52,9 @@ describe("the React Native example's explorer", () => {
   })
 
   it("lists each demo under its title and the website's group", () => {
-    expect(getExplorerComponents(["editor", "text"])).toEqual([
+    expect(getExplorerComponents(["editor", "button"])).toMatchObject([
       { slug: "editor", title: "Rich Text Editor", group: "Advanced" },
-      { slug: "text", title: "Text", group: "Basics" },
+      { slug: "button", title: "Button", group: "Basics" },
     ])
   })
 })
@@ -66,13 +68,13 @@ describe("the React Native example's details panel", () => {
 
   it("links to the component's React Native docs", () => {
     expect(getComponentDocsUrl("dropdown-menu")).toBe(
-      "https://fabricator.sharphaw.com/docs/components/native/dropdown-menu"
+      "https://fabricator.sharphaw.com/docs/components/dropdown-menu"
     )
   })
 
   it("links a component on React Native to its native docs", () => {
     expect(getComponentDocsUrl("stepper")).toBe(
-      "https://fabricator.sharphaw.com/docs/components/native/stepper"
+      "https://fabricator.sharphaw.com/docs/components/stepper"
     )
   })
 })

@@ -1,8 +1,11 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import {
+  createOverlayStore,
   isOwnRegion,
+  isUnderPoint,
   pickNearest,
+  refineRect,
 } from "@/registry/fabricator/shared/lib/fluid-hover"
 
 type Box = { top: number; left: number; width: number; height: number }
@@ -114,5 +117,85 @@ describe("isOwnRegion", () => {
 
   it("leaves a nested container's gaps alone", () => {
     expect(isOwnRegion(region, target({} as unknown as Element))).toBe(false)
+  })
+})
+
+describe("createOverlayStore", () => {
+  const rect = { top: 0, left: 0, width: 80, height: 32 }
+
+  it("starts with nothing to draw", () => {
+    expect(createOverlayStore().get()).toEqual({
+      rect: null,
+      session: 0,
+      animate: false,
+    })
+  })
+
+  it("tells its listeners when the overlay changes", () => {
+    const store = createOverlayStore()
+    const listener = vi.fn()
+    store.subscribe(listener)
+    store.set((current) => ({ ...current, rect }))
+    expect(listener).toHaveBeenCalledTimes(1)
+    expect(store.get().rect).toBe(rect)
+  })
+
+  it("stays quiet when an update keeps the overlay", () => {
+    const store = createOverlayStore()
+    const listener = vi.fn()
+    store.subscribe(listener)
+    const before = store.get()
+    store.set((current) => current)
+    expect(listener).not.toHaveBeenCalled()
+    expect(store.get()).toBe(before)
+  })
+
+  it("stops telling a listener that left", () => {
+    const store = createOverlayStore()
+    const listener = vi.fn()
+    const unsubscribe = store.subscribe(listener)
+    unsubscribe()
+    store.set((current) => ({ ...current, rect }))
+    expect(listener).not.toHaveBeenCalled()
+  })
+})
+
+describe("isUnderPoint", () => {
+  const list = container(200, 120)
+
+  it("is true inside the item's box", () => {
+    expect(isUnderPoint(list, rows[1], { x: 10, y: 50 })).toBe(true)
+  })
+
+  it("is false in the gap after it", () => {
+    expect(isUnderPoint(list, rows[1], { x: 10, y: 78 })).toBe(false)
+  })
+
+  it("is false beside it", () => {
+    expect(isUnderPoint(list, rows[1], { x: 240, y: 50 })).toBe(false)
+  })
+})
+
+describe("refineRect", () => {
+  const layout = { top: 0, left: 53, width: 66, height: 28 }
+
+  it("takes the subpixel box, so a fill lines up with an outlined item", () => {
+    const fine = { top: 0, left: 53.375, width: 66.46875, height: 28 }
+    expect(refineRect(layout, fine)).toEqual(fine)
+  })
+
+  it("keeps the layout box where a transform moves the item further", () => {
+    // A row mid-way through a drop-in, 3px above its place.
+    const fine = { top: -3, left: 53.4, width: 66.4, height: 28 }
+    expect(refineRect(layout, fine)).toEqual({
+      top: 0,
+      left: 53.4,
+      width: 66.4,
+      height: 28,
+    })
+  })
+
+  it("keeps the layout box when the fine one can't be read", () => {
+    expect(refineRect(layout, null)).toEqual(layout)
   })
 })

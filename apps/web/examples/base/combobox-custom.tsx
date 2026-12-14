@@ -7,13 +7,13 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-} from "@/styles/base-nova/ui/combobox"
+} from "@/styles/base-fabricator/ui/combobox"
 import {
   Item,
   ItemContent,
   ItemDescription,
   ItemTitle,
-} from "@/styles/base-nova/ui/item"
+} from "@/styles/base-fabricator/ui/item"
 
 const countries = [
   { code: "", value: "", continent: "", label: "Select country" },
@@ -68,6 +68,8 @@ const countries = [
   },
 ]
 
+type Country = (typeof countries)[number]
+
 export function ComboboxWithCustomItems() {
   return (
     <Combobox
@@ -78,7 +80,7 @@ export function ComboboxWithCustomItems() {
       <ComboboxContent>
         <ComboboxEmpty>No countries found.</ComboboxEmpty>
         <ComboboxList>
-          {(country) => (
+          {(country: Country) => (
             <ComboboxItem key={country.code} value={country}>
               <Item size="xs" className="p-0">
                 <ItemContent>

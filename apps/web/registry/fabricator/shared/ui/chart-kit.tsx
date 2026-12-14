@@ -120,9 +120,11 @@ function animateProgress(
  */
 function useChartReveal(
   ref: React.RefObject<Element | null>,
-  enabled: boolean
+  enabled: boolean,
+  onFrame?: (progress: number) => void
 ) {
   const [progress, setProgress] = React.useState(enabled ? 0 : 1)
+  const onProgress = onFrame ?? setProgress
   const hasStarted = React.useRef(!enabled)
 
   React.useEffect(() => {
@@ -132,7 +134,7 @@ function useChartReveal(
     // plot's SVG fades in instead (cn-chart-plot's motion-reduce rule).
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       hasStarted.current = true
-      setProgress(1)
+      onProgress(1)
       return
     }
     let cancel = () => {}
@@ -141,10 +143,7 @@ function useChartReveal(
         if (!entries.some((entry) => entry.isIntersecting)) return
         observer.disconnect()
         hasStarted.current = true
-        cancel = animateProgress(
-          readChartTiming(element, "reveal"),
-          setProgress
-        )
+        cancel = animateProgress(readChartTiming(element, "reveal"), onProgress)
       },
       { threshold: 0.25 }
     )
@@ -153,7 +152,7 @@ function useChartReveal(
       observer.disconnect()
       cancel()
     }
-  }, [ref])
+  }, [onProgress, ref])
 
   return progress
 }

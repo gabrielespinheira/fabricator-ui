@@ -2,6 +2,7 @@ import * as React from "react"
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
+  AudioLinesIcon,
   CircleAlertIcon,
   ExternalLinkIcon,
   FileIcon,
@@ -10,27 +11,35 @@ import {
   PlusIcon,
   Trash2Icon,
   UploadIcon,
+  VideoIcon,
 } from "@fabricator-ui/icons-react-native"
+import { cn } from "cn"
 import { Image, Linking, Pressable, View } from "react-native"
+import { SvgUri } from "react-native-svg"
 
 import { formatFileSize } from "@/registry/fabricator/shared/lib/file-upload-model"
 import {
+  getFileKind,
   getFileLimits,
   getFileLink,
   isImageFile,
   readPropertyFiles,
+  splitFileName,
   type PropertyFile,
+  type PropertyFileKind,
 } from "@/registry/fabricator/shared/lib/property-model"
 import {
   readTextSetting,
   type PropertyDefinition,
 } from "@/registry/fabricator/shared/lib/property-types"
 import { useMutedColor } from "@/registry/native/lib/property-marks"
+import { AudioPlayer } from "@/registry/native/ui/audio-player"
 import { Button } from "@/registry/native/ui/button"
 import { Drawer, DrawerContent, DrawerTitle } from "@/registry/native/ui/drawer"
 import { Input } from "@/registry/native/ui/input"
 import { Spinner } from "@/registry/native/ui/spinner"
 import { Text } from "@/registry/native/ui/text"
+import { VideoPlayer } from "@/registry/native/ui/video-player"
 
 // Files and pictures on a record. The app picks and stores them, which needs a
 // native picker of its choice, and answers with their addresses.
@@ -40,7 +49,26 @@ type PropertyFilesAdd = (
   property: PropertyDefinition
 ) => Promise<PropertyFile[]>
 
-/** A picture that steps aside for an icon when its address doesn't load. */
+const fileKindNames: Record<PropertyFileKind, string> = {
+  image: "Image",
+  svg: "SVG",
+  video: "Video",
+  audio: "Audio",
+  file: "File",
+}
+
+const fileKindIcons: Record<PropertyFileKind, typeof FileIcon> = {
+  image: ImageIcon,
+  svg: ImageIcon,
+  video: VideoIcon,
+  audio: AudioLinesIcon,
+  file: FileIcon,
+}
+
+/**
+ * A picture that steps aside for an icon when its address doesn't load. A
+ * video shows its thumbnail, and a drawing is drawn.
+ */
 function PropertyImage({
   file,
   className,
@@ -50,9 +78,29 @@ function PropertyImage({
 }) {
   const [failedUrl, setFailedUrl] = React.useState<string | null>(null)
   const muted = useMutedColor()
+  const kind = getFileKind(file)
   const source = file.thumbnail ?? file.url
-  if (!isImageFile(file) || failedUrl === source) {
-    const Icon = isImageFile(file) ? ImageIcon : FileIcon
+  const hasPicture =
+    kind === "image" ||
+    (kind === "svg" && !!file.thumbnail) ||
+    (kind === "video" && !!file.thumbnail)
+  if (kind === "svg" && !file.thumbnail && failedUrl !== source)
+    return (
+      <View
+        accessible={false}
+        data-kind="svg"
+        className={cn("cn-properties-file-drawing", className)}
+      >
+        <SvgUri
+          uri={source}
+          width="100%"
+          height="100%"
+          onError={() => setFailedUrl(source)}
+        />
+      </View>
+    )
+  if (!hasPicture || failedUrl === source) {
+    const Icon = fileKindIcons[kind]
     return <Icon size={16} color={muted} />
   }
   return (
@@ -67,6 +115,24 @@ function PropertyImage({
   )
 }
 
+/** A file's name trimmed in its stem, so it keeps its extension. */
+function PropertyFileName({ name }: { name: string }) {
+  const { stem, extension } = splitFileName(name)
+  return (
+    <View className="shrink flex-row">
+      <Text numberOfLines={1} className="cn-properties-value-text shrink">
+        {stem}
+      </Text>
+      {!!extension && (
+        <Text className="cn-properties-value-text">{extension}</Text>
+      )}
+    </View>
+  )
+}
+
+/** A file as a tile of one size: a picture shows itself, a sound its
+ *  waveform and anything else a page, each over its extension. A list shows
+ *  the name beside a small icon instead. */
 function PropertyFileFace({
   property,
   file,
@@ -74,15 +140,37 @@ function PropertyFileFace({
   property: PropertyDefinition
   file: PropertyFile
 }) {
+  const muted = useMutedColor()
   const isList = readTextSetting(property, "display") === "list"
-  if (!isList && isImageFile(file))
+  const kind = getFileKind(file)
+  if (
+    !isList &&
+    (kind === "image" || kind === "svg" || (kind === "video" && file.thumbnail))
+  )
     return <PropertyImage file={file} className="cn-properties-file-image" />
+  if (!isList) {
+    const Icon = fileKindIcons[kind]
+    const extension = splitFileName(file.name).extension.slice(1)
+    return (
+      <View
+        data-slot="properties-file-tile"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        className="cn-properties-file-tile items-center justify-center"
+      >
+        <Icon size={16} color={muted} />
+        {!!extension && (
+          <Text numberOfLines={1} className="cn-properties-file-extension">
+            {extension.toUpperCase()}
+          </Text>
+        )}
+      </View>
+    )
+  }
   return (
     <View className="cn-properties-file-chip shrink flex-row items-center">
       <PropertyImage file={file} className="cn-properties-file-mark" />
-      <Text numberOfLines={1} className="cn-properties-value-text shrink">
-        {file.name}
-      </Text>
+      <PropertyFileName name={file.name} />
     </View>
   )
 }
@@ -304,17 +392,15 @@ function PropertyFileSheet({
         {file && (
           <View className="cn-properties-sheet">
             <DrawerTitle>{file.name}</DrawerTitle>
-            {isImageFile(file) && (
-              <PropertyImage
-                file={file}
-                className="cn-properties-file-preview w-full"
-              />
-            )}
-            {file.size !== undefined && (
-              <Text className="cn-properties-kind">
-                {formatFileSize(file.size)}
-              </Text>
-            )}
+            <PropertyFilePreview file={file} />
+            <Text className="cn-properties-kind">
+              {[
+                fileKindNames[getFileKind(file)],
+                file.size === undefined ? null : formatFileSize(file.size),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </Text>
             <View className="cn-properties-file-actions">
               {link && (
                 <Button
@@ -372,6 +458,41 @@ function PropertyFileSheet({
       </DrawerContent>
     </Drawer>
   )
+}
+
+/** A file large enough to see, or a player for one that plays. */
+function PropertyFilePreview({ file }: { file: PropertyFile }) {
+  const kind = getFileKind(file)
+  if (kind === "video")
+    return (
+      <VideoPlayer
+        variant="compact"
+        src={file.url}
+        poster={file.thumbnail}
+        title={file.name}
+        preload="metadata"
+        className="cn-properties-file-player"
+      />
+    )
+  if (kind === "audio")
+    return (
+      <View className="cn-properties-file-audio">
+        <AudioPlayer
+          variant="compact"
+          src={file.url}
+          title={file.name}
+          preload="metadata"
+        />
+      </View>
+    )
+  if (kind === "image" || kind === "svg")
+    return (
+      <PropertyImage
+        file={file}
+        className="cn-properties-file-preview w-full"
+      />
+    )
+  return null
 }
 
 function PropertyFileAddSheet({

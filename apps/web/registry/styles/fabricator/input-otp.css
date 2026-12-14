@@ -1,41 +1,41 @@
 /* MARK: Input OTP */
 
-  .cn-input-otp {
-    @apply gap-(--density-8);
-  }
+.cn-input-otp {
+  @apply gap-(--density-8);
+}
 
-  /* Slots stand apart (each is framed like an input), so the group only
+/* Slots stand apart (each is framed like an input), so the group only
      spaces them. The root's placeholder sits in input-otp's
      `containerClassName`, which the style build never replaces, so groups and
      separators space themselves from whatever comes before them. */
-  .cn-input-otp-group {
-    @apply gap-(--density-6) rounded-(--radius-control) [[data-slot]+&]:ms-(--density-8);
-  }
+.cn-input-otp-group {
+  @apply gap-(--density-6) rounded-(--radius-control) [[data-slot]+&]:ms-(--density-8);
+}
 
-  /* 36px slots framed by an inset ring-border; the active slot lifts to the
+/* 36px slots framed by an inset ring-border; the active slot lifts to the
      card surface with a firmer neutral ring (no blue halo), and filled slots
      keep a slightly firmer ring than empty ones, so progress reads at a
      glance. Invalid slots turn the ring red. Ring and fill ease on the
      feedback timing as the caret moves. */
-  .cn-input-otp-slot {
-    @apply cursor-text text-foreground ring-border data-[active=true]:bg-card data-[active=true]:ring-foreground/30 aria-invalid:ring-destructive/50 data-[active=true]:aria-invalid:ring-destructive data-[filled=true]:not-data-[active=true]:not-aria-invalid:ring-foreground/15 size-(--density-36) rounded-(--radius-control) bg-transparent text-(length:--density-text-14) tabular-nums ring-1 ring-inset transition-[background-color,box-shadow] duration-feedback ease-feedback outline-none;
-  }
+.cn-input-otp-slot {
+  @apply size-(--density-36) cursor-text rounded-(--radius-control) bg-transparent text-(length:--type-input-size) leading-(--type-input-leading) text-foreground tabular-nums ring-1 ring-border transition-[background-color,box-shadow] duration-feedback ease-feedback outline-none ring-inset aria-invalid:ring-destructive/50 data-[active=true]:bg-card data-[active=true]:ring-foreground/30 data-[active=true]:aria-invalid:ring-destructive data-[filled=true]:not-data-[active=true]:not-aria-invalid:ring-foreground/15;
+}
 
-  /* A typed character drops into its slot and lands with a small bounce on
+/* A typed character drops into its slot and lands with a small bounce on
      the pop spring; a replaced one does it again. Placeholder characters
      stay muted. */
-  .cn-input-otp-char {
-    @apply animate-in fade-in-0 slide-in-from-top-2 duration-pop-spring ease-pop-spring motion-reduce:animate-none;
-  }
+.cn-input-otp-char {
+  @apply animate-in duration-pop-spring ease-pop-spring fade-in-0 slide-in-from-top-2 motion-reduce:animate-none;
+}
 
-  .cn-input-otp-placeholder {
-    @apply text-muted-foreground;
-  }
+.cn-input-otp-placeholder {
+  @apply text-muted-foreground;
+}
 
-  .cn-input-otp-caret-line {
-    @apply animate-caret-blink bg-foreground h-4 w-px;
-  }
+.cn-input-otp-caret-line {
+  @apply h-4 w-px animate-caret-blink bg-foreground;
+}
 
-  .cn-input-otp-separator {
-    @apply [[data-slot]+&]:ms-(--density-8) text-muted-foreground [&_svg:not([class*='size-'])]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
-  }
+.cn-input-otp-separator {
+  @apply text-muted-foreground [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16) [[data-slot]+&]:ms-(--density-8);
+}

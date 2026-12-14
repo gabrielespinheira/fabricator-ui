@@ -1,0 +1,280 @@
+---
+title: Command
+description: Command menu for search and quick actions.
+component: true
+links:
+  doc: https://github.com/dip/cmdk
+---
+
+<ComponentPreview
+  name="command-demo"
+  align="start"
+  previewClassName="h-auto min-h-[36rem]"
+/>
+
+## About
+
+The `<Command />` component uses the [`cmdk`](https://github.com/dip/cmdk) component by [Dip](https://www.dip.org/).
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add command
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install cmdk
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="command" title="components/ui/command.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import {
+  Command,
+  CommandDialog,
+  CommandEmpty,
+  CommandFooter,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandItemContent,
+  CommandItemDescription,
+  CommandItemIcon,
+  CommandItemTitle,
+  CommandList,
+  CommandLoading,
+  CommandPage,
+  CommandSeparator,
+  CommandShortcut,
+} from "@/components/ui/command"
+```
+
+```tsx showLineNumbers
+<CommandDialog open={open} onOpenChange={setOpen}>
+  <CommandInput placeholder="Search apps and commands..." />
+  <CommandList>
+    <CommandEmpty description="Try a shorter word.">No results</CommandEmpty>
+    <CommandGroup heading="Apps">
+      <CommandItem>
+        <CommandItemIcon>
+          <CalendarIcon />
+        </CommandItemIcon>
+        <CommandItemContent>
+          <CommandItemTitle>Calendar</CommandItemTitle>
+          <CommandItemDescription>Three events today</CommandItemDescription>
+        </CommandItemContent>
+        <CommandShortcut keys={["⌘", "K"]} />
+      </CommandItem>
+    </CommandGroup>
+  </CommandList>
+  <CommandFooter />
+</CommandDialog>
+```
+
+## Composition
+
+Use the following composition to build a `Command`:
+
+```text
+Command
+├── CommandInput
+├── CommandList
+│   ├── CommandEmpty
+│   ├── CommandLoading
+│   ├── CommandGroup
+│   │   └── CommandItem
+│   │       ├── CommandItemIcon
+│   │       ├── CommandItemContent
+│   │       │   ├── CommandItemTitle
+│   │       │   └── CommandItemDescription
+│   │       └── CommandShortcut
+│   ├── CommandSeparator
+│   └── CommandPage
+│       └── CommandItem
+└── CommandFooter
+```
+
+`CommandDialog` holds the same parts and adds the `Command` around them when you leave it out.
+
+## App launcher
+
+A palette in a dialog, opened with <Kbd>⌘</Kbd> <Kbd>K</Kbd>. It opens as the search field alone, then the results unroll under it while the field stays where it is, and it closes the same way in reverse. Its height follows the results as you type. With Reduce Motion on, it fades without growing.
+
+<ComponentPreview name="command-dialog" />
+
+## Rows
+
+Put a row's icon in `CommandItemIcon`, a tile that follows the configured corner and shape. It holds an icon, an image or a swatch. An icon written as a row's first child gets the same tile. `CommandItemContent` stacks a `CommandItemTitle` over a `CommandItemDescription`, and `CommandShortcut` ends the row with keycaps from `keys` or with text such as a status or a time.
+
+The palette at the top of this page shows them inline: a `Command` placed in the page with no dialog, for a launcher screen or a side panel.
+
+## Sub-commands
+
+A row with `page` opens a `CommandPage` of the same `name` in place, sliding in from the side. <Kbd>Tab</Kbd> opens it, as does <Kbd>→</Kbd> with the caret at the end of the search, and <Kbd>Enter</Kbd> or a click when the row has no `onSelect`. Inside a page, the search field shows the page's `icon` and a chip with its `title`. <Kbd>Esc</Kbd>, <Kbd>Backspace</Kbd> in an empty field or a press on the chip goes back a level, highlighting the row that opened the page and restoring the search you had typed. <Kbd>Esc</Kbd> at the root closes the dialog.
+
+<ComponentPreview name="command-pages" />
+
+```tsx showLineNumbers
+<CommandList>
+  <CommandGroup heading="Preferences">
+    <CommandItem page="theme">Change theme</CommandItem>
+  </CommandGroup>
+  <CommandPage name="theme" title="Theme" icon={<PaletteIcon />}>
+    <CommandItem onSelect={() => setTheme("light")}>Light</CommandItem>
+    <CommandItem onSelect={() => setTheme("dark")}>Dark</CommandItem>
+  </CommandPage>
+</CommandList>
+```
+
+Declare every page next to the root's groups, inside `CommandList`. Groups, rows and separators outside a page hide while one is open. Pages nest by opening one from a row inside another. To open a page from your own code, or to start the palette in a mode, control the stack with `pages` and `onPagesChange` on `Command`.
+
+## Async results
+
+Pass `loading` to `Command` while results are on their way: the search shows a spinner, `CommandLoading` draws skeleton rows and `CommandEmpty` waits until the results land. Set `shouldFilter={false}` when the server filters.
+
+<ComponentPreview name="command-async" />
+
+## Actions with shortcuts
+
+<ComponentPreview name="command-shortcuts" />
+
+## Recent items
+
+Group recent items first, with when each was opened at the end of its row.
+
+<ComponentPreview name="command-recent" />
+
+## Footer
+
+`CommandFooter` lists the keys that work where the palette is: navigate and select always, open on a row with a page, back inside a page and close in a dialog. Its children sit at the start, for a count, a status or the place you are searching. Pass `hints={false}` to show only your content, or `labels` to translate the hints. The hints hide on a phone.
+
+## Basic
+
+<ComponentPreview name="command-basic" />
+
+## Groups
+
+A command menu with groups, icons and separators.
+
+<ComponentPreview name="command-groups" />
+
+## Scrollable
+
+Scrollable command menu with multiple items.
+
+<ComponentPreview name="command-scrollable" />
+
+## Sizes
+
+`size="sm"` pins the compact density, for a picker in a popover, where a row's icon stays bare and the empty state drops its tile. `size="lg"` pins the spacious density. The default follows the region.
+
+## API Reference
+
+The parts pass their props to [cmdk](https://github.com/dip/cmdk)'s.
+
+### Command
+
+| Prop            | Type                                  | Default     |
+| --------------- | ------------------------------------- | ----------- |
+| `size`          | `"sm" \| "default" \| "lg"`           | `"default"` |
+| `pages`         | `string[]`                            | -           |
+| `defaultPages`  | `string[]`                            | `[]`        |
+| `onPagesChange` | `(pages: string[]) => void`           | -           |
+| `loading`       | `boolean`                             | `false`     |
+| `value`         | `string`                              | -           |
+| `onValueChange` | `(value: string) => void`             | -           |
+| `shouldFilter`  | `boolean`                             | `true`      |
+| `filter`        | `(value, search, keywords) => number` | -           |
+
+### CommandDialog
+
+| Prop              | Type      | Default                            |
+| ----------------- | --------- | ---------------------------------- |
+| `title`           | `string`  | `"Command Palette"`                |
+| `description`     | `string`  | `"Search for a command to run..."` |
+| `showCloseButton` | `boolean` | `false`                            |
+
+Also takes the props of Dialog's root, such as `open` and `onOpenChange`.
+
+### CommandItem
+
+| Prop       | Type                      | Default  |
+| ---------- | ------------------------- | -------- |
+| `page`     | `string`                  | -        |
+| `onSelect` | `(value: string) => void` | -        |
+| `value`    | `string`                  | its text |
+| `keywords` | `string[]`                | -        |
+| `disabled` | `boolean`                 | `false`  |
+
+### CommandPage
+
+| Prop    | Type              | Default  |
+| ------- | ----------------- | -------- |
+| `name`  | `string`          | -        |
+| `title` | `string`          | the name |
+| `icon`  | `React.ReactNode` | -        |
+
+### CommandEmpty
+
+| Prop          | Type                      | Default               |
+| ------------- | ------------------------- | --------------------- |
+| `children`    | `React.ReactNode`         | `"No results found."` |
+| `description` | `React.ReactNode`         | -                     |
+| `icon`        | `React.ReactNode \| null` | a search icon         |
+
+### CommandLoading
+
+| Prop    | Type     | Default             |
+| ------- | -------- | ------------------- |
+| `rows`  | `number` | `3`                 |
+| `label` | `string` | `"Loading results"` |
+
+### CommandShortcut
+
+| Prop   | Type       | Default |
+| ------ | ---------- | ------- |
+| `keys` | `string[]` | -       |
+
+### CommandFooter
+
+| Prop     | Type                                   | Default |
+| -------- | -------------------------------------- | ------- |
+| `hints`  | `boolean`                              | `true`  |
+| `labels` | `Partial<Record<CommandHint, string>>` | -       |
+
+## Accessibility
+
+- The search is a combobox over a listbox. Focus stays in the field, and `aria-activedescendant` names the highlighted row, including after a page opens or closes.
+- <Kbd>↑</Kbd> and <Kbd>↓</Kbd> move the highlight, <Kbd>Enter</Kbd> runs the
+  row, <Kbd>Home</Kbd> and <Kbd>End</Kbd> jump to the ends.
+- A page's title becomes the list's label and is announced in a live region when the page opens. The chip in the search field is a button labelled "Back from" the page.
+- While `loading` is set, `Command` has `aria-busy` and `CommandLoading` is a progress bar with a label; its skeleton rows are hidden from assistive tech.
+- Separators and icon tiles are decorative and hidden from screen readers.

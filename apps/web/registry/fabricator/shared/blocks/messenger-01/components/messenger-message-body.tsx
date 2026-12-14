@@ -9,7 +9,6 @@ import {
   ME,
   type ChatMessage,
   type Person,
-  type RunPosition,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
 import { AspectRatio } from "@/registry/bases/__base__/ui/aspect-ratio"
 import {
@@ -22,33 +21,15 @@ import {
   AttachmentTitle,
 } from "@/registry/bases/__base__/ui/attachment"
 import { AudioPlayer } from "@/registry/bases/__base__/ui/audio-player"
-import {
-  Bubble,
-  BubbleContent,
-  BubbleReactions,
-} from "@/registry/bases/__base__/ui/bubble"
 import { Button } from "@/registry/bases/__base__/ui/button"
+import {
+  MessageBubble,
+  MessageBubbleContent,
+  MessageReactions,
+} from "@/registry/bases/__base__/ui/message"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 export type Photo = { src: string; alt: string; caption?: string }
-
-// The corners a bubble shares with its neighbours in the run are tighter, on
-// the side the run hangs from.
-const JOINED_CORNERS: Record<RunPosition, { mine: string; theirs: string }> = {
-  only: { mine: "", theirs: "" },
-  first: {
-    mine: "rounded-ee-(--radius-mark)",
-    theirs: "rounded-es-(--radius-mark)",
-  },
-  middle: {
-    mine: "rounded-ee-(--radius-mark) rounded-se-(--radius-mark)",
-    theirs: "rounded-es-(--radius-mark) rounded-ss-(--radius-mark)",
-  },
-  last: {
-    mine: "rounded-se-(--radius-mark)",
-    theirs: "rounded-ss-(--radius-mark)",
-  },
-}
 
 // Files and voice messages are drawn on the bubble's own fill. Their captions
 // are muted text, which is too faint on a wash.
@@ -69,7 +50,7 @@ function Reactions({
   const reactions = message.reactions ?? []
   if (reactions.length === 0) return null
   return (
-    <BubbleReactions
+    <MessageReactions
       align={isMine ? "start" : "end"}
       className="has-[button]:p-0"
     >
@@ -91,7 +72,7 @@ function Reactions({
           )}
         </Button>
       ))}
-    </BubbleReactions>
+    </MessageReactions>
   )
 }
 
@@ -106,7 +87,7 @@ function Quote({
 }) {
   if (!original) {
     return (
-      <p className="-mx-(--density-6) mb-(--density-6) rounded-(--radius-control) bg-hover px-(--density-8) py-(--density-6) text-(length:--density-text-12) text-foreground/70">
+      <p className="-mx-(--density-6) mb-(--density-6) rounded-(--radius-control) bg-hover px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground/70">
         This message was deleted
       </p>
     )
@@ -116,7 +97,7 @@ function Quote({
     <button
       type="button"
       onClick={() => onShow(original.id)}
-      className="-mx-(--density-6) mb-(--density-6) flex w-[calc(100%+var(--density-12))] cursor-pointer flex-col rounded-(--radius-control) bg-hover px-(--density-8) py-(--density-6) text-start text-(length:--density-text-12) outline-none hover:bg-active focus-visible:ring-1 focus-visible:ring-ring"
+      className="-mx-(--density-6) mb-(--density-6) flex w-[calc(100%+var(--density-12))] cursor-pointer flex-col rounded-(--radius-control) bg-hover px-(--density-8) py-(--density-6) text-start text-(length:--type-caption-size) leading-(--type-caption-leading) outline-none hover:bg-active focus-visible:ring-1 focus-visible:ring-ring"
     >
       <span className="sr-only">Show the message this answers:</span>
       <span className="font-medium">
@@ -202,7 +183,6 @@ export function MessengerMessageBody({
   message,
   original,
   people,
-  position,
   senderName,
   onReact,
   onOpenPhoto,
@@ -214,7 +194,6 @@ export function MessengerMessageBody({
   /** The message this one answers, while it is still there. */
   original: ChatMessage | undefined
   people: Person[]
-  position: RunPosition
   senderName: string
   onReact: (emoji: string) => void
   onOpenPhoto: (photo: Photo) => void
@@ -225,13 +204,9 @@ export function MessengerMessageBody({
   const { body } = message
   const isMine = message.senderId === ME
   const hasReactions = (message.reactions?.length ?? 0) > 0
-  const shape = cn(
-    "rounded-(--radius-surface)",
-    JOINED_CORNERS[position][isMine ? "mine" : "theirs"]
-  )
 
   return (
-    <Bubble
+    <MessageBubble
       variant={isMine ? "tinted" : "muted"}
       align={isMine ? "end" : "start"}
       // Room beside it for the actions. Reactions hang below the bubble, so
@@ -242,7 +217,7 @@ export function MessengerMessageBody({
       )}
     >
       {body.kind === "text" && (
-        <BubbleContent className={shape}>
+        <MessageBubbleContent>
           {message.replyToId && (
             <Quote
               original={original}
@@ -251,24 +226,24 @@ export function MessengerMessageBody({
             />
           )}
           {body.text}
-        </BubbleContent>
+        </MessageBubbleContent>
       )}
       {body.kind === "image" && (
-        <BubbleContent className={cn("w-80 border-0 p-0", shape)}>
+        <MessageBubbleContent className="w-80 border-0 p-0">
           <PhotoBody photo={body} onOpen={onOpenPhoto} />
-        </BubbleContent>
+        </MessageBubbleContent>
       )}
       {body.kind === "file" && (
-        <BubbleContent className={cn(MEDIA, shape)}>
+        <MessageBubbleContent className={MEDIA}>
           <FileBody
             name={body.name}
             size={body.size}
             onDownload={() => onDownload(body.name)}
           />
-        </BubbleContent>
+        </MessageBubbleContent>
       )}
       {body.kind === "voice" && (
-        <BubbleContent className={cn(MEDIA, shape)}>
+        <MessageBubbleContent className={MEDIA}>
           <AudioPlayer
             variant="compact"
             src={body.src}
@@ -276,7 +251,7 @@ export function MessengerMessageBody({
             title={`Voice message from ${senderName}, ${formatDuration(body.duration)}`}
             className="bg-transparent shadow-none data-[variant=compact]:rounded-none [&_[data-layer=hover]_[data-slot=audio-player-waveform-bar]]:bg-foreground/70 [&_[data-layer=track]_[data-slot=audio-player-waveform-bar]]:bg-foreground/55"
           />
-        </BubbleContent>
+        </MessageBubbleContent>
       )}
       <Reactions
         message={message}
@@ -285,6 +260,6 @@ export function MessengerMessageBody({
         onReact={onReact}
       />
       {children}
-    </Bubble>
+    </MessageBubble>
   )
 }

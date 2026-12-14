@@ -1,6 +1,6 @@
 "use client"
 
-import { Button } from "@/styles/base-rhea/ui/button"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Drawer,
   DrawerClose,
@@ -10,9 +10,9 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@/styles/base-rhea/ui/drawer"
+} from "@/styles/base-fabricator/ui/drawer"
 
-const SNAP_POINTS = ["31rem", 1]
+const SNAP_POINTS: Array<number | `${number}rem`> = ["31rem", 1]
 
 export function DrawerSnapPoints() {
   return (

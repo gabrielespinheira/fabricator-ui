@@ -1,55 +1,98 @@
 /* MARK: Todo List */
 
-  /* A lifted card at the second surface level, like Card, in body text. */
-  .cn-todo-list {
-    @apply gap-(--density-8) rounded-(--radius-card) bg-card px-(--density-12) py-(--density-8) shadow-surface-2 corner-curve;
-  }
+/* A lifted card at the second surface level with the agent card's corner
+     (useAgentCardRadius), like File Diff and Test Results. */
+.cn-todo-list {
+  @apply corner-curve bg-card shadow-surface-2;
+}
 
-  /* The header row: the plan's name, then "2 of 5" at the end. */
-  .cn-todo-list-header {
-    @apply min-h-(--density-32);
-  }
+/* The 40pt header: a 32pt row 4pt inside the card, so the folded card is
+     exactly the header and every part of the row shares its centre. */
+.cn-todo-list-header {
+  @apply p-(--density-4);
+}
 
-  .cn-todo-list-title {
-    @apply text-(length:--density-text-13) font-medium text-foreground;
-  }
+.cn-todo-list-trigger {
+  @apply corner-curve min-h-(--density-32) gap-(--density-8) px-(--density-8) active:bg-active active:opacity-100;
+}
 
-  .cn-todo-list-summary {
-    @apply text-(length:--density-text-12) text-muted-foreground;
-  }
+/* The title, then the task the agent is on, so a folded plan still says
+     what's happening. */
+.cn-todo-list-heading {
+  @apply gap-(--density-6);
+}
 
-  /* A 2px track in the faint foreground. */
-  .cn-todo-list-progress {
-    @apply h-0.5 w-full rounded-full bg-foreground/8;
-  }
+.cn-todo-list-title {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+}
 
-  .cn-todo-list-progress-fill {
-    @apply rounded-full bg-primary;
-  }
+.cn-todo-list-separator {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  /* Past eight rows the list scrolls inside. */
-  .cn-todo-list-items {
-    @apply max-h-[calc(8*var(--density-32))] py-(--density-4);
-  }
+/* A failure reads in red. */
+.cn-todo-list-focus {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[task=failed]:text-destructive-text;
+}
 
-  .cn-todo-list-item {
-    @apply min-h-(--density-32) gap-(--density-8) py-(--density-6);
-  }
+.cn-todo-list-summary {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
 
-  .cn-todo-list-mark {
-    @apply mt-px;
-  }
+/* A 2pt track in the faint foreground. The ring form sits in an icon's
+     place: a hairline ring with a pie inside that fills as tasks finish. */
+.cn-todo-list-progress {
+  @apply h-0.5 w-full rounded-full bg-foreground/8 data-[variant=ring]:size-(--density-icon-16) data-[variant=ring]:shrink-0 data-[variant=ring]:rounded-none data-[variant=ring]:bg-transparent;
+}
 
-  /* Done tasks step back to grey without a line through them; a line means
+.cn-todo-list-progress-fill {
+  @apply rounded-full bg-primary;
+}
+
+.cn-todo-list-progress-track {
+  @apply text-foreground/30;
+}
+
+.cn-todo-list-progress-pie {
+  @apply text-primary;
+}
+
+/* The tasks under a hairline, 4pt inside the card so each row's fill sits
+     on the header row's corner. */
+.cn-todo-list-body {
+  @apply border-t border-border/60;
+}
+
+/* Past eight rows the list scrolls inside. */
+.cn-todo-list-items {
+  @apply max-h-[calc(8*var(--density-32)+2*var(--density-4))] p-(--density-4);
+}
+
+/* A row per task. The task the agent is on is lit. */
+.cn-todo-list-item {
+  @apply corner-curve min-h-(--density-32) gap-(--density-8) px-(--density-8) py-(--density-6) data-[current=true]:bg-hover;
+}
+
+/* The mark keeps to the first line's centre. */
+.cn-todo-list-mark {
+  @apply h-(--type-body-leading);
+}
+
+.cn-todo-list-text {
+  @apply gap-0;
+}
+
+/* Done tasks step back to grey without a line through them; a line means
      cancelled. Names wrap, never truncate. */
-  .cn-todo-list-content {
-    @apply text-(length:--density-text-13) text-foreground data-[task=completed]:text-muted-foreground data-[task=cancelled]:text-muted-foreground data-[task=cancelled]:line-through;
-  }
+.cn-todo-list-content {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground data-[task=cancelled]:text-muted-foreground data-[task=cancelled]:line-through data-[task=completed]:text-muted-foreground;
+}
 
-  .cn-todo-list-detail {
-    @apply text-(length:--density-text-12) text-muted-foreground data-[task=failed]:text-destructive-text;
-  }
+/* The reason under the task's name, such as why it failed. */
+.cn-todo-list-detail {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground data-[task=failed]:text-destructive-text;
+}
 
-  .cn-todo-list-skeleton {
-    @apply h-2.5;
-  }
+.cn-todo-list-skeleton {
+  @apply h-2.5;
+}

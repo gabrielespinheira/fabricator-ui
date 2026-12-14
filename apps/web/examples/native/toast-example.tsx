@@ -2,7 +2,7 @@ import * as React from "react"
 import { Example, ExampleWrapper } from "@/examples/native/example"
 import { DownloadIcon } from "@fabricator-ui/icons-react-native"
 
-import { Avatar, AvatarFallback } from "@/registry/native/ui/avatar"
+import { Avatar } from "@/registry/native/ui/avatar"
 import { Button } from "@/registry/native/ui/button"
 import { createToastManager, toast, Toaster } from "@/registry/native/ui/toast"
 
@@ -86,11 +86,7 @@ function ToastExample() {
               title: "Olivia Martin commented",
               description: "Can we move the launch to Thursday?",
               data: {
-                icon: (
-                  <Avatar size="sm">
-                    <AvatarFallback>OM</AvatarFallback>
-                  </Avatar>
-                ),
+                icon: <Avatar size="sm" alt="Olivia Martin" />,
               },
             })
           }

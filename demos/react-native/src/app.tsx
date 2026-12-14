@@ -1,5 +1,4 @@
 import "./global.css"
-
 import * as React from "react"
 import {
   EMPTY_NAV_PREFERENCES,
@@ -93,8 +92,6 @@ import {
   ShellOptionsCard,
   type ShellOptions,
 } from "./shell-options"
-import { hasLiquidGlass } from "./shell/glass"
-import { NativeBottomNav } from "./shell/native-bottom-nav"
 import {
   EDITOR_NATIVE_SPIKE_PATH,
   EditorNativeSpike,
@@ -105,6 +102,11 @@ import { ThemeProvider, useTheme, useThemeSettings } from "./theme"
 const NativeIconsPage = React.lazy(() =>
   import("./icons/icons-page").then((module) => ({
     default: module.NativeIconsPage,
+  }))
+)
+const PerformanceScreen = React.lazy(() =>
+  import("./performance/performance-screen").then((module) => ({
+    default: module.PerformanceScreen,
   }))
 )
 
@@ -256,8 +258,8 @@ function Page({
       contentSize={options.contentSize}
       isPhone={isPhone}
       onOpen={onOpen}
-      // Switching between the glass tab bar and a drawn one moves the page to
-      // another parent, which remounts it: it comes back where it was.
+      // A shell option that moves the page to another parent remounts it:
+      // it comes back where it was.
       scrollY={overviewScroll.current}
       onScrollY={(y) => {
         overviewScroll.current = y
@@ -341,9 +343,8 @@ function Shell() {
     <AppShellPanelTrigger panel="details" />
   ) : null
   const pageTabStrip = <PageTabs pageTabs={pageTabs} getTitle={getTitle} />
-  // Tablets only: on a phone the library floats the primary action over the page,
-  // and this example shows no floating button.
-  const hasHeaderActions = options.actions && !isPhone
+  // On a phone the primary action joins the bottom bar.
+  const hasHeaderActions = options.actions
   // Tabs in the page take their own row, unless the header would hold nothing else.
   // On a phone the page scrolls under the header, so the strip is the header.
   const hasRowOfTabs =
@@ -351,11 +352,6 @@ function Shell() {
     options.tabs === "main" &&
     (options.breadcrumb || hasHeaderActions)
   const hasTabsInHeader = options.tabs === "main" && !hasRowOfTabs
-  const hasNativeBottomNav =
-    isPhone &&
-    options.bottomNav &&
-    options.bottomNavStyle === "glass" &&
-    hasLiquidGlass()
   const page = (
     <ScreenBoundary key={pathname}>
       <Page
@@ -372,6 +368,7 @@ function Shell() {
   return (
     <AppShell
       storage={null}
+      mobileNav={options.bottomNav ? "bottom" : "sidebar"}
       mobileSidebar={options.mobileSidebar}
       // Returning from the spike keeps the shell in place.
       storageKey="example"
@@ -471,25 +468,13 @@ function Shell() {
             {pageTabStrip}
           </View>
         ) : null}
-        {hasNativeBottomNav ? null : page}
+        {page}
         {options.bottomNav ? (
           <AppNavBottomBar
             groups={groups}
             pathname={pathname}
             activeId={getMobileActiveId(groups, pathname)}
             onNavigate={navigate}
-            variant={options.bottomNavStyle === "flat" ? "flat" : "floating"}
-            nativeTabs={
-              hasNativeBottomNav ? (
-                <NativeBottomNav
-                  groups={groups}
-                  activeId={getMobileActiveId(groups, pathname)}
-                  onNavigate={navigate}
-                >
-                  {page}
-                </NativeBottomNav>
-              ) : undefined
-            }
           />
         ) : null}
       </AppShellMain>
@@ -538,7 +523,13 @@ export function App() {
           <ThemeProvider>
             <ThemedStatusBar />
             <SoundEffectsFromSettings />
-            <Shell />
+            {process.env.EXPO_PUBLIC_COMPONENT_PERF === "1" ? (
+              <React.Suspense fallback={null}>
+                <PerformanceScreen />
+              </React.Suspense>
+            ) : (
+              <Shell />
+            )}
           </ThemeProvider>
         </FabricatorRoot>
       </KeyboardProvider>

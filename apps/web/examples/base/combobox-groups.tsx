@@ -11,7 +11,7 @@ import {
   ComboboxLabel,
   ComboboxList,
   ComboboxSeparator,
-} from "@/styles/base-nova/ui/combobox"
+} from "@/styles/base-fabricator/ui/combobox"
 
 const timezones = [
   {
@@ -49,6 +49,8 @@ const timezones = [
   },
 ] as const
 
+type Timezone = (typeof timezones)[number]
+
 export function ComboboxWithGroupsAndSeparator() {
   return (
     <Combobox items={timezones}>
@@ -56,11 +58,11 @@ export function ComboboxWithGroupsAndSeparator() {
       <ComboboxContent>
         <ComboboxEmpty>No timezones found.</ComboboxEmpty>
         <ComboboxList>
-          {(group, index) => (
+          {(group: Timezone, index: number) => (
             <ComboboxGroup key={group.value} items={group.items}>
               <ComboboxLabel>{group.value}</ComboboxLabel>
               <ComboboxCollection>
-                {(item) => (
+                {(item: string) => (
                   <ComboboxItem key={item} value={item}>
                     {item}
                   </ComboboxItem>

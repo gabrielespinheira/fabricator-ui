@@ -1,6 +1,7 @@
 import { WebhookIcon } from "@fabricator-ui/icons"
 import { GithubIcon } from "@fabricator-ui/icons/brands"
 
+import { Avatar } from "@/styles/base-fabricator/ui/avatar"
 import {
   Card,
   CardDescription,
@@ -8,11 +9,6 @@ import {
   CardMedia,
   CardTitle,
 } from "@/styles/base-fabricator/ui/card"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/styles/base-nova/ui/avatar"
 
 // CardMedia gives a card its identity: an icon tile for a kind of thing, a
 // logo for a brand, an avatar for a person. Keep it off metric and chart
@@ -41,13 +37,10 @@ export function CardMediaExample() {
       <Card>
         <CardHeader>
           <CardMedia>
-            <Avatar>
-              <AvatarImage
-                src="https://github.com/gabrielespinheira.png"
-                alt="Gabriel"
-              />
-              <AvatarFallback>GE</AvatarFallback>
-            </Avatar>
+            <Avatar
+              src="https://github.com/gabrielespinheira.png"
+              alt="Gabriel Espinheira"
+            />
           </CardMedia>
           <CardTitle>Gabriel Espinheira</CardTitle>
           <CardDescription>Owner · Lisbon</CardDescription>

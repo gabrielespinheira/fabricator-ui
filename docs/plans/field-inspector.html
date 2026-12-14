@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="en" class="dark" data-controls="filled" data-pointer="fine">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field inspector preview · Fabricator UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Tokens: Fabricator's neutral theme (apps/web/app/fabricator.css), compact density. */
+:root{
+  color-scheme:light;
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --s1:oklch(.985 0 0);
+  --card:oklch(1 0 0);
+  --pop:oklch(1 0 0);
+  --fg:oklch(.205 0 0);
+  --label:oklch(.205 0 0/.84);
+  --muted:oklch(.51 0 0);
+  --border:oklch(.205 0 0/.12);
+  --hover:oklch(0 0 0/.04);
+  --active:oklch(0 0 0/.07);
+  --fill:oklch(0 0 0/.045);
+  --fill-hover:oklch(0 0 0/.075);
+  --focus-line:oklch(.205 0 0/.34);
+  --thumb:oklch(1 0 0);
+  --thumb-shadow:0 0 0 .5px oklch(0 0 0/.12),0 1px 2px oklch(0 0 0/.12);
+  --track:oklch(0 0 0/.1);
+  --range-fill:oklch(.205 0 0);
+  --ring:oklch(.693 .161 265.2);
+  --changed:oklch(.62 .19 260);
+  --danger:oklch(.577 .215 27);
+  --danger-text:oklch(.505 .19 27);
+  --chip:oklch(.205 0 0);
+  --chip-fg:oklch(.985 0 0);
+  --shadow-card:0 0 0 1px oklch(0 0 0/.06),0 1px 1px -.5px oklch(0 0 0/.06),0 3px 3px -1.5px oklch(0 0 0/.06),0 12px 28px -10px oklch(0 0 0/.1);
+  --shadow-pop:0 0 0 1px oklch(0 0 0/.08),0 2px 4px -1px oklch(0 0 0/.08),0 16px 32px -8px oklch(0 0 0/.18);
+  --dot:oklch(0 0 0/.07);
+  --h:28px;--fs:12px;--row-gap:6px;--pad:12px;--icon-btn:24px;--chip-size:18px;
+  --rc:calc(var(--h)*.2222);
+}
+html.dark{
+  color-scheme:dark;
+  --s1:oklch(.205 0 0);
+  --card:oklch(.264 0 0);
+  --pop:oklch(.293 0 0);
+  --fg:oklch(.97 0 0);
+  --label:oklch(.97 0 0/.86);
+  --muted:oklch(.79 0 0/.8);
+  --border:oklch(.97 0 0/.12);
+  --hover:oklch(1 0 0/.06);
+  --active:oklch(1 0 0/.1);
+  --fill:oklch(1 0 0/.065);
+  --fill-hover:oklch(1 0 0/.095);
+  --focus-line:oklch(.97 0 0/.38);
+  --thumb:oklch(.42 0 0);
+  --thumb-shadow:inset 0 1px 0 oklch(1 0 0/.08),0 0 0 .5px oklch(0 0 0/.35),0 1px 2px oklch(0 0 0/.35);
+  --track:oklch(1 0 0/.14);
+  --range-fill:oklch(.97 0 0);
+  --changed:oklch(.72 .15 258);
+  --danger:oklch(.704 .191 22);
+  --danger-text:oklch(.8 .12 22);
+  --chip:oklch(.97 0 0);
+  --chip-fg:oklch(.205 0 0);
+  --shadow-card:inset 0 1px 0 oklch(1 0 0/.05),inset 0 0 0 1px oklch(1 0 0/.07),0 0 0 1px oklch(0 0 0/.3),0 12px 28px -10px oklch(0 0 0/.55);
+  --shadow-pop:inset 0 1px 0 oklch(1 0 0/.06),inset 0 0 0 1px oklch(1 0 0/.09),0 0 0 1px oklch(0 0 0/.35),0 16px 36px -8px oklch(0 0 0/.6);
+  --dot:oklch(1 0 0/.055);
+}
+html[data-pointer=coarse]{--h:36px;--fs:13px;--row-gap:8px;--pad:16px;--icon-btn:32px;--chip-size:22px}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:400 14px/1.5 var(--font);font-optical-sizing:auto;color:var(--fg);background:var(--s1) radial-gradient(var(--dot) 1px,transparent 1.3px) 0 0/16px 16px;-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+input,select{font:inherit;color:inherit;background:none;border:0;outline:0;padding:0;margin:0}
+button:focus-visible,[tabindex]:focus-visible,select:focus-visible{outline:1.5px solid var(--ring);outline-offset:-1.5px}
+code{font:12px/1.5 var(--mono)}
+svg{display:block;flex:none}
+
+/* Page chrome */
+.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:12px 24px;background:color-mix(in oklab,var(--s1) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.brand{font-weight:600;font-size:14px;letter-spacing:-.01em}
+.brand span{color:var(--muted);font-weight:450}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:12px}
+.toolbar label{color:var(--muted);margin-inline-end:6px}
+.toolbar .group{display:flex;align-items:center}
+.toolbar .seg{width:calc(var(--n)*62px + 4px);height:28px;--rc:6px}
+.legend{display:none;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+html[data-anatomy] .legend{display:flex}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px;vertical-align:-1px}
+main{max-width:1440px;margin:0 auto;padding:36px 24px 96px}
+.intro{display:grid;gap:10px;max-width:780px;margin-bottom:40px}
+.intro h1{font-size:28px;line-height:1.15;font-weight:650;letter-spacing:-.03em}
+.intro p{color:var(--muted);text-wrap:pretty}
+.intro code{background:var(--fill);padding:1px 5px;border-radius:4px;color:var(--fg)}
+.keys{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.keys b{color:var(--fg);font-weight:550}
+.demos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:56px 40px;align-items:start}
+.demo{display:grid;gap:14px;min-width:0;justify-items:start}
+.demo h2{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.demo > p{font-size:13px;color:var(--muted);text-wrap:pretty;max-width:46ch}
+details.code{width:100%;font-size:12px}
+details.code summary{cursor:pointer;color:var(--muted);user-select:none;width:max-content;padding:2px 0}
+details.code summary:hover{color:var(--fg)}
+details.code pre{margin:8px 0 0;padding:12px 14px;border-radius:12px;background:var(--card);box-shadow:var(--shadow-card);overflow:auto;font:11.5px/1.6 var(--mono);color:var(--fg);max-height:420px}
+
+/* Panel: what <Card size="sm"> gives the inspector in the real component */
+.panel{width:min(100%,var(--w,300px));background:var(--card);border-radius:calc(var(--rc) + var(--pad));box-shadow:var(--shadow-card);padding:var(--pad);font-size:var(--fs);line-height:1.35;container-type:inline-size}
+
+/* FieldSet variant="inspector": one grid, three tracks shared through subgrid */
+.fs{--gcol:0px;display:grid;grid-template-columns:[gutter] var(--gcol) [label] fit-content(40%) [control] minmax(0,1fr) [end];row-gap:var(--row-gap);align-items:center}
+.fs[data-gutter]{--gcol:20px}
+.fs[aria-busy=true] .label{color:var(--muted)}
+.fs-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:calc(var(--h) - 2px);margin-bottom:2px}
+.fs-title{font-weight:600;font-size:calc(var(--fs) + 1px);letter-spacing:-.005em}
+.fs-meta{color:var(--muted)}
+
+/* Field orientation="inspector" */
+.field{grid-column:1/-1;display:grid;grid-template-columns:subgrid;row-gap:4px;align-items:center;min-width:0}
+.gutter{grid-column:gutter/label;grid-row:1;display:flex;align-items:center;height:var(--h)}
+.label{grid-column:label/control;grid-row:1;padding-inline-end:12px;color:var(--label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:var(--h);user-select:none;cursor:default}
+.label[data-scrub]{cursor:ew-resize}
+.controls{grid-column:control/end;grid-row:1;display:flex;gap:6px;align-items:center;min-width:0}
+.desc,.error{grid-column:control/end;font-size:calc(var(--fs) - .5px);line-height:1.35}
+.desc{color:var(--muted)}
+.error{color:var(--danger-text)}
+.field[data-modified] > .label{color:var(--fg);font-weight:550}
+.field[data-disabled] > .controls{opacity:.45;pointer-events:none}
+.field[data-disabled] > .label{color:var(--muted)}
+.field[data-invalid] > .label{color:var(--danger-text)}
+.field[data-invalid] .ctl,.field[data-invalid] .ctl:focus-within{box-shadow:inset 0 0 0 1px var(--danger)}
+.field[data-muted] .color{opacity:.5}
+.field[data-connected] > .controls{display:none}
+
+/* Narrow: under 240px each row stacks */
+@container (max-width:239px){
+  .fs{grid-template-columns:[gutter] var(--gcol) [label control] minmax(0,1fr) [end]}
+  .label{line-height:1.4;padding:0}
+  .gutter{height:auto}
+  .controls,.var{grid-row:2}
+  .field{row-gap:5px}
+  .fs > .field + .field{margin-top:2px}
+}
+
+/* Gutter: Framer's ⊕, or the changed dot that resets */
+.g-btn{width:16px;height:16px;display:none;align-items:center;justify-content:center;color:var(--muted);border-radius:50%}
+.g-action{display:flex}
+.g-action:hover,.g-action[aria-pressed=true]{color:var(--fg)}
+.field[data-modified] .g-action{display:none}
+.field[data-modified] .g-reset{display:flex}
+.g-reset .dot{width:6px;height:6px;border-radius:50%;background:var(--changed)}
+.g-reset svg{display:none}
+.g-reset:hover .dot,.g-reset:focus-visible .dot{display:none}
+.g-reset:hover svg,.g-reset:focus-visible svg{display:block}
+.g-reset:hover{color:var(--fg)}
+
+/* Controls at inspector size */
+.ctl{flex:1 1 0;min-width:0;height:var(--h);display:flex;align-items:center;border-radius:var(--rc);background:var(--fill);box-shadow:inset 0 0 0 1px transparent;color:var(--fg);transition:background-color .12s ease,box-shadow .12s ease}
+.ctl:hover{background:var(--fill-hover)}
+html[data-controls=outlined] .ctl{background:transparent;box-shadow:inset 0 0 0 1px var(--border)}
+html[data-controls=outlined] .ctl:hover{background:var(--hover)}
+.ctl:focus-within:not(.seg):not(.obj),html[data-controls=outlined] .ctl:focus-within:not(.seg):not(.obj){background:transparent;box-shadow:inset 0 0 0 1px var(--focus-line)}
+.ctl input:not([type=color]){flex:1 1 0;min-width:0;height:100%;padding:0 8px;font-variant-numeric:tabular-nums;cursor:text}
+.ctl input::placeholder{color:var(--muted);opacity:1}
+.half{flex:0 0 calc(50% - 3px)}
+.with-slider{flex:0 0 44%}
+
+.num .prefix{align-self:stretch;display:flex;align-items:center;justify-content:center;min-width:24px;padding-inline-start:2px;color:var(--muted);font-weight:500;user-select:none;cursor:ew-resize}
+.num .prefix + input{padding-inline-start:2px}
+.num .unit{color:var(--muted);padding-inline-end:8px;user-select:none}
+.num .stack + .unit,.num .unit:has(+ .stack){padding-inline-end:2px}
+.stack{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:1px;width:16px;margin-inline-end:4px}
+.stack button{height:calc(50% - 4px);display:flex;align-items:center;justify-content:center;color:var(--muted);border-radius:3px}
+.stack button:hover{color:var(--fg);background:var(--hover)}
+.steppers{padding:2px;gap:0}
+.steppers button{flex:1;height:100%;display:flex;align-items:center;justify-content:center;color:var(--label);border-radius:calc(var(--rc) - 2px)}
+.steppers button:hover{background:var(--hover);color:var(--fg)}
+.steppers button:active{background:var(--active)}
+.steppers .sep{width:1px;height:45%;background:var(--border);flex:none}
+
+.range{appearance:none;-webkit-appearance:none;flex:1 1 0;min-width:40px;height:var(--h);background:transparent;margin:0;cursor:pointer;--p:50%}
+.range::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--range-fill) var(--p),var(--track) var(--p))}
+.range::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--range-fill) var(--p),var(--track) var(--p))}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px oklch(0 0 0/.2),0 1px 3px oklch(0 0 0/.28);transition:transform .12s ease,opacity .12s}
+.range::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px oklch(0 0 0/.2),0 1px 3px oklch(0 0 0/.28)}
+.range:active::-webkit-slider-thumb{transform:scale(1.12)}
+.range:focus-visible{outline:0}
+.range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--ring)}
+.range[data-mixed]::-webkit-slider-thumb{opacity:0}
+.range[data-mixed]::-webkit-slider-runnable-track{background:var(--track)}
+html[data-pointer=coarse] .range::-webkit-slider-thumb{width:20px;height:20px;margin-top:-8px}
+
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:2px;user-select:none}
+.seg-thumb{position:absolute;inset-block:2px;inset-inline-start:2px;width:calc((100% - 4px)/var(--n));transform:translateX(calc(100% * var(--i)));border-radius:calc(var(--rc) - 2px);background:var(--thumb);box-shadow:var(--thumb-shadow);transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .15s}
+.seg[data-empty] .seg-thumb{opacity:0}
+.seg-item{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;height:100%;min-width:0;padding:0 6px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:calc(var(--rc) - 2px);transition:color .15s}
+.seg-item[data-on]{color:var(--fg)}
+.seg-item:not([data-on]):hover{color:var(--fg)}
+.seg[role=switch]{cursor:pointer}
+
+.color{padding-inline-start:6px}
+.swatch{position:relative;width:16px;height:16px;border-radius:4px;flex:none;overflow:hidden;background:repeating-conic-gradient(oklch(.85 0 0) 0 25%,oklch(1 0 0) 0 50%) 0 0/8px 8px}
+.swatch::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--border);pointer-events:none}
+.sw-fill{position:absolute;inset:0}
+.swatch input{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);opacity:0;cursor:pointer;border:0;padding:0}
+.color .hex{text-transform:uppercase;padding-inline-start:8px}
+.color .hex::placeholder{text-transform:none}
+.field[data-mixed] .unit{display:none}
+.color[data-none] .sw-fill{background:linear-gradient(to top right,transparent calc(50% - .75px),var(--danger) calc(50% - .75px),var(--danger) calc(50% + .75px),transparent calc(50% + .75px)),var(--card)}
+.color[data-mixedv] .sw-fill{background:linear-gradient(135deg,oklch(.68 .19 25) 0 34%,oklch(.6 .17 260) 34% 67%,oklch(.95 0 0) 67%)}
+.color .opacity{color:var(--muted);padding:0 8px;font-variant-numeric:tabular-nums;border-inline-start:1px solid var(--border);line-height:14px}
+.clear{width:20px;height:20px;margin-inline-end:4px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--muted);border-radius:4px}
+.clear:hover{color:var(--fg);background:var(--hover)}
+
+.obj{gap:8px;padding:0 8px 0 5px;text-align:start}
+.obj[data-open]{background:var(--fill-hover)}
+.chip{width:var(--chip-size);height:var(--chip-size);border-radius:4px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--chip);color:var(--chip-fg)}
+.obj-text{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.var{grid-column:control/end;grid-row:1;gap:8px;padding:0 4px 0 5px}
+.var .chip{background:var(--changed);color:#fff}
+.var .obj-text{font-family:var(--mono);font-size:calc(var(--fs) - .5px)}
+
+.select{position:relative;padding:0}
+.select select{appearance:none;-webkit-appearance:none;width:100%;height:100%;padding:0 26px 0 8px;cursor:pointer;border-radius:inherit}
+.select select:focus-visible{outline:0}
+.select svg{position:absolute;inset-inline-end:8px;pointer-events:none;color:var(--muted)}
+.btn-ctl{justify-content:center;gap:6px;font-weight:500}
+
+.icon-btn{width:var(--icon-btn);height:var(--icon-btn);display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--muted);border-radius:calc(var(--rc) - 1px);transition:background-color .12s,color .12s}
+.icon-btn:hover{background:var(--hover);color:var(--fg)}
+.icon-btn[aria-pressed=true]{background:var(--active);color:var(--fg)}
+.controls > .icon-btn.end{margin-inline-start:auto}
+
+/* Sections: nested FieldSet variant="inspector" collapsible */
+.sec{grid-column:1/-1;display:grid;grid-template-columns:subgrid;position:relative;padding-top:6px;margin-top:4px}
+.sec::before{content:"";position:absolute;top:0;inset-inline:calc(-1 * var(--pad));border-top:1px solid var(--border)}
+.sec-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;height:var(--h)}
+.sec-toggle{display:flex;align-items:center;gap:4px;height:100%;margin-inline-start:-4px;padding:0 6px 0 4px;font-weight:600;border-radius:calc(var(--rc) - 2px)}
+.sec-toggle svg{color:var(--muted);transition:transform .2s ease}
+.sec-toggle[aria-expanded=false] svg{transform:rotate(-90deg)}
+.sec-count{color:var(--muted);font-weight:500;margin-inline-start:2px;font-variant-numeric:tabular-nums}
+.sec-toggle[aria-expanded=true] .sec-count{display:none}
+.sec[data-empty] .sec-toggle svg{opacity:0}
+.sec[data-empty] .collapse{display:none}
+.collapse{grid-column:1/-1;display:grid;grid-template-columns:subgrid;grid-template-rows:1fr;transition:grid-template-rows .26s cubic-bezier(.2,.8,.2,1)}
+.collapse[data-closed]{grid-template-rows:0fr}
+.collapse-inner{grid-column:1/-1;display:grid;grid-template-columns:subgrid;row-gap:var(--row-gap);align-items:center;min-height:0;overflow:hidden}
+.collapse[data-closed] > .collapse-inner{visibility:hidden;transition:visibility 0s .26s}
+
+/* FieldPopover: nested inspector */
+.pop{position:fixed;inset:auto;margin:0;width:268px;padding:10px;border:0;border-radius:calc(var(--rc) + 10px);background:var(--pop);color:var(--fg);box-shadow:var(--shadow-pop);font-size:var(--fs);line-height:1.35;container-type:inline-size;opacity:0;transform:translateY(-4px) scale(.98);transform-origin:top left;transition:opacity .14s ease,transform .14s ease,overlay .14s allow-discrete,display .14s allow-discrete}
+.pop:popover-open{opacity:1;transform:none}
+@starting-style{.pop:popover-open{opacity:0;transform:translateY(-4px) scale(.98)}}
+.pop .fill-sub{background:oklch(from var(--fg) l c h/.05)}
+.list{grid-column:1/-1;display:grid;gap:2px;max-height:220px;overflow:auto;margin:0 -4px;padding:0 4px}
+.li{display:flex;align-items:center;gap:8px;height:var(--h);padding:0 2px 0 4px;border-radius:var(--rc)}
+.li:hover{background:var(--hover)}
+.li .grip{color:var(--muted);cursor:grab}
+.li .thumbnail{width:18px;height:18px;border-radius:4px;flex:none;background:var(--c)}
+.li .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li .icon-btn{opacity:0;width:22px;height:22px}
+.li:hover .icon-btn,.li:focus-within .icon-btn{opacity:1}
+.add-row{grid-column:1/-1;display:flex;align-items:center;gap:6px;height:var(--h);padding:0 8px;border-radius:var(--rc);color:var(--muted);font-weight:500}
+.add-row:hover{background:var(--hover);color:var(--fg)}
+
+/* Loading */
+.sk{display:block;height:var(--h);border-radius:var(--rc);background:var(--fill);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+
+/* Anatomy overlay */
+html[data-anatomy] .fs .gutter{background:oklch(.72 .17 320/.22);outline:1px dashed oklch(.72 .17 320)}
+html[data-anatomy] .fs .label{background:oklch(.78 .13 210/.2);outline:1px dashed oklch(.72 .13 210)}
+html[data-anatomy] .fs .controls,html[data-anatomy] .fs .var{outline:1px dashed oklch(.75 .16 140);outline-offset:1px}
+html[data-anatomy] .fs .desc,html[data-anatomy] .fs .error{outline:1px dashed oklch(.78 .14 75)}
+
+.scrubbing,.scrubbing *{cursor:ew-resize!important;user-select:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">Fabricator UI <span>/ Field / inspector layout preview</span></div>
+  <div class="toolbar">
+    <div class="group"><label id="t-theme">Theme</label><div class="seg" data-setting="theme" aria-labelledby="t-theme" data-options="Light|Dark" data-v="Dark"></div></div>
+    <div class="group"><label id="t-controls">Controls</label><div class="seg" data-setting="controls" aria-labelledby="t-controls" data-options="Filled|Outlined" data-v="Filled"></div></div>
+    <div class="group"><label id="t-pointer">Pointer</label><div class="seg" data-setting="pointer" aria-labelledby="t-pointer" data-options="Mouse|Touch" data-v="Mouse"></div></div>
+    <div class="group"><label id="t-anatomy">Anatomy</label><div class="seg" data-setting="anatomy" aria-labelledby="t-anatomy" data-options="Off|On" data-v="Off"></div></div>
+  </div>
+  <div class="legend" style="width:100%">
+    <span><i style="background:oklch(.72 .17 320)"></i>gutter: <code>action</code> or reset</span>
+    <span><i style="background:oklch(.72 .13 210)"></i><code>label</code> (FieldLabel)</span>
+    <span><i style="background:oklch(.75 .16 140)"></i>controls</span>
+    <span><i style="background:oklch(.78 .14 75)"></i>FieldDescription / FieldError</span>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <h1>Field: inspector layout</h1>
+    <p>A preview of <code>FieldSet variant="inspector"</code>: property panels in the style of Figma and Framer, built from Field rows and the library's own controls. The page is plain HTML standing in for the React parts. The code under each panel is the proposed API.</p>
+    <div class="keys">
+      <span><b>Drag</b> a label or a W / H prefix to scrub</span>
+      <span><b>Shift</b> ×10, <b>Alt</b> ×0.1</span>
+      <span><b>↑ ↓</b> step a number</span>
+      <span><b>⊕</b> connects a variable</span>
+      <span><b>Blue dot</b>: changed, click to reset</span>
+    </div>
+  </div>
+
+  <div class="demos">
+
+    <!-- A: Component properties -->
+    <section class="demo">
+      <h2>Component properties</h2>
+      <p>Framer style. The label column hugs the longest label, and the gutter keeps every label aligned whether or not its row has an action.</p>
+      <div class="panel" style="--w:300px">
+        <div class="fs" data-gutter>
+          <div class="fs-head"><span class="fs-title">3D Globe</span><span class="fs-meta">Component</span></div>
+          <div class="field" data-label="Preview" data-action data-track><div class="seg" data-bool data-options="On|Off" data-v="Off"></div></div>
+          <div class="field" data-label="Rotation" data-track><div class="seg" data-options="Left|Right" data-icons="chevL|chevR" data-v="Right"></div></div>
+          <div class="field" data-label="Speed" data-action data-track><div class="num" data-v="0.3" data-step="0.1" data-min="0" data-max="1" data-slider data-scrub></div></div>
+          <div class="field" data-label="Smoothing" data-action data-track><div class="num" data-v="1" data-step="0.1" data-min="0" data-max="1" data-slider data-scrub></div></div>
+          <div class="field" data-label="Drag Speed" data-action data-track><div class="num" data-v="0.5" data-step="0.1" data-min="0" data-max="1" data-slider data-scrub></div></div>
+          <div class="field" data-label="Scale" data-action data-track><div class="num" data-v="0.9" data-step="0.1" data-min="0.1" data-max="2" data-unit="x" data-slider data-scrub></div></div>
+          <div class="field" data-label="On Hover" data-action data-track><div class="seg" data-options="Stop|Rotate" data-v="Rotate"></div></div>
+          <div class="field" data-label="Latitude" data-action data-track><div class="num" data-v="42" data-step="1" data-min="-90" data-max="90" data-unit="°" data-slider data-scrub></div></div>
+          <div class="field" data-label="Longitude" data-action data-track><div class="num" data-v="-15" data-step="1" data-min="-180" data-max="180" data-unit="°" data-steppers="stacked" data-slider data-scrub></div></div>
+          <div class="field" data-label="Markers"><button class="obj" data-chip="dots" popovertarget="pop-markers">40</button></div>
+          <div class="sec" data-title="Colors" data-add="Add colour" data-template="tpl-globe-color">
+            <div class="field" data-label="Dots" data-action data-track><div class="color" data-v="FFFFFF"></div></div>
+            <div class="field" data-label="Outline" data-action data-track><div class="color" data-v="FFFFFF" data-clear></div></div>
+            <div class="field" data-label="Grid" data-action data-track><div class="color" data-v="616161" data-clear></div></div>
+            <div class="field" data-label="Ocean" data-action data-track><div class="color" data-v="000000" data-clear></div></div>
+          </div>
+        </div>
+      </div>
+      <details class="code"><summary>Code</summary><pre data-src="code-a"></pre></details>
+    </section>
+
+    <!-- B: Design panel -->
+    <section class="demo">
+      <h2>Design panel</h2>
+      <p>Figma style. Collapsible sections with add and remove, prefixes that scrub, and a row a toggle reveals. Stroke shows the empty section state.</p>
+      <div class="panel" style="--w:290px">
+        <div class="fs">
+          <div class="fs-head"><span class="fs-title">Frame</span><span class="fs-meta">Hero card</span></div>
+          <div class="sec" data-title="Layout">
+            <div class="field" data-label="Size"><div class="num" data-prefix="W" data-name="Width" data-v="1440" data-min="0" data-scrub></div><div class="num" data-prefix="H" data-name="Height" data-v="900" data-min="0" data-scrub></div></div>
+            <div class="field" data-label="Position"><div class="num" data-prefix="X" data-name="X" data-v="0" data-scrub></div><div class="num" data-prefix="Y" data-name="Y" data-v="120" data-scrub></div></div>
+            <div class="field" data-label="Rotation"><div class="num half" data-prefix-icon="rotate" data-v="0" data-min="-360" data-max="360" data-unit="°" data-scrub></div></div>
+            <div class="field" data-label="Radius"><div class="num half" data-prefix-icon="corner" data-v="12" data-min="0" data-scrub></div><button class="icon-btn end" data-icon="corners" aria-pressed="false" aria-label="Independent corners" data-toggles="corners-row"></button></div>
+            <div class="field" id="corners-row" hidden><div class="num" data-name="Top left" data-v="12" data-min="0"></div><div class="num" data-name="Top right" data-v="12" data-min="0"></div><div class="num" data-name="Bottom right" data-v="12" data-min="0"></div><div class="num" data-name="Bottom left" data-v="12" data-min="0"></div></div>
+            <div class="field" data-label="Clip"><div class="seg" data-bool data-options="Yes|No" data-v="Yes"></div></div>
+          </div>
+          <div class="sec" data-title="Auto layout">
+            <div class="field" data-label="Direction"><div class="seg" data-options="Vertical|Horizontal|Wrap" data-icons="arrowDown|arrowRight|wrap" data-v="Vertical"></div></div>
+            <div class="field" data-label="Gap"><div class="num half" data-prefix-icon="gap" data-v="16" data-min="0" data-scrub></div></div>
+            <div class="field" data-label="Padding"><div class="num" data-prefix-icon="padH" data-name="Horizontal" data-v="24" data-min="0" data-scrub></div><div class="num" data-prefix-icon="padV" data-name="Vertical" data-v="16" data-min="0" data-scrub></div></div>
+          </div>
+          <div class="sec" data-title="Fill" data-add="Add fill" data-template="tpl-fill">
+            <div class="field" data-label="Background"><div class="color" data-v="F5F5F5" data-opacity="100"></div><button class="icon-btn" data-icon="eye" data-eye aria-pressed="false" aria-label="Hide fill"></button><button class="icon-btn" data-icon="minus" data-remove aria-label="Remove fill"></button></div>
+            <div class="field" data-label="Tint"><div class="color" data-v="165AC3" data-opacity="8"></div><button class="icon-btn" data-icon="eye" data-eye aria-pressed="false" aria-label="Hide fill"></button><button class="icon-btn" data-icon="minus" data-remove aria-label="Remove fill"></button></div>
+          </div>
+          <div class="sec" data-title="Stroke" data-add="Add stroke" data-template="tpl-stroke"></div>
+          <div class="sec" data-title="Effects" data-add="Add effect" data-template="tpl-effect" data-closed>
+            <div class="field" data-label="Shadow"><button class="obj" data-chip="dots" popovertarget="pop-shadow">0, 4, 12</button><button class="icon-btn" data-icon="minus" data-remove aria-label="Remove shadow"></button></div>
+            <div class="field" data-label="Layer blur"><div class="num" data-v="8" data-min="0" data-unit="px" data-scrub></div><button class="icon-btn" data-icon="minus" data-remove aria-label="Remove layer blur"></button></div>
+          </div>
+        </div>
+      </div>
+      <details class="code"><summary>Code</summary><pre data-src="code-b"></pre></details>
+    </section>
+
+    <!-- C: Object and list values -->
+    <section class="demo">
+      <h2>Object and list values</h2>
+      <p>A value button opens a nested inspector in a popover and summarises it. Path shows a row with no label that changes with the choice above it.</p>
+      <div class="panel" style="--w:300px">
+        <div class="fs" data-gutter>
+          <div class="fs-head"><span class="fs-title">Ticker Path</span><span class="fs-meta">Component</span></div>
+          <div class="field" data-label="Content"><button class="obj" data-chip="brackets" popovertarget="pop-content">10 Items</button></div>
+          <div class="field" data-label="Amount" data-action data-track><div class="num" data-v="4" data-min="1" data-max="20" data-steppers="split" data-scrub></div></div>
+          <div class="field" data-label="Scale" data-action><button class="obj" data-chip="dots" popovertarget="pop-scale">1, 1.5</button></div>
+          <div class="field" data-label="Path" data-track><div class="seg" data-name="path" data-options="Preset|Custom" data-v="Preset"></div></div>
+          <div class="field" data-when="path=Preset"><div class="select" data-options="Spiral|Loop|Wave|Zigzag" data-v="Spiral"></div></div>
+          <div class="field" data-when="path=Custom"><button class="ctl btn-ctl" type="button"><span data-icon="pen" data-size="12"></span>Edit path</button></div>
+          <div class="field" data-label="Fade" data-action data-track><div class="seg" data-bool data-options="Yes|No" data-v="Yes"></div></div>
+          <div class="field" data-label="Direction" data-track><div class="seg" data-options="Left|Right" data-icons="chevL|chevR" data-v="Left"></div></div>
+          <div class="field" data-label="Speed" data-action><button class="obj" data-chip="dots" popovertarget="pop-speed">1, 1, Speed up</button></div>
+          <div class="field" data-label="Animation"><button class="obj" data-chip="sparkle" popovertarget="pop-anim">Repeat</button></div>
+        </div>
+      </div>
+      <details class="code"><summary>Code</summary><pre data-src="code-c"></pre></details>
+    </section>
+
+    <!-- D: States -->
+    <section class="demo">
+      <h2>States</h2>
+      <p>Three layers selected with values that disagree, a changed value with reset, a long label with a description, an invalid hex and a disabled row. Edit a mixed row to resolve it.</p>
+      <div class="panel" style="--w:300px">
+        <div class="fs" data-gutter>
+          <div class="fs-head"><span class="fs-title">3 layers</span><span class="fs-meta">Mixed selection</span></div>
+          <div class="field" data-label="Opacity" data-mixed><div class="num" data-step="1" data-min="0" data-max="100" data-default="100" data-unit="%" data-slider data-scrub></div></div>
+          <div class="field" data-label="Fill" data-mixed><div class="color"></div></div>
+          <div class="field" data-label="Visible" data-mixed><div class="seg" data-bool data-options="Yes|No"></div></div>
+          <div class="field" data-label="Blur" data-track><div class="num" data-v="8" data-default="0" data-min="0" data-max="100" data-unit="px" data-steppers="stacked" data-scrub></div></div>
+          <div class="field" data-label="Corner smoothing amount"><div class="num" data-v="60" data-min="0" data-max="100" data-unit="%" data-scrub></div><p class="desc">60% matches iOS corners.</p></div>
+          <div class="field" data-label="Stroke"><div class="color" data-v="GG0000"></div></div>
+          <div class="field" data-label="Locked" data-disabled><div class="seg" data-bool data-options="Yes|No" data-v="No"></div></div>
+        </div>
+      </div>
+      <details class="code"><summary>Code</summary><pre data-src="code-d"></pre></details>
+    </section>
+
+    <!-- E: Loading -->
+    <section class="demo">
+      <h2>Loading</h2>
+      <p>Labels render at once. Each control holds its height while its value loads, so nothing moves when it arrives.</p>
+      <div class="panel" style="--w:300px">
+        <div class="fs" aria-busy="true">
+          <div class="fs-head"><span class="fs-title">Gravity Component</span><span class="fs-meta">Component</span></div>
+          <div class="field" data-label="Content"><span class="sk" style="flex:1"></span></div>
+          <div class="field" data-label="Distribution"><span class="sk" style="flex:1"></span></div>
+          <div class="field" data-label="Gravity"><span class="sk" style="flex:0 0 44%"></span><span class="sk" style="flex:1;height:4px"></span></div>
+          <div class="field" data-label="Body"><span class="sk" style="flex:1"></span></div>
+          <div class="field" data-label="Draggable"><span class="sk" style="flex:1"></span></div>
+          <div class="field" data-label="Preview"><span class="sk" style="flex:1"></span></div>
+        </div>
+      </div>
+      <details class="code"><summary>Code</summary><pre data-src="code-e"></pre></details>
+    </section>
+
+    <!-- F: Narrow -->
+    <section class="demo">
+      <h2>Narrow</h2>
+      <p>Under 240px of width, each label moves above its control. Nothing to configure: the inspector is a container query.</p>
+      <div class="panel" style="--w:220px">
+        <div class="fs" data-gutter>
+          <div class="fs-head"><span class="fs-title">3D Globe</span><span class="fs-meta">Component</span></div>
+          <div class="field" data-label="Preview" data-action data-track><div class="seg" data-bool data-options="On|Off" data-v="Off"></div></div>
+          <div class="field" data-label="Speed" data-action data-track><div class="num" data-v="0.3" data-step="0.1" data-min="0" data-max="1" data-slider data-scrub></div></div>
+          <div class="field" data-label="Path" data-track><div class="seg" data-name="path" data-options="Preset|Custom" data-v="Preset"></div></div>
+          <div class="field" data-when="path=Preset"><div class="select" data-options="Spiral|Loop|Wave" data-v="Spiral"></div></div>
+          <div class="field" data-when="path=Custom"><button class="ctl btn-ctl" type="button">Edit path</button></div>
+          <div class="field" data-label="Dots" data-action data-track><div class="color" data-v="FFFFFF"></div></div>
+        </div>
+      </div>
+      <details class="code"><summary>Code</summary><pre data-src="code-f"></pre></details>
+    </section>
+
+  </div>
+</main>
+
+<!-- Popovers: FieldPopover content -->
+<div popover id="pop-markers" class="pop" data-summary="first">
+  <div class="fs">
+    <div class="fs-head"><span class="fs-title">Markers</span></div>
+    <div class="field" data-label="Count"><div class="num" data-v="40" data-min="0" data-max="200" data-steppers="stacked" data-scrub></div></div>
+    <div class="field" data-label="Size"><div class="num" data-v="0.4" data-step="0.1" data-min="0" data-max="1" data-slider data-scrub></div></div>
+    <div class="field" data-label="Colour"><div class="color" data-v="00E0FF"></div></div>
+  </div>
+</div>
+<div popover id="pop-content" class="pop" data-summary="count">
+  <div class="fs">
+    <div class="fs-head"><span class="fs-title">Content</span><span class="fs-meta">Drag to reorder</span></div>
+    <div class="list" data-items="10"></div>
+    <button type="button" class="add-row" data-add-item><span data-icon="plus" data-size="12"></span>Add item</button>
+  </div>
+</div>
+<div popover id="pop-scale" class="pop" data-summary="join">
+  <div class="fs">
+    <div class="fs-head"><span class="fs-title">Scale</span></div>
+    <div class="field" data-label="Min"><div class="num" data-v="1" data-step="0.1" data-min="0" data-max="3" data-slider data-scrub></div></div>
+    <div class="field" data-label="Max"><div class="num" data-v="1.5" data-step="0.1" data-min="0" data-max="3" data-slider data-scrub></div></div>
+  </div>
+</div>
+<div popover id="pop-speed" class="pop" data-summary="join">
+  <div class="fs">
+    <div class="fs-head"><span class="fs-title">Speed</span></div>
+    <div class="field" data-label="Start"><div class="num" data-v="1" data-step="0.1" data-min="0" data-max="5" data-scrub></div></div>
+    <div class="field" data-label="End"><div class="num" data-v="1" data-step="0.1" data-min="0" data-max="5" data-scrub></div></div>
+    <div class="field" data-label="Curve"><div class="select" data-options="Linear|Speed up|Slow down" data-v="Speed up"></div></div>
+  </div>
+</div>
+<div popover id="pop-anim" class="pop" data-summary="first">
+  <div class="fs">
+    <div class="fs-head"><span class="fs-title">Animation</span></div>
+    <div class="field" data-label="Type"><div class="seg" data-options="Once|Repeat|Mirror" data-v="Repeat"></div></div>
+    <div class="field" data-label="Delay"><div class="num" data-v="0" data-step="0.1" data-min="0" data-max="10" data-unit="s" data-steppers="stacked" data-scrub></div></div>
+  </div>
+</div>
+<div popover id="pop-shadow" class="pop" data-summary="join">
+  <div class="fs">
+    <div class="fs-head"><span class="fs-title">Drop shadow</span></div>
+    <div class="field" data-label="Offset"><div class="num" data-prefix="X" data-name="X" data-v="0" data-scrub></div><div class="num" data-prefix="Y" data-name="Y" data-v="4" data-scrub></div></div>
+    <div class="field" data-label="Blur"><div class="num" data-v="12" data-min="0" data-max="100" data-slider data-scrub></div></div>
+    <div class="field" data-label="Colour"><div class="color" data-v="000000" data-opacity="20"></div></div>
+  </div>
+</div>
+
+<!-- Section row templates -->
+<template id="tpl-globe-color"><div class="field" data-label="Colour" data-action data-track><div class="color" data-v="FFFFFF" data-clear></div></div></template>
+<template id="tpl-fill"><div class="field" data-label="Fill"><div class="color" data-v="FFFFFF" data-opacity="100"></div><button class="icon-btn" data-icon="eye" data-eye aria-pressed="false" aria-label="Hide fill"></button><button class="icon-btn" data-icon="minus" data-remove aria-label="Remove fill"></button></div></template>
+<template id="tpl-stroke"><div class="field" data-label="Stroke"><div class="color" data-v="000000" data-opacity="100"></div><div class="num" style="flex:0 0 64px" data-name="Weight" data-v="1" data-min="0" data-unit="px" data-scrub></div><button class="icon-btn" data-icon="minus" data-remove aria-label="Remove stroke"></button></div></template>
+<template id="tpl-effect"><div class="field" data-label="Layer blur"><div class="num" data-v="4" data-min="0" data-unit="px" data-scrub></div><button class="icon-btn" data-icon="minus" data-remove aria-label="Remove layer blur"></button></div></template>
+
+<!-- Proposed API, one snippet per panel -->
+<script type="text/plain" id="code-a">
+<Card size="sm">
+  <FieldSet variant="inspector">
+    <FieldLegend action="Component">3D Globe</FieldLegend>
+
+    <Field label="Preview" action={<ConnectVariable prop="preview" />}>
+      <Switch variant="segmented" labels={["On", "Off"]}
+        checked={preview} onCheckedChange={setPreview} />
+    </Field>
+
+    <Field label="Rotation">
+      <ToggleGroup variant="segmented" value={[rotation]}
+        onValueChange={([value]) => setRotation(value)}>
+        <ToggleGroupItem value="left" aria-label="Left"><ChevronLeftIcon /></ToggleGroupItem>
+        <ToggleGroupItem value="right" aria-label="Right"><ChevronRightIcon /></ToggleGroupItem>
+      </ToggleGroup>
+    </Field>
+
+    <Field label="Speed" modified={speed !== 0.3} onReset={() => setSpeed(0.3)}>
+      <NumberField value={speed} onValueChange={setSpeed}
+        min={0} max={1} step={0.1} scrub slider />
+    </Field>
+
+    <Field label="Longitude">
+      <NumberField defaultValue={-15} min={-180} max={180}
+        unit="°" steppers="stacked" scrub slider />
+    </Field>
+
+    <Field label="Markers">
+      <FieldPopover icon={<MoreHorizontalIcon />} value={markers.count}>
+        <FieldLegend>Markers</FieldLegend>
+        <Field label="Count"><NumberField … /></Field>
+        <Field label="Size"><NumberField … slider /></Field>
+      </FieldPopover>
+    </Field>
+
+    <FieldSet variant="inspector" collapsible defaultOpen>
+      <FieldLegend action={<AddButton label="Add colour" />}>Colors</FieldLegend>
+      <Field label="Dots">
+        <ColorPickerPopover value={dots} onValueChange={setDots} />
+      </Field>
+      <Field label="Outline">
+        <ColorPickerPopover defaultValue="#FFFFFF" triggerShowRemove />
+      </Field>
+    </FieldSet>
+  </FieldSet>
+</Card>
+</script>
+<script type="text/plain" id="code-b">
+<FieldSet variant="inspector">
+  <FieldLegend action="Hero card">Frame</FieldLegend>
+
+  <FieldSet variant="inspector" collapsible defaultOpen>
+    <FieldLegend>Layout</FieldLegend>
+    <Field label="Size">
+      <NumberField prefix="W" aria-label="Width" defaultValue={1440} min={0} scrub />
+      <NumberField prefix="H" aria-label="Height" defaultValue={900} min={0} scrub />
+    </Field>
+    <Field label="Radius">
+      <NumberField prefix={<CornerIcon />} value={radius} onValueChange={setRadius}
+        min={0} scrub className="w-1/2" />
+      <Toggle size="icon-xs" aria-label="Independent corners"
+        pressed={corners} onPressedChange={setCorners}>
+        <CornersIcon />
+      </Toggle>
+    </Field>
+    {corners && (
+      // No label: the row sits under the control column
+      <Field>
+        <NumberField aria-label="Top left" … />
+        <NumberField aria-label="Top right" … />
+        <NumberField aria-label="Bottom right" … />
+        <NumberField aria-label="Bottom left" … />
+      </Field>
+    )}
+  </FieldSet>
+
+  <FieldSet variant="inspector" collapsible defaultOpen>
+    <FieldLegend action={<AddButton label="Add fill" onClick={addFill} />}>
+      Fill
+    </FieldLegend>
+    {fills.map((fill) => (
+      <Field key={fill.id} label={fill.name}>
+        <ColorPickerPopover value={fill.color} … />
+        <Toggle size="icon-xs" aria-label="Hide fill" …><EyeIcon /></Toggle>
+        <Button size="icon-xs" variant="ghost" aria-label="Remove fill"
+          onClick={() => removeFill(fill.id)}><MinusIcon /></Button>
+      </Field>
+    ))}
+  </FieldSet>
+
+  {/* No rows: only the legend and its action show */}
+  <FieldSet variant="inspector" collapsible>
+    <FieldLegend action={<AddButton label="Add stroke" />}>Stroke</FieldLegend>
+  </FieldSet>
+</FieldSet>
+</script>
+<script type="text/plain" id="code-c">
+<FieldSet variant="inspector">
+  <FieldLegend action="Component">Ticker Path</FieldLegend>
+
+  <Field label="Content">
+    <FieldPopover icon={<BracketsIcon />} value={`${items.length} Items`}>
+      <FieldLegend action="Drag to reorder">Content</FieldLegend>
+      <ItemList items={items} onItemsChange={setItems} />
+    </FieldPopover>
+  </Field>
+
+  <Field label="Amount">
+    <NumberField value={amount} onValueChange={setAmount}
+      min={1} max={20} steppers="split" scrub />
+  </Field>
+
+  <Field label="Scale">
+    <FieldPopover icon={<MoreHorizontalIcon />} value={`${scale.min}, ${scale.max}`}>
+      <Field label="Min"><NumberField … slider /></Field>
+      <Field label="Max"><NumberField … slider /></Field>
+    </FieldPopover>
+  </Field>
+
+  <Field label="Path">
+    <ToggleGroup variant="segmented" value={[path]} onValueChange={…}>
+      <ToggleGroupItem value="preset">Preset</ToggleGroupItem>
+      <ToggleGroupItem value="custom">Custom</ToggleGroupItem>
+    </ToggleGroup>
+  </Field>
+  <Field>
+    {path === "preset" ? (
+      <Select value={preset} onValueChange={setPreset}>…</Select>
+    ) : (
+      <Button variant="secondary" onClick={editPath}>Edit path</Button>
+    )}
+  </Field>
+
+  <Field label="Fade">
+    <Switch variant="segmented" labels={["Yes", "No"]} … />
+  </Field>
+</FieldSet>
+</script>
+<script type="text/plain" id="code-d">
+<FieldSet variant="inspector">
+  <FieldLegend action="Mixed selection">3 layers</FieldLegend>
+
+  {/* Controls read `mixed` from the Field: empty value, "Mixed"
+      placeholder, no thumb. The next edit sends a value. */}
+  <Field label="Opacity" mixed={opacity === MIXED}>
+    <NumberField unit="%" min={0} max={100} scrub slider … />
+  </Field>
+  <Field label="Fill" mixed><ColorPickerPopover … /></Field>
+  <Field label="Visible" mixed><Switch variant="segmented" labels={["Yes", "No"]} /></Field>
+
+  <Field label="Blur" modified={blur !== 0} onReset={() => setBlur(0)}>
+    <NumberField value={blur} onValueChange={setBlur}
+      unit="px" steppers="stacked" scrub />
+  </Field>
+
+  {/* Long labels truncate and show a tooltip */}
+  <Field label="Corner smoothing amount">
+    <NumberField defaultValue={60} unit="%" />
+    <FieldDescription>60% matches iOS corners.</FieldDescription>
+  </Field>
+
+  <Field label="Stroke" data-invalid>
+    <ColorPickerPopover … />
+    <FieldError>Use a 3 or 6 digit hex code.</FieldError>
+  </Field>
+
+  <Field label="Locked" data-disabled>
+    <Switch variant="segmented" labels={["Yes", "No"]} disabled />
+  </Field>
+</FieldSet>
+</script>
+<script type="text/plain" id="code-e">
+<FieldSet variant="inspector" aria-busy={isLoading}>
+  <FieldLegend action="Component">Gravity Component</FieldLegend>
+  <Field label="Content">
+    {isLoading ? <Skeleton variant="control" /> : <FieldPopover … />}
+  </Field>
+  <Field label="Gravity">
+    {isLoading ? <Skeleton variant="control" /> : <NumberField … slider />}
+  </Field>
+</FieldSet>
+</script>
+<script type="text/plain" id="code-f">
+// Same markup as any inspector. The FieldSet is a container:
+// under 240px of width each label moves above its control.
+<FieldSet variant="inspector">
+  <FieldLegend action="Component">3D Globe</FieldLegend>
+  <Field label="Preview">…</Field>
+  <Field label="Speed">…</Field>
+</FieldSet>
+</script>
+
+<script>
+(() => {
+const ICONS = {
+  plusCircle:'<circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none"/><path d="M12 7.5v9M7.5 12h9" style="stroke:var(--card)" stroke-width="2.2"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  minus:'<path d="M5 12h14"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  chevL:'<path d="M14.5 6l-6 6 6 6"/>',
+  chevR:'<path d="M9.5 6l6 6-6 6"/>',
+  chevD:'<path d="M6 9l6 6 6-6"/>',
+  chevU:'<path d="M6 15l6-6 6 6"/>',
+  dots:'<circle cx="6" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.8" fill="currentColor" stroke="none"/>',
+  brackets:'<path d="M8.5 4H5v16h3.5M15.5 4H19v16h-3.5"/>',
+  reset:'<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/>',
+  eye:'<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  eyeOff:'<path d="M3 3l18 18"/><path d="M10.6 5.6A9 9 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3 3.7M6.6 6.6C4 8.3 2.5 12 2.5 12s3.5 6.5 9.5 6.5a9 9 0 0 0 4.9-1.5"/><path d="M10 10a2.8 2.8 0 0 0 4 4"/>',
+  rotate:'<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9"/><path d="M19.5 4.5V9H15"/>',
+  corner:'<path d="M5 19v-7a7 7 0 0 1 7-7h7"/>',
+  corners:'<path d="M4 9V7a3 3 0 0 1 3-3h2M15 4h2a3 3 0 0 1 3 3v2M20 15v2a3 3 0 0 1-3 3h-2M9 20H7a3 3 0 0 1-3-3v-2"/>',
+  arrowDown:'<path d="M12 5v14M6 13l6 6 6-6"/>',
+  arrowRight:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  wrap:'<path d="M4 7h12a4 4 0 0 1 0 8H9"/><path d="M12 11.5L8.5 15l3.5 3.5"/>',
+  gap:'<path d="M4 5h16M4 19h16M12 9v6"/>',
+  padH:'<path d="M4 4v16M20 4v16M9 12h6"/>',
+  padV:'<path d="M4 4h16M4 20h16M12 9v6"/>',
+  sparkle:'<path d="M12 3.5l1.9 5.4 5.6 1.6-5.6 1.7L12 17.5l-1.9-5.3-5.6-1.7 5.6-1.6z" fill="currentColor" stroke="none"/>',
+  diamond:'<path d="M12 4l7 8-7 8-7-8z" fill="currentColor" stroke="none"/>',
+  grip:'<g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></g>',
+  pen:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/>',
+};
+const icon = (name, s = 14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${s <= 12 ? 2.3 : 1.9}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name] || ''}</svg>`;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+let uid = 0;
+const nid = (p) => `${p}-${++uid}`;
+const C = new WeakMap();
+const emit = (el) => el.dispatchEvent(new CustomEvent('fab:change', { bubbles: true }));
+const clearMixed = (el) => el.closest('.field')?.removeAttribute('data-mixed');
+const HEX = /^([0-9a-f]{3}|[0-9a-f]{6})$/i;
+const normHex = (t) => { t = t.replace('#', '').toUpperCase(); return t.length === 3 ? t.split('').map((x) => x + x).join('') : t; };
+
+function buildSec(s) {
+  s.dataset.built = '';
+  const kids = [...s.childNodes];
+  const bodyId = nid('sec'), titleId = nid('st');
+  const closed = s.hasAttribute('data-closed');
+  s.setAttribute('role', 'group');
+  s.setAttribute('aria-labelledby', titleId);
+  s.innerHTML = `<div class="sec-head"><button type="button" class="sec-toggle" aria-expanded="${!closed}" aria-controls="${bodyId}">${icon('chevD', 12)}<span id="${titleId}">${s.dataset.title}</span><span class="sec-count"></span></button>${s.dataset.add ? `<button type="button" class="icon-btn" data-add aria-label="${s.dataset.add}">${icon('plus', 14)}</button>` : ''}</div><div class="collapse" id="${bodyId}" ${closed ? 'data-closed' : ''}><div class="collapse-inner"></div></div>`;
+  $('.collapse-inner', s).append(...kids);
+  updateSec(s);
+}
+function updateSec(s) {
+  const n = $$('.collapse-inner > .field', s).length;
+  s.toggleAttribute('data-empty', n === 0);
+  $('.sec-count', s).textContent = n ? String(n) : '';
+}
+
+function buildField(f) {
+  f.dataset.built = '';
+  const label = f.dataset.label || '';
+  const controls = document.createElement('div');
+  controls.className = 'controls';
+  const extras = [];
+  [...f.childNodes].forEach((k) => (k.nodeType === 1 && k.matches('.desc,.error') ? extras.push(k) : controls.append(k)));
+  if (f.closest('.fs')?.hasAttribute('data-gutter')) {
+    const g = document.createElement('span');
+    g.className = 'gutter';
+    if (f.hasAttribute('data-action')) g.innerHTML = `<button type="button" class="g-btn g-action" aria-pressed="false" aria-label="Connect ${label} to a variable">${icon('plusCircle', 14)}</button>`;
+    if (f.hasAttribute('data-track')) g.insertAdjacentHTML('beforeend', `<button type="button" class="g-btn g-reset" aria-label="Reset ${label}"><span class="dot"></span>${icon('reset', 12)}</button>`);
+    f.append(g);
+  }
+  const l = document.createElement('span');
+  l.className = 'label';
+  l.id = nid('label');
+  l.textContent = label;
+  f.append(l, controls, ...extras);
+}
+
+function buildNum(n) {
+  n.dataset.built = '';
+  n.classList.add('ctl');
+  const d = n.dataset;
+  const step = +(d.step || 1);
+  const min = d.min != null ? +d.min : -Infinity;
+  const max = d.max != null ? +d.max : Infinity;
+  const dec = (String(d.step || 1).split('.')[1] || '').length;
+  const mixed = n.closest('.field')?.hasAttribute('data-mixed');
+  let value = mixed || d.v == null || d.v === '' ? null : +d.v;
+  const def = d.default != null ? +d.default : value ?? 0;
+  const fmt = (v) => (v == null ? '' : String(+v.toFixed(dec + 1)));
+  const prefix = d.prefix ? `<span class="prefix" ${d.scrub != null ? 'data-scrub' : ''}>${d.prefix}</span>` : d.prefixIcon ? `<span class="prefix" ${d.scrub != null ? 'data-scrub' : ''}>${icon(d.prefixIcon, 14)}</span>` : '';
+  const stack = d.steppers === 'stacked' ? `<span class="stack"><button type="button" tabindex="-1" data-dir="1" aria-label="Increase">${icon('chevU', 10)}</button><button type="button" tabindex="-1" data-dir="-1" aria-label="Decrease">${icon('chevD', 10)}</button></span>` : '';
+  n.innerHTML = `${prefix}<input inputmode="decimal" autocomplete="off" spellcheck="false" value="${fmt(value)}" ${mixed ? 'placeholder="Mixed"' : ''}>${d.unit ? `<span class="unit">${d.unit}</span>` : ''}${stack}`;
+  const input = $('input', n);
+  const clamp = (v) => Math.min(max, Math.max(min, v));
+  function set(v, { snap = false } = {}) {
+    if (v == null || Number.isNaN(v)) return;
+    if (snap) v = Math.round(v / step) * step;
+    value = clamp(+(+v).toFixed(dec + 1));
+    input.value = fmt(value);
+    clearMixed(n);
+    emit(n);
+  }
+  function commit() {
+    const t = input.value.trim().replace(',', '.');
+    const x = parseFloat(t);
+    if (t === '' || Number.isNaN(x)) { input.value = fmt(value); return; }
+    if (x !== value) set(x); else input.value = fmt(value);
+  }
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const m = e.shiftKey ? 10 : e.altKey ? 0.1 : 1;
+      set((value ?? def) + (e.key === 'ArrowUp' ? 1 : -1) * step * m);
+    } else if (e.key === 'Enter') input.blur();
+    else if (e.key === 'Escape') { input.value = fmt(value); input.blur(); }
+  });
+  input.addEventListener('blur', commit);
+  C.set(n, { get: () => value, set, step, def, fmt, reset: () => set(def), isDefault: () => value === def });
+
+  if (d.slider != null) {
+    n.classList.add('with-slider');
+    const r = document.createElement('input');
+    r.type = 'range';
+    r.className = 'range';
+    r.min = Number.isFinite(min) ? min : 0;
+    r.max = Number.isFinite(max) ? max : 100;
+    r.step = step;
+    n.after(r);
+    const sync = () => {
+      r.value = value ?? r.min;
+      r.style.setProperty('--p', `${(((value ?? +r.min) - r.min) / (r.max - r.min)) * 100}%`);
+      r.toggleAttribute('data-mixed', value == null);
+    };
+    r.addEventListener('input', () => set(+r.value, { snap: true }));
+    n.addEventListener('fab:change', sync);
+    sync();
+  }
+  if (d.steppers === 'split') {
+    n.insertAdjacentHTML('afterend', `<div class="ctl steppers"><button type="button" data-dir="-1" aria-label="Decrease">${icon('minus', 14)}</button><span class="sep"></span><button type="button" data-dir="1" aria-label="Increase">${icon('plus', 14)}</button></div>`);
+  }
+}
+
+function buildSeg(s) {
+  s.dataset.built = '';
+  s.classList.add('ctl');
+  const opts = (s.dataset.options || '').split('|');
+  const icons = s.dataset.icons?.split('|');
+  const isBool = s.hasAttribute('data-bool');
+  const mixed = s.closest('.field')?.hasAttribute('data-mixed');
+  let value = mixed ? null : s.dataset.v ?? opts[0];
+  const def = s.dataset.default ?? s.dataset.v ?? opts[0];
+  s.style.setProperty('--n', opts.length);
+  if (isBool) {
+    s.setAttribute('role', 'switch');
+    s.tabIndex = 0;
+    s.innerHTML = `<span class="seg-thumb"></span>${opts.map((o) => `<span class="seg-item">${o}</span>`).join('')}`;
+  } else {
+    s.setAttribute('role', 'radiogroup');
+    s.innerHTML = `<span class="seg-thumb"></span>${opts.map((o, i) => `<button type="button" role="radio" class="seg-item" data-value="${o}" ${icons ? `aria-label="${o}"` : ''}>${icons ? icon(icons[i], 14) : o}</button>`).join('')}`;
+  }
+  const items = $$('.seg-item', s);
+  function render() {
+    const i = opts.indexOf(value);
+    s.style.setProperty('--i', Math.max(i, 0));
+    s.toggleAttribute('data-empty', i < 0);
+    items.forEach((it, j) => it.toggleAttribute('data-on', j === i));
+    if (isBool) s.setAttribute('aria-checked', i < 0 ? 'mixed' : String(i === 0));
+    else items.forEach((b, j) => { b.setAttribute('aria-checked', String(j === i)); b.tabIndex = j === i || (i < 0 && j === 0) ? 0 : -1; });
+  }
+  function set(v) { value = v; clearMixed(s); render(); emit(s); }
+  if (isBool) {
+    s.addEventListener('click', () => { if (!s.closest('[data-disabled]')) set(value === opts[0] ? opts[1] : opts[0]); });
+    s.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); s.click(); } });
+    if (s.closest('[data-disabled]')) { s.tabIndex = -1; s.setAttribute('aria-disabled', 'true'); }
+  } else {
+    items.forEach((b) => b.addEventListener('click', () => set(b.dataset.value)));
+    s.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(k)) return;
+      e.preventDefault();
+      const i = Math.max(0, opts.indexOf(value));
+      const j = (i + (k === 'ArrowRight' || k === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length;
+      set(opts[j]);
+      items[j].focus();
+    });
+  }
+  render();
+  C.set(s, { get: () => value, set, reset: () => set(def), isDefault: () => value === def });
+}
+
+function buildColor(c) {
+  c.dataset.built = '';
+  c.classList.add('ctl');
+  const d = c.dataset;
+  const mixed = c.closest('.field')?.hasAttribute('data-mixed');
+  const raw = d.v ?? '';
+  const badInitial = raw !== '' && !HEX.test(raw);
+  let value = mixed ? undefined : raw === '' || badInitial ? null : normHex(raw);
+  const def = d.default != null ? (d.default === '' ? null : normHex(d.default)) : value;
+  c.innerHTML = `<span class="swatch"><span class="sw-fill"></span><input type="color" tabindex="-1" aria-hidden="true"></span><input class="hex" spellcheck="false" autocomplete="off" maxlength="7">${d.opacity != null ? `<span class="opacity">${d.opacity}%</span>` : ''}${d.clear != null ? `<button type="button" class="clear" aria-label="Remove colour">${icon('x', 12)}</button>` : ''}`;
+  const hex = $('.hex', c), picker = $('input[type=color]', c), fill = $('.sw-fill', c);
+  const field = c.closest('.field');
+  function render() {
+    c.toggleAttribute('data-none', value === null);
+    c.toggleAttribute('data-mixedv', value === undefined);
+    fill.style.background = value ? `#${value}` : '';
+    hex.value = value || '';
+    hex.placeholder = value === null ? 'None' : 'Mixed';
+    if (value) picker.value = `#${value}`.toLowerCase();
+  }
+  function setInvalid(on) {
+    if (!field) return;
+    field.toggleAttribute('data-invalid', on);
+    hex.setAttribute('aria-invalid', String(on));
+    let err = $(':scope > .error', field);
+    if (on && !err) {
+      err = document.createElement('p');
+      err.className = 'error';
+      err.id = nid('err');
+      err.setAttribute('aria-live', 'polite');
+      err.textContent = 'Use a 3 or 6 digit hex code.';
+      field.append(err);
+      hex.setAttribute('aria-describedby', err.id);
+    }
+    if (!on && err) { err.remove(); hex.removeAttribute('aria-describedby'); }
+  }
+  function set(v) { value = v; clearMixed(c); setInvalid(false); render(); emit(c); }
+  picker.addEventListener('input', () => set(normHex(picker.value)));
+  hex.addEventListener('keydown', (e) => { if (e.key === 'Enter') hex.blur(); });
+  hex.addEventListener('blur', () => {
+    const t = hex.value.trim().replace(/^#/, '');
+    if (t === '') { setInvalid(false); render(); return; }
+    if (HEX.test(t)) set(normHex(t)); else setInvalid(true);
+  });
+  $('.clear', c)?.addEventListener('click', () => set(null));
+  render();
+  if (badInitial) { hex.value = raw.toUpperCase(); setInvalid(true); }
+  C.set(c, { get: () => value, set, reset: () => set(def), isDefault: () => value === def });
+}
+
+function buildSelect(s) {
+  s.dataset.built = '';
+  s.classList.add('ctl');
+  const opts = s.dataset.options.split('|');
+  const v = s.dataset.v ?? opts[0];
+  s.innerHTML = `<select>${opts.map((o) => `<option${o === v ? ' selected' : ''}>${o}</option>`).join('')}</select>${icon('chevD', 12)}`;
+  const sel = $('select', s);
+  sel.addEventListener('change', () => emit(s));
+  C.set(s, { get: () => sel.value, set: (x) => { sel.value = x; emit(s); }, reset: () => { sel.value = v; emit(s); }, isDefault: () => sel.value === v });
+}
+
+function buildObj(b) {
+  b.dataset.built = '';
+  b.classList.add('ctl');
+  b.type = 'button';
+  const text = b.textContent;
+  b.innerHTML = `<span class="chip">${icon(b.dataset.chip || 'dots', 12)}</span><span class="obj-text" id="${nid('ot')}">${text}</span>`;
+}
+
+function wire(f) {
+  if (f.hasAttribute('data-wired')) return;
+  f.dataset.wired = '';
+  const l = $(':scope > .label', f);
+  const name = l?.textContent;
+  if (!name) return;
+  const ctrls = $$(':scope > .controls :is(input:not([type=color]), [role=radiogroup], [role=switch], .obj, select)', f);
+  ctrls.forEach((el) => {
+    if (el.hasAttribute('aria-label') || el.hasAttribute('aria-labelledby')) return;
+    const sub = el.closest('.num')?.dataset.name;
+    if (sub) el.setAttribute('aria-label', `${name} ${sub}`);
+    else if (el.classList.contains('range')) el.setAttribute('aria-label', `${name} slider`);
+    else if (el.classList.contains('hex')) el.setAttribute('aria-label', `${name} colour`);
+    else if (el.classList.contains('obj')) el.setAttribute('aria-labelledby', `${l.id} ${$('.obj-text', el).id}`);
+    else el.setAttribute('aria-labelledby', l.id);
+  });
+  $$(':scope > .controls .clear', f).forEach((b) => b.setAttribute('aria-label', `Remove ${name}`));
+  const sn = $(':scope > .controls .num[data-scrub]', f);
+  if (sn && !$('.prefix', sn)) l.dataset.scrub = '';
+  l.addEventListener('click', () => {
+    if (l._scrubbed) { l._scrubbed = false; return; }
+    const first = ctrls[0];
+    if (!first) return;
+    (first.matches('[role=radiogroup]') ? $('[tabindex="0"]', first) : first).focus();
+  });
+  requestAnimationFrame(() => { if (l.scrollWidth > l.clientWidth) l.title = name; });
+}
+
+function updateModified(f) {
+  const cs = $$(':scope > .controls :is(.num, .seg, .color, .select)', f).map((x) => C.get(x)).filter(Boolean);
+  f.toggleAttribute('data-modified', cs.some((c) => !c.isDefault()));
+}
+function applyWhen(seg) {
+  const name = seg.dataset.name;
+  const v = C.get(seg)?.get();
+  $$(`[data-when^="${name}="]`, seg.closest('.fs')).forEach((r) => { r.hidden = r.dataset.when.split('=')[1] !== v; });
+}
+function updateSummary(p) {
+  const inv = document.querySelector(`[popovertarget="${p.id}"]`);
+  const out = inv && $('.obj-text', inv);
+  if (!out) return;
+  const mode = p.dataset.summary;
+  if (mode === 'count') { const n = $$('.li', p).length; out.textContent = `${n} ${n === 1 ? 'Item' : 'Items'}`; return; }
+  const vals = $$(':is(.num, .select, .seg)', p).map((el) => { const c = C.get(el); return c ? (c.fmt ? c.fmt(c.get()) : c.get()) : ''; });
+  out.textContent = mode === 'first' ? vals[0] : vals.join(', ');
+}
+function connect(f, on) {
+  f.toggleAttribute('data-connected', on);
+  $('.g-action', f)?.setAttribute('aria-pressed', String(on));
+  let chip = $(':scope > .var', f);
+  if (on && !chip) {
+    const label = $(':scope > .label', f).textContent;
+    const prop = label.replace(/\s+(\w)/g, (_, c) => c.toUpperCase()).replace(/^\w/, (c) => c.toLowerCase());
+    f.insertAdjacentHTML('beforeend', `<div class="ctl var"><span class="chip">${icon('diamond', 10)}</span><span class="obj-text">${prop}</span><button type="button" class="clear" data-disconnect aria-label="Disconnect ${label}">${icon('x', 12)}</button></div>`);
+  }
+  if (!on && chip) chip.remove();
+}
+const COLORS = ['oklch(.7 .15 25)', 'oklch(.75 .14 70)', 'oklch(.72 .15 145)', 'oklch(.7 .12 200)', 'oklch(.62 .17 260)', 'oklch(.65 .17 310)'];
+function listItem(i) {
+  return `<div class="li"><span class="grip">${icon('grip', 12)}</span><span class="thumbnail" style="--c:${COLORS[i % COLORS.length]}"></span><span class="name">Logo ${i + 1}</span><button type="button" class="icon-btn" data-remove-item aria-label="Remove Logo ${i + 1}">${icon('x', 12)}</button></div>`;
+}
+
+function build(root) {
+  $$('.sec:not([data-built])', root).forEach(buildSec);
+  $$('.field:not([data-built])', root).forEach(buildField);
+  $$('.num:not([data-built])', root).forEach(buildNum);
+  $$('.seg:not([data-built])', root).forEach(buildSeg);
+  $$('.color:not([data-built])', root).forEach(buildColor);
+  $$('.select:not([data-built])', root).forEach(buildSelect);
+  $$('.obj:not([data-built])', root).forEach(buildObj);
+  $$('.list[data-items]:not([data-built])', root).forEach((l) => { l.dataset.built = ''; l.innerHTML = Array.from({ length: +l.dataset.items }, (_, i) => listItem(i)).join(''); });
+  $$('[data-icon]:not([data-built])', root).forEach((el) => { el.dataset.built = ''; el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon, +(el.dataset.size || 14))); });
+  $$('.field', root).forEach(wire);
+  $$('.seg[data-name]', root).forEach(applyWhen);
+  $$('.field[data-track]', root).forEach(updateModified);
+}
+
+document.addEventListener('fab:change', (e) => {
+  const t = e.target;
+  const f = t.closest('.field[data-track]');
+  if (f) updateModified(f);
+  const p = t.closest('[popover]');
+  if (p) updateSummary(p);
+  if (t.dataset.name) applyWhen(t);
+  const s = t.closest('[data-setting]');
+  if (s) {
+    const v = C.get(s).get();
+    const H = document.documentElement;
+    if (s.dataset.setting === 'theme') H.classList.toggle('dark', v === 'Dark');
+    if (s.dataset.setting === 'controls') H.dataset.controls = v.toLowerCase();
+    if (s.dataset.setting === 'pointer') H.dataset.pointer = v === 'Touch' ? 'coarse' : 'fine';
+    if (s.dataset.setting === 'anatomy') H.toggleAttribute('data-anatomy', v === 'On');
+  }
+});
+
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  const stepBtn = t.closest('[data-dir]');
+  if (stepBtn) {
+    const num = stepBtn.closest('.num') || stepBtn.closest('.controls')?.querySelector('.num');
+    const c = num && C.get(num);
+    if (c) c.set((c.get() ?? c.def) + +stepBtn.dataset.dir * c.step);
+    return;
+  }
+  const reset = t.closest('.g-reset');
+  if (reset) { const f = reset.closest('.field'); $$(':scope > .controls :is(.num, .seg, .color, .select)', f).forEach((x) => C.get(x)?.reset()); return; }
+  const act = t.closest('.g-action');
+  if (act) { const f = act.closest('.field'); connect(f, !f.hasAttribute('data-connected')); return; }
+  const disc = t.closest('[data-disconnect]');
+  if (disc) { const f = disc.closest('.field'); connect(f, false); $('.g-action', f)?.focus(); return; }
+  const tog = t.closest('.sec-toggle');
+  if (tog) {
+    const open = tog.getAttribute('aria-expanded') !== 'true';
+    tog.setAttribute('aria-expanded', String(open));
+    document.getElementById(tog.getAttribute('aria-controls')).toggleAttribute('data-closed', !open);
+    return;
+  }
+  const add = t.closest('[data-add]');
+  if (add) {
+    const s = add.closest('.sec');
+    const inner = $('.collapse-inner', s);
+    const tpl = document.getElementById(s.dataset.template);
+    const frag = tpl.content.cloneNode(true);
+    const row = frag.firstElementChild;
+    inner.append(frag);
+    build(inner);
+    const tog2 = $('.sec-toggle', s);
+    if (tog2.getAttribute('aria-expanded') !== 'true') tog2.click();
+    updateSec(s);
+    $(':is(input.hex, input)', row)?.focus();
+    return;
+  }
+  const rem = t.closest('[data-remove]');
+  if (rem) { const f = rem.closest('.field'); const s = f.closest('.sec'); f.remove(); if (s) { updateSec(s); $('[data-add]', s)?.focus(); } return; }
+  const eye = t.closest('[data-eye]');
+  if (eye) {
+    const on = eye.getAttribute('aria-pressed') !== 'true';
+    eye.setAttribute('aria-pressed', String(on));
+    eye.setAttribute('aria-label', on ? 'Show fill' : 'Hide fill');
+    eye.innerHTML = icon(on ? 'eyeOff' : 'eye', 14);
+    eye.closest('.field').toggleAttribute('data-muted', on);
+    return;
+  }
+  const tg = t.closest('[data-toggles]');
+  if (tg) {
+    const on = tg.getAttribute('aria-pressed') !== 'true';
+    tg.setAttribute('aria-pressed', String(on));
+    document.getElementById(tg.dataset.toggles).hidden = !on;
+    return;
+  }
+  const ri = t.closest('[data-remove-item]');
+  if (ri) { const p = ri.closest('[popover]'); ri.closest('.li').remove(); updateSummary(p); return; }
+  const ai = t.closest('[data-add-item]');
+  if (ai) { const p = ai.closest('[popover]'); const list = $('.list', p); list.insertAdjacentHTML('beforeend', listItem(list.children.length)); list.lastElementChild.scrollIntoView({ block: 'nearest' }); updateSummary(p); }
+});
+
+/* Scrub: drag a label or prefix; Shift ×10, Alt ×0.1 */
+let scrub = null;
+document.addEventListener('pointerdown', (e) => {
+  const h = e.target.closest('[data-scrub]');
+  if (!h || e.button !== 0) return;
+  const num = h.closest('.num') || h.closest('.field')?.querySelector(':scope > .controls .num');
+  if (!num || num.closest('[data-disabled]')) return;
+  e.preventDefault();
+  h.setPointerCapture(e.pointerId);
+  scrub = { h, num, c: C.get(num), acc: 0, moved: false };
+});
+document.addEventListener('pointermove', (e) => {
+  if (!scrub) return;
+  scrub.acc += e.movementX;
+  const units = Math.trunc(scrub.acc / 3);
+  if (!units) return;
+  scrub.acc -= units * 3;
+  if (!scrub.moved) { scrub.moved = true; document.documentElement.classList.add('scrubbing'); }
+  const m = e.shiftKey ? 10 : e.altKey ? 0.1 : 1;
+  scrub.c.set((scrub.c.get() ?? scrub.c.def) + units * scrub.c.step * m);
+});
+const endScrub = () => {
+  if (!scrub) return;
+  const { h, num, moved } = scrub;
+  scrub = null;
+  document.documentElement.classList.remove('scrubbing');
+  if (moved) h._scrubbed = true;
+  else if (h.classList.contains('prefix')) { const i = $('input', num); i.focus(); i.select(); }
+};
+document.addEventListener('pointerup', endScrub);
+document.addEventListener('pointercancel', endScrub);
+
+/* Popovers: placed under their trigger, flipped above near the bottom */
+function place(p) {
+  const inv = document.querySelector(`[popovertarget="${p.id}"]`);
+  if (!inv) return;
+  const r = inv.getBoundingClientRect();
+  const w = p.offsetWidth || 268;
+  const h = p.offsetHeight;
+  const left = Math.min(Math.max(8, r.left), innerWidth - w - 8);
+  let top = r.bottom + 6;
+  if (h && top + h > innerHeight - 8) top = Math.max(8, r.top - 6 - h);
+  p.style.left = `${left}px`;
+  p.style.top = `${top}px`;
+}
+$$('[popover]').forEach((p) => {
+  p.addEventListener('beforetoggle', (e) => {
+    const inv = document.querySelector(`[popovertarget="${p.id}"]`);
+    inv?.toggleAttribute('data-open', e.newState === 'open');
+    if (e.newState === 'open') place(p);
+  });
+  p.addEventListener('toggle', (e) => { if (e.newState === 'open') place(p); });
+});
+const replace = () => $$('.pop:popover-open').forEach(place);
+addEventListener('scroll', replace, { passive: true, capture: true });
+addEventListener('resize', replace);
+
+$$('pre[data-src]').forEach((pre) => { pre.textContent = document.getElementById(pre.dataset.src).textContent.replace(/^\n/, '').replace(/\s+$/, ''); });
+build(document);
+})();
+</script>
+</body>
+</html>

@@ -1,14 +1,22 @@
 import * as React from "react"
 import {
+  CheckIcon,
   ExternalLinkIcon,
   FlaskConicalIcon,
   RotateCcwIcon,
+  SkipForwardIcon,
   SparklesIcon,
+  XIcon,
 } from "@fabricator-ui/icons-react-native"
-import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import { AccessibilityInfo, Platform, Pressable, View } from "react-native"
+import {
+  AccessibilityInfo,
+  Pressable,
+  View,
+  type LayoutChangeEvent,
+} from "react-native"
 import Animated from "react-native-reanimated"
+import { useCSSVariable } from "uniwind"
 
 import {
   formatAgentDuration,
@@ -21,6 +29,7 @@ import {
   getTestCountsSummary,
   getTestRunCounts,
   getTestStatus,
+  getTestSummaryStatuses,
   getTestSuiteStatus,
   sortTestSuites,
   type TestCase,
@@ -29,12 +38,15 @@ import {
   type TestResultsFilter,
   type TestSuite as TestSuiteData,
 } from "@/registry/fabricator/shared/lib/test-results-model"
+import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import {
   AgentDisclosure,
   AgentDisclosureChevron,
   AgentDisclosurePanel,
   AgentDisclosureTrigger,
   AgentStatusIcon,
+  useAgentCardRadius,
+  useAuxiliaryIconSize,
   useControllable,
   useIconSize,
 } from "@/registry/native/ui/agent-status"
@@ -54,9 +66,6 @@ import { Text, TextStyle } from "@/registry/native/ui/text"
 // failure keeps its message, its stack and the line it broke on. A run that
 // passes folds to one line.
 
-// The code's text size, which a view can't pass down to React Native text.
-const stackTextVariants = cva("cn-test-error-stack-text")
-
 type TestResultsStatus = "running" | "complete" | "error"
 
 const RUN_STATUS: Record<TestResultsStatus, AgentStatus> = {
@@ -64,10 +73,6 @@ const RUN_STATUS: Record<TestResultsStatus, AgentStatus> = {
   complete: "success",
   error: "error",
 }
-
-// Uniwind's font-mono is Menlo, which Android doesn't have.
-const ANDROID_MONO =
-  Platform.OS === "android" ? { fontFamily: "monospace" } : undefined
 
 type TestResultsProps = Omit<React.ComponentProps<typeof View>, "children"> & {
   suites: readonly TestSuiteData[]
@@ -98,7 +103,12 @@ type TestResultsProps = Omit<React.ComponentProps<typeof View>, "children"> & {
 
 const TestResultsContext = React.createContext<{
   onOpenLocation?: (location: TestLocation) => void
+  isNarrow?: boolean
 }>({})
+
+// Under this width the counts trade their words for glyphs, as the website's
+// container query does.
+const NARROW_WIDTH = 384
 
 function TestResults({
   suites,
@@ -118,10 +128,19 @@ function TestResults({
   defaultOpen = true,
   onOpenChange,
   className,
+  style,
+  onLayout,
   ...props
 }: TestResultsProps) {
   const iconSize = useIconSize()
-  const counts = getTestRunCounts(suites)
+  const corners = useAgentCardRadius()
+  // Phones first: a card starts narrow until it measures wider.
+  const [isNarrow, setNarrow] = React.useState(true)
+  const handleLayout = (event: LayoutChangeEvent) => {
+    onLayout?.(event)
+    setNarrow(event.nativeEvent.layout.width < NARROW_WIDTH)
+  }
+  const counts = React.useMemo(() => getTestRunCounts(suites), [suites])
   const finished = counts.passed + counts.failed + counts.skipped
   const [chosenFilter, setChosenFilter] = useControllable<
     TestResultsFilter | undefined
@@ -135,9 +154,14 @@ function TestResults({
     () => sortTestSuites(filterTestSuites(suites, filter)),
     [suites, filter]
   )
-  const context = React.useMemo(() => ({ onOpenLocation }), [onOpenLocation])
+  const context = React.useMemo(
+    () => ({ onOpenLocation, isNarrow }),
+    [onOpenLocation, isNarrow]
+  )
   const isAllPassed =
     status === "complete" && counts.total > 0 && counts.failed === 0
+  const agentStatus: AgentStatus =
+    status === "complete" && counts.failed > 0 ? "error" : RUN_STATUS[status]
   const pulseStyle = usePulse(status === "running")
   const settledMessage =
     status === "complete"
@@ -157,7 +181,12 @@ function TestResults({
       <View
         data-slot="test-results"
         data-status="error"
-        className={cn("cn-test-results", className)}
+        className={cn(
+          "cn-agent-disclosure cn-test-results cn-test-results-crashed",
+          className
+        )}
+        style={[{ borderRadius: corners.card }, style]}
+        onLayout={onLayout}
         {...props}
       >
         <View className="cn-test-results-crash-title flex-row items-center">
@@ -167,9 +196,14 @@ function TestResults({
           </Text>
         </View>
         {error ? (
-          <Text className="cn-test-results-crash" style={ANDROID_MONO}>
-            {error}
-          </Text>
+          <SyntaxHighlight variant="well" code={error} language="text">
+            <SyntaxHighlightContent
+              wrap
+              accessibilityLabel="Crash output"
+              className="cn-test-results-crash-content"
+            />
+            <SyntaxHighlightCopy accessibilityLabel="Copy error" />
+          </SyntaxHighlight>
         ) : null}
         {onRunAgain ? (
           <Button
@@ -193,9 +227,11 @@ function TestResults({
         data-slot="test-results"
         data-status="empty"
         className={cn(
-          "cn-test-results cn-test-results-empty items-center",
+          "cn-agent-disclosure cn-test-results cn-test-results-empty items-center",
           className
         )}
+        style={[{ borderRadius: corners.card }, style]}
+        onLayout={onLayout}
         {...props}
       >
         <TextStyle className="cn-test-results-empty-icon">
@@ -215,50 +251,57 @@ function TestResults({
     <TestResultsContext value={context}>
       <AgentDisclosure
         data-slot="test-results"
-        status={
-          isAllPassed
-            ? "success"
-            : status === "complete" && counts.failed > 0
-              ? "error"
-              : RUN_STATUS[status]
-        }
+        status={isAllPassed ? "success" : agentStatus}
         collapseOnComplete={collapseOnComplete}
         open={open}
         defaultOpen={defaultOpen}
         onOpenChange={onOpenChange}
         className={cn("cn-test-results", className)}
+        style={[{ borderRadius: corners.card }, style]}
+        onLayout={handleLayout}
         {...props}
       >
-        <AgentDisclosureTrigger className="cn-test-results-header">
-          {isAllPassed ? (
-            <>
-              <AgentStatusIcon status="success" label="" />
-              <Text className="cn-test-results-title">
+        <View
+          data-slot="test-results-header"
+          className="cn-test-results-header min-w-0 flex-row items-center"
+        >
+          <AgentDisclosureTrigger
+            className="cn-test-results-trigger flex-1"
+            style={{ borderRadius: corners.row }}
+          >
+            <AgentStatusIcon
+              status={isAllPassed ? "success" : agentStatus}
+              label=""
+            />
+            {isAllPassed ? (
+              <Text numberOfLines={1} className="cn-test-results-title shrink">
                 {counts.total} {counts.total === 1 ? "test" : "tests"} passed
               </Text>
-            </>
-          ) : (
-            <TestResultsSummary counts={counts} />
-          )}
-          <View
-            data-slot="test-results-meta"
-            className="cn-test-results-meta ms-auto shrink-0 flex-row items-center"
-          >
-            {status === "running" ? (
-              <>
-                <AgentStatusIcon status="running" label="" />
-                <Text className="cn-test-results-meta-text tabular-nums">
-                  {finished} of {counts.total}
-                </Text>
-              </>
-            ) : duration === undefined ? null : (
-              <Text className="cn-test-results-meta-text tabular-nums">
-                {formatAgentDuration(duration)}
-              </Text>
+            ) : (
+              <TestResultsSummary counts={counts} isNarrow={isNarrow} />
             )}
-          </View>
-          <AgentDisclosureChevron />
-        </AgentDisclosureTrigger>
+            <View
+              data-slot="test-results-meta"
+              className="cn-test-results-meta ms-auto shrink-0 flex-row items-center"
+            >
+              <Text className="cn-test-results-meta-text tabular-nums">
+                {status === "running"
+                  ? `${finished} of ${counts.total}`
+                  : [
+                      isAllPassed || isNarrow
+                        ? undefined
+                        : `${counts.total} tests`,
+                      duration === undefined
+                        ? undefined
+                        : formatAgentDuration(duration),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+              </Text>
+            </View>
+            <AgentDisclosureChevron />
+          </AgentDisclosureTrigger>
+        </View>
         <AgentDisclosurePanel>
           <View data-slot="test-results-body" className="cn-test-results-body">
             <TestResultsBar counts={counts} />
@@ -319,43 +362,64 @@ function TestResults({
 
 const SUMMARY_STATUSES = ["passed", "failed", "skipped"] as const
 
-/** "12 passed · 2 failed · 1 skipped", a dot beside each word. */
+const SUMMARY_ICONS = {
+  passed: CheckIcon,
+  failed: XIcon,
+  skipped: SkipForwardIcon,
+}
+
+/** "12 passed 2 failed 1 skipped", a dot beside each count; a glyph in a
+ * narrow card, the word kept for screen readers. */
 function TestResultsSummary({
   counts,
+  isNarrow = false,
   className,
   ...props
 }: Omit<React.ComponentProps<typeof View>, "children"> & {
   counts: TestCounts
+  /** Glyphs in place of the words, so the counts keep to one line. */
+  isNarrow?: boolean
 }) {
+  const glyphSize = useAuxiliaryIconSize(12)
   return (
     <View
       data-slot="test-results-summary"
       className={cn(
-        "cn-test-results-summary min-w-0 shrink flex-row flex-wrap items-center",
+        "cn-test-results-summary min-w-0 shrink flex-row items-center overflow-hidden",
         className
       )}
       {...props}
     >
-      {SUMMARY_STATUSES.filter(
-        (status) => status !== "skipped" || counts.skipped > 0
-      ).map((status) => (
-        <View
-          key={status}
-          className="cn-test-results-count flex-row items-center"
-        >
+      {getTestSummaryStatuses(counts).map((status) => {
+        const Glyph = SUMMARY_ICONS[status]
+        return (
           <View
-            aria-hidden
-            data-test={status}
-            className="cn-test-results-dot"
-          />
-          <Text className="cn-test-results-count-text">
-            <Text className="cn-test-results-count-value tabular-nums">
-              {counts[status]}
-            </Text>{" "}
-            {status}
-          </Text>
-        </View>
-      ))}
+            key={status}
+            accessible
+            accessibilityLabel={`${counts[status]} ${status}`}
+            className="cn-test-results-count shrink-0 flex-row items-center"
+          >
+            {isNarrow ? (
+              <TextStyle
+                data-test={status}
+                className="cn-test-results-count-icon"
+              >
+                <Glyph size={glyphSize} />
+              </TextStyle>
+            ) : (
+              <View data-test={status} className="cn-test-results-dot" />
+            )}
+            <Text className="cn-test-results-count-text">
+              <Text className="cn-test-results-count-value tabular-nums">
+                {counts[status]}
+              </Text>
+              {isNarrow ? null : (
+                <Text className="cn-test-results-count-label">{` ${status}`}</Text>
+              )}
+            </Text>
+          </View>
+        )
+      })}
     </View>
   )
 }
@@ -462,6 +526,7 @@ function TestSuite({
   suite: TestSuiteData
   defaultOpen?: boolean
 }) {
+  const corners = useAgentCardRadius()
   const counts = getTestCounts(suite.tests)
   const status = getTestSuiteStatus(suite)
   const hasFailure = counts.failed > 0
@@ -484,6 +549,7 @@ function TestSuite({
       <AgentDisclosureTrigger
         accessibilityLabel={`${suite.name}, ${getTestCountsSummary(counts)}`}
         className="cn-test-suite-header"
+        style={{ borderRadius: corners.row }}
       >
         <AgentStatusIcon status={status} />
         <Text numberOfLines={1} className="cn-test-suite-name shrink">
@@ -520,14 +586,16 @@ function Test({
       className={cn("cn-test", className)}
       {...props}
     >
-      <View className="cn-test-row flex-row items-center">
-        <AgentStatusIcon
-          status={status}
-          label={test.status === "passed" ? "Passed" : undefined}
-        />
+      <View className="cn-test-row flex-row items-start">
+        <View className="cn-test-icon justify-center">
+          <AgentStatusIcon
+            status={status}
+            label={test.status === "passed" ? "Passed" : undefined}
+          />
+        </View>
         <Animated.View className="min-w-0 flex-1" style={pulseStyle}>
           <Text
-            numberOfLines={1}
+            numberOfLines={2}
             data-test={test.status}
             className="cn-test-name"
           >
@@ -553,8 +621,13 @@ function TestError({
 }: Omit<React.ComponentProps<typeof View>, "children"> & {
   error: NonNullable<TestCase["error"]>
 }) {
-  const { onOpenLocation } = React.use(TestResultsContext)
+  const { onOpenLocation, isNarrow } = React.use(TestResultsContext)
   const { location } = error
+  // In a narrow card the stack takes the test's icon column back. Set here
+  // because a negative arbitrary margin doesn't reach React Native.
+  const iconSize = useIconSize()
+  const [gapToken] = useCSSVariable(["--density-8"])
+  const reach = isNarrow ? iconSize + parseNumber(gapToken, 8) : 0
   return (
     <View
       data-slot="test-error"
@@ -564,20 +637,23 @@ function TestError({
       <Text className="cn-test-error-message">{error.message}</Text>
       {error.stack ? (
         <SyntaxHighlight
+          variant="well"
           code={error.stack}
           language="text"
-          className="cn-test-error-stack relative"
+          data-narrow={isNarrow}
+          // In a narrow card the stack takes the test's icon column back, a
+          // margin set here: a negative arbitrary one doesn't reach React
+          // Native.
+          style={reach ? { marginStart: -reach } : undefined}
         >
           <SyntaxHighlightContent
             wrap
             accessibilityLabel="Stack trace"
             className="cn-test-error-stack-content"
-            textClassName={stackTextVariants()}
           />
           <SyntaxHighlightCopy
             value={`${error.message}\n${error.stack}`}
             accessibilityLabel="Copy error"
-            className="cn-test-error-copy absolute"
           />
         </SyntaxHighlight>
       ) : null}

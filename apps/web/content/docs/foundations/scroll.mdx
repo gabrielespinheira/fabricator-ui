@@ -1,0 +1,174 @@
+---
+title: Scroll
+description: Give a panel or a page its own scroll behavior. Try fading the edges, easing the wheel and hiding the scrollbar independently.
+---
+
+<ComponentPreview name="scroll-area-controls" previewClassName="h-auto" />
+
+## Installation
+
+<CodeTabs>
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add scroll-area
+```
+
+</TabsContent>
+<TabsContent value="manual">
+
+Start with [Fabricator UI set up](/docs/installation) for the theme, motion tokens and mask utilities. Install the dependencies and copy the files below, adjusting imports to your project.
+
+```bash
+npm install @base-ui/react cn
+```
+
+<ComponentSource name="scroll-area" title="components/ui/scroll-area.tsx" />
+<ComponentSource
+  src="styles/base-fabricator/lib/scroll-model.ts"
+  title="lib/scroll-model.ts"
+/>
+<ComponentSource
+  src="styles/base-fabricator/lib/smooth-scroll.ts"
+  title="lib/smooth-scroll.ts"
+/>
+<ComponentSource
+  src="styles/base-fabricator/hooks/use-pointer-focus.ts"
+  title="hooks/use-pointer-focus.ts"
+/>
+<ComponentSource
+  src="styles/base-fabricator/lib/pointer-focus-model.ts"
+  title="lib/pointer-focus-model.ts"
+/>
+
+</TabsContent>
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Scroll } from "@/components/ui/scroll-area"
+
+export function ActivityPanel() {
+  return (
+    <Scroll
+      fade
+      smooth
+      className="h-72 rounded-xl bg-card"
+      aria-label="Recent activity"
+    >
+      <ActivityList />
+    </Scroll>
+  )
+}
+```
+
+## Composition
+
+Give the frame a height or a bounded flex parent. Put the background, radius and border on the frame and padding inside it. The viewport scrolls under the scrollbar. Its mask reveals the actual frame, including a gradient, image or translucent surface.
+
+### A whole page
+
+Wrap the page once. The browser keeps its document scrollbar, anchor links, sticky positioning and history restoration.
+
+```tsx
+<Scroll page smooth>
+  <header className="sticky top-0 bg-background sticky-fade-b">…</header>
+  <main>…</main>
+</Scroll>
+```
+
+For an app with its own full-height viewport, use `<Scroll className="h-dvh" fade smooth>`. Inside [App Shell](/docs/components/app-shell), the content pane already scrolls. Only add a region for an independent list or panel.
+
+## Smooth scrolling
+
+`smooth` eases wheel and trackpad input along the scroll axis. Each wheel burst moves one target. Reversing direction cancels the remaining travel. The animation updates the real scroll offset and stops at rest. Its timing follows [Motion](/docs/foundations/motion).
+
+Touch, keyboard, scrollbar dragging, zoom and nested scrolling keep browser behavior. Reduced motion turns easing off. Set `data-scroll-native` on a map, editor or other child that handles wheel input itself.
+
+## Fading edges
+
+`fade` dissolves content only where more waits. The first item starts sharp, both edges fade in the middle, and the last item sharpens at the end. Content that fits stays clear. The mask follows overflow even without CSS scroll timelines.
+
+Each fade covers 30% of the viewport along the scroll axis, up to 112px at the default spacing. Set `--scroll-fade-size` on the frame to change the depth.
+
+### Edge blur
+
+Use `fade="blur"` for a softer edge over busy imagery. Colors fade first. Detail softens closer to the edge, so labels stay sharp longer. The blur spans the outer 75% of the fade and reaches a 4px radius at the default spacing. Adjust `--edge-blur-size` and `--edge-blur-radius` on the frame.
+
+Blur adds ten backdrop layers per edge, so prefer a plain fade for repeated panels.
+
+```tsx
+<Scroll fade="blur" className="h-64 [--scroll-fade-size:2rem]">
+  <Gallery />
+</Scroll>
+```
+
+## Scrollbars
+
+Fabricator UI styles native scrollbars on fine pointers with a transparent track and a thumb drawn from the local overlay color. The browser controls their width. Higher contrast uses the foreground and background colors.
+
+A region has a density-aware overlay thumb. Hover or scroll to reveal it, then drag to move. Keep it visible to mouse users unless another control or cue makes the hidden content easy to reach.
+
+<ScrollbarsDemo />
+
+## Examples
+
+### Horizontal
+
+A strip needs a width limit and a row wider than its viewport. Use a horizontal gesture, Shift and the wheel, or the arrow keys.
+
+<ComponentPreview name="scroll-area-horizontal-demo" />
+
+### Sticky headers and footers
+
+Keep fixed controls outside the mask when possible. For a sticky part inside a viewport, inset the mask by the part's height. For a page header or composer, fade its own background with `sticky-fade-b` or `sticky-fade-t`. Leave its `::after` free for the fade.
+
+<ComponentPreview name="scroll-fade-sticky" previewClassName="h-auto" />
+
+## API reference
+
+| Prop         | Default | Behavior                                                        |
+| ------------ | ------- | --------------------------------------------------------------- |
+| `fade`       | `false` | `true` masks overflowing edges. `"blur"` adds progressive blur. |
+| `smooth`     | `false` | Ease wheel input with the local motion speed.                   |
+| `horizontal` | `false` | Use a horizontal scrollbar and ease horizontal input.           |
+| `scrollbar`  | `true`  | Set to `false` to hide the region's bar.                        |
+| `page`       | `false` | Let the document scroll. Only `smooth` applies in this mode.    |
+
+In a region, `className` and `style` go on the frame. The ref, events and accessible name go on the viewport. In page mode they all go on the wrapper.
+
+Existing `ScrollArea` and `ScrollBar` imports still work. `ScrollArea` keeps its [Base UI root props](https://base-ui.com/react/components/scroll-area#api-reference) and blurred edges. Replace a horizontal `ScrollBar` child with `<Scroll horizontal fade="blur">` when migrating.
+
+### CSS utilities
+
+When a component already owns its scroll container, keep it. The foundations include these classes.
+
+```tsx
+<div className="h-56 overflow-y-auto scroll-fade scroll-fade-inset-t-10">
+  <header className="sticky top-0 h-10 bg-card">Today</header>
+  <ActivityList />
+</div>
+```
+
+| Utility                                         | Use                                                                                                        |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `scroll-fade`, `scroll-fade-y`, `scroll-fade-x` | Follow vertical or horizontal scroll progress.                                                             |
+| `scroll-fade-{t,b,l,r,s,e}`                     | Choose one physical or logical edge.                                                                       |
+| `scroll-fade-8`, `scroll-fade-t-[2rem]`         | Set depth for both edges or one. Utilities default to 16% up to 56px.                                      |
+| `scroll-fade-inset-{t,b,s,e}-*`                 | Keep a sticky region solid.                                                                                |
+| `sticky-fade-{t,b,s,e}`                         | Extend a positioned element's background past its edge.                                                    |
+| `surface-fade-{t,b,s,e}`                        | Paint a pinned cell with `--surface-fade-color`, `--surface-fade-size` and optional `--surface-fade-wash`. |
+| `scroll-fade-edges`                             | Set `--scroll-fade-{t,b,s,e}-strength` from 0 to 1 yourself.                                               |
+| `edge-blur-{t,b,s,e}`                           | Place a strip with ten empty spans beside the scroller and set `--edge-blur-opacity`.                      |
+| `scroll-fade-none`, `scrollbar-hide`            | Remove the mask or hide the native bar.                                                                    |
+
+Change `--scroll-fade-reveal` to adjust the travel to full strength (64px). Without scroll timelines, CSS-only fades stay on the selected edges. Use `Scroll` for overflow detection in those browsers.
+
+## Accessibility
+
+A region enters the Tab order when it overflows. Give an independent panel an `aria-label` or `aria-labelledby` to make it a named region. Use the arrow keys, Page Up, Page Down, Home and End. The focus outline sits outside the mask. Skip fading when people need to read or edit right up to an edge.

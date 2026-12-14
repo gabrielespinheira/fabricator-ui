@@ -9,7 +9,7 @@
 // the primitive's state matches where the pointer really is.
 //
 // The submenu is the element the open trigger's aria-controls names, which
-// Base UI, Radix and React Aria all set.
+// every primitive library sets.
 import * as React from "react"
 
 import {

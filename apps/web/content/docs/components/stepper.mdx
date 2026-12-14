@@ -1,0 +1,153 @@
+---
+title: Stepper
+description: The steps of a flow and where the person is in it.
+component: true
+---
+
+<ComponentPreview name="stepper-demo" previewClassName="h-[36rem]" />
+
+A stepper shows the steps of a flow, such as a checkout or an onboarding, and which one the person is on. No line joins the steps: the marks carry the progress. The current step is the solid mark, finished steps show a check, steps ahead are a ring with a muted title, and a step with an error shows its mark. Add `track` for a bar in each step that fills up to the current one. Give it `onValueChange` and wrap each step in a `StepperTrigger` to let people jump between steps; the flow's own Back and Next buttons move it too.
+
+Stepper is part of the Fabricator style. It's built on HTML, so the same component ships for every base.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add stepper
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/stepper-model.ts"
+  title="lib/stepper-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/stepper.tsx"
+  title="components/ui/stepper.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Stepper,
+  StepperContent,
+  StepperDescription,
+  StepperIndicator,
+  StepperItem,
+  StepperTitle,
+  StepperTrigger,
+} from "@/components/ui/stepper"
+```
+
+```tsx
+<Stepper value={step} onValueChange={setStep}>
+  <StepperItem step={1}>
+    <StepperTrigger>
+      <StepperIndicator />
+      <StepperContent>
+        <StepperTitle>Account</StepperTitle>
+        <StepperDescription>Your name and email</StepperDescription>
+      </StepperContent>
+    </StepperTrigger>
+  </StepperItem>
+  <StepperItem step={2}>
+    <StepperTrigger>
+      <StepperIndicator />
+      <StepperContent>
+        <StepperTitle>Workspace</StepperTitle>
+      </StepperContent>
+    </StepperTrigger>
+  </StepperItem>
+</Stepper>
+```
+
+## Composition
+
+```text
+Stepper                    data-slot="stepper" data-orientation [data-track] (ol)
+└── StepperItem            data-slot="stepper-item" data-state [data-invalid] [data-disabled] [aria-current="step"] (li)
+    ├── (track)            data-slot="stepper-track", drawn by the item with `track`
+    └── StepperTrigger     data-slot="stepper-trigger" (button, optional)
+        ├── StepperIndicator data-slot="stepper-indicator" data-mark
+        └── StepperContent   data-slot="stepper-content"
+            ├── StepperTitle       data-slot="stepper-title"
+            └── StepperDescription data-slot="stepper-description"
+```
+
+`value` is the current step, counting from 1; set it past the last step to finish them all. Each item's `data-state` is `complete`, `current` or `upcoming`, and its indicator's `data-mark` is `number`, `check` or `error`. Every part is optional except the item: leave out the content for a row of marks, or, with `track`, the indicator for bars and words. Without a `StepperTrigger` the stepper only shows progress.
+
+Under 36rem wide, as on a phone or in a card, a horizontal stepper keeps only the current step's words, and that step widens to three parts of the row while the others keep their mark. A vertical stepper keeps every step's words at any width.
+
+`StepperSeparator` still renders, for steppers written with connector lines, but draws nothing. You can delete it.
+
+## Vertical
+
+`orientation="vertical"` stacks the steps, their marks in one column down the start edge. Titles and descriptions wrap as long as they need to.
+
+<ComponentPreview name="stepper-vertical" previewClassName="h-[32rem]" />
+
+## Icons
+
+Give `StepperIndicator` an icon in place of the number. A finished step still shows its check.
+
+<ComponentPreview name="stepper-icons" />
+
+## Error and disabled
+
+`invalid` turns a step's mark and words destructive, and its bar with `track`, wherever it stands in the flow, and its description is the place to say what went wrong. `disabled` mutes the title while keeping it legible and disables the trigger. Long titles wrap to two lines in a row.
+
+<ComponentPreview name="stepper-states" />
+
+## Bars
+
+`track` draws a bar in each step, filled up to the current one, above the step in a row and down its start in a column. Keep the marks with it, leave out the indicator for a quieter row, or the words too for a bare progress track. Give a step with no words a screen reader label.
+
+<ComponentPreview name="stepper-bars" />
+
+## Motion
+
+A finished step's check draws itself just after its colour lands, and colours change on the feedback timing. With `track`, a reached step's bar fills from its start on the soft spring, so moving on sweeps the next bar in and going back draws it out. On a narrow row the current step widens on the move timing. Reduce Motion keeps the colour changes and drops the drawing, the sweep and the widening.
+
+## API Reference
+
+| Component        | Prop            | Type                         | Default        |
+| ---------------- | --------------- | ---------------------------- | -------------- |
+| `Stepper`        | `value`         | `number`                     |                |
+|                  | `onValueChange` | `(value: number) => void`    |                |
+|                  | `orientation`   | `"horizontal" \| "vertical"` | `"horizontal"` |
+|                  | `track`         | `boolean`                    | `false`        |
+| `StepperItem`    | `step`          | `number`                     |                |
+|                  | `invalid`       | `boolean`                    | `false`        |
+|                  | `disabled`      | `boolean`                    | `false`        |
+| `StepperTrigger` | `disabled`      | `boolean`                    | `false`        |
+
+`Stepper` renders an `ol`, `StepperItem` an `li` and `StepperTrigger` a `button`; every part takes its element's props. `StepperIndicator` shows the step number unless you give it children. A trigger calls `onValueChange` with its step, except for the current step and a disabled one. Disable the triggers of steps people can't reach yet, as the demo does for steps past the furthest one visited; they keep their look and lose the pointer.
+
+## Accessibility
+
+The steps are an ordered list, and the current one is marked `aria-current="step"`, on its trigger too. A finished step's indicator adds "done" for screen readers, and a step with an error "has an error", so neither rests on colour. Triggers are buttons in the tab order, pressed with Enter or Space, and their focus ring wraps the whole step. Give the stepper an `aria-label` naming the flow, and keep Back and Next buttons, or links, so the flow works without the triggers.

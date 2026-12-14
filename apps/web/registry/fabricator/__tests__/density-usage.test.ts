@@ -6,6 +6,7 @@ import {
   DENSITY_ICON_STEPS,
   DENSITY_SPACE_STEPS,
   DENSITY_TEXT_STEPS,
+  getIconStroke,
 } from "@/registry/fabricator/density"
 
 // Every Fabricator style map sizes its controls with the density tokens
@@ -36,7 +37,7 @@ const RULES: [string, RegExp][] = [
 // grip keep their shape, and Native Select is left out of the Fabricator
 // library.
 const ALLOWED = new Set([
-  "cn-button-size-xs h-6",
+  "cn-button-size-xs min-h-6",
   "cn-button-size-xs text-[12px]",
   "cn-button-size-icon-xs size-6",
   "cn-drawer-swipe-handle group-data-[swipe-axis=x]/drawer-popup:after:h-12",
@@ -96,7 +97,40 @@ function findUndefinedTokens() {
   )
 }
 
+// A rule that pins an icon step to a fixed size (the extra-small button) pins
+// its stroke too, to the auto stroke of that size, or the icon draws too
+// heavy or too light for it.
+function findMismatchedStrokes() {
+  return readdirSync(STYLES)
+    .filter((name) => name.endsWith(".css"))
+    .flatMap((name) =>
+      [
+        ...readFileSync(path.join(STYLES, name), "utf8").matchAll(
+          /\.(cn-[\w-]+)\s*\{\s*@apply ([^;]*);/g
+        ),
+      ].flatMap(([, placeholder, classes]) =>
+        [...classes.matchAll(/\[--density-icon-(\d+):([\d.]+)rem\]/g)].flatMap(
+          ([, step, rem]) => {
+            const stroke = classes.match(
+              new RegExp(`\\[--density-icon-stroke-${step}:([\\d.]+)\\]`)
+            )?.[1]
+            const expected = String(getIconStroke(Number(rem) * 16))
+            return stroke === expected
+              ? []
+              : [
+                  `${name} .${placeholder}: --density-icon-stroke-${step} is ${stroke}, not ${expected}`,
+                ]
+          }
+        )
+      )
+    )
+}
+
 describe("density usage", () => {
+  it("pins an icon step's stroke with its size", () => {
+    expect(findMismatchedStrokes()).toEqual([])
+  })
+
   it("style maps size controls with the density tokens", () => {
     expect(findViolations()).toEqual([])
   })

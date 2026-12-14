@@ -112,6 +112,8 @@ type VideoPlayerProps = Omit<React.ComponentProps<typeof View>, "children"> & {
   chapters?: VideoPlayerChapter[]
   /** The speeds the settings sheet offers. */
   playbackRates?: ReadonlyArray<number>
+  /** Load the source at mount, or wait for play in a feed. */
+  preload?: "none" | "metadata"
   autoPlay?: boolean
   /** Start muted. */
   muted?: boolean
@@ -154,31 +156,46 @@ function useCaptionCues(track: VideoPlayerTrack | undefined) {
   const src = track?.src
   React.useEffect(() => {
     if (!src) return
-    let isCurrent = true
-    fetch(src)
+    const controller = new AbortController()
+    fetch(src, { signal: controller.signal })
       .then((response) => (response.ok ? response.text() : ""))
       .then((text) => {
-        if (isCurrent) setLoaded({ src, cues: parseVideoCaptions(text) })
+        if (!controller.signal.aborted)
+          setLoaded({ src, cues: parseVideoCaptions(text) })
       })
       .catch((error: unknown) => {
+        if (controller.signal.aborted) return
         // A captions file that can't load leaves the video without captions.
         console.warn(`Video Player: couldn't load captions from ${src}`, error)
       })
     return () => {
-      isCurrent = false
+      controller.abort()
     }
   }, [src])
   return src && loaded?.src === src ? loaded.cues : []
 }
 
-function VideoPlayer({
+const NO_CHAPTERS: VideoPlayerChapter[] = []
+const NO_TRACKS: VideoPlayerTrack[] = []
+
+function VideoPlayer(props: VideoPlayerProps) {
+  return (
+    <VideoPlayerSurface
+      key={props.preload === "none" ? props.src : undefined}
+      {...props}
+    />
+  )
+}
+
+function VideoPlayerSurface({
   src,
   poster,
   title,
   variant = "default",
-  tracks = [],
-  chapters = [],
+  tracks = NO_TRACKS,
+  chapters = NO_CHAPTERS,
   playbackRates = VIDEO_PLAYER_RATES,
+  preload = "metadata",
   autoPlay = false,
   muted = false,
   loop = false,
@@ -201,7 +218,10 @@ function VideoPlayer({
   const isNarrow = width > 0 && width < NARROW_WIDTH
   const moveMotion = useMotion("move")
 
-  const player = useVideoPlayer(src, (created) => {
+  const [activated, setActivated] = React.useState(false)
+  const dormant = preload === "none" && !autoPlay && !activated
+  const playWhenReady = React.useRef(false)
+  const player = useVideoPlayer(dormant ? null : src, (created) => {
     created.loop = loop
     created.muted = muted
     created.timeUpdateEventInterval = TIME_UPDATE_SECONDS
@@ -214,6 +234,12 @@ function VideoPlayer({
   const { status: loadStatus } = useEvent(player, "statusChange", {
     status: player.status,
   })
+  React.useEffect(() => {
+    if (!playWhenReady.current || dormant || loadStatus !== "readyToPlay")
+      return
+    playWhenReady.current = false
+    player.play()
+  }, [dormant, loadStatus, player])
   const { currentTime: time, bufferedPosition } = useEvent(
     player,
     "timeUpdate",
@@ -347,6 +373,12 @@ function VideoPlayer({
           easing: sheetMotion.exitEasing,
         })
       }
+      if (dormant) {
+        playWhenReady.current = true
+        setActivated(true)
+        return
+      }
+      playWhenReady.current = false
       if (!willPlay) {
         player.pause()
         return
@@ -354,7 +386,7 @@ function VideoPlayer({
       if (isEnded) player.replay()
       player.play()
     },
-    [feedback, flash, isEnded, player, sheetMotion]
+    [dormant, feedback, flash, isEnded, player, sheetMotion]
   )
 
   const seekTo = React.useCallback(
@@ -376,7 +408,7 @@ function VideoPlayer({
     setCaptionIndex(index)
   }
 
-  const cues = useCaptionCues(tracks[captionIndex])
+  const cues = useCaptionCues(dormant ? undefined : tracks[captionIndex])
   const cueText = getVideoCaptionText(cues, shownTime)
 
   // A press on the picture waits out a second one: one shows or hides the
@@ -407,7 +439,10 @@ function VideoPlayer({
     }, DOUBLE_PRESS_MS)
   }
 
-  const segments = isCompact ? [] : getVideoChapterSegments(chapters, duration)
+  const segments = React.useMemo(
+    () => (isCompact ? [] : getVideoChapterSegments(chapters, duration)),
+    [chapters, duration, isCompact]
+  )
   const chapterIndex = getVideoChapterIndex(chapters, shownTime)
   const chapterTitle = chapterIndex >= 0 ? chapters[chapterIndex].title : ""
   const volumeLevel = getVideoVolumeLevel(player.volume, isMuted)
@@ -720,10 +755,7 @@ function VideoPlayer({
                     status === "idle" ? (
                       formatVideoTime(duration)
                     ) : (
-                      `-${formatVideoTime(
-                        Math.max(0, duration - shownTime),
-                        duration
-                      )}`
+                      `-${formatVideoTime(Math.max(0, duration - shownTime), duration)}`
                     )
                   ) : (
                     <>

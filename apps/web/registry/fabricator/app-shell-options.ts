@@ -8,7 +8,7 @@ export type ShellOptionValues = {
   variant: "inset" | "sidebar" | "floating"
   collapse: "icon" | "offcanvas" | "none"
   peek: "none" | "hover" | "click"
-  mobileSidebar: "reveal" | "sheet"
+  mobileSidebar: "drawer" | "reveal" | "sheet"
   switcher: "menu" | "command" | "none"
   account: "footer" | "header" | "none"
   customize: boolean
@@ -21,7 +21,6 @@ export type ShellOptionValues = {
   panelMobile: "drawer" | "swap" | "none"
   status: boolean
   bottomNav: boolean
-  bottomNavStyle: "flat" | "floating" | "glass"
   window: "web" | "macos" | "windows"
   fullscreen: boolean
   glass: boolean
@@ -58,12 +57,6 @@ export const TAB_PLACEMENT_CHOICES = [
   { value: "none", label: "None" },
   { value: "main", label: "Page" },
   { value: "titlebar", label: "Titlebar" },
-] as const
-
-export const BOTTOM_NAV_STYLE_CHOICES = [
-  { value: "glass", label: "Glass" },
-  { value: "floating", label: "Floating" },
-  { value: "flat", label: "Flat" },
 ] as const
 
 const SWITCH_LABELS: Record<SwitchKey, string> = {
@@ -130,6 +123,7 @@ const CHOICE_FIELDS: {
   mobileSidebar: {
     label: "Sidebar",
     choices: [
+      { value: "drawer", label: "Drawer" },
       { value: "reveal", label: "Reveal" },
       { value: "sheet", label: "Sheet" },
     ],
@@ -142,7 +136,6 @@ const CHOICE_FIELDS: {
       { value: "none", label: "None" },
     ],
   },
-  bottomNavStyle: { label: "Style", choices: BOTTOM_NAV_STYLE_CHOICES },
 }
 
 const SECTION_LAYOUT = {
@@ -163,7 +156,7 @@ const SECTION_LAYOUT = {
   ],
   mobile: [
     { title: "Opens as", keys: ["mobileSidebar", "panelMobile"] },
-    { title: "Bottom nav", keys: ["bottomNav", "bottomNavStyle"] },
+    { title: "Bottom nav", keys: ["bottomNav"] },
   ],
 } as const
 
@@ -246,7 +239,6 @@ export function getTabChoices({ hasDesktop }: ShellProject) {
 export function getHiddenShellOptions({
   hasWeb,
   hasDesktop,
-  hasMobile,
 }: ShellProject): ReadonlySet<ShellOptionKey> {
   const hasPointer = hasWeb || hasDesktop
   return new Set<ShellOptionKey>([
@@ -254,7 +246,6 @@ export function getHiddenShellOptions({
     "fullscreen",
     ...(hasDesktop ? [] : (["glass"] as const)),
     ...(hasPointer ? [] : (["peek"] as const)),
-    ...(hasMobile ? [] : (["bottomNavStyle"] as const)),
   ])
 }
 
@@ -271,9 +262,6 @@ function getRequirement(
   }
   if (key === "panelMobile" && !options.panel) {
     return "Needs the right panel on."
-  }
-  if (key === "bottomNavStyle" && !options.bottomNav) {
-    return "Needs the bottom nav on."
   }
   // Without a choice of runtime, the real window decides what applies.
   const isWindowOff = !hidden?.has("window") && options.window === "web"

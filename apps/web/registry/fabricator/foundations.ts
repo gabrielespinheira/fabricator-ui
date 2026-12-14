@@ -32,76 +32,77 @@ import {
   toChangedShapeVars,
 } from "@/registry/fabricator/radius"
 import { SCROLL_FADE_CSS } from "@/registry/fabricator/scroll-fade"
+import { TYPE_SCALE } from "@/registry/fabricator/type-scale"
 
 export type { CssObject }
 export { FABRICATOR_PALETTE, PALETTE_LINKS, SURFACE_PALETTE_LINKS }
 
 // --- Foundations ------------------------------------------------------------
 
+// Apple engines expose a smoothing preference. Other platforms use their
+// own rasterizer. The React package applies this to its own elements only.
+export const TEXT_RENDERING = {
+  "-webkit-font-smoothing": "antialiased",
+  "-moz-osx-font-smoothing": "grayscale",
+  "text-rendering": "optimizeLegibility",
+  "font-kerning": "normal",
+  "font-optical-sizing": "auto",
+}
+
 export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
   cssVars: FABRICATOR_TOKENS,
   css: {
     "@layer base": {
-      // Smooth, even text: grayscale anti-aliasing on macOS (subpixel
-      // rendering makes light-on-dark text look heavy and fringed), kerning
-      // and ligatures, the font's optical sizes, and no faux bold or italic
-      // when a weight is missing. No grey tap flash on touch.
       html: {
-        "-webkit-font-smoothing": "antialiased",
-        "-moz-osx-font-smoothing": "grayscale",
-        "text-rendering": "optimizeLegibility",
-        "font-kerning": "normal",
-        "font-optical-sizing": "auto",
-        "font-synthesis": "none",
+        ...TEXT_RENDERING,
+        "font-synthesis": "style",
         "-webkit-tap-highlight-color": "transparent",
+      },
+      // Form controls have their own user-agent text-rendering declaration.
+      ":where(button, input, select, textarea, optgroup, option), ::file-selector-button":
+        {
+          "text-rendering": "inherit",
+        },
+      // Chrome paints a caret in a field it hasn't focused when a click
+      // focuses a container around it (a tab panel, a dialog) and leaves the
+      // selection beside the field. Only the focused field shows one.
+      ":where(input, textarea):not(:focus)": {
+        "caret-color": "transparent",
       },
       // Native parts (scrollbars, form controls, autofill, the date and
       // colour pickers) follow the theme, not the OS.
       ":root": { "color-scheme": "light" },
       ".dark": { "color-scheme": "dark" },
-      // Thin, low-contrast scrollbars that darken on hover. Fine pointers
-      // only: touch devices keep their native overlay scrollbars.
+      // Use the nearest surface's overlay and the user's native hit width.
+      // Standard scrollbar properties suppress WebKit pseudo-elements.
       "@media (pointer: fine)": {
         "*": {
-          "scrollbar-width": "thin",
-          "scrollbar-color": "rgb(var(--overlay) / 0.08) transparent",
+          "--scrollbar-thumb": "rgb(var(--overlay) / 0.5)",
+          "--scrollbar-track": "transparent",
+          "scrollbar-width": "auto",
+          "scrollbar-color": "var(--scrollbar-thumb) var(--scrollbar-track)",
         },
-        "::-webkit-scrollbar": { width: "10px", height: "10px" },
-        "::-webkit-scrollbar-track, ::-webkit-scrollbar-corner": {
-          background: "transparent",
-        },
-        "::-webkit-scrollbar-thumb": {
-          "background-color": "rgb(var(--overlay) / 0.08)",
-          border: "3px solid transparent",
-          "background-clip": "content-box",
-          "border-radius": "9999px",
-        },
-        "::-webkit-scrollbar-thumb:vertical": {
-          "border-left-width": "1px",
-          "border-right-width": "5px",
-        },
-        "::-webkit-scrollbar-thumb:horizontal": {
-          "border-top-width": "1px",
-          "border-bottom-width": "5px",
-        },
-        "::-webkit-scrollbar-thumb:hover": {
-          "background-color": "rgb(var(--overlay) / 0.12)",
-        },
-        "::-webkit-scrollbar-thumb:active": {
-          "background-color": "rgb(var(--overlay) / 0.16)",
+        "@supports not (scrollbar-color: auto)": {
+          "::-webkit-scrollbar": {
+            width: "var(--density-12)",
+            height: "var(--density-12)",
+          },
+          "::-webkit-scrollbar-track, ::-webkit-scrollbar-corner": {
+            background: "var(--scrollbar-track)",
+          },
+          "::-webkit-scrollbar-thumb": {
+            "background-color": "var(--scrollbar-thumb)",
+            border: "var(--density-2) solid transparent",
+            "background-clip": "content-box",
+            "border-radius": "var(--radius-full, 9999px)",
+          },
         },
       },
-      // Asked for more contrast: a thumb you can find and a visible track.
       "@media (pointer: fine) and (prefers-contrast: more)": {
         "*": {
-          "scrollbar-color":
-            "rgb(var(--overlay) / 0.55) rgb(var(--overlay) / 0.06)",
+          "--scrollbar-thumb": "var(--foreground)",
+          "--scrollbar-track": "var(--background)",
         },
-        "::-webkit-scrollbar-track": {
-          background: "rgb(var(--overlay) / 0.06)",
-        },
-        "::-webkit-scrollbar-thumb, ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active":
-          { "background-color": "rgb(var(--overlay) / 0.55)" },
       },
       // Forced colours (Windows contrast themes) drop every box-shadow, so
       // shadow rings, focus rings and tinted fills vanish. Draw edges with
@@ -126,7 +127,7 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
           "background-color": "Canvas !important",
           outline: "1px solid CanvasText !important",
         },
-        "[data-slot=switch]:is([data-checked], [data-state=checked], [data-selected]), [data-slot=slider-range], [data-slot=progress-indicator]":
+        "[data-slot=switch]:is([data-checked], [data-state=checked], [data-selected], :checked), [data-slot=slider-range], [data-slot=progress-indicator]":
           {
             "forced-color-adjust": "none !important",
             "background-color": "Highlight !important",
@@ -134,10 +135,10 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
         "[data-slot=switch-thumb]": {
           "forced-color-adjust": "none !important",
         },
-        "[data-slot=switch-thumb]::before": {
+        "[data-slot=switch-thumb]::before, input[data-slot=switch]::before": {
           "background-color": "CanvasText !important",
         },
-        "[data-slot=switch]:is([data-checked], [data-state=checked], [data-selected]) [data-slot=switch-thumb]::before":
+        "[data-slot=switch]:is([data-checked], [data-state=checked], [data-selected]) [data-slot=switch-thumb]::before, input[data-slot=switch]:checked::before":
           { "background-color": "HighlightText !important" },
         "[data-slot=slider-track], [data-slot=progress-track], [data-slot=progress]:not(:has([data-slot=progress-track]))":
           { outline: "1px solid CanvasText !important" },
@@ -180,6 +181,15 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
     ...MOTION_CSS,
     // Densities (data-density) and the density-* utilities.
     ...DENSITY_CSS,
+    ...Object.fromEntries(
+      Object.keys(TYPE_SCALE).map((role) => [
+        `@utility type-${role}`,
+        {
+          "font-size": `var(--type-${role}-size)`,
+          "line-height": `var(--type-${role}-leading)`,
+        },
+      ])
+    ),
     // Loaders (data-loader), the loader-* utilities and the blueprint sweep.
     ...LOADER_CSS,
     // Eased scroll fades (scroll-fade-*, scroll-fade-inset-*, sticky-fade-*).
@@ -200,21 +210,23 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
     "@utility text-box-trim": {
       "text-box": "trim-both cap alphabetic",
     },
-    // Weights that pair Inter's `wght` with `opsz`, so a label can get
-    // heavier (e.g. when selected) without changing its width. Animate with
-    // `transition-[font-variation-settings]`. Needs a variable Inter with the
-    // optical-size axis; without it only the weight changes.
+    // Set weight on its own axis through CSS. An inherited 'wght' setting
+    // would override font-normal on a nested caption and skip static cuts.
     "@utility weight-normal": {
-      "font-variation-settings": "'wght' 400, 'opsz' 14",
+      "font-weight": "400",
+      "font-variation-settings": "'opsz' 14",
     },
     "@utility weight-medium": {
-      "font-variation-settings": "'wght' 450, 'opsz' 15",
+      "font-weight": FABRICATOR_PALETTE.theme["font-weight-medium"],
+      "font-variation-settings": "'opsz' 16",
     },
     "@utility weight-semibold": {
-      "font-variation-settings": "'wght' 550, 'opsz' 18",
+      "font-weight": FABRICATOR_PALETTE.theme["font-weight-semibold"],
+      "font-variation-settings": "'opsz' 18",
     },
     "@utility weight-bold": {
-      "font-variation-settings": "'wght' 700, 'opsz' 25",
+      "font-weight": "700",
+      "font-variation-settings": "'opsz' 25",
     },
   },
 }

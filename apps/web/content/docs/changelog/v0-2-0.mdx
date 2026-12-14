@@ -107,7 +107,7 @@ npx fabricator-ui@latest add sounds
 
 ### Search
 
-Search is a new component: a round search button that springs open into the field as one object, takes focus, and closes again on Escape or when you leave it empty. It has `default` and `outline` variants, three sizes, a clear button, and controlled or uncontrolled `open` and `value`. See [Search](/docs/components/base/search).
+Search is a new component: a round search button that springs open into the field as one object, takes focus, and closes again on Escape or when you leave it empty. It has `default` and `outline` variants, three sizes, a clear button, and controlled or uncontrolled `open` and `value`. See [Search](/docs/components/search).
 
 ```bash
 npx fabricator-ui@latest add search
@@ -117,8 +117,8 @@ npx fabricator-ui@latest add search
 
 Info, success, warning and error each have a full palette: a solid for icons and fills, a text colour, a hairline border, and an eight-level tinted surface ladder that pairs with the surface shadows. Every pair meets WCAG AA in light and dark. See [Colors](/docs/foundations/colors).
 
-- **Alert:** `info`, `success`, `warning` and `error` variants, and a `contrast` prop. `low` (the default) keeps the neutral panel and colours the icon; `high` tints the whole alert with a status hairline. See [Alert](/docs/components/base/alert#status).
-- **Badge:** `info`, `success`, `warning` and `error` variants. See [Badge](/docs/components/base/badge#status).
+- **Alert:** `info`, `success`, `warning` and `error` variants, and a `contrast` prop. `low` (the default) keeps the neutral panel and colours the icon; `high` tints the whole alert with a status hairline. See [Alert](/docs/components/alert#status).
+- **Badge:** `info`, `success`, `warning` and `error` variants. See [Badge](/docs/components/badge#status).
 - **Toast and Sonner:** success, info, warning and error icons take their status colour.
 
 The new variants are additive: `default` and `destructive` are unchanged.
@@ -185,7 +185,7 @@ The header, the docs sidebar and the docs side panel have a settings menu:
 ### Removed
 
 - **Right-to-left docs and demos.** Fabricator UI is left-to-right only; the RTL guide, sections and demos are gone.
-- **Native Select** is no longer part of the Fabricator library: it only restyled the browser's own `<select>`. Use [Select](/docs/components/base/select). Blocks and examples that used it now use Select. Projects that keep their own style can still install it.
+- **Native Select** is no longer part of the Fabricator library: it only restyled the browser's own `<select>`. Use [Select](/docs/components/select). Blocks and examples that used it now use Select. Projects that keep their own style can still install it.
 
 ### Fixes
 
@@ -206,7 +206,7 @@ Sidebar keeps every part and prop it had, and adds:
 - **Keyboard:** Arrow keys, Home and End move between rows. `shortcut` on the provider changes or turns off the <Kbd>⌘B</Kbd> toggle; a bare key like `"["` works too.
 - **Toggle:** the trigger's panel glyph morphs between open and closed, mirrors for a right-side sidebar, and its tooltip names the action and the shortcut.
 
-The docs page now shows every example live at desktop width. See [Sidebar](/docs/components/base/sidebar).
+The docs page now shows every example live at desktop width. See [Sidebar](/docs/components/sidebar).
 
 ```bash
 npx fabricator-ui@latest add sidebar

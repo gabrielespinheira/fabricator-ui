@@ -79,4 +79,20 @@ describe("Markdown", () => {
       render(<Markdown>{"---\ntitle: x\n---\n\nBody"}</Markdown>)
     ).not.toContain("title: x")
   })
+
+  it("puts the caret in a code block that ends a streaming reply", () => {
+    const streaming = render(
+      <Markdown streaming>{"Run it:\n\n```ts\nconst answer = 4"}</Markdown>
+    )
+    expect(streaming).toContain('data-slot="syntax-highlight-caret"')
+    expect(streaming).not.toContain('data-slot="markdown-caret"')
+
+    const done = render(<Markdown>{"```ts\nconst answer = 42\n```"}</Markdown>)
+    expect(done).not.toContain('data-slot="syntax-highlight-caret"')
+
+    const after = render(
+      <Markdown streaming>{"```ts\nconst answer = 42\n```\n\nDone"}</Markdown>
+    )
+    expect(after).not.toContain('data-slot="syntax-highlight-caret"')
+  })
 })

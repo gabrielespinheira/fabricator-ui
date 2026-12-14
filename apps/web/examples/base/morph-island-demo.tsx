@@ -3,12 +3,12 @@
 import * as React from "react"
 import { PhoneIcon, TimerIcon, XIcon } from "lucide-react"
 
+import { Avatar } from "@/styles/base-fabricator/ui/avatar"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   MorphIsland,
   MorphIslandContent,
 } from "@/styles/base-fabricator/ui/morph-island"
-import { Avatar, AvatarFallback } from "@/styles/base-nova/ui/avatar"
-import { Button } from "@/styles/base-nova/ui/button"
 
 const STATES = ["idle", "timer", "upload", "call"] as const
 type IslandState = (typeof STATES)[number]
@@ -103,9 +103,7 @@ export function MorphIslandDemo() {
           </span>
         </MorphIslandContent>
         <MorphIslandContent value="call" className="w-84 py-4">
-          <Avatar className="size-12">
-            <AvatarFallback>MC</AvatarFallback>
-          </Avatar>
+          <Avatar className="size-12" alt="Maya Collins" />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-base font-semibold">Maya Collins</span>
             <span className="text-xs text-muted-foreground">Incoming call</span>

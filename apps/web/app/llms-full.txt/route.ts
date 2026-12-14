@@ -2,17 +2,14 @@ import { NextResponse } from "next/server"
 
 import { siteConfig } from "@/lib/config"
 import { processMdxForLLMs } from "@/lib/llm"
-import { toSiteStyle } from "@/lib/site-style"
+import { SITE_STYLE_NAME } from "@/lib/site-style"
 import { source } from "@/lib/source"
-import { type Style } from "@/registry/_legacy-styles"
 
 export const revalidate = false
 export const dynamic = "force-static"
 
-// Every docs page as one Markdown file for AI tools. Component pages are
-// included once, for the default base (Base UI); the Radix and React Aria
-// variants are available per page at /docs/components/<base>/<name>.md.
-const SKIPPED_PREFIXES = ["components/radix/", "components/aria/", "changelog/"]
+// Every docs page as one Markdown file for AI tools, less the changelog.
+const SKIPPED_PREFIXES = ["changelog/"]
 
 export async function GET() {
   const pages = source
@@ -28,7 +25,7 @@ export async function GET() {
     pages.map(async (page) => {
       const content = processMdxForLLMs(
         (await page.data.getText("raw")).replace(/^---\n[\s\S]*?\n---\n/, ""),
-        toSiteStyle("base-nova") as Style["name"]
+        SITE_STYLE_NAME
       )
       return [
         `# ${page.data.title}`,

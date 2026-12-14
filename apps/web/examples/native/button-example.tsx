@@ -24,10 +24,22 @@ function ButtonExample() {
         ))}
       </Example>
       <Example title="Sizes" className="flex-row flex-wrap items-center">
-        <Button size="xs">Extra small</Button>
-        <Button size="sm">Small</Button>
-        <Button>Default</Button>
-        <Button size="lg">Large</Button>
+        <Button size="xs">
+          <PlusIcon />
+          Extra small
+        </Button>
+        <Button size="sm">
+          <PlusIcon />
+          Small
+        </Button>
+        <Button>
+          <PlusIcon />
+          Default
+        </Button>
+        <Button size="lg">
+          <PlusIcon />
+          Large
+        </Button>
       </Example>
       <Example title="Icon sizes" className="flex-row flex-wrap items-center">
         <Button size="icon-xs" variant="outline" accessibilityLabel="Add">
@@ -50,7 +62,7 @@ function ButtonExample() {
         </Button>
         <Button variant="outline">
           Continue
-          <ArrowRightIcon />
+          <ArrowRightIcon data-icon="inline-end" />
         </Button>
       </Example>
       <Example title="Disabled">

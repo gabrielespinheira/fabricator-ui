@@ -2,11 +2,11 @@
 
 import * as React from "react"
 
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   TestResults,
   type TestSuiteData,
 } from "@/styles/base-fabricator/ui/test-results"
-import { Button } from "@/styles/base-nova/ui/button"
 
 const STACK = [
   "AssertionError: Expected status 200, received 500",

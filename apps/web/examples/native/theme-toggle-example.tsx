@@ -5,7 +5,7 @@ import { Uniwind, useUniwind } from "uniwind"
 
 import {
   THEME_TOGGLE_STARTS,
-  THEME_TOGGLE_VARIANTS,
+  THEME_TOGGLE_TRANSITIONS,
 } from "@/registry/fabricator/shared/lib/theme-toggle-model"
 import { Text } from "@/registry/native/ui/text"
 import { ThemeToggle } from "@/registry/native/ui/theme-toggle"
@@ -19,18 +19,35 @@ function ThemeToggleExample() {
   const resolvedTheme = theme === "dark" ? "dark" : "light"
   return (
     <ExampleWrapper fit>
-      <Example title="Theme toggle">
+      <Example title="Transitions">
         <View className="flex-row flex-wrap gap-6">
-          {THEME_TOGGLE_VARIANTS.map((variant) => (
-            <View key={variant} className="items-center gap-3">
+          {THEME_TOGGLE_TRANSITIONS.map((transition) => (
+            <View key={transition} className="items-center gap-3">
               <ThemeToggle
                 theme={resolvedTheme}
                 onThemeChange={setTheme}
-                accessibilityLabel={`Toggle theme: ${variant}`}
-                variant={variant}
+                accessibilityLabel={`Toggle theme: ${transition}`}
+                transition={transition}
                 buttonVariant="outline"
               />
-              <Text className="text-muted-foreground">{variant}</Text>
+              <Text className="text-muted-foreground">{transition}</Text>
+            </View>
+          ))}
+        </View>
+      </Example>
+      <Example title="Blur">
+        <View className="flex-row flex-wrap gap-6">
+          {(["circle", "wipe", "blinds", "fade"] as const).map((transition) => (
+            <View key={transition} className="items-center gap-3">
+              <ThemeToggle
+                theme={resolvedTheme}
+                onThemeChange={setTheme}
+                accessibilityLabel={`Toggle theme: blurred ${transition}`}
+                transition={transition}
+                blur
+                buttonVariant="outline"
+              />
+              <Text className="text-muted-foreground">{transition}</Text>
             </View>
           ))}
         </View>
@@ -42,7 +59,7 @@ function ThemeToggleExample() {
               <ThemeToggle
                 theme={resolvedTheme}
                 onThemeChange={setTheme}
-                variant="circle-blur"
+                transition="circle"
                 accessibilityLabel={`Toggle theme from ${start}`}
                 start={start}
               />

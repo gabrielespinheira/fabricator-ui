@@ -110,7 +110,7 @@ export default function SignUpPage() {
         onSubmit={submit}
       />
       <SignUpProviders pending={pending} onSelect={selectProvider} />
-      <p className="text-(length:--density-text-12) text-balance text-muted-foreground">
+      <p className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-balance text-muted-foreground">
         By continuing you agree to the{" "}
         <a
           href="/terms"

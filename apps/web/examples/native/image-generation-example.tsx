@@ -1,15 +1,16 @@
 import * as React from "react"
 import { Example, ExampleWrapper } from "@/examples/native/example"
-import { DownloadIcon } from "@fabricator-ui/icons-react-native"
 import { View } from "react-native"
 
 import {
   ImageGeneration,
-  ImageGenerationAction,
   ImageGenerationActions,
+  ImageGenerationCopy,
+  ImageGenerationDownload,
   ImageGenerationExpand,
   ImageGenerationGrid,
   ImageGenerationMedia,
+  ImageGenerationRegenerate,
   ImageGenerationStatus,
   type ImageGenerationGridImage,
   type ImageGenerationStage,
@@ -40,33 +41,46 @@ const STEPS: { status: ImageGenerationStage; progress?: number; ms: number }[] =
   ]
 
 function SingleDemo() {
+  const [run, setRun] = React.useState(0)
   const [step, setStep] = React.useState(0)
+  const [isStopped, setStopped] = React.useState(false)
   const current = STEPS[step] ?? STEPS[STEPS.length - 1]
+  const status = isStopped ? "cancelled" : current.status
   React.useEffect(() => {
-    if (current.ms === 0) return
+    if (current.ms === 0 || isStopped) return
     const timer = setTimeout(() => setStep((index) => index + 1), current.ms)
     return () => clearTimeout(timer)
-  }, [current])
+  }, [current, run, isStopped])
+  const restart = () => {
+    setStep(0)
+    setStopped(false)
+    setRun((count) => count + 1)
+  }
   return (
     <ImageGeneration
-      status={current.status}
+      status={status}
       progress={current.progress}
       prompt="A quiet mountain landscape at sunrise, low mist, film grain"
       width={1024}
       height={1024}
     >
       <ImageGenerationMedia
-        src={current.status === "complete" ? photo(SINGLE, 900) : undefined}
-        preview={current.status === "refining" ? photo(SINGLE, 32) : undefined}
+        src={status === "complete" ? photo(SINGLE, 900) : undefined}
+        preview={status === "refining" ? photo(SINGLE, 32) : undefined}
+        onRetry={restart}
       >
         <ImageGenerationActions>
-          <ImageGenerationAction label="Download" onPress={() => {}}>
-            <DownloadIcon />
-          </ImageGenerationAction>
+          <ImageGenerationCopy />
+          <ImageGenerationDownload />
+          <ImageGenerationRegenerate onRegenerate={restart} />
           <ImageGenerationExpand />
         </ImageGenerationActions>
       </ImageGenerationMedia>
-      <ImageGenerationStatus position={2} duration={4700} />
+      <ImageGenerationStatus
+        position={2}
+        duration={4700}
+        onCancel={() => setStopped(true)}
+      />
     </ImageGeneration>
   )
 }
@@ -159,6 +173,15 @@ function ImageGenerationExample() {
               error="The prompt was flagged by the provider's safety filter."
               onRetry={() => {}}
             />
+            <ImageGenerationStatus />
+          </ImageGeneration>
+          <ImageGeneration
+            status="cancelled"
+            prompt="A quiet mountain landscape"
+            width={1024}
+            height={1024}
+          >
+            <ImageGenerationMedia onRetry={() => {}} />
             <ImageGenerationStatus />
           </ImageGeneration>
         </View>

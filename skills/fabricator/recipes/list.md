@@ -2,7 +2,7 @@
 
 Records with views, search, filters, selection and a detail panel, from 390px up. One table serves every width: columns fold under the name instead of scrolling sideways. Past about a hundred rows, or when people sort, filter and edit all day, use `DataTable` with the same toolbar order.
 
-Verified at 390 and 1440px in both themes, with the panel open and closed. Base UI shown.
+Verified at 390 and 1440px in both themes, with the panel open and closed.
 
 ## Page
 
@@ -18,8 +18,7 @@ Verified at 390 and 1440px in both themes, with the panel open and closed. Base 
     <AppShellPanelTrigger panel="customer" />
   </AppShellHeader>
   <AppShellContent size="lg">
-    {/* The padding keeps the phone's floating primary off the last row. */}
-    <div className="@container flex flex-col gap-(--density-24) in-data-[size=phone]:pb-20">
+    <div className="@container flex flex-col gap-(--density-24)">
       <div className="flex flex-col gap-(--density-4)">
         <AppShellPageTitle>Customers</AppShellPageTitle>
         <p className="text-[15px] text-pretty text-muted-foreground">

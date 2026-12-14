@@ -11,7 +11,8 @@ import {
 } from "@/lib/registry"
 import { getRawStyleClass } from "@/lib/site-style"
 import { absoluteUrl } from "@/lib/utils"
-import { getStyle, legacyStyles, type Style } from "@/registry/_legacy-styles"
+import { BASES } from "@/registry/bases"
+import { getStyle, siteStyles, type Style } from "@/registry/site-styles"
 import "@/app/legacy-themes.css"
 import "@/app/style-registry.css"
 
@@ -97,15 +98,14 @@ export async function generateMetadata({
 
 export async function generateStaticParams() {
   const { Index } = await import("@/registry/__index__")
-  // const { Index: BasesIndex } = await import("@/registry/bases/__index__")
   const { ExamplesIndex } = await import("@/examples/__index__")
   const params: Array<{ style: string; name: string }> = []
 
-  for (const style of legacyStyles) {
-    // Check if this is a base-prefixed style (e.g., base-nova, radix-nova).
-    const baseMatch = style.name.match(/^(base|radix|aria)-/)
-    if (baseMatch) {
-      const baseName = baseMatch[1]
+  for (const style of siteStyles) {
+    // Every rendered style is base-prefixed (e.g., base-nova).
+    const base = BASES.find(({ name }) => style.name.startsWith(`${name}-`))
+    if (base) {
+      const baseName = base.name
 
       // Add examples from ExamplesIndex.
       const examples = ExamplesIndex[baseName]
@@ -123,27 +123,6 @@ export async function generateStaticParams() {
           }
         }
       }
-
-      // // Add UI components from BasesIndex.
-      // const baseIndex = BasesIndex[baseName]
-      // if (baseIndex) {
-      //   for (const itemName in baseIndex) {
-      //     const item = baseIndex[itemName]
-      //     if (
-      //       [
-      //         "registry:block",
-      //         "registry:component",
-      //         "registry:example",
-      //         "registry:internal",
-      //       ].includes(item.type)
-      //     ) {
-      //       params.push({
-      //         style: style.name,
-      //         name: item.name,
-      //       })
-      //     }
-      //   }
-      // }
 
       // Fabricator styles also render the base's blocks (from raw sources).
       if (getRawStyleClass(style.name)) {
@@ -164,31 +143,6 @@ export async function generateStaticParams() {
             params.push({ style: style.name, name: item.name })
           }
         }
-      }
-
-      continue
-    }
-
-    // Handle legacy styles (e.g., new-york-v4).
-    if (!Index[style.name]) {
-      continue
-    }
-
-    const styleIndex = Index[style.name]
-    for (const itemName in styleIndex) {
-      const item = styleIndex[itemName]
-      if (
-        [
-          "registry:block",
-          "registry:component",
-          "registry:example",
-          "registry:internal",
-        ].includes(item.type)
-      ) {
-        params.push({
-          style: style.name,
-          name: item.name,
-        })
       }
     }
   }

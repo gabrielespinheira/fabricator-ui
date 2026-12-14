@@ -73,7 +73,7 @@ export function OnboardingStepWorkspace({
             <OnboardingMark
               name={answers.name || "A"}
               color={answers.color}
-              className="size-(--density-24) rounded-(--radius-inner) text-(length:--density-text-12)"
+              className="size-(--density-24) rounded-(--radius-inner) text-(length:--type-caption-size) leading-(--type-caption-leading)"
             />
           </InputGroupAddon>
         </InputGroup>
@@ -164,7 +164,7 @@ export function OnboardingStepWorkspace({
                 hugeicons="CheckmarkCircle02Icon"
                 phosphor="CheckCircleIcon"
                 remixicon="RiCheckboxCircleLine"
-                className="size-(--density-icon-14) shrink-0 text-success"
+                className="size-(--density-icon-14) shrink-0 [stroke-width:var(--density-icon-stroke-14)] text-success"
               />
             )}
             {state.status === "free"

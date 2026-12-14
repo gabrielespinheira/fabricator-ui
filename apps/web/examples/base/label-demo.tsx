@@ -1,5 +1,5 @@
-import { Checkbox } from "@/styles/base-nova/ui/checkbox"
-import { Label } from "@/styles/base-nova/ui/label"
+import { Checkbox } from "@/styles/base-fabricator/ui/checkbox"
+import { Label } from "@/styles/base-fabricator/ui/label"
 
 export default function LabelDemo() {
   return (

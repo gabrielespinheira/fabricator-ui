@@ -2,13 +2,13 @@
 
 import * as React from "react"
 
-import { Checkbox } from "@/styles/base-nova/ui/checkbox"
+import { Checkbox } from "@/styles/base-fabricator/ui/checkbox"
 import {
   Field,
   FieldGroup,
   FieldLabel,
   FieldSet,
-} from "@/styles/base-nova/ui/field"
+} from "@/styles/base-fabricator/ui/field"
 
 const notifications = [
   { id: "mentions", label: "Mentions" },

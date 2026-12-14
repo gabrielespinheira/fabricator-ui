@@ -1,5 +1,7 @@
 "use client"
 
+// Fabricator: uses Select instead of NativeSelect, which isn't part of the
+// Fabricator library. Everything else matches the upstream file.
 import {
   Example,
   ExampleWrapper,
@@ -26,10 +28,6 @@ import {
   ItemDescription,
   ItemTitle,
 } from "@/registry/bases/base/ui/item"
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/registry/bases/base/ui/native-select"
 import {
   Select,
   SelectContent,
@@ -525,7 +523,7 @@ function SelectInline() {
     { label: "Inactive", value: "inactive" },
   ]
   return (
-    <Example title="Inline with Input & NativeSelect">
+    <Example title="Inline with Input">
       <div className="flex items-center gap-2">
         <Input placeholder="Search..." className="flex-1" />
         <Select items={items}>
@@ -542,12 +540,6 @@ function SelectInline() {
             </SelectGroup>
           </SelectContent>
         </Select>
-        <NativeSelect className="w-[140px]">
-          <NativeSelectOption value="">Sort by</NativeSelectOption>
-          <NativeSelectOption value="name">Name</NativeSelectOption>
-          <NativeSelectOption value="date">Date</NativeSelectOption>
-          <NativeSelectOption value="status">Status</NativeSelectOption>
-        </NativeSelect>
       </div>
     </Example>
   )

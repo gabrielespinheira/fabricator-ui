@@ -1,88 +1,194 @@
 /* MARK: Command */
 
-  /* A raised surface on its own; inside a dialog or popover pass `bg-transparent`
-     and it takes the host's: React Native has no `in-data-*`. */
-  .cn-command {
-    @apply bg-surface-3 rounded-(--radius-surface) corner-curve;
-  }
+/* A raised surface on its own; inside a dialog or popover pass `bg-transparent`
+     and it takes the host's: React Native has no `in-data-*`. `size` pins a
+     density through DensityScope, as Button's does. */
+.cn-command {
+  @apply corner-curve rounded-(--radius-surface) bg-surface-3;
+}
 
-  .cn-command-text {
-    @apply text-popover-foreground;
-  }
+.cn-command-text {
+  @apply text-popover-foreground;
+}
 
-  .cn-command-dialog {
-    @apply gap-0 rounded-(--radius-surface) sm:max-w-[400px] corner-curve;
-  }
+/* The palette is as wide as the website's on a tablet (40rem) and the
+     screen less its gutter on a phone. */
+.cn-command-dialog {
+  @apply corner-curve gap-0 rounded-(--radius-surface) sm:max-w-[640px];
+}
 
-  .cn-command-input-wrapper {
-    @apply p-0;
-  }
+.cn-command-input-wrapper {
+  @apply p-0;
+}
 
-  /* The search row: 48pt, 14pt (one step above the rows), no frame. */
-  .cn-command-input-group {
-    @apply h-(--density-48) gap-(--density-10) px-(--density-12);
-  }
+/* The search row: one step past the 48 command row, 16pt type, the icon and
+     the page chip 16pt in, where the rows' tiles start. */
+.cn-command-input-group {
+  @apply h-[calc(var(--density-48)+var(--density-8))] gap-(--density-10) px-(--density-16);
+}
 
-  .cn-command-input-icon {
-    @apply text-muted-foreground;
-  }
+.cn-command-input-icon {
+  @apply text-muted-foreground;
+}
 
-  .cn-command-input {
-    @apply font-sans text-foreground h-full py-0 text-(length:--density-text-14);
-  }
+/* The leading icon: the search, or inside a page that page's icon. */
+.cn-command-input-icon-frame {
+  @apply items-center justify-center;
+}
 
-  /* The list is divided from the search row. */
-  .cn-command-list {
-    @apply border-border/60 max-h-72 border-t p-1;
-  }
+.cn-command-input-page-icon {
+  @apply items-center justify-center;
+}
 
-  .cn-command-empty {
-    @apply text-muted-foreground py-(--density-24) text-center text-(length:--density-text-13);
-  }
+/* Where you are: the open page as a quiet chip before the search. A press
+     goes back. */
+.cn-command-input-page {
+  @apply corner-curve h-(--density-28) rounded-(--radius-mark) bg-active px-(--density-8) active:bg-foreground/12;
+}
 
-  .cn-command-group {
-    @apply flex-col;
-  }
+.cn-command-input-page-text {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+}
 
-  .cn-command-group-heading {
-    @apply h-(--density-28) px-(--density-8);
-  }
+.cn-command-input {
+  @apply h-full py-0 font-sans text-(length:--density-text-16) leading-(--type-input-leading) text-foreground;
+}
 
-  .cn-command-group-heading-text {
-    @apply text-muted-foreground text-(length:--density-text-12) font-normal;
-  }
+.cn-command-input-spinner {
+  @apply text-muted-foreground;
+}
 
-  .cn-command-separator {
-    @apply bg-border/60 -mx-1 my-1 h-px;
-  }
+/* The list is divided from the search row. Its height follows its rows on
+     the disclosure timing (CommandList's layout transition). */
+.cn-command-list {
+  @apply max-h-[416px] border-t border-border/60 p-(--density-8);
+}
 
-  /* Rows: 36pt, 13pt, muted at rest. One highlight glides under the finger (Fluid
-     Hover). The last one pressed keeps a hover fill, and gives way to the highlight
-     while it's lit, so the two never stack. Checked rows are foreground and
-     semibold. */
-  .cn-command-item {
-    @apply data-[selected=true]:data-[lit=false]:bg-hover h-(--density-36) gap-(--density-8) rounded-(--radius-nested) px-(--density-8) corner-curve;
-  }
+/* No results: a tile with the search icon, the message in foreground and a
+     suggestion under it. */
+.cn-command-empty {
+  @apply gap-(--density-4) px-(--density-16) py-(--density-32);
+}
 
-  .cn-command-item-text {
-    @apply text-muted-foreground text-(length:--density-text-13);
-  }
+.cn-command-empty-icon {
+  @apply corner-curve mb-(--density-8) size-(--density-40) rounded-(--radius-control) bg-hover;
+}
 
-  .cn-command-item-text-checked {
-    @apply text-foreground text-(length:--density-text-13) font-semibold;
-  }
+.cn-command-empty-icon-text {
+  @apply text-muted-foreground;
+}
 
-  /* Under the highlight a row reads foreground, as a hovered one does on the
-     website; only checking it changes the weight. */
-  .cn-command-item-text-lit {
-    @apply text-foreground text-(length:--density-text-13);
-  }
+.cn-command-empty-title {
+  @apply text-center text-(length:--density-text-14) leading-(--type-label-leading) font-medium text-foreground;
+}
 
-  .cn-command-item-indicator {
-    @apply ms-auto opacity-0 data-[checked=true]:opacity-100;
-  }
+.cn-command-empty-description {
+  @apply text-center text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  /* Keyboard shortcuts wait for a tablet: a phone has no keyboard to press them on. */
-  .cn-command-shortcut {
-    @apply hidden sm:flex text-muted-foreground ms-auto text-(length:--density-text-11) tracking-normal;
-  }
+/* Waiting for results: rows shaped like the real ones. */
+.cn-command-loading {
+  @apply gap-(--density-4);
+}
+
+.cn-command-loading-row {
+  @apply h-[calc(var(--density-40)+var(--density-4))] gap-(--density-12) px-(--density-8);
+}
+
+.cn-command-loading-icon {
+  @apply corner-curve size-(--density-28) rounded-(--radius-mark);
+}
+
+.cn-command-loading-title {
+  @apply h-(--density-12) rounded-(--radius-mark);
+}
+
+.cn-command-group {
+  @apply flex-col;
+}
+
+.cn-command-group-heading {
+  @apply h-(--density-32) px-(--density-8);
+}
+
+.cn-command-group-heading-text {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+}
+
+.cn-command-separator {
+  @apply -mx-(--density-8) my-(--density-6) h-px bg-border/60;
+}
+
+/* Rows: 44pt with 14pt medium titles in foreground, a 12pt gap. One
+     highlight glides under the finger (Fluid Hover). The last one pressed
+     keeps a hover fill, and gives way to the highlight while it's lit, so the
+     two never stack. Checked rows are semibold. */
+.cn-command-item {
+  @apply corner-curve min-h-[calc(var(--density-40)+var(--density-4))] gap-(--density-12) rounded-(--radius-nested) px-(--density-8) py-(--density-6) data-[selected=true]:data-[lit=false]:bg-hover;
+}
+
+.cn-command-item-text {
+  @apply text-(length:--density-text-14) leading-(--type-label-leading) font-medium text-foreground;
+}
+
+.cn-command-item-text-checked {
+  @apply text-(length:--density-text-14) leading-(--type-label-leading) font-semibold text-foreground;
+}
+
+.cn-command-item-text-lit {
+  @apply text-(length:--density-text-14) leading-(--type-label-leading) font-medium text-foreground;
+}
+
+/* The tile: 28pt, a faint wash with a hairline, its corner the row's less
+     the inset. It holds an icon, an avatar or a swatch. */
+.cn-command-item-icon {
+  @apply corner-curve size-(--density-28) rounded-(--radius-mark) border border-border/50 bg-hover;
+}
+
+.cn-command-item-icon-text {
+  @apply text-muted-foreground;
+}
+
+.cn-command-item-content {
+  @apply gap-0;
+}
+
+.cn-command-item-title {
+  @apply text-(length:--density-text-14) leading-(--type-label-leading) font-medium text-foreground;
+}
+
+.cn-command-item-description {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground;
+}
+
+.cn-command-item-indicator {
+  @apply ms-auto opacity-0 data-[checked=true]:opacity-100;
+}
+
+.cn-command-item-chevron {
+  @apply ms-auto text-muted-foreground;
+}
+
+/* Meta (a status, a time) is caption text, muted. Keycaps wait for a
+     tablet: a phone has no keyboard to press them on. */
+.cn-command-shortcut {
+  @apply ms-auto text-(length:--type-caption-size) leading-(--type-caption-leading) tracking-normal text-muted-foreground;
+}
+
+.cn-command-shortcut-keys {
+  @apply ms-auto hidden gap-(--density-4) sm:flex;
+}
+
+/* The footer: a 40pt bar under a hairline with a faint wash, holding your
+     content. */
+.cn-command-footer {
+  @apply h-(--density-40) gap-(--density-16) border-t border-border/60 bg-hover/50 px-(--density-16);
+}
+
+.cn-command-footer-text {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
+
+.cn-command-footer-content {
+  @apply gap-(--density-8);
+}

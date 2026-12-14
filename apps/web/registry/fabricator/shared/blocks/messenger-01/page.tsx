@@ -352,7 +352,7 @@ function Messenger() {
           )}
           {conversation.isBlocked ? (
             <div className="flex shrink-0 flex-col items-center gap-(--density-8) px-(--density-16) pt-(--density-8) pb-[max(var(--density-24),env(safe-area-inset-bottom))] text-center">
-              <p className="text-(length:--density-text-13) text-muted-foreground">
+              <p className="text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground">
                 You blocked {contactName}. They can&apos;t message or call you.
               </p>
               <Button variant="outline" size="sm" onClick={unblock}>

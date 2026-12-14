@@ -1,4 +1,4 @@
-import { Marker, MarkerContent } from "@/styles/base-rhea/ui/marker"
+import { Marker, MarkerContent } from "@/styles/base-fabricator/ui/marker"
 
 export function MarkerSeparatorDemo() {
   return (

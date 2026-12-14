@@ -1,41 +1,49 @@
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/styles/base-rhea/ui/avatar"
-import { Bubble, BubbleContent } from "@/styles/base-rhea/ui/bubble"
-import {
   Message,
-  MessageAvatar,
+  MessageBubble,
+  MessageBubbleContent,
   MessageContent,
   MessageGroup,
-} from "@/styles/base-rhea/ui/message"
+} from "@/styles/base-fabricator/ui/message"
 
 export function MessageGroupDemo() {
   return (
     <div className="flex w-full max-w-sm flex-col gap-6 py-12">
       <MessageGroup>
         <Message>
-          <MessageAvatar />
           <MessageContent>
-            <Bubble variant="muted">
-              <BubbleContent>I checked the registry addresses.</BubbleContent>
-            </Bubble>
+            <MessageBubble variant="muted">
+              <MessageBubbleContent>
+                I checked the registry addresses.
+              </MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
         <Message>
-          <MessageAvatar>
-            <Avatar>
-              <AvatarImage src="/avatars/02.png" alt="@avatar" />
-              <AvatarFallback>CN</AvatarFallback>
-            </Avatar>
-          </MessageAvatar>
           <MessageContent>
-            <Bubble variant="muted">
-              <BubbleContent>
+            <MessageBubble variant="muted">
+              <MessageBubbleContent>
                 The component and example JSON now live under the UI registry.
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
+          </MessageContent>
+        </Message>
+      </MessageGroup>
+      <MessageGroup>
+        <Message align="end">
+          <MessageContent>
+            <MessageBubble>
+              <MessageBubbleContent>Perfect, thank you.</MessageBubbleContent>
+            </MessageBubble>
+          </MessageContent>
+        </Message>
+        <Message align="end">
+          <MessageContent>
+            <MessageBubble>
+              <MessageBubbleContent>
+                I&apos;ll update the docs links this afternoon.
+              </MessageBubbleContent>
+            </MessageBubble>
           </MessageContent>
         </Message>
       </MessageGroup>

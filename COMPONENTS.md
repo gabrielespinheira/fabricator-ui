@@ -1,8 +1,8 @@
 # Fabricator UI components
 
-How to write or change a component, example or block in this repo. Read it in full before you start; every rule here is one the existing components already follow, so a new component that follows them looks, moves, sizes and behaves like the rest of the library on every base and platform.
+How to write or change a component, example or block in this repo. Read it in full before you start; every rule here is one the existing components already follow, so a new component that follows them looks, moves, sizes and behaves like the rest of the library on every platform.
 
-This file owns the component rules: the foundations every component draws from, how source and style maps are written across the three web bases, responsiveness and input, the port to each platform, accessibility and the definition of done. Neighbouring docs own the rest:
+This file owns the component rules: the foundations every component draws from, how source and style maps are written for the web, responsiveness and input, the port to each platform, accessibility and the definition of done. Neighbouring docs own the rest:
 
 | For                                                             | Read                                                   |
 | --------------------------------------------------------------- | ------------------------------------------------------ |
@@ -19,79 +19,72 @@ A component's look has one written spec: its style map. Each rule opens with a c
 
 ## What makes a Fabricator component
 
-1. **A superset of upstream.** A replacement keeps upstream's name, target path, exports, props, variant names and `data-slot`s, and only adds (contract 1). A Fabricator-only component follows the same shape: parts, `data-slot`s, `variant` and `size`.
+1. **One API.** A component keeps its name, target path, exports, props, variant names and `data-slot`s; renaming or removing one is a breaking change with a changelog entry (contract 1). Components derived from upstream kept upstream's names, so code written for those still works. A new component follows the same shape: parts, `data-slot`s, `variant` and `size`.
 2. **Source holds behaviour; the style map holds the look.** Structure and mechanics are inline classes; anything a style could change is a placeholder resolved by `registry/styles/fabricator/<name>.css`.
 3. **Every value comes from a foundation.** Colour from the roles and neutrals, size from the density, timing from the motion roles, corners from the radius roles, height from the surface ladder. No hex, no pixels for controls, no milliseconds.
 4. **The region decides the size and speed.** A component never fixes its density or motion; it follows `data-density` and `data-motion` from the nearest ancestor, portals included.
 5. **Behaviour is pure and shared.** Logic (positions, parsing, selection, scales) lives in a tested model shared by React web and React Native. Rendering code wires it to events.
 6. **Built-in, never per use.** Fluid hover, sliding selection, the press, focus, sounds and haptics come from the component, so the people using it write none of them.
 7. **Every state, every input.** Hover, focus, pressed, open, selected, disabled, invalid, loading, empty, long content; pointer, keyboard, touch and screen reader.
-8. **The same on every base and platform.** Base UI, Radix and React Aria render the same look and behaviour; React Native matches the web API. A gap is recorded, never silent.
-9. **Small API.** Compose parts before adding props; no option without a use; names follow upstream and Base UI (`value`, `onValueChange`, `defaultValue`, `disabled`, `render`).
+8. **The same on every platform.** React Native matches the web API. A gap is recorded, never silent.
+9. **Small API.** Compose parts before adding props; no option without a use; names follow Base UI (`value`, `onValueChange`, `defaultValue`, `disabled`, `render`).
 
 ## Work in this order
 
-1. **Classify the change.** A look change touches only the style map. Behaviour on an upstream component is an override. A component upstream doesn't have is Fabricator-only. A screen is a block.
-2. **Read the references.** Upstream's version of the component (below). Then the closest Fabricator component: `button` (variants and sizes), `input` (a field frame), `checkbox` (a stateful control), `dialog` (an overlay), `tabs` (fluid hover with a sliding selection), `select` (a portalled list), `rating` (a Fabricator-only control with a model), `app-shell` (container queries and panels).
+1. **Classify the change.** A look change touches only the style map. A behaviour change edits the component's source. A screen is a block.
+2. **Read the references.** The closest Fabricator component: `button` (variants and sizes), `input` (a field frame), `checkbox` (a stateful control), `dialog` (an overlay), `tabs` (fluid hover with a sliding selection), `select` (a portalled list), `rating` (a Fabricator-only control with a model), `app-shell` (container queries and panels).
 3. **Write the model first** when there is logic: `registry/fabricator/shared/lib/<name>-model.ts` with a colocated `<name>-model.test.ts`, written before the code that uses it. No React, DOM or React Native imports.
-4. **Write the web source** in every base tree, then **the style map**.
-5. **Write the examples and the docs page** for each base.
+4. **Write the web source**, then **the style map**.
+5. **Write the examples and the docs page.** One page per component; the React Native half is generated ([WEBSITE.md](docs/WEBSITE.md#docs)).
 6. **Port it:** the React Native item or a dated exception.
 7. **Check it** against [Done when](#done-when) in the running site and on devices.
 
 ## Where things live
 
-| What                                                     | Where                                                                                 |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Upstream-derived source, one tree per base               | `registry/bases/<base>/ui/<name>.tsx`                                                 |
-| Behaviour overrides of upstream components               | `registry/fabricator/<base>/ui/<name>.tsx`                                            |
-| Fabricator-only components with one source for all bases | `registry/fabricator/shared/ui/<name>.tsx`                                            |
-| Pure models, shared hooks                                | `registry/fabricator/shared/lib/<name>-model.ts`, `registry/fabricator/shared/hooks/` |
-| The look                                                 | `registry/styles/fabricator/<name>.css`, under `/* MARK: <Component> */`              |
-| Items, override dependencies, excluded items             | `registry/fabricator/registry.ts`; screen blocks in `registry/fabricator/blocks.ts`   |
-| Foundations (surfaces, roles, density, motion, look)     | `registry/fabricator/*.ts`, generated into `app/fabricator.css`                       |
-| Fluid hover, density, sounds                             | `shared/lib/fluid-hover.tsx`, `shared/ui/density.tsx`, `shared/lib/sounds.ts`         |
-| Web examples                                             | `examples/<base>/<name>-example.tsx`, `<name>-<intent>.tsx`                           |
-| Docs pages                                               | `content/docs/components/<base>/<name>.mdx`                                           |
-| React Native item and look                               | `registry/native/ui/<name>.tsx`, `registry/styles/native/<name>.css`                  |
-| Platform gaps                                            | `registry/native/parity-exceptions.json`                                              |
+| What                                                 | Where                                                                                  |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Components written per base, one tree per base       | `registry/bases/base/ui/<name>.tsx`, declared in `registry/bases/base/ui/_registry.ts` |
+| Shared components                                    | `registry/fabricator/shared/ui/<name>.tsx`                                             |
+| Pure models, shared hooks                            | `registry/fabricator/shared/lib/<name>-model.ts`, `registry/fabricator/shared/hooks/`  |
+| The look                                             | `registry/styles/fabricator/<name>.css`, under `/* MARK: <Component> */`               |
+| Fabricator items, excluded items                     | `registry/fabricator/registry.ts`; screen blocks in `registry/fabricator/blocks.ts`    |
+| Foundations (surfaces, roles, density, motion, look) | `registry/fabricator/*.ts`, generated into `app/fabricator.css`                        |
+| Fluid hover, density, sounds                         | `shared/lib/fluid-hover.tsx`, `shared/ui/density.tsx`, `shared/lib/sounds.ts`          |
+| Web examples                                         | `examples/base/<name>-example.tsx`, `<name>-<intent>.tsx`                              |
+| Docs pages                                           | `content/docs/components/<name>.mdx`, the React web component; no React Native half    |
+| React Native item and look                           | `registry/native/ui/<name>.tsx`, `registry/styles/native/<name>.css`                   |
+| Platform gaps                                        | `registry/native/parity-exceptions.json`                                               |
 
 `style-fabricator.css`, `app/fabricator.css`, `styles/*` and the registry indexes are generated: rebuild them, never edit them (contract 6).
 
-## Start from upstream
+## Upstream
 
-Read upstream's version before writing: `apps/v4/registry/bases/<base>/`, its rules in `registry/styles/style-nova.css`, its examples. Its structure, slots, variants and accessibility are the baseline you extend. Sparse-clone it at the pinned SHA outside the repo:
+Fabricator UI forked from shadcn/ui at the commit in `NOTICE.md` and no longer tracks it. Every file in the tree is ours to change. Upstream's newer source is a reference to port from by hand when a fix is worth it, never a sync ([MAINTAINING.md](docs/MAINTAINING.md#upstream)). To read it, sparse-clone it outside the repo:
 
 ```bash
 git clone --filter=blob:none --sparse https://github.com/shadcn-ui/ui.git <scratch>/shadcn
 git -C <scratch>/shadcn sparse-checkout set apps/v4/registry apps/v4/examples packages/shadcn/src packages/registry/src skills
 ```
 
-`bunx --bun shadcn@latest view @shadcn/<name>` shows what upstream ships. A Fabricator-only name is checked against upstream's catalog so it never collides.
-
 ## Bases
 
-| Base    | Composition                               | Example                                                         |
-| ------- | ----------------------------------------- | --------------------------------------------------------------- |
-| `base`  | `render` prop, `useRender` / `mergeProps` | `<DialogPrimitive.Close render={<Button variant="ghost" />} />` |
-| `radix` | `asChild` + `Slot.Root` from `radix-ui`   | `<DialogClose asChild><Button /></DialogClose>`                 |
-| `aria`  | RAC render props and slots                | per the `react-aria-components` docs                            |
+| Base   | Composition                               | Example                                                         |
+| ------ | ----------------------------------------- | --------------------------------------------------------------- |
+| `base` | `render` prop, `useRender` / `mergeProps` | `<DialogPrimitive.Close render={<Button variant="ghost" />} />` |
 
-- **Mirror every change** to the same path in the other trees (contract 5). Only imports, primitive APIs and part names differ (Radix `Overlay`/`Content`, Base UI `Backdrop`/`Popup`, RAC `ModalOverlay`/`Modal`); `data-slot`s and placeholders stay identical. A change scoped to one base says so in the commit body and PR. Report which bases you updated.
-- **Base UI first,** then Radix with the same behaviour, then React Aria. A Fabricator-only component writes Radix and Aria versions when their primitive differs; otherwise the item falls back to Base UI, recorded in its `meta` and on its docs page. A pure-HTML component keeps one identical source in every tree, usually in `shared/ui/`.
-- Shared files import base-specific code through `@/registry/bases/__base__/…`, which the build resolves per base.
-- Typechecking resolves `@/registry/bases/<base>/ui/<name>` to the upstream tree, so an overlay-only component, or overlay code using an override's additions, needs a path alias in `apps/web/tsconfig.json` (see the App Shell entries).
-- React Aria has no `NavigationMenu`; upstream ships none for that base. Menubar is left out of every base (`FABRICATOR_EXCLUDED_ITEMS`).
+- **Base UI is the reference.** A component that needs its primitive is written in `registry/bases/base/ui/`; one that needs none keeps a single source in `shared/ui/`, which wins over a base file at the same path.
+- Shared files import base-specific code through `@/registry/bases/__base__/…`. The build resolves it to the web tree. `apps/web/tsconfig.json` resolves it to `registry/fabricator/shared/` first, then `registry/bases/base/`, as the build does.
+- Menubar, Native Select and Chart are left out (`FABRICATOR_EXCLUDED_ITEMS`).
 
 ## Source
 
 ```tsx
-"use client"
+"use client";
 
 // only for state, effects, context, events or an interactive primitive
-import * as React from "react"
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
-import { cn } from "cn"
+import * as React from "react";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { cn } from "cn";
 
 function DialogContent({ className, ...props }: DialogPrimitive.Popup.Props) {
   return (
@@ -99,24 +92,25 @@ function DialogContent({ className, ...props }: DialogPrimitive.Popup.Props) {
       data-slot="dialog-content"
       className={cn(
         "cn-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
-export { DialogContent }
+export { DialogContent };
 ```
 
 - Plain function components, `ref` as a regular prop, one `export { … }` block at the bottom, `className` merged last through `cn()` (from the `cn` package; `lib/utils.ts` re-exports it).
-- Props extend the primitive's: `DialogPrimitive.Popup.Props` (Base UI), `React.ComponentProps<typeof X>` (Radix), the RAC types (Aria), `React.ComponentProps<"div">` (HTML). Document each added prop with a one-line JSDoc comment.
+- Props extend the primitive's: `DialogPrimitive.Popup.Props` (Base UI), `React.ComponentProps<"div">` (HTML). Document each added prop with a one-line JSDoc comment.
 - `data-slot="<component>-<part>"` on every rendered part. Parents style children with `has-data-[slot=…]:` and `in-data-[slot=…]:`.
 - State a style needs is a `data-*` attribute on the part (`data-size`, `data-variant`, `data-orientation`, `data-disabled`), never a class chosen in JavaScript.
 - Variants use `cva` with the axes `variant` and `size`, `defaultVariants` set, and placeholder values (`default: "cn-button-variant-default"`).
 - Controlled and uncontrolled both work: `value`, `defaultValue`, `onValueChange`, plus `onValueCommitted` where a drag ends.
 - Open the file with a short comment on what the component is and which WAI-ARIA pattern it follows when it isn't obvious.
-- Registry files import each other as `@/registry/bases/<base>/ui/<name>`; the build and CLI rewrite it.
+- Registry files import each other as `@/registry/bases/base/ui/<name>`; the build and CLI rewrite it.
+- The same source ships in `@fabricator-ui/react` and `@fabricator-ui/react-native` ([REGISTRY.md](docs/REGISTRY.md)): a new `ui`, `component`, `hook` or `lib` item is packaged automatically. Keep it package-safe: write classes where the build sees them (`className`, `cn()`, `cva()`, or a `const` that reaches one), never assemble class names from fragments, and select other elements by `data-slot`, not by a utility class. `react:build` fails on a class string it can't prefix.
 
 ## Placeholders and style maps
 
@@ -124,29 +118,28 @@ export { DialogContent }
 
 - **Inline in source:** what every style shares: display, flex and grid mechanics, positioning, `z-50` on popups, `outline-none`, `select-none`, disabled mechanics, `[&_svg]:pointer-events-none`, group names, `@container` names.
 - **Placeholder** (`cn-<component>[-<part>][-variant-<v>|-size-<s>]`): anything a style could change: radius, colour, border, shadow, spacing, height, gap, type, focus ring, invalid state, timing, cursor.
-- **Placeholders compile only as string literals** in a `className` attribute or a `cn(...)` argument. One in a ternary, an `&&` or a variable ships unreplaced. Put variant styles in the rule behind a `data-*` attribute (`data-[size=sm]:density-compact`) and check the compiled file: `grep -no '"[^"]*cn-[a-z][^"]*"' styles/<style>/ui/<name>.tsx`.
-- Upstream-derived placeholders need a rule in every style map; Fabricator-only ones in the Fabricator map only. The build's coverage lint enforces it.
-- State variants come from `shadcn/tailwind.css` (`data-open:`, `data-checked:`, `data-disabled:`, …), which match Radix and Base UI alike. React Aria adds `data-pressed:`, `data-selected:`, `data-focus-visible:`; cover them in the same rule.
+- **Placeholders compile only as string literals** in a `className` attribute (directly or as a `cn(...)` argument there) or a `cva(...)` call. One in a ternary, an `&&`, a variable or a `cn(...)` outside a `className` ships unreplaced; a part handed over as a prop or a map (DayPicker's `classNames`) takes a `cva` constant, as Calendar's do. Put variant styles in the rule behind a `data-*` attribute (`data-[size=sm]:density-compact`) and check the compiled file: `grep -no '"[^"]*cn-[a-z][^"]*"' styles/<style>/ui/<name>.tsx`.
+- Every placeholder needs a rule in the style map. Nothing lints it, so check the compiled class list.
+- State variants come from `shadcn/tailwind.css` (`data-open:`, `data-checked:`, `data-disabled:`, …), which match Base UI's attributes.
 - Install-time markers stay literal for the CLI: `cn-menu-target`, `cn-menu-translucent`, `cn-font-heading`, `cn-rtl-flip`, `cn-logical-sides`.
 
 **Writing the rules**
 
-1. Every placeholder a component uses has a rule in its style file; the build fails otherwise. Rules may change completely; placeholder names may not.
-2. Each rule opens with a comment on why it looks the way it does, under a `/* MARK: <Component> */` heading, in upstream's order. That comment is the component's spec.
+1. Every placeholder a component uses has a rule in its style file. Rules may change completely; placeholder names may not, because the native tree shares them.
+2. Each rule opens with a comment on why it looks the way it does, under a `/* MARK: <Component> */` heading, in the order of the component's parts. That comment is the component's spec.
 3. Sizes come from the density tokens; colour from the role tokens or the neutrals; durations, curves and zooms from the motion roles. `__tests__/density-usage.test.ts` and `__tests__/motion-usage.test.ts` fail on fixed values.
-4. Where upstream source hard-codes a duration or a size, the rule overrides it with an important class (`duration-sheet!`); class merging keeps the source's class otherwise.
+4. Where source hard-codes a duration or a size, the rule overrides it with an important class (`duration-sheet!`); class merging keeps the source's class otherwise.
 5. A rule reaches its component's parts by slot (`[&_[data-slot=rating-star-fill]]:`), never by a class name.
+6. **`:has()` stays on the subject, or the rule ends at a class.** In a rule whose `:has()` sits on an ancestor, the browser restyles, on every insert anywhere in the document, every element its last compound could match: `>:first-child` or `*` is the whole page, `[data-slot=…]` half of it, `input` every input. A `has-[…]:` on the element it styles is fine (`has-[>img]:pt-0`), and so is a single `group-has-[…]/name:` (it ends at the element's own class). To style a part from what its container holds, put the rule on the part with a variant ending in `&` (`[[data-slot=input-group]:has(>[data-align=inline-end])>&]:pe-…`), have the container set a custom property the part reads, or have the component set a `data-*` attribute. Stacked or negated forms (`not-has-`, `group-x:group-has-`) count as ancestor `:has()`. `bun run perf page` fails when an insert restyles more than a seventh of the page, and `bun run perf rules --compare` proves a rewritten rule computes the same styles as `HEAD`.
 
-## Overrides
+## Behaviour
 
-Behaviour CSS can't express (fluid hover, a sliding selection, density on a portal) goes in an override.
+Behaviour CSS can't express (fluid hover, a sliding selection, density on a portal) goes in the component's source, in place.
 
-1. Copy the upstream file from `registry/bases/<base>/ui/<name>.tsx` to `registry/fabricator/<base>/ui/<name>.tsx` and keep every export, prop, variant and `data-slot`. Changes are additive.
-2. Keep the diff small and container-level; style through placeholders, not inline classes.
-3. Import Fabricator libs with `@/registry/bases/<base>/lib/…` (`@/registry/bases/__base__/…` in `shared/`).
-4. Add new registry dependencies to `fabricatorOverrides` in `registry.ts`; they apply only to bases with an override file.
-5. A base without an override keeps upstream behaviour with the Fabricator look.
-6. Overrides compile into the Fabricator style only, so upstream styles keep their exact output. After an upstream sync, port upstream's changes to each overridden file ([MAINTAINING.md](docs/MAINTAINING.md#upstream-sync)).
+1. Keep every export, prop, variant and `data-slot` (contract 1).
+2. Style through placeholders, not inline classes.
+3. Import Fabricator libs with `@/registry/bases/base/lib/…` (`@/registry/bases/__base__/…` in `shared/`).
+4. A new registry dependency goes on the item's declaration (`registry/bases/base/ui/_registry.ts`, or `registry/fabricator/registry.ts` for a Fabricator item).
 
 ## Logic lives in models
 
@@ -200,7 +193,7 @@ Six roles, each one hue and chroma (`--<role>-hue`, `--<role>-chroma`) turned in
 - **Solid:** `bg-<role> text-<role>-foreground hover:bg-<role>/90 active:bg-<role>/80`. Secondary: `hover:bg-secondary/80`.
 - **Soft** (destructive button, invalid washes): `bg-<role>/12 text-<role>-text hover:bg-<role>/16 active:bg-<role>/20`.
 - **Neutral:** `bg-hover` (4% black, 6% white) for hover and lit rows, `bg-active` (7%, 10%) for pressed, selected and toggled on. Ghost controls rest `text-muted-foreground` and turn `text-foreground` with the wash.
-- The pressed step also applies while a trigger's popup is open (`aria-expanded:`) and to React Aria presses (`data-pressed:`).
+- The pressed step also applies while a trigger's popup is open (`aria-expanded:`).
 - **Status contrast:** low (default) is the neutral panel with only the icon in `text-<s>`; high is `bg-<s>-surface-1 dark:bg-<s>-surface-3 ring-1 ring-inset ring-<s>-border` with the description in `text-<s>-text`.
 
 **Focus** is one 1px blue ring with no offset: `focus-visible:ring-1 focus-visible:ring-ring`, the same blue in both themes and every palette. The exceptions, each for a reason: checkbox, radio and switch add `ring-offset-2 ring-offset-background` to clear the filled control; text fields focus with a neutral `ring-foreground/25` because the caret already marks focus; the slider draws a ring 4px outside its thumb.
@@ -211,8 +204,9 @@ Forced colours (Windows contrast themes) drop every `box-shadow`, so the rings v
 
 **Invalid:** `aria-invalid:ring-1 aria-invalid:ring-destructive/50`; fields add a `bg-destructive/5` hover wash; messages and invalid labels are `text-destructive-text`. **Disabled:** `opacity-50 pointer-events-none`; a button that stays focusable (`aria-disabled`) keeps pointer events and shows `cursor-not-allowed`.
 
-- `border` is 12% of the foreground; dividers inside menus and tables are `border/60`. Lines exist only where a component must be read (a field's frame, a table's row rules, menu group separators).
+- `border` is 12% of the foreground; dividers inside menus and tables are `border/60`. Lines exist only where a component must be read (a field's frame, a table's footer rule and a lined table's row rules, menu group separators).
 - Chart series take `--chart-series-1…8` in config order; never a role. Code takes `text-syntax-<name>`.
+- **Code goes through Syntax Highlight**, never a hand-made `<pre>` or mono well. Code people read (a reply's code block, a key to copy) is the default panel; code a component reports (a tool's output or arguments, a command, a stack trace, a crash) is `variant="well"`, with `SyntaxHighlightCopy` straight inside it for the corner Copy and `streaming` on the content while it arrives; on a surface that already has a fill (a value among details) it is `variant="plain"`. A component styles only its layout on top (a maximum height, a margin); the fill, type, padding, caret and Copy come from the well. A part that lays out its own rows (File Diff) paints them with `SyntaxHighlightTokens`. Short identifiers inline in text (a tool name, a path, an argument value) stay caption `font-mono`.
 - Colour you write by hand is a deviation, allowed only where content behind the control is arbitrary (see [Known deviations](#known-deviations)) and recorded there.
 
 ### Density
@@ -225,11 +219,11 @@ Tokens are named after their default value. Write `h-(--density-36)`, `px-(--den
 | ------------------------------ | ------------------------- | ------- | -------- | ----------------------------------------------------------------- |
 | `--density-48`                 | 40                        | 48      | 56       | Command input row, App Shell and panel headers                    |
 | `--density-40`                 | 32                        | 40      | 48       | Tab strip, large avatars, media tiles                             |
-| `--density-36`                 | 28                        | 36      | 44       | Controls, menu rows, table head, tab tracks                       |
+| `--density-36`                 | 28                        | 36      | 44       | Controls and lg switch tracks, menu rows, table head, tab tracks  |
 | `--density-32`                 | 28                        | 32      | 40       | Sidebar rows, avatars, calendar cells                             |
 | `--density-28`                 | 24                        | 28      | 36       | Tabs and segmented items, sub-rows, chips                         |
 | `--density-24`                 | 20                        | 24      | 28       | Badges, row actions, dialog padding                               |
-| `--density-20`                 | 16                        | 20      | 24       | Switch track, Kbd                                                 |
+| `--density-20`                 | 16                        | 20      | 24       | Kbd; sm switch (midway to 16) and default switch (midway to 24)   |
 | `--density-16`                 | 12                        | 16      | 20       | Button padding, card spacing, dialog and sheet gaps               |
 | `--density-12`                 | 10                        | 12      | 14       | Tab, accordion, table and popover padding                         |
 | `--density-10`                 | 8                         | 10      | 12       | Input, select, toggle and badge padding                           |
@@ -244,7 +238,7 @@ Tokens are named after their default value. Write `h-(--density-36)`, `px-(--den
 | `--density-icon-stroke-<step>` | Stroke for that icon size |         |          | `[stroke-width:var(--density-icon-stroke-16)]`; `+ 0.25` on hover |
 
 - **Never write a fixed control size.** Derived geometry is a `calc()` of tokens (an inline addon sits `(group height − content height) / 2` from the edge; a menu inset is two row paddings plus an icon).
-- **`size` pins a density:** `sm` adds `density-compact`, `lg` adds `density-spacious`; the default follows the region. Button `xs` is a fixed 24px floor.
+- **`size` pins a density:** `sm` adds `density-compact`, `lg` adds `density-spacious`; the default follows the region. Button `xs` is a fixed 24px floor, and so are its icons: 14px, 12px trailing, with their strokes.
 - **Containers** (card, item, avatar, sidebar rows) take their sizes as steps of the scale, so they grow and shrink with it.
 - **Portalled parts** (menus, select, combobox, popover, hover card, tooltip, dialog, sheet, drawer) read `useDensity()` from `DensityProvider` before the portal and set `data-density`, so a popup matches the region it opened from. A new overlay does the same. A bar or menu anchored to something other than a trigger (the editor's selection bar) opens in the top layer instead, through `popover="manual"`, where no parent crops it and it keeps its region. Toasts follow `<html>`.
 
@@ -255,56 +249,48 @@ Every corner comes from a radius role (`registry/fabricator/radius.ts`), never `
 | Role    | Class                        | For                                                                                              |
 | ------- | ---------------------------- | ------------------------------------------------------------------------------------------------ |
 | Control | `rounded-(--radius-control)` | Single-line controls and their highlights: button, input, select trigger, badge, toggle, tooltip |
-| Surface | `rounded-(--radius-surface)` | Containers: popover, menu, dialog, alert, toast, code block, kanban card                         |
+| Surface | `rounded-(--radius-surface)` | Containers: popover, menu, dialog, alert, toast, code block, kanban card, App Shell inset cards  |
 | Card    | `rounded-(--radius-card)`    | `Card` (`--radius-card-sm` on `size="sm"`, `--radius-card-inner` for a tray's panel)             |
-| Panel   | `rounded-(--radius-panel)`   | Large frames: App Shell inset and panels, sheet and drawer edges                                 |
+| Panel   | `rounded-(--radius-panel)`   | Large frames: sheet and drawer edges                                                             |
 | Mark    | `rounded-(--radius-mark)`    | Small parts: checkbox, kbd, inline marks, chart and event chips                                  |
 
-**Layers are concentric: an inner corner is the outer one minus the gap between their edges.** `rounded-(--radius-nested)` is a row in a `p-1` popup (surface − 4px), `rounded-(--radius-inner)` a part inside a control (control − `--density-4`), and `rounded-(--radius-wrap)` a track hugging its controls with `p-(--density-4)` (control + `--density-4`). Any other gap writes the same sum inline, `rounded-[max(var(--radius-mark),calc(var(--radius-surface)-var(--density-6)))]`, with the gap equal on both axes at that corner. A Fluid Hover highlight in a popup takes the rows' corner through `[--fluid-hover-radius:var(--radius-nested)]` on the popup. Switches, avatars, status dots and slider thumbs are `rounded-full` in every shape. `__tests__/radius-usage.test.ts` fails on rungs and literal radii in the style maps.
+**Layers are concentric: an inner corner is the outer one minus the gap between their edges.** `rounded-(--radius-nested)` is a row in a `p-1` popup (surface − 4px), `rounded-(--radius-inner)` a part inside a control (control − `--density-4`), `rounded-(--radius-wrap)` a track hugging its controls with `p-(--density-4)` (control + `--density-4`), and `rounded-(--radius-addon)` and `rounded-(--radius-addon-key)` a 24px button or a 20px keycap centred in an input (control minus half the height they leave). Any other gap writes the same sum inline, `rounded-[max(var(--radius-mark),calc(var(--radius-surface)-var(--density-6)))]`, with the gap equal on both axes at that corner. A Fluid Hover highlight in a popup takes the rows' corner through `[--fluid-hover-radius:var(--radius-nested)]` on the popup. Switches, avatars, status dots and slider thumbs are `rounded-full` in every shape. `__tests__/radius-usage.test.ts` fails on rungs and literal radii in the style maps.
 
 ### Typography and weight
 
-Inter with its optical-size axis; `font-medium` is 450 and `font-semibold` 550.
+Use the semantic pairs in `registry/fabricator/type-scale.ts`. On web apply `type-action`, `type-label`, `type-input`, `type-body`, `type-helper`, `type-caption`, `type-mark`, `type-subtitle`, `type-title`, `type-page`, `type-lead` or `type-metric`. Component style maps use the underlying size and leading utilities so a consumer can replace either with `className`. Apply native text classes to the text leaf or its TextStyle context.
 
-| Role     | Size                                       | Where                                                     |
-| -------- | ------------------------------------------ | --------------------------------------------------------- |
-| Title    | `--density-text-16`, bold, `leading-tight` | Dialog titles                                             |
-| Card     | `--density-text-16`, medium                | `CardTitle` (the 14 step on `size="sm"`)                  |
-| Metric   | `--density-text-32`, semibold, tabular     | `CardValue` (the 24 step on `size="sm"`)                  |
-| Subtitle | `--density-text-14`, medium                | Alert and popover titles; the command input               |
-| Body     | `--density-text-13`                        | Controls, labels, menus, cells, descriptions              |
-| Caption  | `--density-text-12`, muted                 | Group labels, badges, tooltips, field help and errors     |
-| Shortcut | `--density-text-11`                        | Kbd, menu shortcuts                                       |
-| Document | 14, 16 or 18, fixed                        | Markdown, Editor, chat bubbles; never follows the density |
+A default action is 14/18 at 500. A field label is 14/20, a helper 13/19 and a caption 12/16. Reserve the mark role for supplementary information. Use 16/22 for a group title, 20/26 for a dialog heading and 26/32 for an app page title, all at 600. Document sizes stay independent of density. See [DESIGN.md](DESIGN.md#typography) for the full table.
 
-- **Hover changes colour (muted → foreground) and icon stroke (the size's `--density-icon-stroke-<step>` → a quarter unit heavier); weight changes only for persistent state** (checked, selected, open). For a weight change that must not shift layout, use `weight-normal|medium|semibold|bold` with `transition-[font-variation-settings]` (`weight-normal data-checked:weight-semibold`).
-- Text inputs are `text-base md:text-(length:--density-text-13)` so iOS doesn't zoom into them.
+- **Hover changes colour (muted → foreground) and icon stroke (the size's `--density-icon-stroke-<step>` → a quarter unit heavier); weight changes only for persistent state** (checked, selected, open). Reserve room for the widest state. Use `weight-normal|medium|semibold|bold` with `transition-[font-weight,font-variation-settings]` (`weight-normal data-checked:weight-semibold`).
+- Text inputs are `text-base md:text-(length:--type-input-size) md:leading-(--type-input-leading)` so iOS doesn't zoom into them.
 - Figures that update or sit in columns use `tabular-nums`. `text-box-trim` centres text optically in fixed-height controls. Sentence case, no tracking on labels.
 
 ### Motion
 
 By role, never milliseconds. Every animation belongs to a role whose tokens the speed retimes.
 
-| Role                                 | Covers                                             | Use                                         |
-| ------------------------------------ | -------------------------------------------------- | ------------------------------------------- |
-| feedback                             | Hover, colour, focus, icon stroke, weight          | `duration-feedback ease-feedback`           |
-| press                                | Buttons and toggles while held (to 0.97)           | `motion-press`                              |
-| glide                                | The fluid hover highlight's fade                   | `duration-glide ease-enter`                 |
-| move                                 | Indicators, thumbs, checkmarks, progress, widths   | `duration-move ease-move`                   |
-| tooltip, popup, dialog, sheet, toast | Each surface's whole enter and exit recipe         | `motion-<surface>`, `motion-scrim`          |
-| disclosure                           | Collapsible panels                                 | `motion-disclosure`                         |
-| bounce                               | Layout that should feel physical (accordion items) | `motion-bounce`, `ease-bounce`              |
-| settle                               | Layout that follows the pointer without a wobble   | `duration-settle ease-settle`               |
-| reveal                               | Charts and Text Motion playing in, once            | read from `--motion-reveal`                 |
-| springs                              | What follows the pointer or can be interrupted     | `--motion-spring-<name>`, `spring-model`    |
-| spring in CSS                        | A transition that only starts and lands            | `duration-<name>-spring ease-<name>-spring` |
-| stagger                              | Menu rows entering one after another               | `motion-stagger`                            |
+| Role                                 | Covers                                                   | Use                                         |
+| ------------------------------------ | -------------------------------------------------------- | ------------------------------------------- |
+| feedback                             | Hover, colour, focus, icon stroke, weight                | `duration-feedback ease-feedback`           |
+| press                                | Buttons and toggles while held (to 0.97), `:active` only | `motion-press`                              |
+| glide                                | The fluid hover highlight's fade                         | `duration-glide ease-enter`                 |
+| move                                 | Indicators, thumbs, checkmarks, progress, widths         | `duration-move ease-move`                   |
+| tooltip, popup, dialog, sheet, toast | Each surface's whole enter and exit recipe               | `motion-<surface>`, `motion-scrim`          |
+| disclosure                           | Collapsible panels                                       | `motion-disclosure`                         |
+| bounce                               | Layout that should feel physical (accordion items)       | `motion-bounce`, `ease-bounce`              |
+| settle                               | Layout that follows the pointer without a wobble         | `duration-settle ease-settle`               |
+| reveal                               | Charts and Text Motion playing in, once                  | read from `--motion-reveal`                 |
+| springs                              | What follows the pointer or can be interrupted           | `--motion-spring-<name>`, `spring-model`    |
+| spring in CSS                        | A transition that only starts and lands                  | `duration-<name>-spring ease-<name>-spring` |
+| stagger                              | Menu rows entering top to bottom across groups           | `motion-stagger`, `menu-stagger`            |
 
 - Speeds `smooth`, `default`, `snappy`, `instant` via `data-motion` on any element; `off` stops motion; `--motion-scale` multiplies every duration. A JavaScript tween reads the tokens from its element so a scoped speed retimes it.
 - Ease-out for what enters or leaves, ease-in-out for what moves, plain `ease` for colour. Exits are about 30% quicker (`duration-<role>-exit`). Popups grow from their trigger (`origin-(--transform-origin)`), dialogs from the centre, nothing from below 0.9.
 - Animate `transform` and `opacity`. Widths animate only where deliberate (panels, Search), on the move timing.
 - Springs never drive what overshooting would break: a closing gap would overlap and a chevron would wobble.
 - Reduced motion keeps fades and drops slides, zooms, blur and the press; the foundations handle it when you use the roles.
+- A menu popup runs `useMenuStagger` (`menu-stagger`) as a ref, so its rows, labels and rules come in as one sequence instead of one per group; on React Native the content is a `MenuStaggerScope` and each row a `MenuStaggerView`. `motion-press` scales on `:active` alone, because Base UI's `data-pressed` also marks a toggle that is on and the trigger of an open menu.
 - An arbitrary transition uses `calc(var(--motion-<role>) * var(--motion-scale, 1))`.
 
 ### Fluid hover
@@ -312,7 +298,7 @@ By role, never milliseconds. Every animation belongs to a role whose tokens the 
 One `bg-hover` highlight glides to the item nearest the pointer (no dead zones; a click in a gap goes to the lit item), and a `bg-active` selection slides between selected items. Both travel on the `lead` and `trail` springs, one per edge, so they stretch toward the next item and keep their velocity when the target changes. The primitive's keyboard highlight moves the same highlight. Any list of alternatives uses it: menus, select, combobox, command, tabs, tab strip, toggle groups, sidebar, accordion triggers, table rows, file tree. Skip it where items are far apart or a wrong click would hurt.
 
 ```tsx
-import { FluidHoverHighlight, FluidHoverSelection, useFluidHover, useMergedRef } from "@/registry/bases/<base>/lib/fluid-hover"
+import { FluidHoverHighlight, FluidHoverSelection, useFluidHover, useMergedRef } from "@/registry/bases/base/lib/fluid-hover"
 
 const fluid = useFluidHover<HTMLDivElement>({
   items: '[role="menuitem"]',         // items inside the container
@@ -333,18 +319,19 @@ const mergedRef = useMergedRef(fluid.attach, ref)
 - Items keep a fallback hover and drop it inside a fluid container: `data-highlighted:bg-hover in-data-[fluid-hover]:data-highlighted:bg-transparent`. The lit item: `data-fluid-hover-active:text-foreground data-fluid-hover-active:[&_svg]:stroke-2`.
 - One container per group: split a list at its separators so the highlight never crosses groups. A submenu has its own.
 - Disabled items are skipped. Reduced motion keeps the fades and drops the travel.
-- A menu popup that can open submenus also merges `useSubmenuAim()` (`shared/hooks/use-submenu-aim.ts`) into the same ref, so the rows the pointer crosses on its way to an open submenu don't take over. It works on every base through the trigger's `aria-controls`; the Radix sub trigger ignores the leave it replays.
+- The overlays land on the item's layout box to the subpixel (`refineRect`) and take its corner, so an item whose corner differs (a size that pins a density) puts that density on the container, and an outlined item's overlay keeps a transparent border and `bg-clip-padding` so the fill meets the border's inner curve. Items that scale while held drop the press scale inside the container (`[--motion-press-scale:1]`), because the overlays don't scale.
+- A menu popup that can open submenus also merges `useSubmenuAim()` (`shared/hooks/use-submenu-aim.ts`) into the same ref, so the rows the pointer crosses on its way to an open submenu don't take over. It works through the trigger's `aria-controls`.
 
 ### Cursors
 
-The cursor says what a press will do, set in the style map: `pointer` on anything that activates on click (buttons, toggles, tabs, triggers, every menu and list row, checkable labels, calendar days); `text` on text entry; `grab` → `grabbing` on what you drag; `ew-resize` or `col-resize` on resize edges; `not-allowed` on disabled controls that keep pointer events; `default` on everything else. Upstream marks menu rows `cursor-default` inline; overrides drop it.
+The cursor says what a press will do, set in the style map: `pointer` on anything that activates on click (buttons, toggles, tabs, triggers, every menu and list row, checkable labels, calendar days); `text` on text entry; `grab` → `grabbing` on what you drag; `ew-resize` or `col-resize` on resize edges; `not-allowed` on disabled controls that keep pointer events; `default` on everything else. Menu rows never carry an inline `cursor-default`.
 
 ### Icons, scrollbars, rendering, sounds
 
-- **Icons:** registry source uses `<IconPlaceholder lucide="…" tabler="…" hugeicons="…" phosphor="…" remixicon="…" />` with all five filled; the CLI swaps in the project's library. Size by job, each with its matching `--density-icon-stroke-<step>`: `--density-icon-16` for icons that name an action or thing; `--density-icon-14` for auxiliary icons beside a label (a trailing chevron, a reply's actions, a row's remove), which a Button draws by itself for `data-icon="inline-end"`; `--density-icon-12` for auxiliary icons in caption-size headers and rows (disclosure chevrons, open in new tab). A `size="sm"` button pins compact, whose 14 step is 12px, so a region that wants 14 captures the token on its own container (Message Actions does). A component owns its icon slot, and a nested control owns its own. Preserve caller sizing and stroke utilities. Use `data-icon="inline-start" | "inline-end"` with logical padding. Icon props take components (`icon={CheckIcon}`).
-- **Scrollbars:** a region that scrolls uses `ScrollArea` or `scroll-fade` / `scroll-fade-x` on its edges; `no-scrollbar` hides a strip's bar. Touch keeps native scrolling.
+- **Icons:** registry source uses `<IconPlaceholder lucide="…" tabler="…" hugeicons="…" phosphor="…" remixicon="…" />` with all five filled; the CLI swaps in the project's library. Size by job, each with its matching `--density-icon-stroke-<step>`: `--density-icon-16` for icons that name an action or thing; `--density-icon-14` for auxiliary icons beside a label (a trailing chevron, a reply's actions, a row's remove), which a Button draws by itself for `data-icon="inline-end"`; `--density-icon-12` for auxiliary icons in caption-size headers and rows (disclosure chevrons, open in new tab). A `size="sm"` button pins compact, whose 14 step is 12px, so a region that wants 14 captures the token on its own container (Message Actions does). A component owns its icon slot, and a nested control owns its own. Pair any CSS size override with the stroke from the same step, including responsive overrides. Keep a chip or tab close mark at step 12 inside a target of at least 24px. Use matching steps for opposite pagination arrows. Preserve caller sizing and stroke utilities. Use `data-icon="inline-start" | "inline-end"` with logical padding. Icon props take components (`icon={CheckIcon}`).
+- **Scroll:** use `<Scroll fade>` from `scroll-area` for independent regions, or `scroll-fade` / `scroll-fade-x` on an existing viewport. Keep the scrollbar unless another affordance makes scrolling clear. Wheel smoothing is opt-in. Touch keeps native scrolling. See [Scroll](apps/web/content/docs/foundations/scroll.mdx).
 - **Rendering:** no half-pixel transforms at rest (centre dialogs with `inset-0 m-auto h-fit`, not `translate(-50%)`); measure positions in whole pixels (`offsetTop`).
-- **Sounds and haptics:** `<SoundEffects />` picks a sound from `data-slot`, the ARIA role or `data-sound`, so a component that uses standard slots and roles needs nothing. A new family adds a synthesis recipe to `sound-recipes.ts`, with its haptic in `sounds-model.ts`; never an audio file.
+- **Sounds and haptics:** `<SoundEffects />` picks a sound from `data-slot`, the ARIA role or `data-sound`, so a component that uses standard slots and roles needs nothing. Play one cue per change. Tab selection uses a fixed `note` after the value changes. Button size and direction never change pitch. The app owns asynchronous outcomes, including `thud` after deletion. Silence redundant triggers with `data-sound="none"` and toasts with `data: { sound: "none" }`. Add recipes to `sound-recipes.ts` with an optional haptic in `sounds-model.ts`.
 
 ## Responsive and input
 
@@ -357,17 +344,17 @@ Design the phone first and widen it. A component adapts to the room it is given,
 - **Overlays scroll inside.** A panel that can outgrow the viewport (dialog, sheet, a long list) caps its height at the dynamic viewport, scrolls its content and takes `overscroll-contain`, so a fling at its end doesn't scroll the page behind.
 - **Pointer type, not screen size, decides input behaviour.** Hover is an enhancement: anything revealed on hover is also reachable by focus and on touch. Use `pointer-coarse:` and `pointer-fine:` for what differs (Data Table hides its resize affordances on coarse pointers; Questionnaire rows grow to `--density-48`). Targets are at least 24px at compact; touch-first regions take spacious density for 44px.
 - **Phone forms are the component's job.** A surface that can't fit takes its phone form itself (the App Shell's panels become a bottom drawer and its actions fold into one menu; the sidebar moves behind the page). Consumers never write a second component for phones.
-- **Left to right only:** no RTL docs, demos or checks, but write logical utilities (`ms-*`, `ps-*`, `start-*`, `text-start`) and keep upstream's `cn-rtl-flip` markers, so RTL can come later.
+- **Left to right only:** no RTL docs, demos or checks, but write logical utilities (`ms-*`, `ps-*`, `start-*`, `text-start`) and keep the `cn-rtl-flip` markers, so RTL can come later.
 - **Desktop windows:** components work in Electron and Tauri unchanged. A component that owns window chrome (the App Shell's title bar) marks drag regions with `app-region: drag` and every control inside with `no-drag`, and finds its window through the `desktop-window` item. CDP clicks skip the native hit test, so prove a window control by auditing its `app-region` rects.
 
 ## Platforms
 
 Each web component has a React Native item under the same name. What a platform lacks is recorded, never silent.
 
-| Platform                     | Source               | Parity                                                 |
-| ---------------------------- | -------------------- | ------------------------------------------------------ |
-| Web, desktop, Tauri mobile   | The three base trees | Base parity (contract 5); desktop and Tauri reuse them |
-| React Native (Expo, Uniwind) | `registry/native/`   | Same API as web (contract 9), `native:parity --strict` |
+| Platform                     | Source             | Parity                                                  |
+| ---------------------------- | ------------------ | ------------------------------------------------------- |
+| Web, desktop, Tauri mobile   | The web tree       | Desktop and Tauri reuse the web components (contract 5) |
+| React Native (Expo, Uniwind) | `registry/native/` | Same API as web (contract 9), `native:parity --strict`  |
 
 ### React Native
 
@@ -395,26 +382,27 @@ Read [`registry/native/README.md`][native-readme] before writing native source. 
 
 - Colour from semantic tokens (`bg-primary`, `text-muted-foreground`); one class covers light and dark. A variant first, then tokens, then new CSS variables. `className` on library components is for layout.
 - Gaps through flex and grid; `size-10` for equal sides; `truncate` for one-line overflow; `cn()` for conditional classes.
-- Items sit in their group (`SelectGroup`, `CommandGroup`, …). Dialog, Sheet and Drawer always have a Title. Cards use Header, Title, Description, Content and Footer. Use `Alert`, `Empty`, `Skeleton`, `Badge` and `Avatar` + `AvatarFallback` for their roles.
-- Loading buttons: `Spinner` + `data-icon` + `disabled`. Loading text: `shimmer`. Scroll edges: `scroll-fade`. Toasts: `toast` on Base UI, Sonner on Radix and Aria. Overlays manage their own stacking.
+- Items sit in their group (`SelectGroup`, `CommandGroup`, …). Dialog, Sheet and Drawer always have a Title. Cards use Header, Title, Description, Content and Footer. Use `Alert`, `Empty`, `Skeleton`, `Badge` and `Avatar` (`src` and `alt`, which gives the initials) for their roles.
+- Loading buttons: `Spinner` + `data-icon` + `disabled`. Loading text: `shimmer`. Scroll edges: `scroll-fade`. Toasts: `toast`. Overlays manage their own stacking.
 - Examples show every variant, size and state (disabled, invalid, loading, controlled, open from state) with real content from the Fabricator identity (`scripts/rebrand.ts`), and follow [`DESIGN.md`](DESIGN.md).
-- Screen blocks (`registry/fabricator/shared/blocks/<name>/`) compile once per base, so shared files use only APIs the three bases share. Parts that differ (triggers, `ToggleGroup`, `Select`, `Tabs` state, `Checkbox`, `Switch`) go in `registry/fabricator/{base,radix,aria}/blocks/<name>/` under the same path. A form disables its controls while it submits with a disabled `<fieldset className="contents">`, because Aria's `Button` takes `isDisabled`.
+- Screen blocks (`registry/fabricator/shared/blocks/<name>/`) use the same Base UI components as the docs. A form disables its controls while it submits with a disabled `<fieldset className="contents">`, so one attribute covers every control.
 
 ## Dependencies
 
-- Reuse upstream's: `radix-ui`, `@base-ui/react`, `react-aria-components`, `cmdk`, `vaul`, `sonner`, `react-day-picker` + `date-fns`, `embla-carousel-react`, `input-otp`, `react-resizable-panels`, `motion`.
+- Reuse what the library already depends on: `@base-ui/react`, `cmdk`, `sonner`, `react-day-picker` + `date-fns`, `embla-carousel-react`, `input-otp`, `react-resizable-panels`, `motion`.
 - Fabricator's own, each behind its component's files: `@tanstack/react-table` and `@tanstack/react-virtual` (Data Table), `@fullcalendar/react` with `temporal-polyfill` and `@date-fns/tz` (Event Calendar), `@xyflow/react` (Canvas, its structural CSS imported into the `base` layer by the item) and `@dagrejs/dagre` (Canvas Layout), `d3-scale`, `d3-shape` and `d3-hierarchy` (inside the chart models only).
-- A new runtime dependency needs a written reason in the PR: size, maintenance, licence, React 19 support, and its native equivalent. Pin only where upstream pins. Otherwise declare a caret range from the tested version (`d3-shape@^3.2.1`) so `add` never downgrades a project, and leave Expo modules bare (`expo-audio`): the CLI's `expo install --fix` matches them to the app's SDK. Base primitives belong on the base's `index` / `style` item. Different dependencies per base go in `meta.baseRegistryDependencies`.
-- Web drag sensors go through `lib/sortable.tsx`. Kanban resolves card placement against its own scroll viewport, from `kanban-model`. Shared files that need popups describe them as data for `ui/property-controls.tsx`, which each base draws with its own parts. React Native uses its own drag adapter, and both platforms offer move actions.
+- A new runtime dependency needs a written reason in the PR: size, maintenance, licence, React 19 support, and its native equivalent. Pin only a dependency whose minor releases break, such as a beta. Otherwise declare a caret range from the tested version (`d3-shape@^3.2.1`) so `add` never downgrades a project, and leave Expo modules bare (`expo-audio`): the CLI's `expo install --fix` matches them to the app's SDK. Base primitives belong on the base's `index` / `style` item.
+- Web drag sensors go through `lib/sortable.tsx`. Kanban resolves card placement against its own scroll viewport, from `kanban-model`. Shared files that need popups describe them as data for `ui/property-controls.tsx`, which renders them with Base UI parts. React Native uses its own drag adapter, and both platforms offer move actions.
 
 ## Seeing a change
 
 The site renders the Fabricator style, so it shows what `add` installs.
 
 - **CSS loop:** edit `registry/styles/fabricator/<name>.css`, run `bun run registry:build --examples` in `apps/web`, open `/view/base-fabricator/<name>-example`. It hot-reloads.
-- **Compiled loop** (overrides, docs pages): `scripts/build-fabricator.sh [base|radix|aria|all]` in `apps/web` rebuilds `styles/*-fabricator` under a lock, safe with parallel workers.
+- **Compiled loop** (source changes, docs pages): `scripts/build-fabricator.sh [base|all]` in `apps/web` rebuilds `styles/*-fabricator` under a lock, safe with parallel workers.
 - **Native:** `bun run registry:native --check <names>` compiles without writing; `bun run demo react-native:ios` runs the explorer.
 - If the dev server can't resolve a generated file that exists, stop it, delete `apps/web/.next/dev`, restart. Every style folder the site renders needs an `@source` line in `app/globals.css`.
+- **Cost:** `bun run perf [fixture…] --compare` mounts each fixture in headless Chrome with production React and prints commits, renders, restyled elements, script, style and layout time next to `HEAD`'s, then runs each fixture's budget. Fixtures live in `registry/fabricator/__tests__/perf/` (`<name>.fixture.tsx` with `<name>.perf.mjs`); `stylesheet = true` compiles the real Fabricator CSS for one. A change made for speed lands with a fixture that shows it, and a budget that fails if it regresses.
 - Check light and dark, each density and motion speed the change affects, keyboard only, a phone width and a wide desktop. Recapture visible changes: `bun run registry:capture --force && bun run pages:capture` in `apps/web`, dev server running.
 
 ## Known deviations
@@ -422,8 +410,8 @@ The site renders the Fabricator style, so it shows what `add` installs.
 Places where the code breaks a rule above. Fix the code, then delete the line; a new deviation is added here with its reason.
 
 - `AppShellPageTitle` is a fixed `text-2xl` (24px), outside the density scale. Pick one page-title size and give it a token.
-- Navigation menu triggers keep the source's fixed `h-9`, so they ignore density, and the Radix navigation menu override doesn't read `useDensity()`.
-- Fixed sizes the density test misses: the Empty description (`text-[13px]/relaxed`), and svg `size-3` in badge, kbd and avatar. Extend `density-usage.test.ts` to catch them.
+- Navigation menu triggers keep the source's fixed `h-9`, so they ignore density.
+- Fixed sizes the density test misses: the Empty description (`text-[13px]/relaxed`), and svg `size-3` in badge and kbd. Extend `density-usage.test.ts` to catch them.
 - Device sizes window chrome with `--device-px` and hardware in shares of the frame width. Window chrome reaches full size at 1280px. Interactive tabs keep a 24px minimum target and scroll when space runs out.
 - `native-select.css` and `chart.css` style excluded items. Delete them, or note why they stay until Chart returns.
 - `bg-tint`, `bg-tint-hover` and `bg-selected` are defined but used by no style map.
@@ -433,13 +421,14 @@ Places where the code breaks a rule above. Fix the code, then delete the line; a
 
 Report each applicable line as passed, or name what wasn't run and why.
 
-- [ ] Every base tree has the change, the look is in the style map with its why-comments, and no rule writes a fixed size, colour or duration.
+- [ ] The web source has the change, the look is in the style map with its why-comments, and no rule writes a fixed size, colour or duration.
 - [ ] Logic lives in a tested model; `bun run check` and `bun run test` pass.
-- [ ] A full `bun run registry:build` ran; `shadcn add --dry-run` succeeds against the local registry for each base; `bun run test:parity` passes when upstream-derived source, a style map or the build script changed.
+- [ ] A full `bun run registry:build` ran; `shadcn add --dry-run` succeeds against the local registry for each base.
 - [ ] Examples cover every variant, size and state; new ones are named `<component>-example` or `<component>-<intent>` and indexed with `registry:build --examples`.
-- [ ] Each base has a docs page in `apps/web/content/docs/` with Preview, Installation (CLI + Manual), Usage, Composition, Examples, API reference and Accessibility.
+- [ ] The component has one docs page, `apps/web/content/docs/components/<name>.mdx`, with Preview, Installation (CLI + Manual), Usage, Composition, Examples, API reference and Accessibility Its previews and code show the React web component; when the native version differs, `bun run native:differences` regenerated the React Native differences guide. Document setup helpers, bundled parts and compatibility adapters in their owning guide and keep their original install paths.
 - [ ] Seen in the running site: light and dark, each affected density and motion speed, keyboard only, phone and desktop widths, the longest and empty content, axe clean.
 - [ ] The native item follows, or a dated `parity-exceptions.json` entry explains why; `bun run native:parity` passes and the demo was checked on the iOS Simulator and Android Emulator ([PLATFORMS.md](docs/PLATFORMS.md#done-when)).
 - [ ] A new component has a group and, unless the homepage leaves its kind out, a catalog card ([COMPONENT-GROUPS.md](docs/COMPONENT-GROUPS.md#adding-a-component)).
 - [ ] A new component or variant appears where [`DESIGN.md`](DESIGN.md) chooses between components, keeping it within one agent read (about 25,000 tokens).
+- [ ] `bun run --cwd apps/web react:build` and `react:size` pass; a new export's size is recorded with `react:size --update`, and `react-native:build` ran.
 - [ ] A changed foundation rule is updated in this file; a user-visible change has a section in `apps/web/content/docs/changelog/unreleased.mdx` and its slug in that page's `new` or `updated` frontmatter.

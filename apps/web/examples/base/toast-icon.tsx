@@ -2,13 +2,9 @@
 
 import { DownloadIcon } from "lucide-react"
 
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/styles/base-nova/ui/avatar"
-import { Button } from "@/styles/base-nova/ui/button"
-import { toast } from "@/styles/base-nova/ui/toast"
+import { Avatar } from "@/styles/base-fabricator/ui/avatar"
+import { Button } from "@/styles/base-fabricator/ui/button"
+import { toast } from "@/styles/base-fabricator/ui/toast"
 
 export function ToastIcon() {
   return (
@@ -46,10 +42,7 @@ export function ToastIcon() {
             description: "Can we move the launch to Thursday?",
             data: {
               icon: (
-                <Avatar size="sm">
-                  <AvatarImage src="/avatars/03.png" alt="" />
-                  <AvatarFallback>OM</AvatarFallback>
-                </Avatar>
+                <Avatar size="sm" src="/avatars/03.png" alt="Olivia Martin" />
               ),
             },
           })

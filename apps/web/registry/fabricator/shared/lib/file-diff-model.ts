@@ -1,6 +1,6 @@
 // File Diff's model: a unified patch in, numbered lines out, plus the counts,
-// the five-square share, folded unchanged runs, split rows and the tokens each
-// line is coloured with. No DOM and no React, so the website and React Native
+// the five-square share, folded unchanged runs, split rows, the tokens each
+// line is coloured with and the words that changed within a line. No DOM and no React, so the website and React Native
 // read a patch the same way. It reads a patch as it streams: a hunk cut off
 // half way keeps the lines it has.
 
@@ -327,12 +327,160 @@ export function highlightFileDiff(
       sideLines.map((line, index) => [line, highlighted[index]?.tokens ?? []])
     )
   }
-  const oldTokens = highlightSide("old")
+  // Context is drawn from the new side, so an additions-only diff has no old tokens to read.
+  const oldTokens = lines.some(({ kind }) => kind === "removed")
+    ? highlightSide("old")
+    : undefined
   const newTokens = highlightSide("new")
   return lines.map((line) => {
     if (line.kind === "hunk") return [plain(line.content)]
-    return (line.kind === "removed" ? oldTokens : newTokens).get(line) ?? []
+    return (line.kind === "removed" ? oldTokens : newTokens)?.get(line) ?? []
   })
+}
+
+/** A run of characters within a line, end exclusive. */
+export type FileDiffRange = { start: number; end: number }
+
+/** Lines longer than this skip word changes: the table grows with both. */
+const WORD_DIFF_TOKEN_LIMIT = 240
+
+/** Below this share of matching characters a line reads as rewritten. */
+const WORD_DIFF_MIN_SHARED = 0.4
+
+const WORD = /\w+|\s+|[^\w\s]/g
+
+/**
+ * The words that changed between two versions of a line: words, runs of
+ * space and single marks compared by their longest common run. Neighbouring
+ * changes join into one range and ranges never start or end on a space.
+ * Null when the lines share too little for a word change to mean anything.
+ */
+export function diffWords(
+  before: string,
+  after: string
+): { removed: FileDiffRange[]; added: FileDiffRange[] } | null {
+  if (before === after) return { removed: [], added: [] }
+  const a = before.match(WORD) ?? []
+  const b = after.match(WORD) ?? []
+  if (a.length > WORD_DIFF_TOKEN_LIMIT || b.length > WORD_DIFF_TOKEN_LIMIT) {
+    return null
+  }
+  // lengths[i][j]: the longest common run of a[i..] and b[j..].
+  const width = b.length + 1
+  const lengths = new Uint16Array((a.length + 1) * width)
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) {
+      lengths[i * width + j] =
+        a[i] === b[j]
+          ? lengths[(i + 1) * width + j + 1]! + 1
+          : Math.max(lengths[(i + 1) * width + j]!, lengths[i * width + j + 1]!)
+    }
+  }
+  const keptA = new Array<boolean>(a.length).fill(false)
+  const keptB = new Array<boolean>(b.length).fill(false)
+  let shared = 0
+  for (let i = 0, j = 0; i < a.length && j < b.length;) {
+    if (a[i] === b[j]) {
+      keptA[i] = true
+      keptB[j] = true
+      shared += a[i]!.length
+      i++
+      j++
+    } else if (lengths[(i + 1) * width + j]! >= lengths[i * width + j + 1]!) {
+      i++
+    } else {
+      j++
+    }
+  }
+  if (shared / Math.max(before.length, after.length) < WORD_DIFF_MIN_SHARED) {
+    return null
+  }
+  return { removed: toRanges(a, keptA), added: toRanges(b, keptB) }
+}
+
+/** Changed words to ranges, joined across the spaces between them. */
+function toRanges(words: readonly string[], kept: readonly boolean[]) {
+  const ranges: FileDiffRange[] = []
+  let offset = 0
+  let open: FileDiffRange | null = null
+  words.forEach((word, index) => {
+    const end = offset + word.length
+    offset = end
+    if (/^\s+$/.test(word)) return
+    if (kept[index]) open = null
+    else if (open) open.end = end
+    else {
+      open = { start: end - word.length, end }
+      ranges.push(open)
+    }
+  })
+  return ranges
+}
+
+/**
+ * Each removed line paired with the added line in its place, the first
+ * removed with the first added of the run after it, marked with the words
+ * that changed. Lines with no partner, or rewritten whole, stay unmarked.
+ */
+export function getFileDiffWordChanges(
+  lines: readonly FileDiffLine[]
+): Map<FileDiffLine, FileDiffRange[]> {
+  const changes = new Map<FileDiffLine, FileDiffRange[]>()
+  let index = 0
+  while (index < lines.length) {
+    if (lines[index]!.kind !== "removed") {
+      index++
+      continue
+    }
+    const removed: FileDiffLine[] = []
+    while (lines[index]?.kind === "removed") removed.push(lines[index++]!)
+    const added: FileDiffLine[] = []
+    while (lines[index]?.kind === "added") added.push(lines[index++]!)
+    for (let pair = 0; pair < Math.min(removed.length, added.length); pair++) {
+      const before = removed[pair]!
+      const after = added[pair]!
+      const words = diffWords(before.content, after.content)
+      if (!words) continue
+      if (words.removed.length > 0) changes.set(before, words.removed)
+      if (words.added.length > 0) changes.set(after, words.added)
+    }
+  }
+  return changes
+}
+
+/** A line's tokens cut where its changed ranges start and end. */
+export function splitTokensAtRanges(
+  tokens: readonly SyntaxToken[],
+  ranges: readonly FileDiffRange[]
+): { isChanged: boolean; tokens: SyntaxToken[] }[] {
+  if (ranges.length === 0) return [{ isChanged: false, tokens: [...tokens] }]
+  const segments: { isChanged: boolean; tokens: SyntaxToken[] }[] = []
+  const push = (isChanged: boolean, token: SyntaxToken) => {
+    const last = segments.at(-1)
+    if (last && last.isChanged === isChanged) last.tokens.push(token)
+    else segments.push({ isChanged, tokens: [token] })
+  }
+  const isChangedAt = (offset: number) =>
+    ranges.some(({ start, end }) => offset >= start && offset < end)
+  let offset = 0
+  for (const token of tokens) {
+    // Cut points inside this token: every range edge it crosses.
+    const cuts = ranges
+      .flatMap(({ start, end }) => [start, end])
+      .filter((edge) => edge > offset && edge < offset + token.content.length)
+      .sort((x, y) => x - y)
+    let from = 0
+    for (const cut of [...new Set(cuts), offset + token.content.length]) {
+      const to = cut - offset
+      push(isChangedAt(offset + from), {
+        ...token,
+        content: token.content.slice(from, to),
+      })
+      from = to
+    }
+    offset += token.content.length
+  }
+  return segments
 }
 
 /** "src/agents/" and "runner.ts", so the name never truncates. */

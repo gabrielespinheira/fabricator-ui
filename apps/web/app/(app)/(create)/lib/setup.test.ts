@@ -34,12 +34,11 @@ describe("the defaults", () => {
 })
 
 describe("buildSetupCommand", () => {
-  it("shares package mode and omits settings that require copied source", () => {
+  it("shares package mode, keeps the App Shell and sounds, and omits settings that require copied source", () => {
     const selected = setup({
       distribution: "package",
       project: "existing",
       components: "all",
-      base: "radix",
       iconLibrary: "lucide",
       spinner: "ripple",
     })
@@ -47,12 +46,12 @@ describe("buildSetupCommand", () => {
       "package"
     )
     expect(buildSetupCommand(selected, "npm")).toBe(
-      "npx fabricator-ui@latest init --distribution package --yes"
+      "npx fabricator-ui@latest init --distribution package --shell --sounds --yes"
     )
     expect(toProjectSetup(selected)).toMatchObject({
       base: "base",
-      appShell: false,
-      sound: false,
+      appShell: true,
+      sound: true,
       components: "starter",
     })
   })
@@ -290,7 +289,7 @@ describe("setup params", () => {
       desktop: "tauri",
       tooling: "biome",
       runner: "vite-plus",
-      base: "radix",
+      base: "base",
       iconLibrary: "phosphor",
       spinner: "ripple",
       look: { ...DEFAULT_LOOK, surface: { hue: 145, chroma: 0.022 } },

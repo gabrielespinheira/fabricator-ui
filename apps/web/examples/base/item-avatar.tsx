@@ -1,11 +1,7 @@
 import { Plus } from "lucide-react"
 
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/styles/base-nova/ui/avatar"
-import { Button } from "@/styles/base-nova/ui/button"
+import { Avatar, AvatarGroup } from "@/styles/base-fabricator/ui/avatar"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Item,
   ItemActions,
@@ -13,17 +9,18 @@ import {
   ItemDescription,
   ItemMedia,
   ItemTitle,
-} from "@/styles/base-nova/ui/item"
+} from "@/styles/base-fabricator/ui/item"
 
 export function ItemAvatar() {
   return (
     <div className="flex w-full max-w-lg flex-col gap-6">
       <Item variant="outline">
         <ItemMedia>
-          <Avatar className="size-10">
-            <AvatarImage src="https://github.com/evilrabbit.png" />
-            <AvatarFallback>ER</AvatarFallback>
-          </Avatar>
+          <Avatar
+            className="size-10"
+            src="https://github.com/evilrabbit.png"
+            alt="Evil Rabbit"
+          />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Evil Rabbit</ItemTitle>
@@ -42,29 +39,19 @@ export function ItemAvatar() {
       </Item>
       <Item variant="outline">
         <ItemMedia>
-          <div className="flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background">
-            <Avatar className="hidden sm:flex">
-              <AvatarImage
-                src="https://github.com/gabrielespinheira.png"
-                alt="@gabrielespinheira"
-              />
-              <AvatarFallback>CN</AvatarFallback>
-            </Avatar>
-            <Avatar className="hidden sm:flex">
-              <AvatarImage
-                src="https://github.com/maxleiter.png"
-                alt="@maxleiter"
-              />
-              <AvatarFallback>LR</AvatarFallback>
-            </Avatar>
-            <Avatar>
-              <AvatarImage
-                src="https://github.com/evilrabbit.png"
-                alt="@evilrabbit"
-              />
-              <AvatarFallback>ER</AvatarFallback>
-            </Avatar>
-          </div>
+          <AvatarGroup>
+            <Avatar
+              className="hidden sm:flex"
+              src="https://github.com/gabrielespinheira.png"
+              alt="Gabriel Espinheira"
+            />
+            <Avatar
+              className="hidden sm:flex"
+              src="https://github.com/maxleiter.png"
+              alt="Max Leiter"
+            />
+            <Avatar src="https://github.com/evilrabbit.png" alt="Evil Rabbit" />
+          </AvatarGroup>
         </ItemMedia>
         <ItemContent>
           <ItemTitle>No Team Members</ItemTitle>

@@ -98,7 +98,7 @@ function Signup03({
           </Pressable>
           <Card>
             <CardHeader>
-              <CardTitle className="text-center text-xl">
+              <CardTitle className="text-center text-(length:--type-title-size) leading-(--type-title-leading) tracking-[-0.015em]">
                 Create your account
               </CardTitle>
               <CardDescription className="text-center">

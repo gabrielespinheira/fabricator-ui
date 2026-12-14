@@ -1,6 +1,6 @@
 import { BadgeCheckIcon, ChevronRightIcon } from "lucide-react"
 
-import { Button } from "@/styles/base-nova/ui/button"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Item,
   ItemActions,
@@ -8,7 +8,7 @@ import {
   ItemDescription,
   ItemMedia,
   ItemTitle,
-} from "@/styles/base-nova/ui/item"
+} from "@/styles/base-fabricator/ui/item"
 
 export function ItemDemo() {
   return (
@@ -28,13 +28,13 @@ export function ItemDemo() {
       </Item>
       <Item variant="outline" size="sm" render={<a href="#" />}>
         <ItemMedia>
-          <BadgeCheckIcon className="size-5" />
+          <BadgeCheckIcon />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Your profile has been verified.</ItemTitle>
         </ItemContent>
         <ItemActions>
-          <ChevronRightIcon className="size-4" />
+          <ChevronRightIcon className="size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground rtl:rotate-180" />
         </ItemActions>
       </Item>
     </div>

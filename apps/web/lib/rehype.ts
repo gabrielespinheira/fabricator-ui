@@ -6,9 +6,9 @@ import { visit } from "unist-util-visit"
 
 import { formatCode } from "@/lib/format-code"
 import { Index as StylesIndex } from "@/registry/__index__"
-import { getActiveStyle } from "@/registry/_legacy-styles"
 import { BASES } from "@/registry/bases"
 import { Index as BasesIndex } from "@/registry/bases/__index__"
+import { getActiveStyle } from "@/registry/site-styles"
 
 export { formatCode } from "@/lib/format-code"
 

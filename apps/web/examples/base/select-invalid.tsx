@@ -1,4 +1,8 @@
-import { Field, FieldError, FieldLabel } from "@/styles/base-nova/ui/field"
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+} from "@/styles/base-fabricator/ui/field"
 import {
   Select,
   SelectContent,
@@ -6,7 +10,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/styles/base-nova/ui/select"
+} from "@/styles/base-fabricator/ui/select"
 
 const items = [
   { label: "Select a fruit", value: null },

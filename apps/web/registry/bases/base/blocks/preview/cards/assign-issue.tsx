@@ -85,13 +85,11 @@ export function AssignIssue() {
                 <React.Fragment>
                   {values.map((username: string) => (
                     <ComboboxChip key={username}>
-                      <Avatar className="size-4">
-                        <AvatarImage
-                          src={`https://github.com/${username}.png`}
-                          alt={username}
-                        />
-                        <AvatarFallback>{username.charAt(0)}</AvatarFallback>
-                      </Avatar>
+                      <Avatar
+                        className="size-4"
+                        src={`https://github.com/${username}.png`}
+                        alt={username}
+                      />
                       {username}
                     </ComboboxChip>
                   ))}
@@ -109,13 +107,11 @@ export function AssignIssue() {
             <ComboboxList>
               {(username: string) => (
                 <ComboboxItem key={username} value={username}>
-                  <Avatar className="size-5">
-                    <AvatarImage
-                      src={`https://github.com/${username}.png`}
-                      alt={username}
-                    />
-                    <AvatarFallback>{username.charAt(0)}</AvatarFallback>
-                  </Avatar>
+                  <Avatar
+                    className="size-5"
+                    src={`https://github.com/${username}.png`}
+                    alt={username}
+                  />
                   {username}
                 </ComboboxItem>
               )}

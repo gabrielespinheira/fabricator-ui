@@ -9,34 +9,8 @@
 @import "./fabricator-site.css";
 
 @source "../node_modules/streamdown/dist/*.js";
-@source "../styles/base-luma/**/*.tsx";
-@source "../styles/base-lyra/**/*.tsx";
-@source "../styles/base-maia/**/*.tsx";
-@source "../styles/base-mira/**/*.tsx";
-@source "../styles/base-nova/**/*.tsx";
-@source "../styles/base-rhea/**/*.tsx";
-@source "../styles/base-sera/**/*.tsx";
-@source "../styles/base-vega/**/*.tsx";
-@source "../styles/aria-luma/**/*.tsx";
-@source "../styles/aria-lyra/**/*.tsx";
-@source "../styles/aria-maia/**/*.tsx";
-@source "../styles/aria-mira/**/*.tsx";
-@source "../styles/aria-nova/**/*.tsx";
-@source "../styles/aria-rhea/**/*.tsx";
-@source "../styles/aria-sera/**/*.tsx";
-@source "../styles/aria-vega/**/*.tsx";
-@source "../styles/radix-luma/**/*.tsx";
-@source "../styles/radix-lyra/**/*.tsx";
-@source "../styles/radix-maia/**/*.tsx";
-@source "../styles/radix-mira/**/*.tsx";
-@source "../styles/radix-nova/**/*.tsx";
-@source "../styles/radix-rhea/**/*.tsx";
-@source "../styles/radix-sera/**/*.tsx";
-@source "../styles/radix-vega/**/*.tsx";
 /* Fabricator styles (registry/styles/style-fabricator.css). */
 @source "../styles/base-fabricator/**/*.tsx";
-@source "../styles/aria-fabricator/**/*.tsx";
-@source "../styles/radix-fabricator/**/*.tsx";
 
 @custom-variant style-vega (&:where(.style-vega *));
 @custom-variant style-nova (&:where(.style-nova *));
@@ -121,7 +95,7 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.51 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -164,7 +138,7 @@
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
+  --muted-foreground: oklch(0.79 0 0);
   --accent: oklch(0.371 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
@@ -331,7 +305,11 @@
     position: relative;
     @apply -mx-1 md:-mx-1;
 
-    &:has([data-rehype-pretty-code-title]) [data-slot="copy-button"] {
+    /* The title comes before the code, so its siblings say what `:has()` on
+       the figure would: that form restyled every element with a data-slot on
+       each insert anywhere in the page. */
+    & [data-rehype-pretty-code-title] ~ [data-slot="copy-button"],
+    & [data-rehype-pretty-code-title] ~ * [data-slot="copy-button"] {
       top: calc(var(--spacing) * 1.5) !important;
     }
   }

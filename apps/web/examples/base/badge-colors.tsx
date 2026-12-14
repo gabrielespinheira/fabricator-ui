@@ -1,4 +1,4 @@
-import { Badge } from "@/styles/base-nova/ui/badge"
+import { Badge } from "@/styles/base-fabricator/ui/badge"
 
 export function BadgeCustomColors() {
   return (

@@ -6,6 +6,7 @@ import { Pressable, View } from "react-native"
 import {
   FieldContext,
   getFieldErrorMessages,
+  useFieldMessage,
   useFieldScope,
 } from "@/registry/native/lib/field-model"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
@@ -148,6 +149,7 @@ function FieldLabel({
   className?: string
   children?: React.ReactNode
 }) {
+  useFieldMessage("label", children)
   const scope = useFieldScope({})
   const orientation = React.use(FieldOrientationContext)
   const isCard = hasChildOfType(children, Field)
@@ -156,6 +158,20 @@ function FieldLabel({
       <FieldContext value={scope}>{renderTextChildren(children)}</FieldContext>
     </FieldCardContext>
   )
+  let label = <TextStyle className="cn-field-label-text">{content}</TextStyle>
+  if (scope.isInvalid) {
+    label = (
+      <TextStyle className="cn-field-label-text cn-field-label-text-invalid">
+        {content}
+      </TextStyle>
+    )
+  } else if (scope.isDisabled) {
+    label = (
+      <TextStyle className="cn-field-label-text cn-field-label-text-disabled">
+        {content}
+      </TextStyle>
+    )
+  }
   return (
     <Pressable
       data-slot="field-label"
@@ -178,13 +194,7 @@ function FieldLabel({
       }}
       {...props}
     >
-      {scope.isInvalid ? (
-        <TextStyle className="cn-field-label-text cn-field-label-text-invalid">
-          {content}
-        </TextStyle>
-      ) : (
-        <TextStyle className="cn-field-label-text">{content}</TextStyle>
-      )}
+      {label}
     </Pressable>
   )
 }
@@ -209,6 +219,7 @@ function FieldDescription({
   className,
   ...props
 }: React.ComponentProps<typeof Text>) {
+  useFieldMessage("description", props.children)
   return (
     <Text
       data-slot="field-description"
@@ -263,6 +274,7 @@ function FieldError({
   errors?: Array<{ message?: string } | undefined>
 }) {
   const messages = getFieldErrorMessages(errors)
+  useFieldMessage("error", children ?? messages.join(". "))
   if (!children && messages.length === 0) return null
   return (
     <TextStyle className="cn-field-error-text">

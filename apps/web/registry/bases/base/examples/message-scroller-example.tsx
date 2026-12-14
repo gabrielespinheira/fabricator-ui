@@ -8,7 +8,6 @@ import {
   Example,
   ExampleWrapper,
 } from "@/registry/bases/base/components/example"
-import { Bubble, BubbleContent } from "@/registry/bases/base/ui/bubble"
 import {
   Card,
   CardContent,
@@ -28,7 +27,12 @@ import {
   MarkerContent,
   MarkerIcon,
 } from "@/registry/bases/base/ui/marker"
-import { Message, MessageContent } from "@/registry/bases/base/ui/message"
+import {
+  Message,
+  MessageBubble,
+  MessageBubbleContent,
+  MessageContent,
+} from "@/registry/bases/base/ui/message"
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -165,16 +169,16 @@ function MessageScrollerDemo() {
                             }
 
                             return (
-                              <Bubble
+                              <MessageBubble
                                 key={`${message.id}-${index}`}
                                 variant={
                                   message.role === "user" ? "default" : "muted"
                                 }
                               >
-                                <BubbleContent className="whitespace-pre-wrap">
+                                <MessageBubbleContent className="whitespace-pre-wrap">
                                   {part.text}
-                                </BubbleContent>
-                              </Bubble>
+                                </MessageBubbleContent>
+                              </MessageBubble>
                             )
                           })}
                         </MessageContent>

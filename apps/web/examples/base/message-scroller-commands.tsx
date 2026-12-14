@@ -3,8 +3,7 @@
 import * as React from "react"
 
 import { createChat, getMessageText } from "@/lib/ai"
-import { Bubble, BubbleContent } from "@/styles/base-rhea/ui/bubble"
-import { Button } from "@/styles/base-rhea/ui/button"
+import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
   CardAction,
@@ -12,7 +11,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/styles/base-rhea/ui/card"
+} from "@/styles/base-fabricator/ui/card"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,8 +19,13 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from "@/styles/base-rhea/ui/dropdown-menu"
-import { Message, MessageContent } from "@/styles/base-rhea/ui/message"
+} from "@/styles/base-fabricator/ui/dropdown-menu"
+import {
+  Message,
+  MessageBubble,
+  MessageBubbleContent,
+  MessageContent,
+} from "@/styles/base-fabricator/ui/message"
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -30,7 +34,7 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
   useMessageScroller,
-} from "@/styles/base-rhea/ui/message-scroller"
+} from "@/styles/base-fabricator/ui/message-scroller"
 
 const chat = createChat()
   .user(
@@ -66,8 +70,8 @@ export function MessageScrollerCommands() {
   return (
     <MessageScrollerProvider defaultScrollPosition="end">
       <div className="relative flex flex-col gap-4">
-        <Card className="mx-auto h-140 w-full max-w-sm gap-0">
-          <CardHeader className="gap-1 border-b">
+        <Card className="mx-auto h-[36rem] w-full max-w-md">
+          <CardHeader>
             <CardTitle>Commands</CardTitle>
             <CardDescription>
               Drive the transcript from outside.
@@ -78,8 +82,8 @@ export function MessageScrollerCommands() {
           </CardHeader>
           <CardContent className="flex-1 overflow-hidden p-0">
             <MessageScroller>
-              <MessageScrollerViewport>
-                <MessageScrollerContent className="p-(--card-spacing)">
+              <MessageScrollerViewport aria-label="Onboarding conversation">
+                <MessageScrollerContent className="px-(--card-spacing) py-(--density-8)">
                   {messages.map((message) => {
                     const isUserMessage = message.role === "user"
                     const text = getMessageText(message)
@@ -92,8 +96,10 @@ export function MessageScrollerCommands() {
                       >
                         <Message align={isUserMessage ? "end" : "start"}>
                           <MessageContent>
-                            <Bubble variant={isUserMessage ? "muted" : "ghost"}>
-                              <BubbleContent className="space-y-2">
+                            <MessageBubble
+                              variant={isUserMessage ? "muted" : "ghost"}
+                            >
+                              <MessageBubbleContent className="space-y-2">
                                 {text
                                   .split(/\n\s*\n/)
                                   .map((paragraph) => paragraph.trim())
@@ -106,8 +112,8 @@ export function MessageScrollerCommands() {
                                       {paragraph}
                                     </p>
                                   ))}
-                              </BubbleContent>
-                            </Bubble>
+                              </MessageBubbleContent>
+                            </MessageBubble>
                           </MessageContent>
                         </Message>
                       </MessageScrollerItem>

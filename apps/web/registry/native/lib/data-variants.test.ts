@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs"
+import path from "node:path"
 import { describe, expect, it } from "vitest"
 
-import { applyDataVariants } from "./data-variants"
+import { applyDataVariants, resolveDataVariants } from "./data-variants"
 
 describe("applyDataVariants", () => {
   it("keeps the class of a variant whose attribute matches", () => {
@@ -52,5 +54,49 @@ describe("applyDataVariants", () => {
         "data-active": true,
       })
     ).toBe("active:text-foreground dark:bg-card")
+  })
+})
+
+describe("resolveDataVariants", () => {
+  it("leaves a class alone when there are no data attributes", () => {
+    const className = "text-muted-foreground data-[status=error]:text-error"
+    expect(resolveDataVariants(className, { children: null })).toBe(className)
+  })
+
+  it("applies the variants for the data attributes it is given", () => {
+    expect(
+      resolveDataVariants(
+        "text-muted-foreground data-[status=error]:text-destructive",
+        { "data-status": "error", children: null }
+      )
+    ).toBe("text-muted-foreground text-destructive")
+  })
+})
+
+// A wrapper that only passes text classes down (TextStyle) has no element to
+// match `data-[…]:` against, so it resolves them from its own data props.
+describe("the agent status icon's colour", () => {
+  const css = readFileSync(
+    path.join(process.cwd(), "registry/styles/native/agent-status.css"),
+    "utf8"
+  )
+  const placeholder = css.match(
+    /\.cn-agent-status-icon-text\s*\{\s*@apply ([^;]*);/
+  )?.[1]
+
+  it.each([
+    ["pending", "text-muted-foreground"],
+    ["running", "text-muted-foreground"],
+    ["success", "text-success"],
+    ["warning", "text-warning"],
+    ["error", "text-destructive"],
+    ["cancelled", "text-muted-foreground"],
+    ["skipped", "text-muted-foreground"],
+  ])("is %s's colour", (status, colour) => {
+    const resolved = resolveDataVariants(placeholder ?? "", {
+      "data-status": status,
+    })
+    const colours = resolved.split(" ").filter((token) => /^text-/.test(token))
+    expect(colours.at(-1)).toBe(colour)
   })
 })

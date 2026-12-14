@@ -2,10 +2,8 @@ import * as React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 
-import * as UpstreamCard from "../../bases/base/ui/card"
-import * as AriaCard from "../aria/ui/card"
-import * as BaseCard from "../base/ui/card"
-import * as RadixCard from "../radix/ui/card"
+import * as BaseCard from "@/registry/bases/base/ui/card"
+
 import { Delta } from "../shared/ui/delta"
 
 vi.mock("@/app/(create)/components/icon-placeholder", () => ({
@@ -14,11 +12,22 @@ vi.mock("@/app/(create)/components/icon-placeholder", () => ({
 
 const render = (element: React.ReactElement) => renderToStaticMarkup(element)
 
-const BASES = { base: BaseCard, radix: RadixCard, aria: AriaCard }
+const BASES = { base: BaseCard }
+
+// The parts Card shipped with when it was forked from upstream.
+const UPSTREAM_EXPORTS = [
+  "Card",
+  "CardHeader",
+  "CardFooter",
+  "CardTitle",
+  "CardAction",
+  "CardDescription",
+  "CardContent",
+]
 
 describe.each(Object.entries(BASES))("%s card", (_, Card) => {
   it("keeps every upstream export (contract 1)", () => {
-    for (const name of Object.keys(UpstreamCard)) {
+    for (const name of UPSTREAM_EXPORTS) {
       expect(Card).toHaveProperty(name)
     }
   })
@@ -100,18 +109,6 @@ describe("CardLink with a router link", () => {
       <BaseCard.CardLink render={<a href="/projects" data-router="" />}>
         Projects
       </BaseCard.CardLink>
-    )
-    expect(markup).toContain('data-router=""')
-    expect(markup).toContain('data-slot="card-link"')
-  })
-
-  it("renders its child through asChild (Radix)", () => {
-    const markup = render(
-      <RadixCard.CardLink asChild>
-        <a href="/projects" data-router="">
-          Projects
-        </a>
-      </RadixCard.CardLink>
     )
     expect(markup).toContain('data-router=""')
     expect(markup).toContain('data-slot="card-link"')

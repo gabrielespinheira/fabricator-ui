@@ -1,80 +1,80 @@
 /* MARK: Message Actions */
 
-  /* The website's row: quiet icon buttons under a reply, reaching out by a
+/* The website's row: quiet icon buttons under a reply, reaching out by a
      button's padding so the first icon lines up with the text. */
-  .cn-message-actions {
-    @apply -ms-(--density-8) flex-row flex-wrap items-center gap-(--density-2);
-  }
+.cn-message-actions {
+  @apply -ms-(--density-8) flex-row flex-wrap items-center gap-(--density-2);
+}
 
-  /* A pressed rating keeps the hover fill, as on the website. */
-  .cn-message-action {
-    @apply data-[pressed=true]:bg-hover;
-  }
+/* A pressed rating keeps the hover fill, as on the website. */
+.cn-message-action {
+  @apply data-[pressed=true]:bg-hover;
+}
 
-  .cn-message-action-copy {
-    @apply relative;
-  }
+.cn-message-action-copy {
+  @apply relative;
+}
 
-  /* Muted until on, so the reply stays the loudest thing. */
-  .cn-message-action-icon {
-    @apply text-muted-foreground;
-  }
+/* Muted until on, so the reply stays the loudest thing. */
+.cn-message-action-icon {
+  @apply text-muted-foreground;
+}
 
-  .cn-message-action-icon-pressed {
-    @apply text-foreground;
-  }
+.cn-message-action-icon-pressed {
+  @apply text-foreground;
+}
 
-  .cn-message-action-copy-icon {
-    @apply text-muted-foreground;
-  }
+.cn-message-action-copy-icon {
+  @apply text-muted-foreground;
+}
 
-  .cn-message-action-copy-icon-copied {
-    @apply text-success-text;
-  }
+.cn-message-action-copy-icon-copied {
+  @apply text-success-text;
+}
 
-  .cn-message-action-copy-icon-failed {
-    @apply text-destructive-text;
-  }
+.cn-message-action-copy-icon-failed {
+  @apply text-destructive-text;
+}
 
-  /* MARK: Feedback reasons */
+/* MARK: Feedback reasons */
 
-  .cn-message-feedback-reasons {
-    @apply flex-row flex-wrap items-center gap-(--density-6);
-  }
+.cn-message-feedback-reasons {
+  @apply flex-row flex-wrap items-center gap-(--density-6);
+}
 
-  .cn-message-feedback-title {
-    @apply text-(length:--density-text-13) text-muted-foreground me-(--density-2);
-  }
+.cn-message-feedback-title {
+  @apply me-(--density-2) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  .cn-message-feedback-reason {
-    @apply font-normal;
-  }
+.cn-message-feedback-reason {
+  @apply font-normal;
+}
 
-  /* MARK: Branch */
+/* MARK: Branch */
 
-  .cn-message-branch {
-    @apply flex-row items-center;
-  }
+.cn-message-branch {
+  @apply flex-row items-center;
+}
 
-  .cn-message-branch-label {
-    @apply min-w-6 text-center text-(length:--density-text-12) text-muted-foreground tabular-nums;
-  }
+.cn-message-branch-label {
+  @apply min-w-6 text-center text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+}
 
-  /* MARK: Stopped */
+/* MARK: Stopped */
 
-  .cn-message-stopped {
-    @apply flex-row items-center gap-(--density-6);
-  }
+.cn-message-stopped {
+  @apply flex-row items-center gap-(--density-6);
+}
 
-  /* The stop button's glyph, small and filled, as on the website. */
-  .cn-message-stopped-icon {
-    @apply size-2.5 rounded-[2px] bg-muted-foreground;
-  }
+/* The stop button's glyph, small and filled, as on the website. */
+.cn-message-stopped-icon {
+  @apply size-2.5 rounded-[2px] bg-muted-foreground;
+}
 
-  .cn-message-stopped-text {
-    @apply text-(length:--density-text-13) text-muted-foreground;
-  }
+.cn-message-stopped-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
 
-  .cn-message-stopped-continue {
-    @apply ms-(--density-4);
-  }
+.cn-message-stopped-continue {
+  @apply ms-(--density-4);
+}

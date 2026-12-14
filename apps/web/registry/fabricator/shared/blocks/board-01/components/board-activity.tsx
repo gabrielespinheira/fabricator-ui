@@ -57,7 +57,7 @@ export function BoardActivityList({
           const time = (
             <time
               dateTime={new Date(entry.at).toISOString()}
-              className="text-(length:--density-text-12) whitespace-nowrap text-muted-foreground"
+              className="text-(length:--type-caption-size) leading-(--type-caption-leading) whitespace-nowrap text-muted-foreground"
             >
               {formatTicketTime(entry.at, now)}
             </time>

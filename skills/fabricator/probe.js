@@ -245,10 +245,8 @@
         "AppShellStatusBar is not a direct child of AppShell",
       ],
       [
-        slot("app-shell-bottom-nav").some(
-          (element) => !element.parentElement.matches("[data-app-shell-main]")
-        ),
-        "the bottom nav is not inside AppShellMain",
+        slot("app-shell-bottom-nav").length > shells.length,
+        "more than one bottom bar: the shell draws one, and a page's actions go in AppShellBottomBar",
       ],
       [
         slot("app-shell-content").length > shells.length,

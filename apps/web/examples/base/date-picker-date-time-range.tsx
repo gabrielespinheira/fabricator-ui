@@ -5,19 +5,19 @@ import { format, isSameDay } from "date-fns"
 import { ArrowRightIcon, CalendarIcon } from "lucide-react"
 import { type DateRange } from "react-day-picker"
 
+import { Button } from "@/styles/base-fabricator/ui/button"
+import { Calendar } from "@/styles/base-fabricator/ui/calendar"
+import { Field, FieldLabel } from "@/styles/base-fabricator/ui/field"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/styles/base-fabricator/ui/popover"
 import {
   TimeInput,
   TimeRangeInput,
   type TimeRangeValue,
 } from "@/styles/base-fabricator/ui/time-input"
-import { Button } from "@/styles/base-nova/ui/button"
-import { Calendar } from "@/styles/base-nova/ui/calendar"
-import { Field, FieldLabel } from "@/styles/base-nova/ui/field"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/styles/base-nova/ui/popover"
 
 export function DatePickerDateTimeRange() {
   const [range, setRange] = React.useState<DateRange | undefined>({
@@ -62,7 +62,11 @@ export function DatePickerDateTimeRange() {
             <span>Pick the days</span>
           )}
         </PopoverTrigger>
-        <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+        <PopoverContent
+          aria-label="Choose days"
+          className="w-auto overflow-hidden p-0"
+          align="start"
+        >
           <Calendar
             mode="range"
             selected={range}
@@ -82,7 +86,7 @@ export function DatePickerDateTimeRange() {
             onValueChange={(start) => setTimes({ ...times, start })}
             className="w-36"
           />
-          <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground" />
+          <ArrowRightIcon className="size-(--density-icon-14) shrink-0 [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground rtl:rotate-180" />
           <TimeInput
             aria-label="End time"
             value={times.end}

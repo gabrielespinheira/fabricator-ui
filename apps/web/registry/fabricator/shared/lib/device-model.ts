@@ -335,7 +335,172 @@ const DEVICE_GLYPHS = {
   windowsClose: { viewBox: "0 0 10 10", path: "M.5.5 9.5 9.5M9.5.5.5 9.5" },
 } as const
 
+/**
+ * A toolbar glyph on a 20-unit grid: `stroke` paths drawn in round lines
+ * `weight` units wide, `fill` paths solid, both in the text colour. The
+ * lines are in grid units, so they scale with the chrome.
+ */
+type BrowserGlyph = {
+  weight: number
+  stroke: readonly string[]
+  fill?: readonly string[]
+}
+
+// Safari's glyphs follow SF Symbols at regular weight: thin even lines,
+// round ends, generous corners. Chrome's follow Material Symbols: a heavier
+// line and squarer shapes. Drawn here so a window reads as the browser in
+// every icon library, and so the website and React Native draw the same
+// picture.
+const SAFARI_WEIGHT = 1.5
+const CHROME_WEIGHT = 1.7
+
+const BROWSER_GLYPHS = {
+  safariSidebar: {
+    weight: SAFARI_WEIGHT,
+    stroke: [
+      "M5.25 4.25h9.5a2.5 2.5 0 0 1 2.5 2.5v6.5a2.5 2.5 0 0 1-2.5 2.5h-9.5a2.5 2.5 0 0 1-2.5-2.5v-6.5a2.5 2.5 0 0 1 2.5-2.5Z",
+      "M8 4.25v11.5",
+      "M4.75 7.25h1M4.75 9.5h1",
+    ],
+  },
+  safariBack: { weight: SAFARI_WEIGHT, stroke: ["M12 4 6 10l6 6"] },
+  safariForward: { weight: SAFARI_WEIGHT, stroke: ["M8 4l6 6-6 6"] },
+  safariShare: {
+    weight: SAFARI_WEIGHT,
+    stroke: [
+      "M10 2.75v9",
+      "M7 5.75l3-3 3 3",
+      "M7.25 8.25H6a1.75 1.75 0 0 0-1.75 1.75v5.5A1.75 1.75 0 0 0 6 17.25h8a1.75 1.75 0 0 0 1.75-1.75V10A1.75 1.75 0 0 0 14 8.25h-1.25",
+    ],
+  },
+  safariNewTab: { weight: SAFARI_WEIGHT, stroke: ["M10 4v12M4 10h12"] },
+  safariTabOverview: {
+    weight: SAFARI_WEIGHT,
+    stroke: [
+      "M5 7h6.75a2 2 0 0 1 2 2v6.25a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z",
+      "M6.25 4.75a2 2 0 0 1 2-2H15a2 2 0 0 1 2 2V11.5a2 2 0 0 1-2 2",
+    ],
+  },
+  safariLock: {
+    weight: SAFARI_WEIGHT,
+    stroke: ["M7 9V6.75a3 3 0 0 1 6 0V9"],
+    fill: [
+      "M5.75 8.5h8.5a1.5 1.5 0 0 1 1.5 1.5v5.75a1.5 1.5 0 0 1-1.5 1.5h-8.5a1.5 1.5 0 0 1-1.5-1.5V10a1.5 1.5 0 0 1 1.5-1.5Z",
+    ],
+  },
+  safariClose: {
+    weight: SAFARI_WEIGHT,
+    stroke: ["M6.5 6.5l7 7M13.5 6.5l-7 7"],
+  },
+  safariReload: {
+    weight: SAFARI_WEIGHT,
+    stroke: ["M10 4.5a5.5 5.5 0 1 0 5.5 5.5", "M8.25 2.5l2 2-2 2"],
+  },
+  chromeBack: {
+    weight: CHROME_WEIGHT,
+    stroke: ["M16 10H4.5", "M9.5 5l-5 5 5 5"],
+  },
+  chromeForward: {
+    weight: CHROME_WEIGHT,
+    stroke: ["M4 10h11.5", "M10.5 5l5 5-5 5"],
+  },
+  chromeReload: {
+    weight: CHROME_WEIGHT,
+    stroke: ["M15.5 10a5.5 5.5 0 1 1-1.61-3.89", "M14.25 2.75v3.75H10.5"],
+  },
+  chromeTune: {
+    weight: CHROME_WEIGHT,
+    stroke: [
+      "M3.5 7H11M15 7h1.5M3.5 13H5M9 13h7.5",
+      "M15 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM9 13a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
+    ],
+  },
+  chromeStar: {
+    weight: CHROME_WEIGHT,
+    stroke: [
+      "M10 3.4l1.94 4.53 4.91.45-3.71 3.24 1.09 4.8L10 13.9l-4.23 2.52 1.09-4.8-3.71-3.24 4.91-.45Z",
+    ],
+  },
+  chromeMenu: {
+    weight: CHROME_WEIGHT,
+    stroke: [],
+    fill: [
+      "M11.5 4.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM11.5 10a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM11.5 15.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z",
+    ],
+  },
+  chromeNewTab: { weight: CHROME_WEIGHT, stroke: ["M10 4.5v11M4.5 10h11"] },
+  chromeClose: {
+    weight: CHROME_WEIGHT,
+    stroke: ["M5.5 5.5l9 9M14.5 5.5l-9 9"],
+  },
+  // A page with no favicon of its own, as both browsers draw it.
+  globe: {
+    weight: SAFARI_WEIGHT,
+    stroke: [
+      "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z",
+      "M3 10h14",
+      "M10 3c-1.9 1.9-2.75 4.3-2.75 7s.85 5.1 2.75 7c1.9-1.9 2.75-4.3 2.75-7S11.9 4.9 10 3Z",
+    ],
+  },
+  // A Windows app's icon: a window with its title bar.
+  windowsApp: {
+    weight: SAFARI_WEIGHT,
+    stroke: [
+      "M4.75 3.75h10.5a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H4.75a2 2 0 0 1-2-2v-8.5a2 2 0 0 1 2-2Z",
+      "M2.75 7.5h14.5",
+    ],
+  },
+} as const satisfies Record<string, BrowserGlyph>
+
+type BrowserGlyphName = keyof typeof BROWSER_GLYPHS
+
+/**
+ * macOS's close, minimise and zoom buttons on a 12-unit cell, 8 units
+ * apart: each a disc in its colour with a half-unit rim a shade darker, as
+ * the system draws them, and the mark it shows while the pointer is over
+ * the group, as a line (`stroke`) or a solid shape (`fill`) in `ink`. The
+ * same colours in both themes; the website and React Native draw the same
+ * picture.
+ */
+type TrafficLight = {
+  name: "close" | "minimize" | "zoom"
+  fill: string
+  rim: string
+  ink: string
+  stroke?: string
+  shape?: string
+}
+
+const TRAFFIC_LIGHT_SIZE = 12
+const TRAFFIC_LIGHT_GAP = 8
+const TRAFFIC_LIGHT_RIM = 0.5
+
+const TRAFFIC_LIGHTS = [
+  {
+    name: "close",
+    fill: "#ff5f57",
+    rim: "#e0443e",
+    ink: "#4d0000",
+    stroke: "M3.9 3.9l4.2 4.2M8.1 3.9 3.9 8.1",
+  },
+  {
+    name: "minimize",
+    fill: "#febc2e",
+    rim: "#dea123",
+    ink: "#995700",
+    stroke: "M3.2 6h5.6",
+  },
+  {
+    name: "zoom",
+    fill: "#28c840",
+    rim: "#1aab29",
+    ink: "#006500",
+    shape: "M3.5 3.5h4.1L3.5 7.6ZM8.5 8.5H4.4l4.1-4.1Z",
+  },
+] as const satisfies readonly TrafficLight[]
+
 export {
+  BROWSER_GLYPHS,
   DEVICE_GLYPHS,
   DEVICE_VARIANTS,
   getButtonStyle,
@@ -347,11 +512,18 @@ export {
   getTabTargetIndex,
   getWindowScale,
   isHandheldVariant,
+  TRAFFIC_LIGHT_GAP,
+  TRAFFIC_LIGHT_RIM,
+  TRAFFIC_LIGHT_SIZE,
+  TRAFFIC_LIGHTS,
   WINDOW_ACTIONS_MIN_WIDTH,
   WINDOW_MIN_SCALE,
   WINDOW_REFERENCE_WIDTH,
 }
 export type {
+  BrowserGlyph,
+  BrowserGlyphName,
+  TrafficLight,
   ButtonSide,
   CameraShape,
   DeviceStyle,

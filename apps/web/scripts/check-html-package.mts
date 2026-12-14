@@ -397,7 +397,8 @@ async function main() {
   console.log(
     `Checked ${snippets.length} snippets in ${THEMES.length} themes: ${pages} with problems`
   )
-  if (problems.length > 0 || sizeProblems.length > 0) process.exitCode = 1
+  return problems.length > 0 || sizeProblems.length > 0 ? 1 : 0
 }
 
-await main()
+// The browsers and server are closed, but Bun can retain request handles.
+process.exit(await main())
