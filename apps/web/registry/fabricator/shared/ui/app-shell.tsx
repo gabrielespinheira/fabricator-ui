@@ -56,7 +56,6 @@ import {
   useTrackedSelector,
   type TrackedStore,
 } from "@/registry/bases/__base__/lib/tracked-store"
-import { mergeProps, useRender } from "@/registry/bases/__base__/lib/use-render"
 import {
   BottomNav,
   BottomNavAction,

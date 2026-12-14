@@ -1,6 +1,5 @@
 /* MARK: Separator */
 
-  .cn-separator {
-    @apply bg-border shrink-0;
-  }
-
+.cn-separator {
+  @apply shrink-0 bg-border;
+}
