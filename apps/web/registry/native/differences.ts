@@ -238,7 +238,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   input: {
     tier: "touch",
-    note: '`onChangeText` is the usual way to read a text value, as with any `TextInput`. `type="number"` opens a decimal keyboard and steps with touch steppers, with the same clamping, locale parsing, formatting, fractional steps and bounds; typing commits on blur or return. Browser keyboard shortcuts (arrows, PageUp and PageDown, the mouse wheel) have no native equivalent, a scrubbing start addon follows a finger instead of a locked pointer, and a stepped value changes in place: the website rolls its text, and a native text input can\'t move inside its frame.',
+    note: '`onChangeText` is the usual way to read a text value, as with any `TextInput`. `type="number"` opens a decimal keyboard and steps with touch steppers, with the same clamping, locale parsing, formatting, fractional steps and bounds; typing commits on blur or return. With `data-native-number`, read the unformatted draft with `onChangeText` and commit it on blur. Browser keyboard shortcuts (arrows, PageUp and PageDown, the mouse wheel) have no native equivalent, a scrubbing start addon follows a finger instead of a locked pointer, and a stepped value changes in place: the website rolls its text, and a native text input can\'t move inside its frame.',
   },
   "input-group": SAME,
   "hold-button": {

@@ -241,6 +241,12 @@ number input keeps working. Set `name` and the form submits the plain number.
 
 <ComponentPreview name="input-number" />
 
+To edit a string draft and commit it yourself on blur, use
+`<Input type="number" data-native-number />`. This also works on
+`InputGroupInput`. Read `event.currentTarget.value` in `onChange`, including
+`""` when cleared. The browser handles stepping and validation. Fabricator
+formatting, steppers, `onValueChange` and `onValueCommitted` are inactive.
+
 ### Steppers
 
 `steppers` places them: `"both"` (the default) puts minus and plus at the
@@ -412,27 +418,28 @@ A full form example with multiple inputs, a select, and a button.
 
 With `type="number"`, `Input` also takes:
 
-| Prop               | Type                                       | Default      | Description                                                             |
-| ------------------ | ------------------------------------------ | ------------ | ----------------------------------------------------------------------- |
-| `value`            | `number \| null`                           | -            | The value, controlled. `null` is empty. Text is read as a number.       |
-| `defaultValue`     | `number`                                   | -            | The value on first render, uncontrolled. Text is read as a number.      |
-| `onValueChange`    | `(value: number \| null, details) => void` | -            | Called as the value changes: typing, a step or a drag.                  |
-| `onValueCommitted` | `(value: number \| null, details) => void` | -            | Called when a value is committed: on blur, a step or the end of a drag. |
-| `min`              | `number`                                   | -            | The lowest value.                                                       |
-| `max`              | `number`                                   | -            | The highest value.                                                      |
-| `step`             | `number \| "any"`                          | `1`          | The amount a stepper or an arrow key moves the value.                   |
-| `smallStep`        | `number`                                   | `0.1`        | The step with Alt.                                                      |
-| `largeStep`        | `number`                                   | `10`         | The step with Shift, PageUp and PageDown.                               |
-| `format`           | `Intl.NumberFormatOptions`                 | -            | How the value shows: a currency, percent or unit.                       |
-| `locale`           | `Intl.LocalesArgument`                     | the reader's | The locale the value is shown and read in.                              |
-| `steppers`         | `"both" \| "end" \| "stacked" \| "none"`   | `"both"`     | Where the steppers sit.                                                 |
-| `decrementLabel`   | `string`                                   | `"Decrease"` | The decrement stepper's name.                                           |
-| `incrementLabel`   | `string`                                   | `"Increase"` | The increment stepper's name.                                           |
-| `scrub`            | `boolean \| "horizontal" \| "vertical"`    | `false`      | Dragging the `startAddon` changes the value, along this axis.           |
-| `allowWheelScrub`  | `boolean`                                  | `false`      | The scroll wheel steps the value while the field has focus.             |
-| `snapOnStep`       | `boolean`                                  | `false`      | A step snaps the value to the nearest multiple of `step`.               |
-| `allowOutOfRange`  | `boolean`                                  | `false`      | Typed values may leave `min` and `max`. The steppers still stop there.  |
-| `readOnly`         | `boolean`                                  | `false`      | The value can be focused and selected, but not changed.                 |
+| Prop                 | Type                                       | Default      | Description                                                             |
+| -------------------- | ------------------------------------------ | ------------ | ----------------------------------------------------------------------- |
+| `value`              | `number \| null`                           | -            | The value, controlled. `null` is empty. Text is read as a number.       |
+| `defaultValue`       | `number`                                   | -            | The value on first render, uncontrolled. Text is read as a number.      |
+| `onValueChange`      | `(value: number \| null, details) => void` | -            | Called as the value changes: typing, a step or a drag.                  |
+| `onValueCommitted`   | `(value: number \| null, details) => void` | -            | Called when a value is committed: on blur, a step or the end of a drag. |
+| `min`                | `number`                                   | -            | The lowest value.                                                       |
+| `max`                | `number`                                   | -            | The highest value.                                                      |
+| `step`               | `number \| "any"`                          | `1`          | The amount a stepper or an arrow key moves the value.                   |
+| `smallStep`          | `number`                                   | `0.1`        | The step with Alt.                                                      |
+| `largeStep`          | `number`                                   | `10`         | The step with Shift, PageUp and PageDown.                               |
+| `format`             | `Intl.NumberFormatOptions`                 | -            | How the value shows: a currency, percent or unit.                       |
+| `locale`             | `Intl.LocalesArgument`                     | the reader's | The locale the value is shown and read in.                              |
+| `data-native-number` | `boolean`                                  | `false`      | Use the browser number input and its string value.                      |
+| `steppers`           | `"both" \| "end" \| "stacked" \| "none"`   | `"both"`     | Where the steppers sit.                                                 |
+| `decrementLabel`     | `string`                                   | `"Decrease"` | The decrement stepper's name.                                           |
+| `incrementLabel`     | `string`                                   | `"Increase"` | The increment stepper's name.                                           |
+| `scrub`              | `boolean \| "horizontal" \| "vertical"`    | `false`      | Dragging the `startAddon` changes the value, along this axis.           |
+| `allowWheelScrub`    | `boolean`                                  | `false`      | The scroll wheel steps the value while the field has focus.             |
+| `snapOnStep`         | `boolean`                                  | `false`      | A step snaps the value to the nearest multiple of `step`.               |
+| `allowOutOfRange`    | `boolean`                                  | `false`      | Typed values may leave `min` and `max`. The steppers still stop there.  |
+| `readOnly`           | `boolean`                                  | `false`      | The value can be focused and selected, but not changed.                 |
 
 The frame has `data-slot="input-group"` with `data-type="number"` and
 `data-steppers`; the steppers have `data-slot="input-decrement"` and

@@ -171,7 +171,8 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
 function InputGroupInput({
   className,
   ...props
-}: React.ComponentProps<"input">) {
+}: React.ComponentProps<"input"> &
+  Pick<React.ComponentProps<typeof Input>, "data-native-number">) {
   return (
     <Input
       data-slot="input-group-control"

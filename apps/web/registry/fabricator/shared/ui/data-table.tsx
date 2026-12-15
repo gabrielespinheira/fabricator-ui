@@ -1984,13 +1984,17 @@ function DataTableSelectRow<TData extends RowData>({
       )}
       <DataTableCheckbox
         checked={row.getIsSelected()}
+        disabled={!row.getCanSelect()}
         onCheckedChange={(checked, event) => {
           const anchor = selectionAnchors.get(table)
           // Shift with a click, or with Space (the key's click carries it),
           // picks the range from the last row picked.
           if (event.shiftKey && anchor !== undefined) {
             const ids = getRangeSelection(
-              table.getRowModel().rows.map((item) => item.id),
+              table
+                .getRowModel()
+                .rows.filter((item) => item.getCanSelect())
+                .map((item) => item.id),
               anchor,
               row.id
             )

@@ -507,7 +507,7 @@ It returns the TanStack table. The sort, filters, search and page live in the ho
 - An editable cell is a button named by its value; its editor is labelled by the column. Focus returns to the cell when the editor closes.
 - Columns move without a pointer: **Move left** and **Move right** in a column's options, and Alt+Shift+Up and Alt+Shift+Down on a column in the settings, which keeps its focus as it moves.
 - The resize edge is a focusable `separator` with its width as its value: Left and Right resize by 16px, with Shift by 48px. Double-click resets it.
-- Checkboxes are named "Select row N" and "Select all rows"; Shift with a click or Space picks a range. The selection bar announces the count.
+- Checkboxes are named "Select row N" and "Select all rows"; Shift with a click or Space picks a range. Rows excluded by `enableRowSelection` have disabled checkboxes and are skipped in ranges. The selection bar announces the count.
 - With `onRowClick`, rows are focusable and Enter activates them; clicks on buttons, links and checkboxes inside a row don't.
 
 ## Performance

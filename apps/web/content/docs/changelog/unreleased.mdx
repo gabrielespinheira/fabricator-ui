@@ -3,6 +3,7 @@ title: Unreleased
 description: Faster sorting in Data Table and faster timestamp formatting in Properties on web and React Native.
 updated:
   - data-table
+  - input
   - properties
 ---
 
@@ -11,6 +12,16 @@ updated:
 ### Data Table
 
 [Data Table](/docs/components/data-table) now looks up labels and status order in an index when sorting. The biggest savings come when many rows share a long list of people or tags.
+
+On the web, Shift selection skips rows excluded by `enableRowSelection`. Their checkboxes are disabled.
+
+### Input
+
+Use [Input](/docs/components/input#number) or InputGroupInput with `type="number"` and `data-native-number` to edit a string draft and decide when to commit it. The default number field keeps its steppers and formatting.
+
+### Fluid Hover
+
+Clicking an item on the web no longer activates a nearby highlighted item when the clicked item is disabled or newly mounted.
 
 ### Properties
 
