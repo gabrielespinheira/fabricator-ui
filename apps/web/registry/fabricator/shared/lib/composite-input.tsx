@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { useMessages } from "@/registry/bases/__base__/lib/composite-context"
 import {
   getResizeKeyValue,
   resizeWithin,
@@ -30,6 +31,7 @@ export function CountryPicker({
   form,
 }: PhoneOptions &
   Pick<React.ComponentProps<"input">, "disabled" | "readOnly" | "form">) {
+  const messages = useMessages()
   return (
     <span className="relative flex h-(--density-24) items-center gap-(--density-4) rounded-(--radius-control) tabular-nums has-focus-visible:ring-2 has-focus-visible:ring-ring">
       <span aria-hidden="true" dir="ltr">
@@ -55,7 +57,7 @@ export function CountryPicker({
             className="size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)]"
           />
           <select
-            aria-label="Country code"
+            aria-label={messages.countryCode}
             className="absolute inset-0 size-full cursor-pointer text-base opacity-0 disabled:cursor-not-allowed"
             value={countryCode}
             name={countryCodeName}
@@ -94,10 +96,12 @@ export function PasswordToggle({
   disabled?: boolean
   toggle: () => void
 }) {
+  const messages = useMessages()
   return (
     <InputGroupButton
       size="icon-xs"
-      aria-label={visible ? "Hide password" : "Show password"}
+      className={target}
+      aria-label={visible ? messages.hidePassword : messages.showPassword}
       disabled={disabled}
       onMouseDown={(event) => event.preventDefault()}
       onClick={toggle}
@@ -123,8 +127,20 @@ export function PasswordToggle({
   )
 }
 
-function stepNumber(field: HTMLInputElement | null, direction: number) {
+function stepNumber(
+  field: HTMLInputElement | null,
+  direction: number,
+  bounded = false
+) {
   if (!field || field.matches(":disabled") || field.readOnly) return
+  // A held button stops at the limit instead of overshooting.
+  if (
+    bounded &&
+    field.value &&
+    ((direction < 0 && field.min && field.valueAsNumber <= Number(field.min)) ||
+      (direction > 0 && field.max && field.valueAsNumber >= Number(field.max)))
+  )
+    return
   const previous = field.value
   if (field.step === "any") {
     // The DOM step methods throw for "any". Keep the fractional part.
@@ -142,6 +158,40 @@ function stepNumber(field: HTMLInputElement | null, direction: number) {
     field.dispatchEvent(new Event("input", { bubbles: true }))
 }
 
+// Touch gets a larger target without moving the field's text.
+const target = cn("pointer-coarse:size-9")
+
+// Holding a step button repeats after a pause, like a native spinner.
+function useRepeat(step: () => void) {
+  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
+  const repeated = React.useRef(false)
+  const stop = React.useCallback(() => clearTimeout(timer.current), [])
+  React.useEffect(() => stop, [stop])
+  return {
+    onPointerDown(event: React.PointerEvent) {
+      if (event.button !== 0) return
+      repeated.current = false
+      stop()
+      const tick = (delay: number) => {
+        timer.current = setTimeout(() => {
+          repeated.current = true
+          step()
+          tick(60)
+        }, delay)
+      }
+      tick(400)
+    },
+    onPointerUp: stop,
+    onPointerLeave: stop,
+    onPointerCancel: stop,
+    onClick() {
+      // The release after a hold already stepped.
+      if (repeated.current) repeated.current = false
+      else step()
+    },
+  }
+}
+
 export function NumberSteps({
   input,
   disabled,
@@ -153,15 +203,21 @@ export function NumberSteps({
   atMin: boolean
   atMax: boolean
 }) {
+  const messages = useMessages()
+  const less = useRepeat(() => stepNumber(input.current, -1, true))
+  const more = useRepeat(() => stepNumber(input.current, 1, true))
   return (
     <>
       <InputGroupButton
         size="icon-xs"
-        aria-label="Decrease"
+        aria-label={messages.decrease}
         disabled={disabled}
         aria-disabled={atMin || undefined}
-        className="aria-disabled:cursor-default aria-disabled:opacity-40"
-        onClick={() => !atMin && stepNumber(input.current, -1)}
+        className={cn(
+          "aria-disabled:cursor-default aria-disabled:opacity-40",
+          target
+        )}
+        {...less}
       >
         <IconPlaceholder
           lucide="MinusIcon"
@@ -173,11 +229,14 @@ export function NumberSteps({
       </InputGroupButton>
       <InputGroupButton
         size="icon-xs"
-        aria-label="Increase"
+        aria-label={messages.increase}
         disabled={disabled}
         aria-disabled={atMax || undefined}
-        className="aria-disabled:cursor-default aria-disabled:opacity-40"
-        onClick={() => !atMax && stepNumber(input.current, 1)}
+        className={cn(
+          "aria-disabled:cursor-default aria-disabled:opacity-40",
+          target
+        )}
+        {...more}
       >
         <IconPlaceholder
           lucide="PlusIcon"
@@ -198,6 +257,7 @@ export function TextareaGrip({
   field: React.RefObject<HTMLTextAreaElement | null>
   label: string
 }) {
+  const messages = useMessages()
   const [height, setHeight] = React.useState(0)
   const [bounds, setBounds] = React.useState({ min: 0, max: 0, step: 0 })
   const start = React.useRef({ height: 0, style: "" })
@@ -238,7 +298,7 @@ export function TextareaGrip({
   return (
     <div
       role="separator"
-      aria-label={"Resize " + label}
+      aria-label={messages.resizeField(label)}
       aria-orientation="horizontal"
       aria-valuenow={height}
       aria-valuemin={bounds.min}
@@ -265,7 +325,7 @@ export function TextareaGrip({
       }}
       onDoubleClick={() => field.current?.style.removeProperty("height")}
       className={cn(
-        "absolute right-0 bottom-0 grid size-[max(1.5rem,var(--density-24))] cursor-ns-resize touch-none place-items-center rounded-(--radius-control) text-muted-foreground select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+        "absolute end-0 bottom-0 grid size-[max(1.5rem,var(--density-24))] cursor-ns-resize touch-none place-items-center rounded-(--radius-control) text-muted-foreground select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring rtl:-scale-x-100 pointer-coarse:size-9",
         "before:absolute before:h-px before:w-(--density-10) before:-rotate-45 before:bg-current after:absolute after:h-px after:w-(--density-6) after:translate-x-0.5 after:translate-y-0.5 after:-rotate-45 after:bg-current"
       )}
     />

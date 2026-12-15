@@ -13,34 +13,43 @@ import {
 export function CompositeTooltip({
   placement = "top",
 }: { placement?: "top" | "right" | "bottom" | "left" } = {}) {
-  const [anchor, setAnchor] = React.useState<HTMLElement | null>(null)
+  const anchor = React.useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = React.useState(false)
   const id = React.useId()
   return (
-    <Surface
-      onMouseEnter={(event) => setAnchor(event.currentTarget)}
-      onMouseLeave={() => setAnchor(null)}
-      onFocus={(event) => setAnchor(event.currentTarget)}
-      onBlur={() => setAnchor(null)}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") setAnchor(null)
-      }}
-    >
+    <Surface>
       <Button
+        ref={anchor}
         variant="outline"
-        aria-describedby={anchor ? id : undefined}
-        onPress={() => setAnchor(null)}
+        aria-describedby={open ? id : undefined}
+        onMouseEnter={() => setOpen(true)}
+        onMouseLeave={() => setOpen(false)}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        onPress={() => setOpen(false)}
       >
         Save
       </Button>
-      {anchor && (
-        <Float relativeTo={anchor} placement={placement} gap={6}>
-          <Motion enter="fade">
-            <Surface id={id} role="tooltip" level={5} padding={2}>
-              <Text variant="label">Keep a local copy</Text>
-            </Surface>
-          </Motion>
-        </Float>
-      )}
+      <Float
+        relativeTo={anchor}
+        placement={placement}
+        gap={6}
+        arrow
+        onDismiss={open ? () => setOpen(false) : undefined}
+      >
+        <Motion visible={open} enter="fade" exit="fade">
+          <Surface
+            id={id}
+            role="tooltip"
+            level={5}
+            paddingX={2}
+            paddingY={1}
+            className="pointer-events-none"
+          >
+            <Text variant="label">Keep a local copy</Text>
+          </Surface>
+        </Motion>
+      </Float>
     </Surface>
   )
 }

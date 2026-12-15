@@ -2,16 +2,16 @@
   "tolerance": 0.05,
   "exports": {
     ".": {
-      "minifiedBytes": 406171,
-      "gzipBytes": 135382
+      "minifiedBytes": 513151,
+      "gzipBytes": 166229
     },
     "./styles.css": {
-      "minifiedBytes": 225833,
-      "gzipBytes": 31563
+      "minifiedBytes": 237844,
+      "gzipBytes": 33410
     },
     "Timeline": {
-      "minifiedBytes": 51077,
-      "gzipBytes": 19772
+      "minifiedBytes": 65906,
+      "gzipBytes": 24818
     }
   }
 }

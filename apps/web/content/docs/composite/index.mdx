@@ -31,6 +31,19 @@ import { Button, Scroll, Drag, Surface } from "@fabricator-ui/composite"
 
 The package works without Tailwind. Some examples add Tailwind classes for layout. If you copy an example that imports glyphs, install `@fabricator-ui/icons` too.
 
+### Links and translations
+
+Wrap your app in `CompositeProvider` once. Pass your router's link component so `Button href` and `Surface href` navigate without a full page load. Pass `messages` to translate built-in labels and screen reader announcements.
+
+```tsx title="providers.tsx"
+import Link from "next/link"
+import { CompositeProvider } from "@fabricator-ui/composite"
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return <CompositeProvider link={Link}>{children}</CompositeProvider>
+}
+```
+
 ### Editable source
 
 In a Fabricator UI project, run `npx fabricator-ui@latest add composite` to copy the source instead. Change the package import in each example to `@/lib/composite`. Both web bases use the same local import and the project’s existing styles.

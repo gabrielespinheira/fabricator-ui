@@ -44,20 +44,27 @@ Scroll to the end and press **Back to top**. Read the element from `event.curren
 
 ## Properties
 
-| Prop                          | Type                        | Default      | Effect                                                                   |
-| ----------------------------- | --------------------------- | ------------ | ------------------------------------------------------------------------ |
-| `axis`                        | x or y                      | y            | Set the overflow direction.                                              |
-| `className`                   | string                      | unset        | Constrain the viewport in the scrolling direction.                       |
-| `onScroll`                    | scroll event                | unset        | Read the position from currentTarget.                                    |
-| `aria-label, aria-labelledby` | string                      | unset        | Name the viewport and enable region semantics.                           |
-| `tabIndex`                    | number                      | 0 when named | Override keyboard focus behavior.                                        |
-| `ref`                         | div ref                     | unset        | Read or scroll the viewport directly.                                    |
-| `fade`                        | boolean, start, end or both | false        | Soften one or both edges with hidden content. True enables both.         |
-| `fadeSize`                    | number                      | 40           | Maximum fade length in pixels. Each edge uses at most half the viewport. |
+| Prop                          | Type                        | Default             | Effect                                                                        |
+| ----------------------------- | --------------------------- | ------------------- | ----------------------------------------------------------------------------- |
+| `axis`                        | x or y                      | y                   | Set the overflow direction.                                                   |
+| `className`                   | string                      | unset               | Constrain the viewport in the scrolling direction.                            |
+| `onScroll`                    | scroll event                | unset               | Read the position from currentTarget.                                         |
+| `aria-label, aria-labelledby` | string                      | unset               | Name the viewport and enable region semantics.                                |
+| `role`                        | string                      | region when named   | Override the viewport role.                                                   |
+| `tabIndex`                    | number                      | 0 when named        | Override keyboard focus behavior.                                             |
+| `ref`                         | div ref                     | unset               | Read or scroll the viewport directly.                                         |
+| `fade`                        | boolean, start, end or both | false               | Soften one or both edges with hidden content. True enables both.              |
+| `fadeSize`                    | number                      | 40                  | Maximum fade length in pixels. Each edge uses at most half the viewport.      |
+| `snap`                        | mandatory or proximity      | unset               | Settle on children. Each child, or each child of a single wrapper, is a stop. |
+| `scrollbar`                   | auto, thin or hidden        | thin                | Choose the scrollbar style.                                                   |
+| `wheel`                       | boolean                     | true when axis is x | Horizontal strips only. A vertical wheel scrolls sideways until an end.       |
+| `onEdgeChange`                | function                    | unset               | Receives `{ start, end }`, true where content remains hidden past that edge.  |
 
 ## Composition notes
 
-For a horizontal toolbar, use `axis="x"` and keep the items from shrinking. A named viewport gets `role="region"` and `tabIndex={0}` automatically. Scroll accepts div attributes. Read offsets in `onScroll` from `event.currentTarget`.
+For a horizontal toolbar, use `axis="x"` and keep the items from shrinking. A vertical mouse wheel scrolls the strip sideways. At either end, the wheel passes back to the page. A named viewport gets `role="region"` and `tabIndex={0}` automatically. An unnamed viewport becomes focusable while it overflows and holds no focusable content, so keyboard users can still scroll it. Scroll accepts div attributes. Read offsets in `onScroll` from `event.currentTarget`.
+
+Use `onEdgeChange` to show a previous or next button only while there is more to see. It runs only when an edge changes. For a filmstrip, `snap="mandatory"` stops on each photo. Set `scrollbar="hidden"` only when the strip has visible buttons or a fade to show that it scrolls.
 
 ## Combine with
 

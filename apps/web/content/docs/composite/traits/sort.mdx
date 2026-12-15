@@ -77,27 +77,36 @@ Choose Closed and move it with its grip. Group keeps the selected ID while Sort 
 
 ## Properties
 
-| Prop                         | Type              | Default          | Effect                                                                      |
-| ---------------------------- | ----------------- | ---------------- | --------------------------------------------------------------------------- |
-| `items`                      | string array      | required         | Ordered, unique and stable IDs.                                             |
-| `axis`                       | x, y or grid      | y                | Direction of the list and its keys.                                         |
-| `fixed`                      | string array      | empty            | Reject moves that shift these items.                                        |
-| `onMove`                     | function          | required         | Receives a new order after a valid move.                                    |
-| `children`                   | render function   | required         | Render an item from its ID and current state.                               |
-| `getLabel`                   | function          | item ID          | Return a readable name for the grip and move announcement.                  |
-| `handle`                     | inside or outside | outside          | Place the grip at the trailing edge inside the item or beside it.           |
-| `columns`                    | number            | 3                | Set the grid width in cells.                                                |
-| `trigger`                    | handle or item    | handle           | Start a drag from the grip or anywhere on the item.                         |
-| `renderHandle`               | function          | directional icon | Return the grip content for the current ID, index, axis and dragging state. |
-| `bounds`                     | parent or none    | none             | Keep the dragged preview inside the list or let it travel outside.          |
-| `lockAxis`                   | boolean           | true             | Lock a row or column to its direction. Grids always allow both directions.  |
-| `className, handleClassName` | strings           | unset            | Style the list and the grip button.                                         |
+| Prop                         | Type                            | Default          | Effect                                                                               |
+| ---------------------------- | ------------------------------- | ---------------- | ------------------------------------------------------------------------------------ |
+| `items`                      | string array                    | required         | Ordered, unique and stable IDs.                                                      |
+| `axis`                       | x, y or grid                    | y                | Direction of the list and its keys.                                                  |
+| `fixed`                      | string array                    | empty            | Reject moves that shift these items.                                                 |
+| `disabled`                   | boolean                         | false            | Remove every grip and stop reordering.                                               |
+| `onMove`                     | function                        | required         | Receives the new order and the move detail after a valid move.                       |
+| `children`                   | render function                 | required         | Render an item from its ID and current state.                                        |
+| `getLabel`                   | function                        | item ID          | Return a readable name for the grip and move announcement.                           |
+| `handle`                     | inside, outside, custom or none | outside          | Place the grip inside the item, beside it, wherever the item renders it, or nowhere. |
+| `columns`                    | number                          | 3                | Set the grid width in cells.                                                         |
+| `trigger`                    | handle or item                  | handle           | Start a drag from the grip or anywhere on the item.                                  |
+| `renderHandle`               | function                        | directional icon | Return the grip content for the current ID, index, axis, dragging and grabbed state. |
+| `bounds`                     | parent or none                  | none             | Keep the dragged preview inside the list or let it travel outside.                   |
+| `lockAxis`                   | boolean                         | true             | Lock a row or column to its direction. Grids always allow both directions.           |
+| `transfer`                   | boolean                         | false            | Let an item leave the list for a Drop target, such as another lane.                  |
+| `type`                       | string                          | unset            | With `transfer`, a kind of item that Drop targets can accept.                        |
+| `className, handleClassName` | strings                         | unset            | Style the list and the grip button.                                                  |
 
 ## Composition notes
 
-For `handle="inside"`, leave room at the end of each row for the grip. Keep it separate from other actions so a press on a button cannot start a reorder.
+For `handle="inside"`, leave room at the end of each row for the grip. Keep it separate from other actions so a press on a button cannot start a reorder. With `handle="custom"`, the render function receives the grip as `state.handle`. Place it anywhere in the item. `handle="none"` renders no grip. Pair it with `trigger="item"` for pointer drags.
 
-In a tab strip, key the selected view by ID so changing order keeps the same content visible. The render function also receives `{ id, index, axis, dragging }`. `onMove(nextIds)` runs once for a valid reorder. Pinned positions reject crossing moves. Press Escape to cancel a pointer drag.
+Focus a grip and press an arrow to move the item one place. To carry it further, press Space or Enter to pick it up, move it with the arrows and press Space or Enter again to drop it. Escape restores the order from before the pick-up. If the order changed, Sort calls `onMove` once more with that order. Alt+Shift with an arrow reorders from any control inside an item, which suits rows without a grip. On touch, hold the grip briefly before dragging. Press Escape to cancel a pointer drag.
+
+In a tab strip, key the selected view by ID so changing order keeps the same content visible. The render function also receives `{ id, index, axis, dragging, grabbed, handle }`. `onMove(order, detail)` runs once for a valid reorder. `detail` holds the moved `id`, its `from` and `to` indexes, the `before` item it now sits before and the `after` item it now follows. Use them to save a single change on the server. Pinned positions reject crossing moves and announce why.
+
+Set `transfer` to let an item leave the list for a [Drop](/composite/docs/traits/drop), such as another Kanban lane. The Drop receives the item ID and the Sort `type` in `onDrop`. Update both collections there. While transfer is on, the preview moves freely and ignores `lockAxis` and `bounds`. Keyboard moves stay inside the list, so offer a menu action to move an item to another list.
+
+Sort announces every move. The grip label, instructions and announcements come from the `messages` prop of `CompositeProvider`. Override `move`, `sortInstructions`, `moved`, `blocked`, `pickedUp`, `dropped` and `cancelled` to translate them.
 
 ## Combine with
 

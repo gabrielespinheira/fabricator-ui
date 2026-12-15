@@ -13,14 +13,14 @@ Choose Lift, Ghost or Outline and drag the note around the canvas. Its coordinat
 
 ## Basic usage
 
-Bound free movement with a positioned parent. Leave the ID unset when the item should stay where you release it.
+Free movement stays inside the parent. Leave the ID unset when the item should stay where you release it.
 
 ```tsx
 import { Drag, Surface, Text } from "@fabricator-ui/composite"
 
 export function Timeline() {
   return (
-    <Surface style={{ position: "relative", height: "12rem" }}>
+    <Surface style={{ height: "12rem" }}>
       <Drag
         axis="x"
         label="Timeline marker"
@@ -46,26 +46,41 @@ Drag up or down. The horizontal position stays fixed. The caption reports its la
 
 ## Properties
 
-| Prop                               | Type                         | Default                  | Effect                                                                                    |
-| ---------------------------------- | ---------------------------- | ------------------------ | ----------------------------------------------------------------------------------------- |
-| `axis`                             | x or y                       | both                     | Restrict visible movement to one axis.                                                    |
-| `id`                               | string                       | unset                    | Use a drop payload instead of saving the local position.                                  |
-| `disabled`                         | boolean                      | false                    | Stop new drags.                                                                           |
-| `onMove`                           | function                     | unset                    | Receives the final x and y offset for free movement.                                      |
-| `label`                            | string                       | unset                    | Give the draggable region an accessible name.                                             |
-| `bounds`                           | parent or none               | parent for free movement | Keep a piece inside its parent or let it travel freely. Drags with an ID default to none. |
-| `className, style`                 | class string, CSS properties | unset                    | Style the wrapper. Drag owns its translation.                                             |
-| `draggingClassName, draggingStyle` | class string, CSS properties | unset                    | Apply while moving. The wrapper also exposes `data-dragging`.                             |
-| `children`                         | node or function             | required                 | Read `{ dragging, point }` for live feedback without committing the position.             |
+| Prop                               | Type                                      | Default                  | Effect                                                                                     |
+| ---------------------------------- | ----------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------ |
+| `axis`                             | x or y                                    | both                     | Restrict visible movement to one axis.                                                     |
+| `id`                               | string                                    | unset                    | Use a drop payload instead of saving the local position.                                   |
+| `type`                             | string                                    | unset                    | Name a kind of item, such as card, that a Drop can accept.                                 |
+| `disabled`                         | boolean                                   | false                    | Stop new drags.                                                                            |
+| `value, defaultValue`              | `{ x, y }`                                | `{ x: 0, y: 0 }`         | Free movement only. Set the controlled or initial offset from the resting position.        |
+| `onMove`                           | function                                  | unset                    | Receives the final x and y offset for free movement.                                       |
+| `onDrag`                           | function                                  | unset                    | Free movement only. Receives the offset on every pointer move.                             |
+| `label`                            | string                                    | unset                    | Give the draggable region an accessible name.                                              |
+| `bounds`                           | parent, none, HTMLElement or a ref to one | parent for free movement | Keep a piece inside a boundary or let it travel freely. Drags with an ID default to none.  |
+| `step`                             | number                                    | 10                       | Pixels per arrow key press.                                                                |
+| `grid`                             | number or `[x, y]`                        | unset                    | Snap the resting offset to a grid. Arrow keys move one cell.                               |
+| `handle`                           | boolean                                   | false                    | Start drags only from parts that receive `handleProps`.                                    |
+| `render`                           | React element                             | div                      | Render the wrapper as another element, such as `<li />`.                                   |
+| `className, style`                 | class string, CSS properties              | unset                    | Style the wrapper. Drag owns its translation.                                              |
+| `draggingClassName, draggingStyle` | class string, CSS properties              | unset                    | Apply while moving. The wrapper also exposes `data-dragging`.                              |
+| `children`                         | node or function                          | required                 | Read `{ dragging, point, handleProps }` for live feedback without committing the position. |
 
 ## Composition notes
 
-For free movement, give the parent a position and bounds. `onMove({ x, y })` receives the final offset after release or a keyboard move. Setting `id` switches to a transfer. In that case the Drop target handles the action. Offer an equivalent move button.
+Free movement stays inside the parent by default. Pass an element or a ref to `bounds` for another boundary, or `"none"` to let the piece travel anywhere. `onMove({ x, y })` receives the final offset after release or a keyboard move. Pass `value` to own the offset and update it from `onMove`. With `grid`, the piece settles on the nearest cell. Home returns it to `defaultValue`.
+
+Set `handle` when only part of the piece should start a drag, such as a title bar. Spread `handleProps` from the function child on that part. A press anywhere else on the piece leaves it in place.
+
+Setting `id` switches to a transfer. In that case the Drop target handles the action and `onMove` never fires. During a pointer drag, the piece lifts out of clipping containers and leaves a placeholder of the same size. A scroll container under the pointer scrolls when the pointer nears its edge.
+
+A transfer also works from the keyboard. Focus the piece and press Space or Enter to pick it up. The arrow keys step through every Drop that accepts it, and Space or Enter drops it there. Escape or moving focus away cancels. When no Drop accepts the item, Drag announces that and nothing is picked up.
+
+Drag announces each step of a keyboard transfer. The instructions and announcements come from the `messages` prop of `CompositeProvider`. Override `dragInstructions`, `pickedUp`, `over`, `dropped`, `cancelled` and `noTarget` to translate them.
 
 ## Combine with
 
 - [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
 - [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
-- [Kanban](/composite/docs/examples/kanban) · Move one task between two lanes.
+- [Kanban](/composite/docs/examples/kanban) · Move tasks between two lanes.
 
 [Try Drag in the playground](/composite#drag)

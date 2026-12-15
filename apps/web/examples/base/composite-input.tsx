@@ -12,7 +12,7 @@ import {
 } from "@fabricator-ui/icons"
 
 import {
-  Text,
+  Surface,
   Input,
   Icon,
   Button,
@@ -35,15 +35,14 @@ export function CompositeInput({
     | "checkbox"
     | "radio"
     | "switch"
+    | "select"
   invalid?: boolean
   disabled?: boolean
 } = {}) {
   const [drafts, setDrafts] = React.useState<Record<string, string>>({})
-  const hint = React.useId()
   const common = {
     disabled,
-    invalid,
-    "aria-describedby": invalid ? hint : undefined,
+    error: invalid ? "Check this field before continuing." : undefined,
   }
   const fields = {
     text: { icon: MailIcon, label: "Message", placeholder: "Write a message" },
@@ -83,12 +82,29 @@ export function CompositeInput({
     if (type === "switch" || type === "checkbox") {
       const label = type === "switch" ? "Email notifications" : "Send me a copy"
       return (
-        <label className="flex items-center justify-between gap-3">
-          <Text variant="label">{label}</Text>
-          <Input key={type} {...common} type={type} label={label} />
-        </label>
+        <Input
+          key={type}
+          {...common}
+          type={type}
+          label={label}
+          className={
+            type === "switch"
+              ? "w-full flex-row-reverse justify-between"
+              : undefined
+          }
+        />
       )
     }
+    if (type === "select")
+      return (
+        <Input
+          {...common}
+          type="select"
+          label="Delivery"
+          placeholder="Choose a summary"
+          options={["Daily summary", "Weekly summary", "Monthly summary"]}
+        />
+      )
     if (type === "radio")
       return (
         <Input
@@ -145,13 +161,8 @@ export function CompositeInput({
     )
   }
   return (
-    <div className="grid w-full max-w-72 gap-2">
+    <Surface gap={2} className="w-full max-w-72">
       {control()}
-      {invalid && (
-        <Text id={hint} variant="caption" className="text-destructive-text">
-          Check this field before continuing.
-        </Text>
-      )}
-    </div>
+    </Surface>
   )
 }

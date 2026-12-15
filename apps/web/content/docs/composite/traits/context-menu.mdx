@@ -41,19 +41,88 @@ Leave Inbox selected, open the menu on Later and pin it. The selected ID and the
 
 <CompositeLesson id="context-menu" example />
 
+## Open the same actions from a button
+
+A context menu has no visible trigger. `Menu` opens the same actions from a visible trigger, such as a More button. Pass one element as its child and the ID the actions receive as `itemId`.
+
+```tsx
+"use client"
+
+import * as React from "react"
+import {
+  Button,
+  ContextMenu,
+  Menu,
+  Surface,
+  Text,
+  type MenuAction,
+} from "@fabricator-ui/composite"
+
+export function ReportRow({ onDelete }: { onDelete: (id: string) => void }) {
+  const [starred, setStarred] = React.useState(false)
+  const actions: MenuAction[] = [
+    { label: "Star", checked: starred, onPress: () => setStarred(!starred) },
+    { type: "separator" },
+    { label: "Delete", destructive: true, onPress: onDelete },
+  ]
+  return (
+    <ContextMenu actions={actions}>
+      <Surface itemId="report" direction="row" align="center" gap={2}>
+        <Text>Quarterly report</Text>
+        <Menu actions={actions} itemId="report" align="end">
+          <Button variant="ghost" size="sm">
+            More
+          </Button>
+        </Menu>
+      </Surface>
+    </ContextMenu>
+  )
+}
+```
+
 ## Properties
 
-| Prop                    | Type                | Default  | Effect                                                                                    |
-| ----------------------- | ------------------- | -------- | ----------------------------------------------------------------------------------------- |
-| `actions`               | action array        | required | Supply unique labels and callbacks.                                                       |
-| `label, onPress`        | string and function | required | Display the label and receive the target itemId, or an empty string outside a named item. |
-| `disabled, destructive` | boolean             | false    | Disable an action or emphasize a destructive one.                                         |
-| `onOpenChange`          | function            | unset    | Receive the open state and target ID when the menu opens or closes.                       |
-| `icon`                  | React node          | unset    | Place a decorative icon before the action label.                                          |
+### ContextMenu
+
+| Prop           | Type                     | Default  | Effect                                                              |
+| -------------- | ------------------------ | -------- | ------------------------------------------------------------------- |
+| `actions`      | action array or function | required | Supply the actions, or return them for the target ID.               |
+| `open`         | boolean                  | unset    | Pass false to close the menu from code. It opens from a gesture.    |
+| `onOpenChange` | function                 | unset    | Receive the open state and target ID when the menu opens or closes. |
+| `children`     | React node               | required | The region whose items open the menu.                               |
+
+### Menu
+
+| Prop           | Type                     | Default      | Effect                                 |
+| -------------- | ------------------------ | ------------ | -------------------------------------- |
+| `children`     | one element              | required     | The trigger, usually a Button.         |
+| `actions`      | action array or function | required     | The same actions a ContextMenu takes.  |
+| `itemId`       | string                   | empty string | The ID passed to each action.          |
+| `align`        | start, center or end     | start        | Align the menu with the trigger.       |
+| `onOpenChange` | function                 | unset        | Receive the open state and the itemId. |
+
+### Actions
+
+| Prop          | Type                          | Default  | Effect                                                                     |
+| ------------- | ----------------------------- | -------- | -------------------------------------------------------------------------- |
+| `label`       | string                        | required | Display the action. Labels must be unique within one list.                 |
+| `onPress`     | function                      | required | Receive the target itemId, or an empty string outside a named item.        |
+| `icon`        | React node or icon component  | unset    | Place a decorative icon before the label.                                  |
+| `disabled`    | boolean or function of the ID | false    | Disable the action.                                                        |
+| `destructive` | boolean                       | false    | Emphasize a destructive action.                                            |
+| `shortcut`    | string                        | unset    | Display a key hint such as ⌘D. Register the key yourself.                  |
+| `checked`     | boolean or function of the ID | unset    | Render a checkable item. `onPress` runs when it toggles.                   |
+| `hidden`      | boolean or function of the ID | false    | Leave the action out for this target.                                      |
+| `type`        | separator or group            | unset    | Draw a line between actions, or group `actions` under an optional `label`. |
+| `actions`     | action array                  | unset    | Nest actions in a group, or in a submenu named by `label`.                 |
 
 ## Composition notes
 
-Use a stable `itemId` on each Button so the same action can target an inactive item. Each action needs a unique label and an `onPress(id)` callback. Without an item ID the callback receives an empty string. In a sortable row, long press the label for actions and use the grip for reordering.
+The menu targets the closest element with `data-composite-id`. A Button or Surface with `itemId` sets it, and so does each [Sort](/composite/docs/traits/sort) item. Use a stable `itemId` on each so the same action can target an inactive item. Each action needs a unique label and an `onPress(id)` callback. Without an item ID the callback receives an empty string. In a sortable row, long press the label for actions and use the grip for reordering.
+
+Pass a function as `actions` to build the list for each target. `disabled`, `checked` and `hidden` also accept a function of the ID. When no action is visible for a target, the menu stays closed. Add `{ type: "separator" }` between actions and `{ type: "group", label: "Share", actions: [...] }` for a labelled group. An entry with `label` and `actions` and no `onPress` opens a submenu. An `icon` can be a rendered node or an icon component such as `PinIcon`.
+
+Offer a `Menu` beside items that also have a context menu. Keyboard users can open both, but a visible button is easier to find.
 
 ## Combine with
 

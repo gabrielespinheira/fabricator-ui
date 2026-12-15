@@ -45,21 +45,26 @@ Press **Simulate failure**, then **Retry photo**. A fixed-size Surface holds the
 
 ## Properties
 
-| Prop                     | Type                      | Default      | Effect                                                  |
-| ------------------------ | ------------------------- | ------------ | ------------------------------------------------------- |
-| `src, alt`               | image URL and string      | alt required | Describe the image or pass an empty alt for decoration. |
-| `ratio`                  | string                    | intrinsic    | CSS aspect ratio.                                       |
-| `fit`                    | object-fit value          | cover        | Choose how pixels fill the frame.                       |
-| `width, height`          | number                    | intrinsic    | Reserve image dimensions.                               |
-| `srcSet, sizes, loading` | image attributes          | browser      | Select responsive candidates and a loading strategy.    |
-| `fallback`               | React node                | unset        | Replace a failed image.                                 |
-| `shape`                  | rounded, squircle or pill | squircle     | Override corners locally.                               |
-| `position`               | CSS object position       | center       | Choose the part that stays visible when cropped.        |
-| `onError`                | image event               | unset        | Receive the native error before the fallback renders.   |
+| Prop                     | Type                      | Default                | Effect                                                         |
+| ------------------------ | ------------------------- | ---------------------- | -------------------------------------------------------------- |
+| `src, alt`               | image URL and string      | alt required           | Describe the image or pass an empty alt for decoration.        |
+| `ratio`                  | string                    | intrinsic              | CSS aspect ratio.                                              |
+| `fit`                    | object-fit value          | cover                  | Choose how pixels fill the frame.                              |
+| `width, height`          | number                    | intrinsic              | Reserve image dimensions.                                      |
+| `srcSet, sizes, loading` | image attributes          | browser                | Select responsive candidates and a loading strategy.           |
+| `fallback`               | React node                | unset                  | Show in the image's box when the source is missing or fails.   |
+| `shape`                  | rounded, squircle or pill | squircle               | Override corners locally.                                      |
+| `position`               | CSS object position       | center                 | Choose the part that stays visible when cropped.               |
+| `onError`                | image event               | unset                  | Receive the native error before the fallback renders.          |
+| `onLoad`                 | image event               | unset                  | Receive the native load event.                                 |
+| `draggable`              | boolean                   | false inside a gesture | Native image dragging is off inside Drag, Swipe and Sort.      |
+| `ref, className, style`  | image attributes          | unset                  | Reach or style the image. Other image attributes pass through. |
 
 ## Composition notes
 
-For an avatar, reserve a square with `width` and `height` and supply initials as `fallback`. For a cover, provide a wide `ratio` and responsive `srcSet` and `sizes`. The browser chooses the file. This adapter forwards image attributes and does no server-side encoding.
+For an avatar, reserve a square with `width` and `height` and supply initials as `fallback`. The fallback also covers a missing `src`, such as a person without a photo. For a cover, provide a wide `ratio` and responsive `srcSet` and `sizes`. The browser chooses the file. This adapter forwards image attributes and does no server-side encoding.
+
+While the file loads, the frame shows a muted fill. The photo fades in once it arrives. An image the browser already cached appears without the fade.
 
 ## Combine with
 

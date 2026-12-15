@@ -21,17 +21,17 @@ import { useState } from "react"
 import { Button, Scroll, Drag, Surface } from "@fabricator-ui/composite"
 
 export function Timeline() {
-  const [reset, setReset] = useState(0)
+  const [marker, setMarker] = useState({ x: 0, y: 0 })
   return (
     <Surface level={1} gap={3} padding={4}>
       <Scroll axis="x" aria-label="Timeline">
-        <Surface style={{ position: "relative", minWidth: 640 }} padding={2}>
-          <Drag key={reset} axis="x" label="Move marker">
+        <Surface style={{ minWidth: 640 }} padding={2}>
+          <Drag axis="x" label="Move marker" value={marker} onMove={setMarker}>
             <Surface level={3} padding={2}>Marker</Surface>
           </Drag>
         </Surface>
       </Scroll>
-      <Button onClick={() => setReset(reset + 1)}>Reset marker</Button>
+      <Button onPress={() => setMarker({ x: 0, y: 0 })}>Reset marker</Button>
     </Surface>
   )
 }
@@ -39,7 +39,22 @@ export function Timeline() {
 
 **Primitives** include Surface, Group, Text, Icon, Image, Button and Input.
 
-**Traits** include Float, Motion, Drag, Drop, Sort, Scroll, Fade, Resize, Swipe and ContextMenu.
+**Traits** include Float, Motion, Drag, Drop, Sort, Scroll, Fade, Resize, Swipe and ContextMenu. `Menu` opens ContextMenu actions from a button.
+
+Wrap your app in `CompositeProvider` to route links through your framework's link component and to translate built-in labels and screen reader announcements.
+
+```tsx
+import Link from "next/link"
+import { CompositeProvider } from "@fabricator-ui/composite"
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <CompositeProvider link={Link} messages={{ loading: "A carregar" }}>
+      {children}
+    </CompositeProvider>
+  )
+}
+```
 
 Use the `.dark` class on the document root for dark mode. Override the CSS variables in your own stylesheet. Composite ships its own compiled styles and works independently of `@fabricator-ui/react`. If you use both Button components in one file, alias the primitive with `import { Button as CompositeButton } from "@fabricator-ui/composite"`.
 

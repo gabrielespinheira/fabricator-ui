@@ -276,8 +276,9 @@ function PlaygroundLesson({
         "motion",
         "context-menu",
       ].includes(id) &&
-      "h-52",
-    example && "h-60"
+      "h-44 sm:h-52",
+    // Examples size to their content, so a small one keeps a small frame.
+    example && "h-auto min-h-40 py-6"
   )
   const preview = (
     <PreviewBoundary key={version}>

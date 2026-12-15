@@ -101,8 +101,12 @@ export function CompositeDrawer({
           {agreed ? "Agreed · Review terms" : "Open terms"}
         </Button>
       )}
-      {open && <Fade backdrop strength={strength} />}
-      <Float placement={edge} gap={12}>
+      <Fade visible={open} strength={strength} onPress={() => setOpen(false)} />
+      <Float
+        placement={edge}
+        gap={12}
+        onDismiss={open ? () => setOpen(false) : undefined}
+      >
         <Motion
           className={bottom ? "w-full" : "h-full"}
           speed={speed}
@@ -116,7 +120,7 @@ export function CompositeDrawer({
             axis={bottom ? "y" : "x"}
             min={190}
             max={310}
-            initial={bottom ? 242 : 256}
+            defaultValue={bottom ? 242 : 256}
           >
             {panel}
           </Resize>
@@ -153,7 +157,7 @@ export function CompositeDrawerResize({
           {agreed ? "Agreed · Review terms" : "Open terms"}
         </Button>
       )}
-      {open && <Fade backdrop strength={strength} />}
+      <Fade visible={open} strength={strength} onPress={() => setOpen(false)} />
       <Float placement={edge} gap={12}>
         {open && (
           <Resize
@@ -162,7 +166,7 @@ export function CompositeDrawerResize({
             axis={bottom ? "y" : "x"}
             min={190}
             max={310}
-            initial={bottom ? 242 : 256}
+            defaultValue={bottom ? 242 : 256}
           >
             {panel}
           </Resize>
@@ -199,7 +203,7 @@ export function CompositeDrawerFade({
           {agreed ? "Agreed · Review terms" : "Open terms"}
         </Button>
       )}
-      {open && <Fade backdrop strength={strength} />}
+      <Fade visible={open} strength={strength} onPress={() => setOpen(false)} />
       <Float placement={edge} gap={12}>
         {open && (
           <Surface className={bottom ? "h-60 w-full" : "h-full w-64"}>

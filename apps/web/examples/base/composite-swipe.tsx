@@ -48,10 +48,12 @@ export function CompositeSwipe({
   const forward = horizontal ? "left" : "up"
   const back = horizontal ? "right" : "down"
   return (
-    <div className="grid size-full max-w-md grid-rows-[minmax(0,1fr)_auto] gap-3">
-      <Surface className="overflow-hidden">
+    <Surface gap={3} className="size-full max-w-md">
+      <Surface clip grow className="min-h-0">
         <Swipe
           className="size-full"
+          keyboard
+          label="Photos"
           axis={axis}
           cursor={cursor}
           threshold={threshold}
@@ -59,13 +61,13 @@ export function CompositeSwipe({
           onSwipe={(gesture) => move(gesture === forward ? 1 : -1)}
         >
           <Motion
-            key={index}
+            swapKey={index}
             speed="smooth"
             className="size-full"
             enter={direction === 0 ? "fade" : direction > 0 ? forward : back}
+            exit={direction > 0 ? forward : back}
           >
             <Image
-              draggable={false}
               alt={photos[index].title}
               src={
                 "https://images.unsplash.com/photo-" +
@@ -77,7 +79,7 @@ export function CompositeSwipe({
           </Motion>
         </Swipe>
       </Surface>
-      <div className="flex items-center gap-2">
+      <Surface direction="row" align="center" gap={2}>
         <Text variant="label" aria-live="polite">
           {photos[index].title}
         </Text>
@@ -102,7 +104,7 @@ export function CompositeSwipe({
         >
           <Icon icon={horizontal ? ArrowRightIcon : ArrowDownIcon} />
         </Button>
-      </div>
-    </div>
+      </Surface>
+    </Surface>
   )
 }

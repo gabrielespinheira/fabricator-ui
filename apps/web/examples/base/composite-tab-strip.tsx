@@ -18,7 +18,7 @@ export function CompositeTabStrip({
   return (
     <Motion speed={speed}>
       <Scroll axis="x" className="max-w-full p-2">
-        <Group selection="single" defaultValue={["Inbox"]}>
+        <Group selection="single" defaultValue="Inbox">
           <ContextMenu
             actions={[
               {
@@ -30,7 +30,13 @@ export function CompositeTabStrip({
               },
             ]}
           >
-            <Sort axis="x" items={items} onMove={setItems}>
+            <Sort
+              axis="x"
+              items={items}
+              trigger="item"
+              handle="none"
+              onMove={setItems}
+            >
               {(id) => (
                 <Button variant="ghost" itemId={id}>
                   {id}

@@ -32,17 +32,20 @@ Save the article, then press the check to remove it. The Button owns the accessi
 
 ## Properties
 
-| Prop               | Type           | Default   | Effect                                                                          |
-| ------------------ | -------------- | --------- | ------------------------------------------------------------------------------- |
-| `icon`             | SVG component  | required  | Import a named icon from the Fabricator Icons root.                             |
-| `size`             | number         | 16        | Width and height in CSS pixels.                                                 |
-| `label`            | string         | unset     | Name a meaningful image. Decorative icons are hidden from assistive technology. |
-| `strokeWidth`      | number         | automatic | Override the optical stroke in 24-unit grid coordinates.                        |
-| `className, style` | SVG attributes | unset     | Pass a semantic color or other SVG styling.                                     |
+| Prop               | Type                                            | Default   | Effect                                                                          |
+| ------------------ | ----------------------------------------------- | --------- | ------------------------------------------------------------------------------- |
+| `icon`             | SVG component                                   | required  | Import a named icon from the Fabricator Icons root.                             |
+| `size`             | number, xs, sm, md or lg                        | 16        | Width and height in CSS pixels, or a density step that follows the app density. |
+| `tone`             | default, muted, primary, success or destructive | unset     | Color the icon with a theme role. Unset uses the text color.                    |
+| `label`            | string                                          | unset     | Name a meaningful image. Decorative icons are hidden from assistive technology. |
+| `strokeWidth`      | number                                          | automatic | Override the optical stroke in 24-unit grid coordinates.                        |
+| `className, style` | SVG attributes                                  | unset     | Pass other SVG styling.                                                         |
 
 ## Composition notes
 
-Omit `strokeWidth` to let Icon use the Fabricator Icons size curve. A 16 px icon uses 2.125 grid units, a 24 px icon uses 1.75, and a 48 px icon uses 1.375. A control can supply its own density when you omit `size`. For a fixed stroke, pass a number such as `strokeWidth={1.5}`.
+Omit `strokeWidth` to let Icon use the Fabricator Icons size curve. A 16 px icon uses 2.125 grid units, a 24 px icon uses 1.75, and a 48 px icon uses 1.375. A control can supply its own size and density stroke when you omit `size`. A density step such as `size="sm"` scales with the app density instead of a fixed pixel size. For a fixed stroke, pass a number such as `strokeWidth={1.5}`.
+
+Use `tone` for a status, such as `tone="success"` on a check. Keep other icons in the surrounding text color.
 
 Use `@fabricator-ui/icons` for the outline set. Import the same names from `@fabricator-ui/icons/fill`, `@fabricator-ui/icons/duotone` or `@fabricator-ui/icons/animated` for the other sets. Pass the imported component to `icon`.
 

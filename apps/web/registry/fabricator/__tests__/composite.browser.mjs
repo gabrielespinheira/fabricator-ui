@@ -108,6 +108,12 @@ async function startDrag(selector, dx, dy) {
   await page.mouse.down()
   await page.mouse.move(x + dx, y + dy, { steps: 10 })
 }
+// Drag eases back to rest, so measure after its own transitions finish.
+async function settle(selector) {
+  await page.$eval(selector, (element) =>
+    Promise.all(element.getAnimations().map((animation) => animation.finished))
+  )
+}
 async function getCenter(selector) {
   return page.$eval(selector, (element) => {
     const box = element.getBoundingClientRect()
@@ -242,6 +248,23 @@ try {
   await page.keyboard.press("End")
   await page.keyboard.press("Space")
   await waitForText(preview, "Ana published a new version")
+  // The sliding fill sits under the selected tab.
+  await page.waitForFunction(
+    (selector) => {
+      const mark = document.querySelector(
+        selector + " [data-composite-indicator]"
+      )
+      const tab = document.querySelector(
+        selector + ' [role="tab"][aria-selected="true"]'
+      )
+      if (!mark || !tab || getComputedStyle(mark).opacity !== "1") return false
+      const a = mark.getBoundingClientRect()
+      const b = tab.getBoundingClientRect()
+      return Math.abs(a.left - b.left) < 1 && Math.abs(a.width - b.width) < 1
+    },
+    {},
+    preview
+  )
   await scrollToExample()
   const option = (id) => example + ' [data-composite-id="' + id + '"]'
   const isSelected = (id) =>
@@ -510,12 +533,14 @@ try {
   await page.focus(note)
   await page.keyboard.press("ArrowRight")
   await waitForText(preview, "X 10")
+  await settle(note)
   const position = await getCenter(note)
   await startDrag(note, 42, 16)
   assert.ok(await page.$(note + "[data-dragging]"))
   await page.keyboard.press("Escape")
   await page.mouse.up()
   assert.equal(await page.$(note + "[data-dragging]"), null)
+  await settle(note)
   assert.deepEqual(await getCenter(note), position)
   await page.focus(note)
   await page.keyboard.press("Home")
@@ -543,32 +568,29 @@ try {
   await openLesson("traits/sort")
   const grip = preview + ' [aria-label="Move Cover"]'
   assert.ok(await page.$(grip + " svg"))
+  // Moves are announced in one polite region per document.
+  const announcer = "[data-composite-announcer]"
   await page.focus(grip)
   await page.keyboard.press("ArrowDown")
-  await waitForText(preview, "position 2")
+  await waitForText(announcer, "position 2")
   await page.click(playground + ' [aria-label="Pin first item"]')
   assert.equal(await page.$(preview + ' [aria-label="Move Gallery"]'), null)
   await page.focus(grip)
   await page.keyboard.press("ArrowUp")
-  assert.equal(
-    await page.$eval(preview, (element) =>
-      element.innerText.includes("position 2")
-    ),
-    true
-  )
+  await waitForText(announcer, "can't move past")
 
   await page.click(playground + ' [aria-label="Pin first item"]')
   await choose("Axis", "Grid")
   await page.focus(grip)
   await page.keyboard.press("ArrowDown")
-  await waitForText(preview, "position 4")
+  await waitForText(announcer, "position 4")
   assert.ok(await page.$(grip + ":focus"))
   await page.keyboard.press("ArrowRight")
-  await waitForText(preview, "position 4")
+  await waitForText(announcer, "position 4")
   await choose("Axis", "Horizontal")
   await page.focus(grip)
   await page.keyboard.press("ArrowLeft")
-  await waitForText(preview, "position 3")
+  await waitForText(announcer, "position 3")
 
   await openLesson("traits/context-menu")
   const outline = preview + ' [data-composite-id="Outline"]'
@@ -667,8 +689,11 @@ try {
   const corner = preview + ' [role="separator"]'
   await choose("Axis", "Both")
   const panel = preview + " [data-composite-resize]"
-  const dimensions = () =>
-    page.$eval(panel, (node) => [node.offsetWidth, node.offsetHeight])
+  // Keyboard steps and layout changes glide, so read sizes at rest.
+  const dimensions = async () => {
+    await settle(panel)
+    return page.$eval(panel, (node) => [node.offsetWidth, node.offsetHeight])
+  }
   const initialSize = await dimensions()
   await startDrag(corner, -32, -20)
   await page.mouse.up()
@@ -703,6 +728,59 @@ try {
   )
   await page.click(example + " button")
   await waitForText(example, "184 px")
+
+  async function openExample(id) {
+    await page.goto(base + "/composite/docs/examples/" + id, {
+      waitUntil: "networkidle2",
+      timeout: 90000,
+    })
+    const frame = '[data-composite-preview="' + id + '"]'
+    await page.waitForFunction(
+      (selector) => {
+        const node = document.querySelector(selector)
+        return node && !node.textContent.includes("Loading preview")
+      },
+      {},
+      frame
+    )
+    return frame
+  }
+
+  // Keyboard transfer: pick up, target the other lane, drop, keep focus.
+  const board = await openExample("kanban")
+  const lanes = board + " [data-composite-drop]"
+  const cover = board + ' [aria-label="Cover photo"]'
+  await page.focus(cover)
+  await page.keyboard.press("Space")
+  await page.waitForSelector(lanes + '[data-drop-state="accepted"]')
+  assert.match(
+    await page.$eval(
+      lanes + '[data-drop-state="accepted"]',
+      (n) => n.innerText
+    ),
+    /Review/
+  )
+  await page.keyboard.press("Space")
+  await waitForText(board, "Cover photo moved to Review")
+  await page.waitForFunction(
+    (selector) => document.activeElement === document.querySelector(selector),
+    {},
+    cover
+  )
+  assert.equal(await page.$(lanes + "[data-drop-state]"), null)
+
+  // Float dismissal: Escape hides the hint and drops the description link.
+  const tip = await openExample("tooltip")
+  const save = tip + " button"
+  await page.focus(save)
+  await page.waitForSelector('[role="tooltip"]', { visible: true })
+  assert.ok(await page.$eval(save, (n) => n.getAttribute("aria-describedby")))
+  await page.keyboard.press("Escape")
+  await page.waitForSelector('[role="tooltip"]', { hidden: true })
+  assert.equal(
+    await page.$eval(save, (n) => n.getAttribute("aria-describedby")),
+    null
+  )
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

@@ -17,13 +17,13 @@ export function CompositeCard({
 }: { level?: 3 | 1 | 5; cover?: boolean } = {}) {
   const [saved, setSaved] = React.useState(false)
   return (
-    <Surface level={level} className="w-full max-w-64 overflow-hidden">
+    <Surface as="article" level={level} clip className="w-full max-w-64">
       {cover && (
         <Image
           src="/media/image-compare-after.webp"
           alt="Boats on the coast"
           ratio="2/1"
-          className="w-full rounded-none"
+          className="w-full"
         />
       )}
       <Surface
@@ -34,13 +34,15 @@ export function CompositeCard({
       >
         <Surface>
           <Text variant="subtitle">Coastal study</Text>
-          <Text variant="caption">12 photos</Text>
+          <Text variant="caption" tone="muted" numeric>
+            12 photos
+          </Text>
         </Surface>
         <Button
           size="icon"
           variant="ghost"
           aria-label="Save project"
-          aria-pressed={saved}
+          pressed={saved}
           onPress={() => setSaved(!saved)}
         >
           <Icon icon={saved ? CheckIcon : BookmarkIcon} />

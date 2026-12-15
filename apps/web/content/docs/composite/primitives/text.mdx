@@ -35,22 +35,43 @@ Click **Email address**. The browser moves focus to the matching Input. Use `htm
 
 ## Properties
 
-| Prop                 | Type                                            | Default   | Effect                                       |
-| -------------------- | ----------------------------------------------- | --------- | -------------------------------------------- |
-| `as`                 | span, p, label, output or h1–h6                 | span      | Choose document semantics.                   |
-| `variant`            | title, subtitle, metric, body, label or caption | body      | Choose a typography role.                    |
-| `editable`           | boolean                                         | false     | Makes a plain string editable.               |
-| `onValueChange`      | function                                        | unset     | Receives every draft including paste.        |
-| `onCommit, onCancel` | functions                                       | unset     | Save the final string or discard the draft.  |
-| `editLabel`          | string                                          | Edit text | Name the input during an edit.               |
-| `placeholder`        | string                                          | Add text  | Keep an empty title visible and clickable.   |
-| `htmlFor`            | string                                          | unset     | Link a label or output to its control by ID. |
+| Prop                      | Type                                                                                        | Default   | Effect                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------- |
+| `as`                      | span, p, div, h1–h6, label, legend, output, strong, em, small, time, code, li or figcaption | span      | Choose document semantics.                                                         |
+| `variant`                 | title, subtitle, metric, body, label or caption                                             | body      | Choose a typography role.                                                          |
+| `tone`                    | default, muted, primary, success or destructive                                             | unset     | Color the text with a theme role. Unset keeps the variant's color.                 |
+| `align`                   | start, center or end                                                                        | unset     | Align the text within its box.                                                     |
+| `truncate`                | boolean                                                                                     | false     | Cut overflow to one line with an ellipsis.                                         |
+| `lines`                   | number                                                                                      | unset     | Clamp to this many lines with an ellipsis.                                         |
+| `numeric`                 | boolean                                                                                     | false     | Use tabular figures so changing numbers keep their width.                          |
+| `dateTime`                | string                                                                                      | unset     | Give a `time` element its machine-readable value.                                  |
+| `editable`                | boolean                                                                                     | false     | Makes a plain string editable.                                                     |
+| `editing, defaultEditing` | boolean                                                                                     | false     | Open the editor from the parent, or start with it open.                            |
+| `onEditingChange`         | function                                                                                    | unset     | Receives true when the editor opens and false when it closes.                      |
+| `multiline`               | boolean                                                                                     | false     | Edit in a textarea. Shift+Enter adds a line and Enter commits.                     |
+| `maxLength`               | number                                                                                      | unset     | Limit the length of the draft.                                                     |
+| `validate`                | function                                                                                    | unset     | Return a message to block the commit and show it under the editor.                 |
+| `onValueChange`           | function                                                                                    | unset     | Receives every draft including paste.                                              |
+| `onCommit`                | function                                                                                    | unset     | Save the final string. Return a promise to keep the editor busy until it settles.  |
+| `onCancel`                | function                                                                                    | unset     | Runs when Escape discards the draft.                                               |
+| `editLabel`               | string                                                                                      | Edit text | Name the input during an edit.                                                     |
+| `placeholder`             | string                                                                                      | Add text  | Prompt in an empty editor. An empty title shows it too, or `editLabel` when unset. |
+| `htmlFor`                 | string                                                                                      | unset     | Link a label or output to its control by ID.                                       |
+| `ref, className, style`   | span attributes                                                                             | unset     | Reach or style the rendered element. Other span attributes pass through.           |
 
 ## Composition notes
 
-For an editable file name, keep the saved string in the parent and update it from `onCommit(value)`. Treat `onValueChange(value)` as a draft. `onCancel()` discards the edit. Enter during text composition leaves the editor open. A rich label with child elements stays read-only.
+For an editable file name, keep the saved string in the parent and update it from `onCommit(value)`. Treat `onValueChange(value)` as a draft. Committing an unchanged string closes the editor without calling `onCommit`. `onCancel()` discards the edit. Enter during text composition leaves the editor open. A rich label with child elements stays read-only.
+
+Return a message from `validate(value)` to keep the editor open and show the problem. Return nothing to allow the commit. When `onCommit` returns a promise, the editor stays read-only until it settles. A rejection keeps the draft and shows the error message, so the person can try again.
+
+To start an edit from somewhere else, such as a Rename action in a [ContextMenu](/composite/docs/traits/context-menu), pass `editing` and update it from `onEditingChange`. The editor always opens with the saved string.
+
+Use `truncate` for a single line and `lines={2}` for a short preview. Set `numeric` on counters and prices so the digits keep their width as they change.
 
 Use `as="output"` to announce a result, such as the list of [matching cities](/composite/docs/primitives/input), without moving keyboard focus.
+
+The default edit label and placeholder come from the `messages` prop of `CompositeProvider`. Override `editText` and `addText` to translate them.
 
 ## Combine with
 
@@ -59,6 +80,6 @@ Use `as="output"` to announce a result, such as the list of [matching cities](/c
 - [Tooltip](/composite/docs/examples/tooltip) · Place a short hint beside an action.
 - [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
 - [Carousel](/composite/docs/examples/carousel) · Move between images one at a time.
-- [Kanban](/composite/docs/examples/kanban) · Move one task between two lanes.
+- [Kanban](/composite/docs/examples/kanban) · Move tasks between two lanes.
 
 [Try Text in the playground](/composite#text) · [Component reference](/docs/components/text)

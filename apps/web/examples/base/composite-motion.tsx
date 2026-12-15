@@ -2,7 +2,12 @@
 
 import * as React from "react"
 
-import { Motion, Text, Button } from "@/styles/base-fabricator/lib/composite"
+import {
+  Motion,
+  Text,
+  Button,
+  Surface,
+} from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeMotion({
   speed = "smooth",
@@ -15,7 +20,7 @@ export function CompositeMotion({
 } = {}) {
   const [play, replay] = React.useState(0)
   return (
-    <div className="grid justify-items-center gap-5">
+    <Surface align="center" gap={5}>
       <Motion
         key={[play, speed, effect, by].join("-")}
         speed={speed}
@@ -27,6 +32,6 @@ export function CompositeMotion({
       <Button variant="outline" size="sm" onPress={() => replay(play + 1)}>
         Replay
       </Button>
-    </div>
+    </Surface>
   )
 }

@@ -15,12 +15,15 @@ export function usePointer({
   onEnd,
   onCancel,
   preserveTarget = false,
+  handle,
 }: {
   disabled?: boolean
   onMove?: (delta: Point, event: React.PointerEvent) => void
   onEnd: (delta: Point, event: React.PointerEvent) => boolean
   onCancel?: () => void
   preserveTarget?: boolean
+  /** A selector. When set, only a press inside a matching part starts. */
+  handle?: string
 }) {
   const pointer = React.useRef<Pointer | null>(null)
   const suppressClick = React.useRef(false)
@@ -85,7 +88,10 @@ export function usePointer({
         )
       )
         return
-      if (!preserveTarget && event.target.closest("button, a[href]")) return
+      const grip = handle ? event.target.closest(handle) : null
+      if (handle && !grip) return
+      if (!preserveTarget && !grip && event.target.closest("button, a[href]"))
+        return
       // Capture on the pressed child for Swipe, so a plain tap can still activate it.
       const target = preserveTarget ? event.target : event.currentTarget
       target.setPointerCapture(event.pointerId)

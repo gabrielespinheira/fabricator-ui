@@ -24,8 +24,9 @@ export const lessons: Record<CompositeId, Lesson> = {
   },
   group: {
     description: "Share a selection across related controls.",
-    help: "Build tabs from Buttons and Surfaces. Group links each button to its panel. Move focus with the arrow keys and press Enter to select.",
+    help: "Build tabs from Buttons and Surfaces. Group links each button to its panel. Move focus with the arrow keys and press Enter to select. Switch to single or multiple to share a pressed state without panels.",
     controls: {
+      selection: ["tabs", "single", "multiple"],
       initialTab: ["Design", "Code", "Activity"],
     },
     parts: ["group", "surface", "button", "text"],
@@ -96,6 +97,7 @@ export const lessons: Record<CompositeId, Lesson> = {
         "switch",
         "checkbox",
         "radio",
+        "select",
         "number",
         "tel",
         "url",
@@ -227,7 +229,7 @@ export const lessons: Record<CompositeId, Lesson> = {
       shape: ["squircle", "rounded", "pill"],
       initials: [false, true],
     },
-    parts: ["surface", "text", "image"],
+    parts: ["text", "image"],
     original: "avatar",
   },
   card: {
@@ -246,14 +248,14 @@ export const lessons: Record<CompositeId, Lesson> = {
   },
   tooltip: {
     description: "Place a short hint beside an action.",
-    help: "Focus or hover the button. Float follows the trigger and Motion introduces the hint. Escape dismisses it. Try a different side. Use Tooltip for production hover delays and pointer travel.",
+    help: "Focus or hover the button. Float follows the trigger, points an arrow at it and dismisses the hint on Escape. Motion fades the hint in and out. Try a different side. Use Tooltip for production hover delays and pointer travel.",
     controls: { placement: ["top", "right", "bottom", "left"] },
     parts: ["surface", "text", "button", "float", "motion"],
     original: "tooltip",
   },
   "tab-strip": {
     description: "Reorder saved views without changing the open view.",
-    help: "Press a view to select it. Move a different one with a grip or arrow keys. Right-click a title to move it to the front. These are pressed buttons. Tab Strip adds panels, pinning and document history.",
+    help: "Press a view to select it. Drag a view to move it, or focus one and press Alt+Shift with an arrow key. Right-click a title to move it to the front. These are pressed buttons. Tab Strip adds panels, pinning and document history.",
     controls: { speed: ["snappy", "smooth", "instant"] },
     parts: ["group", "button", "motion", "sort", "scroll", "context-menu"],
     original: "tab-strip",
@@ -290,10 +292,10 @@ export const lessons: Record<CompositeId, Lesson> = {
     original: "carousel",
   },
   kanban: {
-    description: "Move one task between two lanes.",
-    help: "Drag the card or use the move action. Lock the destination to see a rejected move. The board keeps a local lane ID and omits filtering, virtual rows and persistence.",
+    description: "Move tasks between two lanes.",
+    help: "Drag a card to the other lane, or focus it and press Space, an arrow key and Space again. Lanes that accept the card light up while it moves. Turn on Lock destination to see a rejected move. The board keeps a local lane ID and omits filtering, virtual rows and persistence.",
     controls: { locked: [false, true] },
-    parts: ["surface", "text", "button", "drag", "drop"],
+    parts: ["surface", "text", "drag", "drop"],
     original: "kanban",
   },
 }

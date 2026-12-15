@@ -12,6 +12,16 @@ updated:
   - /composite/docs/traits/fade
   - /composite/docs/traits/resize
   - /composite/docs/traits/swipe
+  - /composite/docs/primitives/surface
+  - /composite/docs/primitives/group
+  - /composite/docs/primitives/text
+  - /composite/docs/primitives/icon
+  - /composite/docs/primitives/image
+  - /composite/docs/primitives/button
+  - /composite/docs/traits/float
+  - /composite/docs/traits/motion
+  - /composite/docs/traits/context-menu
+  - /composite/docs/examples/kanban
   - /docs/foundations/density
   - rating
   - spinner
@@ -143,6 +153,14 @@ Import primitives and traits together from [`@fabricator-ui/composite`](/composi
 [Build a drawer step by step](/composite?example=drawer#examples) or explore [Composite](/composite/docs). The new React web library combines seven Primitives and ten Traits. Each reference includes a playground, a short usage snippet and a second working example with source. Try [filtering a list](/composite/docs/primitives/input) or [reordering saved views](/composite/docs/traits/sort). Eight larger examples include a sortable tab strip and a two-lane Kanban board.
 
 [Group](/composite#group) now builds tabs from Buttons and Surfaces. [Icon](/composite#icon) adjusts stroke weight to its size. Composite defaults to Squircle and aligns nested corners with the parent’s padding. Try an inverted [Surface](/composite#surface), combine [Motion effects](/composite#motion) or [drop a local file](/composite#drop) to see the target react during a drag. [Input](/composite#input) now covers editors, switches, checkboxes and radio groups.
+
+**Composite fills the gaps from its first review.** Drag, Sort and Swipe now work from the keyboard, and moves are announced to screen readers. [Sort](/composite/docs/traits/sort) picks an item up with Space, moves it with the arrow keys and puts it back with Escape, and a list can pass items to a [Drop](/composite/docs/traits/drop) with `transfer`. [Drag](/composite/docs/traits/drag) takes a `type`, a handle, a grid and a controlled `value`, carries a piece above clipping ancestors, scrolls near edges and moves between Drops from the keyboard. Drop accepts IDs, types or a predicate, marks targets that can take the current drag and draws the insertion line in the gap between rows. [Swipe](/composite/docs/traits/swipe) reports its live offset, recognizes a flick and can follow the pointer with a rubber band at the ends.
+
+[Float](/composite/docs/traits/float) closes on Escape or an outside press with `onDismiss`, can trap focus, draws an arrow, matches the anchor width and accepts a ref. [Motion](/composite/docs/traits/motion) enters from the side a Float is docked to, exits in any direction, staggers children and crossfades content with `swapKey`. [Fade](/composite/docs/traits/fade) animates with the panel it covers and can close it on press. [Scroll](/composite/docs/traits/scroll) adds snapping, thin or hidden scrollbars and sideways wheel scrolling. [Resize](/composite/docs/traits/resize) reports live sizes, collapses, resets on double-click and takes `defaultValue`, which replaces `initial`. [ContextMenu](/composite/docs/traits/context-menu) actions can depend on the target and include separators, groups, submenus, shortcuts and checkable items. The new `Menu` opens the same actions from a button.
+
+[Surface](/composite/docs/primitives/surface) renders as a semantic element, a link or a button, wraps, spans grid columns, clips its corners and pads each axis. Every Surface is now positioned, so a Float inside it places against the nearest Surface. [Group](/composite/docs/primitives/group) takes a single ID, moves focus with the arrow keys, can clear or limit its selection and slides an indicator under the selected tab. [Text](/composite/docs/primitives/text) adds tones, truncation, line clamps and tabular numbers, and editable text can be opened from code, span several lines, validate and wait for a save. [Button](/composite/docs/primitives/button) shows a loading spinner, keeps a `pressed` state outside a Group and renders links through your router with `CompositeProvider`. [Image](/composite/docs/primitives/image) fades in once loaded and gives its fallback the same box and shape. [Input](/composite/docs/primitives/input) adds a select, descriptions, error messages, sizes and an indeterminate checkbox. Switches and checkboxes now show their label next to the control; pass `hideLabel` to keep the label for assistive technology only. Phone fields report an E.164 number.
+
+Wrap an app in `CompositeProvider` to translate built-in labels and announcements or to supply a link component. Sort grips use a grip icon and describe their keys to assistive technology instead of a hover title.
 
 ## Typography
 

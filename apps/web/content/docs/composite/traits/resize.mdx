@@ -13,7 +13,7 @@ Drag the curved corner to resize the weather widget. Try snapping to fixed sizes
 
 ## Basic usage
 
-Set the initial dimension in pixels. For a panel attached to the bottom, moving its top edge upward increases its height.
+Set the initial dimension in pixels with `defaultValue`. For a panel attached to the bottom, moving its top edge upward increases its height.
 
 ```tsx
 import { Resize, Surface, Text } from "@fabricator-ui/composite"
@@ -24,7 +24,7 @@ export function DetailsPanel() {
       axis="y"
       reverse
       min={96}
-      initial={160}
+      defaultValue={160}
       max={240}
       snapPoints={[96, 160, 240]}
     >
@@ -50,7 +50,7 @@ export function WeatherWidget() {
         axis="both"
         position="top-left"
         label="Resize forecast"
-        initial={{ width: 240, height: 180 }}
+        defaultValue={{ width: 240, height: 180 }}
         min={{ width: 160, height: 140 }}
         max={{ width: 320, height: 240 }}
         snapPoints={{ width: [160, 240, 320], height: [140, 180, 240] }}
@@ -77,20 +77,30 @@ Pull the left edge, then press **Restore width**. The parent owns `value` and st
 | `axis`                       | x, y or both             | x                        | Choose width, height or both.                                                                                                      |
 | `min, max`                   | numbers or dimensions    | required                 | Minimum and maximum sizes in pixels.                                                                                               |
 | `snapPoints`                 | array or per-axis arrays | unset                    | Settle at the nearest allowed size.                                                                                                |
-| `reverse`                    | boolean                  | false                    | Resize from the left or top edge.                                                                                                  |
+| `snapDistance`               | number                   | unset                    | Snap only within this many pixels of a stop. Any other size is allowed.                                                            |
+| `reverse`                    | boolean                  | false                    | Single axis only. Resize from the left or top edge.                                                                                |
 | `onValueChange`              | function                 | unset                    | Receive the committed size.                                                                                                        |
-| `initial`                    | number or dimensions     | min                      | Initial size for an uncontrolled panel.                                                                                            |
+| `onResize`                   | function                 | unset                    | Receive the size on every pointer move, before release.                                                                            |
+| `defaultValue`               | number or dimensions     | min                      | Initial size for an uncontrolled panel. Double-clicking the grip returns to it.                                                    |
+| `initial`                    | number or dimensions     | min                      | Deprecated. Use `defaultValue`.                                                                                                    |
 | `value`                      | number or dimensions     | unset                    | Controlled size in pixels. Update it from onValueChange.                                                                           |
 | `step`                       | number                   | 10                       | Keyboard increment in pixels when there are no snap points.                                                                        |
+| `collapsedSize`              | number                   | unset                    | Single axis only. Dragging well below min, or pressing Enter on the grip, collapses to this size.                                  |
 | `label`                      | string                   | Resize panel             | Name the separator that owns the resize action.                                                                                    |
 | `handle`                     | edge or corner           | edge                     | Use a full edge or curved grip. Two-axis resizing uses a corner.                                                                   |
 | `position`                   | edge or corner           | follows axis and reverse | Use left or right for width, top or bottom for height, or any corner such as bottom-right. An explicit position overrides reverse. |
+| `straddle`                   | boolean                  | false                    | Center an edge grip on the edge instead of inside the frame.                                                                       |
 | `disabled`                   | boolean                  | false                    | Hide the grip and suspend resizing.                                                                                                |
 | `className, handleClassName` | strings                  | unset                    | Style the frame and the handle separately.                                                                                         |
+| `children`                   | React node               | required                 | The panel to resize. Make it fill the frame.                                                                                       |
 
 ## Composition notes
 
-For a bottom drawer, set `axis="y"` and `reverse` so moving the top grip up increases height. `onValueChange(size)` reports the committed number of pixels. Give snap points within the bounds. Escape during a drag restores the previous size.
+For a bottom drawer, set `axis="y"` and `reverse` so moving the top grip up increases height. `onValueChange(size)` reports the committed number of pixels. Use `onResize(size)` for live feedback, such as a width readout, while the pointer moves. Give snap points within the bounds. Without `snapDistance`, a release always settles on the nearest snap point. Escape during a drag restores the previous size. Keyboard steps and snapping glide to the new size, while the pointer moves the edge directly.
+
+For a sidebar that folds away, set `collapsedSize`, such as 48 for an icon rail. Dragging past halfway between `collapsedSize` and `min` collapses the panel. Enter on the grip collapses it or restores the last open size. The frame gets `data-collapsed` while collapsed, so you can switch to the compact layout.
+
+The default grip name and the collapsed announcement come from the `messages` prop of `CompositeProvider`. Override `resizePanel` and `collapsed` to translate them.
 
 ## Combine with
 

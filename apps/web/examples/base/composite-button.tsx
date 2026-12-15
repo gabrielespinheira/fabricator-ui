@@ -32,7 +32,7 @@ export function CompositeButton({
       size={size}
       disabled={disabled}
       variant={variant}
-      aria-pressed={saved}
+      pressed={saved}
       onPress={() => setSaved(!saved)}
     >
       <Icon icon={saved ? CheckIcon : BookmarkIcon} />

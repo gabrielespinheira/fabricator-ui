@@ -32,7 +32,7 @@ Start with the smallest working version. Pick the element that carries the meani
 | Advance through cards | [Swipe](#swipe) with Buttons | Index, end conditions and keyboard alternative |
 | Act on the item that opened a menu | [ContextMenu](#contextmenu) | Permitted actions and target ID |
 
-The eight [example compositions](#existing-examples) are UI studies. A drawer built with Float and Fade can look right while the page behind it remains interactive. Use the full Drawer or Dialog when background isolation, focus containment, Escape dismissal and focus return are required. Follow [DESIGN.md](DESIGN.md) for screen and component choices.
+The eight [example compositions](#existing-examples) are UI studies. Float can close on Escape and trap focus, but the page behind a Float and Fade drawer stays available to assistive technology. Use the full Drawer or Dialog when the background must be isolated. Follow [DESIGN.md](DESIGN.md) for screen and component choices.
 
 ## Set up
 
@@ -56,8 +56,10 @@ Use named imports from `@fabricator-ui/composite`. Its public paths are the pack
 | --- | --- |
 | Primitives | `Surface`, `Group`, `Text`, `Icon`, `Image`, `Button`, `Input` |
 | Traits | `Float`, `Motion`, `Drag`, `Drop`, `Sort`, `Scroll`, `Fade`, `Resize`, `Swipe`, `ContextMenu` |
+| With ContextMenu | `Menu` opens the same actions from a button. |
+| Provider | `CompositeProvider` and the `CompositeMessages` type. |
 
-For links use `Button href`, for corners use `shape`, and for tab panels use `Group selection="tabs"`. To build an Avatar, Drawer or Carousel with Composite, copy the relevant [example](#existing-examples). Those names are outside the package's public exports.
+For links use `Button href` or `Surface href`, for corners use `shape`, and for tab panels use `Group selection="tabs"`. Wrap the app in `<CompositeProvider link={Link}>` so links go through your router, and pass `messages` to translate built-in labels and screen reader announcements. To build an Avatar, Drawer or Carousel with Composite, copy the relevant [example](#existing-examples). Those names are outside the package's public exports.
 
 ### Editable source
 
@@ -109,18 +111,22 @@ In a framework with Server Components, put hooks, event callbacks, render functi
 
 [Surface reference](apps/web/content/docs/composite/primitives/surface.mdx) · Layout, elevation and local theme.
 
-A Surface renders a `div`. Omit `level` for a transparent layout container. A level chooses a matched background and shadow. The shadow already defines the edge. Raise the level when one layer sits above another.
+A Surface renders a `div`, or the element named by `as` (`section`, `article`, `nav`, `ul`, `li`, `form` and others). It is positioned, so a parent-relative Float places against the nearest Surface. Omit `level` for a transparent layout container. A level chooses a matched background and shadow. The shadow already defines the edge. Raise the level when one layer sits above another.
 
 | Prop | Meaning |
 | --- | --- |
-| `direction` | Flex `"column"` by default, or `"row"`. |
-| `columns` | A positive integer switches to that many equal grid tracks. It takes precedence over `direction`. |
+| `direction`, `wrap` | Flex `"column"` by default, or `"row"`. `wrap` lets a row break onto new lines. |
+| `columns`, `minColumnWidth` | A positive integer switches to that many equal grid tracks. `"auto"` fits as many tracks of at least `minColumnWidth` spacing units (48 by default) as the width allows. Columns take precedence over `direction`. |
+| `span`, `rowSpan` | Grid tracks this Surface covers inside a grid Surface. |
 | `align`, `justify` | CSS `alignItems` and `justifyContent`. |
-| `padding`, `gap` | Numbers in theme spacing units. `padding={3}` also informs nested corner geometry. |
+| `padding`, `paddingX`, `paddingY`, `gap` | Numbers in theme spacing units. Padding also informs nested corner geometry. |
+| `clip`, `grow`, `fill`, `divide` | Clip children to the corners, take the remaining flex space, fill the parent, or draw a hairline between children. A clipped Surface without padding leaves edge-to-edge children such as a cover Image square. |
+| `href`, `onPress`, `disabled` | Render a link or a button with Surface styling, for clickable cards and rows. `onPress` receives `itemId`. |
+| `itemId` | Identify the Surface for Group selection and ContextMenu targets. |
 | `level` | Integer 0 through 8. Level 0 has no shadow. Typical choices are 1 for the page, 2 for a card, 3 for a raised panel and 5 for a dialog surface. |
 | `invert` | Switch the local palette to the opposite mode. With no explicit level, inversion uses 1. Inverting again restores the original mode. |
 | `shape` | `"squircle"` by default, `"rounded"` or `"pill"`. Descendants inherit the nearest Surface shape. |
-| `panelFor` | ID of the corresponding Button inside a tabs Group. |
+| `panelFor`, `keepMounted` | ID of the corresponding Button inside a tabs Group. Inactive panels stay mounted unless `keepMounted={false}`. |
 | Other div props | Use `role`, `id`, ARIA attributes, `ref`, `className` and `style` where needed. |
 
 Put `.dark` on the document root for dark mode. Use `invert` for a local contrast change, such as a tooltip. The enclosing density, tint and motion settings still apply. Shape is a property. Surface, Image, Button and the Input editor accept overrides. Prefer `padding` over unrelated CSS padding when nesting them so Composite can subtract the inset from the inner radius. If you override the generated layout with `style`, you own the resulting alignment.
@@ -133,14 +139,14 @@ Group provides context without adding a layout box. Use a Surface for the row or
 
 | Mode | Behavior |
 | --- | --- |
-| `"single"` | Select one Button. Pressing it again leaves it selected without another change event. |
-| `"multiple"` | Toggle each pressed ID independently. |
-| `"tabs"` | Select one Button and associate it with a panel. Focus and activation are separate. |
+| `"single"` | Select one Button. Pressing it again leaves it selected unless `allowEmpty` is set. |
+| `"multiple"` | Toggle each pressed ID independently, within optional `min` and `max` counts. |
+| `"tabs"` | Select one Button and associate it with a panel. A sliding indicator follows the selected tab. Focus and activation are separate unless `activation="automatic"`. |
 
 - Use stable, unique strings for `Button itemId`. A React `key` identifies a rendered sibling. A form `value` is submitted data. Neither supplies `itemId`.
-- Pass an array even for one selected ID. Choose `defaultValue={["design"]}` for local state or `value={ids}` with `onValueChange={setIds}` for controlled state. The callback receives the next `string[]`.
-- In tabs mode, render one named `Surface role="tablist"` and one `Surface panelFor` per tab. Uncontrolled tabs fall back to the first enabled tab. For controlled tabs, repair the selection when a tab disappears or becomes disabled. Render an empty state if no tab remains.
-- Arrow keys move focus among enabled tabs. Home and End jump to the ends. Enter or Space activates. For vertical tabs, set both `direction="column"` and `aria-orientation="vertical"` on the tablist. Inactive panels stay mounted and hidden.
+- `value` and `defaultValue` take one ID or an array. Choose `defaultValue="design"` for local state or `value={ids}` with `onValueChange={setIds}` for controlled state. The callback always receives the next `string[]`.
+- In tabs mode, render one named `Surface role="tablist"` and one `Surface panelFor` per tab. Uncontrolled tabs fall back to the first enabled tab. Controlled tabs call `onValueChange` with the first enabled tab when the selected one disappears. Render an empty state if no tab remains.
+- Arrow keys move focus among enabled items with one tab stop. Turn this off for single and multiple Groups with `roving={false}`. Home and End jump to the ends. Enter or Space activates. A tablist with `direction="column"` is vertical for assistive technology too.
 
 See [tabs with panels](#tabs-with-panels) and [sortable saved views](#sortable-saved-views) for the two different keyboard models.
 
@@ -148,15 +154,15 @@ See [tabs with panels](#tabs-with-panels) and [sortable saved views](#sortable-s
 
 [Text reference](apps/web/content/docs/composite/primitives/text.mdx) · Document semantics and typography.
 
-Choose the element with `as` (`span` by default, `p`, `h1` through `h6`, `label` or `output`). Choose appearance separately with `variant` (`body` by default, `title`, `subtitle`, `label`, `caption` or `metric`). Use `htmlFor` to connect a label or output to a control.
+Choose the element with `as` (`span` by default, `p`, `div`, `h1` through `h6`, `label`, `legend`, `output`, `strong`, `em`, `small`, `time`, `code`, `li` or `figcaption`). Choose appearance separately with `variant` (`body` by default, `title`, `subtitle`, `label`, `caption` or `metric`). `tone`, `align`, `truncate`, `lines` and `numeric` cover color, alignment, one-line truncation, line clamps and tabular numbers. Use `htmlFor` to connect a label or output to a control.
 
-With `editable`, supply a single string child. A button opens a single-line editor. `editLabel` names it and `placeholder` represents an empty string. `onValueChange(draft)` reports typing and paste. Enter or blur calls `onCommit(value)`. Escape calls `onCancel()`. Update the child from the committed value so cancel can restore it. Rich children stay read-only. Editable text takes priority over Motion text effects. Keep this editor outside other buttons and links.
+With `editable`, supply a single string child. A button with a hover affordance opens the editor. `editLabel` names it and `placeholder` represents an empty string. Control the mode with `editing` and `onEditingChange`, for example from a Rename menu action. `multiline` uses a textarea where Shift+Enter adds a line. `maxLength` and `validate(value)` block a commit and show the error. `onValueChange(draft)` reports typing and paste. Enter or blur calls `onCommit(value)` only when the value changed. Return a promise to keep the editor busy until it settles; a rejection keeps the draft. Escape calls `onCancel()`. Update the child from the committed value so cancel can restore it. Rich children stay read-only. Editable text takes priority over Motion text effects. Keep this editor outside other buttons and links.
 
 ### Icon
 
 [Icon reference](apps/web/content/docs/composite/primitives/icon.mdx) · A Fabricator Icons SVG component.
 
-Pass the component itself, as in `<Icon icon={SearchIcon} size={20} />`. Outline glyphs come from `@fabricator-ui/icons`. Use the corresponding `/fill`, `/duotone` or `/animated` entry for another set. Default size is 16. Explicit `size` sets both dimensions and adjusts the optical stroke. Leave it unset inside a control to follow its density. `strokeWidth` overrides the automatic weight.
+Pass the component itself, as in `<Icon icon={SearchIcon} size={20} />`. Outline glyphs come from `@fabricator-ui/icons`. Use the corresponding `/fill`, `/duotone` or `/animated` entry for another set. Default size is 16. A number sets both dimensions and adjusts the optical stroke. `"xs"`, `"sm"`, `"md"` and `"lg"` follow density. Leave it unset inside a control to follow the control. `strokeWidth` overrides the automatic weight and `tone` sets the color.
 
 Icons are decorative by default. Give a standalone meaningful image a `label`. For an icon-only action, name the Button with `aria-label` and keep its icon decorative.
 
@@ -166,33 +172,35 @@ Icons are decorative by default. Give a standalone meaningful image a `label`. F
 
 Supply `src` and required `alt` (`alt=""` for decoration). Reserve space using `width` and `height` or a CSS aspect `ratio` such as `"16 / 9"`. `fit` defaults to `"cover"`. Set `position` to control cropping and `shape` for local corners. Forward `srcSet`, `sizes` and `loading` as needed. Your image pipeline generates the candidates.
 
-`onError` receives the image event. A supplied `fallback` replaces a failed image, so size and name the fallback too. Changing `src`, `srcSet` or `sizes` starts a fresh attempt. Set `draggable={false}` on images in a gesture region to avoid native image dragging.
+`onError` receives the image event. A supplied `fallback` replaces a failed or missing image inside a box with the same size, shape and name, so pass only its contents, such as initials. A muted placeholder fills the box while the image loads, and a late image fades in. Changing `src`, `srcSet` or `sizes` starts a fresh attempt. Images inside Drag, Swipe and Sort are not natively draggable.
 
 ### Button
 
 [Button reference](apps/web/content/docs/composite/primitives/button.mdx) · Command, navigation or selectable item.
 
 - The default is `type="button"`. Set `type="submit"` or `"reset"` for form actions. Supply `href` to render an anchor with optional `target`, `rel` and `download`. The `link` variant only changes appearance.
-- `onClick(event)` runs first. If it calls `preventDefault()`, selection and `onPress()` are skipped. Otherwise the Button requests Group selection through `itemId`, then calls `onPress()` without arguments. Use the Group callback when you need the new selection.
+- `onClick(event)` runs first. If it calls `preventDefault()`, selection and `onPress` are skipped. Otherwise the Button requests Group selection through `itemId`, then calls `onPress(itemId)`. Use the Group callback when you need the new selection.
+- `pressed` shows a toggle state outside a Group. `loading` keeps the width, shows a spinner and ignores presses. `className` can be a function of the Base UI state.
 - `variant` accepts `default`, `secondary`, `outline`, `ghost`, `link` or `destructive`. `size` accepts `xs`, `sm`, `default`, `lg`, `icon-xs`, `icon-sm`, `icon` or `icon-lg`. Use `disabled` to prevent activation. Keep interactive children outside a Button.
 
 ### Input
 
 [Input reference](apps/web/content/docs/composite/primitives/input.mdx) · Choose the state shape from the field type.
 
-Every Input requires a `label` for its accessible name. For visible text, connect `<Text as="label" htmlFor={id}>` to the editor's `id`. Use `name` for form data. Explain errors with visible text, `invalid` and `aria-describedby`. Pass `required` or `disabled` where appropriate.
+Every Input requires a `label` for its accessible name. Switches and checkboxes show it beside the control unless `hideLabel` is set. For editors, connect `<Text as="label" htmlFor={id}>` to the editor's `id`. Use `name` for form data. `description` and `error` render linked text below the field, and `error` also marks it invalid. `size` (`"sm"`, `"default"` or `"lg"`) matches neighboring Buttons. Pass `required` or `disabled` where appropriate.
 
 | Type | Value and behavior |
 | --- | --- |
 | Text, search, email and other text editors | `value` or `defaultValue` is a string. `onValueChange(string)` receives the next value. `onChange(event)` can prevent that callback. Use `placeholder`, `autoComplete`, `maxLength` or `readOnly` as needed. |
-| `number` | Keep a string while editing, including the empty string. Parse and validate at the application boundary. Built-in decrease and increase buttons respect `min`, `max` and `step`. With `step="any"` they change the value by one. |
+| `number` | Keep a string while editing, including the empty string. Parse and validate at the application boundary. Built-in decrease and increase buttons respect `min`, `max` and `step`, stop at the limits and repeat while held. With `step="any"` they change the value by one. |
 | `password` | Includes a show/hide button. Set `autoComplete` for the intended credential. |
 | `tel` | Free-form by default. A `mask` such as `"### ### ###"` formats digits. Add a country selector as described below. |
 | `textarea` or `multiline` | Uses the same string callbacks. A bottom-right grip adjusts height with pointer or keyboard. Double-click restores automatic sizing. Set `resizable={false}` to remove it. |
-| `switch`, `checkbox` | Use `checked` or `defaultChecked` and `onCheckedChange(boolean)`. A string `value` is the form payload. |
-| `radio` | Pass `options` as an array of `{ label, value, disabled? }`. Use a single string `value` or `defaultValue` and `onValueChange(string)`. |
+| `switch`, `checkbox` | Use `checked` or `defaultChecked` and `onCheckedChange(boolean)`. A string `value` is the form payload. Checkboxes accept `indeterminate`. |
+| `radio` | Pass `options` as strings or `{ label, value, disabled? }`. Use a single string `value` or `defaultValue` and `onValueChange(string)`. `orientation="horizontal"` lays options in a row. |
+| `select` | Pass `options` like radio, with an optional `placeholder`. It opens the library Select popup. |
 
-**Phone numbers.** Pass `countryCodes={[{ code: "+351", label: "Portugal", mask: "### ### ###" }]}` with unique codes. Each option can override the field mask. Use `countryCode` with `onCountryCodeChange` or initialize with `defaultCountryCode`. The first option is the fallback. The editor returns the formatted national number. Set `countryCodeName` to submit the prefix separately. Changing the code can reformat the value. Excess digits remain visible for validation.
+**Phone numbers.** Pass `countryCodes={[{ code: "+351", label: "Portugal", mask: "### ### ###" }]}` with unique codes. Each option can override the field mask. Use `countryCode` with `onCountryCodeChange` or initialize with `defaultCountryCode`. The first option is the fallback. `onValueChange(value, { e164, countryCode })` returns the formatted national number and the E.164 form for storage. Set `countryCodeName` to submit the prefix separately. Changing the code can reformat the value. Excess digits remain visible for validation.
 
 **Addons.** Put icons and actions in `start` and `end` on editors. They align with the first line. Passive content focuses the editor and actions retain their own focus. `className` styles the outer input group. See [search with a clear action](#search-with-a-clear-action).
 
@@ -208,11 +216,13 @@ A Trait can act on its own wrapper, provide context to descendants, or ask you t
 | --- | --- |
 | `"parent"` (default) | Absolutely positioned inside the nearest positioned ancestor. Give the intended Surface `style={{ position: "relative" }}` and real dimensions. |
 | `"viewport"` | A fixed layer portalled to the document body after mount. Useful for screen-relative content. |
-| An `HTMLElement` | A portal positioned against the element. It follows movement, flips or shifts near edges and hides when the reference is clipped out of view. Render it only once the element exists. |
+| An `HTMLElement` or a ref | A portal positioned against the element. It follows movement, flips or shifts near edges and hides when the reference is clipped out of view. A ref object works before the element mounts. |
 
 `placement` defaults to `"bottom"` and also accepts `"top"`, `"left"`, `"right"` and `"center"`. Center is for containers. It maps to bottom for an element anchor. `align` is `"start"`, `"center"` (default) or `"end"` along the edge. `gap` is a pixel offset, default 0. Use `className` on the positioning wrapper.
 
-Put a Surface **inside** Float to paint the layer. Choose its level explicitly. A body portal sits outside the ancestor's CSS scope, so check local theme overrides there. Float handles geometry. The feature still decides when to open, how to label the content and where focus goes.
+Put a Surface **inside** Float to paint the layer. Choose its level explicitly. Portals keep the local shape and an inverted theme. Anchored layers take `arrow` to point at the reference, `matchWidth` to be at least as wide, and expose `--float-available-width`, `--float-available-height` and `--float-anchor-width` for sizing. `layer` sets the stacking order.
+
+`onDismiss(reason)` reports Escape or a press outside the layer and its reference. Only the most recently opened layer answers Escape. `trapFocus` keeps Tab inside the layer, focuses it on open and returns focus on close. Pass `onDismiss` only while the layer is open. The feature still decides when to open and how to label the content.
 
 ### Motion
 
@@ -222,12 +232,14 @@ Put a Surface **inside** Float to paint the layer. Choose its level explicitly. 
 | --- | --- |
 | `speed` | `"smooth"`, `"default"`, `"snappy"` or `"instant"`. An omitted speed inherits the surrounding scope. |
 | `visible` | Defaults to true. Set false to make the subtree inert and unmount it after its exit. Keep Motion itself mounted. |
-| `enter`, `exit` | Entry accepts `fade`, `slide`, `left`, `right`, `up` or `down`. Directions describe travel. Exit accepts `fade` or `slide`. |
+| `enter`, `exit` | Both accept `fade`, `slide`, `left`, `right`, `up`, `down` and `scale`. Entry also takes `expand` and exit `collapse` for height. Directions describe travel. Inside a Float, `slide` moves from the docked edge or away from the anchor. |
+| `delay`, `stagger` | Milliseconds before the entry, and between the entries of each child. |
+| `swapKey` | Changing it plays the exit on the old content and the entry on the new in the same place, such as a carousel slide. |
 | `effect` | For descendant Text with string content. Combine `fade`, `blur`, `rise`, `fall`, `slide`, `scale`, `flip`, `mask` and `scramble` in an array, or pass one. Use `"type"` alone. |
 | `by` | Split text by `character`, `word`, `line` or `text`. |
 | `className` | Constrain the transition wrapper. With no entry or exit, the speed and text scope uses `display: contents`. |
 
-For example, `<Motion effect={["fade", "rise"]} by="word"><Text>Ready for review</Text></Motion>` animates the text on mount. A nearer scope can override inherited text settings. Use a changing React key only when remounting is intentional, such as a new slide. Remounting a form also resets its local state. Keep every action usable with reduced motion.
+For example, `<Motion effect={["fade", "rise"]} by="word"><Text>Ready for review</Text></Motion>` animates the text on mount. A nearer scope can override inherited text settings. Prefer `swapKey` to a changing React key for a new slide. Remounting a form also resets its local state. Keep every action usable with reduced motion.
 
 ### Drag
 
@@ -235,10 +247,10 @@ For example, `<Motion effect={["fade", "rise"]} by="word"><Text>Ready for review
 
 | Mode | Position and completion |
 | --- | --- |
-| Omit `id` | Free movement. Defaults to `bounds="parent"`. Drag keeps the local offset and calls `onMove({ x, y })` on a changed position after release or a keyboard move. Give it a `label`. Arrows move by 10 px and Home resets the offset. |
-| Set `id` | Transfer that string to a Drop. Defaults to `bounds="none"`. The preview returns to its origin on release. The receiving callback owns the data change. Provide a button or menu action for the same operation. |
+| Omit `id` | Free movement. Defaults to `bounds="parent"`. Use `defaultValue` or a controlled `value` for the offset. `onDrag` reports every pointer move and `onMove({ x, y })` the committed position after release or a keyboard move. Give it a `label`. Arrows move by `step` (10 px by default), `grid` snaps the resting offset and Home resets it. |
+| Set `id` | Transfer that string, with an optional `type`, to a Drop. Defaults to `bounds="none"`. The piece lifts above clipping ancestors, scrolls its container near the edges and settles back on release. The receiving callback owns the data change. From the keyboard, Space picks the piece up, arrows cycle through accepting Drops and Space drops it. Escape cancels. |
 
-Omit `axis` to move in both directions. Set `axis="x"` or `"y"` for one direction. Set `bounds` independently to `parent` or `none`. For bounded movement, leave space around the piece in its parent. Use `disabled` to prevent dragging.
+Omit `axis` to move in both directions. Set `axis="x"` or `"y"` for one direction. `bounds` takes `parent`, `none`, an element or a ref. For bounded movement, leave space around the piece in its parent. Set `handle` and spread the render state's `handleProps` on the part that starts a drag. Use `disabled` to prevent dragging.
 
 Use `className` and `style` for the resting wrapper. Add `draggingClassName`, `draggingStyle` or CSS targeting `[data-dragging]` for active feedback. Drag owns CSS `translate`. Use a function child receiving `{ dragging, point }` for live content. The wrapper skips starts on controls such as buttons, links and editors. Give it a draggable area outside those controls. Escape cancels an active pointer gesture.
 
@@ -246,15 +258,15 @@ Use `className` and `style` for the resting wrapper. Add `draggingClassName`, `d
 
 [Drop reference](apps/web/content/docs/composite/traits/drop.mdx) · Choose one of two APIs.
 
-**Item transfer.** Supply `onDrop(id, position)`. Omit `accept` to allow every ID, or pass one ID or an array. An empty array rejects everything. Use `onReject(id)` for a rejected release. Keep a target mounted with a stable size while the pointer moves.
+**Item transfer.** Supply `onDrop(id, position, type)`. Omit `accept` to allow everything. A string or array matches an ID or a Drag `type`, and a function receives `{ id, type }`. An empty array rejects everything. Use `onReject(id)` for a rejected release and `onDragEnter` and `onDragLeave` for hover. Name the target with `label` for keyboard moves. Keep a target mounted with a stable size while the pointer moves.
 
 | `indicator` | Feedback and callback position |
 | --- | --- |
 | `"none"` (default) | Draw custom feedback. Position is `"inside"`. |
 | `"target"` | Highlight the entire target. Position is `"inside"`. |
-| `"line"` | Mark the nearer edge. Position is `"before"` or `"after"`. Use `axis="y"` for stacked rows (default) or `"x"` for a strip. |
+| `"line"` | Mark the nearer edge, centered in the gap to the next row. Position is `"before"` or `"after"`, or `"inside"` for the middle half with `nest`. Use `axis="y"` for stacked rows (default) or `"x"` for a strip. |
 
-A function child receives `{ active, accepted, id, position }`. Check `active` before using the optional ID and position. Both accepted and rejected drags can be active. Style the target with `className`, `activeClassName` and `indicatorClassName` or read `data-drop-state` and `data-drop-position`. Capture the destination ID in the row's callback. The first argument is the **source** ID.
+A function child receives `{ active, accepted, available, id, position }`. `available` is true while an accepted item is being dragged anywhere, so empty lanes can show a hint. Check `active` before using the optional ID and position. Rejected drags only draw an indicator with `showRejected`. Style the target with `className`, `activeClassName` and `indicatorClassName`, or read `data-drop-state` (`available`, `accepted` or `rejected`) and `data-drop-position`. `render` replaces the wrapper element. Capture the destination ID in the row's callback. The first argument is the **source** ID.
 
 **Local files.** Supply `onFiles(files)` to enable file picking and file drops. Here `accept` is a file filter such as `"image/*,.pdf"`. Use `multiple`, `maxSize` in bytes, `maxFiles` and `onFileReject(rejections)`. A function child receives `{ active, files }`. A single selection replaces the previous file. Multiple selections can accumulate. Both APIs accept `disabled` and `className`. File selection stays local until the app uploads it. Handle progress, server rejection and retry in the app.
 
@@ -262,27 +274,29 @@ A function child receives `{ active, accepted, id, position }`. Check `active` b
 
 [Sort reference](apps/web/content/docs/composite/traits/sort.mdx) · Reorder an existing collection.
 
-Pass unique, stable string IDs to `items` and store the array received by `onMove(nextIds)`. Render a child function `(id, state) => …`. The state contains `id`, zero-based `index`, `axis` and `dragging`. Look up the current record by ID. Keep selection separate from ordering.
+Pass unique, stable string IDs to `items` and store the array received by `onMove(nextIds, detail)`. The detail gives `id`, `from`, `to` and the neighboring `before` and `after` IDs for a server that stores positions. Render a child function `(id, state) => …`. The state contains `id`, zero-based `index`, `axis`, `dragging`, `grabbed` and, with `handle="custom"`, the grip as `handle`. Look up the current record by ID. Keep selection separate from ordering.
 
 | Prop | Default | Use |
 | --- | --- | --- |
 | `axis`, `columns` | `"y"`, 3 | Vertical list, `"x"` strip or `"grid"` with a positive column count. Use the same column count for layout and keyboard movement. |
 | `trigger` | `"handle"` | Set `"item"` for a whole-item drag. Prefer a separate grip when the row has actions or a long-press menu. |
-| `handle` | `"outside"` | Use `"inside"` to overlay the grip at the trailing edge. Reserve space so it cannot cover content. |
+| `handle` | `"outside"` | `"inside"` overlays the grip at the trailing edge. `"custom"` passes it to the child function to place. `"none"` drops it, leaving Alt+Shift+arrows on controls in the item. |
 | `getLabel(id)` | ID | Supply a human-readable name for the grip and move announcement. |
-| `renderHandle(state)` | Directional icon | Return the grip's contents, such as a changing Icon. Sort owns the focusable button. |
+| `renderHandle(state)` | Grip icon | Return the grip's contents, such as a changing Icon. Sort owns the focusable button. |
+| `disabled` | false | Turn off reordering for the whole list. |
+| `transfer`, `type` | false, unset | Let an item leave the list for a Drop that accepts its type, such as another lane. |
 | `bounds` | `"none"` | `"parent"` confines the moving preview to the list. |
 | `lockAxis` | true | Set false for off-axis preview movement. Grids allow both directions. |
 | `fixed` | `[]` | Pin IDs in place. Items cannot move onto or across a pinned slot. |
 | `className`, `handleClassName` | unset | Style the collection and grip separately. |
 
-Focus a grip and press an arrow to move the item. On touch, hold the grip briefly before moving. A grid arrow moves to the adjacent cell without wrapping into the next row. Use `fixed` for order constraints and `bounds` for preview geometry. Apply the same restrictions to custom menu actions that also change order.
+Focus a grip and press Space or Enter to pick the item up, arrows to move it, and Space, Enter or Tab to put it down. Escape restores the original order. Alt+Shift+arrows move the item from any control inside it. A move blocked by a pinned item is announced. On touch, hold the grip briefly before moving. A grid arrow moves to the adjacent cell without wrapping into the next row. Use `fixed` for order constraints and `bounds` for preview geometry. Apply the same restrictions to custom menu actions that also change order.
 
 ### Scroll
 
 [Scroll reference](apps/web/content/docs/composite/traits/scroll.mdx) · A scrollable viewport with optional edge fading.
 
-The axis defaults to `"y"`. Set a height or max height for a vertical list. For `axis="x"`, constrain the outer width and let the contents keep their natural width. In a flexible parent, check that the scrolling child can shrink. A named viewport (`aria-label` or `aria-labelledby`) defaults to a focusable region. Scroll forwards div props and a ref.
+The axis defaults to `"y"`. Set a height or max height for a vertical list. For `axis="x"`, constrain the outer width and let the contents keep their natural width. A vertical wheel scrolls a horizontal strip until it reaches an end (`wheel`). In a flexible parent, check that the scrolling child can shrink. A named viewport (`aria-label` or `aria-labelledby`), or one that overflows without focusable children, is focusable. `snap` (`"mandatory"` or `"proximity"`) snaps to children, `scrollbar` is `"thin"` by default, `"auto"` or `"hidden"`, and `onEdgeChange` reports which ends have hidden content. Scroll forwards div props and a ref.
 
 `fade` defaults to false. Use `true` or `"both"`, `"start"` or `"end"`. `fadeSize` defaults to 40 px. The mask softens as each edge approaches and disappears where nothing remains hidden. `data-fade-start` and `data-fade-end` expose the active edges. Keep persistent controls outside the mask.
 
@@ -290,9 +304,9 @@ The axis defaults to `"y"`. Set a height or max height for a vertical list. For 
 
 [Fade reference](apps/web/content/docs/composite/traits/fade.mdx) · A visual backdrop.
 
-Place `<Fade color="midnightblue" strength={0.4} blur={8} />` after the background and before the foreground in a positioned parent. The overlay fills that parent, follows its corners and ignores pointer input. Clip the parent if necessary. Fade takes no children. `color` defaults to black, `strength` to 0.35 (range 0–1) and `blur` to 0 px. Use zero strength for clear blur. `className` can adjust stacking.
+Place `<Fade color="midnightblue" strength={0.4} blur={8} />` after the background and before the foreground in a positioned parent. The overlay fills that parent and follows its corners. Clip the parent if necessary. Fade takes no children. `color` defaults to black, `strength` to 0.35 (range 0–1) and `blur` to 0 px. Use zero strength for clear blur. `from` draws a gradient strongest at one edge, for text over a photo. Keep Fade mounted and toggle `visible` so it fades with the panel it covers. `onPress` makes it block pointers and receive presses, for example to close that panel. `className` can adjust stacking.
 
-**Migration.** Existing `<Fade backdrop />` still works. Replace the former `<Fade edges="both" size={40}><Scroll>…</Scroll></Fade>` with `<Scroll fade="both" fadeSize={40}>…</Scroll>`. Use `<Motion enter="fade">` for an opacity transition.
+**Migration.** `backdrop` is deprecated and does nothing; a standalone Fade is already a backdrop. Replace the former `<Fade edges="both" size={40}><Scroll>…</Scroll></Fade>` with `<Scroll fade="both" fadeSize={40}>…</Scroll>`. Use `<Motion enter="fade">` for an opacity transition.
 
 ### Resize
 
@@ -304,7 +318,8 @@ Place `<Fade color="midnightblue" strength={0.4} blur={8} />` after the backgrou
 | `axis="y"` | Numeric height. The parent supplies width. | Bottom edge by default. Use `position="top"` for a bottom panel. |
 | `axis="both"` | Objects with `width` and `height`. | A corner grip, initially bottom right. |
 
-- Supply `min` and `max`. Use `initial` (defaults to the minimum) for local state or `value` with `onValueChange` for controlled state. Use the same dimension shape for all of them. Changes commit on release or keyboard adjustment.
+- Supply `min` and `max`. Use `defaultValue` (the minimum by default) for local state or `value` with `onValueChange` for controlled state. `initial` still works and is deprecated. Use the same dimension shape for all of them. Changes commit on release or keyboard adjustment, and `onResize` reports every pointer move. Double-click the grip to return to the default size.
+- Single-axis panels take `collapsedSize`. Dragging below the midpoint between it and `min` collapses the panel and Enter toggles it. `snapDistance` limits how far snap points pull, so sizes between stops stay possible. `straddle` centers the edge grip on the border so it stays clear of a scrollbar.
 - Single-axis resizing accepts `handle="edge"` or `"corner"`. `reverse` selects the opposite edge when no position is given. A corner position selects a curved grip. Choose `top-left`, `top-right`, `bottom-left` or `bottom-right`. Align the frame in its parent so the opposite edge or corner stays fixed.
 - `snapPoints` takes a list for one axis or an object with optional `width` and `height` lists for both. Arrow keys move the grip by `step` (10 px by default) or to a snap point. Home and End take it to its limits. Escape cancels a pointer resize.
 - Name the grip with `label`, style the frame and grip through `className` and `handleClassName`, and use `disabled` to remove the grip. Make the inner Surface fill the frame.
@@ -313,17 +328,17 @@ Place `<Fade color="midnightblue" strength={0.4} blur={8} />` after the backgrou
 
 [Swipe reference](apps/web/content/docs/composite/traits/swipe.mdx) · Detect a directional gesture on release.
 
-Set `axis="x"` (default) or `"y"`. `onSwipe(direction)` receives `left`, `right`, `up` or `down` when movement reaches `threshold` (40 px by default) and dominates the perpendicular axis. That perpendicular axis remains available for page scrolling. `cursor` takes a CSS cursor such as `"grab"`. It inherits by default. `disabled` turns off the gesture and its cursor. Size the region with `className`.
+Set `axis="x"` (default) or `"y"`. `onSwipe(direction)` receives `left`, `right`, `up` or `down` when movement reaches `threshold` (40 px by default), or on a quick flick, and dominates the perpendicular axis. `onSwipeStart`, `onSwipeMove(offset)` and `onSwipeCancel` report the gesture, and a function child receives `{ offset, swiping }`. `follow` moves the content with the pointer. `canSwipe(direction)` can refuse a direction, which then rubber-bands. `keyboard` with a `label` makes the region focusable and maps arrow keys to swipes, mirrored in right-to-left text. That perpendicular axis remains available for page scrolling. `cursor` takes a CSS cursor such as `"grab"`. It inherits by default. `disabled` turns off the gesture and its cursor. Size the region with `className`.
 
-Decide in the feature whether to clamp or wrap the index. Use Motion for the visual change. Give keyboard users equivalent previous and next actions. Avoid putting a Swipe region and a Scroll viewport on the same axis for the same content.
+Decide in the feature whether to clamp or wrap the index. Use Motion with `swapKey` for the visual change. Keep visible previous and next actions even with `keyboard`. Avoid putting a Swipe region and a Scroll viewport on the same axis for the same content.
 
 ### ContextMenu
 
 [ContextMenu reference](apps/web/content/docs/composite/traits/context-menu.mdx) · Share actions across several items.
 
-Wrap the intended region once. Pass `actions`, each with a unique `label`, `onPress(id)` and optional `icon` (a React node), `disabled` and `destructive`. `onOpenChange(open, id)` reports the menu and target. Open by right-click, long press, the context menu key or Shift+F10. Escape dismisses the menu and returns focus to the trigger when available.
+Wrap the intended region once. Pass `actions`, or a function of the target ID that returns them. Each action has a unique `label`, `onPress(id)` and optional `icon` (a node or an icon component), `shortcut` hint and `destructive`. `disabled`, `checked` and `hidden` take a boolean or a function of the ID. Add `{ type: "separator" }`, `{ type: "group", label, actions }` or a submenu `{ label, actions }`. `onOpenChange(open, id)` reports the menu and target. Pass `open={false}` to close it from code, for example after an async action; it opens only from a gesture on a target. Open by right-click, long press, the context menu key or Shift+F10. Escape dismisses the menu and returns focus to the trigger when available. A target with no visible actions keeps the menu closed.
 
-Set `itemId` on each target Button. The callback receives the ID of the item that opened the menu, even if a different item is selected. An unnamed target can yield an empty string. Check that the ID still exists before acting. A destructive appearance only changes presentation. The app decides whether an operation requires confirmation or undo.
+Set `itemId` on each target Button or Surface. The target is the nearest element with that ID, so a press on a row's padding still counts. The callback receives the ID of the item that opened the menu, even if a different item is selected. `Menu` takes the same `actions` and `itemId` and opens them from a child button, so touch and keyboard users get a visible trigger. Check that the ID still exists before acting. A destructive appearance only changes presentation. The app decides whether an operation requires confirmation or undo.
 
 ## Recipes
 
@@ -384,7 +399,7 @@ import { Button, Group, Surface, Text } from "@fabricator-ui/composite"
 
 export function ProjectTabs() {
   return (
-    <Group selection="tabs" defaultValue={["design"]}>
+    <Group selection="tabs" defaultValue="design">
       <Surface
         role="tablist"
         aria-label="Project"
@@ -412,7 +427,7 @@ export function ProjectTabs() {
 
 ### Sortable saved views
 
-This strip is a single-select filter. The grip receives the reorder keys and the Button selects the view. Keep additional grip buttons outside a semantic tablist. To add reordering to actual tabs, keep the tablist pattern above and offer move actions through ContextMenu or a separate toolbar.
+This strip is a single-select filter. The grip picks a view up for the arrow keys and the Button selects the view. Keep additional grip buttons outside a semantic tablist. To add reordering to actual tabs, keep the tablist pattern above and offer move actions through ContextMenu or a separate toolbar.
 
 ```tsx
 "use client"
@@ -472,7 +487,7 @@ Try moving Later to the front while Assigned to me is selected. Only `order` cha
 
 ### Transfer an item
 
-Use a shared operation for pointer and keyboard paths. This example moves a draft into review. The feature renders the result of the transfer. Drag supplies the payload and Drop checks it.
+Use a shared operation for every path. This example moves a draft into review. The feature renders the result of the transfer. Drag supplies the payload and its type, and Drop checks it. Drag also moves from the keyboard, and the button gives the same operation a visible control.
 
 ```tsx
 "use client"
@@ -486,13 +501,24 @@ export function ReviewQueue() {
   return (
     <Surface gap={3}>
       {!review && (
-        <Drag id="cover" draggingStyle={{ opacity: 0.8, rotate: "-3deg" }}>
+        <Drag
+          id="cover"
+          type="draft"
+          label="Cover photo"
+          draggingStyle={{ opacity: 0.8, rotate: "-3deg" }}
+        >
           <Surface level={3} padding={3}>
             <Text>Cover photo</Text>
           </Surface>
         </Drag>
       )}
-      <Drop accept="cover" indicator="target" disabled={review} onDrop={submit}>
+      <Drop
+        accept="draft"
+        label="Review"
+        indicator="target"
+        disabled={review}
+        onDrop={submit}
+      >
         {({ active, accepted }) => (
           <Surface level={active && accepted ? 4 : 2} padding={4}>
             <Text as="output">
@@ -513,11 +539,11 @@ export function ReviewQueue() {
 }
 ```
 
-For insertion between rows, render one Drop per row with `indicator="line"`. In `onDrop(sourceId, position)`, remove the source first, locate the destination by its stable ID in the remaining list, then insert before or after it. Reject self-drops and missing IDs. Prefer Sort when all you need is reordering within one list.
+For a list that both reorders and passes items to another list, use Sort with `transfer`. For insertion between rows, render one Drop per row with `indicator="line"`. In `onDrop(sourceId, position)`, remove the source first, locate the destination by its stable ID in the remaining list, then insert before or after it. Reject self-drops and missing IDs. Prefer Sort when all you need is reordering within one list.
 
 ### A resizable photo inspector
 
-This is a non-modal preview. The toggle stays outside the dimmed area and remains reachable. The absolutely positioned Float anchors the panel at the bottom right. The opposite corner carries the resize grip. Use a photo URL from your app.
+This is a non-modal preview. The toggle stays outside the dimmed area and remains reachable. The parent Surface is positioned, so Float anchors the panel at its bottom right. The opposite corner carries the resize grip. Use a photo URL from your app.
 
 ```tsx
 "use client"
@@ -545,27 +571,20 @@ export function PhotoInspector({ src, alt }: { src: string; alt: string }) {
       >
         Photo details
       </Button>
-      <Surface
-        style={{ position: "relative", height: 320, overflow: "hidden" }}
-      >
+      <Surface clip style={{ height: 320 }}>
         <Image src={src} alt={alt} style={{ width: "100%", height: "100%" }} />
-        {open && <Fade blur={6} strength={0.3} />}
+        <Fade visible={open} blur={6} strength={0.3} />
         <Float placement="bottom" align="end" gap={12}>
           <Motion visible={open} enter="slide" exit="fade">
             <Resize
               axis="both"
               position="top-left"
               label="Resize photo details"
-              initial={{ width: 220, height: 148 }}
+              defaultValue={{ width: 220, height: 148 }}
               min={{ width: 160, height: 120 }}
               max={{ width: 280, height: 260 }}
             >
-              <Surface
-                level={3}
-                padding={4}
-                justify="end"
-                style={{ height: "100%", boxSizing: "border-box" }}
-              >
+              <Surface level={3} padding={4} justify="end" fill>
                 <Text variant="subtitle">Coastal study</Text>
                 <Text variant="caption">12 photos</Text>
               </Surface>
@@ -580,7 +599,7 @@ export function PhotoInspector({ src, alt }: { src: string; alt: string }) {
 
 ### Swipe through a collection
 
-Keep the controls outside the keyed transition so the focused button survives a slide change. This collection stops at both ends.
+Keep the controls outside the transition so the focused button survives a slide change. `swapKey` lets the old stop leave while the new one arrives. This collection stops at both ends.
 
 ```tsx
 "use client"
@@ -600,9 +619,11 @@ export function Itinerary() {
     <Surface gap={3}>
       <Swipe
         cursor="grab"
+        keyboard
+        label="Itinerary"
         onSwipe={(direction) => move(direction === "left" ? 1 : -1)}
       >
-        <Motion key={index} enter="fade">
+        <Motion swapKey={index} enter="fade" exit="fade">
           <Surface level={2} padding={6} align="center">
             <Text variant="title">{stops[index]}</Text>
           </Surface>
@@ -633,18 +654,18 @@ The [eight live examples](https://fabricator.sharphaw.com/composite/docs/example
 | [Avatar](apps/web/examples/base/composite-avatar.tsx) | Keep a photo and initials fallback at the same size and shape. |
 | [Card](apps/web/examples/base/composite-card.tsx) | Separate a clipped cover from padded content and a named save action. |
 | [Search input](apps/web/examples/base/composite-search-input.tsx) | Compose an icon and conditional clear button with an editor. |
-| [Tooltip](apps/web/examples/base/composite-tooltip.tsx) | Anchor a hint to a real element and connect it with `aria-describedby`. |
+| [Tooltip](apps/web/examples/base/composite-tooltip.tsx) | Anchor a hint to the button through a ref, point an arrow at it and dismiss it on Escape. |
 | [Tab strip](apps/web/examples/base/composite-tab-strip.tsx) | Combine independent selection, ordering and menu actions. |
 | [Drawer](apps/web/examples/base/composite-drawer.tsx) | Follow the [six stages](https://fabricator.sharphaw.com/composite?example=drawer#examples) from a Surface to an animated, resizable panel. |
 | [Carousel](apps/web/examples/base/composite-carousel.tsx) | Share a bounded index between swipe and visible arrow buttons. |
-| [Kanban](apps/web/examples/base/composite-kanban.tsx) | Move a record between lanes with a button alternative and a locked destination. |
+| [Kanban](apps/web/examples/base/composite-kanban.tsx) | Move typed cards between lanes by pointer or keyboard, hint at accepting lanes and reject a locked destination. |
 
 ## Verify a feature
 
 | Check | Expected result |
 | --- | --- |
 | Identity | Renaming or moving an inactive item leaves the active item alone. Removing the active item selects a valid successor or shows an empty state. A menu action on a stale target is safe. |
-| Keyboard | All actions have names and a keyboard path. Focus stays visible. Tab arrows navigate, grip arrows reorder, and Escape discards an edit or cancels an active drag without also dismissing the parent. |
+| Keyboard | All actions have names and a keyboard path. Focus stays visible. Tab arrows navigate, a grip picks up with Space and reorders with arrows, and Escape discards an edit or cancels an active drag without also dismissing the parent. |
 | Pointer and touch | A tap on an action does not start a drag. A long press for a menu has a separate target from a reorder grip. A swipe still permits perpendicular scrolling. |
 | Layout | Test the narrowest parent and a wide viewport, long labels, empty values, light and dark themes, inherited density and reduced motion. Check clipping, nested radii, focus rings and portalled layers. |
 | Forms and data | Exercise empty, invalid, disabled, read-only and reset states. Keep an unsaved draft recoverable on failure. Prevent duplicate writes while pending. Explain errors and offer retry. |
@@ -656,7 +677,7 @@ The [eight live examples](https://fabricator.sharphaw.com/composite/docs/example
 | Symptom | First thing to check |
 | --- | --- |
 | Controls look unstyled | Confirm the package stylesheet is loaded once, or verify the local Fabricator setup for copied source. Example-specific Tailwind classes require Tailwind or equivalent CSS. |
-| A tab changes focus but its panel stays put | Activate it with Enter or Space. Then check matching `itemId` and `panelFor`, array state, the named tablist and the nearest Group. |
+| A tab changes focus but its panel stays put | Activate it with Enter or Space, or set `activation="automatic"`. Then check matching `itemId` and `panelFor`, the named tablist and the nearest Group. |
 | A menu acts on the wrong item | Read the target ID passed to the action. Keep it separate from selection and from the item's array index. |
 | Sorted items snap back | Apply the array from `onMove` to `items`. Check for a crossed `fixed` ID and for effects rebuilding the old order. |
 | A moved piece returns to its start | Check whether `id` enabled transfer mode and whether the destination accepted it. |
@@ -671,7 +692,8 @@ Use this section when changing Fabricator UI itself. For app code, the public pa
 
 | Task | Authored source |
 | --- | --- |
-| Confirm names and public exports, change Sort or ContextMenu | [composite.tsx](apps/web/registry/fabricator/shared/lib/composite.tsx) |
+| Confirm names and public exports, change Sort, ContextMenu or Menu | [composite.tsx](apps/web/registry/fabricator/shared/lib/composite.tsx) |
+| Change built-in strings, the link component, announcements or development warnings | [composite-context.tsx](apps/web/registry/fabricator/shared/lib/composite-context.tsx) |
 | Change a Primitive or the selection and shape contexts | [composite-primitives.tsx](apps/web/registry/fabricator/shared/lib/composite-primitives.tsx), [editor controls](apps/web/registry/fabricator/shared/lib/composite-input.tsx) |
 | Change floating, motion, scrolling or backdrops | [composite-layers.tsx](apps/web/registry/fabricator/shared/lib/composite-layers.tsx) |
 | Change Drag, Drop, Swipe or Resize | [composite-gestures.tsx](apps/web/registry/fabricator/shared/lib/composite-gestures.tsx), [pointer capture](apps/web/registry/fabricator/shared/lib/composite-pointer.ts) |

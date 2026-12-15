@@ -35,19 +35,30 @@ Dismiss the status, then show it again. The message slides in and fades out. Tog
 
 ## Properties
 
-| Prop        | Type                                 | Default             | Effect                                                            |
-| ----------- | ------------------------------------ | ------------------- | ----------------------------------------------------------------- |
-| `speed`     | smooth, default, snappy or instant   | inherited           | Use the theme timing and springs.                                 |
-| `visible`   | boolean                              | true                | Keep mounted through exit. Hidden children are inert.             |
-| `effect`    | Text Motion effect or array          | inherited           | Apply one effect or combine several on descendant Text.           |
-| `by`        | character, word, line or text        | Text Motion default | Choose the unit that animates.                                    |
-| `className` | string                               | unset               | Size the transition wrapper.                                      |
-| `enter`     | fade, slide, left, right, up or down | unset               | Animate the wrapper on entry. A direction describes the movement. |
-| `exit`      | fade or slide                        | unset               | Animate the wrapper on dismissal.                                 |
+| Prop        | Type                                                  | Default             | Effect                                                                                     |
+| ----------- | ----------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------ |
+| `speed`     | smooth, default, snappy or instant                    | inherited           | Use the theme timing and springs.                                                          |
+| `visible`   | boolean                                               | true                | Keep mounted through exit. Hidden children are inert.                                      |
+| `effect`    | Text Motion effect or array                           | inherited           | Apply one effect or combine several on descendant Text.                                    |
+| `by`        | character, word, line or text                         | Text Motion default | Choose the unit that animates.                                                             |
+| `trigger`   | mount or view                                         | mount               | Play the text effect on mount or when the text scrolls into view.                          |
+| `className` | string                                                | unset               | Size the transition wrapper.                                                               |
+| `enter`     | fade, slide, left, right, up, down, scale or expand   | unset               | Animate the wrapper on entry. A direction describes the movement. Expand grows the height. |
+| `exit`      | fade, slide, left, right, up, down, scale or collapse | unset               | Animate the wrapper on dismissal. Collapse shrinks the height.                             |
+| `delay`     | number                                                | 0                   | Wait this many milliseconds before the entry starts.                                       |
+| `stagger`   | number                                                | unset               | With `enter`, start each child this many milliseconds after the previous one.              |
+| `swapKey`   | React key                                             | unset               | Changing it plays the exit on the old content and the entry on the new.                    |
+| `children`  | React node                                            | required            | The content that shares the timing and transitions.                                        |
 
 ## Composition notes
 
-For a closing panel, keep Motion mounted and pass `visible={false}`. The wrapper becomes inert while its exit animation finishes. Removing Motion immediately skips the exit. A nearer speed overrides its parent. Reduced motion skips the transition. Use `className` to constrain an animated wrapper.
+For a closing panel, keep Motion mounted and pass `visible={false}`. The wrapper becomes inert while its exit animation finishes. Removing Motion immediately skips the exit. A nearer speed overrides its parent. Reduced motion skips the transition. Use `className` to constrain an animated wrapper. Without `enter`, `exit` or `swapKey`, the wrapper uses `display: contents` and only shares its speed and text settings.
+
+For a row that opens below another, use `enter="expand"` and `exit="collapse"`. The content below follows the changing height instead of jumping. To reveal a list, pass `enter="slide"` with `stagger={40}`. Each child enters a little after the one before it.
+
+For a carousel or a step change, keep one Motion and pass the current slide or step as `swapKey`. The old content stays in place while it exits and the new content enters on top of it. Remounting with a React `key` skips the exit.
+
+Inside a [Float](/composite/docs/traits/float), `enter="slide"` and `exit="slide"` follow the layer. A docked panel slides from its own edge. An anchored layer moves a short distance away from its reference.
 
 ## Combine with
 

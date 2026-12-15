@@ -68,11 +68,11 @@ export function PlacePhoto() {
 }
 ```
 
-For keyboard access, offer the same placement actions as buttons or menu items alongside the target.
+A focused Drag with an `id` also moves by keyboard. Space picks it up, the arrow keys step through the edges of each accepting target and Space drops it. The announcement names the target by its `label`.
 
 ## Accept several IDs and reject a third
 
-Drop Beach or Forest on the cover, then try Video. The target exposes `data-drop-state="accepted"` or `"rejected"` during a drag. Use the same rule for an equivalent button action.
+Drop Beach or Forest on the cover, then try Video. The target exposes `data-drop-state="accepted"` or `"rejected"` while an item is over it, and `"available"` while an accepted item is dragged elsewhere. Use the same rule for an equivalent button action.
 
 <CompositeLesson id="drop" example />
 
@@ -93,22 +93,31 @@ Drop Beach or Forest on the cover, then try Video. The target exposes `data-drop
 
 ### Drag IDs
 
-| Prop                 | Type                   | Default  | Effect                                                                                 |
-| -------------------- | ---------------------- | -------- | -------------------------------------------------------------------------------------- |
-| `accept`             | string or string array | any ID   | Accept matching Drag IDs. An empty array rejects every ID.                             |
-| `onDrop`             | function               | required | Receives the accepted ID and position on release.                                      |
-| `onReject`           | function               | unset    | Receives a mismatched ID.                                                              |
-| `className`          | string                 | unset    | Give the target room to receive a drag.                                                |
-| `indicator`          | target, line or none   | none     | Highlight the whole area, show the nearest insertion edge or supply your own feedback. |
-| `axis`               | x or y                 | y        | Choose the list direction for a line. Inline edges follow text direction.              |
-| `activeClassName`    | string                 | unset    | Style the container while an item hovers over it.                                      |
-| `indicatorClassName` | string                 | unset    | Customize the outline or line.                                                         |
-| `disabled`           | boolean                | false    | Ignore this destination.                                                               |
-| `children`           | node or function       | required | Read `{ id, active, accepted, position }` while an item is over the target.            |
+| Prop                       | Type                             | Default            | Effect                                                                                 |
+| -------------------------- | -------------------------------- | ------------------ | -------------------------------------------------------------------------------------- |
+| `accept`                   | string, string array or function | any ID             | Accept matching Drag IDs or types. An empty array rejects every ID.                    |
+| `onDrop`                   | function                         | required           | Receives the accepted ID, the position and the Drag `type` on release.                 |
+| `onReject`                 | function                         | unset              | Receives a mismatched ID.                                                              |
+| `onDragEnter, onDragLeave` | function                         | unset              | Receive the ID when an item moves over the target and when it leaves.                  |
+| `label`                    | string                           | aria-label or text | Name the destination in keyboard move announcements.                                   |
+| `className`                | string                           | unset              | Give the target room to receive a drag.                                                |
+| `indicator`                | target, line or none             | none               | Highlight the whole area, show the nearest insertion edge or supply your own feedback. |
+| `nest`                     | boolean                          | false              | With a line, the middle half of the target drops inside, as in a tree.                 |
+| `showRejected`             | boolean                          | false              | Paint the indicator in the destructive color for items this target rejects.            |
+| `axis`                     | x or y                           | y                  | Choose the list direction for a line. Inline edges follow text direction.              |
+| `activeClassName`          | string                           | unset              | Style the container while an item hovers over it.                                      |
+| `indicatorClassName`       | string                           | unset              | Customize the outline or line.                                                         |
+| `disabled`                 | boolean                          | false              | Ignore this destination.                                                               |
+| `render`                   | React element                    | div                | Render the target as another element, such as `<li />`.                                |
+| `children`                 | node or function                 | required           | Read `{ id, type, active, accepted, available, position }` during a drag.              |
 
 ## Composition notes
 
-For a file inbox, give the file a stable Drag ID. `onDrop(id)` runs on release inside an accepting target. `onReject(id)` runs for a mismatched ID. Releasing outside or cancelling leaves the file alone. The parent decides whether to move the item.
+For a file inbox, give the file a stable Drag ID. `onDrop(id, position, type)` runs on release inside an accepting target. `onReject(id)` runs for a mismatched ID. Releasing outside or cancelling leaves the file alone. The parent decides whether to move the item.
+
+A string or array in `accept` matches either the Drag `id` or its `type`, so `accept="card"` takes every card. For other rules, pass a function. It receives `{ id, type }` and returns true to accept. A [Sort](/composite/docs/traits/sort) with `transfer` drops its items here too.
+
+While an accepted item is dragged anywhere on the page, the target reports `available` and `data-drop-state="available"`. Use it to outline an empty lane before the pointer reaches it. `onDragEnter(id)` and `onDragLeave(id)` run as an item moves over the target and away. The indicator shows only for accepted items unless you set `showRejected`.
 
 ## Combine with
 
@@ -117,6 +126,6 @@ For a file inbox, give the file a stable Drag ID. `onDrop(id)` runs on release i
 - [Icon](/composite/docs/primitives/icon) · Use Fabricator Icons in a label or on their own.
 - [Button](/composite/docs/primitives/button) · Perform an action or follow a link.
 - [Drag](/composite/docs/traits/drag) · Move a piece inside a bounded space.
-- [Kanban](/composite/docs/examples/kanban) · Move one task between two lanes.
+- [Kanban](/composite/docs/examples/kanban) · Move tasks between two lanes.
 
 [Try Drop in the playground](/composite#drop)

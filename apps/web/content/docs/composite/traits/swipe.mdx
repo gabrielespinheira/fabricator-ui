@@ -41,20 +41,30 @@ Swipe left to archive or right to restore. A tap on the button also works. A com
 
 ## Properties
 
-| Prop        | Type       | Default   | Effect                                                                                                     |
-| ----------- | ---------- | --------- | ---------------------------------------------------------------------------------------------------------- |
-| `axis`      | x or y     | x         | Leave the perpendicular axis to page scrolling.                                                            |
-| `threshold` | number     | 40        | Minimum travel in pixels.                                                                                  |
-| `disabled`  | boolean    | false     | Leave touch input alone.                                                                                   |
-| `onSwipe`   | function   | required  | Receive left, right, up or down on release.                                                                |
-| `className` | string     | unset     | Size the gesture region around the content.                                                                |
-| `cursor`    | CSS cursor | inherited | Show the gesture on the web with grab, move, ew-resize or another cursor. Disabled regions leave it alone. |
+| Prop                          | Type             | Default   | Effect                                                                                                     |
+| ----------------------------- | ---------------- | --------- | ---------------------------------------------------------------------------------------------------------- |
+| `axis`                        | x or y           | x         | Leave the perpendicular axis to page scrolling.                                                            |
+| `threshold`                   | number           | 40        | Minimum travel in pixels. A fast flick counts sooner.                                                      |
+| `disabled`                    | boolean          | false     | Leave touch input alone.                                                                                   |
+| `onSwipe`                     | function         | required  | Receive left, right, up or down on release.                                                                |
+| `canSwipe`                    | function         | unset     | Return false for a direction at an end. Travel that way resists and fires nothing.                         |
+| `follow`                      | boolean          | false     | Move the content with the pointer and settle back on release.                                              |
+| `keyboard`                    | boolean          | false     | Let arrow keys swipe while the region has focus. Name it with `label`.                                     |
+| `label`                       | string           | unset     | Give the region an accessible name.                                                                        |
+| `onSwipeStart, onSwipeCancel` | function         | unset     | Run when a gesture begins and when it ends without a swipe.                                                |
+| `onSwipeMove`                 | function         | unset     | Receive the offset in pixels on every pointer move.                                                        |
+| `className`                   | string           | unset     | Size the gesture region around the content.                                                                |
+| `cursor`                      | CSS cursor       | inherited | Show the gesture on the web with grab, move, ew-resize or another cursor. Disabled regions leave it alone. |
+| `render`                      | React element    | div       | Render the region as another element.                                                                      |
+| `children`                    | node or function | required  | Read `{ offset, swiping }` to move or fade content during the gesture.                                     |
 
 ## Composition notes
 
-Key a Motion wrapper by the current slide. Use `enter="left"` when advancing on a left swipe and `enter="right"` on the way back. Keep the controls outside the moving content.
+Inside the Swipe, give a Motion the current slide as `swapKey`. The old slide exits while the new one enters in the same place. When advancing on a left swipe, use `enter="left"` and `exit="left"`. Use `"right"` for both on the way back. Keep the controls outside the moving content.
 
-A horizontal gallery leaves vertical movement to the page. `onSwipe(direction)` fires on release only when the chosen axis dominates and travel reaches the threshold. It receives `left`, `right`, `up` or `down`. Provide visible previous and next actions.
+A horizontal gallery leaves vertical movement to the page. `onSwipe(direction)` fires on release when the chosen axis dominates and travel reaches the threshold. A quick flick of at least 12 px also counts. It receives `left`, `right`, `up` or `down`. Return false from `canSwipe` at the first and last slide. That direction then fires nothing, and with `follow` the content resists the pull and settles back. Provide visible previous and next actions.
+
+With `keyboard`, the region takes focus and the arrow keys call `onSwipe`. An arrow names where the content goes next, so Right Arrow swipes left. Right-to-left pages swap the two horizontal arrows.
 
 ## Combine with
 

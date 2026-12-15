@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { Text } from "@/styles/base-fabricator/lib/composite"
+import { Surface, Text } from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeText({
   as = "p",
@@ -15,7 +15,7 @@ export function CompositeText({
 } = {}) {
   const [title, setTitle] = React.useState("Design review")
   return (
-    <div className="grid w-full max-w-72 gap-3 text-center text-balance">
+    <Surface gap={3} className="w-full max-w-72 text-center text-balance">
       <Text variant="caption">Studio notes · 04</Text>
       <Text
         as={as}
@@ -31,6 +31,6 @@ export function CompositeText({
       <Text as="p" variant="body" className="text-muted-foreground">
         Bring the latest sketches and one question for the team.
       </Text>
-    </div>
+    </Surface>
   )
 }

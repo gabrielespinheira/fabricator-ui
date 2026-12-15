@@ -35,23 +35,31 @@ Archive the sample project and undo it. The action changes local state. The docu
 
 ## Properties
 
-| Prop                    | Type                                                    | Default  | Effect                                             |
-| ----------------------- | ------------------------------------------------------- | -------- | -------------------------------------------------- |
-| `variant`               | default, secondary, outline, ghost, link or destructive | default  | Select emphasis.                                   |
-| `size`                  | xs, sm, default, lg or icon sizes                       | default  | Use the current density.                           |
-| `href`                  | string                                                  | unset    | Render a link instead of a command.                |
-| `onPress`               | function                                                | unset    | Run after an uncancelled activation.               |
-| `disabled`              | boolean                                                 | false    | Disable activation.                                |
-| `shape`                 | rounded, squircle or pill                               | squircle | Override the corner shape.                         |
-| `itemId`                | string                                                  | unset    | Connect to Group or ContextMenu.                   |
-| `target, rel, download` | anchor attributes                                       | unset    | Forward browser link options when href is present. |
-| `type`                  | button, submit or reset                                 | button   | Choose how a button participates in a form.        |
+| Prop                    | Type                                                    | Default  | Effect                                                               |
+| ----------------------- | ------------------------------------------------------- | -------- | -------------------------------------------------------------------- |
+| `variant`               | default, secondary, outline, ghost, link or destructive | default  | Select emphasis.                                                     |
+| `size`                  | xs, sm, default, lg, icon-xs, icon-sm, icon or icon-lg  | default  | Use the current density.                                             |
+| `href`                  | string                                                  | unset    | Render a link instead of a command.                                  |
+| `onPress`               | function                                                | unset    | Run after an uncancelled activation. Receives the itemId.            |
+| `onClick`               | mouse event                                             | unset    | Runs first. Prevent default to skip selection and `onPress`.         |
+| `pressed`               | boolean                                                 | unset    | Show a toggle state outside a Group and expose it as `aria-pressed`. |
+| `loading`               | boolean                                                 | false    | Keep the width, show a spinner and ignore presses.                   |
+| `disabled`              | boolean                                                 | false    | Disable activation. A disabled link loses its href.                  |
+| `shape`                 | rounded, squircle or pill                               | squircle | Override the corner shape.                                           |
+| `itemId`                | string                                                  | unset    | Connect to Group or ContextMenu.                                     |
+| `target, rel, download` | anchor attributes                                       | unset    | Forward browser link options when href is present.                   |
+| `type`                  | button, submit or reset                                 | button   | Choose how a button participates in a form.                          |
+| `className`             | string or function of the state                         | unset    | Style the button. Other button attributes pass through.              |
 
 ## Composition notes
 
-Inside a [Group](/composite/docs/primitives/group) with `selection="tabs"`, a Button with `itemId` acts as a tab. Give the matching Surface the same `panelFor` value.
+Inside a [Group](/composite/docs/primitives/group) with `selection="tabs"`, a Button with `itemId` acts as a tab. Give the matching Surface the same `panelFor` value. With an `itemId` inside any Group, the selection sets the pressed state and `pressed` has no effect.
 
-Use a command for Save and a link for Read docs. `onPress()` follows the button’s `onClick` handler unless it prevented the event. When Group is active, selection updates before `onPress`. Put the accessible name on the control when the only child is an icon.
+Use a command for Save and a link for Read docs. `onPress(itemId)` follows the button’s `onClick` handler unless it prevented the event. When Group is active, selection updates before `onPress`. Put the accessible name on the control when the only child is an icon.
+
+Use `pressed` for a toggle such as Bold and flip it in `onPress`. Set `loading` while a save runs. The label keeps its space but turns invisible under the spinner, so the Button keeps its width. The spinner's name comes from `messages.loading` on `CompositeProvider`.
+
+To navigate with your router, pass its link component as `link` to `CompositeProvider`. Every Button and Surface with `href` then renders that component.
 
 ## Combine with
 
@@ -62,6 +70,5 @@ Use a command for Save and a link for Read docs. `onPress()` follows the button�
 - [Tab strip](/composite/docs/examples/tab-strip) · Reorder saved views without changing the open view.
 - [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
 - [Carousel](/composite/docs/examples/carousel) · Move between images one at a time.
-- [Kanban](/composite/docs/examples/kanban) · Move one task between two lanes.
 
 [Try Button in the playground](/composite#button) · [Component reference](/docs/components/button)

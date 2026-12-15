@@ -33,7 +33,7 @@ import {
   StarIcon as StarFill,
 } from "@fabricator-ui/icons/fill"
 
-import { Icon } from "@/styles/base-fabricator/lib/composite"
+import { Icon, Surface } from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeIcon({
   set = "outline",
@@ -66,7 +66,7 @@ export function CompositeIcon({
     "Star",
   ]
   return (
-    <div className="grid grid-cols-3 place-items-center gap-8">
+    <Surface columns={3} gap={8} className="place-items-center">
       {icons[set].map((glyph, index) => (
         <Icon
           key={labels[index]}
@@ -76,6 +76,6 @@ export function CompositeIcon({
           strokeWidth={strokeWidth === "auto" ? undefined : strokeWidth}
         />
       ))}
-    </div>
+    </Surface>
   )
 }

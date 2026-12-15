@@ -134,6 +134,8 @@ function SortableProvider({
   boundsRef,
   onMove,
   onDraggingChange,
+  onDragMove,
+  onDrop,
   children,
 }: {
   /** Lock movement to one axis. */
@@ -142,6 +144,10 @@ function SortableProvider({
   /** Called once per drop that changed the order. */
   onMove: (move: SortableMove) => void
   onDraggingChange?: (isDragging: boolean) => void
+  /** The pointer during a drag, for targets outside the list. */
+  onDragMove?: (id: string, point: { x: number; y: number }) => void
+  /** Return true when something outside the list took the drop. */
+  onDrop?: (id: string, point: { x: number; y: number }) => boolean
   children: React.ReactNode
 }) {
   const modifiers = React.useMemo(() => {
@@ -158,10 +164,19 @@ function SortableProvider({
       plugins={sortablePlugins}
       modifiers={modifiers}
       onDragStart={() => onDraggingChange?.(true)}
+      onDragMove={
+        onDragMove &&
+        (({ operation }) => {
+          if (operation.source)
+            onDragMove(String(operation.source.id), operation.position.current)
+        })
+      }
       onDragEnd={(event) => {
         onDraggingChange?.(false)
         const { source } = event.operation
         if (event.canceled || !source || !isSortable(source)) return
+        if (onDrop?.(String(source.id), event.operation.position.current))
+          return
         const move: SortableMove = {
           id: String(source.id),
           fromGroup: String(source.initialGroup ?? DEFAULT_GROUP),

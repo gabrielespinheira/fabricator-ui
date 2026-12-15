@@ -1,6 +1,11 @@
 "use client"
 
-import { Scroll, Image, Text } from "@/styles/base-fabricator/lib/composite"
+import {
+  Scroll,
+  Image,
+  Surface,
+  Text,
+} from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeScroll({
   axis = "y",
@@ -23,15 +28,22 @@ export function CompositeScroll({
       fade={fade}
       fadeSize={fadeSize}
     >
-      <ol className={horizontal ? "flex h-full gap-3 py-2" : "grid gap-1 pe-6"}>
+      <Surface
+        as="ol"
+        direction={horizontal ? "row" : "column"}
+        gap={horizontal ? 3 : 1}
+        paddingY={horizontal ? 2 : undefined}
+        className={horizontal ? "h-full" : "pe-6"}
+      >
         {photos.map(([title, category, id], index) => (
-          <li
+          <Surface
+            as="li"
             key={id}
-            className={
-              horizontal
-                ? "flex h-full w-52 shrink-0 flex-col gap-2"
-                : "flex items-center gap-4 py-2"
-            }
+            direction={horizontal ? "column" : "row"}
+            align={horizontal ? undefined : "center"}
+            gap={horizontal ? 2 : 4}
+            paddingY={horizontal ? undefined : 2}
+            className={horizontal ? "h-full w-52 shrink-0" : undefined}
           >
             <Image
               alt=""
@@ -47,18 +59,18 @@ export function CompositeScroll({
                   : "h-14 w-20 shrink-0 rounded-(--radius-control)"
               }
             />
-            <div className="grid gap-1">
+            <Surface gap={1}>
               <Text variant="label">{title}</Text>
               <Text variant="caption">{category}</Text>
-            </div>
+            </Surface>
             {!horizontal && (
-              <Text variant="caption" className="ms-auto tabular-nums">
+              <Text variant="caption" numeric className="ms-auto">
                 0{index + 1}
               </Text>
             )}
-          </li>
+          </Surface>
         ))}
-      </ol>
+      </Surface>
     </Scroll>
   )
 }

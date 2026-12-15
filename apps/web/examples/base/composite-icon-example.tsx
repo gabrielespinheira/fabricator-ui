@@ -24,7 +24,7 @@ export function SaveArticle() {
         size="icon"
         variant="outline"
         aria-label="Save article"
-        aria-pressed={saved}
+        pressed={saved}
         onPress={() => setSaved(!saved)}
       >
         <Icon icon={saved ? CheckIcon : BookmarkIcon} size={18} />

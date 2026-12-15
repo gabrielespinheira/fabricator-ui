@@ -43,35 +43,53 @@ Press **Stack** to remove `columns`. The two summaries return to the default col
 
 ## Properties
 
-| Prop               | Type                      | Default  | Effect                                                                              |
-| ------------------ | ------------------------- | -------- | ----------------------------------------------------------------------------------- |
-| `level`            | 0–8                       | unset    | Chooses a pair of surface tokens.                                                   |
-| `direction`        | row or column             | column   | Sets the main flex axis.                                                            |
-| `columns`          | number                    | unset    | Switches to equal grid columns.                                                     |
-| `gap, padding`     | number                    | unset    | Use spacing scale steps.                                                            |
-| `align, justify`   | CSS alignment             | unset    | Place content on both axes.                                                         |
-| `shape`            | rounded, squircle or pill | squircle | Override the inherited corner shape.                                                |
-| `className, style` | div attributes            | unset    | Constrain the layout or override individual inline styles.                          |
-| `invert`           | boolean                   | false    | Switch this subtree to the opposite theme. An inverted Surface defaults to level 1. |
-| `panelFor`         | string                    | unset    | Link a tab panel to a Button with the same itemId inside Group.                     |
+| Prop                 | Type                                                                                              | Default  | Effect                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------- |
+| `as`                 | div, section, article, aside, header, footer, nav, main, form, fieldset, figure, ul, ol, li or dl | div      | Choose the element.                                                                   |
+| `level`              | 0–8                                                                                               | unset    | Chooses a pair of surface tokens.                                                     |
+| `direction`          | row or column                                                                                     | column   | Sets the main flex axis.                                                              |
+| `wrap`               | boolean                                                                                           | false    | Let a flex row or column wrap onto more lines.                                        |
+| `columns`            | number or auto                                                                                    | unset    | Switches to equal grid columns. Auto fits as many columns as `minColumnWidth` allows. |
+| `minColumnWidth`     | number                                                                                            | 48       | Narrowest automatic column, in spacing units.                                         |
+| `span, rowSpan`      | number                                                                                            | unset    | Span grid columns or rows inside a grid Surface.                                      |
+| `gap, padding`       | number                                                                                            | unset    | Use spacing scale steps.                                                              |
+| `paddingX, paddingY` | number                                                                                            | unset    | Set inline or block padding in spacing steps. Each overrides `padding` on its axis.   |
+| `align, justify`     | CSS alignment                                                                                     | unset    | Place content on both axes.                                                           |
+| `clip`               | boolean                                                                                           | false    | Clip descendants to the corners.                                                      |
+| `grow`               | boolean                                                                                           | false    | Take the remaining space in a flex parent.                                            |
+| `fill`               | boolean                                                                                           | false    | Fill the parent in both dimensions.                                                   |
+| `divide`             | boolean                                                                                           | false    | Draw a hairline between children along the direction.                                 |
+| `shape`              | rounded, squircle or pill                                                                         | squircle | Override the inherited corner shape.                                                  |
+| `className, style`   | div attributes                                                                                    | unset    | Constrain the layout or override individual inline styles.                            |
+| `invert`             | boolean                                                                                           | false    | Switch this subtree to the opposite theme. An inverted Surface defaults to level 1.   |
+| `itemId`             | string                                                                                            | unset    | Identify the Surface for Group selection and as a ContextMenu target.                 |
+| `href, target, rel`  | string                                                                                            | unset    | Render a link with Surface styling.                                                   |
+| `onPress`            | function                                                                                          | unset    | Render a button with Surface styling. Receives the itemId.                            |
+| `onClick`            | mouse event                                                                                       | unset    | Runs before `onPress`. Prevent default to skip it.                                    |
+| `disabled`           | boolean                                                                                           | false    | Disable a pressable Surface.                                                          |
+| `panelFor`           | string                                                                                            | unset    | Link a tab panel to a Button with the same itemId inside Group.                       |
+| `keepMounted`        | boolean                                                                                           | true     | Keep an inactive tab panel's content mounted. Set false to unmount it while hidden.   |
 
 ## Composition notes
 
-Squircle is the default for Composite. Set `shape="rounded"` or `shape="pill"` on a Surface to change its descendants, or override one child. Use `padding` for space between nested edges. At the default density in browsers with squircle support, a 27 px corner with 8 px of padding gives the next layer a 19 px corner. Another 8 px inset leaves 11 px. The smallest corner follows the theme’s mark radius. Browsers without squircle support use the unscaled round corners.
+Squircle is the default for Composite. Set `shape="rounded"` or `shape="pill"` on a Surface to change its descendants, or override one child. Use `padding` for space between nested edges. At the default density in browsers with squircle support, a 27 px corner with 8 px of padding gives the next layer a 19 px corner. Another 8 px inset leaves 11 px. With `paddingX` and `paddingY`, the inner corner uses the smaller inset. The smallest corner follows the theme’s mark radius. Browsers without squircle support use the unscaled round corners.
 
 Omit `level` for transparent layout. Use `<Surface invert level={6}>` for a contrasting hint. Descendants inherit the local colors. A second inverted Surface inside it returns to the page theme. Density and motion stay unchanged.
 
-For a board, set `columns={2}` on the outer Surface and use `gap` to separate lanes. Keep the lanes transparent until they need a distinct elevation. A Surface forwards div attributes. Use a Button for actions so keyboard users can reach them.
+For a board, set `columns={2}` on the outer Surface and use `gap` to separate lanes. Keep the lanes transparent until they need a distinct elevation. For a gallery, `columns="auto"` adds columns as the space grows. Every Surface is positioned, so a Float or Fade inside it stays inside its box. Set `clip` without padding to keep an edge-to-edge cover image square inside the rounded frame.
+
+Pass `onPress` or `href` to make the whole Surface a button or link, such as a selectable card. It then ignores `as` and keeps the other attributes and the ref. Keep other controls outside a pressable Surface. With an `itemId` inside a Group, the Surface shows a ring while selected.
+
+Inside a tabs Group, a Surface with `role="tablist"` paints a fill that slides to the selected tab. A column tablist gets `aria-orientation="vertical"` unless you set it.
 
 ## Combine with
 
 - [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
-- [Avatar](/composite/docs/examples/avatar) · Use one shape for a portrait and its fallback.
 - [Card](/composite/docs/examples/card) · Lay out a project cover and its details.
 - [Search input](/composite/docs/examples/search-input) · Add search and clear actions to a text field.
 - [Tooltip](/composite/docs/examples/tooltip) · Place a short hint beside an action.
 - [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
 - [Carousel](/composite/docs/examples/carousel) · Move between images one at a time.
-- [Kanban](/composite/docs/examples/kanban) · Move one task between two lanes.
+- [Kanban](/composite/docs/examples/kanban) · Move tasks between two lanes.
 
 [Try Surface in the playground](/composite#surface)

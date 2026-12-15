@@ -1,31 +1,18 @@
 "use client"
 
-import { Surface, Text, Image } from "@/styles/base-fabricator/lib/composite"
+import { Image, Text } from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeAvatar({
   shape = "squircle",
   initials = false,
 }: { shape?: "pill" | "rounded" | "squircle"; initials?: boolean } = {}) {
-  const fallback = (
-    <Surface
-      level={3}
-      shape={shape}
-      align="center"
-      justify="center"
-      className="size-16"
-    >
-      <Text variant="title">AM</Text>
-    </Surface>
-  )
-  return initials ? (
-    fallback
-  ) : (
+  return (
     <Image
-      src="/avatars/01.png"
+      src={initials ? undefined : "/avatars/01.png"}
       alt="Ana Martins"
       shape={shape}
       className="size-16"
-      fallback={fallback}
+      fallback={<Text variant="title">AM</Text>}
     />
   )
 }
